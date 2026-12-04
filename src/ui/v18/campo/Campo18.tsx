@@ -4,6 +4,7 @@
  * (receita e custo, linha a linha) e a previsão de um ano normal. Também as ofertas da região (comprar, financiar,
  * arrendar), a terra da família e as festas do campo. Carregada sob demanda (pacote próprio).
  */
+import { Campo40 } from '../../v40/Campo40';
 import { Haras19 } from '../../v19/haras/Haras19';
 import { Papelada19 } from '../../v19/agro/Papelada19';
 import { useMemo, useState } from 'react';
@@ -85,6 +86,8 @@ export function Campo18({ vida, agir }: { vida: Vida; agir: Agir }) {
         </Secao>
       )}
 
+      {/* VIDA 40: a vida na roça (a lida, as provas, as situações do ano) — para quem vive no campo. */}
+      <Campo40 vida={vida} agir={agir} />
       {i >= 18 && <Ofertas vida={vida} agir={agir} />}
       <Festas vida={vida} agir={agir} />
     </div>

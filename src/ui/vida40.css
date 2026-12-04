@@ -23,3 +23,7 @@
 .diretoria40__pedido, .diretoria40__relatorio { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--fio); }
 .diretoria40__pedido h4, .diretoria40__relatorio h4 { margin: 0 0 4px; font-size: var(--type-subheading); }
 .diretoria40__relatorio ul { margin: 0; padding-left: 18px; font-size: var(--type-caption); }
+/* A vida na roça. */
+.campo40__situacao { border: 1px solid var(--tom); background: var(--tom-wash); border-radius: 12px; padding: 10px 12px; margin: 8px 0; }
+.campo40__dica { color: var(--tinta-2); font-weight: normal; font-size: var(--type-caption); }
+.campo40__sub { font-size: var(--type-subheading); margin: 12px 0 4px; }
