@@ -55,6 +55,8 @@ export function AparenciaEEstilo({ vida, agir, irPara }: Props) {
   if (i < 3) return null;
   const fase = faseDeAutonomia(i);
   const previa: Visual = { ...vis, ...m, ...(m.barba === 'nenhuma' ? { barba: undefined } : {}) };
+  // VIDA 40: "igual ao cabelo" tira a cor própria da barba (só na prévia, até confirmar).
+  if ((previa.corBarba as string | undefined) === 'igual') delete previa.corBarba;
   // VIDA 13: "nenhum" tira a mecha ou a maquiagem (só na prévia, até confirmar).
   for (const k of CAMPOS_13) if (previa[k] === 'nenhum') delete previa[k];
   if (previa.mechas && !previa.mechasEstilo) previa.mechasEstilo = 'luzes';
@@ -168,6 +170,15 @@ export function AparenciaEEstilo({ vida, agir, irPara }: Props) {
                 <span className="campo__rotulo">Barba</span>
                 <select value={m.barba ?? barbaAtual} onChange={e => set('barba', e.target.value, barbaAtual)}>
                   {BARBAS.map(b => <option key={b.id} value={b.id}>{b.nome}</option>)}
+                </select>
+              </label>
+            )}
+            {barba && decide && (m.barba ?? barbaAtual) !== 'nenhuma' && (
+              <label className="campo">
+                <span className="campo__rotulo">Cor da barba</span>
+                <select value={(m.corBarba as string | undefined) ?? vis.corBarba ?? 'igual'} onChange={e => set('corBarba', e.target.value, vis.corBarba ?? 'igual')}>
+                  <option value="igual">Igual à do cabelo</option>
+                  {[...CORES_NATURAIS, ...CORES_TINTA].map(c => <option key={c} value={c}>{NOME_COR[c] ?? c}</option>)}
                 </select>
               </label>
             )}

@@ -108,7 +108,7 @@ const ORELHA_LIVRE = new Set(['raspado', 'curto', 'curto_lado', 'topete', 'pixie
 export const cabeloCobreOrelha = (cabelo: string) => !ORELHA_LIVRE.has(cabelo);
 
 /** Há bigode por cima do lábio (o medusa some debaixo dele)? */
-const SO_BIGODE = new Set(['bigode', 'bigodao', 'bigode_fino', 'bigode_guidao', 'ferradura', 'van_dyke']);
+const SO_BIGODE = new Set(['bigode', 'bigodao', 'bigode_fino', 'bigode_guidao', 'ferradura', 'van_dyke', 'balbo', 'ancora', 'costeletas_bigode', 'chevron', 'morsa']);
 export function temBigode(v: Visual, genero: Genero, idade: number): boolean {
   if (genero === 'feminino' || idade < 16 || !v.barba || v.barba === 'por_fazer' || v.barba === 'mosca') return false;
   return SO_BIGODE.has(v.barba) || v.bigode !== false;

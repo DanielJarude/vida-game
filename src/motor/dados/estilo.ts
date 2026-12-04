@@ -14,6 +14,7 @@ import { ITENS_ESTILO_21 } from '../dados21/estilo/estilo21';
 import { ITENS_ESTILO_22 } from '../dados22/estilo/estilo22';
 import { ITENS_ESTILO_ERAS } from '../eras/base/moda';
 import { BARBAS_13, BARBAS_COM_BIGODE_13, CORES_TINTA_13, CORTES_13, NOME_COR_13 } from './aparencia13';
+import { BARBAS_40, BARBAS_COM_BIGODE_40, CORTES_40 } from '../dados40/aparencia40';
 
 /** Cortes de cabelo (o retrato desenha todos). Nenhum é de um gênero só. */
 export const CORTES: { id: string; nome: string; curto?: boolean; restrito?: boolean }[] = [
@@ -36,7 +37,9 @@ export const CORTES: { id: string; nome: string; curto?: boolean; restrito?: boo
   { id: 'rabo', nome: 'Rabo de cavalo' },
   { id: 'coque', nome: 'Coque' },
   // VIDA 13: mais cortes (`dados/aparencia13`).
-  ...CORTES_13
+  ...CORTES_13,
+  // VIDA 40: mais cortes (`dados40/aparencia40`).
+  ...CORTES_40
 ];
 
 /** Cores: as naturais e as de tinta (a tinta é a partir da adolescência). */
@@ -65,10 +68,12 @@ export const BARBAS: { id: string; nome: string }[] = [
   { id: 'nenhuma', nome: 'Sem barba' }, { id: 'por_fazer', nome: 'Por fazer' }, { id: 'curta', nome: 'Curta' },
   { id: 'cheia', nome: 'Cheia' }, { id: 'longa', nome: 'Longa' }, { id: 'cavanhaque', nome: 'Cavanhaque' },
   { id: 'costeletas', nome: 'Costeletas' }, { id: 'bigode', nome: 'Só bigode' }, { id: 'bigodao', nome: 'Bigodão' },
-  ...BARBAS_13
+  ...BARBAS_13,
+  // VIDA 40
+  ...BARBAS_40
 ];
 /** As barbas que podem ir com ou sem bigode (o cavanhaque sem bigode é o tufo do queixo). */
-export const BARBAS_COM_BIGODE = ['por_fazer', 'curta', 'cheia', 'longa', 'cavanhaque', 'costeletas', ...BARBAS_COM_BIGODE_13];
+export const BARBAS_COM_BIGODE = ['por_fazer', 'curta', 'cheia', 'longa', 'cavanhaque', 'costeletas', ...BARBAS_COM_BIGODE_13, ...BARBAS_COM_BIGODE_40];
 
 export const ROUPAS: { id: EstiloRoupa; nome: string }[] = [
   { id: 'basica', nome: 'Do dia a dia' }, { id: 'esportiva', nome: 'Esportiva' }, { id: 'social', nome: 'Social' },

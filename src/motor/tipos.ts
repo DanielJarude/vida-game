@@ -255,6 +255,8 @@ export interface Visual {
    * que a pessoa escolha tirar (`false`). Ausente = junto (saves antigos).
    */
   bigode?: boolean;
+  /** VIDA 40: a cor da barba e do bigode quando é outra que a do cabelo (tinta ou outra cor natural). Ausente: a do cabelo. */
+  corBarba?: string;
   /** Óculos: de grau (o corpo pediu) ou escolhidos (armação redonda, de sol). */
   oculos?: 'grau' | 'redondo' | 'sol';
   /** O que vai na cabeça, quando vai. */

@@ -112,8 +112,8 @@ export function guardarGenes(p: { visual: Visual; genes?: Genes; estilo?: { corN
 /** Os genes como dado (sem o que é escolha: corte, barba, óculos, roupa). */
 export function genesDe(p: { visual?: Visual; genes?: Genes; estilo?: { corNatural?: string } }): Genes {
   const g = geneticaDe(p)!;
-  const { cabelo: _c, barba: _b, bigode: _bi, oculos: _o, chapeu: _ch, roupa: _r, joia: _j, modeloJoia: _mj, ...genes } = g;
-  void _c; void _b; void _bi; void _o; void _ch; void _r; void _j; void _mj;
+  const { cabelo: _c, barba: _b, bigode: _bi, corBarba: _cb, oculos: _o, chapeu: _ch, roupa: _r, joia: _j, modeloJoia: _mj, ...genes } = g;
+  void _c; void _b; void _bi; void _cb; void _o; void _ch; void _r; void _j; void _mj;
   return genes;
 }
 
@@ -306,10 +306,12 @@ export function variarBarba(v: Visual): Visual {
   const z = r.next();
   // VIDA 13: e as barbas novas (lenhador, bigode fino, guidão, ferradura, desenhada, de queixo, Van Dyke, mosca) — o mesmo
   // gerador do rosto; cada resultado é um tipo sem regra, então aplicar de novo não muda.
-  if (v.barba === 'cheia') return z < 0.22 ? { ...v, barba: 'longa' } : z < 0.28 ? { ...v, barba: 'lenhador' } : v;
-  if (v.barba === 'bigode') return z < 0.3 ? { ...v, barba: 'bigodao' } : z < 0.4 ? { ...v, barba: 'bigode_fino' } : z < 0.46 ? { ...v, barba: 'bigode_guidao' } : z < 0.51 ? { ...v, barba: 'ferradura' } : v;
-  if (v.barba === 'curta') return z < 0.25 ? { ...v, barba: 'por_fazer' } : z < 0.32 ? { ...v, barba: 'costeletas' } : z < 0.4 ? { ...v, barba: 'desenhada' } : z < 0.45 ? { ...v, barba: 'queixo' } : v;
-  if (v.barba === 'cavanhaque') return z < 0.25 ? { ...v, bigode: false } : z < 0.34 ? { ...v, barba: 'van_dyke' } : z < 0.4 ? { ...v, barba: 'mosca' } : v;
+  // VIDA 40: e as novas (média, base reta, em ponta, rala, Balbo, âncora, cavanhaque longo, costeletas com bigode,
+  // chevron, morsa) — nas faixas que sobravam; a gente de antes não muda (o resultado já estava guardado no save).
+  if (v.barba === 'cheia') return z < 0.22 ? { ...v, barba: 'longa' } : z < 0.28 ? { ...v, barba: 'lenhador' } : z < 0.36 ? { ...v, barba: 'quadrada' } : z < 0.42 ? { ...v, barba: 'ponta' } : v;
+  if (v.barba === 'bigode') return z < 0.3 ? { ...v, barba: 'bigodao' } : z < 0.4 ? { ...v, barba: 'bigode_fino' } : z < 0.46 ? { ...v, barba: 'bigode_guidao' } : z < 0.51 ? { ...v, barba: 'ferradura' } : z < 0.57 ? { ...v, barba: 'chevron' } : z < 0.61 ? { ...v, barba: 'morsa' } : v;
+  if (v.barba === 'curta') return z < 0.25 ? { ...v, barba: 'por_fazer' } : z < 0.32 ? { ...v, barba: 'costeletas' } : z < 0.4 ? { ...v, barba: 'desenhada' } : z < 0.45 ? { ...v, barba: 'queixo' } : z < 0.53 ? { ...v, barba: 'media' } : z < 0.58 ? { ...v, barba: 'falhada' } : z < 0.62 ? { ...v, barba: 'costeletas_bigode' } : v;
+  if (v.barba === 'cavanhaque') return z < 0.25 ? { ...v, bigode: false } : z < 0.34 ? { ...v, barba: 'van_dyke' } : z < 0.4 ? { ...v, barba: 'mosca' } : z < 0.46 ? { ...v, barba: 'balbo' } : z < 0.5 ? { ...v, barba: 'ancora' } : z < 0.55 ? { ...v, barba: 'cavanhaque_longo' } : v;
   return v;
 }
 

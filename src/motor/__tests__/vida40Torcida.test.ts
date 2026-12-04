@@ -8,7 +8,7 @@ import { anoDaTorcida40, grupoDoClube40, opcoesDeTorcida40, type OpTorcida40 } f
 import { TORCIDAS_REAIS40 } from '../dados40/torcidas40';
 import type { Vida } from '../tipos';
 
-const op = (o: Omit<OpTorcida40, 'o'>): Acao => ({ tipo: 'personalizar', op: { o: 'torcida40', ...o } as OpTorcida40 });
+const op = (o: { acao: OpTorcida40['acao']; clube?: string; prioridade?: string }): Acao => ({ tipo: 'personalizar', op: { o: 'torcida40', ...o } as OpTorcida40 });
 const sp = (i = 25, semente = 3) => { const v = adulto(i, { semente, municipioId: 'sao-paulo-sp' }); v.financas.conta = 200000; return v; };
 const fazer = (v: Vida, a: Acao) => executar(v, a).vida;
 

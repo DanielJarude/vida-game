@@ -29,7 +29,7 @@ import { moraComFamiliaDeOrigem } from './domicilio';
 import { ajustarMechas, vereditoAparencia13 } from './aparencia13';
 
 /** VIDA 13: e as mechas e a maquiagem (`aparencia13`; `nenhum` tira). */
-export type MudancaVisual = Partial<Pick<Visual, 'cabelo' | 'corCabelo' | 'textura' | 'barba' | 'bigode' | 'oculos' | 'chapeu' | 'roupa' | 'mechas' | 'mechasEstilo' | 'delineado' | 'sombraOlhos' | 'batom' | 'blush'>>;
+export type MudancaVisual = Partial<Pick<Visual, 'cabelo' | 'corCabelo' | 'corBarba' | 'textura' | 'barba' | 'bigode' | 'oculos' | 'chapeu' | 'roupa' | 'mechas' | 'mechasEstilo' | 'delineado' | 'sombraOlhos' | 'batom' | 'blush'>>;
 
 /** O tipo de cabelo com que a pessoa nasceu (os genes; sem genes guardados, o visual é a genética). */
 export const texturaNatural = (v: Vida): string | undefined => geneticaDe(v.eu)?.textura;
@@ -86,6 +86,12 @@ export function disponibilidadeAparencia(v: Vida, m: MudancaVisual): Veredito {
       // Voltar ao natural é sempre possível; alisar ou fazer cachos é química — passa pela idade de decidir o visual.
       if (x !== texturaNatural(v) && i < AUTONOMIA.aparencia.idade) return bloqueio('impossivel', 'Alisar ou fazer cachos ainda passa pela família.');
     }
+    if (k === 'corBarba') {
+      // VIDA 40: a barba com cor própria — 'igual' volta para a do cabelo.
+      if (!podeTerBarba(v) || !vis.barba) return bloqueio('impossivel', 'Sem barba para pintar.');
+      if (x !== 'igual' && !CORES_NATURAIS.includes(x as string) && !CORES_TINTA.includes(x as string)) return bloqueio('impossivel', 'Essa cor não existe.');
+      if ((x === 'igual' && vis.corBarba === undefined) || x === vis.corBarba) return bloqueio('incompativel', 'A barba já é dessa cor.');
+    }
     if (k === 'barba' || k === 'bigode') {
       if (!podeTerBarba(v)) return bloqueio('impossivel', i < AUTONOMIA.barba.idade ? AUTONOMIA.barba.antes : 'O rosto não tem barba.');
       if (k === 'barba' && !BARBAS.some(b => b.id === x)) return bloqueio('impossivel', 'Essa barba não existe.');
@@ -109,7 +115,7 @@ export function disponibilidadeAparencia(v: Vida, m: MudancaVisual): Veredito {
 
 /** Uma mudança que se nota de longe (e, em quem é conhecido, pode virar assunto). */
 function marcante(antes: Visual, m: MudancaVisual): boolean {
-  return (m.cabelo === 'raspado' && antes.cabelo !== 'raspado') || (!!m.corCabelo && CORES_TINTA.includes(m.corCabelo)) || (!!m.barba && ['cheia', 'longa', 'bigodao'].includes(m.barba) && antes.barba !== m.barba) || (!!m.chapeu && m.chapeu !== antes.chapeu) || (m.cabelo === 'black' && antes.cabelo !== 'black');
+  return (m.cabelo === 'raspado' && antes.cabelo !== 'raspado') || (!!m.corCabelo && CORES_TINTA.includes(m.corCabelo)) || (!!m.corBarba && CORES_TINTA.includes(m.corBarba)) || (!!m.barba && ['cheia', 'longa', 'bigodao'].includes(m.barba) && antes.barba !== m.barba) || (!!m.chapeu && m.chapeu !== antes.chapeu) || (m.cabelo === 'black' && antes.cabelo !== 'black');
 }
 
 /** Muda o visual. Não entra na Linha da Vida (cortar o cabelo não é biografia) — a não ser que o público repare. */
@@ -123,6 +129,7 @@ export function mudarAparencia(v: Vida, m: MudancaVisual, alvo?: ItemDeEstilo): 
   for (const k of Object.keys(m) as (keyof MudancaVisual)[]) {
     const x = m[k];
     if (k === 'barba') vis.barba = x === 'nenhuma' ? undefined : x as string;
+    else if (k === 'corBarba' && x === 'igual') delete vis.corBarba;
     else if (x === undefined || x === 'nenhum' || (k === 'roupa' && x === 'basica')) delete (vis as unknown as Record<string, unknown>)[k];
     else (vis as unknown as Record<string, unknown>)[k] = x;
   }

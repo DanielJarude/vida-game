@@ -26,6 +26,7 @@ import { pecasDoItem, type Peca } from './pecas';
 /** A cor da pele e a da sombra (a figura de corpo inteiro pinta o corpo com as mesmas). */
 export const corDaPele = (pele: string): [string, string] => PELE[pele] ?? PELE.p3;
 export const corDoCabelo = (nome: string): string => CABELO[nome] ?? CABELO.castanho;
+const TINTAS_RETRATO40 = ['platinado', 'vermelho', 'azul', 'rosa', 'grisalho', 'verde', 'roxo', 'cobre', 'mel', 'prata'];
 
 const PELE: Record<string, [string, string]> = {
   p1: ['#f3d7c2', '#e2b99f'], p2: ['#e9c09d', '#d4a27e'], p3: ['#d49f75', '#bd8559'],
@@ -148,6 +149,11 @@ export const Retrato = memo(function Retrato({ visual, genero, idade, semente = 
   if (f === 'meia' && !tinta) cor = misturar(cor, '#b8b2aa', idade >= 55 ? 0.45 : 0.22);
   if (f === 'idoso' && !tinta) cor = misturar(cor, '#ddd8d0', idade >= 78 ? 0.9 : 0.7);
   if (f === 'bebe' || f === 'crianca') cor = misturar(cor, '#caa25e', v.corCabelo === 'preto' || v.corCabelo === 'castanho_escuro' ? 0.05 : 0.2);
+  // VIDA 40: a barba pode ter cor própria (tinta ou outra cor natural); sem ela, a do cabelo, como sempre.
+  const tintaBarba = !!v.corBarba && TINTAS_RETRATO40.includes(v.corBarba);
+  let corBarba = v.corBarba ? CABELO[v.corBarba] ?? cor : cor;
+  if (v.corBarba && !tintaBarba && f === 'meia') corBarba = misturar(corBarba, '#b8b2aa', idade >= 55 ? 0.45 : 0.22);
+  if (v.corBarba && !tintaBarba && f === 'idoso') corBarba = misturar(corBarba, '#ddd8d0', idade >= 78 ? 0.9 : 0.7);
 
   // Geometria por fase
   const G = {
@@ -404,7 +410,7 @@ export const Retrato = memo(function Retrato({ visual, genero, idade, semente = 
       {/* Barba e bigode: de quem tem (a escolha é da pessoa; a barba aparece do fim da adolescência em diante) */}
       {!fem && (f === 'adol' && idade >= 16 || f === 'adulto' || f === 'meia' || f === 'idoso') && v.barba && (
         <Barba tipo={v.barba} bigode={v.bigode !== false} textura={v.textura} rala={idade < 19} pele={pele}
-          cor={f === 'idoso' ? misturar(cor, '#e6e2dc', 0.3) : misturar(cor, '#000000', 0.05)}
+          cor={f === 'idoso' && !tintaBarba ? misturar(corBarba, '#e6e2dc', 0.3) : misturar(corBarba, '#000000', 0.05)}
           g={{ cx, cy, hh, w, jaw, queixo, olhoY, boca: { larg: larg * lb, cantos, curva, cheia: v.boca === 'cheia' } }} />
       )}
 
@@ -841,7 +847,9 @@ const espelho = (g: GeoBarba, p: Pt[]): Pt[] => p.map(([x, y]) => [2 * g.cx - x,
 const FORMA_BARBA: Record<string, { vol: number; desce: number }> = {
   por_fazer: { vol: 0.25, desce: 0 }, curta: { vol: 0.9, desce: 0.4 }, cheia: { vol: 2.3, desce: 1.6 }, longa: { vol: 2.7, desce: 10 },
   // VIDA 13: a desenhada (curta, contorno marcado) e a de lenhador (a mais longa e cheia).
-  desenhada: { vol: 0.8, desce: 0.3 }, lenhador: { vol: 3.4, desce: 13 }
+  desenhada: { vol: 0.8, desce: 0.3 }, lenhador: { vol: 3.4, desce: 13 },
+  // VIDA 40: a média, a cheia de base reta e a em ponta; a rala com falhas usa a forma da curta.
+  media: { vol: 1.5, desce: 0.9 }, quadrada: { vol: 2.6, desce: 3.2 }, ponta: { vol: 1.9, desce: 7 }, falhada: { vol: 0.9, desce: 0.4 }
 };
 
 function Barba({ tipo, cor: corFio, pele, textura, rala, g, bigode: comBigode = true }: { tipo: string; cor: string; pele: string; textura?: string; rala?: boolean; g: GeoBarba; bigode?: boolean }) {
@@ -855,11 +863,11 @@ function Barba({ tipo, cor: corFio, pele, textura, rala, g, bigode: comBigode = 
   const cachos = textura === 'crespo' || textura === 'cacheado' ? 0.55 : textura === 'encaracolado' ? 0.35 : 0;
   const topoCosteleta = olhoY - 2.6;
 
-  const Bigode = ({ grosso = false, corB = cor }: { grosso?: boolean; corB?: string }) => {
-    const m = ml + (grosso ? 2 : 1.3);
-    const topo = olhoY + (grosso ? 9.5 : 9.9);
+  const Bigode = ({ grosso = false, largo = false, corB = cor }: { grosso?: boolean; largo?: boolean; corB?: string }) => {
+    const m = ml + (largo ? 2.8 : grosso ? 2 : 1.3);
+    const topo = olhoY + (largo ? 9.2 : grosso ? 9.5 : 9.9);
     const base = boca.cantos + Math.min(0, boca.curva / 2) - 0.65;
-    const ponta = boca.cantos + (grosso ? 2.8 : 0.8);
+    const ponta = boca.cantos + (largo ? 1.2 : grosso ? 2.8 : 0.8);
     return <path className="retrato__bigode" d={`M ${cx - m} ${ponta} Q ${cx - m * 0.8} ${topo + 0.5} ${cx - 1.3} ${topo} Q ${cx} ${topo + 0.8} ${cx + 1.3} ${topo} Q ${cx + m * 0.8} ${topo + 0.5} ${cx + m} ${ponta} Q ${cx + m * 0.55} ${base + 0.2} ${cx} ${base} Q ${cx - m * 0.55} ${base + 0.2} ${cx - m} ${ponta} Z`} fill={corB} {...borda} />;
   };
 
@@ -906,6 +914,36 @@ function Barba({ tipo, cor: corFio, pele, textura, rala, g, bigode: comBigode = 
     }
     const lado = (l: 1 | -1) => `M ${cx} ${topo - 0.2} Q ${cx + l * ml * 0.8} ${topo} ${cx + l * (ml + 1.4)} ${boca.cantos - 0.4} L ${cx + l * (ml + 1.6)} ${queixo - 1.2} L ${cx + l * (ml + 0.4)} ${queixo - 1} L ${cx + l * (ml + 0.2)} ${boca.cantos + 0.6} Q ${cx + l * ml * 0.5} ${base} ${cx} ${base} Z`;
     return <g className="retrato__barba" {...marca}><path className="retrato__bigode" d={`${lado(-1)} ${lado(1)}`} fill={cor} {...borda} /></g>;
+  }
+  // VIDA 40 — os bigodes e as barbas de desenho próprio.
+  if (tipo === 'chevron') return <g className="retrato__barba" {...marca}><Bigode largo /></g>;
+  if (tipo === 'morsa') {
+    // A morsa: o bigode grosso que cai por cima do lábio de cima e passa dos cantos (a boca de baixo continua aparecendo).
+    const m = ml + 2.4, topo = olhoY + 9, base = boca.cantos + Math.min(0, boca.curva / 2) - 0.1;
+    return <g className="retrato__barba" {...marca}><path className="retrato__bigode" d={`M ${cx - m} ${boca.cantos + 2.6} Q ${cx - m} ${topo + 1} ${cx - 1.2} ${topo} Q ${cx} ${topo + 0.6} ${cx + 1.2} ${topo} Q ${cx + m} ${topo + 1} ${cx + m} ${boca.cantos + 2.6} Q ${cx + m * 0.6} ${base + 0.6} ${cx} ${base} Q ${cx - m * 0.6} ${base + 0.6} ${cx - m} ${boca.cantos + 2.6} Z`} fill={cor} {...borda} /></g>;
+  }
+  if (tipo === 'balbo' || tipo === 'ancora') {
+    // Balbo: a barba do queixo larga, sem costeleta, e o bigode solto. Âncora: o queixo em ponta, subindo pela mandíbula.
+    const ancora = tipo === 'ancora';
+    const pts: Pt[] = ancora
+      ? [[cx + ml + 2.4, boca.cantos + 2.2], [cx + ml + 1.6, queixo - 1.6], [cx + 0.8, queixo + 2.8], [cx, queixo + 3.6], [cx - 0.8, queixo + 2.8], [cx - ml - 1.6, queixo - 1.6], [cx - ml - 2.4, boca.cantos + 2.2], [cx - ml * 0.5, sob + 0.6], [cx, sob + 0.2], [cx + ml * 0.5, sob + 0.6]]
+      : [[cx + ml + 1.6, sob + 0.2], [cx + ml + 2, queixo - 1], [cx + ml * 0.6, queixo + 1.8], [cx, queixo + 2.1], [cx - ml * 0.6, queixo + 1.8], [cx - ml - 2, queixo - 1], [cx - ml - 1.6, sob + 0.2], [cx, sob - 0.2]];
+    return <g className="retrato__barba" {...marca}><path d={suave(pts)} fill={cor} {...borda} /><Bigode /></g>;
+  }
+  if (tipo === 'cavanhaque_longo') {
+    // O cavanhaque que desce além do queixo, afinando.
+    const direita: Pt[] = comBigode
+      ? [[cx + ml + 0.9, boca.cantos + 0.3], [cx + ml + 1.4, boca.cantos + 3.2], [cx + ml * 0.75, queixo], [cx + 1.6, queixo + 4.5]]
+      : [[cx + 2.3, sob + 0.1], [cx + 2.9, queixo - 1], [cx + 1.6, queixo + 4.5]];
+    const dentro: Pt[] = comBigode ? [[cx - ml - 0.1, boca.cantos + 0.9], [cx - ml * 0.45, sob], [cx + ml * 0.45, sob], [cx + ml + 0.1, boca.cantos + 0.9]] : [[cx - 1.4, sob - 0.3], [cx + 1.4, sob - 0.3]];
+    const pts: Pt[] = [...direita, [cx, queixo + 7], ...espelho(g, direita), ...dentro];
+    return <g className="retrato__barba" {...marca}><path d={suave(pts)} fill={cor} {...borda} />{comBigode && <Bigode />}</g>;
+  }
+  if (tipo === 'costeletas_bigode') {
+    // Costeletas largas que descem pela bochecha e se ligam ao bigode; o queixo fica limpo.
+    const direita: Pt[] = [[cx + g.w / 2 + 0.3, topoCosteleta], ...[0, 0.14, 0.3, 0.44].map(t => { const [x, y, nx, ny] = mandibula(g, t); return [x + nx * 0.6, y + ny * 0.6] as Pt; }),
+      [cx + ml + 1.6, boca.cantos + 2.4], [cx + ml + 1.2, boca.cantos - 0.4], [cx + g.w / 2 - 4.6, olhoY + 6.6], [cx + g.w / 2 - 2.6, topoCosteleta]];
+    return <g className="retrato__barba" fill={cor} {...borda} {...marca}><path d={suave(direita)} /><path d={suave(espelho(g, direita))} /><Bigode grosso /></g>;
   }
   // A mosca: só o tufo embaixo do lábio de baixo.
   if (tipo === 'mosca') return <g className="retrato__barba" {...marca}><path d={`M ${cx - 1.1} ${sob + 0.1} Q ${cx} ${sob - 0.3} ${cx + 1.1} ${sob + 0.1} L ${cx} ${sob + 2.6} Z`} fill={cor} {...borda} />{comBigode && <Bigode />}</g>;
@@ -958,8 +996,8 @@ function Barba({ tipo, cor: corFio, pele, textura, rala, g, bigode: comBigode = 
       </g>
     );
   }
-  const curta = tipo === 'curta' || des;
-  const massa = tipo === 'curta' ? misturar(cor, pele, 0.28) : cor;
+  const curta = tipo === 'curta' || des || tipo === 'falhada';
+  const massa = tipo === 'curta' ? misturar(cor, pele, 0.28) : tipo === 'falhada' ? misturar(cor, pele, 0.48) : cor;
   // Os fios: traços curtos no comprimento, mais escuros (no fio escuro, mais claros).
   const fio = luminancia(massa) < 0.06 ? misturar(massa, '#ffffff', 0.22) : misturar(massa, '#000000', 0.3);
   return (
