@@ -152,7 +152,7 @@ export function promessa(v: Vida, id: string, cumprida: boolean): void {
 
 /* ---------------------------------------------------------------- organizações fictícias */
 
-const APELIDOS = ['Magro', 'Alemão', 'Baixinho', 'Russo', 'Galego', 'Careca', 'Doutor', 'Professor', 'Ruivo', 'Neguinho'];
+const APELIDOS = ['Magro', 'Alemão', 'Baixinho', 'Russo', 'Galego', 'Careca', 'Doutor', 'Professor', 'Ruivo', 'Grandão'];
 const BICHOS = ['Corvo', 'Vespa', 'Mariposa', 'Lince', 'Garça', 'Morcego', 'Coruja'];
 
 /** O nome de uma organização do lugar (estável para a cidade e o ramo — é a cidade que tem os seus grupos). */
