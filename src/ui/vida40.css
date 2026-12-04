@@ -11,3 +11,15 @@
 .historia40__lista li { font-size: var(--type-caption); color: var(--tinta); }
 .historia40__data { display: inline-block; min-width: 72px; color: var(--tinta-2); font-variant-numeric: tabular-nums; }
 .historia40__sucessao { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--fio); }
+/* A diretoria (clube e organização). */
+.diretoria40__cargos { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 10px; }
+.diretoria40__cargo { border: 1px solid var(--fio); border-radius: 12px; padding: 10px 12px; }
+.diretoria40__cabeca { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.diretoria40__faz { font-size: var(--type-caption); color: var(--tinta-2); }
+.diretoria40__quem { margin: 4px 0 6px; font-size: var(--type-caption); }
+.diretoria40__quem--vago { color: var(--tinta-2); font-style: italic; }
+.diretoria40__candidatos { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 6px; }
+.diretoria40__candidatos li { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: var(--type-caption); }
+.diretoria40__pedido, .diretoria40__relatorio { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--fio); }
+.diretoria40__pedido h4, .diretoria40__relatorio h4 { margin: 0 0 4px; font-size: var(--type-subheading); }
+.diretoria40__relatorio ul { margin: 0; padding-left: 18px; font-size: var(--type-caption); }

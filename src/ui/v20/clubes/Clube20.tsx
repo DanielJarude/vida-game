@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Vida } from '../../../motor/tipos';
 import type { Acao } from '../../../motor/acoes';
-import { bonusDoTecnico, clubesAVenda, custoDaObra, dividendosPossiveis, mediaDoElenco, mercadoDoAno, contextoClube33, tecnicosDisponiveis, valorDoJogador, type OqueClube20 } from '../../../motor/v20/clubes/clubes20';
+import { bonusDoTecnico, candidatosDiretoria40, clubesAVenda, custoDaObra, dividendosPossiveis, mediaDoElenco, mercadoDoAno, contextoClube33, tecnicosDisponiveis, valorDoJogador, type OqueClube20 } from '../../../motor/v20/clubes/clubes20';
 import { NOME_DO_PAPEL, perfilDoJogador20, perfisDoElenco, quimicaDoElenco, type Perfil31 } from '../../../motor/v20/clubes/perfil31';
 import { arquetipo, nomeDoArquetipo } from '../../../motor/sistemas/arquetipos';
 import './clube31.css';
@@ -24,9 +24,11 @@ import { desenhoDoClube30, Escudo30, identidadeRegistrada33, registrarIdentidade
 import { PainelDono33 } from '../../v33/dono/PainelDono33';
 import { NavTime34, type ItemNav34 } from '../../v34/esporte/NavTime34';
 import { Instalacoes34 } from '../../v34/instalacoes/Instalacoes34';
+import { Diretoria40 } from '../../v40/Diretoria40';
+import { CARGOS_CLUBE40 } from '../../../motor/v40/diretoria40';
 
 const C = (oque: OqueClube20): Acao => ({ tipo: 'clube20', oque } as Acao);
-type AbaClube = 'painel' | 'instalacoes' | 'campeonato' | 'elenco' | 'mercado' | 'base' | 'comando' | 'negocios' | 'clube';
+type AbaClube = 'painel' | 'instalacoes' | 'campeonato' | 'elenco' | 'mercado' | 'base' | 'comando' | 'diretoria' | 'negocios' | 'clube';
 /** VIDA 34 · as seções do clube em grupos: a visão geral, o time, a competição, a gestão. */
 const ABAS_CLUBE34 = (mesa: number, contratos: number): ItemNav34<AbaClube>[] => [
   { id: 'painel', rotulo: mesa ? `Painel · ${mesa} na mesa` : 'Painel', grupo: 'Visão geral' },
@@ -36,6 +38,7 @@ const ABAS_CLUBE34 = (mesa: number, contratos: number): ItemNav34<AbaClube>[] =>
   { id: 'mercado', rotulo: 'Mercado', grupo: 'Time' },
   { id: 'campeonato', rotulo: 'Campeonato', grupo: 'Competição' },
   { id: 'comando', rotulo: 'Comando', grupo: 'Gestão' },
+  { id: 'diretoria', rotulo: 'Diretoria', grupo: 'Gestão' },
   { id: 'negocios', rotulo: 'Patrocínios, camisa e loja', grupo: 'Gestão' },
   { id: 'clube', rotulo: 'Estrutura e finanças', grupo: 'Gestão' }
 ];
@@ -408,6 +411,12 @@ function MeuClube({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
           </ul>
         </>
       )}
+      {aba === 'diretoria' && (() => {
+        const rec = c.historico[c.historico.length - 1]?.receita ?? 20e6;
+        const verbas = [0.05, 0.1, 0.2, 0.35].map(f => Math.max(500_000, Math.round(rec * f / 1e6) * 1e6));
+        return <Diretoria40 vida={vida} agir={agir} cargos={CARGOS_CLUBE40} diretoria={c.diretoria40} candidatos={cg => candidatosDiretoria40(vida, c, cg)} acao={sub => C({ op: 'diretoria', sub })} cargoDoPedido="futebol"
+          alvos={[{ id: 'GOL', nome: 'Gol' }, { id: 'DEF', nome: 'Defesa' }, { id: 'MEI', nome: 'Meio' }, { id: 'ATA', nome: 'Ataque' }]} verbas={verbas} caixa={c.caixa} />;
+      })()}
       {aba === 'comando' && (
         <div className="cmd31">
           <section className="cmd31__bloco" aria-labelledby="cmd31-tecnico">

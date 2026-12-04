@@ -18,6 +18,7 @@
  * jogadores são fictícios. Todo sorteio é derivado (`rngDe(v.id, …)`): nada aqui mexe na sequência do resto da vida.
  */
 import { clamp, rngDe, type Rng } from '../../rng';
+import { CARGOS_ORG40, candidatos40, disponibilidadeDiretoria40, efeito40, escolherNoMercado40, executarDiretoria40, folhaDaDiretoria40, leituraDoDiretor40, type Cargo40, type OpDiretoria40 } from '../../v40/diretoria40';
 import type { Vida } from '../../tipos';
 import { escrever, idade } from '../../nucleo';
 import { anoDe } from '../../tempo';
@@ -149,6 +150,8 @@ export interface OrgEsports31 {
   criadores35?: Criador35[];
   bicho35?: boolean;
   collab35?: number;
+  /** VIDA 40: a diretoria (desempenho, saúde, academy, comercial, conteúdo) — `v40/diretoria40`. */
+  diretoria40?: import('../../v40/diretoria40').Diretoria40;
 }
 
 /* ------------------------------------------------------------------ as réguas */
@@ -212,7 +215,7 @@ function novoJogador(o: Pick<OrgEsports31, 'seq'>, L: Pick<LinhaOrg33, 'jogo' | 
     tNasc: (ano - idadeJ) * 12 + r.int(0, 11), funcao, forca: f, potencial: pot, salario: salarioDe31(f, multDe(L)), contratoAte: ano + r.int(1, 2)
   };
 }
-const funcoesDoJogo = (id: JogoId) => jogo(id).funcoes.map(f => f.id);
+export const funcoesDoJogo = (id: JogoId) => jogo(id).funcoes.map(f => f.id);
 export const nomeDaFuncao31 = (id: JogoId, f: string) => jogo(id).funcoes.find(x => x.id === f)?.nome ?? f;
 
 /** Os titulares: o melhor de cada função primeiro (um time precisa das funções), depois os melhores que sobram. */
@@ -289,8 +292,9 @@ export function quimica31(L: LinhaOrg33, ano: number): number {
 }
 export const bonusDoTecnico31 = (L: Pick<LinhaOrg33, 'tecnico' | 'humorTecnico'>) => (L.tecnico ? (L.tecnico.nivel - 2) * 1.2 + ((L.humorTecnico ?? 60) - 60) / 40 * 0.6 : 0);
 /** A força da line na temporada: os titulares, a química, o técnico, o bootcamp, o clima e o tempo que o conteúdo come. */
-export function forcaDoTime31(o: Pick<OrgEsports31, 'conteudo'> & Partial<Pick<OrgEsports31, 'casa35'>>, L: LinhaOrg33, ano: number): number {
-  const bruta = mediaDosTitulares31(L, ano) + quimica31(L, ano) + bonusDoTecnico31(L) + (L.bootcamp === ano ? 2 : 0) + (L.moral ?? 0) - (o.conteudo === 2 ? 1 : 0)
+export function forcaDoTime31(o: Pick<OrgEsports31, 'conteudo'> & Partial<Pick<OrgEsports31, 'casa35' | 'diretoria40'>>, L: LinhaOrg33, ano: number): number {
+  // VIDA 40: a saúde e a performance (psicólogo, fisio, rotina) deixam o time mais inteiro.
+  const bruta = mediaDosTitulares31(L, ano) + quimica31(L, ano) + bonusDoTecnico31(L) + 0.8 * efOrg40(o, 'saude') + (L.bootcamp === ano ? 2 : 0) + (L.moral ?? 0) - (o.conteudo === 2 ? 1 : 0)
     + bonusDoSetup35(L.setup35, ano) + bonusDaCasa35(o.casa35, !!L.tecnico) + extrasDaLinha35(L, ano);
   const campo = forcaDoCampo31(L.jogo, L.divisao, L.regiao);
   return Math.round((campo + vantagemContida37(bruta - campo)) * 10) / 10;
@@ -432,6 +436,8 @@ export type OqueOrg31 =
   | { op: 'conteudo'; nivel: 0 | 1 | 2 }
   | { op: 'dono'; sub: OpDono33 }
   | { op: 'responder'; id: string; opcao: string }
+  /** VIDA 40: a diretoria. */
+  | { op: 'diretoria'; sub: OpDiretoria40 }
   // VIDA 35
   | { op: 'setup'; jogo?: JogoId; setup: Pick<Setup35, Peca35> & { gabinete?: Gabinete35; rgb?: string; modeloPc?: string }; renovar?: Peca35[] }
   | { op: 'comodo'; id: Comodo35; construir: boolean }
@@ -483,6 +489,10 @@ export function contextoOrg33(v: Vida, ano = anoDe(v.t)): Contexto33 {
     fama: o.fas, reputacao: o.reputacao, noTopo: o.linhas.length > 0 && o.linhas.every(l => l.divisao === 4), temCasa: true, internacional: o.linhas.some(l => l.divisao >= 3)
   };
 }
+
+/** VIDA 40 · a escala dos salários da diretoria da organização (o mercado do jogo e da região). */
+export const candidatosDiretoriaOrg40 = (v: Vida, org: OrgEsports31, cargo: Cargo40) => candidatos40(v, `org:${org.nome}`, cargo, Math.max(40_000, 90_000 * multMedio(org)), 'BR');
+const efOrg40 = (o: Pick<OrgEsports31, 'diretoria40'> | Partial<Pick<OrgEsports31, 'diretoria40'>>, cargo: Cargo40) => efeito40(o.diretoria40?.diretores[cargo]);
 
 export function disponibilidadeOrg31(v: Vida, o: OqueOrg31): Veredito {
   if (idade(v) < 18) return bloqueio('requisito', 'Só quem é maior de idade é dono de uma organização.');
@@ -542,6 +552,7 @@ export function disponibilidadeOrg31(v: Vida, o: OqueOrg31): Veredito {
     case 'conteudo': return org.conteudo === o.nivel ? bloqueio('incompativel', 'Já é assim.') : PERMITIDO;
     case 'dono': { const p = problemaDono33(contextoOrg33(v), org, o.sub, org.caixa, anoDe(org.desde)); return p ? bloqueio('requisito', p) : PERMITIDO; }
     case 'responder': return org.mesa.find(s => s.id === o.id)?.opcoes.some(x => x.id === o.opcao) ? PERMITIDO : bloqueio('impossivel', 'Esse assunto já foi resolvido.');
+    case 'diretoria': return disponibilidadeDiretoria40(org.diretoria40, o.sub, org.caixa, CARGOS_ORG40.map(x => x.id), cg => candidatosDiretoriaOrg40(v, org, cg), 'desempenho');
     case 'comodo': {
       const tem = (org.casa35 ?? []).includes(o.id);
       if (o.construir === tem) return bloqueio('incompativel', tem ? 'A casa já tem.' : 'A casa não tem.');
@@ -738,6 +749,7 @@ export function executarOrg31(v: Vida, o: OqueOrg31): { texto: string; tom?: 'bo
       return { texto: x.texto, tom: x.tom };
     }
     case 'responder': return responderMesa(v, org, o.id, o.opcao);
+    case 'diretoria': return { texto: executarDiretoria40(v, org, o.sub, x => { org.caixa -= x; }, cg => candidatosDiretoriaOrg40(v, org, cg), cg => CARGOS_ORG40.find(x => x.id === cg)?.nome ?? cg, `A ${org.nome}`), tom: 'neutro' };
     case 'comodo': {
       const d = comodo35(o.id);
       if (!o.construir) { org.casa35 = (org.casa35 ?? []).filter(c => c !== o.id); return { texto: `${d.nome}: fechado (sem custo por ano).`, tom: 'neutro' }; }
@@ -1521,8 +1533,9 @@ export function processarOrg31(v: Vida): void {
   const criadores = o.criadores35 ?? [];
   const recCriadores = arred(criadores.reduce((s2, c) => s2 + c.salario * 1.25 * (0.5 + o.fas / 100), 0));
   const salCriadores = criadores.reduce((s2, c) => s2 + c.salario, 0);
-  const receita = res.reduce((s, x) => s + x.receita, 0) + receitaConteudo(o) + dono.receita + estudio + recCriadores + arena;
-  const despesa = res.reduce((s, x) => s + x.despesa, 0) + dono.despesa + o.divida * 0.12 + manutencaoDaCasa35(o.casa35, multMedio(o)) + salCriadores + manArena;
+  // VIDA 40: o comercial mexe na receita dos campeonatos e dos patrocínios.
+  const receita = Math.round((res.reduce((s, x) => s + x.receita, 0) + dono.receita) * (1 + 0.05 * efOrg40(o, 'comercial'))) + receitaConteudo(o) + estudio + recCriadores + arena;
+  const despesa = res.reduce((s, x) => s + x.despesa, 0) + dono.despesa + folhaDaDiretoria40(o.diretoria40) + o.divida * 0.12 + manutencaoDaCasa35(o.casa35, multMedio(o)) + salCriadores + manArena;
   // VIDA 35.3: o sócio leva a sua fatia do lucro do ano (se houver lucro).
   const parcelaSocio = o.socio36 ? arred(Math.max(0, receita - despesa) * o.socio36.parte) : 0;
   o.caixa += receita - despesa - parcelaSocio;
@@ -1535,6 +1548,30 @@ export function processarOrg31(v: Vida): void {
   o.fas = clamp(Math.round(o.fas * 0.8 + alvoFas * 0.2 + (estudio ? 2 : 0) + criadores.reduce((s2, c) => s2 + c.fas / 15, 0) + (resumo.subiu ? 4 : 0) - (resumo.caiu ? 5 : 0) + (res.some(x => x.campeaoMundial) ? 10 : 0)));
   const delta = res.reduce((s, x) => s + (x.titulo ? 6 : 0) + (x.subiu ? 5 : 0) - (x.caiu ? 7 : 0) + (x.internacional ? (x.campeaoMundial ? 15 : 4) : 0) + (x.topo ? 1 : -0.5), 0);
   o.reputacao = clamp(Math.round(o.reputacao + dono.rep + delta / Math.sqrt(res.length)));
+  // VIDA 40: o conteúdo traz fãs; a academy cresce mais com quem cuida dela; o desempenho cumpre o pedido na line principal.
+  if (o.diretoria40) {
+    const dir = o.diretoria40.diretores, linhas40: string[] = [];
+    o.fas = clamp(Math.round(o.fas + 2 * efOrg40(o, 'conteudo')));
+    const efAc = efOrg40(o, 'academy');
+    if (efAc) for (const L of o.linhas) for (const j of L.academy35?.elenco ?? []) j.forca = clamp(Math.round(j.forca + 1.5 * efAc), 30, Math.max(j.forca, j.potencial));
+    const d = dir.desempenho, m = o.diretoria40.mandato, L = o.linhas[0];
+    if (d && m && L) {
+      const anoM = anoDe(v.t);
+      const lista = mercadoOrg31(v, L.jogo).map(j => ({ ...j, alvo: j.funcao, idade: anoM - anoDe(j.tNasc) }));
+      const escolhidos = escolherNoMercado40(v, d, m, lista, o.caixa, mediaDosTitulares31(L, anoM), `${o.nome}:${L.jogo}`);
+      const trazidos: string[] = [];
+      for (const x of escolhidos) {
+        if (L.elenco.length >= maxElenco31(L.jogo, anoM) || o.caixa < x.preco) break;
+        o.caixa -= x.preco; L.comprados.push(x.id);
+        const { preco: _p, de, faixa: _f, alvo: _a, idade: _i, ...j } = x; void _p; void _f; void _a; void _i;
+        L.elenco.push(j);
+        trazidos.push(`${j.nick} (${nomeDaFuncao31(L.jogo, j.funcao)}, da ${de}, ${fmt(x.preco)})`);
+      }
+      linhas40.push(trazidos.length ? `${d.nome}, do desempenho: trouxe ${trazidos.join('; ')}.` : `${d.nome}, do desempenho: ninguém do perfil pedido dentro da verba (ou a line está completa).`);
+    }
+    for (const c of ['saude', 'academy', 'comercial', 'conteudo'] as const) { const x = dir[c]; if (x) linhas40.push(`${x.nome}, ${CARGOS_ORG40.find(y => y.id === c)!.nome.toLowerCase()} (${leituraDoDiretor40(v, x)}).`); }
+    o.diretoria40.relatorio = { ano, linhas: linhas40 };
+  }
   atualizarValor(o, ano + 1);
   abrirMesa(v, o, resumo.titulo || resumo.caiu || resumo.subiu ? 3 : 2);
 }

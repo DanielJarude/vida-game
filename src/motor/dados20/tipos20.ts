@@ -73,6 +73,8 @@ export interface Clube20 {
   preco: number;
   caixa: number; divida: number;
   torcida: number; reputacao: number;
+  /** VIDA 40: a diretoria (os diretores, o pedido do dono, o relatório do ano) — `v40/diretoria40`. Ausente: nenhuma contratada. */
+  diretoria40?: import('../v40/diretoria40').Diretoria40;
   /** Estádio, centro de treinamento e categorias de base (1 modesto … 5 de ponta). */
   estadio: number; ct: number; base: number;
   /** Quanto se investe por ano na base (fração da receita: 0 pouco, 1 normal, 2 forte). */

@@ -9,7 +9,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import type { Vida } from '../../../motor/tipos';
 import type { Acao } from '../../../motor/acoes';
 import {
-  bonusDoTecnico31, contextoOrg33, custoDeFundar31, custoDoBootcamp31, forcaDoTime31, jogosDisponiveis31, maxElenco31, mediaDosTitulares31, mercadoOrg31,
+  bonusDoTecnico31, candidatosDiretoriaOrg40, contextoOrg33, funcoesDoJogo, custoDeFundar31, custoDoBootcamp31, forcaDoTime31, jogosDisponiveis31, maxElenco31, mediaDosTitulares31, mercadoOrg31,
   NOME_DIVISAO31, NOME_ENTRADA33, nomeDaFuncao31, nomeDaLiga31, orgsAVenda31, perfilDoJogadorOrg31, perfisDoElenco31, previaDaEntrada33, quimica31,
   QUEM_DA_MESA31, tecnicosOrg31, titulares31, titularesDoJogo31, valorDaLinha33, valorDoJogador31,
   type Entrada33, type JogadorDoMercado31, type JogadorOrg31, type LinhaOrg33, type OqueOrg31, type OrgEsports31, type PerfilOrg31
@@ -28,6 +28,8 @@ import { Investimento33, PainelDono33 } from '../../v33/dono/PainelDono33';
 import './org31.css';
 import { coresDaOrg34 } from './coresOrgs34';
 import { NavTime34, type ItemNav34 } from '../../v34/esporte/NavTime34';
+import { Diretoria40 } from '../../v40/Diretoria40';
+import { CARGOS_ORG40 } from '../../../motor/v40/diretoria40';
 import { CasaDaOrg35 } from '../../v35/casa/CasaDaOrg35';
 import { Academy35, Comodos35, ComprarLinha35, Equipamento35, Eventos35, Negocios35, PeneiraAberta35, Reformular35, Sociedade36, Torneios35, Treino35 } from '../../v35/org/Org35';
 
@@ -215,7 +217,7 @@ function Num({ rotulo, valor, extra, ruim }: { rotulo: string; valor: string; ex
   return <div className="org31__num"><span>{rotulo}</span><strong className={ruim ? 'org31__ruim' : undefined}>{valor}</strong>{extra && <small>{extra}</small>}</div>;
 }
 
-type Aba = 'painel' | `linha:${JogoId}` | 'casa' | 'negocios' | 'organizacao';
+type Aba = 'painel' | `linha:${JogoId}` | 'casa' | 'negocios' | 'organizacao' | 'diretoria';
 
 function MinhaOrg({ vida, agir }: { vida: Vida; agir: Agir }) {
   const o = vida.orgEsports31!;
@@ -227,7 +229,7 @@ function MinhaOrg({ vida, agir }: { vida: Vida; agir: Agir }) {
   const ABAS: ItemNav34<Aba>[] = [
     { id: 'painel', rotulo: o.mesa.length ? `Painel · ${o.mesa.length} na mesa` : 'Painel', grupo: 'Visão geral' },
     ...o.linhas.map(l => ({ id: `linha:${l.jogo}` as Aba, rotulo: `${SIGLA_JOGO[l.jogo]} · ${l.divisao === 2 ? NOME_DIVISAO31[2] : nomeDaLiga31(l, ano)}`, grupo: o.linhas.length > 1 ? 'As lines' : 'A line' })),
-    { id: 'casa', rotulo: 'Gaming house', grupo: 'Negócio' }, { id: 'negocios', rotulo: 'Patrocínios, camisa e loja', grupo: 'Negócio' }, { id: 'organizacao', rotulo: 'Organização', grupo: 'Negócio' }
+    { id: 'casa', rotulo: 'Gaming house', grupo: 'Negócio' }, { id: 'negocios', rotulo: 'Patrocínios, camisa e loja', grupo: 'Negócio' }, { id: 'organizacao', rotulo: 'Organização', grupo: 'Negócio' }, { id: 'diretoria', rotulo: 'Diretoria', grupo: 'Negócio' }
   ];
   const linha = abaValida.startsWith('linha:') ? o.linhas.find(l => `linha:${l.jogo}` === abaValida) : undefined;
   return (
@@ -276,6 +278,11 @@ function MinhaOrg({ vida, agir }: { vida: Vida; agir: Agir }) {
       {abaValida === 'casa' && <Comodos35 vida={vida} agir={agir} />}
       {abaValida === 'negocios' && <PainelDono33 vida={vida} agir={agir} nome={o.nome} dono={o} ctx={contextoOrg33(vida)} acao={sub => A({ op: 'dono', sub })} anoInicio={anoDe(o.desde)} />}
       {abaValida === 'organizacao' && <Organizacao vida={vida} agir={agir} />}
+      {abaValida === 'diretoria' && o.linhas[0] && (
+        <Diretoria40 vida={vida} agir={agir} cargos={CARGOS_ORG40} diretoria={o.diretoria40} candidatos={cg => candidatosDiretoriaOrg40(vida, o, cg)} acao={sub => A({ op: 'diretoria', sub })} cargoDoPedido="desempenho"
+          alvos={funcoesDoJogo(o.linhas[0].jogo).map(f => ({ id: f, nome: nomeDaFuncao31(o.linhas[0].jogo, f) }))}
+          verbas={[0.1, 0.25, 0.5, 1].map(f => Math.max(50_000, Math.round(o.valor * f * 0.2 / 1e4) * 1e4))} caixa={o.caixa} />
+      )}
     </section>
   );
 }

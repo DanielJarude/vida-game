@@ -19,7 +19,7 @@ function dono(valor: number): { v: Vida; filho: string; empresa: string } {
   const { p } = comFilho(v, 30, { casa: false, genero: 'feminino' });
   v.financas.dividas = []; v.financas.conta = 2_000_000; v.financas.investimentos = []; v.financas.bens = [];
   abrirEmpresa(v, 'loja', false);
-  const e = v.financas.empresas!.at(-1)!;
+  const e = v.financas.empresas![v.financas.empresas!.length - 1];
   e.avaliacao = valor; e.estado = 'operando';
   return { v, filho: p.id, empresa: e.id };
 }
@@ -46,7 +46,7 @@ describe('VIDA 40 · empresas: sucessão, história, crescimento', () => {
     n = continuarComo(n, filho).vida;
     const herdada = n.financas.empresas?.find(e => e.id === empresa);
     expect(herdada).toBeTruthy();
-    expect(herdada!.historia!.at(-1)!.texto).toMatch(/Herdada/);
+    expect(herdada!.historia![herdada!.historia!.length - 1].texto).toMatch(/Herdada/);
   });
 
   it('sem sucessor, a parte é vendida no inventário; a empresa que vale mais que o quinhão passa em parte', () => {
