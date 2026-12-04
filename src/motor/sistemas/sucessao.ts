@@ -38,7 +38,7 @@ import { genesDe } from './identidade';
 import { nacionalidadesDaPessoa, paisDaPessoa, paisDaVida } from '../mundo/vida';
 import { converterEntrePaises } from '../mundo/moeda';
 import type {
-  Bem, Colecionavel, Condicao, EpisodioBem, MemoriaDoObjeto, DecisoesDeHeranca, Emprego, Entrada, Escolaridade, Genero, Geracao, Heranca, Imovel, Linhagem, Parentesco, Personalidade, Pessoa, Posses, Traco, Vida, Vinculo
+  Bem, Colecionavel, Condicao, Empresa, EpisodioBem, MemoriaDoObjeto, DecisoesDeHeranca, Emprego, Entrada, Escolaridade, Genero, Geracao, Heranca, Imovel, Linhagem, Parentesco, Personalidade, Pessoa, Posses, Traco, Vida, Vinculo
 } from '../tipos';
 import { clamp } from '../rng';
 import { idadePessoa, escrever, MARCOS_DA_INFANCIA, novoId, transacao } from '../nucleo';
@@ -77,7 +77,8 @@ export { paisDaVida };
 /* ============================================================ Inventário */
 
 /** REWORK 12.4: `peca` — a peça de coleção marcada como de família (passa em espécie; sem dono escolhido, vai a leilão). */
-export type TipoItem = 'dinheiro' | 'aplicacao' | 'imovel' | 'veiculo' | 'negocio' | 'peca';
+/** VIDA 40: `empresa` — a parte numa empresa (passa em espécie para quem foi escolhido; sem ninguém, é vendida). */
+export type TipoItem = 'dinheiro' | 'aplicacao' | 'imovel' | 'veiculo' | 'negocio' | 'peca' | 'empresa';
 
 export interface ItemDoInventario {
   /** `conta`, o id da aplicação, o id do bem, ou `negocio`. */
@@ -87,6 +88,8 @@ export interface ItemDoInventario {
   valor: number;
   /** A casa onde a família morava. */
   moradia?: boolean;
+  /** VIDA 40: a fração da parte na empresa que este item representa (quando o quinhão não cobre a parte inteira). */
+  fracao?: number;
 }
 
 /** O que existia no dia da morte, item a item (com valor de mercado). O negócio vale o caixa mais o que alguém pagaria pela parte de quem morreu. */
@@ -107,10 +110,12 @@ export function inventario(v: Vida): ItemDoInventario[] {
   if (colecao > 0) itens.push({ id: 'colecao', tipo: 'aplicacao', nome: 'a coleção (vendida no inventário)', valor: colecao });
   // REWORK 12.4: a peça de família entra inteira, pelo valor estimado — para passar em espécie, com a história dela.
   for (const c of f.colecao ?? []) if (c.deFamilia) itens.push({ id: `peca:${c.id}`, tipo: 'peca', nome: c.nome, valor: Math.max(0, Math.round(c.valor)) });
+  // VIDA 40: a parte em cada empresa é um bem — passa em espécie para o sucessor (escolhido em vida ou no testamento);
+  // sem ninguém, é vendida no inventário pelo que vale. Antes, era sempre vendida (a 85%): ninguém herdava a empresa.
   for (const e of f.empresas ?? []) {
     if (e.estado === 'encerrada') continue;
-    const valor = Math.round(Math.max(0, e.avaliacao ?? 0) * e.parte * 0.85);
-    if (valor > 0) itens.push({ id: `empresa:${e.id}`, tipo: 'aplicacao', nome: `a parte em ${e.nome} (vendida no inventário)`, valor });
+    const valor = Math.round(Math.max(0, e.avaliacao ?? 0) * e.parte);
+    if (valor > 0) itens.push({ id: `empresa:${e.id}`, tipo: 'empresa', nome: `${Math.round(e.parte * 100) === 100 ? '' : `${Math.round(e.parte * 100)}% de `}${e.nome}`, valor });
   }
   return itens;
 }
@@ -307,11 +312,23 @@ export function partilhar(v: Vida, d: DecisoesDeHeranca = {}): Partilha {
       usado.set(quem.pessoaId, (usado.get(quem.pessoaId) ?? 0) + item.valor);
     }
   }
+  // VIDA 40: a empresa com sucessor escolhido em vida vai para ele (se ele recebe parte da herança e o testamento não
+  // disse outra coisa).
+  for (const e of v.financas.empresas ?? []) {
+    const id = `empresa:${e.id}`;
+    if (e.sucessor40 && !atribuicoes[id] && quinhoes.has(e.sucessor40) && inv.some(x => x.id === id)) atribuicoes[id] = e.sucessor40;
+  }
   for (const [bemId, pessoaId] of Object.entries(atribuicoes)) {
     const item = inv.find(x => x.id === bemId);
     if (!item || item.tipo === 'dinheiro' || item.tipo === 'aplicacao') continue;
     const x = quinhoes.get(pessoaId);
     if (!x) { erros.push(`${v.pessoas[pessoaId]?.nome ?? 'Alguém'} não recebe parte da herança — não pode ficar com ${item.nome}.`); continue; }
+    if (item.tipo === 'empresa') {
+      // A empresa que vale mais que o quinhão passa em parte: o sucessor fica com o que o quinhão cobre; o resto é vendido.
+      const livre = x.valor - x.bens.reduce((t, b) => t + b.valor, 0);
+      if (livre <= 0) continue;
+      if (item.valor > livre) { x.bens.push({ ...item, valor: livre, fracao: livre / item.valor }); continue; }
+    }
     x.bens.push(item);
   }
   for (const x of lista) {
@@ -320,9 +337,10 @@ export function partilhar(v: Vida, d: DecisoesDeHeranca = {}): Partilha {
     x.dinheiro = x.valor - emBens;
   }
   const atribuidos = new Set(lista.flatMap(x => x.bens.map(b => b.id)));
-  const vendidos = inv.filter(x => (x.tipo === 'imovel' || x.tipo === 'veiculo' || x.tipo === 'negocio' || x.tipo === 'peca') && !atribuidos.has(x.id));
+  const vendidos = inv.filter(x => (x.tipo === 'imovel' || x.tipo === 'veiculo' || x.tipo === 'negocio' || x.tipo === 'peca' || x.tipo === 'empresa') && !atribuidos.has(x.id));
   // As dívidas são pagas antes de tudo: se o dinheiro do que não foi atribuído não basta, os bens atribuídos não podem sair inteiros.
-  const caixaLivre = inv.filter(x => !atribuidos.has(x.id)).reduce((s, x) => s + x.valor, 0);
+  const caixaLivre = inv.filter(x => !atribuidos.has(x.id)).reduce((s, x) => s + x.valor, 0)
+    + lista.flatMap(q => q.bens).filter(b => b.fracao !== undefined).reduce((t, b) => t + b.valor / b.fracao! - b.valor, 0);
   const precisaDeCaixa = dividasPagas + custos + (doacao?.valor ?? 0) + vacante + lista.reduce((s, x) => s + Math.max(0, x.dinheiro), 0);
   if (precisaDeCaixa > caixaLivre + 1) erros.push('As dívidas e os custos pedem a venda de algum bem que foi deixado para alguém.');
 
@@ -508,6 +526,10 @@ function entregarAosNpcs(v: Vida, p: Partilha, nomeMorto: string, exceto?: strin
       if (b.tipo === 'negocio') {
         const n = v.caminhos.negocio;
         if (n) pos.negocio = { ...structuredClone(n), passivo: true };
+      } else if (b.tipo === 'empresa') {
+        // VIDA 40: a empresa segue com quem a recebeu (se essa pessoa um dia continuar a história, a empresa está lá).
+        const e = (v.financas.empresas ?? []).find(y => `empresa:${y.id}` === b.id);
+        if (e) (pos.empresas40 ??= []).push(empresaHerdada40(e, b, nomeMorto, v.t));
       } else if (b.tipo === 'peca') {
         // REWORK 12.4: a peça de família segue com quem a recebeu (e com a história dela) — se essa pessoa um dia
         // continuar a história, a peça está lá.
@@ -520,6 +542,18 @@ function entregarAosNpcs(v: Vida, p: Partilha, nomeMorto: string, exceto?: strin
     }
     pos.historia.push({ t: v.t, texto: `Herança de ${nomeMorto}${x.meacao > 0 ? ' (com a meação)' : ''}`, valor: x.valor * k });
   }
+}
+
+/** VIDA 40: a empresa (ou a parte dela) como fica nas mãos de quem herdou: a mesma empresa, com a história. */
+export function empresaHerdada40(e: Empresa, item: ItemDoInventario, nomeMorto: string, t: number): Empresa {
+  const c = structuredClone(e);
+  const f = item.fracao ?? 1;
+  c.parte = Math.round(e.parte * f * 1000) / 1000;
+  c.investido = Math.round(e.investido * f);
+  if (f < 1) { c.papel = c.papel === 'investidor' ? 'investidor' : 'socio'; c.socio ??= 'os outros herdeiros'; }
+  delete c.sucessor40;
+  (c.historia ??= []).push({ t, texto: `Herdada de ${nomeMorto}${f < 1 ? ` (${Math.round(c.parte * 100)}% da empresa)` : ''}.` });
+  return c;
 }
 
 /* ================================================== Encerrar */
@@ -809,6 +843,11 @@ export function continuarComo(vida: Vida, herdeiroId: string): { vida: Vida; err
     } else {
       v.financas.conta = ja + herdou;
     }
+    // VIDA 40: as empresas que vieram para ela (desta herança e de antes) continuam na vida dela.
+    const empresasDela = [...(h.posses?.empresas40 ?? []).map(e => structuredClone(e)),
+      ...(quinhaoDela?.bens ?? []).filter(b => b.tipo === 'empresa').map(b => (vida.financas.empresas ?? []).find(e => `empresa:${e.id}` === b.id) ? empresaHerdada40((vida.financas.empresas ?? []).find(e => `empresa:${e.id}` === b.id)!, b, nomeMorto, tMorte) : undefined).filter((e): e is Empresa => !!e)];
+    for (const e of empresasDela) if (e.gestao.quem === 'propria' && i < 18) e.gestao = { quem: 'contratada', tInicio: novoT, nome: 'a gestão contratada pela família', competencia: 55, salario: 0 };
+    if (empresasDela.length) v.financas.empresas = empresasDela;
     if (h.posses?.negocio) v.caminhos = { ...caminhosVazios(), negocio: h.posses.negocio };
     else v.caminhos = caminhosVazios();
     const negocioHerdado = quinhaoDela?.bens.some(b => b.tipo === 'negocio') && vida.caminhos.negocio;

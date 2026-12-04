@@ -36,7 +36,7 @@ export function PartilhaDoLegado({ vida, c }: { vida: Vida; c: ControleVida }) {
   const mudar = (novo: DecisoesDeHeranca) => c.decidirHeranca(novo);
   const fracaoDe = (id: string) => d.disponivel?.find(x => x.pessoaId === id)?.fracao ?? 0;
   const setFracao = (id: string, f: number) => mudar({ ...d, disponivel: [...(d.disponivel ?? []).filter(x => x.pessoaId !== id), ...(f > 0 ? [{ pessoaId: id, fracao: f }] : [])] });
-  const bensDecidiveis = p.inventario.filter(x => x.tipo === 'imovel' || x.tipo === 'veiculo' || x.tipo === 'negocio');
+  const bensDecidiveis = p.inventario.filter(x => x.tipo === 'imovel' || x.tipo === 'veiculo' || x.tipo === 'negocio' || x.tipo === 'empresa');
   const atribuido = (id: string) => p.quinhoes.find(q => q.bens.some(b => b.id === id))?.pessoaId ?? '';
 
   if (p.bruto <= 0 && p.dividas <= 0) return <p className="legado__nota">Não deixou bens a partilhar.</p>;

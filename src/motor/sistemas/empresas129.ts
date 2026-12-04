@@ -309,6 +309,8 @@ function anoDaGrande(v: Vida, e: Empresa): boolean {
   const sorte = Math.max(0.4, 1 + r.normal() * s.volatilidade * ef.volatilidade * 0.5) * (v.mundo14?.efeitos?.ramos?.[s.id] ?? 1); // VIDA 14: o mundo no ramo
   let receita = 0;
   let variavel = 0;
+  // VIDA 40: linhas demais competem entre si pelo mesmo cliente e pela mesma atenção (a partir da quinta, 3% cada, até 15%).
+  const carteira40 = at.length <= 4 ? 1 : Math.max(0.85, 1 - (at.length - 4) * 0.03);
   for (const p of at) {
     const it = itemDoProjeto13(s, p);
     if (!it) continue;
@@ -318,9 +320,16 @@ function anoDaGrande(v: Vida, e: Empresa): boolean {
     // Uma versão nova recomeça o relógio do envelhecimento longo (o de dez anos).
     const anosDec = p.linha?.tRenov !== undefined ? (v.t - p.linha.tRenov) / 12 : anos;
     // O primeiro ano vende parte; depois, maduro; com os anos (e sem P&D), envelhece.
-    const maturidade = (it.vida ? 1 : anos < 1 ? 0.6 : anos < 2 ? 0.85 : 1 - Math.max(0, anosDec - 10) * 0.02 * (ef.velocidade >= 1.2 ? 0.4 : 1)) * fl.envelhece;
+    // VIDA 40: a concorrência copia — o produto sem ciclo próprio no catálogo (o que tem já envelhece em `fatorDaLinha13`)
+    // perde 1,5% ao ano depois do oitavo sem versão nova (antes: só depois do décimo, 2%).
+    const semCiclo40 = !produtoDoProjeto13(s, p)?.ciclo;
+    const maturidade = (it.vida ? 1 : anos < 1 ? 0.6 : anos < 2 ? 0.85 : 1 - Math.max(0, anosDec - (semCiclo40 ? 8 : 10)) * (semCiclo40 ? 0.015 : 0.02) * (ef.velocidade >= 1.2 ? 0.4 : 1)) * fl.envelhece;
     const aceitacao = 0.3 + clamp((p.aceitacao ?? 55) + fl.aceitacao, 3, 99) / 85;
-    const linha = it.receita * (p.escala ?? 1) * aceitacao * Math.max(0.3, maturidade) * ef.demanda * fl.demanda * ef.preco * fl.preco * ciclo * rep * sorte * fatorCap * k;
+    const bruto = it.receita * (p.escala ?? 1) * aceitacao * Math.max(0.3, maturidade) * ef.demanda * fl.demanda * ef.preco * fl.preco * ciclo * rep * sorte * fatorCap * k * carteira40;
+    // VIDA 40: o mercado do produto tem tamanho — a linha se aproxima de uns 30% dele e para (os rivais ficam com o resto).
+    const prodM = produtoDoProjeto13(s, p);
+    const teto40 = prodM ? prodM.mercado * k * 0.3 : 0;
+    const linha = teto40 > 0 ? teto40 * (1 - Math.exp(-bruto / teto40)) : bruto;
     p.receitaAno = r1000(linha);
     receita += linha;
     const prod = produtoDoProjeto13(s, p);
@@ -696,7 +705,18 @@ export function custoEmpresa129(v: Vida, e: Empresa, oque: OqueEmpresa129, alvo 
       return r1000(it.capex * fr * k);
     }
     case 'capacidade': return s ? r1000(s.custoCapacidade * k) : 0;
-    case 'concorrente': return r1000(Math.max(e.avaliacao ?? 0, s ? baseDoSetor(s) * k : 0) * 0.3);
+    case 'concorrente': {
+      // VIDA 40: a concorrente custa o que ela traz — a linha copiada (60% do volume da sua melhor) pesa no valor da sua
+      // empresa na proporção da receita, mais 20% de prêmio, e a capacidade dela pela metade do custo de construir. Antes,
+      // 30% do valor da SUA empresa, qualquer que fosse o tamanho do que entrava: comprar todo ano multiplicava a empresa.
+      const at = ativos(e);
+      const total = at.reduce((t, p) => t + (p.receitaAno ?? 0), 0);
+      const melhor = at.reduce((m, p) => Math.max(m, p.receitaAno ?? 0), 0);
+      const pesoDaLinha = total > 0 ? (melhor * 0.6) / total : 0;
+      const ganho = Math.max(1, Math.round((e.corp?.capacidade ?? 1) * 0.3));
+      const justo = Math.max(0, e.avaliacao ?? 0) * pesoDaLinha * 1.2 + (s ? ganho * s.custoCapacidade * k * 0.5 : 0);
+      return r1000(Math.max(Math.max(e.avaliacao ?? 0, s ? baseDoSetor(s) * k : 0) * 0.3, justo));
+    }
     case 'captar': return r1000(creditoLivre(v, e) * 0.5);
     case 'amortizar': return r1000(Math.min(e.corp?.divida ?? 0, Math.max(0, e.caixa)));
     case 'aportar': return Number(alvo) || 0;

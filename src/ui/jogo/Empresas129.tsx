@@ -17,6 +17,7 @@ import {
   ofertasDeAquisicao, painelDaEmpresa, planoDeFundacao, precoDaFatia129, projetosPossiveis, setoresAoAlcance
 } from '../../motor/sistemas/empresas129';
 import { IndicadoresEmpresa14 } from '../v14/empresas/IndicadoresEmpresa14';
+import { HistoriaDaEmpresa40 } from '../v40/HistoriaDaEmpresa40';
 import { NOME_POSICAO_13, POSICOES_13, produtosDoSetor13 } from '../../motor/sistemas/empresas13';
 import { indicadores, NOME_ESCALA } from '../../motor/sistemas/fortuna129';
 import { DESCRICAO_PERFIL, NOME_CARGO, NOME_PERFIL, setorGrande } from '../../motor/dados/empresas129';
@@ -91,6 +92,8 @@ export function PainelDaEmpresa129({ vida, agir, e }: { vida: Vida; agir: Agir; 
       )}
       {manda && <Decidir vida={vida} agir={agir} e={e} grande={p.grande} delegado={p.delegado} a={a} />}
       <Diretoria vida={vida} agir={agir} e={e} manda={manda} diretoria={p.diretoria} a={a} />
+      {/* VIDA 40: a linha do tempo (abertura ou compra, aportes, sócios, marcos, crises, venda) e o sucessor. */}
+      <HistoriaDaEmpresa40 vida={vida} agir={agir} e={e} />
     </div>
   );
 }

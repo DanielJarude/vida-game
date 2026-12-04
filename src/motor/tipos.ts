@@ -152,6 +152,8 @@ export interface Posses {
   colecao?: Colecionavel[];
   objetos?: CoisaTida[];
   estilo?: ItemDeEstilo[];
+  /** VIDA 40: as empresas (ou partes) que esta pessoa herdou: se ela continuar a história, seguem na vida dela. */
+  empresas40?: Empresa[];
 }
 
 /**
@@ -1748,6 +1750,11 @@ export interface Empresa {
   projetos?: ProjetoDaEmpresa[];
   /** VIDA 12.9: os últimos anos com as causas (o painel). */
   anos?: AnoDetalhadoDaEmpresa[];
+  /** VIDA 40: quem fica com a empresa na herança (escolhido em vida; o testamento pode mudar). Ausente: é vendida. */
+  sucessor40?: string;
+  /** VIDA 40: o maior marco de valor já registrado no histórico, e o faturamento recorde. */
+  marco40?: number;
+  recorde40?: number;
 }
 
 /* ------------------------------------------------- REWORK 12.2 · negócios vivos */
