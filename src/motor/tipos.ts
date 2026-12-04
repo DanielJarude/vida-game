@@ -4183,6 +4183,8 @@ export interface Vida {
   /** VIDA 26.2: o estilo de luta escolhido (Muay Thai, boxe, jiu-jitsu...) e a técnica guardada de cada estilo já treinado
    *  (`v26/lutas/luta26`). Ausente: a arte marcial sem estilo definido (como antes). */
   lutas26?: { estilo?: import('./v26/esporte/estilos26').EstiloLuta26; tecnicas?: Partial<Record<import('./v26/esporte/estilos26').EstiloLuta26, number>>; desde?: number; trocas?: number };
+  /** VIDA 40 · a torcida organizada (o clube, o grupo, o cargo, a gestão — `sistemas/torcida40`). Ausente: nunca entrou. */
+  torcida40?: import('./sistemas/torcida40').Torcida40;
   /** VIDA 20 · o clube esportivo de que é dono (`v20/clubes`). Ausente: nenhum. */
   clube20?: import('./dados20/tipos20').Clube20;
   /** VIDA 32 · os times de quadra (basquete, vôlei, futsal) fundados por você (`v32/equipes`). Ausente: nenhum. */

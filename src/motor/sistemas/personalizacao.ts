@@ -28,6 +28,7 @@ import { coisa } from '../dados/coisas';
 import { dispExtra38, fazerExtra38 } from './extras38';
 import type { OpCotidiano38 } from './cotidiano38';
 import type { OpVicio38 } from './vicios38';
+import type { OpTorcida40 } from './torcida40';
 import { variantesDaCoisa } from '../dados/pertences';
 import { itemEstilo, estiloDominante, nomeDoEstilo } from '../dados/estilo';
 import { COFRE_ANUAL, COISAS_GRANDES, COMODOS, comodo as modeloComodo, DEPOSITO, plantaDe, VAGA_MENSAL, type TipoComodo } from '../dados/lar';
@@ -83,6 +84,7 @@ export type OpPersonalizar =
   | { o: 'ajudar_dinheiro'; valor: 'pequena' | 'grande' } | { o: 'voluntariar' } // VIDA 38 · bloco 3
   | OpCotidiano38 // VIDA 38 · bloco 3: passeios, cartas, torcida, bico
   | OpVicio38 // VIDA 38 · bloco 3: dependências (álcool, cigarro)
+  | OpTorcida40 // VIDA 40: a torcida organizada de verdade
   /** VIDA 12.8: o lado de fora, visto antes na prévia (fachada, jardim, caminho, luz, portão) — uma conta só. */
   | { o: 'reforma_externa'; mudancas: Partial<Record<AspectoExterno, string>> };
 
@@ -344,7 +346,7 @@ export function disponibilidadePersonalizar(v: Vida, op: OpPersonalizar): Veredi
     case 'usar_comodo': return disponibilidadeUsarComodo(v, op.comodo, op.uso, op.pessoaId);
     case 'ajudar_dinheiro': case 'voluntariar': return dispExtra38(v, op);
     case 'passear': case 'carta': case 'presente': case 'torcida': case 'bico': return dispExtra38(v, op);
-    case 'vicio': return dispExtra38(v, op);
+    case 'vicio': case 'torcida40': return dispExtra38(v, op);
     case 'reforma_externa': return disponibilidadeReformaExterna(v, op.mudancas);
   }
 }
@@ -599,7 +601,7 @@ export function personalizar(v: Vida, op: OpPersonalizar): string {
     case 'usar_comodo': return usarComodo(v, op.comodo, op.uso, op.pessoaId);
     case 'ajudar_dinheiro': case 'voluntariar': return fazerExtra38(v, op);
     case 'passear': case 'carta': case 'presente': case 'torcida': case 'bico': return fazerExtra38(v, op);
-    case 'vicio': return fazerExtra38(v, op);
+    case 'vicio': case 'torcida40': return fazerExtra38(v, op);
     case 'reforma_externa': return fazerReformaExterna(v, op.mudancas);
   }
 }

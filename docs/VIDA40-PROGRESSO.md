@@ -7,7 +7,7 @@ Diretrizes: docs/VIDA_Manual_Mestre_de_Diretrizes.docx
 |---|------|--------|
 | 1 | Bebida/cigarro por idade; apelido ofensivo | implementado e testado (vida40Vicios 5/5, vida38Vicios 4/4) |
 | 2 | Cartões amarelo/vermelho | implementado e testado (vida40Cartoes 4/4; 10 arquivos de esporte passam; rework11Esportes tem 7 falhas que já existem na base 6ffe668 — "Município desconhecido: es:barcelona") |
-| 3 | Torcida organizada | — |
+| 3 | Torcida organizada | implementado e testado (vida40Torcida 6/6; vida38Cotidiano ok). Nomes reais com fonte em dados40/torcidas40.ts; anos incertos só a partir de 2000. Falta: QA visual |
 | 4 | Cabelo/barba | — |
 | 5 | Empresas | — |
 | 6 | Diretoria (clube + e-sports) | — |
