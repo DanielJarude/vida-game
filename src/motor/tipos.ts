@@ -2382,7 +2382,7 @@ export interface CarreiraEsportiva {
   /** As últimas temporadas, em poucos números (as mais antigas saem). */
   temporadas?: Temporada[];
   /** REWORK 5: os números da carreira INTEIRA (as temporadas guardam só as 30 últimas) e as transferências com taxa. */
-  totais?: { temporadas: number; partidas: number; gols: number; assistencias: number; minutos: number };
+  totais?: { temporadas: number; partidas: number; gols: number; assistencias: number; minutos: number; /** VIDA 40 */ amarelos?: number; vermelhos?: number };
   /** A taxa é na moeda (no poder de compra) do país do clube comprador — `pais` (REWORK 11 · ESP-11.5; ausente: saves antigos). */
   transferencias?: { t: number; de: string; para: string; taxa: number; pais?: string }[];
   /** O salário do contrato atual (fonte única: `esporte.salarioDoContrato`). */
@@ -2757,6 +2757,10 @@ export interface Temporada {
   capitao?: boolean;
   /** A nota da temporada, 0..10 (o que o clube e o mercado leram). */
   nota: number;
+  /** VIDA 40 (futebol e futsal): cartões e os jogos que eles tiraram por suspensão (`sistemas/cartoes40`). Ausente: nenhum, ou temporada antiga. */
+  amarelos?: number;
+  vermelhos?: number;
+  suspensao?: number;
   /** Onde o time terminou (1 = campeão). */
   colocacao: number;
   /** HOTFIX 11.5.1 (futebol, divisões nacionais): a linha do clube na tabela — J, V, E, D, GP, GC. */

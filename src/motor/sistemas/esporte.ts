@@ -55,6 +55,7 @@ import { recursosDaFamilia } from './origem';
 import { mudarAgora } from './processos';
 import { registrarTemporada, registrarConquista } from './palmares';
 import { clubesNaDivisao, colocacaoNaTabela, divisaoDoClube } from './ligas';
+import { aplicarCartoes40 } from './cartoes40';
 import { copaContinental, copaNacional, copasDeQuadra, estadualDoAno, idDaLiga, mundialDeClubes, nomeDaCompeticao, ufDoClube } from './competicoes';
 import { desvio, efeitoNaNota, envelhecerAtributos, fotografarAtributos, nivelNaPosicao, perfilDeAtributos, type AtributoId } from './atributosEsportivos';
 import { ESTILOS26 } from '../v26/esporte/estilos26';
@@ -734,6 +735,8 @@ export function fecharTemporada(v: Vida, r: Rng, e: CarreiraEsportiva): Temporad
   if (e.modalidade === 'lutas') jogarLutas(v, r, t, nota);
   GANCHOS_DE_MODALIDADE[e.modalidade]?.temporada?.(v, r, e, t, nota, ajuste, disp);
   if (futebol) t.minutos = Math.round(titular * (78 + r.next() * 10) + (partidas - titular) * (18 + r.next() * 10));
+  // VIDA 40: os cartões do ano e os jogos de suspensão (sorteio próprio — não mexe no acaso da temporada).
+  for (const texto of aplicarCartoes40(v, e, t)) escrever(v, { texto, relevancia: 'biografia', tema: 'trabalho', tom: 'ruim' });
   // REWORK 11 · ESP-11.6: os lances que os momentos do ano somaram entram AQUI (antes do palmarés, dos prêmios, da
   // biografia e dos totais) — e a final nacional vencida numa prova individual faz da temporada um título.
   aplicarLances(e, t, individual);
@@ -962,6 +965,8 @@ export function linhaDaTemporada(_v: Vida, t: Temporada, modalidade?: Dominio): 
     if (t.assistencias || t.posicao === 'meia' || t.posicao === 'ponta') partes.push(`${t.assistencias} ${t.assistencias === 1 ? 'assistência' : 'assistências'}`);
     if (desarmesDe(t) !== undefined) partes.push(`${desarmesDe(t)} desarmes`);
   }
+  // VIDA 40: os cartões e a suspensão que eles deram.
+  if (t.amarelos || t.vermelhos) partes.push([t.amarelos ? `${t.amarelos} ${t.amarelos === 1 ? 'amarelo' : 'amarelos'}` : '', t.vermelhos ? `${t.vermelhos} ${t.vermelhos === 1 ? 'vermelho' : 'vermelhos'}` : ''].filter(Boolean).join(' e ') + (t.suspensao ? ` (${t.suspensao} ${t.suspensao === 1 ? 'jogo' : 'jogos'} de suspensão)` : ''));
   if (t.mesesFora >= 2) partes.push(`${t.mesesFora} meses fora por lesão`);
   // REWORK 11 · ESP-11.3: as copas do ano, até onde se foi.
   for (const c of t.copas ?? []) partes.push(`${nomeDaCompeticao(c.id)}: ${c.fase}`);
