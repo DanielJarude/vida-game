@@ -133,7 +133,7 @@ function Editais({ vida, agir, irParte }: { vida: Vida; agir: (a: Acao) => boole
       {foraF.length > 0 && (
         <section className="conc404-fora" aria-labelledby="conc404-fora">
           <h3 id="conc404-fora" className="conc404-sub">Abertos, mas ainda não cabem no seu perfil ({foraF.length})</h3>
-          <ul className="conc404-fora__lista">{foraF.map(({ oc, d }) => <li key={oc.id}><strong>{cap(nomeOcupacao(vida, oc))}</strong> <span className="nota">{orgao(vida, oc)} · {d.motivo}</span></li>)}</ul>
+          <ul className="conc404-fora__lista">{foraF.map(({ oc, d }) => <li key={oc.id}><span className="conc404-fora__orgao">{orgao(vida, oc)}</span><strong>{cap(nomeOcupacao(vida, oc))}</strong><span className="conc404-fora__falta">{d.motivo}</span></li>)}</ul>
         </section>
       )}
     </>

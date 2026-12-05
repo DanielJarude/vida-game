@@ -4,7 +4,7 @@ import '../../motor/sistemas/extrasCarregar38';
 import '../../motor/sistemas/extrasCarregar40';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { useState } from 'react';
+import { useState, type ReactElement } from 'react';
 import { criarRng } from '../../motor/rng';
 import { adulto } from '../../motor/__tests__/cenarios';
 import { executar, type Acao } from '../../motor/acoes';
@@ -18,7 +18,7 @@ import { CentralDeConcursos404 } from '../v40/Concursos404';
 beforeEach(() => { localStorage.clear(); window.scrollTo = () => {}; const r = criarRng(404); vi.spyOn(Math, 'random').mockImplementation(() => r.next()); });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
-function Palco({ inicial, Tela }: { inicial: Vida; Tela: (p: { vida: Vida; agir: (a: Acao) => boolean }) => JSX.Element | null }) {
+function Palco({ inicial, Tela }: { inicial: Vida; Tela: (p: { vida: Vida; agir: (a: Acao) => boolean }) => ReactElement | null }) {
   const [v, setV] = useState(inicial);
   return <main><Tela vida={v} agir={a => { setV(executar(v, a).vida); return true; }} /></main>;
 }

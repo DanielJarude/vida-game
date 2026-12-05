@@ -26,6 +26,26 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '40.4',
+    data: '2026-12-05',
+    titulo: 'O crime refeito, a torcida por cargo e os concursos de verdade',
+    novidades: [
+      'Central do Crime: uma navegação só, em quatro grupos (você no crime, gente e poder, o negócio, perigo e lei), com o dossiê no topo — calor, cabeça, exposição e nome no meio — e o que pede atenção.',
+      'Cada trabalho diz onde é, quem encomenda, quanto paga e o risco. Nada de "serviço pequeno": 240 trabalhos com nome, quatro por degrau em cada carreira, e só os que existiam na época (o golpe por aplicativo não aparece em 1980).',
+      'Nova carreira: Ladrão (furtos), sem violência, do ladrão de oportunidade ao ladrão de casa grande.',
+      'Trabalho grande se planeja em etapas: informação, equipe, plano, o dia (madrugada, feriado ou horário comercial) e a partilha.',
+      'A equipe tem gente com nome, ofício, competência e lealdade: recrute, agrade, visite quem foi preso, afaste quem não serve. Quem não é fiel pode falar — ou sumir com a sua parte.',
+      'Torcida organizada com ações próprias de cada cargo: rifa e teste da bateria para o integrante; ensaio e música para o ritmista; caravana própria e ingressos para o organizador; mosaico, reunião com a PM e apaziguar brigas para o diretor; diretoria do clube, ministério público e chapa para o vice; aniversário, cadastro dos sócios, loja e alianças para o presidente.',
+      'Central de Concursos com quatro partes: Editais, Preparação, Inscrições e Resultados. Cada edital mostra o órgão, as vagas, os inscritos por vaga, o salário, as matérias da prova e o seu preparo.'
+    ],
+    melhorias: [
+      'Loja de armas com busca por nome ou calibre, filtros por tipo e uso, "só o que posso comprar", ordem por preço, nome ou época — e a loja lembra onde você parou.',
+      'Concursos filtrados por área e esfera; os editais que ainda não cabem no seu perfil aparecem à parte, com o que falta.',
+      'As frentes antigas do submundo viram carreiras com nome, num botão só.'
+    ],
+    correcoes: []
+  },
+  {
     versao: '40.3',
     data: '2026-12-05',
     titulo: 'As organizadas de cada clube, a farda viva e armas de verdade',

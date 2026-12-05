@@ -20,7 +20,7 @@
 .cc404-capa__medidores > div { display: grid; gap: 3px; }
 .cc404-capa__medidores dt { font-size: var(--type-meta); letter-spacing: var(--tracking-meta); text-transform: uppercase; opacity: 0.75; }
 .cc404-capa__medidores dd { margin: 0; display: grid; gap: 2px; font-size: var(--type-caption); }
-.cc404-capa__atencao .link { color: inherit; text-decoration: underline; }
+.cc404-capa ul.cc404-capa__atencao button.link, .cc404-capa ul.cc404-capa__atencao button.link:hover { color: var(--dossie-tinta) !important; background: transparent !important; border: 0; padding: 2px 0; text-decoration: underline; text-underline-offset: 3px; font-weight: 600; min-height: 0; box-shadow: none; }
 
 .cc404-sub { font-size: var(--type-subheading); margin: 4px 0 6px; }
 .cc404-bloco { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--fio); }
@@ -161,8 +161,11 @@
 .conc404-regua__passo { height: 8px; border-radius: 3px; background: color-mix(in oklab, var(--tinta) 14%, transparent); }
 .conc404-regua__passo--cheio { background: var(--acao); }
 .conc404-fora { border-top: 1px solid var(--fio); padding-top: 8px; }
-.conc404-fora__lista, .conc404-lista { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
-.conc404-fora__lista li { display: grid; gap: 1px; }
+.conc404-lista { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.conc404-fora__lista { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--space-2); }
+.conc404-fora__lista li { display: grid; gap: 2px; padding: 10px 12px; border: 1px dashed var(--fio); border-radius: var(--raio, 10px); background: color-mix(in oklab, var(--superficie) 70%, transparent); opacity: .92; }
+.conc404-fora__orgao { font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--tinta-suave, var(--tinta)); }
+.conc404-fora__falta { font-size: .85rem; color: var(--tinta-suave, var(--tinta)); }
 .conc404-mapa { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px; margin: 8px 0; }
 .conc404-area { border: 1px solid var(--fio); border-radius: 10px; padding: 10px; }
 .conc404-area__titulo { margin: 0 0 6px; font-size: var(--type-body); }
@@ -174,3 +177,8 @@
 .conc404-inscricao { border: 1px solid var(--fio); border-radius: 10px; padding: 10px; display: grid; gap: 2px; }
 .conc404-reprovado strong { font-weight: var(--weight-semibold); }
 @media (max-width: 520px) { .conc404-edital__dados { grid-template-columns: repeat(2, 1fr); } }
+
+/* Equipe do plano: nome em cima, ofício e qualidades embaixo — igual em toda largura. */
+.cc404-escolha-equipe { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.cc404-escolha-equipe .cc404-opcao { display: grid; grid-template-columns: auto 1fr; column-gap: var(--space-2); align-items: center; }
+.cc404-escolha-equipe .cc404-opcao .nota { grid-column: 2; }
