@@ -38,7 +38,7 @@ async function foto(p, sel, arq, nome, w) {
 for (const w of [1440, 390]) {
   for (const nome of ['pm', 'lisboa', 'exercito']) {
     const p = await abrir(nome, w);
-    await ir(p, /^Trabalho$|^Carreira$/);
+    await ir(p, /^Caminhos$/); await clicar(p, 'button', /^Trabalho\s/);
     const s = await foto(p, '.farda403', `farda-${nome}`, nome, w);
     if (s && nome === 'pm') {
       const bt = s.locator('.farda403__missao button:not([disabled])').first();
@@ -64,7 +64,7 @@ for (const w of [1440, 390]) {
   const tor = p.locator('.torcida40').first();
   if (await tor.count()) {
     const sel = tor.locator('select').first();
-    if (await sel.count()) { await sel.selectOption({ label: 'Palmeiras' }).catch(() => log.push('sem Palmeiras no select')); await p.waitForTimeout(300); }
+    if (await sel.count()) { const v = await sel.locator('option', { hasText: /^Palmeiras/ }).first().getAttribute('value').catch(() => null); if (v !== null) await sel.selectOption(v); else log.push('sem Palmeiras no select'); await p.waitForTimeout(300); }
     await foto(p, '.torcida40', 'torcida', 'torcida', w);
   } else log.push(`[torcida ${w}] .torcida40 não achada`);
   await p.context().close();

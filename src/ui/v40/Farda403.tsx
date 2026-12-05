@@ -107,7 +107,7 @@ export function Farda403({ vida, agir }: Props) {
       )}
       {f && f.medalhas.length > 0 && <p className="nota farda403__medalhas">Medalhas: {f.medalhas.map(x => `${x.nome} (${x.ano})`).join(' · ')}.</p>}
       {f && f.envios.length > 0 && <p className="nota">Envios: {f.envios.map(x => `${x.nome} (${x.ano})`).join(' · ')}.</p>}
-      {m?.quadro === 'temporario' && <EscolhaDaForca vida={vida} agir={agir} />}
+      {m?.quadro === 'temporario' && forcas && <EscolhaDaForca vida={vida} agir={agir} />}
     </section>
   );
 }
