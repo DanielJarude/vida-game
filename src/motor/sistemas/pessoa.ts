@@ -68,7 +68,7 @@ export const NOME_CARGA: Record<string, string> = {
   lutas: 'a luta', basquete: 'o basquete', tenis: 'o tênis', danca: 'a dança', bico: 'os bicos', time_escola: 'o time da escola', atletica: 'a atlética', farda: 'o treino da farda', obra: 'o trabalho pesado', profissional: 'o treino de atleta'
 };
 const TRABALHO_PESADO = new Set(['construcao', 'agro', 'campo', 'pesca', 'limpeza', 'logistica', 'reciclagem', 'marcenaria']);
-const FARDA = new Set(['pm', 'pm_oficial', 'bombeiro', 'exercito_oficial', 'exercito_sargento', 'exercito', 'marinha', 'aeronautica', 'militar', 'policia_civil']);
+const FARDA = new Set(['pm', 'pm_oficial', 'policia', 'bombeiro', 'exercito_oficial', 'exercito_sargento', 'exercito', 'marinha', 'aeronautica', 'militar', 'policia_civil']);
 
 export interface Estimulo { total: number; fontes: { id: string; texto: string; carga: number }[] }
 

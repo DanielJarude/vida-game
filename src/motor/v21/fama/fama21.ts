@@ -35,7 +35,7 @@ const PUBLICO21: Record<string, number> = {
   medicina: 1, enfermagem: 0.8, odontologia: 0.9, veterinaria: 0.9, farmacia: 0.8, saude_publica: 0.9, fisioterapia: 0.7, nutricao: 0.6, psicologia: 0.5,
   educacao: 1, educacao_fisica: 0.7, academia: 0.6, docencia_superior: 0.5,
   comercio: 0.7, alimentacao: 0.7, confeitaria: 0.8, beleza: 0.9, mecanica: 0.6, reparos: 0.5, eletrica: 0.5, posto: 0.5, informal: 0.6, atendimento: 0.4,
-  bombeiro: 0.9, pm: 0.6, transporte: 0.5, direito: 0.6, contabil: 0.4, comunicacao: 0.6, publico: 0.3, cuidado: 0.4, costura: 0.5, marcenaria: 0.4
+  bombeiro: 0.9, pm: 0.6, policia: 0.6, transporte: 0.5, direito: 0.6, contabil: 0.4, comunicacao: 0.6, publico: 0.3, cuidado: 0.4, costura: 0.5, marcenaria: 0.4
 };
 
 export type AlcanceLocal21 = 'ninguém' | 'a rua' | 'o bairro' | 'a comunidade' | 'a cidade';

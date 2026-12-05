@@ -42,7 +42,7 @@ const nivelEsp = (v: Vida) => v.caminhos.esporte?.nivel ?? 1;
 const convocadoNoAno = (v: Vida) => { const s = v.caminhos.esporte?.selecao; return s?.tUltima !== undefined && v.t - s.tUltima <= 12; };
 const anosDeCasa = (v: Vida) => (v.trabalho.atual ? (v.t - v.trabalho.atual.tInicio) / 12 : 0);
 const musico = (v: Vida) => trilha(v) === 'musica' || trilha(v) === 'orquestra';
-const POLICIA = ['pm', 'pm_oficial', 'policia_civil', 'federal', 'pericia', 'guarda', 'penal'];
+const POLICIA = ['pm', 'pm_oficial', 'policia', 'policia_civil', 'federal', 'pericia', 'guarda', 'penal'];
 const ESCRITORIO = ['administrativo', 'financas', 'contabil', 'logistica', 'atendimento'];
 const OBRA = ['eletrica', 'construcao', 'hidraulica', 'predial', 'manutencao', 'reparos'];
 const PESO = () => 1.6;

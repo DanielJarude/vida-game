@@ -17,6 +17,7 @@
  * mudar de cargo. Não existe escada infinita.
  */
 
+import { nomeDaFarda403 } from '../dados/fardaNomes403';
 import { ocupacaoAindaNaoExiste } from '../eras/base/profissoes';
 import { epocaNaVaga, epocaNoSalario } from '../eras/base/sociedade4';
 import { vocacaoDaVaga14 } from '../dados14/cidades/municipios14';
@@ -70,7 +71,7 @@ import { climaDe, deltaDeFreguesia, fatorDeFreguesia, fatorJornada, ritmoDe } fr
 import { mesesProcurando, procurandoTrabalho } from './intencao';
 import { contratarComAnalise } from './compromissos';
 
-export const nomeOcupacao = (v: Vida, oc: Ocupacao) => nomeDoPosto(oc.id, v.caminhos?.militar?.forca, ge(v) === 'feminino') ?? (ge(v) === 'feminino' ? oc.nome[1] : oc.nome[0]);
+export const nomeOcupacao = (v: Vida, oc: Ocupacao) => nomeDoPosto(oc.id, v.caminhos?.militar?.forca, ge(v) === 'feminino') ?? nomeDaFarda403(oc.id, ge(v) === 'feminino') ?? (ge(v) === 'feminino' ? oc.nome[1] : oc.nome[0]);
 export const nomeOcupacaoId = (v: Vida, id: string) => nomeOcupacao(v, ocupacao(id));
 
 /** Experiência que conta numa trilha: a própria, mais metade das afins. */
@@ -103,7 +104,7 @@ const EMPREGADORES: Record<string, string[]> = {
   agro: ['uma fazenda da região', 'uma cooperativa agrícola'], campo: ['a própria terra'], design: ['uma agência', 'uma editora'], ilustracao: ['por encomenda'], artesanato: ['feiras e encomendas'],
   imagem: ['por encomenda', 'um estúdio de fotografia'], comunicacao: ['um portal de notícias', 'uma agência', 'um jornal da região'], conteudo: ['a internet'], literatura: ['uma editora'], musica: ['bares, festas e casamentos'],
   orquestra: ['a orquestra sinfônica'], cena: ['uma companhia de teatro'], danca: ['uma companhia de dança'], atleta: ['o clube'], treino: ['uma escolinha do bairro', 'um clube'], arbitragem: ['a federação'],
-  vigilancia: ['uma empresa de segurança'], exercito_praca: ['o Exército'], exercito_sargento: ['o Exército'], exercito_oficial: ['o Exército'], pm: ['a Polícia Militar'], bombeiro: ['o Corpo de Bombeiros'],
+  vigilancia: ['uma empresa de segurança'], exercito_praca: ['o Exército'], exercito_sargento: ['o Exército'], exercito_oficial: ['o Exército'], pm: ['a Polícia Militar'], policia: ['a polícia'], bombeiro: ['o Corpo de Bombeiros'],
   guarda: ['a prefeitura'], policia_civil: ['a Polícia Civil'], financas: ['um banco', 'uma corretora'], publico: ['a prefeitura'], judiciario: ['o Tribunal Regional'], fiscal: ['a Receita']
 };
 
@@ -132,6 +133,7 @@ const MOTIVO_ENTRADA: Record<string, string> = {
   exercito_sargento: 'Esse posto vem pela carreira militar, depois da escola de formação.',
   exercito_oficial: 'Esse posto vem pela carreira militar, depois da academia.',
   pm: 'Esse posto vem pela carreira, depois do concurso e do curso de formação.',
+  policia: 'Esse posto vem pela carreira, depois da seleção e da academia de polícia.',
   bombeiro: 'Esse posto vem pela carreira, depois do concurso e do curso de formação.',
   academia: 'Bolsa de pesquisa vem pela seleção de um programa, depois do doutorado.',
   campo: 'Para produzir é preciso terra — da família, arrendada ou comprada.',
@@ -531,7 +533,7 @@ function orgaoDoConcurso(oc: Ocupacao): string {
   return ({
     tecnico_publico: 'a prefeitura', analista_judiciario: 'o Tribunal Regional', auditor_fiscal: 'a Receita', professor_concursado: 'a rede pública de ensino',
     escriturario_banco: 'um banco público', professor_univ: 'a universidade federal', agente_saude: 'a Unidade Básica de Saúde', guarda_municipal: 'a prefeitura',
-    policial_civil: 'a Polícia Civil', delegado: 'a Polícia Civil', aluno_pm: 'a Polícia Militar', aluno_bombeiro: 'o Corpo de Bombeiros',
+    policial_civil: 'a Polícia Civil', delegado: 'a Polícia Civil', aluno_pm: 'a Polícia Militar', aluno_policia: 'a polícia', aluno_bombeiro: 'o Corpo de Bombeiros',
     aluno_sargento: 'o Exército', cadete: 'o Exército', musico_orquestra: 'a orquestra sinfônica', professor_substituto: 'a rede pública de ensino',
     pesquisador_instituto: 'um instituto público de pesquisa', policial_penal: 'a Polícia Penal', perito_criminal: 'a Polícia Científica', policial_rodoviario: 'a Polícia Rodoviária Federal',
     aluno_oficial_pm: 'a Polícia Militar', aluno_oficial_tecnico: 'o Exército'
@@ -1120,7 +1122,7 @@ export interface ProximoPasso {
   resumo: string;
 }
 
-const eFarda = (oc: Ocupacao) => ['pm', 'pm_oficial', 'bombeiro'].includes(oc.trilha);
+const eFarda = (oc: Ocupacao) => ['pm', 'pm_oficial', 'policia', 'bombeiro'].includes(oc.trilha);
 
 /** O próximo passo da carreira de hoje, requisito por requisito (ou nada, se não há degrau acima). */
 export function proximoPasso(v: Vida): ProximoPasso | undefined {

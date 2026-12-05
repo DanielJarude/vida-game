@@ -4194,6 +4194,8 @@ export interface Vida {
   lutas26?: { estilo?: import('./v26/esporte/estilos26').EstiloLuta26; tecnicas?: Partial<Record<import('./v26/esporte/estilos26').EstiloLuta26, number>>; desde?: number; trocas?: number };
   /** VIDA 40 · o espião (as missões, as fontes, a exposição, o agente duplo) — `v40/espiao40`. */
   espiao40?: import('./v40/espiao40').Espiao40;
+  /** VIDA 40.3 · a farda viva (a corporação, a unidade, as missões, as medalhas, os envios) — `v40/farda/farda403`. */
+  farda403?: import('./v40/farda/farda403').Farda403;
   /** VIDA 40 · os equipamentos especiais (arma, colete, blindagem, câmeras, cofre, rádio, descartáveis): o item e quando foi comprado. */
   equip40?: Partial<Record<import('./v40/equipamentos40').Equip40, number>>;
   /** VIDA 40: as armas legais, o clube de tiro, o CR, a caça. */

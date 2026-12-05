@@ -82,3 +82,19 @@
 .galerias40--duas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .galerias40 .galeria40 { margin: 0; }
 @media (max-width: 720px) { .galerias40--duas { grid-template-columns: minmax(0, 1fr); } }
+
+/* VIDA 40.3 · a farda viva */
+.farda403 { margin: 12px 0; }
+.farda403__missoes { list-style: none; padding: 0; margin: 8px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.farda403__missao { border: 1px solid var(--fio); border-left: 4px solid var(--tom); border-radius: 10px; padding: 10px; display: grid; gap: 4px; align-content: start; }
+.farda403__missao[data-risco='medio'] { border-left-color: var(--alerta); }
+.farda403__missao[data-risco='alto'] { border-left-color: var(--ruim); }
+.farda403__missao p { margin: 0; }
+.farda403__cabeca { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.farda403__risco { font-size: var(--type-caption); color: var(--tinta-2); white-space: nowrap; }
+.farda403__dica { color: var(--tinta-2); font-weight: normal; font-size: var(--type-caption); }
+.farda403__alerta { color: var(--ruim); }
+.farda403__cartoes { list-style: none; padding: 0; margin: 8px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.farda403__cartao { border: 1px solid var(--fio); border-radius: 10px; padding: 10px; display: grid; gap: 4px; align-content: start; }
+.farda403__cartao--atual { border-color: var(--acao); background: var(--tom-wash); }
+.farda403__unidades summary, .farda403__forca summary { cursor: pointer; color: var(--tinta-2); margin: 6px 0; }

@@ -322,7 +322,7 @@ export function caminhosPossiveis(v: Vida, disp: Disp): CaminhoPossivel[] {
   }
   // Segurança pública.
   {
-    const dentro = !!e && ['pm', 'pm_oficial', 'bombeiro', 'guarda', 'policia_civil', 'penal', 'pericia', 'federal'].includes(ocupacao(e.ocupacaoId).trilha);
+    const dentro = !!e && ['pm', 'pm_oficial', 'policia', 'bombeiro', 'guarda', 'policia_civil', 'penal', 'pericia', 'federal'].includes(ocupacao(e.ocupacaoId).trilha);
     const alvo = ['aluno_pm', 'policial_penal', 'guarda_municipal', 'policial_civil'].map(ocupacao).find(oc => podeTentar(elegibilidade(v, oc, 'oportunidade')));
     out.push({
       id: 'seguranca', titulo: 'Polícia e bombeiros',

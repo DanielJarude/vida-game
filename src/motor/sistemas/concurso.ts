@@ -54,6 +54,7 @@ const PERFIS: Record<string, PerfilConcurso> = {
   escriturario_banco: { preparo: 16, teto: 0.1, frequencia: 0.35, materias: ['linguagens', 'exatas'], esfera: 'federal' },
   professor_concursado: { preparo: 14, teto: 0.16, frequencia: 0.5, materias: ['linguagens', 'humanas'], esfera: 'estadual' },
   aluno_pm: { preparo: 12, teto: 0.18, frequencia: 0.4, materias: ['linguagens', 'humanas'], esfera: 'estadual' },
+  aluno_policia: { preparo: 10, teto: 0.2, frequencia: 0.45, materias: ['linguagens', 'humanas'], esfera: 'estadual' },
   aluno_bombeiro: { preparo: 14, teto: 0.14, frequencia: 0.3, materias: ['linguagens', 'exatas'], esfera: 'estadual' },
   aluno_sargento: { preparo: 16, teto: 0.14, frequencia: 1, materias: ['linguagens', 'exatas', 'humanas'], esfera: 'federal' },
   cadete: { preparo: 26, teto: 0.07, frequencia: 1, materias: ['exatas', 'linguagens'], esfera: 'federal' },
@@ -124,7 +125,7 @@ export function editaisAbertos(v: Vida): Ocupacao[] {
 
 /** A área de cada edital (o que o estudo dirigido cobre). */
 export const FOCO_DO_CARGO: Record<string, FocoConcurso> = {
-  aluno_pm: 'policial', aluno_bombeiro: 'policial', aluno_sargento: 'policial', cadete: 'policial', policial_civil: 'policial', delegado: 'policial',
+  aluno_pm: 'policial', aluno_policia: 'policial', aluno_bombeiro: 'policial', aluno_sargento: 'policial', cadete: 'policial', policial_civil: 'policial', delegado: 'policial',
   policial_penal: 'policial', perito_criminal: 'policial', policial_rodoviario: 'policial', aluno_oficial_pm: 'policial', aluno_oficial_tecnico: 'policial', guarda_municipal: 'policial',
   tecnico_publico: 'administrativo', analista_judiciario: 'administrativo', auditor_fiscal: 'fiscal', escriturario_banco: 'bancario',
   professor_concursado: 'educacao', professor_substituto: 'educacao', agente_saude: 'saude', professor_univ: 'academico', pesquisador_instituto: 'academico'
@@ -142,7 +143,7 @@ export const NOME_FOCO: Record<FocoConcurso, string> = {
  * banco, no bancário. Não é atalho: é a mesma coisa que um examinador vê.
  */
 const TRAJETORIA_DO_FOCO: Record<FocoConcurso, { trilhas: string[]; areas: string[]; rotulo: string }> = {
-  policial: { trilhas: ['pm', 'pm_oficial', 'bombeiro', 'guarda', 'penal', 'vigilancia', 'exercito_praca', 'exercito_sargento', 'exercito_oficial', 'policia_civil', 'pericia', 'federal', 'inteligencia'], areas: ['direito'], rotulo: 'farda' },
+  policial: { trilhas: ['pm', 'pm_oficial', 'policia', 'bombeiro', 'guarda', 'penal', 'vigilancia', 'exercito_praca', 'exercito_sargento', 'exercito_oficial', 'policia_civil', 'pericia', 'federal', 'inteligencia'], areas: ['direito'], rotulo: 'farda' },
   administrativo: { trilhas: ['publico', 'judiciario', 'administrativo'], areas: ['direito', 'administracao'], rotulo: 'serviço público' },
   fiscal: { trilhas: ['contabil', 'financas', 'fiscal'], areas: ['contabilidade', 'economia', 'direito'], rotulo: 'contas' },
   bancario: { trilhas: ['financas', 'administrativo', 'atendimento'], areas: ['economia', 'administracao', 'contabilidade'], rotulo: 'banco' },

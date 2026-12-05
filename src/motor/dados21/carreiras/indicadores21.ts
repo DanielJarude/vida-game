@@ -67,6 +67,7 @@ export const INDICADORES21: Record<string, Indicador21[]> = {
   industria: [I('turnos', 'turnos na linha', { mes: 22, marcos: [1000, 5000] }), I('pecas', 'peças produzidas', { mes: 9000, marcos: [100000, 1000000, 10000000] })],
   tecnico_industrial: [I('manutencoes', 'manutenções em máquinas', { mes: 25, marcos: M3 })],
   pm: [I('ocorrencias', 'ocorrências atendidas', { mes: 35, marcos: M3 }), I('flagrantes', 'prisões em flagrante', { mes: 1.5, marcos: M2 })],
+  policia: [I('ocorrencias', 'ocorrências atendidas', { mes: 35, marcos: M3 }), I('prisoes', 'prisões em flagrante', { mes: 1.5, marcos: M2 })],
   pm_oficial: [I('operacoes', 'operações comandadas', { mes: 4, marcos: M2 })],
   policia_civil: [I('inqueritos', 'inquéritos conduzidos', { mes: 5, marcos: M2 })],
   pericia: [I('laudos', 'laudos assinados', { mes: 10, marcos: M3 })],

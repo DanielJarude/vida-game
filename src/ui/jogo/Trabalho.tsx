@@ -16,6 +16,7 @@
  */
 
 import { Espiao40 } from '../v40/Espiao40';
+import { Farda403 } from '../v40/Farda403';
 import { NumerosDoOficio } from '../v21/carreiras/NumerosDoOficio';
 import { GaleriaDeConquistas } from './Galeria';
 import { sobDemanda as sobDemandaCampeonato } from '../util/sobDemanda';
@@ -211,6 +212,8 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         <VagasDeCarreira vida={vida} />
         {/* VIDA 40: quem é do serviço de inteligência tem as missões do espião. */}
         <Espiao40 vida={vida} agir={agir} />
+        {/* VIDA 40.3: polícia, bombeiros e Forças — a unidade, as missões, os envios, a escolha da Força. */}
+        <Farda403 vida={vida} agir={agir} />
         {(e || modo === 'negocio') && modo !== 'politica' && (
           <dl className="ficha-trabalho">
             {l.onde && !/^Por conta própria$|^A internet$|^Por encomenda$/i.test(l.onde) && <Dado rotulo="Onde">{l.onde}</Dado>}

@@ -127,6 +127,9 @@ export interface Ocupacao {
 }
 
 type O = Ocupacao;
+/** VIDA 40.3: os países com perfil, menos o Brasil (a polícia de rua de fora; no Brasil, a PM). */
+const FORA_DO_BR403 = ['ZA', 'NG', 'AO', 'KE', 'MA', 'CR', 'DO', 'US', 'CA', 'MX', 'AR', 'CL', 'UY', 'CO', 'PE', 'JP', 'CN', 'IN', 'KR', 'PT', 'ES', 'FR', 'DE', 'IT', 'GB', 'AU', 'NZ'];
+
 const o = (x: O) => x;
 
 /** A comissão técnica de cada modalidade fora do futebol: [modalidade, "de basquete", salário do auxiliar, do técnico]. */
@@ -456,6 +459,13 @@ export const OCUPACOES: readonly Ocupacao[] = [
   o({ id: 'aluno_bombeiro', nome: ['aluno do curso de bombeiros', 'aluna do curso de bombeiros'], trilha: 'bombeiro', setor: 'seguranca', nivel: 0, salario: 3300, contrato: 'militar', carga: 'integral', idadeMin: 18, idadeMaxIngresso: 30, escolaridade: 'medio', concurso: true, idoneidade: true, forma: 62, formacaoInicial: { meses: 12, destino: 'bombeiro' }, oferta: 1, estresse: 4, fundamento: 'Concurso estadual com teste físico exigente e limite de idade (abstraído como 30 anos).' }),
   o({ id: 'bombeiro', nome: ['bombeiro militar', 'bombeira militar'], trilha: 'bombeiro', setor: 'seguranca', nivel: 2, salario: 5200, contrato: 'militar', carga: 'integral', idadeMin: 19, entrada: 'oportunidade', oferta: 1, estresse: 4, risco: true, promocao: 'antiguidade', anosNoPosto: 7, jornada: 'plantao' }),
   o({ id: 'sargento_bombeiro', nome: ['sargento bombeiro', 'sargento bombeira'], trilha: 'bombeiro', setor: 'seguranca', nivel: 3, salario: 7800, contrato: 'militar', carga: 'integral', idadeMin: 28, entrada: 'oportunidade', experiencia: 120, oferta: 1, estresse: 4, risco: true, promocao: 'antiguidade' }),
+  // VIDA 40.3 · a polícia de rua fora do Brasil (a PM é brasileira): nome do posto e da corporação de cada país em
+  // `dados/fardaNomes403`. Contrato civil (servidor): fora do Brasil, a polícia de rua não é militar.
+  o({ id: 'aluno_policia', paises: FORA_DO_BR403, nome: ['aluno da academia de polícia', 'aluna da academia de polícia'], trilha: 'policia', setor: 'seguranca', nivel: 0, salario: 3300, contrato: 'servidor', carga: 'integral', idadeMin: 18, idadeMaxIngresso: 35, escolaridade: 'medio', concurso: true, idoneidade: true, forma: 50, formacaoInicial: { meses: 9, destino: 'policial' }, oferta: 1, estresse: 4, fundamento: 'Seleção e academia de polícia (a regra de cada país; no jogo, nove meses de formação).' }),
+  o({ id: 'policial', paises: FORA_DO_BR403, nome: ['policial', 'policial'], trilha: 'policia', setor: 'seguranca', nivel: 2, salario: 5000, contrato: 'servidor', carga: 'integral', idadeMin: 19, entrada: 'oportunidade', oferta: 0, estresse: 5, risco: true, promocao: 'antiguidade', anosNoPosto: 5, jornada: 'plantao' }),
+  o({ id: 'sargento_policia', paises: FORA_DO_BR403, nome: ['sargento de polícia', 'sargento de polícia'], trilha: 'policia', setor: 'seguranca', nivel: 3, salario: 6600, contrato: 'servidor', carga: 'integral', idadeMin: 25, entrada: 'oportunidade', experiencia: 72, oferta: 0, estresse: 5, risco: true, promocao: 'antiguidade', anosNoPosto: 6, jornada: 'longa' }),
+  o({ id: 'inspetor_policia', paises: FORA_DO_BR403, nome: ['inspetor de polícia', 'inspetora de polícia'], trilha: 'policia', setor: 'seguranca', nivel: 4, salario: 9200, contrato: 'servidor', carga: 'integral', idadeMin: 30, entrada: 'oportunidade', experiencia: 144, oferta: 0, estresse: 5, risco: true, promocao: 'antiguidade', anosNoPosto: 7 }),
+  o({ id: 'comissario_policia', paises: FORA_DO_BR403, nome: ['comissário de polícia', 'comissária de polícia'], trilha: 'policia', setor: 'seguranca', nivel: 5, salario: 13500, contrato: 'servidor', carga: 'integral', idadeMin: 36, entrada: 'oportunidade', experiencia: 228, oferta: 0, estresse: 4, promocao: 'antiguidade' }),
   o({ id: 'guarda_municipal', nome: ['guarda municipal', 'guarda municipal'], trilha: 'guarda', setor: 'seguranca', nivel: 2, salario: 3600, contrato: 'servidor', carga: 'integral', idadeMin: 18, escolaridade: 'medio', concurso: true, idoneidade: true, forma: 45, oferta: 1, estresse: 3, promocao: 'antiguidade' }),
   o({ id: 'policial_civil', nome: ['investigador de polícia', 'investigadora de polícia'], trilha: 'policia_civil', setor: 'seguranca', nivel: 3, salario: 8500, contrato: 'servidor', carga: 'integral', idadeMin: 18, escolaridade: 'superior', concurso: true, idoneidade: true, forma: 50, oferta: 1, estresse: 5, risco: true, promocao: 'antiguidade', jornada: 'longa' }),
   o({ id: 'delegado', nome: ['delegado de polícia', 'delegada de polícia'], trilha: 'policia_civil', setor: 'seguranca', nivel: 5, salario: 19000, contrato: 'servidor', carga: 'integral', idadeMin: 23, area: ['direito'], nivelCurso: 'superior', concurso: true, idoneidade: true, forma: 45, oferta: 1, estresse: 5, promocao: 'antiguidade', fundamento: 'Delegado exige bacharelado em Direito (Lei 12.830/2013); alguns estados pedem prática jurídica.' }),
@@ -539,7 +549,7 @@ export const ROTULO_TRILHA: Record<string, string> = {
   artesanato: 'artesanato', imagem: 'fotografia e vídeo', comunicacao: 'comunicação', conteudo: 'internet', literatura: 'literatura',
   docencia_superior: 'ensino superior', musica: 'música', orquestra: 'música de orquestra', ensino_musica: 'ensino de música', cena: 'teatro e audiovisual', danca: 'dança', ensino_danca: 'ensino de dança', atleta: 'esporte profissional',
   treino: 'treino esportivo', arbitragem: 'arbitragem', midia_esportiva: 'mídia esportiva', analise_esportiva: 'análise de desempenho', gestao_esportiva: 'gestão esportiva', comissao_esports: 'comissão técnica de e-sports', midia_esports: 'transmissões de e-sports', pilotagem: 'pilotagem', vigilancia: 'segurança privada', exercito_praca: 'serviço militar',
-  exercito_sargento: 'carreira militar', exercito_oficial: 'carreira militar (oficial)', pm: 'Polícia Militar', bombeiro: 'Corpo de Bombeiros', guarda: 'guarda municipal',
+  exercito_sargento: 'carreira militar', exercito_oficial: 'carreira militar (oficial)', pm: 'Polícia Militar', policia: 'polícia', bombeiro: 'Corpo de Bombeiros', guarda: 'guarda municipal',
   policia_civil: 'Polícia Civil', financas: 'finanças', publico: 'serviço público', judiciario: 'Judiciário', fiscal: 'fiscalização',
   domestico: 'trabalho doméstico', limpeza: 'limpeza', predial: 'portaria e zeladoria', posto: 'posto de combustível', atendimento: 'atendimento',
   reciclagem: 'reciclagem', hidraulica: 'hidráulica', marcenaria: 'marcenaria', reparos: 'conserto de aparelhos', costura: 'costura', pesca: 'pesca',
