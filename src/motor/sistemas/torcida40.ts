@@ -94,7 +94,7 @@ const nota = (t: Torcida40, texto: string, quando: number) => { t.historico.push
 /** O grupo do clube neste ano: o real (se já existe) ou a uniformizada sem nome. Antes de 1940, nenhum. */
 export function grupoDoClube40(clube: string, pais: string, ano: number): { nome: string; generica: boolean } | undefined {
   if (ano < PRIMEIRA_ORGANIZADA40) return undefined;
-  const real = TORCIDAS_REAIS40.find(x => x.clube === clube && x.pais === pais && ano >= x.desde);
+  const real = TORCIDAS_REAIS40.find(x => x.clube === clube && x.pais === pais && ano >= x.desde && (x.ate === undefined || ano <= x.ate));
   return real ? { nome: real.nome, generica: false } : { nome: nomeGenerico40(clube, pais, artigoDoClube(clube)), generica: true };
 }
 
@@ -275,6 +275,8 @@ export function anoDaTorcida40(v: Vida): void {
   if (!t) return;
   const ano = anoCal(v);
   // O grupo pode nascer no meio da vida: a uniformizada vira o grupo real.
+  // O grupo que se dissolveu (os Irriducibili, em 2020): quem era dele fica na torcida sem nome próprio.
+  if (!t.generica) { const g = grupoDoClube40(t.clube, t.pais, ano); if (g?.generica) { nota(t, `${t.nome} se dissolveu.`, v.t); escrever(v, { texto: `${t.nome} anunciou o fim do grupo. A arquibancada continua; o nome, não.`, relevancia: 'biografia', tema: 'lazer' }); t.nome = g.nome; t.generica = true; } }
   if (t.generica) { const g = grupoDoClube40(t.clube, t.pais, ano); if (g && !g.generica) { nota(t, `A torcida passou a se chamar ${g.nome}.`, v.t); escrever(v, { texto: `A organizada ${doClube(t.clube)} virou a ${g.nome}: nome novo, a mesma arquibancada.`, relevancia: 'cotidiano', tema: 'lazer' }); t.nome = g.nome; t.generica = undefined; } }
   const r = rngDe(v.id, 'torcida40:ano', ano);
   // A temporada do clube (a tabela do país no ano).

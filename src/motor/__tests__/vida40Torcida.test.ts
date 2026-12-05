@@ -75,3 +75,16 @@ describe('VIDA 40 · torcida organizada', () => {
     expect(v.fatos['torcida:ativa']).toBeUndefined();
   });
 });
+
+describe('VIDA 40 · torcidas de outros países', () => {
+  it('Itália, Espanha, Alemanha e Uruguai têm grupos reais na época certa; o que se dissolveu some', () => {
+    expect(grupoDoClube40('Milan', 'IT', 1970)?.nome).toBe('Fossa dei Leoni');
+    expect(grupoDoClube40('Real Madrid', 'ES', 1985)?.nome).toBe('Ultras Sur');
+    expect(grupoDoClube40('Bayern de Munique', 'DE', 1995)?.generica).toBe(true);
+    expect(grupoDoClube40('Bayern de Munique', 'DE', 2005)?.nome).toBe('Schickeria');
+    expect(grupoDoClube40('Peñarol', 'UY', 1975)?.nome).toBe('La Barra Ámsterdam');
+    expect(grupoDoClube40('Lazio', 'IT', 2000)?.nome).toBe('Irriducibili');
+    expect(grupoDoClube40('Lazio', 'IT', 2021)?.generica).toBe(true);
+    expect(grupoDoClube40('Lazio', 'IT', 2021)?.nome).toMatch(/ultras/);
+  });
+});

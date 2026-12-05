@@ -8,6 +8,10 @@
  *   - Museu do Futebol, acervo (Geral do Grêmio, 2001)
  *   - Wikipedia: Torcida Jovem (Santos, 26/9/1969); Supporters of S.L. Benfica (No Name Boys, 4/3/1992); La Doce; lista de grupos ultras
  *   - Bahia Notícias e Lance! (2026): existência de Bamor, TUI, Os Fanáticos, Império Alviverde, Inferno Coral, Cearamor, Camisa 12 Inter, Young Flu
+ *   - Itália: Wikipedia (Fossa dei Leoni, 1968; SS Lazio supporters: Irriducibili, 1987–2020) e libcom, "History of the Ultra movement in Italy" (Boys SAN, 1969)
+ *   - Espanha: Wikipedia (Boixos Nois, 7/7/1981); Público e El Independiente (Ultras Sur, 1980; Biris Norte, 1975)
+ *   - Alemanha: Sport1 (Schickeria München, 2002)
+ *   - Uruguai: tese (repository.urosario.edu.co) e El Observador (La Barra Ámsterdam, Peñarol, 1970)
  *
  * `desde`: o ano de fundação conferido. `incerto`: a existência foi conferida, mas o ano de fundação não — o grupo só
  * aparece no jogo a partir de 2000 (escolha conservadora: nenhuma vida encontra um grupo antes de ele existir). Antes do
@@ -20,6 +24,8 @@ export interface TorcidaReal40 {
   pais: string;
   nome: string;
   desde: number;
+  /** O ano em que o grupo acabou (dissolvido), quando acabou. */
+  ate?: number;
   incerto?: boolean;
 }
 
@@ -59,7 +65,25 @@ export const TORCIDAS_REAIS40: readonly TorcidaReal40[] = [
   { clube: 'Benfica', pais: 'PT', nome: 'No Name Boys', desde: 1992 },
   // Argentina (as fontes divergem: La Doce entre 1965 e 1970; Los Borrachos, "fim dos anos 1960")
   { clube: 'Boca Juniors', pais: 'AR', nome: 'La Doce', desde: 1970 },
-  { clube: 'River Plate', pais: 'AR', nome: 'Los Borrachos del Tablón', desde: 1970 }
+  { clube: 'River Plate', pais: 'AR', nome: 'Los Borrachos del Tablón', desde: 1970 },
+  I('Racing Club', 'AR', 'La Guardia Imperial'),
+  I('Independiente', 'AR', 'La Barra del Rojo'),
+  // Uruguai
+  { clube: 'Peñarol', pais: 'UY', nome: 'La Barra Ámsterdam', desde: 1970 },
+  // Itália
+  { clube: 'Milan', pais: 'IT', nome: 'Fossa dei Leoni', desde: 1968 },
+  { clube: 'Inter de Milão', pais: 'IT', nome: 'Boys SAN', desde: 1969 },
+  { clube: 'Lazio', pais: 'IT', nome: 'Irriducibili', desde: 1987, ate: 2019 },
+  I('Juventus', 'IT', 'Drughi'),
+  // Espanha
+  { clube: 'Sevilla', pais: 'ES', nome: 'Biris Norte', desde: 1975 },
+  { clube: 'Real Madrid', pais: 'ES', nome: 'Ultras Sur', desde: 1980 },
+  { clube: 'Barcelona', pais: 'ES', nome: 'Boixos Nois', desde: 1981 },
+  I('Atlético de Madrid', 'ES', 'Frente Atlético'),
+  // Alemanha
+  { clube: 'Bayern de Munique', pais: 'DE', nome: 'Schickeria', desde: 2002 },
+  I('Borussia Dortmund', 'DE', 'The Unity'),
+  I('VfB Stuttgart', 'DE', 'Commando Cannstatt')
 ];
 
 /** O nome genérico (não é um grupo real): a palavra de cada lugar para a torcida organizada. */
