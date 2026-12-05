@@ -19,13 +19,15 @@ import { anoDe } from '../../motor/tempo';
 import {
   corPadraoDe, DESENHOS, desenhoDeTatuagem, MODELOS_DE_COMPOSICAO, NOME_COMPOSICAO, NOME_COR, NOME_ESTILO, NOME_GRUPO, NOME_SIGNIFICADO, NOME_TAMANHO, PALETAS, REGIOES, REGIOES_SIMPLES,
   regioesDoDesenho, SIGNIFICADO_COM_PESSOA, TONS_DO_TRACO, COMPOSICAO_TEM_LADO, modeloDeComposicao, type CorDaTatuagem, type EstiloDeTatuagem, type GrupoDoCorpo, type Lado,
-  type RegiaoDeTatuagem, type SignificadoDaTatuagem, type TamanhoDeTatuagem, type TipoDeComposicao
+  type RegiaoDeTatuagem, type SignificadoDaTatuagem, type TamanhoDeTatuagem, type TipoDeComposicao,
+  NOME_FUNDO, REGIOES_DA_COMPOSICAO, type FundoDeComposicao
 } from '../../motor/dados/tatuagens';
 import { NOME_TEMA, temaDoDesenho, type TemaDeTatuagem } from '../../motor/dados/tatuagens129';
 import { MIDIA_DA_OBRA, NOME_MIDIA, type MidiaDaObra } from '../../motor/dados/tatuagens13';
 import {
   composicoesNaFigura, desgasteDaTinta, estadoDaTatuagem, fraseDoSignificado, historicoDeTatuagens, IDADE_PARA_TATUAR, nomeDaTatuagem, ondeEsta, precoDaRemocao, precoDoPedido,
-  precoDoRetoque, previaDaComposicao, previaDoPedido, regiaoDe, tatuagensDe, tatuagensNaFigura, tamanhoDe, type PedidoDeTatuagem, type TatuagemParaFigura
+  precoDoRetoque, previaDaComposicao, previaDoPedido, regiaoDe, tatuagensDe, tatuagensNaFigura, tamanhoDe, type PedidoDeTatuagem, type TatuagemParaFigura,
+  desenhoServeNaRegiao40, modeloProprio, type ProjetoProprio
 } from '../../motor/sistemas/tatuagens';
 import { corpoDaFigura } from '../../motor/sistemas/silhueta';
 import { itensDaPessoa } from '../../motor/sistemas/estilo';
@@ -391,53 +393,147 @@ function Previa({ fig, tatuagens, comps, regiao, lado, aoEscolherRegiao, vida }:
 
 /* ------------------------------------------------------------------ projetos */
 
+/** VIDA 40: os projetos se escolhem VENDO (um cartão com os desenhos de cada projeto pronto) — ou se montam: um desenho
+ *  por região, o fundo e a cor; o estúdio faz o que falta. */
 function Projetos({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
+  const [modo, setModo] = useState<'prontos' | 'montar'>('prontos');
+  const [filtro, setFiltro] = useState<TipoDeComposicao | 'todos'>('todos');
   const [modelo, setModelo] = useState(MODELOS_DE_COMPOSICAO[0].id);
   const [lado, setLado] = useState<Lado>('d');
-  const m = modeloDeComposicao(modelo)!;
-  const comLado = COMPOSICAO_TEM_LADO[m.tipo];
-  const prev = previaDaComposicao(vida, modelo, comLado ? lado : undefined);
+  // o projeto próprio
+  const [tipoP, setTipoP] = useState<TipoDeComposicao>('manga');
+  const [escolhas, setEscolhas] = useState<Partial<Record<RegiaoDeTatuagem, string>>>({});
+  const [regiaoP, setRegiaoP] = useState<RegiaoDeTatuagem>(REGIOES_DA_COMPOSICAO.manga[0]);
+  const [estiloP, setEstiloP] = useState<EstiloDeTatuagem | ''>('');
+  const [fundoP, setFundoP] = useState<FundoDeComposicao>('nenhum');
+  const [corP, setCorP] = useState<CorDaTatuagem>('preta');
+  const [nomeP, setNomeP] = useState('');
+  const proprio: ProjetoProprio = {
+    tipo: tipoP, fundo: fundoP, cor: corP, ...(nomeP.trim() ? { nome: nomeP.trim() } : {}),
+    pecas: REGIOES_DA_COMPOSICAO[tipoP].filter(r => escolhas[r]).map(r => ({ regiao: r, desenho: escolhas[r]! }))
+  };
+  const montando = modo === 'montar';
+  const m = montando ? (() => { const x = modeloProprio(proprio); return typeof x === 'string' ? null : x; })() : modeloDeComposicao(modelo)!;
+  const tipo = montando ? tipoP : m!.tipo;
+  const comLado = COMPOSICAO_TEM_LADO[tipo];
+  const prev = montando
+    ? (proprio.pecas.length ? previaDaComposicao(vida, 'proprio', comLado ? lado : undefined, proprio) : null)
+    : previaDaComposicao(vida, modelo, comLado ? lado : undefined);
   const fig = useMemo<Fig>(() => ({ visual: vida.eu.visual, genero: vida.eu.genero, idade: idade(vida), semente: vida.eu.semente ?? 'eu', corpo: corpoDaFigura(vida) }), [vida]);
   const pecas = itensDaPessoa(vida).filter(x => x.usando);
   const tipos = [...new Set(MODELOS_DE_COMPOSICAO.map(x => x.tipo))] as TipoDeComposicao[];
-  const vista: 'frente' | 'costas' = m.tipo === 'costas' ? 'costas' : 'frente';
+  const vista: 'frente' | 'costas' = tipo === 'costas' ? 'costas' : 'frente';
   const comps = [...composicoesNaFigura(vida), ...(prev ? [prev.composicao] : [])];
+  const nomeDoProjeto = m?.nome ?? 'Projeto próprio';
+  const estilosDe = (ids: string[]) => [...new Set(ids.map(id => desenhoDeTatuagem(id)?.estilo).filter((x): x is EstiloDeTatuagem => !!x))].map(x => NOME_ESTILO[x] ?? x);
+  const visiveis = MODELOS_DE_COMPOSICAO.filter(x => filtro === 'todos' || x.tipo === filtro);
+  // os desenhos que servem na região que se está montando
+  const daRegiao = useMemo(() => DESENHOS.filter(d => desenhoServeNaRegiao40(d, regiaoP)), [regiaoP]);
+  const catalogo = daRegiao.filter(d => !estiloP || d.estilo === estiloP);
+  const estilosDaRegiao = [...new Set(daRegiao.map(d => d.estilo))];
+  const mudarTipo = (t: TipoDeComposicao) => { setTipoP(t); setRegiaoP(REGIOES_DA_COMPOSICAO[t][0]); };
+  const escolherPeca = (id: string) => setEscolhas(e => ({ ...e, [regiaoP]: e[regiaoP] === id ? undefined : id }));
+  const sortear = () => {
+    // um ponto de partida: um estilo só, um desenho por região (o jogador troca o que quiser).
+    const regioes = REGIOES_DA_COMPOSICAO[tipoP];
+    const est = estiloP || estilosDaRegiao[Math.floor(Math.random() * estilosDaRegiao.length)];
+    const novo: Partial<Record<RegiaoDeTatuagem, string>> = {};
+    for (const r of regioes) {
+      const ok = DESENHOS.filter(d => desenhoServeNaRegiao40(d, r));
+      const doEstilo = ok.filter(d => d.estilo === est);
+      const base = doEstilo.length ? doEstilo : ok;
+      const inedito = base.filter(d => !Object.values(novo).includes(d.id));
+      const lista = inedito.length ? inedito : base;
+      if (lista.length) novo[r] = lista[Math.floor(Math.random() * lista.length)].id;
+    }
+    setEscolhas(novo);
+  };
+  const acao: Acao = montando
+    ? { tipo: 'compor_tatuagens', modelo: 'proprio', ...(comLado ? { lado } : {}), proprio }
+    : { tipo: 'compor_tatuagens', modelo, ...(comLado ? { lado } : {}) };
   return (
     <div className="estudio-tatuagem__corpo">
       <div className="estudio-tatuagem__previa">
         {(['frente', 'costas'] as const).map(v => (
           <figure key={v} className="estudio-tatuagem__projeto-figura">
-            <Figura {...fig} pecas={pecas} semCima descalco vista={v} tatuagens={prev?.tatuagens ?? tatuagensNaFigura(vida)} composicoes={comps} largura={v === vista ? 200 : 110} semFundo rotulo={`${m.nome}, ${v === 'frente' ? 'de frente' : 'de costas'}`} />
+            <Figura {...fig} pecas={pecas} semCima descalco vista={v} tatuagens={prev?.tatuagens ?? tatuagensNaFigura(vida)} composicoes={comps} largura={v === vista ? 200 : 110} semFundo rotulo={`${nomeDoProjeto}, ${v === 'frente' ? 'de frente' : 'de costas'}`} />
             <figcaption className="nota">{v === 'frente' ? 'De frente' : 'De costas'}</figcaption>
           </figure>
         ))}
       </div>
       <div className="estudio-tatuagem__escolhas">
         <p className="nota">Um projeto junta vários desenhos (um por região) e, se quiser, um fundo que os liga. As que você já tem na parte entram no conjunto — nada é refeito; o estúdio só faz o que falta.</p>
-        <label className="campo">
-          <span className="campo__rotulo">Projeto</span>
-          <select value={modelo} onChange={e => setModelo(e.target.value)}>
-            {tipos.map(t => <optgroup key={t} label={NOME_COMPOSICAO[t]}>{MODELOS_DE_COMPOSICAO.filter(x => x.tipo === t).map(x => <option key={x.id} value={x.id}>{x.nome}</option>)}</optgroup>)}
-          </select>
-          <span className="campo__nota">{m.descricao}</span>
-          {/* VIDA 28: os estilos que o projeto junta (lidos dos desenhos dele, não de um rótulo). */}
-          <span className="campo__nota" data-estilos-do-projeto>Estilos: {[...new Set(m.pecas.map(p => desenhoDeTatuagem(p.desenho)?.estilo).filter((x): x is NonNullable<typeof x> => !!x))].map(x => NOME_ESTILO[x] ?? x).join(' · ')}.</span>
-        </label>
-        {comLado && <Escolha rotulo="Lado" valor={lado} aoMudar={setLado} opcoes={[{ id: 'd' as const, rotulo: m.tipo === 'perna' ? 'Perna direita' : 'Braço direito' }, { id: 'e' as const, rotulo: m.tipo === 'perna' ? 'Perna esquerda' : 'Braço esquerdo' }]} />}
+        <Escolha rotulo="Como" valor={modo} aoMudar={setModo} opcoes={[{ id: 'prontos' as const, rotulo: 'Projetos do estúdio' }, { id: 'montar' as const, rotulo: 'Montar o seu' }]} />
+        {!montando && <>
+          <div className="galeria40__filtros" role="group" aria-label="Filtrar projetos">
+            {(['todos', ...tipos] as const).map(t => (
+              <button key={t} type="button" className={`galeria40__filtro${filtro === t ? ' galeria40__filtro--atual' : ''}`} aria-pressed={filtro === t} onClick={() => setFiltro(t)}>
+                {t === 'todos' ? 'Todos' : NOME_COMPOSICAO[t]} <span className="nota">({t === 'todos' ? MODELOS_DE_COMPOSICAO.length : MODELOS_DE_COMPOSICAO.filter(x => x.tipo === t).length})</span>
+              </button>
+            ))}
+          </div>
+          <div className="projetos40" role="radiogroup" aria-label="Projeto">
+            {visiveis.map(x => (
+              <button key={x.id} type="button" role="radio" aria-checked={x.id === modelo} aria-label={x.nome} data-projeto={x.id}
+                className={`projetos40__cartao${x.id === modelo ? ' projetos40__cartao--atual' : ''}`} onClick={() => setModelo(x.id)}>
+                <span className="projetos40__desenhos" aria-hidden="true">{x.pecas.slice(0, 4).map((p, k) => <MiniaturaFixa key={k} id={p.desenho} />)}</span>
+                <span className="projetos40__nome" aria-hidden="true">{x.nome}</span>
+                <span className="projetos40__info" aria-hidden="true">{NOME_COMPOSICAO[x.tipo]} · {x.pecas.length} desenho{x.pecas.length > 1 ? 's' : ''}{x.fundo !== 'nenhum' ? ' · com fundo' : ''}</span>
+              </button>
+            ))}
+          </div>
+          {m && <p className="campo__nota"><strong>{m.nome}.</strong> {m.descricao} <span data-estilos-do-projeto>Estilos: {estilosDe(m.pecas.map(p => p.desenho)).join(' · ')}.</span></p>}
+        </>}
+        {montando && <>
+          <Escolha rotulo="Tipo de projeto" valor={tipoP} aoMudar={mudarTipo} opcoes={(Object.keys(REGIOES_DA_COMPOSICAO) as TipoDeComposicao[]).map(t => ({ id: t, rotulo: NOME_COMPOSICAO[t] }))} />
+          <div className="projetos40__regioes" role="radiogroup" aria-label="Região do projeto">
+            {REGIOES_DA_COMPOSICAO[tipoP].map(r => (
+              <button key={r} type="button" role="radio" aria-checked={r === regiaoP} className={`projetos40__regiao${r === regiaoP ? ' projetos40__regiao--atual' : ''}`} onClick={() => setRegiaoP(r)}>
+                <span className="projetos40__vaga" aria-hidden="true">{escolhas[r] ? <MiniaturaFixa id={escolhas[r]!} /> : '+'}</span>
+                <span>{maiuscula(REGIOES[r].nome)}</span>
+              </button>
+            ))}
+          </div>
+          <div className="estudio-tatuagem__filtros">
+            <label className="campo">
+              <span className="campo__rotulo">Estilo</span>
+              <select value={estiloP} onChange={e => setEstiloP(e.target.value as EstiloDeTatuagem | '')}>
+                <option value="">Todos</option>
+                {ESTILOS.filter(x => estilosDaRegiao.includes(x)).map(x => <option key={x} value={x}>{NOME_ESTILO[x]}</option>)}
+              </select>
+            </label>
+            <button type="button" className="botao botao--secundario projetos40__sugerir" onClick={sortear}>Sugerir um conjunto</button>
+          </div>
+          <p className="nota">Escolha o desenho {ondeEsta(regiaoP, comLado ? lado : undefined)} (tocar de novo tira). Cada região é opcional.</p>
+          <div className="estudio-tatuagem__catalogo" role="radiogroup" aria-label={`Desenhos para ${REGIOES[regiaoP].nome}`}>
+            {catalogo.map(d => <Miniatura key={d.id} id={d.id} ativo={escolhas[regiaoP] === d.id} aoEscolher={() => escolherPeca(d.id)} />)}
+          </div>
+          <label className="campo">
+            <span className="campo__rotulo">Fundo</span>
+            <select value={fundoP} onChange={e => setFundoP(e.target.value as FundoDeComposicao)}>
+              {(Object.keys(NOME_FUNDO) as FundoDeComposicao[]).map(f => <option key={f} value={f}>{NOME_FUNDO[f]}</option>)}
+            </select>
+          </label>
+          <Escolha rotulo="Cor" valor={corP} aoMudar={setCorP} opcoes={(Object.keys(NOME_COR) as CorDaTatuagem[]).map(c => ({ id: c, rotulo: NOME_COR[c] }))} />
+          <label className="campo">
+            <span className="campo__rotulo">Nome do projeto (opcional)</span>
+            <input type="text" value={nomeP} maxLength={40} placeholder="Projeto próprio" onChange={e => setNomeP(e.target.value)} />
+          </label>
+          {proprio.pecas.length > 0 && <p className="campo__nota">Estilos: {estilosDe(proprio.pecas.map(p => p.desenho)).join(' · ')}.</p>}
+        </>}
+        {comLado && <Escolha rotulo="Lado" valor={lado} aoMudar={setLado} opcoes={[{ id: 'd' as const, rotulo: tipo === 'perna' ? 'Perna direita' : 'Braço direito' }, { id: 'e' as const, rotulo: tipo === 'perna' ? 'Perna esquerda' : 'Braço esquerdo' }]} />}
         {prev ? (
           <ul className="estudio-tatuagem__plano">
             {prev.plano.novas.map((n, k) => <li key={k}>Novo: <strong>{desenhoDeTatuagem(n.desenho)!.nome}</strong> {ondeEsta(n.regiao, n.lado)}</li>)}
             {prev.plano.existentes.map(x => <li key={x.id}>Já tem: {nomeDaTatuagem(x)} {ondeEsta(regiaoDe(x), x.lado)} (entra no conjunto)</li>)}
             {prev.plano.fundo !== 'nenhum' && <li>Fundo ligando tudo</li>}
           </ul>
-        ) : <p className="nota">Não há lugar livre para esse projeto nessa parte do corpo.</p>}
-        <BotaoAcao vida={vida} acao={{ tipo: 'compor_tatuagens', modelo, ...(comLado ? { lado } : {}) }} agir={agir} variante="principal">{`Fazer o projeto${prev ? ` (${dinheiroCurto(prev.plano.preco)})` : ''}`}</BotaoAcao>
+        ) : <p className="nota">{montando && !proprio.pecas.length ? 'Escolha pelo menos um desenho.' : 'Não há lugar livre para esse projeto nessa parte do corpo.'}</p>}
+        <BotaoAcao vida={vida} acao={acao} agir={agir} variante="principal">{`Fazer o projeto${prev ? ` (${dinheiroCurto(prev.plano.preco)})` : ''}`}</BotaoAcao>
       </div>
     </div>
   );
 }
-
-/* ------------------------------------------------------------------ as suas */
 
 function AsSuas({ vida, agir, historico, aoCobrir, aoVer, podeTatuar }: { vida: Vida; agir: (a: Acao) => boolean; historico: Tatuagem[]; aoCobrir: (id: string) => void; aoVer: (id: string) => void; podeTatuar: boolean }) {
   const naPele = historico.filter(x => estadoDaTatuagem(vida, x) !== 'removida' && estadoDaTatuagem(vida, x) !== 'coberta');

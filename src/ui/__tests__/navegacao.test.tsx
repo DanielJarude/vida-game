@@ -7,6 +7,7 @@
 import { SEGMENTOS } from '../../motor/sistemas/lojas';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { CORTES } from '../../motor/dados/estilo';
 import { App, precarregar } from '../App';
 import { criarRng } from '../../motor/rng';
 import { criarVida } from '../../motor/criacao';
@@ -218,9 +219,11 @@ describe('Você: aparência e estilo (prévia, escolha, ação)', () => {
     const acoes: Acao[] = [];
     render(<main><Voce vida={v} agir={a => { acoes.push(a); return true; }} irPara={() => {}} abrirPessoa={() => {}} /></main>);
     expect(screen.getByRole('heading', { name: 'Aparência e estilo' })).toBeTruthy();
-    const corte = screen.getByRole('combobox', { name: 'Corte' }) as HTMLSelectElement;
-    const outro = [...corte.options].find(o => o.value !== corte.value)!.value;
-    fireEvent.change(corte, { target: { value: outro } });
+    // VIDA 40: o corte se escolhe vendo (a galeria com o próprio rosto em cada corte).
+    const grupo = screen.getByRole('radiogroup', { name: 'Corte' });
+    const opcao = within(grupo).getAllByRole('radio').find(o => o.getAttribute('aria-checked') !== 'true')!;
+    const outro = CORTES.find(c => c.nome === opcao.getAttribute('aria-label'))!.id;
+    fireEvent.click(opcao);
     expect(screen.getByRole('img', { name: 'Como ficaria' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Mudar o visual' }));
     expect(acoes[0]).toMatchObject({ tipo: 'aparencia', mudanca: { cabelo: outro } });

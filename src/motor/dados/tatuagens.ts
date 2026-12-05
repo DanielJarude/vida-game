@@ -21,6 +21,7 @@
 
 import { DESENHOS_129, NOME_ESTILO_129, type EstiloDeTatuagem129, type TemaDeTatuagem } from './tatuagens129';
 import { DESENHOS_13 } from './tatuagens13';
+import { MODELOS_40 } from './tatuagens40';
 import { DESENHOS_17, MODELOS_17 } from '../dados17/tatuagens/tatuagens17';
 import { MODELOS_28 } from './tatuagens28';
 
@@ -388,7 +389,9 @@ export const MODELOS_DE_COMPOSICAO: readonly ModeloDeComposicao[] = [
   // VIDA 17: os conjuntos da rua, da fé, da família e da cadeia.
   ...MODELOS_17,
   // VIDA 28: projetos que misturam estilos, com os desenhos que já existem.
-  ...MODELOS_28
+  ...MODELOS_28,
+  // VIDA 40: mais conjuntos com os desenhos do catálogo.
+  ...MODELOS_40
 ];
 export const modeloDeComposicao = (id: string) => MODELOS_DE_COMPOSICAO.find(m => m.id === id);
 

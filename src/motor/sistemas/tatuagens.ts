@@ -24,7 +24,7 @@ import { economiaLocal } from '../dados/lugares';
 import {
   desenhoDeTatuagem, medidaDoDesenho, modeloDeComposicao, NOME_COMPOSICAO, NOME_SIGNIFICADO, PRECO_POR_TAMANHO, REGIAO_DA_PARTE, REGIOES, REGIOES_DA_COMPOSICAO, regioesCobertas, regioesDoDesenho,
   COMPOSICAO_TEM_LADO, corPadraoDe, type CorDaTatuagem, type DesenhoDeTatuagem, type FundoDeComposicao, type Lado, type LocalDeTatuagem, type RegiaoDeTatuagem, type SignificadoDaTatuagem,
-  type TamanhoDeTatuagem
+  type TamanhoDeTatuagem, type TipoDeComposicao, type ModeloDeComposicao
 } from '../dados/tatuagens';
 import { pagar, vereditoDePagar } from './dinheiro';
 import { bloqueio, PERMITIDO, type Veredito } from '../plausibilidade';
@@ -418,10 +418,34 @@ export interface PlanoDaComposicao {
   fundo: FundoDeComposicao;
 }
 
+/**
+ * VIDA 40 · o PROJETO PRÓPRIO: o jogador monta o conjunto — o tipo (manga, meia manga, peito, costas, perna), o desenho de
+ * cada região (do catálogo inteiro, desde que caiba ali), o fundo e a cor. O estúdio trata como os prontos.
+ */
+export interface ProjetoProprio { tipo: TipoDeComposicao; pecas: { regiao: RegiaoDeTatuagem; desenho: string; lado?: Lado }[]; fundo: FundoDeComposicao; cor: CorDaTatuagem; nome?: string }
+const GRANDES40: RegiaoDeTatuagem[] = ['biceps', 'triceps', 'coxa', 'costas_alta', 'costas_media', 'peitoral', 'panturrilha'];
+/** Os desenhos que servem numa região (os de texto pedem as palavras: ficam para a tatuagem avulsa). */
+export const desenhoServeNaRegiao40 = (d: DesenhoDeTatuagem, regiao: RegiaoDeTatuagem) => !d.texto && !d.faixa && (!d.regioes?.length || d.regioes.includes(regiao));
+export function modeloProprio(p: ProjetoProprio): ModeloDeComposicao | string {
+  const regioes = REGIOES_DA_COMPOSICAO[p.tipo];
+  if (!regioes) return 'Esse tipo de projeto não existe.';
+  if (!p.pecas.length) return 'Escolha pelo menos um desenho.';
+  const pecas: ModeloDeComposicao['pecas'] = [];
+  for (const x of p.pecas) {
+    const d = desenhoDeTatuagem(x.desenho);
+    if (!d || !regioes.includes(x.regiao) || !desenhoServeNaRegiao40(d, x.regiao)) return 'Algum desenho não serve nessa região.';
+    const alvo = GRANDES40.includes(x.regiao) ? 3 : 2;
+    const tamanho = ([...d.tamanhos].filter(t => t <= alvo).pop() ?? d.tamanhos[0]) as 1 | 2 | 3;
+    pecas.push({ regiao: x.regiao, desenho: x.desenho, tamanho, ...(x.lado ? { lado: x.lado } : {}) });
+  }
+  return { id: 'proprio', nome: p.nome?.trim() || 'Projeto próprio', tipo: p.tipo, pecas, fundo: p.fundo, cor: p.cor, descricao: 'Montado por você.' };
+}
+const modeloDe40 = (modelo: string, proprio?: ProjetoProprio): ModeloDeComposicao | string => (proprio ? modeloProprio(proprio) : modeloDeComposicao(modelo) ?? 'Esse projeto não existe.');
+
 /** O que o estúdio faria para a composição (o que falta, o que já está lá, o preço — o pacote sai com desconto). */
-export function planoDaComposicao(v: Vida, modelo: string, lado?: Lado): PlanoDaComposicao | string {
-  const m = modeloDeComposicao(modelo);
-  if (!m) return 'Esse projeto não existe.';
+export function planoDaComposicao(v: Vida, modelo: string, lado?: Lado, proprio?: ProjetoProprio): PlanoDaComposicao | string {
+  const m = modeloDe40(modelo, proprio);
+  if (typeof m === 'string') return m;
   const comLado = COMPOSICAO_TEM_LADO[m.tipo];
   if (comLado && !lado) return 'Escolha o lado.';
   const regioes = REGIOES_DA_COMPOSICAO[m.tipo];
@@ -434,10 +458,12 @@ export function planoDaComposicao(v: Vida, modelo: string, lado?: Lado): PlanoDa
     const ladoDa = REGIOES[pc.regiao].lados ? pc.lado ?? lado : undefined;
     if (existentes.some(x => regiaoDe(x) === pc.regiao && (!REGIOES[pc.regiao].lados || x.lado === ladoDa))) continue;
     const d = desenhoDeTatuagem(pc.desenho)!;
-    const l = lugarLivre(v, d, pc.regiao, ladoDa, pc.tamanho);
+    // VIDA 40: o desenho que não existe no tamanho pedido sai no tamanho mais próximo que ele tem.
+    const tam = (d.tamanhos.includes(pc.tamanho) ? pc.tamanho : [...d.tamanhos].sort((a, b) => Math.abs(a - pc.tamanho) - Math.abs(b - pc.tamanho))[0]) as TamanhoDeTatuagem;
+    const l = lugarLivre(v, d, pc.regiao, ladoDa, tam);
     if (!l) continue;
     const cor: CorDaTatuagem = d.colorida ? m.cor : m.cor === 'colorida' ? corPadraoDe(d) : m.cor;
-    novas.push({ desenho: pc.desenho, regiao: pc.regiao, ...(ladoDa ? { lado: ladoDa } : {}), tamanho: pc.tamanho, ajuste: { x: l.x, y: l.y, escala: 1, rot: 0 }, cor });
+    novas.push({ desenho: pc.desenho, regiao: pc.regiao, ...(ladoDa ? { lado: ladoDa } : {}), tamanho: tam, ajuste: { x: l.x, y: l.y, escala: 1, rot: 0 }, cor });
   }
   if (!novas.length && existentes.length < 2) return 'Não sobra lugar livre para esse projeto.';
   const pecas = novas.reduce((s, p) => s + precoDoPedido(v, p), 0);
@@ -445,17 +471,17 @@ export function planoDaComposicao(v: Vida, modelo: string, lado?: Lado): PlanoDa
   return { modelo, ...(comLado ? { lado } : {}), novas, existentes, preco: arred(pecas * 0.85 + fundo), fundo: m.fundo };
 }
 
-export function disponibilidadeCompor(v: Vida, modelo: string, lado?: Lado): Veredito {
+export function disponibilidadeCompor(v: Vida, modelo: string, lado?: Lado, proprio?: ProjetoProprio): Veredito {
   const c = bloqueiosComuns(v);
   if (c) return c;
-  const p = planoDaComposicao(v, modelo, lado);
-  if (typeof p === 'string') return bloqueio(/lado|existe/.test(p) ? 'impossivel' : 'incompativel', p);
+  const p = planoDaComposicao(v, modelo, lado, proprio);
+  if (typeof p === 'string') return bloqueio(/lado|existe|serve|Escolha/.test(p) ? 'impossivel' : 'incompativel', p);
   return vereditoDePagar(v, p.preco, 'Custa') ?? PERMITIDO;
 }
 
-export function comporTatuagens(v: Vida, modelo: string, lado?: Lado): string {
-  const p = planoDaComposicao(v, modelo, lado) as PlanoDaComposicao;
-  const m = modeloDeComposicao(modelo)!;
+export function comporTatuagens(v: Vida, modelo: string, lado?: Lado, proprio?: ProjetoProprio): string {
+  const p = planoDaComposicao(v, modelo, lado, proprio) as PlanoDaComposicao;
+  const m = modeloDe40(modelo, proprio) as ModeloDeComposicao;
   const comLado = COMPOSICAO_TEM_LADO[m.tipo];
   pagar(v, p.preco);
   const primeira = !(v.eu.tatuagens ?? []).length;
@@ -580,10 +606,10 @@ export function previaDoPedido(v: Vida, p: PedidoDeTatuagem, id = 'previa'): Tat
 }
 
 /** A prévia de uma composição: os desenhos novos (com o conjunto) e o fundo. */
-export function previaDaComposicao(v: Vida, modelo: string, lado?: Lado): { tatuagens: TatuagemParaFigura[]; composicao: ComposicaoDeTatuagens; plano: PlanoDaComposicao } | null {
-  const plano = planoDaComposicao(v, modelo, lado);
-  const m = modeloDeComposicao(modelo);
-  if (typeof plano === 'string' || !m) return null;
+export function previaDaComposicao(v: Vida, modelo: string, lado?: Lado, proprio?: ProjetoProprio): { tatuagens: TatuagemParaFigura[]; composicao: ComposicaoDeTatuagens; plano: PlanoDaComposicao } | null {
+  const plano = planoDaComposicao(v, modelo, lado, proprio);
+  const m = modeloDe40(modelo, proprio);
+  if (typeof plano === 'string' || typeof m === 'string') return null;
   const composicao: ComposicaoDeTatuagens = { id: 'previa-comp', tipo: m.tipo, ...(COMPOSICAO_TEM_LADO[m.tipo] ? { lado } : {}), fundo: m.fundo, nome: m.nome, t: v.t };
   const tatuagens = plano.novas.map((n, k) => previaDoPedido(v, { ...n, conjunto: composicao.id }, `previa-${k}`)).filter((x): x is TatuagemParaFigura => !!x);
   const existentes = new Set(plano.existentes.map(x => x.id));

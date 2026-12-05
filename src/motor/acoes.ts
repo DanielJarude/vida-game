@@ -393,7 +393,7 @@ export type Acao =
   | { tipo: 'retocar_tatuagem'; id: string }
   /** VIDA 12.7: o significado que a vida mudou (a tinta fica). */
   | { tipo: 'ressignificar_tatuagem'; id: string; significado: { tipo: SignificadoDaTatuagem; pessoaId?: string } }
-  | { tipo: 'compor_tatuagens'; modelo: string; lado?: Lado }
+  | { tipo: 'compor_tatuagens'; modelo: string; lado?: Lado; /** VIDA 40: o projeto montado pelo jogador. */ proprio?: import('./sistemas/tatuagens').ProjetoProprio }
   /** VIDA 12.6: a casa no dia a dia (faxina, organizar, descansar, série, plantas, conserto, visita, a comida da semana). */
   | { tipo: 'em_casa'; oque: FazerEmCasa }
   /** Usar ou guardar um item que é seu. */
@@ -931,7 +931,7 @@ export function disponibilidade(v: Vida, a: Acao): Veredito {
     case 'remover_tatuagem': return disponibilidadeRemover(v, a.id);
     case 'retocar_tatuagem': return disponibilidadeRetocar(v, a.id);
     case 'ressignificar_tatuagem': return disponibilidadeRessignificar(v, a.id, a.significado);
-    case 'compor_tatuagens': return disponibilidadeCompor(v, a.modelo, a.lado);
+    case 'compor_tatuagens': return disponibilidadeCompor(v, a.modelo, a.lado, a.proprio);
     case 'em_casa': return disponibilidadeFazerEmCasa(v, a.oque);
     case 'usar_item': return disponibilidadeUsarItem(v, a.itemId, a.usar, a.id);
     case 'comprar_coisa': {
@@ -1889,7 +1889,7 @@ function executarNaTransacao(v: Vida, r: Rng, a: Acao): Saida {
     case 'remover_tatuagem': return ok(removerTatuagem(v, a.id), 'neutro');
     case 'retocar_tatuagem': return ok(retocarTatuagem(v, a.id), 'bom');
     case 'ressignificar_tatuagem': return ok(ressignificarTatuagem(v, a.id, a.significado), 'neutro');
-    case 'compor_tatuagens': return ok(comporTatuagens(v, a.modelo, a.lado), 'bom');
+    case 'compor_tatuagens': return ok(comporTatuagens(v, a.modelo, a.lado, a.proprio), 'bom');
     case 'em_casa': return ok(fazerEmCasa(v, a.oque), 'bom');
     case 'usar_item': return ok(usarItem(v, a.itemId, a.usar, a.id));
     case 'comprar_coisa': {

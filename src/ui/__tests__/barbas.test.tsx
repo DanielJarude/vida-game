@@ -11,7 +11,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { precarregar } from '../App';
 import { criarRng } from '../../motor/rng';
 import { criarVida } from '../../motor/criacao';
@@ -87,15 +87,17 @@ describe('os tipos novos no jogo', () => {
   }
   it('Aparência e estilo: todas as barbas; "Com bigode" onde cabe; a longa e o cavanhaque sem bigode', () => {
     render(<Ligado v0={vida(25)} />);
-    const sel = screen.getByRole('combobox', { name: 'Barba' }) as HTMLSelectElement;
-    expect([...sel.options].map(o => o.value)).toEqual(BARBAS.map(b => b.id));
-    fireEvent.change(sel, { target: { value: 'bigodao' } });
+    // VIDA 40: a barba se escolhe vendo (uma galeria de opções com o próprio rosto), não numa lista de nomes.
+    const nome = (id: string) => BARBAS.find(b => b.id === id)!.nome;
+    const grupo = screen.getByRole('radiogroup', { name: 'Barba' });
+    expect(within(grupo).getAllByRole('radio').map(o => o.getAttribute('aria-label'))).toEqual(BARBAS.map(b => b.nome));
+    fireEvent.click(within(grupo).getByRole('radio', { name: nome('bigodao') }));
     expect(screen.queryByRole('checkbox', { name: 'Com bigode' })).toBeNull();
-    fireEvent.change(sel, { target: { value: 'cavanhaque' } });
+    fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Barba' })).getByRole('radio', { name: nome('cavanhaque') }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Com bigode' }));
     fireEvent.click(screen.getByRole('button', { name: 'Mudar o visual' }));
     expect(screen.getByTestId('barba').textContent).toBe('cavanhaque|false');
-    fireEvent.change(screen.getByRole('combobox', { name: 'Barba' }), { target: { value: 'longa' } });
+    fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Barba' })).getByRole('radio', { name: nome('longa') }));
     fireEvent.click(screen.getByRole('button', { name: 'Mudar o visual' }));
     expect(screen.getByTestId('barba').textContent).toMatch(/^longa\|/);
   });
