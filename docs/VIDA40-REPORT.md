@@ -143,4 +143,6 @@ Não reproduzido: "de milhão para bilhão em poucos anos". Na simulação com d
 
 ## 8. Publicação
 
-(preenchido na publicação)
+- Publicado em 4/12/2026: `main` e `claude/fix-pos-rework3-playtest` (o ramo de produção do Cloudflare Pages) avançaram de 6ffe668 para 234922d, sem mesclagem. O ramo `claude/vida40-crime-clubes-empresas` também foi enviado.
+- Produção conferida: https://vida-game.pages.dev/ passou a servir `index-DPB-8NzB.js`, o mesmo arquivo do build local, cerca de 5 minutos depois do envio.
+- Navegação real no site publicado (`scripts/qa40/tour.mjs` com `URL=https://vida-game.pages.dev/`): as 9 telas novas em 1440 e 390 px, todas abertas e sem erro de página.
