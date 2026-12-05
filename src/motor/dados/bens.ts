@@ -11,6 +11,7 @@
  * 2026, coerentes com a economia do jogo (não acompanham a tabela do mês).
  * Cidade de custo 1,0.
  */
+import { MORADIAS_REGIONAIS40 } from './moradias40';
 import { VERSOES_VEICULO_129 } from './veiculos129';
 import { VERSOES_36 } from './veiculos36';
 import { VERSOES_DA_EPOCA } from '../eras/base/veiculos';
@@ -372,9 +373,11 @@ export interface ModeloMoradia {
   /** Casa (com quintal) ou apartamento/kitnet (regras do prédio). */
   casa: boolean;
   descricao: string;
+  /** VIDA 40: o tipo de um lugar (`dados/moradias40`): a forma de base do desenho, o estilo e o desenho em palavras. */
+  regional40?: { base: string; estilo: string; desenho: string };
 }
 
-export const MORADIAS: readonly ModeloMoradia[] = [
+const MORADIAS_BASE: readonly ModeloMoradia[] = [
   { id: 'republica', nome: 'quarto numa república', padrao: 2, quartos: 1, fatorAluguel: 0.33, preco: 0, condominio: 0, casa: false, descricao: 'Divide cozinha, banheiro e contas com mais gente.' },
   { id: 'casa_simples', nome: 'casa simples', padrao: 1, quartos: 2, fatorAluguel: 0.45, preco: 135000, condominio: 0, casa: true, descricao: 'Longe do centro, barata, às vezes precária.' },
   { id: 'kitnet', nome: 'kitnet', padrao: 2, quartos: 1, fatorAluguel: 0.58, preco: 170000, condominio: 180, casa: false, descricao: 'Um cômodo e um banheiro. Para uma pessoa, talvez duas.' },
@@ -392,12 +395,21 @@ export const MORADIAS: readonly ModeloMoradia[] = [
   { id: 'mansao', nome: 'mansão', padrao: 5, quartos: 6, fatorAluguel: 6, preco: 3200000, condominio: 0, casa: true, descricao: 'Seis suítes, piscina, jardim, casa de hóspedes. Muito para cuidar.' }
 ];
 
+/** VIDA 40: os de sempre e os tipos de cada lugar (que só aparecem onde e quando existem — `sistemas/mercado`). */
+export const MORADIAS: readonly ModeloMoradia[] = [
+  ...MORADIAS_BASE,
+  ...MORADIAS_REGIONAIS40.map(m => ({ id: m.id, nome: m.nome, padrao: m.padrao, quartos: m.quartos, fatorAluguel: m.fatorAluguel, preco: m.preco, condominio: m.condominio, casa: m.casa, descricao: m.descricao, regional40: { base: m.base, estilo: m.estilo, desenho: m.desenho } }))
+];
+
 /**
  * REWORK 12: área útil de referência de cada tipo (m²), para a tela comparar (o preço por metro mostra o que é
  * caro pelo endereço e o que é caro pelo tamanho).
  */
 export const AREA_MORADIA: Record<string, number> = {
-  republica: 14, casa_simples: 55, kitnet: 30, apto_1q: 45, apto_2q: 62, casa_2q: 75, apto_3q: 95, casa_3q: 120, casa_grande: 260, sitio: 90, alto_padrao: 170, cobertura: 320, mansao: 900
+  republica: 14, casa_simples: 55, kitnet: 30, apto_1q: 45, apto_2q: 62, casa_2q: 75, apto_3q: 95, casa_3q: 120, casa_grande: 260, sitio: 90, alto_padrao: 170, cobertura: 320, mansao: 900,
+  // VIDA 40: os tipos de cada lugar
+  sobrado_br: 110, geminada_br: 70, vila_br: 65, enxaimel_br: 130, chale_br: 85, palafita_br: 45, praia_br: 80, cohab_br: 48, predio_antigo_br: 70, loft_br: 75, taipa_br: 40,
+  terraced_gb: 95, suburbio_us: 210, brownstone_us: 280, haussmann_fr: 85, piso_es: 80, t2_pt: 75, compacto_jp: 25, chorizo_ar: 120, altbau_de: 85
 };
 
 export const modeloVeiculo = (id: string) => VEICULOS.find(m => m.id === id) ?? VEICULOS.find(m => m.id === VEICULO_ANTIGO[id]?.id) ?? VEICULOS[4];

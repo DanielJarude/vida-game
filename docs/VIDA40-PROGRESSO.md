@@ -16,3 +16,5 @@ Diretrizes: docs/VIDA_Manual_Mestre_de_Diretrizes.docx
 | 9 | Notas, suíte, build, publicação | — |
 | 10 | Espião (profissão) | implementado e testado: 3 ocupações de inteligência por concurso (trilha segurança), agência por país e época (SFICI/SNI/ABIN, CIA, MI6...), 6 missões com risco, fontes, cobertura e expulsão x prisão no exterior, segredo em casa, proposta de agente duplo e descoberta |
 | 11 | Equipamentos especiais | implementado e testado: 9 itens (arma registrada pela lei do país — BR 25+ e sem antecedentes, US 21+; arma e colete ilegais só via crime; colete, blindagem, câmeras, cofre, rádios, descartáveis) com efeitos reais no crime e na busca policial; na Casa (legal) e no Submundo (tudo). vida40EspiaoEquip 6/6 |
+| 12 | Casas de cada lugar | implementado e testado: 20 tipos regionais (BR e outros países) com onde/quando, descrição e estilo de desenho próprio (folha conferida); ofertas de sempre inalteradas. vida40Casas 4/4; casas.test ajustado à intenção |
+| 13 | Torcidas de outros países | implementado e testado: IT, ES, DE, UY (+AR), com fonte; grupo dissolvido (Irriducibili) |

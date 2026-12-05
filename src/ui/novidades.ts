@@ -40,7 +40,9 @@ export const NOTAS: NotaDeVersao[] = [
       'A vida na roça: tirar o leite, montar a cavalo, pescar no açude, a horta, a cerca, o mutirão com os compadres, a feira, as provas de rodeio, laço, tambor e vaquejada, e as situações do ano (geada, seca, onça, divisa, granizo, enchente).',
       'Empresas com sucessor: escolha quem fica com a empresa; na herança, ela passa inteira (ou em parte) e segue com quem continua a história.',
       'A história de cada empresa na tela: abertura ou compra, aportes, sócios, marcos de valor, recordes, crises e venda.',
-      'Dezenove cortes de cabelo e dez barbas e bigodes novos, e a barba pode ter cor diferente da do cabelo.'
+      'Dezenove cortes de cabelo e dez barbas e bigodes novos, e a barba pode ter cor diferente da do cabelo.',
+      'Casas de cada lugar, com desenho próprio: sobrado, casa geminada, casa de vila, enxaimel, chalé na serra, palafita, casa de praia, conjunto habitacional, prédio antigo, loft, casa de taipa — e, fora do Brasil, casas em fileira, subúrbio, brownstone, prédio haussmanniano, piso, apartamento T2, apartamento compacto, casa chorizo e Altbau. Cada uma só aparece onde (e quando) existe.',
+      'Torcidas organizadas reais também na Itália, na Espanha, na Alemanha e no Uruguai, além do Brasil, de Portugal e da Argentina.'
     ],
     melhorias: [
       'As organizações do crime têm nomes que soam reais (nunca o de um grupo real) e cargos com a gíria de quem está dentro.',

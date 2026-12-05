@@ -11,6 +11,7 @@
  * (`sistemas/relevancia`); o resto fica em "ver outras".
  */
 
+import { moradiaRegional40, serveAqui40 } from '../dados/moradias40';
 import { versoesDoAno } from '../eras/base/veiculos';
 import { ACRESCIMO_DO_ALUGUEL, mobiliaDaOfertaPura14, type EstiloDeMovel, type NivelDeMobilia } from '../dados14/moveis/catalogo';
 import { paisCorrente } from '../mundo/moeda';
@@ -124,8 +125,11 @@ export function ofertasDeImoveis(v: Vida, modo: 'aluguel' | 'venda', municipioId
   const pequena = ['pequena', 'polo'].includes(perfil);
   const out: OfertaImovel[] = [];
   let k = 0;
+  const mun40 = municipio(municipioId);
   for (const m of MORADIAS) {
     if (m.rural) continue;
+    // VIDA 40: o tipo de um lugar só aparece onde (e quando) existe.
+    if (m.regional40) { const r40 = moradiaRegional40(m.id); if (!r40 || !serveAqui40(r40, mun40, ano)) continue; }
     if (m.id === 'republica' && modo === 'venda') continue;
     if (m.id === 'alto_padrao' && pequena) continue;
     // REWORK 12: a cobertura só nas cidades grandes; a mansão em qualquer uma que não seja pequena.

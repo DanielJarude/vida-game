@@ -42,7 +42,7 @@ const DESCRICAO: Record<FormaDaCasa, string> = {
 /** O que o desenho mostra, em palavras (tipo de casa e estado). */
 export function descricaoDaCasa(l: LeituraLar): string {
   const c = l.condicao;
-  const partes = [DESCRICAO[l.forma]];
+  const partes = [l.desenho40 ?? DESCRICAO[l.forma]];
   if (l.fachada) partes.push(['apto_1q', 'apto_2q', 'apto_3q', 'kitnet', 'alto_padrao', 'cobertura', 'funcional'].includes(l.forma) ? `de fachada ${l.fachada.nome}` : `pintada de ${l.fachada.nome}`);
   if (c.nivel === 'problema') partes.push(`com andaime e rachadura na parede, pedindo reparo${c.problema ? ` (${c.problema})` : ''}`);
   else if (c.nivel === 'ruim') partes.push('com rachaduras na parede');
@@ -68,14 +68,14 @@ export function CenaDaCasa({ l, externo }: { l: LeituraLar; externo?: LadoDeFora
   const rotulo = `Desenho: ${descricaoDaCasa(l)}; ${acesas} ${acesas === 1 ? 'janela acesa' : 'janelas acesas'}${l.bichos.length ? `, ${l.bichos.map(b => b.nome).join(' e ')} na frente` : ''}${l.veiculo ? `, ${l.veiculo === 'carro' ? 'um carro' : l.veiculo === 'moto' ? 'uma moto' : 'uma bicicleta'} (${NOME_FORMA[formaV!]}) na porta` : ''}.`;
   const a = amostraDaCasa14({
     externo,
-    forma: l.forma, acesas, tijolo: tijolo && !externo?.fachada, fachada: externo?.corFachada ?? l.fachada?.cor, nivel: c.nivel, reforma: !!c.reformaRecente,
+    forma: l.forma, ...(l.estilo40 ? { estilo40: l.estilo40 } : {}), acesas, tijolo: tijolo && !externo?.fachada, fachada: externo?.corFachada ?? l.fachada?.cor, nivel: c.nivel, reforma: !!c.reformaRecente,
     veiculo: l.veiculo && formaV ? { tipo: l.veiculo, forma: formaV, cor: l.corVeiculo, versaoId: l.versaoVeiculo, estado: l.estadoVeiculo } : undefined,
     bichos: l.bichos.filter(b => b.especie === 'gato' || b.especie === 'cachorro'),
     // VIDA 22: o lugar em volta e o que a casa tem do lado de fora.
     entorno: l.entorno ? { tipo: tipoDeEntorno({ bairro: l.entorno.bairro, perfil: l.entorno.perfil, forma: l.forma, padrao: l.padrao }), semente: l.entorno.semente, lugar: { pais: l.entorno.pais, padrao: l.padrao, litoral: l.entorno.litoral } } : undefined,
     extras: l.extras, coisasFora: l.coisasFora
   });
-  return <Ilustracao a={a} largura={312} rotulo={rotulo} className={`cena cena--${l.forma} cena--${c.nivel}${l.fachada ? ' cena--colorida' : ''}`} dados={{ 'data-forma': l.forma }} />;
+  return <Ilustracao a={a} largura={312} rotulo={rotulo} className={`cena cena--${l.forma}${l.estilo40 ? ` cena--${l.estilo40}` : ''} cena--${c.nivel}${l.fachada ? ' cena--colorida' : ''}`} dados={{ 'data-forma': l.forma }} />;
 }
 
 /** A forma do veículo na porta (sem a versão, a forma típica da categoria). */

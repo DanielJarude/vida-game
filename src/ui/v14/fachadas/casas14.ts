@@ -453,6 +453,81 @@ const FORMAS14: Record<FormaDaCasa, (c: Ctx) => Cena & { principal: Bloco }> = {
   cobertura: c => predio(c, { l: 13, d: 12, andares: 9, tipo: 'cobertura', largura: 22 })
 };
 
+/* ============================================================== VIDA 40 · as casas de cada lugar */
+
+/**
+ * VIDA 40 · item 12 — o estilo de um tipo de casa regional (`dados/moradias40`): a forma (com as mesmas peças de sempre),
+ * o material e a cor da fachada (a escolha do jogador no lado de fora, quando há, vence) e o que só aquele tipo tem — as
+ * vigas do enxaimel, a água sob a palafita, os vizinhos colados das casas em fileira, a mansarda de Paris, a escadaria do
+ * brownstone, o coqueiro da casa de praia, a chaminé do chalé.
+ */
+interface Estilo40 {
+  cena: (c: Ctx) => Cena & { principal: Bloco };
+  cor?: string;
+  textura?: 'tijolo' | 'ripado' | 'pedra' | 'placas';
+  extra?: (v: Vista, b: Bloco, largura: number, cor: string) => { atras?: Peca[]; corpo?: Peca[]; frente?: Peca[]; chao?: Peca[] };
+}
+const linhas40 = (v: Vista, segs: [number, number, number, number, number, number][], cor: string, larg: number, detalhe: string): Peca =>
+  marcado(undefined, { 'data-detalhe': detalhe }, [{ tipo: 'linha', d: segs.map(([x0, z0, h0, x1, z1, h1]) => { const a = pt(v, x0, z0, h0), q = pt(v, x1, z1, h1); return `M${num(a[0])} ${num(a[1])}L${num(q[0])} ${num(q[1])}`; }).join(''), larg, cor }]);
+/** As casas vizinhas coladas (fileira, geminada, vila, conjunto): o mesmo volume repetido ao lado. */
+const vizinhos40 = (v: Vista, b: Bloco, cor: string, lados: (-1 | 1)[], telhado?: 'duas', deslocado?: { dx: number; dz: number }): Peca[] => lados.flatMap(l => {
+  const w = b.x1 - b.x0;
+  const dx = deslocado?.dx ?? 0, dz = deslocado?.dz ?? 0;
+  const nb: Bloco = { x0: (l > 0 ? b.x1 : b.x0 - w) + dx * l, x1: (l > 0 ? b.x1 + w : b.x0) + dx * l, z0: b.z0 + dz, z1: b.z1 + dz, h1: b.h1 };
+  const corV = escurecer(cor, 0.06);
+  // As janelas do vizinho (apagadas: é a casa dos outros), duas por andar.
+  const andares = Math.max(1, Math.round(b.h1 / ANDAR));
+  const janelas: Peca[] = [];
+  for (let k = 0; k < andares; k++) for (const f of [0.22, 0.62]) janelas.push(janela(v, nb.z0, nb.x0 + w * f, k * ANDAR + 0.95, Math.min(1.2, w * 0.22), 1.15, { acesa: false }));
+  return [marcado(undefined, { 'data-detalhe': 'vizinho' }, [sombraDoBloco(v, nb, b.h1), ...bloco(v, nb, { cor: corV }), ...janelas, ...(telhado ? duasAguas(v, nb, 1.6, { cor: COR.telha }, corV) : platibanda(v, nb, 0.4, corV))])];
+});
+const ESTILOS40: Record<string, Estilo40> = {
+  sobrado: { cena: c => sobrado(c, { l: 6, d: 9, andares: 2, estilo: 'tradicional', largura: 13 }), cor: '#e6d6b8' },
+  geminada: { cena: c => terrea(c, { l: 6.5, d: 7, telhado: 'duas', muro: true, arvore: false, largura: 17 }), cor: '#e2cfa6', extra: (v, b, _l, cor) => ({ atras: vizinhos40(v, b, cor, [1], 'duas') }) },
+  vila: { cena: c => terrea(c, { l: 5.5, d: 7, telhado: 'frontao', muro: false, arvore: false, extra: 'vasos', largura: 16 }), cor: '#d8c7e0', extra: (v, b, _l, cor) => ({ atras: vizinhos40(v, b, '#cfe0cf', [-1]).concat(vizinhos40(v, b, cor === '#d8c7e0' ? '#e8d3a8' : cor, [1])) }) },
+  enxaimel: {
+    cena: c => terrea(c, { l: 9, d: 7, telhado: 'duas', muro: false, arvore: true, largura: 18 }), cor: '#f2ece0',
+    extra: (v, b) => {
+      const segs: [number, number, number, number, number, number][] = [];
+      for (let x = b.x0; x <= b.x1 + 0.01; x += (b.x1 - b.x0) / 6) segs.push([x, b.z0, 0.1, x, b.z0, ANDAR]);
+      for (const h of [0.15, 1.05, 2.05, ANDAR - 0.05]) segs.push([b.x0, b.z0, h, b.x1, b.z0, h]);
+      const p = (b.x1 - b.x0) / 6;
+      for (const k of [0, 5]) segs.push([b.x0 + k * p, b.z0, 1.05, b.x0 + (k + 1) * p, b.z0, 2.05], [b.x0 + (k + 1) * p, b.z0, 1.05, b.x0 + k * p, b.z0, 2.05]);
+      return { corpo: [linhas40(v, segs, '#4a3426', 1.6, 'enxaimel')] };
+    }
+  },
+  chale: {
+    cena: c => terrea(c, { l: 7, d: 7, telhado: 'duas', muro: false, arvore: true, alpendre: true, largura: 16 }), cor: '#8a5a36', textura: 'ripado',
+    extra: (v, b) => ({ corpo: [marcado(undefined, { 'data-detalhe': 'chamine' }, bloco(v, { x0: b.x1 - 1.6, x1: b.x1 - 0.9, z0: b.z0 + 2.5, z1: b.z0 + 3.2, h0: ANDAR, h1: ANDAR + 2.6 }, { cor: '#8b7d70' }))] })
+  },
+  palafita: {
+    cena: c => terrea(c, { l: 7, d: 6, telhado: 'duas', muro: false, arvore: false, alpendre: true, largura: 16 }), cor: '#7a5a3a', textura: 'ripado',
+    extra: (v, b, largura) => ({
+      chao: [marcado(undefined, { 'data-detalhe': 'rio' }, [noChao(v, -1, largura + 1, -RUA - CALCADA, b.z0 - 1.8, '#5f8fa3')])],
+      frente: [marcado(undefined, { 'data-detalhe': 'estacas' }, [b.x0 + 0.2, (b.x0 + b.x1) / 2, b.x1 - 0.3].flatMap(x => bloco(v, { x0: x, x1: x + 0.18, z0: b.z0 - 1.9, z1: b.z0 - 1.72, h0: -0.6, h1: 0.3 }, { cor: '#5b4128' }))),
+        marcado(undefined, { 'data-detalhe': 'canoa' }, [noChao(v, b.x1 + 0.6, b.x1 + 3.4, -1.4, -0.9, '#6b4a2c')])]
+    })
+  },
+  praia: { cena: c => terrea(c, { l: 9, d: 7, telhado: 'quatro', muro: false, arvore: false, alpendre: true, largura: 18 }), cor: '#f4f1ea', extra: (v, b, largura) => ({ frente: palmeiraNoLote(v, [b.x1 + 0.4, largura - 0.3], 1.2, 6) }) },
+  cohab: { cena: c => predio(c, { l: 9, d: 9, andares: 4, tipo: 'baixo', largura: 22 }), cor: '#d9cfb8', extra: (v, b, _l, cor) => ({ atras: vizinhos40(v, b, cor, [1], undefined, { dx: 1.6, dz: 3 }) }) },
+  antigo: { cena: c => predio(c, { l: 9, d: 9, andares: 3, tipo: 'baixo', largura: 17 }), cor: '#cdbb9b' },
+  loft: { cena: c => predio(c, { l: 12, d: 10, andares: 3, tipo: 'medio', largura: 19 }), cor: '#8c4f3a', textura: 'tijolo' },
+  taipa: { cena: c => terrea(c, { l: 6, d: 5.5, telhado: 'duas', muro: false, arvore: true, largura: 15 }), cor: '#b88b5d' },
+  fileira: { cena: c => sobrado(c, { l: 5.5, d: 8, andares: 2, estilo: 'tradicional', largura: 18 }), cor: '#9c5b43', textura: 'tijolo', extra: (v, b) => ({ atras: vizinhos40(v, b, '#a3634a', [-1, 1], 'duas') }) },
+  suburbio: { cena: c => terrea(c, { l: 11, d: 8, telhado: 'quatro', muro: false, arvore: true, largura: 22 }), cor: '#e8e2d6', textura: 'ripado' },
+  brownstone: {
+    cena: c => sobrado(c, { l: 6, d: 9, andares: 3, estilo: 'tradicional', largura: 14 }), cor: '#7a5240', textura: 'pedra',
+    extra: (v, b) => ({ frente: [marcado(undefined, { 'data-detalhe': 'escadaria' }, degraus(v, b.z0, b.x0 + 0.6, b.x0 + 2, 1.5, '#6a4636'))], atras: vizinhos40(v, b, '#6e4a3a', [-1, 1]) })
+  },
+  haussmann: { cena: c => predio(c, { l: 13, d: 11, andares: 6, tipo: 'varandas', largura: 20 }), cor: '#e6dcc4', textura: 'pedra', extra: (v, b) => ({ corpo: [marcado(undefined, { 'data-detalhe': 'mansarda' }, quatroAguas(v, b, 2.2, { cor: '#6d7480' }))] }) },
+  piso: { cena: c => predio(c, { l: 12, d: 11, andares: 6, tipo: 'varandas', largura: 20 }), cor: '#e3d3b8' },
+  azulejo: { cena: c => predio(c, { l: 11, d: 10, andares: 5, tipo: 'medio', largura: 19 }), cor: '#7fa6c4', textura: 'placas' },
+  compacto: { cena: c => predio(c, { l: 7, d: 9, andares: 7, tipo: 'medio', largura: 14 }), cor: '#cfd3d6' },
+  chorizo: { cena: c => terrea(c, { l: 6, d: 12, telhado: 'laje', muro: false, arvore: false, largura: 14 }), cor: '#e9dcc7' },
+  altbau: { cena: c => predio(c, { l: 12, d: 11, andares: 4, tipo: 'medio', largura: 19 }), cor: '#e0cfa9', textura: 'pedra' }
+};
+export const ESTILOS_DE_CASA40 = Object.keys(ESTILOS40);
+
 /* ============================================================== A cena inteira */
 
 const COMPRIMENTO = { carro: 4.2, moto: 2.1, bicicleta: 1.75 } as const;
@@ -477,8 +552,16 @@ export function amostraDaCasa14(e: CenaEntrada): Amostra {
   const caiada = dec !== null && dec < 1950 && !e.fachada && !externo?.corFachada;
   const ctx: Ctx = { acesas: Math.max(1, e.acesas), tijolo: e.tijolo && !(dec !== null && dec < 1950), cor: caiada ? '#eee6d2' : e.fachada ?? pl.cor, externo, usadas: 0, anexo, varanda: quintal && (e.extras ?? []).includes('varanda') };
   MARGEM = e.entorno ? 3.6 : 0;
+  // VIDA 40: o tipo de casa do lugar (a forma própria, o material, a cor) — a escolha do jogador no lado de fora vence.
+  const est = e.estilo40 ? ESTILOS40[e.estilo40] : undefined;
+  if (est) {
+    if (est.cor && !e.fachada && !externo?.corFachada) ctx.cor = est.cor;
+    if (est.textura && !externo?.fachada) ctx.externo = { ...(ctx.externo ?? {}), fachada: est.textura, corFachada: externo?.corFachada ?? ctx.cor };
+    ctx.tijolo = false;
+  }
   let cena: Cena & { principal: Bloco };
-  try { cena = FORMAS14[e.forma](ctx); } finally { MARGEM = 0; }
+  try { cena = est ? est.cena(ctx) : FORMAS14[e.forma](ctx); } finally { MARGEM = 0; }
+  if (est?.extra) { const x = est.extra(cena.v, cena.principal, cena.largura, ctx.cor); cena = { ...cena, corpo: [...(x.atras ?? []), ...cena.corpo, ...(x.corpo ?? [])], frente: [...cena.frente, ...(x.frente ?? [])], chao: [...cena.chao, ...(x.chao ?? [])] }; }
   const v = cena.v, b = cena.principal;
   // VIDA 29.2: a rua inteira que cabe no quadro (de borda a borda) e a fileira da rua de trás, onde ela ainda aparece
   // por cima da casa (os telhados de dois andares cabem até o alto do quadro).

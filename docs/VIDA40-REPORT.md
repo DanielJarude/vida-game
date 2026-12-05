@@ -16,6 +16,7 @@ Pedido em 4/12/2026, numa única atualização:
 7. Mais cortes de cabelo e barbas; cor da barba diferente da do cabelo.
 8. Reformulação total do crime, com carreiras (assaltante, matador de aluguel e outras) com peso, perigo e profundidade.
 9. Acrescentado durante o trabalho: a profissão de espião e equipamentos especiais (armas e outros), para o crime e para o dia a dia.
+10. Acrescentado antes da publicação: torcidas reais de outros países e casas diferentes em cada lugar. Antes, os mesmos 13 tipos de moradia, com o mesmo desenho e a mesma descrição, apareciam em toda parte.
 
 Decisões do usuário sobre o crime: sequestro e milícia entram; furtos a partir dos 14 e carreiras violentas a partir dos 18; o crime não é totalmente punitivo (morte rara); gírias reais; o crime segue as eras históricas, com acontecimentos reais cujo desfecho a vida pode mudar; contratos podem mirar conhecidos e famosos (quanto mais importante o alvo, mais paga).
 
@@ -100,6 +101,11 @@ Não reproduzido: "de milhão para bilhão em poucos anos". Na simulação com d
   - Arma e colete ilegais só por quem tem contato com o crime.
   - Efeitos reais no crime: arma, colete, rádio, descartáveis, câmeras, blindagem.
   - O cofre faz a busca policial levar menos dinheiro.
+- **Item 12 · Casas de cada lugar** (`dados/moradias40`, `dados/bens`, `sistemas/mercado`, `ui/v14/fachadas/casas14`, `leituraMaterial`, `Desenhos`):
+  - 20 tipos regionais, cada um com onde e quando existe, descrição e desenho próprio (forma, material, cor, vigas do enxaimel, água sob a palafita, vizinhos colados, mansarda, escadaria, coqueiro, chaminé).
+  - A escolha de fachada do jogador vence o estilo.
+  - Os regionais entram no fim da lista de ofertas, então as ofertas de sempre continuam iguais.
+- **Item 13 · Torcidas de outros países:** Itália (Fossa dei Leoni 1968, Boys SAN 1969, Irriducibili 1987–2019, Drughi), Espanha (Biris Norte 1975, Ultras Sur 1980, Boixos Nois 1981, Frente Atlético), Alemanha (Schickeria 2002, The Unity, Commando Cannstatt), Uruguai (La Barra Ámsterdam 1970) e Argentina (La Guardia Imperial, La Barra del Rojo). Fontes em `dados40/torcidas40`. O grupo que se dissolve vira a torcida sem nome.
 - **Build:** pacote próprio `motor-extras40` para os módulos novos. O `motor` ficou em 798 kB (limite de 800 kB).
 
 ## 5. Preservado e integrações verificadas
@@ -110,7 +116,8 @@ Não reproduzido: "de milhão para bilhão em poucos anos". Na simulação com d
 
 ## 6. Testes executados e resultados reais
 
-- Novos: `vida40Vicios` (5), `vida40Cartoes` (4), `vida40Torcida` (6), `vida40Aparencia` (3), `vida40Empresas` (5), `vida40Diretoria` (4), `vida40Campo` (4), `vida40Crime` (10), `vida40EspiaoEquip` (6).
+- Novos: `vida40Vicios` (5), `vida40Cartoes` (4), `vida40Torcida` (6), `vida40Aparencia` (3), `vida40Empresas` (5), `vida40Diretoria` (4), `vida40Campo` (4), `vida40Crime` (10), `vida40EspiaoEquip` (6), `vida40Casas` (4); `vida40Torcida` passou a ter 7 testes.
+- Teste antigo ajustado à intenção: `ui/__tests__/casas.test.tsx`. Os tipos regionais usam a forma de base com estilo próprio; os de sempre continuam com uma forma cada.
 - Simulações:
   - Empresas: `docs/vida40-crescimento-antes.txt` e `-depois.txt`, com o mesmo agente na base e na versão nova.
   - Crime: `docs/vida40-crime-simulacao.txt`. Em 10 anos de atividade, de 15% a 30% são presos (flagrante) e de 0% a 4,7% morrem (só nas carreiras violentas).

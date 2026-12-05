@@ -43,10 +43,13 @@ afterEach(cleanup);
 
 describe('Casas com identidade visual', () => {
   it('cada modelo de moradia (e a casa da família, de parentes, de favor, funcional) tem a sua forma', () => {
-    const t = todas();
+    // VIDA 40: os tipos de casa de cada lugar (`dados/moradias40`) usam a forma do tipo de base e ganham o estilo próprio
+    // (`estilo40`); os de sempre continuam com uma forma cada.
+    const t = todas().filter(([id]) => !MORADIAS.find(m => m.id === id)?.regional40);
     const formas = t.map(([, l]) => l.forma);
     expect(new Set(formas).size).toBe(t.length);
-    for (const m of MORADIAS) expect(t.find(([id]) => id === m.id)![1].forma).toBe(m.id);
+    for (const m of MORADIAS.filter(x => !x.regional40)) expect(t.find(([id]) => id === m.id)![1].forma).toBe(m.id);
+    for (const m of MORADIAS.filter(x => x.regional40)) { const l = todas().find(([id]) => id === m.id)?.[1]; if (l) { expect(l.forma).toBe(m.regional40!.base); expect(l.estilo40).toBe(m.regional40!.estilo); } }
     expect(t.find(([id]) => id === 'pais')![1].forma).toBe('familia');
     expect(t.find(([id]) => id === 'parente')![1].forma).toBe('parente');
     expect(t.find(([id]) => id === 'cedida')![1].forma).toBe('favor');

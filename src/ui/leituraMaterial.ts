@@ -4,6 +4,7 @@
  * número da interface é calculado fora do motor.
  */
 
+import { moradiaRegional40 } from '../motor/dados/moradias40';
 import { chaveDaFachada, corDoVeiculo, fachadaDe } from '../motor/dados/pertences';
 import { formatarDinheiroCheio, formatarDinheiroCurto } from '../motor/mundo/moeda';
 import type { Especie } from '../motor/tipos';
@@ -51,6 +52,9 @@ export interface CondicaoDoLar {
 
 export interface LeituraLar {
   forma: FormaDaCasa;
+  /** VIDA 40: o estilo do tipo de casa do lugar e o desenho dele em palavras, quando é um. */
+  estilo40?: string;
+  desenho40?: string;
   /** Modelo de moradia (`dados/bens`), quando há. */
   modeloId?: string;
   /** 1 (precária) .. 5 (muito boa). */
@@ -86,7 +90,8 @@ export interface LeituraLar {
 }
 
 const FORMAS_DE_MODELO: readonly FormaDaCasa[] = ['republica', 'kitnet', 'apto_1q', 'apto_2q', 'apto_3q', 'alto_padrao', 'casa_simples', 'casa_2q', 'casa_3q', 'casa_grande', 'sitio', 'cobertura', 'mansao'];
-export const formaDoModelo = (id: string): FormaDaCasa => (FORMAS_DE_MODELO as readonly string[]).includes(id) ? id as FormaDaCasa : 'apto_2q';
+/** VIDA 40: o tipo de casa de um lugar usa a forma do tipo de base (a miniatura); a cena grande ganha o estilo (`estilo40`). */
+export const formaDoModelo = (id: string): FormaDaCasa => { const r = moradiaRegional40(id); const x = r ? r.base : id; return (FORMAS_DE_MODELO as readonly string[]).includes(x) ? x as FormaDaCasa : 'apto_2q'; };
 
 /** A chave da fachada da casa onde se mora (a mesma do anúncio de onde ela veio: `dados/pertences.chaveDaFachada`). */
 function chaveDaCasa(v: Vida): string {
@@ -164,8 +169,10 @@ export function leituraDoLar(v: Vida): LeituraLar {
   // O veículo na porta: o de terra mais valioso (o barco fica na marina; o avião, no hangar).
   const vei = v.financas.bens.filter((x): x is Veiculo => x.tipo === 'veiculo' && ['carro', 'moto', 'bicicleta'].includes(modeloVeiculo(x.modeloId).categoria)).sort((a, c) => c.valor - a.valor)[0];
   const cat = vei ? (modeloVeiculo(vei.modeloId).categoria as 'carro' | 'moto' | 'bicicleta') : undefined;
+  const reg40 = modelo ? moradiaRegional40(modelo.id) : undefined;
   return {
     forma,
+    ...(reg40 && m.tipo !== 'pais' && m.tipo !== 'parente' && m.tipo !== 'cedida' ? { estilo40: reg40.estilo, desenho40: reg40.desenho } : {}),
     modeloId: modelo?.id,
     padrao: m.padrao,
     rural: !!modelo?.rural,

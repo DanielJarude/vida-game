@@ -428,6 +428,8 @@ export interface CenaEntrada {
   extras?: string[];
   /** VIDA 22: as coisas da área externa que a pessoa tem em casa (churrasqueira, gazebo, fonte...). */
   coisasFora?: string[];
+  /** VIDA 40: o estilo do tipo de casa do lugar (`dados/moradias40`), quando é um. */
+  estilo40?: string;
 }
 
 export interface LadoDeFora { fachada?: string; corFachada?: string; cor2Fachada?: string; paisagismo?: string; caminho?: string; corCaminho?: string; luz?: string; portao?: string;
