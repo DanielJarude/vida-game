@@ -26,6 +26,33 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '40',
+    data: '2026-12-04',
+    titulo: 'Crime de verdade, diretoria, torcida, campo e empresas que ficam na família',
+    novidades: [
+      'Carreiras do crime com peso: assaltante, matador de aluguel, traficante, estelionatário, ladrão de veículos, contrabandista, agiota, hacker, lavador de dinheiro, sequestrador, miliciano e bicheiro — cada uma com quatro degraus, trabalhos com alvo e plano, calor, medo, inimigos, dívidas, código pessoal e ficha.',
+      'O crime de cada época: o cangaço no sertão, o contrabando da Lei Seca nos Estados Unidos e a luta armada contra a ditadura, com acontecimentos que aconteceram de verdade — e o desfecho da sua vida pode ser outro.',
+      'Profissão de espião: o serviço de inteligência do país (com o nome da época), missões, fontes, cobertura, o segredo em casa e a proposta de outro país.',
+      'Equipamentos especiais: arma registrada pela lei do país, colete, blindagem do carro, câmeras e alarme, cofre — e, no crime, o mercado ilegal.',
+      'Diretoria no seu clube e na sua organização de e-sports: diretores com nome, competência e salário; você faz o pedido e eles vão ao mercado.',
+      'Torcida organizada de verdade: o seu time, o grupo real da época, caravanas, a sede, os amigos da arquibancada e a subida até a presidência, com a gestão da torcida.',
+      'Cartões amarelos e vermelhos no futebol e no futsal, com suspensões.',
+      'A vida na roça: tirar o leite, montar a cavalo, pescar no açude, a horta, a cerca, o mutirão com os compadres, a feira, as provas de rodeio, laço, tambor e vaquejada, e as situações do ano (geada, seca, onça, divisa, granizo, enchente).',
+      'Empresas com sucessor: escolha quem fica com a empresa; na herança, ela passa inteira (ou em parte) e segue com quem continua a história.',
+      'A história de cada empresa na tela: abertura ou compra, aportes, sócios, marcos de valor, recordes, crises e venda.',
+      'Dezenove cortes de cabelo e dez barbas e bigodes novos, e a barba pode ter cor diferente da do cabelo.'
+    ],
+    melhorias: [
+      'As organizações do crime têm nomes que soam reais (nunca o de um grupo real) e cargos com a gíria de quem está dentro.',
+      'As empresas crescem com os limites do mundo: a cidade satura, os produtos envelhecem, comprar a concorrente custa o que ela vale.',
+      'Bebida e cigarro respeitam a idade: criança não; adolescente só escondido, com o risco de os pais descobrirem.'
+    ],
+    correcoes: [
+      'As facções brasileiras agora saem como facções (antes, o tipo saía ao acaso).',
+      'Um apelido ofensivo saiu da lista de nomes do crime.'
+    ]
+  },
+  {
     versao: '39',
     data: '2026-11-28',
     titulo: 'Preconceito do dia a dia e respostas que mostram o efeito',

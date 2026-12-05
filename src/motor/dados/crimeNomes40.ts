@@ -8,12 +8,12 @@
 export const NOMES_REAIS_BLOQUEADOS40 = ['pcc', 'primeiro comando', 'comando vermelho', 'cv', 'terceiro comando', 'tcp', 'ada', 'amigos dos amigos', 'família do norte', 'fdn', 'bonde do maluco', 'sinaloa', 'jalisco', 'cjng', 'ndrangheta', "'ndrangheta", 'camorra', 'cosa nostra', 'yakuza', 'yamaguchi', 'ms-13', 'mara salvatrucha', 'barrio 18', 'los zetas', 'golfo', 'clan del golfo', 'tren de aragua'];
 
 export const RAIZES_FACCAO40 = ['Norte', 'Sul', 'Litoral', 'Vale', 'Serra', 'Baixada', 'Planalto', 'Interior', 'Fronteira', 'Capital', 'Leste', 'Oeste'];
-export const FORMAS_FACCAO40 = ['Comando {R} Unido', 'Terceira Força do {R}', 'União do {R}', 'Irmandade do {R}', 'Frente {R}', 'Liga do {R}'];
-export const FORMAS_BONDE40 = ['Bonde do {L}', 'Tropa do {L}', 'Bonde da {L}', 'Família {L}'];
+export const FORMAS_FACCAO40 = ['o Comando {R} Unido', 'a Terceira Força do {R}', 'a União do {R}', 'a Irmandade do {R}', 'a Frente {R}', 'a Liga do {R}'];
+export const FORMAS_BONDE40 = ['o Bonde do {L}', 'a Tropa do {L}', 'o Bonde da {L}', 'a Família {L}'];
 export const LUGARES_BONDE40 = ['Alto da Serra', 'Vila Nova', 'Morro Alto', 'Pedreira', 'Beira-Rio', 'Cruzeiro', 'Jardim', 'Paraíso', 'Matadouro', 'Ladeira'];
-export const FORMAS_CARTEL40 = ['Cartel del {L}', 'Los de la {L}', 'Cartel de {L}'];
+export const FORMAS_CARTEL40 = ['o Cartel del {L}', 'o grupo Los de la {L}', 'o Cartel de {L}'];
 export const LUGARES_CARTEL40 = ['Valle Seco', 'Sierra Alta', 'Costa Norte', 'Río Bravo', 'Altiplano', 'Puerto Viejo'];
-export const NOMES_DIGITAIS40 = ['Grupo Hidra', 'Sentinela Zero', 'Lótus Negro', 'Coletivo Abismo', 'Rede Ômega', 'Núcleo Fantasma'];
+export const NOMES_DIGITAIS40 = ['o Grupo Hidra', 'o Sentinela Zero', 'o Lótus Negro', 'o Coletivo Abismo', 'a Rede Ômega', 'o Núcleo Fantasma'];
 
 /** Os degraus de cada tipo de organização, com os títulos de quem está dentro. */
 export const HIERARQUIA40: Record<string, string[]> = {
@@ -62,4 +62,4 @@ export function nomeDeOrg40(estilo: EstiloOrg40, pais: string, pick: <T>(xs: rea
 }
 
 /** Os nomes antigos (VIDA 11.5–12.35) que soavam de brincadeira: quem os tem ganha um nome novo. */
-export const NOME_ANTIGO40 = /^(o coletivo |a turma do |o círculo de |o grupo do |a rede do |o pessoal dos |a Irmandade |a Liga |o Conselho |o sindicato )/;
+export const NOME_ANTIGO40 = /^(o coletivo [A-ZÁ-Ú][a-zá-ú]+$|a turma do |o círculo de |o grupo do |a rede do |o pessoal dos |o sindicato )/;

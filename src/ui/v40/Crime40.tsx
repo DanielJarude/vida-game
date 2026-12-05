@@ -30,8 +30,7 @@ export function Crime40({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean
       <h3 id="crime40-titulo" className="secao-fio">Carreiras do crime</h3>
       {!porta ? (
         <>
-          <p className="nota">Ninguém entra no crime sozinho: é preciso conhecer quem faz. Procurar já é um risco — o contato pode ser da polícia.</p>
-          <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'crime40', acao: 'procurar' })} variante="secundario">Procurar um contato</BotaoAcao>
+          <p className="nota">Ninguém entra no crime sozinho: é preciso conhecer quem faz. As carreiras aparecem aqui depois que a porta abre (logo abaixo) — e procurar já é um risco.</p>
         </>
       ) : (
         <>
@@ -43,8 +42,8 @@ export function Crime40({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean
               {c.dividas.length > 0 && <span>Dívidas: <b>{fmt(c.dividas.reduce((s, d) => s + d.valor, 0))}</b></span>}
             </p>
           )}
-          <div className="crime40__abas" role="tablist" aria-label="Carreiras do crime">
-            {(['trabalhos', 'carreira', 'perigos', 'equipamentos', 'ficha'] as Aba[]).map(a => <button key={a} type="button" role="tab" aria-selected={aba === a} className={`crime40__aba${aba === a ? ' crime40__aba--atual' : ''}`} onClick={() => setAba(a)}>{a === 'trabalhos' ? 'Trabalhos' : a === 'carreira' ? 'Carreiras' : a === 'perigos' ? 'Perigos e código' : a === 'equipamentos' ? 'Equipamentos' : 'Ficha'}</button>)}
+          <div className="crime40__abas" role="group" aria-label="Carreiras do crime">
+            {(['trabalhos', 'carreira', 'perigos', 'equipamentos', 'ficha'] as Aba[]).map(a => <button key={a} type="button" aria-pressed={aba === a} className={`crime40__aba${aba === a ? ' crime40__aba--atual' : ''}`} onClick={() => setAba(a)}>{a === 'trabalhos' ? 'Trabalhos' : a === 'carreira' ? 'Carreiras' : a === 'perigos' ? 'Perigos e código' : a === 'equipamentos' ? 'Equipamentos' : 'Ficha'}</button>)}
           </div>
           {aba === 'trabalhos' && <Trabalhos vida={vida} agir={agir} />}
           {aba === 'carreira' && (
