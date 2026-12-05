@@ -7,6 +7,7 @@
  * que dá para fazer — e o porquê, quando ainda não dá).
  */
 
+import { Equipamentos40 } from '../v40/Equipamentos40';
 import { FichaDoImovel22 } from '../v22/casa/FichaDoImovel22';
 import { Compras } from './Compras';
 import { emCasa } from '../leitura';
@@ -85,6 +86,8 @@ export function VidaConcreta({ vida, agir, secao, irSecao, abrirPessoa }: Props)
             <NaCasa vida={vida} irSecao={irSecao} />
             <Independencia vida={vida} agir={agir} irSecao={irSecao} />
             {i >= 18 && <ViverACasa vida={vida} agir={agir} />}
+            {/* VIDA 40: a segurança (arma registrada pela lei do país, colete, blindagem, câmeras, cofre). */}
+            {i >= 18 && <Equipamentos40 vida={vida} agir={agir} noCrime={false} />}
           </div>
         )}
         {secao === 'dinheiro' && (

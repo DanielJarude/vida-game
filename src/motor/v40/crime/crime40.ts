@@ -175,7 +175,10 @@ function gerarPropostas(v: Vida, c: Crime40): void {
     const n = c.calor >= 75 ? 1 : 2;
     for (let j = 0; j < n; j++) {
       const deg = Math.max(0, ca.degrau - (j === 1 ? 1 : 0));
-      const t = r.pick(k.trabalhos[deg]);
+      // Dois trabalhos do ano nunca são o mesmo (no primeiro degrau, os dois saem da mesma lista).
+      const usados = new Set(c.propostas.filter(x => x.carreira === ca.id).map(x => x.nome));
+      const lista = k.trabalhos[deg].filter(x => !usados.has(x.nome));
+      const t = r.pick(lista.length ? lista : k.trabalhos[deg]);
       const alvo = alvoDe(v, k, t.alvo, r);
       const paga = r10(t.paga * custo(v) * (0.8 + r.next() * 0.4) * (alvo?.famoso ? 1.6 : alvo?.conhecido ? 1.2 : 1));
       c.propostas.push({ id: `${ca.id}-${a}-${j}`, carreira: ca.id, nome: t.nome, paga, risco: t.risco * (alvo?.famoso ? 1.25 : 1), violencia: t.violencia, ...(t.grande ? { grande: true } : {}), ...(alvo ? { alvo } : {}), ano: a });

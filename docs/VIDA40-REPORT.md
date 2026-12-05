@@ -122,7 +122,18 @@ Não reproduzido: "de milhão para bilhão em poucos anos". Na simulação com d
   - Empresas: `docs/vida40-crescimento-antes.txt` e `-depois.txt`, com o mesmo agente na base e na versão nova.
   - Crime: `docs/vida40-crime-simulacao.txt`. Em 10 anos de atividade, de 15% a 30% são presos (flagrante) e de 0% a 4,7% morrem (só nas carreiras violentas).
 - Falha que já existia: `rework11Esportes` (7 testes, "Município desconhecido: es:barcelona"), que também falha em 6ffe668.
-- Suíte completa, typecheck, build e smoke: ver a seção 8.
+- **Suíte completa** (Node 22, `--maxWorkers=3`, ext4):
+  - 1ª rodada: 3.569 passaram e 5 falharam. Três eram desta versão e foram corrigidas: o botão de contato duplicado, o papel de aba e os nomes sem artigo.
+  - 2ª rodada: 3.576 passaram e 3 falharam, todas por estouro de limite de tempo fixo no próprio teste: `fechamentoMundo` #4 (60 s), `motor` "regra de agência" (60 s) e `profissao` "treinar dobrado" (90 s). São as mesmas que o relatório da VIDA 39 registra falhando também na base.
+  - Os 30 erros são `EnvironmentTeardownError` (carregamento preguiçoso no jsdom depois do fim do teste), um problema de ambiente que já existia.
+- **Typecheck** (`tsc --noEmit`): limpo.
+- **Build:** `motor` com 798.246 bytes (limite de 800 kB); `motor-textos` 795 kB; `motor-extras40` 57 kB. Os mesmos 9 avisos de ciclo entre pacotes de antes.
+- **Smoke** (`scripts/itch/smoke.mjs`): 37/37.
+- **Conferência visual no build de produção** (`scripts/qa40/tour.mjs` com saves gerados pelo motor em `scripts/qa40/saves.ts`): as 9 telas novas (trabalhos, carreiras e equipamentos do crime; torcida; casa; equipamentos da casa; história da empresa; diretoria do clube; vida na roça), em 1440 e 390 px, sem erro de página e sem rolagem horizontal. Imagens em `docs/vida40/`.
+- **Defeitos que a conferência visual pegou:**
+  - os equipamentos estavam num componente que o jogo não usa; foram movidos para a tela real (`VidaConcreta`);
+  - os dois trabalhos do ano saíam iguais no primeiro degrau; agora nunca se repetem, com teste.
+  - Nas folhas de desenho: a franja do corte "emo" e o coque baixo; as casas vizinhas desenhadas por cima da casa e sem janelas.
 
 ## 7. Pendências e pontos de decisão
 

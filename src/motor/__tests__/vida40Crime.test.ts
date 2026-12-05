@@ -123,3 +123,15 @@ describe('VIDA 40 · crime: a época', () => {
     expect(CARREIRAS40.find(k => k.id === 'contrabando_bebida')!.epoca).toEqual({ de: 1920, ate: 1933, paises: ['US'] });
   });
 });
+
+describe('VIDA 40 · crime: propostas', () => {
+  it('os trabalhos do ano nunca se repetem', () => {
+    for (let s = 0; s < 30; s++) {
+      const v = comPorta(30, 200 + s);
+      if (!carreirasDoLugar40(v).some(k => k.id === 'assaltante')) continue;
+      fazerCrime40(v, { o: 'crime40', acao: 'entrar', carreira: 'assaltante' });
+      const nomes = v.crime40!.propostas.map(p => p.nome);
+      expect(new Set(nomes).size).toBe(nomes.length);
+    }
+  });
+});
