@@ -6,6 +6,10 @@
 .torcida40__gestao { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--fio); }
 .torcida40__gestao h3 { font-size: var(--type-subheading); margin: 0 0 4px; }
 .torcida40__sobre { color: var(--tinta-2); font-weight: normal; font-size: var(--type-caption); }
+.torcida40__grupos { list-style: none; padding: 0; margin: 8px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.torcida40__grupo { border: 1px solid var(--fio); border-radius: 10px; padding: 10px; display: grid; gap: 4px; align-content: start; }
+.torcida40__irmas { margin-top: 10px; }
+.torcida40__irmas summary { cursor: pointer; color: var(--tinta-2); }
 /* A história da empresa e a sucessão. */
 .historia40__lista { list-style: none; padding: 0; margin: 4px 0 8px; display: grid; gap: 4px; }
 .historia40__lista li { font-size: var(--type-caption); color: var(--tinta); }

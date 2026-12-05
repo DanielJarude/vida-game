@@ -16,8 +16,9 @@ describe('VIDA 40 · torcida organizada', () => {
   it('o grupo real só existe a partir do ano de fundação; antes, a uniformizada; antes de 1940, nada', () => {
     expect(grupoDoClube40('Corinthians', 'BR', 1975)).toEqual({ nome: 'Gaviões da Fiel', generica: false });
     expect(grupoDoClube40('Corinthians', 'BR', 1960)?.generica).toBe(true);
-    expect(grupoDoClube40('Palmeiras', 'BR', 1980)?.generica).toBe(true);
-    expect(grupoDoClube40('Palmeiras', 'BR', 1990)?.nome).toBe('Mancha Verde');
+    // VIDA 40.3: o Palmeiras tem a TUP (1970) antes da Mancha Verde (1983); antes de 1970, a uniformizada sem nome.
+    expect(grupoDoClube40('Palmeiras', 'BR', 1965)?.generica).toBe(true);
+    expect(grupoDoClube40('Palmeiras', 'BR', 1980)?.nome).toBe('Torcida Uniformizada do Palmeiras (TUP)');
     expect(grupoDoClube40('Corinthians', 'BR', 1930)).toBeUndefined();
     // Ano de fundação incerto: só a partir de 2000.
     expect(grupoDoClube40('Fluminense', 'BR', 1995)?.generica).toBe(true);

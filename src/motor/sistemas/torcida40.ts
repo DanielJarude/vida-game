@@ -28,7 +28,7 @@ import { vereditoDePagar, pagar } from './dinheiro';
 import { criarPessoa, vincular } from '../pessoas';
 import { machucarNaBriga } from './lesoes';
 import { divisaoDoClube, fecharTemporadasAte, tabelaDaUltimaTemporada, temporadaCorrente } from './ligas';
-import { PRIMEIRA_ORGANIZADA40, TORCIDAS_REAIS40, nomeGenerico40 } from '../dados40/torcidas40';
+import { PRIMEIRA_ORGANIZADA40, TORCIDAS_REAIS40, nomeGenerico40, type TorcidaReal40 } from '../dados40/torcidas40';
 
 export const CARGOS40 = ['integrante', 'ritmista da bateria', 'organizador de caravana', 'diretor', 'vice-presidente', 'presidente'] as const;
 /** A reputação lá dentro para cada cargo (o presidente é eleito: a reputação só abre a candidatura). */
@@ -76,11 +76,14 @@ export interface Torcida40 {
   ano?: { ano: number; jogos: number; caravanas: number; sede: boolean; candidatou?: boolean };
   gestao?: Gestao40;
   saiu?: number;
+  /** VIDA 40.3: quando trocou de organizada (dentro do mesmo clube). */
+  trocouEm?: number;
   historico: { t: number; texto: string }[];
 }
 
 export type OpTorcida40 =
-  | { o: 'torcida40'; acao: 'entrar'; clube: string }
+  | { o: 'torcida40'; acao: 'entrar'; clube: string; /** VIDA 40.3: qual das organizadas do clube (sem isto, a mais antiga). */ grupo?: string }
+  | { o: 'torcida40'; acao: 'trocar'; grupo: string }
   | { o: 'torcida40'; acao: 'jogo' | 'caravana' | 'sede' | 'candidatar' | 'sair' }
   | { o: 'torcida40'; acao: 'gerir'; prioridade: Prioridade40 };
 
@@ -91,15 +94,28 @@ export const torcidaAtiva40 = (v: Vida): Torcida40 | undefined => (v.torcida40 &
 export const nomeDoCargo40 = (t: Torcida40) => CARGOS40[t.cargo];
 const nota = (t: Torcida40, texto: string, quando: number) => { t.historico.push({ t: quando, texto }); if (t.historico.length > 40) t.historico.splice(0, t.historico.length - 40); };
 
-/** O grupo do clube neste ano: o real (se já existe) ou a uniformizada sem nome. Antes de 1940, nenhum. */
+/** VIDA 40.3: as organizadas reais do clube que existem no ano (a mais antiga primeiro). */
+export function gruposDoClube40(clube: string, pais: string, ano: number): TorcidaReal40[] {
+  if (ano < PRIMEIRA_ORGANIZADA40) return [];
+  return TORCIDAS_REAIS40.filter(x => x.clube === clube && x.pais === pais && ano >= x.desde && (x.ate === undefined || ano <= x.ate)).sort((a, b) => a.desde - b.desde);
+}
+export const dadosDoGrupo40 = (clube: string, nome: string) => TORCIDAS_REAIS40.find(x => x.clube === clube && x.nome === nome);
+
+/** O grupo do clube neste ano: o real mais antigo (se já existe) ou a uniformizada sem nome. Antes de 1940, nenhum. */
 export function grupoDoClube40(clube: string, pais: string, ano: number): { nome: string; generica: boolean } | undefined {
   if (ano < PRIMEIRA_ORGANIZADA40) return undefined;
-  const real = TORCIDAS_REAIS40.find(x => x.clube === clube && x.pais === pais && ano >= x.desde && (x.ate === undefined || ano <= x.ate));
+  const real = gruposDoClube40(clube, pais, ano)[0];
   return real ? { nome: real.nome, generica: false } : { nome: nomeGenerico40(clube, pais, artigoDoClube(clube)), generica: true };
 }
 
-/** Os clubes de que se pode entrar na organizada: os da cidade, os do país com grupo real e o clube em que se joga. */
-export function opcoesDeTorcida40(v: Vida): { clube: string; pais: string; nome: string; generica: boolean }[] {
+export interface OpcaoDeTorcida40 { clube: string; pais: string; nome: string; generica: boolean; desde?: number; porte?: TorcidaReal40['porte']; nota?: string; incerto?: boolean }
+
+/**
+ * Os clubes de que se pode entrar na organizada: os da cidade, os do país com grupo real e o clube em que se joga.
+ * VIDA 40.3: uma opção por GRUPO (o Palmeiras tem a TUP, a Mancha Verde, a Savóia...); o clube sem grupo real no ano
+ * tem a uniformizada sem nome.
+ */
+export function opcoesDeTorcida40(v: Vida): OpcaoDeTorcida40[] {
   const ano = anoCal(v);
   const pais = paisDaCidade(v.moradia.municipioId);
   const nomes = new Set<string>();
@@ -107,9 +123,14 @@ export function opcoesDeTorcida40(v: Vida): { clube: string; pais: string; nome:
   for (const x of TORCIDAS_REAIS40) if (x.pais === pais && ano >= x.desde && clubesDoPais(pais).some(c => c.nome === x.clube)) nomes.add(x.clube);
   const esp = v.caminhos.esporte;
   if (esp?.modalidade === 'futebol' && esp.clube && paisDaCidade(esp.municipioId) === pais) nomes.add(esp.clube);
-  const out: { clube: string; pais: string; nome: string; generica: boolean }[] = [];
-  for (const clube of nomes) { const g = grupoDoClube40(clube, pais, ano); if (g) out.push({ clube, pais, ...g }); }
-  return out.sort((a, b) => Number(a.generica) - Number(b.generica) || a.clube.localeCompare(b.clube));
+  const out: OpcaoDeTorcida40[] = [];
+  for (const clube of nomes) {
+    if (ano < PRIMEIRA_ORGANIZADA40) continue;
+    const gs = gruposDoClube40(clube, pais, ano);
+    if (gs.length) for (const x of gs) out.push({ clube, pais, nome: x.nome, generica: false, desde: x.incerto ? undefined : x.desde, porte: x.porte, nota: x.nota, incerto: x.incerto });
+    else out.push({ clube, pais, nome: nomeGenerico40(clube, pais, artigoDoClube(clube)), generica: true });
+  }
+  return out.sort((a, b) => Number(a.generica) - Number(b.generica) || a.clube.localeCompare(b.clube) || (a.desde ?? 3000) - (b.desde ?? 3000));
 }
 
 function anoDaTorcida(v: Vida, t: Torcida40) {
@@ -129,13 +150,20 @@ export function disponibilidadeTorcida40(v: Vida, op: OpTorcida40): Veredito {
     if (idade(v) < 14) return bloqueio('impossivel', 'A partir dos 14 anos.');
     if (t) return bloqueio('incompativel', `Você já é da ${t.nome}.`);
     if (anoCal(v) < PRIMEIRA_ORGANIZADA40) return bloqueio('impossivel', 'Ainda não existem torcidas organizadas.');
-    if (!opcoesDeTorcida40(v).some(x => x.clube === op.clube)) return bloqueio('impossivel', 'Essa torcida não tem gente aqui.');
+    if (!opcoesDeTorcida40(v).some(x => x.clube === op.clube && (!op.grupo || x.nome === op.grupo))) return bloqueio('impossivel', 'Essa torcida não tem gente aqui.');
     return vereditoDePagar(v, arred(MENSALIDADE * custo(v)), 'A carteirinha e a primeira mensalidade custam');
   }
   if (!t) return bloqueio('incompativel', 'Você não é de nenhuma torcida organizada.');
   const a = t.ano?.ano === anoCal(v) ? t.ano : undefined;
   switch (op.acao) {
     case 'sair': return PERMITIDO;
+    case 'trocar': {
+      if (op.grupo === t.nome) return bloqueio('incompativel', 'Você já é dela.');
+      if (!gruposDoClube40(t.clube, t.pais, anoCal(v)).some(x => x.nome === op.grupo)) return bloqueio('impossivel', 'Esse grupo não existe neste ano.');
+      if (t.cargo === 5) return bloqueio('incompativel', 'O presidente não troca de torcida: primeiro, deixe a presidência (saia).');
+      if (t.trocouEm !== undefined && v.t - t.trocouEm < 24) return bloqueio('incompativel', 'Trocou há pouco: a arquibancada não esquece tão rápido.');
+      return PERMITIDO;
+    }
     case 'jogo':
       if (t.banidoAte !== undefined && v.t < t.banidoAte) return bloqueio('incompativel', 'Você está afastado do estádio por decisão da Justiça.');
       if ((a?.jogos ?? 0) >= 12) return bloqueio('incompativel', 'Já foram muitos jogos este ano.');
@@ -188,7 +216,7 @@ function confusao(v: Vida, t: Torcida40, intensa: boolean): string {
 export function fazerTorcida40(v: Vida, op: OpTorcida40): string {
   const c = custo(v);
   if (op.acao === 'entrar') {
-    const g = opcoesDeTorcida40(v).find(x => x.clube === op.clube)!;
+    const g = opcoesDeTorcida40(v).find(x => x.clube === op.clube && (!op.grupo || x.nome === op.grupo))!;
     pagar(v, arred(MENSALIDADE * c));
     const veterano = v.fatos['torcida:ativa'] !== undefined;
     const t: Torcida40 = { clube: g.clube, pais: g.pais, nome: g.nome, generica: g.generica || undefined, desde: v.t, cargo: 0, tCargo: v.t, reputacao: veterano ? 12 : 4, jogos: 0, caravanas: 0, brigas: 0, amigos: [], historico: [] };
@@ -196,7 +224,8 @@ export function fazerTorcida40(v: Vida, op: OpTorcida40): string {
     delete v.fatos['torcida:ativa'];
     const amigo = novoAmigo(v, t, 'entrada');
     v.mente.felicidade = clamp(v.mente.felicidade + 3);
-    const texto = `Você entrou na ${g.nome}${g.generica ? '' : `, a organizada ${doClube(g.clube)}`}: a carteirinha, a camisa da torcida e ${amigo ?? 'gente nova'} apresentando todo mundo na sede.`;
+    const outras = g.generica ? 0 : gruposDoClube40(g.clube, g.pais, anoCal(v)).length - 1;
+    const texto = `Você entrou na ${g.nome}${g.generica ? '' : `, ${outras ? `uma das organizadas ${doClube(g.clube)}` : `a organizada ${doClube(g.clube)}`}`}: a carteirinha, a camisa da torcida e ${amigo ?? 'gente nova'} apresentando todo mundo na sede.${g.nota ? ` ${g.nota}` : ''}`;
     escrever(v, { texto, relevancia: 'biografia', tema: 'lazer', escolha: true });
     nota(t, `Entrou na ${g.nome}.`, v.t);
     return texto;
@@ -204,6 +233,23 @@ export function fazerTorcida40(v: Vida, op: OpTorcida40): string {
   const t = torcidaAtiva40(v)!;
   const a = anoDaTorcida(v, t);
   switch (op.acao) {
+    case 'trocar': {
+      const antes = t.nome;
+      const x = dadosDoGrupo40(t.clube, op.grupo)!;
+      t.nome = x.nome; t.generica = undefined; t.trocouEm = v.t;
+      // Quem troca de torcida recomeça perto do chão: o nome lá dentro é da casa velha.
+      t.cargo = Math.min(t.cargo, 1); t.tCargo = v.t;
+      t.reputacao = clamp(Math.round(t.reputacao * 0.45));
+      v.mente.estresse = clamp(v.mente.estresse + 3);
+      // Parte dos amigos fica na outra.
+      const ficam = t.amigos.filter((_, i) => i % 2 === 0);
+      const perdidos = t.amigos.length - ficam.length;
+      t.amigos = ficam;
+      nota(t, `Deixou a ${antes} pela ${x.nome}.`, v.t);
+      const texto = `Você trocou a ${antes} pela ${x.nome}. Mesmo time, outra bandeira: na nova, começa de baixo${perdidos ? `; na velha, ${perdidos === 1 ? 'um amigo parou' : `${perdidos} amigos pararam`} de responder` : ''}.${x.nota ? ` ${x.nota}` : ''}`;
+      escrever(v, { texto, relevancia: 'biografia', tema: 'escolha', escolha: true });
+      return texto;
+    }
     case 'sair': {
       t.saiu = v.t;
       if (t.cargo === 5) delete t.gestao;
@@ -248,7 +294,9 @@ export function fazerTorcida40(v: Vida, op: OpTorcida40): string {
       const chance = clamp(0.25 + (t.reputacao - 70) / 60 + t.amigos.length * 0.04, 0.1, 0.85);
       if (r.chance(chance)) {
         t.cargo = 5; t.tCargo = v.t;
-        t.gestao = { caixa: arred(20000 * c), socios: 800 + r.int(0, 1200), humor: 55, diretoria: 0, desde: v.t };
+        const porte = dadosDoGrupo40(t.clube, t.nome)?.porte;
+        const k = porte === 'grande' ? 4 : porte === 'pequena' ? 0.35 : 1;
+        t.gestao = { caixa: arred(20000 * c * k), socios: Math.round((800 + r.int(0, 1200)) * k), humor: 55, diretoria: 0, desde: v.t };
         const texto = `Eleito presidente da ${t.nome}. A sede lotou na posse; a partir de agora, o que a torcida faz tem o seu nome.`;
         escrever(v, { texto, relevancia: 'biografia', tema: 'escolha', tom: 'bom', escolha: true });
         nota(t, 'Eleito presidente.', v.t);
@@ -276,7 +324,21 @@ export function anoDaTorcida40(v: Vida): void {
   const ano = anoCal(v);
   // O grupo pode nascer no meio da vida: a uniformizada vira o grupo real.
   // O grupo que se dissolveu (os Irriducibili, em 2020): quem era dele fica na torcida sem nome próprio.
-  if (!t.generica) { const g = grupoDoClube40(t.clube, t.pais, ano); if (g?.generica) { nota(t, `${t.nome} se dissolveu.`, v.t); escrever(v, { texto: `${t.nome} anunciou o fim do grupo. A arquibancada continua; o nome, não.`, relevancia: 'biografia', tema: 'lazer' }); t.nome = g.nome; t.generica = true; } }
+  // VIDA 40.3: o grupo que acabou (ou trocou de nome) passa quem era dele para a sucessora, para outra do clube ou para a uniformizada.
+  if (!t.generica) {
+    const atual = dadosDoGrupo40(t.clube, t.nome);
+    if (atual && atual.ate !== undefined && ano > atual.ate) {
+      const vivos = gruposDoClube40(t.clube, t.pais, ano);
+      const suc = vivos.find(x => x.nome === atual.sucessora);
+      if (suc) { nota(t, `${t.nome} passou a se chamar ${suc.nome}.`, v.t); escrever(v, { texto: `A ${t.nome} virou ${suc.nome}: nome novo, a mesma gente na arquibancada.`, relevancia: 'biografia', tema: 'lazer' }); t.nome = suc.nome; }
+      else {
+        nota(t, `${t.nome} se dissolveu.`, v.t);
+        escrever(v, { texto: `${t.nome} anunciou o fim do grupo. A arquibancada continua; o nome, não.`, relevancia: 'biografia', tema: 'lazer' });
+        if (vivos[0]) t.nome = vivos[0].nome;
+        else { t.nome = nomeGenerico40(t.clube, t.pais, artigoDoClube(t.clube)); t.generica = true; }
+      }
+    }
+  }
   if (t.generica) { const g = grupoDoClube40(t.clube, t.pais, ano); if (g && !g.generica) { nota(t, `A torcida passou a se chamar ${g.nome}.`, v.t); escrever(v, { texto: `A organizada ${doClube(t.clube)} virou a ${g.nome}: nome novo, a mesma arquibancada.`, relevancia: 'cotidiano', tema: 'lazer' }); t.nome = g.nome; t.generica = undefined; } }
   const r = rngDe(v.id, 'torcida40:ano', ano);
   // A temporada do clube (a tabela do país no ano).
@@ -297,11 +359,29 @@ export function anoDaTorcida40(v: Vida): void {
   } catch { /* clube fora do catálogo do país: sem tabela neste ano */ }
   // A promoção (até a vice-presidência; a presidência é eleita).
   const anos = (v.t - t.tCargo) / 12;
-  if (t.cargo < 4 && t.reputacao >= LIMIAR[t.cargo + 1] && anos >= 1) {
+  // VIDA 40.3: na torcida pequena, todo mundo se conhece — sobe-se mais rápido; na grande, o caminho é mais longo.
+  const porteDoGrupo = t.generica ? undefined : dadosDoGrupo40(t.clube, t.nome)?.porte;
+  const folga = porteDoGrupo === 'pequena' ? -8 : porteDoGrupo === 'grande' ? 4 : 0;
+  if (t.cargo < 4 && t.reputacao >= LIMIAR[t.cargo + 1] + (t.cargo + 1 >= 2 ? folga : 0) && anos >= 1) {
     t.cargo++; t.tCargo = v.t;
     const texto = `Na ${t.nome}, você passou a ${nomeDoCargo40(t)}.`;
     escrever(v, { texto, relevancia: t.cargo >= 3 ? 'biografia' : 'cotidiano', tema: 'lazer', tom: 'bom' });
     nota(t, `Passou a ${nomeDoCargo40(t)}.`, v.t);
+  }
+  // VIDA 40.3: as outras organizadas do mesmo clube — a disputa pelo espaço atrás do gol, a aliança no clássico.
+  const irmas = t.generica ? [] : gruposDoClube40(t.clube, t.pais, ano).filter(x => x.nome !== t.nome);
+  if (irmas.length && t.cargo >= 2) {
+    const outra = irmas[r.int(0, irmas.length - 1)];
+    const x = r.next();
+    if (x < 0.12) {
+      t.reputacao = clamp(t.reputacao + 3); v.mente.estresse = clamp(v.mente.estresse + 4);
+      escrever(v, { texto: `A ${t.nome} e a ${outra.nome} disputaram o mesmo pedaço da arquibancada atrás do gol. Você esteve na conversa — e no empurra-empurra.`, relevancia: 'cotidiano', tema: 'lazer', tom: 'ruim' });
+      nota(t, `Disputa de espaço com a ${outra.nome}.`, v.t);
+    } else if (x < 0.22) {
+      t.reputacao = clamp(t.reputacao + 2); v.mente.felicidade = clamp(v.mente.felicidade + 2);
+      escrever(v, { texto: `No clássico, a ${t.nome} e a ${outra.nome} subiram um mosaico juntas. Por noventa minutos, ninguém lembrou das diferenças.`, relevancia: 'cotidiano', tema: 'lazer', tom: 'bom' });
+      nota(t, `Mosaico em conjunto com a ${outra.nome}.`, v.t);
+    }
   }
   // Quem só tem a carteirinha esfria.
   const a = t.ano?.ano === ano ? t.ano : undefined;
