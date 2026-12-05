@@ -25,29 +25,125 @@
  * na polícia do estado, aos 21"; fora de BR e EUA, uma regra geral de licença (clube de tiro ou caça).
  */
 
-export type ArmaId40 = 'revolver' | 'pistola' | 'espingarda' | 'carabina' | 'pressao';
+/**
+ * VIDA 40.3 · mais modelos, com calibre, época, uso e ACABAMENTO (as cores de verdade: oxidado, inox, niquelado, bicolor,
+ * areia, verde-oliva, cerakote; coronha de nogueira ou de madeira clara). Fontes adicionais (5/12/2026):
+ *   - Decreto 9.785/2019 (energia até 1.620 J como uso permitido: 9 mm, .40, .45 e .357 passam a permitidos) e Decreto
+ *     11.615/2023 (volta o limite de 407 J: 9 mm, .40 e .45 voltam a ser de uso restrito — quem já tinha mantém a posse,
+ *     sem porte para elas; Polícia Federal, "dúvidas frequentes", e nota técnica do Instituto Sou da Paz, 2023)
+ *   - Reino Unido: Firearms (Amendment) Act 1988 (semiautomáticos de fogo central e espingardas de bomba saem do civil) e
+ *     Firearms (Amendment) Act 1997 (armas curtas proibidas ao civil)
+ *   - Austrália: National Firearms Agreement de 1996 (semiautomáticos e espingardas de bomba fora do alcance do civil comum)
+ *   - Japão: arma curta proibida ao civil; espingarda e carabina de ar só com licença rigorosa
+ *   - "Papo-amarelo": o nome que o sertão brasileiro deu ao rifle de alavanca Winchester 1873 (latão no receptor)
+ *   - Polímero na armação de pistolas: a partir de 1982; o cerakote (acabamento cerâmico colorido): anos 2000
+ * Abstração: os preços (em reais de hoje), os bônus no jogo e a lista resumida de modelos (sem marca: o tipo, o calibre
+ * e a época dizem o que cada um é).
+ */
+export type ArmaId40 = 'revolver' | 'revolver_357' | 'revolver_22' | 'garrucha' | 'pistola' | 'pistola_9' | 'pistola_40' | 'pistola_45' | 'pistola_22'
+  | 'espingarda' | 'espingarda_dupla' | 'espingarda_36' | 'carabina' | 'carabina_22' | 'papo_amarelo' | 'fuzil_semi' | 'mauser'
+  | 'pressao' | 'pistola_pressao' | 'carabina_ar';
 export type ClasseArma40 = 'curta' | 'longa' | 'pressao';
+/** A forma do desenho. */
+export type FormaArma40 = 'revolver' | 'pistola' | 'pistola_longa' | 'garrucha' | 'bomba' | 'dupla' | 'simples' | 'ferrolho' | 'alavanca' | 'semi' | 'pressao' | 'pistola_ar' | 'ar_olimpica';
+/** As modalidades do tiro esportivo. */
+export type Modalidade40 = 'prato' | 'precisao' | 'pratico' | 'ar';
+export const NOMES_MODALIDADE40: Record<Modalidade40, string> = { prato: 'tiro ao prato', precisao: 'tiro de precisão', pratico: 'tiro prático', ar: 'carabina e pistola de ar' };
 
 export interface Arma40 {
   id: ArmaId40;
   nome: string;
   classe: ClasseArma40;
+  calibre: string;
+  forma: FormaArma40;
   sobre: string;
   /** Preço base da arma (sem a papelada), em reais de hoje. */
   preco: number;
-  /** Serve para caçar. */
-  caca?: boolean;
-  /** Serve para o tiro esportivo no clube. */
-  esporte?: boolean;
+  /** O ano em que o modelo se compra novo (antes: não existe). */
+  desde: number;
+  /** Serve para caçar: bicho pequeno ou grande (o javali). */
+  caca?: 'pequena' | 'grande';
+  /** As modalidades do clube em que ela rende. */
+  modalidades: Modalidade40[];
+  /** Boa para ter em casa (defesa): a arma curta e a espingarda. */
+  defesa?: boolean;
+  /** No Brasil, calibre de uso restrito (fora de 2019–2022, só com o CR de atirador). */
+  restritoBR?: boolean;
+  /** Só com o CR de colecionador (a peça histórica): valoriza com os anos. */
+  colecao?: boolean;
+  /** Tem luneta de fábrica. */
+  luneta?: boolean;
+  /** Com madeira (a coronha, a empunhadura). */
+  madeira?: boolean;
+  /** Os acabamentos oferecidos (o primeiro é o padrão). */
+  acabamentos: AcabId40[];
 }
 
-export const ARMAS40: Record<ArmaId40, Arma40> = {
-  revolver: { id: 'revolver', nome: 'Revólver', classe: 'curta', sobre: 'A arma de casa por gerações: simples, seis tiros, pouca manutenção.', preco: 5200, esporte: true },
-  pistola: { id: 'pistola', nome: 'Pistola', classe: 'curta', sobre: 'A arma curta de hoje — a do tiro prático e a da maioria das polícias.', preco: 6800, esporte: true },
-  espingarda: { id: 'espingarda', nome: 'Espingarda', classe: 'longa', sobre: 'Arma longa de cano liso: a do sítio, a do tiro ao prato, a da caça.', preco: 4800, caca: true, esporte: true },
-  carabina: { id: 'carabina', nome: 'Carabina de caça', classe: 'longa', sobre: 'Arma longa de cano raiado, com luneta: precisão a distância — caça e tiro de precisão.', preco: 9500, caca: true, esporte: true },
-  pressao: { id: 'pressao', nome: 'Arma de pressão', classe: 'pressao', sobre: 'Ar comprimido, chumbinho: tiro ao alvo no quintal ou no clube. Não é arma de fogo.', preco: 900, esporte: true }
+/** Os acabamentos: as cores do metal, da armação e da madeira. */
+export type AcabId40 = 'oxidado' | 'inox' | 'niquelado' | 'bicolor' | 'fde' | 'oliva' | 'grafite' | 'cerakote_azul' | 'cerakote_vermelho' | 'cerakote_bronze' | 'nogueira' | 'clara' | 'latao';
+export interface Acabamento40 { id: AcabId40; nome: string; metal: string; armacao: string; madeira: string; mult: number; desde?: number }
+export const ACABAMENTOS40: Record<AcabId40, Acabamento40> = {
+  oxidado: { id: 'oxidado', nome: 'oxidado (preto azulado)', metal: '#363b44', armacao: '#2f333a', madeira: '#6b3f22', mult: 1 },
+  inox: { id: 'inox', nome: 'inox escovado', metal: '#b9bcc0', armacao: '#a9adb2', madeira: '#2b2826', mult: 1.12 },
+  niquelado: { id: 'niquelado', nome: 'niquelado brilhante', metal: '#d9dcde', armacao: '#cfd3d6', madeira: '#e8e0cf', mult: 1.08 },
+  bicolor: { id: 'bicolor', nome: 'bicolor (ferrolho inox, armação preta)', metal: '#b9bcc0', armacao: '#2b2826', madeira: '#2b2826', mult: 1.1, desde: 1982 },
+  fde: { id: 'fde', nome: 'areia (FDE)', metal: '#2f333a', armacao: '#b59a6d', madeira: '#b59a6d', mult: 1.05, desde: 1990 },
+  oliva: { id: 'oliva', nome: 'verde-oliva', metal: '#2f333a', armacao: '#5d6440', madeira: '#5d6440', mult: 1.05, desde: 1990 },
+  grafite: { id: 'grafite', nome: 'cinza-grafite', metal: '#55595f', armacao: '#3d4147', madeira: '#3d4147', mult: 1.03, desde: 1982 },
+  cerakote_azul: { id: 'cerakote_azul', nome: 'cerakote azul', metal: '#3d5a80', armacao: '#2b2826', madeira: '#2b2826', mult: 1.18, desde: 2005 },
+  cerakote_vermelho: { id: 'cerakote_vermelho', nome: 'cerakote vermelho', metal: '#8e2b2b', armacao: '#2b2826', madeira: '#2b2826', mult: 1.18, desde: 2005 },
+  cerakote_bronze: { id: 'cerakote_bronze', nome: 'cerakote bronze', metal: '#9c6b3c', armacao: '#2b2826', madeira: '#2b2826', mult: 1.18, desde: 2005 },
+  nogueira: { id: 'nogueira', nome: 'oxidado com coronha de nogueira', metal: '#363b44', armacao: '#363b44', madeira: '#6b3f22', mult: 1.06 },
+  clara: { id: 'clara', nome: 'oxidado com madeira clara', metal: '#363b44', armacao: '#363b44', madeira: '#b9773f', mult: 1 },
+  latao: { id: 'latao', nome: 'receptor de latão e nogueira', metal: '#363b44', armacao: '#c9a24a', madeira: '#7a4a28', mult: 1.1 }
 };
+
+const POLIMERO: AcabId40[] = ['oxidado', 'bicolor', 'fde', 'oliva', 'grafite', 'cerakote_azul', 'cerakote_vermelho', 'cerakote_bronze'];
+const ACO: AcabId40[] = ['oxidado', 'inox', 'niquelado', 'cerakote_bronze'];
+
+export const ARMAS40: Record<ArmaId40, Arma40> = {
+  // Curtas
+  revolver: { id: 'revolver', nome: 'Revólver .38', classe: 'curta', calibre: '.38 SPL', forma: 'revolver', sobre: 'A arma de casa por gerações: simples, seis tiros, pouca manutenção. O niquelado foi moda no interior.', preco: 5200, desde: 1900, modalidades: ['precisao'], defesa: true, madeira: true, acabamentos: ['oxidado', 'inox', 'niquelado'] },
+  revolver_357: { id: 'revolver_357', nome: 'Revólver .357 Magnum', classe: 'curta', calibre: '.357 Magnum', forma: 'revolver', sobre: 'O revólver forte, de cano longo: tiro de precisão e caça de pistola onde a lei deixa.', preco: 8900, desde: 1935, modalidades: ['precisao'], defesa: true, restritoBR: true, madeira: true, acabamentos: ['inox', 'oxidado'] },
+  revolver_22: { id: 'revolver_22', nome: 'Revólver .22', classe: 'curta', calibre: '.22 LR', forma: 'revolver', sobre: 'Coice quase nenhum, munição barata: a arma de aprender no clube.', preco: 3800, desde: 1900, modalidades: ['precisao'], madeira: true, acabamentos: ['oxidado', 'inox'] },
+  garrucha: { id: 'garrucha', nome: 'Garrucha de dois canos', classe: 'curta', calibre: '.32 (antiga)', forma: 'garrucha', sobre: 'A arma do bolso do colete do avô, do sertão e das fazendas. Hoje, peça de coleção.', preco: 6500, desde: 1900, modalidades: [], colecao: true, madeira: true, acabamentos: ['oxidado', 'niquelado'] },
+  pistola: { id: 'pistola', nome: 'Pistola .380', classe: 'curta', calibre: '.380 ACP', forma: 'pistola', sobre: 'A pistola do civil brasileiro por décadas: compacta, calibre de uso permitido.', preco: 6800, desde: 1910, modalidades: ['pratico', 'precisao'], defesa: true, acabamentos: ['oxidado', 'inox', 'bicolor', 'grafite', 'fde', 'cerakote_azul', 'cerakote_vermelho', 'cerakote_bronze'] },
+  pistola_9: { id: 'pistola_9', nome: 'Pistola 9 mm de polímero', classe: 'curta', calibre: '9 mm', forma: 'pistola', sobre: 'A pistola de armação de polímero: leve, muitas munições, a do tiro prático e de muitas polícias.', preco: 8500, desde: 1982, modalidades: ['pratico'], defesa: true, restritoBR: true, acabamentos: POLIMERO },
+  pistola_40: { id: 'pistola_40', nome: 'Pistola .40', classe: 'curta', calibre: '.40 S&W', forma: 'pistola', sobre: 'O calibre que muitas polícias brasileiras adotaram a partir do fim dos anos 1990.', preco: 8200, desde: 1990, modalidades: ['pratico'], defesa: true, restritoBR: true, acabamentos: POLIMERO },
+  pistola_45: { id: 'pistola_45', nome: 'Pistola .45 de aço', classe: 'curta', calibre: '.45 ACP', forma: 'pistola', sobre: 'O desenho clássico de 1911, toda de aço, com talas de madeira: pesada, precisa, cheia de história.', preco: 11500, desde: 1911, modalidades: ['pratico', 'precisao'], defesa: true, restritoBR: true, madeira: true, acabamentos: ACO },
+  pistola_22: { id: 'pistola_22', nome: 'Pistola esportiva .22', classe: 'curta', calibre: '.22 LR', forma: 'pistola_longa', sobre: 'Cano longo, empunhadura anatômica: a pistola das provas de precisão (e das Olimpíadas).', preco: 7200, desde: 1950, modalidades: ['precisao'], madeira: true, acabamentos: ['oxidado', 'inox'] },
+  // Longas
+  espingarda: { id: 'espingarda', nome: 'Espingarda calibre 12 (bomba)', classe: 'longa', calibre: '12', forma: 'bomba', sobre: 'Cano liso, ação de bomba: a do sítio, da defesa da fazenda e do javali.', preco: 4800, desde: 1900, caca: 'grande', modalidades: ['prato'], defesa: true, madeira: true, acabamentos: ['nogueira', 'oliva', 'fde', 'oxidado'] },
+  espingarda_dupla: { id: 'espingarda_dupla', nome: 'Espingarda de canos sobrepostos', classe: 'longa', calibre: '12', forma: 'dupla', sobre: 'Dois canos, um sobre o outro, coronha de nogueira: a arma do tiro ao prato e das caçadas de antigamente.', preco: 14000, desde: 1926, caca: 'pequena', modalidades: ['prato'], madeira: true, acabamentos: ['nogueira', 'clara'] },
+  espingarda_36: { id: 'espingarda_36', nome: 'Espingarda .36 de um tiro', classe: 'longa', calibre: '.36 (.410)', forma: 'simples', sobre: 'Leve, barata, um tiro só: a espingardinha do sítio, contra o gambá do galinheiro.', preco: 2200, desde: 1900, caca: 'pequena', modalidades: [], madeira: true, acabamentos: ['clara', 'nogueira'] },
+  carabina: { id: 'carabina', nome: 'Carabina de ferrolho com luneta', classe: 'longa', calibre: '.308', forma: 'ferrolho', sobre: 'Cano raiado e luneta: precisão a distância — caça grande e tiro de precisão.', preco: 9500, desde: 1950, caca: 'grande', modalidades: ['precisao'], luneta: true, madeira: true, acabamentos: ['nogueira', 'oliva', 'fde', 'grafite'] },
+  carabina_22: { id: 'carabina_22', nome: 'Carabina .22 de repetição', classe: 'longa', calibre: '.22 LR', forma: 'ferrolho', sobre: 'A primeira arma de muita gente no clube: leve, precisa, quase sem coice.', preco: 3200, desde: 1900, caca: 'pequena', modalidades: ['precisao'], madeira: true, acabamentos: ['clara', 'nogueira', 'oliva'] },
+  papo_amarelo: { id: 'papo_amarelo', nome: 'Rifle de alavanca ("papo-amarelo")', classe: 'longa', calibre: '.44-40', forma: 'alavanca', sobre: 'O rifle de alavanca com o receptor de latão que o sertão chamou de papo-amarelo. Peça de coleção.', preco: 22000, desde: 1900, caca: 'grande', modalidades: [], colecao: true, madeira: true, acabamentos: ['latao', 'nogueira'] },
+  mauser: { id: 'mauser', nome: 'Fuzil Mauser de ferrolho (modelo antigo)', classe: 'longa', calibre: '7 mm', forma: 'ferrolho', sobre: 'O fuzil das Forças Armadas de antigamente, de madeira inteira, comprado de colecionador. Peça histórica.', preco: 12000, desde: 1950, modalidades: [], colecao: true, madeira: true, acabamentos: ['clara', 'nogueira'] },
+  fuzil_semi: { id: 'fuzil_semi', nome: 'Carabina semiautomática .223', classe: 'longa', calibre: '.223', forma: 'semi', sobre: 'Coronha regulável, trilhos, mira holográfica: a arma das provas de tiro prático com carabina. No Brasil, calibre restrito.', preco: 18000, desde: 1965, modalidades: ['pratico'], restritoBR: true, acabamentos: ['oxidado', 'fde', 'oliva', 'grafite', 'cerakote_bronze'] },
+  // Pressão (não é arma de fogo)
+  pressao: { id: 'pressao', nome: 'Carabina de pressão', classe: 'pressao', calibre: '5,5 mm (chumbinho)', forma: 'pressao', sobre: 'Ar comprimido, chumbinho: tiro ao alvo no quintal ou no clube. Não é arma de fogo.', preco: 900, desde: 1930, modalidades: ['ar'], madeira: true, acabamentos: ['clara', 'oxidado'] },
+  pistola_pressao: { id: 'pistola_pressao', nome: 'Pistola de pressão', classe: 'pressao', calibre: '4,5 mm', forma: 'pistola_ar', sobre: 'A pistolinha de ar do tiro ao alvo no fundo do quintal.', preco: 600, desde: 1950, modalidades: ['ar'], acabamentos: ['oxidado', 'grafite'] },
+  carabina_ar: { id: 'carabina_ar', nome: 'Carabina de ar olímpica (10 m)', classe: 'pressao', calibre: '4,5 mm', forma: 'ar_olimpica', sobre: 'A carabina das provas olímpicas de 10 metros: coronha ajustável, precisão de relojoeiro.', preco: 16000, desde: 1970, modalidades: ['ar', 'precisao'], madeira: true, acabamentos: ['clara', 'cerakote_azul', 'cerakote_vermelho'] }
+};
+
+/** O que impede o civil daqui e de agora de comprar este modelo (ou nada). */
+export function proibidoAqui40(id: ArmaId40, pais: string, ano: number, cr: readonly string[]): string | undefined {
+  const x = ARMAS40[id];
+  if (ano < x.desde) return 'Esse modelo ainda não existe.';
+  if (x.colecao && !cr.includes('colecionador') && pais === 'BR') return 'Peça de coleção: pede o CR de colecionador.';
+  if (pais === 'BR' && x.restritoBR) {
+    if (id === 'fuzil_semi') return ano >= 2019 && ano <= 2022 && cr.includes('atirador') ? undefined : 'Calibre de uso restrito: só para atirador com CR, entre 2019 e 2022.';
+    if (!(ano >= 2019 && ano <= 2022) && !cr.includes('atirador')) return 'Calibre de uso restrito no Brasil nesta época: só com o CR de atirador.';
+  }
+  if (pais === 'GB') {
+    if (x.classe === 'curta' && ano >= 1997) return 'No Reino Unido, arma curta é proibida ao civil desde 1997.';
+    if ((x.forma === 'semi' || x.forma === 'bomba') && ano >= 1988) return 'No Reino Unido, semiautomáticos e espingardas de bomba saíram do civil em 1988.';
+  }
+  if (pais === 'AU' && ano >= 1996 && (x.forma === 'semi' || x.forma === 'bomba')) return 'Na Austrália, depois do acordo nacional de 1996, isso não é para o civil comum.';
+  if (pais === 'JP' && (x.classe === 'curta' || x.forma === 'semi')) return 'No Japão, isso é proibido ao civil.';
+  return undefined;
+}
 
 /** O regime de cada lugar e época. */
 export type Regime40 = 'br_livre' | 'br_contravencao' | 'br_sinarm' | 'br_estatuto' | 'br_estatuto_2019' | 'br_estatuto_2023' | 'eua' | 'eua_1968' | 'licenca';

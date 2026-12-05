@@ -75,7 +75,7 @@
 .arsenal40__grade { list-style: none; padding: 0; margin: 6px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
 .arsenal40__cartao { border: 1px solid var(--fio); border-radius: 10px; padding: 10px; display: grid; gap: 4px; align-content: start; }
 .arsenal40__cartao p { margin: 0; }
-.arsenal40__silhueta { color: var(--tinta-2); }
+.arsenal40__desenho { display: block; margin: 0 auto; max-width: 100%; height: auto; }
 .arsenal40__caca { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--fio); }
 /* corte e barba lado a lado (a grade dos campos da aparência tem colunas estreitas: as galerias ocupam a linha inteira) */
 .galerias40 { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4, 16px); align-items: start; }
@@ -98,3 +98,11 @@
 .farda403__cartao { border: 1px solid var(--fio); border-radius: 10px; padding: 10px; display: grid; gap: 4px; align-content: start; }
 .farda403__cartao--atual { border-color: var(--acao); background: var(--tom-wash); }
 .farda403__unidades summary, .farda403__forca summary { cursor: pointer; color: var(--tinta-2); margin: 6px 0; }
+.arsenal40__usos { font-size: var(--type-caption); color: var(--tinta); }
+.arsenal40__acabamentos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.arsenal40__amostra { width: 26px; height: 26px; padding: 2px; border-radius: 50%; border: 1px solid var(--fio); background: transparent; cursor: pointer; }
+.arsenal40__amostra span { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.arsenal40__amostra--atual { border: 2px solid var(--acao); }
+.arsenal40__proibido { color: var(--tinta-2); font-style: italic; }
+.arsenal40__postura { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--fio); }
+.equip40__efeito { color: var(--tinta); }

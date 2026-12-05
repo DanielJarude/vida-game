@@ -7,9 +7,9 @@ import { EQUIPAMENTOS40, equipamentosDisponiveis40, precoEquip40, temEquip40 } f
 
 const P = (op: Extract<Acao, { tipo: 'personalizar' }>['op']): Acao => ({ tipo: 'personalizar', op });
 
-export function Equipamentos40({ vida, agir, noCrime, titulo = 'Segurança e equipamentos', so }: { vida: Vida; agir: (a: Acao) => boolean; noCrime: boolean; titulo?: string; so?: 'dia' | 'seguranca' }) {
+export function Equipamentos40({ vida, agir, noCrime, titulo = 'Segurança e equipamentos', so }: { vida: Vida; agir: (a: Acao) => boolean; noCrime: boolean; titulo?: string; so?: 'dia' | 'seguranca' | 'tiro' }) {
   // VIDA 40 (armas): os do dia a dia ficam na loja de equipamentos; a casa mostra a segurança.
-  const ids = equipamentosDisponiveis40(vida, noCrime).filter(id => (so === 'dia' ? EQUIPAMENTOS40[id].dia : so === 'seguranca' ? !EQUIPAMENTOS40[id].dia : true));
+  const ids = equipamentosDisponiveis40(vida, noCrime).filter(id => (so === 'dia' ? EQUIPAMENTOS40[id].dia : so === 'tiro' ? EQUIPAMENTOS40[id].tiro : so === 'seguranca' ? !EQUIPAMENTOS40[id].dia && !EQUIPAMENTOS40[id].tiro : !EQUIPAMENTOS40[id].tiro));
   if (!ids.length) return null;
   return (
     <section className="equip40" aria-label={titulo}>
@@ -22,6 +22,7 @@ export function Equipamentos40({ vida, agir, noCrime, titulo = 'Segurança e equ
             <li key={id} className="crime40__cartao">
               <strong>{x.nome}</strong>{x.ilegal ? ' · ilegal' : ''}{tem ? ' · você tem' : ` · ${fmt(precoEquip40(vida, id))}`}
               <p className="nota">{x.sobre}</p>
+              {x.efeito && <p className="nota equip40__efeito">No jogo: {x.efeito}</p>}
               <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'equip40', acao: tem ? 'desfazer' : 'comprar', item: id })} variante={tem ? 'discreto' : 'secundario'}>{tem ? 'Desfazer-se' : 'Comprar'}</BotaoAcao>
             </li>
           );

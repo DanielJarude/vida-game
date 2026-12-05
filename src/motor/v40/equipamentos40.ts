@@ -24,9 +24,11 @@ import { anoDe } from '../tempo';
 import { vereditoDePagar, pagar } from '../sistemas/dinheiro';
 
 export type Equip40 = 'arma_registrada' | 'arma_ilegal' | 'colete' | 'colete_ilegal' | 'blindado' | 'cameras' | 'cofre' | 'radio' | 'descartavel'
-  | 'canivete' | 'multiferramenta' | 'binoculo' | 'lanterna' | 'camping' | 'gps' | 'drone' | 'radio_portatil' | 'spray';
+  | 'canivete' | 'multiferramenta' | 'binoculo' | 'lanterna' | 'camping' | 'gps' | 'drone' | 'radio_portatil' | 'spray'
+  // VIDA 40.3 · os equipamentos de tiro e caça (cada um muda alguma coisa: a prova, a caçada, a estrada, a arma em casa)
+  | 'luneta' | 'red_dot' | 'maleta' | 'kit_limpeza' | 'epi' | 'roupa_caca' | 'coldre' | 'cevador';
 /** `dia`: equipamento do dia a dia (a loja de equipamentos). `desde`: o ano em que existe para o consumidor. `paises`: só onde é legal. */
-export interface ItemEquip40 { id: Equip40; nome: string; sobre: string; preco: number; ilegal?: boolean; crime?: boolean; dia?: boolean; desde?: number; paises?: string[] }
+export interface ItemEquip40 { id: Equip40; nome: string; sobre: string; preco: number; ilegal?: boolean; crime?: boolean; dia?: boolean; desde?: number; paises?: string[]; /** VIDA 40.3: da loja de tiro e caça (aparece com as armas). */ tiro?: boolean; /** O que ele faz no jogo, dito na loja. */ efeito?: string }
 
 export const EQUIPAMENTOS40: Record<Equip40, ItemEquip40> = {
   arma_registrada: { id: 'arma_registrada', nome: 'Arma registrada (posse em casa)', sobre: 'Com registro, exame técnico e psicológico. Fica em casa: andar armado é outra autorização.', preco: 7000 },
@@ -47,6 +49,14 @@ export const EQUIPAMENTOS40: Record<Equip40, ItemEquip40> = {
   gps: { id: 'gps', nome: 'GPS portátil', sobre: 'Ninguém se perde na trilha nem na caça. (O sinal civil ficou preciso em maio de 2000.)', preco: 1400, dia: true, desde: 2000 },
   drone: { id: 'drone', nome: 'Drone com câmera', sobre: 'A fazenda vista de cima, a viagem filmada — e regras de onde pode voar.', preco: 5500, dia: true, desde: 2013 },
   radio_portatil: { id: 'radio_portatil', nome: 'Rádio portátil (walkie-talkie)', sobre: 'Para a trilha, a fazenda, o acampamento — onde o celular não pega.', preco: 600, dia: true, desde: 1975 },
+  luneta: { id: 'luneta', nome: 'Luneta (mira telescópica)', sobre: 'Aproxima o alvo: para a carabina de precisão e a caça de longe.', preco: 2200, tiro: true, efeito: 'Mais pontos no tiro de precisão e mais acerto na caça com arma longa.' },
+  red_dot: { id: 'red_dot', nome: 'Mira de ponto vermelho (red dot)', sobre: 'Um ponto luminoso no lugar da alça e da massa: rapidez no tiro prático.', preco: 1800, desde: 1975, tiro: true, efeito: 'Mais pontos no tiro prático.' },
+  maleta: { id: 'maleta', nome: 'Maleta com cadeado', sobre: 'A arma vai ao clube desmuniciada e trancada, com a guia — como manda a regra.', preco: 450, tiro: true, efeito: 'Sem ela, levar a arma ao clube pode acabar em blitz, multa e apreensão.' },
+  kit_limpeza: { id: 'kit_limpeza', nome: 'Kit de limpeza e manutenção', sobre: 'Varetas, escovas, óleo: a arma limpa não falha.', preco: 280, tiro: true, efeito: 'Sem ele, a arma pode engasgar no meio de uma prova.' },
+  epi: { id: 'epi', nome: 'Protetor auricular e óculos de tiro', sobre: 'O ouvido e os olhos de quem atira toda semana.', preco: 350, tiro: true, efeito: 'Treinar sem eles cansa mais (e o zumbido fica).' },
+  roupa_caca: { id: 'roupa_caca', nome: 'Roupa de caça (camuflada) e botas', sobre: 'Para sumir no mato e aguentar a madrugada fria e o carrapato.', preco: 900, tiro: true, efeito: 'Mais chance na caça e menos tombo na mata.' },
+  coldre: { id: 'coldre', nome: 'Coldre', sobre: 'A arma curta presa ao corpo, com trava: para quem tem porte (ou para a prova de tiro prático).', preco: 320, tiro: true, efeito: 'Mais pontos no tiro prático; para quem anda armado, a arma fica segura.' },
+  cevador: { id: 'cevador', nome: 'Ceva e câmera de trilha', sobre: 'O milho na clareira e a câmera no tronco: saber a que horas o javali passa.', preco: 1300, desde: 2008, tiro: true, efeito: 'No controle do javali, a espera rende muito mais.' },
   spray: { id: 'spray', nome: 'Spray de pimenta', sobre: 'Defesa pessoal. Legal onde a lei deixa; no Brasil é produto controlado.', preco: 120, dia: true, paises: ['US'] }
 };
 
@@ -71,6 +81,8 @@ export function equipamentosDisponiveis40(v: Vida, noCrime: boolean): Equip40[] 
 }
 /** Só os do dia a dia (a loja de equipamentos). */
 export function equipamentosDoDia40(v: Vida): Equip40[] { return equipamentosDisponiveis40(v, false).filter(id => EQUIPAMENTOS40[id].dia); }
+/** VIDA 40.3: os da loja de tiro e caça. */
+export function equipamentosDeTiro40(v: Vida): Equip40[] { return equipamentosDisponiveis40(v, false).filter(id => EQUIPAMENTOS40[id].tiro); }
 
 export type OpEquip40 = { o: 'equip40'; acao: 'comprar' | 'desfazer'; item: Equip40 };
 
@@ -81,7 +93,7 @@ export function disponibilidadeEquip40(v: Vida, op: OpEquip40): Veredito {
   if (op.acao === 'desfazer') return temEquip40(v, op.item) ? PERMITIDO : bloqueio('incompativel', 'Você não tem isso.');
   if (temEquip40(v, op.item)) return bloqueio('incompativel', 'Você já tem.');
   const i = idade(v);
-  if (i < (x.dia && op.item !== 'spray' ? 14 : 18)) return bloqueio('impossivel', x.dia ? 'A partir dos 14.' : 'Coisa de adulto.');
+  if (i < ((x.dia || x.tiro) && op.item !== 'spray' ? 14 : 18)) return bloqueio('impossivel', x.dia || x.tiro ? 'A partir dos 14.' : 'Coisa de adulto.');
   if (x.desde && anoDe(v.t) < x.desde) return bloqueio('impossivel', 'Isso ainda não existe.');
   if (x.paises && !x.paises.includes(pais(v))) return bloqueio('requisito', 'Aqui não é vendido ao civil.');
   if (x.ilegal && !(v.crime40?.contato || v.caminhos.envolvimento)) return bloqueio('requisito', 'Isso só se consegue com gente do crime.');

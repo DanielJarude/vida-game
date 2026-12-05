@@ -273,7 +273,9 @@ export function fazerFarda403(v: Vida, op: OpFarda403): string {
     return `${m.nome}: ${fmt(valor)} no bolso, por fora. Ninguém viu — por enquanto. Na corporação, essas coisas sempre aparecem um dia.`;
   }
   const experiencia = Math.min(0.1, ((v.t - f.tUnidade) / 12) * 0.02);
-  const chance = clamp(0.8 - risco * 0.55 + ((e?.desempenho ?? 60) - 60) / 250 + (v.corpo.forma - 50) / 400 + experiencia + (temEquip40(v, 'lanterna') ? 0.02 : 0), 0.12, 0.95);
+  const chance = clamp(0.8 - risco * 0.55 + ((e?.desempenho ?? 60) - 60) / 250 + (v.corpo.forma - 50) / 400 + experiencia + (temEquip40(v, 'lanterna') ? 0.02 : 0)
+    // VIDA 40.3: quem treina no clube de tiro chega mais preparado (polícia e Forças).
+    + (f.corp !== 'bombeiros' && f.corp !== 'pericia' && (v.armas40?.mira ?? 0) >= 40 ? 0.03 : 0), 0.12, 0.95);
   const deu = r.chance(chance);
   const sucesso = r.pick(m.sucesso), falha = r.pick(m.falha);
   if (deu) {
