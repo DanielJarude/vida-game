@@ -36,6 +36,7 @@ import { machucarNaBriga } from '../../sistemas/lesoes';
 import { movimentoPorFora, pagarPorFora } from '../../sistemas/porFora';
 import { NOME_ANTIGO40, nomeDeOrg40, type EstiloOrg40 } from '../../dados/crimeNomes40';
 import { sortearSobrenome } from '../../dados/nomes';
+import { temEquip40 } from '../equipamentos40';
 import { CARREIRAS40, ORGANIZACOES_DA_LUTA40, SEQUESTRO_DO_EMBAIXADOR40, carreira40, type Carreira40, type CarreiraId40 } from './dados40';
 
 export type Plano40 = 'cuidadoso' | 'rapido';
@@ -295,9 +296,11 @@ function trabalho(v: Vida, c: Crime40, id: string, plano: Plano40, confronto: bo
     c.equipe.push(pe.id);
   }
   const equipe = comEquipe ? c.equipe.filter(x => v.pessoas[x]?.vivo !== false) : [];
-  const chance = clamp(0.7 + ca.degrau * 0.05 + ca.rep / 500 + (plano === 'cuidadoso' ? 0.1 : 0) + (equipe.length ? 0.06 : 0) + (p.investigada ? 0.06 : 0) - p.risco * 0.55 - c.calor / 400 - (p.grande ? 0.05 : 0), 0.12, 0.93);
+  // VIDA 40 · equipamentos: a arma dá um pouco mais de chance no trabalho violento (e mais gravidade quando dá errado).
+  const armado = k.violenta && (temEquip40(v, 'arma_ilegal') || temEquip40(v, 'arma_registrada'));
+  const chance = clamp((armado ? 0.04 : 0) + 0.7 + ca.degrau * 0.05 + ca.rep / 500 + (plano === 'cuidadoso' ? 0.1 : 0) + (equipe.length ? 0.06 : 0) + (p.investigada ? 0.06 : 0) - p.risco * 0.55 - c.calor / 400 - (p.grande ? 0.05 : 0), 0.12, 0.93);
   const quebra = quebraOCodigo(c, p, k);
-  const calorDoTrabalho = Math.round(p.risco * 34 * (plano === 'cuidadoso' ? 0.65 : 1) * (p.alvo?.famoso ? 1.8 : 1));
+  const calorDoTrabalho = Math.round(p.risco * 34 * (plano === 'cuidadoso' ? 0.65 : 1) * (p.alvo?.famoso ? 1.8 : 1) * (temEquip40(v, 'radio') ? 0.85 : 1) * (temEquip40(v, 'descartavel') ? 0.8 : 1));
   c.calor = clamp(c.calor + calorDoTrabalho);
   if (env) env.exposicao = clamp(env.exposicao + Math.round(calorDoTrabalho * 0.6));
   ca.trabalhos++;
@@ -323,7 +326,8 @@ function trabalho(v: Vida, c: Crime40, id: string, plano: Plano40, confronto: bo
   ca.rep = clamp(ca.rep - 3);
   const violento = k.violenta && (confronto || p.violencia >= 2);
   const roll = r.next();
-  const morte = violento && p.violencia >= 2 && roll < (confronto ? 0.035 : 0.015) * (plano === 'rapido' ? 1.4 : 1) * (p.grande ? 1.5 : 1);
+  const colete = temEquip40(v, 'colete') || temEquip40(v, 'colete_ilegal');
+  const morte = violento && p.violencia >= 2 && roll < (confronto ? 0.035 : 0.015) * (plano === 'rapido' ? 1.4 : 1) * (p.grande ? 1.5 : 1) * (colete ? 0.5 : 1) * (armado ? 1.2 : 1);
   if (morte && env) {
     env.morteNoCrime = { t: v.t, causa: `morto em ${p.nome}` };
     anotar(c, v.t, `${p.nome}: não voltou.`, p.carreira, true);
@@ -339,7 +343,8 @@ function trabalho(v: Vida, c: Crime40, id: string, plano: Plano40, confronto: bo
     if (equipe.length && rr.chance(0.25)) { c.calor = clamp(c.calor + 15); anotar(c, v.t, `${v.pessoas[equipe[0]]?.nome ?? 'O parceiro'} falou na delegacia.`, p.carreira, true); }
     const texto = k.id === 'militante'
       ? `${p.nome}: a repressão chegou antes. Preso pelo regime. Os dias nos porões, com interrogatório e tortura, ficam com você para sempre.`
-      : `${p.nome}${alvoTxt}: flagrante. A viatura chegou antes da fuga. Preso, processo aberto.`;
+      : `${p.nome}${alvoTxt}: flagrante. A viatura chegou antes da fuga. Preso, processo aberto.${temEquip40(v, 'arma_ilegal') ? ' A arma sem registro virou mais uma acusação.' : ''}`;
+    if (temEquip40(v, 'arma_ilegal')) { delete v.equip40!.arma_ilegal; c.calor = clamp(c.calor + 10); }
     if (k.id === 'militante') { v.mente.estresse = clamp(v.mente.estresse + 25); v.mente.felicidade = clamp(v.mente.felicidade - 15); }
     if (p.real) desfechoReal(v, c, false);
     anotar(c, v.t, texto, p.carreira, true);
@@ -435,11 +440,14 @@ export function anoDoCrime40(v: Vida): void {
     const r = rngDe(v.id, 'crime40:vinganca', ini.pessoaId, a);
     if (!r.chance(ini.raiva / 500)) { ini.raiva = clamp(ini.raiva - 3); continue; }
     const fam = moraCom(v).filter(x => !x.especie);
+    // Câmeras e alarme afastam o recado na porta; o carro blindado, o ataque na rua.
+    if (temEquip40(v, 'cameras') && r.chance(0.5)) { ini.raiva = clamp(ini.raiva - 5); continue; }
     if (fam.length && r.chance(0.4)) {
       for (const f of fam) { const vin = v.vinculos[f.id]; if (vin) vin.tensao = clamp(vin.tensao + 10); }
       escrever(v, { texto: `${pe.nome} deixou um recado na porta de casa, por ${ini.motivo}. A família ficou sabendo de coisas que não sabia.`, relevancia: 'biografia', tema: 'familia', tom: 'ruim' });
       c.medo = clamp(c.medo + 12);
     } else {
+      if (temEquip40(v, 'blindado') && r.chance(0.4)) { escrever(v, { texto: `${pe.nome} esperou na saída de casa. A blindagem do carro segurou.`, relevancia: 'biografia', tema: 'escolha', tom: 'ruim' }); c.medo = clamp(c.medo + 10); continue; }
       machucarNaBriga(v, r, 2);
       escrever(v, { texto: `${pe.nome} veio cobrar ${ini.motivo}. Você saiu machucado — e vivo.`, relevancia: 'biografia', tema: 'escolha', tom: 'ruim' });
       c.medo = clamp(c.medo + 15);

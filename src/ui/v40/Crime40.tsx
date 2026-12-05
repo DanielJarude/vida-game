@@ -12,9 +12,10 @@ import { BotaoAcao } from '../comum';
 import { dinheiro as fmt } from '../../motor/texto';
 import { CODIGOS40, carreirasDoLugar40, degrauDe40, palavraDaRep40, palavraDoCalor40, palavraDoMedo40, temPorta40, type Codigo40, type OpCrime40, type Plano40, type Proposta40 } from '../../motor/v40/crime/crime40';
 import { ORGANIZACOES_DA_LUTA40, carreira40 } from '../../motor/v40/crime/dados40';
+import { Equipamentos40 } from './Equipamentos40';
 
 const P = (op: OpCrime40): Acao => ({ tipo: 'personalizar', op });
-type Aba = 'carreira' | 'trabalhos' | 'perigos' | 'ficha';
+type Aba = 'carreira' | 'trabalhos' | 'perigos' | 'equipamentos' | 'ficha';
 const palavraDoRisco = (r: number) => (r >= 0.5 ? 'muito arriscado' : r >= 0.35 ? 'arriscado' : r >= 0.22 ? 'algum risco' : 'pouco risco');
 
 export function Crime40({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
@@ -43,7 +44,7 @@ export function Crime40({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean
             </p>
           )}
           <div className="crime40__abas" role="tablist" aria-label="Carreiras do crime">
-            {(['trabalhos', 'carreira', 'perigos', 'ficha'] as Aba[]).map(a => <button key={a} type="button" role="tab" aria-selected={aba === a} className={`crime40__aba${aba === a ? ' crime40__aba--atual' : ''}`} onClick={() => setAba(a)}>{a === 'trabalhos' ? 'Trabalhos' : a === 'carreira' ? 'Carreiras' : a === 'perigos' ? 'Perigos e código' : 'Ficha'}</button>)}
+            {(['trabalhos', 'carreira', 'perigos', 'equipamentos', 'ficha'] as Aba[]).map(a => <button key={a} type="button" role="tab" aria-selected={aba === a} className={`crime40__aba${aba === a ? ' crime40__aba--atual' : ''}`} onClick={() => setAba(a)}>{a === 'trabalhos' ? 'Trabalhos' : a === 'carreira' ? 'Carreiras' : a === 'perigos' ? 'Perigos e código' : a === 'equipamentos' ? 'Equipamentos' : 'Ficha'}</button>)}
           </div>
           {aba === 'trabalhos' && <Trabalhos vida={vida} agir={agir} />}
           {aba === 'carreira' && (
@@ -93,6 +94,7 @@ export function Crime40({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean
               </ul>
             </div>
           )}
+          {aba === 'equipamentos' && <Equipamentos40 vida={vida} agir={agir} noCrime titulo="O que se consegue (e o que a lei deixa)" />}
           {aba === 'ficha' && c && (
             <ol className="crime40__ficha">
               {[...c.ficha].reverse().slice(0, 30).map((f, k) => <li key={k} className={f.grave ? 'crime40__grave' : undefined}><span className="crime40__data">{anoDe(f.t)}</span> {f.texto}</li>)}

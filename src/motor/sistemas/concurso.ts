@@ -142,7 +142,7 @@ export const NOME_FOCO: Record<FocoConcurso, string> = {
  * banco, no bancário. Não é atalho: é a mesma coisa que um examinador vê.
  */
 const TRAJETORIA_DO_FOCO: Record<FocoConcurso, { trilhas: string[]; areas: string[]; rotulo: string }> = {
-  policial: { trilhas: ['pm', 'pm_oficial', 'bombeiro', 'guarda', 'penal', 'vigilancia', 'exercito_praca', 'exercito_sargento', 'exercito_oficial', 'policia_civil', 'pericia', 'federal'], areas: ['direito'], rotulo: 'farda' },
+  policial: { trilhas: ['pm', 'pm_oficial', 'bombeiro', 'guarda', 'penal', 'vigilancia', 'exercito_praca', 'exercito_sargento', 'exercito_oficial', 'policia_civil', 'pericia', 'federal', 'inteligencia'], areas: ['direito'], rotulo: 'farda' },
   administrativo: { trilhas: ['publico', 'judiciario', 'administrativo'], areas: ['direito', 'administracao'], rotulo: 'serviço público' },
   fiscal: { trilhas: ['contabil', 'financas', 'fiscal'], areas: ['contabilidade', 'economia', 'direito'], rotulo: 'contas' },
   bancario: { trilhas: ['financas', 'administrativo', 'atendimento'], areas: ['economia', 'administracao', 'contabilidade'], rotulo: 'banco' },

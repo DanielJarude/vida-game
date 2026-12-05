@@ -480,7 +480,8 @@ function chegaAVoce(v: Vida, r: Rng, o: OrgViva, rel: RelacaoComOrganizacao, lin
   }
   if (tipo === 'busca' || tipo === 'patrimonio' || tipo === 'desmantelamento' || r.chance(0.35)) {
     // A busca na sua casa: o que estava à vista é levado; os veículos comprados com isso ficam bloqueados.
-    const achado = Math.round(Math.min(Math.max(0, v.financas.conta) * 0.1, Math.max(0, e.ganhos) * 0.04) / 100) * 100;
+    // VIDA 40: o cofre em casa — o que está guardado nele não fica à vista (levam menos).
+    const achado = Math.round(Math.min(Math.max(0, v.financas.conta) * 0.1, Math.max(0, e.ganhos) * 0.04) * (v.equip40?.cofre !== undefined ? 0.4 : 1) / 100) * 100;
     if (achado >= 500) pagarPorFora(v, 'perdas', achado);
     const bens = bloquearBens(v, 'busca', true);
     v.fatos['ultima_busca'] = v.t;

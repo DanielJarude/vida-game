@@ -9,6 +9,7 @@
  * Os lugares da cidade (concessionária, banco, abrigo) moram em Cidade.
  */
 
+import { Equipamentos40 } from '../v40/Equipamentos40';
 import { EspacoDaCasa14 } from '../v14/moveis/Moveis14';
 import { FichaDoImovel22 } from '../v22/casa/FichaDoImovel22';
 import { Estrela } from './Atalhos';
@@ -45,6 +46,8 @@ export function Casa({ vida, agir }: Props) {
       {i >= 16 && <FichaDoImovel22 vida={vida} />}
       {i >= 18 && <ViverACasa vida={vida} agir={agir} />}
       {i >= 16 && <OQueTem vida={vida} agir={agir} abrir={setLugar} />}
+      {/* VIDA 40: a segurança (arma registrada pela lei do país, colete, blindagem, câmeras, cofre). */}
+      {i >= 18 && <Equipamentos40 vida={vida} agir={agir} noCrime={false} />}
       {lugar && <Lugar vida={vida} agir={agir} qual={lugar} aoFechar={() => setLugar(null)} trocar={setLugar} />}
     </div>
   );

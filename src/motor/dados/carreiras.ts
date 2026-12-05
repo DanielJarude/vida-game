@@ -121,7 +121,7 @@ export const FAMILIAS: readonly FamiliaCarreira[] = [
   F({ id: 'publico', nome: 'serviço público', trilhas: ['publico', 'judiciario', 'fiscal'], progressao: 'publica', entrada: 'edital, anos de estudo, prova e nomeação',
     degraus: ['estágio probatório', 'estabilidade', 'progressões por tempo', 'função de chefia ou outro concurso'], renda: 'estavel', desgaste: { cabeca: 0.2 }, sentido: ['comunidade'],
     automacao: { desde: 2040, ate: 2080, intensidade: 0.15 }, saidas: ['educacao', 'direito', 'administrativo'] }),
-  F({ id: 'seguranca', nome: 'segurança pública', trilhas: ['pm', 'pm_oficial', 'bombeiro', 'guarda', 'policia_civil', 'penal', 'pericia', 'federal'], progressao: 'seguranca',
+  F({ id: 'seguranca', nome: 'segurança pública', trilhas: ['pm', 'pm_oficial', 'bombeiro', 'guarda', 'policia_civil', 'penal', 'pericia', 'federal', 'inteligencia'], progressao: 'seguranca',
     entrada: 'concurso, teste físico, investigação social e curso de formação', degraus: ['curso de formação', 'rua e plantões', 'antiguidade e cursos', 'comando ou especialização'],
     renda: 'estavel', desgaste: { cabeca: 0.6, noite: 0.5, corpo: 0.3 }, sentido: ['comunidade', 'lideranca'], saidas: ['vigilancia', 'publico', 'educacao', 'direito'] }),
   F({ id: 'militar', nome: 'Forças Armadas', trilhas: ['exercito_praca', 'exercito_sargento', 'exercito_oficial'], progressao: 'militar',

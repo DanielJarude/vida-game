@@ -32,6 +32,8 @@ import type { OpTorcida40 } from './torcida40';
 import type { OpEmpresa40 } from './empresas40';
 import type { OpCampo40 } from '../v40/campo40';
 import type { OpCrime40 } from '../v40/crime/crime40';
+import type { OpEquip40 } from '../v40/equipamentos40';
+import type { OpEspiao40 } from '../v40/espiao40';
 import { variantesDaCoisa } from '../dados/pertences';
 import { itemEstilo, estiloDominante, nomeDoEstilo } from '../dados/estilo';
 import { COFRE_ANUAL, COISAS_GRANDES, COMODOS, comodo as modeloComodo, DEPOSITO, plantaDe, VAGA_MENSAL, type TipoComodo } from '../dados/lar';
@@ -91,6 +93,8 @@ export type OpPersonalizar =
   | OpEmpresa40 // VIDA 40: o sucessor da empresa
   | OpCampo40 // VIDA 40: a vida no campo
   | OpCrime40 // VIDA 40: as carreiras do crime
+  | OpEquip40 // VIDA 40: os equipamentos especiais
+  | OpEspiao40 // VIDA 40: o espião
   /** VIDA 12.8: o lado de fora, visto antes na prévia (fachada, jardim, caminho, luz, portão) — uma conta só. */
   | { o: 'reforma_externa'; mudancas: Partial<Record<AspectoExterno, string>> };
 
@@ -352,7 +356,7 @@ export function disponibilidadePersonalizar(v: Vida, op: OpPersonalizar): Veredi
     case 'usar_comodo': return disponibilidadeUsarComodo(v, op.comodo, op.uso, op.pessoaId);
     case 'ajudar_dinheiro': case 'voluntariar': return dispExtra38(v, op);
     case 'passear': case 'carta': case 'presente': case 'torcida': case 'bico': return dispExtra38(v, op);
-    case 'vicio': case 'torcida40': case 'empresa_sucessor40': case 'campo40': case 'crime40': return dispExtra38(v, op);
+    case 'vicio': case 'torcida40': case 'empresa_sucessor40': case 'campo40': case 'crime40': case 'equip40': case 'espiao40': return dispExtra38(v, op);
     case 'reforma_externa': return disponibilidadeReformaExterna(v, op.mudancas);
   }
 }
@@ -607,7 +611,7 @@ export function personalizar(v: Vida, op: OpPersonalizar): string {
     case 'usar_comodo': return usarComodo(v, op.comodo, op.uso, op.pessoaId);
     case 'ajudar_dinheiro': case 'voluntariar': return fazerExtra38(v, op);
     case 'passear': case 'carta': case 'presente': case 'torcida': case 'bico': return fazerExtra38(v, op);
-    case 'vicio': case 'torcida40': case 'empresa_sucessor40': case 'campo40': case 'crime40': return fazerExtra38(v, op);
+    case 'vicio': case 'torcida40': case 'empresa_sucessor40': case 'campo40': case 'crime40': case 'equip40': case 'espiao40': return fazerExtra38(v, op);
     case 'reforma_externa': return fazerReformaExterna(v, op.mudancas);
   }
 }

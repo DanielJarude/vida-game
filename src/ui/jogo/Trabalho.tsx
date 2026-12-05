@@ -15,6 +15,7 @@
  *      da vida política. Cada coisa diz, antes, com o que ela conflitaria.
  */
 
+import { Espiao40 } from '../v40/Espiao40';
 import { NumerosDoOficio } from '../v21/carreiras/NumerosDoOficio';
 import { GaleriaDeConquistas } from './Galeria';
 import { sobDemanda as sobDemandaCampeonato } from '../util/sobDemanda';
@@ -208,6 +209,8 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
       {em('agora') && <section className="camada camada--agora" aria-labelledby="camada-agora">
         <h2 id="camada-agora" className="camada__titulo">A sua situação agora</h2>
         <VagasDeCarreira vida={vida} />
+        {/* VIDA 40: quem é do serviço de inteligência tem as missões do espião. */}
+        <Espiao40 vida={vida} agir={agir} />
         {(e || modo === 'negocio') && modo !== 'politica' && (
           <dl className="ficha-trabalho">
             {l.onde && !/^Por conta própria$|^A internet$|^Por encomenda$/i.test(l.onde) && <Dado rotulo="Onde">{l.onde}</Dado>}

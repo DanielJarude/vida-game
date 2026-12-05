@@ -4192,6 +4192,10 @@ export interface Vida {
   /** VIDA 26.2: o estilo de luta escolhido (Muay Thai, boxe, jiu-jitsu...) e a técnica guardada de cada estilo já treinado
    *  (`v26/lutas/luta26`). Ausente: a arte marcial sem estilo definido (como antes). */
   lutas26?: { estilo?: import('./v26/esporte/estilos26').EstiloLuta26; tecnicas?: Partial<Record<import('./v26/esporte/estilos26').EstiloLuta26, number>>; desde?: number; trocas?: number };
+  /** VIDA 40 · o espião (as missões, as fontes, a exposição, o agente duplo) — `v40/espiao40`. */
+  espiao40?: import('./v40/espiao40').Espiao40;
+  /** VIDA 40 · os equipamentos especiais (arma, colete, blindagem, câmeras, cofre, rádio, descartáveis): o item e quando foi comprado. */
+  equip40?: Partial<Record<import('./v40/equipamentos40').Equip40, number>>;
   /** VIDA 40 · as carreiras do crime (o degrau, o calor, o medo, os inimigos, as dívidas, a ficha) — `v40/crime/crime40`. */
   crime40?: import('./v40/crime/crime40').Crime40;
   /** VIDA 40 · a vida no campo (a montaria, as provas, os compadres, as situações da lida) — `v40/campo40`. */
