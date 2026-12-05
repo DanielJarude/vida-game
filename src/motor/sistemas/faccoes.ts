@@ -20,6 +20,7 @@
  * Eficiência: só existem as organizações das cidades por onde o caminho passou (3 a 5 por cidade, com 4 a 7 nomes cada);
  * o ano de cada uma é uma conta curta. Sorteios derivados (`rngDe`): determinístico por vida e ano.
  */
+import { HIERARQUIA40, nomeDeOrg40 } from '../dados/crimeNomes40';
 import { clamp, rngDe } from '../rng';
 import type { Rng } from '../rng';
 import type { EstadoEntreOrgs, MembroDaOrg, MundoCriminal, OrgViva, PerfilDeOrg, Ramo, RelacaoComOrganizacao, Vida } from '../tipos';
@@ -45,24 +46,16 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /* ================================================================ estilos, nomes, hierarquias */
 
-export const HIERARQUIA: Record<OrgViva['estilo'], string[]> = {
-  faccao: ['colaboração de fora', 'gente de dentro', 'gente antiga da casa', 'responsável por uma área', 'liderança regional', 'alta liderança', 'quem manda'],
-  familia: ['gente de fora da família', 'gente da família', 'de confiança da família', 'à frente de uma equipe', 'conselho da família', 'braço direito do chefe', 'quem chefia a família'],
-  rede: ['um bico para a rede', 'parte da rede', 'operação de confiança', 'coordenação de um trecho', 'gerência regional', 'sociedade da rede', 'dono da rede'],
-  circulo: ['indicação', 'participação', 'articulação', 'operação de confiança', 'apadrinhamento regional', 'conselho do círculo', 'quem preside o círculo'],
-  coletivo: ['gente nova', 'gente do coletivo', 'veterania', 'coordenação de célula', 'administração', 'núcleo fundador', 'quem fundou e decide'],
-  turma: ['gente que chega', 'gente da turma', 'gente antiga da turma', 'cabeça de um grupo', 'quem manda num pedaço', 'braço direito', 'quem manda na turma'],
-  sindicato: ['associação', 'gente do sindicato', 'gente de confiança', 'chefia de equipe', 'chefia regional', 'diretoria', 'quem preside']
-};
+/** VIDA 40: os títulos de quem está dentro, com a gíria de cada tipo (`dados/crimeNomes40`). */
+export const HIERARQUIA: Record<OrgViva['estilo'], string[]> = HIERARQUIA40 as Record<OrgViva['estilo'], string[]>;
 export const NOME_DO_ESTILO: Record<OrgViva['estilo'], string> = { faccao: 'facção', familia: 'família', rede: 'rede', circulo: 'círculo de influência', coletivo: 'coletivo', turma: 'turma', sindicato: 'sindicato do crime' };
 export const nomeDoNivel = (o: OrgViva | undefined, nivel: number) => HIERARQUIA[o?.estilo ?? 'turma'][clamp(Math.round(nivel), 0, 6)];
 
-const LUGARES = ['do Cais', 'do Trilho', 'do Mercado', 'do Viaduto', 'do Planalto', 'da Serra', 'do Litoral', 'do Norte', 'do Sul', 'Leste'];
-const APELIDOS = ['Magro', 'Alemão', 'Baixinho', 'Russo', 'Galego', 'Careca', 'Doutor', 'Professor', 'Ruivo', 'Português'];
-const BICHOS = ['Corvo', 'Vespa', 'Mariposa', 'Lince', 'Garça', 'Morcego', 'Coruja'];
 
 /** O estilo de uma organização: o ramo e o país (nem toda organização brasileira é igual; nem toda estrangeira é máfia). */
-export function estiloDe(ramo: Ramo, pais: string, r: Rng): OrgViva['estilo'] {
+export function estiloDe(ramo: Ramo, paisDaOrg: string, r: Rng): OrgViva['estilo'] {
+  // VIDA 40: o país vem em maiúsculas ('BR') — antes, a comparação com 'br' nunca batia e a facção brasileira saía ao acaso.
+  const pais = paisDaOrg.toLowerCase();
   switch (ramo) {
     case 'contrabando': return 'rede';
     case 'fraudes': return 'circulo';
@@ -78,17 +71,9 @@ export function estiloDe(ramo: Ramo, pais: string, r: Rng): OrgViva['estilo'] {
 }
 
 function nomeNovo(municipioId: string, estilo: OrgViva['estilo'], r: Rng): string {
+  // VIDA 40: o nome crível do tipo e do país (`dados/crimeNomes40`) — nunca o de um grupo real.
   const pais = paisDaCidade(municipioId);
-  const sob = sortearSobrenome(r, pais);
-  switch (estilo) {
-    case 'faccao': return r.pick([`a Irmandade ${r.pick(LUGARES)}`, `a Liga ${r.pick(LUGARES)}`, `o Conselho ${r.pick(LUGARES)}`]);
-    case 'familia': return `a família ${sob}`;
-    case 'rede': return r.pick([`a rede do ${r.pick(APELIDOS)}`, `o pessoal dos ${sob}`]);
-    case 'circulo': return `o círculo de ${sob}`;
-    case 'coletivo': return `o coletivo ${r.pick(BICHOS)}`;
-    case 'turma': return `a turma do ${r.pick(APELIDOS)}`;
-    case 'sindicato': return r.pick([`o sindicato ${sob}`, `a organização ${sob}`]);
-  }
+  return nomeDeOrg40(estilo, pais, xs => r.pick(xs), sortearSobrenome(r, pais));
 }
 
 /* ================================================================ regiões e comunidade */

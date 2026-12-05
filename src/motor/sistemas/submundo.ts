@@ -16,6 +16,7 @@
  * Nada descreve como se faz coisa alguma: o jogo fala de gente, de risco e da conta que chega. Sorteios derivados
  * (`rngDe`): a sequência do ano não muda.
  */
+import { nomeDeOrg40, type EstiloOrg40 } from '../dados/crimeNomes40';
 import { clamp, rngDe } from '../rng';
 import type { Rng } from '../rng';
 import type { Envolvimento, FichaDeContato, PapelDoContato, Ramo, RelacaoComOrganizacao, Vida } from '../tipos';
@@ -152,20 +153,15 @@ export function promessa(v: Vida, id: string, cumprida: boolean): void {
 
 /* ---------------------------------------------------------------- organizações fictícias */
 
-const APELIDOS = ['Magro', 'Alemão', 'Baixinho', 'Russo', 'Galego', 'Careca', 'Doutor', 'Professor', 'Ruivo', 'Grandão'];
-const BICHOS = ['Corvo', 'Vespa', 'Mariposa', 'Lince', 'Garça', 'Morcego', 'Coruja'];
 
-/** O nome de uma organização do lugar (estável para a cidade e o ramo — é a cidade que tem os seus grupos). */
+/** O nome de uma organização do lugar (estável para a cidade e o ramo — é a cidade que tem os seus grupos). VIDA 40: nomes
+ *  críveis por tipo e país (`dados/crimeNomes40`), nunca o de um grupo real; antes, "o coletivo Mariposa", "a turma do Baixinho". */
 export function nomeDeOrganizacao(municipioId: string, ramo: Ramo, k: number): string {
   const r = rngDe('org_sub', municipioId, ramo, k);
-  const sob = sortearSobrenome(r, paisDaCidade(municipioId));
-  switch (ramo) {
-    case 'organizado': return r.pick([`a família ${sob}`, `os ${sob}`, `o grupo do ${r.pick(APELIDOS)}`]);
-    case 'contrabando': return r.pick([`a rede do ${r.pick(APELIDOS)}`, `o pessoal dos ${sob}`]);
-    case 'digital': return `o coletivo ${r.pick(BICHOS)}`;
-    case 'fraudes': return `o círculo de ${sob}`;
-    case 'furtos': return `a turma do ${r.pick(APELIDOS)}`;
-  }
+  const pais = paisDaCidade(municipioId);
+  const sob = sortearSobrenome(r, pais);
+  const estilo: EstiloOrg40 = ramo === 'organizado' ? (pais.toUpperCase() === 'BR' ? 'faccao' : 'familia') : ramo === 'contrabando' ? 'rede' : ramo === 'fraudes' ? 'circulo' : ramo === 'digital' ? 'coletivo' : 'turma';
+  return nomeDeOrg40(estilo, pais, xs => r.pick(xs), sob);
 }
 
 export const orgPorId = (v: Vida, id: string) => env(v)?.organizacoes?.find(o => o.id === id);
