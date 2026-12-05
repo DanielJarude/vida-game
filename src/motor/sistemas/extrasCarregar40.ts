@@ -2,3 +2,4 @@
 import './torcida40';
 import './empresas40';
 import '../v40/campo40';
+import '../v40/crime/crime40';

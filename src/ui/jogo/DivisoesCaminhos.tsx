@@ -11,6 +11,7 @@
  * Trabalho. Agora cada coisa tem um lugar só.
  */
 
+import { Crime40 } from '../v40/Crime40';
 import { PlenarioDoPolitico } from './CarreirasEspeciais';
 import { lazy, Suspense, useMemo } from 'react';
 const VidaReligiosa16 = lazy(() => import('../v16/religiao/VidaReligiosa16'));
@@ -170,7 +171,7 @@ export function Submundo({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolea
   // juntas para quem tinha anos de histórico: o processo encerrava o envolvimento, e a tela achava que a pessoa estava fora).
   return (
     <div className="divisao divisao--submundo">
-      {i < 14 && !temMargem(vida) ? <p className="vazio">Nada disso faz parte da sua vida.</p> : <SubmundoVivo vida={vida} agir={agir} />}
+      {i < 14 && !temMargem(vida) ? <p className="vazio">Nada disso faz parte da sua vida.</p> : <>{/* VIDA 40: as carreiras do crime, por cima do Submundo de sempre. */}<Crime40 vida={vida} agir={agir} /><SubmundoVivo vida={vida} agir={agir} /></>}
     </div>
   );
 }

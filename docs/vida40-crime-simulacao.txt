@@ -1,0 +1,8 @@
+assaltante      {"n":150,"morte":"4.0%","presoEm10anos":"23%","chegouAoTopo":"40%","ganhoMedio":616872,"inimigosMedio":"0.0"}
+matador         {"n":150,"morte":"4.7%","presoEm10anos":"22%","chegouAoTopo":"52%","ganhoMedio":472266,"inimigosMedio":"2.2"}
+traficante      {"n":150,"morte":"1.3%","presoEm10anos":"23%","chegouAoTopo":"46%","ganhoMedio":748035,"inimigosMedio":"0.0"}
+estelionatario  {"n":150,"morte":"0.0%","presoEm10anos":"17%","chegouAoTopo":"48%","ganhoMedio":1835012,"inimigosMedio":"0.0"}
+hacker          {"n":150,"morte":"0.0%","presoEm10anos":"18%","chegouAoTopo":"63%","ganhoMedio":3036342,"inimigosMedio":"0.0"}
+sequestrador    {"n":150,"morte":"2.7%","presoEm10anos":"30%","chegouAoTopo":"26%","ganhoMedio":1031886,"inimigosMedio":"0.9"}
+miliciano       {"n":150,"morte":"1.3%","presoEm10anos":"21%","chegouAoTopo":"67%","ganhoMedio":1221359,"inimigosMedio":"0.0"}
+agiota          {"n":150,"morte":"1.3%","presoEm10anos":"15%","chegouAoTopo":"69%","ganhoMedio":1649888,"inimigosMedio":"0.0"}
