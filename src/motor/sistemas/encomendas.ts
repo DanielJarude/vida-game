@@ -12,7 +12,7 @@
  *               uma oportunidade, uma perda parcial — depende do contexto. E depois de dois erros seguidos, o meio
  *               oferece o que cabe (o trabalho menor, o parceiro mais velho): a sequência infinita de fracassos não existe.
  *
- * Os trabalhos são nomes abstratos ("uma remessa de outro", "um acerto numa concorrência"): nada descreve como se faz.
+ * VIDA 40.4: os trabalhos dizem o quê ("levar a muamba de uma cidade a outra", "combinar o preço numa licitação"), nunca como.
  */
 import { clamp, rngDe } from '../rng';
 import type { Rng } from '../rng';
@@ -45,46 +45,46 @@ const env = (v: Vida) => v.caminhos.envolvimento;
 export interface TipoDeTrabalho { id: string; nome: string; g: 1 | 2 | 3; /** posto mínimo na organização (só os da organização) */ nivel?: number; valor?: number; chance?: number; risco?: number }
 export const TIPOS: Record<Ramo, TipoDeTrabalho[]> = {
   furtos: [
-    { id: 'furtos_pequeno', nome: 'um serviço pequeno para um conhecido', g: 1 },
-    { id: 'furtos_vigiar', nome: 'ficar de olho num lugar, para outro', g: 1, valor: 0.7, chance: 0.06, risco: 0.6 },
-    { id: 'furtos_guardar', nome: 'guardar e passar adiante uma mercadoria de origem ruim', g: 2 },
-    { id: 'furtos_desmonte', nome: 'passar adiante peças de origem ruim', g: 2, valor: 1.1, risco: 1.1 },
-    { id: 'furtos_grande', nome: 'um serviço grande, com gente de fora', g: 3 },
-    { id: 'furtos_carga', nome: 'uma carga desviada, com gente de fora', g: 3, valor: 1.3, chance: -0.06, risco: 1.3 }
+    { id: 'furtos_pequeno', nome: 'o furto de uma loja, a pedido de um conhecido', g: 1 },
+    { id: 'furtos_vigiar', nome: 'campanar a rotina de um galpão para um bando', g: 1, valor: 0.7, chance: 0.06, risco: 0.6 },
+    { id: 'furtos_guardar', nome: 'receptar e repassar mercadoria roubada', g: 2 },
+    { id: 'furtos_desmonte', nome: 'repassar peças de carro do desmanche', g: 2, valor: 1.1, risco: 1.1 },
+    { id: 'furtos_grande', nome: 'o arrombamento de um depósito, com um bando', g: 3 },
+    { id: 'furtos_carga', nome: 'o desvio de uma carga, com um bando', g: 3, valor: 1.3, chance: -0.06, risco: 1.3 }
   ],
   contrabando: [
-    { id: 'contra_cuidar', nome: 'cuidar de uma remessa que é de outro', g: 1 },
-    { id: 'contra_viagem', nome: 'levar uma encomenda de uma cidade a outra', g: 1, valor: 0.9, risco: 0.9 },
-    { id: 'contra_intermediar', nome: 'intermediar uma venda grande', g: 2 },
-    { id: 'contra_deposito', nome: 'guardar o estoque de outro por uns meses', g: 2, valor: 0.8, chance: 0.05, risco: 1.2 },
-    { id: 'contra_financiar', nome: 'financiar o lote de uma rede', g: 3 },
-    { id: 'contra_rota', nome: 'abrir um caminho novo para uma rede', g: 3, valor: 1.4, chance: -0.08, risco: 1.2 }
+    { id: 'contra_cuidar', nome: 'esconder a muamba de outro até a venda', g: 1 },
+    { id: 'contra_viagem', nome: 'levar a muamba de uma cidade a outra', g: 1, valor: 0.9, risco: 0.9 },
+    { id: 'contra_intermediar', nome: 'atravessar uma venda grande de muamba', g: 2 },
+    { id: 'contra_deposito', nome: 'guardar o depósito de cigarro de outro', g: 2, valor: 0.8, chance: 0.05, risco: 1.2 },
+    { id: 'contra_financiar', nome: 'bancar o lote do mês de uma rede', g: 3 },
+    { id: 'contra_rota', nome: 'abrir uma rota nova longe da fiscalização', g: 3, valor: 1.4, chance: -0.08, risco: 1.2 }
   ],
   organizado: [
-    { id: 'org_recado', nome: 'um recado da organização', g: 1 },
-    { id: 'org_vigiar', nome: 'ficar de olho num ponto do grupo', g: 1, valor: 0.8, chance: 0.05 },
-    { id: 'org_pendencia', nome: 'resolver uma pendência do grupo, sem barulho', g: 2 },
-    { id: 'org_cobrar', nome: 'cobrar de alguém o que deve ao grupo, sem violência', g: 2, valor: 1.1, risco: 1.1 },
-    { id: 'org_acompanhar', nome: 'acompanhar uma entrega do grupo', g: 2, nivel: 1, valor: 1.15, chance: -0.03 },
-    { id: 'org_ponto', nome: 'tomar conta de um negócio do grupo por uns meses', g: 3 },
-    { id: 'org_coordenar', nome: 'coordenar uma equipe num trabalho grande do grupo', g: 3, nivel: 3, valor: 1.4, chance: 0.04, risco: 0.8 },
-    { id: 'org_acerto', nome: 'fechar um acerto com outra organização', g: 3, nivel: 4, valor: 1.6, risco: 0.7 }
+    { id: 'org_recado', nome: 'levar um salve do comando', g: 1 },
+    { id: 'org_vigiar', nome: 'vigiar a boca do grupo', g: 1, valor: 0.8, chance: 0.05 },
+    { id: 'org_pendencia', nome: 'resolver a treta entre dois do grupo', g: 2 },
+    { id: 'org_cobrar', nome: 'cobrar o comerciante que deve ao grupo', g: 2, valor: 1.1, risco: 1.1 },
+    { id: 'org_acompanhar', nome: 'escoltar a carga do mês do grupo', g: 2, nivel: 1, valor: 1.15, chance: -0.03 },
+    { id: 'org_ponto', nome: 'gerenciar uma boca do grupo por uns meses', g: 3 },
+    { id: 'org_coordenar', nome: 'comandar a equipe numa ação grande do grupo', g: 3, nivel: 3, valor: 1.4, chance: 0.04, risco: 0.8 },
+    { id: 'org_acerto', nome: 'fechar a trégua com a facção rival', g: 3, nivel: 4, valor: 1.6, risco: 0.7 }
   ],
   digital: [
-    { id: 'dig_pequeno', nome: 'um trabalho técnico sob encomenda', g: 1 },
-    { id: 'dig_dados', nome: 'organizar dados que alguém não devia ter', g: 1, valor: 0.9 },
-    { id: 'dig_cliente', nome: 'um trabalho para um cliente de fora, que paga bem e pergunta pouco', g: 2 },
-    { id: 'dig_manutencao', nome: 'manter funcionando o sistema de um esquema', g: 2, valor: 0.9, chance: 0.06, risco: 1.2 },
-    { id: 'dig_estrutura', nome: 'montar a estrutura de um esquema grande de outro', g: 3 },
-    { id: 'dig_golpe', nome: 'montar um golpe grande pela internet, para outro', g: 3, valor: 1.3, chance: -0.06, risco: 1.3 }
+    { id: 'dig_pequeno', nome: 'invadir o sistema de uma loja, por encomenda', g: 1 },
+    { id: 'dig_dados', nome: 'montar o painel de dados vazados de alguém', g: 1, valor: 0.9 },
+    { id: 'dig_cliente', nome: 'invadir uma empresa para um cliente que paga em cripto', g: 2 },
+    { id: 'dig_manutencao', nome: 'manter no ar o site de apostas de um esquema', g: 2, valor: 0.9, chance: 0.06, risco: 1.2 },
+    { id: 'dig_estrutura', nome: 'montar os servidores de um golpe grande de outro', g: 3 },
+    { id: 'dig_golpe', nome: 'montar um golpe do falso banco pela internet', g: 3, valor: 1.3, chance: -0.06, risco: 1.3 }
   ],
   fraudes: [
-    { id: 'frau_assinatura', nome: 'uma assinatura onde não devia', g: 1 },
-    { id: 'frau_documento', nome: 'um documento que diz o que não é', g: 1, valor: 0.9 },
-    { id: 'frau_concorrencia', nome: 'um acerto numa concorrência', g: 2 },
-    { id: 'frau_nota', nome: 'notas que esquentam uma venda que não houve', g: 2, valor: 1.1 },
-    { id: 'frau_esquentar', nome: 'fazer o dinheiro de alguém parecer limpo', g: 3 },
-    { id: 'frau_obra', nome: 'um contrato inflado de obra, com gente de cargo', g: 3, valor: 1.5, chance: -0.08, risco: 1.3 }
+    { id: 'frau_assinatura', nome: 'falsificar uma assinatura de cartório', g: 1 },
+    { id: 'frau_documento', nome: 'falsificar um documento de identidade', g: 1, valor: 0.9 },
+    { id: 'frau_concorrencia', nome: 'combinar o preço numa licitação', g: 2 },
+    { id: 'frau_nota', nome: 'emitir nota fria de uma venda que não houve', g: 2, valor: 1.1 },
+    { id: 'frau_esquentar', nome: 'lavar o dinheiro de um cliente', g: 3 },
+    { id: 'frau_obra', nome: 'superfaturar uma obra pública, com gente de cargo', g: 3, valor: 1.5, chance: -0.08, risco: 1.3 }
   ]
 };
 export const tipoDeEncomenda = (id: string) => Object.values(TIPOS).flat().find(t => t.id === id);

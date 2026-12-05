@@ -57,7 +57,6 @@ import { contaDoAno, dedicacaoDe, donoIntegral, estrategiaDe, leituraDoNegocio, 
 import { rotuloEstrategia } from '../../motor/dados/negocios';
 import { leituraPolitica, naPolitica, nomeDaBandeira } from '../../motor/sistemas/politica';
 import { escadaMilitar, perspectivasMilitares } from '../../motor/sistemas/militar';
-import { editaisAbertos, editalDe, FOCO_DO_CARGO, lerPreparo, NOME_DA_ESFERA, NOME_FOCO } from '../../motor/sistemas/concurso';
 import { leituraDaEquipe, leituraDaReputacao } from '../../motor/sistemas/equipe';
 import { NOME_PERFIL_CHEFE, perfilDoChefe } from '../../motor/sistemas/jeito';
 import { caminhosPossiveis, emConstrucao, type CaminhoPossivel } from '../../motor/sistemas/caminhosDeVida';
@@ -96,6 +95,7 @@ import { Retrato } from '../avatar/Retrato';
 import { idadePessoa } from '../../motor/nucleo';
 import { dinheiroCurto } from '../apresentar';
 import { ehPortaDeTrabalho, ObjetivosEmCurso, PortasAbertas } from './Estudos';
+import { CentralDeConcursos404 } from '../v40/Concursos404';
 import { Catalogo, type ItemCatalogo } from './Catalogo';
 import { leituraDasTrajetorias } from '../../motor/sistemas/paralelas';
 import { VagasDeCarreira } from '../v27/VagasDeCarreira';
@@ -1253,49 +1253,9 @@ function CatalogoDeVagas({ vida, agir, atual }: { vida: Vida; agir: (a: Acao) =>
 }
 
 
+/** VIDA 40.4: os concursos numa central própria (editais, preparação, inscrições, resultados) — ver `v40/Concursos404`. */
 export function Concursos({ vida, agir, irPara }: { vida: Vida; agir: (a: Acao) => boolean; irPara: (a: Aba) => void }) {
-  const todos = editaisAbertos(vida).map(oc => ({ oc, d: elegibilidade(vida, oc) }));
-  const editais = todos.filter(x => podeTentar(x.d));
-  // REWORK 12.3 · E10.2: os editais abertos que não cabem no seu perfil, com o requisito que falta (não somem em silêncio).
-  const fora = todos.filter(x => !podeTentar(x.d) && x.d.grau !== 'impossivel').slice(0, 8);
-  const c = vida.caminhos.concurso;
-  const estudando = vida.rotinas.some(r => r.id === 'estudar_concurso');
-  const anos = Math.round(c.meses / 12);
-  return (
-    <div className="explorar-bloco">
-      <p className="dica">{estudando ? `Você estuda para concurso${c.meses >= 12 ? ` — o equivalente a ${anos} ${anos === 1 ? 'ano' : 'anos'} de estudo firme` : ''}${c.foco ? `, dirigido para ${NOME_FOCO[c.foco]}` : ', sem uma área'}.` : c.meses >= 6 ? 'Você não estuda agora: o preparo esfria a cada ano parado.' : 'Concurso pede preparo: sem estudo, é quase loteria.'} Aprovado não é empossado: se a posse significar largar alguma coisa, a vida pergunta.</p>
-      {/* A preparação (começar, o ritmo, a área, parar) mora nos estudos de agora; aqui, os editais e o preparo de cada um. */}
-      <button type="button" className="botao botao--secundario" onClick={() => irPara('estudos')}>{estudando ? 'A preparação, em Caminhos · Estudos' : 'Começar a estudar, em Caminhos · Estudos'} <span aria-hidden>→</span></button>
-      {editais.length === 0 && <p className="vazio">Nenhum edital aberto que caiba no seu perfil este ano. Os concursos abrem em anos diferentes.</p>}
-      <ul className="lista-vagas">
-        {editais.map(({ oc }) => {
-          const l = lerPreparo(vida, oc);
-          const foco = FOCO_DO_CARGO[oc.id];
-          return (
-            <li key={oc.id} className="vaga">
-              <div className="vaga__texto preparo">
-                <strong>{nomeOcupacao(vida, oc)}</strong>
-                {(() => { const ed = editalDe(vida, oc); return <span className="preparo__fator">{ed.modalidade === 'processo_seletivo' ? 'Processo seletivo' : 'Concurso'} {NOME_DA_ESFERA[ed.esfera]}: {ed.vagas} {ed.vagas === 1 ? 'vaga' : 'vagas'}, uns {ed.inscritos.toLocaleString('pt-BR')} inscritos ({ed.porVaga} por vaga). Aprovação não é posse: depois vêm a classificação e a convocação.</span>; })()}
-                <span className="preparo__palavra">Preparo: {l.palavra}.{foco ? ` Área: ${NOME_FOCO[foco]}.` : ''}</span>
-                <span>{l.frase}</span>
-                {l.desde && <span className="preparo__fator">{l.desde}</span>}
-                {l.fatores.slice(0, 3).map((f, k) => <span key={k} className="preparo__fator">{f}</span>)}
-              </div>
-              <BotaoAcao vida={vida} acao={{ tipo: 'candidatar', ocupacaoId: oc.id }} agir={agir} mostrarChance>Inscrever-se</BotaoAcao>
-            </li>
-          );
-        })}
-      </ul>
-      {fora.length > 0 && (
-        <details className="concursos-fora">
-          <summary>Editais abertos que ainda não cabem no seu perfil ({fora.length})</summary>
-          <ul className="lista-simples">{fora.map(({ oc, d }) => <li key={oc.id}><strong>{nomeOcupacao(vida, oc)}</strong>: {d.motivo}</li>)}</ul>
-        </details>
-      )}
-      {vida.caminhos.concurso.reserva && <p className="nota">Cadastro reserva: {nomeOcupacao(vida, ocupacao(vida.caminhos.concurso.reserva.ocupacaoId))}{vida.caminhos.concurso.reserva.posicao ? ` — ${vida.caminhos.concurso.reserva.posicao}º lugar para ${vida.caminhos.concurso.reserva.vagas} vagas` : ''}, até {anoDe(vida.caminhos.concurso.reserva.tAte)}.</p>}
-      {vida.trabalho.candidaturas.length > 0 && <p className="nota">Concurso em andamento: {vida.trabalho.candidaturas.map(x => nomeOcupacao(vida, ocupacao(x.ocupacaoId))).join(', ')} — resultado no próximo ano.</p>}
-    </div>
-  );
+  return <CentralDeConcursos404 vida={vida} agir={agir} irPara={irPara} />;
 }
 
 const PRESENCA_TXT = { rua: 'porta aberta para a rua', online: 'loja na internet, sem balcão', atendimento: 'agenda de atendimento', obra: 'serviço na casa do cliente' } as const;

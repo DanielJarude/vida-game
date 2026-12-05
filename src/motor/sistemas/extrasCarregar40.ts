@@ -7,3 +7,4 @@ import '../v40/equipamentos40';
 import '../v40/espiao40';
 import '../v40/armas40';
 import '../v40/farda/farda403';
+import '../v40/torcida404';

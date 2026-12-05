@@ -30,6 +30,7 @@ import './ui/movimento.css';
 import './ui/submundo.css';
 // VIDA 40: torcida organizada e as telas novas da versão.
 import './ui/vida40.css';
+import './ui/vida404.css';
 // VIDA 31 · rework visual geral: o acabamento único (abas, cartões, ações, cabeçalhos) — sempre a ÚLTIMA folha.
 import './ui/visual31.css';
 

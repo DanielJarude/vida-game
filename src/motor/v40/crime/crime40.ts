@@ -28,7 +28,8 @@ import { escrever, idade, moraCom } from '../../nucleo';
 import { anoDe } from '../../tempo';
 import { dinheiro as fmt } from '../../texto';
 import { criarPessoa, vincular } from '../../pessoas';
-import { economiaLocal, paisDaCidade } from '../../dados/lugares';
+import { economiaLocal, municipio, paisDaCidade } from '../../dados/lugares';
+import { regioesDe } from '../../sistemas/faccoes';
 import { regiaoRural } from '../../v18/rural/fazenda18';
 import { entrar as entrarNoIlicito } from '../../sistemas/ilicito';
 import { abrirProcesso, prender, soltar } from '../../sistemas/justica';
@@ -38,9 +39,35 @@ import { NOME_ANTIGO40, nomeDeOrg40, type EstiloOrg40 } from '../../dados/crimeN
 import { sortearSobrenome } from '../../dados/nomes';
 import { temEquip40 } from '../equipamentos40';
 import { temArmaLegal40 } from '../armas40';
-import { CARREIRAS40, ORGANIZACOES_DA_LUTA40, SEQUESTRO_DO_EMBAIXADOR40, carreira40, type Carreira40, type CarreiraId40 } from './dados40';
+import { CARREIRAS40, ORGANIZACOES_DA_LUTA40, SEQUESTRO_DO_EMBAIXADOR40, carreira40, type Carreira40, type CarreiraId40, type Trabalho40 } from './dados40';
+import type { Ramo } from '../../tipos';
 
 export type Plano40 = 'cuidadoso' | 'rapido';
+/** VIDA 40.4 · o grande trabalho em etapas: o dia escolhido e a partilha. */
+export type Dia40 = 'madrugada' | 'feriado' | 'comercial';
+export type Partilha40 = 'igual' | 'maior';
+export const DIAS40: Record<Dia40, { nome: string; sobre: string }> = {
+  madrugada: { nome: 'De madrugada', sobre: 'Menos gente na rua e menos testemunha; paga um pouco menos.' },
+  feriado: { nome: 'Num feriado', sobre: 'Lugar fechado e polícia de plantão reduzida; mais tempo, mais rastro se der errado.' },
+  comercial: { nome: 'Em horário de movimento', sobre: 'O dinheiro está lá; a gente também. Paga mais, arrisca mais.' }
+};
+export const PARTILHAS40: Record<Partilha40, { nome: string; sobre: string }> = {
+  igual: { nome: 'Partes iguais', sobre: 'Todo mundo leva o mesmo: a equipe fica do seu lado.' },
+  maior: { nome: 'A maior parte é sua', sobre: 'Mais dinheiro para você; quem se sente passado para trás lembra.' }
+};
+/** VIDA 40.4 · o parceiro de crime com nome: o que faz, o quanto é bom, o quanto é fiel, o que já viveu com você. */
+export type EstadoParceiro40 = 'ativo' | 'preso' | 'morto' | 'traiu' | 'afastado';
+export interface Parceiro40 { id: string; oficio: string; competencia: number; lealdade: number; desde: number; trabalhos: number; estado: EstadoParceiro40; quando?: number }
+const OFICIOS40: Partial<Record<CarreiraId40, string[]>> = {
+  ladrao: ['olheiro', 'receptador', 'parceiro de rua'], assaltante: ['motorista', 'olheiro', 'segurança do bando', 'receptador'], matador: ['motorista', 'informante', 'quem arruma o carro'],
+  traficante: ['vapor', 'olheiro', 'gerente', 'segurança da boca'], estelionatario: ['laranja', 'falsário', 'quem faz a voz no telefone'], ladrao_veiculos: ['motorista', 'mecânico do desmanche', 'despachante'],
+  contrabandista: ['batedor da estrada', 'motorista', 'contato na fronteira'], agiota: ['cobrador', 'contador'], hacker: ['programador', 'quem saca o dinheiro', 'engenheiro de golpes'],
+  lavador: ['contador', 'laranja', 'doleiro'], sequestrador: ['vigia do cativeiro', 'negociador', 'motorista'], miliciano: ['cobrador', 'segurança', 'ex-policial'],
+  bicheiro: ['apontador', 'gerente de banca', 'contador'], cangaceiro: ['coiteiro', 'cabra do bando', 'rastejador'], contrabando_bebida: ['motorista', 'barqueiro', 'leão de chácara'],
+  militante: ['companheiro de célula', 'motorista', 'quem cuida do aparelho']
+};
+/** O que cada frente antiga do Submundo vira (saves antigos: a prática e o nome passam para a carreira). */
+const CARREIRA_DO_RAMO40: Record<Ramo, CarreiraId40> = { furtos: 'ladrao', contrabando: 'contrabandista', organizado: 'traficante', digital: 'hacker', fraudes: 'estelionatario' };
 export type Codigo40 = 'nao_mata_inocente' | 'nao_rouba_trabalhador' | 'nao_vende_menor' | 'nao_toca_familia';
 export const CODIGOS40: Record<Codigo40, string> = {
   nao_mata_inocente: 'Não tiro a vida de quem não deve nada',
@@ -54,6 +81,8 @@ export interface Proposta40 {
   id: string; carreira: CarreiraId40; nome: string; paga: number; risco: number; violencia: number; grande?: boolean;
   alvo?: { nome: string; id?: string; figura?: string; quem?: string; famoso?: boolean; conhecido?: boolean };
   investigada?: boolean; detalhe?: string; real?: boolean; ano: number;
+  /** VIDA 40.4: onde (o bairro e a cidade) e, no contrato, quem encomenda e por quê. */
+  onde?: string; contratante?: { nome: string; motivo: string };
 }
 export interface Inimigo40 { pessoaId: string; motivo: string; desde: number; raiva: number }
 export interface Divida40 { credor: string; valor: number; prazo: number; motivo: string; cobrada?: number }
@@ -68,6 +97,10 @@ export interface Crime40 {
   inimigos: Inimigo40[];
   dividas: Divida40[];
   equipe: string[];
+  /** VIDA 40.4: os parceiros com nome (a equipe de antes vira parceiros na primeira leitura). */
+  parceiros?: Record<string, Parceiro40>;
+  /** VIDA 40.4: quando as frentes antigas do Submundo viraram carreiras. */
+  migrou?: number;
   ficha: { t: number; texto: string; carreira?: CarreiraId40; grave?: boolean }[];
   /** O desfecho que a vida deu a um acontecimento real (para o histórico: o que mudou em relação à História). */
   historia?: { t: number; titulo: string; desfecho: string; real: string }[];
@@ -76,7 +109,10 @@ export interface Crime40 {
 export type OpCrime40 =
   | { o: 'crime40'; acao: 'procurar' }
   | { o: 'crime40'; acao: 'entrar'; carreira: CarreiraId40; org?: string }
-  | { o: 'crime40'; acao: 'trabalho'; proposta: string; plano: Plano40; confronto: boolean; equipe: boolean }
+  | { o: 'crime40'; acao: 'trabalho'; proposta: string; plano: Plano40; confronto: boolean; equipe: boolean; /** VIDA 40.4 */ equipeIds?: string[]; dia?: Dia40; partilha?: Partilha40 }
+  | { o: 'crime40'; acao: 'recrutar'; carreira: CarreiraId40 }
+  | { o: 'crime40'; acao: 'afastar' | 'agradar' | 'visitar'; parceiro: string }
+  | { o: 'crime40'; acao: 'migrar' }
   | { o: 'crime40'; acao: 'recusar' | 'investigar'; proposta: string }
   | { o: 'crime40'; acao: 'parar'; carreira: CarreiraId40 }
   | { o: 'crime40'; acao: 'codigo'; regra: Codigo40; ativo: boolean }
@@ -105,7 +141,7 @@ export function temPorta40(v: Vida): boolean {
 export function carreirasDoLugar40(v: Vida): Carreira40[] {
   const a = anoV(v), pais = paisDaCidade(v.moradia.municipioId).toUpperCase();
   return CARREIRAS40.filter(c => {
-    if (!c.epoca) return a >= 1980;
+    if (!c.epoca) return a >= (c.desde ?? 1980);
     if (a < c.epoca.de || a > c.epoca.ate || !c.epoca.paises.includes(pais)) return false;
     return !c.epoca.regioes || c.epoca.regioes.includes(regiaoRural(v.moradia.municipioId));
   });
@@ -123,7 +159,8 @@ export function disponibilidadeCrime40(v: Vida, op: OpCrime40): Veredito {
       const k = carreira40(op.carreira);
       if (!k || !carreirasDoLugar40(v).some(x => x.id === op.carreira)) return bloqueio('impossivel', 'Isso não existe aqui, nesta época.');
       if (!temPorta40(v)) return bloqueio('requisito', 'Precisa conhecer alguém do meio (procure um contato).');
-      if (i < (k.violenta ? 18 : 16)) return bloqueio('requisito', `A partir dos ${k.violenta ? 18 : 16} anos.`);
+      const minima = k.idade ?? (k.violenta ? 18 : 16);
+      if (i < minima) return bloqueio('requisito', `A partir dos ${minima} anos.`);
       if (c?.carreiras[op.carreira]) return bloqueio('incompativel', 'Você já está nessa.');
       if (Object.keys(c?.carreiras ?? {}).length >= 3) return bloqueio('incompativel', 'Três caminhos ao mesmo tempo é demais: pare um antes.');
       return PERMITIDO;
@@ -135,6 +172,21 @@ export function disponibilidadeCrime40(v: Vida, op: OpCrime40): Veredito {
       return PERMITIDO;
     }
     case 'parar': return c?.carreiras[op.carreira] ? PERMITIDO : bloqueio('impossivel', 'Você não está nessa.');
+    case 'recrutar': {
+      if (!c?.carreiras[op.carreira]) return bloqueio('impossivel', 'Você não está nessa.');
+      const ativos = parceirosAtivos40(v).length;
+      if (ativos >= limiteDaEquipe40(v)) return bloqueio('incompativel', `No seu degrau, dá para confiar em ${limiteDaEquipe40(v)} ${limiteDaEquipe40(v) === 1 ? 'pessoa' : 'pessoas'}, não mais.`);
+      return v.financas.conta >= precoDeRecrutar40(v) ? PERMITIDO : bloqueio('requisito', `Achar alguém de confiança custa ${fmt(precoDeRecrutar40(v))}.`);
+    }
+    case 'afastar': case 'agradar': case 'visitar': {
+      const pa = c?.parceiros?.[op.parceiro];
+      if (!pa || !v.pessoas[op.parceiro]) return bloqueio('impossivel', 'Essa pessoa não é da sua equipe.');
+      if (op.acao === 'visitar') return pa.estado === 'preso' ? (v.fatos[`crime40:visita:${op.parceiro}`] === anoV(v) ? bloqueio('incompativel', 'Já foi visitar este ano.') : PERMITIDO) : bloqueio('impossivel', 'Só se visita quem está preso.');
+      if (pa.estado !== 'ativo') return bloqueio('impossivel', 'Não está mais na equipe.');
+      if (op.acao === 'agradar') return v.fatos[`crime40:agrado:${op.parceiro}`] === anoV(v) ? bloqueio('incompativel', 'Já deu um agrado este ano.') : v.financas.conta >= precoDoAgrado40(v) ? PERMITIDO : bloqueio('requisito', `Um agrado decente custa ${fmt(precoDoAgrado40(v))}.`);
+      return PERMITIDO;
+    }
+    case 'migrar': return frentesAntigas40(v).length && !Object.keys(c?.carreiras ?? {}).length ? PERMITIDO : bloqueio('impossivel', 'Não há frentes antigas para assumir.');
     case 'codigo': return PERMITIDO;
     case 'pagar': {
       const d = c?.dividas[op.divida];
@@ -142,6 +194,100 @@ export function disponibilidadeCrime40(v: Vida, op: OpCrime40): Veredito {
       return v.financas.conta >= d.valor ? PERMITIDO : bloqueio('requisito', `Faltam ${fmt(d.valor - Math.max(0, v.financas.conta))}.`);
     }
   }
+}
+
+
+/* ------------------------------------------------------------------ VIDA 40.4 · a época, o lugar, o contratante */
+
+/** Os trabalhos de um degrau que existem no ano (o celular, o shopping, a cripto têm época); sem nenhum, o degrau de baixo. */
+export function trabalhosDoAno40(k: Carreira40, deg: number, ano: number): Trabalho40[] {
+  for (let d = deg; d >= 0; d--) {
+    const xs = k.trabalhos[d].filter(t => !t.desde || ano >= t.desde);
+    if (xs.length) return xs;
+  }
+  return k.trabalhos[deg];
+}
+
+/** Onde (o bairro e a cidade): o trabalho tem lugar — nunca o como. */
+function ondeDoTrabalho(v: Vida, t: Trabalho40, r: Rng): string | undefined {
+  if (t.alvo === 'famoso' || t.alvo === 'conhecido') return undefined;
+  const m = municipio(v.moradia.municipioId);
+  const regs = regioesDe(m.id);
+  if (t.alvo === 'carga') return r.chance(0.5) ? `na estrada que sai de ${m.nome}` : `${regs.length ? r.pick(regs).nome : 'na cidade'}, em ${m.nome}`;
+  return `${regs.length ? r.pick(regs).nome : 'na cidade'}, em ${m.nome}`;
+}
+
+const MOTIVOS40 = ['uma dívida que não vai ser paga', 'uma sociedade que acabou mal', 'uma herança disputada', 'um testemunho que não pode acontecer', 'uma traição que não se perdoa', 'um território que mudou de dono', 'uma eleição na cidade'];
+/** Quem encomenda o contrato (um nome do mundo do jogo) e o motivo que ele dá. */
+function contratanteDe(v: Vida, r: Rng, alvo: Proposta40['alvo']): Proposta40['contratante'] {
+  const pais = paisDaCidade(v.moradia.municipioId);
+  const nome = `${r.pick(['Seu', 'Dona', 'Doutor', ''])} ${r.pick(['Válter', 'Nélson', 'Amaral', 'Celso', 'Rosângela', 'Lurdes', 'Odair', 'Teodoro'])} ${sortearSobrenome(r, pais)}`.trim().replace(/^Seu (Rosângela|Lurdes)/, 'Dona $1').replace(/^Dona (Válter|Nélson|Amaral|Celso|Odair|Teodoro)/, 'Seu $1');
+  const motivo = alvo?.famoso ? 'alguém que aparece demais e atrapalha negócios grandes' : alvo?.conhecido ? 'uma conta antiga com essa pessoa' : r.pick(MOTIVOS40);
+  return { nome, motivo };
+}
+
+/* ------------------------------------------------------------------ VIDA 40.4 · a equipe */
+
+export const limiteDaEquipe40 = (v: Vida) => Math.min(4, 1 + Math.max(0, ...Object.values(v.crime40?.carreiras ?? {}).map(x => x?.degrau ?? 0)));
+export const precoDeRecrutar40 = (v: Vida) => r10(1500 * custo(v));
+export const precoDoAgrado40 = (v: Vida) => r10(2500 * custo(v) * (1 + Math.max(0, ...Object.values(v.crime40?.carreiras ?? {}).map(x => x?.degrau ?? 0))));
+/** A equipe com nome (a de antes, só com ids, vira parceiros na primeira leitura). */
+export function parceiros40(v: Vida): Parceiro40[] {
+  const c = v.crime40;
+  if (!c) return [];
+  const out = Object.values(c.parceiros ?? {}).filter(p => v.pessoas[p.id]);
+  for (const id of c.equipe) if (!c.parceiros?.[id] && v.pessoas[id]) out.push({ id, oficio: 'parceiro', competencia: 45, lealdade: 55, desde: v.t, trabalhos: 0, estado: v.pessoas[id].vivo === false ? 'morto' : 'ativo' });
+  return out;
+}
+export const parceirosAtivos40 = (v: Vida) => parceiros40(v).filter(p => p.estado === 'ativo' && v.pessoas[p.id]?.vivo !== false);
+function garantirParceiros(v: Vida, c: Crime40): Record<string, Parceiro40> {
+  const ps = (c.parceiros ??= {});
+  for (const p of parceiros40(v)) ps[p.id] ??= p;
+  return ps;
+}
+export const palavraDaLealdade40 = (n: number) => (n >= 75 ? 'fiel' : n >= 50 ? 'de confiança' : n >= 30 ? 'desconfiado' : 'pode trair');
+export const palavraDaCompetencia40 = (n: number) => (n >= 75 ? 'dos melhores' : n >= 50 ? 'bom no que faz' : n >= 30 ? 'mediano' : 'verde');
+
+function novoParceiro(v: Vida, c: Crime40, carreira: CarreiraId40, r: Rng): Parceiro40 {
+  const pe = criarPessoa(v, r, { idade: clamp(idade(v) + r.int(-5, 12), carreira === 'ladrao' ? 15 : 18, 65), municipioId: v.moradia.municipioId, ocupacao: 'parceiro do crime' });
+  vincular(v, pe, { origem: 'apresentado', proximidade: 35, estagio: 'colega' });
+  const pa: Parceiro40 = { id: pe.id, oficio: r.pick(OFICIOS40[carreira] ?? ['parceiro']), competencia: 25 + r.int(0, 45), lealdade: 40 + r.int(0, 35), desde: v.t, trabalhos: 0, estado: 'ativo' };
+  garantirParceiros(v, c)[pe.id] = pa;
+  if (!c.equipe.includes(pe.id)) c.equipe.push(pe.id);
+  return pa;
+}
+
+/* ------------------------------------------------------------------ VIDA 40.4 · as frentes antigas viram carreiras */
+
+/** As frentes (ramos) do Submundo de antes, ainda ativas, com a carreira em que cada uma vira. */
+export function frentesAntigas40(v: Vida): { ramo: Ramo; carreira: CarreiraId40; degrau: number; rep: number }[] {
+  const e = v.caminhos.envolvimento;
+  if (!e || e.parou !== undefined) return [];
+  return (Object.entries(e.especializacoes ?? {}) as [Ramo, NonNullable<NonNullable<typeof e.especializacoes>[Ramo]>][])
+    .filter(([, x]) => x && x.largou === undefined)
+    .map(([ramo, x]) => ({ ramo, carreira: CARREIRA_DO_RAMO40[ramo], degrau: Math.min(3, Math.floor((x.experiencia ?? 0) / 26)), rep: clamp(Math.round(x.nome ?? 0)) }));
+}
+
+function migrar(v: Vida, c: Crime40): string {
+  const fs = frentesAntigas40(v);
+  const nomes: string[] = [];
+  const i = idade(v);
+  for (const f of fs) {
+    let id = f.carreira;
+    const k0 = carreira40(id)!;
+    // Quem ainda não tem idade para a carreira violenta fica na vizinha que cabe (os furtos).
+    if (i < (k0.idade ?? (k0.violenta ? 18 : 16))) id = 'ladrao';
+    if (c.carreiras[id] || Object.keys(c.carreiras).length >= 3) continue;
+    const k = carreira40(id)!;
+    c.carreiras[id] = { id, degrau: f.degrau, rep: Math.max(5, f.rep), trabalhos: f.degrau * 4, desde: v.t };
+    nomes.push(`${k.nome.toLowerCase()} (${k.degraus[f.degrau]})`);
+  }
+  c.migrou = v.t;
+  c.propostas = c.propostas.filter(p => p.ano !== anoV(v));
+  gerarPropostas(v, c);
+  const texto = nomes.length ? `O que você fazia no meio ganhou nome: ${nomes.join(', ')}.` : 'Nenhuma frente antiga para assumir.';
+  anotar(c, v.t, texto);
+  return texto;
 }
 
 /* ------------------------------------------------------------------ os alvos */
@@ -173,16 +319,20 @@ function gerarPropostas(v: Vida, c: Crime40): void {
     const k = carreira40(ca.id)!;
     const r = rngDe(v.id, 'crime40:propostas', ca.id, a);
     // Calor alto: o meio esfria você (menos gente chama).
-    const n = c.calor >= 75 ? 1 : 2;
+    // VIDA 40.4: do terceiro degrau em diante, chega um trabalho a mais (o do degrau de baixo, o do seu e o grande).
+    const n = c.calor >= 75 ? 1 : ca.degrau >= 2 ? 3 : 2;
     for (let j = 0; j < n; j++) {
-      const deg = Math.max(0, ca.degrau - (j === 1 ? 1 : 0));
+      const deg = Math.max(0, ca.degrau - (j === 1 ? 1 : 0) + (j === 2 && ca.degrau < 3 ? 1 : 0));
       // Dois trabalhos do ano nunca são o mesmo (no primeiro degrau, os dois saem da mesma lista).
       const usados = new Set(c.propostas.filter(x => x.carreira === ca.id).map(x => x.nome));
       const lista = k.trabalhos[deg].filter(x => !usados.has(x.nome));
-      const t = r.pick(lista.length ? lista : k.trabalhos[deg]);
+      const doAno = trabalhosDoAno40(k, deg, a);
+      const t = r.pick(lista.filter(x => doAno.includes(x)).length ? lista.filter(x => doAno.includes(x)) : doAno);
       const alvo = alvoDe(v, k, t.alvo, r);
+      const onde = ondeDoTrabalho(v, t, r);
+      const contratante = k.id === 'matador' && t.violencia >= 2 ? contratanteDe(v, r, alvo) : undefined;
       const paga = r10(t.paga * custo(v) * (0.8 + r.next() * 0.4) * (alvo?.famoso ? 1.6 : alvo?.conhecido ? 1.2 : 1));
-      c.propostas.push({ id: `${ca.id}-${a}-${j}`, carreira: ca.id, nome: t.nome, paga, risco: t.risco * (alvo?.famoso ? 1.25 : 1), violencia: t.violencia, ...(t.grande ? { grande: true } : {}), ...(alvo ? { alvo } : {}), ano: a });
+      c.propostas.push({ id: `${ca.id}-${a}-${j}`, carreira: ca.id, nome: t.nome, paga, risco: t.risco * (alvo?.famoso ? 1.25 : 1), violencia: t.violencia, ...(t.grande ? { grande: true } : {}), ...(alvo ? { alvo } : {}), ...(onde ? { onde } : {}), ...(contratante ? { contratante } : {}), ano: a });
     }
     // O acontecimento real: setembro de 1969 (quem está na luta armada, com quadro, é chamado).
     if (ca.id === 'militante' && a === SEQUESTRO_DO_EMBAIXADOR40.ano && ca.degrau >= 1 && !c.historia?.some(h => h.titulo === SEQUESTRO_DO_EMBAIXADOR40.titulo)) {
@@ -249,7 +399,43 @@ export function fazerCrime40(v: Vida, op: OpCrime40): string {
       return `Dívida com ${d.credor} quitada: ${fmt(d.valor)}. Dá para dormir de novo.`;
     }
     case 'parar': return parar(v, c, op.carreira);
-    case 'trabalho': return trabalho(v, c, op.proposta, op.plano, op.confronto, op.equipe);
+    case 'trabalho': return trabalho(v, c, op.proposta, op.plano, op.confronto, op.equipe, op.equipeIds, op.dia, op.partilha);
+    case 'migrar': return migrar(v, c);
+    case 'recrutar': {
+      pagarPorFora(v, 'custos', precoDeRecrutar40(v));
+      const pa = novoParceiro(v, c, op.carreira, rngDe(v.id, 'crime40:recrutar', v.t, c.equipe.length));
+      const nome = v.pessoas[pa.id].nome;
+      anotar(c, v.t, `${nome} entrou para a equipe (${pa.oficio}).`, op.carreira);
+      return `${nome}, ${pa.oficio}: ${palavraDaCompetencia40(pa.competencia)}, ${palavraDaLealdade40(pa.lealdade)}. Quem indicou garante — até onde dá para garantir.`;
+    }
+    case 'afastar': {
+      const pa = garantirParceiros(v, c)[op.parceiro];
+      pa.estado = 'afastado'; pa.quando = v.t;
+      c.equipe = c.equipe.filter(x => x !== op.parceiro);
+      const nome = v.pessoas[op.parceiro].nome;
+      // Quem sai da equipe sabendo muito e magoado pode virar problema.
+      if (pa.lealdade < 35 && pa.trabalhos >= 2) {
+        c.inimigos.push({ pessoaId: op.parceiro, motivo: 'ter sido posto para fora da equipe', desde: v.t, raiva: 40 });
+        anotar(c, v.t, `${nome} saiu da equipe ressentido.`);
+        return `${nome} saiu da equipe — e não saiu em paz. Sabe o que sabe.`;
+      }
+      anotar(c, v.t, `${nome} saiu da equipe.`);
+      return `${nome} saiu da equipe. Cada um para o seu lado.`;
+    }
+    case 'agradar': {
+      const pa = garantirParceiros(v, c)[op.parceiro];
+      pagarPorFora(v, 'custos', precoDoAgrado40(v));
+      v.fatos[`crime40:agrado:${op.parceiro}`] = anoV(v);
+      pa.lealdade = clamp(pa.lealdade + 15);
+      return `${v.pessoas[op.parceiro].nome} recebeu um agrado (${fmt(precoDoAgrado40(v))}). No crime, lealdade também se compra — e precisa ser renovada.`;
+    }
+    case 'visitar': {
+      const pa = garantirParceiros(v, c)[op.parceiro];
+      v.fatos[`crime40:visita:${op.parceiro}`] = anoV(v);
+      pa.lealdade = clamp(pa.lealdade + 20);
+      c.calor = clamp(c.calor + 3);
+      return `Visitou ${v.pessoas[op.parceiro].nome} na cadeia: cigarro, notícia de casa e a promessa de cuidar da família. Quem está preso sem visita começa a pensar em falar.`;
+    }
   }
 }
 
@@ -286,25 +472,24 @@ function quebraOCodigo(c: Crime40, p: Proposta40, k: Carreira40): boolean {
   return false;
 }
 
-function trabalho(v: Vida, c: Crime40, id: string, plano: Plano40, confronto: boolean, comEquipe: boolean): string {
+function trabalho(v: Vida, c: Crime40, id: string, plano: Plano40, confronto: boolean, comEquipe: boolean, equipeIds?: string[], dia?: Dia40, partilha?: Partilha40): string {
   const p = c.propostas.find(x => x.id === id)!;
   const ca = c.carreiras[p.carreira]!;
   const k = carreira40(p.carreira)!;
   c.propostas = c.propostas.filter(x => x.id !== id);
   const r = rngDe(v.id, 'crime40:trabalho', id, v.t);
   const env = v.caminhos.envolvimento;
-  // A equipe: gente com nome (cresce com o degrau; até três).
-  if (comEquipe && c.equipe.length < Math.min(3, ca.degrau + 1)) {
-    const pe = criarPessoa(v, r, { idade: clamp(idade(v) + r.int(-5, 10), 18, 60), municipioId: v.moradia.municipioId, ocupacao: 'parceiro do crime' });
-    vincular(v, pe, { origem: 'apresentado', proximidade: 35, estagio: 'colega' });
-    c.equipe.push(pe.id);
-  }
-  const equipe = comEquipe ? c.equipe.filter(x => v.pessoas[x]?.vivo !== false) : [];
+  // A equipe: gente com nome. VIDA 40.4: escolhida a dedo no grande trabalho; sem escolha, quem está ativo (e, sem ninguém, alguém que se arruma).
+  const ps = garantirParceiros(v, c);
+  if (comEquipe && !equipeIds?.length && !parceirosAtivos40(v).length) novoParceiro(v, c, p.carreira, r);
+  const equipe = comEquipe ? (equipeIds?.length ? equipeIds : parceirosAtivos40(v).map(x => x.id)).filter(x => ps[x]?.estado === 'ativo' && v.pessoas[x]?.vivo !== false).slice(0, limiteDaEquipe40(v)) : [];
+  const competencia = equipe.length ? equipe.reduce((s, x) => s + ps[x].competencia, 0) / equipe.length : 0;
+  const diaMult = dia === 'madrugada' ? { paga: 0.95, risco: 0.85, calor: 0.85 } : dia === 'feriado' ? { paga: 1, risco: 0.92, calor: 1.1 } : dia === 'comercial' ? { paga: 1.12, risco: 1.12, calor: 1.2 } : { paga: 1, risco: 1, calor: 1 };
   // VIDA 40 · equipamentos: a arma dá um pouco mais de chance no trabalho violento (e mais gravidade quando dá errado).
   const armado = k.violenta && (temEquip40(v, 'arma_ilegal') || temArmaLegal40(v));
-  const chance = clamp((armado ? 0.04 : 0) + 0.7 + ca.degrau * 0.05 + ca.rep / 500 + (plano === 'cuidadoso' ? 0.1 : 0) + (equipe.length ? 0.06 : 0) + (p.investigada ? 0.06 : 0) - p.risco * 0.55 - c.calor / 400 - (p.grande ? 0.05 : 0), 0.12, 0.93);
+  const chance = clamp((armado ? 0.04 : 0) + 0.7 + ca.degrau * 0.05 + ca.rep / 500 + (plano === 'cuidadoso' ? 0.1 : 0) + (equipe.length ? 0.04 + (competencia - 45) / 600 : 0) + (p.investigada ? 0.06 : 0) - p.risco * diaMult.risco * 0.55 - c.calor / 400 - (p.grande ? 0.05 : 0), 0.12, 0.93);
   const quebra = quebraOCodigo(c, p, k);
-  const calorDoTrabalho = Math.round(p.risco * 34 * (plano === 'cuidadoso' ? 0.65 : 1) * (p.alvo?.famoso ? 1.8 : 1) * (temEquip40(v, 'radio') ? 0.85 : 1) * (temEquip40(v, 'descartavel') ? 0.8 : 1));
+  const calorDoTrabalho = Math.round(p.risco * 34 * diaMult.calor * (plano === 'cuidadoso' ? 0.65 : 1) * (p.alvo?.famoso ? 1.8 : 1) * (temEquip40(v, 'radio') ? 0.85 : 1) * (temEquip40(v, 'descartavel') ? 0.8 : 1));
   c.calor = clamp(c.calor + calorDoTrabalho);
   if (env) env.exposicao = clamp(env.exposicao + Math.round(calorDoTrabalho * 0.6));
   ca.trabalhos++;
@@ -312,7 +497,24 @@ function trabalho(v: Vida, c: Crime40, id: string, plano: Plano40, confronto: bo
   const ok = r.chance(chance);
   const alvoTxt = p.alvo ? ` (${p.alvo.nome}${p.alvo.quem ? `, ${p.alvo.quem}` : ''})` : '';
   if (ok) {
-    const ganho = Math.round(p.paga * (plano === 'rapido' ? 1 : 0.92) / Math.max(1, equipe.length ? 1 + equipe.length * 0.25 : 1));
+    // A partilha: com a equipe, cada um leva a sua parte (a maior para você custa lealdade).
+    const fatia = equipe.length ? (partilha === 'maior' ? 1 + equipe.length * 0.12 : 1 + equipe.length * 0.25) : 1;
+    let ganho = Math.round(p.paga * diaMult.paga * (plano === 'rapido' ? 1 : 0.92) / fatia);
+    const extras: string[] = [];
+    for (const x of equipe) {
+      const pa = ps[x];
+      pa.trabalhos++; pa.competencia = clamp(pa.competencia + 2);
+      pa.lealdade = clamp(pa.lealdade + (partilha === 'maior' ? -10 : 3));
+    }
+    // Quem se sentiu passado para trás pode passar você para trás na hora de dividir.
+    const traidor = partilha === 'maior' ? equipe.find(x => ps[x].lealdade < 35 && r.chance(0.3)) : undefined;
+    if (traidor) {
+      ganho = Math.round(ganho * 0.55);
+      ps[traidor].estado = 'traiu'; ps[traidor].quando = v.t;
+      c.equipe = c.equipe.filter(x => x !== traidor);
+      c.inimigos.push({ pessoaId: traidor, motivo: 'a partilha do trabalho', desde: v.t, raiva: 55 });
+      extras.push(`${v.pessoas[traidor]?.nome ?? 'Um parceiro'} sumiu com parte do dinheiro antes da divisão.`);
+    }
     if (ganho > 0) { movimentoPorFora(v, 'ocasional', ganho); if (env) env.ganhos += ganho; }
     ca.rep = clamp(ca.rep + (p.grande ? 10 : 5) + (quebra ? -3 : 0));
     c.medo = clamp(c.medo + p.violencia * 3);
@@ -321,6 +523,7 @@ function trabalho(v: Vida, c: Crime40, id: string, plano: Plano40, confronto: bo
     if (p.violencia >= 2 && k.id !== 'matador') v.mente.estresse = clamp(v.mente.estresse + 3);
     if (quebra) partes.push('Você quebrou a própria regra. Ninguém viu; você viu.');
     if (p.real) partes.push(desfechoReal(v, c, true));
+    partes.push(...extras);
     anotar(c, v.t, partes.join(' '), p.carreira, p.violencia >= 3 || p.grande);
     if (p.grande || p.violencia >= 3) escrever(v, { texto: partes[0], relevancia: 'biografia', tema: 'escolha', tom: 'ruim' });
     subir(v, c, ca, k);
@@ -344,7 +547,13 @@ function trabalho(v: Vida, c: Crime40, id: string, plano: Plano40, confronto: bo
     if (idade(v) >= 18) prender(v, v.t + rr.int(4, 10), 'fechado', 'preventiva');
     abrirProcesso(v, rr, k.categoria);
     // O parceiro preso pode falar.
-    if (equipe.length && rr.chance(0.25)) { c.calor = clamp(c.calor + 15); anotar(c, v.t, `${v.pessoas[equipe[0]]?.nome ?? 'O parceiro'} falou na delegacia.`, p.carreira, true); }
+    if (equipe.length) {
+      const preso = equipe[0];
+      ps[preso].estado = 'preso'; ps[preso].quando = v.t;
+      // Quem é fiel segura; quem não é, fala.
+      if (rr.chance(ps[preso].lealdade < 40 ? 0.5 : 0.15)) { c.calor = clamp(c.calor + 15); ps[preso].estado = 'traiu'; c.inimigos.push({ pessoaId: preso, motivo: 'ter sido entregue por você (é o que ele conta)', desde: v.t, raiva: 30 }); anotar(c, v.t, `${v.pessoas[preso]?.nome ?? 'O parceiro'} falou na delegacia.`, p.carreira, true); }
+      else anotar(c, v.t, `${v.pessoas[preso]?.nome ?? 'O parceiro'} foi preso junto — e não abriu a boca.`, p.carreira, true);
+    }
     const texto = k.id === 'militante'
       ? `${p.nome}: a repressão chegou antes. Preso pelo regime. Os dias nos porões, com interrogatório e tortura, ficam com você para sempre.`
       : `${p.nome}${alvoTxt}: flagrante. A viatura chegou antes da fuga. Preso, processo aberto.${temEquip40(v, 'arma_ilegal') ? ' A arma sem registro virou mais uma acusação.' : ''}`;
@@ -425,6 +634,8 @@ function subir(v: Vida, c: Crime40, ca: CarreiraAtiva40, k: Carreira40): void {
 
 export function anoDoCrime40(v: Vida): void {
   renomearOrganizacoes40(v);
+  // VIDA 40.4: quem tinha as frentes antigas do Submundo (e ainda nenhuma carreira) passa a ter as carreiras com nome.
+  if (!v.crime40?.migrou && !Object.keys(v.crime40?.carreiras ?? {}).length && frentesAntigas40(v).length) migrar(v, garantir(v));
   const c = v.crime40;
   if (!c) return;
   const a = anoV(v);
@@ -457,6 +668,25 @@ export function anoDoCrime40(v: Vida): void {
       c.medo = clamp(c.medo + 15);
       ini.raiva = clamp(ini.raiva - 20);
     }
+  }
+  // VIDA 40.4 · a equipe envelhece com você: a lealdade esfria sem agrado; o calor prende; o preso fiel volta, o outro fala.
+  for (const pa of Object.values(garantirParceiros(v, c))) {
+    const pe = v.pessoas[pa.id];
+    if (!pe) continue;
+    if (pe.vivo === false && pa.estado !== 'morto') { pa.estado = 'morto'; pa.quando = v.t; continue; }
+    const r = rngDe(v.id, 'crime40:parceiro', pa.id, a);
+    if (pa.estado === 'preso') {
+      if (pa.quando !== undefined && v.t - pa.quando >= 24 && r.chance(0.5)) { pa.estado = 'ativo'; pa.lealdade = clamp(pa.lealdade + (v.fatos[`crime40:visita:${pa.id}`] ? 10 : -15)); escrever(v, { texto: `${pe.nome} saiu da cadeia e voltou a procurar você.`, relevancia: 'cotidiano', tema: 'escolha' }); }
+      else if (pa.lealdade < 30 && r.chance(0.35)) { pa.estado = 'traiu'; c.calor = clamp(c.calor + 18); anotar(c, v.t, `${pe.nome}, preso e esquecido, fez acordo com a polícia e contou o que sabia.`, undefined, true); escrever(v, { texto: `${pe.nome}, preso e sem visita, fez acordo com a polícia. O seu nome estava no depoimento.`, relevancia: 'biografia', tema: 'escolha', tom: 'ruim' }); }
+      else pa.lealdade = clamp(pa.lealdade - 8);
+      continue;
+    }
+    if (pa.estado !== 'ativo') continue;
+    pa.lealdade = clamp(pa.lealdade - (v.fatos[`crime40:agrado:${pa.id}`] === a ? 0 : 4));
+    if (!ativo) continue;
+    const violenta = Object.values(c.carreiras).some(x => x && carreira40(x.id)?.violenta);
+    if (r.chance(c.calor / 450)) { pa.estado = 'preso'; pa.quando = v.t; c.equipe = c.equipe.filter(x => x !== pa.id); escrever(v, { texto: `${pe.nome}, da sua equipe, foi preso numa operação. Agora é esperar para saber se fala.`, relevancia: 'biografia', tema: 'escolha', tom: 'ruim' }); anotar(c, v.t, `${pe.nome} foi preso numa operação.`, undefined, true); }
+    else if (violenta && r.chance(0.012)) { pe.vivo = false; pe.tMorte = v.t; pe.causaMorte = 'morto no crime'; pa.estado = 'morto'; pa.quando = v.t; c.equipe = c.equipe.filter(x => x !== pa.id); c.medo = clamp(c.medo + 12); escrever(v, { texto: `${pe.nome}, da sua equipe, morreu numa troca de tiros com rivais. O enterro foi de manhã cedo, com pouca gente.`, relevancia: 'biografia', tema: 'escolha', tom: 'ruim' }); anotar(c, v.t, `${pe.nome} morreu.`, undefined, true); }
   }
   // As dívidas: o prazo passa, a cobrança vem.
   for (const d of c.dividas) {

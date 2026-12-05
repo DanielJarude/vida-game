@@ -50,12 +50,12 @@ import { alvosPossiveis, condicoesDoServico, intermediario, quemEoIntermediario,
 import { mercadosClandestinos } from '../../motor/sistemas/paralelos';
 import { MercadoParaleloDaCidade } from './material/LugaresDoLuxo';
 
-type Parte = 'geral' | 'carreira' | 'atividades' | 'contatos' | 'organizacoes' | 'negocios' | 'mercados' | 'pedidos' | 'justica' | 'historico';
+export type Parte = 'geral' | 'carreira' | 'atividades' | 'contatos' | 'organizacoes' | 'negocios' | 'mercados' | 'pedidos' | 'justica' | 'historico';
 const crime = (acao: AcaoDoCrime): Acao => ({ tipo: 'crime', acao });
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
-function Medidor({ valor, rotulo, tom }: { valor: number; rotulo: string; tom?: 'risco' | 'progresso' }) {
+export function Medidor({ valor, rotulo, tom }: { valor: number; rotulo: string; tom?: 'risco' | 'progresso' }) {
   return (
     <span className={`svivo-medidor${tom ? ` svivo-medidor--${tom}` : ''}`} role="meter" aria-label={rotulo} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(valor)}>
       <span className="svivo-medidor__cheio" style={{ width: `${Math.max(2, Math.min(100, valor))}%` }} />
@@ -64,7 +64,7 @@ function Medidor({ valor, rotulo, tom }: { valor: number; rotulo: string; tom?: 
 }
 
 /** A porta (para quem nunca entrou): o que pesa, sem ensinar nada — e o caminho de procurar, se for escolha. */
-function APorta({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
+export function APorta({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
   return (
     <>
       <section className="divisao__secao submundo__situacao" aria-labelledby="titulo-submundo-situacao">
@@ -137,7 +137,7 @@ export function SubmundoVivo({ vida, agir }: { vida: Vida; agir: (a: Acao) => bo
 
 /* ================================================================ a situação (o alto da tela) */
 
-function Situacao({ vida, ir }: { vida: Vida; ir: (p: Parte) => void }) {
+export function Situacao({ vida, ir }: { vida: Vida; ir: (p: Parte) => void }) {
   const est = estadoNoSubmundo(vida);
   const e = vida.caminhos.envolvimento;
   const p = e ? patamarAtual(vida) : 0;
@@ -185,7 +185,7 @@ function Situacao({ vida, ir }: { vida: Vida; ir: (p: Parte) => void }) {
 
 const FONTE: Record<FonteDoCrime, string> = { recorrente: 'o que o caminho rendeu', ocasional: 'operações e serviços', negocios: 'negócios por fora', encomendas: 'encomendas', organizacao: 'a parte da organização', investimento: 'posto nos negócios', custos: 'custos do caminho', perdas: 'apreensões, confiscos e multas', corrupcao: 'posto para influenciar a Justiça' };
 
-function VisaoGeral({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
+export function VisaoGeral({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
   const e = vida.caminhos.envolvimento;
   const j = vida.justica;
   const ativo = !!e && e.parou === undefined && !j?.prisao;
@@ -300,7 +300,7 @@ function Carreira({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
 
 /* ================================================================ atividades e encomendas */
 
-function Atividades({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
+export function Atividades({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
   const l = leituraDasEncomendas(vida);
   const e = vida.caminhos.envolvimento!;
   const ativos = Object.entries(e.fichas ?? {}).filter(([id, f]) => vida.pessoas[id]?.vivo && f.afastado === undefined && f.traiu === undefined && f.confianca >= 30);
@@ -393,7 +393,7 @@ function Atividades({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) 
 
 const INTERESSE: Record<string, string> = { dinheiro: 'quer dinheiro', subir: 'quer subir no meio', sair: 'quer sair disso', familia: 'pensa na família', vinganca: 'tem uma conta a acertar', seguranca: 'quer segurança' };
 
-function Contatos({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
+export function Contatos({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
   const e = vida.caminhos.envolvimento!;
   const xs = Object.entries(e.fichas ?? {}).filter(([id]) => vida.pessoas[id]).map(([id, f]) => ({ id, f, p: vida.pessoas[id], ativo: vida.pessoas[id].vivo && f.afastado === undefined && f.traiu === undefined }))
     .sort((a, b) => Number(b.ativo) - Number(a.ativo) || b.f.confianca - a.f.confianca);
@@ -432,7 +432,7 @@ function Contatos({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
 
 /* ================================================================ organizações */
 
-function Organizacoes({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
+export function Organizacoes({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
   const os = leituraDasOrganizacoes(vida);
   const reg = regiaoDaPessoa(vida);
   if (!os.length) return <p className="svivo-nota">Nenhuma organização conhecida por aqui.</p>;
@@ -570,7 +570,7 @@ function Subordinados({ vida, agir, orgId }: { vida: Vida; agir: (a: Acao) => bo
 
 /* ================================================================ Justiça */
 
-function Justica({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
+export function Justica({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
   const linha = linhaDaJustica(vida);
   const etapa = etapaAtual(vida);
   const j = vida.justica;
@@ -640,7 +640,7 @@ function PorForaDosAutos({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolea
 
 /* ================================================================ REWORK 12.3 · B2: pedidos por fora (de quem não é do meio) */
 
-function PedidosPorFora({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
+export function PedidosPorFora({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
   const alvos = alvosPossiveis(vida).slice(0, 6);
   const [alvo, setAlvo] = useState<string>(alvos[0]?.id ?? '');
   if (idade(vida) < 18 || vida.justica?.prisao) return null;
@@ -701,7 +701,7 @@ function PedidosPorFora({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean
 
 /* ================================================================ REWORK 12.3 · B4: o mercado por fora mora aqui (não em Compras) */
 
-function MercadoPorFora({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
+export function MercadoPorFora({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
   const ms = mercadosClandestinos(vida);
   if (!ms.length) return null;
   return (
@@ -714,7 +714,7 @@ function MercadoPorFora({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean
 
 /* ================================================================ histórico */
 
-function Historico({ vida }: { vida: Vida }) {
+export function Historico({ vida }: { vida: Vida }) {
   const e = vida.caminhos.envolvimento;
   const RUMO: Record<string, string> = { parar: 'parou', mudar: 'mudou de cidade', moita: 'ficou na moita', seguir: 'seguiu no ritmo', fundo: 'foi mais fundo', sair_aos_poucos: 'decidiu sair aos poucos' };
   const diario = (e?.diario ?? []).slice().reverse();

@@ -8,6 +8,7 @@ import { doClube } from '../../motor/dados/clubes';
 import { CARGOS40, PRIORIDADES40, anoDeFundacao40, dadosDoGrupo40, gruposDoClube40, opcoesDeTorcida40, torcidaAtiva40, type OpcaoDeTorcida40, type Prioridade40 } from '../../motor/sistemas/torcida40';
 import { anoDe } from '../../motor/tempo';
 import { dinheiro as formatarDinheiro } from '../../motor/texto';
+import { ACOES_TORCIDA404, acoesDoCargo404, feitaNoAno404, precoDaAcao404 } from '../../motor/v40/torcida404';
 
 type Props = { vida: Vida; agir: (a: Acao) => boolean };
 const P = (op: Extract<Acao, { tipo: 'personalizar' }>['op']): Acao => ({ tipo: 'personalizar', op });
@@ -69,12 +70,39 @@ export function Torcida40({ vida, agir }: Props) {
       <ol className="torcida40__degraus" aria-label="Cargos da torcida">
         {CARGOS40.map((c, i) => <li key={c} aria-current={i === t.cargo ? 'step' : undefined} className={i <= t.cargo ? 'torcida40__degrau torcida40__degrau--feito' : 'torcida40__degrau'}>{c}</li>)}
       </ol>
-      <div className="grupo-acoes grupo-acoes--linha">
-        <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'torcida40', acao: 'jogo' })} variante="secundario">Ir ao jogo com a torcida</BotaoAcao>
-        <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'torcida40', acao: 'caravana' })} variante="secundario">Ir na caravana</BotaoAcao>
-        <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'torcida40', acao: 'sede' })} variante="secundario">Ajudar na sede</BotaoAcao>
-        {t.cargo === 4 && <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'torcida40', acao: 'candidatar' })} variante="secundario">Disputar a presidência</BotaoAcao>}
-        <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'torcida40', acao: 'sair' })} variante="discreto">Sair da torcida</BotaoAcao>
+      {/* VIDA 40.4: a arquibancada comum muda com o cargo; o que é do cargo vem logo depois, com o que cada ação faz. */}
+      <div className="tor404-bloco">
+        <h3 className="tor404-titulo">Na arquibancada</h3>
+        <div className="grupo-acoes grupo-acoes--linha">
+          <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'torcida40', acao: 'jogo' })} variante="secundario">{t.cargo === 1 ? 'Tocar no jogo com a bateria' : t.cargo >= 3 ? 'Ir ao jogo e comandar o setor' : 'Ir ao jogo com a torcida'}</BotaoAcao>
+          {t.cargo < 2 && <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'torcida40', acao: 'caravana' })} variante="secundario">Ir na caravana</BotaoAcao>}
+          {t.cargo < 3 && <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'torcida40', acao: 'sede' })} variante="secundario">Ajudar na sede</BotaoAcao>}
+        </div>
+      </div>
+      <div className="tor404-bloco">
+        <h3 className="tor404-titulo">O que é de {CARGOS40[t.cargo]}</h3>
+        <ul className="tor404-acoes">
+          {acoesDoCargo404(t.cargo, anoDe(vida.t)).map(a => {
+            const d = ACOES_TORCIDA404[a];
+            const feita = feitaNoAno404(vida, a);
+            const preco = precoDaAcao404(vida, a);
+            return (
+              <li key={a} className={`tor404-acao${feita ? ' tor404-acao--feita' : ''}`}>
+                <strong>{d.nome}</strong>
+                <span className="nota">{d.sobre}</span>
+                {feita ? <span className="tor404-feita">Feito este ano</span> : <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'torcida404', acao: a })} variante="secundario">{preco ? `Fazer (${formatarDinheiro(preco)}${d.caixa ? ' do caixa' : ''})` : 'Fazer'}</BotaoAcao>}
+              </li>
+            );
+          })}
+          {t.cargo === 4 && (
+            <li className="tor404-acao">
+              <strong>Disputar a presidência</strong>
+              <span className="nota">A eleição é uma vez por ano: o nome lá dentro, os amigos e a chapa montada pesam.</span>
+              <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'torcida40', acao: 'candidatar' })} variante="secundario">Disputar</BotaoAcao>
+            </li>
+          )}
+        </ul>
+        {t.cargo < 5 && <p className="nota tor404-proximo">Em {CARGOS40[t.cargo + 1]}: {acoesDoCargo404(t.cargo + 1, anoDe(vida.t)).map(a => ACOES_TORCIDA404[a].nome.toLowerCase()).join('; ')}{t.cargo + 1 === 4 ? '; disputar a presidência' : ''}.</p>}
       </div>
       {irmas.length > 0 && (
         <details className="torcida40__irmas">
@@ -85,6 +113,13 @@ export function Torcida40({ vida, agir }: Props) {
           </div>
         </details>
       )}
+      {t.historico.length > 0 && (
+        <details className="tor404-historia">
+          <summary>A sua história na {t.nome} ({t.historico.length})</summary>
+          <ol className="cc404-linha-do-tempo">{[...t.historico].reverse().slice(0, 20).map((h, k) => <li key={k}><span className="cc404-data">{anoDe(h.t)}</span><span>{h.texto}</span></li>)}</ol>
+        </details>
+      )}
+      <div className="grupo-acoes grupo-acoes--linha"><BotaoAcao vida={vida} agir={agir} acao={P({ o: 'torcida40', acao: 'sair' })} variante="discreto">Sair da torcida</BotaoAcao></div>
       {g && (
         <div className="torcida40__gestao">
           <h3>A presidência</h3>

@@ -26,9 +26,11 @@ const OQUE: Record<string, string> = {
   justica: 'a etapa, o processo, a defesa, a pena'
 };
 
-export function NavDoSubmundo15<T extends string>({ itens, atual, aoMudar }: { itens: ItemDeSubnav<T>[]; atual: T; aoMudar: (id: T) => void }) {
+/** VIDA 40.4: a Central do Crime usa a mesma navegação com os seus grupos e descrições (`grupos`, `oque`). */
+export function NavDoSubmundo15<T extends string>({ itens, atual, aoMudar, grupos: gruposProprios, oque, idBase = 'svivo' }: { itens: ItemDeSubnav<T>[]; atual: T; aoMudar: (id: T) => void; grupos?: { rotulo: string; ids: string[] }[]; oque?: Record<string, string>; idBase?: string }) {
   const por = new Map(itens.map(x => [x.id as string, x]));
-  const grupos = GRUPOS.map(g => ({ ...g, itens: g.ids.map(id => por.get(id)).filter((x): x is ItemDeSubnav<T> => !!x) })).filter(g => g.itens.length);
+  const OQ = oque ?? OQUE;
+  const grupos = (gruposProprios ?? GRUPOS).map(g => ({ ...g, itens: g.ids.map(id => por.get(id)).filter((x): x is ItemDeSubnav<T> => !!x) })).filter(g => g.itens.length);
   return (
     <nav className="svivo15-nav" aria-label="Partes do Submundo">
       <div role="tablist" className="svivo15-nav__grupos" onKeyDown={navegarAbas}>
@@ -36,10 +38,10 @@ export function NavDoSubmundo15<T extends string>({ itens, atual, aoMudar }: { i
           <div key={g.rotulo} role="presentation" className="svivo15-nav__grupo">
             <span role="presentation" className="svivo15-nav__titulo">{g.rotulo}</span>
             {g.itens.map(x => (
-              <button key={x.id} type="button" role="tab" id={`svivo-aba-${x.id}`} aria-selected={atual === x.id} aria-controls={atual === x.id ? 'svivo-painel' : undefined} tabIndex={atual === x.id ? 0 : -1}
+              <button key={x.id} type="button" role="tab" id={`${idBase}-aba-${x.id}`} aria-selected={atual === x.id} aria-controls={atual === x.id ? `${idBase}-painel` : undefined} tabIndex={atual === x.id ? 0 : -1}
                 className={`svivo15-nav__item${atual === x.id ? ' svivo15-nav__item--ativo' : ''}`} onClick={() => aoMudar(x.id)}>
                 <span className="svivo15-nav__rotulo">{x.rotulo}{x.conta !== undefined && x.conta > 0 ? <span className="subnav__conta">{x.conta}</span> : null}</span>
-                <span className="svivo15-nav__oque">{x.oque && x.id === 'contatos' ? x.oque : OQUE[x.id] ?? x.oque ?? ''}</span>
+                <span className="svivo15-nav__oque">{x.oque && x.id === 'contatos' ? x.oque : OQ[x.id] ?? x.oque ?? ''}</span>
               </button>
             ))}
           </div>

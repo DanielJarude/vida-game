@@ -520,7 +520,7 @@ const FOCOS_UI: { id: FocoConcurso | 'geral'; rotulo: string }[] = [
  * (a rotina da semana é a fonte única; `caminhos.concurso` guarda o preparo).
  * Começar, o ritmo, a área e parar moram aqui; os editais, em Trabalho.
  */
-function EstudoParaConcurso({ vida, agir, irPara }: { vida: Vida; agir: (a: Acao) => boolean; irPara?: (a: Aba) => void }) {
+export function EstudoParaConcurso({ vida, agir, irPara }: { vida: Vida; agir: (a: Acao) => boolean; irPara?: (a: Aba) => void }) {
   const c = vida.caminhos.concurso;
   const rot = vida.rotinas.find(r => r.id === 'estudar_concurso');
   // Onde o serviço público não entra por concurso (EUA, Reino Unido, Alemanha...), não há o que estudar.

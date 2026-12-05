@@ -59,7 +59,9 @@ describe('UI-12.25-01 · uma tela só', () => {
     expect(within(painel).queryByRole('heading', { name: 'À margem e a Justiça' })).toBeNull();
     // REWORK 12.3: as partes novas (o mercado por fora, quando há acesso; os pedidos por fora) entram antes da Justiça.
     // VIDA 15: as partes do Submundo vêm em grupos (você no meio, o que se faz, gente e poder, a lei), cada aba com a descrição.
-    expect(within(painel).getAllByRole('tab').map(t => (t.querySelector('.svivo15-nav__rotulo')?.textContent ?? t.textContent)?.replace(/\d+$/, '')).filter(t => t !== 'Mercados paralelos')).toEqual(['Visão geral', 'Carreira', 'Histórico', 'Atividades', 'Negócios', 'Pedidos por fora', 'Contatos', 'Organizações', 'Justiça']);
+    // VIDA 40.4: a Central do Crime (uma navegação só para as carreiras e o Submundo de sempre): as partes de antes seguem lá
+    // (Visão geral, Contatos, Organização, Negócios, Pedidos, Justiça; o Histórico vive na Ficha; as Atividades, em Trabalhos).
+    expect(within(painel).getAllByRole('tab').map(t => (t.querySelector('.svivo15-nav__rotulo')?.textContent ?? t.textContent)?.replace(/\d+$/, '')).filter(t => t !== 'Mercados')).toEqual(['Visão geral', 'Carreiras', 'Trabalhos', 'Equipe', 'Contatos', 'Organização', 'Negócios', 'Pedidos por fora', 'Equipamentos', 'Perigos e código', 'Justiça', 'Ficha']);
     expect(painel.textContent).toMatch(/respondendo a processo/);
     fireEvent.click(within(painel).getByRole('tab', { name: /^Justiça/ }));
     expect(within(painel).getByRole('list', { name: 'As etapas da Justiça' }).textContent).toMatch(/Processo|Julgamento/);

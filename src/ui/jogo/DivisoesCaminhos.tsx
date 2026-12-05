@@ -11,7 +11,7 @@
  * Trabalho. Agora cada coisa tem um lugar só.
  */
 
-import { Crime40 } from '../v40/Crime40';
+import { CentralDoCrime404 } from '../v40/CentralDoCrime404';
 import { PlenarioDoPolitico } from './CarreirasEspeciais';
 import { lazy, Suspense, useMemo } from 'react';
 const VidaReligiosa16 = lazy(() => import('../v16/religiao/VidaReligiosa16'));
@@ -37,7 +37,6 @@ import { EmConstrucao } from './Caminhos';
 import { PortasAbertas } from './Estudos';
 import { DesenvolvimentoReal } from './Progresso';
 import { temMargem } from './Margem';
-import { SubmundoVivo } from './SubmundoVivo';
 import { CarreiraComoTecnico, CarreiraNoEsporte, Concursos, CurriculoArtistico, Devolutivas, OutrosCaminhos, PainelBase, PainelPolitico, ehAcaoPublica } from './Trabalho';
 import { Cracha15 } from '../v15/carreira/Cracha15';
 
@@ -171,7 +170,7 @@ export function Submundo({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolea
   // juntas para quem tinha anos de histórico: o processo encerrava o envolvimento, e a tela achava que a pessoa estava fora).
   return (
     <div className="divisao divisao--submundo">
-      {i < 14 && !temMargem(vida) ? <p className="vazio">Nada disso faz parte da sua vida.</p> : <>{/* VIDA 40: as carreiras do crime, por cima do Submundo de sempre. */}<Crime40 vida={vida} agir={agir} /><SubmundoVivo vida={vida} agir={agir} /></>}
+      {i < 14 && !temMargem(vida) ? <p className="vazio">Nada disso faz parte da sua vida.</p> : <>{/* VIDA 40.4: uma central só — as carreiras, os trabalhos, a equipe e o Submundo de sempre, na mesma navegação. */}<CentralDoCrime404 vida={vida} agir={agir} /></>}
     </div>
   );
 }

@@ -169,11 +169,15 @@ export function disponibilidadeTorcida40(v: Vida, op: OpTorcida40): Veredito {
       if ((a?.jogos ?? 0) >= 12) return bloqueio('incompativel', 'Já foram muitos jogos este ano.');
       return vereditoDePagar(v, precoJogo(v), 'O ingresso custa');
     case 'caravana':
+      // VIDA 40.4: do organizador de caravana em diante, a caravana se organiza (no que é do cargo), não se vai de passageiro.
+      if (t.cargo >= 2) return bloqueio('incompativel', 'Quem organiza a caravana não vai de passageiro: organize a sua.');
       if (idade(v) < 16) return bloqueio('requisito', 'A caravana leva gente a partir dos 16.');
       if (t.banidoAte !== undefined && v.t < t.banidoAte) return bloqueio('incompativel', 'Você está fora do estádio por decisão da Justiça.');
       if ((a?.caravanas ?? 0) >= 4) return bloqueio('incompativel', 'Quatro caravanas por ano já é muita estrada.');
       return vereditoDePagar(v, precoCaravana(v), 'Ônibus, ingresso e comida custam');
-    case 'sede': return a?.sede ? bloqueio('incompativel', 'Você já ajudou na sede este ano.') : PERMITIDO;
+    case 'sede':
+      if (t.cargo >= 3) return bloqueio('incompativel', 'Na diretoria, o trabalho da sede é outro: está no que é do seu cargo.');
+      return a?.sede ? bloqueio('incompativel', 'Você já ajudou na sede este ano.') : PERMITIDO;
     case 'candidatar':
       if (t.cargo === 5) return bloqueio('incompativel', 'Você já é o presidente.');
       if (t.cargo < 4) return bloqueio('requisito', 'A eleição é para quem já está na vice-presidência.');
@@ -195,7 +199,7 @@ function novoAmigo(v: Vida, t: Torcida40, chave: string): string | undefined {
 }
 
 /** A confusão na saída: machuca, prende, afasta — e dá nome lá dentro. */
-function confusao(v: Vida, t: Torcida40, intensa: boolean): string {
+export function confusaoNaTorcida40(v: Vida, t: Torcida40, intensa: boolean): string {
   const r = rngDe(v.id, 'torcida40:confusao', v.t, t.jogos + t.caravanas);
   t.brigas++;
   t.reputacao = clamp(t.reputacao + 3);
@@ -264,8 +268,9 @@ export function fazerTorcida40(v: Vida, op: OpTorcida40): string {
       v.mente.felicidade = clamp(v.mente.felicidade + 3);
       v.mente.estresse = clamp(v.mente.estresse - 2);
       const r = rngDe(v.id, 'torcida40:jogo', v.t, t.jogos);
-      const risco = 0.08 + (t.gestao?.prioridade === 'rivalidade' ? 0.08 : 0) - (t.gestao?.prioridade === 'paz' ? 0.04 : 0);
-      if (r.chance(risco)) return confusao(v, t, false);
+      // VIDA 40.4: a reunião com a PM (do diretor) no ano diminui a confusão.
+      const risco = 0.08 + (t.gestao?.prioridade === 'rivalidade' ? 0.08 : 0) - (t.gestao?.prioridade === 'paz' ? 0.04 : 0) - (v.fatos['torcida404:reuniao_pm'] === anoCal(v) ? 0.04 : 0);
+      if (r.chance(risco)) return confusaoNaTorcida40(v, t, false);
       if (t.amigos.length < 6 && r.chance(0.15)) { const n = novoAmigo(v, t, `jogo${t.jogos}`); return `Noventa minutos de pé, cantando com a ${t.nome}. ${n} ficou do seu lado o jogo inteiro — e virou amigo.`; }
       return r.pick([`Noventa minutos de pé, cantando com a ${t.nome}.`, `A bateria não parou um minuto. Você saiu rouco e feliz.`, `O bandeirão subiu no gol e a arquibancada inteira tremeu.`]);
     }
@@ -276,7 +281,7 @@ export function fazerTorcida40(v: Vida, op: OpTorcida40): string {
       v.mente.felicidade = clamp(v.mente.felicidade + 4);
       v.mente.estresse = clamp(v.mente.estresse + 1);
       const r = rngDe(v.id, 'torcida40:caravana', v.t, t.caravanas);
-      if (r.chance(0.14 + (t.gestao?.prioridade === 'rivalidade' ? 0.1 : 0) - (t.gestao?.prioridade === 'paz' ? 0.06 : 0))) return confusao(v, t, true);
+      if (r.chance(0.14 + (t.gestao?.prioridade === 'rivalidade' ? 0.1 : 0) - (t.gestao?.prioridade === 'paz' ? 0.06 : 0) - (v.fatos['torcida404:reuniao_pm'] === anoCal(v) ? 0.05 : 0))) return confusaoNaTorcida40(v, t, true);
       const n = t.amigos.length < 8 && r.chance(0.4) ? novoAmigo(v, t, `caravana${t.caravanas}`) : undefined;
       nota(t, `Caravana para ver ${oClube(t.clube)} fora de casa.`, v.t);
       return `Doze horas de ônibus para ver ${oClube(t.clube)} fora de casa: o setor visitante pequeno, a voz enorme.${n ? ` Na estrada, ${n} dividiu o lanche e a história da vida.` : ''}`;
@@ -291,7 +296,8 @@ export function fazerTorcida40(v: Vida, op: OpTorcida40): string {
     case 'candidatar': {
       a.candidatou = true;
       const r = rngDe(v.id, 'torcida40:eleicao', anoCal(v));
-      const chance = clamp(0.25 + (t.reputacao - 70) / 60 + t.amigos.length * 0.04, 0.1, 0.85);
+      // VIDA 40.4: a chapa montada no ano (do vice) ajuda na eleição.
+      const chance = clamp(0.25 + (t.reputacao - 70) / 60 + t.amigos.length * 0.04 + (v.fatos['torcida404:chapa'] === anoCal(v) ? 0.15 : 0), 0.1, 0.9);
       if (r.chance(chance)) {
         t.cargo = 5; t.tCargo = v.t;
         const porte = dadosDoGrupo40(t.clube, t.nome)?.porte;
@@ -385,7 +391,8 @@ export function anoDaTorcida40(v: Vida): void {
   }
   // Quem só tem a carteirinha esfria.
   const a = t.ano?.ano === ano ? t.ano : undefined;
-  if (!a || (a.jogos === 0 && a.caravanas === 0 && !a.sede)) t.reputacao = clamp(t.reputacao - 4);
+  const fezDoCargo = Object.keys(v.fatos).some(k => k.startsWith('torcida404:') && v.fatos[k] === ano && !k.endsWith('_desde'));
+  if ((!a || (a.jogos === 0 && a.caravanas === 0 && !a.sede)) && !fezDoCargo) t.reputacao = clamp(t.reputacao - 4);
   // O atleta do clube sente a torcida.
   const esp = v.caminhos.esporte;
   if (esp?.clube === t.clube && esp.modalidade === 'futebol') esp.reputacao = Math.round(clamp((esp.reputacao ?? 30) + 1));
@@ -405,7 +412,9 @@ export function anoDaTorcida40(v: Vida): void {
     const dono = v.clube20;
     if (dono && dono.nome === t.clube) dono.torcida = clamp(dono.torcida + (p === 'pressao' ? -3 : p === 'festa' || p === 'social' ? 2 : 0));
     // Punição: briga generalizada com a prioridade de provocar o rival.
-    if (r.chance(p === 'rivalidade' ? 0.3 : p === 'paz' ? 0.03 : 0.08)) {
+    // VIDA 40.4: o cadastro dos integrantes e o termo com o Ministério Público diminuem a punição.
+    const menos = (v.fatos['torcida404:cadastro'] === ano ? 0.5 : 1) * (v.fatos['torcida404:ministerio'] === ano ? 0.7 : 1);
+    if (r.chance((p === 'rivalidade' ? 0.3 : p === 'paz' ? 0.03 : 0.08) * menos)) {
       g.humor = clamp(g.humor - 8); g.caixa -= Math.round(15000 * c);
       v.mente.estresse = clamp(v.mente.estresse + 8);
       const texto = `Depois de uma briga entre torcidas, o Ministério Público pediu, e a Justiça proibiu a ${t.nome} de entrar com faixas e bateria por seis meses. A presidência responde pelo grupo.`;
