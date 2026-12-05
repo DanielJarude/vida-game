@@ -63,7 +63,7 @@ export function Farda403({ vida, agir }: Props) {
           <div className="crime40__estado">
             {u && <span>Unidade: <strong>{nomeUnidade403(vida, u, corp)}</strong></span>}
             {f && <span>{f.missoes} ocorrências marcantes · {f.elogios} {f.elogios === 1 ? 'elogio' : 'elogios'}</span>}
-            {f?.feridas ? <span>{f.feridas} {f.feridas === 1 ? 'vez ferido' : 'vezes ferido'} em serviço</span> : null}
+            {f?.feridas ? <span>{f.feridas} {f.feridas === 1 ? 'ferimento' : 'ferimentos'} em serviço</span> : null}
             {f?.pad ? <span className="farda403__alerta">{f.pad} {f.pad === 1 ? 'processo administrativo' : 'processos administrativos'}</span> : null}
             {f?.afastadoAte !== undefined && vida.t < f.afastadoAte && <span className="farda403__alerta">afastado para se recuperar</span>}
           </div>

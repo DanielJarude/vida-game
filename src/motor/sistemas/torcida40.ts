@@ -165,12 +165,12 @@ export function disponibilidadeTorcida40(v: Vida, op: OpTorcida40): Veredito {
       return PERMITIDO;
     }
     case 'jogo':
-      if (t.banidoAte !== undefined && v.t < t.banidoAte) return bloqueio('incompativel', 'Você está afastado do estádio por decisão da Justiça.');
+      if (t.banidoAte !== undefined && v.t < t.banidoAte) return bloqueio('incompativel', 'Você está fora do estádio por decisão da Justiça.');
       if ((a?.jogos ?? 0) >= 12) return bloqueio('incompativel', 'Já foram muitos jogos este ano.');
       return vereditoDePagar(v, precoJogo(v), 'O ingresso custa');
     case 'caravana':
       if (idade(v) < 16) return bloqueio('requisito', 'A caravana leva gente a partir dos 16.');
-      if (t.banidoAte !== undefined && v.t < t.banidoAte) return bloqueio('incompativel', 'Você está afastado do estádio por decisão da Justiça.');
+      if (t.banidoAte !== undefined && v.t < t.banidoAte) return bloqueio('incompativel', 'Você está fora do estádio por decisão da Justiça.');
       if ((a?.caravanas ?? 0) >= 4) return bloqueio('incompativel', 'Quatro caravanas por ano já é muita estrada.');
       return vereditoDePagar(v, precoCaravana(v), 'Ônibus, ingresso e comida custam');
     case 'sede': return a?.sede ? bloqueio('incompativel', 'Você já ajudou na sede este ano.') : PERMITIDO;

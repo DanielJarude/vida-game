@@ -26,6 +26,30 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '40.3',
+    data: '2026-12-05',
+    titulo: 'As organizadas de cada clube, a farda viva e armas de verdade',
+    novidades: [
+      'Várias torcidas organizadas por clube, com o ano de fundação de cada uma: no Palmeiras, a TUP e a Mancha Verde (e a Savóia e a Pork\'s); no Flamengo, a Charanga, a Torcida Jovem e a Raça; no Corinthians, a Gaviões, a Pavilhão Nove e a Camisa 12 — e outras no Brasil e fora dele.',
+      'Escolha o grupo ao entrar e troque de organizada do mesmo clube (com o custo de recomeçar). Grupos irmãos disputam e também fazem mosaicos juntos.',
+      'Polícia fora do Brasil: da academia ao comando, com o nome do posto de cada país (constable, gardien de la paix, agente da PSP, carabineiro, junsa...). Os bombeiros de fora são civis, com o nome local.',
+      'Unidades de verdade, cada uma com as suas ocorrências: Radiopatrulha, ROTA, GATE, BOPE, Delegacia da Mulher, COT, SWAT, GIGN, GEO, Royal Marines, SAS, Brigada Paraquedista, Esquadrilha da Fumaça, PROANTAR e outras — algumas só com curso de seleção, onde poucos passam.',
+      'Missões com escolha: socorrer, negociar, pegar o dinheiro do flagrante ou apertar demais — com elogios, medalhas, ferimentos, corregedoria e expulsão.',
+      'Marinha, Exército e Aeronáutica com o nome de cada país, e a escolha da Força antes de se alistar.',
+      'Envios da época: a FEB, Suez, o Haiti, o Líbano, a Operação Acolhida, as Malvinas, a Guerra Colonial, o Golfo, o Afeganistão e o Iraque, missões da ONU — com medalha de campanha e as marcas da volta.',
+      'Vinte armas com calibre e época — do revólver .38 à garrucha, da pistola 9 mm à espingarda dupla, da carabina com luneta ao Winchester "papo-amarelo" e ao Mauser de coleção, e armas de pressão — desenhadas, com acabamentos (oxidado, inox, niquelado, bicolor, cerakote, coronha de nogueira...).',
+      'A lei por modelo e por país: no Brasil, os calibres restritos e o CR de cada época; no Reino Unido, na Austrália e no Japão, o que foi proibido e quando.',
+      'Defesa em casa: decida antes o que fazer se alguém invadir — reagir ou não — e veja as consequências.'
+    ],
+    melhorias: [
+      'No clube de tiro, escolha a modalidade (precisão, prático, tiro ao prato, pressão...): com uma arma sua e adequada, a prova rende mais.',
+      'Equipamentos de tiro e caça com uso real: luneta, red dot, coldre, maleta, kit de limpeza, protetor auricular e óculos, roupa de caça e cevador — cada um diz o que faz no jogo.',
+      'A caça grande pede arma de calibre certo; a luneta e a roupa de caça ajudam.',
+      'Armas de coleção se valorizam com o tempo.'
+    ],
+    correcoes: []
+  },
+  {
     versao: '40.2',
     data: '2026-12-05',
     titulo: 'Armas na vida legal: a loja, o clube de tiro e a caça',

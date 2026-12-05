@@ -324,7 +324,7 @@ const LISTA: Missao403[] = [
     sucesso: ['O avião foi obrigado a pousar. Na cabine, a carga que se suspeitava.'],
     falha: ['Ele cruzou de volta a fronteira a tempo. Voltou para a base sem nada.'] },
   { id: 'demonstracao', nome: 'Voo de demonstração', sobre: 'A esquadrilha da Força Aérea sobre a orla, a cidade olhando para cima.', risco: 0.3, ferir: 0.1, desde: 1952,
-    sucesso: ['A fumaça desenhou o céu e uma criança na praia decidiu, ali, o que vai ser.'],
+    sucesso: ['A fumaça desenhou o céu e uma criança na praia, ali, sonhou com o que vai ser.'],
     falha: ['Um pássaro no motor e a apresentação cancelada. Pousou bem — que é o que importa.'] },
   { id: 'transporte', nome: 'Missão de transporte', sobre: 'Remédio, vacina, urna eletrônica, órgão para transplante: o avião que liga o país.', risco: 0.2, ferir: 0.05,
     sucesso: ['Vacinas entregues numa aldeia sem estrada, numa pista de terra no meio da floresta.', 'Um órgão chegou a tempo a outro estado. Alguém acordou da cirurgia.'],

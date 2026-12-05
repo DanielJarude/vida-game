@@ -9,7 +9,7 @@ import { clamp, rngDe } from '../rng';
 import { bloqueio, PERMITIDO, type Veredito } from '../plausibilidade';
 import { escrever, idade, moraCom, idadePessoa } from '../nucleo';
 import { anoDe } from '../tempo';
-import { dinheiro as fmt } from '../texto';
+import { dinheiro as fmt, flex } from '../texto';
 import { economiaLocal, municipio, paisDaCidade } from '../dados/lugares';
 import { ocupacaoOuNula } from '../dados/ocupacoes';
 import { pagar, vereditoDePagar } from '../sistemas/dinheiro';
@@ -428,7 +428,7 @@ function invasaoDeCasa(v: Vida, a: Armas40, r: ReturnType<typeof rngDe>): void {
     const levou = k >= 0 ? a.armas.splice(k, 1)[0] : undefined;
     if (r.chance(0.12)) abrirProcesso(v, r, 'violencia');
     nota(a, an, 'Entraram em casa; a reação deu errado.');
-    escrever(v, { texto: `Entraram em casa de madrugada e você reagiu. Deu errado: ${lesao ? 'você saiu ferido, ' : ''}levaram ${fmt(prejuizo)} em coisas${levou ? ` — e a ${ARMAS40[levou.arma].nome.toLowerCase()}, que agora está na mão de quem não devia` : ''}.`, relevancia: 'biografia', tema: 'casa', tom: 'ruim' });
+    escrever(v, { texto: `Entraram em casa de madrugada e você reagiu. Deu errado: ${lesao ? `você saiu ${flex(v.eu.genero, 'ferido', 'ferida', 'feride')}, ` : ''}levaram ${fmt(prejuizo)} em coisas${levou ? ` — e a ${ARMAS40[levou.arma].nome.toLowerCase()}, que agora está na mão de quem não devia` : ''}.`, relevancia: 'biografia', tema: 'casa', tom: 'ruim' });
     return;
   }
   v.financas.conta -= prejuizo;

@@ -24,7 +24,7 @@ import { clamp, rngDe } from '../../rng';
 import { bloqueio, PERMITIDO, type Veredito } from '../../plausibilidade';
 import { escrever, idade, marcarFato, parceiro } from '../../nucleo';
 import { anoDe } from '../../tempo';
-import { dinheiro as fmt } from '../../texto';
+import { dinheiro as fmt, flex } from '../../texto';
 import { economiaLocal, paisDaCidade } from '../../dados/lugares';
 import { ocupacaoOuNula } from '../../dados/ocupacoes';
 import { OCUPACOES_DAS_FORCAS, nomeDaForca } from '../../dados/forcas';
@@ -311,10 +311,10 @@ export function fazerFarda403(v: Vida, op: OpFarda403): string {
     if (lesao) {
       f.feridas++;
       f.afastadoAte = v.t + (risco >= 0.5 ? 4 : 2);
-      extra += ' Você saiu ferido e ficou afastado para se recuperar.';
+      extra += ` Você saiu ${flex(v.eu.genero, 'ferido', 'ferida', 'feride')} e ficou ${flex(v.eu.genero, 'afastado', 'afastada', 'afastade')} para se recuperar.`;
       const par = parceiro(v);
       if (par) par.vin.tensao = clamp(par.vin.tensao + 5);
-      escrever(v, { texto: `${m.nome}: ${falha} Saiu ferido em serviço.`, relevancia: 'biografia', tema: 'trabalho', tom: 'ruim' });
+      escrever(v, { texto: `${m.nome}: ${falha} Saiu ${flex(v.eu.genero, 'ferido', 'ferida', 'feride')} em serviço.`, relevancia: 'biografia', tema: 'trabalho', tom: 'ruim' });
     }
   }
   nota(f, v.t, `${m.nome}: deu errado.`);
@@ -374,8 +374,8 @@ function enviar(v: Vida, f: Farda403, r: ReturnType<typeof rngDe>, x: { id: stri
   const ferido = r.chance(0.22) ? machucarNaBriga(v, r, 2) : undefined;
   if (ferido) { f.feridas++; f.afastadoAte = v.t + 6; }
   f.medalhas.push({ ano: a, nome: `medalha de campanha (${x.nome})` });
-  escrever(v, { texto: `${x.texto}${ferido ? ' Voltou ferido — e voltou, o que muitos não fizeram.' : ' Voltou inteiro por fora. Por dentro, levou tempo.'}`, relevancia: 'marco', tema: 'trabalho', tom: 'ruim' });
-  nota(f, v.t, `Enviado para ${x.nome}${ferido ? ' (ferido)' : ''}.`);
+  escrever(v, { texto: `${x.texto}${ferido ? ` Voltou ${flex(v.eu.genero, 'ferido', 'ferida', 'feride')} — e voltou, o que muitos não fizeram.` : ` Voltou ${flex(v.eu.genero, 'inteiro', 'inteira', 'inteire')} por fora. Por dentro, levou tempo.`}`, relevancia: 'marco', tema: 'trabalho', tom: 'ruim' });
+  nota(f, v.t, `Enviado para ${x.nome}${ferido ? ` (${flex(v.eu.genero, 'ferido', 'ferida', 'feride')})` : ''}.`);
 }
 
 /* ------------------------------------------------------------------------------------------------ o ano */
