@@ -4,6 +4,7 @@ import { BotaoAcao } from '../comum';
 import type { Vida } from '../../motor/tipos';
 import { idade } from '../../motor/nucleo';
 import { Torcida40 } from '../v40/Torcida40';
+import { ClubeDeTiro40 } from '../v40/Arsenal40';
 
 type Props = { vida: Vida; agir: (a: Acao) => boolean };
 const P = (op: Extract<Acao, { tipo: 'personalizar' }>['op']): Acao => ({ tipo: 'personalizar', op });
@@ -23,6 +24,7 @@ export function PasseiosETorcida({ vida, agir }: Props) {
       </div>
     </section>
     <Torcida40 vida={vida} agir={agir} />
+    <ClubeDeTiro40 vida={vida} agir={agir} />
     </>
   );
 }

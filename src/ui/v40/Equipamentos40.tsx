@@ -7,8 +7,9 @@ import { EQUIPAMENTOS40, equipamentosDisponiveis40, precoEquip40, temEquip40 } f
 
 const P = (op: Extract<Acao, { tipo: 'personalizar' }>['op']): Acao => ({ tipo: 'personalizar', op });
 
-export function Equipamentos40({ vida, agir, noCrime, titulo = 'Segurança e equipamentos' }: { vida: Vida; agir: (a: Acao) => boolean; noCrime: boolean; titulo?: string }) {
-  const ids = equipamentosDisponiveis40(vida, noCrime);
+export function Equipamentos40({ vida, agir, noCrime, titulo = 'Segurança e equipamentos', so }: { vida: Vida; agir: (a: Acao) => boolean; noCrime: boolean; titulo?: string; so?: 'dia' | 'seguranca' }) {
+  // VIDA 40 (armas): os do dia a dia ficam na loja de equipamentos; a casa mostra a segurança.
+  const ids = equipamentosDisponiveis40(vida, noCrime).filter(id => (so === 'dia' ? EQUIPAMENTOS40[id].dia : so === 'seguranca' ? !EQUIPAMENTOS40[id].dia : true));
   if (!ids.length) return null;
   return (
     <section className="equip40" aria-label={titulo}>

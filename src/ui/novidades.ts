@@ -26,6 +26,24 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '40.2',
+    data: '2026-12-05',
+    titulo: 'Armas na vida legal: a loja, o clube de tiro e a caça',
+    novidades: [
+      'Loja de armas e equipamentos em Vida → Compras: revólver, pistola, espingarda, carabina de caça e arma de pressão, com a lei do lugar e da época — no Brasil, a regra de antes de 1941, a Lei das Contravenções, o SINARM de 1997, o Estatuto do Desarmamento de 2003, os decretos de 2019 e o de 2023; nos Estados Unidos, o Gun Control Act de 1968; nos outros países, a licença.',
+      'Clube de tiro em Minha Semana: treinos no estande, a mira que sobe (e cai sem treino), provas do clube ao campeonato internacional, medalhas e prêmios — e, no Brasil, o CR de atirador, caçador e colecionador.',
+      'Caça legal: a licença do ano, a arma longa registrada, e a lei de cada época (no Brasil, proibida desde 1967, com a temporada gaúcha até os anos 2000 e o controle do javali desde 2013). Caçar sem licença é crime ambiental.',
+      'Equipamentos do dia a dia: canivete, multiferramenta, binóculo, lanterna, kit de camping, GPS, drone, rádio portátil e spray de pimenta onde é legal — cada um só a partir de quando existe.',
+      'Porte: o que vem com a profissão (polícia, forças armadas, inteligência) e o civil, onde a lei deixa.',
+      'Consequências: arma em casa com criança e sem cofre pode dar um susto; uma condenação cassa o registro; dá para vender pela loja ou entregar na campanha do desarmamento.'
+    ],
+    melhorias: [
+      'A caça da vida no campo segue as mesmas regras (licença, arma longa e a lei do lugar).',
+      'O mercado ilegal continua só no Submundo.'
+    ],
+    correcoes: []
+  },
+  {
     versao: '40',
     data: '2026-12-04',
     titulo: 'Crime de verdade, diretoria, torcida, campo e empresas que ficam na família',

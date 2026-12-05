@@ -18,14 +18,14 @@
  */
 import type { Vida } from '../tipos';
 import { clamp, rngDe } from '../rng';
-import { bloqueio, PERMITIDO, type Veredito } from '../plausibilidade';
+import { bloqueio, PERMITIDO, podeTentar, type Veredito } from '../plausibilidade';
 import { escrever, idade } from '../nucleo';
 import { anoDe } from '../tempo';
 import { dinheiro as fmt } from '../texto';
 import { criarPessoa, vincular } from '../pessoas';
-import { paisDaCidade } from '../dados/lugares';
 import { regiaoRural, todasAsPropriedades, qtdEstrutura, custoLocal, type PropriedadeRural18 } from '../v18/rural/fazenda18';
 import { machucarNaBriga } from '../sistemas/lesoes';
+import { cacaAqui40, disponibilidadeArmas40, fazerArmas40 } from './armas40';
 
 export type LidaId40 = 'ordenhar' | 'cavalgar' | 'pescar' | 'horta' | 'cerca' | 'mutirao' | 'feira' | 'caca';
 export type Prova40 = 'rodeio' | 'laco' | 'tambor' | 'vaquejada';
@@ -64,7 +64,8 @@ export const vivenoCampo40 = (v: Vida) => !!propriedadeDoCampo40(v);
 
 const temRebanho = (p: PropriedadeRural18, e: string) => p.rebanhos.some(r => r.especie === e && r.cabecas > 0);
 const temHorta = (p: PropriedadeRural18) => p.talhoes.some(t => t.cultura === 'horta' || t.cultura === 'frutas');
-const podeCacar = (v: Vida) => { const pais = paisDaCidade(v.moradia.municipioId); return pais === 'BR' || pais === 'US' || pais === 'CA'; };
+// VIDA 40 (armas): a caça segue a lei do lugar e da época, pede arma longa registrada e licença (armas40).
+const podeCacar = (v: Vida) => cacaAqui40(v).pode;
 
 export const LIDAS40: Record<LidaId40, { nome: string; sobre: string }> = {
   ordenhar: { nome: 'Tirar o leite de madrugada', sobre: 'Antes do sol: o balde, o bezerro amarrado, o café depois.' },
@@ -115,7 +116,7 @@ export function disponibilidadeCampo40(v: Vida, op: OpCampo40): Veredito {
   }
   if (!lidasPossiveis40(v).includes(op.lida)) return bloqueio('requisito', op.lida === 'caca' ? 'Aqui a caça é proibida ou muito restrita.' : 'A propriedade não tem o que isso pede.');
   if (f?.lidas.includes(op.lida)) return bloqueio('incompativel', 'Já fez isso este ano.');
-  if (op.lida === 'caca' && idade(v) < 18) return bloqueio('requisito', 'A licença é para maiores de 18.');
+  if (op.lida === 'caca') { const d = disponibilidadeArmas40(v, { o: 'armas40', acao: 'cacar' }); if (!podeTentar(d)) return d; }
   if (idade(v) < 10 && (op.lida === 'cerca' || op.lida === 'ordenhar')) return bloqueio('requisito', 'Ainda é pequeno para isso: ajuda olhando.');
   return PERMITIDO;
 }
@@ -191,12 +192,7 @@ export function fazerCampo40(v: Vida, op: OpCampo40): string {
       v.financas.conta += ganho;
       return `Banca na feira do produtor: queijo, ovos, verdura e doce de leite. ${fmt(ganho)} no bolso e freguês novo.`;
     }
-    case 'caca': {
-      const br = paisDaCidade(v.moradia.municipioId) === 'BR';
-      v.mente.estresse = clamp(v.mente.estresse - 1);
-      return br ? 'Controle do javali com a autorização do Ibama: a noite inteira de espera na beira da roça de milho, e a lavoura do vizinho agradece.'
-        : 'Temporada aberta, licença no bolso: madrugada no mato, frio, e a volta com histórias.';
-    }
+    case 'caca': return fazerArmas40(v, { o: 'armas40', acao: 'cacar' });
   }
 }
 

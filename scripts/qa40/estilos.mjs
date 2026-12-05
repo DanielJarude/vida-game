@@ -16,7 +16,7 @@ for (const w of [1440, 390]) {
   const p = await ctx.newPage();
   p.on('pageerror', e => log.push(`[${w}] ERRO: ${e.message}`));
   await p.goto(URL);
-  await p.evaluate(s => { localStorage.clear(); localStorage.setItem('VIDA_GAME_SAVE_V1', s); localStorage.setItem('VIDA_NOVIDADES_VISTAS', '40'); }, save);
+  await p.evaluate(s => { localStorage.clear(); localStorage.setItem('VIDA_GAME_SAVE_V1', s); localStorage.setItem('VIDA_NOVIDADES_VISTAS', '40.2'); }, save);
   await p.goto(URL);
   await p.getByRole('button', { name: /Continuar a vida/ }).click();
   await p.waitForTimeout(400);
@@ -30,6 +30,7 @@ for (const w of [1440, 390]) {
     await ctx.close(); continue;
   }
   await clicar(p, 'tab', /^Cabelo e rosto/);
+  const gs = p.locator('.galerias40').first(); if (await gs.count()) { await gs.scrollIntoViewIfNeeded(); await gs.screenshot({ path: `${OUT}/galerias-${w}.png` }); }
   const g = p.locator('.galeria40').first();
   await g.scrollIntoViewIfNeeded(); await g.screenshot({ path: `${OUT}/corte-${w}.png` });
   const gb = p.locator('.galeria40').nth(1);

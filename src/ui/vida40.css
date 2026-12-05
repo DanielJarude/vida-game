@@ -64,3 +64,17 @@
 .projetos40__regiao--atual { border-color: var(--destaque, #3b6fb6); box-shadow: 0 0 0 2px var(--destaque, #3b6fb6) inset; }
 .projetos40__vaga { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 1px dashed var(--linha, #c0c4c9); opacity: .9; overflow: hidden; }
 .projetos40__sugerir { align-self: end; height: auto; min-height: 0; padding: 8px 14px; }
+
+/* VIDA 40 — armas na vida legal: a loja (Compras) e o clube de tiro (Semana) */
+.arsenal40 { margin: 12px 0; }
+.arsenal40__lei { border-left: 3px solid var(--tom); background: var(--tom-wash); padding: 8px 12px; border-radius: 6px; margin: 6px 0 10px; display: grid; gap: 2px; }
+.arsenal40__grade { list-style: none; padding: 0; margin: 6px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.arsenal40__cartao { border: 1px solid var(--fio); border-radius: 10px; padding: 10px; display: grid; gap: 4px; align-content: start; }
+.arsenal40__cartao p { margin: 0; }
+.arsenal40__silhueta { color: var(--tinta-2); }
+.arsenal40__caca { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--fio); }
+/* corte e barba lado a lado (a grade dos campos da aparência tem colunas estreitas: as galerias ocupam a linha inteira) */
+.galerias40 { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4, 16px); align-items: start; }
+.galerias40--duas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.galerias40 .galeria40 { margin: 0; }
+@media (max-width: 720px) { .galerias40--duas { grid-template-columns: minmax(0, 1fr); } }

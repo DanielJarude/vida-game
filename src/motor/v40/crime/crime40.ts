@@ -37,6 +37,7 @@ import { movimentoPorFora, pagarPorFora } from '../../sistemas/porFora';
 import { NOME_ANTIGO40, nomeDeOrg40, type EstiloOrg40 } from '../../dados/crimeNomes40';
 import { sortearSobrenome } from '../../dados/nomes';
 import { temEquip40 } from '../equipamentos40';
+import { temArmaLegal40 } from '../armas40';
 import { CARREIRAS40, ORGANIZACOES_DA_LUTA40, SEQUESTRO_DO_EMBAIXADOR40, carreira40, type Carreira40, type CarreiraId40 } from './dados40';
 
 export type Plano40 = 'cuidadoso' | 'rapido';
@@ -300,7 +301,7 @@ function trabalho(v: Vida, c: Crime40, id: string, plano: Plano40, confronto: bo
   }
   const equipe = comEquipe ? c.equipe.filter(x => v.pessoas[x]?.vivo !== false) : [];
   // VIDA 40 · equipamentos: a arma dá um pouco mais de chance no trabalho violento (e mais gravidade quando dá errado).
-  const armado = k.violenta && (temEquip40(v, 'arma_ilegal') || temEquip40(v, 'arma_registrada'));
+  const armado = k.violenta && (temEquip40(v, 'arma_ilegal') || temArmaLegal40(v));
   const chance = clamp((armado ? 0.04 : 0) + 0.7 + ca.degrau * 0.05 + ca.rep / 500 + (plano === 'cuidadoso' ? 0.1 : 0) + (equipe.length ? 0.06 : 0) + (p.investigada ? 0.06 : 0) - p.risco * 0.55 - c.calor / 400 - (p.grande ? 0.05 : 0), 0.12, 0.93);
   const quebra = quebraOCodigo(c, p, k);
   const calorDoTrabalho = Math.round(p.risco * 34 * (plano === 'cuidadoso' ? 0.65 : 1) * (p.alvo?.famoso ? 1.8 : 1) * (temEquip40(v, 'radio') ? 0.85 : 1) * (temEquip40(v, 'descartavel') ? 0.8 : 1));

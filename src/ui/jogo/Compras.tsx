@@ -15,6 +15,7 @@
  * os das ofertas do motor (`mercado`, `coisas`), os bloqueios os de `autonomia`.
  */
 
+import { LojaDeArmas40 } from '../v40/Arsenal40';
 import { PedidoDeCompra } from './Alcance';
 import { useEffect, useMemo, type ReactNode } from 'react';
 import type { Vida } from '../../motor/tipos';
@@ -248,10 +249,13 @@ export function Compras({ vida, agir, abrir }: Props) {
       </header>
       {i >= AUTONOMIA.compra_pessoal.idade && <BuscaDeCompras vida={vida} agir={agir} abrir={abrir} estado={estado} mudar={mudar} />}
       <nav className="compras__segmentos" aria-label="Seções de compras">
-        <button type="button" className={`compras__segmento${!atual ? ' compras__segmento--ativo' : ''}`} aria-current={!atual ? 'page' : undefined} onClick={() => mudar({ segmento: 'inicio', categoriaDasLojas: '' })}>Início</button>
+        <button type="button" className={`compras__segmento${!atual && seg !== 'armas40' ? ' compras__segmento--ativo' : ''}`} aria-current={!atual && seg !== 'armas40' ? 'page' : undefined} onClick={() => mudar({ segmento: 'inicio', categoriaDasLojas: '' })}>Início</button>
         {segmentos.map(s => <button key={s.id} type="button" className={`compras__segmento${atual?.id === s.id ? ' compras__segmento--ativo' : ''}`} aria-current={atual?.id === s.id ? 'page' : undefined} onClick={() => mudar({ segmento: s.id, categoriaDasLojas: '' })}>{s.nome}</button>)}
+        {/* VIDA 40 (armas): a loja de armas (com a lei do lugar e da época) e de equipamentos. */}
+        {i >= 14 && <button type="button" className={`compras__segmento${seg === 'armas40' ? ' compras__segmento--ativo' : ''}`} aria-current={seg === 'armas40' ? 'page' : undefined} onClick={() => mudar({ segmento: 'armas40', categoriaDasLojas: '' })}>Armas e equipamentos</button>}
       </nav>
-      {!buscando && (atual
+      {!buscando && seg === 'armas40' && i >= 14 && <LojaDeArmas40 vida={vida} agir={agir} />}
+      {!buscando && seg !== 'armas40' && (atual
         ? <SegmentoDeCompras vida={vida} agir={agir} abrir={abrir} segmento={atual} lugares={doSegmento(atual.id)} categoria={estado.categoriaDasLojas} mudarCategoria={c => mudar({ categoriaDasLojas: c })} />
         : <InicioDeCompras vida={vida} segmentos={segmentos.map(s => ({ s, lugares: doSegmento(s.id) }))} escolher={id => mudar({ segmento: id, categoriaDasLojas: '' })} />)}
     </div>

@@ -142,11 +142,20 @@ export function AparenciaEEstilo({ vida, agir, irPara }: Props) {
             <span className="nota">{mudou ? 'Como ficaria' : 'Hoje'} · corpo {NOME_DO_CORPO[tipoDeCorpo(vida)]}</span>
           </div>
           <div className="aparencia__escolhas">
-            {/* VIDA 40: o corte escolhido vendo — o próprio rosto com cada um. */}
-            <GaleriaDeEstilos40 rotulo="Corte" valor={m.cabelo ?? vis.cabelo} aoEscolher={id => set('cabelo', id, vis.cabelo)}
-              grupos={[{ id: 'curtos', rotulo: 'Curtos' }, { id: 'longos', rotulo: 'Médios e longos' }, { id: 'presos', rotulo: 'Presos e trançados' }]}
-              opcoes={cortes.map(c => ({ id: c.id, nome: c.nome, grupo: PRESOS40.has(c.id) ? 'presos' : c.curto ? 'curtos' : 'longos' }))}
-              desenhar={id => <Retrato visual={{ ...previa, cabelo: id }} genero={vida.eu.genero} idade={i} semente={vida.eu.semente ?? 'eu'} tamanho={64} />} />
+            {/* VIDA 40: corte e barba lado a lado, ocupando a largura (no celular, um embaixo do outro). */}
+            <div className={`galerias40${barba ? ' galerias40--duas' : ''}`}>
+              {/* VIDA 40: o corte escolhido vendo — o próprio rosto com cada um. */}
+              <GaleriaDeEstilos40 rotulo="Corte" valor={m.cabelo ?? vis.cabelo} aoEscolher={id => set('cabelo', id, vis.cabelo)}
+                grupos={[{ id: 'curtos', rotulo: 'Curtos' }, { id: 'longos', rotulo: 'Médios e longos' }, { id: 'presos', rotulo: 'Presos e trançados' }]}
+                opcoes={cortes.map(c => ({ id: c.id, nome: c.nome, grupo: PRESOS40.has(c.id) ? 'presos' : c.curto ? 'curtos' : 'longos' }))}
+                desenhar={id => <Retrato visual={{ ...previa, cabelo: id }} genero={vida.eu.genero} idade={i} semente={vida.eu.semente ?? 'eu'} tamanho={64} />} />
+              {barba && (
+                <GaleriaDeEstilos40 rotulo="Barba" valor={m.barba ?? barbaAtual} aoEscolher={id => set('barba', id, barbaAtual)}
+                  grupos={[{ id: 'barbas', rotulo: 'Barbas' }, { id: 'bigodes', rotulo: 'Só bigode' }]}
+                  opcoes={BARBAS.map(b => ({ id: b.id, nome: b.nome, grupo: b.id === 'nenhuma' ? undefined : BIGODES40.has(b.id) ? 'bigodes' : 'barbas' }))}
+                  desenhar={id => <Retrato visual={{ ...previa, barba: id === 'nenhuma' ? undefined : id }} genero={vida.eu.genero} idade={i} semente={vida.eu.semente ?? 'eu'} tamanho={64} />} />
+              )}
+            </div>
             <div className="campo">
               <label className="campo__rotulo" htmlFor="tipo-cabelo">Tipo de cabelo</label>
               <select id="tipo-cabelo" value={m.textura ?? tipoAtual} onChange={e => set('textura', e.target.value, tipoAtual)} aria-describedby="tipo-cabelo-nota">
@@ -168,12 +177,6 @@ export function AparenciaEEstilo({ vida, agir, irPara }: Props) {
                   {MECHAS_13.map(x => <option key={x.id} value={x.id}>{x.nome}</option>)}
                 </select>
               </label>
-            )}
-            {barba && (
-              <GaleriaDeEstilos40 rotulo="Barba" valor={m.barba ?? barbaAtual} aoEscolher={id => set('barba', id, barbaAtual)}
-                grupos={[{ id: 'barbas', rotulo: 'Barbas' }, { id: 'bigodes', rotulo: 'Só bigode' }]}
-                opcoes={BARBAS.map(b => ({ id: b.id, nome: b.nome, grupo: b.id === 'nenhuma' ? undefined : BIGODES40.has(b.id) ? 'bigodes' : 'barbas' }))}
-                desenhar={id => <Retrato visual={{ ...previa, barba: id === 'nenhuma' ? undefined : id }} genero={vida.eu.genero} idade={i} semente={vida.eu.semente ?? 'eu'} tamanho={64} />} />
             )}
             {barba && decide && (m.barba ?? barbaAtual) !== 'nenhuma' && (
               <label className="campo">

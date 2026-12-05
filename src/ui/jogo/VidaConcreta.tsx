@@ -87,7 +87,7 @@ export function VidaConcreta({ vida, agir, secao, irSecao, abrirPessoa }: Props)
             <Independencia vida={vida} agir={agir} irSecao={irSecao} />
             {i >= 18 && <ViverACasa vida={vida} agir={agir} />}
             {/* VIDA 40: a segurança (arma registrada pela lei do país, colete, blindagem, câmeras, cofre). */}
-            {i >= 18 && <Equipamentos40 vida={vida} agir={agir} noCrime={false} />}
+            {i >= 18 && <Equipamentos40 vida={vida} agir={agir} noCrime={false} so="seguranca" />}
           </div>
         )}
         {secao === 'dinheiro' && (
