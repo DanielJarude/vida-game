@@ -1,0 +1,52 @@
+/* VIDA 41 — clube por dentro, torcida com peso, política além dos cargos eleitos. Tokens do tema; nenhuma cor fixa. */
+.hemi41 { margin: 6px 0 10px; }
+.hemi41 svg { width: 100%; max-width: 420px; display: block; margin: 0 auto; }
+.hemi41__legenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; font-size: var(--type-caption); color: var(--tinta-2); }
+.hemi41__legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+/* As finanças do clube. */
+.fin41 { display: grid; gap: 12px; }
+.fin41__regime { border: 1px solid var(--fio); border-radius: 12px; padding: 10px 12px; }
+.fin41__regime--teto { border-color: var(--tom); background: var(--tom-wash); }
+.fin41__regime h4, .fin41__bloco h4 { margin: 0 0 4px; font-size: var(--type-subheading); }
+.fin41__barra { position: relative; height: 14px; border-radius: var(--radius-pill); background: var(--bg-inset); overflow: hidden; margin: 6px 0 2px; }
+.fin41__barra i { position: absolute; inset: 0 auto 0 0; background: var(--bom); border-radius: var(--radius-pill); }
+.fin41__barra--ruim i { background: var(--ruim); }
+.fin41__barra b { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--tinta); }
+.fin41__leg { display: flex; justify-content: space-between; font-size: var(--type-caption); color: var(--tinta-2); }
+.fin41__bloco { border-top: 1px solid var(--fio); padding-top: 8px; }
+.fin41__linhas { list-style: none; padding: 0; margin: 4px 0; display: grid; gap: 3px; }
+.fin41__linhas li { display: grid; grid-template-columns: minmax(0, 1fr) 90px 80px; gap: 8px; align-items: center; font-size: var(--type-caption); }
+.fin41__linhas li > i { height: 8px; border-radius: 4px; background: var(--bom); justify-self: start; }
+.fin41__linhas--desp li > i { background: var(--ruim); }
+.fin41__linhas li > span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.fin41__total { font-weight: var(--weight-semibold); }
+.fin41__julgamento { font-size: var(--type-caption); }
+.fin41__julgamento--ruim { color: var(--ruim); }
+.fin41__previa { font-size: var(--type-caption); color: var(--tinta-2); }
+.fin41__previa--ruim { color: var(--ruim); }
+/* O calendário da temporada. */
+.cal41 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin: 4px 0 10px; }
+.cal41__fase { border: 1px solid var(--fio); border-radius: 10px; padding: 6px; min-height: 64px; display: grid; align-content: start; gap: 3px; }
+.cal41__fase--viva { border-color: var(--acao); }
+.cal41__nome { font-size: 11px; font-weight: var(--weight-semibold); line-height: 1.15; }
+.cal41__meses { font-size: 10px; color: var(--tinta-2); }
+.cal41__item { font-size: 10px; line-height: 1.2; border-radius: 6px; padding: 2px 4px; background: var(--bg-inset); }
+.cal41__item--aberto { background: var(--tom-wash); border: 1px solid var(--tom); }
+@media (max-width: 640px) { .cal41 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* O sócio e o conselho. */
+.socio41 { display: grid; gap: 10px; }
+.socio41__degraus { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 4px 0; }
+.socio41__degrau { font-size: var(--type-caption); color: var(--tinta-2); border: 1px solid var(--fio); border-radius: var(--radius-pill); padding: 2px 10px; }
+.socio41__degrau--feito { color: var(--tinta); border-color: var(--tom); background: var(--tom-wash); }
+.socio41__degrau[aria-current='step'] { font-weight: var(--weight-semibold); border-color: var(--acao); }
+.socio41__numeros { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: var(--type-caption); color: var(--tinta-2); }
+.socio41__numeros b { color: var(--tinta); }
+.socio41__grupo { border: 1px solid var(--fio); border-radius: 12px; padding: 10px 12px; display: grid; gap: 6px; }
+.socio41__grupo h4 { margin: 0; font-size: var(--type-subheading); }
+.socio41__convite { border: 1px solid var(--tom); background: var(--tom-wash); border-radius: 12px; padding: 10px 12px; }
+.socio41__hist { list-style: none; padding: 0; margin: 0; display: grid; gap: 3px; font-size: var(--type-caption); }
+.socio41__hist span { display: inline-block; min-width: 40px; color: var(--tinta-2); font-variant-numeric: tabular-nums; }
+.socio41__busca { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.socio41__clubes { list-style: none; padding: 0; margin: 6px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; max-height: 320px; overflow-y: auto; }
+.socio41__clube { border: 1px solid var(--fio); border-radius: 10px; padding: 8px; display: grid; gap: 4px; }
+.socio41__nao { font-size: var(--type-caption); color: var(--tinta-2); }

@@ -26,11 +26,14 @@ import { NavTime34, type ItemNav34 } from '../../v34/esporte/NavTime34';
 import { Instalacoes34 } from '../../v34/instalacoes/Instalacoes34';
 import { Diretoria40 } from '../../v40/Diretoria40';
 import { CARGOS_CLUBE40 } from '../../../motor/v40/diretoria40';
+import { emprestaveis41, livres41, taxaDeEmprestimo41 } from '../../../motor/v41/clube/financas41';
+import { socioAtivo41 } from '../../../motor/v41/clube/socio41';
+import { Calendario41, Financas41, PreviaContratacao41, Socio41, VirarSocio41 } from '../../v41/Clube41';
 
 const C = (oque: OqueClube20): Acao => ({ tipo: 'clube20', oque } as Acao);
-type AbaClube = 'painel' | 'instalacoes' | 'campeonato' | 'elenco' | 'mercado' | 'base' | 'comando' | 'diretoria' | 'negocios' | 'clube';
+type AbaClube = 'painel' | 'instalacoes' | 'campeonato' | 'elenco' | 'mercado' | 'base' | 'comando' | 'diretoria' | 'negocios' | 'financas' | 'socios' | 'clube';
 /** VIDA 34 · as seções do clube em grupos: a visão geral, o time, a competição, a gestão. */
-const ABAS_CLUBE34 = (mesa: number, contratos: number): ItemNav34<AbaClube>[] => [
+const ABAS_CLUBE34 = (mesa: number, contratos: number, presidente = false): ItemNav34<AbaClube>[] => [
   { id: 'painel', rotulo: mesa ? `Painel · ${mesa} na mesa` : 'Painel', grupo: 'Visão geral' },
   { id: 'instalacoes', rotulo: 'Estádio, CT e base', grupo: 'Visão geral' },
   { id: 'elenco', rotulo: 'Elenco', grupo: 'Time', conta: contratos },
@@ -40,14 +43,24 @@ const ABAS_CLUBE34 = (mesa: number, contratos: number): ItemNav34<AbaClube>[] =>
   { id: 'comando', rotulo: 'Comando', grupo: 'Gestão' },
   { id: 'diretoria', rotulo: 'Diretoria', grupo: 'Gestão' },
   { id: 'negocios', rotulo: 'Patrocínios, camisa e loja', grupo: 'Gestão' },
-  { id: 'clube', rotulo: 'Estrutura e finanças', grupo: 'Gestão' }
+  { id: 'financas', rotulo: 'Finanças e controle', grupo: 'Gestão' },
+  ...(presidente ? [{ id: 'socios' as const, rotulo: 'Sócios e conselho', grupo: 'Gestão' }] : []),
+  { id: 'clube', rotulo: presidente ? 'Estrutura e objetivo' : 'Estrutura e finanças', grupo: 'Gestão' }
 ];
 // VIDA 32: o nome de verdade de cada divisão (Série A, B, C; o estadual) — do país do clube.
 const DIV = ['', 'estadual', 'Série C', 'Série B', 'Série A'];
 
 export function Clube20({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
   registrarIdentidades33(vida);
-  return vida.clube20 ? <MeuClube vida={vida} agir={agir} /> : <ComprarClube vida={vida} agir={agir} />;
+  // VIDA 41: sem clube, as duas portas — comprar (o dono) ou entrar como sócio (o caminho até a presidência).
+  if (vida.clube20) return <MeuClube vida={vida} agir={agir} />;
+  return (
+    <>
+      {socioAtivo41(vida) ? <Socio41 vida={vida} agir={agir} /> : null}
+      <ComprarClube vida={vida} agir={agir} />
+      {!socioAtivo41(vida) && <VirarSocio41 vida={vida} agir={agir} />}
+    </>
+  );
 }
 export default Clube20;
 
@@ -308,13 +321,15 @@ function MeuClube({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
   const melhorDa = (pos: string) => Math.max(0, ...c.elenco.filter(j => j.pos === pos).map(j => j.forca));
   const contratosAcabando = c.elenco.filter(j => j.contratoAte <= ano).length;
   const OBJ = { titulo: 'Brigar pelo título', acesso: 'Subir', meio: 'Meio de tabela', permanencia: 'Não cair' } as const;
+  const presidente = c.modo41 === 'presidente';
+  const mandato = presidente ? vida.socio41?.mandato : undefined;
   return (
     <section className="clube20 clube30" aria-labelledby="clube20-titulo">
       <header className="clube30__capa">
         <Escudo nome={c.nome} />
         <div>
           <h3 id="clube20-titulo" className="subtitulo">{c.nome}</h3>
-          <p className="clube30__sub">{h ? DIV[h.divisao] : 'temporada em curso'} · {c.cidade && existeMunicipio(c.cidade) ? `${municipio(c.cidade).nome} · ` : ''}você é dono desde {anoDe(c.desde)}</p>
+          <p className="clube30__sub">{h ? DIV[h.divisao] : 'temporada em curso'} · {c.cidade && existeMunicipio(c.cidade) ? `${municipio(c.cidade).nome} · ` : ''}{presidente ? `você é o presidente eleito${mandato ? ` (mandato ${mandato.inicio}–${mandato.fim})` : ''}` : `você é dono desde ${anoDe(c.desde)}`}</p>
           {c.objetivo && <span className="clube30__chip">Objetivo: {OBJ[c.objetivo]}</span>}
         </div>
       </header>
@@ -332,8 +347,9 @@ function MeuClube({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
       ) : (
         <p className="clube34__faixa"><span>Caixa <b className={c.caixa < 0 ? 'clube30__ruim' : undefined}>{dinheiroCurto(c.caixa)}</b></span><span>Elenco <b>{media}</b></span><span>Química <b>{quimica > 0 ? `+${quimica}` : quimica}</b></span><span>Técnico <b>{c.tecnico31 ? c.tecnico31.nome.split(' ')[0] : 'interino'}</b></span></p>
       )}
-      <NavTime34 rotulo={`O ${c.nome}`} atual={aba} mudar={setAba} itens={ABAS_CLUBE34(c.mesa31?.length ?? 0, contratosAcabando)} />
+      <NavTime34 rotulo={`O ${c.nome}`} atual={aba} mudar={setAba} itens={ABAS_CLUBE34(c.mesa31?.length ?? 0, contratosAcabando, presidente)} />
       {aba === 'painel' && <MesaDoPresidente vida={vida} agir={agir} />}
+      {aba === 'painel' && <Calendario41 vida={vida} />}
       {aba === 'painel' && (
         <div className="clube30__painel">
           <Campo c={c} />
@@ -348,7 +364,7 @@ function MeuClube({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
               <ul className="clube30__alertas" aria-label="O que pede atenção">
                 {contratosAcabando > 0 && <li>{contratosAcabando} contrato{contratosAcabando > 1 ? 's' : ''} terminando neste ano — renove ou deixe sair. <button type="button" className="clube34__link" onClick={() => setAba('elenco')}>Ver o elenco</button></li>}
                 {pesoFolha > 0.8 && <li>A folha consome {Math.round(pesoFolha * 100)}% da receita: vender ou dispensar alivia; o caixa paga a diferença.</li>}
-                {c.caixa < 0 && <li>Caixa negativo: um aporte ou uma venda evita juros. <button type="button" className="clube34__link" onClick={() => setAba('clube')}>Estrutura e finanças</button></li>}
+                {c.caixa < 0 && <li>Caixa negativo: {presidente ? 'uma venda ou um corte' : 'um aporte ou uma venda'} evita juros. <button type="button" className="clube34__link" onClick={() => setAba('financas')}>Finanças e controle</button></li>}
               </ul>
             )}
           </div>
@@ -390,9 +406,30 @@ function MeuClube({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
               {lista.map(j => (
                 <CartaoJogador key={j.id} j={j} ano={ano} perfil={perfisM.get(j.id)} titularDaPos={melhorDa(j.pos)} origem={j.clube} preco={j.preco}>
                   <BotaoAcao vida={vida} agir={agir} acao={C({ op: 'contratar', id: j.id })}>Contratar · {dinheiroCurto(j.preco)}</BotaoAcao>
+                  <BotaoAcao vida={vida} agir={agir} acao={C({ op: 'contratar', id: j.id, parcelar: true })} variante="discreto">Parcelado · 40% agora ({dinheiroCurto(Math.round(j.preco * 0.4))}), o resto em duas temporadas</BotaoAcao>
+                  <PreviaContratacao41 vida={vida} salario={j.salario} />
                 </CartaoJogador>
               ))}
               {!lista.length && <li className="nota">Ninguém no mercado com esse filtro.</li>}
+            </ul>
+            <h4>Sem clube (só luvas)</h4>
+            <p className="nota">Jogadores com o contrato encerrado: não há preço de compra, só as luvas de assinatura — e o salário costuma ser mais alto.</p>
+            <ul className="clube30__cartoes">
+              {livres41(vida).map(j => (
+                <CartaoJogador key={j.id} j={j} ano={ano} titularDaPos={melhorDa(j.pos)} origem={j.de}>
+                  <BotaoAcao vida={vida} agir={agir} acao={{ tipo: 'personalizar', op: { o: 'clube41', acao: 'livre', id: j.id } } as Acao}>Assinar · luvas de {dinheiroCurto(j.luvas)}</BotaoAcao>
+                  <PreviaContratacao41 vida={vida} salario={j.salario} />
+                </CartaoJogador>
+              ))}
+            </ul>
+            <h4>Emprestados (até 24 anos)</h4>
+            <p className="nota">O clube dono cede o jogador por uma temporada: paga-se uma taxa e o salário; no fim do ano ele volta.</p>
+            <ul className="clube30__cartoes">
+              {emprestaveis41(vida).slice(0, 8).map(j => (
+                <CartaoJogador key={j.id} j={j} ano={ano} titularDaPos={melhorDa(j.pos)} origem={j.clube}>
+                  <BotaoAcao vida={vida} agir={agir} acao={{ tipo: 'personalizar', op: { o: 'clube41', acao: 'emprestimo', id: j.id } } as Acao}>Trazer emprestado · taxa de {dinheiroCurto(taxaDeEmprestimo41(j.preco))}</BotaoAcao>
+                </CartaoJogador>
+              ))}
             </ul>
           </>
         );
@@ -448,6 +485,8 @@ function MeuClube({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
         </div>
       )}
       {aba === 'negocios' && <PainelDono33 vida={vida} agir={agir} nome={c.nome} dono={c} ctx={contextoClube33(vida)} acao={sub => C({ op: 'dono', sub })} anoInicio={anoDe(c.desde)} />}
+      {aba === 'financas' && <Financas41 vida={vida} agir={agir} />}
+      {aba === 'socios' && <Socio41 vida={vida} agir={agir} />}
       {aba === 'clube' && (
         <div className="clube20__clube">
           <div className="clube30__obras">
@@ -461,11 +500,11 @@ function MeuClube({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
           <div className="clube20__botoes" role="group" aria-label="Objetivo da temporada">
             {(['titulo', 'acesso', 'meio', 'permanencia'] as const).map(o => <BotaoAcao key={o} vida={vida} agir={agir} acao={C({ op: 'objetivo', qual: o })} variante={c.objetivo === o ? 'principal' : 'secundario'}>{OBJ[o]}</BotaoAcao>)}
           </div>
-          <div className="clube20__botoes">
+          {presidente ? <p className="nota">Presidente eleito não põe nem tira dinheiro do clube: o caixa é da associação. O que você pode é cortar, vender, renegociar — e prestar contas ao conselho.</p> : <div className="clube20__botoes">
             <BotaoAcao vida={vida} agir={agir} acao={C({ op: 'aportar', valor: Math.max(100000, Math.round(folha / 4 / 100000) * 100000) })}>Aportar {dinheiroCurto(Math.max(100000, Math.round(folha / 4 / 100000) * 100000))}</BotaoAcao>
             <BotaoAcao vida={vida} agir={agir} acao={C({ op: 'dividendos' })}>Distribuir dividendos{dividendosPossiveis(c) > 0 ? ` · ${dinheiroCurto(dividendosPossiveis(c))}` : ''}</BotaoAcao>
             <BotaoAcao vida={vida} agir={agir} acao={C({ op: 'vender_clube' })}>Vender o clube · ~{dinheiroCurto(Math.max(0, c.valor - c.divida))}</BotaoAcao>
-          </div>
+          </div>}
           <Temporadas c={c} />
           {c.vendas.length > 0 && <p className="nota">Vendas: {c.vendas.slice(0, 5).map(x => `${x.nome} → ${x.para} (${dinheiroCurto(x.valor)}, ${x.ano})`).join('; ')}.</p>}
         </div>
