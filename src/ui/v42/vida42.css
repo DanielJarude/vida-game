@@ -1,0 +1,101 @@
+/* VIDA 42 — a temporada vivida do atleta e a arte a fundo. Tokens do tema; nenhuma cor fixa (o branco só dentro do marco cheio). */
+.esp42, .art42 { display: grid; gap: 10px; margin-top: 14px; }
+.nota42 { font-size: var(--type-caption); color: var(--tinta-2); margin: 4px 0; }
+.vazio42 { color: var(--tinta-2); font-style: italic; }
+
+/* A linha do ano. */
+.linha42 { margin: 4px 0; }
+.linha42 svg { width: 100%; max-width: 620px; height: auto; display: block; }
+.linha42__pulso { animation: pulso42 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes pulso42 { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .linha42__pulso { animation: none; } }
+
+/* Os cinco marcantes (e as datas). */
+.jogos42 { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 8px; }
+.jogos42__jogo { border: 1px solid var(--fio); border-radius: 12px; padding: 8px 10px; display: grid; gap: 4px; }
+.jogos42__jogo--proximo { border-color: var(--acao); box-shadow: 0 0 0 1px var(--acao) inset; }
+.jogos42__jogo--feito { background: var(--bg-inset); }
+.jogos42__jogo header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+.jogos42__mes { font-size: var(--type-caption); text-transform: uppercase; color: var(--tinta-2); min-width: 2.4em; }
+.jogos42__tags { display: inline-flex; gap: 4px; }
+.jogos42__tags em { font-style: normal; font-size: 11px; border: 1px solid var(--tom); background: var(--tom-wash); border-radius: var(--radius-pill); padding: 0 8px; }
+.jogos42__contra { margin: 0; font-size: var(--type-caption); color: var(--tinta-2); }
+.jogos42__feito { margin: 0; font-size: var(--type-caption); }
+.jogos42__res { font-weight: var(--weight-semibold); margin-right: 8px; }
+.jogos42__res--v { color: var(--bom); }
+.jogos42__res--d { color: var(--ruim); }
+.jogos42__nota { font-variant-numeric: tabular-nums; color: var(--tinta-2); }
+.jogos42__escolhas { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; }
+.mesa42__efeito { display: block; font-size: 11px; font-weight: normal; color: var(--tinta-2); margin-top: 2px; }
+
+.esp42__bloco { border-top: 1px solid var(--fio); padding-top: 8px; margin-top: 6px; }
+.esp42__bloco h4 { margin: 0 0 4px; font-size: var(--type-subheading); }
+.esp42__linha { display: flex; flex-wrap: wrap; gap: 6px; }
+.esp42__barras { display: grid; gap: 6px; margin-bottom: 8px; }
+.esp42__barras span { display: grid; gap: 2px; font-size: var(--type-caption); }
+.esp42__barras i { display: block; height: 8px; border-radius: var(--radius-pill); background: var(--acao); max-width: 100%; }
+
+/* O grupo. */
+.grupo42__lista { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 6px; }
+.grupo42__pessoa { display: grid; grid-template-columns: 34px minmax(0, 1fr) 90px auto; align-items: center; gap: 8px; }
+.grupo42__avatar { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: var(--weight-semibold); color: var(--fundo); }
+.grupo42__nome { display: grid; line-height: 1.2; }
+.grupo42__nome small { color: var(--tinta-2); font-size: 11px; }
+.grupo42__rel { height: 8px; border-radius: var(--radius-pill); background: var(--bg-inset); overflow: hidden; }
+.grupo42__rel i { display: block; height: 100%; background: var(--tom); }
+.grupo42__foram { font-size: var(--type-caption); color: var(--tinta-2); text-decoration: line-through; text-decoration-thickness: 1px; }
+@media (max-width: 560px) { .grupo42__pessoa { grid-template-columns: 34px minmax(0, 1fr) 60px; } .grupo42__pessoa > .acao { grid-column: 2 / -1; } }
+
+/* O medidor. */
+.medidor42 { margin: 0 auto; max-width: 300px; text-align: center; }
+.medidor42 svg { width: 100%; height: auto; display: block; }
+.medidor42 figcaption { font-size: var(--type-caption); color: var(--tinta-2); }
+
+/* A torcida. */
+.torcida42__apelido { font-size: var(--type-body); margin: 4px 0; text-align: center; }
+.torcida42__memoria { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.torcida42__memoria li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: var(--type-caption); }
+.torcida42__st { border-radius: var(--radius-pill); padding: 0 8px; border: 1px solid var(--fio); }
+.torcida42__st--idolo, .torcida42__st--querido { border-color: var(--bom); color: var(--bom); }
+.torcida42__st--cobrado, .torcida42__st--vaiado { border-color: var(--ruim); color: var(--ruim); }
+
+/* A mesa. */
+.mesa42 { display: grid; gap: 10px; }
+.mesa42__assunto { border: 1px solid var(--fio); border-radius: 12px; padding: 10px 12px; }
+.mesa42__assunto h4 { margin: 0 0 4px; font-size: var(--type-subheading); display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.mesa42__assunto p { margin: 0 0 8px; }
+.mesa42__arco { font-size: 11px; font-weight: normal; color: var(--acao); border: 1px solid var(--acao); border-radius: var(--radius-pill); padding: 0 8px; }
+.mesa42__opcoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; }
+
+/* O livro. */
+.livro42 { display: grid; gap: 6px; }
+.livro42 summary { cursor: pointer; }
+.livro42__linhas { margin: 6px 0; padding-left: 20px; display: grid; gap: 2px; }
+.livro42__linhas li { font-size: var(--type-caption); }
+.livro42__linhas li span + span { color: var(--tinta-2); margin-left: 6px; }
+.livro42__linhas li b { margin-left: 6px; font-variant-numeric: tabular-nums; }
+.livro42__nota { font-size: var(--type-caption); color: var(--tinta-2); margin: 2px 0; }
+
+/* A escada e a época. */
+.escada42__degraus { list-style: none; padding: 0; margin: 4px 0; display: grid; gap: 4px; }
+.escada42__degrau { font-size: var(--type-caption); border: 1px solid var(--fio); border-radius: 8px; padding: 3px 10px; color: var(--tinta-2); width: fit-content; }
+.escada42__degrau--feito { color: var(--tinta); border-color: var(--tom); background: var(--tom-wash); }
+.escada42__degrau--proximo { border-color: var(--acao); border-style: dashed; color: var(--tinta); }
+.escada42__falta { font-size: var(--type-caption); }
+.escada42__epoca h4 { margin: 8px 0 4px; font-size: var(--type-subheading); }
+.escada42__epoca dl { margin: 0; display: grid; gap: 6px; }
+.escada42__epoca dt { font-weight: var(--weight-semibold); font-size: var(--type-caption); }
+.escada42__epoca dd { margin: 0; font-size: var(--type-caption); color: var(--tinta-2); }
+.rival42 p { margin: 2px 0; }
+
+/* O projeto. */
+.proj42 { display: grid; gap: 8px; }
+.proj42 h4 { margin: 0; }
+.trilho42 { width: 100%; max-width: 620px; height: auto; display: block; }
+.proj42__titulo { display: grid; gap: 4px; font-size: var(--type-caption); max-width: 360px; }
+.proj42__titulo input { font: inherit; padding: 6px 8px; border: 1px solid var(--fio); border-radius: 8px; background: var(--fundo); color: var(--tinta); }
+.proj42__feitas { margin: 0; padding-left: 18px; font-size: var(--type-caption); color: var(--tinta-2); }
+.proj42__historico ul { margin: 4px 0; padding-left: 18px; font-size: var(--type-caption); }
+
+.marcas42 ul { list-style: none; padding: 0; margin: 4px 0; display: grid; gap: 3px; font-size: var(--type-caption); }
+.marcas42 li span { color: var(--tinta-2); margin-right: 8px; font-variant-numeric: tabular-nums; }

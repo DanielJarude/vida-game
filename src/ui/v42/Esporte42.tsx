@@ -1,0 +1,182 @@
+/**
+ * VIDA 42 · A TEMPORADA VIVIDA DO ATLETA, na tela: os cinco marcantes (a linha do ano, o próximo com as escolhas), o
+ * vestiário (o grupo, as ações), a torcida (o medidor, o apelido, a memória dos clubes por onde passou, as ações), a
+ * carreira (a escada, o rival, as regras da época), a mesa e o livro das temporadas.
+ */
+import { useState } from 'react';
+import type { Vida } from '../../motor/tipos';
+import { BotaoAcao, Subnav } from '../comum';
+import { MES42 } from '../../motor/v42/comum42';
+import { atletaAtivo42, esp42De, escolhasDo42 } from '../../motor/v42/esporte/temporada42';
+import { escadaDoAtleta42, nomeDoEsporte42, regrasDaEpoca42, textoDaAcaoDeGrupo42, type AcaoGrupo42 } from '../../motor/v42/esporte/grupo42';
+import { NOME_STATUS42, ROTULO_TORCIDA42, SOBRE_STATUS42, SOBRE_TORCIDA42, acoesDaTorcida42, quemTorce42, statusDaTorcida42 } from '../../motor/v42/esporte/torcida42';
+import type { Esp42 } from '../../motor/v42/tipos42';
+import { Escada42, Grupo42, LinhaDoAno42, Livro42View, Medidor42, Mesa42, P42, cap42, type Agir } from './Comum42';
+import './vida42.css';
+
+type Parte = 'temporada' | 'vestiario' | 'torcida' | 'carreira' | 'mesa' | 'livro';
+
+const FAIXAS_TORCIDA = [
+  { ate: 30, nome: 'vaiado', cor: 'var(--ruim)' },
+  { ate: 45, nome: 'cobrado', cor: 'var(--aviso, var(--ruim))' },
+  { ate: 70, nome: 'respeitado', cor: 'var(--tom)' },
+  { ate: 85, nome: 'querido', cor: 'var(--acao)' },
+  { ate: 100, nome: 'ídolo', cor: 'var(--bom)' }
+];
+
+function Temporada({ vida, agir, x, familia }: { vida: Vida; agir: Agir; x: Esp42; familia: Esp42['familia'] }) {
+  const prox = x.jogos.find(j => !j.feito);
+  const pontos = x.jogos.map(j => ({ id: j.id, mes: j.mes, titulo: j.titulo, peso: j.peso, nota: j.feito?.nota, bom: j.feito?.resultado === 'v', ruim: j.feito?.resultado === 'd', simulado: j.feito?.simulado, proximo: j === prox, rotulo: j.peso === 3 ? '★' : '' }));
+  return (
+    <div className="esp42__temporada">
+      <LinhaDoAno42 pontos={pontos} rotulo={`Os cinco marcantes de ${x.ano}`} />
+      <p className="nota42">Os outros jogos do ano o motor simula. Estes cinco são seus: o que você escolhe muda a nota do jogo — e só o que você fizer <i>acima ou abaixo do esperado</i> pesa na temporada.</p>
+      <ol className="jogos42">
+        {x.jogos.map(j => (
+          <li key={j.id} className={`jogos42__jogo${j === prox ? ' jogos42__jogo--proximo' : ''}${j.feito ? ' jogos42__jogo--feito' : ''}`}>
+            <header>
+              <span className="jogos42__mes">{MES42[j.mes - 1]}</span>
+              <b>{j.titulo}</b>
+              <span className="jogos42__tags">
+                {j.peso === 3 && <em>o jogo do ano</em>}
+                {j.rival && <em>o rival</em>}
+                {familia === 'coletivo' && j.casa !== undefined && <em>{j.casa ? 'em casa' : 'fora'}</em>}
+              </span>
+            </header>
+            <p className="jogos42__contra">{j.adversario}</p>
+            {j.feito && (
+              <p className="jogos42__feito">
+                <span className={`jogos42__res jogos42__res--${j.feito.resultado}`}>{j.feito.placar}</span>
+                <span className="jogos42__nota">nota {j.feito.nota.toFixed(1)}</span>
+                {j.feito.simulado && <small> (sem você decidir)</small>}
+                <br />{j.feito.texto}
+              </p>
+            )}
+            {j === prox && (
+              <div className="jogos42__escolhas">
+                {escolhasDo42(vida, j, familia).map(o => (
+                  <BotaoAcao key={o.id} vida={vida} agir={agir} acao={P42({ o: 'esporte42', acao: 'jogar', id: j.id, escolha: o.id })}>
+                    {o.rotulo}<small className="mesa42__efeito">{o.sobre}</small>
+                  </BotaoAcao>
+                ))}
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
+      {familia === 'circuito' && (
+        <section className="esp42__bloco">
+          <h4>O pico da preparação {x.pico && <small>— {x.jogos.find(j => j.id === x.pico)?.titulo}</small>}</h4>
+          {!x.pico && <p className="nota42">Antes da primeira prova, escolha onde chegar no auge. Ali você rende mais; no resto, menos.</p>}
+          {!x.pico && <div className="esp42__linha">{x.jogos.map(j => <BotaoAcao key={j.id} vida={vida} agir={agir} ocultarBloqueado acao={P42({ o: 'esporte42', acao: 'grupo', grupo: 'pico', alvo: j.id })}>{j.titulo}</BotaoAcao>)}</div>}
+        </section>
+      )}
+      {familia === 'luta' && (
+        <section className="esp42__bloco">
+          <h4>O corte de peso {x.corte && <small>— {x.corte === 'subir' ? 'subir de categoria' : x.corte}</small>}</h4>
+          <div className="esp42__linha">
+            <BotaoAcao vida={vida} agir={agir} ocultarBloqueado acao={P42({ o: 'esporte42', acao: 'grupo', grupo: 'corte', alvo: 'forte' })}>Corte forte <small className="mesa42__efeito">Mais forte na balança; mais fraco no quinto round.</small></BotaoAcao>
+            <BotaoAcao vida={vida} agir={agir} ocultarBloqueado acao={P42({ o: 'esporte42', acao: 'grupo', grupo: 'corte', alvo: 'moderado' })}>Corte moderado <small className="mesa42__efeito">O equilíbrio.</small></BotaoAcao>
+            <BotaoAcao vida={vida} agir={agir} ocultarBloqueado acao={P42({ o: 'esporte42', acao: 'grupo', grupo: 'corte', alvo: 'subir' })}>Subir de categoria <small className="mesa42__efeito">Sem sofrer na balança; adversários maiores.</small></BotaoAcao>
+          </div>
+          {x.cartel && <p className="nota42">Cartel: <b>{x.cartel.v}-{x.cartel.d}{x.cartel.e ? `-${x.cartel.e}` : ''}</b> · {x.cartel.nocautes} nocautes · {x.cartel.finalizacoes} finalizações · {x.cartel.ranking}º no ranking de {x.cartel.promotora}{x.cartel.cinturao ? ` · cinturão: ${x.cartel.cinturao}` : ''}</p>}
+        </section>
+      )}
+      {familia === 'circuito' && x.ranking !== undefined && <p className="nota42">Ranking: <b>{x.ranking}º</b></p>}
+    </div>
+  );
+}
+
+function Vestiario({ vida, agir, x }: { vida: Vida; agir: Agir; x: Esp42 }) {
+  const acoes: AcaoGrupo42[] = x.familia === 'circuito' ? ['conversar_tecnico', 'treino_extra', 'descansar'] : x.familia === 'coletivo' ? ['cobrar', 'conversar_tecnico', 'defender_jovem', 'treino_extra', 'descansar'] : ['cobrar', 'conversar_tecnico', 'treino_extra', 'descansar'];
+  return (
+    <div className="esp42__vestiario">
+      <div className="esp42__barras">
+        <span>A confiança {x.familia === 'esports' ? 'do coach' : 'do técnico'}<i style={{ width: `${x.confianca}%` }} /></span>
+        <span>O seu lugar no grupo<i style={{ width: `${x.moral}%` }} /></span>
+      </div>
+      <Grupo42 grupo={x.grupo} acao={p => <BotaoAcao vida={vida} agir={agir} ocultarBloqueado acao={P42({ o: 'esporte42', acao: 'grupo', grupo: 'aproximar', alvo: p.id })}>Chegar junto</BotaoAcao>} />
+      <div className="esp42__linha">
+        {acoes.map(a => <BotaoAcao key={a} vida={vida} agir={agir} acao={P42({ o: 'esporte42', acao: 'grupo', grupo: a })}>{textoDaAcaoDeGrupo42(x, a)}</BotaoAcao>)}
+      </div>
+    </div>
+  );
+}
+
+function Torcida({ vida, agir, x }: { vida: Vida; agir: Agir; x: Esp42 }) {
+  const st = statusDaTorcida42(x.torcida);
+  const quem = quemTorce42(x);
+  const atual = x.torcidas?.[x.familia === 'coletivo' ? x.clube ?? '' : ''];
+  const outras = Object.entries(x.torcidas ?? {}).filter(([k]) => k !== x.clube && !k.startsWith('org:') && k !== 'publico');
+  const odios = Object.entries(x.odios ?? {}).filter(([, n]) => n >= 20).sort((a, b) => b[1] - a[1]);
+  return (
+    <div className="esp42__torcida">
+      <Medidor42 valor={x.torcida} faixas={FAIXAS_TORCIDA} rotulo={`Você e ${quem}`} legenda={`${cap42(quem)}: ${NOME_STATUS42[st]}. ${SOBRE_STATUS42[st]}`} />
+      {atual?.apelido && <p className="torcida42__apelido">A arquibancada chama você de <b>“{atual.apelido}”</b>{atual.musica ? ' — e tem música com o seu nome.' : '.'}</p>}
+      {atual && <p className="nota42">Gritaram o seu nome em {atual.gritos} {atual.gritos === 1 ? 'jogo' : 'jogos'}; vaiaram em {atual.vaias}.{atual.ultimo ? ` ${atual.ultimo.texto}` : ''}</p>}
+      <div className="esp42__linha">
+        {acoesDaTorcida42(x).map(a => <BotaoAcao key={a} vida={vida} agir={agir} acao={P42({ o: 'esporte42', acao: 'torcida', torcida: a })}>{ROTULO_TORCIDA42[a]}<small className="mesa42__efeito">{SOBRE_TORCIDA42[a]}</small></BotaoAcao>)}
+      </div>
+      {outras.length > 0 && (
+        <section className="esp42__bloco">
+          <h4>As torcidas por onde você passou</h4>
+          <ul className="torcida42__memoria">
+            {outras.map(([clube, t]) => <li key={clube}><b>{clube}</b><span className={`torcida42__st torcida42__st--${statusDaTorcida42(t.relacao)}`}>{NOME_STATUS42[statusDaTorcida42(t.relacao)]}</span>{t.apelido && <small>“{t.apelido}”</small>}{t.ultimo && <small>{t.ultimo.texto}</small>}</li>)}
+          </ul>
+          <p className="nota42">Quando você enfrenta um ex-clube, essa torcida aplaude — ou vaia. Quem beija o escudo e sai em menos de dois anos vira traidor.</p>
+        </section>
+      )}
+      {odios.length > 0 && <p className="nota42">Rivais que odeiam você: {odios.map(([c, n]) => `${c} (${n >= 60 ? 'muito' : 'um pouco'})`).join(', ')}.</p>}
+    </div>
+  );
+}
+
+function Carreira({ vida, x, a }: { vida: Vida; x: Esp42; a: NonNullable<ReturnType<typeof atletaAtivo42>> }) {
+  return (
+    <div>
+      <Escada42 degraus={escadaDoAtleta42(vida, a, x)} regras={regrasDaEpoca42(vida, a)} />
+      {x.rival && (
+        <section className="esp42__bloco rival42">
+          <h4>O rival de geração</h4>
+          <p><b>{x.rival.nome}</b> · força {x.rival.forca} · você venceu {x.rival.vencidas}, perdeu {x.rival.perdidas}.</p>
+          {x.rival.ultimo && <p className="nota42">{x.rival.ultimo.ano}: {x.rival.ultimo.texto}</p>}
+        </section>
+      )}
+    </div>
+  );
+}
+
+export function Esporte42({ vida, agir }: { vida: Vida; agir: Agir }) {
+  const [parte, setParte] = useState<Parte>('temporada');
+  const a = atletaAtivo42(vida);
+  const x = a ? esp42De(vida) : undefined;
+  if (!a || !x) return null;
+  const prox = x.jogos.find(j => !j.feito);
+  const abertos = (vida.c42?.mesa ?? []).filter(s => s.area === 'esporte').length;
+  const itens: { id: Parte; rotulo: string; conta?: number }[] = [
+    { id: 'temporada', rotulo: `A temporada ${x.ano}`, conta: prox ? x.jogos.filter(j => !j.feito).length : 0 },
+    { id: 'vestiario', rotulo: x.familia === 'coletivo' ? 'O vestiário' : x.familia === 'esports' ? 'A line' : 'A equipe' },
+    { id: 'torcida', rotulo: x.familia === 'coletivo' ? 'A torcida' : x.familia === 'esports' ? 'A comunidade' : 'O público' },
+    { id: 'carreira', rotulo: 'A carreira' },
+    { id: 'mesa', rotulo: 'A mesa', conta: abertos },
+    { id: 'livro', rotulo: 'O livro' }
+  ];
+  return (
+    <section className="esp42" aria-labelledby="esp42-titulo">
+      <h3 id="esp42-titulo" className="subtitulo">A temporada vivida · {nomeDoEsporte42(vida, a)}{x.clube && x.clube !== 'sem equipe' ? ` · ${x.clube}` : ''}</h3>
+      <Subnav rotulo="Partes da temporada" prefixo="esp42" itens={itens} atual={parte} aoMudar={setParte} />
+      <div id="esp42-painel" role="tabpanel" aria-labelledby={`esp42-aba-${parte}`}>
+        {parte === 'temporada' && <Temporada vida={vida} agir={agir} x={x} familia={x.familia} />}
+        {parte === 'vestiario' && <Vestiario vida={vida} agir={agir} x={x} />}
+        {parte === 'torcida' && <Torcida vida={vida} agir={agir} x={x} />}
+        {parte === 'carreira' && <Carreira vida={vida} x={x} a={a} />}
+        {parte === 'mesa' && <Mesa42 vida={vida} agir={agir} area="esporte" />}
+        {parte === 'livro' && <Livro42View livro={x.livro} vazio="O livro começa quando a primeira temporada fechar." />}
+      </div>
+      {(vida.c42?.marcas.length ?? 0) > 0 && (
+        <details className="marcas42"><summary>O que ficou ({vida.c42!.marcas.length})</summary><ul>{vida.c42!.marcas.slice().reverse().slice(0, 20).map((m, k) => <li key={k}><span>{m.ano}</span>{m.texto}</li>)}</ul></details>
+      )}
+    </section>
+  );
+}
+export default Esporte42;

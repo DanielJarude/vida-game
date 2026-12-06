@@ -35,6 +35,9 @@ const Elenco28 = sobDemandaCampeonato(() => import('../v28/Elenco28').then(m => 
 // VIDA 30: o ofício depois de competir (sob demanda).
 const Oficio30 = lazy(() => import('../v30/oficio/Oficio30'));
 const Formacao25 = sobDemandaCampeonato(() => import('../v25/formacao/Formacao25').then(m => m.Formacao25));
+// VIDA 42: a temporada vivida do atleta e a arte a fundo (cada painel some sozinho para quem não compete ou não cria).
+const Esporte42 = sobDemandaCampeonato(() => import('../v42/Esporte42').then(m => m.Esporte42));
+const Arte42 = sobDemandaCampeonato(() => import('../v42/Arte42').then(m => m.Arte42));
 import { CampoDoAtleta, ClaqueteDoAtor, PalcoDoMusico, PlenarioDoPolitico, PranchetaDoTecnico } from './CarreirasEspeciais';
 import { habilitacaoDaVida } from '../../motor/sistemas/autoescola';
 import { regrasDaVida } from '../../motor/mundo/regras';
@@ -241,6 +244,8 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {modo === 'artista' && e && ocupacaoOuNula(e.ocupacaoId)?.trilha === 'cena' && <ClaqueteDoAtor vida={vida} />}
         {modo === 'artista' && e && ['musica', 'orquestra'].includes(ocupacaoOuNula(e.ocupacaoId)?.trilha ?? '') && <PalcoDoMusico vida={vida} />}
         {(modo === 'atleta' || espSemClube) && <CampoDoAtleta vida={vida} />}
+        {(modo === 'atleta' || espSemClube) && <Esporte42 vida={vida} agir={agir} />}
+        {(modo === 'artista' || !!vida.caminhos.arte?.ativo || !!vida.trabalho.paralela) && <Arte42 vida={vida} agir={agir} />}
         {modo === 'tecnico' && <PranchetaDoTecnico vida={vida} agir={agir} />}
         {pol && modo === 'politica' && !div && <PlenarioDoPolitico vida={vida} agir={agir} />}
         {modo === 'artista' && e && ocupacaoOuNula(e.ocupacaoId)?.trilha === 'cena' ? <PainelCena vida={vida} />
@@ -257,6 +262,7 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {vida.trabalho.atual?.ocupacaoId === 'piloto_corrida' && <Automobilismo20 vida={vida} agir={agir} />}
         {/* VIDA 25: o jogador profissional de e-sports vê a carreira inteira aqui também. */}
         {vida.trabalho.atual?.ocupacaoId === 'jogador_esports' && <Esports25 vida={vida} agir={agir} />}
+        {vida.trabalho.atual?.ocupacaoId === 'jogador_esports' && <Esporte42 vida={vida} agir={agir} />}
         {modo === 'base' && !div && <PainelBase vida={vida} />}
         {modo === 'base' && div && <p className="ligacao-caminho"><span>A base, os treinos e a peneira estão em Outros caminhos.</span> <button type="button" className="link" onClick={() => irPara('outros_caminhos')}>Ir para Outros caminhos →</button></p>}
         {modo === 'militar' && <PainelFarda vida={vida} />}
