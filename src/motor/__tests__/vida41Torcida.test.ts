@@ -132,3 +132,24 @@ describe('VIDA 41 · a torcida com peso', () => {
     expect(rachou).toBe(true);
   });
 });
+
+import { integrar41 } from '../v41/integracoes41';
+import { entrarNaPolitica } from '../sistemas/politica';
+describe('VIDA 41 · os caminhos se tocam', () => {
+  it('quem dirige a organizada leva a arquibancada para a urna; a torcida banida esvazia o clube', () => {
+    const v = membro(2016);
+    if (!v.torcida40) return;
+    const t = v.torcida40;
+    t.cargo = 4;
+    const x = t41De(v, t);
+    x.base = 60;
+    const p = entrarNaPolitica(v, 'comunidade');
+    p.apoio = 20;
+    integrar41(v);
+    expect(p.apoio).toBeGreaterThan(20);
+    x.grupoBanidoAte = 2017;
+    v.clube20 = { nome: 'Corinthians', torcida: 60 } as unknown as Vida['clube20'];
+    integrar41(v);
+    expect(v.clube20!.torcida).toBeLessThan(60);
+  });
+});

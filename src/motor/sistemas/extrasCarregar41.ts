@@ -6,3 +6,4 @@ import '../v41/torcida/torcida41';
 import '../v41/politica/partido41';
 import '../v41/politica/poder41';
 import '../v41/politica/mandato41';
+import '../v41/integracoes41';

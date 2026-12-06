@@ -123,7 +123,7 @@ const MODELOS41: Modelo31[] = [
   },
   /* ---------------------------------------------------------- estádio, Justiça Desportiva, segurança */
   {
-    tipo: 'stjd_torcida', cabe: (_v, c) => c.torcida > 40, peso: () => 1.5,
+    tipo: 'stjd_torcida', cabe: (v, c) => c.torcida > 40 || brigaDaOrganizada41(v, c), peso: (v, c) => (brigaDaOrganizada41(v, c) ? 8 : 1.5),
     montar: (v, c) => { const org = organizada(v, c); return { titulo: 'Punição no tribunal desportivo', texto: `Bombas e invasão no último jogo em casa: o tribunal desportivo tirou do ${c.nome} um mando de campo${org ? ` e cita membros da ${org}` : ''}.`,
       opcoes: [{ id: 'recorrer', texto: 'Recorrer da punição', dica: 'Pode reduzir; o tribunal não gosta de reincidência.' }, { id: 'aceitar', texto: 'Cumprir e jogar com portões fechados', dica: 'Perde uma bilheteria.' }, { id: 'identificar', texto: org ? `Identificar os culpados com a ${org}` : 'Identificar os culpados', dica: 'O tribunal vê com bons olhos; a organizada, não.' }] }; },
     resolver: (_v, c, _s, o, r) => {
@@ -456,6 +456,13 @@ const MODELOS41: Modelo31[] = [
 registrarModelos31(MODELOS41);
 
 /** As rendas e custos que duram anos (o painel mostra; o fim do ano aplica em `financas41`). */
+/** VIDA 41: a organizada desta vida, do mesmo clube, brigou neste ano ou no anterior (o STJD chama o clube). */
+function brigaDaOrganizada41(v: Vida, c: Clube20): boolean {
+  const t = v.torcida40;
+  if (!t || t.saiu !== undefined || t.clube !== c.nome) return false;
+  const a = anoV(v);
+  return (t.t41?.marcas ?? []).some(m => (m.tipo === 'grupo_banido' || m.tipo === 'indenizacao' || m.tipo === 'detido' || m.tipo === 'afastado') && m.ano >= a - 1);
+}
 export function rendasDoClube41(c: Clube20, ano: number): { chave: string; rotulo: string; valor: number; ate: number }[] {
   return Object.entries(c.arcos41 ?? {}).filter(([k, a]) => k.startsWith('renda:') && Number(a.dados?.ate ?? 0) >= ano).map(([k, a]) => ({ chave: k, rotulo: String(a.dados?.rotulo ?? k), valor: Number(a.dados?.valor ?? 0), ate: Number(a.dados?.ate ?? 0) }));
 }
