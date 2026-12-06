@@ -48,6 +48,21 @@ import { executarDono33, fecharAnoDono33, problemaDono33, type OpDono33 } from '
 
 export type { Clube20, Jogador20 };
 
+/**
+ * VIDA 41 · pontos de extensão do clube (preenchidos por `v41/clube/financas41`, no pacote próprio da VIDA 41):
+ *   regra    o controle financeiro da época e do lugar — o que impede contratar (só a punição de proibição de registro) e o
+ *            teto de custo do elenco que a diretoria de futebol respeita sozinha;
+ *   juros    a taxa da dívida (a renegociada é menor);
+ *   pago     a compra parcelada (a entrada agora, o resto nas temporadas seguintes).
+ * Sem a VIDA 41 carregada, nenhum teto e os juros de sempre (11% ao ano).
+ */
+export const GANCHOS_CLUBE41: {
+  regra?: (v: Vida, c: Clube20) => Veredito | undefined;
+  teto?: (v: Vida, c: Clube20) => number | undefined;
+  juros?: (c: Clube20) => number;
+  parcelar?: (v: Vida, c: Clube20, preco: number, quem: string) => number;
+} = {};
+
 /* ------------------------------------------------------------------ a régua */
 
 /** A força na liga (a mesma régua de `ligas.forcaNaLiga`: regional 2,2 · tradicional 3,4 · grande 4,5) ↔ a média do elenco. */
@@ -121,7 +136,7 @@ export type OqueClube20 =
   | { op: 'vender_clube' }
   | { op: 'aportar'; valor: number }
   | { op: 'dividendos' }
-  | { op: 'contratar'; id: string }
+  | { op: 'contratar'; id: string; parcelar?: boolean }
   | { op: 'vender'; id: string }
   | { op: 'renovar'; id: string }
   | { op: 'promover'; id: string }
@@ -172,6 +187,8 @@ export function disponibilidadeClube20(v: Vida, o: OqueClube20): Veredito {
   if (!c) return bloqueio('impossivel', 'Você não é dono de clube.');
   if (c.conflito && o.op !== 'vender_clube') return bloqueio('incompativel', c.conflito);
   const ano = anoDe(v.t);
+  // VIDA 41: o presidente eleito não é dono — o clube não é dele para vender, nem o caixa para tirar ou pôr.
+  if (c.modo41 === 'presidente' && (o.op === 'vender_clube' || o.op === 'aportar' || o.op === 'dividendos')) return bloqueio('incompativel', o.op === 'vender_clube' ? 'Você é o presidente eleito, não o dono: o clube é dos sócios. Para sair, renuncie (na aba Sócios e conselho).' : 'Presidente de clube associativo não põe nem tira dinheiro do próprio bolso: o caixa é do clube.');
   switch (o.op) {
     case 'vender_clube': return PERMITIDO;
     case 'aportar': return o.valor > 0 && v.financas.conta >= o.valor ? PERMITIDO : bloqueio('requisito', 'Não há esse dinheiro na conta.');
@@ -180,10 +197,13 @@ export function disponibilidadeClube20(v: Vida, o: OqueClube20): Veredito {
       const m = mercadoDoAno(v).find(j => j.id === o.id);
       if (!m) return bloqueio('impossivel', 'Esse jogador já não está no mercado.');
       if (c.elenco.length >= 30) return bloqueio('incompativel', 'O elenco está cheio (30).');
-      // Fair play financeiro (como nas ligas que o adotam): a folha não passa de 70% da receita do último ano.
-      const rec = c.historico.slice(-1)[0]?.receita ?? receitaDoAno(ligaDe(v, c.pais).div[c.nome] ?? 1, c.torcida, c.estadio, c.reputacao, c.pais);
-      if (c.elenco.reduce((s, j) => s + j.salario, 0) + m.salario > rec * 0.7) return bloqueio('incompativel', 'A folha passaria de 70% da receita do clube (fair play financeiro).');
-      return c.caixa >= m.preco ? PERMITIDO : bloqueio('requisito', `O clube não tem ${fmt(m.preco)} em caixa (aporte ou venda alguém).`);
+      // VIDA 41: o "fair play" deixou de ser um teto fixo de 70% em qualquer país e época. O controle financeiro é o da
+      // época e do lugar (`v41/clube/financas41`): passar do teto não impede a compra, gera punição no fim do ano — só a
+      // proibição de registrar jogadores, quando aplicada, impede. A compra pode ser parcelada (40% agora).
+      const regra = GANCHOS_CLUBE41.regra?.(v, c);
+      if (regra) return regra;
+      const entrada = o.parcelar ? Math.round(m.preco * 0.4 / 1e4) * 1e4 : m.preco;
+      return c.caixa >= entrada ? PERMITIDO : bloqueio('requisito', o.parcelar ? `A entrada (40%) é de ${fmt(entrada)}; o caixa do clube não tem.` : `O clube não tem ${fmt(m.preco)} em caixa: parcele a compra, faça um aporte ou venda alguém.`);
     }
     case 'vender': case 'dispensar': return c.elenco.some(j => j.id === o.id) ? (c.elenco.length <= 16 ? bloqueio('incompativel', 'O elenco ficaria curto demais (mínimo 16).') : PERMITIDO) : bloqueio('impossivel', '');
     case 'renovar': { const j = c.elenco.find(x => x.id === o.id); return j ? (j.contratoAte > ano + 1 ? bloqueio('incompativel', 'O contrato ainda vai longe.') : PERMITIDO) : bloqueio('impossivel', ''); }
@@ -242,17 +262,19 @@ export function executarClube20(v: Vida, o: OqueClube20): { texto: string; tom?:
     case 'aportar': {
       pagar(v, o.valor); lancar(v, `Aporte no clube (${c.nome})`, 'despesa', -o.valor);
       c.caixa += o.valor; c.valor += Math.round(o.valor * 0.5);
+      // VIDA 41: o aporte do ano conta como dinheiro novo no controle financeiro (até um limite).
+      const f41 = (c.fin41 ??= { parcelas: [], aportes: {}, excessos: [] }); f41.aportes[ano] = (f41.aportes[ano] ?? 0) + o.valor;
       return { texto: `Aportou ${fmt(o.valor)} no caixa do clube.`, tom: 'neutro' };
     }
     case 'contratar': {
       const m = mercadoDoAno(v).find(j => j.id === o.id)!;
-      c.caixa -= m.preco;
+      c.caixa -= o.parcelar && GANCHOS_CLUBE41.parcelar ? GANCHOS_CLUBE41.parcelar(v, c, m.preco, m.nome) : m.preco;
       c.comprados.push(m.id);
       if (c.comprados.length > 200) c.comprados.splice(0, c.comprados.length - 200);
       const { preco: _p, clube: de, ...j } = m; void _p;
       c.elenco.push(j);
       (c.chegada31 ??= {})[j.id] = ano;
-      escrever(v, { texto: `${oClube(c.nome).replace(/^./, x => x.toUpperCase())} contratou ${j.nome} (${j.pos}, ${ano - anoDe(j.tNasc)} anos), que estava no ${de}, por ${fmt(m.preco)}.`, relevancia: 'cotidiano', tema: 'trabalho', escolha: true });
+      escrever(v, { texto: `${oClube(c.nome).replace(/^./, x => x.toUpperCase())} contratou ${j.nome} (${j.pos}, ${ano - anoDe(j.tNasc)} anos), que estava no ${de}, por ${fmt(m.preco)}${o.parcelar ? ' (40% agora, o resto em duas temporadas)' : ''}.`, relevancia: 'cotidiano', tema: 'trabalho', escolha: true });
       return { texto: `${j.nome} contratado.`, tom: 'bom' };
     }
     case 'vender': {
@@ -346,11 +368,20 @@ function comprar(v: Vida, nome: string, pais: string, financiar: boolean): { tex
     const parcela = Math.round(saldo * j / (1 - Math.pow(1 + j, -prazo)));
     v.financas.dividas.push({ id: `clube20_${v.t}`, tipo: 'emprestimo', saldo, jurosMes: j, parcela, descricao: `Financiamento da compra ${oClube(nome).replace(/^o /, 'do ').replace(/^a /, 'da ')}`, tInicio: v.t, prazo });
   }
+  montarClube20(v, nome, pais, x.preco);
+  escrever(v, { texto: `Comprou ${oClube(nome)} (${x.divisao === 4 ? 'elite' : `${x.divisao}ª força`} do país) por ${fmt(x.preco)}${financiar ? `, ${fmt(entrada)} de entrada e o resto financiado` : ''}. As dívidas do clube (${fmt(x.divida)}) vieram junto.`, relevancia: 'marco', tema: 'dinheiro', tom: 'bom', escolha: true });
+  void ano;
+  return { texto: `Agora você é dono ${oClube(nome).replace(/^o /, 'do ').replace(/^a /, 'da ')}.`, tom: 'bom' };
+}
+
+/** VIDA 41: o clube como ele é nesta vida (o elenco, a base, as dívidas) — para o dono que compra e para o presidente eleito. */
+export function montarClube20(v: Vida, nome: string, pais: string, preco: number, modo41?: 'presidente'): Clube20 {
+  const x = avaliarClube(v, nome, pais)!;
   const r = rngDe(v.id, 'clube20_compra', pais, nome);
   const porte = x.porte;
   const media = mediaDaForca(FORCA_PORTE[porte] + formaNaLiga(v, pais, nome));
   const c: Clube20 = {
-    nome, pais, cidade: x.cidade, desde: v.t, preco: x.preco, caixa: Math.round(x.receita * 0.05 / 1e5) * 1e5, divida: x.divida,
+    nome, pais, cidade: x.cidade, desde: v.t, preco, caixa: Math.round(x.receita * 0.05 / 1e5) * 1e5, divida: x.divida,
     torcida: torcidaDe(nome, porte), reputacao: porte === 'grande' ? 75 : porte === 'tradicional' ? 55 : 30,
     estadio: porte === 'grande' ? 4 : porte === 'tradicional' ? 3 : 2, ct: porte === 'grande' ? 4 : porte === 'tradicional' ? 2 : 1, base: porte === 'grande' ? 3 : 2,
     investimentoBase: 1, elenco: [], juniores: [], historico: [], forcaPorAno: {}, seq: 0, comprados: [], vendas: [], valor: x.valor
@@ -359,12 +390,11 @@ function comprar(v: Vida, nome: string, pais: string, financiar: boolean): { tex
   for (const p of pos) c.elenco.push(novoJogador(v, c, r, p, media + r.normal() * 5, 18 + Math.floor(r.next() * 15)));
   for (let k = 0; k < 6; k++) c.juniores.push(novoJovem(v, c, r));
   c.forcaPorAno[temporadaCorrente(v)] = forcaDaMedia(media);
+  if (modo41) c.modo41 = modo41;
   v.clube20 = c;
   // VIDA 31: o primeiro assunto da mesa (a torcida quer ouvir o novo dono).
   abrirMesa31(v, c, FERRAMENTAS31, 1);
-  escrever(v, { texto: `Comprou ${oClube(nome)} (${x.divisao === 4 ? 'elite' : `${x.divisao}ª força`} do país) por ${fmt(x.preco)}${financiar ? `, ${fmt(entrada)} de entrada e o resto financiado` : ''}. As dívidas do clube (${fmt(x.divida)}) vieram junto.`, relevancia: 'marco', tema: 'dinheiro', tom: 'bom', escolha: true });
-  void ano;
-  return { texto: `Agora você é dono ${oClube(nome).replace(/^o /, 'do ').replace(/^a /, 'da ')}.`, tom: 'bom' };
+  return c;
 }
 
 /* ------------------------------------------------------------------ VIDA 32 · fundar um clube */
@@ -459,9 +489,9 @@ export function dividendosPossiveis(c: Clube20): number {
 
 /* ------------------------------------------------------------------ jogadores */
 
-const salarioDe = (forca: number, pais: string) => Math.round(Math.pow(1.17, forca - 50) * 30000 * mercado(pais) / 1000) * 1000;
+export const salarioDe = (forca: number, pais: string) => Math.round(Math.pow(1.17, forca - 50) * 30000 * mercado(pais) / 1000) * 1000;
 
-function novoJogador(v: Vida, c: Clube20, r: Rng, pos: Setor20, forca: number, idadeJ: number): Jogador20 {
+export function novoJogador(v: Vida, c: Clube20, r: Rng, pos: Setor20, forca: number, idadeJ: number): Jogador20 {
   const ano = anoDe(v.t);
   const tNasc = (ano - idadeJ) * 12 + Math.floor(r.next() * 12);
   const f = clamp(Math.round(forca), 35, 94);
@@ -604,7 +634,12 @@ export function processarClube20(v: Vida): void {
     const receita = Math.round(((receitaBase + premio) * [0.93, 1, 1.08][c.ingresso31 ?? 1] * (1 + 0.05 * efDir40(c, 'financeiro') + 0.03 * efDir40(c, 'marketing')) + dono.receita) / 1e5) * 1e5;
     const folha = c.elenco.reduce((s, j) => s + j.salario, 0) + c.juniores.reduce((s, j) => s + j.salario, 0);
     // Além da folha: a operação (comissão, viagens, impostos, o futebol feminino e o social), ~40% da receita.
-    const despesa = Math.round(dono.despesa + folha + folhaDaDiretoria40(c.diretoria40) + (c.tecnico31?.salario ?? 0) + receita * 0.5 * (1 - 0.04 * efDir40(c, 'financeiro')) + (c.estadio + c.ct) * receita * 0.02 + receita * [0.01, 0.03, 0.06][c.investimentoBase] + c.divida * 0.11);
+    // VIDA 41: cada parcela da despesa com nome (o demonstrativo do ano); os juros da dívida renegociada são menores.
+    const juros = GANCHOS_CLUBE41.juros?.(c) ?? 0.11;
+    const linhasD: [string, number][] = [['Salários do elenco e da base', folha], ['Diretoria', folhaDaDiretoria40(c.diretoria40)], ['Técnico', c.tecnico31?.salario ?? 0], ['Operação: viagens, comissão, impostos, futebol feminino e social', receita * 0.5 * (1 - 0.04 * efDir40(c, 'financeiro'))], ['Manutenção do estádio e do CT', (c.estadio + c.ct) * receita * 0.02], ['Categorias de base', receita * [0.01, 0.03, 0.06][c.investimentoBase]], [`Juros da dívida (${Math.round(juros * 100)}% ao ano)`, c.divida * juros], ['Patrocínios e loja: custos', dono.despesa]];
+    const despesa = Math.round(linhasD.reduce((s0, [, x]) => s0 + x, 0));
+    const linhasR: [string, number][] = [['Cotas de TV, bilheteria e sócios', receitaBase * [0.93, 1, 1.08][c.ingresso31 ?? 1] * (1 + 0.05 * efDir40(c, 'financeiro') + 0.03 * efDir40(c, 'marketing'))], ['Premiação pela campanha', premio * [0.93, 1, 1.08][c.ingresso31 ?? 1] * (1 + 0.05 * efDir40(c, 'financeiro') + 0.03 * efDir40(c, 'marketing'))], ['Patrocínios e loja', dono.receita]];
+    const contas41 = { receitas: linhasR.filter(([, x]) => Math.round(x) !== 0).map(([rotulo, x]) => ({ rotulo, valor: Math.round(x) })), despesas: linhasD.filter(([, x]) => Math.round(x) !== 0).map(([rotulo, x]) => ({ rotulo, valor: Math.round(x) })) };
     c.caixa += receita - despesa;
     if (c.caixa < 0) { c.divida += -c.caixa; c.caixa = 0; }
     else if (c.divida > 0 && c.caixa > receita * 0.2) { const amort = Math.min(c.divida, Math.round((c.caixa - receita * 0.2) * 0.5)); c.divida -= amort; c.caixa -= amort; }
@@ -613,7 +648,8 @@ export function processarClube20(v: Vida): void {
     c.torcida = clamp(Math.round(c.torcida * 0.85 + alvoTorcida * 0.15 + (acesso ? 3 : 0) - (queda ? 4 : 0) + [2, 0, -2][c.ingresso31 ?? 1] + 2 * efDir40(c, 'marketing')));
     if (dono.rep) c.reputacao = clamp(c.reputacao + dono.rep);
     c.reputacao = clamp(Math.round(c.reputacao + (titulo ? 8 : 0) + (acesso ? 5 : 0) - (queda ? 7 : 0) + (posicao ? (10 - posicao) * 0.4 : 0)));
-    c.historico.push({ ano: u.ano, divisao: divJogada, posicao, receita, despesa, caixa: c.caixa, forca: Math.round(forcaDaMedia(mediaDoElenco(c)) * 10) / 10, ...(titulo ? { titulo } : {}), ...(acesso ? { acesso } : {}), ...(queda ? { queda } : {}) });
+    c.historico.push({ ano: u.ano, divisao: divJogada, posicao, receita, despesa, caixa: c.caixa, forca: Math.round(forcaDaMedia(mediaDoElenco(c)) * 10) / 10, ...(titulo ? { titulo } : {}), ...(acesso ? { acesso } : {}), ...(queda ? { queda } : {}), contas41 });
+    for (const h0 of c.historico.slice(0, -3)) delete h0.contas41;
     // VIDA 32: o estadual do ano (Brasil), com a força do elenco do dono — título com troféu próprio.
     if (c.pais === 'BR') {
       let uf: string | undefined;
@@ -638,10 +674,15 @@ export function processarClube20(v: Vida): void {
   }
   // A diretoria: a folha que não cabe na receita encolhe (sai quem ganha mais); a sobra grande de caixa vira reforço.
   const recAno = c.historico.slice(-1)[0]?.receita ?? 0;
+  // VIDA 41: a diretoria só corta a folha sozinha na crise de verdade (sem caixa e com a dívida acima de uma vez e meia a
+  // receita) — antes cortava todo ano em que a folha passava de 55%, desfazendo as contratações do dono.
+  const crise41 = c.caixa <= 0 && c.divida > recAno * 1.5;
   if (recAno > 0) {
     const ordem = [...c.elenco].sort((a, b) => b.salario - a.salario);
     let folhaAgora = c.elenco.reduce((x, j) => x + j.salario, 0);
-    for (const j of ordem) { if (folhaAgora <= recAno * 0.55 || c.elenco.length <= 18) break; c.elenco.splice(c.elenco.indexOf(j), 1); folhaAgora -= j.salario; }
+    const cortados: string[] = [];
+    if (crise41) for (const j of ordem) { if (folhaAgora <= recAno * 0.55 || c.elenco.length <= 18) break; c.elenco.splice(c.elenco.indexOf(j), 1); folhaAgora -= j.salario; cortados.push(j.nome); }
+    if (cortados.length) escrever(v, { texto: `${oClube(c.nome).replace(/^./, k => k.toUpperCase())} em crise: sem caixa e com a dívida alta, a diretoria rescindiu com ${cortados.slice(0, 3).join(', ')}${cortados.length > 3 ? ` e mais ${cortados.length - 3}` : ''} para pagar os salários em dia.`, relevancia: 'biografia', tema: 'trabalho', tom: 'ruim' });
     if (c.caixa > recAno * 1.2 && !c.conflito) {
       for (const m of mercadoDoAno(v).sort((a, b) => b.forca - a.forca).slice(0, 2)) {
         if (c.caixa - m.preco < recAno * 0.6 || c.elenco.length >= 28) break;
@@ -678,7 +719,8 @@ export function processarClube20(v: Vida): void {
       for (const x of escolhidos) {
         const preco = Math.round(x.preco * desconto / 1e4) * 1e4;
         if (c.elenco.length >= 28 || c.caixa < preco) break;
-        if (rec > 0 && c.elenco.reduce((t, j) => t + j.salario, 0) + x.salario > rec * 0.7) continue;
+        const teto41 = GANCHOS_CLUBE41.teto?.(v, c);
+        if (rec > 0 && teto41 !== undefined && c.elenco.reduce((t, j) => t + j.salario, 0) + x.salario > rec * teto41) continue;
         c.caixa -= preco; c.comprados.push(x.id);
         const { preco: _p, clube: de, alvo: _a, idade: _i, ...j } = x; void _p; void _a; void _i;
         c.elenco.push(j);
@@ -715,7 +757,7 @@ export function processarClube20(v: Vida): void {
   for (const j of [...c.juniores]) if (ano - anoDe(j.tNasc) >= 18 && j.forca >= mediaAntes - 6 && c.elenco.length < 26) { c.juniores.splice(c.juniores.indexOf(j), 1); j.salario = salarioDe(j.forca, c.pais) * 0.6; j.contratoAte = ano + 3; c.elenco.push(j); }
   // A folha que não cabe na receita: a diretoria não renova os mais caros (o clube não quebra por conta própria).
   const ultRec = c.historico.slice(-1)[0]?.receita ?? 0;
-  if (ultRec > 0 && c.elenco.reduce((x, j) => x + j.salario, 0) > ultRec * 0.6) for (const j of [...c.elenco].sort((a, b) => b.salario - a.salario).slice(0, 3)) if (j.contratoAte <= ano + 1 && c.elenco.length > 20) j.contratoAte = ano - 1;
+  if (crise41 && ultRec > 0 && c.elenco.reduce((x, j) => x + j.salario, 0) > ultRec * 0.6) for (const j of [...c.elenco].sort((a, b) => b.salario - a.salario).slice(0, 3)) if (j.contratoAte <= ano + 1 && c.elenco.length > 20) j.contratoAte = ano - 1;
   const saem = c.elenco.filter(j => j.contratoAte < ano || ano - anoDe(j.tNasc) >= 37);
   if (saem.length) {
     c.elenco = c.elenco.filter(j => !saem.includes(j));

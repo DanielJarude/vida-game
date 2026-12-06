@@ -35,7 +35,7 @@ const DO = (nome: string) => oClube(nome).replace(/^o /, 'do ').replace(/^a /, '
 const CAP = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const SETOR: Record<Setor20, string> = { GOL: 'o gol', DEF: 'a defesa', MEI: 'o meio-campo', ATA: 'o ataque' };
 const humor = (c: Clube20) => c.humorTecnico31 ?? 60;
-const mexer = (c: Clube20, o: { torcida?: number; reputacao?: number; moral?: number; humor?: number; caixa?: number }) => {
+export const mexer = (c: Clube20, o: { torcida?: number; reputacao?: number; moral?: number; humor?: number; caixa?: number }) => {
   if (o.torcida) c.torcida = clamp(Math.round(c.torcida + o.torcida));
   if (o.reputacao) c.reputacao = clamp(Math.round(c.reputacao + o.reputacao));
   if (o.moral) c.moral31 = clamp(Math.round(((c.moral31 ?? 0) + o.moral) * 10) / 10, -3, 3);
@@ -43,11 +43,11 @@ const mexer = (c: Clube20, o: { torcida?: number; reputacao?: number; moral?: nu
   if (o.caixa) c.caixa = Math.round(c.caixa + o.caixa);
 };
 /** A chance de dar certo: o nome do clube, a torcida e um tanto de sorte. */
-const deuCerto = (r: Rng, base: number) => r.chance(clamp(base, 0.1, 0.9));
+export const deuCerto = (r: Rng, base: number) => r.chance(clamp(base, 0.1, 0.9));
 
 /* ------------------------------------------------------------------ o catálogo */
 
-interface Modelo31 {
+export interface Modelo31 {
   tipo: string;
   cabe: (v: Vida, c: Clube20, f: Ferramentas31) => boolean;
   peso: (v: Vida, c: Clube20) => number;
@@ -63,14 +63,14 @@ const craque = (c: Clube20) => [...c.elenco].sort((a, b) => b.forca - a.forca)[0
 const MODELOS: Modelo31[] = [
   {
     tipo: 'boas_vindas', cabe: (v, c) => anoDe(c.desde) === anoDe(v.t) && !c.historico.length, peso: () => 100,
-    montar: (_v, c) => ({ titulo: 'A torcida quer ouvir o novo dono', texto: `A imprensa e as organizadas ${DO(c.nome)} esperam a sua primeira entrevista. O que você promete define o humor da arquibancada — e a cobrança no fim do ano.`,
+    montar: (_v, c) => ({ titulo: `A torcida quer ouvir o novo ${quemManda31(c)}`, texto: `A imprensa e as organizadas ${DO(c.nome)} esperam a sua primeira entrevista. O que você promete define o humor da arquibancada — e a cobrança no fim do ano.`,
       opcoes: [{ id: 'titulo', texto: 'Prometer briga pelo título', dica: 'A torcida vibra; não cumprir pesa no nome.' }, { id: 'projeto', texto: 'Falar em projeto, com pé no chão', dica: 'Menos festa, menos cobrança.' }, { id: 'base', texto: 'Prometer investir na base', dica: 'Agrada quem pensa no longo prazo.' }] }),
     resolver: (_v, c, _s, o) => {
       if (o === 'titulo') { c.objetivo = 'titulo'; mexer(c, { torcida: 5 }); return 'A torcida saiu da entrevista cantando. O objetivo da temporada é o título — e ela vai cobrar.'; }
       if (o === 'base') { c.investimentoBase = 2; mexer(c, { torcida: 2, reputacao: 1 }); return 'A base passa a receber investimento forte: os olheiros comemoraram.'; }
       mexer(c, { torcida: 1, reputacao: 1 }); return 'A entrevista foi sóbria. Ninguém se empolgou, ninguém reclamou.';
     },
-    ignorar: c => { mexer(c, { torcida: -2 }); return 'O novo dono não falou com a torcida: a arquibancada estranhou o silêncio.'; }
+    ignorar: c => { mexer(c, { torcida: -2 }); return `O novo ${quemManda31(c)} não falou com a torcida: a arquibancada estranhou o silêncio.`; }
   },
   {
     tipo: 'torcida_protesto', cabe: (_v, c) => { const h = ult(c); return !!h && (!!h.queda || (h.posicao ?? 0) >= 14 || c.torcida < 40); }, peso: (_v, c) => (ult(c)?.queda ? 4 : 2),
@@ -189,6 +189,11 @@ const MODELOS: Modelo31[] = [
     ignorar: () => 'O clássico passou sem conversa sobre o bicho.'
   }
 ];
+
+/** VIDA 41: os assuntos novos (a SAF, as dívidas, o conselho, as histórias de várias temporadas) entram por aqui. */
+export function registrarModelos31(ms: Modelo31[]): void { for (const m of ms) if (!MODELOS.some(x => x.tipo === m.tipo)) MODELOS.push(m); }
+/** VIDA 41: quem senta na mesa — o dono ou o presidente eleito (o texto muda). */
+export const quemManda31 = (c: Clube20) => (c.modo41 === 'presidente' ? 'presidente' : 'dono');
 
 /** O reforço que o técnico indicaria: o melhor do mercado no setor mais fraco do time, MELHOR do que o titular de lá. */
 function sugestao(v: Vida, c: Clube20, f: Ferramentas31): { alvo: Jogador20 & { preco: number; clube: string } } | undefined {

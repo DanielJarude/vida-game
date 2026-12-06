@@ -66,6 +66,8 @@ export interface TemporadaDoClube20 {
   titulo?: boolean; acesso?: boolean; queda?: boolean;
   /** VIDA 32: o estadual do ano (Brasil) — até onde o clube foi. */
   estadual?: import('../tipos').FaseDeCopa;
+  /** VIDA 41 · o demonstrativo da temporada, linha a linha (o que entrou e o que saiu). */
+  contas41?: { receitas: { rotulo: string; valor: number }[]; despesas: { rotulo: string; valor: number }[] };
 }
 export interface Clube20 {
   nome: string; pais: string; cidade: string; desde: number;
@@ -115,4 +117,12 @@ export interface Clube20 {
   instalacoes34?: import('../v33/dono/instalacoes34').Instalacoes34;
   comercial33?: import('../v33/dono/patrocinio33').Comercial33;
   loja33?: import('../v33/dono/loja33').Loja33;
+  /** VIDA 41 · quem comanda: o dono (comprou, fundou, investidor da SAF) ou o presidente eleito do clube associativo
+   *  (o dinheiro do clube não é dele). Ausente: dono, como antes. */
+  modo41?: 'dono' | 'presidente';
+  /** VIDA 41 · as finanças de verdade: o controle financeiro da época, as parcelas das compras, os aportes, as punições, a
+   *  dívida renegociada, o demonstrativo do ano e os emprestados de fora (`v41/clube/financas41`). */
+  fin41?: import('../v41/clube/financas41').Fin41;
+  /** VIDA 41 · as histórias que atravessam temporadas (a mesa lê e escreve: `v41/clube/mesa41`). */
+  arcos41?: Record<string, { fase: number; ano: number; dados?: Record<string, string | number> }>;
 }
