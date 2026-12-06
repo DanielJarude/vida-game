@@ -224,6 +224,9 @@ export function iniciarProducao(v: Vida, c: ContratoAV): string {
 }
 
 /** O trabalho feito: o líquido entra, a obra vai para o currículo, a repercussão mexe no que vem depois. */
+/** VIDA 42: o que a preparação, a filmagem e a divulgação somaram na crítica e no público do trabalho (pacote `motor-extras42`). */
+export const GANCHOS_AV42: { critica?: (v: Vida, id: string) => number; publico?: (v: Vida, id: string) => number } = {};
+
 export function concluirProducao(v: Vida, c: ContratoAV, r: Rng | undefined): void {
   // Um trabalho termina uma vez só (o cachê e o currículo não se repetem).
   if (c.status === 'concluido') return;
@@ -231,7 +234,7 @@ export function concluirProducao(v: Vida, c: ContratoAV, r: Rng | undefined): vo
   v.financas.conta += liquidoDe(c);
   const h = habilidade(v, linguagemEmCena(v) ?? 'teatro');
   const sorte = r ? r.normal() * 0.12 : 0;
-  const q = h / 100 * 0.5 + c.porte * 0.08 + (/protagonista|destaque/.test(c.papel) ? 0.08 : 0) + sorte;
+  const q = h / 100 * 0.5 + c.porte * 0.08 + (/protagonista|destaque/.test(c.papel) ? 0.08 : 0) + (GANCHOS_AV42.critica?.(v, c.id) ?? 0) + sorte;
   // REWORK 11 · ATR-06: duas recepções. A da CRÍTICA (`repercussao`: o ofício, o papel, a produção — é o que os prêmios e o
   // prestígio leem) e a do PÚBLICO (`publico`: o tamanho da produção, o nome de quem está nela, o gênero e o acaso do
   // lançamento — é o que mexe no nome, no público e no que as produções pagam depois). Uma peça elogiada pode ficar
@@ -273,7 +276,7 @@ export function concluirProducao(v: Vida, c: ContratoAV, r: Rng | undefined): vo
 export function recepcaoDoPublico(v: Vida, c: Pick<ContratoAV, 'id' | 'tipo' | 'porte' | 'papel'>): 0 | 1 | 2 | 3 {
   const r = rngDe(v.id, 'av_publico', c.id);
   const alcance = ({ novela: 0.16, serie: 0.1, filme: 0.06, publicidade: 0.04, teatro: -0.02, curta: -0.06 } as Partial<Record<string, number>>)[c.tipo] ?? 0;
-  const q = 0.22 + c.porte * 0.09 + alcance + nomePor(v, 'arte') / 400 + (/protagonista/.test(c.papel) ? 0.05 : 0) + r.normal() * 0.17;
+  const q = 0.22 + c.porte * 0.09 + alcance + nomePor(v, 'arte') / 400 + (/protagonista/.test(c.papel) ? 0.05 : 0) + (GANCHOS_AV42.publico?.(v, c.id) ?? 0) + r.normal() * 0.17;
   return q >= 0.66 ? 3 : q >= 0.5 ? 2 : q >= 0.32 ? 1 : 0;
 }
 

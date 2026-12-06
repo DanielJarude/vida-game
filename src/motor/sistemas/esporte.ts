@@ -76,6 +76,8 @@ export const MODALIDADES: Dominio[] = ['futebol', 'volei', 'natacao', 'atletismo
  */
 export interface GanchoDeModalidade { temporada?: (v: Vida, r: Rng, e: CarreiraEsportiva, t: Temporada, nota: number, ajuste: number, disp: number) => void }
 export const GANCHOS_DE_MODALIDADE: Partial<Record<Dominio, GanchoDeModalidade>> = {};
+/** VIDA 42: os jogos marcantes da temporada (pacote `motor-extras42`) somam na nota do ano; sem registro, zero. */
+export const GANCHOS_ESPORTE42: { nota?: (v: Vida, e: CarreiraEsportiva) => number } = {};
 /** A posição no futsal: a escolhida (ou dada pelo técnico) — senão, a que a quadra dá ao corpo. */
 export const funcaoFutsalDe = (v: Vida, e?: CarreiraEsportiva): FuncaoFutsal => e?.futsal?.funcao ?? funcaoFutsalPorSorteio(hashMisturado(`${v.id}:futsal_funcao`));
 
@@ -656,6 +658,7 @@ export function fecharTemporada(v: Vida, r: Rng, e: CarreiraEsportiva): Temporad
   // VIDA 28: o perfil que as temporadas anteriores formaram (o Marrento oscila, o Cerebral não; o Matador finaliza mais).
   const ef = efeitosDoPerfil(e.perfil28);
   let nota = 6 + (h - barraDaDivisao(e.modalidade, e.nivel)) / 4 + (v.corpo.forma - 70) / 22 + corpo + efeitoNaNota(perfil, h) - passou * (futebol && pos === 'goleiro' ? 0.18 : 0.3) * desgaste - (sacrificio ? 0.9 : 0) + r.normal() * 0.6 * ef.variancia;
+  nota += GANCHOS_ESPORTE42.nota?.(v, e) ?? 0;
   nota = Math.round(clamp(nota, 2.5, 9.6) * 10) / 10;
   // Nos outros esportes, a temporada é um calendário de competições; o que conta são os pódios.
   const max = jogosDaTemporada(e.modalidade, e.nivel);

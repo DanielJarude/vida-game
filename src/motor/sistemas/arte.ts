@@ -209,26 +209,29 @@ export function linguagemDaCarreira(v: Vida): Dominio {
  * sensibilidade de nascença (pouco) e do acaso; e tem consumidores: público,
  * renda, clientela, notoriedade, convites, a Linha da Vida quando marca.
  */
-export function lancarObra(v: Vida, r: Rng): Obra {
-  const d = linguagemDaCarreira(v);
+/** VIDA 42: o que as etapas do projeto (composição, gravação, ensaios...) somaram na crítica e no público, e o título escolhido. */
+export interface AjusteDaObra42 { critica?: number; publico?: number; titulo?: string; renda?: number; linguagem?: Dominio }
+
+export function lancarObra(v: Vida, r: Rng, ajuste?: AjusteDaObra42): Obra {
+  const d = ajuste?.linguagem ?? linguagemDaCarreira(v);
   const p = v.caminhos.arte;
   const publico = p?.ativo ? p.publico : v.trabalho.atual?.clientela ?? 15;
   // Quem guarda tempo para a própria obra (ritmo leve de quem vive da arte) entrega uma obra mais cuidada.
   const cuidada = v.trabalho.atual?.ritmo === 'leve' && v.trabalho.atual.clientela !== undefined ? 0.05 : 0;
-  const q = habilidade(v, d) / 100 * 0.62 + publico / 100 * 0.25 + (v.predisposicoes?.artistica ?? 0) * 0.08 + cuidada + r.normal() * 0.13;
+  const q = habilidade(v, d) / 100 * 0.62 + publico / 100 * 0.25 + (v.predisposicoes?.artistica ?? 0) * 0.08 + cuidada + (ajuste?.critica ?? 0) + r.normal() * 0.13;
   const recepcao: Obra['recepcao'] = q >= 0.66 ? 3 : q >= 0.52 ? 2 : q >= 0.38 ? 1 : 0;
   // REWORK 11 · ATR-06: a recepção do PÚBLICO (vendas, plays, ingressos) é outra conta: o público que já existe, o nome,
   // um pouco do ofício e muito acaso (sorteio próprio). A crítica (`recepcao`) dá prestígio e prêmio; o público, a renda.
   const rp = rngDe(v.id, 'obra_publico', v.t, v.caminhos.obras?.length ?? 0);
-  const qp = publico / 100 * 0.3 + habilidade(v, d) / 100 * 0.12 + nomePor(v, 'arte') / 600 + rp.normal() * 0.17;
+  const qp = publico / 100 * 0.3 + habilidade(v, d) / 100 * 0.12 + nomePor(v, 'arte') / 600 + (ajuste?.publico ?? 0) + rp.normal() * 0.17;
   const comercial: Obra['recepcao'] = qp >= 0.6 ? 3 : qp >= 0.45 ? 2 : qp >= 0.28 ? 1 : 0;
   const lista = TITULOS[d] ?? TITULOS.musica!;
   // VIDA 12.5: a contagem das obras não para em 20 (a lista guarda só as últimas 20; antes, a partir daí, dois
   // lançamentos no mesmo ano saíam com o mesmo título).
   const feitas = v.fatos['obras_lancadas'] ?? v.caminhos.obras?.length ?? 0;
   v.fatos['obras_lancadas'] = feitas + 1;
-  const titulo = lista[(feitas + Math.floor(v.t / 12)) % lista.length];
-  const renda = Math.round([0, 1500, 6000, 22000][comercial] * Math.max(0.4, publico / 50) / 100) * 100;
+  const titulo = ajuste?.titulo ?? lista[(feitas + Math.floor(v.t / 12)) % lista.length];
+  const renda = Math.round([0, 1500, 6000, 22000][comercial] * Math.max(0.4, publico / 50) * (ajuste?.renda ?? 1) / 100) * 100;
   // A obra que marcou pode ser indicada (fictício, do universo desta vida): um prêmio da música independente, um prêmio literário.
   const nomePremio = d === 'musica' ? 'o prêmio da música independente' : d === 'escrita' ? 'um prêmio literário nacional' : d === 'teatro' ? 'o prêmio de teatro da cidade' : d === 'danca' ? 'o prêmio de dança da cidade' : 'o salão de artes da região';
   const premio = recepcao >= 3 && r.chance(0.45) ? { nome: nomePremio, venceu: r.chance(0.35) } : undefined;

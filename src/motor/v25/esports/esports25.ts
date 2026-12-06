@@ -526,7 +526,7 @@ function jogarTemporada(v: Vida, e: Esports25, r: Rng, ano: number): Temporada25
   // A força da equipe: a da organização e a sua (um de cinco, de três, de dois — ou só você).
   const pesoSeu = porEquipe === 1 ? 1 : porEquipe === 2 ? 0.55 : porEquipe === 3 ? 0.4 : 0.26;
   const base = semEquipe ? (porEquipe > 2 ? forcaDoNivel(e.jogo, nivel) - 6 + r.normal() * 4 : nj) : e.equipe!.forca;
-  const forca = titular ? base * (1 - pesoSeu) + nj * pesoSeu : base;
+  const forca = (titular ? base * (1 - pesoSeu) + nj * pesoSeu : base) + (GANCHOS_ESPORTS42.forca?.(v, e) ?? 0);
   const competicoes: Competicao25[] = [];
   const disputasMax = Math.round(n.jogos * (titular ? 1 : 0.2));
   const fortnite = e.jogo === 'fortnite';
@@ -566,6 +566,9 @@ function jogarTemporada(v: Vida, e: Esports25, r: Rng, ano: number): Temporada25
 }
 
 /** O ano da carreira: o treino, a temporada, o dinheiro, o que muda depois dela. */
+/** VIDA 42: as partidas decisivas do split (pacote `motor-extras42`) mexem na força da temporada; sem registro, zero. */
+export const GANCHOS_ESPORTS42: { forca?: (v: Vida, e: Esports25) => number } = {};
+
 export function processarEsports25(v: Vida): void {
   const e = v.esports25;
   if (!ativa25(e) || v.morte) return;
