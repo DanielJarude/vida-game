@@ -164,6 +164,13 @@ export default defineConfig({
           // VIDA 20: a mesma regra (motor/v20/<frente> → motor20-<frente>; os catálogos e tipos puros em dados20).
           const v20 = /[\\/]src[\\/]motor[\\/]v20[\\/]([a-z0-9]+)[\\/]/.exec(id);
           if (v20) return `motor20-${v20[1]}`;
+          // VIDA 41: o pacote `motor` chegou a 798,8 kB. As equipes fundadas (v32) só são importadas pela camada de cima (o ano,
+          // as ações, o save) e pela interface: vão para um pacote próprio, acima do motor, como as frentes da v14 e da v20.
+          const v32 = /[\\/]src[\\/]motor[\\/]v32[\\/]([a-z0-9]+)[\\/]/.exec(id);
+          if (v32) return `motor32-${v32[1]}`;
+          // VIDA 41: clube por dentro, torcida com peso, política além dos cargos eleitos — tudo num pacote próprio, acima do
+          // motor (cada sistema se registra ao ser avaliado; `sistemas/extrasCarregar41` os carrega junto do motor).
+          if (/[\\/]src[\\/]motor[\\/](v41[\\/]|dados41[\\/]|sistemas[\\/]extrasCarregar41\.ts)/.test(id)) return 'motor-extras41';
           if (/[\\/]src[\\/]motor[\\/]dados20[\\/]/.test(id)) return 'dados20';
           // VIDA 21: a mesma regra (motor/v21/<frente> → motor21-<frente>; os catálogos e as falas em dados21-<frente>).
           const v21 = /[\\/]src[\\/]motor[\\/]v21[\\/]([a-z0-9]+)[\\/]/.exec(id);
