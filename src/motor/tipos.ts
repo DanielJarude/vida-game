@@ -4210,6 +4210,8 @@ export interface Vida {
   clube20?: import('./dados20/tipos20').Clube20;
   /** VIDA 41: o caminho do sócio no clube associativo (conselho, diretoria, presidência) — `v41/clube/socio41`. */
   socio41?: import('./v41/clube/socio41').Socio41;
+  /** VIDA 41: a política além do voto (o partido fundado, a direção, o governo, a Mesa, o STF, o mandato por dentro). */
+  pol41?: import('./v41/politica/tipos41').Politica41;
   /** VIDA 32 · os times de quadra (basquete, vôlei, futsal) fundados por você (`v32/equipes`). Ausente: nenhum. */
   equipes32?: import('./v32/equipes/equipe32').Equipe32[];
   /** VIDA 32 · a organização de e-sports de que é dono (`v31/esports/org31`). Ausente: nenhuma. */

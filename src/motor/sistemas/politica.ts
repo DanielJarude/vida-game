@@ -345,8 +345,10 @@ export function basePartidaria(v: Vida): number {
   const campanhas = p.historico.filter(h => h.partido === p.partido || !h.partido).length;
   const mandatos = p.historico.filter(h => h.resultado === 'eleito' || h.resultado === 'concluiu').length + (p.mandato ? 1 : 0);
   const trocas = (p.partidos ?? []).filter(x => x.tFim !== undefined).length;
-  return Math.round(clamp(anos * 5 + campanhas * 8 + mandatos * 14 - trocas * 6));
+  return Math.round(clamp(anos * 5 + campanhas * 8 + mandatos * 14 - trocas * 6 + (GANCHOS_POLITICA41.base?.(v) ?? 0)));
 }
+/** VIDA 41: o cargo na direção do partido soma na base partidária (preenchido por v41/politica). */
+export const GANCHOS_POLITICA41: { base?: (v: Vida) => number } = {};
 const palavraPartidaria = (x: number) => (x < 12 ? 'recém-chegado, sem lugar na direção' : x < 30 ? 'militância conhecida no diretório' : x < 55 ? 'voz na direção local' : 'peso na direção do partido');
 const palavraAprovacao = (x: number) => (x < 25 ? 'reprovado nas ruas' : x < 42 ? 'desgastado' : x < 58 ? 'dividido' : x < 72 ? 'bem avaliado' : 'muito bem avaliado');
 

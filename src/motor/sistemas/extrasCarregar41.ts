@@ -3,3 +3,6 @@ import '../v41/clube/financas41';
 import '../v41/clube/socio41';
 import '../v41/clube/mesa41';
 import '../v41/torcida/torcida41';
+import '../v41/politica/partido41';
+import '../v41/politica/poder41';
+import '../v41/politica/mandato41';

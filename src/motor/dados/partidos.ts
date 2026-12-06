@@ -74,7 +74,9 @@ export const PARTIDOS_GENERICOS: readonly Partido[] = [
 ];
 
 /** O partido pelo que está guardado na vida (sigla; saves antigos guardam o nome fictício, que continua valendo como está). */
-export const partidoDe = (x: string | undefined): Partido | undefined => (x ? (emVidaHistorica() ? daHistoria(x) : undefined) ?? PARTIDOS_REAIS.find(p => p.sigla === x) ?? daHistoria(x) ?? PARTIDOS_GENERICOS.find(p => p.sigla === x) ?? { sigla: x, nome: x, chamado: x, artigo: 'o' } : undefined);
+export const partidoDe = (x: string | undefined): Partido | undefined => (x ? (emVidaHistorica() ? daHistoria(x) : undefined) ?? PARTIDOS_REAIS.find(p => p.sigla === x) ?? daHistoria(x) ?? PARTIDOS_GENERICOS.find(p => p.sigla === x) ?? PARTIDOS_FUNDADOS41.get(x) ?? { sigla: x, nome: x, chamado: x, artigo: 'o' } : undefined);
+/** VIDA 41: os partidos que a vida fundou (registrados quando a vida é lida). */
+export const PARTIDOS_FUNDADOS41 = new Map<string, Partido>();
 
 const emVidaHistorica = () => { const mh = mesHistoricoCorrente(); return mh !== null && mh < 2026 * 12; };
 
