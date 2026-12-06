@@ -47,7 +47,7 @@ export function Financas41({ vida, agir }: { vida: Vida; agir: Agir }) {
         </div>
         <p className="fin41__leg"><span>Custo do elenco: <strong>{pct(l.razao)}</strong> da receita</span><span>{teto !== undefined ? `teto ${pct(teto)}${l.folga !== undefined ? ` · folga ${dinheiroCurto(l.folga)} por ano` : ''}` : 'sem teto nesta época e liga'}</span></p>
         {l.proibido && <p className="fin41__julgamento fin41__julgamento--ruim" role="alert">Punição em vigor: o clube não pode registrar jogadores neste ano.</p>}
-        {c.fin41?.julgamento && <p className={c.fin41.julgamento.tom === 'ruim' ? 'fin41__julgamento fin41__julgamento--ruim' : 'fin41__julgamento'}>{c.fin41.julgamento.texto}</p>}
+        {c.fin41?.julgamento && c.fin41.julgamento.tom !== 'neutro' && <p className={c.fin41.julgamento.tom === 'ruim' ? 'fin41__julgamento fin41__julgamento--ruim' : 'fin41__julgamento'}>{c.fin41.julgamento.texto}</p>}
       </section>
       <section className="fin41__bloco" aria-labelledby="fin41-dem">
         <h4 id="fin41-dem">Demonstrativo {h ? `da temporada ${h.ano}` : ''}</h4>

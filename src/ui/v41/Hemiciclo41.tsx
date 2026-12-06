@@ -6,11 +6,11 @@ export interface Bancada41 { id: string; nome: string; cadeiras: number; cor: st
 
 export function Hemiciclo41({ bancadas, rotulo, legenda = true }: { bancadas: Bancada41[]; rotulo: string; legenda?: boolean }) {
   const total = Math.max(1, bancadas.reduce((s, b) => s + b.cadeiras, 0));
-  // Fileiras: até ~600 cadeiras cabem em 8 fileiras.
-  const fileiras = total <= 20 ? 2 : total <= 60 ? 4 : total <= 150 ? 6 : total <= 300 ? 8 : 10;
+  // Fileiras: até ~600 cadeiras cabem em 10 fileiras; uma casa pequena (o STF, onze) fica num arco só.
+  const fileiras = total <= 12 ? 1 : total <= 20 ? 2 : total <= 60 ? 4 : total <= 150 ? 6 : total <= 300 ? 8 : 10;
   const raio0 = 34, raio1 = 96;
   const pontos: { x: number; y: number }[] = [];
-  const raios = Array.from({ length: fileiras }, (_, k) => raio0 + (raio1 - raio0) * (k / (fileiras - 1)));
+  const raios = fileiras === 1 ? [78] : Array.from({ length: fileiras }, (_, k) => raio0 + (raio1 - raio0) * (k / (fileiras - 1)));
   const somaR = raios.reduce((s, r) => s + r, 0);
   let resto = total;
   raios.forEach((r, k) => {

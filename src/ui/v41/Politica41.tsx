@@ -49,8 +49,13 @@ export function MapaEstados41({ n, rotulo }: { n: number; rotulo: string }) {
 
 /* ------------------------------------------------------------------ o gráfico das pesquisas */
 
-export function GraficoPesquisas41({ pontos }: { pontos: { t: number; voce: number; lider: number; cargo: string }[] }) {
-  if (pontos.length < 1) return <p className="nota">Nenhuma pesquisa encomendada ainda.</p>;
+const CORRIDA41: Record<string, string> = { vereador: 'para vereador', prefeito: 'para prefeito', deputado_estadual: 'para deputado estadual', deputado_federal: 'para deputado federal', senador: 'para o Senado', governador: 'para governador', presidente: 'para presidente' };
+
+export function GraficoPesquisas41({ pontos: todos }: { pontos: { t: number; voce: number; lider: number; cargo: string }[] }) {
+  if (todos.length < 1) return <p className="nota">Nenhuma pesquisa encomendada ainda.</p>;
+  // Só a corrida da pesquisa mais recente: a de vereador e a de deputado não são a mesma linha.
+  const corrida = todos[todos.length - 1].cargo;
+  const pontos = todos.filter(p => p.cargo === corrida);
   const w = 300, h = 120, pad = 22;
   const xs = (i: number) => pad + (pontos.length === 1 ? (w - 2 * pad) / 2 : (i * (w - 2 * pad)) / (pontos.length - 1));
   const ys = (y: number) => h - pad - (y / 100) * (h - 2 * pad);
@@ -66,7 +71,7 @@ export function GraficoPesquisas41({ pontos }: { pontos: { t: number; voce: numb
         {pontos.map((p, i) => <circle key={i} cx={xs(i)} cy={ys(p.voce)} r="2.5" fill="var(--acao)" />)}
         <text x={xs(pontos.length - 1)} y={ys(ult.voce) - 6} fontSize="8" textAnchor="middle" fill="var(--tinta)">{ult.voce}%</text>
       </svg>
-      <figcaption className="hemi41__legenda"><span><i style={{ background: 'var(--acao)' }} />{maj ? 'Você (intenção de voto)' : 'Você (chance de se eleger)'}</span>{maj && <span><i style={{ background: 'var(--tinta-2)' }} />O primeiro colocado</span>}</figcaption>
+      <figcaption className="hemi41__legenda"><span><i style={{ background: 'var(--acao)' }} />{maj ? 'Você (intenção de voto' : 'Você (chance de se eleger'} {CORRIDA41[corrida] ?? ''})</span>{maj && <span><i style={{ background: 'var(--tinta-2)' }} />O primeiro colocado</span>}</figcaption>
     </figure>
   );
 }

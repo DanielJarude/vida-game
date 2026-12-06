@@ -26,6 +26,30 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '41',
+    data: '2026-12-06',
+    titulo: 'O clube por dentro, a torcida com peso e a política além do voto',
+    novidades: [
+      'Clube: o controle financeiro da época, no lugar do teto fixo que quase sempre impedia contratar. No Brasil, nada antes de 2026, a fase educativa da CBF em 2026–27 e o limite depois; na Europa, as regras da UEFA para quem joga as copas. Passar do limite pune no fim do ano (advertência, multa, proibição de registrar jogadores, perda de pontos), mas não bloqueia a compra.',
+      'Clube: comprar parcelado (40% agora, o resto em duas temporadas), assinar com jogador sem clube (só as luvas) e trazer emprestado. Nova aba Finanças e controle, com a barra do custo do elenco, o demonstrativo linha a linha e a dívida renegociada (Timemania, Profut ou acordo com os credores).',
+      'Clube: a temporada em fases no painel, com dezenas de assuntos novos na mesa — alguns duram várias temporadas (a dívida que vira processo, a joia da base, o contrato de naming rights).',
+      'Clube: o caminho do sócio nos clubes associativos — conselheiro, diretor, vice e presidente, por eleição, com o conselho desenhado. O presidente eleito não põe nem tira dinheiro do clube e presta contas ao conselho; no Brasil, depois de 2021, pode propor a SAF.',
+      'Torcida: a temporada tem jogos de verdade, com os clássicos contra os rivais da cidade; em cada jogo, escolha cantar, fazer festa, protestar ou provocar. A caravana é uma sequência de escolhas: a saída, a parada, a chegada e a volta.',
+      'Torcida: as alas (bateria, velha guarda, a ala do bairro, a pista, os radicais), cada uma com líder e apoio a você, e os rivais com memória. A eleição é nos anos pares, com campanha.',
+      'Torcida: o que acontece fica — lesão, delegacia, processo, afastamento dos estádios, indenização e a torcida inteira banida, conforme a lei de cada época. A arquibancada e a sede aparecem desenhadas.',
+      'Política: fundar um partido, com as regras de cada época — na clandestinidade quando a lei proíbe, com o risco dito em números, ou com as assinaturas, os estados e o registro. Depois: filiados, diretórios, bancada, fundo partidário, cláusula de barreira, federação, fusão e racha.',
+      'Política: a direção do partido, de militante a presidente nacional; o governo (ministério e secretarias, com as crises da pasta); a presidência da casa legislativa; e o Supremo, da indicação à sabatina.',
+      'Política: o mandato por dentro — projetos com tramitação, CPI, emendas, gabinete, base ou oposição — e o gráfico das pesquisas.'
+    ],
+    melhorias: [
+      'A organizada banida esvazia o clube que você comanda; a briga chama o STJD na mesa do clube.',
+      'Quem dirige a organizada ou preside o clube ganha base e nome na política.'
+    ],
+    correcoes: [
+      'O dono de clube não fica mais quase sempre impedido de contratar: a folha alta deixou de bloquear a compra, o aporte do dono conta, e o corte automático da folha só acontece numa crise de verdade.'
+    ]
+  },
+  {
     versao: '40.4',
     data: '2026-12-05',
     titulo: 'O crime refeito, a torcida por cargo e os concursos de verdade',
