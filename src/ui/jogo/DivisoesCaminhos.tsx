@@ -12,7 +12,7 @@
  */
 
 import { CentralDoCrime404 } from '../v40/CentralDoCrime404';
-import { PlenarioDoPolitico } from './CarreirasEspeciais';
+import { PlenarioDoPolitico, Politica41 } from './CarreirasEspeciais';
 import { lazy, Suspense, useMemo } from 'react';
 const VidaReligiosa16 = lazy(() => import('../v16/religiao/VidaReligiosa16'));
 const Automobilismo20 = lazy(() => import('../v20/automobilismo/Automobilismo20'));
@@ -60,6 +60,8 @@ export function VidaPublica({ vida, agir, irPara }: { vida: Vida; agir: (a: Acao
     <div className="divisao divisao--publica">
       {/* REWORK 11.5 · UI-01: o plenário (o mandato, as alianças e as promessas, com as ações). */}
       {pol && <PlenarioDoPolitico vida={vida} agir={agir} />}
+      {/* VIDA 41: o ministro do STF deixou a política partidária, mas a Corte continua aqui. */}
+      {!pol && vida.pol41?.stf && <section className="divisao__secao"><Politica41 vida={vida} agir={agir} /></section>}
       {pol && <PainelPolitico vida={vida} principal={modo === 'politica'} />}
       {/* REWORK 10.6 · C5: o desgaste com as causas e o caminho direto para as respostas (antes, só "Desgaste: bastante"). */}
       {pol && vida.caminhos.politica && vida.caminhos.politica.desgaste >= 15 && (() => {

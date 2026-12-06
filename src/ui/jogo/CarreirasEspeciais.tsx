@@ -33,6 +33,8 @@ import { leituraDasAliancas } from '../../motor/sistemas/aliancas';
 import { sobDemanda } from '../util/sobDemanda';
 // VIDA 14: a gestão (medidas), a filiação, o legado e Belém — sob demanda (`ui/v14/politica`).
 const Politica14 = sobDemanda(() => import('../v14/politica/Politica14').then(m => m.Politica14));
+/** VIDA 41: a política além do voto (o partido fundado, a direção, o governo, a Mesa, o STF, o mandato por dentro). */
+export const Politica41 = sobDemanda(() => import('../v41/Politica41').then(m => m.Politica41));
 import { leituraPolitica, proximaEleicao } from '../../motor/sistemas/politica';
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -310,6 +312,7 @@ export function PlenarioDoPolitico({ vida, agir }: { vida: Vida; agir: (a: Acao)
         </div>
       )}
       <Politica14 vida={vida} agir={agir} />
+      <Politica41 vida={vida} agir={agir} />
     </section>
   );
 }
