@@ -10,9 +10,9 @@ import { adulto } from './cenarios';
 import { disponibilidade, executar, type Acao } from '../acoes';
 import { podeTentar } from '../plausibilidade';
 import type { Vida } from '../tipos';
-import { anoDaTorcida41, brigar41, ETAPAS_CARAVANA41, jogosDoAno41, regimeTorcida41, rivaisDoClube41, t41De, type OpTorcida41 } from '../v41/torcida/torcida41';
+import { anoDaTorcida41, brigar41, ETAPAS_CARAVANA41, jogosDoAno41, regimeTorcida41, rivaisDoClube41, t41De } from '../v41/torcida/torcida41';
 
-const P = (op: Omit<OpTorcida41, 'o'>): Acao => ({ tipo: 'personalizar', op: { o: 'torcida41', ...op } } as Acao);
+const P = (op: Record<string, unknown>): Acao => ({ tipo: 'personalizar', op: { o: 'torcida41', ...op } } as Acao);
 const noAno = (v: Vida, ano: number): Vida => { const i = v.t - v.eu.tNasc; v.t = ano * 12 + 3; v.eu.tNasc = v.t - i; return v; };
 const fazer = (v: Vida, a: Acao) => executar(v, a).vida;
 function membro(ano = 2016, semente = 5): Vida {
