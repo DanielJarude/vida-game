@@ -79,7 +79,11 @@ export interface Torcida40 {
   /** VIDA 40.3: quando trocou de organizada (dentro do mesmo clube). */
   trocouEm?: number;
   historico: { t: number; texto: string }[];
+  /** VIDA 41: as alas, os rivais, os jogos, as marcas, a caravana em etapas, a campanha (v41/torcida). */
+  t41?: import('../v41/torcida/torcida41').T41;
 }
+/** VIDA 41: o peso da campanha e das alas na eleição (preenchido por v41/torcida). */
+export const GANCHOS_TORCIDA41: { eleicao?: (v: Vida, t: Torcida40) => number; candidatura?: (v: Vida) => Veredito | undefined } = {};
 
 export type OpTorcida40 =
   | { o: 'torcida40'; acao: 'entrar'; clube: string; /** VIDA 40.3: qual das organizadas do clube (sem isto, a mais antiga). */ grupo?: string }
@@ -182,6 +186,7 @@ export function disponibilidadeTorcida40(v: Vida, op: OpTorcida40): Veredito {
       if (t.cargo === 5) return bloqueio('incompativel', 'Você já é o presidente.');
       if (t.cargo < 4) return bloqueio('requisito', 'A eleição é para quem já está na vice-presidência.');
       if (a?.candidatou) return bloqueio('incompativel', 'A eleição deste ano já passou.');
+      { const g41 = GANCHOS_TORCIDA41.candidatura?.(v); if (g41) return g41; }
       return PERMITIDO;
     case 'gerir':
       if (t.cargo !== 5 || !t.gestao) return bloqueio('requisito', 'Só a presidência decide os rumos da torcida.');
@@ -297,7 +302,7 @@ export function fazerTorcida40(v: Vida, op: OpTorcida40): string {
       a.candidatou = true;
       const r = rngDe(v.id, 'torcida40:eleicao', anoCal(v));
       // VIDA 40.4: a chapa montada no ano (do vice) ajuda na eleição.
-      const chance = clamp(0.25 + (t.reputacao - 70) / 60 + t.amigos.length * 0.04 + (v.fatos['torcida404:chapa'] === anoCal(v) ? 0.15 : 0), 0.1, 0.9);
+      const chance = clamp(0.25 + (t.reputacao - 70) / 60 + t.amigos.length * 0.04 + (v.fatos['torcida404:chapa'] === anoCal(v) ? 0.15 : 0) + (GANCHOS_TORCIDA41.eleicao?.(v, t) ?? 0), 0.05, 0.92);
       if (r.chance(chance)) {
         t.cargo = 5; t.tCargo = v.t;
         const porte = dadosDoGrupo40(t.clube, t.nome)?.porte;

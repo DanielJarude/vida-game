@@ -63,3 +63,22 @@ describe('VIDA 41 · a tela do clube', () => {
     expect(screen.queryByText(/Aportar/)).toBeNull();
   });
 });
+
+import { Torcida40 } from '../v40/Torcida40';
+describe('VIDA 41 · a tela da torcida', () => {
+  it('a arquibancada desenhada, as abas, os jogos com clássico, a caravana em etapas', async () => {
+    let v = noAno(structuredClone(adulto(28, { semente: 5, municipioId: 'sao-paulo-sp' })), 2016);
+    v.financas.conta = 500000;
+    v = executar(v, { tipo: 'personalizar', op: { o: 'torcida40', acao: 'entrar', clube: 'Corinthians' } } as Acao).vida;
+    function Palco() { const [x, setX] = useState(v); return <Torcida40 vida={x} agir={(a: Acao) => { const r = executar(x, a); setX(r.vida); return r.vida !== x; }} />; }
+    render(<Palco />);
+    expect(screen.getByRole('img', { name: /A arquibancada da/ })).toBeTruthy();
+    expect(screen.getAllByText(/Clássico: /).length).toBeGreaterThan(0);
+    await act(async () => { fireEvent.click(screen.getAllByText('Ir na caravana')[0]); });
+    expect(screen.getByText(/Caravana para/)).toBeTruthy();
+    await act(async () => { fireEvent.click(screen.getByRole('tab', { name: 'Alas e rivais' })); });
+    expect(screen.getByText(/Mancha Verde/)).toBeTruthy();
+    await act(async () => { fireEvent.click(screen.getByRole('tab', { name: /A lei e as marcas/ })); });
+    expect(screen.getByText(/Lei 12.299/)).toBeTruthy();
+  });
+});

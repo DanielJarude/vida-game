@@ -2,3 +2,4 @@
 import '../v41/clube/financas41';
 import '../v41/clube/socio41';
 import '../v41/clube/mesa41';
+import '../v41/torcida/torcida41';
