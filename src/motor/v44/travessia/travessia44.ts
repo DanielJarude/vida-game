@@ -144,7 +144,7 @@ export function leituraTrav44(t: Travessia44): { eixo: string; texto: string; to
     .map(({ eixo, texto, tom }) => ({ eixo, texto, tom }));
 }
 
-export const palavraDaRelacao44 = (x: number) => (x >= 75 ? 'para a vida' : x >= 60 ? 'muito próximos' : x >= 45 ? 'amigos de turma' : x >= 30 ? 'colegas' : 'distantes');
+export const palavraDaRelacao44 = (x: number, tipo: TipoTravessia44 = 'faculdade') => (x >= 75 ? 'para a vida' : x >= 60 ? 'muito próximos' : x >= 45 ? (tipo === 'faculdade' ? 'amigos de turma' : 'amigos') : x >= 30 ? (tipo === 'faculdade' ? 'colegas' : 'conhecidos') : 'distantes');
 
 /** A saída e o que se leva: quem você virou (os eixos fortes), os amigos daquela fase, as memórias (o que se decidiu). */
 export function sair44(v: Vida, t: Travessia44, como: string, texto: string, tema: 'estudo' | 'escolha' = 'estudo'): void {

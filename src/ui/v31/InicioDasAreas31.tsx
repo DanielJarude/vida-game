@@ -180,7 +180,7 @@ export function EuInicio31({ vida, irParte, irPara }: { vida: Vida; irParte: (p:
   for (const t of Object.values(vida.vp44?.trav ?? {})) {
     const abertos = t.ano === anoAgora ? t.momentos.filter(m => !m.feito) : [];
     if (!abertos.length) continue;
-    pede.push({ id: `trav44_${t.id}`, rotulo: abertos.map(m => m.titulo).join(' · '), nota: t.tipo === 'faculdade' ? `${String(t.sobre?.nome ?? 'a faculdade')}, por dentro — em Estudos` : 'a velhice — em Eu, No mundo', ir: () => (t.tipo === 'faculdade' ? irPara('estudos') : irParte('mundo')) });
+    pede.push({ id: `trav44_${t.id}`, rotulo: abertos.map(m => m.titulo).join(' · '), nota: t.tipo === 'faculdade' ? `${String(t.sobre?.nome ?? 'a faculdade')}, por dentro — em Estudos` : 'a velhice — no Resumo', ir: () => (t.tipo === 'faculdade' ? irPara('estudos') : irParte('resumo')) });
   }
   const destinos: Destino31[] = [
     ...PARTES_EU.filter(p => (p.desde ?? 0) <= i && (p.id !== 'fama' || fama.relevante)).map(p => ({ id: p.id, rotulo: p.rotulo, oque: p.oque, icone: ICONE31[p.id], ir: () => irParte(p.id) })),

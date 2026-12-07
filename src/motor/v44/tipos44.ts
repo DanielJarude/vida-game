@@ -144,8 +144,30 @@ export interface Travessia44 {
   sobre?: Record<string, string | number>;
 }
 
+/* ------------------------------------------------------------------ o ofício comum (VIDA 48: Mesa + Escada + Grupo) */
+
+/** Um caso do ofício: chega no ano, com escolha (a Mesa). */
+export interface Caso48 { id: string; tipo: string; mes: number; titulo: string; feito?: { escolha: string; texto: string; simulado?: boolean } }
+
+export interface Oficio48 {
+  /** O emprego a que a mesa pertence (muda de emprego, muda a mesa). */
+  chave: string;
+  familia: string;
+  /** A ocupação no começo do ano (para perceber a promoção). */
+  ocupacaoId: string;
+  ano: number;
+  casos: Caso48[];
+  /** Os colegas com nome (o Grupo): a chefia, o parceiro, o que disputa a vaga, o novato. */
+  colegas: Membro44[];
+  /** Quem disputa o próximo degrau com você (a Escada): ele lembra. */
+  rival?: { nome: string; genero: 'masculino' | 'feminino'; desde: number; passou?: number };
+  vistos: Record<string, number>;
+  livro: { ano: number; resumo: string; linhas: { titulo: string; resultado: string }[] }[];
+}
+
 export interface VidaPessoal44 {
   cria: Record<string, Cria44>;
   laco?: Record<string, Laco44>;
   trav?: Record<string, Travessia44>;
+  ofi?: Oficio48;
 }

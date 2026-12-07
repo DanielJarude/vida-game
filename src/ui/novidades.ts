@@ -26,6 +26,20 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '47',
+    data: '2026-12-07',
+    titulo: 'A velhice',
+    novidades: [
+      'Em Eu, no Resumo, a velhice como uma travessia: começa no primeiro dia sem trabalhar (a aposentadoria) ou aos 65 anos, atravessa os anos e termina na aceitação.',
+      'A entrada: o despertador que toca por costume — dormir, começar o projeto que esperou anos, ligar para o antigo trabalho, um café longo com quem divide a vida. Ou os 65: a festa, o dia quieto, os exames adiados.',
+      'Um momento por ano, com efeito de verdade: o corpo que pede (a saúde e a forma), a tarde com o neto (as histórias, ensinar o que sabe), os anos a dois, o testamento, as memórias e as fotos, morar mais perto dos filhos, o grupo da família no celular (a partir de 2010), a viagem adiada, começar algo novo, a aposentadoria que não fecha a conta.',
+      'A roda: o parceiro do dominó, a vizinha de porta, o amigo de longa data, a do grupo de convivência. Com os anos, a roda fica menor — e vem a despedida, com a escolha de ir ou não.',
+      'A aceitação: fazer as pazes com o que passou, juntar a família uma última vez ou ficar em silêncio, olhando a janela. E o que se leva: quem você foi nessa fase, quem ficou, as memórias.'
+    ],
+    melhorias: ['Os momentos da velhice que esperam a sua escolha aparecem em "Pedem atenção", no início de Eu.'],
+    correcoes: []
+  },
+  {
     versao: '46',
     data: '2026-12-07',
     titulo: 'A faculdade, por dentro',

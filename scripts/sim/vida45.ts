@@ -41,7 +41,7 @@ function rodar(modo: Modo, ano: number) {
     try {
       const eu = v.eu.tNasc;
       for (let k = 0; k < 25; k++) {
-        if (v.eu.tNasc !== eu || v.fim) break;
+        if (v.eu.tNasc !== eu || v.morte) break;
         for (const { p } of comLaco44(v)) {
           const l = laco44De(v, p);
           if (!l) continue;

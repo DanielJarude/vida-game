@@ -90,6 +90,15 @@ for (const w of LARG) {
       await p.context().close();
     }
   }
+  if (SO.includes('velhice')) {
+    for (const save of ['velhice', 'velhice1985', 'aceitacao']) {
+      const p = await abrir(s(save), w);
+      await ir(p, /^Eu$/); if (save === 'velhice') await foto(p, '.inicio31', `${save}-inicio`, w);
+      await ir(p, /^Resumo/);
+      await foto(p, '.trav44', save, w);
+      await p.context().close();
+    }
+  }
 }
 await b.close();
 writeFileSync(`${OUT}/log.txt`, log.join('\n'));

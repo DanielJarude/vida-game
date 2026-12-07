@@ -9,6 +9,7 @@ import { MES42 } from '../../motor/v42/comum42';
 import { dinheiro as fmt } from '../../motor/texto';
 import { escolhasTrav44, introTrav44, leituraTrav44, palavraDaRelacao44 } from '../../motor/v44/travessia/travessia44';
 import { fac44De, PAPEL_FAC44 } from '../../motor/v44/travessia/faculdade44';
+import { PAPEL_VELHICE44, velhice44De } from '../../motor/v44/travessia/velhice44';
 import type { Travessia44 } from '../../motor/v44/tipos44';
 import { Livro42View, P42, type Agir } from '../v42/Comum42';
 import '../v42/vida42.css';
@@ -19,7 +20,7 @@ const dinheiro = (x: number) => fmt(x).replace(/ /g, ' ');
 function Etapas({ t, total, nomes }: { t: Travessia44; total?: number; nomes: [string, string, string] }) {
   const n = t.momentos[0]?.n ?? t.livro[t.livro.length - 1]?.n ?? 1;
   const agora = t.saida || t.momentos.some(m => m.ritual === 'saida') ? 2 : n <= 1 && t.momentos.some(m => m.ritual === 'entrada') ? 0 : 1;
-  const meio = total ? `${nomes[1]} · ${Math.min(n, total)}º de ${total} anos` : nomes[1];
+  const meio = total ? `${nomes[1]} · ${Math.min(n, total)}º de ${total} anos` : `${nomes[1]} · ${n}º ano`;
   return (
     <ol className="trav44__etapas" aria-label="Onde você está na travessia">
       {[nomes[0], meio, nomes[2]].map((x, k) => (
@@ -29,7 +30,7 @@ function Etapas({ t, total, nomes }: { t: Travessia44; total?: number; nomes: [s
   );
 }
 
-export function TravessiaView44({ vida, agir, t, nomes, titulo, papel }: { vida: Vida; agir: Agir; t: Travessia44; nomes: [string, string, string]; titulo: string; papel: (p: string, g: 'masculino' | 'feminino') => string }) {
+export function TravessiaView44({ vida, agir, t, nomes, titulo, papel, grupo = 'A turma' }: { vida: Vida; agir: Agir; t: Travessia44; nomes: [string, string, string]; titulo: string; papel: (p: string, g: 'masculino' | 'feminino') => string; grupo?: string }) {
   const total = Number(t.sobre?.anos ?? 0) || undefined;
   const leitura = leituraTrav44(t);
   return (
@@ -72,13 +73,13 @@ export function TravessiaView44({ vida, agir, t, nomes, titulo, papel }: { vida:
       {!t.leva && !t.momentos.length && <p className="nota44">Um ano sem nada de marcante — o que também é parte da travessia.</p>}
       {t.grupo.length > 0 && (
         <>
-          <h4 className="cria44__sub">A turma</h4>
+          <h4 className="cria44__sub">{grupo}</h4>
           <ul className="trav44__grupo">
             {t.grupo.map(g => (
-              <li key={g.id} className="trav44__membro">
+              <li key={g.id} className={`trav44__membro${g.saiu ? ' trav44__membro--foi' : ''}`}>
                 <b>{g.nome}</b>
                 <small>{papel(g.papel, g.genero)}</small>
-                <span className={`trav44__rel trav44__rel--${g.relacao >= 60 ? 'bom' : g.relacao < 30 ? 'ruim' : 'meio'}`}>{palavraDaRelacao44(g.relacao)}</span>
+                {g.saiu ? <span className="trav44__rel">se foi em {g.saiu}</span> : <span className={`trav44__rel trav44__rel--${g.relacao >= 60 ? 'bom' : g.relacao < 30 ? 'ruim' : 'meio'}`}>{palavraDaRelacao44(g.relacao, t.tipo)}</span>}
               </li>
             ))}
           </ul>
@@ -107,5 +108,13 @@ export function Faculdade44({ vida, agir }: { vida: Vida; agir: Agir }) {
   if (!t) return null;
   if (t.saida && t.saida.ano < Math.floor((vida.t + 6) / 12) - 1) return null;
   return <TravessiaView44 vida={vida} agir={agir} t={t} titulo={`${String(t.sobre?.nome ?? 'A faculdade')}, por dentro`} nomes={['A entrada', 'O meio', 'A saída']} papel={(p, g) => PAPEL_FAC44[p]?.(g) ?? p} />;
+}
+
+/** A velhice como travessia (em Eu, no Resumo): da aposentadoria (ou dos 65) à aceitação. */
+export function Velhice44({ vida, agir }: { vida: Vida; agir: Agir }) {
+  const t = velhice44De(vida);
+  if (!t) return null;
+  const inicio = Number(t.sobre?.aposentado) ? 'A aposentadoria' : 'Os 65';
+  return <TravessiaView44 vida={vida} agir={agir} t={t} titulo="A velhice" nomes={[inicio, 'Os anos', 'A aceitação']} grupo="A roda" papel={(p, g) => PAPEL_VELHICE44[p]?.(g) ?? p} />;
 }
 export default Faculdade44;

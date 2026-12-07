@@ -2,3 +2,4 @@
 import '../v44/criacao/criacaoOps44';
 import '../v44/laco/lacoOps44';
 import '../v44/travessia/travessiaOps44';
+import '../v44/oficio/oficioOps48';

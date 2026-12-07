@@ -42,6 +42,8 @@ import { lazy as lazy16, Suspense as Suspense16 } from 'react';
 const Guia26 = lazy16(() => import('../v26/guia/Guia26'));
 const PosCarreira26 = lazy16(() => import('../v26/guia/Guia26').then(m => ({ default: m.PosCarreira26 })));
 const Oficio16 = lazy16(() => import('../v16/oficios/Oficio16'));
+// VIDA 48: as profissões comuns por dentro (a mesa do ano, a escada e os colegas).
+const Oficio48 = lazy16(() => import('../v44/Oficio48'));
 import { Trajetoria31 } from '../v31/trajetoriaSobDemanda';
 import { doClube } from '../../motor/dados/clubes';
 import { nomeOcupacao } from '../../motor/sistemas/trabalho';
@@ -294,6 +296,7 @@ export function PaginaCaminhos({ vida, agir, irPara, abrirPessoa, divisao = 'ini
             {divisao === 'estudos' && parte === 'agora' && idade(vida) >= 6 && <Carteirinha161 vida={vida} formacao={situacaoAtual(vida).find(x => x.lado === 'formacao')} />}
             {/* VIDA 16: a pasta do ofício (direito, docência, tecnologia) — os casos, as turmas, o projeto do ano. */}
             {divisao === 'trabalho' && parte === 'agora' && <Suspense16 fallback={null}><Oficio16 vida={vida} agir={agir} /></Suspense16>}
+            {divisao === 'trabalho' && parte === 'agora' && <Suspense16 fallback={null}><Oficio48 vida={vida} agir={agir} /></Suspense16>}
             {divisao === 'trabalho' && parte === 'desenvolvimento' && <DesenvolvimentoReal vida={vida} lado="trabalho" />}
             {/* VIDA 26: as portas do depois da competição também moram onde se procura trabalho. */}
             {divisao === 'trabalho' && parte === 'oportunidades' && <Suspense16 fallback={null}><PosCarreira26 vida={vida} agir={agir} /></Suspense16>}

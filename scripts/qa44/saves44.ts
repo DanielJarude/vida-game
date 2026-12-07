@@ -8,7 +8,7 @@ import '../../src/motor/sistemas/extrasCarregar44';
 import { writeFileSync, mkdirSync } from 'fs';
 import { carregarMundo } from '../../src/motor/mundo/carregar';
 import { definirPaisCorrente } from '../../src/motor/mundo/moeda';
-import { adulto, comFilho, comParceiro, comParente } from '../../src/motor/__tests__/cenarios';
+import { adulto, comFilho, comNeto, comParceiro, comParente } from '../../src/motor/__tests__/cenarios';
 import { viver } from '../../src/motor/__tests__/ajuda';
 import { disponibilidade, executar, type Acao } from '../../src/motor/acoes';
 import { podeTentar } from '../../src/motor/plausibilidade';
@@ -18,7 +18,8 @@ import { cria44De, escolhasDoMarco44 } from '../../src/motor/v44/criacao/criacao
 import { comLaco44, gestosDaData44, laco44De, respostasDaVontade44, VONTADES44 } from '../../src/motor/v44/laco/laco44';
 import { anoTemporada42 } from '../../src/motor/v42/comum42';
 import { fac44De } from '../../src/motor/v44/travessia/faculdade44';
-import { escolhasTrav44 } from '../../src/motor/v44/travessia/travessia44';
+import { escolhasTrav44, montarAno44 } from '../../src/motor/v44/travessia/travessia44';
+import { velhice44De } from '../../src/motor/v44/travessia/velhice44';
 import type { Vida } from '../../src/motor/tipos';
 
 const pasta = process.argv[2]; mkdirSync(pasta, { recursive: true });
@@ -92,6 +93,27 @@ function faculdade(ano: number, s: number, anos: number, meses: number, rede: 'p
   return v;
 }
 
+/** VIDA 47: uma pessoa que se aposenta em `ano - anos`, com cônjuge, filha e neta; vive `anos` decidindo os momentos. */
+function velhice(ano: number, s: number, idadeEu: number, anos: number): Vida {
+  let v = transacao(noAno(adulto(Math.min(40, idadeEu - anos), { semente: s, municipioId: 'campinas-sp' }), ano - anos), x => {
+    x.eu.tNasc -= Math.max(0, idadeEu - anos - 40) * 12;
+    delete x.vp44;
+    x.financas.conta += 90000;
+    x.trabalho.aposentadoria = { t: x.t, beneficio: 3200 };
+    comParceiro(x, { idade: idadeEu - anos - 2, estagio: 'casamento', anos: 38 - anos });
+    const f = comFilho(x, 36 - anos, { genero: 'feminino' }).p;
+    comNeto(x, f, Math.max(0, 8 - anos));
+  }).vida;
+  const r = criarRng(`qa47_${s}`);
+  for (let k = 0; k < anos; k++) {
+    const t = velhice44De(v);
+    if (t) for (const m of [...t.momentos]) v = tenta(v, P({ o: 'trav44', acao: 'momento', trav: t.id, id: m.id, escolha: r.pick(escolhasTrav44(v, t, m)).id }));
+    v = viver(v, 1); v.momento = null;
+  }
+  velhice44De(v);
+  return v;
+}
+
 async function main() {
   await carregarMundo();
   definirPaisCorrente('BR');
@@ -103,6 +125,9 @@ async function main() {
   gravar('faculdade', faculdade(2014, 4661, 2, 48, 'publica'));
   gravar('faculdade1978', faculdade(1978, 4662, 0, 48, 'publica'));
   gravar('formatura', faculdade(2010, 4663, 4, 48, 'privada'));
+  gravar('velhice', velhice(2016, 4761, 66, 3));
+  gravar('velhice1985', velhice(1985, 4762, 61, 0));
+  { const v = velhice(2018, 4763, 86, 0); const t = velhice44De(v)!; t.ano0 -= 7; t.livro.push({ ano: t.ano0 + 2, n: 3, linhas: [{ titulo: 'O testamento', resultado: 'Fazer o testamento agora. Tudo escrito, sem briga depois.' }] }); montarAno44(v, t, 8, ['saida']); gravar('aceitacao', v); }
   console.log('ok');
 }
 main().catch(e => { console.error(e); process.exit(1); });

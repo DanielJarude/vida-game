@@ -16,6 +16,8 @@ import { FormasDeReconhecimento } from '../v21/carreiras/FormasDeReconhecimento'
 import { sobDemanda } from '../util/sobDemanda';
 /** REWORK 12.4: os gostos (música e arte) e o que se faz com eles (pacote sob demanda). */
 const GostosECultura = sobDemanda(() => import('./Personalizar').then(m => m.GostosECultura));
+// VIDA 47: a velhice como travessia (da aposentadoria — ou dos 65 — à aceitação).
+const Velhice44 = sobDemanda(() => import('../v44/Travessia44').then(m => m.Velhice44));
 import { TratamentoEmCurso } from './Alcance';
 import { leituraDaFama13 } from '../../motor/sistemas/reconhecimento13';
 // VIDA 30: o painel da Fama vem sob demanda (só quem tem nome o vê; o pacote do Jogo está no limite).
@@ -125,6 +127,7 @@ export function Voce({ vida, agir, irPara, abrirPessoa, parte: parteDeFora, irPa
       <div role="tabpanel" id="voce-painel" aria-labelledby={`voce-aba-${parte}`} className={`voce__partes voce__partes--${parte}`}>
       <div className={fora('resumo')}>
       <FichaDeAtributos vida={vida} agir={agir} irPara={irPara} abrirPessoa={abrirPessoa} />
+      {parte === 'resumo' && i >= 55 && <Velhice44 vida={vida} agir={agir} />}
       {parte === 'resumo' && i >= 6 && <Crenca14 vida={vida} agir={agir} />}
       {leituras.length > 0 && (
         <div id="voce-agora" className={`estados estados--${leituras.length}`}>

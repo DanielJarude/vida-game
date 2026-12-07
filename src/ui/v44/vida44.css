@@ -68,3 +68,6 @@
 .trav44__leva p { margin: 0; font-size: 15px; }
 .trav44__leva ul { margin: 0; padding-left: 18px; font-size: var(--type-caption); color: var(--tinta-2); }
 .trav44 .jogos42__escolhas .botao { text-align: left; justify-content: flex-start; align-items: flex-start; }
+.trav44__membro--foi { opacity: 0.6; border-style: dashed; }
+.ofi48 { display: grid; gap: 10px; margin-top: 12px; }
+.ofi48 .jogos42__escolhas .botao { text-align: left; justify-content: flex-start; align-items: flex-start; }

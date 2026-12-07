@@ -10,6 +10,7 @@ import { registrarGanchoAntesDoAno43, registrarGanchoDoAno39 } from '../../siste
 import { anoQueFecha42 } from '../../v42/comum42';
 import { decidirTrav44, escolhasTrav44, fecharAnoTrav44 } from './travessia44';
 import { fac44De } from './faculdade44';
+import { velhice44De } from './velhice44';
 
 export type OpTravessia44 = { o: 'trav44'; acao: 'momento'; trav: string; id: string; escolha: string };
 
@@ -30,4 +31,4 @@ export const fazerTrav44 = (v: Vida, op: OpTravessia44): string => decidirTrav44
 
 registrarExtra38(['trav44'], disponibilidadeTrav44 as never, fazerTrav44 as never);
 registrarGanchoAntesDoAno43(v => { if (v.vp44?.trav) fecharAnoTrav44(v, anoQueFecha42(v)); });
-registrarGanchoDoAno39(v => { fac44De(v); });
+registrarGanchoDoAno39(v => { fac44De(v); velhice44De(v); });
