@@ -113,3 +113,15 @@
 .e13-produto__meta { font-size: var(--type-meta); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .e13-escolhido { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-sm); border: 1px solid var(--accent-line); border-left: 4px solid var(--accent); min-width: 0; }
 .e13-escolhido .nota, .e13-escolhido .grupo-acoes { margin: 0; }
+
+/* VIDA 49 · a empresa em abas; o que cada diretor entregou */
+.pat-empresa__aba { display: flex; flex-direction: column; gap: var(--space-3, 12px); padding-top: var(--space-2, 8px); }
+.e129-diretoria li { align-items: flex-start; padding: var(--space-2) 0; border-bottom: 1px solid var(--fio); }
+.e129-diretoria li:last-child { border-bottom: 0; }
+.e129-diretoria li > .acao { align-self: flex-start; width: auto; }
+.e129-diretoria li > .acao .botao { width: auto; }
+.e129-entrega { display: block; margin-top: 4px; font-size: var(--type-caption); padding: 4px 8px; border-radius: 8px; border-left: 3px solid var(--fio); }
+.e129-entrega--paga { border-left-color: var(--bom); }
+.e129-entrega--parcial { border-left-color: var(--aviso, var(--fio)); }
+.e129-entrega--perde { border-left-color: var(--ruim); }
+.e129-contratar select { max-width: 22rem; }

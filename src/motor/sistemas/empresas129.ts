@@ -144,6 +144,32 @@ function efeitoDaDiretoria(v: Vida, e: Empresa, grande: boolean): Ef {
   return ef;
 }
 
+/**
+ * VIDA 49 · O QUE CADA UM ENTREGOU: a conta de cada diretor (e do CEO contratado) sobre o último ano da empresa — a receita
+ * a mais (a parte que vira lucro), o custo variável e o fixo que caíram, os juros que diminuíram — e o que ele mexe que
+ * não é dinheiro na hora (o risco dos projetos, o ritmo, a capacidade). Uma estimativa, dita como tal; só depois de um ano.
+ */
+export function entregaDoExecutivo49(v: Vida, e: Empresa, cargo: CargoExecutivo | 'ceo'): { valor: number; custo: number; outros: string[]; cedo: boolean } | undefined {
+  const d = cargo === 'ceo' ? (e.gestao.quem === 'contratada' && e.gestao.perfil ? { perfil: e.gestao.perfil, competencia: e.gestao.competencia ?? 50, t: e.gestao.tInicio, salario: e.gestao.salario ?? 0 } : undefined) : executivo(e, cargo);
+  if (!d) return undefined;
+  const cedo = v.t - d.t < 12;
+  const x = PERFIL_NO_CARGO[cargo][d.perfil];
+  const esc = clamp((d.competencia - 40) / 35, -0.7, 1.4);
+  const ef = x ? juntar({ ...NEUTRO }, x, esc) : juntar({ ...NEUTRO }, { fixo: 1.015, risco: 1.03 });
+  const a = e.anos?.[e.anos.length - 1];
+  const receita = a?.receita ?? e.ultimo?.receita ?? 0, custos = a?.custos ?? e.ultimo?.custos ?? 0, juros = a?.juros ?? 0;
+  // A partilha do custo (o variável e o fixo) — uma régua: o painel diz "cerca de".
+  const variavel = custos * 0.55, fixo = custos * 0.35;
+  const valor = receita * (ef.demanda - 1) * 0.25 + variavel * (1 - ef.variavel) + fixo * (1 - ef.fixo) + juros * (1 - ef.juros);
+  const outros: string[] = [];
+  if (ef.risco < 0.97) outros.push('menos risco nos projetos'); else if (ef.risco > 1.03) outros.push('mais risco nos projetos');
+  if (ef.velocidade > 1.03) outros.push('projetos mais rápidos'); else if (ef.velocidade < 0.97) outros.push('projetos mais lentos');
+  if (ef.teto > 1.02) outros.push('mais capacidade');
+  if (ef.aceitacao > 1) outros.push('lançamentos mais bem recebidos');
+  if (!x) outros.push('fora do perfil do cargo');
+  return { valor: Math.round(valor / 1000) * 1000, custo: d.salario * 12, outros, cedo };
+}
+
 /** O efeito de tudo (as alavancas e a diretoria). */
 export function efeitosDaEmpresa(v: Vida, e: Empresa): Ef {
   let ef = { ...NEUTRO };
@@ -1411,7 +1437,7 @@ export interface PainelDaEmpresa {
   causas: AnoDetalhadoDaEmpresa['causas'];
   serie: { ano: number; receita: number; lucro: number; valor: number }[];
   projetos: { p: ProjetoDaEmpresa; progresso: number; descricao?: string }[];
-  diretoria: { cargo: CargoExecutivo | 'ceo'; nome: string; perfil?: PerfilExecutivo; leitura: string; salario: number }[];
+  diretoria: { cargo: CargoExecutivo | 'ceo'; nome: string; perfil?: PerfilExecutivo; leitura: string; salario: number; /** VIDA 49 */ entrega?: ReturnType<typeof entregaDoExecutivo49> }[];
   delegado: boolean;
 }
 
@@ -1450,8 +1476,8 @@ export function painelDaEmpresa(v: Vida, e: Empresa): PainelDaEmpresa {
   if (e.gestao.quem === 'contratada' && v.t - e.gestao.tInicio >= 12 && (e.gestao.competencia ?? 50) < 40) alertas.push(`A gestão de ${e.gestao.nome} tem sido fraca.`);
   for (const d of executivos(e)) if (v.t - d.t >= 12 && d.competencia < 40) alertas.push(`${NOME_CARGO[d.cargo]}: ${d.nome} não tem entregado.`);
   if (e.reputacao < 30) alertas.push('A reputação está baixa: afasta clientes e encarece o crédito.');
-  const diretoria: PainelDaEmpresa['diretoria'] = [{ cargo: 'ceo', nome: e.gestao.quem === 'propria' ? 'Você' : e.gestao.nome ?? '—', perfil: e.gestao.perfil, leitura: e.gestao.quem === 'propria' ? 'você mesm' + (fem(v) ? 'a' : 'o') : leituraDeExecutivo(v, e.gestao.tInicio, e.gestao.competencia ?? 50), salario: e.gestao.quem === 'contratada' ? e.gestao.salario ?? 0 : 0 },
-    ...executivos(e).map(d => ({ cargo: d.cargo, nome: d.nome, perfil: d.perfil, leitura: leituraDeExecutivo(v, d.t, d.competencia), salario: d.salario }))];
+  const diretoria: PainelDaEmpresa['diretoria'] = [{ cargo: 'ceo', nome: e.gestao.quem === 'propria' ? 'Você' : e.gestao.nome ?? '—', perfil: e.gestao.perfil, leitura: e.gestao.quem === 'propria' ? 'você mesm' + (fem(v) ? 'a' : 'o') : leituraDeExecutivo(v, e.gestao.tInicio, e.gestao.competencia ?? 50), salario: e.gestao.quem === 'contratada' ? e.gestao.salario ?? 0 : 0, entrega: entregaDoExecutivo49(v, e, 'ceo') },
+    ...executivos(e).map(d => ({ cargo: d.cargo, nome: d.nome, perfil: d.perfil, leitura: leituraDeExecutivo(v, d.t, d.competencia), salario: d.salario, entrega: entregaDoExecutivo49(v, e, d.cargo) }))];
   const projetos = [...(e.corp?.projetos ?? []), ...(e.projetos ?? [])].filter(p => p.estado !== 'descontinuado' || v.t - (p.marcos?.[p.marcos.length - 1]?.t ?? 0) < 24)
     .map(p => ({ p, progresso: p.estado === 'desenvolvimento' ? clamp(p.feitos / Math.max(1, p.meses), 0, 1) : 1, descricao: s ? itemDoProjeto13(s, p)?.descricao : (produtoPequeno13(e.tipo, p.produto)?.descricao ?? PROJETOS_PEQUENOS.find(x => x.id === p.item)?.descricao) }));
   return { porte: porteDe(e), grande: !!s, setor: s, kpis, alertas, causas: a?.causas ?? [], serie: (e.anos ?? []).map(x => ({ ano: anoDe(x.t), receita: x.receita, lucro: x.lucro, valor: x.valor })), projetos, diretoria, delegado: !!e.estrategia?.delegar };

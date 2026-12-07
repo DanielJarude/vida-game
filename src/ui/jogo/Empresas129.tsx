@@ -20,7 +20,7 @@ import { IndicadoresEmpresa14 } from '../v14/empresas/IndicadoresEmpresa14';
 import { HistoriaDaEmpresa40 } from '../v40/HistoriaDaEmpresa40';
 import { NOME_POSICAO_13, POSICOES_13, produtosDoSetor13 } from '../../motor/sistemas/empresas13';
 import { indicadores, NOME_ESCALA } from '../../motor/sistemas/fortuna129';
-import { DESCRICAO_PERFIL, NOME_CARGO, NOME_PERFIL, setorGrande } from '../../motor/dados/empresas129';
+import { DESCRICAO_PERFIL, NOME_CARGO, PERFIL_NO_CARGO, NOME_PERFIL, setorGrande } from '../../motor/dados/empresas129';
 import { BotaoAcao, navegarAbas } from '../comum';
 import { dinheiroCurto } from '../leituraMaterial';
 import { Evolucao } from './material/Desenhos';
@@ -35,7 +35,11 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 type FazerAcao = (o: Extract<Acao, { tipo: 'empresa129' }>['oque'], alvo?: string) => Acao;
 
-export function PainelDaEmpresa129({ vida, agir, e }: { vida: Vida; agir: Agir; e: Empresa }) {
+/** VIDA 49: a parte do painel que a aba da empresa mostra (sem `parte`, tudo, como antes). */
+export type PartePainel49 = 'resumo' | 'decidir' | 'diretoria' | 'historia';
+
+export function PainelDaEmpresa129({ vida, agir, e, parte }: { vida: Vida; agir: Agir; e: Empresa; parte?: PartePainel49 }) {
+  const ver = (x: PartePainel49) => !parte || parte === x;
   const p = painelDaEmpresa(vida, e);
   const manda = e.papel !== 'investidor' && e.estado !== 'encerrada';
   const a: FazerAcao = (oque, alvo) => ({ tipo: 'empresa129', empresaId: e.id, oque, ...(alvo !== undefined ? { alvo } : {}) });
@@ -44,7 +48,7 @@ export function PainelDaEmpresa129({ vida, agir, e }: { vida: Vida; agir: Agir; 
   const encerrados = p.projetos.filter(x => x.p.estado !== 'ativo' && x.p.estado !== 'desenvolvimento');
   return (
     <div className="e129">
-      <section className="e13-bloco" aria-labelledby={`e13-numeros-${e.id}`}>
+      {ver('resumo') && <section className="e13-bloco" aria-labelledby={`e13-numeros-${e.id}`}>
         <h4 className="e13-titulo" id={`e13-numeros-${e.id}`}>Como a empresa está</h4>
         {/* VIDA 14: os números em grupos (o que é seu, o ano, o balanço, a operação). A pequena já os mostra no cartão. */}
         {p.grande && <IndicadoresEmpresa14 vida={vida} e={e} />}
@@ -60,7 +64,10 @@ export function PainelDaEmpresa129({ vida, agir, e }: { vida: Vida; agir: Agir; 
             <ul>{p.causas.map((c, k) => <li key={k} className={`e129-causa e129-causa--${c.tom}`}><span className="e129-selo">{c.acaso ? 'acaso' : 'escolha'}</span> {c.texto}</li>)}</ul>
           </div>
         )}
-        {p.serie.length >= 2 && (
+        {!p.grande && !p.alertas.length && !p.causas.length && <p className="nota">Nada pedindo atenção. O porquê de cada ano aparece aqui quando ele fechar.</p>}
+      </section>}
+      {ver('historia') && p.serie.length >= 2 && (
+      <section className="e13-bloco" aria-label="Ano a ano">
           <div className="e129-evolucao">
             <p className="rotulo-pequeno">Resultado, ano a ano (desde {p.serie[0].ano})</p>
             <Evolucao valores={p.serie.map(x => x.lucro)} rotulo={`Resultado de ${p.serie[0].ano} a ${p.serie[p.serie.length - 1].ano}: de ${sinal(p.serie[0].lucro)} para ${sinal(p.serie[p.serie.length - 1].lucro)}.`} />
@@ -71,12 +78,12 @@ export function PainelDaEmpresa129({ vida, agir, e }: { vida: Vida; agir: Agir; 
               </div>
             </details>
           </div>
-        )}
       </section>
+      )}
 
-      {manda && recentes.length > 0 && <DecisoesRecentes vida={vida} decisoes={recentes} />}
+      {ver('decidir') && manda && recentes.length > 0 && <DecisoesRecentes vida={vida} decisoes={recentes} />}
 
-      {(vivos.length > 0 || encerrados.length > 0) && (
+      {ver('decidir') && (vivos.length > 0 || encerrados.length > 0) && (
         <section className="e13-bloco" aria-labelledby={`e13-linhas-${e.id}`}>
           <h4 className="e13-titulo" id={`e13-linhas-${e.id}`}>{p.grande ? 'Produtos e linhas' : 'Produtos e serviços novos'}</h4>
           <p className="nota e13-descricao">{p.grande ? 'O que a empresa vende e o que está sendo desenvolvido. Em cada linha à venda dá para expandir, lançar versão nova, investir em qualidade, reposicionar, mudar o preço ou descontinuar.' : 'O que a casa lançou além do de sempre.'}</p>
@@ -90,10 +97,10 @@ export function PainelDaEmpresa129({ vida, agir, e }: { vida: Vida; agir: Agir; 
           )}
         </section>
       )}
-      {manda && <Decidir vida={vida} agir={agir} e={e} grande={p.grande} delegado={p.delegado} a={a} />}
-      <Diretoria vida={vida} agir={agir} e={e} manda={manda} diretoria={p.diretoria} a={a} />
+      {ver('decidir') && manda && <Decidir vida={vida} agir={agir} e={e} grande={p.grande} delegado={p.delegado} a={a} />}
+      {ver('diretoria') && <Diretoria vida={vida} agir={agir} e={e} manda={manda} diretoria={p.diretoria} a={a} />}
       {/* VIDA 40: a linha do tempo (abertura ou compra, aportes, sócios, marcos, crises, venda) e o sucessor. */}
-      <HistoriaDaEmpresa40 vida={vida} agir={agir} e={e} />
+      {ver('historia') && <HistoriaDaEmpresa40 vida={vida} agir={agir} e={e} />}
     </div>
   );
 }
@@ -387,7 +394,9 @@ function Diretoria({ vida, agir, e, manda, diretoria, a }: { vida: Vida; agir: A
       <ul className="e129-diretoria">
         {diretoria.map(d => (
           <li key={d.cargo}>
-            <span><strong>{NOME_CARGO[d.cargo]}:</strong> {d.nome}{d.perfil ? ` — perfil ${NOME_PERFIL[d.perfil]}` : ''} <span className="nota">· até aqui, {d.leitura}{d.salario ? ` · ${dinheiroCurto(d.salario)}/mês` : ''}</span></span>
+            <span><strong>{NOME_CARGO[d.cargo]}:</strong> {d.nome}{d.perfil ? ` — perfil ${NOME_PERFIL[d.perfil]}` : ''} <span className="nota">· até aqui, {d.leitura}{d.salario ? ` · ${dinheiroCurto(d.salario)}/mês` : ''}</span>
+              {d.entrega && <span className={`e129-entrega e129-entrega--${d.entrega.cedo ? 'cedo' : d.entrega.valor >= d.entrega.custo ? 'paga' : d.entrega.valor > 0 ? 'parcial' : 'perde'}`}>{d.entrega.cedo ? 'O que entrega aparece depois de um ano no cargo.' : `No último ano: ${d.entrega.valor >= 0 ? 'cerca de +' : 'cerca de −'}${dinheiroCurto(Math.abs(d.entrega.valor))} no resultado, contra ${dinheiroCurto(d.entrega.custo)} de salário${d.entrega.valor >= d.entrega.custo ? ' — se paga' : d.entrega.valor > 0 ? ' — ainda não se paga' : ' — custa mais do que traz'}.`}{d.entrega.outros.length ? ` ${cap(d.entrega.outros.join(', '))}.` : ''}</span>}
+            </span>
             {manda && d.cargo !== 'ceo' && <BotaoAcao vida={vida} acao={a('demitir', d.cargo)} agir={agir} variante="discreto">{`Dispensar (${dinheiroCurto(d.salario * 6)} de rescisão)`}</BotaoAcao>}
           </li>
         ))}
@@ -399,7 +408,7 @@ function Diretoria({ vida, agir, e, manda, diretoria, a }: { vida: Vida; agir: A
               {PERFIS.map(x => <option key={x} value={x}>{cap(NOME_PERFIL[x])}</option>)}
             </select>
           </label>
-          <p className="nota">{cap(DESCRICAO_PERFIL[perfil])}. Encaixa melhor: {perfil === 'financas' ? 'na diretoria financeira' : perfil === 'eficiencia' ? 'em operações' : perfil === 'inovador' ? 'em tecnologia' : perfil === 'expansao' ? 'em operações ou na presidência' : 'na presidência'}. Fora do lugar, custa e não entrega.</p>
+          <p className="nota">{cap(DESCRICAO_PERFIL[perfil])}. Rende em: {(['ceo', ...cargos] as (CargoExecutivo | 'ceo')[]).filter(c => PERFIL_NO_CARGO[c][perfil]).map(c => c === 'ceo' ? (ehGrande(e) ? 'presidência' : 'gestão') : NOME_CARGO[c].toLowerCase()).join(', ')}. Fora do lugar, custa e não entrega. Bem escolhido e competente, se paga — o quanto cada um entrega aparece aqui depois de um ano.</p>
           <div className="grupo-acoes grupo-acoes--linha">
             <BotaoAcao vida={vida} acao={a('ceo', perfil)} agir={agir} variante="discreto">{e.gestao.quem === 'propria' ? (ehGrande(e) ? 'Contratar um CEO' : 'Contratar uma gestão') : (ehGrande(e) ? 'Trocar o CEO' : 'Trocar a gestão')}</BotaoAcao>
             {cargos.map((c: CargoExecutivo) => <BotaoAcao key={c} vida={vida} acao={a('executivo', `${c}:${perfil}`)} agir={agir} variante="discreto">{`${diretoria.some(d => d.cargo === c) ? 'Trocar' : 'Contratar'}: ${NOME_CARGO[c].toLowerCase()}`}</BotaoAcao>)}

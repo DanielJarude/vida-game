@@ -80,14 +80,17 @@ describe('o painel do ramo', () => {
     v = transacao(v, x => { x.anoAtual.acoes = []; }).vida;
     v = fazer(v, { tipo: 'empresa_abrir', empresa: 'zoologico', comSocio: false });
     render(<Patrimonio vida={v} agir={() => true} abrir={() => {}} parte="empresas" />);
+    expect(screen.getByRole('table', { name: /Visão geral: 2 empresas/ })).toBeTruthy();
+    // VIDA 49: cada empresa em abas — o retrato do ramo em "Por dentro"; as escolhas em "Decidir".
+    for (const t of screen.getAllByRole('tab', { name: 'Por dentro' })) fireEvent.click(t);
     expect(screen.getAllByText('Nota do público').length).toBe(1);
     expect(screen.getAllByText('Bem-estar').length).toBe(1);
-    expect(screen.getByRole('table', { name: /Visão geral: 2 empresas/ })).toBeTruthy();
-    const conceito = screen.getByRole('radiogroup', { name: 'Conceito' });
-    expect(within(conceito).getAllByRole('radio').filter(r => r.getAttribute('aria-checked') === 'true')).toHaveLength(1);
     const zoo = v.financas.empresas!.find(e => e.tipo === 'zoologico')!;
     // (o nome pode aparecer em mais de um lugar do painel — o animal e a sua história)
     expect(screen.getAllByText(new RegExp(`^${zoo.setor!.zoo!.animais[0].nome}`)).length).toBeGreaterThan(0);
+    for (const t of screen.getAllByRole('tab', { name: /^Decidir/ })) fireEvent.click(t);
+    const conceito = screen.getByRole('radiogroup', { name: 'Conceito' });
+    expect(within(conceito).getAllByRole('radio').filter(r => r.getAttribute('aria-checked') === 'true')).toHaveLength(1);
   });
 });
 

@@ -6,6 +6,7 @@
  * Nada aqui calcula regra: as leituras, os custos e os bloqueios vêm do motor (`sistemas/setores`).
  */
 
+import type { ReactNode } from 'react';
 import { useState } from 'react';
 import type { Acao } from '../../motor/acoes';
 import type { Empresa, Vida } from '../../motor/tipos';
@@ -51,7 +52,7 @@ function Opcoes({ vida, agir, e, grupo, lista }: { vida: Vida; agir: (a: Acao) =
 }
 
 /** O painel do ramo dentro do cartão da empresa. */
-export function PainelDoRamo({ vida, agir, e }: { vida: Vida; agir: (a: Acao) => boolean; e: Empresa }) {
+export function PainelDoRamo({ vida, agir, e, parte }: { vida: Vida; agir: (a: Acao) => boolean; e: Empresa; /** VIDA 49: só o retrato (a aba "Por dentro") ou só as decisões (a aba "Decidir"), sem recolher. */ parte?: 'retrato' | 'decidir' }) {
   garantirSetor(vida, e);
   const ind = indicadoresDoSetor(vida, e);
   const alertas = alertasDaEmpresa(vida, e);
@@ -62,6 +63,7 @@ export function PainelDoRamo({ vida, agir, e }: { vida: Vida; agir: (a: Acao) =>
   const s = e.setor!;
   return (
     <div className={`ramo ramo--${e.tipo}`}>
+      {parte !== 'decidir' && <>
       <dl className="ramo-indicadores">
         {ind.map(x => <div key={x.rotulo} className={x.tom ? `ramo-indicador ramo-indicador--${x.tom}` : 'ramo-indicador'}><dt>{x.rotulo}</dt><dd>{x.valor}</dd></div>)}
       </dl>
@@ -74,9 +76,9 @@ export function PainelDoRamo({ vida, agir, e }: { vida: Vida; agir: (a: Acao) =>
       ) : null}
       {s.museu && <ObrasDoMuseu vida={vida} agir={agir} e={e} />}
       {s.zoo && <AcervoDoZoo vida={vida} agir={agir} e={e} />}
-      {manda && e.estado !== 'encerrada' && (
-        <details className="objeto__fazer ramo-decidir">
-          <summary className="objeto__fazer-titulo">Decidir o {tipoDeEmpresa(e.tipo).rotulo.toLowerCase()} por dentro</summary>
+      </>}
+      {parte !== 'retrato' && manda && e.estado !== 'encerrada' && (
+        <Recolher49 aberto={parte === 'decidir'} titulo={`O ${tipoDeEmpresa(e.tipo).rotulo.toLowerCase()} por dentro`}>
           {e.gestao.quem === 'contratada' && (
             <div className="ramo-delegar">
               <p className="nota">{gestor ? `${e.gestao.nome ?? 'O gestor'} decide o dia a dia com o caixa da empresa (o bom acerta; o fraco descuida). As escolhas abaixo continuam abertas a você.` : 'Você decide o dia a dia: o gestor só executa.'}</p>
@@ -99,7 +101,7 @@ export function PainelDoRamo({ vida, agir, e }: { vida: Vida; agir: (a: Acao) =>
               );
             })}
           </div>
-        </details>
+        </Recolher49>
       )}
     </div>
   );
@@ -197,4 +199,10 @@ export function VisaoGeralDasEmpresas({ vida }: { vida: Vida }) {
       </table>
     </div>
   );
+}
+
+/** VIDA 49: recolhido (o jeito antigo) ou aberto com título (dentro da aba "Decidir" da empresa). */
+function Recolher49({ aberto, titulo, children }: { aberto: boolean; titulo: string; children: ReactNode }) {
+  return aberto ? <section className="ramo-decidir ramo-decidir--aberto" aria-label={titulo}><h4 className="e13-titulo">{titulo}</h4>{children}</section>
+    : <details className="objeto__fazer ramo-decidir"><summary className="objeto__fazer-titulo">Decidir {titulo.replace(/^O /, 'o ')}</summary>{children}</details>;
 }

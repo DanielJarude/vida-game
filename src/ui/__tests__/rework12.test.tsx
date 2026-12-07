@@ -88,7 +88,9 @@ describe('Vida · Patrimônio em partes', () => {
     expect(screen.getByRole('button', { name: /Para um comerciante/ })).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: /^Empresas/ }));
     expect(screen.getByText(/Caixa da empresa/)).toBeTruthy();
-    expect(screen.getByText(/Decidir sobre/)).toBeTruthy();
+    // VIDA 49: a empresa em abas — as decisões na aba "Decidir".
+    fireEvent.click(screen.getAllByRole('tab', { name: /^Decidir/ })[0]);
+    expect(screen.getByRole('region', { name: 'A empresa' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Vender ou fechar…' }));
     expect(screen.getByRole('group', { name: 'Sair da empresa' })).toBeTruthy();
   });

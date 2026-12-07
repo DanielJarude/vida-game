@@ -13,6 +13,7 @@
  * tela. Nada aqui calcula regra: os números e os bloqueios são os do motor.
  */
 
+import { NavTime34, type ItemNav34 } from '../v34/esporte/NavTime34';
 import { useState, type ReactNode } from 'react';
 import type { Acao } from '../../motor/acoes';
 import type { Colecionavel, Empresa, TipoEmpresa, Veiculo, Vida } from '../../motor/tipos';
@@ -524,62 +525,99 @@ function AbrirOuComprar({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean
 
 const ESTADO_EMPRESA: Record<Empresa['estado'], string> = { abrindo: 'em obra', operando: 'funcionando', em_crise: 'no vermelho', interditada: 'interditada', encerrada: 'encerrada' };
 
+type AbaEmp49 = 'resumo' | 'ano' | 'dentro' | 'decidir' | 'gente' | 'historia';
+
+/**
+ * Uma empresa. VIDA 49: tudo num cartão só, com abas (a mesma barra dos times): o resumo, o ano (os marcos), o negócio por
+ * dentro, as decisões, a gestão e a diretoria, os números e a história — antes eram quatro blocos recolhidos, um painel que
+ * abria e fechava, e decisões espalhadas entre eles.
+ */
 function CartaoEmpresa({ vida, agir, e }: { vida: Vida; agir: (a: Acao) => boolean; e: Empresa }) {
   const t = tipoDeEmpresa(e.tipo);
   // VIDA 12.9: as empresas grandes (`e.corp`) mostram o painel de gestão no lugar dos números de balcão.
   const g = setorGrande(e.tipo);
   const u = e.ultimo;
   const [saida, setSaida] = useState(false);
-  const [painel, setPainel] = useState(false);
+  const [aba, setAba] = useState<AbaEmp49>('resumo');
+  const fem = vida.eu.genero === 'feminino';
   const decidir = (d: DecisaoEmpresa, rotulo: string, variante: 'secundario' | 'discreto' = 'discreto') => <BotaoAcao key={d} vida={vida} acao={{ tipo: 'empresa', empresaId: e.id, decisao: d }} agir={agir} variante={variante} ocultarBloqueado>{rotulo}</BotaoAcao>;
   const custo = (d: DecisaoEmpresa) => dinheiroCurto(custoDaDecisao(vida, e, d));
+  const manda = e.papel !== 'investidor' && e.estado !== 'encerrada';
+  const temAno = e.papel !== 'investidor' && (e.estado === 'operando' || e.estado === 'em_crise' || e.estado === 'interditada');
+  const temDentro = !!e.setor && !g;
+  const itens: ItemNav34<AbaEmp49>[] = [
+    { id: 'resumo', rotulo: 'Resumo', grupo: 'Visão geral' },
+    ...(temAno ? [{ id: 'ano' as const, rotulo: 'O ano', grupo: 'Visão geral' }] : []),
+    ...(temDentro ? [{ id: 'dentro' as const, rotulo: 'Por dentro', grupo: 'Visão geral' }] : []),
+    ...(manda ? [{ id: 'decidir' as const, rotulo: 'Decidir', grupo: 'Gestão' }] : []),
+    { id: 'gente', rotulo: g ? 'Presidência e diretoria' : 'Gestão e diretoria', grupo: 'Gestão' },
+    { id: 'historia', rotulo: 'Números e história', grupo: 'Gestão' }
+  ];
   return (
     <article className={`pat-empresa pat-empresa--${e.estado}`}>
       <header className="pat-empresa__cabeca">
         <div>
           <h3>{e.nome}</h3>
-          <p className="nota">{g?.rotulo ?? t.rotulo} em {municipio(e.municipioId).nome} · {e.papel === 'dono' ? 'sua' : e.papel === 'socio' ? `${Math.round(e.parte * 100)}% seus, com ${e.socio}` : `${Math.round(e.parte * 100)}% seus (investidor${vida.eu.genero === 'feminino' ? 'a' : ''})`} · {e.unidades > 1 ? `${e.unidades} unidades · ` : ''}{ESTADO_EMPRESA[e.estado]}</p>
+          <p className="nota">{g?.rotulo ?? t.rotulo} em {municipio(e.municipioId).nome} · {e.papel === 'dono' ? 'sua' : e.papel === 'socio' ? `${Math.round(e.parte * 100)}% seus, com ${e.socio}` : `${Math.round(e.parte * 100)}% seus (investidor${fem ? 'a' : ''})`} · {e.unidades > 1 ? `${e.unidades} unidades · ` : ''}{ESTADO_EMPRESA[e.estado]}</p>
         </div>
         <span className={`pat-empresa__estado pat-empresa__estado--${e.estado}`}>{ESTADO_EMPRESA[e.estado]}</span>
       </header>
-      {!g && <dl className="objeto__numeros">
-        <div><dt>A sua parte vale</dt><dd>{dinheiroCurto(valorDaParte(e))}</dd></div>
-        <div><dt>Você pôs</dt><dd>{dinheiroCurto(e.investido)}</dd></div>
-        <div><dt>Caixa da empresa</dt><dd className={e.caixa < 0 ? 'perda' : undefined}>{e.caixa < 0 ? '− ' : ''}{dinheiroCurto(Math.abs(e.caixa))}</dd></div>
-        {u && !g && <div><dt>{cap(t.publicoNome[1])} no ano</dt><dd>{u.publico.toLocaleString('pt-BR')}</dd></div>}
-        {u && <div><dt>Receita</dt><dd>{dinheiroCurto(u.receita)}</dd></div>}
-        {u && <div><dt>Custos</dt><dd>{dinheiroCurto(u.custos)}</dd></div>}
-        {u?.apoio ? <div><dt>Patrocínio e apoio</dt><dd>{dinheiroCurto(u.apoio)}</dd></div> : null}
-        {u && <div><dt>Resultado</dt><dd className={u.resultado >= 0 ? 'ganho' : 'perda'}>{u.resultado < 0 ? '− ' : ''}{dinheiroCurto(Math.abs(u.resultado))}</dd></div>}
-        {u && u.distribuido > 0 && <div><dt>Para você</dt><dd>{dinheiroCurto(Math.round(u.distribuido * e.parte))}</dd></div>}
-      </dl>}
-      {!u && <p className="nota">{e.estado === 'abrindo' ? (g ? 'Em construção: até o primeiro projeto ficar pronto, a empresa só gasta.' : 'Em obra: o primeiro ano é de custo, sem público.') : 'O primeiro ano ainda não fechou.'}</p>}
-      {!g && <p className="nota">Quem toca: {quemToca(e)}{e.papel !== 'investidor' && e.gestao.quem === 'contratada' ? ` — a gestão, até aqui: ${leituraDoGestor(vida, e)}` : ''}. Qualidade {e.qualidade >= 70 ? 'alta' : e.qualidade >= 50 ? 'boa' : e.qualidade >= 35 ? 'caindo' : 'baixa'}; reputação {e.reputacao >= 70 ? 'ótima' : e.reputacao >= 50 ? 'boa' : e.reputacao >= 35 ? 'mediana' : 'fraca'}. Preço {NOME_PRECO_EMPRESA[e.preco]}.{e.distribuir ? '' : ' O lucro fica na empresa.'}</p>}
-      {g ? <PainelDaEmpresa129 vida={vida} agir={agir} e={e} /> : (
-        <div className="pat-painel129">
-          <button type="button" className="botao botao--discreto" aria-expanded={painel} onClick={() => setPainel(x => !x)}>{painel ? 'Fechar o painel de gestão' : 'Painel de gestão: números, causas, estratégia, diretoria'}</button>
-          {painel && <PainelDaEmpresa129 vida={vida} agir={agir} e={e} />}
+      <NavTime34 rotulo={`A empresa ${e.nome}`} atual={aba} mudar={setAba} itens={itens} />
+      {aba === 'resumo' && (
+        <div className="pat-empresa__aba">
+          {!g && <dl className="objeto__numeros">
+            <div><dt>A sua parte vale</dt><dd>{dinheiroCurto(valorDaParte(e))}</dd></div>
+            <div><dt>Você pôs</dt><dd>{dinheiroCurto(e.investido)}</dd></div>
+            <div><dt>Caixa da empresa</dt><dd className={e.caixa < 0 ? 'perda' : undefined}>{e.caixa < 0 ? '− ' : ''}{dinheiroCurto(Math.abs(e.caixa))}</dd></div>
+            {u && <div><dt>{cap(t.publicoNome[1])} no ano</dt><dd>{u.publico.toLocaleString('pt-BR')}</dd></div>}
+            {u && <div><dt>Receita</dt><dd>{dinheiroCurto(u.receita)}</dd></div>}
+            {u && <div><dt>Custos</dt><dd>{dinheiroCurto(u.custos)}</dd></div>}
+            {u?.apoio ? <div><dt>Patrocínio e apoio</dt><dd>{dinheiroCurto(u.apoio)}</dd></div> : null}
+            {u && <div><dt>Resultado</dt><dd className={u.resultado >= 0 ? 'ganho' : 'perda'}>{u.resultado < 0 ? '− ' : ''}{dinheiroCurto(Math.abs(u.resultado))}</dd></div>}
+            {u && u.distribuido > 0 && <div><dt>Para você</dt><dd>{dinheiroCurto(Math.round(u.distribuido * e.parte))}</dd></div>}
+          </dl>}
+          {!u && <p className="nota">{e.estado === 'abrindo' ? (g ? 'Em construção: até o primeiro projeto ficar pronto, a empresa só gasta.' : 'Em obra: o primeiro ano é de custo, sem público.') : 'O primeiro ano ainda não fechou.'}</p>}
+          {!g && <p className="nota">Quem toca: {quemToca(e)}{e.papel !== 'investidor' && e.gestao.quem === 'contratada' ? ` — a gestão, até aqui: ${leituraDoGestor(vida, e)}` : ''}. Qualidade {e.qualidade >= 70 ? 'alta' : e.qualidade >= 50 ? 'boa' : e.qualidade >= 35 ? 'caindo' : 'baixa'}; reputação {e.reputacao >= 70 ? 'ótima' : e.reputacao >= 50 ? 'boa' : e.reputacao >= 35 ? 'mediana' : 'fraca'}. Preço {NOME_PRECO_EMPRESA[e.preco]}.{e.distribuir ? '' : ' O lucro fica na empresa.'}</p>}
+          {e.acervo && !e.setor?.museu && <p className="nota">Acervo: {e.acervo.pecas} peças, uns {dinheiroCurto(e.acervo.valor)}; conservação {e.acervo.conservacao >= 70 ? 'em dia' : e.acervo.conservacao >= 45 ? 'atrasada' : 'em risco'}{e.acervo.exposicao && vida.t - (e.acervo.tExposicao ?? 0) < 12 ? '; exposição temporária em cartaz' : ''}.</p>}
+          {e.zoo && !e.setor?.zoo && <p className="nota">{e.zoo.recintos} recintos, {e.zoo.especies} espécies. Bem-estar animal {e.zoo.bemEstar >= 75 ? 'bom' : e.zoo.bemEstar >= 55 ? 'aceitável' : 'abaixo do exigido'}; licença {e.zoo.licenca ? 'em dia' : 'suspensa'}{e.zoo.conservacao ? '; no programa de conservação' : ''}.</p>}
+          {u?.nota && <p className="nota">{u.nota}</p>}
+          <PainelDaEmpresa129 vida={vida} agir={agir} e={e} parte="resumo" />
         </div>
       )}
-      {e.papel !== 'investidor' && (e.estado === 'operando' || e.estado === 'em_crise' || e.estado === 'interditada') && (
-        <details className="objeto__fazer"><summary className="objeto__fazer-titulo">O ano de {e.nome}: os marcos, a gente, o tamanho</summary><Empresa43 vida={vida} agir={agir} chave={`emp:${e.id}`} /></details>
+      {aba === 'ano' && temAno && <div className="pat-empresa__aba"><Empresa43 vida={vida} agir={agir} chave={`emp:${e.id}`} /></div>}
+      {aba === 'dentro' && temDentro && <div className="pat-empresa__aba"><PainelDoRamo vida={vida} agir={agir} e={e} parte="retrato" /></div>}
+      {aba === 'decidir' && manda && (
+        <div className="pat-empresa__aba">
+          {!g && (
+            <section className="e13-bloco" aria-label="A empresa">
+              <h4 className="e13-titulo">A empresa</h4>
+              <div className="pat-decisoes">
+                <div><p className="rotulo-pequeno">Crescer e cuidar</p>{decidir('melhorar', `Reformar e equipar (${custo('melhorar')})`)}{decidir('contratar', 'Contratar mais gente')}{decidir('expandir', `Abrir outra unidade (${custo('expandir')})`)}{!e.setor?.museu && decidir('exposicao', `Montar uma exposição (${custo('exposicao')})`)}{!e.setor?.zoo && decidir('bem_estar', `Ampliar os recintos (${custo('bem_estar')})`)}{decidir('conservacao', 'Entrar num programa de conservação')}</div>
+                <div><p className="rotulo-pequeno">Preço e lucro</p>{decidir('preco_popular', 'Preço popular')}{decidir('preco_medio', 'Preço médio')}{decidir('preco_alto', 'Alto padrão')}{decidir('reinvestir', 'Reinvestir o lucro')}{decidir('distribuir', 'Distribuir o lucro')}</div>
+                <div><p className="rotulo-pequeno">Quando aperta</p>{decidir('aportar', `Pôr dinheiro seu (${custo('aportar')})`)}{decidir('cortar', 'Cortar a equipe')}</div>
+              </div>
+              {u && <p className="nota">{lotacao49(e)}</p>}
+            </section>
+          )}
+          {temDentro && <PainelDoRamo vida={vida} agir={agir} e={e} parte="decidir" />}
+          <PainelDaEmpresa129 vida={vida} agir={agir} e={e} parte="decidir" />
+        </div>
       )}
-      {e.setor && !g && <PainelDoRamo vida={vida} agir={agir} e={e} />}
-      {e.acervo && !e.setor?.museu && <p className="nota">Acervo: {e.acervo.pecas} peças, uns {dinheiroCurto(e.acervo.valor)}; conservação {e.acervo.conservacao >= 70 ? 'em dia' : e.acervo.conservacao >= 45 ? 'atrasada' : 'em risco'}{e.acervo.exposicao && vida.t - (e.acervo.tExposicao ?? 0) < 12 ? '; exposição temporária em cartaz' : ''}.</p>}
-      {e.zoo && !e.setor?.zoo && <p className="nota">{e.zoo.recintos} recintos, {e.zoo.especies} espécies. Bem-estar animal {e.zoo.bemEstar >= 75 ? 'bom' : e.zoo.bemEstar >= 55 ? 'aceitável' : 'abaixo do exigido'}; licença {e.zoo.licenca ? 'em dia' : 'suspensa'}{e.zoo.conservacao ? '; no programa de conservação' : ''}.</p>}
-      {u?.nota && <p className="nota">{u.nota}</p>}
-      {e.papel !== 'investidor' && e.estado !== 'encerrada' && g && e.gestao.quem === 'contratada' && <div className="grupo-acoes">{decidir('assumir', `Assumir a presidência você mesm${vida.eu.genero === 'feminino' ? 'a' : 'o'}`)}</div>}
-      {e.papel !== 'investidor' && e.estado !== 'encerrada' && !g && (
-        <details className="objeto__fazer">
-          <summary className="objeto__fazer-titulo">Decidir sobre {e.nome}</summary>
-          <div className="pat-decisoes">
-            <div><p className="rotulo-pequeno">Quem toca</p>{decidir('assumir', 'Tocar você mesm' + (vida.eu.genero === 'feminino' ? 'a' : 'o'))}{decidir('contratar_gestor', e.gestao.quem === 'propria' ? 'Contratar alguém' : 'Trocar o gestor')}</div>
-            <div><p className="rotulo-pequeno">Crescer e cuidar</p>{decidir('melhorar', `Reformar e equipar (${custo('melhorar')})`)}{decidir('contratar', 'Contratar mais gente')}{decidir('expandir', `Abrir outra unidade (${custo('expandir')})`)}{!e.setor?.museu && decidir('exposicao', `Montar uma exposição (${custo('exposicao')})`)}{!e.setor?.zoo && decidir('bem_estar', `Ampliar os recintos (${custo('bem_estar')})`)}{decidir('conservacao', 'Entrar num programa de conservação')}</div>
-            <div><p className="rotulo-pequeno">Preço e lucro</p>{decidir('preco_popular', 'Preço popular')}{decidir('preco_medio', 'Preço médio')}{decidir('preco_alto', 'Alto padrão')}{decidir('reinvestir', 'Reinvestir o lucro')}{decidir('distribuir', 'Distribuir o lucro')}</div>
-            <div><p className="rotulo-pequeno">Quando aperta</p>{decidir('aportar', `Pôr dinheiro seu (${custo('aportar')})`)}{decidir('cortar', 'Cortar a equipe')}</div>
-          </div>
-        </details>
+      {aba === 'gente' && (
+        <div className="pat-empresa__aba">
+          {manda && (
+            <section className="e13-bloco" aria-label="Quem toca">
+              <h4 className="e13-titulo">Quem toca</h4>
+              <p className="nota">Hoje: {quemToca(e)}{e.gestao.quem === 'contratada' ? ` — até aqui, ${leituraDoGestor(vida, e)}` : ''}. {e.gestao.quem === 'contratada' ? 'Para trocar por alguém de outro perfil, escolha o perfil abaixo.' : 'Contratar alguém libera o seu tempo; o perfil e o que entrega aparecem abaixo.'}</p>
+              <div className="grupo-acoes grupo-acoes--linha">
+                {e.gestao.quem === 'contratada' ? decidir('assumir', g ? `Assumir a presidência você mesm${fem ? 'a' : 'o'}` : 'Tocar você mesm' + (fem ? 'a' : 'o')) : !g && decidir('contratar_gestor', 'Contratar alguém para tocar')}
+              </div>
+            </section>
+          )}
+          <PainelDaEmpresa129 vida={vida} agir={agir} e={e} parte="diretoria" />
+        </div>
       )}
+      {aba === 'historia' && <div className="pat-empresa__aba"><PainelDaEmpresa129 vida={vida} agir={agir} e={e} parte="historia" /></div>}
       <div className="pat-saida">
         {!saida ? <button type="button" className="link link--discreto" onClick={() => setSaida(true)}>Vender ou fechar…</button> : (
           <div className="pat-confirmar" role="group" aria-label="Sair da empresa">
@@ -593,6 +631,16 @@ function CartaoEmpresa({ vida, agir, e }: { vida: Vida; agir: (a: Acao) => boole
       </div>
     </article>
   );
+}
+
+/** VIDA 49: o que "contratar mais gente" muda — só vende mais quem está perto do limite do que a equipe dá conta. */
+function lotacao49(e: Empresa): string {
+  const t = tipoDeEmpresa(e.tipo);
+  const u = e.ultimo;
+  if (!u) return '';
+  const cap0 = t.capacidade * e.unidades * Math.min(1.3, 0.55 + 0.45 * e.equipe / (t.equipe * e.unidades));
+  const uso = cap0 > 0 ? Math.round((u.publico / cap0) * 100) : 0;
+  return uso >= 92 ? `A equipe está no limite (${Math.min(100, uso)}% do que dá conta): contratar mais gente vira mais ${t.publicoNome[1]} no ano que vem.` : `A equipe deu conta de folga (${uso}% do que aguenta): contratar mais gente agora só aumenta a folha — o que falta é público, não braço.`;
 }
 
 function AbrirEmpresa({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {

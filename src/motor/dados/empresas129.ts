@@ -544,17 +544,19 @@ export const NOME_CARGO: Record<CargoExecutivo | 'ceo', string> = { ceo: 'Presid
 
 /** O que cada perfil faz em cada cargo quando ENCAIXA (multiplicado pela competência); o que não encaixa desperdiça. */
 export const PERFIL_NO_CARGO: Record<CargoExecutivo | 'ceo', Partial<Record<PerfilExecutivo, EfeitoDeAlavanca>>> = {
+  // VIDA 49: os efeitos ficaram maiores (antes, um diretor de competência média mexia ~1% e não pagava o próprio salário):
+  // o bom, no perfil certo, se paga; o fraco, ou fora do lugar, custa.
   ceo: {
-    conservador: { risco: 0.85, demanda: 0.98, juros: 0.95 },
-    agressivo: { demanda: 1.05, risco: 1.25, fixo: 1.02 },
-    inovador: { velocidade: 1.15, aceitacao: 5, gasto: 0.005 },
-    expansao: { demanda: 1.03, fixo: 1.03 },
-    eficiencia: { variavel: 0.97, reputacao: -0.5 },
-    financas: { juros: 0.85 }
+    conservador: { risco: 0.8, demanda: 0.99, juros: 0.9 },
+    agressivo: { demanda: 1.08, risco: 1.25, fixo: 1.02 },
+    inovador: { velocidade: 1.2, aceitacao: 6, gasto: 0.005, demanda: 1.02 },
+    expansao: { demanda: 1.05, teto: 1.05, fixo: 1.03 },
+    eficiencia: { variavel: 0.94, fixo: 0.97, reputacao: -0.5 },
+    financas: { juros: 0.75 }
   },
-  cfo: { financas: { juros: 0.78 }, conservador: { juros: 0.85, risco: 0.92 }, eficiencia: { fixo: 0.98 }, agressivo: { juros: 1.05 } },
-  coo: { eficiencia: { variavel: 0.95 }, conservador: { risco: 0.85 }, expansao: { teto: 1.08 }, agressivo: { teto: 1.06, risco: 1.1 } },
-  cto: { inovador: { velocidade: 1.3, aceitacao: 6 }, conservador: { risco: 0.7, velocidade: 0.92 }, eficiencia: { gasto: -0.005, velocidade: 0.95 }, agressivo: { velocidade: 1.2, risco: 1.25 } }
+  cfo: { financas: { juros: 0.6, fixo: 0.98 }, conservador: { juros: 0.75, risco: 0.85 }, eficiencia: { fixo: 0.93, variavel: 0.98 }, agressivo: { juros: 1.05, demanda: 1.03 } },
+  coo: { eficiencia: { variavel: 0.9 }, conservador: { risco: 0.75, variavel: 0.97 }, expansao: { teto: 1.15, demanda: 1.03 }, agressivo: { teto: 1.12, demanda: 1.05, risco: 1.1 } },
+  cto: { inovador: { velocidade: 1.4, aceitacao: 8, demanda: 1.02 }, conservador: { risco: 0.6, velocidade: 0.92 }, eficiencia: { gasto: -0.01, variavel: 0.97, velocidade: 0.95 }, agressivo: { velocidade: 1.3, risco: 1.2, demanda: 1.03 } }
 };
 
 /** Os nomes da diretoria (texto: não viram pessoas da vida). */
