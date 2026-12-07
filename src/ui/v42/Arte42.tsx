@@ -7,9 +7,9 @@ import { useState } from 'react';
 import type { Vida } from '../../motor/tipos';
 import { BotaoAcao, Subnav } from '../comum';
 import { dinheiro } from '../../motor/texto';
-import { ano42, MES42 } from '../../motor/v42/comum42';
+import { ano42, anoTemporada42, MES42 } from '../../motor/v42/comum42';
 import { ROTULO_GRUPO_ARTE42, art42De, artistaAtivo42, escadaDaArte42, escolhasDaData42, nomeDaLinguagem42, publicoDe42, regrasDaArte42, type AcaoGrupoArte42 } from '../../motor/v42/arte/arte42';
-import { ETAPAS42, ETAPAS_POR_ANO42, NOME_DO_PROJETO42, custoBase42, etapaAtual42, opcoesDaEtapa42, type Linguagem42 } from '../../motor/v42/arte/projeto42';
+import { ETAPAS42, ETAPAS_POR_ANO42, NOME_DO_PROJETO42, custoBase42, etapaAtual42, etapasNoAno42, opcoesDaEtapa42, type Linguagem42 } from '../../motor/v42/arte/projeto42';
 import { projetosPossiveis42 } from '../../motor/v42/arte/arteOps42';
 import type { Art42, Projeto42 } from '../../motor/v42/tipos42';
 import { Escada42, Grupo42, LinhaDoAno42, Livro42View, Medidor42, Mesa42, P42, cap42, type Agir } from './Comum42';
@@ -34,7 +34,7 @@ function Agenda({ vida, agir, x, ling }: { vida: Vida; agir: Agir; x: Art42; lin
       <ol className="jogos42">
         {x.datas.map(d => (
           <li key={d.id} className={`jogos42__jogo${d === prox ? ' jogos42__jogo--proximo' : ''}${d.feito ? ' jogos42__jogo--feito' : ''}`}>
-            <header><span className="jogos42__mes">{MES42[d.mes - 1]}</span><b>{d.titulo}</b><span className="jogos42__tags">{d.peso === 3 && <em>a data do ano</em>}</span></header>
+            <header><span className="jogos42__mes">{MES42[d.mes - 1]}</span><b>{d.titulo}</b><span className="jogos42__tags">{d.peso === 3 && <em>decisiva</em>}</span></header>
             <p className="jogos42__contra">{cap42(d.lugar)}</p>
             {d.feito && <p className="jogos42__feito"><span className="jogos42__nota">nota {d.feito.nota.toFixed(1)}</span>{d.feito.simulado && <small> (sem você decidir)</small>}<br />{d.feito.texto}</p>}
             {d === prox && (
@@ -91,11 +91,13 @@ function Projeto({ vida, agir, x, ling }: { vida: Vida; agir: Agir; x: Art42; li
   const et = ETAPAS42[p.tipo][k];
   const ops = opcoesDaEtapa42(p.tipo, k, ano42(vida));
   const base = custoBase42(vida);
+  const cheio = etapasNoAno42(p, anoTemporada42(vida)) >= ETAPAS_POR_ANO42;
   return (
     <div className="proj42">
       <h4>{cap42(NOME_DO_PROJETO42[p.tipo])} “{p.titulo}”</h4>
       <Trilho42 p={p} />
-      {et && (
+      {et && cheio && <p className="nota42"><b>Etapa {k + 1}: {et.nome}</b> — fica para o ano que vem. Duas etapas por ano: o resto do tempo é para viver (e o trabalho amadurece).</p>}
+      {et && !cheio && (
         <section className="esp42__bloco">
           <h4>Etapa {k + 1}: {et.nome}</h4>
           <div className="jogos42__escolhas">
@@ -136,7 +138,7 @@ function GrupoArte({ vida, agir, x, ling }: { vida: Vida; agir: Agir; x: Art42; 
 function Carreira({ vida, x }: { vida: Vida; x: Art42 }) {
   return (
     <div>
-      <Medidor42 valor={x.fas} faixas={FAIXAS_FAS} rotulo="Os seus fãs" legenda={`Os fãs: ${x.fas}/100${x.faClube ? ` · ${x.faClube}` : ' · o fã-clube nasce quando passarem de 75'}. Público: ${Math.round(publicoDe42(vida))}.`} />
+      <Medidor42 valor={x.fas} faixas={FAIXAS_FAS} rotulo="Os seus fãs" legenda={`Os fãs: ${x.fas}/100${x.faClube ? ` · ${x.faClube}` : ' · o fã-clube nasce quando passarem de 75'}.${publicoDe42(vida) >= 1 ? ` Público: ${Math.round(publicoDe42(vida))}.` : ''}`} />
       {x.contrato
         ? <p className="nota42">Contrato com <b>{x.contrato.nome}</b> até {x.contrato.ate}: {Math.round(x.contrato.royalties * 100)}% do que a obra render; {x.contrato.controle >= 0.4 ? 'a casa opina muito no trabalho' : 'você manda no trabalho'}.</p>
         : <p className="nota42">Sem contrato: tudo seu — o risco também. As propostas chegam pela mesa.</p>}
@@ -164,7 +166,7 @@ export function Arte42({ vida, agir }: { vida: Vida; agir: Agir }) {
     { id: 'grupo', rotulo: a.ling === 'musica' ? 'A banda' : a.ling === 'danca' ? 'A companhia' : a.ling === 'escrita' ? 'A editora' : 'O elenco' },
     { id: 'carreira', rotulo: 'A carreira' },
     { id: 'mesa', rotulo: 'A mesa', conta: abertos },
-    { id: 'livro', rotulo: 'O livro' }
+    { id: 'livro', rotulo: 'Os anos' }
   ];
   return (
     <section className="art42" aria-labelledby="art42-titulo">

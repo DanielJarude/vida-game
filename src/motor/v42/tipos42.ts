@@ -18,6 +18,8 @@ export interface Feito42 {
   nota: number;
   /** O que se esperava de você neste jogo (o ofício contra o degrau): a temporada soma só a diferença. */
   esperado?: number;
+  /** A diferença crua entre a atuação e o esperado (antes do teto de 10): é ela que soma na temporada. */
+  desvio?: number;
   resultado: 'v' | 'e' | 'd';
   /** O placar, a colocação, o tempo, o método. */
   placar: string;
@@ -116,6 +118,8 @@ export interface Esp42 {
   /** As ações de grupo já feitas no ano (uma de cada por ano). */
   feitas: Record<string, number>;
   livro: Livro42[];
+  /** Quando a carreira acabou e a despedida foi escrita (as torcidas lembram). */
+  despedida?: number;
 }
 
 export type TipoProjeto42 = 'album' | 'peca' | 'espetaculo' | 'livro' | 'papel';

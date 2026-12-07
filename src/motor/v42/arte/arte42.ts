@@ -175,18 +175,18 @@ export function fazerData42(v: Vida, x: Art42, id: string, escolha: string, simu
   const r = rngDe(v.id, 'data42', d.id, op.id);
   const h = habilidade(v, DOMINIO_DA_LINGUAGEM42[ling]);
   const pub = publicoDe42(v);
-  const esperado = 6 + (h - 60) / 9 + (pub - 40) / 70 + (x.fas - 50) / 120;
+  const esperado = 5.6 + (h - 60) / 14 + (pub - 40) / 90 + (x.fas - 50) / 160;
   const grupo = vivos42(x.grupo);
   const media = grupo.length ? grupo.reduce((s, p) => s + p.relacao, 0) / grupo.length : 50;
   const nota = r1(clamp(esperado + op.media + (media - 50) / 160 + r.normal() * op.variancia, 2, 10));
   const lotacao = Math.round(clamp(0.3 + pub / 140 + (nota - 6) * 0.07 + (d.peso - 1) * 0.05, 0.08, 1) * 100);
-  const custo = economiaLocal(v.moradia.municipioId).custo / 100;
+  const custo = economiaLocal(v.moradia.municipioId).custo;
   const teste = ling === 'cena' && ['teste', 'comercial', 'leitura', 'curta', 'novela'].includes(d.tipo);
-  const renda = teste ? (d.tipo === 'comercial' && nota >= 6.5 ? Math.round(2500 * custo * (1 + pub / 60) / 100) * 100 : 0) : Math.round(600 * custo * (1 + pub / 18) * lotacao / 100 * (op.id === 'convidado' ? 0.8 : 1) / 100) * 100;
+  const renda = teste ? (d.tipo === 'comercial' && nota >= 6.5 ? Math.round(2500 * custo * (1 + pub / 60) / 100) * 100 : 0) : Math.round(600 * custo * (1 + pub / 12) * lotacao / 100 * (op.id === 'convidado' ? 0.8 : 1) / 100) * 100;
   if (renda) v.financas.conta += renda;
   const marcante = nota >= 8.6;
   crescerPublico(v, (nota - 5.5) * 0.6 * d.peso);
-  x.fas = mudar(x.fas, Math.round((nota - 6) * 1.5 * d.peso) + (op.id === 'ouvir' || op.id === 'sucessos' ? 1 : 0));
+  x.fas = mudar(x.fas, Math.round((nota - 6.8) * 1.1 * d.peso) + (op.id === 'ouvir' || op.id === 'sucessos' ? 1 : 0));
   if (marcante) somarAoNome(v, 'arte', d.peso * 0.8);
   if (op.id === 'polemica' && r.chance(0.35)) { x.fas = mudar(x.fas, -6); somarAoNome(v, 'arte', 1); }
   // O teste que deu certo vira proposta (o sistema do audiovisual: aceitar, negociar, recusar).

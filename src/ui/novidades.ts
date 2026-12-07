@@ -26,6 +26,25 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '42',
+    data: '2026-12-06',
+    titulo: 'A temporada vivida do atleta e a arte a fundo',
+    novidades: [
+      'Esporte: cinco jogos marcantes por temporada, no calendário (a estreia, o clássico, a copa, a volta ao ex-clube, a final), e você escolhe como jogar cada um. Os outros jogos o jogo simula. Vale em todas as modalidades: futebol, futsal, basquete, vôlei, tênis, natação, atletismo, lutas e e-sports — no circuito, as provas da época (Grand Slams, Pan, Mundial, Olimpíada) e o pico da preparação; na luta, o corte de peso, o cartel e o cinturão.',
+      'Esporte: só pesa na nota do ano o que você fizer acima ou abaixo do esperado. Um ano que passa sem decidir é simulado e fica anotado no livro da temporada.',
+      'Esporte: a relação com a torcida — ídolo, querido, respeitado, cobrado ou vaiado. O ídolo ganha apelido e música; cada torcida por onde você passou lembra de você (o ex-clube aplaude ou vaia); quem beija o escudo e sai em menos de dois anos vira traidor; provocar nos clássicos cria ódio na torcida rival. No individual, a relação é com o público do país; no e-sports, com a comunidade.',
+      'Esporte: o vestiário com nomes (o técnico, o capitão, o veterano, o jovem da base, o concorrente), as ações de grupo, a escada da carreira, o rival de geração e as regras da época (Lei do Passe, Lei Pelé, Bosman, o amadorismo olímpico, Bolsa Atleta).',
+      'Arte: cinco datas marcantes por ano em música, atuação, dança e escrita — o festival da época, a casa grande, a Bienal, a Flip, Joinville, os testes de elenco. Um teste bom vira proposta de verdade.',
+      'Arte: projetos em etapas (o álbum, a peça, o espetáculo, o livro, o papel), duas por ano, com escolhas que existem só na época certa e custo. No fim, a obra sai com o que as etapas somaram; o papel pesa na crítica e no público da produção.',
+      'Arte: a banda, a companhia, a editora ou o elenco com nomes; os fãs e o fã-clube; contratos com selo, gravadora, editora ou emissora (mais alcance, menos liberdade); a escada da carreira e as regras da época (censura, Lei Rouanet, ECAD, o suporte do disco).',
+      'Atleta e artista: a mesa da carreira, com dois a quatro assuntos por temporada — a torcida que pede a renovação, o protesto no CT, a proposta de fora, a convocação, o jabá, a censura, a música na novela, o reality show. Alguns voltam no ano seguinte.'
+    ],
+    melhorias: [
+      'O que a mesa decide entra na próxima temporada: a preparação muda a nota dos jogos, e a metáfora contra o censor ou o dueto mudam a obra.'
+    ],
+    correcoes: []
+  },
+  {
     versao: '41',
     data: '2026-12-06',
     titulo: 'O clube por dentro, a torcida com peso e a política além do voto',

@@ -32,7 +32,7 @@ export function LinhaDoAno42({ pontos, rotulo }: { pontos: Ponto42[]; rotulo: st
               <line x1={X(p.mes)} y1="46" x2={X(p.mes)} y2={y} stroke="var(--fio)" />
               {p.proximo && <circle cx={X(p.mes)} cy={y} r={r + 4} fill="none" stroke="var(--acao)" strokeWidth="2" className="linha42__pulso" />}
               <circle cx={X(p.mes)} cy={y} r={r} fill={cor} stroke={p.simulado ? 'var(--tinta-2)' : 'var(--tinta)'} strokeWidth="1" strokeDasharray={p.simulado ? '2 2' : undefined} />
-              <text x={X(p.mes)} y={y + 3} textAnchor="middle" fontSize="8" fill="var(--tinta)">{p.nota !== undefined ? p.nota.toFixed(1) : p.rotulo ?? ''}</text>
+              <text x={X(p.mes)} y={y + 3} textAnchor="middle" fontSize="8" fill="var(--tinta)">{p.nota !== undefined ? (p.nota >= 10 ? '10' : p.nota.toFixed(1)) : p.rotulo ?? ''}</text>
             </g>
           );
         })}
@@ -121,7 +121,7 @@ export function Livro42View({ livro, vazio }: { livro: Livro42[]; vazio: string 
           <details key={a} open={a === anos[0]}>
             <summary><b>{a}</b> {principal?.resumo ?? ls[0].resumo}</summary>
             {principal && <ol className="livro42__linhas">{principal.linhas.map((l, k) => <li key={k}><span>{l.titulo}</span><span>{l.resultado}</span>{l.nota !== undefined && <b>{l.nota.toFixed(1)}</b>}</li>)}</ol>}
-            {ls.filter(l => !l.linhas.length).map((l, k) => <p key={k} className="livro42__nota">{l.resumo}</p>)}
+            {ls.filter(l => !l.linhas.length && l !== (principal ?? ls[0])).map((l, k) => <p key={k} className="livro42__nota">{l.resumo}</p>)}
           </details>
         );
       })}

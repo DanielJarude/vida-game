@@ -33,7 +33,9 @@
 .esp42__linha { display: flex; flex-wrap: wrap; gap: 6px; }
 .esp42__barras { display: grid; gap: 6px; margin-bottom: 8px; }
 .esp42__barras span { display: grid; gap: 2px; font-size: var(--type-caption); }
-.esp42__barras i { display: block; height: 8px; border-radius: var(--radius-pill); background: var(--acao); max-width: 100%; }
+.esp42__barras s { display: block; height: 8px; border-radius: var(--radius-pill); background: var(--bg-inset); overflow: hidden; max-width: 420px; text-decoration: none; }
+.esp42__barras i { display: block; height: 100%; background: var(--tom); }
+.esp42__barras b { font-variant-numeric: tabular-nums; }
 
 /* O grupo. */
 .grupo42__lista { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 6px; }

@@ -77,7 +77,7 @@ export function pesoDaTorcida42(x: Esp42, j: Jogo42): number {
   }
   if (j.tipo === 'classico' && (x.odios?.[j.adversario] ?? 0) >= 60) return -0.1;
   if (!j.casa && x.familia === 'coletivo') return 0;
-  return Math.round(clamp((rel - 55) / 150, -0.25, 0.25) * 100) / 100;
+  return Math.round(clamp((rel - 50) / 150, -0.25, 0.25) * 100) / 100;
 }
 
 /** Depois de um jogo marcante: a arquibancada reage (gritos, vaias, o apelido, a música, o ódio do rival). */

@@ -94,6 +94,17 @@ describe('VIDA 42 · o atleta', () => {
     expect(esp42De(v)!.ranking).toBeGreaterThan(0);
   });
 
+  it('a despedida: quem para de jogar ídolo ganha o jogo de despedida', () => {
+    let v = atleta('futebol', 4, 4206);
+    const x = esp42De(v)!;
+    x.torcida = 92;
+    v = executar(v, P({ o: 'esporte42', acao: 'torcida', torcida: 'autografos' })).vida;
+    v = transacao(v, y => { y.caminhos.esporte!.fase = 'encerrada'; }).vida;
+    v = viver(v, 1);
+    expect(v.c42!.esp!.despedida).toBeDefined();
+    expect(v.c42!.marcas.some(m => /despedida/.test(m.texto))).toBe(true);
+  });
+
   it('luta: o corte de peso, o cartel e o ranking', () => {
     let v = atleta('lutas', 3, 4205);
     const x = esp42De(v)!;

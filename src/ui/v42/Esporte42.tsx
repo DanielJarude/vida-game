@@ -38,7 +38,7 @@ function Temporada({ vida, agir, x, familia }: { vida: Vida; agir: Agir; x: Esp4
               <span className="jogos42__mes">{MES42[j.mes - 1]}</span>
               <b>{j.titulo}</b>
               <span className="jogos42__tags">
-                {j.peso === 3 && <em>o jogo do ano</em>}
+                {j.peso === 3 && <em>decisivo</em>}
                 {j.rival && <em>o rival</em>}
                 {familia === 'coletivo' && j.casa !== undefined && <em>{j.casa ? 'em casa' : 'fora'}</em>}
               </span>
@@ -92,8 +92,8 @@ function Vestiario({ vida, agir, x }: { vida: Vida; agir: Agir; x: Esp42 }) {
   return (
     <div className="esp42__vestiario">
       <div className="esp42__barras">
-        <span>A confiança {x.familia === 'esports' ? 'do coach' : 'do técnico'}<i style={{ width: `${x.confianca}%` }} /></span>
-        <span>O seu lugar no grupo<i style={{ width: `${x.moral}%` }} /></span>
+        <span>A confiança {x.familia === 'esports' ? 'do coach' : 'do técnico'} <b>{x.confianca}</b><s><i style={{ width: `${x.confianca}%` }} /></s></span>
+        <span>O seu lugar no grupo <b>{x.moral}</b><s><i style={{ width: `${x.moral}%` }} /></s></span>
       </div>
       <Grupo42 grupo={x.grupo} acao={p => <BotaoAcao vida={vida} agir={agir} ocultarBloqueado acao={P42({ o: 'esporte42', acao: 'grupo', grupo: 'aproximar', alvo: p.id })}>Chegar junto</BotaoAcao>} />
       <div className="esp42__linha">
@@ -159,7 +159,7 @@ export function Esporte42({ vida, agir }: { vida: Vida; agir: Agir }) {
     { id: 'torcida', rotulo: x.familia === 'coletivo' ? 'A torcida' : x.familia === 'esports' ? 'A comunidade' : 'O público' },
     { id: 'carreira', rotulo: 'A carreira' },
     { id: 'mesa', rotulo: 'A mesa', conta: abertos },
-    { id: 'livro', rotulo: 'O livro' }
+    { id: 'livro', rotulo: 'Os anos' }
   ];
   return (
     <section className="esp42" aria-labelledby="esp42-titulo">

@@ -20,7 +20,7 @@ import { lesaoAtiva, lesionar } from '../../sistemas/lesoes';
 import { somarAoNome } from '../../sistemas/notoriedade';
 import { GANCHOS_ESPORTE42, barraDaDivisao, nomeDaModalidade, nomeDeClube } from '../../sistemas/esporte';
 import { clubesNaDivisao, forcaNaLiga } from '../../sistemas/ligas';
-import { clubePorNome, clubesDoPais, oClube } from '../../dados/clubes';
+import { clubePorNome, clubesDoPais, doClube, oClube } from '../../dados/clubes';
 import { paisDaCidade } from '../../dados/lugares';
 import { ESTILOS26 } from '../../v26/esporte/estilos26';
 import { GANCHOS_ESPORTS42, ativa25, equipesDoCenario29, forcaDoNivel, nivelDeJogo25 } from '../../v25/esports/esports25';
@@ -61,7 +61,7 @@ export function esp42De(v: Vida, ano = anoTemporada42(v)): Esp42 | undefined {
   const x = c.esp;
   // Mudou de clube (ou de equipe): outro vestiário, outro técnico.
   if (x.clube !== casa || !x.grupo.length) {
-    if (x.clube && x.clube !== casa) x.livro.push({ ano: ano42(v), linhas: [], resumo: `Saiu ${x.clube === 'sem equipe' ? 'de jogar por conta' : `de ${x.clube}`} para ${casa === 'sem equipe' ? 'jogar por conta' : casa}.` });
+    if (x.clube && x.clube !== casa) x.livro.push({ ano: ano42(v), linhas: [], resumo: `Saiu ${x.clube === 'sem equipe' ? 'de jogar por conta' : doClube(x.clube)} para ${casa === 'sem equipe' ? 'jogar por conta' : a.familia === 'coletivo' ? oClube(casa) : casa}.` });
     if (x.clube !== casa) trocarDeTorcida42(v, x, x.clube, casa);
     x.clube = casa;
     x.grupo = grupoInicial42(v, a, casa);
@@ -247,7 +247,7 @@ const r1 = (x: number) => Math.round(x * 10) / 10;
 function base42(v: Vida, x: Esp42, a: NonNullable<ReturnType<typeof atletaAtivo42>>): number {
   if (a.es) {
     const nj = nivelDeJogo25(a.es);
-    return 6 + (nj - forcaDoNivel(a.es.jogo, a.es.nivel)) / 5 + (x.moral - 50) / 100 + (x.confianca - 50) / 120 + notaDoGrupo42(x);
+    return 6 + (nj - forcaDoNivel(a.es.jogo, a.es.nivel)) / 8 + (x.moral - 50) / 100 + (x.confianca - 50) / 120 + notaDoGrupo42(x);
   }
   const e = a.e!;
   const h = habilidade(v, e.modalidade);
@@ -266,19 +266,23 @@ export function jogar42(v: Vida, id: string, escolha: string, simulado = false, 
   const les = lesaoAtiva(v);
   const pico = a.familia === 'circuito' && x.pico ? (x.pico === j.id ? 0.8 : -0.25) : 0;
   const corte = a.familia === 'luta' ? (x.corte === 'forte' ? 0.35 : x.corte === 'subir' ? -0.3 : 0) : 0;
-  const nervos = j.peso === 3 ? (x.confianca >= 60 ? 0.1 : -0.15) : 0;
+  const nervos = j.peso === 3 ? (x.confianca >= 55 ? 0.1 : -0.1) : 0;
   const reserva = a.e?.espaco === 'reserva' && a.familia === 'coletivo';
-  const esperado = r1(clamp(base42(v, x, a), 2, 10));
-  let nota = base42(v, x, a) + pesoDaTorcida42(x, j) + op.media + pico + corte + nervos - (les && op.id !== 'sacrificio' ? 0.6 : 0) + r.normal() * op.variancia;
+  const base = base42(v, x, a);
+  const esperado = r1(clamp(base, 2, 10));
+  let nota = base + pesoDaTorcida42(x, j) + op.media + pico + corte + nervos - (les && op.id !== 'sacrificio' ? 0.6 : 0) + r.normal() * op.variancia;
   // O bônus que a mesa deixou para esta temporada (a preparação, o técnico novo, a cabeça).
   const bonus = c42De(v).bonus;
   if (bonus?.nota && bonus.ano === j.ano) nota += bonus.nota * 0.5;
   let expulso = false;
   if (op.id === 'provocar' && r.chance(0.16)) { expulso = true; nota -= 2; }
+  // O desvio cru (antes do teto de 10): o craque que joga o esperado não perde nada por bater no teto.
+  const desvio = Math.round(clamp(nota - base, -6, 6) * 100) / 100;
   nota = r1(clamp(nota, 2, 10));
   const feito = resolver(v, x, a, j, op, nota, r, expulso, reserva);
   feito.simulado = simulado || undefined;
   feito.esperado = esperado;
+  feito.desvio = desvio;
   j.feito = feito;
   consequencias(v, x, a, j, op, feito, r);
   return feito;
@@ -419,7 +423,7 @@ export function somaDosMarcantes42(x: Esp42, ano: number): number {
   const js = x.jogos.filter(j => j.ano === ano && j.feito);
   if (!js.length) return 0;
   const p = js.reduce((s, j) => s + j.peso, 0);
-  const m = js.reduce((s, j) => s + (j.feito!.nota - (j.feito!.esperado ?? 6)) * j.peso, 0) / p;
+  const m = js.reduce((s, j) => s + (j.feito!.desvio ?? j.feito!.nota - (j.feito!.esperado ?? 6)) * j.peso, 0) / p;
   return r1(clamp(m * 0.5, -1, 1));
 }
 

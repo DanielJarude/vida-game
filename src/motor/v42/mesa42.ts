@@ -41,7 +41,7 @@ interface Modelo42 {
   peso?: number;
 }
 
-const escala = (v: Vida, base: number) => Math.round(base * economiaLocal(v.moradia.municipioId).custo / 100 / 100) * 100;
+const escala = (v: Vida, base: number) => Math.round(base * economiaLocal(v.moradia.municipioId).custo / 100) * 100;
 const din = (v: Vida, n: number) => { if (n >= 0) v.financas.conta += n; else pagar(v, -n); return n; };
 const R = (n: number) => n.toLocaleString('pt-BR');
 const tor = (c: Ctx, d: number) => { if (c.esp) c.esp.torcida = mudar(c.esp.torcida, d); };

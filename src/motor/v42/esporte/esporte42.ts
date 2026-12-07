@@ -5,7 +5,9 @@ import type { Vida } from '../../tipos';
 import { bloqueio, PERMITIDO, type Veredito } from '../../plausibilidade';
 import { registrarExtra38 } from '../../sistemas/extras38';
 import { registrarGanchoDoAno39 } from '../../sistemas/ganchosDoAno39';
-import { anoQueFecha42, anoTemporada42, feitaNoAno, mudar } from '../comum42';
+import { escrever } from '../../nucleo';
+import { doClube } from '../../dados/clubes';
+import { anoQueFecha42, anoTemporada42, feitaNoAno, marca42, mudar } from '../comum42';
 import { atletaAtivo42, esp42De, escolhasDo42, fecharLivro42, jogar42, simularPendentes42 } from './temporada42';
 import { anoDoGrupo42, fazerGrupo42, type AcaoGrupo42 } from './grupo42';
 import { acoesDaTorcida42, fazerTorcida42, sincronizar42, statusDaTorcida42, type AcaoTorcida42 } from './torcida42';
@@ -72,7 +74,7 @@ export function fazerEsporte42(v: Vida, op: OpEsporte42): string {
 /** O fechamento do ano esportivo: o que não se jogou é simulado, o livro fecha, o grupo e a torcida andam. */
 export function anoDoEsporte42(v: Vida): void {
   const a = atletaAtivo42(v);
-  if (!a) return;
+  if (!a) { despedida42(v); return; }
   const ano = anoQueFecha42(v);
   simularPendentes42(v, ano);
   fecharLivro42(v, ano);
@@ -82,6 +84,25 @@ export function anoDoEsporte42(v: Vida): void {
   // A torcida esfria devagar sem jogos grandes — menos o ídolo, que fica.
   if (x.torcida < 85) x.torcida = mudar(x.torcida, x.torcida > 55 ? -2 : x.torcida < 45 ? 2 : 0);
   sincronizar42(x);
+}
+
+/** Quem parou de competir: como cada torcida lembra (o ídolo ganha o jogo de despedida; o traidor, o silêncio). Uma vez. */
+export function despedida42(v: Vida): void {
+  const x = v.c42?.esp;
+  if (!x || x.despedida !== undefined || v.caminhos.esporte?.fase === 'profissional') return;
+  x.despedida = v.t;
+  const ts = Object.entries(x.torcidas ?? {}).filter(([k]) => !k.startsWith('org:') && k !== 'publico');
+  const idolo = ts.filter(([, t]) => t.relacao >= 85).map(([c, t]) => (t.apelido ? `${doClube(c)} (que chamava você de "${t.apelido}")` : doClube(c)));
+  const traiu = ts.filter(([, t]) => t.relacao < 30).map(([c]) => doClube(c));
+  const partes = [
+    idolo.length ? `A torcida ${idolo.join(' e a ')} fez um jogo de despedida para você, estádio cheio.` : '',
+    traiu.length ? `Na torcida ${traiu.join(' e na ')}, o seu nome ainda é vaiado.` : '',
+    !idolo.length && !traiu.length && ts.length ? 'Você parou sem festa: as torcidas por onde passou lembram com respeito.' : ''
+  ].filter(Boolean);
+  if (!partes.length) return;
+  const texto = partes.join(' ');
+  escrever(v, { texto, relevancia: idolo.length ? 'marco' : 'biografia', tema: 'trabalho', tom: idolo.length ? 'bom' : traiu.length ? 'ruim' : undefined });
+  marca42(v, texto);
 }
 
 registrarExtra38(['esporte42'], disponibilidadeEsporte42 as never, fazerEsporte42 as never);
