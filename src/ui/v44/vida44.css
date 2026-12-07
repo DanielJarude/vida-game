@@ -1,0 +1,33 @@
+/* VIDA 44 — a vida pessoal (a criação dos filhos). Tokens do tema; as listas de momentos vêm de vida42.css. */
+.cria44 { display: grid; gap: 10px; margin-top: 6px; }
+.cria44__sub { margin: 8px 0 0; font-size: var(--type-caption); text-transform: uppercase; letter-spacing: 0.06em; color: var(--tinta-2); }
+.nota44 { font-size: var(--type-caption); color: var(--tinta-2); margin: 4px 0; }
+
+/* As quatro idades: um trilho com a de agora marcada. */
+.cria44__idades { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.cria44__idade { display: grid; gap: 2px; padding: 8px; border-radius: 10px; border: 1px solid var(--fio); background: var(--bg-inset); color: var(--tinta-2); }
+.cria44__idade b { font-size: var(--type-caption); color: var(--tinta); overflow-wrap: anywhere; }
+.cria44__idade small { font-size: 11px; }
+.cria44__idade--feita { opacity: 0.7; }
+.cria44__idade--agora { border-color: var(--acao); box-shadow: inset 0 0 0 1px var(--acao); background: var(--fundo); }
+
+/* O jeito: os traços que já apareceram (e os que ainda vão aparecer). */
+.cria44__jeito { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 6px; }
+.cria44__traco { display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--fio); }
+.cria44__traco small { font-size: 11px; color: var(--tinta-2); }
+.cria44__traco--oculto { border-style: dashed; color: var(--tinta-2); }
+
+/* Para onde vai: a leitura do rumo, em palavras. */
+.cria44__rumo ul, ul.cria44__rumo { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.cria44__leitura { padding: 4px 10px; border-radius: var(--radius-pill); border: 1px solid var(--fio); font-size: var(--type-caption); }
+.cria44__leitura--bom { border-color: var(--bom); }
+.cria44__leitura--ruim { border-color: var(--ruim); }
+
+/* Quem virou (aos 18). */
+.cria44__quem { display: grid; gap: 8px; padding: 12px; border-radius: 12px; border: 1px solid var(--fio); background: var(--bg-inset); }
+.cria44__quem > p:first-child { font-size: 15px; margin: 0; }
+.cria44__anos summary { cursor: pointer; font-size: var(--type-caption); color: var(--tinta-2); }
+
+@media (max-width: 560px) {
+  .cria44__idades { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

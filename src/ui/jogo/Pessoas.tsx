@@ -15,6 +15,8 @@
 
 import { sobDemanda } from '../util/sobDemanda';
 const Encontros = sobDemanda(() => import('./Encontros').then(m => m.Encontros));
+// VIDA 44: a criação dos filhos (o modelo Criação), sob demanda.
+const Criacao44 = sobDemanda(() => import('../v44/Criacao44').then(m => m.Criacao44));
 import { Estrela } from './Atalhos';
 import { textoLocal } from '../../motor/mundo/locais';
 import { useState } from 'react';
@@ -177,6 +179,17 @@ export function Pessoas({ vida, agir, aberta, abrir, parte: parteDeFora, irParte
           <ul className={`nucleo nucleo--${Math.min(c.nucleo.length, 4)}`}>
             {c.nucleo.map(x => <li key={x.p.id}><CartaoNucleo vida={vida} x={x} abrir={abrir} /></li>)}
           </ul>
+          {/* VIDA 44: os momentos da criação deste ano, por filho (a decisão fica na ficha, na aba "A criação"). */}
+          {(() => {
+            const cria = Object.values(vida.vp44?.cria ?? {}).map(x => ({ p: vida.pessoas[x.pessoaId], n: x.marcos.filter(m => !m.feito).length, quem: !!x.quem })).filter(x => x.p?.vivo && !x.quem && x.n > 0);
+            if (!cria.length) return null;
+            return (
+              <p className="nota pessoas__criacao">A criação este ano:{' '}
+                {cria.map((x, k) => <span key={x.p.id}>{k ? ', ' : ''}<button type="button" className="link" onClick={() => abrir(x.p.id)}>{x.p.nome}</button> ({x.n} {x.n === 1 ? 'momento' : 'momentos'})</span>)}
+                . Na ficha, a aba "A criação".
+              </p>
+            );
+          })()}
         </Secao>
       )}
 
@@ -558,7 +571,10 @@ function FichaPessoa({ vida, p, vin, agir, aoFechar }: { vida: Vida; p: Pessoa; 
     const n = podem + extra.length + (adocao && podeTentar(disponibilidade(vida, { tipo: 'adotar' })) ? 1 : 0);
     return { id, rotulo: ROTULO_DO_GRUPO[id], lista, feitas, extra, adocao, n, existe: lista.length + feitas.length + extra.length + (adocao ? 1 : 0) };
   }).filter(g => g.existe > 0);
-  const [parte, setParte] = useState<'agora' | 'voces' | 'quem'>('agora');
+  const [parte, setParte] = useState<'agora' | 'voces' | 'quem' | 'criacao'>('agora');
+  // VIDA 44: a criação — filho ou enteado até os 17 (e, depois, o "quem virou").
+  const criando = !p.especie && p.vivo && (vin.parentesco === 'filho' || vin.parentesco === 'enteado') && (ip <= 17 || !!vida.vp44?.cria[p.id]);
+  const abertosCria = criando ? (vida.vp44?.cria[p.id]?.marcos ?? []).filter(m => !m.feito).length : 0;
   const botao = (x: { id: string; variante?: 'principal' | 'secundario' | 'discreto' | 'perigo'; chance?: boolean }, destaque = false) => (
     <span key={x.id} className="com-estrela">
       <BotaoAcao vida={vida} acao={{ tipo: 'pessoa', pessoaId: p.id, interacao: x.id }} agir={agir} variante={destaque ? 'principal' : x.variante === 'principal' ? 'secundario' : x.variante} mostrarChance={x.chance}>
@@ -571,8 +587,9 @@ function FichaPessoa({ vida, p, vin, agir, aoFechar }: { vida: Vida; p: Pessoa; 
   // Os momentos importantes (o que pesou: o começo, o casamento, a briga séria, a reconciliação, a separação).
   const importantes = narrada.filter(h => (h.peso ?? 1) >= 3 || h.tipo === 'casamento' || h.tipo === 'conflito').slice(-6).reverse();
   const conflito = p.vivo && !p.especie ? conflitoPendente(vida, vin) : undefined;
-  const PARTES_FICHA: { id: 'agora' | 'voces' | 'quem'; rotulo: string }[] = [
-    { id: 'agora', rotulo: p.vivo ? 'Agora' : 'Lembrar' }, { id: 'voces', rotulo: p.especie ? 'Histórias' : 'Vocês dois' }, { id: 'quem', rotulo: p.especie ? 'Como está' : `Quem é ${p.nome || 'o bebê'}` }
+  const PARTES_FICHA: { id: 'agora' | 'voces' | 'quem' | 'criacao'; rotulo: string }[] = [
+    { id: 'agora', rotulo: p.vivo ? 'Agora' : 'Lembrar' }, { id: 'voces', rotulo: p.especie ? 'Histórias' : 'Vocês dois' }, { id: 'quem', rotulo: p.especie ? 'Como está' : `Quem é ${p.nome || 'o bebê'}` },
+    ...(criando ? [{ id: 'criacao' as const, rotulo: `A criação${abertosCria ? ` · ${abertosCria}` : ''}` }] : [])
   ];
   const fora = (x: string) => (parte === x ? '' : ' ficha__parte--fora');
 
@@ -730,6 +747,11 @@ function FichaPessoa({ vida, p, vin, agir, aoFechar }: { vida: Vida; p: Pessoa; 
             </div>
           )}
         </div>
+        {criando && (
+          <div role="tabpanel" id="ficha-painel-parte-criacao" aria-labelledby="ficha-parte-criacao" className={`ficha__parte ficha__parte--criacao${fora('criacao')}`}>
+            {parte === 'criacao' && <Criacao44 vida={vida} agir={agir} pessoa={p.id} />}
+          </div>
+        )}
       </div>
     </Folha>
   );

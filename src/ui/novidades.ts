@@ -26,6 +26,23 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '44',
+    data: '2026-12-07',
+    titulo: 'Criar os filhos',
+    novidades: [
+      'Na ficha de cada filho (e enteado) até os 17 anos, a aba "A criação": as quatro idades (bebê, pequena infância, os anos de escola, a adolescência), com a de agora marcada.',
+      'O jeito da criança vai aparecendo com a idade — agitado ou quieto, carinhoso ou genioso, caprichoso ou desligado, curioso ou de rotina, sensível ou tranquilo. A mesma resposta cai diferente em cada jeito: a firmeza que organiza quem é desligado machuca quem é sensível.',
+      'Os momentos de cada ano, com escolha: as noites sem dormir, quem cuida durante o dia, a birra no mercado, o medo do escuro, o ciúme do irmão, a tela (a TV, o videogame ou o tablet, conforme a época), a nota vermelha, a briga na escola, a mentira, a mesada, o apelido, o primeiro celular, a porta batida, a festa, o primeiro namoro, a bebida, o vestibular ou o ENEM.',
+      'Soltar: a partir dos 15, parte das decisões é do filho — o que quer ser, o primeiro trabalho. A sua escolha é como reagir, e proibir aos 16 costuma sair pela culatra.',
+      'Sem nota no caminho: a tela diz em palavras para onde a criação está levando (se conta as coisas para você, se se vira sozinho, se cumpre o combinado, se acredita que dá conta) e qual tem sido o jeito da casa.',
+      'Aos 18, quem o filho virou: os traços de adulto, que mudam de verdade o temperamento, a confiança com você e a vontade de estudar. O livro guarda os anos.'
+    ],
+    melhorias: [
+      'O que você não decidir num ano se resolve pelo jeito da casa — a presença de antes diz se foi conversa, firmeza ou ausência — e fica anotado.'
+    ],
+    correcoes: []
+  },
+  {
     versao: '43',
     data: '2026-12-06',
     titulo: 'O técnico, a campanha e o dono a fundo',

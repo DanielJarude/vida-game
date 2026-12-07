@@ -111,6 +111,12 @@ export function PessoasInicio31({ vida, abrir, irParte, irPara }: { vida: Vida; 
     ...(perto.length ? [{ id: 'perto', rotulo: 'Quem mais importa', titulo: perto.map(x => x.p.nome).join(', '), icone: ICONE31.circulo, ir: () => abrir(perto[0].p.id) }] : [])
   ];
   const pede: Passo31[] = sinais.map((s, k) => ({ id: `s${k}`, rotulo: s.texto, nota: s.porque, ir: () => abrir(s.pessoaId!) }));
+  // VIDA 44: os momentos da criação do ano (a decisão fica na ficha do filho, na aba "A criação").
+  for (const c of Object.values(vida.vp44?.cria ?? {})) {
+    const p = vida.pessoas[c.pessoaId];
+    const n = c.quem ? 0 : c.marcos.filter(m => !m.feito).length;
+    if (p?.vivo && n) pede.push({ id: `cria44_${p.id}`, rotulo: `${p.nome}: ${n === 1 ? 'um momento' : `${n} momentos`} da criação este ano`, nota: c.marcos.filter(m => !m.feito).map(m => m.titulo.toLowerCase()).join('; '), ir: () => abrir(p.id) });
+  }
   const passos: Passo31[] = [];
   if (i >= 15 && !vida.justica?.prisao) passos.push({ id: 'conhecer', rotulo: 'Conhecer alguém', nota: 'pelos amigos, saindo, ou pelo aplicativo', ir: () => { irParte('circulo'); requestAnimationFrame?.(() => document.getElementById('conhecer-alguem')?.scrollIntoView?.({ block: 'start' })); } });
   if (i >= 18 && temCelular15(vida) && !vida.justica?.prisao) passos.push({ id: 'namoro', rotulo: 'Abrir o aplicativo de namoro', nota: 'perfis com fotos, matches e conversas', ir: () => window.dispatchEvent(new CustomEvent('vida:celular', { detail: 'namoro' })) });

@@ -4216,6 +4216,8 @@ export interface Vida {
   c42?: import('./v42/tipos42').Carreira42;
   /** VIDA 43: técnico, política e donos a fundo (os jogos com plano e intervalo, a campanha vivida, os marcos da empresa, a mesa). */
   c43?: import('./v43/tipos43').Carreira43;
+  /** VIDA 44: a vida pessoal (a criação dos filhos; depois o laço, a travessia). */
+  vp44?: import('./v44/tipos44').VidaPessoal44;
   /** VIDA 32 · os times de quadra (basquete, vôlei, futsal) fundados por você (`v32/equipes`). Ausente: nenhum. */
   equipes32?: import('./v32/equipes/equipe32').Equipe32[];
   /** VIDA 32 · a organização de e-sports de que é dono (`v31/esports/org31`). Ausente: nenhuma. */
