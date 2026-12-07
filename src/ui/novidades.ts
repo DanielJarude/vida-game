@@ -26,6 +26,27 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '49',
+    data: '2026-12-07',
+    titulo: 'Dono de verdade',
+    novidades: [
+      'O clube do dono joga as copas: a copa nacional todo ano, a continental quando a liga do ano anterior classificou, e o Mundial de Clubes quando ganha o continente. A premiação entra na receita e o título entra na sala de troféus.',
+      'Na aba Campeonato do clube: as copas da última temporada (até onde foi, a final, quanto rendeu) e a sala de troféus com os anos de cada conquista. A tabela de campeões do país mostra o seu clube quando ele ganha, e quem o venceu na final quando perde.',
+      'A diretoria do clube aparece nos números: o financeiro e o marketing trazem receita e cortam custo, o médico evita lesões e segura a força do time, a base acha mais talento. O diretor de futebol reforça o setor mais fraco mesmo sem pedido seu.',
+      'Na Diretoria, um quadro do ano mostra o que ela entregou (dinheiro, força, lesões, base, torcida, reforços) contra o que custou, e se ela se paga.',
+      'Na empresa, cada executivo mostra quanto rendeu no último ano contra o salário (se paga, se paga em parte, se custa mais do que traz) e em que cargo o perfil dele rende. Os perfis pesam mais: o diretor certo no cargo certo faz diferença.'
+    ],
+    melhorias: [
+      'A empresa ganhou abas: Resumo, O ano, Por dentro, Decidir, Gestão e diretoria, Números e história. "Vender ou fechar" fica sempre no pé.',
+      'Em Decidir, as escolhas da empresa ficam agrupadas (Crescer e cuidar, Preço e lucro, Quando aperta), e uma nota diz se contratar mais gente vai ajudar.',
+      'Em "Quem toca", só aparece a troca que faz sentido: assumir pessoalmente ou contratar alguém para tocar.'
+    ],
+    correcoes: [
+      'O clube do dono só disputava a liga: agora disputa as copas também.',
+      'Contratar diretores no clube e na empresa não mudava nada que se visse. Agora o efeito é maior e aparece com números.'
+    ]
+  },
+  {
     versao: '48',
     data: '2026-12-07',
     titulo: 'O trabalho de todo dia',
