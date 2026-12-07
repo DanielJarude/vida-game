@@ -870,6 +870,9 @@ export function processarCurso(v: Vida, r: Rng, presenca = 1, estudo = 1, cansac
   for (const [d, w] of Object.entries(c.pesos ?? {}) as [Materia, number][]) praticar(v, r, d, Math.min(1, w * 0.3), 1);
   const materias = Object.keys(c.pesos ?? {}) as Materia[];
   m.desempenho = calcularDesempenho(v, r, c.nivel === 'residencia' || c.nivel === 'mestrado' ? 8 : c.nivel === 'livre' ? 10 : 0, materias, presenca, estudo, cansaco);
+  // VIDA 46: a vida de dentro do curso (a travessia): quem virou alguém que estuda rende mais; quem empurrou, menos.
+  const trav46 = v.vp44?.trav?.[`fac_${m.cursoId}_${m.tInicio}`];
+  if (trav46) m.desempenho = clamp(m.desempenho + Math.round((trav46.eixos.estudo ?? 0) / 7), 5, 100);
   let atraso = 0;
   if (m.desempenho < 35 && r.chance(0.6)) atraso = 6;
   // VIDA 28: o ano anda até 12 meses do que falta; a reprovação devolve meses ao fim. Antes, quem tinha 6 meses pela

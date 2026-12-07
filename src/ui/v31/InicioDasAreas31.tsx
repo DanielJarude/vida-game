@@ -174,6 +174,14 @@ export function EuInicio31({ vida, irParte, irPara }: { vida: Vida; irParte: (p:
   if (i >= 4) passos.push({ id: 'corpo', rotulo: 'Cuidar do corpo', nota: 'esporte, academia, corrida, descanso', ir: () => irPara('corpo') });
   if (i >= 6) passos.push({ id: 'hobby', rotulo: 'Começar um hobby', nota: 'arte, música, leitura, jogos, ofícios', ir: () => irPara('atividades') });
   if (i >= 12) passos.push({ id: 'meta', rotulo: 'Escolher um objetivo', nota: 'metas de vida, com o progresso medido', ir: () => irParte('objetivos') });
+  // VIDA 46: as travessias da vida (a faculdade; a velhice) — o momento do ano que espera a sua escolha.
+  const pede: Passo31[] = [];
+  const anoAgora = Math.floor((vida.t + 6) / 12);
+  for (const t of Object.values(vida.vp44?.trav ?? {})) {
+    const abertos = t.ano === anoAgora ? t.momentos.filter(m => !m.feito) : [];
+    if (!abertos.length) continue;
+    pede.push({ id: `trav44_${t.id}`, rotulo: abertos.map(m => m.titulo).join(' · '), nota: t.tipo === 'faculdade' ? `${String(t.sobre?.nome ?? 'a faculdade')}, por dentro — em Estudos` : 'a velhice — em Eu, No mundo', ir: () => (t.tipo === 'faculdade' ? irPara('estudos') : irParte('mundo')) });
+  }
   const destinos: Destino31[] = [
     ...PARTES_EU.filter(p => (p.desde ?? 0) <= i && (p.id !== 'fama' || fama.relevante)).map(p => ({ id: p.id, rotulo: p.rotulo, oque: p.oque, icone: ICONE31[p.id], ir: () => irParte(p.id) })),
   ];
@@ -187,7 +195,7 @@ export function EuInicio31({ vida, irParte, irPara }: { vida: Vida; irParte: (p:
           <div className="eu31__barras"><p className="eu31__nome">{vida.eu.nome} {vida.eu.sobrenome}</p><StatusDaVida31 vida={vida} irPara={irPara} /></div>
         </div>
       }
-      agora={agora} passos={passos} destinos={destinos} tituloExplorar="Explorar" buscaDica="Procurar: saúde, cabelo, tatuagem, objetivos…"
+      agora={agora} pede={pede} tituloPede="Pedem atenção" passos={passos} destinos={destinos} tituloExplorar="Explorar" buscaDica="Procurar: saúde, cabelo, tatuagem, objetivos…"
       abas={PARTES_EU.filter(p => (p.desde ?? 0) <= i && (p.id !== 'fama' || fama.relevante)).map(p => ({ id: p.id, rotulo: p.rotulo, ir: () => irParte(p.id) }))} rotuloAbas="Partes do retrato" />
   );
 }

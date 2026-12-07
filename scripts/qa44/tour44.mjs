@@ -82,6 +82,14 @@ for (const w of LARG) {
       await p.context().close();
     }
   }
+  if (SO.includes('faculdade')) {
+    for (const save of ['faculdade', 'faculdade1978', 'formatura']) {
+      const p = await abrir(s(save), w);
+      await ir(p, /^Caminhos/); await ir(p, /^Estudos/);
+      await foto(p, '.trav44', save, w);
+      await p.context().close();
+    }
+  }
 }
 await b.close();
 writeFileSync(`${OUT}/log.txt`, log.join('\n'));

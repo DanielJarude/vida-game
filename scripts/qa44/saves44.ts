@@ -17,6 +17,8 @@ import { transacao } from '../../src/motor/nucleo';
 import { cria44De, escolhasDoMarco44 } from '../../src/motor/v44/criacao/criacao44';
 import { comLaco44, gestosDaData44, laco44De, respostasDaVontade44, VONTADES44 } from '../../src/motor/v44/laco/laco44';
 import { anoTemporada42 } from '../../src/motor/v42/comum42';
+import { fac44De } from '../../src/motor/v44/travessia/faculdade44';
+import { escolhasTrav44 } from '../../src/motor/v44/travessia/travessia44';
 import type { Vida } from '../../src/motor/tipos';
 
 const pasta = process.argv[2]; mkdirSync(pasta, { recursive: true });
@@ -73,6 +75,23 @@ function lacos(ano: number, s: number, idadeEu: number, estagio: 'namoro' | 'cas
   return { v, nomes: comLaco44(v).map(x => x.p.nome) };
 }
 
+/** VIDA 46: um calouro que entra numa graduação em `ano - anos` e vive `anos` decidindo os momentos (deixa os de agora abertos). */
+function faculdade(ano: number, s: number, anos: number, meses: number, rede: 'publica' | 'privada'): Vida {
+  let v = transacao(noAno(adulto(18, { semente: s, municipioId: 'campinas-sp' }), ano - anos), x => {
+    delete x.vp44;
+    x.financas.conta += 60000;
+    x.educacao.matricula = { cursoId: 'administracao', instituicao: 'uma universidade', rede, modalidade: 'presencial', tInicio: x.t, mesesRestantes: meses, mensalidade: 0, desempenho: 62, trancado: false, municipioId: x.moradia.municipioId };
+  }).vida;
+  const r = criarRng(`qa46_${s}`);
+  for (let k = 0; k < anos; k++) {
+    const t = fac44De(v);
+    if (t) for (const m of [...t.momentos]) v = tenta(v, P({ o: 'trav44', acao: 'momento', trav: t.id, id: m.id, escolha: r.pick(escolhasTrav44(v, t, m)).id }));
+    v = viver(v, 1); v.momento = null;
+  }
+  fac44De(v);
+  return v;
+}
+
 async function main() {
   await carregarMundo();
   definirPaisCorrente('BR');
@@ -81,6 +100,9 @@ async function main() {
   { const { v, ids } = familia(2010, 4463, [18], 6); gravar('quemvirou', v, { nomes: ids.map(i => v.pessoas[i].nome) }); }
   { const { v, nomes } = lacos(2015, 4561, 52, 'casamento', 25, 24, 2, 'tempo'); gravar('laco', v, { nomes }); }
   { const { v, nomes } = lacos(1985, 4562, 30, 'namoro', 4, undefined, 2, 'casar'); gravar('laco1985', v, { nomes }); }
+  gravar('faculdade', faculdade(2014, 4661, 2, 48, 'publica'));
+  gravar('faculdade1978', faculdade(1978, 4662, 0, 48, 'publica'));
+  gravar('formatura', faculdade(2010, 4663, 4, 48, 'privada'));
   console.log('ok');
 }
 main().catch(e => { console.error(e); process.exit(1); });

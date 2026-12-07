@@ -56,6 +56,8 @@ import '../estudos129.css';
 const MinhaFaculdade129 = sobDemanda(() => import('./Faculdade129').then(m => m.MinhaFaculdade129));
 const Ingresso129 = sobDemanda(() => import('./Faculdade129').then(m => m.Ingresso129));
 /** Para a tela abrir sem "Carregando…" (o `precarregar` do App chama). */
+// VIDA 46: a faculdade por dentro (a travessia: a entrada, os anos, a turma, a saída e o que se leva).
+const Faculdade44 = sobDemanda(() => import('../v44/Travessia44').then(m => m.Faculdade44));
 export const precarregarEstudos129 = () => Promise.all([MinhaFaculdade129.precarregar(), Ingresso129.precarregar()]);
 
 interface Props { vida: Vida; agir: (a: Acao) => boolean; irPara?: (a: Aba) => void; abrirPessoa?: (id: string) => void }
@@ -139,6 +141,7 @@ export function Estudos({ vida, agir, irPara, abrirPessoa, parte, explorar, aoEx
       {/* REWORK 10 · UX-13: primeiro o que é seu agora (onde, turno, custo, a dedicação), depois o que fazer no ano letivo,
           e por último o lugar (a gente e as atividades) — antes, o curso e a escolha da dedicação ficavam no fim. */}
       {em('agora') && vida.educacao.matricula && <MinhaFaculdade129 vida={vida} agir={agir} irPara={irPara ? (d: Aba) => irPara(d) : undefined} />}
+      {em('agora') && (vida.educacao.matricula || vida.vp44?.trav) && <Faculdade44 vida={vida} agir={agir} />}
       {em('agora') && <Estudo vida={vida} agir={agir} />}
       {em('agora') && inst && <NoAnoLetivo vida={vida} agir={agir} />}
       {em('agora') && inst && <OLugar vida={vida} agir={agir} abrirPessoa={abrirPessoa} irPara={irPara} />}

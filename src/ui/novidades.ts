@@ -26,6 +26,21 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '46',
+    data: '2026-12-07',
+    titulo: 'A faculdade, por dentro',
+    novidades: [
+      'Em Estudos, abaixo do curso, a faculdade como uma travessia: a entrada, o meio (o ano tantos de tantos) e a saída, com a de agora marcada.',
+      'A entrada: o trote (com o trote solidário a partir de 1999) — entrar na brincadeira, fugir, enfrentar o veterano que passou do ponto.',
+      'Um momento marcante por ano, com escolha: a primeira prova que deu errado, a festa da atlética na véspera da prova, a greve (nas públicas, dos anos 1980 aos 2010), a chapa do centro acadêmico (com o peso da ditadura entre 1964 e 1984), o convite para a pesquisa, a dúvida no meio do curso, o trabalho em grupo em que alguém não fez nada, um semestre fora, o estágio e o TCC.',
+      'A turma com nome: o amigo do primeiro dia, a que estuda tudo, o da festa, o veterano. O que você escolhe aproxima ou afasta cada um.',
+      'A saída: a formatura (a colação e o baile, só a colação, ou nem ir) — ou ter saído antes do fim. E o que se leva, no lugar de uma nota: quem você virou ali, as amizades que ficaram e as memórias.',
+      'O jeito de viver o curso pesa de verdade: quem vira alguém que estuda rende mais no desempenho (que conta no diploma e na seleção da pós); o TCC comprado, se a banca descobrir, custa mais um semestre.'
+    ],
+    melhorias: ['Os momentos da faculdade que esperam a sua escolha aparecem em "Pedem atenção", no início de Eu.'],
+    correcoes: []
+  },
+  {
     versao: '45',
     data: '2026-12-07',
     titulo: 'O laço',

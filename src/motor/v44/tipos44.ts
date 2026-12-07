@@ -99,7 +99,53 @@ export interface Laco44 {
   vistos: Record<string, number>;
 }
 
+/* ------------------------------------------------------------------ a travessia (modelo 9) */
+
+/**
+ * TRAVESSIA — uma fase com começo e fim: a entrada (o ritual de começo), o meio (os anos, cada um com o seu momento
+ * marcante e uma escolha), a saída (a formatura, a despedida, a aceitação) e o que se leva (quem você virou, os amigos
+ * daquela fase, as memórias) — o resultado, no lugar de um número.
+ */
+export type TipoTravessia44 = 'faculdade' | 'velhice';
+
+export interface MomentoTrav44 {
+  id: string;
+  tipo: string;
+  /** O ano da fase (1 = o primeiro). */
+  n: number;
+  mes: number;
+  titulo: string;
+  /** A entrada ou a saída (o ritual). */
+  ritual?: 'entrada' | 'saida';
+  feito?: { escolha: string; texto: string; simulado?: boolean };
+}
+
+/** Alguém do grupo daquela fase (a turma, a república; os amigos da velhice). Não é um vínculo: é a gente daquela travessia. */
+export interface Membro44 { id: string; nome: string; genero: 'masculino' | 'feminino'; papel: string; relacao: number; saiu?: number }
+
+export interface Travessia44 {
+  id: string;
+  tipo: TipoTravessia44;
+  /** O ano civil em que a fase começou. */
+  ano0: number;
+  /** O ano dos momentos de agora. */
+  ano: number;
+  momentos: MomentoTrav44[];
+  /** Para onde a travessia está levando (eixos do tipo, −100..100). Lido em palavras. */
+  eixos: Record<string, number>;
+  grupo: Membro44[];
+  vistos: Record<string, number>;
+  livro: { ano: number; n: number; linhas: { titulo: string; resultado: string }[] }[];
+  /** A saída (quando a fase terminou): como e quando. */
+  saida?: { ano: number; como: string; texto: string };
+  /** O que se leva. */
+  leva?: { quem: string[]; amigos: string[]; memorias: string[]; texto: string };
+  /** Informação do tipo (o curso, a instituição; o que fazia antes da aposentadoria). */
+  sobre?: Record<string, string | number>;
+}
+
 export interface VidaPessoal44 {
   cria: Record<string, Cria44>;
   laco?: Record<string, Laco44>;
+  trav?: Record<string, Travessia44>;
 }
