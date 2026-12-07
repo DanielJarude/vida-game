@@ -54,6 +54,11 @@ import { rngDe } from '../rng';
 import { bloqueio, PERMITIDO, type Veredito } from '../plausibilidade';
 
 export const OCUPACAO_TECNICO = 'tecnico_futebol';
+/**
+ * VIDA 43 · o gancho da temporada vivida (os cinco jogos com plano e intervalo, em `motor-extras43`): o que eles somam
+ * na força do time e nos jogos que decidem. Sem registro, zero — o motor base não muda.
+ */
+export const GANCHOS_TECNICO43: { temporada?: (v: Vida, p: PassagemDeTecnico) => { forca: number; decisivo: number } } = {};
 /** A seleção que chama um técnico: a do país dele (a nacionalidade de nascença). Sede: a capital (no Brasil, o Rio da CBF). */
 const selecaoDe = (v: Vida) => nomeDaSelecao(nacionalidadesDaVida(v)[0]);
 const sedeDaSelecao = (pais: string) => (pais === 'BR' ? 'rio-de-janeiro-rj' : capitalDoPais(pais)?.id ?? grandesCentros(pais)[0]);
@@ -354,6 +359,8 @@ function jogarTemporada(v: Vida, r: Rng, c: CarreiraDeTecnico, p: PassagemDeTecn
   const t: TemporadaDeTecnico = { ano, nivel: p.nivel, jogos: 0, v: 0, e: 0, d: 0 };
   // VIDA 32: o que as ações do técnico deixaram para esta temporada (a comissão, os garotos, o estudo dos decisivos).
   const x32 = temporadaDoTecnico32(p);
+  const x43 = GANCHOS_TECNICO43.temporada?.(v, p);
+  if (x43) { x32.forca += x43.forca; x32.decisivo += x43.decisivo; }
   p.temporadas.push(t);
   const tecnico = trabalhoDoTecnico(v);
   const forma = r.normal() * 1.5;

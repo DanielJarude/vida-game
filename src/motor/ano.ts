@@ -82,7 +82,7 @@ import { processarSituacoes } from './sistemas/situacoes';
 import { processarTecnico } from './sistemas/tecnico';
 import { processarNegocio } from './sistemas/negocio';
 import { processarOportunidades } from './sistemas/oportunidades';
-import { rodarGanchosDoAno39 } from './sistemas/ganchosDoAno39';
+import { rodarGanchosAntesDoAno43, rodarGanchosDoAno39 } from './sistemas/ganchosDoAno39';
 import { conhecerGente, envelhecerConhecidos, limparApertos, processarSocial, recalcularConvivio } from './sistemas/social';
 import { processarRomance, surgirInteresse } from './sistemas/romance';
 import { processarIniciativas } from './sistemas/iniciativas';
@@ -190,6 +190,8 @@ function viverAno(v: Vida, r: Rng): void {
   v.t += 12;
   // ERAS HISTÓRICAS: a moeda e o salário mínimo do texto do ano são os do mês de agora.
   if (v.era) entrarNaVida(v);
+  // VIDA 43: o que a temporada, a campanha e a empresa não jogaram se resolve antes de o ano contar.
+  rodarGanchosAntesDoAno43(v, r);
   // A economia do país anda antes de tudo (e não depende de nada que a pessoa fez).
   const ec = avancarEconomia(v.economia, v.t, paisDaVida(v));
   // ERAS HISTÓRICAS: a série real da economia, as trocas de moeda e os acontecimentos do Brasil (antes do mundo).
