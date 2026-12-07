@@ -17,6 +17,7 @@ import { flex } from '../../texto';
 import { moraJunto } from '../../sistemas/vinculos';
 import { garantirVida } from '../../sistemas/filhos';
 import { paisDaVida } from '../../mundo/vida';
+import { salarioMinimoDoPais } from '../../mundo/economia';
 import { anoTemporada42, mudar } from '../../v42/comum42';
 import type { Cria44, Estilo44, Fase44, Livro44, Marco44, Rumo44 } from '../tipos44';
 
@@ -102,6 +103,8 @@ const ele = (p: Pessoa) => o(p, 'ele', 'ela');
 const dele = (p: Pessoa) => o(p, 'dele', 'dela');
 const irmaoMaisNovo = (v: Vida, p: Pessoa) => filhos(v).some(x => x.id !== p.id && x.tNasc > p.tNasc && v.t - x.tNasc < 36);
 const brasil = (v: Vida) => paisDaVida(v) === 'BR';
+/** Um valor em salários mínimos do país da vida (o dinheiro do jogo é o do país). */
+export const sm44 = (v: Vida, n: number) => Math.round(salarioMinimoDoPais(paisDaVida(v)) * n);
 
 export const MODELOS44: Modelo44[] = [
   /* ---------------- bebê */
@@ -119,7 +122,7 @@ export const MODELOS44: Modelo44[] = [
       { id: 'creche', rotulo: ano < 1980 ? 'O berçário do bairro' : 'A creche', sobre: 'Outras crianças, rotina, um resfriado por mês.', estilo: 'deixar', ef: { autonomia: 5, limite: 2 } },
       { id: 'familia', rotulo: 'A avó (ou alguém da família)', sobre: 'Colo garantido; as regras da avó são as da avó.', estilo: 'acolher', ef: { confianca: 2, limite: -2, autoestima: 3 } },
       { id: 'casa', rotulo: 'Ficar em casa mais um tempo', sobre: 'Você perto nos primeiros anos; o trabalho espera (ou não).', estilo: 'acolher', ef: { confianca: 5, autoestima: 3 }, presenca: 8 },
-      ...(v.financas.conta > 20000 ? [{ id: 'baba', rotulo: 'Uma babá', sobre: 'Em casa, com alguém só para ' + ele(p) + '. Custa.', estilo: 'deixar' as Estilo44, ef: { autoestima: 2 }, custo: 12000 }] : [])
+      ...(v.financas.conta > sm44(v, 12) ? [{ id: 'baba', rotulo: 'Uma babá', sobre: 'Em casa, com alguém só para ' + ele(p) + '. Custa.', estilo: 'deixar' as Estilo44, ef: { autoestima: 2 }, custo: sm44(v, 7) }] : [])
     ] },
   { tipo: 'febre', de: 0, ate: 2, titulo: () => 'A primeira febre alta',
     intro: (_v, p) => `Trinta e nove e meio, de madrugada. ${p.nome} quente e mole no colo.`,
@@ -168,7 +171,7 @@ export const MODELOS44: Modelo44[] = [
       { id: 'castigo', rotulo: 'Castigo até recuperar', sobre: 'Sem brincar até a nota subir.', estilo: 'firme', ef: { limite: 5, autoestima: -3 }, tensao: 4 },
       { id: 'estudar', rotulo: 'Estudar junto à noite', sobre: 'Uma hora por dia, a mesa da cozinha vira sala.', estilo: 'acolher', ef: { confianca: 4, limite: 3, autoestima: 2 }, presenca: 5 },
       { id: 'entender', rotulo: 'Entender o que está acontecendo', sobre: 'Às vezes é a matéria; às vezes é outra coisa.', estilo: 'conversar', ef: { confianca: 5, autoestima: 2 } },
-      ...(v.financas.conta > 5000 ? [{ id: 'reforco', rotulo: 'Pagar uma aula de reforço', sobre: 'Alguém de fora explica do jeito dela.', estilo: 'deixar' as Estilo44, ef: { limite: 2, autonomia: 2 }, custo: 2400 }] : [])
+      ...(v.financas.conta > sm44(v, 3) ? [{ id: 'reforco', rotulo: 'Pagar uma aula de reforço', sobre: 'Alguém de fora explica do jeito dela.', estilo: 'deixar' as Estilo44, ef: { limite: 2, autonomia: 2 }, custo: sm44(v, 1.5) }] : [])
     ] },
   { tipo: 'briga', de: 6, ate: 11, titulo: (p) => (eixo(p, 'extroversao') + eixo(p, 'afabilidade') * -1 > 0.2 ? 'Bateu num colega' : 'Apanhou na escola'),
     intro: (_v, p) => (eixo(p, 'extroversao') - eixo(p, 'afabilidade') > 0.2 ? `A escola ligou: ${p.nome} empurrou um colega no recreio, e o colega caiu.` : `${p.nome} chegou com o joelho ralado e não quis contar. Foi um menino mais velho.`),
@@ -206,10 +209,10 @@ export const MODELOS44: Modelo44[] = [
     ] },
   { tipo: 'apelido', de: 8, ate: 12, quando: (_v, p) => eixo(p, 'estabilidade') < 0.1, titulo: () => 'O apelido na escola',
     intro: (_v, p) => `Os colegas puseram um apelido em ${p.nome}. ${o(p, 'Ele', 'Ela')} chora antes de ir para a aula.`,
-    escolhas: (_v, p) => [
+    escolhas: (v, p) => [
       { id: 'escola', rotulo: 'Levar à direção', sobre: 'A escola chama a turma; o apelido pode sumir ou piorar.', estilo: 'acolher', ef: { confianca: 4, autoestima: 2 } },
       { id: 'forca', rotulo: `Fortalecer em casa: o que ${ele(p)} faz bem`, sobre: 'O apelido não some, mas pesa menos.', estilo: 'conversar', ef: { autoestima: 6, confianca: 3 }, presenca: 3 },
-      { id: 'trocar', rotulo: 'Trocar de escola', sobre: 'Começo novo, amigos novos, saudade dos velhos.', estilo: 'acolher', ef: { autoestima: 2, autonomia: -1 }, custo: 1500 },
+      { id: 'trocar', rotulo: 'Trocar de escola', sobre: 'Começo novo, amigos novos, saudade dos velhos.', estilo: 'acolher', ef: { autoestima: 2, autonomia: -1 }, custo: sm44(v, 1) },
       { id: 'endurecer', rotulo: '"Engole o choro, a vida é assim"', sobre: 'Endurece. Ou aprende a não contar mais.', estilo: 'firme', ef: { autoestima: -5, confianca: -4 } }
     ] },
 
@@ -270,7 +273,7 @@ export const MODELOS44: Modelo44[] = [
   { tipo: 'vestibular', de: 17, ate: 17, unico: true, titulo: (_p, ano) => (ano >= 2009 ? 'O ENEM' : 'O vestibular'),
     intro: (v, p, ano) => `${p.nome} está no último ano. ${ano >= 2009 && brasil(v) ? 'O ENEM é em novembro.' : 'O vestibular é no fim do ano.'}`,
     escolhas: (v, p) => [
-      ...(v.financas.conta > 8000 ? [{ id: 'cursinho', rotulo: 'Pagar o cursinho', sobre: 'Um ano puxado; a chance aumenta.', estilo: 'acolher' as Estilo44, ef: { limite: 3, autoestima: 2 }, custo: 6000, conversa: true }] : []),
+      ...(v.financas.conta > sm44(v, 5) ? [{ id: 'cursinho', rotulo: 'Pagar o cursinho', sobre: 'Um ano puxado; a chance aumenta.', estilo: 'acolher' as Estilo44, ef: { limite: 3, autoestima: 2 }, custo: sm44(v, 4), conversa: true }] : []),
       { id: 'junto', rotulo: 'Montar a rotina de estudo junto', sobre: 'Você não sabe a matéria; sabe a disciplina.', estilo: 'conversar', ef: { limite: 4, confianca: 3 }, presenca: 3, conversa: true },
       { id: 'cobrar', rotulo: 'Cobrar resultado', sobre: 'Pressão: há quem renda, há quem trave.', estilo: 'firme', ef: { limite: 4, autoestima: -4 }, tensao: 6 },
       { id: 'sozinho', rotulo: `Deixar estudar do jeito ${dele(p)}`, sobre: `${o(p, 'Ele', 'Ela')} sabe o que precisa. Será?`, estilo: 'deixar', ef: { autonomia: 5 } }

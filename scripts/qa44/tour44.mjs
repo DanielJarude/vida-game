@@ -69,6 +69,19 @@ for (const w of LARG) {
       await p.context().close();
     }
   }
+  if (SO.includes('laco')) {
+    for (const save of ['laco', 'laco1985']) {
+      const nomes = info(save).nomes;
+      const p = await abrir(s(save), w);
+      await ir(p, /^Pessoas/); await foto(p, '.inicio31', `${save}-inicio`, w);
+      for (const [k, nome] of nomes.slice(0, 4).entries()) {
+        if (!(await ficha(p, nome, /^O laço/))) continue;
+        await foto(p, '.laco44', `${save}-${k}`, w);
+        await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+      }
+      await p.context().close();
+    }
+  }
 }
 await b.close();
 writeFileSync(`${OUT}/log.txt`, log.join('\n'));

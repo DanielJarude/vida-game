@@ -17,6 +17,7 @@ import { sobDemanda } from '../util/sobDemanda';
 const Encontros = sobDemanda(() => import('./Encontros').then(m => m.Encontros));
 // VIDA 44: a criação dos filhos (o modelo Criação), sob demanda.
 const Criacao44 = sobDemanda(() => import('../v44/Criacao44').then(m => m.Criacao44));
+const Laco44 = sobDemanda(() => import('../v44/Laco44').then(m => m.Laco44));
 import { Estrela } from './Atalhos';
 import { textoLocal } from '../../motor/mundo/locais';
 import { useState } from 'react';
@@ -48,6 +49,7 @@ import { buscasPossiveisNoAno, contextosDeBusca, ROTULO_BUSCA } from '../../moto
 import { leituraDaOrigem } from '../../motor/sistemas/origem';
 import { trajetoriaDaRelacao } from '../../motor/sistemas/relacoes';
 import { estadoDaRelacao, forcaDaRelacao } from '../../motor/sistemas/lacos';
+import { tipoDoLaco44 } from '../../motor/v44/laco/laco44';
 import { estadosContextuais, fraseDaMagoa, type EstadoContextual } from '../../motor/sistemas/magoas';
 import { dimensoesEmPalavras } from '../../motor/sistemas/afetos';
 import { dimensoes28EmPalavras } from '../../motor/sistemas/relacoes28';
@@ -571,10 +573,14 @@ function FichaPessoa({ vida, p, vin, agir, aoFechar }: { vida: Vida; p: Pessoa; 
     const n = podem + extra.length + (adocao && podeTentar(disponibilidade(vida, { tipo: 'adotar' })) ? 1 : 0);
     return { id, rotulo: ROTULO_DO_GRUPO[id], lista, feitas, extra, adocao, n, existe: lista.length + feitas.length + extra.length + (adocao ? 1 : 0) };
   }).filter(g => g.existe > 0);
-  const [parte, setParte] = useState<'agora' | 'voces' | 'quem' | 'criacao'>('agora');
+  const [parte, setParte] = useState<'agora' | 'voces' | 'quem' | 'criacao' | 'laco'>('agora');
   // VIDA 44: a criação — filho ou enteado até os 17 (e, depois, o "quem virou").
   const criando = !p.especie && p.vivo && (vin.parentesco === 'filho' || vin.parentesco === 'enteado') && (ip <= 17 || !!vida.vp44?.cria[p.id]);
   const abertosCria = criando ? (vida.vp44?.cria[p.id]?.marcos ?? []).filter(m => !m.feito).length : 0;
+  // VIDA 45: o laço — o par, os pais, os irmãos, o melhor amigo e os filhos adultos (vivos, com o laço já aberto pelo ano).
+  const laco = p.vivo && !p.especie ? vida.vp44?.laco?.[p.id] : undefined;
+  const comLaco = p.vivo && !p.especie && !!tipoDoLaco44(vida, p);
+  const abertosLaco = comLaco && laco ? (laco.vontade ? 1 : 0) + laco.datas.filter(d => !d.feito).length : 0;
   const botao = (x: { id: string; variante?: 'principal' | 'secundario' | 'discreto' | 'perigo'; chance?: boolean }, destaque = false) => (
     <span key={x.id} className="com-estrela">
       <BotaoAcao vida={vida} acao={{ tipo: 'pessoa', pessoaId: p.id, interacao: x.id }} agir={agir} variante={destaque ? 'principal' : x.variante === 'principal' ? 'secundario' : x.variante} mostrarChance={x.chance}>
@@ -587,9 +593,10 @@ function FichaPessoa({ vida, p, vin, agir, aoFechar }: { vida: Vida; p: Pessoa; 
   // Os momentos importantes (o que pesou: o começo, o casamento, a briga séria, a reconciliação, a separação).
   const importantes = narrada.filter(h => (h.peso ?? 1) >= 3 || h.tipo === 'casamento' || h.tipo === 'conflito').slice(-6).reverse();
   const conflito = p.vivo && !p.especie ? conflitoPendente(vida, vin) : undefined;
-  const PARTES_FICHA: { id: 'agora' | 'voces' | 'quem' | 'criacao'; rotulo: string }[] = [
+  const PARTES_FICHA: { id: 'agora' | 'voces' | 'quem' | 'criacao' | 'laco'; rotulo: string }[] = [
     { id: 'agora', rotulo: p.vivo ? 'Agora' : 'Lembrar' }, { id: 'voces', rotulo: p.especie ? 'Histórias' : 'Vocês dois' }, { id: 'quem', rotulo: p.especie ? 'Como está' : `Quem é ${p.nome || 'o bebê'}` },
-    ...(criando ? [{ id: 'criacao' as const, rotulo: `A criação${abertosCria ? ` · ${abertosCria}` : ''}` }] : [])
+    ...(criando ? [{ id: 'criacao' as const, rotulo: `A criação${abertosCria ? ` · ${abertosCria}` : ''}` }] : []),
+    ...(comLaco ? [{ id: 'laco' as const, rotulo: `O laço${abertosLaco ? ` · ${abertosLaco}` : ''}` }] : [])
   ];
   const fora = (x: string) => (parte === x ? '' : ' ficha__parte--fora');
 
@@ -750,6 +757,11 @@ function FichaPessoa({ vida, p, vin, agir, aoFechar }: { vida: Vida; p: Pessoa; 
         {criando && (
           <div role="tabpanel" id="ficha-painel-parte-criacao" aria-labelledby="ficha-parte-criacao" className={`ficha__parte ficha__parte--criacao${fora('criacao')}`}>
             {parte === 'criacao' && <Criacao44 vida={vida} agir={agir} pessoa={p.id} />}
+          </div>
+        )}
+        {comLaco && (
+          <div role="tabpanel" id="ficha-painel-parte-laco" aria-labelledby="ficha-parte-laco" className={`ficha__parte ficha__parte--laco${fora('laco')}`}>
+            {parte === 'laco' && <Laco44 vida={vida} agir={agir} pessoa={p.id} />}
           </div>
         )}
       </div>

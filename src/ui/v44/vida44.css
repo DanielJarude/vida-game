@@ -31,3 +31,23 @@
 @media (max-width: 560px) {
   .cria44__idades { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* VIDA 45 — o laço. */
+.laco44 { display: grid; gap: 10px; margin-top: 6px; }
+.laco44__fase { display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--acao); background: var(--bg-inset); }
+.laco44__fase b { font-size: 16px; }
+.laco44__fase span { font-size: var(--type-caption); color: var(--tinta-2); }
+.laco44__trilho { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.laco44__passo { display: grid; padding: 4px 10px; border-radius: var(--radius-pill); border: 1px solid var(--fio); font-size: var(--type-caption); color: var(--tinta-2); }
+.laco44__passo b { color: var(--tinta); font-weight: 600; }
+.laco44__passo small { font-size: 11px; }
+.laco44__passo--agora { border-color: var(--acao); }
+.laco44__como { margin: 0; padding-left: 18px; display: grid; gap: 2px; }
+.laco44__vontade { list-style: none; }
+.laco44__album { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.laco44__album li, .laco44__feridas li { font-size: var(--type-caption); }
+.laco44__album small, .laco44__feridas small { color: var(--tinta-2); margin-right: 4px; font-variant-numeric: tabular-nums; }
+.laco44__feridas { padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--ruim); }
+.laco44__feridas ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+/* Os botões das escolhas: texto sempre à esquerda (o curto não fica centralizado ao lado do longo). */
+.laco44 .jogos42__escolhas .botao, .cria44 .jogos42__escolhas .botao { text-align: left; justify-content: flex-start; align-items: flex-start; }

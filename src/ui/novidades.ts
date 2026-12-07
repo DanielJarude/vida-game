@@ -26,6 +26,23 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '45',
+    data: '2026-12-07',
+    titulo: 'O laço',
+    novidades: [
+      'Na ficha do seu par, da sua mãe, do seu pai, dos irmãos, do melhor amigo e dos filhos adultos, a aba "O laço".',
+      'As fases da relação, que vão e voltam: conhecer, namoro, noivado, morar junto, casamento, a rotina dos anos de casa, a crise e a reconciliação; com a família e os amigos, na mesma casa, cada um na sua, de longe, o cuidado com os pais que envelhecem, o atrito e a reaproximação. O trilho guarda as fases que vocês já viveram.',
+      'O que a outra pessoa quer: um filho, casar, mais tempo juntos, voltar a estudar, a casa própria; mais visitas, uma ajuda com as contas, a cobrança dos netos, quem cuida quando a saúde pesa; o empréstimo do irmão, o convite para batizar, o amigo que precisa conversar de madrugada; a entrada do apartamento, cuidar do neto, voltar para casa. Atender, negar ou deixar para depois — e deixar duas vezes é responder com o silêncio.',
+      'As datas que pesam: o aniversário, os anos de namoro, as bodas (as redondas valem mais), o Dia das Mães e o Dia dos Pais. Um presente, um jantar, uma visita, uma ligação — ou deixar passar.',
+      'O álbum: o que vocês viveram de bom (os marcos, as datas lembradas, os pedidos atendidos) e, à parte, o que ficou aberto (a briga sem fim, o pedido negado, a data esquecida).',
+      'Sem nota: "como vocês estão" é dito em palavras. Os pedidos e as datas do ano aparecem também em "Pedem atenção", no início de Pessoas.'
+    ],
+    melhorias: [
+      'Os custos da criação dos filhos (babá, reforço, troca de escola, cursinho) e do laço passam a acompanhar o salário mínimo do país e da época.'
+    ],
+    correcoes: []
+  },
+  {
     versao: '44',
     data: '2026-12-07',
     titulo: 'Criar os filhos',

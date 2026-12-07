@@ -117,6 +117,15 @@ export function PessoasInicio31({ vida, abrir, irParte, irPara }: { vida: Vida; 
     const n = c.quem ? 0 : c.marcos.filter(m => !m.feito).length;
     if (p?.vivo && n) pede.push({ id: `cria44_${p.id}`, rotulo: `${p.nome}: ${n === 1 ? 'um momento' : `${n} momentos`} da criação este ano`, nota: c.marcos.filter(m => !m.feito).map(m => m.titulo.toLowerCase()).join('; '), ir: () => abrir(p.id) });
   }
+  // VIDA 45: o laço — o que alguém próximo pediu e as datas que pesam (a resposta fica na ficha, na aba "O laço").
+  const anoAgora = Math.floor((vida.t + 6) / 12);
+  for (const l of Object.values(vida.vp44?.laco ?? {})) {
+    const p = vida.pessoas[l.pessoaId];
+    if (!p?.vivo || l.ano !== anoAgora) continue;
+    if (l.vontade && !l.vontade.feito) pede.push({ id: `laco44_${p.id}`, rotulo: `${p.nome} quer: ${l.vontade.titulo.toLowerCase()}`, nota: l.vontade.adiada ? 'você já adiou uma vez' : 'na ficha, a aba "O laço"', ir: () => abrir(p.id) });
+    const datas = l.datas.filter(d => !d.feito && (d.grande || l.tipo === 'par'));
+    if (datas.length) pede.push({ id: `laco44d_${p.id}`, rotulo: datas.map(d => d.titulo).join(' · '), nota: 'lembrar ou deixar passar', ir: () => abrir(p.id) });
+  }
   const passos: Passo31[] = [];
   if (i >= 15 && !vida.justica?.prisao) passos.push({ id: 'conhecer', rotulo: 'Conhecer alguém', nota: 'pelos amigos, saindo, ou pelo aplicativo', ir: () => { irParte('circulo'); requestAnimationFrame?.(() => document.getElementById('conhecer-alguem')?.scrollIntoView?.({ block: 'start' })); } });
   if (i >= 18 && temCelular15(vida) && !vida.justica?.prisao) passos.push({ id: 'namoro', rotulo: 'Abrir o aplicativo de namoro', nota: 'perfis com fotos, matches e conversas', ir: () => window.dispatchEvent(new CustomEvent('vida:celular', { detail: 'namoro' })) });

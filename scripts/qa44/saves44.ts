@@ -8,13 +8,15 @@ import '../../src/motor/sistemas/extrasCarregar44';
 import { writeFileSync, mkdirSync } from 'fs';
 import { carregarMundo } from '../../src/motor/mundo/carregar';
 import { definirPaisCorrente } from '../../src/motor/mundo/moeda';
-import { adulto, comFilho, comParceiro } from '../../src/motor/__tests__/cenarios';
+import { adulto, comFilho, comParceiro, comParente } from '../../src/motor/__tests__/cenarios';
 import { viver } from '../../src/motor/__tests__/ajuda';
 import { disponibilidade, executar, type Acao } from '../../src/motor/acoes';
 import { podeTentar } from '../../src/motor/plausibilidade';
 import { criarRng } from '../../src/motor/rng';
 import { transacao } from '../../src/motor/nucleo';
 import { cria44De, escolhasDoMarco44 } from '../../src/motor/v44/criacao/criacao44';
+import { comLaco44, gestosDaData44, laco44De, respostasDaVontade44, VONTADES44 } from '../../src/motor/v44/laco/laco44';
+import { anoTemporada42 } from '../../src/motor/v42/comum42';
 import type { Vida } from '../../src/motor/tipos';
 
 const pasta = process.argv[2]; mkdirSync(pasta, { recursive: true });
@@ -45,12 +47,40 @@ function familia(ano: number, s: number, idades: number[], anos: number): { v: V
   return { v, ids };
 }
 
+/** VIDA 45: uma vida com laços (par, mãe, irmã, filho adulto); vive `anos` respondendo metade, e deixa uma vontade aberta no par. */
+function lacos(ano: number, s: number, idadeEu: number, estagio: 'namoro' | 'casamento', anosPar: number, filhoAdulto: number | undefined, anos: number, vontade: string): { v: Vida; nomes: string[] } {
+  let par = '';
+  let v = transacao(noAno(adulto(idadeEu - anos, { semente: s, municipioId: 'campinas-sp' }), ano - anos), x => {
+    delete x.vp44;
+    x.financas.conta += 120000;
+    par = comParceiro(x, { estagio, anos: anosPar - anos, idade: idadeEu - anos - 1, genero: 'feminino' }).p.id;
+    comParente(x, 'irmao', idadeEu - anos - 3, 'feminino', 65);
+    if (filhoAdulto) comFilho(x, filhoAdulto - anos, { genero: 'masculino' });
+  }).vida;
+  const r = criarRng(`qa45_${s}`);
+  for (let k = 0; k < anos; k++) {
+    for (const { p } of comLaco44(v)) {
+      const l = laco44De(v, p);
+      if (!l) continue;
+      if (l.vontade && r.chance(0.6)) v = tenta(v, P({ o: 'laco44', acao: 'vontade', pessoa: p.id, resposta: r.pick(respostasDaVontade44(v, p, l.vontade)).id }));
+      for (const d of [...(laco44De(v, v.pessoas[p.id])?.datas ?? [])]) if (r.chance(0.5)) v = tenta(v, P({ o: 'laco44', acao: 'data', pessoa: p.id, id: d.id, gesto: r.pick(gestosDaData44(v, p, d)).id }));
+    }
+    v = viver(v, 1); v.momento = null;
+  }
+  for (const { p } of comLaco44(v)) laco44De(v, p);
+  const l = v.vp44!.laco![par];
+  l.vontade = { id: `${par}_${vontade}_${anoTemporada42(v)}`, tipo: vontade, ano: anoTemporada42(v), titulo: VONTADES44.find(m => m.tipo === vontade)!.titulo(v.pessoas[par]) };
+  return { v, nomes: comLaco44(v).map(x => x.p.nome) };
+}
+
 async function main() {
   await carregarMundo();
   definirPaisCorrente('BR');
   { const { v, ids } = familia(2016, 4461, [2, 9, 15], 3); gravar('criacao', v, { nomes: ids.map(i => v.pessoas[i].nome) }); }
   { const { v, ids } = familia(1981, 4462, [4, 13], 2); gravar('criacao1981', v, { nomes: ids.map(i => v.pessoas[i].nome) }); }
   { const { v, ids } = familia(2010, 4463, [18], 6); gravar('quemvirou', v, { nomes: ids.map(i => v.pessoas[i].nome) }); }
+  { const { v, nomes } = lacos(2015, 4561, 52, 'casamento', 25, 24, 2, 'tempo'); gravar('laco', v, { nomes }); }
+  { const { v, nomes } = lacos(1985, 4562, 30, 'namoro', 4, undefined, 2, 'casar'); gravar('laco1985', v, { nomes }); }
   console.log('ok');
 }
 main().catch(e => { console.error(e); process.exit(1); });
