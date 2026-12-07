@@ -38,6 +38,8 @@ export interface Diretoria40 {
   mandato?: Mandato40;
   /** O que os diretores relataram no fim do último ano. */
   relatorio?: { ano: number; linhas: string[] };
+  /** VIDA 49: o que a diretoria entregou no último ano, em números (o dono compara com a folha dela). */
+  entregue49?: { ano: number; receita: number; economia: number; forca: number; lesoesEvitadas: number; potencial: number; torcida: number; contratados: number; folha: number };
 }
 
 export const CARGOS_CLUBE40: { id: CargoClube40; nome: string; faz: string }[] = [

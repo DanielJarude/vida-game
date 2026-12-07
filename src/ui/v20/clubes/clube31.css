@@ -54,3 +54,12 @@
 .camp31__nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .camp31__barra { display: block; height: 8px; border-radius: 8px; background: var(--veu-2); overflow: hidden; }
 .camp31__barra i { display: block; height: 100%; background: var(--tom); }
+
+/* VIDA 49 · as copas do clube do dono e a sala de troféus */
+.copas49__lista { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
+.copas49__copa { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 8px 10px; border: 1px solid var(--fio); border-radius: 10px; }
+.copas49__copa--campeao { border-color: var(--bom); }
+.copas49__copa--vice { border-style: dashed; }
+.copas49__sala-titulo { margin: 12px 0 4px; }
+.copas49__sala { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.copas49__n { font-weight: 700; font-variant-numeric: tabular-nums; }

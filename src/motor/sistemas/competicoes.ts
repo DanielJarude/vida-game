@@ -208,8 +208,9 @@ function clubesDoContinente(conf: Confederacao, paisDoClube: string): { nome: st
 }
 
 /** A copa continental de clubes do ano (só quem se classificou na temporada anterior). */
-export function copaContinental(v: Vida, pais: string, ano: number, clube: string, ajuste: number): Campanha | undefined {
-  if (!classificadoParaContinental(v, pais, ano, clube)) return undefined;
+export function copaContinental(v: Vida, pais: string, ano: number, clube: string, ajuste: number, classificado?: boolean): Campanha | undefined {
+  // VIDA 49: o clube do dono sabe pela própria campanha anterior (a liga só guarda a última temporada fechada).
+  if (!(classificado ?? classificadoParaContinental(v, pais, ano, clube))) return undefined;
   const conf = confederacaoDe(pais);
   const r = rngDe(v.id, 'continental', pais, ano, clube);
   const forca = forcaNaLiga(clube, pais, 4) + forcaDaLigaDoPais(pais) + ajuste + r.normal() * 0.35;

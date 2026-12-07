@@ -13,6 +13,7 @@ import './clube31.css';
 import { clubesNaDivisao, forcaNaLiga, formaNaLiga, ligaDe, temporadaCorrente, ultimaTemporadaDoPais } from '../../../motor/sistemas/ligas';
 import { divisaoDoNivel, oClube } from '../../../motor/dados/clubes';
 import { CampeoesDoPais, TabelaDoCampeonato } from '../../jogo/Campeonato';
+import { nomeDaCompeticao } from '../../../motor/sistemas/competicoes';
 import { carregarMundo } from '../../../motor/mundo/carregar';
 import { nomeDoPais } from '../../../motor/mundo/registro';
 import { anoDe } from '../../../motor/tempo';
@@ -225,7 +226,7 @@ function Temporadas({ c }: { c: NonNullable<Vida['clube20']> }) {
         {hs.map(h => (
           <li key={h.ano}>
             <span className="clube30__ano">{h.ano}</span>
-            <span className="clube30__res">{DIV[h.divisao]}{h.posicao ? ` · ${h.posicao}º` : ''}{h.titulo ? ' · campeão' : h.acesso ? ' · subiu' : h.queda ? ' · caiu' : ''}{h.estadual === 'campeão' ? ' · campeão estadual' : h.estadual === 'vice' ? ' · vice estadual' : ''}</span>
+            <span className="clube30__res">{DIV[h.divisao]}{h.posicao ? ` · ${h.posicao}º` : ''}{h.titulo ? ' · campeão' : h.acesso ? ' · subiu' : h.queda ? ' · caiu' : ''}{h.estadual === 'campeão' ? ' · campeão estadual' : h.estadual === 'vice' ? ' · vice estadual' : ''}{(h.copas49 ?? []).filter(x => x.fase === 'campeão' || x.fase === 'vice').map(x => ` · ${x.fase === 'campeão' ? 'campeão' : 'vice'} da ${nomeDaCompeticao(x.id)}`).join('')}</span>
             <span className="clube30__fin" aria-label={`Receita ${dinheiroCurto(h.receita)}, despesa ${dinheiroCurto(h.despesa)}`}>
               <i className="clube30__rec" style={{ width: `${(h.receita / max) * 100}%` }} />
               <i className="clube30__desp" style={{ width: `${(h.despesa / max) * 100}%` }} />
@@ -343,6 +344,8 @@ function MeuClube({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
           <button type="button" className="clube30__num clube34__ir" onClick={() => setAba('elenco')}><span>Elenco</span><strong>{media}</strong><small>média · {c.elenco.length} jogadores</small></button>
           <div className="clube30__num"><span>Química</span><strong className={quimica < 0 ? 'clube30__ruim' : undefined}>{quimica > 0 ? `+${quimica}` : quimica}</strong><small>{c.capitao31 && c.elenco.some(j => j.id === c.capitao31) ? `capitão: ${c.elenco.find(j => j.id === c.capitao31)!.nome.split(' ')[0]}` : 'sem capitão escolhido'}</small></div>
           <button type="button" className="clube30__num clube34__ir" onClick={() => setAba('comando')}><span>Técnico</span><strong>{c.tecnico31 ? c.tecnico31.nome.split(' ')[0] : 'Interino'}</strong><small>{c.tecnico31 ? `${'★'.repeat(c.tecnico31.nivel)} · ${(c.humorTecnico31 ?? 60) >= 70 ? 'satisfeito' : (c.humorTecnico31 ?? 60) >= 45 ? 'tranquilo' : 'insatisfeito'} · ${bonusDoTecnico(c) >= 0 ? '+' : ''}${Math.round(bonusDoTecnico(c) * 10) / 10} na média` : 'contrate em Comando'}</small></button>
+          {(() => { const tit = c.historico.reduce((t, h) => t + (h.titulo ? 1 : 0) + (h.estadual === 'campeão' ? 1 : 0) + (h.copas49 ?? []).filter(x => x.fase === 'campeão').length, 0); return <button type="button" className="clube30__num clube34__ir" onClick={() => setAba('campeonato')}><span>Títulos como dono</span><strong>{tit}</strong><small>liga, estadual e copas · ver a sala</small></button>; })()}
+          {c.diretoria40 && Object.keys(c.diretoria40.diretores).length > 0 && (() => { const e = c.diretoria40!.entregue49; const din = e ? e.receita + e.economia : 0; return <button type="button" className="clube30__num clube34__ir" onClick={() => setAba('diretoria')}><span>Diretoria</span><strong className={e && din < 0 ? 'clube30__ruim' : undefined}>{e ? `${din >= 0 ? '+' : '−'}${dinheiroCurto(Math.abs(din))}` : `${Object.keys(c.diretoria40!.diretores).length} cargos`}</strong><small>{e ? `entregou em ${e.ano} · custou ${dinheiroCurto(e.folha)}` : 'o primeiro relatório sai no fim da temporada'}</small></button>; })()}
           <div className="clube30__num"><span>Vestiário</span><strong className={(c.moral31 ?? 0) < 0 ? 'clube30__ruim' : undefined}>{(c.moral31 ?? 0) > 0.5 ? 'Unido' : (c.moral31 ?? 0) < -0.5 ? 'Rachado' : 'Normal'}</strong><small>{(c.moral31 ?? 0) > 0 ? '+' : ''}{c.moral31 ?? 0} na média</small></div>
         </div>
       ) : (
@@ -589,8 +592,48 @@ function CampeonatoDoClube({ vida }: { vida: Vida }) {
           ))}
         </ol>
       </section>
+      <CopasDoClube49 c={c} />
       {h && h.divisao >= 2 ? <TabelaDoCampeonato vida={vida} paisId={c.pais} nivel={h.divisao} destaque={c.nome} /> : <p className="nota">A tabela da temporada aparece aqui quando ela fechar.</p>}
       <CampeoesDoPais vida={vida} paisId={c.pais} />
     </div>
+  );
+}
+
+const FASE49: Record<string, string> = { campeão: 'Campeão', vice: 'Vice', semifinal: 'Caiu na semifinal', quartas: 'Caiu nas quartas', oitavas: 'Caiu nas oitavas', 'primeira fase': 'Caiu na primeira fase', grupos: 'Caiu na fase de grupos' };
+
+/**
+ * VIDA 49 · as copas do clube do dono: o que ele jogou na última temporada (a copa nacional, a continental, o Mundial —
+ * até onde foi, a final, a premiação) e a sala de troféus de todos os anos como dono (a liga, o estadual e as copas).
+ */
+function CopasDoClube49({ c }: { c: NonNullable<Vida['clube20']> }) {
+  const h = c.historico[c.historico.length - 1];
+  const sala = new Map<string, { n: number; anos: number[] }>();
+  const soma = (nome: string, ano: number) => { const x = sala.get(nome) ?? { n: 0, anos: [] }; x.n++; x.anos.push(ano); sala.set(nome, x); };
+  for (const t of c.historico) {
+    if (t.titulo) soma(divisaoDoNivel(t.divisao, c.pais) || 'A liga', t.ano);
+    if (t.estadual === 'campeão') soma('Estadual', t.ano);
+    for (const x of t.copas49 ?? []) if (x.fase === 'campeão') soma(nomeDaCompeticao(x.id), t.ano);
+  }
+  return (
+    <section className="cmd31__bloco copas49" aria-labelledby="copas49-titulo">
+      <h4 id="copas49-titulo">As copas{h ? ` de ${h.ano}` : ''}</h4>
+      {h?.copas49?.length ? (
+        <ul className="copas49__lista">
+          {h.copas49.map(x => (
+            <li key={x.id} className={`copas49__copa copas49__copa--${x.fase === 'campeão' ? 'campeao' : x.fase === 'vice' ? 'vice' : 'fora'}`}>
+              <strong>{nomeDaCompeticao(x.id)}</strong>
+              <span>{FASE49[x.fase] ?? x.fase}{x.final ? ` · final ${x.final}` : ''}</span>
+              {x.premio > 0 && <span className="nota">premiação de {dinheiroCurto(x.premio)}</span>}
+            </li>
+          ))}
+        </ul>
+      ) : <p className="nota">{h ? 'Nenhuma copa nesta temporada: a copa nacional é para quem está nas divisões nacionais; a continental, para quem terminou a elite nas vagas na temporada anterior.' : 'As copas aparecem quando a primeira temporada como dono fechar.'}</p>}
+      <h4 className="copas49__sala-titulo">A sala de troféus</h4>
+      {sala.size ? (
+        <ul className="copas49__sala">
+          {[...sala.entries()].sort((a, b) => b[1].n - a[1].n).map(([nome, x]) => <li key={nome}><span className="copas49__n">{x.n}×</span> <strong>{nome}</strong> <span className="nota">{x.anos.join(', ')}</span></li>)}
+        </ul>
+      ) : <p className="nota">Nenhum título como dono — ainda.</p>}
+    </section>
   );
 }

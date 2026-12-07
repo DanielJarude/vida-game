@@ -66,6 +66,8 @@ export interface TemporadaDoClube20 {
   titulo?: boolean; acesso?: boolean; queda?: boolean;
   /** VIDA 32: o estadual do ano (Brasil) — até onde o clube foi. */
   estadual?: import('../tipos').FaseDeCopa;
+  /** VIDA 49: as copas do ano do clube do dono (a nacional, a continental, o Mundial) — até onde foi, e a final. */
+  copas49?: { id: string; fase: import('../tipos').FaseDeCopa; final?: string; premio: number }[];
   /** VIDA 41 · o demonstrativo da temporada, linha a linha (o que entrou e o que saiu). */
   contas41?: { receitas: { rotulo: string; valor: number }[]; despesas: { rotulo: string; valor: number }[] };
 }

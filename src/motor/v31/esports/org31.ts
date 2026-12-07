@@ -294,7 +294,7 @@ export const bonusDoTecnico31 = (L: Pick<LinhaOrg33, 'tecnico' | 'humorTecnico'>
 /** A força da line na temporada: os titulares, a química, o técnico, o bootcamp, o clima e o tempo que o conteúdo come. */
 export function forcaDoTime31(o: Pick<OrgEsports31, 'conteudo'> & Partial<Pick<OrgEsports31, 'casa35' | 'diretoria40'>>, L: LinhaOrg33, ano: number): number {
   // VIDA 40: a saúde e a performance (psicólogo, fisio, rotina) deixam o time mais inteiro.
-  const bruta = mediaDosTitulares31(L, ano) + quimica31(L, ano) + bonusDoTecnico31(L) + 0.8 * efOrg40(o, 'saude') + (L.bootcamp === ano ? 2 : 0) + (L.moral ?? 0) - (o.conteudo === 2 ? 1 : 0)
+  const bruta = mediaDosTitulares31(L, ano) + quimica31(L, ano) + bonusDoTecnico31(L) + 1.5 * efOrg40(o, 'saude') + (L.bootcamp === ano ? 2 : 0) + (L.moral ?? 0) - (o.conteudo === 2 ? 1 : 0)
     + bonusDoSetup35(L.setup35, ano) + bonusDaCasa35(o.casa35, !!L.tecnico) + extrasDaLinha35(L, ano);
   const campo = forcaDoCampo31(L.jogo, L.divisao, L.regiao);
   return Math.round((campo + vantagemContida37(bruta - campo)) * 10) / 10;
@@ -1534,7 +1534,10 @@ export function processarOrg31(v: Vida): void {
   const recCriadores = arred(criadores.reduce((s2, c) => s2 + c.salario * 1.25 * (0.5 + o.fas / 100), 0));
   const salCriadores = criadores.reduce((s2, c) => s2 + c.salario, 0);
   // VIDA 40: o comercial mexe na receita dos campeonatos e dos patrocínios.
-  const receita = Math.round((res.reduce((s, x) => s + x.receita, 0) + dono.receita) * (1 + 0.05 * efOrg40(o, 'comercial'))) + receitaConteudo(o) + estudio + recCriadores + arena;
+  // VIDA 49: o comercial pesa mais (8%) — e o que ele trouxe fica no relatório, contra o que custa.
+  const brutaOrg49 = res.reduce((s, x) => s + x.receita, 0) + dono.receita;
+  const receita = Math.round(brutaOrg49 * (1 + 0.08 * efOrg40(o, 'comercial'))) + receitaConteudo(o) + estudio + recCriadores + arena;
+  const comercial49 = Math.round(brutaOrg49 * 0.08 * efOrg40(o, 'comercial'));
   const despesa = res.reduce((s, x) => s + x.despesa, 0) + dono.despesa + folhaDaDiretoria40(o.diretoria40) + o.divida * 0.12 + manutencaoDaCasa35(o.casa35, multMedio(o)) + salCriadores + manArena;
   // VIDA 35.3: o sócio leva a sua fatia do lucro do ano (se houver lucro).
   const parcelaSocio = o.socio36 ? arred(Math.max(0, receita - despesa) * o.socio36.parte) : 0;
@@ -1551,11 +1554,14 @@ export function processarOrg31(v: Vida): void {
   // VIDA 40: o conteúdo traz fãs; a academy cresce mais com quem cuida dela; o desempenho cumpre o pedido na line principal.
   if (o.diretoria40) {
     const dir = o.diretoria40.diretores, linhas40: string[] = [];
-    o.fas = clamp(Math.round(o.fas + 2 * efOrg40(o, 'conteudo')));
+    const fas49 = Math.round(3 * efOrg40(o, 'conteudo'));
+    o.fas = clamp(Math.round(o.fas + fas49));
     const efAc = efOrg40(o, 'academy');
-    if (efAc) for (const L of o.linhas) for (const j of L.academy35?.elenco ?? []) j.forca = clamp(Math.round(j.forca + 1.5 * efAc), 30, Math.max(j.forca, j.potencial));
-    const d = dir.desempenho, m = o.diretoria40.mandato, L = o.linhas[0];
-    if (d && m && L) {
+    if (efAc) for (const L of o.linhas) for (const j of L.academy35?.elenco ?? []) j.forca = clamp(Math.round(j.forca + 2 * efAc), 30, Math.max(j.forca, j.potencial));
+    const d = dir.desempenho, L = o.linhas[0];
+    // VIDA 49: sem pedido do dono, o diretor de desempenho reforça a line principal com uma verba prudente.
+    const m = o.diretoria40.mandato ?? (d ? { alvo: 'qualquer', perfil: 'titular' as const, verba: Math.min(o.caixa * 0.5, receita * 0.1) } : undefined);
+    if (d && m && m.verba > 0 && L) {
       const anoM = anoDe(v.t);
       const lista = mercadoOrg31(v, L.jogo).map(j => ({ ...j, alvo: j.funcao, idade: anoM - anoDe(j.tNasc) }));
       const escolhidos = escolherNoMercado40(v, d, m, lista, o.caixa, mediaDosTitulares31(L, anoM), `${o.nome}:${L.jogo}`);
@@ -1567,9 +1573,17 @@ export function processarOrg31(v: Vida): void {
         L.elenco.push(j);
         trazidos.push(`${j.nick} (${nomeDaFuncao31(L.jogo, j.funcao)}, da ${de}, ${fmt(x.preco)})`);
       }
-      linhas40.push(trazidos.length ? `${d.nome}, do desempenho: trouxe ${trazidos.join('; ')}.` : `${d.nome}, do desempenho: ninguém do perfil pedido dentro da verba (ou a line está completa).`);
+      const porConta = !o.diretoria40.mandato;
+      linhas40.push(trazidos.length ? `${d.nome}, do desempenho${porConta ? ' (sem pedido seu, reforçou a line principal)' : ''}: trouxe ${trazidos.join('; ')}.` : `${d.nome}, do desempenho: ninguém do perfil ${porConta ? 'que a line pedia' : 'pedido'} dentro da verba (ou a line está completa).`);
     }
-    for (const c of ['saude', 'academy', 'comercial', 'conteudo'] as const) { const x = dir[c]; if (x) linhas40.push(`${x.nome}, ${CARGOS_ORG40.find(y => y.id === c)!.nome.toLowerCase()} (${leituraDoDiretor40(v, x)}).`); }
+    const sinal = (x: number) => (x >= 0 ? `+${x}` : `${x}`);
+    const fazO: Record<'saude' | 'academy' | 'comercial' | 'conteudo', string> = {
+      saude: `o time joga ${sinal(Math.round(1.5 * efOrg40(o, 'saude') * 10) / 10)} na força dos titulares (menos desgaste)`,
+      academy: `os jovens da academy cresceram ${sinal(Math.round(2 * efAc * 10) / 10)} a mais no ano`,
+      comercial: `${comercial49 >= 0 ? `${fmt(comercial49)} a mais` : `${fmt(-comercial49)} a menos`} em patrocínios e premiações`,
+      conteudo: `${sinal(fas49)} de fãs no ano`
+    };
+    for (const c of ['saude', 'academy', 'comercial', 'conteudo'] as const) { const x = dir[c]; if (x) linhas40.push(`${x.nome}, ${CARGOS_ORG40.find(y => y.id === c)!.nome.toLowerCase()} (${leituraDoDiretor40(v, x)}): ${fazO[c]}.`); }
     o.diretoria40.relatorio = { ano, linhas: linhas40 };
   }
   atualizarValor(o, ano + 1);

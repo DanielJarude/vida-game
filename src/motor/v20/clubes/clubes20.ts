@@ -34,12 +34,13 @@ import { paisesVivenciaveis } from '../../mundo/registro';
 import { divisaoDoClube, fecharTemporadasAte, FORCA_DO_DONO, formaNaLiga, ligaDe, temporadaCorrente, ultimaTemporadaDoPais } from '../../sistemas/ligas';
 import { registrarMotivoDoNome } from '../../sistemas/notoriedade';
 import { sortearNome, sortearSobrenome } from '../../dados/nomes';
-import type { Clube20, Jogador20, Setor20 } from '../../dados20/tipos20';
+import type { Clube20, Jogador20, Setor20, TemporadaDoClube20 } from '../../dados20/tipos20';
+import type { FaseDeCopa } from '../../tipos';
 import { quimicaDoElenco } from './perfil31';
 import { CARGOS_CLUBE40, candidatos40, disponibilidadeDiretoria40, efeito40, escolherNoMercado40, executarDiretoria40, folhaDaDiretoria40, leituraDoDiretor40, type Cargo40, type OpDiretoria40 } from '../../v40/diretoria40';
-import { estadualDoAno, nomeDaCompeticao, ufDoClube } from '../../sistemas/competicoes';
+import { anotarCopaNoHistorico, copaContinental, copaNacional, estadualDoAno, mundialDeClubes, nomeDaCompeticao, ufDoClube } from '../../sistemas/competicoes';
 import { municipio as municipioDe } from '../../dados/lugares';
-import { forcaNaLiga as forcaNaLigaLiga } from '../../sistemas/ligas';
+import { forcaNaLiga as forcaNaLigaLiga, vagasContinentais } from '../../sistemas/ligas';
 import { abrirMesa31, opcaoValida31, responderMesa31, type Ferramentas31 } from './mesa31';
 import { normalizarIdentidade33, type Identidade33 } from '../../v33/dono/identidade33';
 import { contratoAntigo33, normalizarComercial33, novoComercial33, type Contexto33 } from '../../v33/dono/patrocinio33';
@@ -158,8 +159,10 @@ export type OqueClube20 =
 export const custoDaObra = (c: Clube20, qual: 'estadio' | 'ct' | 'base') => Math.round((qual === 'estadio' ? 40e6 : qual === 'ct' ? 15e6 : 6e6) * Math.pow(1.9, c[qual] - 1) * mercado(c.pais) / 1e5) * 1e5;
 
 /** VIDA 40 · a escala dos salários da diretoria: a receita do clube (um diretor custa de 0,2% a 0,8% dela). */
-const escalaDiretoria40 = (c: Clube20) => Math.max(80_000, (c.historico.slice(-1)[0]?.receita ?? 20e6) * 0.004);
-export const candidatosDiretoria40 = (v: Vida, c: Clube20, cargo: Cargo40) => candidatos40(v, `clube:${c.nome}`, cargo, escalaDiretoria40(c), c.pais);
+// VIDA 49: logo depois da compra (sem temporada fechada), a régua é a receita esperada da divisão — antes caía num clube
+// pequeno de 20 milhões, e o diretor contratado no primeiro ano saía barato demais.
+const escalaDiretoria40 = (v: Vida, c: Clube20) => Math.max(80_000, (c.historico.slice(-1)[0]?.receita ?? receitaDoAno(ligaDe(v, c.pais).div[c.nome] ?? 2, c.torcida, c.estadio, c.reputacao, c.pais) * RECEITA_PORTE[porteDe(c.nome, c.pais)]) * 0.004);
+export const candidatosDiretoria40 = (v: Vida, c: Clube20, cargo: Cargo40) => candidatos40(v, `clube:${c.nome}`, cargo, escalaDiretoria40(v, c), c.pais);
 const efDir40 = (c: Clube20, cargo: Cargo40) => efeito40(c.diretoria40?.diretores[cargo]);
 
 export function disponibilidadeClube20(v: Vida, o: OqueClube20): Veredito {
@@ -603,6 +606,57 @@ FORCA_DO_DONO.f = (v, pais, ano, clube) => {
   return anos.length ? c.forcaPorAno[anos[0]] : undefined;
 };
 
+/** VIDA 49: o setor do elenco mais fraco (a média dos três melhores de cada um; o gol, o melhor). */
+function setorMaisFraco49(c: Clube20): string {
+  const media = (p: Setor20) => { const xs = c.elenco.filter(j => j.pos === p).map(j => j.forca).sort((a, b) => b - a).slice(0, p === 'GOL' ? 1 : 3); return xs.length ? xs.reduce((t, x) => t + x, 0) / xs.length : 0; };
+  return (['GOL', 'DEF', 'MEI', 'ATA'] as Setor20[]).sort((a, b) => media(a) - media(b))[0];
+}
+
+const PREMIO49: Record<string, Partial<Record<FaseDeCopa, number>>> = {
+  nacional: { campeão: 0.12, vice: 0.06, semifinal: 0.03, quartas: 0.015 },
+  cont: { campeão: 0.25, vice: 0.12, semifinal: 0.06, quartas: 0.03, oitavas: 0.015 },
+  mundial: { campeão: 0.15, vice: 0.07, semifinal: 0.03 }
+};
+const tipoDaCopa49 = (id: string) => (id.startsWith('cont:') ? 'cont' : id.startsWith('mundial') ? 'mundial' : 'nacional');
+/** O que a campanha vale em torcida e nome (o título continental vale mais que o nacional). */
+export function bonusDaCopa49(x: { id: string; fase: FaseDeCopa }): { torcida: number; rep: number } {
+  const t = tipoDaCopa49(x.id);
+  if (x.fase === 'campeão') return t === 'cont' ? { torcida: 6, rep: 8 } : t === 'mundial' ? { torcida: 5, rep: 6 } : { torcida: 4, rep: 4 };
+  if (x.fase === 'vice') return t === 'nacional' ? { torcida: 1, rep: 1 } : { torcida: 2, rep: 3 };
+  return { torcida: 0, rep: 0 };
+}
+
+/**
+ * VIDA 49 · AS COPAS DO CLUBE DO DONO. A mesma disputa que o atleta e o técnico jogam (`competicoes`): a copa nacional
+ * (quem está nas divisões nacionais), a continental (quem se classificou na temporada anterior) e o Mundial (quem ganhou a
+ * continental) — com a força do elenco do dono (a diferença para a régua do porte entra como ajuste). A premiação é uma
+ * parte da receita do ano, maior quanto mais longe.
+ */
+export function copasDoDono49(v: Vida, c: Clube20, ano: number, nivel: number, receitaBase: number): NonNullable<TemporadaDoClube20['copas49']> {
+  const anosF = Object.keys(c.forcaPorAno).map(Number).filter(a => a <= ano).sort((a, b) => b - a);
+  const fDono = anosF.length ? c.forcaPorAno[anosF[0]] : forcaDaMedia(mediaDoElenco(c));
+  const out: NonNullable<TemporadaDoClube20['copas49']> = [];
+  const advDaFinal = new Map<string, string>();
+  const add = (x: ReturnType<typeof copaNacional>) => {
+    if (!x) return;
+    if (x.final && !/^(um|uma|o |a )/.test(x.final.adversario)) advDaFinal.set(x.id, x.final.adversario);
+    const premio = Math.round(receitaBase * (PREMIO49[tipoDaCopa49(x.id)][x.fase] ?? 0.005) / 1e4) * 1e4;
+    out.push({ id: x.id, fase: x.fase, premio, ...(x.final ? { final: `contra ${x.final.adversario.startsWith('um') || x.final.adversario.startsWith('o ') ? x.final.adversario : oClube(x.final.adversario)}, ${x.final.placar}` } : {}) });
+  };
+  try {
+    add(copaNacional(v, c.pais, ano, c.nome, nivel, fDono - forcaNaLigaLiga(c.nome, c.pais, nivel)));
+    const antes = c.historico.find(h => h.ano === ano - 1);
+    const classificado = !!antes && antes.divisao === 4 && !!antes.posicao && antes.posicao <= vagasContinentais(c.pais);
+    const cont = copaContinental(v, c.pais, ano, c.nome, fDono - forcaNaLigaLiga(c.nome, c.pais, 4), classificado);
+    add(cont);
+    if (cont?.fase === 'campeão') add(mundialDeClubes(v, c.pais, ano, c.nome, fDono - forcaNaLigaLiga(c.nome, c.pais, 4)));
+  } catch { /* um país sem futebol de clubes no catálogo: sem copas */ }
+  // A tabela de campeões do país lê daqui: o clube do dono campeão é o campeão; o que perdeu a final, perdeu para o
+  // adversário da final; o que caiu antes não pode sair campeão no sorteio de quem não estava lá.
+  for (const x of out) anotarCopaNoHistorico(v, c.pais, ano, x.id, c.nome, x.fase, advDaFinal.get(x.id));
+  return out;
+}
+
 export function processarClube20(v: Vida): void {
   const c = v.clube20;
   if (!c || v.morte) return;
@@ -627,28 +681,42 @@ export function processarClube20(v: Vida): void {
     const receitaBase = receitaDoAno(divJogada, c.torcida, c.estadio, c.reputacao, c.pais) * RECEITA_PORTE[porteDe(c.nome, c.pais)];
     const premio = posicao ? Math.round(receitaBase * Math.max(0, (21 - posicao) / 20) * 0.15) : 0;
     // VIDA 31: o preço do ingresso (a bilheteria). VIDA 33: os patrocínios (as cotas) e a loja fecham o ano do dono.
-    const res33 = { titulo: !!titulo, subiu: acesso, caiu: queda, topo: !!posicao && posicao <= 4, internacional: false };
+    // VIDA 49: as copas do ano (a nacional; a continental, para quem se classificou; o Mundial, para o campeão continental),
+    // jogadas com a força do elenco do dono — antes só a liga (e o estadual) contavam para o clube de quem é dono.
+    const copas49 = copasDoDono49(v, c, u.ano, divJogada, receitaBase);
+    const premioCopas = copas49.reduce((t, x) => t + x.premio, 0);
+    const res33 = { titulo: !!titulo, subiu: acesso, caiu: queda, topo: !!posicao && posicao <= 4, internacional: copas49.some(x => x.id.startsWith('cont:') || x.id.startsWith('mundial')) };
     const dono = fecharAnoDono33({ ...contextoClube33(v, u.ano), receitaBase }, contextoClube33(v, ano), c, res33, rngDe(v.id, 'clube33_fechar', c.nome, u.ano));
     for (const t of dono.textos) escrever(v, { texto: `${oClube(c.nome).replace(/^./, k => k.toUpperCase())}: ${t}`, relevancia: 'cotidiano', tema: 'dinheiro' });
     // VIDA 40: o financeiro e o marketing mexem na receita (o competente soma; o fraco perde).
-    const receita = Math.round(((receitaBase + premio) * [0.93, 1, 1.08][c.ingresso31 ?? 1] * (1 + 0.05 * efDir40(c, 'financeiro') + 0.03 * efDir40(c, 'marketing')) + dono.receita) / 1e5) * 1e5;
+    const multDir = 1 + 0.08 * efDir40(c, 'financeiro') + 0.05 * efDir40(c, 'marketing');
+    const semDir = (receitaBase + premio) * [0.93, 1, 1.08][c.ingresso31 ?? 1];
+    const receita = Math.round((semDir * multDir + premioCopas + dono.receita) / 1e5) * 1e5;
     const folha = c.elenco.reduce((s, j) => s + j.salario, 0) + c.juniores.reduce((s, j) => s + j.salario, 0);
     // Além da folha: a operação (comissão, viagens, impostos, o futebol feminino e o social), ~40% da receita.
     // VIDA 41: cada parcela da despesa com nome (o demonstrativo do ano); os juros da dívida renegociada são menores.
     const juros = GANCHOS_CLUBE41.juros?.(c) ?? 0.11;
-    const linhasD: [string, number][] = [['Salários do elenco e da base', folha], ['Diretoria', folhaDaDiretoria40(c.diretoria40)], ['Técnico', c.tecnico31?.salario ?? 0], ['Operação: viagens, comissão, impostos, futebol feminino e social', receita * 0.5 * (1 - 0.04 * efDir40(c, 'financeiro'))], ['Manutenção do estádio e do CT', (c.estadio + c.ct) * receita * 0.02], ['Categorias de base', receita * [0.01, 0.03, 0.06][c.investimentoBase]], [`Juros da dívida (${Math.round(juros * 100)}% ao ano)`, c.divida * juros], ['Patrocínios e loja: custos', dono.despesa]];
+    const linhasD: [string, number][] = [['Salários do elenco e da base', folha], ['Diretoria', folhaDaDiretoria40(c.diretoria40)], ['Técnico', c.tecnico31?.salario ?? 0], ['Operação: viagens, comissão, impostos, futebol feminino e social', receita * 0.5 * (1 - 0.08 * efDir40(c, 'financeiro'))], ['Manutenção do estádio e do CT', (c.estadio + c.ct) * receita * 0.02], ['Categorias de base', receita * [0.01, 0.03, 0.06][c.investimentoBase]], [`Juros da dívida (${Math.round(juros * 100)}% ao ano)`, c.divida * juros], ['Patrocínios e loja: custos', dono.despesa]];
     const despesa = Math.round(linhasD.reduce((s0, [, x]) => s0 + x, 0));
-    const linhasR: [string, number][] = [['Cotas de TV, bilheteria e sócios', receitaBase * [0.93, 1, 1.08][c.ingresso31 ?? 1] * (1 + 0.05 * efDir40(c, 'financeiro') + 0.03 * efDir40(c, 'marketing'))], ['Premiação pela campanha', premio * [0.93, 1, 1.08][c.ingresso31 ?? 1] * (1 + 0.05 * efDir40(c, 'financeiro') + 0.03 * efDir40(c, 'marketing'))], ['Patrocínios e loja', dono.receita]];
+    const linhasR: [string, number][] = [['Cotas de TV, bilheteria e sócios', receitaBase * [0.93, 1, 1.08][c.ingresso31 ?? 1]], ['Premiação pela campanha', premio * [0.93, 1, 1.08][c.ingresso31 ?? 1]], ['Premiação das copas', premioCopas], ['O que o financeiro e o marketing trouxeram', semDir * (multDir - 1)], ['Patrocínios e loja', dono.receita]];
+    // VIDA 49: o que a diretoria entregou no ano (a receita a mais, a operação mais barata) — o dono compara com a folha.
+    const entregue49 = { receita: Math.round(semDir * (multDir - 1)), economia: Math.round(receita * 0.5 * 0.08 * efDir40(c, 'financeiro')) };
     const contas41 = { receitas: linhasR.filter(([, x]) => Math.round(x) !== 0).map(([rotulo, x]) => ({ rotulo, valor: Math.round(x) })), despesas: linhasD.filter(([, x]) => Math.round(x) !== 0).map(([rotulo, x]) => ({ rotulo, valor: Math.round(x) })) };
     c.caixa += receita - despesa;
     if (c.caixa < 0) { c.divida += -c.caixa; c.caixa = 0; }
     else if (c.divida > 0 && c.caixa > receita * 0.2) { const amort = Math.min(c.divida, Math.round((c.caixa - receita * 0.2) * 0.5)); c.divida -= amort; c.caixa -= amort; }
     // 3. A torcida e o nome andam com o resultado.
     const alvoTorcida = TORCIDA_PORTE[porteDe(c.nome, c.pais)] + (divJogada - 3) * 6 + (titulo ? 8 : 0);
-    c.torcida = clamp(Math.round(c.torcida * 0.85 + alvoTorcida * 0.15 + (acesso ? 3 : 0) - (queda ? 4 : 0) + [2, 0, -2][c.ingresso31 ?? 1] + 2 * efDir40(c, 'marketing')));
+    c.torcida = clamp(Math.round(c.torcida * 0.85 + alvoTorcida * 0.15 + (acesso ? 3 : 0) - (queda ? 4 : 0) + [2, 0, -2][c.ingresso31 ?? 1] + 3 * efDir40(c, 'marketing') + copas49.reduce((t, x) => t + bonusDaCopa49(x).torcida, 0)));
     if (dono.rep) c.reputacao = clamp(c.reputacao + dono.rep);
-    c.reputacao = clamp(Math.round(c.reputacao + (titulo ? 8 : 0) + (acesso ? 5 : 0) - (queda ? 7 : 0) + (posicao ? (10 - posicao) * 0.4 : 0)));
-    c.historico.push({ ano: u.ano, divisao: divJogada, posicao, receita, despesa, caixa: c.caixa, forca: Math.round(forcaDaMedia(mediaDoElenco(c)) * 10) / 10, ...(titulo ? { titulo } : {}), ...(acesso ? { acesso } : {}), ...(queda ? { queda } : {}), contas41 });
+    c.reputacao = clamp(Math.round(c.reputacao + copas49.reduce((t, x) => t + bonusDaCopa49(x).rep, 0) + (titulo ? 8 : 0) + (acesso ? 5 : 0) - (queda ? 7 : 0) + (posicao ? (10 - posicao) * 0.4 : 0)));
+    c.historico.push({ ano: u.ano, divisao: divJogada, posicao, receita, despesa, caixa: c.caixa, forca: Math.round(forcaDaMedia(mediaDoElenco(c)) * 10) / 10, ...(titulo ? { titulo } : {}), ...(acesso ? { acesso } : {}), ...(queda ? { queda } : {}), ...(copas49.length ? { copas49 } : {}), contas41 });
+    for (const x of copas49) {
+      if (x.fase !== 'campeão' && x.fase !== 'vice') continue;
+      const nomeC = nomeDaCompeticao(x.id);
+      escrever(v, { texto: x.fase === 'campeão' ? `${oClube(c.nome).replace(/^./, k => k.toUpperCase())}, o seu clube, é campeão da ${nomeC} de ${u.ano}${x.final ? ` (final ${x.final})` : ''}. Premiação de ${fmt(x.premio)}.` : `${oClube(c.nome).replace(/^./, k => k.toUpperCase())} chegou à final da ${nomeC} de ${u.ano} e perdeu${x.final ? ` (${x.final})` : ''}. O vice rendeu ${fmt(x.premio)}.`, relevancia: x.fase === 'campeão' ? 'marco' : 'biografia', tema: 'trabalho', tom: x.fase === 'campeão' ? 'bom' : undefined });
+    }
+    if (c.diretoria40) c.diretoria40.entregue49 = { ano: u.ano, ...entregue49, forca: 0, lesoesEvitadas: 0, potencial: 0, torcida: Math.round(3 * efDir40(c, 'marketing')), contratados: 0, folha: folhaDaDiretoria40(c.diretoria40) };
     for (const h0 of c.historico.slice(0, -3)) delete h0.contas41;
     // VIDA 32: o estadual do ano (Brasil), com a força do elenco do dono — título com troféu próprio.
     if (c.pais === 'BR') {
@@ -709,8 +777,11 @@ export function processarClube20(v: Vida): void {
   // VIDA 40: o diretor de futebol cumpre o pedido do dono no mercado (o setor, o perfil e a verba).
   const relatorio40: string[] = [];
   {
-    const d = c.diretoria40?.diretores.futebol, m = c.diretoria40?.mandato;
-    if (d && m && !c.conflito) {
+    const d = c.diretoria40?.diretores.futebol;
+    // VIDA 49: sem pedido do dono, o diretor de futebol não fica parado — reforça onde o elenco está mais fraco, com uma
+    // verba prudente (um décimo da receita, até metade do caixa). O pedido do dono, quando há, manda.
+    const m = c.diretoria40?.mandato ?? (d ? { alvo: setorMaisFraco49(c), perfil: 'titular' as const, verba: Math.min(c.caixa * 0.5, (c.historico.slice(-1)[0]?.receita ?? 0) * 0.1) } : undefined);
+    if (d && m && m.verba > 0 && !c.conflito) {
       const rec = c.historico.slice(-1)[0]?.receita ?? 0;
       const lista = mercadoDoAno(v).map(j => ({ ...j, alvo: j.pos as string, idade: ano - anoDe(j.tNasc) }));
       const desconto = 1 - 0.06 * efDir40(c, 'financeiro');
@@ -726,7 +797,9 @@ export function processarClube20(v: Vida): void {
         c.elenco.push(j);
         trazidos.push(`${j.nome} (${j.pos}, força ${j.forca}, ${de.startsWith('um') ? `de ${de}` : `do ${de}`}, ${fmt(preco)})`);
       }
-      relatorio40.push(trazidos.length ? `${d.nome}, do futebol: trouxe ${trazidos.join('; ')}.` : `${d.nome}, do futebol: não achou ninguém do perfil pedido dentro da verba.`);
+      const porConta = !c.diretoria40?.mandato;
+      relatorio40.push(trazidos.length ? `${d.nome}, do futebol${porConta ? ' (sem pedido seu, reforçou o setor mais fraco)' : ''}: trouxe ${trazidos.join('; ')}.` : `${d.nome}, do futebol: não achou ninguém do perfil ${porConta ? 'que o elenco pedia' : 'pedido'} dentro da verba.`);
+      if (c.diretoria40) (c.diretoria40.entregue49 ??= { ano, receita: 0, economia: 0, forca: 0, lesoesEvitadas: 0, potencial: 0, torcida: 0, contratados: 0, folha: 0 }).contratados = trazidos.length;
       if (trazidos.length) escrever(v, { texto: `${oClube(c.nome).replace(/^./, k => k.toUpperCase())}: a diretoria de futebol foi ao mercado — ${trazidos.join('; ')}.`, relevancia: 'cotidiano', tema: 'trabalho' });
     }
   }
@@ -770,7 +843,7 @@ export function processarClube20(v: Vida): void {
   // VIDA 40: o diretor de base bom acha mais garotos e melhores (o ruim, piores).
   const efBase = efDir40(c, 'base');
   const novos = 2 + c.base + c.investimentoBase - 1 + (efBase > 0.3 ? 1 : 0);
-  for (let k = 0; k < novos; k++) { const j = novoJovem(v, c, r); if (efBase) j.potencial = clamp(Math.round(j.potencial + 4 * efBase), j.forca, 97); c.juniores.push(j); }
+  for (let k = 0; k < novos; k++) { const j = novoJovem(v, c, r); if (efBase) j.potencial = clamp(Math.round(j.potencial + 6 * efBase), j.forca, 97); c.juniores.push(j); }
   const craque = c.juniores.find(j => j.potencial >= 85 && !c.historico.some(h => h.ano === ano * 1000));
   if (craque && r.chance(0.5)) escrever(v, { texto: `Na base, ${craque.nome}, ${ano - anoDe(craque.tNasc)} anos, chama a atenção dos olheiros: potencial de seleção.`, relevancia: 'cotidiano', tema: 'trabalho', tom: 'bom' });
   c.juniores = c.juniores.filter(j => ano - anoDe(j.tNasc) <= 19).sort((a, b) => b.potencial - a.potencial).slice(0, 12);
@@ -783,14 +856,22 @@ export function processarClube20(v: Vida): void {
   const mediaNova = mediaDoElenco(c);
   // VIDA 40: o departamento médico deixa o time mais inteiro (menos gente machucada ao longo do ano).
   const efMed = efDir40(c, 'medico');
-  c.forcaPorAno[temporadaCorrente(v)] = Math.round(forcaDaMedia(mediaNova + bonusDoTecnico(c) + quimicaDoElenco(c, ano, mediaNova) + (c.moral31 ?? 0) + 1.2 * efMed) * 100) / 100;
+  c.forcaPorAno[temporadaCorrente(v)] = Math.round(forcaDaMedia(mediaNova + bonusDoTecnico(c) + quimicaDoElenco(c, ano, mediaNova) + (c.moral31 ?? 0) + 3 * efMed) * 100) / 100;
   if (c.diretoria40) {
     const dir = c.diretoria40.diretores;
-    if (dir.medico) relatorio40.push(`${dir.medico.nome}, médico (${leituraDoDiretor40(v, dir.medico)}): ${Math.max(1, Math.round(c.elenco.length * 0.22 * (1 - 0.5 * efMed)))} jogadores passaram pelo departamento médico no ano.`);
-    if (dir.base) relatorio40.push(`${dir.base.nome}, da base (${leituraDoDiretor40(v, dir.base)}): ${novos} garotos novos; o melhor tem potencial ${Math.max(...c.juniores.map(j => j.potencial))}.`);
-    if (dir.financeiro) relatorio40.push(`${dir.financeiro.nome}, financeiro (${leituraDoDiretor40(v, dir.financeiro)}): caixa de ${fmt(c.caixa)} e dívida de ${fmt(c.divida)}.`);
-    if (dir.marketing) relatorio40.push(`${dir.marketing.nome}, marketing (${leituraDoDiretor40(v, dir.marketing)}): torcida em ${c.torcida}.`);
-    if (dir.futebol && !c.diretoria40.mandato) relatorio40.push(`${dir.futebol.nome}, do futebol (${leituraDoDiretor40(v, dir.futebol)}): sem pedido do dono, não contratou.`);
+    // VIDA 49: cada um diz o que entregou em número (e quanto isso pesa contra o que custa).
+    const ent = (c.diretoria40.entregue49 ??= { ano, receita: 0, economia: 0, forca: 0, lesoesEvitadas: 0, potencial: 0, torcida: 0, contratados: 0, folha: 0 });
+    const lesoes = Math.max(1, Math.round(c.elenco.length * 0.22 * (1 - 0.5 * efMed))), lesoesSem = Math.round(c.elenco.length * 0.22);
+    ent.forca = Math.round(3 * efMed * 10) / 10; // em pontos de média do elenco (a régua que o dono vê no Elenco)
+    ent.lesoesEvitadas = lesoesSem - lesoes;
+    ent.potencial = Math.round(6 * efBase) + (efBase > 0.3 ? 100 : 0);
+    ent.folha = folhaDaDiretoria40(c.diretoria40);
+    const sinal = (x: number) => (x >= 0 ? `+${x}` : `${x}`);
+    if (dir.medico) relatorio40.push(`${dir.medico.nome}, médico (${leituraDoDiretor40(v, dir.medico)}): ${lesoes} jogadores passaram pelo departamento médico (sem ele, uns ${lesoesSem}); o time entra na temporada ${sinal(Math.round(3 * efMed * 10) / 10)} na média do elenco disponível.`);
+    if (dir.base) relatorio40.push(`${dir.base.nome}, da base (${leituraDoDiretor40(v, dir.base)}): ${novos} garotos novos${efBase > 0.3 ? ' (um a mais pelos olheiros dele)' : ''}, com potencial ${sinal(Math.round(6 * efBase))} do que a base acharia sozinha; o melhor tem potencial ${Math.max(...c.juniores.map(j => j.potencial))}.`);
+    if (dir.financeiro) relatorio40.push(`${dir.financeiro.nome}, financeiro (${leituraDoDiretor40(v, dir.financeiro)}): ${ent.economia >= 0 ? `economizou ${fmt(ent.economia)} na operação` : `a operação custou ${fmt(-ent.economia)} a mais`}; caixa de ${fmt(c.caixa)} e dívida de ${fmt(c.divida)}.`);
+    if (dir.marketing) relatorio40.push(`${dir.marketing.nome}, marketing (${leituraDoDiretor40(v, dir.marketing)}): torcida ${sinal(Math.round(3 * efDir40(c, 'marketing')))} no ano (agora em ${c.torcida}).`);
+    if ((dir.financeiro || dir.marketing) && ent.receita) relatorio40.push(`Financeiro e marketing juntos: ${ent.receita >= 0 ? `${fmt(ent.receita)} a mais` : `${fmt(-ent.receita)} a menos`} na receita do ano.`);
     c.diretoria40.relatorio = { ano, linhas: relatorio40 };
   }
   // O clima do vestiário passa: metade fica para o ano seguinte.

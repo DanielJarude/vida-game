@@ -106,3 +106,13 @@
 .arsenal40__proibido { color: var(--tinta-2); font-style: italic; }
 .arsenal40__postura { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--fio); }
 .equip40__efeito { color: var(--tinta); }
+
+/* VIDA 49 · o que a diretoria entregou (números contra o que custou) */
+.diretoria40__entregue { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--fio); }
+.diretoria40__entregue h4 { margin: 0 0 6px; font-size: var(--type-subheading); }
+.diretoria40__numeros { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 8px; margin: 0 0 6px; }
+.diretoria40__num { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border: 1px solid var(--fio); border-radius: 10px; }
+.diretoria40__num dt { font-size: var(--type-caption); color: var(--tinta-2); }
+.diretoria40__num dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.diretoria40__num--bom dd { color: var(--bom); }
+.diretoria40__num--ruim dd { color: var(--ruim); }
