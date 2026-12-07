@@ -45,14 +45,14 @@ export function Pesquisa43({ pontos, rotulo }: { pontos: { mes: number; valor: n
   const mes = pontos.map(p => p.mes);
   const de = Math.min(...mes, 6), ate = Math.max(...mes, 10);
   const X = (m: number, k: number) => x0 + ((m - de) / Math.max(1, ate - de)) * (x1 - x0) + k * 3;
-  const max = Math.max(55, ...pontos.map(p => p.valor + 10));
+  const max = Math.max(30, ...pontos.map(p => p.valor + 10));
   const Y = (v: number) => 100 - (v / max) * 80;
   const pts = pontos.map((p, k) => `${X(p.mes, k).toFixed(1)},${Y(p.valor).toFixed(1)}`).join(' ');
   return (
     <figure className="pesquisa43">
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${rotulo}: ${pontos.map(p => `${p.rotulo}, ${p.valor}%`).join('; ')}`}>
         <line x1={x0} y1="100" x2={x1} y2="100" stroke="var(--fio)" />
-        {[25, 50].map(g => <g key={g}><line x1={x0} y1={Y(g)} x2={x1} y2={Y(g)} stroke="var(--fio)" strokeDasharray="2 3" /><text x={x0 - 4} y={Y(g) + 3} textAnchor="end" fontSize="8" fill="var(--tinta-2)">{g}%</text></g>)}
+        {[25, 50].filter(g => g < max).map(g => <g key={g}><line x1={x0} y1={Y(g)} x2={x1} y2={Y(g)} stroke="var(--fio)" strokeDasharray="2 3" /><text x={x0 - 4} y={Y(g) + 3} textAnchor="end" fontSize="8" fill="var(--tinta-2)">{g}%</text></g>)}
         <polyline points={pts} fill="none" stroke="var(--acao)" strokeWidth="2" />
         {pontos.map((p, k) => <g key={k}><circle cx={X(p.mes, k)} cy={Y(p.valor)} r="4" fill="var(--acao)" /><text x={X(p.mes, k)} y={Y(p.valor) - 7} textAnchor="middle" fontSize="9" fill="var(--tinta)">{p.valor}</text></g>)}
         {[...new Set(mes)].map(m => <text key={m} x={X(m, 0)} y="114" textAnchor="middle" fontSize="8" fill="var(--tinta-2)">{MES42[m - 1]}</text>)}

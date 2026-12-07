@@ -37,7 +37,7 @@ const CONTEXTO = { favorito: 'favorito', azarao: 'azarão', parelho: 'jogo parel
 function Temporada({ vida, agir, x }: { vida: Vida; agir: Agir; x: Tec43 }) {
   const prox = x.jogos.find(j => !j.feito);
   const n = trocasDaEpoca43(x.ano);
-  const pontos = x.jogos.map(j => ({ id: j.id, mes: j.mes, titulo: j.titulo, peso: j.peso, feito: !!j.feito, bom: j.feito?.resultado === 'v', ruim: j.feito?.resultado === 'd', simulado: j.feito?.simulado, proximo: j === prox, rotulo: j.feito ? j.feito.placar.join('–') : j.meio ? `${j.meio.placar.join('–')}…` : j.peso === 3 ? '★' : '' }));
+  const pontos = x.jogos.map(j => ({ id: j.id, mes: j.mes, titulo: j.titulo, peso: j.peso, feito: !!j.feito, bom: j.feito?.resultado === 'v', ruim: j.feito?.resultado === 'd', simulado: j.feito?.simulado, proximo: j === prox, rotulo: j.feito ? j.feito.placar.join('–') : j.meio ? `${j.meio.placar.join('–')}` : j.peso === 3 ? '★' : '' }));
   return (
     <div>
       <LinhaDoAno42 pontos={pontos} rotulo={`Os cinco jogos marcantes de ${x.ano}`} />
@@ -133,8 +133,8 @@ function Torcida({ vida, agir, x }: { vida: Vida; agir: Agir; x: Tec43 }) {
   const outras = Object.entries(x.torcidas).filter(([k]) => k !== x.clube);
   return (
     <div>
-      <Medidor42 valor={x.torcida} faixas={FAIXAS} rotulo={`Você e a torcida ${oClube(x.clube).replace(/^o /, 'do ')}`} legenda={`${cap42(NOME_TORCIDA_TEC43[st])} ${SOBRE_TORCIDA[st]}`} />
-      {atual && <p className="nota42">Gritaram o seu nome em {atual.gritos} {atual.gritos === 1 ? 'jogo' : 'jogos'}; vaiaram em {atual.vaias}.{atual.ultimo ? ` ${atual.ultimo.texto}` : ''}</p>}
+      <Medidor42 valor={x.torcida} faixas={FAIXAS} rotulo={`Você e a torcida ${oClube(x.clube).replace(/^o /, 'do ')}`} legenda={`${cap42(NOME_TORCIDA_TEC43[st])}${/[!?]$/.test(NOME_TORCIDA_TEC43[st]) ? '' : '.'} ${SOBRE_TORCIDA[st]}`} />
+      {atual && <p className="nota42">{atual.gritos ? `Gritaram o seu nome em ${atual.gritos} ${atual.gritos === 1 ? 'jogo' : 'jogos'}` : 'Ainda não gritaram o seu nome'}; {atual.vaias ? `vaiaram em ${atual.vaias}` : 'vaia, nenhuma'}.{atual.ultimo ? ` ${atual.ultimo.texto}` : ''}</p>}
       <div className="esp42__linha">
         <BotaoAcao vida={vida} agir={agir} acao={P42({ o: 'tecnico43', acao: 'torcida', torcida: 'coletiva' })}>Assumir os erros na coletiva<small className="mesa42__efeito">Defender os jogadores; a arquibancada repara.</small></BotaoAcao>
         <BotaoAcao vida={vida} agir={agir} acao={P42({ o: 'tecnico43', acao: 'torcida', torcida: 'dedicar' })}>Dedicar a vitória à torcida<small className="mesa42__efeito">Depois de uma vitória.</small></BotaoAcao>

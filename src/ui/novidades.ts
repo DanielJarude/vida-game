@@ -26,6 +26,26 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '43',
+    data: '2026-12-06',
+    titulo: 'O técnico, a campanha e o dono a fundo',
+    novidades: [
+      'Técnico: cinco jogos marcantes por temporada (a estreia do estadual, o clássico, o mata-mata da copa, o jogo da pressão e o jogo do ano). Antes do jogo, você escolhe o plano: ir para cima, equilibrado, retranca, marcar lá em cima, lançar o garoto da base ou poupar os titulares. O plano que combina com o jogo rende mais.',
+      'Técnico: o intervalo com o placar na frente. Manter, pôr um atacante, fechar, trocar os cansados, a bronca ou a conversa calma — com as substituições da época: nenhuma antes de 1970, duas, três desde 1995 e cinco desde 2020. Só pesa no ano o que o time fizer acima ou abaixo do esperado pela força dos dois lados.',
+      'Técnico: o elenco com nome (o capitão, o craque, o garoto da base, o veterano, o encrenqueiro), a comissão e o presidente. Dá para conversar, dar a braçadeira, barrar o craque, subir o garoto e reunir o grupo. O elenco envelhece, o craque é vendido e a base sobe um garoto por ano.',
+      'Técnico: a relação com a torcida, do "fica, professor!" ao grito de "burro"; a escada da carreira até a seleção; e as regras da época (os cartões, o recuo, os três pontos, os pontos corridos, a Lei Pelé, o VAR).',
+      'Campanha: cinco datas — a convenção, o primeiro debate (o comício, antes da TV), o horário eleitoral, o ataque do adversário e o último debate. Depois de cada uma, a pesquisa anda. O que as datas somam entra na campanha, com teto: a trajetória ainda pesa mais.',
+      'Campanha: a equipe com nome (coordenador, marqueteiro, tesoureira, cabo eleitoral, assessoria) e as regras da época: a Lei Falcão, o debate na TV, a urna eletrônica, a reeleição, a Ficha Limpa, o fim da doação de empresas, o fundo eleitoral, o fim das coligações, as redes.',
+      'Empresa: no seu negócio e nas empresas em que você manda, cinco marcos por ano — o plano, a gente (o aumento, a proposta do concorrente, o erro com o cliente, a primeira contratação), a fiscalização (a vigilância sanitária, o fiscal do trabalho, a Receita), a oportunidade (o cliente grande, o aplicativo, o ponto ao lado, a feira) e o fim de ano. Cada decisão mexe na hora no movimento, na reputação e no caixa.',
+      'Empresa: a gente com nome (o braço direito da equipe, o contador, o fornecedor, o gerente do banco), o tamanho da empresa, do MEI à grande empresa, e as regras da época (a inflação antes do Real, o Simples, o MEI, a nota eletrônica, a reforma trabalhista, o Pix).',
+      'A mesa do técnico, da campanha e do dono: a diretoria e a imprensa, o ultimato do presidente, o garoto assediado, o marqueteiro ousado, o doador que volta, a notícia falsa, o banco, a ação trabalhista, a crise, o filho que quer entrar. Para o dono de clube, a torcida que pede a cabeça do técnico que você contratou.'
+    ],
+    melhorias: [
+      'O que não se decidiu no ano se resolve antes de o ano contar: o jogo do técnico antes de a diretoria julgar, a data da campanha antes da apuração e o marco da empresa antes da conta do ano. O técnico demitido no meio do ano também tem o ano anotado.'
+    ],
+    correcoes: []
+  },
+  {
     versao: '42',
     data: '2026-12-06',
     titulo: 'A temporada vivida do atleta e a arte a fundo',
