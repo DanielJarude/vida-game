@@ -1,0 +1,99 @@
+/**
+ * VIDA 43 · O ANO DA EMPRESA, na tela: os cinco marcos (a linha do ano; o próximo com a decisão e o que ela mexe), a
+ * gente com nome (o braço direito, o contador, o fornecedor, o gerente do banco), a escada (do MEI à grande empresa) e
+ * as regras da época, a mesa daquela empresa e os anos.
+ */
+import { useState } from 'react';
+import type { Vida } from '../../motor/tipos';
+import { BotaoAcao, Subnav } from '../comum';
+import { MES42 } from '../../motor/v42/comum42';
+import { paisDaVida } from '../../motor/mundo/vida';
+import { alvo43, bracoDireito43, emp43De, escadaDaEmpresa43, escolhasDoMarco43, introDoMarco43, regrasDaEmpresa43 } from '../../motor/v43/empresa/empresa43';
+import type { Emp43 } from '../../motor/v43/tipos43';
+import type { Pessoa42 } from '../../motor/v42/tipos42';
+import { Escada42, Grupo42, LinhaDoAno42, Livro42View, P42, type Agir } from '../v42/Comum42';
+import { Mesa43 } from './Comum43';
+
+type Parte = 'ano' | 'gente' | 'escada' | 'mesa' | 'livro';
+
+function Ano({ vida, agir, x }: { vida: Vida; agir: Agir; x: Emp43 }) {
+  const a = alvo43(vida, x.chave)!;
+  const prox = x.marcos.find(m => !m.feito);
+  const pontos = x.marcos.map(m => ({ id: m.id, mes: m.mes, titulo: m.titulo, peso: m.peso, proximo: m === prox, feito: !!m.feito, simulado: m.feito?.simulado, rotulo: m.feito ? '✓' : m.peso === 3 ? '★' : '' }));
+  return (
+    <div>
+      <LinhaDoAno42 pontos={pontos} rotulo={`Os cinco marcos de ${x.ano} em ${x.nome}`} />
+      <p className="nota42">Cada decisão mexe na hora no que o negócio já tem — o movimento, a reputação, o caixa — e a conta do fim do ano sente. O que ficar sem decisão se resolve pelo caminho mais comum.</p>
+      <ol className="jogos42">
+        {x.marcos.map(m => (
+          <li key={m.id} className={`jogos42__jogo${m === prox ? ' jogos42__jogo--proximo' : ''}${m.feito ? ' jogos42__jogo--feito' : ''}`}>
+            <header>
+              <span className="jogos42__mes">{MES42[m.mes - 1]}</span>
+              <b>{m.titulo}</b>
+              <span className="jogos42__tags">{m.peso === 3 && <em>o mês do ano</em>}</span>
+            </header>
+            {(m === prox || m.feito) && <p className="jogos42__contra">{introDoMarco43(vida, a, x, m)}</p>}
+            {m.feito && <p className="jogos42__feito">{m.feito.texto}{m.feito.simulado && <small> (sem você decidir)</small>}{m.feito.efeito && <small className="marco43__efeito">{m.feito.efeito}</small>}</p>}
+            {m === prox && (
+              <div className="jogos42__escolhas">
+                {escolhasDoMarco43(m).map(o => (
+                  <BotaoAcao key={o.id} vida={vida} agir={agir} acao={P42({ o: 'empresa43', chave: x.chave, acao: 'marco', id: m.id, escolha: o.id })}>
+                    {o.rotulo}<small className="mesa42__efeito">{o.sobre}</small>
+                  </BotaoAcao>
+                ))}
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function Gente({ vida, agir, x }: { vida: Vida; agir: Agir; x: Emp43 }) {
+  const a = alvo43(vida, x.chave)!;
+  const b = bracoDireito43(vida, a, x);
+  const lista: Pessoa42[] = [
+    ...(b?.real ? [{ id: b.id, nome: b.nome, papel: 'o braço direito (da equipe)', relacao: Math.round(vida.vinculos[b.real]?.proximidade ?? 50), desde: 0 }] : []),
+    ...x.gente
+  ];
+  return (
+    <div>
+      <Grupo42 grupo={lista} acao={p => <BotaoAcao vida={vida} agir={agir} ocultarBloqueado variante="discreto" acao={P42({ o: 'empresa43', chave: x.chave, acao: 'gente', gente: 'aproximar', alvo: p.id })}>Um café</BotaoAcao>} />
+      <div className="esp42__linha">
+        <BotaoAcao vida={vida} agir={agir} acao={P42({ o: 'empresa43', chave: x.chave, acao: 'gente', gente: 'renegociar' })}>Renegociar com o fornecedor<small className="mesa42__efeito">Com a relação boa, sai desconto; com ela ruim, ressentimento.</small></BotaoAcao>
+        <BotaoAcao vida={vida} agir={agir} acao={P42({ o: 'empresa43', chave: x.chave, acao: 'gente', gente: 'trocar_contador' })}>Trocar de contador<small className="mesa42__efeito">Um contador novo, que você ainda não conhece.</small></BotaoAcao>
+      </div>
+    </div>
+  );
+}
+
+export function Empresa43({ vida, agir, chave }: { vida: Vida; agir: Agir; chave: string }) {
+  const [parte, setParte] = useState<Parte>('ano');
+  const a = alvo43(vida, chave);
+  const x = a ? emp43De(vida, chave) : undefined;
+  if (!a || !x) return null;
+  const abertos = (vida.c43?.mesa ?? []).filter(s => s.area === 'dono' && s.dados?.chave === chave).length;
+  const itens: { id: Parte; rotulo: string; conta?: number }[] = [
+    { id: 'ano', rotulo: `O ano de ${x.ano}`, conta: x.marcos.filter(m => !m.feito).length },
+    { id: 'gente', rotulo: 'A gente' },
+    { id: 'escada', rotulo: 'O tamanho e a época' },
+    { id: 'mesa', rotulo: 'A mesa', conta: abertos },
+    { id: 'livro', rotulo: 'Os anos' }
+  ];
+  const pre = `emp43-${chave.replace(/[^a-z0-9]/gi, '')}`;
+  return (
+    <section className="emp43" aria-labelledby={`${pre}-titulo`}>
+      <h3 id={`${pre}-titulo`} className="subtitulo">O ano da empresa · {x.nome}</h3>
+      <Subnav rotulo={`Partes do ano de ${x.nome}`} prefixo={pre} itens={itens} atual={parte} aoMudar={setParte} />
+      <div id={`${pre}-painel`} role="tabpanel" aria-labelledby={`${pre}-aba-${parte}`}>
+        {parte === 'ano' && <Ano vida={vida} agir={agir} x={x} />}
+        {parte === 'gente' && <Gente vida={vida} agir={agir} x={x} />}
+        {parte === 'escada' && <Escada42 degraus={escadaDaEmpresa43(vida, a, x.ano)} regras={regrasDaEmpresa43(x.ano, paisDaVida(vida))} />}
+        {parte === 'mesa' && <Mesa43 vida={vida} agir={agir} area="dono" chave={chave} />}
+        {parte === 'livro' && <Livro42View livro={x.livro} vazio="Os anos começam a contar quando o primeiro fechar." />}
+      </div>
+    </section>
+  );
+}
+export default Empresa43;

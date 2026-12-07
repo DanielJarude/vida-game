@@ -2,6 +2,7 @@
  * VIDA 20 · O clube esportivo: comprar (todos os clubes em que se pode jogar, de cada país carregado) e administrar —
  * elenco, mercado, base, estádio, CT, caixa, dívidas, objetivo, conflito de interesses (em Patrimônio · Empresas).
  */
+import { Mesa43 } from '../../v43/Comum43';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Vida } from '../../../motor/tipos';
 import type { Acao } from '../../../motor/acoes';
@@ -349,6 +350,7 @@ function MeuClube({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
       )}
       <NavTime34 rotulo={`O ${c.nome}`} atual={aba} mudar={setAba} itens={ABAS_CLUBE34(c.mesa31?.length ?? 0, contratosAcabando, presidente)} />
       {aba === 'painel' && <MesaDoPresidente vida={vida} agir={agir} />}
+      {aba === 'painel' && (vida.c43?.mesa ?? []).some(m => m.dados?.chave === 'clube') && <section className="mesa31" aria-label="O técnico e a torcida"><h4>O técnico e a torcida</h4><Mesa43 vida={vida} agir={agir} area="dono" chave="clube" /></section>}
       {aba === 'painel' && <Calendario41 vida={vida} />}
       {aba === 'painel' && (
         <div className="clube30__painel">

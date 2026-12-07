@@ -1,0 +1,28 @@
+/* VIDA 43 — o técnico, a campanha e a empresa a fundo. Tokens do tema; o resto vem de vida42.css. */
+.tec43, .camp43, .emp43 { display: grid; gap: 10px; margin-top: 14px; }
+
+/* O placar do jogo (o intervalo e o final). */
+.placar43 { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; border: 1px solid var(--fio); border-radius: 12px; padding: 8px 12px; background: var(--bg-inset); max-width: 460px; }
+.placar43__time { font-size: var(--type-caption); overflow-wrap: anywhere; }
+.placar43__time:last-of-type { text-align: right; }
+.placar43__gols { font-size: 28px; font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
+.placar43__gols i { font-style: normal; color: var(--tinta-2); margin: 0 6px; }
+.placar43__meio { grid-column: 1 / -1; text-align: center; color: var(--tinta-2); }
+
+/* A chance (o favorito, o azarão). */
+.chance43 { display: grid; gap: 2px; font-size: var(--type-caption); max-width: 460px; }
+.chance43 s { display: block; height: 8px; border-radius: var(--radius-pill); background: var(--bg-inset); overflow: hidden; text-decoration: none; }
+.chance43 i { display: block; height: 100%; background: var(--tom); }
+
+/* A pesquisa. */
+.pesquisa43 { margin: 4px 0; }
+.pesquisa43 svg { width: 100%; max-width: 480px; height: auto; display: block; }
+.pesquisa43 figcaption { font-size: var(--type-caption); color: var(--tinta-2); }
+
+/* O elenco (os números do jogador). */
+.elenco43__pos { font-size: 11px; color: var(--tinta-2); }
+.elenco43__forca { font-variant-numeric: tabular-nums; font-size: var(--type-caption); }
+.elenco43__acoes.acao { display: flex; flex-direction: row; flex-wrap: wrap; gap: 4px; }
+
+/* O efeito do marco (o que mexeu). */
+.marco43__efeito { display: block; font-size: 11px; color: var(--tinta-2); }

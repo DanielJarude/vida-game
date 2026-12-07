@@ -49,6 +49,8 @@ const OrganizarObjetos = sobDemanda(() => import('./Personalizar').then(m => m.O
 // VIDA 12.9: a garagem à vista (os cartões com desenho, a cena, a organização) — sob demanda, como a personalização.
 const GaragemVisual = sobDemanda(() => import('./Garagem129').then(m => m.GaragemVisual));
 /** VIDA 12.9: a gestão ativa, o fundar/comprar das grandes e o raio-x financeiro (pacote à parte). */
+// VIDA 43: o ano da empresa (os marcos, a gente, a escada) para quem manda nela.
+const Empresa43 = sobDemanda(() => import('../v43/Empresa43').then(m => m.Empresa43));
 const PainelDaEmpresa129 = sobDemanda(() => import('./Empresas129').then(m => m.PainelDaEmpresa129));
 const FundarOuAdquirir129 = sobDemanda(() => import('./Empresas129').then(m => m.FundarOuAdquirir129));
 // VIDA 34: o esporte do dono numa central (os times em cartões; o clube, os times de quadra, a org de e-sports e a
@@ -558,6 +560,9 @@ function CartaoEmpresa({ vida, agir, e }: { vida: Vida; agir: (a: Acao) => boole
           <button type="button" className="botao botao--discreto" aria-expanded={painel} onClick={() => setPainel(x => !x)}>{painel ? 'Fechar o painel de gestão' : 'Painel de gestão: números, causas, estratégia, diretoria'}</button>
           {painel && <PainelDaEmpresa129 vida={vida} agir={agir} e={e} />}
         </div>
+      )}
+      {e.papel !== 'investidor' && (e.estado === 'operando' || e.estado === 'em_crise' || e.estado === 'interditada') && (
+        <details className="objeto__fazer"><summary className="objeto__fazer-titulo">O ano de {e.nome}: os marcos, a gente, o tamanho</summary><Empresa43 vida={vida} agir={agir} chave={`emp:${e.id}`} /></details>
       )}
       {e.setor && !g && <PainelDoRamo vida={vida} agir={agir} e={e} />}
       {e.acervo && !e.setor?.museu && <p className="nota">Acervo: {e.acervo.pecas} peças, uns {dinheiroCurto(e.acervo.valor)}; conservação {e.acervo.conservacao >= 70 ? 'em dia' : e.acervo.conservacao >= 45 ? 'atrasada' : 'em risco'}{e.acervo.exposicao && vida.t - (e.acervo.tExposicao ?? 0) < 12 ? '; exposição temporária em cartaz' : ''}.</p>}

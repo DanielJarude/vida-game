@@ -41,6 +41,9 @@ import { CarreiraComoTecnico, CarreiraNoEsporte, Concursos, CurriculoArtistico, 
 import { Cracha15 } from '../v15/carreira/Cracha15';
 
 /** Para onde vai cada passo de um caminho (as divisões novas no lugar das abas da procura de antes). */
+// VIDA 43: a campanha vivida (as datas, a pesquisa, a equipe), na vida pública.
+const Campanha43 = lazy(() => import('../v43/Campanha43'));
+
 function irDoPasso(irPara: (a: Aba) => void) {
   return (d: string) => irPara((d === 'explorar' ? 'vagas' : d === 'caminhos' ? 'outros_caminhos' : d) as Aba);
 }
@@ -60,6 +63,7 @@ export function VidaPublica({ vida, agir, irPara }: { vida: Vida; agir: (a: Acao
     <div className="divisao divisao--publica">
       {/* REWORK 11.5 · UI-01: o plenário (o mandato, as alianças e as promessas, com as ações). */}
       {pol && <PlenarioDoPolitico vida={vida} agir={agir} />}
+      {pol && <Suspense fallback={null}><Campanha43 vida={vida} agir={agir} /></Suspense>}
       {/* VIDA 41: o ministro do STF deixou a política partidária, mas a Corte continua aqui. */}
       {!pol && vida.pol41?.stf && <section className="divisao__secao"><Politica41 vida={vida} agir={agir} /></section>}
       {pol && <PainelPolitico vida={vida} principal={modo === 'politica'} />}

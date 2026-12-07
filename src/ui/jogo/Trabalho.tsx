@@ -38,6 +38,10 @@ const Formacao25 = sobDemandaCampeonato(() => import('../v25/formacao/Formacao25
 // VIDA 42: a temporada vivida do atleta e a arte a fundo (cada painel some sozinho para quem não compete ou não cria).
 const Esporte42 = sobDemandaCampeonato(() => import('../v42/Esporte42').then(m => m.Esporte42));
 const Arte42 = sobDemandaCampeonato(() => import('../v42/Arte42').then(m => m.Arte42));
+// VIDA 43: o banco do técnico, a campanha vivida e o ano da empresa (cada painel some sozinho para quem não está ali).
+const Tecnico43 = sobDemandaCampeonato(() => import('../v43/Tecnico43').then(m => m.Tecnico43));
+const Campanha43 = sobDemandaCampeonato(() => import('../v43/Campanha43').then(m => m.Campanha43));
+const Empresa43 = sobDemandaCampeonato(() => import('../v43/Empresa43').then(m => m.Empresa43));
 import { CampoDoAtleta, ClaqueteDoAtor, PalcoDoMusico, PlenarioDoPolitico, PranchetaDoTecnico } from './CarreirasEspeciais';
 import { habilitacaoDaVida } from '../../motor/sistemas/autoescola';
 import { regrasDaVida } from '../../motor/mundo/regras';
@@ -237,6 +241,7 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {/* REWORK 10 · ECO-03: o seguro-desemprego vem em parcelas — quantas faltam, de quanto, e o que as encerra. */}
         {vida.trabalho.seguroDesemprego && <p className="nota-grande">Seguro-desemprego: faltam {vida.trabalho.seguroDesemprego.restantes} de {vida.trabalho.seguroDesemprego.total} parcelas de {fmtDinheiro(vida.trabalho.seguroDesemprego.parcela)}, uma por mês. Um emprego formal encerra as que faltarem; um bico, não.</p>}
         {modo === 'negocio' && <PainelNegocio vida={vida} />}
+        {modo === 'negocio' && negocioAberto(vida) && <Empresa43 vida={vida} agir={agir} chave={`neg:${negocioAberto(vida)!.tInicio}`} />}
         {modo === 'negocio' && negocioAberto(vida) && <Renomear vida={vida} agir={agir} alvo="negocio" atual={negocioAberto(vida)!.nome} rotulo={`Dar outro nome a ${negocioAberto(vida)!.nome}`} />}
         {modo === 'artista' && vida.caminhos.arte?.ativo && <Renomear vida={vida} agir={agir} alvo="grupo" atual={vida.caminhos.arte.nome} rotulo={`Dar outro nome a ${vida.caminhos.arte.nome}`} />}
         {/* REWORK 10.5 · UX-19: a atuação tem um painel só, do primeiro teste ao ator conhecido (antes: a freguesia do autônomo, e depois a escada de cargos do empregado). */}
@@ -247,7 +252,9 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {(modo === 'atleta' || espSemClube) && <Esporte42 vida={vida} agir={agir} />}
         {(modo === 'artista' || !!vida.caminhos.arte?.ativo || !!vida.trabalho.paralela) && <Arte42 vida={vida} agir={agir} />}
         {modo === 'tecnico' && <PranchetaDoTecnico vida={vida} agir={agir} />}
+        {modo === 'tecnico' && <Tecnico43 vida={vida} agir={agir} />}
         {pol && modo === 'politica' && !div && <PlenarioDoPolitico vida={vida} agir={agir} />}
+        {pol && modo === 'politica' && !div && <Campanha43 vida={vida} agir={agir} />}
         {modo === 'artista' && e && ocupacaoOuNula(e.ocupacaoId)?.trilha === 'cena' ? <PainelCena vida={vida} />
           : (modo === 'autonomo' || modo === 'informal' || modo === 'plataforma' || modo === 'artista') && <PainelFreguesia vida={vida} />}
         {(modo === 'rural' || modo === 'pesca') && <PainelCampo vida={vida} />}
@@ -985,13 +992,14 @@ function EmParalelo({ vida, agir, irPara, modo, divisao }: { vida: Vida; agir: (
         <div className="paralelo">
           <h3 className="paralelo__titulo">{negocioParalelo.nome}<span> · {negocioParalelo.passivo ? ((negocioParalelo.equipe?.length ?? 0) > 0 ? 'nas mãos da equipe' : 'nas mãos do sócio') : 'nas horas vagas'}</span></h3>
           <PainelNegocio vida={vida} />
+          <Empresa43 vida={vida} agir={agir} chave={`neg:${negocioParalelo.tInicio}`} />
           <Renomear vida={vida} agir={agir} alvo="negocio" atual={negocioParalelo.nome} rotulo={`Dar outro nome a ${negocioParalelo.nome}`} />
           {acoesNeg && acoesNeg.agora.length > 0 && <AcoesVivas acoes={acoesNeg.agora} agir={agir} rotulo={`O que fazer por ${negocioParalelo.nome}`} />}
           {acoesNeg && (acoesNeg.mais.length > 0 || acoesNeg.saidas.length > 0) && <Mais mais={acoesNeg.mais} saidas={acoesNeg.saidas} agir={agir} ir={d => irPara(d as Aba)} />}
         </div>
       )}
       {base && <div className="paralelo"><h3 className="paralelo__titulo">{vida.caminhos.esporte!.modalidade === 'futebol' ? 'A base' : 'A equipe'} {doClube(vida.caminhos.esporte!.clube)}</h3><PainelBase vida={vida} /></div>}
-      {pol && <div className="paralelo"><PainelPolitico vida={vida} principal={false} /></div>}
+      {pol && <div className="paralelo"><PainelPolitico vida={vida} principal={false} /><Campanha43 vida={vida} agir={agir} /></div>}
       {arte && <div className="paralelo"><h3 className="paralelo__titulo">{vida.caminhos.arte!.nome}<span> · {vida.caminhos.arte!.tipo === 'banda' ? 'a banda' : 'o grupo'}, por fora</span></h3><p className="nota">{vida.caminhos.arte!.publico < 15 ? 'Quase ninguém conhece ainda.' : vida.caminhos.arte!.publico < 40 ? 'Já tem quem vá ver.' : vida.caminhos.arte!.publico < 65 ? 'Público fiel na cidade.' : 'Gente de fora já conhece.'}</p>{grupoArte && <AcoesVivas acoes={grupoArte.acoes} agir={agir} ir={d => irPara(d as Aba)} rotulo={`O que fazer com ${vida.caminhos.arte!.nome}`} />}<Renomear vida={vida} agir={agir} alvo="grupo" atual={vida.caminhos.arte!.nome} rotulo={`Dar outro nome a ${vida.caminhos.arte!.nome}`} /></div>}
       {grupos.filter(g => g.id !== 'grupo').map(g => (
         <div key={g.id} className="paralelo" data-trajetoria={g.id}>

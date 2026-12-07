@@ -13,19 +13,19 @@ export type Agir = (a: Acao) => boolean;
 export const P42 = (op: Record<string, unknown>): Acao => ({ tipo: 'personalizar', op } as Acao);
 export const cap42 = (s: string) => s.replace(/^./, c => c.toUpperCase());
 
-export interface Ponto42 { id: string; mes: number; titulo: string; peso: 1 | 2 | 3; nota?: number; bom?: boolean; ruim?: boolean; simulado?: boolean; proximo?: boolean; rotulo?: string }
+export interface Ponto42 { id: string; mes: number; titulo: string; peso: 1 | 2 | 3; nota?: number; bom?: boolean; ruim?: boolean; simulado?: boolean; proximo?: boolean; rotulo?: string; /** VIDA 43: já aconteceu, sem nota (o placar, a pesquisa vão no rótulo). */ feito?: boolean }
 
 /** A linha do ano: doze meses, os cinco marcantes como marcos (o tamanho é o peso; a cor, como foi); o próximo pulsa. */
 export function LinhaDoAno42({ pontos, rotulo }: { pontos: Ponto42[]; rotulo: string }) {
   const X = (m: number) => 20 + (m - 1) * (300 / 11);
   return (
     <figure className="linha42">
-      <svg viewBox="0 0 340 92" role="img" aria-label={`${rotulo}: ${pontos.map(p => `${p.titulo} (${MES42[p.mes - 1]})${p.nota !== undefined ? `, nota ${p.nota.toFixed(1)}` : p.proximo ? ', o próximo' : ''}`).join('; ')}`}>
+      <svg viewBox="0 0 340 92" role="img" aria-label={`${rotulo}: ${pontos.map(p => `${p.titulo} (${MES42[p.mes - 1]})${p.nota !== undefined ? `, nota ${p.nota.toFixed(1)}` : p.feito && p.rotulo ? `, ${p.rotulo}` : p.proximo ? ', o próximo' : ''}`).join('; ')}`}>
         <line x1="20" y1="46" x2="320" y2="46" stroke="var(--fio)" strokeWidth="3" strokeLinecap="round" />
         {MES42.map((m, i) => <text key={m} x={X(i + 1)} y="86" textAnchor="middle" fontSize="8" fill="var(--tinta-2)">{m}</text>)}
         {pontos.map((p, i) => {
           const r = 6 + p.peso * 2.5;
-          const cor = p.nota === undefined ? 'var(--bg-inset)' : p.bom ? 'var(--bom)' : p.ruim ? 'var(--ruim)' : 'var(--tom)';
+          const cor = p.nota === undefined && !p.feito ? 'var(--bg-inset)' : p.bom ? 'var(--bom)' : p.ruim ? 'var(--ruim)' : 'var(--tom)';
           const y = i % 2 ? 58 : 34;
           return (
             <g key={p.id}>
