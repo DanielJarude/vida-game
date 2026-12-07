@@ -1,6 +1,6 @@
 import { chromium } from 'playwright';
 import { readFileSync, mkdirSync } from 'node:fs';
-const SP = process.env.SP, OUT = process.env.OUT, URL = 'http://localhost:4191/';
+const SP = process.env.SP, OUT = process.env.OUT, URL = process.env.URL ?? 'http://localhost:4191/';
 mkdirSync(OUT, { recursive: true });
 const b = await chromium.launch();
 async function abrir(save, w) {

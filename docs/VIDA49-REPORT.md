@@ -120,4 +120,9 @@ O pedido tem três partes:
 
 ## 6. Publicação
 
-Pendente: a autorização anterior cobria só a 44–48.
+Autorizada pelo usuário ("Pode"), em 2026-12-07. `claude/fix-pos-rework3-playtest` (produção) e `main` avançaram direto de 01ed15d para bbd57f3.
+
+- **Arquivos:** vida-game.pages.dev serve `index-DtZOXut7.js`. A raiz e os 229 JS/CSS são idênticos (sha256) ao build local.
+- **Teste funcional em produção** (`olhar49.mjs` com `URL=`):
+  - aba Campeonato do clube: copas, sala de troféus e tabela de campeões coerente;
+  - aba Gestão e diretoria da empresa.
