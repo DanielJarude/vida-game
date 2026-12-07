@@ -99,6 +99,14 @@ for (const w of LARG) {
       await p.context().close();
     }
   }
+  if (SO.includes('oficio')) {
+    for (const save of ['oficio', 'oficio1985', 'oficio-estrada']) {
+      const p = await abrir(s(save), w);
+      await ir(p, /^Caminhos/); await ir(p, /^Trabalho/);
+      await foto(p, '.ofi48', save, w);
+      await p.context().close();
+    }
+  }
 }
 await b.close();
 writeFileSync(`${OUT}/log.txt`, log.join('\n'));

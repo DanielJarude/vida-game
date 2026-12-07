@@ -26,6 +26,21 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '48',
+    data: '2026-12-07',
+    titulo: 'O trabalho de todo dia',
+    novidades: [
+      'Em Caminhos → Trabalho, as profissões comuns ganham um dia a dia: o balcão, a cozinha, a estrada, a obra, a casa dos outros, a fábrica, o escritório, o salão, a portaria, o campo e a rua.',
+      'Dois casos por ano, com escolha: o cliente que grita, o caixa que não fecha, o sábado lotado, a vigilância sanitária, o prazo da entrega, a carga suspeita, o andaime sem trava, a patroa que pede além do combinado, a planilha que ninguém entende, a ronda da madrugada, a colheita que não espera, o fiscal na calçada.',
+      'E os de todo emprego: a hora extra, a promessa do chefe, o erro que foi seu, a greve, o colega que vai ser demitido, o chefe novo, o novato que precisa de ajuda.',
+      'As respostas mexem no que já pesa na carreira: o desempenho, a relação com a chefia, o estresse, a saúde, o dinheiro, o nome no ofício e o pedido de promoção. Se você não responder, o ano fecha do jeito de sempre.',
+      'A escada: os degraus do seu cargo até o topo, o que falta para o próximo (o tempo no posto, o desempenho, a chefia do seu lado) e quem disputa a mesma vaga, com nome. Se o ano for fraco, ele pode passar na sua frente.',
+      'Os colegas com nome: a chefia, o parceiro de todo dia, o rival, o novato. Quem trabalha por conta própria tem o cliente fiel, o concorrente, o fornecedor e o ajudante. Cada ano vira uma página do livro do ofício, com a avaliação.'
+    ],
+    melhorias: ['Os ofícios que já tinham uma pasta própria continuam como eram.'],
+    correcoes: []
+  },
+  {
     versao: '47',
     data: '2026-12-07',
     titulo: 'A velhice',

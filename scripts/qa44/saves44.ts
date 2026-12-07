@@ -20,6 +20,10 @@ import { anoTemporada42 } from '../../src/motor/v42/comum42';
 import { fac44De } from '../../src/motor/v44/travessia/faculdade44';
 import { escolhasTrav44, montarAno44 } from '../../src/motor/v44/travessia/travessia44';
 import { velhice44De } from '../../src/motor/v44/travessia/velhice44';
+import { ofi48De, respostas48 } from '../../src/motor/v44/oficio/oficio48';
+import { contratar } from '../../src/motor/sistemas/trabalho';
+import { ocupacao } from '../../src/motor/dados/ocupacoes';
+import { rngDe } from '../../src/motor/rng';
 import type { Vida } from '../../src/motor/tipos';
 
 const pasta = process.argv[2]; mkdirSync(pasta, { recursive: true });
@@ -114,6 +118,22 @@ function velhice(ano: number, s: number, idadeEu: number, anos: number): Vida {
   return v;
 }
 
+/** VIDA 48: contratado em `ano - anos` numa ocupação comum; vive `anos` respondendo os casos (um de cada dois pela paz). */
+function oficio(ano: number, s: number, ocId: string, anos: number): Vida {
+  let v = transacao(noAno(adulto(27, { semente: s, municipioId: 'sao-paulo-sp' }), ano - anos), x => {
+    delete x.vp44; x.trabalho.atual = undefined; x.financas.conta += 30000;
+    contratar(x, rngDe(x.id, 'qa48', ocId), ocupacao(ocId));
+  }).vida;
+  const r = criarRng(`qa48_${s}`);
+  for (let k = 0; k < anos; k++) {
+    const o = ofi48De(v);
+    if (o) for (const c of [...o.casos]) v = tenta(v, P({ o: 'ofi48', acao: 'caso', id: c.id, resposta: r.pick(respostas48(v, o, c)).id }));
+    v = viver(v, 1); v.momento = null;
+  }
+  ofi48De(v);
+  return v;
+}
+
 async function main() {
   await carregarMundo();
   definirPaisCorrente('BR');
@@ -127,7 +147,10 @@ async function main() {
   gravar('formatura', faculdade(2010, 4663, 4, 48, 'privada'));
   gravar('velhice', velhice(2016, 4761, 66, 3));
   gravar('velhice1985', velhice(1985, 4762, 61, 0));
-  { const v = velhice(2018, 4763, 86, 0); const t = velhice44De(v)!; t.ano0 -= 7; t.livro.push({ ano: t.ano0 + 2, n: 3, linhas: [{ titulo: 'O testamento', resultado: 'Fazer o testamento agora. Tudo escrito, sem briga depois.' }] }); montarAno44(v, t, 8, ['saida']); gravar('aceitacao', v); }
+  { const v = velhice(2018, 4764, 86, 0); const t = velhice44De(v)!; t.ano0 -= 7; t.livro.push({ ano: t.ano0 + 2, n: 3, linhas: [{ titulo: 'O testamento', resultado: 'Fazer o testamento agora. Tudo escrito, sem briga depois.' }] }); montarAno44(v, t, 8, ['saida']); gravar('aceitacao', v); }
+  gravar('oficio', oficio(2015, 4861, 'caixa', 3));
+  gravar('oficio1985', oficio(1985, 4862, 'ajudante_obras', 2));
+  gravar('oficio-estrada', oficio(2019, 4863, 'motoboy', 0));
   console.log('ok');
 }
 main().catch(e => { console.error(e); process.exit(1); });
