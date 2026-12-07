@@ -90,10 +90,11 @@ const ESPORTE: Modelo42[] = [
   },
   {
     id: 'torcida_homenagem', area: 'esporte', quando: c => (c.esp?.torcida ?? 0) >= 85 && !!c.esp?.torcidas?.[c.esp.clube ?? '']?.apelido,
-    montar: c => ({
-      titulo: 'A homenagem da torcida', texto: `A torcida quer pintar um mural seu na rua do estádio — "${c.esp!.torcidas![c.esp!.clube!].apelido}" em letras enormes.`,
+    dados: c => ({ apelido: c.esp!.torcidas![c.esp!.clube!].apelido ?? '' }),
+    montar: (_c, d) => ({
+      titulo: 'A homenagem da torcida', texto: `A torcida quer pintar um mural seu na rua do estádio — "${d.apelido}" em letras enormes.`,
       opcoes: [
-        op('ir', 'Ir à inauguração com a família', 'Um dia que fica para sempre.', c => { tor(c, 3); mor(c, 6); marca42(c.v, `O mural na rua do estádio: "${c.esp!.torcidas![c.esp!.clube!].apelido}".`); return 'Você foi. Chorou. Assinou a parede.'; }),
+        op('ir', 'Ir à inauguração com a família', 'Um dia que fica para sempre.', (c, d) => { tor(c, 3); mor(c, 6); marca42(c.v, `O mural na rua do estádio: "${d.apelido}".`); return 'Você foi. Chorou. Assinou a parede.'; }),
         op('discreto', 'Agradecer de longe', 'A humildade também conta.', c => { tor(c, 1); return 'Um vídeo curto de agradecimento. A torcida entendeu.'; })
       ]
     })
@@ -173,8 +174,9 @@ const ESPORTE: Modelo42[] = [
   },
   {
     id: 'rival', area: 'esporte', quando: c => !!c.esp?.rival,
-    montar: c => ({
-      titulo: 'A provocação do rival', texto: `${c.esp!.rival!.nome} disse numa entrevista que você "ainda não ganhou nada de verdade".`,
+    dados: c => ({ nome: c.esp!.rival!.nome }),
+    montar: (_c, d) => ({
+      titulo: 'A provocação do rival', texto: `${d.nome} disse numa entrevista que você "ainda não ganhou nada de verdade".`,
       opcoes: [
         op('responder', 'Responder à altura', 'O próximo confronto vira guerra.', c => { somarAoNome(c.v, 'esporte', 1); bonus(c, 'nota', 0.05); estresse(c, 4); return 'Você respondeu. O próximo encontro já tem trailer.'; }),
         op('elogiar', 'Elogiar o rival', 'Classe; a imprensa adora.', c => { somarAoNome(c.v, 'esporte', 0.5); conf(c, 2); return 'Você elogiou. A frase desarmou a polêmica.'; }),
@@ -356,8 +358,9 @@ const ARTE: Modelo42[] = [
   },
   {
     id: 'rouanet', area: 'arte', quando: c => c.br && c.ano >= 1991 && !!c.art?.projeto,
-    montar: c => ({
-      titulo: 'Inscrever o projeto na Lei Rouanet?', texto: `"${c.art!.projeto!.titulo}" pode ser inscrito na lei de incentivo: uma empresa patrocina e abate do imposto. Dá trabalho — e a prestação de contas é rigorosa.`,
+    dados: c => ({ titulo: c.art!.projeto!.titulo }),
+    montar: (_c, d) => ({
+      titulo: 'Inscrever o projeto na Lei Rouanet?', texto: `"${d.titulo ?? 'O projeto'}" pode ser inscrito na lei de incentivo: uma empresa patrocina e abate do imposto. Dá trabalho — e a prestação de contas é rigorosa.`,
       opcoes: [
         op('inscrever', 'Inscrever e captar', 'Dinheiro para o projeto; burocracia.', (c, _d, r) => { if (r.chance(0.55)) { const n = din(c.v, escala(c.v, 8000)); estresse(c, 4); return `Aprovado e captado: ${R(n)} para o projeto.`; } estresse(c, 3); return 'Aprovado — mas nenhuma empresa quis patrocinar.'; }),
         op('nao', 'Fazer com o próprio dinheiro', 'Nada muda.', () => 'Você seguiu sem a lei.')
@@ -400,8 +403,10 @@ const ARTE: Modelo42[] = [
   },
   {
     id: 'banda_solo', area: 'arte', quando: c => c.ling === 'musica' && vivos42(c.art?.grupo ?? []).some(p => p.relacao < 40 && /guitarra|baixo|bateria/.test(p.papel)), peso: 2,
-    montar: c => {
-      const p = vivos42(c.art!.grupo).filter(y => /guitarra|baixo|bateria/.test(y.papel)).sort((a, b) => a.relacao - b.relacao)[0];
+    dados: c => { const p = vivos42(c.art!.grupo).filter(y => /guitarra|baixo|bateria/.test(y.papel)).sort((a, b) => a.relacao - b.relacao)[0]; return { id: p.id, nome: p.nome, papel: p.papel }; },
+    montar: (c, d) => {
+      // A pessoa guardada ao nascer o assunto (se já saiu, a resposta só conta a história).
+      const p = c.art?.grupo.find(y => y.id === d.id) ?? { id: String(d.id), nome: String(d.nome), papel: String(d.papel), relacao: 0, desde: 0, saiu: c.v.t };
       return {
         titulo: `${p.nome} quer sair`, texto: `${p.nome} (${p.papel}) diz que quer seguir carreira própria — e que você "não deixa ninguém crescer".`,
         opcoes: [
@@ -572,7 +577,7 @@ function ctxDe(v: Vida): Ctx {
 export function montarAssunto42(v: Vida, s: Assunto42): Montado42 | undefined {
   const m = MODELOS42.find(x => x.id === s.modelo);
   if (!m) return undefined;
-  return m.montar(ctxDe(v), s.dados ?? {}, s.fase ?? 0);
+  try { return m.montar(ctxDe(v), s.dados ?? {}, s.fase ?? 0); } catch { return undefined; }
 }
 
 /** Os assuntos do ano: primeiro as histórias que voltam; depois dois a quatro novos, sorteados pelo peso. */
@@ -611,9 +616,15 @@ export function responderMesa42(v: Vida, id: string, resposta: string, sozinho =
   const m = MODELOS42.find(x => x.id === s.modelo)!;
   const c = ctxDe(v);
   c.ano = s.ano;
-  const mt = m.montar(c, s.dados ?? {}, s.fase ?? 0);
-  const o = mt.opcoes.find(y => y.id === resposta) ?? mt.opcoes[mt.opcoes.length - 1];
-  const texto = o.fazer(c, s.dados ?? {}, rngDe(v.id, 'mesa42_resp', s.id, o.id));
+  let texto: string;
+  try {
+    const mt = m.montar(c, s.dados ?? {}, s.fase ?? 0);
+    const o = mt.opcoes.find(y => y.id === resposta) ?? mt.opcoes[mt.opcoes.length - 1];
+    texto = o.fazer(c, s.dados ?? {}, rngDe(v.id, 'mesa42_resp', s.id, o.id));
+  } catch {
+    // O mundo mudou e o assunto perdeu o sentido (a carreira, o grupo): ele sai da mesa sem efeito.
+    texto = 'O assunto perdeu o sentido e ficou para trás.';
+  }
   cc.mesa = cc.mesa.filter(x => x.id !== id);
   const livro = (s.area === 'esporte' ? c.esp : c.art)?.livro;
   livro?.push({ ano: s.ano, linhas: [], resumo: `${s.titulo}: ${sozinho ? '(sem resposta) ' : ''}${texto}` });

@@ -186,7 +186,12 @@ export function fazerData42(v: Vida, x: Art42, id: string, escolha: string, simu
   if (renda) v.financas.conta += renda;
   const marcante = nota >= 8.6;
   crescerPublico(v, (nota - 5.5) * 0.6 * d.peso);
-  x.fas = mudar(x.fas, Math.round((nota - 6.8) * 1.1 * d.peso) + (op.id === 'ouvir' || op.id === 'sucessos' ? 1 : 0));
+  {
+    // Os fãs: só a noite acima do comum traz gente nova; acima de 60, devagar (o fã-clube é de quem marcou época).
+    let df = Math.round((nota - 7.2) * d.peso) + (op.id === 'ouvir' ? 1 : 0);
+    if (df > 0 && x.fas >= 60) df = Math.round(df * 0.5);
+    x.fas = mudar(x.fas, df);
+  }
   if (marcante) somarAoNome(v, 'arte', d.peso * 0.8);
   if (op.id === 'polemica' && r.chance(0.35)) { x.fas = mudar(x.fas, -6); somarAoNome(v, 'arte', 1); }
   // O teste que deu certo vira proposta (o sistema do audiovisual: aceitar, negociar, recusar).

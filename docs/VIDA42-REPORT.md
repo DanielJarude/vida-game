@@ -213,4 +213,64 @@ Na auditoria, os painéis do atleta e do artista eram só de leitura: o ano pass
 
 ## 4. Verificação
 
-(preenchida ao fim)
+- **Tipos:** `tsc --noEmit` sem erros.
+- **Pacotes do build** (o limite de 800 kB ficou intacto; nenhum pacote antigo cresceu):
+
+  | Pacote | Tamanho |
+  |---|---|
+  | motor-textos | 795,4 kB |
+  | motor | 790,6 kB |
+  | motor-extras42 (novo) | 113,4 kB |
+  | Esporte42 (tela, sob demanda) | 13,0 kB |
+  | Arte42 (tela, sob demanda) | 12,0 kB |
+
+- **Testes novos:**
+  - `vida42Esporte` (6): os cinco marcantes em ordem e o livro; o ano simulado; ídolo, escudo e traidor; o pico do circuito; o corte e o cartel; a despedida.
+  - `vida42Arte` (7): as datas e o ano simulado; o álbum em etapas, duas por ano, até a obra sair; Flip e Joinville; o teste de atuação que vira proposta; a mesa; os assuntos da torcida; o contrato.
+  - `vida42Telas` (2): as telas do atleta e da artista, com cliques.
+  - Todos passam, junto com a auditoria de CSS (`fixPosPlaytestHumano`).
+- **A suíte inteira:** 3.672 testes, 24 falharam, todos por tempo (a máquina estava carregada).
+  - Rodando os 21 arquivos de novo, com mais tempo, sobraram 3.
+  - Os 3 são os mesmos do relatório da VIDA 41, com o tempo-limite dentro do próprio teste:
+    - motor: "linguagem de escolha";
+    - profissão: "treinar dobrado";
+    - fechamento do mundo: "bom gênio".
+  - Já existiam antes desta entrega.
+- **Simulação** (`scripts/sim/vida42.ts`):
+  - **Como:** 8 vidas por caso, 10 anos, ações sorteadas entre as possíveis. São 9 modalidades e 4 artes, em 1972, 1996 e 2016 (o e-sports só em 2016), mais um grupo de controle que não decide nada.
+  - **Quedas:** a primeira rodada achou 2, na atuação. Um assunto da mesa (a Lei Rouanet) lia o título do projeto, e o projeto podia ter acabado antes da resposta. Isso derrubaria também a tela da mesa.
+    - **Corrigido:** os assuntos guardam o que precisam ao nascer: o título, a pessoa da banda, o apelido, o nome do rival.
+    - A mesa também não cai mais se um assunto perder o sentido.
+    - Depois da correção: 0 quedas e 0 números inválidos.
+  - **O que os marcantes somam:**
+    - **No geral:** na média, perto de zero (de −0,09 a +0,19 por modalidade), com cada ano variando entre −1 e +0,9. Sem um viés sistemático, decidir bem ou mal é o que muda a temporada.
+    - **No controle**, que não decide nada, a média é −0,15. Vem quase toda das lesões: quem não decide também não escolhe jogar no sacrifício.
+  - **A nota média dos jogos:**
+    - entre 5,9 (tênis, o circuito mais duro) e 8,3 (lutas);
+    - na arte, entre 6,2 (dança) e 7,6 (atuação).
+  - **Ajustes feitos com a simulação:**
+    - **o desvio cru, antes do teto de 10:** o craque perdia por bater no teto;
+    - **os nervos e o peso da torcida** passaram a ter o ponto neutro onde o jogo começa;
+    - **o público do circuito** passou a olhar o desempenho contra o esperado e as medalhas. Antes, 6 de 8 tenistas terminavam vaiados por cair nas quartas; depois, 0.
+    - **a subida acima de 70 ficou mais lenta,** para a torcida e para os fãs;
+    - **os fãs só crescem com noites acima do comum.** O fã-clube aparecia em quase toda vida de música ou atuação, até sem decidir; agora aparece em 1 a 5 de 6 vidas, e em 2 de 6 no controle;
+    - **a escala do dinheiro da mesa e da bilheteria:** o fator de custo local é perto de 1, não 100. A mesa oferecia "200" onde deviam ser milhares;
+    - **a nota esperada da arte:** a média era 8,7.
+  - **A observar no jogo de verdade:** o ídolo ainda é frequente nos atletas da simulação (2 a 6 de 6 em 10 anos; no futebol, 2 a 4). Esses atletas têm o ofício bem acima do degrau em que jogam.
+- **Smoke** (`scripts/itch/smoke.mjs`): 36 de 36.
+- **Conferência visual** (`scripts/qa42/saves42.ts` + `tour42.mjs`):
+  - **Os saves:** futebol, tênis, lutas, vôlei, música (1978), atriz (2016), bailarina (1999) e escritor (2010).
+  - **O conferido:** 66 capturas por tema, em 1440 e 390 px, nos temas claro e escuro. Sem erro de página, sem NaN ou undefined na tela, sem rolagem horizontal.
+  - **Corrigido na conferência:**
+    - na escrita, a aba do projeto ("O livro") e a do livro dos anos tinham o mesmo nome. A segunda virou "Os anos", nas duas telas;
+    - com as duas etapas do ano feitas, o projeto mostrava três botões travados, com o mesmo aviso três vezes. Agora mostra uma nota só;
+    - o livro repetia a troca de clube, e escrevia "de Ceará" (agora "do Ceará");
+    - a nota 10.0 não cabia no marco da linha do ano;
+    - as barras de confiança e de lugar no grupo não tinham trilho nem número;
+    - três Grand Slams apareciam como "o jogo do ano". A marca virou "decisivo";
+    - "Público: 0" aparecia para quem ainda não tem público.
+
+## 5. O que não entrou
+
+- **O hino do clube** (da lista de integrações) ficou de fora.
+- **A política e os donos** são os próximos da ordem pedida.

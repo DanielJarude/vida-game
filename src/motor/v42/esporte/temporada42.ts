@@ -375,7 +375,14 @@ function consequencias(v: Vida, x: Esp42, a: NonNullable<ReturnType<typeof atlet
   // O técnico vê quem se escondeu e quem decidiu; o vestiário vê quem jogou para o time.
   x.confianca = mudar(x.confianca, (bom ? 3 : ruim ? -4 : 0) * peso + (op.id === 'poupar' || op.id === 'classificar' ? -2 : 0) + (op.id === 'confiar' ? 2 : 0) + (f.expulso ? -6 : 0));
   x.moral = mudar(x.moral, (op.id === 'coletivo' ? 3 : op.id === 'arriscar' && ruim ? -3 : 0) + (f.resultado === 'v' ? 1 : f.resultado === 'd' ? -1 : 0) + (f.expulso ? -5 : 0));
-  x.torcida = mudar(x.torcida, (f.resultado === 'v' ? 2 : f.resultado === 'd' ? -2 : 0) * peso + (bom ? 3 : ruim ? -3 : 0) + (op.id === 'provocar' && f.resultado === 'v' ? 4 : 0) + (op.id === 'sacrificio' ? 3 : 0));
+  // A torcida: no coletivo e na luta, o resultado pesa; no circuito, o público do país olha o que você fez contra o
+  // esperado (ninguém vaia quem caiu nas quartas de um Grand Slam) e a medalha. Acima de 70, sobe devagar: ídolo é raro.
+  let dt = a.familia === 'circuito'
+    ? Math.round(clamp((f.desvio ?? 0) * 2, -3, 3) * peso * 0.7) + (f.medalha ? (4 - f.medalha) * 2 : 0)
+    : (f.resultado === 'v' ? 2 : f.resultado === 'd' ? -2 : 0) * peso + (bom ? 3 : ruim ? -3 : 0) + (op.id === 'provocar' && f.resultado === 'v' ? 4 : 0);
+  dt += op.id === 'sacrificio' ? 3 : 0;
+  if (dt > 0 && x.torcida >= 70) dt = Math.round(dt * (x.torcida >= 80 ? 0.35 : 0.5));
+  x.torcida = mudar(x.torcida, dt);
   const reacao = reagirAoJogo42(v, x, j, f);
   if (reacao) f.texto += ` ${reacao}`;
   // O nome: o jogo grande que você decidiu fica.
