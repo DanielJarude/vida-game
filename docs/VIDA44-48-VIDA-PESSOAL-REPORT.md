@@ -188,7 +188,8 @@ Todas terminaram com **0 quedas e 0 números inválidos**.
 
 ## 7. Publicação
 
-(preenchida na publicação)
+- **Push em 2026-12-07:** o ramo `claude/vida44-vida-pessoal` avançou `main` e `claude/fix-pos-rework3-playtest` de 503e50c para 89a6237, sem conflito (fast-forward).
+- **Produção** (vida-game.pages.dev): `index-h2V8Lz26.js`. Os 237 arquivos de `dist/assets` têm o mesmo sha256 do build local.
 
 ## 8. Pendências e ideias
 
