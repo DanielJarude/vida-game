@@ -295,7 +295,10 @@ describe('preparação com direção', () => {
 /* ============================================================ Esporte */
 
 function atleta(i: number, d: Dominio, h: number, nivel: 1 | 2 | 3 = 2): Vida {
+  // VIDA 52: a vida da semente 77 passou a morrer aos 18 (o sorteio mudou com os acontecimentos novos); a intenção é um
+  // atleta vivo na idade pedida — a primeira semente que chega lá.
   let v = viverAte(nova({ semente: 77 }), i);
+  for (let s = 78; v.morte && s < 90; s++) v = viverAte(nova({ semente: s }), i);
   v = transacao(v, x => {
     x.rotinas = x.rotinas.filter(r => r.id !== d);
     x.rotinas.push({ id: d, tInicio: x.t - 60, nivel });

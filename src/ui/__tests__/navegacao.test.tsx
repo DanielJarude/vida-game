@@ -50,7 +50,7 @@ function ir(l: Lugar): void {
   const a = AREAS.find(x => x.id === l.area)!;
   fireEvent.click(screen.getAllByRole('button', { name: a.rotulo })[0]);
   // VIDA 31: Eu e Pessoas abrem na página inicial; a parte do destino abre pela aba.
-  if (l.area === 'voce') fireEvent.click(screen.getByRole('tab', { name: new RegExp(`^${({ resumo: 'Resumo', saude: 'Saúde', habilidades: 'Habilidades', aparencia: 'Aparência', fama: 'Fama', mundo: 'No mundo' } as const)[l.voce ?? 'resumo']}\\d*$`) }));
+  if (l.area === 'voce') fireEvent.click(screen.getByRole('tab', { name: new RegExp(`^${({ resumo: 'Resumo', saude: 'Saúde', habilidades: 'Habilidades', aparencia: 'Aparência', gostos: 'Gostos e cultura', objetivos: 'Objetivos', fama: 'Fama', mundo: 'No mundo' } as const)[l.voce ?? 'resumo']}\\d*$`) }));
   if (l.area === 'pessoas') fireEvent.click(screen.getByRole('tab', { name: 'Meu círculo' }));
   if (l.secao) fireEvent.click(screen.getByRole('tab', { name: SECOES_VIDA.find(s => s.id === l.secao)!.rotulo }));
   // HOTFIX 11.5.1: Compras tem segmentos — o destino que pede um (Veículos, Serviços) é o clique no segmento.
@@ -138,7 +138,13 @@ describe('"eu quero fazer X — onde começo?" (o mapa de intenções, com cliqu
     torcida: /Hobbies|Explorar outras atividades|torcida/i, clube_tiro: /Hobbies|Explorar outras atividades|tiro/i,
     espiao: /Concursos|Carreiras públicas/, farda: /Concursos|Carreiras públicas/, politica_mandato: /Concursos|Carreiras públicas|política/i,
     casar: /Família|Amigos|Perto|Gente da sua vida/, criar_filho: /Família|Amigos|Perto|Gente da sua vida/, faculdade_viva: /Formação/,
-    velhice: /pesa|Cabeça|Como você está/, vicios: /Cuidar de si|Esporte|Corpo/, tatuagem: /Aparência e estilo|Aparência/, ajudar_cidade: /Com quem|Sair e ver gente/
+    velhice: /pesa|Cabeça|Como você está/, vicios: /Cuidar de si|Esporte|Corpo/, tatuagem: /Aparência e estilo|Aparência/, ajudar_cidade: /Com quem|Sair e ver gente/,
+    // VIDA 52 · auditoria dos menus.
+    cnh: /Concessionária/, pet: /Clínica de cirurgia plástica|Serviços e bichos/, investir: /Clínica de cirurgia plástica|Serviços e bichos/, adotar_crianca: /Família|Amigos|Perto|Gente da sua vida/,
+    religiao: /Esporte, arte, universidade/, colecao: /Nada seu ainda|Para usar|Pertences|Patrimônio/, plano_saude: /A família/, processar: /A família/,
+    pedir_aumento: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/, trancar: /Formação/,
+    bico: /Hobbies|Explorar outras atividades|bico/i, passear: /Hobbies|Explorar outras atividades|passeio/i, carta: /Com quem|Sair e ver gente/, trajeto: /A agenda da semana/,
+    mobiliar: /O que há em casa|Quem mora com você|Quem paga a casa/, cavalo: /Campo|Carregando/, gostos: /Gostos e cultura/, objetivo: /Objetivos/
   };
   it('cada intenção leva a um lugar que mostra o que promete (adulta de 30)', () => {
     const v = vida(30, x => { adulta(x); x.moradia = { tipo: 'aluguel', municipioId: x.moradia.municipioId, modeloId: 'apto_1q', aluguel: 1300, padrao: 3, tInicio: x.t }; for (const vin of Object.values(x.vinculos)) vin.convivio = vin.convivio.filter(c => c !== 'casa'); });
@@ -147,7 +153,7 @@ describe('"eu quero fazer X — onde começo?" (o mapa de intenções, com cliqu
       try { ir(x.lugar); } catch (e) { throw new Error(`${x.id}: ${(e as Error).message.slice(0, 200)}`); }
       expect(visivel(x.lugar), `${x.quero} → ${rotuloDoLugar(x.lugar)}`).toMatch(esperado[x.id]);
     }
-  });
+  }, 120000);
 
   it('o menu mostra o mapa e leva até lá', () => {
     abrirJogo(vida(30, adulta));

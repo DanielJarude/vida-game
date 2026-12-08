@@ -121,7 +121,9 @@ function falaDoJeito(c: CtxI, g: ReturnType<typeof generoDaInteracao>, clima: nu
   const tr = tracosDe(p);
   if (tr.includes('timido') && g === 'programa_social') return `${p.nome}, ${nomeDoTraco(p, 'timido')}, ficou mais quiet${o(p)} no meio de tanta gente — a dois teria rendido mais.`;
   if (tr.includes('extrovertido') && g === 'programa_social') return `${p.nome} conhecia metade do lugar antes do fim da noite.`;
-  if (tr.includes('carinhoso') && g === 'carinho') return `${p.nome}, ${nomeDoTraco(p, 'carinhoso')} como é, devolveu em dobro.`;
+  // VIDA 52: o carinho só volta "em dobro" quando a relação não está fria (pouco envolvimento ou tensão alta: o gesto fica morno).
+  const fria = (!!vin.romance && vin.romance.envolvimento < 40) || vin.tensao >= 40;
+  if (tr.includes('carinhoso') && g === 'carinho' && !fria) return `${p.nome}, ${nomeDoTraco(p, 'carinhoso')} como é, devolveu em dobro.`;
   if (tr.includes('ambicioso') && g === 'conversa') return `${p.nome} falou dos planos — ${ele(p)} sempre tem um próximo passo.`;
   if (tr.includes('reservado') && g === 'conversa') return `${p.nome} falou pouco de si, como sempre. Mas ficou.`;
   if (tr.includes('temperamental') && g === 'conflito') return `${p.nome} tem pavio curto: a voz subiu rápido.`;

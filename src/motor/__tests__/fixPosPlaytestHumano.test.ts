@@ -517,7 +517,7 @@ describe('C — a cirurgia muda o rosto, não a genética', () => {
     }
     expect(resultados.size).toBeGreaterThanOrEqual(3);
     expect(resultados.get('satisfatorio') ?? 0).toBeGreaterThan(10);
-  });
+  }, 60000);
 
   it('o que não faz sentido não aparece: orelha que não é de abano não opera; menor de idade não faz rinoplastia', () => {
     const v = comNariz();

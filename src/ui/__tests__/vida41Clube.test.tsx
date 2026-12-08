@@ -73,6 +73,8 @@ describe('VIDA 41 · a tela da torcida', () => {
     function Palco() { const [x, setX] = useState(v); return <Torcida40 vida={x} agir={(a: Acao) => { const r = executar(x, a); setX(r.vida); return r.vida !== x; }} />; }
     render(<Palco />);
     expect(screen.getByRole('img', { name: /A arquibancada da/ })).toBeTruthy();
+    // VIDA 51: a primeira aba é "O ano da torcida"; os jogos (com o clássico) e a caravana ficam em "Jogos e caravanas".
+    await act(async () => { fireEvent.click(screen.getByRole('tab', { name: /^Jogos e caravanas/ })); });
     expect(screen.getAllByText(/Clássico: /).length).toBeGreaterThan(0);
     await act(async () => { fireEvent.click(screen.getAllByText('Ir na caravana')[0]); });
     expect(screen.getByText(/Caravana para/)).toBeTruthy();

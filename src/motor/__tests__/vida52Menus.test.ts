@@ -11,10 +11,10 @@ describe('VIDA 52 · menus — os rumos do explorador', () => {
     expect(CARGOS_TORCIDA52).toEqual([...CARGOS40]);
     expect(CARGOS_SOCIO52).toEqual([...CARGOS_SOCIO41]);
   });
-  it('sete rumos, com ids únicos e etapas; sem vida, ninguém está em andamento', () => {
+  it('onze rumos, com ids únicos e etapas; sem vida, ninguém está em andamento', () => {
     const t = trajetorias26();
     const r = t.filter(x => x.grupo === 'rumos');
-    expect(r.map(x => x.id)).toEqual(['rumo_tecnico', 'rumo_dono_clube', 'rumo_org_esports', 'rumo_socio', 'rumo_torcida', 'rumo_inteligencia', 'rumo_submundo']);
+    expect(r.map(x => x.id)).toEqual(['rumo_tecnico', 'rumo_dono_clube', 'rumo_org_esports', 'rumo_socio', 'rumo_torcida', 'rumo_empresario', 'rumo_terra', 'rumo_influenciador', 'rumo_religiosa', 'rumo_inteligencia', 'rumo_submundo']);
     expect(new Set(t.map(x => x.id)).size).toBe(t.length);
     for (const x of r) { expect(x.etapas.length).toBeGreaterThan(1); expect(x.estado).not.toBe('andamento'); expect(x.ir?.destino).toBeTruthy(); }
   });

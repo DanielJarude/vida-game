@@ -52,7 +52,8 @@ describe('VIDA 42 · as telas', () => {
   it('o atleta: joga o próximo marcante, e a linha do ano mostra a nota; torcida, vestiário, mesa, livro', () => {
     palco(jogador(), Esporte42);
     expect(screen.getByRole('heading', { name: /A temporada vivida/ })).toBeTruthy();
-    expect(document.querySelectorAll('.jogos42__jogo')).toHaveLength(5);
+    // VIDA 50: os cinco jogos da liga e, quando há, a fase da copa (jogada uma a uma).
+    expect(document.querySelectorAll('.jogos42__jogo').length).toBeGreaterThanOrEqual(5);
     const botao = document.querySelector('.jogos42__jogo--proximo .jogos42__escolhas button') as HTMLButtonElement;
     act(() => { fireEvent.click(botao); });
     expect(document.querySelectorAll('.jogos42__jogo--feito')).toHaveLength(1);

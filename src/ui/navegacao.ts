@@ -54,7 +54,7 @@ export interface Lugar {
   /** Em Caminhos · Oportunidades, o que procurar (vagas, concursos, negócio). */
   explorar?: 'vagas' | 'concursos' | 'negocio' | 'faculdade' | 'bolsas';
   /** REWORK 10 · UX-13: em Você, a parte do retrato (Resumo, Saúde, Habilidades, Aparência, No mundo). */
-  voce?: 'resumo' | 'saude' | 'habilidades' | 'aparencia' | 'fama' | 'mundo';
+  voce?: 'resumo' | 'saude' | 'habilidades' | 'aparencia' | 'gostos' | 'objetivos' | 'fama' | 'mundo';
   /** REWORK 10: na História, a parte (o Agora ou a Biografia). */
   historia?: 'agora' | 'biografia';
   /** HOTFIX 11.5.1: em Vida · Compras, o segmento (Veículos, Serviços…). */
@@ -169,7 +169,7 @@ export const SECOES_VIDA: { id: SecaoVida; rotulo: string; oque: string }[] = [
   { id: 'apostas', rotulo: 'Apostas', oque: 'Loterias, apostas esportivas, turfe, bingo e cassino (onde a lei permite) — só com o dinheiro do jogo, para maiores de idade' }
 ];
 
-const PARTE_VOCE: Record<NonNullable<Lugar['voce']>, string> = { resumo: 'Resumo', saude: 'Saúde', habilidades: 'Habilidades', aparencia: 'Aparência', fama: 'Fama', mundo: 'No mundo' };
+const PARTE_VOCE: Record<NonNullable<Lugar['voce']>, string> = { resumo: 'Resumo', saude: 'Saúde', habilidades: 'Habilidades', aparencia: 'Aparência', gostos: 'Gostos e cultura', objetivos: 'Objetivos', fama: 'Fama', mundo: 'No mundo' };
 export const rotuloDoLugar = (l: Lugar) => {
   const a = AREAS.find(x => x.id === l.area)!.rotulo;
   // REWORK 10.5 · UX-20: o destino diz a parte (antes, "Você" — e o jogador caía no Resumo procurando o médico).
@@ -236,7 +236,11 @@ export const GRUPO_DA_INTENCAO: Record<string, GrupoDeIntencao> = {
   oficio: 'trabalho', empresa: 'trabalho', espiao: 'trabalho', farda: 'publica', politica_mandato: 'publica',
   temporada: 'esporte', tecnico: 'esporte', dono_clube: 'esporte', socio_clube: 'esporte', torcida: 'esporte', arte_carreira: 'trabalho',
   clube_tiro: 'lazer',
-  velhice: 'corpo', vicios: 'corpo', tatuagem: 'corpo'
+  velhice: 'corpo', vicios: 'corpo', tatuagem: 'corpo',
+  // VIDA 52 · auditoria dos menus (antes da publicação): o que o jogo faz e o mapa ainda não dizia onde.
+  cnh: 'dinheiro', pet: 'casa', adotar_crianca: 'pessoas', religiao: 'publica', colecao: 'dinheiro', investir: 'dinheiro', plano_saude: 'corpo',
+  processar: 'publica', pedir_aumento: 'trabalho', trancar: 'estudos', bico: 'trabalho', passear: 'lazer', carta: 'pessoas', trajeto: 'semana',
+  mobiliar: 'casa', cavalo: 'esporte', gostos: 'lazer', objetivo: 'historia'
 };
 export const grupoDaIntencao = (x: Intencao): GrupoDeIntencao => GRUPO_DA_INTENCAO[x.id] ?? 'historia';
 
@@ -337,7 +341,26 @@ export const MAPA_DE_INTENCOES: Intencao[] = [
   { id: 'vicios', quero: 'Parar de fumar, beber menos, largar um vício', lugar: { area: 'tempo', aba: 'corpo' }, la: 'Minha Semana · Corpo e mente: os vícios — o que pesa, tentar parar, a recaída', chaves: 'vicio fumar cigarro beber alcool parar largar dependencia' },
   { id: 'tatuagem', quero: 'Fazer uma tatuagem, pôr piercing ou joias', lugar: { area: 'voce', voce: 'aparencia' }, la: 'Você · Aparência: tatuagens (projetos e estúdios), piercings, joias', chaves: 'tatuagem tattoo piercing brinco joia anel corrente' },
   { id: 'clube_tiro', quero: 'Clube de tiro, caça, arma legal', lugar: { area: 'tempo', aba: 'atividades' }, la: 'Minha Semana · Hobbies: o clube de tiro e a caça (as armas legais, em Vida · Compras)', chaves: 'tiro arma caca clube de tiro cr atirador pistola espingarda' },
-  { id: 'ajudar_cidade', quero: 'Ajudar a cidade: voluntariado, doação, causa', lugar: { area: 'tempo', aba: 'gente' }, la: 'Minha Semana · Sair e ver gente: "Ajudar a cidade" (a partir dos 16)', chaves: 'voluntario voluntariado doar doacao caridade causa comunidade' }
+  { id: 'ajudar_cidade', quero: 'Ajudar a cidade: voluntariado, doação, causa', lugar: { area: 'tempo', aba: 'gente' }, la: 'Minha Semana · Sair e ver gente: "Ajudar a cidade" (a partir dos 16)', chaves: 'voluntario voluntariado doar doacao caridade causa comunidade' },
+  // VIDA 52 · auditoria dos menus: o que já existia em alguma tela e não tinha entrada.
+  { id: 'cnh', quero: 'Tirar a carteira de motorista', lugar: { area: 'vida', secao: 'compras', segmento: 'veiculos' }, la: 'Vida · Compras · Veículos: "Tirar a carteira" (a autoescola, a prova teórica, a prática)', chaves: 'cnh carteira motorista habilitacao autoescola dirigir prova' },
+  { id: 'pet', quero: 'Ter um bicho: adotar, comprar, cuidar', lugar: { area: 'vida', secao: 'compras', segmento: 'servicos' }, la: 'Vida · Compras · Serviços e bichos: a adoção e as lojas de animais (o cuidado, em Pessoas)', chaves: 'pet cachorro gato bicho animal adotar estimacao' },
+  { id: 'adotar_crianca', quero: 'Adotar uma criança', lugar: { area: 'pessoas' }, la: 'em Pessoas: o pedido de adoção (sozinho, ou com quem você vive, na ficha dela: "Decisões")', chaves: 'adotar adocao crianca filho' },
+  { id: 'religiao', quero: 'Seguir a fé: frequentar, servir, a vida religiosa', lugar: { area: 'caminhos', divisao: 'outros' }, la: 'Caminhos · Outros caminhos: "Vida religiosa" (a partir dos 14); a crença, em Eu · Resumo', chaves: 'religiao fe igreja templo padre pastor freira terreiro sacerdote missa culto' },
+  { id: 'colecao', quero: 'Colecionar: arte, relógios, vinhos, carros clássicos', lugar: { area: 'vida', secao: 'pertences' }, la: 'Patrimônio: a coleção (avaliar, vender, emprestar); comprar, em Compras · Luxo e coleção', chaves: 'colecao colecionar arte relogio vinho antiguidade leilao classico' },
+  { id: 'investir', quero: 'Investir, pegar um empréstimo, financiar', lugar: { area: 'vida', secao: 'compras', segmento: 'servicos' }, la: 'Vida · Compras · Serviços e bichos: o banco — aplicar, empréstimo, financiamento', chaves: 'investir aplicar banco emprestimo financiamento juros poupanca acoes' },
+  { id: 'plano_saude', quero: 'Contratar um plano de saúde', lugar: { area: 'vida', secao: 'dinheiro' }, la: 'Vida · Dinheiro: o plano de saúde (o custo do mês, quem entra)', chaves: 'plano de saude convenio medico' },
+  { id: 'processar', quero: 'Processar alguém, acompanhar um processo', lugar: { area: 'vida', secao: 'dinheiro' }, la: 'Vida · Dinheiro: "Na Justiça" — as causas cíveis, trabalhistas, de consumo, as multas', chaves: 'processo processar justica advogado causa trabalhista multa indenizacao' },
+  { id: 'pedir_aumento', quero: 'Pedir aumento, promoção — ou pedir demissão', lugar: { area: 'caminhos', divisao: 'trabalho', parte: 'agora' }, la: '"No dia a dia do trabalho": pedir aumento, a promoção, sair do emprego', chaves: 'aumento promocao salario demissao sair do emprego chefe' },
+  { id: 'trancar', quero: 'Trancar ou largar a faculdade, o curso', lugar: { area: 'caminhos', divisao: 'estudos', parte: 'agora' }, la: 'a formação de agora: trancar, destrancar, abandonar (com o que muda, dito antes)', chaves: 'trancar trancamento largar abandonar faculdade curso parar de estudar' },
+  { id: 'bico', quero: 'Fazer um bico, uma renda por fora', lugar: { area: 'tempo', aba: 'atividades' }, la: 'Minha Semana · Hobbies: "Fazer um bico" (a partir dos 14) e o dinheiro por fora', chaves: 'bico extra renda por fora freela freelance mei' },
+  { id: 'passear', quero: 'Passear: parque, praia, um programa', lugar: { area: 'tempo', aba: 'atividades' }, la: 'Minha Semana · Hobbies: os passeios (e com quem ir, em Sair e ver gente)', chaves: 'passear passeio parque praia programa domingo' },
+  { id: 'carta', quero: 'Escrever uma carta, mandar um presente', lugar: { area: 'tempo', aba: 'gente' }, la: 'Minha Semana · Sair e ver gente: cartas e presentes (o presente, também na ficha da pessoa)', chaves: 'carta presente presentear escrever lembranca' },
+  { id: 'trajeto', quero: 'Mudar o jeito de ir ao trabalho ou à escola', lugar: { area: 'tempo', aba: 'semana' }, la: 'Minha Semana · Agenda: "O trajeto de todo dia" — a pé, de bicicleta, de ônibus, de carro', chaves: 'trajeto transporte onibus metro bicicleta ir ao trabalho deslocamento' },
+  { id: 'mobiliar', quero: 'Mobiliar e decorar a casa, reformar', lugar: { area: 'vida', secao: 'casa' }, la: 'Vida · Casa: os cômodos e o que há neles (os móveis, nas lojas de Compras · Casa)', chaves: 'moveis mobiliar decorar decoracao reforma comodo sala quarto' },
+  { id: 'cavalo', quero: 'Montar a cavalo, rodeio, vaquejada, ter um haras', lugar: { area: 'vida', secao: 'campo' }, la: 'Vida · Campo: a montaria, as provas, o haras (com uma propriedade no campo)', chaves: 'cavalo montaria rodeio vaquejada haras hipismo peao' },
+  { id: 'gostos', quero: 'Ir a shows e exposições, ver o que eu gosto', lugar: { area: 'voce', voce: 'gostos' }, la: 'Eu · Gostos e cultura: o que você ouve e gosta; shows, exposições, obras', chaves: 'show exposicao museu musica cultura gosto teatro cinema' },
+  { id: 'objetivo', quero: 'Definir um objetivo de vida', lugar: { area: 'voce', voce: 'objetivos' }, la: 'Eu · Objetivos: as metas escolhidas, o quanto falta, o reconhecimento (a partir dos 12)', chaves: 'objetivo meta sonho plano de vida' }
 ];
 
 /** O que a intenção é: fazer algo, ver uma informação, acompanhar um problema (dito ou deduzido do verbo). */

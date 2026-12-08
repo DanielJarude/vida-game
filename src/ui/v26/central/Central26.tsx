@@ -89,7 +89,7 @@ export function Central26({ vida, ir }: { vida?: Vida; ir: (l: Lugar) => void })
             <>
               <button type="button" className="c26-destaque" onClick={() => abrirCaminho(undefined)} data-entrada-caminhos>
                 <span className="c26-destaque__titulo">Caminhos de carreira</span>
-                <span className="c26-destaque__texto">Do hobby ao profissional: {trajetos.filter(t => t.grupo === 'esporte' || t.grupo === 'esports' || t.grupo === 'pistas').length} caminhos no esporte, nos e-sports e nas pistas, {trajetos.filter(t => t.grupo === 'profissao').length} famílias de profissões e {trajetos.filter(t => t.grupo === 'rumos').length} rumos de comando (técnico, dono, presidente, torcida, inteligência, submundo) — como começa, as etapas, o depois e onde você está.</span>
+                <span className="c26-destaque__texto">Do hobby ao profissional: {trajetos.filter(t => t.grupo === 'esporte' || t.grupo === 'esports' || t.grupo === 'pistas').length} caminhos no esporte, nos e-sports e nas pistas, {trajetos.filter(t => t.grupo === 'profissao').length} famílias de profissões e {trajetos.filter(t => t.grupo === 'rumos').length} rumos de comando e outros (técnico, dono, presidente, torcida, empresário, terra, redes, fé, inteligência, submundo) — como começa, as etapas, o depois e onde você está.</span>
               </button>
               <ul className="c26-areas" aria-label="Áreas da vida">
                 {GRUPOS_DE_INTENCAO.map(g => {

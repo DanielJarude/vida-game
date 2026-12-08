@@ -159,6 +159,8 @@ describe('ações nascem da relação e da idade', () => {
 
   it('parceria tem ações de casal; colega e criança do jogador não', () => {
     const v = adulto(35);
+    // VIDA 52: a vida sorteada pode chegar aos 35 grávida (e grávida não se planeja filho): o cenário é o do casal sem gestação.
+    v.processos = v.processos.filter(x => x.tipo !== 'gestacao');
     const par = comParceiro(v).p;
     const pa = ids(v, par.id);
     expect(pa).toEqual(expect.arrayContaining(['sair_juntos', 'carinho', 'planejar_filhos', 'terminar']));

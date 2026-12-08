@@ -1,7 +1,8 @@
 /**
  * VIDA 52 · menus — os caminhos que o explorador de carreiras ainda não mostrava: o banco de reservas (técnico e comissão),
  * o dono de clube e de organização de e-sports, o sócio que chega à presidência do clube, a torcida organizada (do
- * integrante ao presidente), o serviço de inteligência e o submundo. Cada um diz como começa, as etapas, onde se dá o
+ * integrante ao presidente), o empresário, o dono de terra, o influenciador, a vida religiosa, o serviço de inteligência e
+ * o submundo. Cada um diz como começa, as etapas, onde se dá o
  * próximo passo (um destino de navegação que já existe) e o estado desta vida — lido só dos campos que a vida guarda,
  * sem importar os sistemas (que moram noutros pacotes): orientar não concede nada.
  *
@@ -202,7 +203,105 @@ function submundo(v?: Vida): Trajeto26 {
   };
 }
 
+
+function empresario(v?: Vida): Trajeto26 {
+  const ativas = (v?.financas.empresas ?? []).filter(e => e.estado !== 'encerrada').length;
+  const passou = (v?.financas.empresas ?? []).length > 0 && !ativas;
+  const [estado, porque] = estadoPor(v, ativas > 0, passou, 18, ativas === 1 ? 'Você tem uma empresa.' : `Você tem ${ativas} empresas.`);
+  return {
+    id: 'rumo_empresario', grupo: 'rumos', nome: 'Empresário', area: 'negócios · a empresa', estado, porque,
+    entradas: ['Abrir um negócio pequeno (Caminhos · Trabalho · Procurar trabalho)', 'Comprar uma empresa ou a parte de um sócio (Patrimônio · Empresas)', 'Herdar o negócio da família'],
+    ir: { rotulo: 'Ver as empresas', destino: 'pertences' },
+    chaves: 'empresario empresa negocio dono socio abrir empresa comprar empresa lucro diretoria executivo grupo',
+    comeco: 'Começa com um negócio pequeno — ou com dinheiro para comprar um que já anda.',
+    etapas: etapas(['o negócio próprio', 'quem toca (você ou alguém contratado)', 'crescer: o ramo, os funcionários, o preço', 'a diretoria e os executivos', 'o grupo, a venda, a sucessão'], j => [
+      'O ponto, o ramo, o primeiro ano: o caixa é da empresa, não seu.',
+      'Tocar pessoalmente ou contratar quem toque — e manter a profissão.',
+      'As decisões do ano: crescer, cortar, o preço, quando aperta.',
+      'Os executivos: cada um mostra se se paga.',
+      'Várias empresas, vender bem, deixar para quem continua.'
+    ][j], ativas ? 2 : -1),
+    fatores: ['O lucro só vira seu quando é distribuído.', 'O ramo e a economia do ano pesam: a recessão chega para todos.'],
+    destinos: ['pequeno negócio', 'empresa média', 'grande empresa', 'grupo'],
+    depois: ['vender', 'conselho', 'sucessão na família'],
+    alternativas: ['Investir como sócio, sem tocar o dia a dia.', 'Dono de clube ou de organização: o esporte como negócio.'],
+    meu: ativas > 0
+  };
+}
+
+function influenciador(v?: Vida): Trajeto26 {
+  const contas = Object.values(v?.redes?.contas ?? {});
+  const max = Math.max(0, ...contas.map(c => c.seguidores));
+  const k = !contas.length ? -1 : max >= 1_000_000 ? 3 : max >= 100_000 ? 2 : max >= 10_000 ? 1 : 0;
+  const [estado, porque] = estadoPor(v, contas.length > 0, false, 13, `${contas.length === 1 ? 'Uma conta' : `${contas.length} contas`}; a maior com ${max.toLocaleString('pt-BR')} seguidores.`);
+  return {
+    id: 'rumo_influenciador', grupo: 'rumos', nome: 'Criador de conteúdo e influenciador', area: 'internet · as redes', estado, porque,
+    entradas: ['Criar uma conta e postar (Minha Semana · Redes sociais)', 'Levar uma carreira (esporte, música, arte) para as redes', 'A fama que veio de outro lugar'],
+    ir: { rotulo: 'Ver as redes', destino: 'redes' },
+    chaves: 'influenciador influencer youtuber streamer tiktok instagram criador de conteudo seguidores monetizar publi',
+    comeco: 'Começa com uma conta e as primeiras publicações — a idade de cada rede conta.',
+    etapas: etapas(['a primeira conta', 'os primeiros dez mil', 'cem mil: a publicidade', 'um milhão: o nome'], j => [
+      'Postar, achar o jeito: a credibilidade vale tanto quanto o número.',
+      'Quem segue começa a esperar: a constância pesa.',
+      'Monetizar: as publis, as parcerias — e o cuidado com o que se vende.',
+      'O nome público: convites, polêmicas, a fama que cobra.'
+    ][j], k),
+    fatores: ['Comprar seguidores sobe o número e derruba a credibilidade quando descobrem.', 'Polêmica e sumiço custam público.'],
+    destinos: ['dez mil', 'cem mil', 'um milhão', 'o nome público'],
+    depois: ['a marca própria', 'a apresentação', 'o negócio que a fama abre'],
+    alternativas: ['As redes como hobby, sem monetizar.', 'Criador de conteúdo como emprego (a família "imagem, texto e internet").'],
+    meu: contas.length > 0
+  };
+}
+
+function terra(v?: Vida): Trajeto26 {
+  const tem = !!v && (v.financas.bens.some(b => b.tipo === 'imovel' && !!(b as { rural?: unknown }).rural) || !!v.rural18?.arrendadas.length);
+  const [estado, porque] = estadoPor(v, tem, false, 18, 'Você tem (ou arrenda) terra.');
+  return {
+    id: 'rumo_terra', grupo: 'rumos', nome: 'Dono de terra: sítio, fazenda, haras', area: 'campo · a propriedade', estado, porque,
+    entradas: ['Comprar ou arrendar um sítio, uma chácara, uma fazenda (Vida · Campo)', 'Herdar a terra da família'],
+    ir: { rotulo: 'Ver o campo', destino: 'campo' },
+    chaves: 'fazenda sitio chacara haras terra gado lavoura plantar safra rebanho cavalo rodeio vaquejada agro',
+    comeco: 'Começa com a terra — comprada, arrendada ou herdada — e a primeira safra.',
+    etapas: etapas(['a terra', 'a lavoura e o rebanho', 'as estruturas e os empregados', 'o haras, a montaria, as provas'], j => [
+      'O tipo de propriedade, a região, o preço da terra.',
+      'Plantar, criar: o clima e o preço decidem o ano.',
+      'Galpão, curral, maquinário: quem trabalha na terra.',
+      'Os cavalos, o rodeio, a vaquejada, as festas do campo.'
+    ][j], tem ? 1 : -1),
+    fatores: ['O clima e o preço do produto mandam no ano.', 'A terra valoriza devagar; a dívida da safra, rápido.'],
+    destinos: ['sítio', 'fazenda', 'grande propriedade'],
+    depois: ['arrendar', 'deixar para os filhos', 'vender'],
+    alternativas: ['Trabalhar no campo sem ser dono (a família "campo e água").'],
+    meu: tem
+  };
+}
+
+function religiosa(v?: Vida): Trajeto26 {
+  const r = v?.religiao16;
+  const ativo = !!r && !(r as { saiu?: unknown }).saiu;
+  const [estado, porque] = estadoPor(v, ativo, !!r && !ativo, 14, 'Você segue a vida religiosa.');
+  return {
+    id: 'rumo_religiosa', grupo: 'rumos', nome: 'Vida religiosa', area: 'fé · servir', estado, porque,
+    entradas: ['A tradição da família ou a fé escolhida (Eu · Resumo: a crença)', 'O chamado: a formação que a tradição pede (Caminhos · Outros caminhos)'],
+    ir: { rotulo: 'Ver a vida religiosa', destino: 'outros_caminhos' },
+    chaves: 'religiao padre pastor freira monge rabino sacerdote seminario igreja templo terreiro fe vocacao',
+    comeco: 'Começa na fé de todo dia — e, para quem sente o chamado, na formação que a tradição pede.',
+    etapas: etapas(['a fé de todo dia', 'a formação', 'servir a comunidade', 'a liderança'], j => [
+      'Frequentar, participar, a comunidade.',
+      'Seminário, noviciado, os estudos: cada tradição tem os seus.',
+      'Os gestos do ano, o projeto, a questão que divide a comunidade.',
+      'O reconhecimento: a influência, os cargos da tradição.'
+    ][j], ativo ? Math.min(3, 1 + (r!.etapa ?? 0)) : -1),
+    fatores: ['A formação e o prestígio na comunidade decidem a próxima etapa.', 'As regras da tradição pesam na vida pessoal.'],
+    destinos: ['fiel', 'formação', 'ministério', 'liderança'],
+    depois: ['o ensino', 'a vida de retiro'],
+    alternativas: ['A fé sem carreira: a crença continua na vida de todo dia.'],
+    meu: ativo
+  };
+}
+
 /** Os caminhos de comando e os outros rumos (o grupo "rumos" do explorador). */
 export function outrosRumos52(v?: Vida): Trajeto26[] {
-  return [tecnico(v), donoDeClube(v), donoDeOrg(v), socio(v), torcida(v), inteligencia(v), submundo(v)];
+  return [tecnico(v), donoDeClube(v), donoDeOrg(v), socio(v), torcida(v), empresario(v), terra(v), influenciador(v), religiosa(v), inteligencia(v), submundo(v)];
 }

@@ -26,6 +26,33 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '52',
+    data: '2026-12-08',
+    titulo: 'A temporada que decide, a torcida viva e vidas diferentes',
+    novidades: [
+      'Atleta de qualquer modalidade: a temporada tem cinco jogos da liga que decidem, e o último pesa mais. A copa é jogada fase a fase, contra o adversário de verdade, até onde o time chegar.',
+      'O que você escolhe nesses jogos muda a tabela, a nota do ano e as propostas. Quem troca de clube no meio do ano joga o resto da temporada pelo clube novo.',
+      'Para o técnico, "Os cinco jogos que decidem": o plano de cada jogo e o intervalo pesam no resultado da liga e da copa.',
+      'A torcida organizada ganhou a aba "O ano da torcida", a primeira: o momento do clube (posição, últimos jogos, pontos) e as situações do ano.',
+      'Os jogos da torcida são os do calendário de verdade, com o placar que entra na tabela: os clássicos em casa e fora, o clássico do estadual e a última rodada.',
+      'A caravana tem o que acontece na estrada: o ônibus que quebra, a blitz, a torcida rival no posto, o atalho. Cada etapa pode trazer uma situação diferente, com escolha.',
+      'Dezenas de situações da torcida, conforme o cargo: a diretoria do clube, a polícia, o político que procura o grupo, o dinheiro, o menino que quer entrar. Algumas voltam depois, com consequências, e ignorar também tem preço.',
+      'Na tela do fim, "Compartilhar esta vida": um cartão com o retrato, os anos, a causa, a profissão, o dinheiro deixado, a família e o que marcou. A imagem é feita no aparelho e pode ser compartilhada ou baixada.'
+    ],
+    melhorias: [
+      'Mais de cem acontecimentos novos ligados ao lugar, à época, à casa e ao jeito de cada um, da primeira infância à vida adulta.',
+      'As cenas que mais se repetiam ganharam versões: a excursão da escola, o primeiro celular, aprender a ler, os primeiros passos, o professor que marcou.',
+      'O jogo lembra o que apareceu nas últimas vidas jogadas neste aparelho e prefere o que você ainda não viu.',
+      'O menu "Onde fica cada coisa" ganhou entradas para o que veio nas últimas versões: os jogos que decidem, o técnico, ser dono de clube ou de organização, ser sócio do clube, a torcida, a arte, o ofício, a empresa, a farda, a inteligência, a campanha, o casamento, a criação dos filhos, a faculdade, a velhice, os vícios, as tatuagens, o clube de tiro e ajudar a cidade.',
+      'Os Caminhos de carreira ganharam o grupo "Clubes, comando e outros rumos": técnico, dono de clube, dono de organização de e-sports, sócio até a presidência, a torcida organizada, o serviço de inteligência e o submundo.'
+    ],
+    correcoes: [
+      'Os cinco jogos do atleta não mudavam nada, porque a temporada já estava simulada. Agora mudam.',
+      'O primeiro celular podia aparecer numa época em que não existia celular.',
+      'Duas versões do mesmo momento, como dois "primeiro celular" ou duas excursões no mesmo ano, não aparecem mais juntas na mesma vida.'
+    ]
+  },
+  {
     versao: '49',
     data: '2026-12-07',
     titulo: 'Dono de verdade',

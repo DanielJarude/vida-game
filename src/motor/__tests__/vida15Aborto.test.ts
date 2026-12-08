@@ -15,6 +15,8 @@ function gravida(pais: string, uf?: string, i = 25): Vida {
   v.corpo.podeGestar = true;
   v.corpo.saude = 80;
   v.financas.conta = 30000;
+  // VIDA 52: a vida sorteada pode já chegar grávida; o cenário é uma gravidez só (a g1).
+  v.processos = v.processos.filter(x => x.tipo !== 'gestacao');
   v.processos.push({ tipo: 'gestacao', id: 'g1', tConcepcao: v.t - 1, tParto: v.t + 8, gestanteId: 'eu', descoberta: true, planejada: false });
   return v;
 }
