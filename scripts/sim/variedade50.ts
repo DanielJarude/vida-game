@@ -13,6 +13,7 @@ import { conteudoPorId } from '../../src/motor/conteudo/motor';
 import { criarRng } from '../../src/motor/rng';
 import type { Vida } from '../../src/motor/tipos';
 import { agente } from './agentes';
+import { memoriaDasUltimasVidas, vistosDaVida, type Estatisticas } from '../../src/motor/save';
 
 const N = Number(process.env.N ?? 4), ATE = Number(process.env.ATE ?? 40);
 const PERFIS = (process.env.PERFIS ?? 'estudioso,trabalhador,esportista,familiar,social,equilibrado,arriscado,aleatorio').split(',');
@@ -24,9 +25,13 @@ async function principal() {
   const sitVidas = new Map<string, number>();
   const porFase: Record<string, { anos: number; ev: number; dist: number }> = {};
   let vidas = 0;
+  // VIDA 52: MEM=1 simula o aparelho — as vidas em sequência, cada uma nascendo com a memória das anteriores.
+  const est: Estatisticas = { vidasJogadas: 0, totalAnosVividos: 0, maiorIdade: 0, maiorPatrimonio: 0, historico: [] };
+  const variantesVidas = new Map<string, number>();
   for (const perfil of PERFIS) for (let k = 0; k < N; k++) {
     const semente = 500000 + PERFIS.indexOf(perfil) * 1000 + k;
-    let v: Vida = criarVida({ nome: 'Ana', sobrenome: 'Silva', genero: k % 2 ? 'feminino' : 'masculino', municipioId: ['recife-pe', 'sao-paulo-sp', 'porto-alegre-rs', 'belo-horizonte-mg'][k % 4], semente });
+    const memoria = process.env.MEM ? memoriaDasUltimasVidas(est) : [];
+    let v: Vida = criarVida({ nome: 'Ana', sobrenome: 'Silva', genero: k % 2 ? 'feminino' : 'masculino', municipioId: ['recife-pe', 'sao-paulo-sp', 'porto-alegre-rs', 'belo-horizonte-mg'][k % 4], semente, ...(memoria.length ? { memoria } : {}) });
     const ag = agente(perfil); const r = criarRng(semente);
     const decidir = () => { for (let j = 0; j < 20 && v.momento && !v.morte; j++) v = executar(v, { tipo: 'decidir', opcaoId: ag.decidir(v, v.momento!, r) }).vida; };
     try {
@@ -36,6 +41,8 @@ async function principal() {
       }
     } catch (e) { console.error(perfil, k, (e as Error).message); continue; }
     vidas++;
+    est.historico.unshift({ nome: 'x', idade: idade(v), profissao: '', patrimonio: 0, causa: '', ano: 0, vistos: vistosDaVida(v) } as never);
+    for (const x of new Set(v.variantes52 ?? [])) variantesVidas.set(x, (variantesVidas.get(x) ?? 0) + 1);
     const vistos = new Set<string>();
     for (const o of v.ocorrencias) { vistos.add(o.id); vezes.set(o.id, (vezes.get(o.id) ?? 0) + 1); const f = (porFase[fase(o.idade)] ??= { anos: 0, ev: 0, dist: 0 }); f.ev++; }
     for (const id of vistos) vidasCom.set(id, (vidasCom.get(id) ?? 0) + 1);
@@ -55,5 +62,11 @@ async function principal() {
   console.log('OS QUE "SEMPRE TÊM" (% das vidas · tipo · idade típica):');
   for (const [id, n] of ord.slice(0, 45)) console.log(`  ${String(Math.round(n / vidas * 100)).padStart(3)}%  ${id.padEnd(34)} ${conteudoPorId(id)?.tipo ?? '?'}  x${vezes.get(id)}`);
   console.log(`em ≥50% das vidas: ${ord.filter(([, n]) => n / vidas >= 0.5).length}; em ≥80%: ${ord.filter(([, n]) => n / vidas >= 0.8).length}`);
+  // VIDA 52: a mesma CENA (o id com a versão do texto, quando ele tem versões): o que o jogador de fato lê igual.
+  const comVersao = new Map<string, number>();
+  for (const [id, n] of vidasCom) if (![...variantesVidas.keys()].some(x => x.startsWith(id.replace(/^(inf_|ado_|bb_|esc123_)/, '')))) comVersao.set(id, n);
+  const cenas = [...comVersao.entries(), ...variantesVidas.entries()].sort((a, b) => b[1] - a[1]);
+  console.log(`a mesma cena (id ou id#versão) em ≥80% das vidas: ${cenas.filter(([, n]) => n / vidas >= 0.8).length} · em ≥50%: ${cenas.filter(([, n]) => n / vidas >= 0.5).length}`);
+  for (const [id, n] of cenas.slice(0, 12)) console.log(`  ${String(Math.round(n / vidas * 100)).padStart(3)}%  ${id}`);
 }
 principal();

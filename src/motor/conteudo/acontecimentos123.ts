@@ -8,7 +8,7 @@
  * Os da vida comum são `manual` e têm sorteio próprio (`motor.vidaComumDoAno`, um gerador derivado): entram na vida sem
  * mudar a sequência do sorteio principal do ano (as vidas de antes continuam as mesmas até um deles acontecer).
  */
-import type { Conteudo, Ctx } from './base';
+import { variante52, type Conteudo, type Ctx } from './base';
 import type { Pessoa, Vida } from '../tipos';
 import * as P from './papeis';
 import { custa, dinheiro, estresse, feliz, forma, gp, local, prox, saude, tensao, cognicao } from './efeitos';
@@ -111,7 +111,17 @@ export const ACONTECIMENTOS_123: Conteudo[] = [
     id: 'esc123_professor_marcou', manual: true, tipo: 'acontecimento', idade: [10, 22], tema: 'escola', repetir: 0, peso: 1,
     quando: c => !!c.v.educacao.basica || !!c.v.educacao.matricula,
     marco: { chave: 'professor_que_marcou' },
-    narrar: c => ({ texto: c.r.pick(['Uma professora devolveu um trabalho seu com uma frase na margem: "você pensa por conta própria". Você guardou a folha por anos.', 'Um professor ficou depois da aula para explicar de novo, só para você. Foi a primeira vez que a matéria fez sentido.']), relevancia: 'biografia', tom: 'bom', efeito: () => { cognicao(c, 2); feliz(c, 3); c.v.fatos['professor_marcou'] = c.v.t; } })
+    // VIDA 52: mais professores (e o que cada um fez); a versão que as últimas vidas não viram.
+    narrar: c => ({ texto: variante52(c, 'professor_marcou', [
+      'Uma professora devolveu um trabalho seu com uma frase na margem: "você pensa por conta própria". Você guardou a folha por anos.',
+      'Um professor ficou depois da aula para explicar de novo, só para você. Foi a primeira vez que a matéria fez sentido.',
+      'A professora de português leu a sua redação em voz alta para a turma, sem dizer de quem era. No fim, olhou para você.',
+      'O professor de história trouxe um jornal velho para a aula e disse: "isso aqui também é história, e vocês vão fazer a de vocês". Você nunca esqueceu.',
+      'Uma professora percebeu que você não enxergava o quadro e ligou para casa. Os óculos chegaram na semana seguinte — e as notas também.',
+      'O professor de matemática apostou com você uma barra de chocolate que você tirava dez. Você tirou. Ele pagou na frente da sala.',
+      'A professora de ciências deixou você levar o microscópio da escola para casa num fim de semana. Foi o melhor fim de semana daquele ano.',
+      'Um professor substituto, que ficou só um mês, emprestou um livro dele e disse que não precisava devolver. Você ainda tem.'
+    ]), relevancia: 'biografia', tom: 'bom', efeito: () => { cognicao(c, 2); feliz(c, 3); c.v.fatos['professor_marcou'] = c.v.t; } })
   },
   {
     id: 'esc123_reencontro_professor', manual: true, tipo: 'acontecimento', idade: [30, 80], tema: 'escola', repetir: 0, peso: 1,

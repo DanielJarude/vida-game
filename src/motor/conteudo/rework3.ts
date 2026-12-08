@@ -10,7 +10,7 @@
 import { procuraComoSeNada } from '../sistemas/magoas';
 import { regrasDaVida } from '../mundo/regras';
 import { educacaoDaVida } from '../mundo/vida';
-import type { Conteudo, Ctx } from './base';
+import { variante52, type Conteudo, type Ctx } from './base';
 import { clamp, rngDe } from '../rng';
 import { idade, lembrarCom, temFato } from '../nucleo';
 import { fato, feliz, estresse, prox, tensao, local } from './efeitos';
@@ -61,7 +61,7 @@ export const REWORK3: Conteudo[] = [
     id: 'inf_excursao', tipo: 'decisao', idade: [8, 13], tema: 'escola', prioritario: true, repetir: 3,
     quando: c => !!c.v.educacao.basica && moraComFamiliaDeOrigem(c.v) && recursosDaFamilia(c.v).folga <= 2 && !c.v.biografia.some(b => /excursão da escola/.test(b.texto) && c.v.t - b.t < 48) && asVezes(c, 'inf_excursao', 0.14),
     titulo: 'A excursão da escola',
-    texto: c => `A turma vai ${c.r.pick(['ao museu da capital', 'ao zoológico', 'a um parque de ciências', 'ao teatro, na cidade vizinha'])}. O bilhete pede ${fmt(local(c, 120))} — ônibus, entrada e lanche. Em casa, o dinheiro anda ${recursosDaFamilia(c.v).folga === 0 ? 'no limite' : 'contado'}.`,
+    texto: c => `A turma vai ${variante52(c, 'inf_excursao_destino', ['ao museu da capital', 'ao zoológico', 'a um parque de ciências', 'ao teatro, na cidade vizinha', 'a um planetário', 'a uma fábrica de chocolate', 'a um sítio com animais', 'a um cinema, ver um filme que a escola escolheu'])}. O bilhete pede ${fmt(local(c, 120))} — ônibus, entrada e lanche. Em casa, o dinheiro anda ${recursosDaFamilia(c.v).folga === 0 ? 'no limite' : 'contado'}.`,
     papeis: { quem: genitorEmCasa },
     opcoes: [
       { id: 'pedir', texto: c => `Pedir a ${c.p.quem?.nome ?? 'quem cuida de você'} mesmo assim`,

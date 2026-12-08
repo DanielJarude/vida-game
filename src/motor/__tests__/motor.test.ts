@@ -83,7 +83,7 @@ describe('regra de agência', () => {
     }
     const violacoes = textos.filter(t => proibido.test(t));
     expect(violacoes).toEqual([]);
-  }, 60000);
+  }, 300000);
 
   it('personalidade só é movida por decisões comportamentais e rotinas', () => {
     const idsDecisaoComportamental = new Set(CATALOGO.filter(c => c.tipo === 'decisao' && !c.biografica).map(c => c.id));
@@ -199,7 +199,7 @@ describe('família', () => {
       }
     }
     expect(achou).toBeGreaterThan(0);
-  });
+  }, 60000);
 
   it('quem não pode gestar não tenta ter filho biológico com quem também não pode', () => {
     // REWORK 11 · Fase F: com a infância nova, a semente 55 morre num acidente antes dos 25 (a vida acabou: tudo

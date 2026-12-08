@@ -47,13 +47,38 @@ export function preparar(c: Conteudo, v: Vida, r: Rng): Ctx | null {
     }
   }
   if (c.marco && temMarco(v, c.marco.papel ? p[c.marco.papel]?.id ?? '' : 'eu', c.marco.chave)) return null;
+  if (outroDoMesmoMarco52(v, c.id)) return null;
   const ctx = contexto(v, r, p);
   ctx.vezes = v.ocorrencias.filter(o => o.id === c.id).length;
   if (c.quando && !c.quando(ctx)) return null;
   // REWORK 10.5 · EVT-05: o marco garantido de parte das vidas ("a primeira palavra") que as duas vidas anteriores já
   // tiveram aparece em metade das vezes (sorteio derivado: a sequência da vida não muda).
-  if (c.garantido && v.memoriaDeVidas?.includes(c.id) && !rngDe(v.id, 'memoria_vidas', c.id).chance(0.5)) return null;
+  // VIDA 52: quanto mais das últimas vidas o tiveram, menos chance de vir de novo (sem a contagem: uma vida).
+  const n52 = vezesEmOutrasVidas52(v, c.id);
+  if (c.garantido && n52 > 0 && !rngDe(v.id, 'memoria_vidas', c.id).chance(n52 >= 3 ? 0.35 : 0.5)) return null;
   return ctx;
+}
+
+/**
+ * VIDA 52 · UM MARCO, UM SISTEMA: o primeiro celular, o primeiro dia de aula, a excursão chegavam por dois caminhos na
+ * mesma vida (dois conteúdos contando a mesma coisa). O que já aconteceu por um não volta pelo outro (a excursão e a festa
+ * da escola, só depois de uns anos). `anos`: o intervalo em que o grupo não se repete (ausente: nunca).
+ */
+const GRUPO_DO_MARCO52: Record<string, { grupo: string; anos?: number }> = {
+  inf15_celular: { grupo: 'celular' }, ado_celular: { grupo: 'celular' },
+  inf_primeiro_dia_aula: { grupo: 'primeiro_dia' }, inf15_primeiro_dia: { grupo: 'primeiro_dia' },
+  inf_excursao: { grupo: 'excursao', anos: 4 }, ado_excursao: { grupo: 'excursao', anos: 4 },
+  inf15_festa: { grupo: 'festa_infancia', anos: 3 }, inf_festa_junina: { grupo: 'festa_infancia', anos: 3 }
+};
+function outroDoMesmoMarco52(v: Vida, id: string): boolean {
+  const g = GRUPO_DO_MARCO52[id];
+  return !!g && v.ocorrencias.some(o => o.id !== id && GRUPO_DO_MARCO52[o.id]?.grupo === g.grupo && (g.anos === undefined || v.t - o.t < g.anos * 12));
+}
+
+/** VIDA 52: em quantas das últimas vidas deste aparelho o id apareceu. */
+export function vezesEmOutrasVidas52(v: Vida, id: string): number {
+  if (v.memoriaContagem52) return v.memoriaContagem52[id] ?? 0;
+  return v.memoriaDeVidas?.includes(id) ? 1 : 0;
 }
 
 function peso(c: Conteudo, ctx: Ctx): number {
@@ -61,7 +86,11 @@ function peso(c: Conteudo, ctx: Ctx): number {
   // REWORK 10.5 · EVT-05: o que as duas vidas anteriores viveram pesa menos (a variedade entre vidas consecutivas).
   // REWORK 11 · EVT-11.1: na infância (onde a repetição entre vidas mais se sente), o que as vidas anteriores viram pesa
   // ainda menos — a variedade nova da infância (`acontecimentosinfancia`) ganha a vez.
-  return ctx.v.memoriaDeVidas?.includes(c.id) ? base * (c.idade[1] <= 12 ? 0.3 : 0.45) : base;
+  // VIDA 52: e quanto mais vidas o tiveram, menos pesa (uma: 0,3/0,45; duas: 0,2/0,3; três ou mais: 0,1/0,18).
+  const n = vezesEmOutrasVidas52(ctx.v, c.id);
+  if (!n) return base;
+  const inf = c.idade[1] <= 12;
+  return base * (n === 1 ? (inf ? 0.3 : 0.45) : n === 2 ? (inf ? 0.2 : 0.3) : inf ? 0.1 : 0.18);
 }
 
 export function candidatos(v: Vida, r: Rng, filtro: (c: Conteudo) => boolean): { c: Conteudo; ctx: Ctx }[] {
@@ -285,6 +314,7 @@ export function prepararCom(c: Conteudo, v: Vida, r: Rng, papeis: Record<string,
   }
   if (c.papeis && Object.keys(c.papeis).some(k => !p[k])) return null;
   if (c.marco && temMarco(v, c.marco.papel ? p[c.marco.papel]?.id ?? '' : 'eu', c.marco.chave)) return null;
+  if (outroDoMesmoMarco52(v, c.id)) return null;
   const ctx = contexto(v, r, p);
   ctx.vezes = v.ocorrencias.filter(o => o.id === c.id).length;
   if (c.quando && !c.quando(ctx)) return null;

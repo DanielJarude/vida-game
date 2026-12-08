@@ -1466,7 +1466,7 @@ export interface VidaPassada {
 }
 
 /** REWORK 11 · EVT-11.1: o teto da memória de uma vida (era 120, cortado do lado errado). */
-export const LIMITE_VISTOS = 200;
+export const LIMITE_VISTOS = 260;
 
 /**
  * REWORK 10.5 · EVT-05: o que uma vida viveu (as decisões e acontecimentos, as cenas de carreira), para a próxima lembrar.
@@ -1478,8 +1478,10 @@ export function vistosDaVida(v: Vida): string[] {
   const infancia = [...new Set(v.ocorrencias.filter(o => o.idade <= 12).map(o => o.id))];
   const ja = new Set(infancia);
   const resto = [...new Set([...v.ocorrencias.filter(o => o.idade > 12).map(o => o.id), ...(v.caminhos.situacoes ?? []).map(x => x.id)])].filter(id => !ja.has(id));
-  const cabe = Math.max(0, LIMITE_VISTOS - infancia.length);
-  return [...infancia, ...(cabe ? resto.slice(-cabe) : [])].slice(0, LIMITE_VISTOS);
+  // VIDA 52: as versões de cena vistas (`<chave>#<n>`) vêm logo depois da infância: a próxima vida conta de outro jeito.
+  const variantes = (v.variantes52 ?? []).filter(x => !ja.has(x)).slice(-60);
+  const cabe = Math.max(0, LIMITE_VISTOS - infancia.length - variantes.length);
+  return [...infancia, ...variantes, ...(cabe ? resto.slice(-cabe) : [])].slice(0, LIMITE_VISTOS);
 }
 
 /**
@@ -1488,7 +1490,10 @@ export function vistosDaVida(v: Vida): string[] {
  * mesma chance de quem nunca jogou.
  */
 export function memoriaDasUltimasVidas(e: Estatisticas): string[] {
-  return [...new Set([...(e.recomecadas ?? []).slice(0, 2).flatMap(x => x.vistos), ...e.historico.slice(0, 2).flatMap(x => x.vistos ?? [])])].slice(0, 300);
+  // VIDA 52: até cinco vidas (as duas recomeçadas e as três últimas jogadas), cada uma com os seus ids sem repetir — a
+  // lista guarda a repetição ENTRE vidas: quem apareceu em quatro delas pesa bem menos que quem apareceu em uma.
+  const vidas = [...(e.recomecadas ?? []).slice(0, 2).map(x => x.vistos), ...e.historico.slice(0, 3).map(x => x.vistos ?? [])];
+  return vidas.flatMap(xs => [...new Set(xs)]).slice(0, 1400);
 }
 
 /**

@@ -4152,6 +4152,13 @@ export interface Vida {
    */
   memoriaDeVidas?: string[];
   /**
+   * VIDA 52: em quantas das últimas vidas deste aparelho (até cinco) cada id apareceu — quanto mais vidas, menos pesa.
+   * Ausente: a contagem não existe (saves antigos): vale `memoriaDeVidas` como "apareceu em uma".
+   */
+  memoriaContagem52?: Record<string, number>;
+  /** VIDA 52: as versões de cena que esta vida viu (`<chave>#<n>`), para a próxima vida contar de outro jeito. */
+  variantes52?: string[];
+  /**
    * ERAS HISTÓRICAS (protótipo): a vida foi criada numa época escolhida (`motor/eras`). Gravada no nascimento e nunca
    * mais mudada; o calendário anda normalmente a partir daí. Ausente: vida contemporânea (saves antigos inclusive) —
    * nenhum portão histórico vale para ela.

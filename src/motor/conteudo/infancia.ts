@@ -9,6 +9,8 @@
 
 import { machucarNaBriga } from '../sistemas/lesoes';
 import { fatoFebre, fatoPrimeiroDia, narrarFebre, narrarPrimeiroDia } from './narracao';
+import { variante52, type Ctx as Ctx52 } from './base';
+import { anoDe } from '../tempo';
 import { nomeDePet } from '../sistemas/mercado';
 import { dinheiro as moeda } from '../texto';
 import type { Conteudo } from './base';
@@ -49,7 +51,14 @@ export const INFANCIA: Conteudo[] = [
         ...(irmao ? [`Os primeiros passos foram atrás de ${irmao.nome}, que corria pela casa e não esperava ninguém.`] : []),
         ...(bicho ? [`Deu os primeiros passos tentando alcançar ${bicho.nome}, que fugia sem pressa pelo corredor.`] : [])
       ];
-      return { texto: c.r.pick(opcoes), relevancia: 'marco', tom: 'bom' };
+      // VIDA 52: mais versões (a época, a casa) e a que as últimas vidas não viram.
+      const ano = anoDe(c.v.t);
+      opcoes.push(
+        `Os primeiros passos foram de uma cadeira a outra, na cozinha, com ${c.p.quem.nome} contando em voz alta até três.`,
+        ...(ano >= 2008 ? [`O primeiro passo saiu no meio de uma chamada de vídeo com a família, e a tela inteira aplaudiu.`] : [`O primeiro passo ficou só na memória de quem estava na sala: não havia câmera na casa.`]),
+        ...(c.v.origem.classe === 'vulneravel' || c.v.origem.classe === 'trabalhadora' ? [`Deu os primeiros passos no chão de cimento da área, segurando a saia de quem pendurava a roupa no varal.`] : [`Deu os primeiros passos no tapete da sala, de meia, escorregando a cada dois.`])
+      );
+      return { texto: variante52(c, 'bb_primeiros_passos', opcoes), relevancia: 'marco', tom: 'bom' };
     }
   },
   {
@@ -91,9 +100,8 @@ export const INFANCIA: Conteudo[] = [
     narrar: c => {
       const d = c.v.educacao.basica!.desempenho;
       return {
-        texto: c.r.pick(d >= 70 ? ['Aprendeu a ler antes da maior parte da turma e passou a ler placa de ônibus em voz alta.', 'Leu o primeiro livro inteiro sozinh' + c.g('o', 'a', 'e') + ' e quis ler de novo, no mesmo dia.', 'Aprendeu a ler com gibi, escondido debaixo da coberta.']
-          : d >= 45 ? ['Aprendeu a ler no ritmo da turma, juntando sílaba por sílaba no caderno de caligrafia.', 'A leitura veio devagar e ficou: primeiro as placas, depois os rótulos, depois as legendas.', 'Aprendeu a ler lendo o nome das ruas no caminho da escola.']
-            : ['A leitura demorou a engrenar. A professora mandou bilhete pedindo reforço em casa.', 'As letras custaram a fazer sentido; um dia, fizeram. Ninguém lembra direito quando.']),
+        // VIDA 52: versões pela época e pela casa; a que as últimas vidas não viram.
+        texto: variante52(c, `alfabetizacao_${d >= 70 ? 'a' : d >= 45 ? 'b' : 'c'}`, alfabetizacao52(c, d)),
         relevancia: 'biografia', tom: d < 45 ? 'ruim' : 'neutro'
       };
     }
@@ -354,3 +362,33 @@ function criarPetInfancia(c: Ctx, nome: string) {
   vincular(c.v, pet, { parentesco: 'pet', origem: 'familia', proximidade: 70, convivio: ['casa'] });
 }
 void art;
+
+/** VIDA 52: as versões da alfabetização (pelo desempenho, pela época, pela casa). */
+function alfabetizacao52(c: Ctx52, d: number): string[] {
+  const ano = anoDe(c.v.t);
+  const simples = c.v.origem.classe === 'vulneravel' || c.v.origem.classe === 'trabalhadora';
+  const o = c.g('o', 'a', 'e');
+  if (d >= 70) return [
+    'Aprendeu a ler antes da maior parte da turma e passou a ler placa de ônibus em voz alta.',
+    'Leu o primeiro livro inteiro sozinh' + o + ' e quis ler de novo, no mesmo dia.',
+    'Aprendeu a ler com gibi, escondido debaixo da coberta.',
+    'Leu em voz alta, para a família inteira, a bula de um remédio — sem errar uma palavra difícil.',
+    ...(ano < 1995 ? ['A cartilha acabou antes do fim do ano: a professora arrumou outra, de uma série acima.'] : []),
+    ...(ano >= 2012 ? ['Aprendeu a ler sozinh' + o + ' tentando entender os nomes dos jogos no celular dos adultos.'] : []),
+    ...(simples ? ['Aprendeu a ler com o jornal velho que forrava a mesa da cozinha.'] : ['Ganhou uma coleção de livros quando aprendeu a ler — e terminou todos antes do Natal.'])
+  ];
+  if (d >= 45) return [
+    'Aprendeu a ler no ritmo da turma, juntando sílaba por sílaba no caderno de caligrafia.',
+    'A leitura veio devagar e ficou: primeiro as placas, depois os rótulos, depois as legendas.',
+    'Aprendeu a ler lendo o nome das ruas no caminho da escola.',
+    'A primeira frase que leu inteira foi a de um outdoor, de dentro do ônibus. Leu três vezes, para ter certeza.',
+    ...(ano >= 1975 ? ['Aprendeu a ler tentando acompanhar as legendas do desenho na televisão.'] : ['Aprendeu a ler com o catecismo, nas tardes de domingo.']),
+    ...(simples ? ['Quem ensinou a juntar as letras, em casa, foi um irmão mais velho, com paciência pouca e giz no chão.'] : ['Uma professora particular duas vezes por semana ajudou a leitura a engrenar.'])
+  ];
+  return [
+    'A leitura demorou a engrenar. A professora mandou bilhete pedindo reforço em casa.',
+    'As letras custaram a fazer sentido; um dia, fizeram. Ninguém lembra direito quando.',
+    'As letras trocavam de lugar na página. Só anos depois alguém falou em dislexia.',
+    'Ficou um ano a mais na alfabetização. Na segunda vez, deu certo.'
+  ];
+}

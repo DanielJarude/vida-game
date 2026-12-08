@@ -157,7 +157,7 @@ describe('EVT-11.1 · memória entre vidas', () => {
       ...Array.from({ length: 260 }, (_, k) => ({ id: `adulto_${k}`, t: 200 + k, idade: 20 }))
     ];
     const vs = vistosDaVida(v);
-    expect(vs.length).toBeLessThanOrEqual(200);
+    expect(vs.length).toBeLessThanOrEqual(260); // VIDA 52: o teto subiu (as versões de cena entram na memória)
     expect(vs).toContain('bb_primeira_palavra');
     expect(vs).toContain('inf_passarinho');
     expect(vs).toContain('adulto_259');

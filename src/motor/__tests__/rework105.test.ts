@@ -531,7 +531,8 @@ describe('EVT-05 / EVT-07 / CAR-11 · cenas de carreira, títulos e memória', (
     const v = nova({ semente: 77, memoria: ['bb_primeira_palavra', 'cena_dificil'] });
     expect(v.memoriaDeVidas).toEqual(['bb_primeira_palavra', 'cena_dificil']);
     const e = { vidasJogadas: 3, totalAnosVividos: 200, maiorIdade: 80, maiorPatrimonio: 0, historico: [{ id: 'a', nome: 'A', idadeMorte: 70, lugar: '', profissao: '', patrimonio: 0, causa: '', ano: 2000, vistos: ['x', 'y'] }, { id: 'b', nome: 'B', idadeMorte: 70, lugar: '', profissao: '', patrimonio: 0, causa: '', ano: 2000, vistos: ['y', 'z'] }, { id: 'c', nome: 'C', idadeMorte: 70, lugar: '', profissao: '', patrimonio: 0, causa: '', ano: 2000, vistos: ['w'] }] };
-    expect(memoriaDasUltimasVidas(e)).toEqual(['x', 'y', 'z']);
+    // VIDA 52: as três últimas vidas, cada uma sem repetir os seus ids (a repetição entre vidas é a contagem).
+    expect(memoriaDasUltimasVidas(e)).toEqual(['x', 'y', 'y', 'z', 'w']);
   });
 });
 

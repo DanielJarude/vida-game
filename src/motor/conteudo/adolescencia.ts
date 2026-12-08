@@ -2,7 +2,9 @@
 
 import { machucarNaBriga } from '../sistemas/lesoes';
 import { dinheiro as moeda } from '../texto';
-import type { Conteudo } from './base';
+import { variante52d, type Conteudo } from './base';
+import { anoDe } from '../tempo';
+import { temAcesso } from '../eras/base/contexto';
 import * as P from './papeis';
 import { dinheiro, estresse, fato, feliz, gp, prox, saude, tensao, local } from './efeitos';
 import { idadePessoa, temFato } from '../nucleo';
@@ -13,12 +15,18 @@ export const ADOLESCENCIA: Conteudo[] = [
   {
     id: 'ado_celular', tipo: 'acontecimento', idade: [10, 14], tema: 'infancia',
     papeis: { quem: P.qualquer(P.genitorEmCasa, P.avo) },
-    narrar: c => ({
-      texto: ['vulneravel', 'trabalhadora'].includes(c.v.origem.classe)
-        ? `Ganhou o primeiro celular: um usado, de tela trincada, que foi de ${c.p.quem.nome}.`
-        : `Ganhou o primeiro celular de ${c.p.quem.nome}, com uma lista de regras que durou uma semana.`,
-      relevancia: 'cotidiano'
-    })
+    // VIDA 52: só quando o celular existe e chega a quem tem essa idade (antes: até em 1950); a versão pela época.
+    quando: c => anoDe(c.v.t) >= 1998 && (!c.v.era || temAcesso(c.v, 'celular')),
+    narrar: c => {
+      const ano = anoDe(c.v.t);
+      const simples = ['vulneravel', 'trabalhadora'].includes(c.v.origem.classe);
+      const xs = ano < 2008
+        ? [`Ganhou o primeiro celular, pré-pago, de ${c.p.quem.nome}: crédito contado, torpedo contado, e o joguinho da cobra até a bateria acabar.`, `O primeiro celular foi um de flip, herdado de ${c.p.quem.nome}. Abrir e fechar a tampa já era o divertimento.`]
+        : ano < 2015
+          ? [simples ? `Ganhou o primeiro celular: um usado, de tela trincada, que foi de ${c.p.quem.nome}.` : `Ganhou o primeiro celular de ${c.p.quem.nome}, com uma lista de regras que durou uma semana.`, `O primeiro celular tinha câmera ruim e memória pouca — e virou o centro do mundo durante um ano.`]
+          : [simples ? `Ganhou o primeiro celular: um usado, de tela trincada, que foi de ${c.p.quem.nome}.` : `Ganhou o primeiro celular de ${c.p.quem.nome}, com uma lista de regras que durou uma semana.`, `O primeiro celular chegou com o grupo da turma já esperando: no primeiro dia, ${c.g('ele', 'ela', 'elu')} ficou sabendo de três festas e de uma briga.`, `${c.p.quem.nome} deu o celular com o controle dos pais ligado. Em uma semana, você tinha descoberto como desligar.`];
+      return { texto: variante52d(c, `ado_celular_${ano < 2008 ? 'a' : ano < 2015 ? 'b' : 'c'}`, xs), relevancia: 'cotidiano' };
+    }
   },
   {
     id: 'ado_festa', tipo: 'decisao', idade: [14, 17], tema: 'amizade', repetir: 2,

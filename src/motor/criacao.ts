@@ -301,7 +301,7 @@ export function criarVida(o: OpcoesCriacao): Vida {
     biografia: [],
     momento: null,
     ocorrencias: [],
-    ...(o.memoria?.length ? { memoriaDeVidas: [...new Set(o.memoria)].slice(0, 300) } : {}),
+    ...(o.memoria?.length ? { memoriaDeVidas: [...new Set(o.memoria)].slice(0, 700), memoriaContagem52: contarMemoria52(o.memoria) } : {}),
     anoAtual: { acoes: [] },
     luto: [],
     caminhos: caminhosVazios(),
@@ -535,4 +535,11 @@ function escreverNascimento(
     escrever(v, { texto: detalhes.join('. ') + '.', relevancia: 'biografia', tema: 'familia', pessoas: [...c.irmaos.map(i => i.id)] });
   }
   void r;
+}
+
+/** VIDA 52: em quantas das vidas lembradas cada id apareceu (a memória chega como a lista das vidas, uma depois da outra). */
+function contarMemoria52(xs: string[]): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const x of xs) out[x] = (out[x] ?? 0) + 1;
+  return out;
 }

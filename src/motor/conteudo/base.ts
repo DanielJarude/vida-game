@@ -18,6 +18,7 @@
 
 import type { Escopo } from '../mundo/escopo';
 import type { Rng } from '../rng';
+import { rngDe } from '../rng';
 import type { EventoSocial, Genero, Pessoa, Relevancia, Tema, TipoMarco, Traco, Vida } from '../tipos';
 import { contrair, flex } from '../texto';
 import { idade } from '../nucleo';
@@ -35,6 +36,30 @@ export interface Ctx {
 }
 
 export type Papel = (v: Vida) => Pessoa[];
+
+/**
+ * VIDA 52 · UMA VERSÃO DA CENA, DIFERENTE DA DAS ÚLTIMAS VIDAS. Escolhe uma das versões (o mesmo gasto do gerador que
+ * `c.r.pick`: um sorteio) entre as que as vidas anteriores deste aparelho não viram; se todas já foram vistas, qualquer
+ * uma. A versão escolhida fica na vida (`variantes52`) para a próxima lembrar.
+ */
+export function variante52<T>(c: Ctx, chave: string, xs: T[]): T {
+  return escolher52(c, chave, xs, c.r.next());
+}
+/** VIDA 52: o mesmo, para uma versão que entra onde antes não havia sorteio (o acaso do ano não muda: sorteio derivado). */
+export function variante52d<T>(c: Ctx, chave: string, xs: T[]): T {
+  return escolher52(c, chave, xs, rngDe(c.v.id, 'variante52', chave, c.v.t).next());
+}
+function escolher52<T>(c: Ctx, chave: string, xs: T[], u: number): T {
+  const mem = c.v.memoriaDeVidas;
+  const todos = xs.map((_, k) => k);
+  const novos = mem ? todos.filter(k => !mem.includes(`${chave}#${k}`)) : todos;
+  const de = novos.length ? novos : todos;
+  const k = de[Math.min(de.length - 1, Math.floor(u * de.length))];
+  const vv = (c.v.variantes52 ??= []);
+  const id = `${chave}#${k}`;
+  if (!vv.includes(id)) { vv.push(id); if (vv.length > 120) vv.splice(0, vv.length - 120); }
+  return xs[k];
+}
 
 interface Base {
   id: string;
