@@ -289,4 +289,10 @@ Em todas, o texto esperado apareceu, nada vazou da tela (largura do documento ig
 
 ## 7. Publicação
 
-(preenchida na publicação)
+Publicada em 2026-12-08, de uma vez só, como foi pedido:
+
+- **Ramos:** `claude/fix-pos-rework3-playtest` (produção) avançou de bbd57f3 para 4c3770e; `main` avançou de b205fdf para 4c3770e. Os dois avançaram direto, sem mesclar nada. O ramo `claude/vida50-plano` também foi enviado.
+- **Site:** https://vida-game.pages.dev/ serve `assets/index-BLSPHZz-.js`, igual ao build local.
+- **Arquivos:** os 239 de `dist/assets` têm sha256 idêntico ao do site.
+- **Navegação no site publicado:** `scripts/qa52/telas52.mjs` com `URL=` do site. As 24 capturas (6 cenas × 2 temas × 2 larguras) encontraram o texto esperado, sem erro de página.
+- Este registro da publicação é um commit de documentação só em `main`.
