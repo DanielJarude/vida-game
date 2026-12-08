@@ -50,7 +50,7 @@ function ir(l: Lugar): void {
   const a = AREAS.find(x => x.id === l.area)!;
   fireEvent.click(screen.getAllByRole('button', { name: a.rotulo })[0]);
   // VIDA 31: Eu e Pessoas abrem na página inicial; a parte do destino abre pela aba.
-  if (l.area === 'voce') fireEvent.click(screen.getByRole('tab', { name: ({ resumo: 'Resumo', saude: 'Saúde', habilidades: 'Habilidades', aparencia: 'Aparência', fama: 'Fama', mundo: 'No mundo' } as const)[l.voce ?? 'resumo'] }));
+  if (l.area === 'voce') fireEvent.click(screen.getByRole('tab', { name: new RegExp(`^${({ resumo: 'Resumo', saude: 'Saúde', habilidades: 'Habilidades', aparencia: 'Aparência', fama: 'Fama', mundo: 'No mundo' } as const)[l.voce ?? 'resumo']}\\d*$`) }));
   if (l.area === 'pessoas') fireEvent.click(screen.getByRole('tab', { name: 'Meu círculo' }));
   if (l.secao) fireEvent.click(screen.getByRole('tab', { name: SECOES_VIDA.find(s => s.id === l.secao)!.rotulo }));
   // HOTFIX 11.5.1: Compras tem segmentos — o destino que pede um (Veículos, Serviços) é o clique no segmento.
@@ -130,13 +130,21 @@ describe('"eu quero fazer X — onde começo?" (o mapa de intenções, com cliqu
     concurso: /Concursos|Carreiras públicas/, carreira_esporte: /Esporte, arte, universidade/, boletim: /Boletim|O ano letivo|Ainda não há o que medir/,
     // VIDA 26.1: as intenções novas (esporte, e-sports, pistas, o depois, o corpo, os caminhos de carreira).
     caminhos_carreira: /Caminhos de carreira/, base_esporte: /Esporte, arte, universidade|Esporte/, formacao_atleta: /Esporte, arte, universidade|Esporte/,
-    esports: /E-sports|Esporte, arte, universidade/, kart: /Automobilismo|Esporte, arte, universidade/, pos_carreira: /Procurar trabalho|Vagas|vagas/, videogame: /Hobbies|videogame/i, corpo_capacidades: /Aparência|Corpo/
+    esports: /E-sports|Esporte, arte, universidade/, kart: /Automobilismo|Esporte, arte, universidade/, pos_carreira: /Procurar trabalho|Vagas|vagas/, videogame: /Hobbies|videogame/i, corpo_capacidades: /Aparência|Corpo/,
+    // VIDA 52 · menus: o que chegou da VIDA 40 em diante.
+    temporada: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/, tecnico: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/,
+    arte_carreira: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/, oficio: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/,
+    dono_clube: /Patrimônio|Empresas|Nada seu ainda/, socio_clube: /Patrimônio|Empresas|Nada seu ainda/, empresa: /Patrimônio|Empresas|Nada seu ainda/,
+    torcida: /Hobbies|Explorar outras atividades|torcida/i, clube_tiro: /Hobbies|Explorar outras atividades|tiro/i,
+    espiao: /Concursos|Carreiras públicas/, farda: /Concursos|Carreiras públicas/, politica_mandato: /Concursos|Carreiras públicas|política/i,
+    casar: /Família|Amigos|Perto|Gente da sua vida/, criar_filho: /Família|Amigos|Perto|Gente da sua vida/, faculdade_viva: /Formação/,
+    velhice: /pesa|Cabeça|Como você está/, vicios: /Cuidar de si|Esporte|Corpo/, tatuagem: /Aparência e estilo|Aparência/, ajudar_cidade: /Com quem|Sair e ver gente/
   };
   it('cada intenção leva a um lugar que mostra o que promete (adulta de 30)', () => {
     const v = vida(30, x => { adulta(x); x.moradia = { tipo: 'aluguel', municipioId: x.moradia.municipioId, modeloId: 'apto_1q', aluguel: 1300, padrao: 3, tInicio: x.t }; for (const vin of Object.values(x.vinculos)) vin.convivio = vin.convivio.filter(c => c !== 'casa'); });
     abrirJogo(v);
     for (const x of MAPA_DE_INTENCOES) {
-      ir(x.lugar);
+      try { ir(x.lugar); } catch (e) { throw new Error(`${x.id}: ${(e as Error).message.slice(0, 200)}`); }
       expect(visivel(x.lugar), `${x.quero} → ${rotuloDoLugar(x.lugar)}`).toMatch(esperado[x.id]);
     }
   });

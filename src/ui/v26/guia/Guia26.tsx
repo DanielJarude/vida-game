@@ -17,7 +17,7 @@ import type { Aba } from '../../navegacao';
 import { buscarTrajetorias } from '../central/buscaDeTrajetorias';
 import './guia26.css';
 
-const GRUPOS: { id: Trajeto26['grupo']; nome: string }[] = [{ id: 'esporte', nome: 'Esportes' }, { id: 'esports', nome: 'E-sports' }, { id: 'pistas', nome: 'Automobilismo' }, { id: 'profissao', nome: 'Profissões' }];
+const GRUPOS: { id: Trajeto26['grupo']; nome: string }[] = [{ id: 'esporte', nome: 'Esportes' }, { id: 'esports', nome: 'E-sports' }, { id: 'pistas', nome: 'Automobilismo' }, { id: 'profissao', nome: 'Profissões' }, { id: 'rumos', nome: 'Clubes, comando e outros rumos' }];
 const ORDEM_ESTADO: EstadoDoTrajeto[] = ['andamento', 'disponivel', 'futuro', 'encerrado', 'fora'];
 
 function Trajeto({ t, aberto, irPara }: { t: Trajeto26; aberto?: boolean; irPara?: (a: Aba) => void }) {
@@ -51,8 +51,8 @@ function Trajeto({ t, aberto, irPara }: { t: Trajeto26; aberto?: boolean; irPara
         </ol>
         <div className="g26-colunas">
           <section><h4>O que faz evoluir</h4><ul>{t.fatores.map((f, k) => <li key={k}>{f}</li>)}</ul></section>
-          <section><h4>{t.grupo === 'profissao' ? 'Os degraus' : 'Onde se compete'}</h4><p>{t.destinos.join(' → ')}</p></section>
-          <section><h4>{t.grupo === 'profissao' ? 'Para onde se costuma ir depois' : 'Depois de competir'}</h4><p>{t.depois.join(' · ')}</p></section>
+          <section><h4>{t.grupo === 'profissao' || t.grupo === 'rumos' ? 'Os degraus' : 'Onde se compete'}</h4><p>{t.destinos.join(' → ')}</p></section>
+          <section><h4>{t.grupo === 'profissao' || t.grupo === 'rumos' ? 'Para onde se costuma ir depois' : 'Depois de competir'}</h4><p>{t.depois.join(' · ')}</p></section>
           <section><h4>Outras portas</h4><ul>{t.alternativas.map((f, k) => <li key={k}>{f}</li>)}</ul></section>
         </div>
         {t.ir && irPara && <button type="button" className="botao botao--secundario g26-ir" onClick={() => irPara(t.ir!.destino as Aba)}>{t.ir.rotulo} →</button>}

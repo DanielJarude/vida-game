@@ -230,7 +230,8 @@ describe('VIDA 26 · guia de carreiras', () => {
     expect(t.filter(x => x.grupo === 'esports')).toHaveLength(LISTA_JOGOS25.length);
     expect(t.some(x => x.grupo === 'pistas')).toBe(true);
     // VIDA 26.1: as profissões (as famílias de carreira) entram também, com os degraus que cada uma tem (3 a 5).
-    for (const x of t) { expect(x.etapas.length, x.id).toBeGreaterThanOrEqual(x.grupo === 'profissao' ? 3 : 5); expect(x.depois.length, x.id).toBeGreaterThanOrEqual(x.grupo === 'profissao' ? 1 : 3); expect(x.fatores.length).toBeGreaterThan(0); }
+    // VIDA 52 · menus: os rumos de comando (técnico, dono, torcida...) têm degraus como as profissões.
+    for (const x of t) { const prof = x.grupo === 'profissao' || x.grupo === 'rumos'; expect(x.etapas.length, x.id).toBeGreaterThanOrEqual(prof ? 3 : 5); expect(x.depois.length, x.id).toBeGreaterThanOrEqual(prof ? 1 : 3); expect(x.fatores.length).toBeGreaterThan(0); }
     expect(t.filter(x => x.grupo === 'profissao').length).toBeGreaterThanOrEqual(15);
   });
   it('marca onde a vida está: a formação de quem está na base', () => {

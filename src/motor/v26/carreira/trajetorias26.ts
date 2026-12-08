@@ -24,6 +24,7 @@ import { FAMILIAS } from '../../dados/carreiras';
 import { ROTULO_TRILHA } from '../../dados/ocupacoes';
 import { POS_CARREIRA26, type OrigemPos26 } from './posCarreira26';
 import { IDADE_LEGAL_CONTRATO } from '../../sistemas/jovemAtleta';
+import { outrosRumos52 } from './outrosRumos52';
 
 export interface Etapa26 { nome: string; quando?: string; como: string; aqui?: boolean; feita?: boolean }
 /** Onde esta vida está em relação ao caminho (VIDA 26.1): nada aqui concede coisa alguma — orienta. */
@@ -31,7 +32,7 @@ export type EstadoDoTrajeto = 'andamento' | 'disponivel' | 'futuro' | 'encerrado
 export const NOME_ESTADO26: Record<EstadoDoTrajeto, string> = { andamento: 'em andamento', disponivel: 'ao seu alcance', futuro: 'mais adiante', encerrado: 'já percorrido', fora: 'fora de alcance agora' };
 export interface Trajeto26 {
   id: string;
-  grupo: 'esporte' | 'esports' | 'pistas' | 'profissao';
+  grupo: 'esporte' | 'esports' | 'pistas' | 'profissao' | 'rumos';
   nome: string;
   /** A área ou modalidade, em palavras ("esporte coletivo", "e-sports · tático", "saúde"). */
   area: string;
@@ -270,7 +271,7 @@ function trajetoProfissao(v: Vida | undefined, f: (typeof FAMILIAS)[number]): Tr
 
 /** Todos os caminhos (cada modalidade, cada jogo, as pistas, as profissões), com a posição desta vida marcada. */
 export function trajetorias26(v?: Vida): Trajeto26[] {
-  return [...MODALIDADES.flatMap(d => (d === 'lutas' ? LISTA_ESTILOS26.map(x => trajetoEstilo(v, x)) : [trajetoEsporte(v, d)])), ...LISTA_JOGOS25.map(j => trajetoJogo(v, j)), trajetoPistas(v), ...FAMILIAS.filter(f => f.id !== 'esporte').map(f => trajetoProfissao(v, f))];
+  return [...MODALIDADES.flatMap(d => (d === 'lutas' ? LISTA_ESTILOS26.map(x => trajetoEstilo(v, x)) : [trajetoEsporte(v, d)])), ...LISTA_JOGOS25.map(j => trajetoJogo(v, j)), trajetoPistas(v), ...FAMILIAS.filter(f => f.id !== 'esporte').map(f => trajetoProfissao(v, f)), ...outrosRumos52(v)];
 }
 
 export const idadeDaVida26 = (v: Vida) => idade(v);

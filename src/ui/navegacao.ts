@@ -206,16 +206,16 @@ export interface Intencao {
  */
 export type GrupoDeIntencao = 'pessoas' | 'estudos' | 'trabalho' | 'esporte' | 'lazer' | 'semana' | 'corpo' | 'dinheiro' | 'casa' | 'publica' | 'historia';
 export const GRUPOS_DE_INTENCAO: { id: GrupoDeIntencao; rotulo: string; oque: string }[] = [
-  { id: 'pessoas', rotulo: 'Pessoas e relacionamentos', oque: 'Família, amizades, namoro, filhos, cuidar de alguém, quem se foi' },
+  { id: 'pessoas', rotulo: 'Pessoas e relacionamentos', oque: 'Família, amizades, namoro, casamento, criar os filhos, cuidar de alguém, quem se foi' },
   { id: 'estudos', rotulo: 'Estudos', oque: 'Escola, faculdade, cursos, bolsas, boletim e histórico' },
   { id: 'trabalho', rotulo: 'Trabalho e carreira', oque: 'Emprego, negócio, o dia a dia do trabalho, a carreira' },
-  { id: 'esporte', rotulo: 'Esportes e competição', oque: 'Praticar, peneira e base, carreira de atleta, e-sports, kart, o depois' },
+  { id: 'esporte', rotulo: 'Esportes e competição', oque: 'Praticar, peneira e base, os jogos que decidem, técnico, dono de clube, a torcida, e-sports, kart, o depois' },
   { id: 'lazer', rotulo: 'Hobbies, lazer e redes', oque: 'Música, arte, videogame, sair, redes sociais, o celular' },
   { id: 'semana', rotulo: 'Rotina e semana', oque: 'A agenda, a dedicação a cada atividade, o estresse, o que você pratica' },
   { id: 'corpo', rotulo: 'Corpo, saúde e aparência', oque: 'Médico, tratamento, cabeça, atributos, o corpo, cabelo e estilo' },
   { id: 'dinheiro', rotulo: 'Dinheiro, compras e patrimônio', oque: 'O mês, compras, veículos, o que é seu, apostas, o campo' },
   { id: 'casa', rotulo: 'Casa, cidade e viagens', oque: 'Onde morar, mudar de cidade ou de país, viajar, custo de vida' },
-  { id: 'publica', rotulo: 'Vida pública e outros rumos', oque: 'Concursos, política, o crime e a Justiça' },
+  { id: 'publica', rotulo: 'Vida pública e outros rumos', oque: 'Concursos, farda, inteligência, campanha e mandato, o crime e a Justiça' },
   { id: 'historia', rotulo: 'História, avisos e o jogo', oque: 'A biografia, as conquistas, os convites com prazo, as cores do jogo' }
 ];
 export const GRUPO_DA_INTENCAO: Record<string, GrupoDeIntencao> = {
@@ -229,7 +229,14 @@ export const GRUPO_DA_INTENCAO: Record<string, GrupoDeIntencao> = {
   estresse: 'semana', agenda: 'semana', dedicacao: 'semana', praticas: 'semana',
   condicionamento: 'corpo', cabelo: 'corpo', cirurgia: 'corpo', saude: 'corpo', tratamento: 'corpo', cabeca: 'corpo', atributos: 'corpo', triste: 'corpo', corpo_capacidades: 'corpo',
   viajar: 'casa', casa: 'casa', onde_moro: 'casa', mudar_cidade: 'casa', mudar_pais: 'casa', custo_de_vida: 'casa', nacionalidade: 'casa', em_casa: 'casa',
-  concurso: 'publica', submundo: 'publica'
+  concurso: 'publica', submundo: 'publica',
+  // VIDA 52 · menus: o que veio da VIDA 40 em diante.
+  casar: 'pessoas', criar_filho: 'pessoas', ajudar_cidade: 'pessoas',
+  faculdade_viva: 'estudos',
+  oficio: 'trabalho', empresa: 'trabalho', espiao: 'trabalho', farda: 'publica', politica_mandato: 'publica',
+  temporada: 'esporte', tecnico: 'esporte', dono_clube: 'esporte', socio_clube: 'esporte', torcida: 'esporte', arte_carreira: 'trabalho',
+  clube_tiro: 'lazer',
+  velhice: 'corpo', vicios: 'corpo', tatuagem: 'corpo'
 };
 export const grupoDaIntencao = (x: Intencao): GrupoDeIntencao => GRUPO_DA_INTENCAO[x.id] ?? 'historia';
 
@@ -310,7 +317,27 @@ export const MAPA_DE_INTENCOES: Intencao[] = [
   { id: 'pos_carreira', quero: 'Depois de competir: treinador, analista, comentarista', lugar: { area: 'caminhos', divisao: 'trabalho', parte: 'oportunidades' }, la: '"Depois de competir": as portas que a sua carreira abriu (aparece para quem encerrou uma carreira esportiva ou de e-sports)', chaves: 'treinador tecnico auxiliar comentarista analista professor preparador dirigente gerente caster narrador streamer aposentar aposentadoria pos carreira', tipo: 'fazer' },
   { id: 'estilo_luta', quero: 'Escolher o estilo de luta (Muay Thai, boxe, jiu-jitsu, judô...)', lugar: { area: 'tempo', aba: 'corpo' }, la: 'Minha Semana · Corpo e mente: a luta — o estilo, a faixa e o que falta para a próxima; trocar de estilo (a técnica de cada um fica guardada)', chaves: 'estilo luta lutas arte marcial muay thai boxe jiu jitsu judo karate taekwondo mma faixa graduacao', tipo: 'fazer' },
   { id: 'videogame', quero: 'Jogar videogame por diversão', lugar: { area: 'tempo', aba: 'atividades' }, la: '"Jogar videogame" — o hobby (e, se quiser, a porta para os e-sports)', chaves: 'videogame jogo jogar console pc gamer playstation xbox', tipo: 'fazer' },
-  { id: 'corpo_capacidades', quero: 'Ver o meu corpo e as capacidades físicas', lugar: { area: 'voce', voce: 'aparencia' }, la: 'Você · Aparência · Corpo: a condição atual, as capacidades (força, velocidade...), a evolução, o objetivo, a constituição', chaves: 'corpo forca velocidade capacidade fisica musculo gordura peso altura treino academia condicionamento', tipo: 'ver' }
+  { id: 'corpo_capacidades', quero: 'Ver o meu corpo e as capacidades físicas', lugar: { area: 'voce', voce: 'aparencia' }, la: 'Você · Aparência · Corpo: a condição atual, as capacidades (força, velocidade...), a evolução, o objetivo, a constituição', chaves: 'corpo forca velocidade capacidade fisica musculo gordura peso altura treino academia condicionamento', tipo: 'ver' },
+  // VIDA 52 · menus — o que chegou da VIDA 40 em diante (a torcida, o clube, o banco, o dono, a política, a vida pessoal).
+  { id: 'temporada', quero: 'Jogar os jogos que decidem a temporada (atleta)', lugar: { area: 'caminhos', divisao: 'trabalho', parte: 'agora' }, la: '"A temporada": os cinco jogos da liga que decidem (o clássico, a reta final), a copa fase a fase contra o adversário de verdade', chaves: 'jogo jogos decisivo final classico copa campeonato temporada partida rodada tabela atleta jogador' },
+  { id: 'tecnico', quero: 'Ser técnico: escalar, o plano do jogo, a diretoria', lugar: { area: 'caminhos', divisao: 'trabalho', parte: 'agora' }, la: 'o banco: a prancheta, os cinco jogos que decidem, o intervalo, a diretoria — para quem é técnico (o caminho, em Caminhos de carreira)', chaves: 'tecnico treinador banco escalar tatica prancheta comissao intervalo' },
+  { id: 'dono_clube', quero: 'Comprar um clube, fundar um time, montar uma org de e-sports', lugar: { area: 'vida', secao: 'pertences' }, la: 'Patrimônio · Empresas · "Esporte": os seus clubes e times, comprar ou fundar, a org de e-sports — a mesa do dono, as copas, os patrocínios', chaves: 'dono clube saf comprar fundar time org organizacao esports line gaming house patrocinio estadio' },
+  { id: 'socio_clube', quero: 'Virar sócio do clube, chegar ao conselho e à presidência', lugar: { area: 'vida', secao: 'pertences' }, la: 'Patrimônio · Empresas · "Esporte": o clube de coração — virar sócio, o conselho, a diretoria, a eleição', chaves: 'socio conselho conselheiro presidente clube eleicao chapa mandato' },
+  { id: 'torcida', quero: 'Entrar na torcida organizada, ir ao estádio, caravana', lugar: { area: 'tempo', aba: 'atividades' }, la: 'Minha Semana · Hobbies: "A torcida" — o ano da torcida (o momento do clube, as situações), os jogos de verdade, a caravana, o cargo', chaves: 'torcida organizada estadio arquibancada caravana bateria bandeira sede jogo classico' },
+  { id: 'arte_carreira', quero: 'Viver da arte: o projeto, o grupo, a turnê', lugar: { area: 'caminhos', divisao: 'trabalho', parte: 'agora' }, la: 'a obra: o projeto em etapas, o grupo, a escada da carreira (para começar: Caminhos · Outros caminhos)', chaves: 'arte artista musica banda ator atriz show turne disco livro exposicao' },
+  { id: 'oficio', quero: 'Crescer numa profissão comum (balcão, obra, escritório, volante)', lugar: { area: 'caminhos', divisao: 'trabalho', parte: 'agora' }, la: '"O ofício": as cenas do trabalho, o cliente difícil, o reconhecimento — em cada profissão', chaves: 'oficio profissao comum balcao obra escritorio motorista vendedor garcom cozinheiro' },
+  { id: 'empresa', quero: 'Cuidar da minha empresa: o ano, os marcos, a sociedade', lugar: { area: 'vida', secao: 'pertences' }, la: 'Patrimônio · Empresas: cada empresa em abas (o ano, as contas, a história) — e "Abrir ou comprar"', chaves: 'empresa negocio socio lucro caixa funcionarios dividendos' },
+  { id: 'espiao', quero: 'Trabalhar na inteligência: missões, fontes, cobertura', lugar: { area: 'caminhos', divisao: 'publica' }, la: 'os concursos do serviço de inteligência; as missões, no trabalho de quem entrou', chaves: 'espiao espionagem inteligencia abin agente missao' },
+  { id: 'farda', quero: 'Seguir na farda: a unidade, as missões, as medalhas', lugar: { area: 'caminhos', divisao: 'publica' }, la: 'as carreiras de farda (o concurso); a corporação por dentro, no trabalho de quem entrou', chaves: 'farda militar policia exercito bombeiro medalha missao' },
+  { id: 'politica_mandato', quero: 'Fazer campanha, governar, fundar um partido', lugar: { area: 'caminhos', divisao: 'publica' }, la: 'a campanha vivida, o mandato por dentro, o partido, a Mesa, o plenário', chaves: 'campanha eleicao candidato partido mandato deputado vereador prefeito governador senador presidente plenario' },
+  { id: 'casar', quero: 'Casar, cuidar do casamento ou da união', lugar: { area: 'pessoas' }, la: 'a ficha de quem você ama: "O laço" — o pedido, o casamento, as datas, as crises', chaves: 'casar casamento noivado alianca uniao divorcio marido esposa' },
+  { id: 'criar_filho', quero: 'Criar um filho: a escola, os limites, quem ele vira', lugar: { area: 'pessoas' }, la: 'a ficha do filho: "A criação" — as fases, as conversas, o que fica', chaves: 'filho filha criar criacao educar escola limites adolescente' },
+  { id: 'faculdade_viva', quero: 'Viver a faculdade: provas, estágio, TCC, república', lugar: { area: 'caminhos', divisao: 'estudos', parte: 'agora' }, la: '"A faculdade": o semestre, as provas, o estágio, o TCC, a formatura', chaves: 'faculdade semestre prova estagio tcc republica formatura calouro' },
+  { id: 'velhice', quero: 'Envelhecer bem: a aposentadoria, os netos, a saúde', lugar: { area: 'voce', voce: 'resumo' }, la: 'Você · Resumo: "A velhice" (a partir dos 55) — o tempo, o corpo, os netos, o que se deixa', chaves: 'velhice idoso aposentadoria netos envelhecer terceira idade' },
+  { id: 'vicios', quero: 'Parar de fumar, beber menos, largar um vício', lugar: { area: 'tempo', aba: 'corpo' }, la: 'Minha Semana · Corpo e mente: os vícios — o que pesa, tentar parar, a recaída', chaves: 'vicio fumar cigarro beber alcool parar largar dependencia' },
+  { id: 'tatuagem', quero: 'Fazer uma tatuagem, pôr piercing ou joias', lugar: { area: 'voce', voce: 'aparencia' }, la: 'Você · Aparência: tatuagens (projetos e estúdios), piercings, joias', chaves: 'tatuagem tattoo piercing brinco joia anel corrente' },
+  { id: 'clube_tiro', quero: 'Clube de tiro, caça, arma legal', lugar: { area: 'tempo', aba: 'atividades' }, la: 'Minha Semana · Hobbies: o clube de tiro e a caça (as armas legais, em Vida · Compras)', chaves: 'tiro arma caca clube de tiro cr atirador pistola espingarda' },
+  { id: 'ajudar_cidade', quero: 'Ajudar a cidade: voluntariado, doação, causa', lugar: { area: 'tempo', aba: 'gente' }, la: 'Minha Semana · Sair e ver gente: "Ajudar a cidade" (a partir dos 16)', chaves: 'voluntario voluntariado doar doacao caridade causa comunidade' }
 ];
 
 /** O que a intenção é: fazer algo, ver uma informação, acompanhar um problema (dito ou deduzido do verbo). */
