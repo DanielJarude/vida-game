@@ -25,6 +25,8 @@ import { sobDemanda } from '../util/sobDemanda';
 
 /** VIDA 12.5: a Retrospectiva (o álbum da vida) também no fim, sob demanda. */
 const Retrospectiva = sobDemanda(() => import('../jogo/Retrospectiva').then(m => m.Retrospectiva));
+/** VIDA 52: o cartão da vida para compartilhar (a imagem feita no aparelho), sob demanda. */
+const CartaoDaVida52 = sobDemanda(() => import('../v52/CartaoDaVida52').then(m => m.CartaoDaVida52));
 
 export function Fim({ vida, c }: { vida: Vida; c: ControleVida }) {
   entrarNaVida(vida);
@@ -51,6 +53,7 @@ export function Fim({ vida, c }: { vida: Vida; c: ControleVida }) {
         <p className="fim__datas">{anoDe(vida.eu.tNasc)} — {anoDe(vida.t)}</p>
         <p className="fim__causa">{flex(g, 'Nascido', 'Nascida', 'Nascide')} em {nomeLugar(vida.eu.municipioNatal)}. Morreu aos {i} anos, {vida.morte?.causa}, em {nomeLugar(vida.moradia.municipioId)}.</p>
       </header>
+      <CartaoDaVida52 vida={vida} />
       <section className="fim__marcas" aria-labelledby="fim-marcas">
         <h2 id="fim-marcas">O que marcou esta vida</h2>
         <ul>{retrospectiva(vida).map((t, k) => <li key={k}>{t}</li>)}</ul>

@@ -9,6 +9,7 @@ import { OCUPACOES_DE_ATLETA } from '../sistemas/esporte';
 import { perfilDe } from '../sistemas/perfisEsportivos';
 import { disponivel as guardado } from '../sistemas/dinheiro';
 import { variante52, variante52d, type Conteudo, type Ctx } from './base';
+import { destinosDeExcursao52 } from './acontecimentosVariantes52';
 import * as P from './papeis';
 import { dinheiro, estresse, fato, feliz, gp, prox, tensao, custa, local } from './efeitos';
 import { emRecessao, idadePessoa, temFato, tirarBem } from '../nucleo';
@@ -379,18 +380,3 @@ export const MUNDO: Conteudo[] = [
 
 void tensao; void idadePessoa; void anoDe;
 
-/** VIDA 52: para onde a escola leva — o interior vai à cidade grande; a cidade grande vai ao campo; o litoral, ao mar. */
-function destinosDeExcursao52(c: Ctx): string[] {
-  const m = municipio(c.v.moradia.municipioId);
-  const ano = anoDe(c.v.t);
-  const xs = ['a um museu na capital', 'a uma usina hidrelétrica', 'a um sítio arqueológico'];
-  if (m.perfil === 'pequena' || m.perfil === 'polo') xs.push('à capital, para conhecer o centro histórico e um shopping pela primeira vez', 'a uma universidade, para ver um laboratório de verdade');
-  else xs.push('a uma fazenda, para ver ordenha e plantação', 'a uma reserva florestal, com trilha e guia');
-  if (m.litoral) xs.push('a um aquário, e depois à praia, com a turma inteira de uniforme na areia');
-  if (ano >= 1990) xs.push('a um parque aquático');
-  if (ano >= 2000) xs.push('a um museu interativo de ciências');
-  if (m.regiao === 'Norte') xs.push('de barco, a uma comunidade ribeirinha');
-  if (m.regiao === 'Nordeste') xs.push('a uma praia histórica, com aula de história no forte');
-  if (m.regiao === 'Sul') xs.push('a uma colônia de imigrantes, com almoço de família no fim');
-  return xs;
-}

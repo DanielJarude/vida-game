@@ -1,0 +1,7 @@
+/* VIDA 52 · o cartão da vida (tela do fim). */
+.cartao52 { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); text-align: center; }
+.cartao52 .nota { max-width: 52ch; }
+.cartao52__rosto { position: absolute; left: -10000px; top: 0; width: 240px; height: 240px; overflow: hidden; pointer-events: none; }
+.cartao52__imagem { width: min(100%, 420px); height: auto; border-radius: var(--radius-md, 10px); box-shadow: 0 6px 24px rgb(0 0 0 / 0.18); }
+.cartao52__acoes { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: center; }
+.cartao52__estado { min-height: 1.4em; color: var(--text-secondary); font-size: var(--type-small, 0.9rem); }
