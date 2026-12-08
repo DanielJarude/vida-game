@@ -31,6 +31,9 @@ import { GANCHOS_TORCIDA41, gruposDoClube40, torcidaAtiva40, type Torcida40 } fr
 import { divisaoDoClube, tabelaDaUltimaTemporada } from '../../sistemas/ligas';
 import { registrarExtra38 } from '../../sistemas/extras38';
 import { registrarGanchoDoAno39 } from '../../sistemas/ganchosDoAno39';
+import { fecharTemporadasAte, forcaNaTemporada19, inicioDaTemporada19, participantes19 } from '../../sistemas/ligas';
+import { calendario, placarDaPartida, sorteioDaPartida } from '../../sistemas/jogosDaLiga';
+import { INCIDENTES51, type Incidente51, type OpcaoIncidente51 } from './caravana51';
 
 /* ------------------------------------------------------------------ tipos */
 
@@ -38,10 +41,34 @@ export type TipoAla41 = 'bateria' | 'velha' | 'bairro' | 'pista' | 'radicais';
 export interface Ala41 { id: TipoAla41; nome: string; lider: string; /** 0..100: o apoio a você. */ apoio: number; /** o tamanho dentro da torcida (somam 100). */ peso: number; saiu?: number }
 export interface Rival41 { clube: string; grupo: string; /** 0..100 */ odio: number; vencidas: number; perdidas: number; pactoAte?: number; ultimo?: { ano: number; texto: string } }
 export type ModoJogo41 = 'cantar' | 'festa' | 'protesto' | 'provocar';
-export interface Jogo41 { id: string; mes: number; adversario: string; casa: boolean; classico: boolean; feito?: { modo: ModoJogo41; placar: string; texto: string; briga?: boolean } }
-export type TipoMarca41 = 'lesao' | 'detido' | 'processo' | 'afastado' | 'indenizacao' | 'grupo_banido' | 'cadastro' | 'racha';
+export interface Jogo41 {
+  id: string; mes: number; adversario: string; casa: boolean; classico: boolean;
+  feito?: { modo: ModoJogo41; placar: string; texto: string; briga?: boolean; gp?: number; gc?: number };
+  /** VIDA 51: de onde vem o jogo — a liga de verdade (a mesma partida da tabela e das apostas), o estadual, um amistoso. */
+  fonte?: 'liga' | 'estadual' | 'amistoso';
+  /** VIDA 51: a divisão e a rodada da liga; o nome guardado do adversário (os sem catálogo levam `~`). */
+  div?: number; rodada?: number; advId?: string; temp?: number;
+  /** VIDA 51: o que está em jogo (a rodada que decide, o clássico que vale a liderança). */
+  emJogo?: string;
+}
+export type TipoMarca41 = 'lesao' | 'detido' | 'processo' | 'afastado' | 'indenizacao' | 'grupo_banido' | 'cadastro' | 'racha' | 'acordo' | 'homenagem';
 export interface Marca41 { tipo: TipoMarca41; ano: number; ate?: number; texto: string; valor?: number }
-export interface Caravana41 { jogo: string; etapa: number; risco: number; festa: number; escolhas: string[]; organiza: boolean }
+export interface Caravana41 {
+  jogo: string; etapa: number; risco: number; festa: number; escolhas: string[]; organiza: boolean;
+  /** VIDA 51: o imprevisto de cada etapa (ou nenhum) e o que ficou de cada escolha. */
+  incidentes?: (string | null)[];
+  ocorridos?: string[];
+}
+/** VIDA 51: as situações do ano da torcida (torcida51) e a memória do que já se viveu nesta vida. */
+export interface S51 {
+  /** O último ano em que cada situação (e cada imprevisto de caravana, `car:<id>`) apareceu. */
+  vistas: Record<string, number>;
+  /** O que ficou de uma escolha e pode voltar (o cambista, o político, o acordo): o ano em que ficou. */
+  flags: Record<string, number>;
+  ano?: number;
+  abertas: { id: string; slot: number; feita?: string; texto?: string }[];
+  hist: { ano: number; titulo: string; escolha: string; texto: string }[];
+}
 export interface Eleicao41 { ano: number; rival: string; pontos: number; feitos: string[] }
 export interface T41 {
   alas: Ala41[];
@@ -56,6 +83,8 @@ export interface T41 {
   cadastro?: number;
   /** Para a política: o tamanho da base que a torcida dá a quem a comandou (0..100). */
   base?: number;
+  /** VIDA 51: as situações do ano e a memória delas. */
+  s51?: S51;
 }
 
 export type OpTorcida41 =
@@ -141,13 +170,68 @@ function forcaRel(v: Vida, clube: string, pais: string): number {
   } catch { return 0.5; }
 }
 
-/** Os jogos da temporada (oito: os clássicos, em casa e fora, e os outros). */
+/** VIDA 51: o mês de uma rodada da liga (no Brasil, o estadual vai até março e a liga corre de abril a dezembro). */
+const mesDaRodada51 = (k: number, n: number, pais: string) => (pais === 'BR' ? 4 + Math.floor((k * 9) / Math.max(1, n)) : 1 + Math.floor((k * 12) / Math.max(1, n)));
+const nomeLimpo51 = (c: string) => c.replace(/^~/, '');
+/** A temporada da liga que corre no ano da torcida (a que a virada do ano vai fechar). */
+export const anoDaLiga51 = (v: Vida) => anoDe(v.t + 6);
+
+/** VIDA 51: as partidas do clube na liga do ano — o calendário de verdade (o mesmo da tabela, das apostas e da Loteca). */
+export function partidasDoClube51(v: Vida, clube: string, pais: string, ano: number): { div: number; total: number; jogos: { rodada: number; casa: boolean; adv: string; mes: number }[] } | undefined {
+  try {
+    const ini = inicioDaTemporada19(v, pais, ano);
+    const div = ini.div[clube];
+    if (!div || div < 2) return undefined;
+    const nomes = participantes19(v, pais, ano, div, ini.div);
+    if (!nomes.includes(clube)) return undefined;
+    const cal = calendario([...nomes].sort(), rngDe(v.id, 'calendario19', pais, ano, div));
+    const jogos: { rodada: number; casa: boolean; adv: string; mes: number }[] = [];
+    cal.forEach((rd, k) => { for (const [a, b] of rd) if (a === clube || b === clube) jogos.push({ rodada: k, casa: a === clube, adv: a === clube ? b : a, mes: mesDaRodada51(k, cal.length, pais) }); });
+    return { div, total: cal.length, jogos };
+  } catch { return undefined; }
+}
+
+/** VIDA 51: o placar de verdade de uma partida da liga (a força de cada clube na temporada e o sorteio da partida). */
+export function placarReal51(v: Vida, pais: string, ano: number, div: number, casa: string, fora: string): [number, number] {
+  const forma = inicioDaTemporada19(v, pais, ano).forma;
+  return placarDaPartida(sorteioDaPartida(v.id, pais, ano, div, casa, fora), forcaNaTemporada19(v, pais, ano, div, casa, forma), forcaNaTemporada19(v, pais, ano, div, fora, forma));
+}
+
+/**
+ * Os jogos da temporada (oito). VIDA 51: quando o clube está numa liga simulada, são as partidas DELE no calendário da
+ * liga — os clássicos que caem na mesma divisão (turno e returno), espalhados pelo ano até a última rodada — com o placar
+ * de verdade (o que entra na tabela). O rival de outra divisão vira o clássico do estadual. Sem liga, como antes.
+ */
 export function jogosDoAno41(v: Vida, t: Torcida40): Jogo41[] {
   const x = t41De(v, t);
   const ano = anoV(v);
   if (x.temporada?.ano === ano) return x.temporada.jogos;
   const r = rngDe(v.id, 'torcida41_jogos', t.clube, ano);
   const rivais = x.rivais.map(y => y.clube);
+  // A temporada da liga que o ano fecha (a mesma régua do atleta: a virada do ano fecha a temporada de `v.t + 6`).
+  const anoL = anoDaLiga51(v);
+  try { fecharTemporadasAte(v, t.pais, anoL - 1); } catch { /* país sem liga simulada */ }
+  const liga = partidasDoClube51(v, t.clube, t.pais, anoL);
+  if (liga) {
+    const lista: Omit<Jogo41, 'id'>[] = [];
+    const doLiga = (p: (typeof liga.jogos)[number], classico: boolean, emJogo?: string): Omit<Jogo41, 'id'> => ({ adversario: nomeLimpo51(p.adv), advId: p.adv, casa: p.casa, classico, mes: p.mes, fonte: 'liga', div: liga.div, rodada: p.rodada, temp: anoL, ...(emJogo ? { emJogo } : {}) });
+    const usados = new Set<number>();
+    for (const rv of rivais.slice(0, 2)) for (const p of liga.jogos.filter(y => y.adv === rv)) { lista.push(doLiga(p, true, 'O clássico da liga: três pontos e a cidade.')); usados.add(p.rodada); }
+    // O clássico do estadual com o rival que está em outra divisão (no Brasil).
+    if (t.pais === 'BR') for (const rv of rivais.slice(0, 2).filter(c => !liga.jogos.some(y => y.adv === c))) {
+      if (lista.length >= 3) break;
+      lista.push({ adversario: rv, advId: rv, casa: ano % 2 === 0, classico: true, mes: 2 + r.int(0, 1), fonte: 'estadual', emJogo: 'O clássico do estadual: a liga é outra, a rivalidade não.' });
+    }
+    // A última rodada: o jogo que fecha a tabela.
+    const ultima = liga.jogos[liga.jogos.length - 1];
+    const resto = liga.jogos.filter(p => !usados.has(p.rodada) && p !== ultima);
+    const faltam = Math.max(0, 7 - lista.length);
+    for (let k = 0; k < faltam && resto.length; k++) { const i = Math.min(resto.length - 1, Math.floor(((k + 0.5) * resto.length) / faltam)); lista.push(doLiga(resto[i], false)); }
+    if (ultima && !usados.has(ultima.rodada)) lista.push(doLiga(ultima, rivais.includes(ultima.adv), 'A última rodada: é aqui que a tabela fecha.'));
+    const jogos = lista.sort((a, b) => a.mes - b.mes || (a.rodada ?? -1) - (b.rodada ?? -1)).slice(0, 8);
+    x.temporada = { ano, jogos: jogos.map((j, k) => ({ ...j, id: `${ano}_${k}` })) };
+    return x.temporada.jogos;
+  }
   const outros = clubesDoPais(t.pais).filter(c => c.nome !== t.clube && !rivais.includes(c.nome)).map(c => c.nome);
   const lista: Omit<Jogo41, 'id' | 'mes'>[] = [];
   for (const rv of rivais.slice(0, 2)) { lista.push({ adversario: rv, casa: true, classico: true }); lista.push({ adversario: rv, casa: false, classico: true }); }
@@ -156,6 +240,78 @@ export function jogosDoAno41(v: Vida, t: Torcida40): Jogo41[] {
   const jogos = lista.map(j => ({ j, k: r.next() })).sort((a, b) => a.k - b.k).map(y => y.j);
   x.temporada = { ano, jogos: jogos.map((j, k) => ({ ...j, id: `${ano}_${k}`, mes: meses[k] })) };
   return x.temporada.jogos;
+}
+
+/**
+ * VIDA 51: o momento do clube no ano — a tabela da liga até a rodada do último jogo que a torcida viveu (a mesma conta da
+ * tabela que fecha o ano). Antes do primeiro jogo, o que o ano passado deixou.
+ */
+export interface Momento51 { rodada: number; total: number; pos: number; n: number; div: number; ultimos: ('v' | 'e' | 'd')[]; pontos: number; jogos: number }
+const CACHE51 = new Map<string, Momento51 | undefined>();
+export function momentoDoClube51(v: Vida, t: Torcida40): Momento51 | undefined {
+  const x = t41De(v, t);
+  const ano = anoV(v);
+  const feitos = (x.temporada?.ano === ano ? x.temporada.jogos : []).filter(j => j.feito && j.fonte === 'liga');
+  const ate = feitos.reduce((m, j) => Math.max(m, j.rodada ?? -1), -1);
+  const anoL = feitos[0]?.temp ?? anoDaLiga51(v);
+  const chave = `${v.id}|${t.clube}|${t.pais}|${anoL}|${ate}`;
+  if (CACHE51.has(chave)) return CACHE51.get(chave);
+  let m: Momento51 | undefined;
+  try {
+    const ini = inicioDaTemporada19(v, t.pais, anoL);
+    const div = ini.div[t.clube];
+    if (div && div >= 2 && ate >= 0) {
+      const nomes = participantes19(v, t.pais, anoL, div, ini.div);
+      const cal = calendario([...nomes].sort(), rngDe(v.id, 'calendario19', t.pais, anoL, div));
+      const f = new Map(nomes.map(c => [c, forcaNaTemporada19(v, t.pais, anoL, div, c, ini.forma)]));
+      const pts = new Map<string, [number, number, number]>(nomes.map(c => [c, [0, 0, 0]]));
+      const meus: ('v' | 'e' | 'd')[] = [];
+      for (let k = 0; k <= ate && k < cal.length; k++) for (const [a, b] of cal[k]) {
+        const [ga, gb] = placarDaPartida(sorteioDaPartida(v.id, t.pais, anoL, div, a, b), f.get(a)!, f.get(b)!);
+        const pa = pts.get(a)!, pb = pts.get(b)!;
+        pa[0] += ga > gb ? 3 : ga === gb ? 1 : 0; pb[0] += gb > ga ? 3 : ga === gb ? 1 : 0;
+        pa[1] += ga - gb; pb[1] += gb - ga; pa[2] += ga; pb[2] += gb;
+        if (a === t.clube) meus.push(ga > gb ? 'v' : ga === gb ? 'e' : 'd');
+        if (b === t.clube) meus.push(gb > ga ? 'v' : ga === gb ? 'e' : 'd');
+      }
+      const ordem = [...pts.entries()].sort((p, q) => q[1][0] - p[1][0] || q[1][1] - p[1][1] || q[1][2] - p[1][2]).map(e => e[0]);
+      m = { rodada: ate + 1, total: cal.length, pos: ordem.indexOf(t.clube) + 1, n: nomes.length, div, ultimos: meus.slice(-5), pontos: pts.get(t.clube)![0], jogos: meus.length };
+    }
+  } catch { m = undefined; }
+  if (CACHE51.size > 60) CACHE51.clear();
+  CACHE51.set(chave, m);
+  return m;
+}
+
+/* ------------------------------------------------------------------ VIDA 51: os imprevistos da caravana */
+
+/** As escolhas de uma etapa: as do imprevisto, se houve um; senão, as de sempre. */
+export function opcoesDaEtapa51(c: Caravana41, k: number, classico: boolean): (OpcaoIncidente51 | EtapaCaravana41['opcoes'][number])[] {
+  const inc = c.incidentes?.[k] ? INCIDENTES51.find(i => i.id === c.incidentes![k]) : undefined;
+  const ops = inc ? inc.opcoes : ETAPAS_CARAVANA41[k]?.opcoes ?? [];
+  return ops.filter(o => (o.so === 'classico' ? classico : o.so === 'organiza' ? c.organiza : true));
+}
+export const incidenteDaEtapa51 = (c: Caravana41, k: number): Incidente51 | undefined => (c.incidentes?.[k] ? INCIDENTES51.find(i => i.id === c.incidentes![k]) : undefined);
+
+function sortearIncidentes51(v: Vida, x: T41, j: Jogo41, organiza: boolean): (string | null)[] {
+  const ano = anoV(v);
+  const r = rngDe(v.id, 'caravana51', j.id, ano);
+  const vistas = s51De(x).vistas;
+  return [0, 1, 2, 3].map(k => {
+    if (!r.chance(0.6)) return null;
+    const pool = INCIDENTES51.filter(i => i.etapa === k && (!i.so || (i.so === 'classico' ? j.classico : organiza)) && ano >= (i.anoMin ?? 0) && ano <= (i.anoMax ?? 9999));
+    // O que ainda não se viveu nesta vida vem antes; o já vivido volta só depois de uns anos.
+    const novos = pool.filter(i => vistas[`car:${i.id}`] === undefined || ano - vistas[`car:${i.id}`] >= 3);
+    const de = novos.length ? novos : pool;
+    if (!de.length) return null;
+    const i = de[r.int(0, de.length - 1)];
+    vistas[`car:${i.id}`] = ano;
+    return i.id;
+  });
+}
+
+export function s51De(x: T41): S51 {
+  return (x.s51 ??= { vistas: {}, flags: {}, abertas: [], hist: [] });
 }
 
 export const grupoBanido41 = (v: Vida, x?: T41) => (x?.grupoBanidoAte ?? -1) >= anoV(v);
@@ -312,11 +468,9 @@ export function disponibilidadeTorcida41(v: Vida, op: OpTorcida41): Veredito {
     }
     case 'etapa': {
       if (!x.caravana) return bloqueio('incompativel', 'Não há caravana na estrada.');
-      const e = ETAPAS_CARAVANA41[x.caravana.etapa];
-      const o = e?.opcoes.find(y => y.id === op.escolha);
-      if (!o) return bloqueio('impossivel', 'Essa escolha não existe nesta etapa.');
       const j = x.temporada?.jogos.find(y => y.id === x.caravana!.jogo);
-      if (o.so === 'classico' && !j?.classico) return bloqueio('incompativel', 'Só no clássico.');
+      const o = opcoesDaEtapa51(x.caravana, x.caravana.etapa, !!j?.classico).find(y => y.id === op.escolha);
+      if (!o) return bloqueio('impossivel', 'Essa escolha não existe nesta etapa.');
       return PERMITIDO;
     }
     case 'ala': {
@@ -372,21 +526,38 @@ export function fazerTorcida41(v: Vida, op: OpTorcida41): string {
       const j = jogosDoAno41(v, t).find(y => y.id === op.id)!;
       const organiza = t.cargo >= 2;
       pagar(v, precoCaravana(v, organiza));
-      x.caravana = { jogo: j.id, etapa: 0, risco: 0, festa: 0, escolhas: [], organiza };
-      return `${organiza ? 'Você organizou' : 'Você entrou n'}a caravana para ${j.classico ? 'o clássico contra ' : 'o jogo contra '}${oClube(j.adversario)}. ${organiza ? 'A lista de passageiros, o ônibus, quem responde por quem: agora é com você.' : 'O ônibus sai do bairro.'} Primeira decisão: ${ETAPAS_CARAVANA41[0].titulo.toLowerCase()}.`;
+      x.caravana = { jogo: j.id, etapa: 0, risco: 0, festa: 0, escolhas: [], organiza, ocorridos: [] };
+      x.caravana.incidentes = sortearIncidentes51(v, x, j, organiza);
+      const inc0 = incidenteDaEtapa51(x.caravana, 0);
+      return `${organiza ? 'Você organizou' : 'Você entrou n'}a caravana para ${j.classico ? 'o clássico contra ' : 'o jogo contra '}${oClube(j.adversario)}. ${organiza ? 'A lista de passageiros, o ônibus, quem responde por quem: agora é com você.' : 'O ônibus sai do bairro.'} ${inc0 ? inc0.texto : `Primeira decisão: ${ETAPAS_CARAVANA41[0].titulo.toLowerCase()}.`}`;
     }
     case 'etapa': {
       const c = x.caravana!;
       const e = ETAPAS_CARAVANA41[c.etapa];
-      const o = e.opcoes.find(y => y.id === op.escolha)!;
+      const jc = x.temporada!.jogos.find(y => y.id === c.jogo)!;
+      const o = opcoesDaEtapa51(c, c.etapa, jc.classico).find(y => y.id === op.escolha)!;
       c.risco += o.risco; c.festa += o.festa; c.escolhas.push(o.id);
       if (o.custo && c.organiza) pagar(v, arred(200 * custo(v) * o.custo));
+      // VIDA 51: o que a escolha deixou (a multa, a apreensão, a ala que lembra).
+      let ficou = '';
+      const ef = 'efeito' in o ? o.efeito : undefined;
+      if (ef && rngDe(v.id, 'caravana51_ef', c.jogo, c.etapa).chance(ef.chance ?? 1)) {
+        ficou = ` ${ef.texto}`;
+        if (ef.dinheiro && c.organiza) pagar(v, arred(200 * custo(v) * ef.dinheiro));
+        if (ef.rep) t.reputacao = clamp(t.reputacao + ef.rep);
+        if (ef.ala) { const a = x.alas.find(y => y.id === ef.ala![0]); if (a) a.apoio = clamp(a.apoio + ef.ala[1]); }
+        if (ef.estresse) v.mente.estresse = clamp(v.mente.estresse + ef.estresse);
+        if (ef.marca) x.marcas.push({ tipo: 'detido', ano, texto: ef.marca });
+        (c.ocorridos ??= []).push(ef.texto);
+      }
       c.etapa++;
-      if (c.etapa < ETAPAS_CARAVANA41.length) return `${e.titulo}: ${o.nome.toLowerCase()}. Agora, ${ETAPAS_CARAVANA41[c.etapa].titulo.toLowerCase()}.`;
-      const j = x.temporada!.jogos.find(y => y.id === c.jogo)!;
+      if (c.etapa < ETAPAS_CARAVANA41.length) {
+        const prox = incidenteDaEtapa51(c, c.etapa);
+        return `${e.titulo}: ${o.nome.toLowerCase()}.${ficou} ${prox ? `${ETAPAS_CARAVANA41[c.etapa].titulo}: ${prox.texto}` : `Agora, ${ETAPAS_CARAVANA41[c.etapa].titulo.toLowerCase()}.`}`;
+      }
       delete x.caravana;
       t.caravanas++;
-      return jogar(v, t, x, j, c.festa >= 3 ? 'festa' : 'cantar', true, c.risco, c.festa, c.organiza);
+      return `${ficou.trim() ? `${ficou.trim()} ` : ''}${jogar(v, t, x, jc, c.festa >= 3 ? 'festa' : 'cantar', true, c.risco, c.festa, c.organiza)}`;
     }
     case 'ala': {
       const a = x.alas.find(y => y.id === op.ala)!;
@@ -471,9 +642,17 @@ export function fazerTorcida41(v: Vida, op: OpTorcida41): string {
 function jogar(v: Vida, t: Torcida40, x: T41, j: Jogo41, modo: ModoJogo41, caravana: boolean, riscoExtra: number, festa: number, organiza = false): string {
   const ano = anoV(v);
   const r = rngDe(v.id, 'torcida41_jogo', j.id);
-  const forca = forcaRel(v, t.clube, t.pais);
-  const fAdv = forcaRel(v, j.adversario, t.pais);
-  const { gp, gc } = placar(r, clamp(0.5 + (forca - fAdv) * 0.6, 0.1, 0.9), j.casa);
+  // VIDA 51: o jogo da liga tem o placar de verdade (a partida da tabela); o estadual e o amistoso, o de sempre.
+  let gp: number, gc: number;
+  if (j.fonte === 'liga' && j.div && j.advId) {
+    const aL = j.temp ?? anoDaLiga51(v);
+    const [a, b] = j.casa ? placarReal51(v, t.pais, aL, j.div, t.clube, j.advId) : placarReal51(v, t.pais, aL, j.div, j.advId, t.clube);
+    gp = j.casa ? a : b; gc = j.casa ? b : a;
+  } else {
+    const forca = forcaRel(v, t.clube, t.pais);
+    const fAdv = forcaRel(v, j.adversario, t.pais);
+    ({ gp, gc } = placar(r, clamp(0.5 + (forca - fAdv) * 0.6, 0.1, 0.9), j.casa));
+  }
   const rv = x.rivais.find(y => y.clube === j.adversario);
   const pacto = rv && (rv.pactoAte ?? -1) >= ano;
   const regDe2010 = regimeTorcida41(ano, t.pais).civil;
@@ -482,7 +661,7 @@ function jogar(v: Vida, t: Torcida40, x: T41, j: Jogo41, modo: ModoJogo41, carav
   risco = clamp(risco, 0.01, 0.6);
   const venceu = gp > gc, perdeu = gp < gc;
   const sp = `${gp} a ${gc}`;
-  j.feito = { modo, placar: sp, texto: '' };
+  j.feito = { modo, placar: sp, texto: '', gp, gc };
   t.jogos++;
   if (t.ano?.ano === ano) { t.ano.jogos++; if (caravana) t.ano.caravanas++; } else t.ano = { ano, jogos: 1, caravanas: caravana ? 1 : 0, sede: false };
   // O que se fez na arquibancada.

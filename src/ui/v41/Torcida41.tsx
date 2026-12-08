@@ -10,7 +10,7 @@ import { oClube } from '../../motor/dados/clubes';
 import { dinheiro } from '../../motor/texto';
 import type { Torcida40 } from '../../motor/sistemas/torcida40';
 import {
-  ETAPAS_CARAVANA41, MODOS41, NOMES_CAMPANHA41, anoDeEleicao41, apoioDasAlas41, grupoBanido41, jogosDoAno41, precoAdvogado41, precoPromessa41, regimeTorcida41, t41De,
+  ETAPAS_CARAVANA41, MODOS41, NOMES_CAMPANHA41, anoDeEleicao41, apoioDasAlas41, grupoBanido41, incidenteDaEtapa51, jogosDoAno41, opcoesDaEtapa51, precoAdvogado41, precoPromessa41, regimeTorcida41, t41De,
   type Ala41, type ModoJogo41, type OpTorcida41, type T41
 } from '../../motor/v41/torcida/torcida41';
 import './vida41.css';
@@ -116,11 +116,13 @@ export function Jogos41({ vida, agir, t }: { vida: Vida; agir: Agir; t: Torcida4
         <section className="tor41__caravana" aria-labelledby="tor41-car">
           <h4 id="tor41-car">Caravana para {jc.classico ? 'o clássico contra ' : ''}{oClube(jc.adversario)}{c.organiza ? ' · você organiza' : ''}</h4>
           <ol className="tor41__etapas">
-            {ETAPAS_CARAVANA41.map((e, k) => <li key={e.id} className={k < c.etapa ? 'tor41__etapa tor41__etapa--feita' : k === c.etapa ? 'tor41__etapa tor41__etapa--agora' : 'tor41__etapa'} aria-current={k === c.etapa ? 'step' : undefined}>{e.titulo}{k < c.etapa ? `: ${ETAPAS_CARAVANA41[k].opcoes.find(o => o.id === c.escolhas[k])?.nome.toLowerCase() ?? ''}` : ''}</li>)}
+            {ETAPAS_CARAVANA41.map((e, k) => <li key={e.id} className={k < c.etapa ? 'tor41__etapa tor41__etapa--feita' : k === c.etapa ? 'tor41__etapa tor41__etapa--agora' : 'tor41__etapa'} aria-current={k === c.etapa ? 'step' : undefined}>{e.titulo}{k < c.etapa ? `: ${opcoesDaEtapa51(c, k, jc.classico).find(o => o.id === c.escolhas[k])?.nome.toLowerCase() ?? ''}` : ''}</li>)}
           </ol>
+          {incidenteDaEtapa51(c, c.etapa) && <p className="car51__imprevisto" role="status"><b>Imprevisto:</b> {incidenteDaEtapa51(c, c.etapa)!.texto}</p>}
+          {(c.ocorridos ?? []).length > 0 && <ul className="car51__ficou">{c.ocorridos!.map((o, k) => <li key={k} className="nota">{o}</li>)}</ul>}
           <p className="nota">Risco até aqui: {c.risco <= -0.05 ? 'baixo' : c.risco <= 0.05 ? 'o de sempre' : c.risco <= 0.15 ? 'alto' : 'muito alto'} · festa: {c.festa >= 3 ? 'enorme' : c.festa >= 1 ? 'boa' : 'contida'}.</p>
           <div className="grupo-acoes">
-            {ETAPAS_CARAVANA41[c.etapa].opcoes.map(o => <BotaoAcao key={o.id} vida={vida} agir={agir} acao={P({ o: 'torcida41', acao: 'etapa', escolha: o.id })} ocultarImpossivel ocultarBloqueado>{o.nome}{o.risco > 0.04 ? ' · mais risco' : o.risco < -0.02 ? ' · mais seguro' : ''}</BotaoAcao>)}
+            {opcoesDaEtapa51(c, c.etapa, jc.classico).map(o => <BotaoAcao key={o.id} vida={vida} agir={agir} acao={P({ o: 'torcida41', acao: 'etapa', escolha: o.id })} ocultarImpossivel ocultarBloqueado>{o.nome}{o.risco > 0.04 ? ' · mais risco' : o.risco < -0.02 ? ' · mais seguro' : ''}</BotaoAcao>)}
           </div>
         </section>
       )}
@@ -130,6 +132,7 @@ export function Jogos41({ vida, agir, t }: { vida: Vida; agir: Agir; t: Torcida4
           <li key={j.id} className={`tor41__jogo${j.classico ? ' tor41__jogo--classico' : ''}${j.feito ? ' tor41__jogo--feito' : ''}`}>
             <span className="tor41__mes">{MES[j.mes]}</span>
             <strong>{j.casa ? 'em casa' : 'fora'} · {j.classico ? 'Clássico: ' : ''}{j.adversario}</strong>
+            {(j.fonte || j.emJogo) && !j.feito && <span className="nota">{j.fonte === 'liga' ? `Liga · rodada ${(j.rodada ?? 0) + 1}` : j.fonte === 'estadual' ? 'Estadual' : ''}{j.emJogo ? `${j.fonte ? ' · ' : ''}${j.emJogo}` : ''}</span>}
             {j.feito ? <span className={j.feito.briga ? 'nota fin41__previa--ruim' : 'nota'}>{j.feito.texto}</span> : (
               <div className="grupo-acoes grupo-acoes--linha">
                 {j.casa ? (Object.keys(MODOS41) as ModoJogo41[]).filter(m => m !== 'provocar' || j.classico).map(m => (
@@ -196,7 +199,7 @@ export function AlasERivais41({ vida, agir, t }: { vida: Vida; agir: Agir; t: To
 
 /* ------------------------------------------------------------------ as marcas e a lei */
 
-const NOME_MARCA: Record<string, string> = { lesao: 'Lesão', detido: 'Delegacia', processo: 'Processo', afastado: 'Afastado', indenizacao: 'Indenização', grupo_banido: 'Torcida banida', cadastro: 'Cadastro', racha: 'Racha' };
+const NOME_MARCA: Record<string, string> = { lesao: 'Lesão', detido: 'Delegacia', processo: 'Processo', afastado: 'Afastado', indenizacao: 'Indenização', grupo_banido: 'Torcida banida', cadastro: 'Cadastro', racha: 'Racha', acordo: 'Acordo', homenagem: 'Homenagem' };
 
 export function Marcas41({ vida, agir, t }: { vida: Vida; agir: Agir; t: Torcida40 }) {
   const x = t41De(vida, t);

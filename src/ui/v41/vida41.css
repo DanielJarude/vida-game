@@ -91,3 +91,23 @@
 .pesq41 svg { width: 100%; max-width: 480px; height: auto; display: block; }
 .pol41__projetos { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
 .pol41__projeto { border: 1px solid var(--fio); border-radius: 10px; padding: 8px; display: grid; gap: 4px; }
+
+/* VIDA 51 · a torcida viva: o momento do clube, as situações do ano, o imprevisto da caravana */
+.mom51 { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: center; border: 1px solid var(--fio); border-radius: 12px; padding: 8px 12px; }
+.mom51--bom { border-color: var(--bom); }
+.mom51--ruim { border-color: var(--ruim); }
+.mom51__pos { font-size: 1.6rem; grid-row: span 2; }
+.mom51__ultimos { display: flex; gap: 4px; }
+.mom51__r { font-style: normal; font-size: 0.75rem; font-weight: 700; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+.mom51__r--v { background: var(--bom); }
+.mom51__r--e { background: var(--tinta-2); }
+.mom51__r--d { background: var(--ruim); }
+.sit51 { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.sit51__item { border: 1px solid var(--fio); border-left: 4px solid var(--acao); border-radius: 12px; padding: 10px 12px; display: grid; gap: 6px; }
+.sit51__item p { margin: 0; }
+.sit51__item--feita { border-left-color: var(--bom); background: var(--bg-inset); }
+.sit51__item--fechada, .sit51__item--calma { border-left-color: var(--fio); opacity: 0.8; }
+.sit51__parte { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--tinta-2); }
+.sit51__sobre { margin: 0; padding-left: 18px; }
+.car51__imprevisto { margin: 0; padding: 6px 10px; border-radius: 8px; background: var(--bg); border: 1px dashed var(--ruim); }
+.car51__ficou { margin: 0; padding-left: 18px; }

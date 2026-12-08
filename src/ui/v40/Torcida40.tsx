@@ -5,6 +5,8 @@ import type { Vida } from '../../motor/tipos';
 import { idade } from '../../motor/nucleo';
 import { BotaoAcao, Subnav } from '../comum';
 import { AlasERivais41, Arquibancada41, Campanha41, Jogos41, Marcas41, Sede41 } from '../v41/Torcida41';
+import { Ano51 } from '../v41/Torcida51';
+import { situacoesDoAno51 } from '../../motor/v41/torcida/torcida51';
 import { grupoBanido41, jogosDoAno41, t41De } from '../../motor/v41/torcida/torcida41';
 import { doClube } from '../../motor/dados/clubes';
 import { CARGOS40, PRIORIDADES40, anoDeFundacao40, dadosDoGrupo40, gruposDoClube40, opcoesDeTorcida40, torcidaAtiva40, type OpcaoDeTorcida40, type Prioridade40 } from '../../motor/sistemas/torcida40';
@@ -24,7 +26,7 @@ export function Torcida40({ vida, agir }: Props) {
   const t = torcidaAtiva40(vida);
   const opcoes = t ? [] : opcoesDeTorcida40(vida);
   const [clube, setClube] = useState<string>('');
-  const [parte, setParte] = useState<'jogos' | 'cargo' | 'alas' | 'marcas' | 'sede'>('jogos');
+  const [parte, setParte] = useState<'ano' | 'jogos' | 'cargo' | 'alas' | 'marcas' | 'sede'>('ano');
   if (idade(vida) < 14) return null;
   if (!t) {
     if (!opcoes.length) return null;
@@ -77,6 +79,7 @@ export function Torcida40({ vida, agir }: Props) {
       {/* VIDA 41: a arquibancada desenhada pelo estado da torcida; as partes em abas (o modelo do Campo). */}
       <Arquibancada41 t={t} x={x41} banida={grupoBanido41(vida, x41)} />
       <Subnav rotulo={`Partes da ${t.nome}`} prefixo="torcida41" atual={parte} aoMudar={setParte} itens={[
+        { id: 'ano', rotulo: 'O ano da torcida', conta: situacoesDoAno51(vida, t).filter(y => !y.aberta.feita).length },
         { id: 'jogos', rotulo: 'Jogos e caravanas', conta: jogosDoAno41(vida, t).filter(j => !j.feito).length },
         { id: 'cargo', rotulo: `O que é de ${CARGOS40[t.cargo]}` },
         { id: 'alas', rotulo: 'Alas e rivais' },
@@ -84,6 +87,7 @@ export function Torcida40({ vida, agir }: Props) {
         { id: 'sede', rotulo: 'Sede e história' }
       ]} />
       <div id="torcida41-painel" role="tabpanel" aria-labelledby={`torcida41-aba-${parte}`}>
+      {parte === 'ano' && <Ano51 vida={vida} agir={agir} t={t} />}
       {parte === 'jogos' && <Jogos41 vida={vida} agir={agir} t={t} />}
       {parte === 'alas' && <AlasERivais41 vida={vida} agir={agir} t={t} />}
       {parte === 'marcas' && <Marcas41 vida={vida} agir={agir} t={t} />}

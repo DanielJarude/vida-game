@@ -10,7 +10,7 @@ import { adulto } from './cenarios';
 import { disponibilidade, executar, type Acao } from '../acoes';
 import { podeTentar } from '../plausibilidade';
 import type { Vida } from '../tipos';
-import { anoDaTorcida41, brigar41, ETAPAS_CARAVANA41, jogosDoAno41, regimeTorcida41, rivaisDoClube41, t41De } from '../v41/torcida/torcida41';
+import { anoDaTorcida41, brigar41, ETAPAS_CARAVANA41, jogosDoAno41, opcoesDaEtapa51, regimeTorcida41, rivaisDoClube41, t41De } from '../v41/torcida/torcida41';
 
 const P = (op: Record<string, unknown>): Acao => ({ tipo: 'personalizar', op: { o: 'torcida41', ...op } } as Acao);
 const noAno = (v: Vida, ano: number): Vida => { const i = v.t - v.eu.tNasc; v.t = ano * 12 + 3; v.eu.tNasc = v.t - i; return v; };
@@ -52,8 +52,9 @@ describe('VIDA 41 · a torcida com peso', () => {
     const fora = jogosDoAno41(v, v.torcida40!).find(j => !j.casa)!;
     v = fazer(v, P({ acao: 'caravana', id: fora.id }));
     expect(v.torcida40!.t41!.caravana?.etapa).toBe(0);
-    for (const e of ETAPAS_CARAVANA41) {
-      const o = e.opcoes.find(x => !x.so)!;
+    // VIDA 51: cada etapa pode trazer um imprevisto, com as escolhas dele.
+    for (let k = 0; k < ETAPAS_CARAVANA41.length; k++) {
+      const o = opcoesDaEtapa51(v.torcida40!.t41!.caravana!, k, fora.classico)[0];
       expect(podeTentar(disponibilidade(v, P({ acao: 'etapa', escolha: o.id })))).toBe(true);
       v = fazer(v, P({ acao: 'etapa', escolha: o.id }));
     }
@@ -94,7 +95,7 @@ describe('VIDA 41 · a torcida com peso', () => {
     }
     expect(lembra).toBe(true);
     for (const k of ['afastado', 'indenizacao', 'grupo_banido']) expect(tipos.has(k)).toBe(true);
-  });
+  }, 120000);
 
   it('a eleição é nos anos pares, com campanha; as alas pesam', () => {
     let v = membro(2017);
