@@ -3,11 +3,11 @@
  * vestiário (o grupo, as ações), a torcida (o medidor, o apelido, a memória dos clubes por onde passou, as ações), a
  * carreira (a escada, o rival, as regras da época), a mesa e o livro das temporadas.
  */
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { Vida } from '../../motor/tipos';
 import { BotaoAcao, Subnav } from '../comum';
 import { MES42 } from '../../motor/v42/comum42';
-import { atletaAtivo42, esp42De, escolhasDo42 } from '../../motor/v42/esporte/temporada42';
+import { atletaAtivo42, esp42De, escolhasDo42, pesoDaLiga50, tendencia50 } from '../../motor/v42/esporte/temporada42';
 import { escadaDoAtleta42, nomeDoEsporte42, regrasDaEpoca42, textoDaAcaoDeGrupo42, type AcaoGrupo42 } from '../../motor/v42/esporte/grupo42';
 import { NOME_STATUS42, ROTULO_TORCIDA42, SOBRE_STATUS42, SOBRE_TORCIDA42, acoesDaTorcida42, quemTorce42, statusDaTorcida42 } from '../../motor/v42/esporte/torcida42';
 import type { Esp42 } from '../../motor/v42/tipos42';
@@ -24,13 +24,28 @@ const FAIXAS_TORCIDA = [
   { ate: 100, nome: 'ídolo', cor: 'var(--bom)' }
 ];
 
+/** VIDA 50: a previsão da tabela no começo do ano e a tendência com o que os jogos de liga já somaram. */
+function Tendencia50({ vida, x }: { vida: Vida; x: Esp42 }) {
+  const soma = pesoDaLiga50(x, x.ano);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const t = useMemo(() => tendencia50(vida), [vida.id, x.ano, soma]);
+  if (!t) return null;
+  const melhor = t.agora < t.antes, pior = t.agora > t.antes;
+  return <p className={`tendencia50${melhor ? ' tendencia50--bom' : pior ? ' tendencia50--ruim' : ''}`}><b>A tabela:</b> no começo do ano, a previsão era {t.antes}º. {soma === 0 && !melhor && !pior ? 'Os jogos de liga ainda não mexeram nela.' : `Com o que você já jogou, a tendência é ${t.agora}º${melhor ? ' — subiu' : pior ? ' — caiu' : ''}.`}</p>;
+}
+
 function Temporada({ vida, agir, x, familia }: { vida: Vida; agir: Agir; x: Esp42; familia: Esp42['familia'] }) {
   const prox = x.jogos.find(j => !j.feito);
   const pontos = x.jogos.map(j => ({ id: j.id, mes: j.mes, titulo: j.titulo, peso: j.peso, nota: j.feito?.nota, bom: j.feito?.resultado === 'v', ruim: j.feito?.resultado === 'd', simulado: j.feito?.simulado, proximo: j === prox, rotulo: j.peso === 3 ? '★' : '' }));
   return (
     <div className="esp42__temporada">
-      <LinhaDoAno42 pontos={pontos} rotulo={`Os cinco marcantes de ${x.ano}`} />
-      <p className="nota42">Os outros jogos do ano o motor simula. Estes cinco são seus: o que você escolhe muda a nota do jogo — e só o que você fizer <i>acima ou abaixo do esperado</i> pesa na temporada.</p>
+      <LinhaDoAno42 pontos={pontos} rotulo={`Os jogos que decidem ${x.ano}`} />
+      <p className="nota42">{familia === 'coletivo'
+        ? <>Estes são os jogos que decidem o ano. Os de liga somam na tabela de verdade (o jogo que decide pesa mais); nas copas, vencer leva à próxima fase e perder elimina — a final só existe se o time chegar lá.</>
+        : familia === 'esports' ? <>Estes são os jogos que decidem o split: perder a semifinal acaba o ano; a final e o Mundial são a colocação de verdade.</>
+        : <>Estas são as competições que decidem o ano: o resultado de cada uma entra na temporada como foi (o título, o pódio, o cinturão).</>}</p>
+      {familia === 'coletivo' && <Tendencia50 vida={vida} x={x} />}
+      {(x.notas50 ?? []).filter(n => n.ano === x.ano).map(n => <p key={n.texto} className="nota42 nota42--sem-voce">{n.texto}</p>)}
       <ol className="jogos42">
         {x.jogos.map(j => (
           <li key={j.id} className={`jogos42__jogo${j === prox ? ' jogos42__jogo--proximo' : ''}${j.feito ? ' jogos42__jogo--feito' : ''}`}>
@@ -39,11 +54,14 @@ function Temporada({ vida, agir, x, familia }: { vida: Vida; agir: Agir; x: Esp4
               <b>{j.titulo}</b>
               <span className="jogos42__tags">
                 {j.peso === 3 && <em>decisivo</em>}
+                {j.copa && <em>mata-mata</em>}
+                {j.liga !== undefined && <em>vale na tabela</em>}
                 {j.rival && <em>o rival</em>}
                 {familia === 'coletivo' && j.casa !== undefined && <em>{j.casa ? 'em casa' : 'fora'}</em>}
               </span>
             </header>
             <p className="jogos42__contra">{j.adversario}</p>
+            {j.emJogo && !j.feito && <p className="jogos42__emjogo"><b>Em jogo:</b> {j.emJogo}</p>}
             {j.feito && (
               <p className="jogos42__feito">
                 <span className={`jogos42__res jogos42__res--${j.feito.resultado}`}>{j.feito.placar}</span>

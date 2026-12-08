@@ -170,7 +170,7 @@ export function formatarMarca(unidade: 's' | 'm', x: number): string {
  * colocação — final (entre os oito), pódio, vitória. A colocação da
  * competição principal (a primeira do calendário) é a que vale título.
  */
-export function jogarProvas(v: Vida, r: Rng, e: CarreiraEsportiva, t: Temporada, nota: number, tecnica: number): void {
+export function jogarProvas(v: Vida, r: Rng, e: CarreiraEsportiva, t: Temporada, nota: number, tecnica: number, eventos: { col: number; peso: number }[] = []): void {
   const p = provaDe(v, e.modalidade);
   if (!p) return;
   const fem = ge(v) === 'feminino';
@@ -179,10 +179,15 @@ export function jogarProvas(v: Vida, r: Rng, e: CarreiraEsportiva, t: Temporada,
   const recordeAnterior = antes.reduce<number | undefined>((a, x) => (a === undefined ? x.marca : melhorMarca(p, a, x.marca)), undefined);
   const recorde = recordeAnterior === undefined || melhorMarca(p, marca, recordeAnterior) === marca && marca !== recordeAnterior;
   let finais = 0, podios = 0, vitorias = 0, principal = 12;
+  // VIDA 50: as competições jogadas como momento do ano contam como foram; a principal é a maior delas.
+  const jogados = t.partidas ? eventos.slice(0, t.partidas) : [];
+  for (const x of jogados) { if (x.col <= 8) finais++; if (x.col <= 3) podios++; if (x.col === 1) vitorias++; }
+  const maior = [...jogados].sort((a, b) => b.peso - a.peso)[0];
   for (let k = 0; k < t.partidas; k++) {
     // A colocação na competição: a nota do ano contra o campo da prova (a final é dos oito; o pódio, de poucos).
     const col = Math.round(clamp(10 - (nota - 5) * 1.8 + r.normal() * 2.8, 1, 16));
-    if (k === 0) principal = col;
+    if (k === 0) principal = maior ? maior.col : col;
+    if (k < jogados.length) continue;
     if (col <= 8) finais++;
     if (col <= 3) podios++;
     if (col === 1) vitorias++;
@@ -210,10 +215,18 @@ export function categoriaDeLuta(v: Vida): string {
  * final é título. O cartel conta cada luta; as vitórias antes do tempo
  * (ippon, finalização, nocaute — conforme a arte) crescem com a superioridade.
  */
-export function jogarLutas(v: Vida, r: Rng, t: Temporada, nota: number): void {
+export function jogarLutas(v: Vida, r: Rng, t: Temporada, nota: number, eventos: { col: number; peso: number; antes?: boolean; titulo?: boolean }[] = []): void {
   const aproveitamento = clamp(0.36 + (nota - 5.5) * 0.11, 0.1, 0.9);
   let vit = 0, der = 0, antesDoTempo = 0, titulos = 0, podios = 0, seq = 0, melhorSeq = 0, principal = 9;
-  for (let k = 0; k < t.partidas; k++) {
+  // VIDA 50: as lutas jogadas como momento do ano são do cartel como foram (o cinturão vencido é título).
+  const jogadas = t.partidas ? eventos : [];
+  for (const x of jogadas) {
+    if (x.col === 1) { vit++; seq++; melhorSeq = Math.max(melhorSeq, seq); if (x.antes) antesDoTempo++; } else { der++; seq = 0; }
+    if (x.titulo && x.col === 1) { titulos++; podios++; }
+  }
+  const maior = [...jogadas].sort((a, b) => b.peso - a.peso)[0];
+  if (maior) principal = maior.col === 1 ? (maior.titulo ? 1 : 2) : 5;
+  for (let k = Math.min(t.partidas, Math.ceil(jogadas.length / 2)); k < t.partidas; k++) {
     let rd = 0;
     while (rd < 4) {
       // Cada rodada é um adversário melhor: o título pede quatro vitórias seguidas contra gente cada vez mais forte.
@@ -223,7 +236,7 @@ export function jogarLutas(v: Vida, r: Rng, t: Temporada, nota: number): void {
     }
     if (rd === 4) titulos++;
     if (rd >= 2) podios++;
-    if (k === 0) principal = rd === 4 ? 1 : rd === 3 ? 2 : rd === 2 ? 3 : rd === 1 ? 5 : 9;
+    if (k === 0 && !maior) principal = rd === 4 ? 1 : rd === 3 ? 2 : rd === 2 ? 3 : rd === 1 ? 5 : 9;
   }
   // VIDA 26.2: o estilo daquela temporada (o histórico mostra: "Muay Thai · até 70 kg").
   t.luta = { categoria: categoriaDeLuta(v), ...(v.lutas26?.estilo ? { estilo: ESTILOS26[v.lutas26.estilo].nome } : {}), lutas: vit + der, vitorias: vit, derrotas: der, antesDoTempo, titulos, podios, sequencia: melhorSeq };

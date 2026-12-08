@@ -209,15 +209,19 @@ function marcaNaLiga(t: Temporada): { gp?: number; gc?: number } | undefined {
  * e a campanha que vira biografia (semifinal em diante). A conquista improvável (um clube de divisão de baixo campeão
  * da copa nacional; a continental) repercute mais no nome.
  */
-function registrarCopas(v: Vida, e: CarreiraEsportiva, t: Temporada): void {
+function registrarCopas(v: Vida, e: CarreiraEsportiva, t0: Temporada): void {
+  const t = t0;
   const g = ge(v);
   // HOTFIX 11.5.1: os campeões do ano no histórico do país (o clube da vida, o adversário da final, ou o do mundo).
   if (e.modalidade === 'futebol') {
     const pais = t.pais ?? paisDaCidade(e.municipioId);
-    for (const c of t.copas ?? []) anotarCopaNoHistorico(v, pais, t.ano, c.id, t.clube, c.fase, c.campeao);
+    for (const c of t.copas ?? []) anotarCopaNoHistorico(v, pais, t.ano, c.id, c.clube ?? t.clube, c.fase, c.campeao);
     fixarCampeoesDoAno(v, pais, t.ano);
   }
-  for (const c of t.copas ?? []) {
+  for (const c0 of t.copas ?? []) {
+    // VIDA 50: a copa jogada pelo clube de antes (trocou no meio do ano) fica com o nome dele.
+    const t = c0.clube ? { ...t0, clube: c0.clube } : t0;
+    const c = c0;
     const nome = nomeDaCompeticao(c.id);
     const continental = c.id.startsWith('cont:');
     if (c.fase === 'campeão') {

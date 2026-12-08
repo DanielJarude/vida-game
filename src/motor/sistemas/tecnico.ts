@@ -47,7 +47,7 @@ import { mudarAgora } from './processos';
 import { marcar } from './marcas';
 import { abalar } from './abalo';
 import { clubesNaDivisao, divisaoDoClube, fecharTemporadaDaLiga, forcaDoClube, forcaNaLiga, formaNaLiga, ultimaTemporadaDoPais } from './ligas';
-import { copaContinental, mundialDeClubes, nomeDoEstadualDaCidade } from './competicoes';
+import { copaContinental, mundialDeClubes, nomeDoEstadualDaCidade , chaveCopa50 } from './competicoes';
 import { aCompeticaoId, campanhaDaSelecao, partidaDeCopa, daCompeticaoId, faseDaSelecaoEmPalavras, idDaCopa, nomeDaCompeticao, placarDe, sortearAdversarioDeCopa, torneioDeSelecoes, anotarCopaNoHistorico } from './competicoes';
 import { pesoDaLicenca, vestiarioDeExAtleta } from './oficioDoTecnico';
 import { rngDe } from '../rng';
@@ -543,12 +543,16 @@ function copaDoTecnico(v: Vida, r: Rng, c: CarreiraDeTecnico, p: PassagemDeTecni
   const ja = new Set<string>();
   const fases = ['primeira fase', 'oitavas', 'quartas', 'semifinal'] as const;
   t.copa = { id, fase: 'primeira fase' };
+  // VIDA 50: a fase que o técnico jogou como momento do ano (o mata-mata) vale como foi.
+  const fx = v.copas50?.[chaveCopa50(id, t.ano, p.clube)];
   for (let k = 0; k < 4; k++) {
     const a = sortearAdversarioDeCopa(r, lista.map(x => ({ nome: x.nome, forca: x.forca / 3 })), k, ja, () => ({ nome: '', forca: 1 + r.next() }));
     ja.add(a.nome);
-    const res = partidaDeCopa(r, (minha - a.forca * 3 + 0.5) / 3);
+    const f = fx?.[String(k)];
+    const res0 = partidaDeCopa(r, (minha - a.forca * 3 + 0.5) / 3);
+    const res = !f ? res0 : f === 'v' ? (res0 === 'd' ? 'v' : res0) : res0 === 'v' ? 'd' : res0;
     conta(res);
-    const passou = res === 'v' || (res === 'e' && r.chance(Math.min(0.65, Math.max(0.35, 0.5 + (minha - a.forca * 3) * 0.02))));
+    const passou = f ? f === 'v' : res === 'v' || (res === 'e' && r.chance(Math.min(0.65, Math.max(0.35, 0.5 + (minha - a.forca * 3) * 0.02))));
     if (!passou) { t.copa.fase = fases[k]; anotarCopaNoHistorico(v, pais, t.ano, id, p.clube, fases[k]); break; }
     if (k === 3 && (finalDireta || p.decisao)) {
       // VIDA 31: no Brasil (a Copa do Brasil, com o estadual já na decisão do ano), a final é jogada aqui mesmo.

@@ -21,7 +21,7 @@ import { habilidade } from '../../sistemas/frentes';
 import { marcar } from '../../sistemas/marcas';
 import { GANCHOS_TECNICO43, OCUPACAO_TECNICO, passagemAtual, resumoDoTecnico, trabalhoDoTecnico } from '../../sistemas/tecnico';
 import { clubesNaDivisao, forcaNaLiga } from '../../sistemas/ligas';
-import { nomeDoEstadualDaCidade } from '../../sistemas/competicoes';
+import { chaveCopa50, idDaCopa, nomeDoEstadualDaCidade } from '../../sistemas/competicoes';
 import { clubePorNome, clubesDoPais, divisaoDoNivel, doClube, oClube } from '../../dados/clubes';
 import { municipio, paisDaCidade } from '../../dados/lugares';
 import type { PassagemDeTecnico } from '../../tipos';
@@ -275,6 +275,12 @@ export function jogarIntervalo43(v: Vida, id: string, troca: string, simulado = 
   j.feito = f;
   j.meio = undefined;
   consequencias(v, p, x, j, pl, op, f, bronca);
+  // VIDA 50: o mata-mata da copa é a fase de oitavas de verdade (empate: os pênaltis, pelo moral do grupo).
+  if (j.tipo === 'copa' && p.nivel >= 2) {
+    const passou = res === 'v' || (res === 'e' && rngDe(v.id, 'tec50_pen', j.id).chance(clamp(0.5 + (p.vestiario - 50) / 200, 0.3, 0.7)));
+    if (res === 'e') f.texto += passou ? ' Nos pênaltis, passaram.' : ' Nos pênaltis, caíram.';
+    ((v.copas50 ??= {})[chaveCopa50(idDaCopa(paisDaCidade(p.municipioId)), j.ano, p.clube)] ??= {})['1'] = passou ? 'v' : 'd';
+  }
   return f;
 }
 
@@ -463,7 +469,11 @@ GANCHOS_TECNICO43.temporada = (v: Vida, p: PassagemDeTecnico) => {
   simularPendentesTec43(v, ano);
   const x = v.c43?.tec;
   const s = x ? somaDosJogosTec43(x, ano) : 0;
-  return { forca: s, decisivo: Math.round(s * 5) / 10 };
+  // VIDA 50: os jogos de liga valem na tabela — o jogo do título (ou do acesso) mais que todos.
+  const PESO: Record<string, number> = { estreia: 0.3, classico: 0.5, pressao: 0.45, decisivo: 1.6 };
+  let liga = 0;
+  for (const j of x?.jogos ?? []) if (j.ano === ano && j.feito && PESO[j.tipo]) liga += j.feito.resultado === 'v' ? PESO[j.tipo] : j.feito.resultado === 'e' ? 0 : -PESO[j.tipo] * 0.8;
+  return { forca: Math.round((s + liga) * 100) / 100, decisivo: Math.round(s * 5) / 10 };
 };
 
 /** A chance de vitória (para a tela: favorito, azarão), pela força dos dois. */

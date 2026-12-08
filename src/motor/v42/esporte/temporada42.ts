@@ -11,7 +11,7 @@
  *   ESPORTS   as partidas decisivas do split: a estreia, o clássico do cenário, a semifinal, a final, o Mundial.
  */
 import type { CarreiraEsportiva, Dominio, Vida } from '../../tipos';
-import type { Esports25 } from '../../v25/esports/tipos25';
+import type { Esports25, Temporada25 } from '../../v25/esports/tipos25';
 import { clamp, rngDe, type Rng } from '../../rng';
 import { escrever, idade } from '../../nucleo';
 import { habilidade } from '../../sistemas/frentes';
@@ -19,7 +19,8 @@ import { marcar } from '../../sistemas/marcas';
 import { lesaoAtiva, lesionar } from '../../sistemas/lesoes';
 import { somarAoNome } from '../../sistemas/notoriedade';
 import { GANCHOS_ESPORTE42, barraDaDivisao, nomeDaModalidade, nomeDeClube } from '../../sistemas/esporte';
-import { clubesNaDivisao, forcaNaLiga } from '../../sistemas/ligas';
+import { clubesNaDivisao, colocacaoNaTabela, forcaNaLiga, ligaDe, vagasContinentais, VAGAS_POR_DIVISAO } from '../../sistemas/ligas';
+import { chaveCopa50, classificadoParaContinental, comFixos50, confederacaoDe, copaContinental, copaNacional, copasDeQuadra, idContinental, idDaCopa, idMundialDeClubes, mundialDeClubes, nomeDaCompeticao, type Fixos50 } from '../../sistemas/competicoes';
 import { clubePorNome, clubesDoPais, doClube, oClube } from '../../dados/clubes';
 import { paisDaCidade } from '../../dados/lugares';
 import { ESTILOS26 } from '../../v26/esporte/estilos26';
@@ -63,14 +64,25 @@ export function esp42De(v: Vida, ano = anoTemporada42(v)): Esp42 | undefined {
   if (x.clube !== casa || !x.grupo.length) {
     if (x.clube && x.clube !== casa) x.livro.push({ ano: ano42(v), linhas: [], resumo: `Saiu ${x.clube === 'sem equipe' ? 'de jogar por conta' : doClube(x.clube)} para ${casa === 'sem equipe' ? 'jogar por conta' : a.familia === 'coletivo' ? oClube(casa) : casa}.` });
     if (x.clube !== casa) trocarDeTorcida42(v, x, x.clube, casa);
+    // VIDA 50: quem troca de clube no meio do ano não joga a mesma copa por dois — as fases pendentes saem; se ainda não
+    // jogou nenhuma, as copas passam a ser as do clube novo.
+    const jogouCopa = !!x.copas50?.[ano] && x.jogos.some(j => j.copa && j.feito && j.ano === ano);
+    if (x.ano === ano) x.jogos = x.jogos.filter(j => !j.copa || j.feito);
     x.clube = casa;
+    if (x.ano === ano && !jogouCopa && a.familia === 'coletivo' && a.e) prepararCopas50(v, x, a.e, paisDaCidade(a.e.municipioId), ano);
     x.grupo = grupoInicial42(v, a, casa);
     x.confianca = 50; x.moral = 45;
   }
   if (a.familia === 'luta' && !x.cartel) x.cartel = { v: 0, d: 0, e: 0, nocautes: 0, finalizacoes: 0, promotora: promotora42(v, a.e!.nivel), ranking: 60 - a.e!.nivel * 10 };
   if (a.familia === 'circuito' && x.ranking === undefined) x.ranking = rankingInicial(a.e!);
   if (!x.rival && a.familia !== 'coletivo') x.rival = rivalInicial(v, a);
-  if (x.ano !== ano) { x.ano = ano; x.jogos = calendario42(v, a, ano); x.pico = undefined; }
+  if (x.ano !== ano) { x.ano = ano; x.jogos = calendario42(v, a, ano); x.pico = undefined; if (a.familia === 'coletivo' && a.e) prepararCopas50(v, x, a.e, paisDaCidade(a.e.municipioId), ano); }
+  // VIDA 50: a vaga continental que dependia da tabela que ainda não tinha fechado.
+  else if (a.e && x.copas50?.[ano] && x.copas50[ano].continental === undefined) {
+    const pais = paisDaCidade(a.e.municipioId);
+    const vaga = vagaContinental50(v, a.e, pais, ano);
+    if (vaga !== undefined) { x.copas50[ano].continental = vaga; if (vaga) continental50(v, x, a.e, pais, ano); }
+  }
   return x;
 }
 
@@ -121,17 +133,20 @@ export function calendario42(v: Vida, a: NonNullable<ReturnType<typeof atletaAti
     const pegar = () => pool.length ? pool.splice(Math.floor(r.next() * pool.length), 1)[0] : 'um time da divisão';
     const classico = futebol ? classicosDe42(e.clube, pais)[0] : undefined;
     const ex = (e.transferencias ?? []).filter(x => x.para === e.clube || x.de !== e.clube).map(x => x.de).filter(x => x && x !== e.clube && pool.includes(x))[0];
-    const quadra = e.modalidade === 'basquete' || e.modalidade === 'volei';
     const nomeJogo = (x: string) => (futebol ? oClube(x) : x);
-    const lista = [
-      J(0, futebol && pais === 'BR' ? 1 : 2, 'estreia', 'A estreia da temporada', pegar(), 1),
-      classico ? J(1, 4, 'classico', `O clássico contra ${nomeJogo(classico)}`, classico, 2) : J(1, 4, 'lider', 'O jogo contra o líder', pegar(), 2),
-      J(2, 6, 'copa', quadra ? 'O jogo que decide a vaga nos playoffs' : futebol ? 'O mata-mata da copa' : 'O jogo grande da copa', pegar(), 2),
-      ex ? J(3, 8, 'ex_clube', `Contra o ex-clube: ${nomeJogo(ex)}`, ex, 2) : J(3, 8, 'pressao', 'O jogo da pressão (o time vem de três sem vencer)', pegar(), 1),
-      J(4, 11, 'final', quadra ? 'A final' : e.nivel <= 2 ? 'O jogo do acesso' : 'A reta final: o jogo que decide o ano', pegar(), 3)
+    // VIDA 50: os jogos da liga valem na tabela (o peso de cada um) e dizem o que está em jogo; a copa entra fase a fase
+    // (`prepararCopas50`), com os adversários de verdade do caminho.
+    const ctx = contextoDaLiga50(v, e, pais, ano);
+    const decide = ctx.meta !== 'meio';
+    const lista: Jogo42[] = [
+      { ...J(0, futebol && pais === 'BR' ? 1 : 2, 'estreia', 'A estreia da temporada', pegar(), 1), liga: 0.12, emJogo: `A estreia na liga: a vitória já conta na tabela. ${ctx.leitura}` },
+      classico ? { ...J(1, 4, 'classico', `O clássico contra ${nomeJogo(classico)}`, classico, 2), liga: 0.22, emJogo: 'Três pontos e a cidade: o clássico pesa na tabela e na torcida.' } : { ...J(1, 4, 'lider', 'O jogo contra o líder', pegar(), 2), liga: 0.22, emJogo: 'Encostar em cima ou ficar para trás: vale mais que três pontos.' },
+      { ...J(2, 6, 'confronto', ctx.meta === 'rebaixamento' ? 'O confronto direto contra a queda' : ctx.meta === 'titulo' ? 'O confronto direto pelo topo' : ctx.meta === 'acesso' ? 'O confronto direto pelo acesso' : 'O jogo da pressão (o time vem de três sem vencer)', pegar(), 2), liga: 0.25, emJogo: ctx.meta === 'meio' ? 'Uma vitória acaba com a crise; outra derrota a aprofunda.' : `Seis pontos: o adversário briga pelo mesmo que vocês. ${ctx.leitura}` },
+      ...(ex ? [{ ...J(3, 8, 'ex_clube', `Contra o ex-clube: ${nomeJogo(ex)}`, ex, 1 as const), liga: 0.12, emJogo: 'O reencontro: a sua torcida antiga vai estar lá.' }] : [{ ...J(3, 8, 'virada', ctx.meta === 'rebaixamento' ? 'A virada do turno, na beira da zona' : 'A virada do turno: o jogo que separa', pegar(), 1 as const), liga: 0.15, emJogo: ctx.meta === 'meio' ? 'Metade do campeonato: daqui o time sobe para a briga ou afunda de vez.' : `A segunda metade começa aqui. ${ctx.leitura}` }]),
+      { ...J(4, 11, 'final', ctx.titulo, pegar(), 3), liga: decide ? 0.75 : 0.3, emJogo: ctx.final, meta50: ctx.meta }
     ];
-    // Em casa: a estreia, o clássico (um ano em casa, outro fora) e o jogo que decide; fora: a copa e a volta ao ex-clube.
-    lista.forEach((j, k) => { j.casa = k === 0 || k === 4 || (k === 1 && ano % 2 === 0) || (k === 3 && j.tipo === 'pressao'); });
+    // Em casa: a estreia, o clássico (um ano em casa, outro fora) e o jogo que decide; fora: o confronto e a volta ao ex-clube.
+    lista.forEach(j => { const k = Number(j.id.split('_').pop()); j.casa = k === 0 || k === 4 || (k === 1 && ano % 2 === 0); });
     return lista;
   }
   if (a.familia === 'circuito') {
@@ -191,6 +206,169 @@ export function calendario42(v: Vida, a: NonNullable<ReturnType<typeof atletaAti
     J(3, 7, 'final', solo ? 'A final do circuito' : 'A final do split', pegar(3), 3),
     es.nivel >= 4 ? J(4, 10, 'mundial', 'O Mundial', pegar(4), 3) : J(4, 10, 'promocao', es.nivel <= 2 ? 'A série de promoção' : 'O torneio internacional (a vaga)', pegar(4), 2)
   ];
+}
+
+
+/* ------------------------------------------------------------------ VIDA 50: a temporada que se decide */
+
+export type Meta50 = 'titulo' | 'continental' | 'acesso' | 'rebaixamento' | 'meio';
+
+/** Onde o time deve brigar no ano (a projeção da mesma tabela do país) e o que o jogo que decide põe em jogo. */
+export function contextoDaLiga50(v: Vida, e: CarreiraEsportiva, pais: string, ano: number): { projecao: number; meta: Meta50; titulo: string; final: string; leitura: string } {
+  const n = e.nivel === 1 ? 12 : VAGAS_POR_DIVISAO;
+  let projecao = 10;
+  if (e.modalidade === 'futebol') { try { projecao = colocacaoNaTabela(v, pais, ano, e.clube, e.nivel, 0, 0); } catch { /* país sem tabela */ } }
+  else { const ant = [...(e.temporadas ?? [])].reverse().find(t => t.clube === e.clube && t.nivel === e.nivel); if (ant) projecao = ant.colocacao; }
+  const futebol = e.modalidade === 'futebol';
+  const meta: Meta50 = projecao <= 2 ? 'titulo' : futebol && e.nivel === 4 && projecao <= vagasContinentais(pais) ? 'continental' : e.nivel < 4 && projecao <= 4 ? 'acesso' : e.nivel >= 2 && projecao >= n - 4 ? 'rebaixamento' : 'meio';
+  const quadra = e.modalidade === 'basquete' || e.modalidade === 'volei';
+  const cont = futebol ? nomeDaCompeticao(idContinental(confederacaoDe(pais))) : 'competição continental';
+  const T: Record<Meta50, [string, string, string]> = {
+    titulo: [quadra ? 'A final da liga' : 'O jogo que decide o título', 'Vencer deixa o título nas suas mãos; perder entrega a taça a quem vem atrás.', `A previsão do ano põe vocês entre os que brigam pelo título (${projecao}º).`],
+    continental: [`O jogo da vaga na ${cont}`, `Vencer garante a vaga na ${cont}; perder pode tirá-la.`, `A previsão: vocês brigam por vaga na ${cont} (${projecao}º).`],
+    acesso: ['O jogo do acesso', 'Vencer deixa o acesso perto; perder entrega a vaga a quem vem atrás.', `A previsão: vocês brigam pelo acesso (${projecao}º).`],
+    rebaixamento: ['O jogo contra a queda', 'Vencer é escapar da queda; perder deixa o time na beira do rebaixamento.', `A previsão é de sufoco: o time briga contra a queda (${projecao}º).`],
+    meio: ['A reta final: o último jogo grande do ano', 'Vencer sobe na tabela; perder desce.', `A previsão: um ano de meio de tabela (${projecao}º).`]
+  };
+  return { projecao, meta, titulo: T[meta][0], final: T[meta][1], leitura: T[meta][2] };
+}
+
+const TUDO50: Fixos50 = { g: 'v', '0': 'v', '1': 'v', '2': 'v', '3': 'v', '4': 'v', 'm:quartas': 'v', 'm:semifinal': 'v' };
+const FASE50 = ['a primeira fase', 'as oitavas de final', 'as quartas de final', 'a semifinal', 'a final'];
+const PROXIMA50 = ['as oitavas', 'as quartas', 'a semifinal', 'a final', 'o título'];
+const MES50: Record<string, number[]> = { copa: [5, 6, 7, 8, 10], cont: [6, 7, 8, 9, 11] };
+const doAdv50 = (x: string) => (/^(um|uma|o |a )/.test(x) ? x : oClube(x));
+const ORDEM50 = ['primeira fase', 'oitavas', 'quartas', 'semifinal', 'vice', 'campeão'];
+
+function fixos50(v: Vida, id: string, ano: number, clube: string): Fixos50 {
+  return ((v.copas50 ??= {})[chaveCopa50(id, ano, clube)] ??= {});
+}
+
+/** Uma fase de copa como jogo do ano (o adversário de verdade do caminho; o que está em jogo). */
+function jogoDeCopa50(id: string, ano: number, k: number, caminho: string[], comGrupos: boolean): Jogo42 {
+  const adv = caminho[comGrupos ? k - 1 : k] ?? 'um adversário';
+  const nome = nomeDaCompeticao(id);
+  const mes = (id.startsWith('cont:') ? MES50.cont : MES50.copa)[k];
+  return {
+    id: `j42_${ano}_c${id.replace(/[^a-z0-9]/gi, '')}_${k}`, ano, mes, tipo: k === 4 ? 'copa_final' : 'copa', peso: k === 4 ? 3 : 2,
+    titulo: `${nome}: ${FASE50[k]}, contra ${doAdv50(adv)}`, adversario: adv, casa: k % 2 === 0,
+    copa: { id, k: String(k), caminho }, emJogo: k === 4 ? `A final da ${nome}: vencer é o título; perder é o vice.` : `Vencer: ${PROXIMA50[k]} da ${nome}. Perder: fora da ${nome}.`
+  };
+}
+
+/**
+ * As copas do ano como jogos de verdade: as fases de antes das quartas correm sozinhas (a força do time), e de lá em
+ * diante cada fase é um jogo que você joga — vencer leva à próxima; perder acaba a campanha. A temporada, quando fecha,
+ * respeita o que foi jogado (`competicoes.comFixos50`).
+ */
+export function prepararCopas50(v: Vida, x: Esp42, e: CarreiraEsportiva, pais: string, ano: number): void {
+  x.copas50 = { ...Object.fromEntries(Object.entries(x.copas50 ?? {}).filter(([k]) => Number(k) >= ano - 2)), [ano]: { clube: e.clube, continental: vagaContinental50(v, e, pais, ano) } };
+  const continental = !!x.copas50[ano].continental;
+  try {
+    if (e.modalidade === 'futebol' && e.nivel >= 2 && clubesDoPais(pais).length) {
+      const id = idDaCopa(pais);
+      const nat = comFixos50({}, () => copaNacional(v, pais, ano, e.clube, e.nivel, 0));
+      const cam = comFixos50(TUDO50, () => copaNacional(v, pais, ano, e.clube, e.nivel, 0));
+      if (nat && cam) {
+        const f = fixos50(v, id, ano, e.clube);
+        const ate = ORDEM50.indexOf(nat.fase);
+        for (const k of [0, 1]) { f[String(k)] ??= ate > k ? 'v' : 'd'; if (f[String(k)] === 'd') break; }
+        if (f['0'] === 'v' && f['1'] === 'v') x.jogos.push(jogoDeCopa50(id, ano, 2, cam.adversarios, false));
+        else x.notas50 = [...(x.notas50 ?? []).filter(n => n.ano >= ano - 1), { ano, texto: `${nomeDaCompeticao(id)}: o time caiu ${ate <= 0 ? 'na primeira fase' : 'nas oitavas'}, antes de você ter um jogo decisivo nela.` }];
+      }
+      if (continental) continental50(v, x, e, pais, ano);
+    }
+    if ((e.modalidade === 'basquete' || e.modalidade === 'volei') && e.nivel === 4) {
+      const ant = [...(e.temporadas ?? [])].reverse().find(t => t.ano === ano - 1 && t.nivel === 4);
+      const nat = comFixos50({}, () => copasDeQuadra(v, e.modalidade as 'basquete', pais, ano, e.clube, e.nivel, ant?.colocacao, 0));
+      const cam = comFixos50(TUDO50, () => copasDeQuadra(v, e.modalidade as 'basquete', pais, ano, e.clube, e.nivel, ant?.colocacao, 0));
+      for (const c of nat) {
+        const caminho = cam.find(y => y.id === c.id)?.adversarios ?? [];
+        if (c.id.startsWith('cont:')) {
+          const f = fixos50(v, c.id, ano, e.clube);
+          f.g ??= c.fase !== 'primeira fase' ? 'v' : 'd';
+          if (f.g === 'v') { const j = jogoDeCopa50(c.id, ano, 3, ['', '', ...caminho], false); x.jogos.push(j); }
+        } else x.jogos.push(jogoDeCopa50(c.id, ano, 2, ['', '', ...caminho], false));
+      }
+    }
+  } catch { /* um país sem copas no catálogo: só a liga */ }
+  x.jogos.sort((a, b) => a.mes - b.mes);
+}
+
+/** A vaga continental do ano: a tabela do ano anterior — se ela ainda não fechou, fica para depois (`undefined`). */
+function vagaContinental50(v: Vida, e: CarreiraEsportiva, pais: string, ano: number): boolean | undefined {
+  if (e.modalidade !== 'futebol' || e.nivel !== 4) return false;
+  if (classificadoParaContinental(v, pais, ano, e.clube)) return true;
+  const ant = [...(e.temporadas ?? [])].reverse().find(t => t.ano === ano - 1 && t.clube === e.clube);
+  if (ant) return ant.nivel === 4 && ant.colocacao <= vagasContinentais(pais);
+  const u = ligaDe(v, pais).ultima;
+  return u && u.ano >= ano - 1 ? false : undefined;
+}
+
+/** A copa continental do ano como jogos: o grupo e as oitavas correm sozinhos; das quartas em diante, você joga. */
+function continental50(v: Vida, x: Esp42, e: CarreiraEsportiva, pais: string, ano: number): void {
+  const id = idContinental(confederacaoDe(pais));
+  const nat = comFixos50({}, () => copaContinental(v, pais, ano, e.clube, 0, true));
+  const cam = comFixos50(TUDO50, () => copaContinental(v, pais, ano, e.clube, 0, true));
+  if (nat && cam) {
+    const f = fixos50(v, id, ano, e.clube);
+    const ate = ORDEM50.indexOf(nat.fase);
+    f.g ??= ate >= 1 ? 'v' : 'd';
+    if (f.g === 'v') f['1'] ??= ate > 1 ? 'v' : 'd';
+    if (f.g === 'v' && f['1'] === 'v') x.jogos.push(jogoDeCopa50(id, ano, 2, cam.adversarios, true));
+    else x.notas50 = [...(x.notas50 ?? []).filter(n => n.ano >= ano - 1), { ano, texto: `${nomeDaCompeticao(id)}: o time caiu ${f.g === 'd' ? 'na fase de grupos' : 'nas oitavas'}, antes de você ter um jogo decisivo nela.` }];
+  }
+  x.jogos.sort((a, b) => a.mes - b.mes);
+}
+
+/** O jogo de copa jogado: o resultado fica (empate no mata-mata vai para os pênaltis); vencer abre a próxima fase. */
+function registrarCopa50(v: Vida, x: Esp42, j: Jogo42, f: Feito42): void {
+  if (!j.copa) return;
+  const res: 'v' | 'd' = f.resultado === 'v' ? 'v' : f.resultado === 'd' ? 'd' : rngDe(v.id, 'pen50', j.id).chance(clamp(0.5 + (f.nota - 6) * 0.08, 0.25, 0.75)) ? 'v' : 'd';
+  if (f.resultado === 'e') { f.penaltis = res; f.texto += res === 'v' ? ' Nos pênaltis, deu vocês.' : ' Nos pênaltis, deu eles.'; }
+  fixos50(v, j.copa.id, j.ano, x.clube ?? "")[j.copa.k] = res;
+  const nome = nomeDaCompeticao(j.copa.id);
+  if (res === 'd') { if (!f.simulado) escrever(v, { texto: j.copa.k === '4' || j.copa.k === 'm:final' ? `Vice da ${nome} de ${j.ano}.` : `Fora da ${nome} de ${j.ano}, ${j.copa.k === '3' ? 'na semifinal' : 'nas quartas'}.`, relevancia: 'cotidiano', tema: 'trabalho' }); return; }
+  if (j.copa.k === 'm:final') return;
+  const k = Number(j.copa.k);
+  if (k < 4) { x.jogos.push(jogoDeCopa50(j.copa.id, j.ano, k + 1, j.copa.caminho ?? [], j.copa.id.startsWith('cont:') && !/:(basquete|volei)$/.test(j.copa.id))); x.jogos.sort((a, b) => a.mes - b.mes); return; }
+  // Campeão continental (futebol): o Mundial de Clubes no fim do ano — as rodadas antes da final correm sozinhas.
+  const e = v.caminhos.esporte;
+  if (!e || e.modalidade !== 'futebol' || !j.copa.id.startsWith('cont:') || /:(basquete|volei)$/.test(j.copa.id)) return;
+  const pais = paisDaCidade(e.municipioId);
+  const idM = idMundialDeClubes(j.ano);
+  const nat = comFixos50({}, () => mundialDeClubes(v, pais, j.ano, e.clube, 0));
+  if (!nat) return;
+  const fm = fixos50(v, idM, j.ano, e.clube);
+  const chegou = nat.fase === 'vice' || nat.fase === 'campeão';
+  for (const fase of ['quartas', 'semifinal']) fm[`m:${fase}`] ??= chegou || ORDEM50.indexOf(nat.fase) > ORDEM50.indexOf(fase) ? 'v' : 'd';
+  if (!chegou) { x.notas50 = [...(x.notas50 ?? []).filter(n => n.ano >= j.ano - 1), { ano: j.ano, texto: `${nomeDaCompeticao(idM)}: o time caiu ${nat.fase === 'quartas' ? 'na estreia' : 'na semifinal'}.` }]; return; }
+  const cam = comFixos50(TUDO50, () => mundialDeClubes(v, pais, j.ano, e.clube, 0));
+  const adv = cam?.final?.adversario ?? 'o campeão do outro continente';
+  const nm = nomeDaCompeticao(idM);
+  x.jogos.push({ id: `j42_${j.ano}_mundial`, ano: j.ano, mes: 12, tipo: 'copa_final', peso: 3, titulo: `${nm}: a final, contra ${doAdv50(adv)}`, adversario: adv, copa: { id: idM, k: 'm:final' }, emJogo: `A final do ${nm}: vencer é ser campeão do mundo.` });
+}
+
+/** Os jogos de liga jogados, em degraus de força: o que soma na tabela do ano (o jogo que decide pesa mais). */
+export function pesoDaLiga50(x: Esp42, ano: number): number {
+  let s = 0;
+  for (const j of x.jogos) if (j.ano === ano && j.liga && j.feito) s += j.feito.resultado === 'v' ? j.liga : j.feito.resultado === 'e' ? j.liga * 0.1 : -j.liga * 0.8;
+  return Math.round(s * 100) / 100;
+}
+
+/** A tendência da tabela agora (a mesma projeção do começo do ano, com o que os jogos de liga já somaram). */
+export function tendencia50(v: Vida): { antes: number; agora: number } | undefined {
+  const a = atletaAtivo42(v);
+  const e = a?.e;
+  if (!a || !e || a.familia !== 'coletivo' || e.modalidade !== 'futebol') return undefined;
+  const x = esp42De(v);
+  if (!x) return undefined;
+  const pais = paisDaCidade(e.municipioId);
+  const ano = anoTemporada42(v);
+  try {
+    const antes = colocacaoNaTabela(v, pais, ano, e.clube, e.nivel, 0, 0);
+    return { antes, agora: colocacaoNaTabela(v, pais, ano, e.clube, e.nivel, pesoDaLiga50(x, ano), 0) };
+  } catch { return undefined; }
 }
 
 /* ------------------------------------------------------------------ as escolhas */
@@ -285,6 +463,8 @@ export function jogar42(v: Vida, id: string, escolha: string, simulado = false, 
   feito.desvio = desvio;
   j.feito = feito;
   consequencias(v, x, a, j, op, feito, r);
+  registrarCopa50(v, x, j, feito);
+  depoisDoJogo50(x, j, feito);
   return feito;
 }
 
@@ -317,7 +497,7 @@ function resolver(v: Vida, x: Esp42, a: NonNullable<ReturnType<typeof atletaAtiv
     const resultado: Feito42['resultado'] = col === 1 ? 'v' : col <= 3 ? 'e' : 'd';
     const placar = tenis ? (col === 1 ? 'campeão' : col === 2 ? 'vice' : col <= 4 ? 'semifinal' : col <= 8 ? 'quartas de final' : col <= 12 ? 'segunda rodada' : 'estreia') : (col === 1 ? 'ouro' : col === 2 ? 'prata' : col === 3 ? 'bronze' : `${col}º lugar`);
     const texto = tenis ? `${j.titulo}: ${col === 1 ? 'campeão — o troféu é seu' : col === 2 ? 'vice, perdendo a final' : `parou ${placar === 'estreia' ? 'na estreia' : `na ${placar}`}`}${j.rival ? `, num jogo contra ${x.rival?.nome}` : ''}.` : `${j.titulo}: ${medalha ? `${placar}${medalha === 1 ? ', no lugar mais alto do pódio' : ''}` : `chegou em ${placar}`}${nota >= 8.6 ? ', com a melhor marca da vida' : ''}.`;
-    return { ...base, resultado, placar, texto, ...(medalha ? { medalha } : {}) };
+    return { ...base, resultado, placar, texto, col, ...(medalha ? { medalha } : {}) };
   }
   if (a.familia === 'luta') {
     const e = a.e!;
@@ -422,7 +602,17 @@ export function simularPendentes42(v: Vida, ano: number): void {
   const x = a ? esp42De(v, ano) : undefined;
   if (!x || !a) return;
   const padrao = a.familia === 'coletivo' ? 'coletivo' : a.familia === 'circuito' ? 'consistente' : a.familia === 'luta' ? 'contra' : 'seguro';
-  for (const j of x.jogos) if (!j.feito) jogar42(v, j.id, padrao, true, ano);
+  // VIDA 50: vencer uma fase de copa abre a próxima — joga-se até não sobrar nada pendente.
+  for (let volta = 0; volta < 12; volta++) {
+    const pend = x.jogos.filter(j => !j.feito);
+    if (!pend.length) break;
+    for (const j of pend) jogar42(v, j.id, padrao, true, ano);
+  }
+}
+
+/** E-sports: a final só se joga depois de vencer a semifinal (perder a semifinal acaba o split). */
+function depoisDoJogo50(x: Esp42, j: Jogo42, f: Feito42): void {
+  if (j.tipo === 'playoff' && f.resultado !== 'v') x.jogos = x.jogos.filter(y => y.feito || y.tipo !== 'final' || y.ano !== j.ano);
 }
 
 /** A soma dos cinco na nota da temporada: a média da atuação, pesada pelo tamanho de cada jogo (±1 ponto, no máximo). */
@@ -458,6 +648,58 @@ GANCHOS_ESPORTE42.nota = (v: Vida) => {
   simularPendentes42(v, ano);
   const x = v.c42?.esp;
   return x ? somaDosMarcantes42(x, ano) : 0;
+};
+
+// VIDA 50: os jogos de liga mexem na tabela de verdade (o peso de cada um, em degraus de força).
+GANCHOS_ESPORTE42.liga = (v: Vida) => {
+  const a = atletaAtivo42(v);
+  if (!a || !a.e || a.familia !== 'coletivo') return 0;
+  const ano = anoQueFecha42(v);
+  simularPendentes42(v, ano);
+  const x = v.c42?.esp;
+  return x ? pesoDaLiga50(x, ano) : 0;
+};
+
+// VIDA 50: os torneios, as provas e as lutas jogados como momento entram na temporada como foram.
+// VIDA 50: sem tabela de clubes (basquete, vôlei, futsal), o jogo que decide põe a colocação no lugar que ele disse.
+GANCHOS_ESPORTE42.faixa = (v: Vida, e: CarreiraEsportiva) => {
+  const j = v.c42?.esp?.jogos.find(y => y.ano === anoQueFecha42(v) && y.meta50 && y.feito);
+  if (!j || e.modalidade === 'futebol') return undefined;
+  const ganhou = j.feito!.resultado === 'v';
+  const n = 20;
+  return ({ titulo: ganhou ? [1, 1] : [2, 6], acesso: ganhou ? [1, 3] : [3, 9], rebaixamento: ganhou ? [8, n - 5] : [n - 4, n], continental: undefined, meio: undefined } as Record<string, [number, number] | undefined>)[j.meta50!];
+};
+
+// VIDA 50: de que clube são as copas do ano e se a vaga continental era dele.
+GANCHOS_ESPORTE42.copas = (v: Vida) => v.c42?.esp?.copas50?.[anoQueFecha42(v)];
+
+GANCHOS_ESPORTE42.eventos = (v: Vida) => {
+  const a = atletaAtivo42(v);
+  if (!a || !a.e || (a.familia !== 'circuito' && a.familia !== 'luta')) return [];
+  const ano = anoQueFecha42(v);
+  simularPendentes42(v, ano);
+  const x = v.c42?.esp;
+  if (!x) return [];
+  return x.jogos.filter(j => j.ano === ano && j.feito).map(j => a.familia === 'luta'
+    ? { nome: j.titulo, col: j.feito!.resultado === 'v' ? 1 : 2, peso: j.peso, antes: /nocaute|finaliza/.test(j.feito!.placar), titulo: j.tipo === 'cinturao' }
+    : { nome: j.titulo, col: j.feito!.col ?? (j.feito!.resultado === 'v' ? 1 : j.feito!.resultado === 'e' ? 2 : 9), peso: j.peso });
+};
+
+// VIDA 50: no e-sports, a semifinal, a final e o Mundial jogados são a colocação do ano.
+GANCHOS_ESPORTS42.ajustar = (v: Vida, _e: Esports25, t: Temporada25) => {
+  const x = v.c42?.esp;
+  const ano = t.ano;
+  if (!x || x.familia !== 'esports') return;
+  const jogo = (tipo: string) => x.jogos.find(j => j.ano === ano && j.tipo === tipo && j.feito);
+  const liga = t.competicoes.find(c => c.tipo === 'liga');
+  const semi = jogo('playoff'), fin = jogo('final'), mun = jogo('mundial'), promo = jogo('promocao');
+  if (liga) {
+    if (semi) liga.colocacao = semi.feito!.resultado === 'v' ? Math.min(liga.colocacao, 2) : Math.max(liga.colocacao, 3);
+    if (fin) liga.colocacao = fin.feito!.resultado === 'v' ? 1 : 2;
+    if (promo) liga.colocacao = promo.feito!.resultado === 'v' ? Math.min(liga.colocacao, 2) : Math.max(liga.colocacao, 3);
+  }
+  const m = t.competicoes.find(c => c.tipo === 'mundial');
+  if (m && mun) m.colocacao = mun.feito!.resultado === 'v' ? (mun.feito!.nota >= 7 ? 1 : 2) : Math.max(m.colocacao, 5);
 };
 
 GANCHOS_ESPORTS42.forca = (v: Vida) => {

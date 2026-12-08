@@ -561,13 +561,14 @@ function jogarTemporada(v: Vida, e: Esports25, r: Rng, ano: number): Temporada25
   const metrica = Math.round(Math.max(0, met.media + z * met.sd) * 10 ** met.casas) / 10 ** met.casas;
   const premios = competicoes.reduce((s, c) => s + c.premio, 0);
   const t: Temporada25 = { ano, jogo: e.jogo, nivel, equipe: e.equipe?.nome, papel: semEquipe ? 'sem_equipe' : titular ? 'titular' : 'reserva', funcao: e.funcao, competicoes, disputas, vencidas, metrica, nivelDeJogo: nj, premios };
+  if (titular) GANCHOS_ESPORTS42.ajustar?.(v, e, t);
   if (titular && z >= 1.6 && nivel >= 2) t.destaque = nivel >= 4 ? `seleção do ano da ${n.nome(ano, bra)}` : `melhor jogador${v.eu.genero === 'feminino' ? 'a' : ''} da ${n.liga(ano, bra)}`;
   return t;
 }
 
 /** O ano da carreira: o treino, a temporada, o dinheiro, o que muda depois dela. */
 /** VIDA 42: as partidas decisivas do split (pacote `motor-extras42`) mexem na força da temporada; sem registro, zero. */
-export const GANCHOS_ESPORTS42: { forca?: (v: Vida, e: Esports25) => number } = {};
+export const GANCHOS_ESPORTS42: { forca?: (v: Vida, e: Esports25) => number; ajustar?: (v: Vida, e: Esports25, t: Temporada25) => void } = {};
 
 export function processarEsports25(v: Vida): void {
   const e = v.esports25;

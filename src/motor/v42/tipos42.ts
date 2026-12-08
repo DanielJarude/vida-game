@@ -25,6 +25,10 @@ export interface Feito42 {
   placar: string;
   texto: string;
   lesao?: boolean;
+  /** VIDA 50: a colocação (circuito) — a temporada a usa como foi. */
+  col?: number;
+  /** VIDA 50: no mata-mata empatado, os pênaltis (ou o ponto de ouro) decidiram. */
+  penaltis?: 'v' | 'd';
   expulso?: boolean;
   medalha?: 1 | 2 | 3;
   simulado?: boolean;
@@ -44,6 +48,14 @@ export interface Jogo42 {
   rival?: boolean;
   /** Coletivo: em casa (a sua torcida) ou fora. */
   casa?: boolean;
+  /** VIDA 50: o jogo é uma fase de copa de verdade (a campanha respeita o resultado): a competição e a chave da fase. */
+  copa?: { id: string; k: string; caminho?: string[] };
+  /** VIDA 50: o jogo vale pontos na liga — o peso dele na tabela (em degraus de força; o jogo que decide pesa mais). */
+  liga?: number;
+  /** VIDA 50: o que está em jogo, dito antes ("vencer: semifinal; perder: eliminado"). */
+  emJogo?: string;
+  /** VIDA 50: o jogo que decide o ano na liga — pelo quê (título, acesso, contra a queda...). */
+  meta50?: 'titulo' | 'continental' | 'acesso' | 'rebaixamento' | 'meio';
   feito?: Feito42;
 }
 
@@ -118,6 +130,10 @@ export interface Esp42 {
   /** As ações de grupo já feitas no ano (uma de cada por ano). */
   feitas: Record<string, number>;
   livro: Livro42[];
+  /** VIDA 50: o que o ano decidiu sem você (a copa em que o time caiu antes do jogo decisivo). */
+  notas50?: { ano: number; texto: string }[];
+  /** VIDA 50: de que clube são as copas de cada ano (as fases jogadas) e se a vaga continental era dele. */
+  copas50?: Record<number, { clube: string; continental?: boolean }>;
   /** Quando a carreira acabou e a despedida foi escrita (as torcidas lembram). */
   despedida?: number;
 }

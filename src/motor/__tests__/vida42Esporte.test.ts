@@ -38,12 +38,15 @@ describe('VIDA 42 · o atleta', () => {
     let v = atleta('futebol', 4);
     const x = esp42De(v)!;
     expect(x.familia).toBe('coletivo');
-    expect(x.jogos).toHaveLength(5);
-    expect(x.jogos.some(j => j.tipo === 'classico')).toBe(true);
+    // VIDA 50: os cinco da liga, mais o mata-mata da copa quando o time chega lá.
+    expect(x.jogos.filter(j => !j.copa)).toHaveLength(5);
+    expect(x.jogos.some(j => j.tipo === 'classico' || j.tipo === 'lider')).toBe(true);
     expect(x.grupo.length).toBeGreaterThanOrEqual(5);
     // Fora de ordem, não.
     expect(podeTentar(disponibilidade(v, P({ o: 'esporte42', acao: 'jogar', id: x.jogos[2].id, escolha: 'coletivo' })))).toBe(false);
-    for (const j of x.jogos) {
+    for (let n = 0; n < 12; n++) {
+      const j = esp42De(v)!.jogos.filter(y => !y.feito).sort((a, b) => a.mes - b.mes)[0];
+      if (!j) break;
       const a = P({ o: 'esporte42', acao: 'jogar', id: j.id, escolha: 'arriscar' });
       expect(podeTentar(disponibilidade(v, a))).toBe(true);
       v = executar(v, a).vida;
@@ -52,7 +55,7 @@ describe('VIDA 42 · o atleta', () => {
     const ano = esp42De(v)!.ano;
     v = viver(v, 1);
     const l = v.c42!.esp!.livro.find(y => y.ano === ano && y.linhas.length);
-    expect(l?.linhas).toHaveLength(5);
+    expect(l!.linhas.length).toBeGreaterThanOrEqual(5);
     expect(typeof l?.soma).toBe('number');
   });
 

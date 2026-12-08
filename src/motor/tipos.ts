@@ -2761,7 +2761,7 @@ export interface Temporada {
   pais?: string;
   competicaoId?: string;
   /** REWORK 11 · ESP-11.3: as copas do ano (copa nacional, continental de clubes): o id e a fase alcançada. */
-  copas?: { id: string; fase: FaseDeCopa; jogos: number; final?: string; /** HOTFIX 11.5.1: quem ganhou a final que o clube perdeu. */ campeao?: string }[];
+  copas?: { id: string; /** VIDA 50: o clube por quem jogou a copa (quando trocou de clube no meio do ano). */ clube?: string; fase: FaseDeCopa; jogos: number; final?: string; /** HOTFIX 11.5.1: quem ganhou a final que o clube perdeu. */ campeao?: string }[];
   /** REWORK 11 · ESP-11.6: foi capitão do clube nesta temporada. */
   capitao?: boolean;
   /** A nota da temporada, 0..10 (o que o clube e o mercado leram). */
@@ -4143,6 +4143,8 @@ export interface Vida {
    */
   trisal?: { a: string; b: string; desde: number; harmonia: number; ciumes: number; moram: boolean; financas: 'separadas' | 'conjuntas'; conversa?: number; crise?: number };
   ocorrencias: Ocorrencia[];
+  /** VIDA 50: os jogos de copa que a vida jogou como momento do ano (`competicoes.chaveCopa50` → fase → resultado). */
+  copas50?: Record<string, Record<string, 'v' | 'd'>>;
   /**
    * REWORK 10.5 · EVT-05: os acontecimentos e as cenas de carreira que apareceram nas DUAS VIDAS ANTERIORES deste
    * aparelho (ids, no máximo 200): pesam menos no sorteio desta. Ausente: a vida não lembra de outras (saves antigos,

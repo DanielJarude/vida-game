@@ -77,7 +77,19 @@ export const MODALIDADES: Dominio[] = ['futebol', 'volei', 'natacao', 'atletismo
 export interface GanchoDeModalidade { temporada?: (v: Vida, r: Rng, e: CarreiraEsportiva, t: Temporada, nota: number, ajuste: number, disp: number) => void }
 export const GANCHOS_DE_MODALIDADE: Partial<Record<Dominio, GanchoDeModalidade>> = {};
 /** VIDA 42: os jogos marcantes da temporada (pacote `motor-extras42`) somam na nota do ano; sem registro, zero. */
-export const GANCHOS_ESPORTE42: { nota?: (v: Vida, e: CarreiraEsportiva) => number } = {};
+export const GANCHOS_ESPORTE42: {
+  nota?: (v: Vida, e: CarreiraEsportiva) => number;
+  /** VIDA 50: os jogos de liga que a vida jogou (em degraus de força: vencer o jogo que decide sobe na tabela). */
+  liga?: (v: Vida, e: CarreiraEsportiva) => number;
+  /** VIDA 50: as competições do ano jogadas como momento (o torneio, a prova, a luta) — entram na temporada como são. */
+  eventos?: (v: Vida, e: CarreiraEsportiva) => Evento50[];
+  /** VIDA 50: o clube das copas do ano (o das fases jogadas) e se a vaga continental era dele. */
+  copas?: (v: Vida, e: CarreiraEsportiva) => { clube?: string; continental?: boolean } | undefined;
+  /** VIDA 50: sem tabela de clubes, a faixa de colocação que o jogo que decide garantiu. */
+  faixa?: (v: Vida, e: CarreiraEsportiva) => [number, number] | undefined;
+} = {};
+/** VIDA 50: uma competição que a vida jogou (a colocação; na luta, 1 = venceu, 2 = perdeu; `titulo`: o cinturão). */
+export interface Evento50 { nome: string; col: number; peso: 1 | 2 | 3; antes?: boolean; titulo?: boolean }
 /** A posição no futsal: a escolhida (ou dada pelo técnico) — senão, a que a quadra dá ao corpo. */
 export const funcaoFutsalDe = (v: Vida, e?: CarreiraEsportiva): FuncaoFutsal => e?.futsal?.funcao ?? funcaoFutsalPorSorteio(hashMisturado(`${v.id}:futsal_funcao`));
 
@@ -681,14 +693,14 @@ export function fecharTemporada(v: Vida, r: Rng, e: CarreiraEsportiva): Temporad
   // elite terminava em 11º na média (13% de rebaixamento), e o mesmo clube, no mundo, brigava pelo título.
   // Basquete e vôlei não têm catálogo de equipes: a equipe joga com a força média da divisão (antes, a de um clube de
   // acesso — 66% de rebaixamento na elite).
-  const ajuste = contribuicaoNaTemporada(nota, titular, partidas, max);
+  const ajuste = contribuicaoNaTemporada(nota, titular, partidas, max) + (GANCHOS_ESPORTE42.liga?.(v, e) ?? 0);
   const pais = paisDaCidade(e.municipioId);
   const ano = anoDe(v.t - 6);
   const colocacao = individual
     ? Math.round(clamp(9 - (nota - 5) * 2.2 + r.normal() * 1.2, 1, 12))
     : futebol
       ? colocacaoNaTabela(v, pais, ano, e.clube, e.nivel, ajuste, r.normal())
-      : Math.round(clamp(11 - ajuste * 4 + r.normal() * 4, 1, 20));
+      : (() => { const x = Math.round(clamp(11 - ajuste * 4 + r.normal() * 4, 1, 20)); const f = GANCHOS_ESPORTE42.faixa?.(v, e); return f ? clamp(x, f[0], f[1]) : x; })();
   const t: Temporada = { ano, clube: e.clube, nivel: e.nivel, posicao: e.modalidade === 'futebol' ? pos : undefined, partidas, titular: individual ? partidas : titular, gols, assistencias, defesa: desarmes, nota, colocacao, mesesFora: fora, pais, ...(futebol ? { competicaoId: idDaLiga(pais, e.nivel) } : {}), ...(e.emprestimo ? { emprestado: e.emprestimo.clube } : {}) };
   // REWORK 11 · ESP-11.3: as copas do ano (a nacional; a continental, para quem se classificou na temporada anterior),
   // jogadas fase a fase com a mesma força do clube na liga e a mesma contribuição de quem joga.
@@ -697,10 +709,14 @@ export function fecharTemporada(v: Vida, r: Rng, e: CarreiraEsportiva): Temporad
     const ajusteCopa = ajuste + ef.decisivo * 0.3;
     // VIDA 32: no Brasil, o estadual do clube abre o ano (Paulista, Carioca, Mineiro…), com troféu próprio.
     const uf = pais === 'BR' ? ufDoClube(e.clube) : undefined;
-    const copas = [uf ? estadualDoAno(v, uf, ano, e.clube, ajusteCopa) : undefined, copaNacional(v, pais, ano, e.clube, e.nivel, ajusteCopa), copaContinental(v, pais, ano, e.clube, ajusteCopa)].filter(c => !!c);
+    // VIDA 50: as copas são do clube por quem você jogou as fases decisivas (quem troca de clube no meio do ano não joga
+    // a mesma copa por dois); e a vaga continental é a que o começo do ano disse (não a tabela que já virou).
+    const c50 = GANCHOS_ESPORTE42.copas?.(v, e);
+    const clubeC = c50?.clube ?? e.clube;
+    const copas = [uf ? estadualDoAno(v, uf, ano, e.clube, ajusteCopa) : undefined, copaNacional(v, pais, ano, clubeC, e.nivel, ajusteCopa), copaContinental(v, pais, ano, clubeC, ajusteCopa, c50?.continental)].filter(c => !!c);
     // VIDA 31: quem ganhou a copa continental joga o Mundial de Clubes (a Copa Intercontinental, até 2004) no fim do ano.
-    if (copas.some(c => c!.id.startsWith('cont:') && c!.fase === 'campeão')) { const m = mundialDeClubes(v, pais, ano, e.clube, ajusteCopa); if (m) copas.push(m); }
-    if (copas.length) t.copas = copas.map(c => ({ id: c!.id, fase: c!.fase, jogos: Math.round(c!.jogos * (e.espaco === 'titular' ? disp : 0.3 * disp)), ...(c!.final ? { final: `contra ${c!.final.adversario.startsWith('um') ? c!.final.adversario : oClube(c!.final.adversario)}, ${c!.final.placar}` } : {}), ...(c!.fase === 'vice' && c!.final && !c!.final.adversario.startsWith('um') ? { campeao: c!.final.adversario } : {}) }));
+    if (copas.some(c => c!.id.startsWith('cont:') && c!.fase === 'campeão')) { const m = mundialDeClubes(v, pais, ano, clubeC, ajusteCopa); if (m) copas.push(m); }
+    if (copas.length) t.copas = copas.map(c => ({ id: c!.id, ...(clubeC !== e.clube && !c!.id.startsWith('est:') ? { clube: clubeC } : {}), fase: c!.fase, jogos: Math.round(c!.jogos * (e.espaco === 'titular' ? disp : 0.3 * disp)), ...(c!.final ? { final: `contra ${c!.final.adversario.startsWith('um') ? c!.final.adversario : oClube(c!.final.adversario)}, ${c!.final.placar}` } : {}), ...(c!.fase === 'vice' && c!.final && !c!.final.adversario.startsWith('um') ? { campeao: c!.final.adversario } : {}) }));
   }
   // REWORK 11.5 · ESP-02: as copas de quadra (basquete e vôlei), com o formato delas: só a elite, pela colocação do ano
   // anterior nela.
@@ -730,12 +746,13 @@ export function fecharTemporada(v: Vida, r: Rng, e: CarreiraEsportiva): Temporad
     t.assistencias = Math.round((fn === 'armador' ? 6.5 : fn === 'ala' ? 2.5 : 1.5) * q * (0.85 + r.next() * 0.3) * f('passe') * clamp(1 + dv('criacao') * 0.01, 0.8, 1.2) * ef.assistencias * 10) / 10;
     t.gols = 0;
   }
-  if (e.modalidade === 'tenis') jogarCircuito(v, r, e, t, nota, dv);
+  const eventos50 = GANCHOS_ESPORTE42.eventos?.(v, e) ?? [];
+  if (e.modalidade === 'tenis') jogarCircuito(v, r, e, t, nota, dv, eventos50);
   // As outras modalidades medem o que é delas (FIX final da generalização): a função no vôlei, a prova e a marca na
   // natação e no atletismo, o cartel na luta.
   if (e.modalidade === 'volei') jogarTemporadaVolei(v, r, e, t, nota);
-  if (e.modalidade === 'natacao' || e.modalidade === 'atletismo') jogarProvas(v, r, e, t, nota, h);
-  if (e.modalidade === 'lutas') jogarLutas(v, r, t, nota);
+  if (e.modalidade === 'natacao' || e.modalidade === 'atletismo') jogarProvas(v, r, e, t, nota, h, eventos50);
+  if (e.modalidade === 'lutas') jogarLutas(v, r, t, nota, eventos50);
   GANCHOS_DE_MODALIDADE[e.modalidade]?.temporada?.(v, r, e, t, nota, ajuste, disp);
   if (futebol) t.minutos = Math.round(titular * (78 + r.next() * 10) + (partidas - titular) * (18 + r.next() * 10));
   // VIDA 40: os cartões do ano e os jogos de suspensão (sorteio próprio — não mexe no acaso da temporada).
@@ -890,13 +907,24 @@ export function aptidaoNaSuperficie29(dv: (id: AtributoId) => number, s: Superfi
 /** A superfície do k-ésimo torneio do ano (estável e derivada: não gasta o gerador da temporada). */
 export const superficieDoTorneio29 = (v: Vida, ano: number, k: number): Superficie29 => { const x = rngDe(v.id, 'superficie29', ano, k).next(); return x < 0.55 ? 'dura' : x < 0.85 ? 'saibro' : 'grama'; };
 
-function jogarCircuito(_v: Vida, r: Rng, e: CarreiraEsportiva, t: Temporada, nota: number, dv: (id: AtributoId) => number = () => 0): void {
+function jogarCircuito(_v: Vida, r: Rng, e: CarreiraEsportiva, t: Temporada, nota: number, dv: (id: AtributoId) => number = () => 0, eventos: Evento50[] = []): void {
   const aproveitamento = clamp(0.32 + (nota - 5.5) * 0.12, 0.08, 0.86);
   const rodadas = e.nivel === 1 ? 4 : 5;
   let vit = 0, der = 0, tit = 0, fin = 0, melhor = 0, pontos = 0;
   const marcantes: { nome: string; fase: string; v: number; superficie?: string }[] = [];
   const porSup: NonNullable<Temporada['superficies29']> = {};
-  for (let k = 0; k < t.partidas; k++) {
+  // VIDA 50: os torneios jogados como momento do ano são do ano como foram (a rodada a que chegou; o título é título).
+  const jogados = t.partidas ? eventos.slice(0, t.partidas) : [];
+  for (const x of jogados) {
+    const rd = x.col === 1 ? rodadas : x.col === 2 ? rodadas - 1 : x.col <= 4 ? rodadas - 2 : x.col <= 8 ? Math.max(0, rodadas - 3) : x.col <= 12 ? 1 : 0;
+    vit += rd; der += rd === rodadas ? 0 : 1;
+    if (rd === rodadas) tit++;
+    if (rd >= rodadas - 1) fin++;
+    melhor = Math.max(melhor, rd);
+    pontos += pontosDaRodada(rd, rodadas, e.nivel >= 4 ? PONTOS_PRINCIPAL[x.peso === 3 ? 3 : x.peso === 2 ? 1 : 0] : PONTOS_CAMPEAO[e.nivel]);
+    marcantes.push({ nome: x.nome, fase: faseDoTenis(rd, rodadas), v: rd + (x.peso === 3 ? 0.5 : 0) });
+  }
+  for (let k = jogados.length; k < t.partidas; k++) {
     const porte = e.nivel >= 4 ? porteNoPrincipal(r) : 0;
     const sup = superficieDoTorneio29(_v, t.ano, k);
     const apt = clamp(aptidaoNaSuperficie29(dv, sup) * 0.006, -0.06, 0.06);

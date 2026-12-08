@@ -101,3 +101,10 @@
 
 .marcas42 ul { list-style: none; padding: 0; margin: 4px 0; display: grid; gap: 3px; font-size: var(--type-caption); }
 .marcas42 li span { color: var(--tinta-2); margin-right: 8px; font-variant-numeric: tabular-nums; }
+
+/* VIDA 50: o que está em jogo, a tendência da tabela, o que o ano decidiu sem você */
+.jogos42__emjogo { margin: .25rem 0 .4rem; font-size: .86rem; color: var(--tinta-2); }
+.tendencia50 { margin: .4rem 0 .6rem; padding: .45rem .7rem; border-left: 3px solid var(--fio); background: var(--papel-2, transparent); font-size: .9rem; }
+.tendencia50--bom { border-left-color: var(--bom); }
+.tendencia50--ruim { border-left-color: var(--ruim); }
+.nota42--sem-voce { font-style: italic; }

@@ -40,8 +40,8 @@ function Temporada({ vida, agir, x }: { vida: Vida; agir: Agir; x: Tec43 }) {
   const pontos = x.jogos.map(j => ({ id: j.id, mes: j.mes, titulo: j.titulo, peso: j.peso, feito: !!j.feito, bom: j.feito?.resultado === 'v', ruim: j.feito?.resultado === 'd', simulado: j.feito?.simulado, proximo: j === prox, rotulo: j.feito ? j.feito.placar.join('–') : j.meio ? `${j.meio.placar.join('–')}` : j.peso === 3 ? '★' : '' }));
   return (
     <div>
-      <LinhaDoAno42 pontos={pontos} rotulo={`Os cinco jogos marcantes de ${x.ano}`} />
-      <p className="nota42">O resto da temporada o motor joga. Nestes cinco, você escolhe o plano antes de a bola rolar e decide no intervalo, com o placar na frente. O que o time fizer <i>acima ou abaixo do esperado</i> pela força dos dois lados pesa no ano inteiro. {n === 0 ? 'Na regra da época, não há substituição.' : `A regra da época: ${n} trocas por jogo.`}</p>
+      <LinhaDoAno42 pontos={pontos} rotulo={`Os cinco jogos que decidem ${x.ano}`} />
+      <p className="nota42">O resto da temporada o motor joga, mas estes cinco <b>decidem</b>: cada resultado entra direto na tabela (o jogo decisivo pesa como uma reta final inteira) e o mata-mata é a oitava de final da copa de verdade — perdeu, o time cai. Você escolhe o plano antes de a bola rolar e decide no intervalo, com o placar na frente. {n === 0 ? 'Na regra da época, não há substituição.' : `A regra da época: ${n} trocas por jogo.`}</p>
       <ol className="jogos42">
         {x.jogos.map(j => {
           const ctx = contexto43(j.dif);

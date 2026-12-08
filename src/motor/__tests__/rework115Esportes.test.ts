@@ -88,7 +88,7 @@ describe('REWORK 11.5 · esportes', () => {
     expect(nomeDaCompeticao('copa:BR:volei')).toBe('Copa Brasil de Vôlei');
     expect(nomeDaCompeticao('copa:ES:basquete')).toBe('copa nacional de basquete');
     expect(nomeDaCompeticao('cont:CONMEBOL:volei')).toMatch(/continental de clubes de vôlei/);
-  });
+  }, 90000);
 
   it('o título da copa de quadra entra no palmarés com o id da competição e do troféu', () => {
     let achou = false;

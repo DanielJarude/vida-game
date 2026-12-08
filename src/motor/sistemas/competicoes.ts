@@ -118,6 +118,19 @@ export interface Campanha { id: CompeticaoId; fase: FaseDeCopa; jogos: number; v
 
 const FASES: FaseDeCopa[] = ['primeira fase', 'oitavas', 'quartas', 'semifinal', 'vice', 'campeão'];
 
+/**
+ * VIDA 50 · os jogos de copa que a vida JOGOU (um momento do ano): o resultado de cada fase fica guardado e a campanha
+ * o respeita ('g' o grupo; '0'..'4' o mata-mata; 'm:<fase>' e 'm:final' o Mundial). Com fixos, o sorteio é consumido
+ * sempre do mesmo jeito — os adversários do caminho não mudam com o resultado.
+ */
+export type Fixos50 = Record<string, 'v' | 'd'>;
+export const chaveCopa50 = (id: CompeticaoId, ano: number, clube: string) => `${id}|${ano}|${clube}`;
+const FORCADO50: { fixo?: Fixos50 } = {};
+const fixosDe50 = (v: Vida, id: CompeticaoId, ano: number, clube: string): Fixos50 | undefined => FORCADO50.fixo ?? v.copas50?.[chaveCopa50(id, ano, clube)];
+/** Roda `fn` com estes fixos no lugar dos guardados (para saber o caminho de uma copa antes de jogá-la). */
+export function comFixos50<T>(fixo: Fixos50, fn: () => T): T { const a = FORCADO50.fixo; FORCADO50.fixo = fixo; try { return fn(); } finally { FORCADO50.fixo = a; } }
+const decidir50 = (x: 'v' | 'e' | 'd', f?: 'v' | 'd'): 'v' | 'e' | 'd' => (!f ? x : f === 'v' ? (x === 'd' ? 'v' : x) : x === 'v' ? 'd' : x);
+
 /** Um adversário da fase `k` (0 = primeira fase): no começo, quem estiver no caminho; perto da final, os mais fortes. */
 export function sortearAdversarioDeCopa(r: Rng, lista: { nome: string; forca: number }[], k: number, ja: Set<string>, anonimo: () => { nome: string; forca: number }): { nome: string; forca: number } {
   return adversario(r, lista, k, ja, anonimo);
@@ -144,22 +157,26 @@ export function placarDe(r: Rng, res: 'v' | 'e' | 'd'): [number, number] {
  * Uma campanha de mata-mata (jogo único por fase; a fase de grupos, nas continentais, são três jogos e passa quem
  * soma quatro pontos — ou três, com sorte no saldo). `forca`: a do clube da vida naquele ano.
  */
-function jogarCampanha(r: Rng, id: CompeticaoId, forca: number, lista: { nome: string; forca: number }[], comGrupos: boolean, anonimo: () => { nome: string; forca: number }): Campanha {
+function jogarCampanha(r: Rng, id: CompeticaoId, forca: number, lista: { nome: string; forca: number }[], comGrupos: boolean, anonimo: () => { nome: string; forca: number }, fixo?: Fixos50): Campanha {
   const c: Campanha = { id, fase: 'primeira fase', jogos: 0, v: 0, e: 0, d: 0, adversarios: [] };
   const ja = new Set<string>();
   const conta = (x: 'v' | 'e' | 'd') => { c.jogos++; c[x]++; };
   if (comGrupos) {
     let pts = 0;
     for (let k = 0; k < 3; k++) { const a = adversario(r, lista, 0, ja, anonimo); ja.add(a.nome); const x = partidaDeCopa(r, forca - a.forca); conta(x); pts += x === 'v' ? 3 : x === 'e' ? 1 : 0; }
-    if (!(pts >= 4 || (pts === 3 && r.chance(0.4)))) return c;
+    const sorte = fixo ? r.chance(0.4) : undefined;
+    if (!(fixo?.g ? fixo.g === 'v' : pts >= 4 || (pts === 3 && (sorte ?? r.chance(0.4))))) return c;
   }
   for (let k = comGrupos ? 1 : 0; k <= 4; k++) {
     const a = adversario(r, lista, k, ja, anonimo);
     ja.add(a.nome);
     c.adversarios.push(a.nome);
-    const x = partidaDeCopa(r, forca - a.forca);
+    const f = fixo?.[String(k)];
+    const x0 = partidaDeCopa(r, forca - a.forca);
+    const pen = fixo ? passaNosPenaltis(r, forca - a.forca) : undefined;
+    const x = decidir50(x0, f);
     conta(x);
-    const passou = x === 'v' || (x === 'e' && passaNosPenaltis(r, forca - a.forca));
+    const passou = f ? f === 'v' : x === 'v' || (x === 'e' && (pen ?? passaNosPenaltis(r, forca - a.forca)));
     if (k === 4) {
       const [p, q] = placarDe(r, x);
       c.final = { adversario: a.nome, placar: `${p} a ${q}${x === 'e' ? `, ${passou ? 'vitória' : 'derrota'} nos pênaltis` : ''}` };
@@ -186,7 +203,7 @@ export function copaNacional(v: Vida, pais: string, ano: number, clube: string, 
   if (nivel < 2 || !clubesDoPais(pais).length) return undefined;
   const r = rngDe(v.id, 'copa', pais, ano, clube);
   const forca = forcaNaLiga(clube, pais, nivel) + ajuste + r.normal() * 0.35;
-  return jogarCampanha(r, idDaCopa(pais), forca, clubesNaCopa(v, pais, clube), false, () => ({ nome: 'um time das divisões de baixo', forca: 1 + r.next() }));
+  return jogarCampanha(r, idDaCopa(pais), forca, clubesNaCopa(v, pais, clube), false, () => ({ nome: 'um time das divisões de baixo', forca: 1 + r.next() }), fixosDe50(v, idDaCopa(pais), ano, clube));
 }
 
 /** O clube foi à copa continental deste ano? (Terminou nas vagas da elite na temporada anterior.) */
@@ -215,7 +232,7 @@ export function copaContinental(v: Vida, pais: string, ano: number, clube: strin
   const r = rngDe(v.id, 'continental', pais, ano, clube);
   const forca = forcaNaLiga(clube, pais, 4) + forcaDaLigaDoPais(pais) + ajuste + r.normal() * 0.35;
   const lista = clubesDoContinente(conf, pais).filter(x => x.nome !== clube);
-  return jogarCampanha(r, idContinental(conf), forca, lista, true, () => ({ nome: 'um campeão de uma liga menor do continente', forca: 3 + forcaDaLigaDoPais('') + r.next() }));
+  return jogarCampanha(r, idContinental(conf), forca, lista, true, () => ({ nome: 'um campeão de uma liga menor do continente', forca: 3 + forcaDaLigaDoPais('') + r.next() }), fixosDe50(v, idContinental(conf), ano, clube));
 }
 
 /* ------------------------------------------------------------ VIDA 32: o estadual */
@@ -289,17 +306,22 @@ export function mundialDeClubes(v: Vida, pais: string, ano: number, clube: strin
     rodadas.push({ fase: 'semifinal', rival: grande ? campeaoDe(r, menores[r.int(0, menores.length - 1)], clube) : campeaoDe(r, r.chance(0.5) ? 'UEFA' : 'CONMEBOL', clube) });
   }
   const c: Campanha = { id, fase: rodadas[0]?.fase ?? 'semifinal', jogos: 0, v: 0, e: 0, d: 0, adversarios: [] };
+  const fixo = fixosDe50(v, id, ano, clube);
   for (const x of rodadas) {
-    const res = partidaDeCopa(r, forca - x.rival.forca);
+    const f = fixo?.[`m:${x.fase}`];
+    const res = decidir50(partidaDeCopa(r, forca - x.rival.forca), f);
+    const pen = fixo ? passaNosPenaltis(r, forca - x.rival.forca) : undefined;
     c.jogos++; c[res]++; c.adversarios.push(x.rival.nome);
-    const passou = res === 'v' || (res === 'e' && passaNosPenaltis(r, forca - x.rival.forca));
+    const passou = f ? f === 'v' : res === 'v' || (res === 'e' && (pen ?? passaNosPenaltis(r, forca - x.rival.forca)));
     if (!passou) { c.fase = x.fase; return c; }
   }
   // A final: contra o campeão da outra grande (o europeu, para o sul-americano — e vice-versa); às vezes, a zebra de outra confederação.
   const fin = grande && id === 'mundial:clubes' && r.chance(0.2) ? campeaoDe(r, menores[r.int(0, menores.length - 1)], clube) : campeaoDe(r, grande ? outra : 'UEFA', clube);
-  const res = partidaDeCopa(r, forca - fin.forca);
+  const ff = fixo?.['m:final'];
+  const res = decidir50(partidaDeCopa(r, forca - fin.forca), ff);
+  const penF = fixo ? passaNosPenaltis(r, forca - fin.forca) : undefined;
   c.jogos++; c[res]++; c.adversarios.push(fin.nome);
-  const venceu = res === 'v' || (res === 'e' && passaNosPenaltis(r, forca - fin.forca));
+  const venceu = ff ? ff === 'v' : res === 'v' || (res === 'e' && (penF ?? passaNosPenaltis(r, forca - fin.forca)));
   const [a, b] = placarDe(r, res);
   c.final = { adversario: fin.nome, placar: `${a} a ${b}${res === 'e' ? `, ${venceu ? 'vitória' : 'derrota'} nos pênaltis` : ''}` };
   c.fase = venceu ? 'campeão' : 'vice';
@@ -321,20 +343,24 @@ const COPAS_DE_QUADRA: Record<Quadra, Record<string, string>> = { basquete: { BR
 export const idDaCopaDeQuadra = (m: Quadra, pais: string): CompeticaoId => `copa:${pais}:${m}`;
 export const idContinentalDeQuadra = (m: Quadra, c: Confederacao): CompeticaoId => `cont:${c}:${m}`;
 
-function mataMata(r: Rng, id: CompeticaoId, forca: number, de: number, rival: (k: number) => { nome: string; forca: number }, grupos = false): Campanha {
+function mataMata(r: Rng, id: CompeticaoId, forca: number, de: number, rival: (k: number) => { nome: string; forca: number }, grupos = false, fixo?: Fixos50): Campanha {
   const c: Campanha = { id, fase: FASES[de], jogos: 0, v: 0, e: 0, d: 0, adversarios: [] };
   const conta = (x: 'v' | 'e' | 'd') => { c.jogos++; c[x]++; };
   if (grupos) {
     let pts = 0;
     for (let k = 0; k < 3; k++) { const x = partidaDeCopa(r, forca - rival(0).forca); conta(x); pts += x === 'v' ? 3 : x === 'e' ? 1 : 0; }
-    if (!(pts >= 4 || (pts === 3 && r.chance(0.4)))) { c.fase = 'primeira fase'; return c; }
+    const sorte = fixo ? r.chance(0.4) : undefined;
+    if (!(fixo?.g ? fixo.g === 'v' : pts >= 4 || (pts === 3 && (sorte ?? r.chance(0.4))))) { c.fase = 'primeira fase'; return c; }
   }
   for (let k = de; k <= 4; k++) {
     const a = rival(k);
     c.adversarios.push(a.nome);
     // Na quadra não há empate: decide quem faz mais (o empate da curva vira um jogo apertado, pela força).
+    const f = fixo?.[String(k)];
     let x = partidaDeCopa(r, forca - a.forca);
-    if (x === 'e') x = passaNosPenaltis(r, forca - a.forca) ? 'v' : 'd';
+    const pen = fixo ? passaNosPenaltis(r, forca - a.forca) : undefined;
+    if (x === 'e') x = (pen ?? passaNosPenaltis(r, forca - a.forca)) ? 'v' : 'd';
+    if (f) x = f;
     conta(x);
     if (k === 4) { c.fase = x === 'v' ? 'campeão' : 'vice'; c.final = { adversario: a.nome, placar: x === 'v' ? 'vitória' : 'derrota' }; return c; }
     if (x !== 'v') { c.fase = FASES[k]; return c; }
@@ -355,13 +381,13 @@ export function copasDeQuadra(v: Vida, m: Quadra, pais: string, ano: number, clu
     const r = rngDe(v.id, 'copa_quadra', m, pais, ano, clube);
     const forca = base + r.normal() * 0.3;
     // Os rivais ficam mais fortes a cada fase (as quartas contra um dos oito; a final, quase sempre contra um dos de cima).
-    out.push(mataMata(r, idDaCopaDeQuadra(m, pais), forca, 2, k => ({ nome: k >= 4 ? 'uma das equipes de cima da liga' : 'uma equipe da elite', forca: 3.9 + (k - 2) * 0.15 + r.normal() * 0.25 })));
+    out.push(mataMata(r, idDaCopaDeQuadra(m, pais), forca, 2, k => ({ nome: k >= 4 ? 'uma das equipes de cima da liga' : 'uma equipe da elite', forca: 3.9 + (k - 2) * 0.15 + r.normal() * 0.25 }), false, fixosDe50(v, idDaCopaDeQuadra(m, pais), ano, clube)));
   }
   if (colocacaoAnterior <= (m === 'basquete' ? 2 : 1)) {
     const r = rngDe(v.id, 'cont_quadra', m, pais, ano, clube);
     const conf = confederacaoDe(pais);
     const forca = base + forcaDaLigaDoPais(pais) * 0.6 + r.normal() * 0.3;
-    out.push(mataMata(r, idContinentalDeQuadra(m, conf), forca, 3, k => ({ nome: k >= 4 ? 'o campeão de outro país do continente' : 'uma equipe de outro país', forca: 4 + (k - 2) * 0.12 + r.normal() * 0.35 }), true));
+    out.push(mataMata(r, idContinentalDeQuadra(m, conf), forca, 3, k => ({ nome: k >= 4 ? 'o campeão de outro país do continente' : 'uma equipe de outro país', forca: 4 + (k - 2) * 0.12 + r.normal() * 0.35 }), true, fixosDe50(v, idContinentalDeQuadra(m, conf), ano, clube)));
   }
   return out;
 }
