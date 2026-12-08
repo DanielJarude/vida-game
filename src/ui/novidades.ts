@@ -43,12 +43,13 @@ export const NOTAS: NotaDeVersao[] = [
       'Mais de cem acontecimentos novos ligados ao lugar, à época, à casa e ao jeito de cada um, da primeira infância à vida adulta.',
       'As cenas que mais se repetiam ganharam versões: a excursão da escola, o primeiro celular, aprender a ler, os primeiros passos, o professor que marcou.',
       'O jogo lembra o que apareceu nas últimas vidas jogadas neste aparelho e prefere o que você ainda não viu.',
-      'O menu "Onde fica cada coisa" ganhou entradas para o que veio nas últimas versões: os jogos que decidem, o técnico, ser dono de clube ou de organização, ser sócio do clube, a torcida, a arte, o ofício, a empresa, a farda, a inteligência, a campanha, o casamento, a criação dos filhos, a faculdade, a velhice, os vícios, as tatuagens, o clube de tiro e ajudar a cidade.',
-      'Os Caminhos de carreira ganharam o grupo "Clubes, comando e outros rumos": técnico, dono de clube, dono de organização de e-sports, sócio até a presidência, a torcida organizada, o serviço de inteligência e o submundo.'
+      'O menu "Onde fica cada coisa" ganhou entradas para o que veio nas últimas versões: os jogos que decidem, o técnico, ser dono de clube ou de organização, ser sócio do clube, a torcida, a arte, o ofício, a empresa, a farda, a inteligência, a campanha, o casamento, a criação dos filhos, a faculdade, a velhice, os vícios, as tatuagens, o clube de tiro, ajudar a cidade — e também a carteira de motorista, um bicho de estimação, a adoção, a fé, as coleções, investir, o plano de saúde, um processo na Justiça, pedir aumento, trancar a faculdade, um bico, passear, cartas e presentes, o trajeto de todo dia, mobiliar a casa, os cavalos, os gostos e os objetivos.',
+      'Os Caminhos de carreira ganharam o grupo "Clubes, comando e outros rumos": técnico, dono de clube, dono de organização de e-sports, sócio até a presidência, a torcida organizada, o empresário, o dono de terra, o criador de conteúdo, a vida religiosa, o serviço de inteligência e o submundo.'
     ],
     correcoes: [
       'Os cinco jogos do atleta não mudavam nada, porque a temporada já estava simulada. Agora mudam.',
       'O primeiro celular podia aparecer numa época em que não existia celular.',
+      'Numa relação fria, o carinho às vezes voltava "em dobro". Agora fica morno, como a relação.',
       'Duas versões do mesmo momento, como dois "primeiro celular" ou duas excursões no mesmo ano, não aparecem mais juntas na mesma vida.'
     ]
   },

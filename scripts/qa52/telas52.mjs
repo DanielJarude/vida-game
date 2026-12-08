@@ -45,7 +45,7 @@ for (const cena of CENAS) for (const tema of ['claro', 'escuro']) for (const w o
   const viu = await p.evaluate(re => new RegExp(re, 'i').test(document.body.innerText), cena.alvo);
   const vaza = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   const arq = `${OUT}/${cena.nome}-${tema}-${w}.png`;
-  await p.screenshot({ path: arq, fullPage: w === 390 ? false : false });
+  await p.screenshot({ path: arq, fullPage: !!process.env.FULL });
   rel.push({ cena: cena.nome, tema, w, viu, vaza, faltou, erros });
   console.log(cena.nome, tema, w, viu ? 'viu' : 'NÃO VIU', vaza > 0 ? `vaza ${vaza}px` : '', faltou.length ? `faltou ${faltou}` : '', erros.length ? erros : '');
   await ctx.close();

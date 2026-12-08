@@ -68,7 +68,7 @@ export function Torcida40({ vida, agir }: Props) {
     <section className="torcida40" aria-labelledby="titulo-torcida40">
       <h2 id="titulo-torcida40" className="secao-fio">{t.nome}</h2>
       <p className="nota">
-        Organizada {t.generica ? 'sem nome próprio ainda' : doClube(t.clube)}{fundacao ? `, fundada em ${fundacao}` : ''}. Você é <strong>{CARGOS40[t.cargo]}</strong> · lá dentro: {palavraDaReputacao(t.reputacao)} · {t.jogos} jogos, {t.caravanas} caravanas{t.brigas ? `, ${t.brigas} ${t.brigas === 1 ? 'confusão' : 'confusões'}` : ''}.
+        Organizada {t.generica ? 'sem nome próprio ainda' : doClube(t.clube)}{fundacao ? `, fundada em ${fundacao}` : ''}. Você é <strong>{CARGOS40[t.cargo]}</strong> · lá dentro: {palavraDaReputacao(t.reputacao)} · {t.jogos} {t.jogos === 1 ? 'jogo' : 'jogos'}, {t.caravanas} {t.caravanas === 1 ? 'caravana' : 'caravanas'}{t.brigas ? `, ${t.brigas} ${t.brigas === 1 ? 'confusão' : 'confusões'}` : ''}.
       </p>
       {notaDoGrupo && <p className="nota">{notaDoGrupo}</p>}
       {t.amigos.length > 0 && <p className="nota">Amigos da torcida: {t.amigos.map(id => vida.pessoas[id]?.nome).filter(Boolean).join(', ')}.</p>}
