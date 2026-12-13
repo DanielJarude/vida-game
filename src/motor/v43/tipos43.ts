@@ -36,7 +36,7 @@ export interface JogoTec43 {
   id: string;
   ano: number;
   mes: number;
-  tipo: 'estreia' | 'classico' | 'copa' | 'pressao' | 'decisivo';
+  tipo: 'estreia' | 'classico' | 'copa' | 'pressao' | 'decisivo' | 'viagem' | 'desfalque' | 'tabu';
   titulo: string;
   adversario: string;
   peso: 1 | 2 | 3;

@@ -25,6 +25,7 @@ import { economiaLocal, municipio } from '../../dados/lugares';
 import type { Art42, Data42, Pessoa42 } from '../tipos42';
 import { ano42, anoTemporada42, marca42, mudar, nome42, pessoa42, vivos42 } from '../comum42';
 import { DOMINIO_DA_LINGUAGEM42, alcanceDoContrato, suporteDaEpoca42, type Linguagem42 } from './projeto42';
+import { vagas53 } from '../../v53/vagas53';
 
 /* ------------------------------------------------------------------ quem é artista agora */
 
@@ -86,14 +87,27 @@ export function datasDoAno42(v: Vida, ling: Linguagem42, ano: number): Data42[] 
   const cidade = municipio(v.moradia.municipioId).nome;
   const pub = publicoDe42(v);
   const D = (k: number, mes: number, tipo: string, titulo: string, lugar: string, peso: 1 | 2 | 3): Data42 => ({ id: `d42_${ano}_${k}`, ano, mes, tipo, titulo, lugar, peso });
+  // VIDA 53 (0.3): a primeira e a última data do ano ficam; as três do meio saem de um banco, com memória (o festival
+  // deste ano, a estrada, a televisão, o bar da volta às origens — não as mesmas três todo ano).
+  type Vaga = [tipo: string, titulo: string, lugar: string, peso: 1 | 2 | 3];
+  const meio = (pool: string, banco: Vaga[], meses: [number, number, number]): Data42[] =>
+    vagas53(v, `arte53_${pool}`, banco, b => b[0], ano, 3, 3).sort((a, b) => banco.indexOf(a) - banco.indexOf(b)).map((b, i) => D(i + 1, meses[i], b[0], b[1], b[2], b[3]));
   if (ling === 'musica') {
     const festival = br && ano >= 1965 && ano <= 1972 ? 'o festival da canção da TV' : br && ROCK_IN_RIO.includes(ano) && pub >= 60 ? 'o Rock in Rio' : br && ano >= 2012 && pub >= 55 ? 'um grande festival de música em São Paulo' : 'um festival de verão';
     const casa = pub >= 75 ? 'um estádio' : pub >= 50 ? 'a maior casa de shows da capital' : pub >= 25 ? 'um teatro da capital' : 'o bar de sempre';
+    const tv = ano >= 2010 ? 'Um programa de auditório na TV e um podcast grande' : ano >= 1955 ? 'Um programa de auditório na TV' : 'Um programa de auditório no rádio';
     return [
       D(0, 3, 'lancamento', pub >= 25 ? 'O show de lançamento' : 'O show da sexta-feira', pub >= 25 ? 'um teatro da cidade' : `um bar de ${cidade}`, 1),
-      D(1, 5, 'festival', `${festival.charAt(0).toUpperCase()}${festival.slice(1)}`, festival, 2),
-      D(2, 7, 'casa_grande', `A noite em ${casa}`, casa, 2),
-      D(3, 9, 'estrada', 'A estrada: três cidades do interior em quatro dias', 'o interior', 1),
+      ...meio('musica', [
+        ['festival', `${festival.charAt(0).toUpperCase()}${festival.slice(1)}`, festival, 2],
+        ['casa_grande', `A noite em ${casa}`, casa, 2],
+        ['estrada', 'A estrada: três cidades do interior em quatro dias', 'o interior', 1],
+        ['tv', tv, ano >= 1955 ? 'um estúdio de TV' : 'uma rádio', 2],
+        ['origem', 'A volta ao bar onde tudo começou', `um bar de ${cidade}`, 1],
+        ['dueto', 'O dueto no show de outro artista', 'o show de um colega', 2],
+        ['beneficente', 'O show beneficente', 'uma praça', 1],
+        ...(br ? [['carnaval', ano >= 1990 ? 'O trio elétrico no carnaval' : 'O baile de carnaval', ano >= 1990 ? 'o circuito do carnaval' : 'um clube', 2] as Vaga] : [])
+      ], [5, 7, 9]),
       D(4, 12, 'fim_de_ano', pub >= 50 ? 'O show de fim de ano, na praia' : 'O show de fim de ano', pub >= 50 ? 'a praia, ao ar livre' : cidade, 3)
     ];
   }
@@ -116,16 +130,28 @@ export function datasDoAno42(v: Vida, ling: Linguagem42, ano: number): Data42[] 
   }
   if (ling === 'danca') return [
     D(0, 3, 'estreia', 'A estreia da temporada', 'o teatro da companhia', 2),
-    D(1, 7, 'festival', br && ano >= 1983 ? 'O Festival de Dança de Joinville' : 'Um festival de dança', br && ano >= 1983 ? 'Joinville' : 'o festival', 2),
-    D(2, 8, 'turne', 'A turnê pelo interior', 'o interior', 1),
-    D(3, 10, 'municipal', 'A temporada no teatro municipal', 'o teatro municipal', 2),
+    ...meio('danca', [
+      ['festival', br && ano >= 1983 ? 'O Festival de Dança de Joinville' : 'Um festival de dança', br && ano >= 1983 ? 'Joinville' : 'o festival', 2],
+      ['turne', 'A turnê pelo interior', 'o interior', 1],
+      ['municipal', 'A temporada no teatro municipal', 'o teatro municipal', 2],
+      ['convidada', 'A companhia de fora que chamou você como convidada', 'outra companhia', 2],
+      ['escola', 'A apresentação nas escolas públicas', 'as escolas da cidade', 1],
+      ['concurso', 'O concurso internacional', 'o exterior', 3],
+      ['remontagem', 'A remontagem de um clássico', 'o teatro da companhia', 2]
+    ], [7, 8, 10]),
     D(4, 12, 'gala', 'A gala de fim de ano', 'o teatro', 3)
   ];
   return [
     D(0, 3, 'lancamento', 'A noite de autógrafos', `uma livraria de ${cidade}`, 1),
-    D(1, 5, 'bienal', br && ano >= 1970 ? 'A Bienal do Livro' : 'Uma feira do livro', br ? 'São Paulo' : 'a feira', 2),
-    D(2, 7, 'flip', br && ano >= 2003 ? 'A Flip, em Paraty' : 'Um encontro de escritores', br && ano >= 2003 ? 'Paraty' : 'o encontro', 3),
-    D(3, 9, 'escola', 'A escola que adotou o seu livro', 'uma escola pública', 1),
+    ...meio('letras', [
+      ['bienal', br && ano >= 1970 ? 'A Bienal do Livro' : 'Uma feira do livro', br ? 'São Paulo' : 'a feira', 2],
+      ['flip', br && ano >= 2003 ? 'A Flip, em Paraty' : 'Um encontro de escritores', br && ano >= 2003 ? 'Paraty' : 'o encontro', 3],
+      ['escola', 'A escola que adotou o seu livro', 'uma escola pública', 1],
+      ['clube', 'O clube de leitura que escolheu o seu livro', 'a casa de uma leitora', 1],
+      ['oficina', 'A oficina de escrita que você vai dar', 'um centro cultural', 1],
+      ['traducao', 'A editora estrangeira que quer traduzir o livro', 'uma feira internacional', 2],
+      ['universidade', 'A mesa na universidade', 'uma universidade', 2]
+    ], [5, 7, 9]),
     D(4, 11, 'entrevista', ano >= 2018 ? 'A entrevista num podcast grande' : ano >= 1970 ? 'A entrevista na TV' : 'A entrevista no rádio', 'a imprensa', 2)
   ];
 }

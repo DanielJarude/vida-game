@@ -24,6 +24,7 @@ import { paisDaVida } from '../../mundo/vida';
 import { anoTemporada42, mudar, pessoa42 } from '../../v42/comum42';
 import type { Pessoa42 } from '../../v42/tipos42';
 import type { Emp43, Marco43 } from '../tipos43';
+import { vagas53 } from '../../v53/vagas53';
 import { c43De, marca43 } from '../comum43';
 
 /* ------------------------------------------------------------------ as empresas em que se manda */
@@ -88,18 +89,21 @@ export function emp43De(v: Vida, chave: string, ano = anoTemporada42(v)): Emp43 
 const comida = (a: Alvo43) => /lanchonete|restaurante|padaria|bar|cozinha|doce|bolo|pizza|marmita|food|buffet|sorvete|açaí|cafe|café|hotel|pousada/i.test(`${a.n?.tipo ?? a.e?.tipo ?? ''} ${a.nome}`);
 
 export function marcosDoAno43(v: Vida, a: Alvo43, x: Emp43, ano: number): Marco43[] {
-  const r = rngDe(v.id, 'emp43_cal', a.chave, ano);
   const braco = bracoDireito43(v, a, x);
-  const gente = braco ? r.pick(['gente_aumento', 'gente_proposta', 'gente_erro']) : 'gente_primeiro';
+  // VIDA 53 (0.3): o plano do ano e o fim de ano ficam; a gente, o fiscal e a oportunidade saem de bancos com memória
+  // (o mesmo assunto espera uns anos para voltar).
+  const id = (x: string) => x;
+  const gente = braco ? vagas53(v, `emp53_gente_${a.chave}`, ['gente_aumento', 'gente_proposta', 'gente_erro'], id, ano, 1, 2)[0] : 'gente_primeiro';
   const equipe = a.n ? (a.n.equipe?.length ?? 0) : a.e!.equipe;
-  const fiscal = comida(a) ? 'fiscal_sanitaria' : equipe >= 2 && r.chance(0.5) ? 'fiscal_trabalho' : 'fiscal_receita';
+  const fiscais = [...(comida(a) ? ['fiscal_sanitaria'] : []), ...(equipe >= 2 ? ['fiscal_trabalho'] : []), 'fiscal_receita'];
+  const fiscal = vagas53(v, `emp53_fiscal_${a.chave}`, fiscais, id, ano, 1, 2)[0];
   const ops = ['op_cliente', 'op_ponto', 'op_feira', ...(ano >= 2012 ? ['op_app'] : [])];
   const p = (id: string, mes: number, tipo: string, titulo: string, peso: 1 | 2 | 3): Marco43 => ({ id: `${a.chave}_${ano}_${id}`, mes, tipo, titulo, peso });
   return [
     p('plano', 2, 'plano', 'O plano do ano', 1),
     p('gente', 4, gente, gente === 'gente_primeiro' ? 'Dar conta sozinho?' : gente === 'gente_aumento' ? 'O pedido de aumento' : gente === 'gente_proposta' ? 'A proposta do concorrente' : 'O erro com o cliente', 2),
     p('fiscal', 6, fiscal, fiscal === 'fiscal_sanitaria' ? 'A vigilância sanitária' : fiscal === 'fiscal_trabalho' ? 'O fiscal do trabalho' : 'A Receita bate à porta', 1),
-    p('op', 8, r.pick(ops), 'A oportunidade', 2),
+    p('op', 8, vagas53(v, `emp53_op_${a.chave}`, ops, id, ano, 1, 3)[0], 'A oportunidade', 2),
     p('alta', 11, 'alta', ano >= 2010 && paisDaVida(v) === 'BR' ? 'A Black Friday e o Natal' : 'O fim de ano', 3)
   ];
 }

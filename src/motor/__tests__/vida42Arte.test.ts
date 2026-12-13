@@ -16,7 +16,7 @@ import { contratar } from '../sistemas/trabalho';
 import { ocupacao } from '../dados/ocupacoes';
 import { garantirFrente } from '../sistemas/frentes';
 import { audiovisual } from '../sistemas/audiovisual';
-import { art42De } from '../v42/arte/arte42';
+import { art42De, datasDoAno42 } from '../v42/arte/arte42';
 import { ETAPAS42, opcoesDaEtapa42 } from '../v42/arte/projeto42';
 import { garantirMesa42, gerarMesa42, MODELOS42 } from '../v42/mesa42';
 import { ano42, anoTemporada42 } from '../v42/comum42';
@@ -82,12 +82,14 @@ describe('VIDA 42 · o artista', () => {
     const e = artista('escritor', 'escrita', 4213);
     const xe = art42De(e)!;
     expect(xe.linguagem).toBe('escrita');
-    if (ano42(e) >= 2003) expect(xe.datas.some(d => /Flip/.test(d.titulo))).toBe(true);
+    // VIDA 53 (0.3): as datas do meio entram em rodízio — a Flip vem em algum dos próximos anos, não em todos.
+    const em4 = (v: typeof e, ling: 'escrita' | 'danca', re: RegExp) => [0, 1, 2, 3].some(k => datasDoAno42(v, ling, ano42(v) + k).some(d => re.test(d.titulo)));
+    if (ano42(e) >= 2003) expect(em4(e, 'escrita', /Flip/)).toBe(true);
     expect(xe.grupo.some(p => /editora/.test(p.papel))).toBe(true);
     const b = artista('bailarino', 'danca', 4214, 24);
     const xb = art42De(b)!;
     expect(xb.linguagem).toBe('danca');
-    expect(xb.datas.some(d => /Joinville/.test(d.titulo))).toBe(true);
+    expect(em4(b, 'danca', /Joinville/)).toBe(true);
   });
 
   it('atuação: o teste bom vira proposta de verdade no audiovisual', () => {

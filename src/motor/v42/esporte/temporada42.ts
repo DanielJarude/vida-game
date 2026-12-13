@@ -29,6 +29,7 @@ import { JOGOS25 } from '../../v25/esports/jogos25';
 import type { Esp42, Familia42, Feito42, Jogo42, Livro42 } from '../tipos42';
 import { ano42, anoQueFecha42, anoTemporada42, c42De, mudar, nome42, sigmoide } from '../comum42';
 import { grupoInicial42, notaDoGrupo42 } from './grupo42';
+import { vagas53 } from '../../v53/vagas53';
 import { pesoDaTorcida42, reagirAoJogo42, trocarDeTorcida42 } from './torcida42';
 
 /* ------------------------------------------------------------------ quem é atleta agora */
@@ -131,18 +132,34 @@ export function calendario42(v: Vida, a: NonNullable<ReturnType<typeof atletaAti
     if (!pool.length) { const cs = cidadesDoPais(pais).filter(m => m !== e.municipioId); for (let k = 0; k < 8 && cs.length; k++) pool.push(nomeDeClube(cs[Math.floor(r.next() * cs.length)], `adv42_${ano}_${k}`, e.modalidade)); }
     pool = [...new Set(pool)].filter(x => x !== e.clube);
     const pegar = () => pool.length ? pool.splice(Math.floor(r.next() * pool.length), 1)[0] : 'um time da divisão';
-    const classico = futebol ? classicosDe42(e.clube, pais)[0] : undefined;
+    // VIDA 53 (0.3): o clássico muda de rival de um ano para o outro, quando a cidade tem mais de um.
+    const classicos = futebol ? classicosDe42(e.clube, pais) : [];
+    const classico = classicos.length ? vagas53(v, `cal53_classico_${e.clube}`, classicos, x => x, ano, 1, 2)[0] : undefined;
     const ex = (e.transferencias ?? []).filter(x => x.para === e.clube || x.de !== e.clube).map(x => x.de).filter(x => x && x !== e.clube && pool.includes(x))[0];
     const nomeJogo = (x: string) => (futebol ? oClube(x) : x);
     // VIDA 50: os jogos da liga valem na tabela (o peso de cada um) e dizem o que está em jogo; a copa entra fase a fase
     // (`prepararCopas50`), com os adversários de verdade do caminho.
     const ctx = contextoDaLiga50(v, e, pais, ano);
     const decide = ctx.meta !== 'meio';
+    // VIDA 53 (0.3): fixos só a estreia, o jogo grande (o clássico ou o líder) e o que decide; as duas vagas do meio saem
+    // de um banco de datas com memória (o confronto direto, a volta ao ex-clube, a viagem longa, o desfalque, o tabu, a
+    // sequência de três jogos em sete dias) — e pesam pela vaga (a de junho mais que a de agosto), não pelo tipo.
+    const confronto = ctx.meta === 'rebaixamento' ? 'O confronto direto contra a queda' : ctx.meta === 'titulo' ? 'O confronto direto pelo topo' : ctx.meta === 'acesso' ? 'O confronto direto pelo acesso' : 'O jogo da pressão (o time vem de três sem vencer)';
+    const banco: { id: string; tipo: string; titulo: () => string; adv: () => string; emJogo: string }[] = [
+      { id: 'confronto', tipo: 'confronto', titulo: () => confronto, adv: pegar, emJogo: ctx.meta === 'meio' ? 'Uma vitória acaba com a crise; outra derrota a aprofunda.' : `Seis pontos: o adversário briga pelo mesmo que vocês. ${ctx.leitura}` },
+      ...(ex ? [{ id: 'ex_clube', tipo: 'ex_clube', titulo: () => `Contra o ex-clube: ${nomeJogo(ex)}`, adv: () => ex, emJogo: 'O reencontro: a sua torcida antiga vai estar lá.' }] : []),
+      { id: 'virada', tipo: 'virada', titulo: () => (ctx.meta === 'rebaixamento' ? 'A virada do turno, na beira da zona' : 'A virada do turno: o jogo que separa'), adv: pegar, emJogo: ctx.meta === 'meio' ? 'Metade do campeonato: daqui o time sobe para a briga ou afunda de vez.' : `A segunda metade começa aqui. ${ctx.leitura}` },
+      { id: 'viagem', tipo: 'viagem', titulo: () => 'A viagem mais longa do ano', adv: pegar, emJogo: 'Horas de estrada ou de avião, gramado ruim e a torcida contra: ponto fora de casa vale ouro.' },
+      { id: 'desfalque', tipo: 'desfalque', titulo: () => 'Sem o capitão: o colega se machucou na semana', adv: pegar, emJogo: 'O time sem a referência: alguém precisa chamar a responsabilidade.' },
+      { id: 'tabu', tipo: 'tabu', titulo: () => 'O tabu: anos sem vencer naquele estádio', adv: pegar, emJogo: 'Quebrar o tabu vale mais que três pontos para a torcida.' },
+      { id: 'maratona', tipo: 'maratona', titulo: () => 'O terceiro jogo em sete dias', adv: pegar, emJogo: 'O cansaço joga junto: quem aguentar o segundo tempo leva.' }
+    ];
+    const [m1, m2] = vagas53(v, `cal53_meio_${e.modalidade}`, banco, x => x.id, ano, 2, 3);
     const lista: Jogo42[] = [
       { ...J(0, futebol && pais === 'BR' ? 1 : 2, 'estreia', 'A estreia da temporada', pegar(), 1), liga: 0.04, emJogo: `A estreia na liga: a vitória já conta na tabela. ${ctx.leitura}` },
       classico ? { ...J(1, 4, 'classico', `O clássico contra ${nomeJogo(classico)}`, classico, 2), liga: 0.07, emJogo: 'Três pontos e a cidade: o clássico pesa na tabela e na torcida.' } : { ...J(1, 4, 'lider', 'O jogo contra o líder', pegar(), 2), liga: 0.07, emJogo: 'Encostar em cima ou ficar para trás: vale mais que três pontos.' },
-      { ...J(2, 6, 'confronto', ctx.meta === 'rebaixamento' ? 'O confronto direto contra a queda' : ctx.meta === 'titulo' ? 'O confronto direto pelo topo' : ctx.meta === 'acesso' ? 'O confronto direto pelo acesso' : 'O jogo da pressão (o time vem de três sem vencer)', pegar(), 2), liga: 0.08, emJogo: ctx.meta === 'meio' ? 'Uma vitória acaba com a crise; outra derrota a aprofunda.' : `Seis pontos: o adversário briga pelo mesmo que vocês. ${ctx.leitura}` },
-      ...(ex ? [{ ...J(3, 8, 'ex_clube', `Contra o ex-clube: ${nomeJogo(ex)}`, ex, 1 as const), liga: 0.05, emJogo: 'O reencontro: a sua torcida antiga vai estar lá.' }] : [{ ...J(3, 8, 'virada', ctx.meta === 'rebaixamento' ? 'A virada do turno, na beira da zona' : 'A virada do turno: o jogo que separa', pegar(), 1 as const), liga: 0.05, emJogo: ctx.meta === 'meio' ? 'Metade do campeonato: daqui o time sobe para a briga ou afunda de vez.' : `A segunda metade começa aqui. ${ctx.leitura}` }]),
+      { ...J(2, 6, m1.tipo, m1.titulo(), m1.adv(), 2), liga: 0.08, emJogo: m1.emJogo },
+      { ...J(3, 8, m2.tipo, m2.titulo(), m2.adv(), 1), liga: 0.05, emJogo: m2.emJogo },
       { ...J(4, 11, 'final', ctx.titulo, pegar(), 3), liga: decide ? 0.28 : 0.12, emJogo: ctx.final, meta50: ctx.meta }
     ];
     // Em casa: a estreia, o clássico (um ano em casa, outro fora) e o jogo que decide; fora: o confronto e a volta ao ex-clube.

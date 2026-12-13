@@ -28,6 +28,7 @@ import type { PassagemDeTecnico } from '../../tipos';
 import { anoQueFecha42, anoTemporada42, mudar, nome42, sigmoide } from '../../v42/comum42';
 import { classicosDe42 } from '../../v42/esporte/temporada42';
 import type { Atleta43, FeitoTec43, JogoTec43, Livro43, Tec43 } from '../tipos43';
+import { vagas53 } from '../../v53/vagas53';
 import { c43De, marca43 } from '../comum43';
 
 /* ------------------------------------------------------------------ quem está no banco */
@@ -130,7 +131,9 @@ export function calendarioTec43(v: Vida, p: PassagemDeTecnico, x: Tec43, ano: nu
   const uf = br ? municipio(p.municipioId).uf : '';
   const doEstado = clubesDoPais(pais).filter(k => k.nome !== p.clube && (!br || municipio(k.cidade).uf === uf));
   const pequeno = doEstado.filter(k => k.porte !== 'grande');
-  const classico = classicosDe42(p.clube, pais)[0] ?? doEstado.sort((a, b) => (b.porte === 'grande' ? 1 : 0) - (a.porte === 'grande' ? 1 : 0))[0]?.nome ?? 'o rival da cidade';
+  // VIDA 53 (0.3): o clássico muda de rival de um ano para o outro, quando a cidade tem mais de um.
+  const cls = classicosDe42(p.clube, pais);
+  const classico = (cls.length ? vagas53(v, `tec53_classico_${p.clube}`, cls, k => k, ano, 1, 2)[0] : undefined) ?? doEstado.sort((a, b) => (b.porte === 'grande' ? 1 : 0) - (a.porte === 'grande' ? 1 : 0))[0]?.nome ?? 'o rival da cidade';
   const naDiv = clubesNaDivisao(v, p.nivel, p.clube, pais).map(k => k.nome);
   const outroPais = clubesDoPais(pais).filter(k => k.nome !== p.clube && k.nome !== classico).map(k => k.nome);
   const pega = (l: string[], fb: string) => (l.length ? r.pick(l) : fb);
@@ -141,7 +144,16 @@ export function calendarioTec43(v: Vida, p: PassagemDeTecnico, x: Tec43, ano: nu
     { id: `t43_${ano}_1`, ano, mes: 1, tipo: 'estreia', titulo: br ? `A estreia no ${estadual.replace(/^(o|a) /, '')}` : 'A estreia da temporada', adversario: pega(pequeno.map(k => k.nome), 'um time do interior'), peso: 1, casa: true },
     { id: `t43_${ano}_2`, ano, mes: 3, tipo: 'classico', titulo: 'O clássico', adversario: classico, peso: 2, casa: r.chance(0.5) },
     { id: `t43_${ano}_3`, ano, mes: 5, tipo: 'copa', titulo: p.nivel === 1 ? 'A semifinal do estadual' : br ? 'O mata-mata da copa' : 'O mata-mata da copa nacional', adversario: pega(p.nivel === 1 ? doEstado.map(k => k.nome) : outroPais, 'um time da capital'), peso: 2, casa: r.chance(0.5) },
-    { id: `t43_${ano}_4`, ano, mes: 8, tipo: 'pressao', titulo: 'O jogo da pressão', adversario: pega(naDiv.filter(n => n !== classico), 'um rival da tabela'), peso: 1, casa: r.chance(0.5) },
+    // VIDA 53 (0.3): a vaga de agosto sai de um banco com memória (a pressão, a viagem, o desfalque, o tabu).
+    (() => {
+      const [m] = vagas53(v, 'tec53_agosto', [
+        { tipo: 'pressao' as const, titulo: 'O jogo da pressão' },
+        { tipo: 'viagem' as const, titulo: 'A viagem mais longa do ano' },
+        { tipo: 'desfalque' as const, titulo: 'O jogo sem o capitão (machucado na semana)' },
+        { tipo: 'tabu' as const, titulo: 'O tabu: anos sem vencer naquele estádio' }
+      ], y => y.tipo, ano, 1, 2);
+      return { id: `t43_${ano}_4`, ano, mes: 8, tipo: m.tipo, titulo: m.titulo, adversario: pega(naDiv.filter(n => n !== classico), 'um rival da tabela'), peso: 1 as const, casa: m.tipo === 'viagem' || m.tipo === 'tabu' ? false : r.chance(0.5) };
+    })(),
     { id: `t43_${ano}_5`, ano, mes: 11, tipo: 'decisivo', titulo: p.nivel === 1 ? 'A final pela vaga' : elite ? `O jogo do título da ${liga.replace(/^(a|o) /, '')}` : 'O jogo do acesso', adversario: pega(naDiv.filter(n => n !== classico), 'o adversário direto'), peso: 3, casa: r.chance(0.5) }
   ];
   return jogos.map(j => ({ ...j, dif: dif43(v, p, x, j.adversario, j.casa, ano) }));
