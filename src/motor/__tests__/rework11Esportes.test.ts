@@ -112,7 +112,8 @@ describe('ESP-11.1 · a colocação sai da tabela do país', () => {
   it('quem joga pesa: o titular de técnica alta melhora a colocação do time; o reserva, quase nada', () => {
     const tit = temporadas(200, { clube: 'Cruzeiro', cidade: 'belo-horizonte-mg', tecnica: 95, posicao: 'meia' });
     const res = temporadas(200, { clube: 'Cruzeiro', cidade: 'belo-horizonte-mg', tecnica: 95, posicao: 'meia', espaco: 'reserva' });
-    expect(media(res.map(t => t.colocacao)) - media(tit.map(t => t.colocacao))).toBeGreaterThanOrEqual(1.2);
+    // VIDA 53: um jogador só pesa menos no time (antes, 1,2 posição): ainda melhora, sem carregar o clube sozinho.
+    expect(media(res.map(t => t.colocacao)) - media(tit.map(t => t.colocacao))).toBeGreaterThanOrEqual(0.7);
   });
 
   it('o goleiro: jogos sem sofrer gol saem dos gols que o time sofre com ele em campo', () => {

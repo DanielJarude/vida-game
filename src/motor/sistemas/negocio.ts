@@ -165,7 +165,8 @@ export function abrirNegocio(v: Vida, r: Rng, id: string, opcoes: OpcoesAbertura
   const oficio = t.dominio ? habilidade(v, t.dominio) : 0;
   const semEstrada = estrada < t.meses && oficio < (t.habilidade ?? 101) && !op.socioId;
   const aprendeu = Math.min(2, v.fatos['negocio_aprendizado'] ?? 0);
-  let clientela = 10 + estrada / 10 + (t.dominio ? oficio / 6 : 0) + aprendeu * 5;
+  // VIDA 53: quem tem estrada no ramo começa com mais gente (os clientes de antes vêm atrás): até +20 com dez anos.
+  let clientela = 12 + Math.min(120, estrada) / 6 + (t.dominio ? oficio / 6 : 0) + aprendeu * 5;
   if (semEstrada) clientela *= 0.6;
   if (paralela) clientela *= 0.8;
   const inicial = Math.round(clamp(clientela, 5, 40));
@@ -235,8 +236,10 @@ export function dedicarAoNegocio(v: Vida, r: Rng, n: Negocio): void {
 
 /* ---------------------------------------------------------- A conta */
 
-const ESCALA_MARGEM = [0, 1, 1.95, 2.6];
-const ESCALA_CUSTO = [0, 1, 2.0, 3.2];
+// VIDA 53: crescer tem ganho de escala de verdade — a margem cresce um pouco mais que o custo (antes, o custo crescia
+// mais rápido: ampliar quase nunca valia).
+const ESCALA_MARGEM = [0, 1, 2.05, 3.0];
+const ESCALA_CUSTO = [0, 1, 1.9, 2.75];
 /** Quanta gente cabe (e é preciso) em cada porte. */
 export const EQUIPE_MAXIMA = [0, 2, 4, 7];
 
@@ -317,10 +320,13 @@ export function contaDoAno(v: Vida, n: Negocio, dono = donoIntegral(v) === n && 
   const casa = n.emCasa ? { margem: 0.62, custo: 0.3 } : { margem: 1, custo: 1 };
   const c = n.clientela;
   // O movimento é o que paga: casa vazia não cobre o ponto; casa cheia paga o ponto, a folha e o dono.
-  const margem = ref * (0.5 + 0.28 * c) * escala(n, ESCALA_MARGEM) * est.margem * casa.margem * mel.margem;
+  // VIDA 53: com a casa em ~45 de clientela, a retirada do dono fica perto do salário de quem faz o mesmo ofício como
+  // empregado (antes, com 50, o dono tirava menos que um empregado).
+  // (a casa quase vazia não cobre nem o ponto: abaixo de uns dez clientes, a conta não fecha.)
+  const margem = ref * Math.max(0, 0.38 * c - 0.6) * escala(n, ESCALA_MARGEM) * est.margem * casa.margem * mel.margem;
   // O fixo: o desgaste do que foi investido e o ponto (aluguel, contas, contador) — em casa, sem ponto.
   const ponto = n.emCasa ? 0 : ref * 2.6;
-  const fixo = (n.capital / (n.emCasa ? 0.4 : 1) * 0.2 + ponto) * escala(n, ESCALA_CUSTO) * est.custo * casa.custo * mel.custo;
+  const fixo = (n.capital / (n.emCasa ? 0.4 : 1) * 0.12 + ponto) * escala(n, ESCALA_CUSTO) * est.custo * casa.custo * mel.custo;
   const folha = (n.equipe ?? []).reduce((s, f) => s + f.salario * 13.33 * 1.3, 0);
   const bruta = MARGEM_BRUTA[presencaDe(n)] ?? 0.5;
   const faturamento = margem / bruta;
@@ -402,7 +408,8 @@ export function processarNegocio(v: Vida, r?: Rng): boolean {
     const horas = n.passivo || equipe >= 2 || socioVivo(v, n) ? -0.5 : presencaDe(n) === 'online' || n.emCasa ? -1 : -2.5;
     base += (hab - 50) / 14 + Math.min(3, exp / 4) + v.personalidade.tracos.sociabilidade / 60 - Math.max(0, n.clientela - 70) / 6 + 0.5 + horas;
   }
-  let nova = Math.round(clamp(base + extra + (r ? r.normal() * 2 : 0), 0, tetoDoMovimento(n, v)));
+  // VIDA 53: o ano bom e o ano ruim pesam mais (antes, ±2): o negócio de dono bom ainda pode não dar certo.
+  let nova = Math.round(clamp(base + extra + (r ? r.normal() * 4.5 : 0), 0, tetoDoMovimento(n, v)));
   // VIDA 12.6: a concorrência que abre perto (sorteio derivado: não mexe na sequência das vidas) e a freguesia fiel, que
   // segura parte da queda — o negócio com boa fama aguenta o ano ruim; o sem fama, não.
   const rv = rngDe(v.id, 'negocio126', n.tInicio, v.t);
@@ -458,7 +465,10 @@ export function processarNegocio(v: Vida, r?: Rng): boolean {
   // VIDA 12.6 (pendência da 12.5): o ano só conta "no vermelho" quando o negócio PERDE dinheiro ou fica quase vazio. Antes,
   // qualquer ano com menos de 20 de clientela contava — mesmo dando lucro — e a lanchonete que começava pequena era
   // empurrada para "fechar?" no segundo ano. O pequeno que se paga agora segue apertado, mas aberto; o inviável fecha.
-  if (resultado < -n.capital * 0.15 || n.clientela < 12) { n.anosNoVermelho += 1; n.estado = 'apertado'; }
+  // VIDA 53: o ano magro também aperta — o dono dedicado que tira menos de 85% do que ganharia como empregado no ofício
+  // não vive do negócio (antes, só o prejuízo grande ou a casa vazia contavam, e quase nenhum negócio de dono bom fechava).
+  const magro = integral && n.retiradaAno !== undefined && n.retiradaAno < salarioLocal(ocupacao(n.ocupacaoId), v.moradia.municipioId) * 0.56 * 12 * 0.85;
+  if (resultado < -n.capital * 0.15 || n.clientela < 12 || magro) { n.anosNoVermelho += 1; n.estado = 'apertado'; }
   else { n.anosNoVermelho = 0; n.estado = n.clientela >= 45 && resultado >= 0 ? 'firme' : n.clientela < 20 ? 'apertado' : 'comecando'; }
 
   if (n.estado === 'firme' && !v.caminhos.marcas.some(m => m.tipo === 'conquista' && m.ocupacaoId === n.ocupacaoId)) {
@@ -480,7 +490,7 @@ const emCrise = (v: Vida) => v.economia?.fase === 'crise';
  */
 function tombo(v: Vida, r: Rng, n: Negocio): void {
   const tamanho = (n.porte ?? 1) - 1 + (n.unidades ?? 1) - 1;
-  const chance = 0.04 + tamanho * 0.05 + (emCrise(v) ? 0.06 : 0);
+  const chance = 0.1 + tamanho * 0.05 + (emCrise(v) ? 0.06 : 0);
   if (!r.chance(chance)) return;
   const p = presencaDe(n);
   const desvio = tamanho > 0 && !tem(n, 'gestao') ? ['desvio'] : [];
@@ -500,6 +510,20 @@ function tombo(v: Vida, r: Rng, n: Negocio): void {
   }[tipo]!;
   escrever(v, { texto, relevancia: 'biografia', tema: 'trabalho', tom: 'ruim' });
   abalar(v, tipo === 'desvio' ? 'o dinheiro desviado do negócio' : 'o golpe no negócio', -4, 6);
+  // VIDA 53: o concorrente grande pede resposta (o momento `neg53_concorrente`).
+  if (tipo === 'concorrente') v.fatos['neg53_concorrente'] = v.t;
+}
+
+/**
+ * VIDA 53: o empréstimo para atravessar o ano ruim (a saída do aperto). A dívida é sua: fica mesmo se o negócio fechar.
+ * Devolve o valor emprestado.
+ */
+export function emprestimoDoAperto(v: Vida, valor: number): number {
+  const j = juroDeFinanciamento(v, 'emprestimo');
+  v.financas.dividas.push({ id: `d${v.seq++}`, tipo: 'emprestimo', saldo: valor, jurosMes: j, parcela: Math.round(parcelaPrice(valor, j, 36)), descricao: `Empréstimo para segurar ${v.caminhos.negocio?.nome ?? 'o negócio'}`, tInicio: v.t, prazo: 36 });
+  const n = v.caminhos.negocio;
+  if (n) n.caixa = (n.caixa ?? 0) + valor;
+  return valor;
 }
 
 /** Quem trabalha para você também vive: pede para sair, cresce junto, conta que vai ter filho. */

@@ -29,7 +29,7 @@ const pct = (xs: number[], p: number) => { const s = [...xs].sort((a, b) => a - 
 const k = (x: number) => `${(x / 1000).toFixed(0)}k`;
 
 function responder(v: Vida): Vida {
-  for (let i = 0; i < 12 && v.momento && !v.morte; i++) v = executar(v, { tipo: 'decidir', opcaoId: v.momento!.opcoes.find(o => !o.bloqueio)?.id ?? v.momento!.opcoes[0].id }).vida;
+  for (let i = 0; i < 12 && v.momento && !v.morte; i++) v = executar(v, { tipo: 'decidir', opcaoId: v.momento!.opcoes.find(o => !o.bloqueio && !(process.env.SEGURA && o.id === 'vender'))?.id ?? v.momento!.opcoes[0].id }).vida;
   return v;
 }
 const tenta = (v: Vida, a: Acao) => (podeTentar(disponibilidade(v, a)) ? executar(v, a).vida : v);
@@ -96,7 +96,7 @@ if (process.env.DIAG) {
 for (const pol of POLITICAS) {
   console.log(`\n== ${pol} (${N} vidas, ${ANOS} anos, ${CIDADE})`);
   for (const tipo of TIPOS) {
-    const falidas: number[] = []; const roi: number[] = []; const medias: number[] = []; const recebido: number[] = [];
+    const falidas: number[] = []; const vendidas: number[] = []; const roi: number[] = []; const medias: number[] = []; const recebido: number[] = [];
     for (let s = 0; s < N; s++) {
       let v = adulto(35, { semente: 1000 + s * 7, municipioId: CIDADE });
       v.financas.conta += 60_000_000;
@@ -108,21 +108,28 @@ for (const pol of POLITICAS) {
       if (pol === 'proprio' || pol === 'descuida') v = tenta(v, { tipo: 'empresa', empresaId: id, decisao: 'assumir' });
       if (pol === 'proprio' || pol === 'descuida') v = tenta(v, { tipo: 'empresa_delegar', empresaId: id, delegar: false });
       let rec = 0;
+      let nome = e0.nome;
+      let venda = 0;
       for (let y = 0; y < ANOS && !v.morte; y++) {
         v = responder(avancarAno(v).vida);
         const e = v.financas.empresas?.find(x => x.id === id);
+        // VIDA 53: a empresa vendida (a proposta aceita, que a tira da lista) não é falência: entra no retorno.
+        const vend = v.biografia.find(x => x.texto.startsWith(`Vendeu ${nome}`) || x.texto.startsWith(`Vendeu a sua parte `) && x.texto.includes(nome));
+        if (vend) { venda = Number((/R\$\s?([\d.]+)/.exec(vend.texto)?.[1] ?? '0').replace(/\./g, '')); break; }
         if (!e || e.estado === 'encerrada') break;
+        nome = e.nome;
         rec += (e.ultimo?.distribuido ?? 0) * e.parte;
         if (pol === 'proprio') v = bomDono(v, e, y);
         if (pol === 'cuida') for (const d of [e.estado === 'em_crise' ? 'aportar' : '', y % 5 === 4 ? 'melhorar' : ''].filter(Boolean)) v = tenta(v, { tipo: 'empresa', empresaId: id, decisao: d as never });
       }
       const e = v.financas.empresas?.find(x => x.id === id);
-      falidas.push(!e || e.estado === 'encerrada' ? 1 : 0);
+      vendidas.push(venda > 0 ? 1 : 0);
+      falidas.push(venda > 0 ? 0 : !e || e.estado === 'encerrada' ? 1 : 0);
       const h = e?.historico ?? [];
       medias.push(h.length ? h.reduce((x, y) => x + y, 0) / h.length : 0);
       recebido.push(rec);
-      roi.push((rec + (e ? valorDaParte(e) : 0)) / Math.max(1, e?.investido ?? inv0));
+      roi.push((rec + venda + (e && venda === 0 ? valorDaParte(e) : 0)) / Math.max(1, e?.investido ?? inv0));
     }
-    console.log(`${tipo.padEnd(11)} faliu ${(falidas.reduce((a, b) => a + b, 0) / Math.max(1, falidas.length) * 100).toFixed(0).padStart(3)}% | resultado/ano p10 ${k(pct(medias, 0.1)).padStart(6)} p50 ${k(pct(medias, 0.5)).padStart(6)} p90 ${k(pct(medias, 0.9)).padStart(6)} | recebido p50 ${k(pct(recebido, 0.5)).padStart(6)} | múltiplo p10 ${pct(roi, 0.1).toFixed(2)} p50 ${pct(roi, 0.5).toFixed(2)} p90 ${pct(roi, 0.9).toFixed(2)}`);
+    console.log(`${tipo.padEnd(11)} faliu ${(falidas.reduce((a, b) => a + b, 0) / Math.max(1, falidas.length) * 100).toFixed(0).padStart(3)}% vendeu ${(vendidas.reduce((a, b) => a + b, 0) / Math.max(1, vendidas.length) * 100).toFixed(0).padStart(3)}% | resultado/ano p10 ${k(pct(medias, 0.1)).padStart(6)} p50 ${k(pct(medias, 0.5)).padStart(6)} p90 ${k(pct(medias, 0.9)).padStart(6)} | recebido p50 ${k(pct(recebido, 0.5)).padStart(6)} | múltiplo p10 ${pct(roi, 0.1).toFixed(2)} p50 ${pct(roi, 0.5).toFixed(2)} p90 ${pct(roi, 0.9).toFixed(2)}`);
   }
 }

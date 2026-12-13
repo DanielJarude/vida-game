@@ -46,7 +46,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 import { perderEmpregoGuardado, restaurarEmpregoGuardado } from '../sistemas/militar';
 import { habilidade } from '../sistemas/frentes';
 import { marcar } from '../sistemas/marcas';
-import { abrirNegocio, demitirFuncionario, donoIntegral, fecharNegocio, NEGOCIOS, presencaDe, valorDoNegocio, venderNegocio } from '../sistemas/negocio';
+import { abrirNegocio, demitirFuncionario, donoIntegral, emprestimoDoAperto, fecharNegocio, NEGOCIOS, presencaDe, valorDoNegocio, venderNegocio } from '../sistemas/negocio';
 import { mudarAgora, custoDeMudanca } from '../sistemas/processos';
 import { municipio, nivelDeOferta } from '../dados/lugares';
 import { paisDaVida, perfilDaVida, temNacionalidade } from '../mundo/vida';
@@ -396,12 +396,18 @@ export const CAMINHOS: Conteudo[] = [
       return `Dois anos de ${p === 'online' ? 'pedido fraco' : p === 'atendimento' ? 'agenda vazia' : p === 'obra' ? 'pouca obra' : 'movimento fraco'}. ${conta}; o fornecedor já liga duas vezes. ${parceiro(c.v) ? `${parceiro(c.v)!.p.nome} não diz nada, mas faz as contas na mesa da cozinha.` : ''}`;
     },
     opcoes: [
-      { id: 'fechar', texto: c => (presencaDe(c.v.caminhos.negocio!) === 'online' ? 'Tirar a loja do ar' : 'Fechar'),
+      { id: 'fechar', texto: c => (presencaDe(c.v.caminhos.negocio!) === 'online' ? 'Tirar a loja do ar, pagando quem tem de receber' : 'Fechar com dignidade, pagando quem tem de receber'),
+        consequencia: () => 'O prejuízo para aqui: o que foi perdido não volta, mas a dívida não cresce mais e o nome fica limpo.',
         resolver: c => ({ texto: presencaDe(c.v.caminhos.negocio!) === 'online' ? 'Você tirou a loja do ar numa terça-feira à noite.' : presencaDe(c.v.caminhos.negocio!) === 'rua' ? 'Você baixou a porta de ferro pela última vez numa terça-feira.' : 'Você avisou os últimos clientes e encerrou as atividades.', memoria: null, efeito: () => { const dono = !!donoIntegral(c.v); fecharNegocio(c.v, 'o movimento não pagou as contas'); if (dono) encerrarEmprego(c.v, 'fechou o negócio'); estresse(c, 6); } }) },
       { id: 'insistir', texto: 'Insistir, com o dinheiro guardado', comportamento: { disciplina: 1 },
+        consequencia: c => `Sai ${moeda(local(c, 5000))} do que você guardou; o movimento costuma reagir. Se não reagir, o aperto volta.`,
         disponivel: c => custa(c, local(c, 5000), 'Não há dinheiro guardado para isso.'),
         resolver: c => ({ texto: 'Você pôs mais dinheiro e mais horas. O movimento reagiu um pouco.', memoria: null, efeito: () => { pagarGuardado(c.v, local(c, 5000)); const n = c.v.caminhos.negocio!; n.clientela = clamp(n.clientela + 16); if (donoIntegral(c.v)) c.v.trabalho.atual!.clientela = n.clientela; n.anosNoVermelho = 0; estresse(c, 8); } }) },
+      { id: 'emprestimo', texto: 'Pegar um empréstimo para atravessar o ano', comportamento: { coragem: 1 },
+        consequencia: c => `Entra ${moeda(local(c, 15000))} no caixa, em 36 parcelas. A dívida é sua: fica mesmo se o negócio fechar.`,
+        resolver: c => ({ texto: 'O gerente do banco aprovou. O caixa respirou, e a parcela entrou na conta do mês.', memoria: null, efeito: () => { emprestimoDoAperto(c.v, local(c, 15000)); const n = c.v.caminhos.negocio!; n.clientela = clamp(n.clientela + 6); if (donoIntegral(c.v)) c.v.trabalho.atual!.clientela = n.clientela; n.anosNoVermelho = 0; estresse(c, 6); } }) },
       { id: 'mudar', texto: 'Mudar o jeito de vender', comportamento: { coragem: 1 },
+        consequencia: () => 'Uma aposta: metade das vezes o movimento volta forte; na outra metade, quase nada muda.',
         resolver: c => {
           const n = c.v.caminhos.negocio!;
           const deu = c.r.chance(0.5);
@@ -410,8 +416,10 @@ export const CAMINHOS: Conteudo[] = [
         } },
       { id: 'enxugar', texto: c => { const f = c.v.caminhos.negocio?.equipe?.[c.v.caminhos.negocio.equipe.length - 1]; return f && c.v.pessoas[f.pessoaId] ? `Enxugar: demitir ${c.v.pessoas[f.pessoaId].nome}, quem entrou por último` : 'Enxugar a equipe'; },
         disponivel: c => ((c.v.caminhos.negocio?.equipe?.length ?? 0) > 0 ? true : false),
+        consequencia: () => 'A folha fica menor já no mês que vem; quem fica trabalha mais, e a casa atende menos gente.',
         resolver: c => ({ texto: presencaDe(c.v.caminhos.negocio!) === 'rua' ? 'A folha ficou menor. O salão, mais silencioso.' : 'A folha ficou menor. O trabalho, mais pesado para quem ficou.', memoria: null, tom: 'ruim', efeito: () => { const n = c.v.caminhos.negocio!; const f = n.equipe![n.equipe!.length - 1]; demitirFuncionario(c.v, f.pessoaId); n.anosNoVermelho = 1; } }) },
       { id: 'vender', texto: 'Tentar vender enquanto vale alguma coisa',
+        consequencia: () => 'Sai por uns 70% do que vale hoje — se aparecer comprador. Negócio no vermelho vende mal.',
         resolver: c => { const n = c.v.caminhos.negocio!; const valor = Math.round(valorDoNegocio(c.v, n) * 0.7 / 1000) * 1000; return { texto: valor > 0 ? `Apareceu um comprador, pagando pouco: ${moeda(valor)}.` : 'Ninguém quis comprar um negócio no vermelho.', memoria: null, efeito: () => { if (valor > 0) venderNegocio(c.v, valor); } }; } }
     ]
   },

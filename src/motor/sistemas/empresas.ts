@@ -340,7 +340,9 @@ export function contasDoAno(v: Vida, e: Empresa, r: Rng): ResultadoDoAno {
   const patrocinio = e.setor?.museu?.patrocinio ? e.setor.museu.patrocinio.anual / conversao(v, e) : 0;
   const apoio = (t.apoio ? custos * t.apoio * clamp((e.reputacao - 20) / 70, 0, 1.2) * cuidado * ef.apoio : 0) + patrocinio;
   const antesDoImposto = receita + apoio - custos;
-  const imposto = Math.max(0, antesDoImposto) * 0.24 + receita * 0.03;
+  // VIDA 53: o imposto é sobre o lucro (e os tributos da venda só entram no ano que deu lucro, sem passar da metade
+  // dele) — a casa que fechou no vermelho não paga imposto sobre o prejuízo.
+  const imposto = antesDoImposto > 0 ? Math.min(antesDoImposto * 0.24 + receita * 0.03, antesDoImposto * 0.45) : 0;
   return { publico, receita: Math.round(receita), custos: Math.round(custos), apoio: Math.round(apoio), imposto: Math.round(imposto), resultado: Math.round(antesDoImposto - imposto) };
 }
 
@@ -387,14 +389,20 @@ function processarEmpresa(v: Vida, e: Empresa, r: Rng): void {
   }
   // A qualidade se gasta devagar (a manutenção de rotina já está nos custos); quem toca bem segura, quem toca mal deixa cair.
   // A reputação caminha para o que a casa entrega (a qualidade e a gestão) — não sobe para sempre só porque o tempo passa.
-  e.qualidade = clamp(Math.round(e.qualidade - 1.5 + (competenciaDaGestao(v, e) - 55) / 25));
+  // VIDA 53: o desgaste só aparece depois de seis anos sem reforma (a manutenção de rotina segura o resto).
+  const semReforma = (v.t - (e.tReforma53 ?? e.tInicio)) / 12;
+  e.qualidade = clamp(Math.round(e.qualidade - (semReforma > 6 ? 1.5 : 0) + (competenciaDaGestao(v, e) - 55) / 25));
   // REWORK 12.2: o ramo diz o que a casa entrega (a nota, o bem-estar, a ocupação) e até onde a reputação vai.
   const doRamo12 = efeitosDoSetor(v, e);
   const alvo = Math.min(doRamo12.teto, e.qualidade * 0.85 + (competenciaDaGestao(v, e) - 50) / 4 + doRamo12.reputacao);
   e.reputacao = clamp(Math.round(e.reputacao + (alvo - e.reputacao) * 0.25 + r.normal() * 4));
   // A concorrência: de tempos em tempos abre alguém igual perto (ou o bairro muda) — o público some por uns anos.
+  // VIDA 53: quem decide (dono ou sócio) é chamado a responder (`emp53_concorrente`): o golpe de saída é menor.
   if (e.estado === 'operando' && r.chance(e.tipo === 'museu' || e.tipo === 'zoologico' ? 0.04 : 0.12)) {
-    e.reputacao = clamp(e.reputacao - r.int(8, 18));
+    const golpe = r.int(8, 18);
+    const responde = e.papel !== 'investidor';
+    e.reputacao = clamp(e.reputacao - (responde ? Math.round(golpe * 0.6) : golpe));
+    if (responde) e.concorrente53 = v.t;
     nota = nota ?? (e.tipo === 'museu' || e.tipo === 'zoologico' ? 'Uma atração nova na cidade dividiu o público.' : 'Abriu um concorrente parecido perto: parte do público foi experimentar.');
   }
   e.ativos = Math.round(e.ativos * 0.93);
@@ -558,6 +566,7 @@ export function decidirEmpresa(v: Vida, e: Empresa, d: DecisaoEmpresa): string {
     case 'melhorar':
       gastar(v, e, custo);
       e.qualidade = clamp(e.qualidade + 16);
+      e.tReforma53 = v.t;
       e.ativos += Math.round(custo * 0.7);
       hist(`Reforma e equipamento novo (${fmt(custo)}).`);
       return `Reforma feita (${fmt(custo)}): mais qualidade. O público percebe — aos poucos.`;

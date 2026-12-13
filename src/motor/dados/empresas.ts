@@ -101,7 +101,7 @@ export const TIPOS_DE_EMPRESA: readonly TipoDeEmpresa[] = [
   {
     id: 'loja', nome: 'uma loja', rotulo: 'Loja', artigo: 'a', descricao: 'Giro de estoque e margem bruta: a mercadoria leva mais da metade de cada venda.',
     capital: 300000, ativos: 0.4, publico: 9000, capacidade: 16000, ticket: { popular: 120, medio: 260, alto: 900 }, procura: { popular: 1.3, medio: 1, alto: 0.45 },
-    variavel: 0.66, outros: 0.15, ponto: 110000, equipe: 6, salario: 2900, manutencao: 0.05, ciclo: 1.1,
+    variavel: 0.66, outros: 0.18, ponto: 110000, equipe: 6, salario: 2900, manutencao: 0.05, ciclo: 1.1,
     doRamo: /vendedor|comerci|lojista|gerente_loja/, publicoNome: ['cliente', 'vendas']
   },
   {

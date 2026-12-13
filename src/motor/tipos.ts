@@ -1692,6 +1692,10 @@ export interface AnoDetalhadoDaEmpresa {
  */
 export interface Empresa {
   id: string;
+  /** VIDA 53: a última reforma (o desgaste só aparece depois de seis anos sem ela). */
+  tReforma53?: number;
+  /** VIDA 53: quando abriu um concorrente perto (pede resposta: `emp53_concorrente`). */
+  concorrente53?: number;
   tipo: TipoEmpresa;
   nome: string;
   municipioId: string;
