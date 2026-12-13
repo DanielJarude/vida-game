@@ -57,7 +57,8 @@ import { modeloFrente } from '../dados/frentes';
 import { marcar } from './marcas';
 import { chanceNoConcurso, editalAberto } from './concurso';
 import { clubeDaComissao } from './comissao';
-import { artigoDoClube } from '../dados/clubes';
+import { artigoDoClube, clubePorNome } from '../dados/clubes';
+import { PARTE_DA_COMISSAO, salarioDoTecnicoDeClube } from '../dados/mercadosDoFutebol';
 import { flex, ge } from '../texto';
 import { anoDe } from '../tempo';
 import { abalar } from './abalo';
@@ -461,6 +462,14 @@ export function contratar(v: Vida, r: Rng, oc: Ocupacao, via = 'curriculo'): Emp
   if (oc.trilha === 'treino' && oc.setor === 'esporte' && oc.contrato === 'clt' && (oc.modalidade || oc.nivel >= 3)) {
     const c = clubeDaComissao(v, oc.modalidade);
     if (c.nome !== 'um clube') { e.clube = c.nome; e.empregador = /^equipe/.test(c.nome) ? `a ${c.nome}` : `${artigoDoClube(c.nome)} ${c.nome}`; e.municipioId = c.cidade; e.orgId = undefined; }
+    // VIDA 53: no futebol, a comissão recebe uma parte do que o clube paga ao técnico principal (a divisão, o porte, o
+    // país) — o auxiliar de elite ganha perto de 27% do técnico; na quarta divisão, o piso do cargo segura.
+    const parte = PARTE_DA_COMISSAO[oc.id];
+    if (parte && (oc.modalidade ?? 'futebol') === 'futebol' && c.nivel) {
+      const pais = paisDaCidade(c.cidade);
+      const doTecnico = salarioDoTecnicoDeClube(c.nivel, clubePorNome(c.nome, pais)?.porte === 'grande', 50, pais) * parte;
+      e.salario = Math.round(Math.max(e.salario * 0.6, doTecnico) / 10) * 10;
+    }
   }
   t.atual = e;
   // A área escolhida é da PESSOA (`areasDoOficio`): vai para todo trabalho do mesmo ofício — outra trilha dele (dev → dados),

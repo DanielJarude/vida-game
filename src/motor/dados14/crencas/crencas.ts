@@ -69,11 +69,22 @@ export const CRENCAS14: Record<Crenca14, InfoCrenca14> = {
 export const ORDEM_CRENCAS14 = Object.keys(CRENCAS14) as Crenca14[];
 
 /** Celebrações. `mes`: 0..11 fixo (com `dia`) ou calculado (`calc`); `cena`: o que a vida conta, sem estereótipo. */
-export interface Celebracao14 { nome: string; mes?: number; dia?: number; calc?: 'pascoa' | 'ramada' | 'eid_fitr' | 'eid_adha'; aprox?: boolean; cena: string }
+export interface Celebracao14 { nome: string; mes?: number; dia?: number; calc?: 'pascoa' | 'ramada' | 'eid_fitr' | 'eid_adha'; aprox?: boolean; cena: string; /** VIDA 53: outras maneiras de contar (a festa volta todo ano). */ cenas?: string[] }
 export const CELEBRACOES14: Record<string, Celebracao14> = {
-  natal: { nome: 'Natal', mes: 11, dia: 25, cena: 'A ceia de Natal na casa da família: comida demais, conversa até tarde.' },
+  natal: { nome: 'Natal', mes: 11, dia: 25, cena: 'A ceia de Natal na casa da família: comida demais, conversa até tarde.', cenas: [
+    'O Natal deste ano teve amigo-secreto com presente trocado, o tio que dormiu no sofá antes da meia-noite e sobra de comida para três dias.',
+    'Natal: a mesa armada com a toalha de sempre, alguém novo na família sentado nela pela primeira vez, a mesma música tocando no fundo.',
+    'Na noite de Natal, a criança mais nova não aguentou esperar e abriu o presente antes da hora. Ninguém brigou.',
+    'O Natal foi menor este ano: menos gente, menos prato, e uma cadeira vazia que todo mundo notou sem comentar.',
+    'Ceia de Natal com briga política na sobremesa e abraço apertado na saída. Como quase todo ano.'
+  ] },
   natal_ortodoxo: { nome: 'Natal ortodoxo', mes: 0, dia: 7, cena: 'O Natal ortodoxo, em janeiro: a liturgia longa e a mesa da família depois.' },
-  pascoa: { nome: 'Páscoa', calc: 'pascoa', cena: 'A Páscoa: a celebração da madrugada e o almoço de domingo com a família.' },
+  pascoa: { nome: 'Páscoa', calc: 'pascoa', cena: 'A Páscoa: a celebração da madrugada e o almoço de domingo com a família.', cenas: [
+    'A Páscoa teve caça aos ovos no quintal e chocolate escondido em lugar que ninguém achou até junho.',
+    'Na Semana Santa, a procissão passou na rua de casa; no domingo, o almoço comprido com a família.',
+    'Páscoa: o bacalhau de sempre, a avó comandando a cozinha e a sobremesa que ninguém consegue fazer igual a ela.',
+    'A Páscoa caiu num feriado prolongado: metade da família viajou, a outra metade almoçou junto e mandou foto.'
+  ] },
   ramada: { nome: 'Começo do Ramadã', calc: 'ramada', aprox: true, cena: 'O Ramadã: o jejum do nascer ao pôr do sol e o iftar com a família e os vizinhos.' },
   eid_fitr: { nome: 'Eid al-Fitr', calc: 'eid_fitr', aprox: true, cena: 'O Eid al-Fitr, no fim do Ramadã: roupa nova, visitas e doce para as crianças.' },
   eid_adha: { nome: 'Eid al-Adha', calc: 'eid_adha', aprox: true, cena: 'O Eid al-Adha: a oração da manhã e a comida repartida com quem precisa.' },

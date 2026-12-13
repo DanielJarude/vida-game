@@ -124,7 +124,7 @@ export const ACONTECIMENTOS_123: Conteudo[] = [
     ]), relevancia: 'biografia', tom: 'bom', efeito: () => { cognicao(c, 2); feliz(c, 3); c.v.fatos['professor_marcou'] = c.v.t; } })
   },
   {
-    id: 'esc123_reencontro_professor', manual: true, tipo: 'acontecimento', idade: [30, 80], tema: 'escola', repetir: 0, peso: 1,
+    id: 'esc123_reencontro_professor', manual: true, tipo: 'acontecimento', idade: [30, 80], tema: 'escola', peso: 1,
     quando: c => c.v.fatos['professor_marcou'] !== undefined && c.v.t - c.v.fatos['professor_marcou'] >= 180,
     narrar: c => ({ texto: `Numa fila de banco, alguém chamou o seu nome: era quem, em ${anoDe(c.v.fatos['professor_marcou'])}, tinha ficado depois da aula por você. Lembrava de tudo. Você também.`, relevancia: 'biografia', tom: 'bom', efeito: () => { feliz(c, 4); } })
   },

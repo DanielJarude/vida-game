@@ -139,11 +139,11 @@ export function calendario42(v: Vida, a: NonNullable<ReturnType<typeof atletaAti
     const ctx = contextoDaLiga50(v, e, pais, ano);
     const decide = ctx.meta !== 'meio';
     const lista: Jogo42[] = [
-      { ...J(0, futebol && pais === 'BR' ? 1 : 2, 'estreia', 'A estreia da temporada', pegar(), 1), liga: 0.12, emJogo: `A estreia na liga: a vitória já conta na tabela. ${ctx.leitura}` },
-      classico ? { ...J(1, 4, 'classico', `O clássico contra ${nomeJogo(classico)}`, classico, 2), liga: 0.22, emJogo: 'Três pontos e a cidade: o clássico pesa na tabela e na torcida.' } : { ...J(1, 4, 'lider', 'O jogo contra o líder', pegar(), 2), liga: 0.22, emJogo: 'Encostar em cima ou ficar para trás: vale mais que três pontos.' },
-      { ...J(2, 6, 'confronto', ctx.meta === 'rebaixamento' ? 'O confronto direto contra a queda' : ctx.meta === 'titulo' ? 'O confronto direto pelo topo' : ctx.meta === 'acesso' ? 'O confronto direto pelo acesso' : 'O jogo da pressão (o time vem de três sem vencer)', pegar(), 2), liga: 0.25, emJogo: ctx.meta === 'meio' ? 'Uma vitória acaba com a crise; outra derrota a aprofunda.' : `Seis pontos: o adversário briga pelo mesmo que vocês. ${ctx.leitura}` },
-      ...(ex ? [{ ...J(3, 8, 'ex_clube', `Contra o ex-clube: ${nomeJogo(ex)}`, ex, 1 as const), liga: 0.12, emJogo: 'O reencontro: a sua torcida antiga vai estar lá.' }] : [{ ...J(3, 8, 'virada', ctx.meta === 'rebaixamento' ? 'A virada do turno, na beira da zona' : 'A virada do turno: o jogo que separa', pegar(), 1 as const), liga: 0.15, emJogo: ctx.meta === 'meio' ? 'Metade do campeonato: daqui o time sobe para a briga ou afunda de vez.' : `A segunda metade começa aqui. ${ctx.leitura}` }]),
-      { ...J(4, 11, 'final', ctx.titulo, pegar(), 3), liga: decide ? 0.75 : 0.3, emJogo: ctx.final, meta50: ctx.meta }
+      { ...J(0, futebol && pais === 'BR' ? 1 : 2, 'estreia', 'A estreia da temporada', pegar(), 1), liga: 0.04, emJogo: `A estreia na liga: a vitória já conta na tabela. ${ctx.leitura}` },
+      classico ? { ...J(1, 4, 'classico', `O clássico contra ${nomeJogo(classico)}`, classico, 2), liga: 0.07, emJogo: 'Três pontos e a cidade: o clássico pesa na tabela e na torcida.' } : { ...J(1, 4, 'lider', 'O jogo contra o líder', pegar(), 2), liga: 0.07, emJogo: 'Encostar em cima ou ficar para trás: vale mais que três pontos.' },
+      { ...J(2, 6, 'confronto', ctx.meta === 'rebaixamento' ? 'O confronto direto contra a queda' : ctx.meta === 'titulo' ? 'O confronto direto pelo topo' : ctx.meta === 'acesso' ? 'O confronto direto pelo acesso' : 'O jogo da pressão (o time vem de três sem vencer)', pegar(), 2), liga: 0.08, emJogo: ctx.meta === 'meio' ? 'Uma vitória acaba com a crise; outra derrota a aprofunda.' : `Seis pontos: o adversário briga pelo mesmo que vocês. ${ctx.leitura}` },
+      ...(ex ? [{ ...J(3, 8, 'ex_clube', `Contra o ex-clube: ${nomeJogo(ex)}`, ex, 1 as const), liga: 0.05, emJogo: 'O reencontro: a sua torcida antiga vai estar lá.' }] : [{ ...J(3, 8, 'virada', ctx.meta === 'rebaixamento' ? 'A virada do turno, na beira da zona' : 'A virada do turno: o jogo que separa', pegar(), 1 as const), liga: 0.05, emJogo: ctx.meta === 'meio' ? 'Metade do campeonato: daqui o time sobe para a briga ou afunda de vez.' : `A segunda metade começa aqui. ${ctx.leitura}` }]),
+      { ...J(4, 11, 'final', ctx.titulo, pegar(), 3), liga: decide ? 0.28 : 0.12, emJogo: ctx.final, meta50: ctx.meta }
     ];
     // Em casa: a estreia, o clássico (um ano em casa, outro fora) e o jogo que decide; fora: o confronto e a volta ao ex-clube.
     lista.forEach(j => { const k = Number(j.id.split('_').pop()); j.casa = k === 0 || k === 4 || (k === 1 && ano % 2 === 0); });
@@ -324,7 +324,7 @@ function continental50(v: Vida, x: Esp42, e: CarreiraEsportiva, pais: string, an
 /** O jogo de copa jogado: o resultado fica (empate no mata-mata vai para os pênaltis); vencer abre a próxima fase. */
 function registrarCopa50(v: Vida, x: Esp42, j: Jogo42, f: Feito42): void {
   if (!j.copa) return;
-  const res: 'v' | 'd' = f.resultado === 'v' ? 'v' : f.resultado === 'd' ? 'd' : rngDe(v.id, 'pen50', j.id).chance(clamp(0.5 + (f.nota - 6) * 0.08, 0.25, 0.75)) ? 'v' : 'd';
+  const res: 'v' | 'd' = f.resultado === 'v' ? 'v' : f.resultado === 'd' ? 'd' : rngDe(v.id, 'pen50', j.id).chance(clamp(0.5 + (f.nota - 6) * 0.04, 0.35, 0.65)) ? 'v' : 'd';
   if (f.resultado === 'e') { f.penaltis = res; f.texto += res === 'v' ? ' Nos pênaltis, deu vocês.' : ' Nos pênaltis, deu eles.'; }
   fixos50(v, j.copa.id, j.ano, x.clube ?? "")[j.copa.k] = res;
   const nome = nomeDaCompeticao(j.copa.id);
@@ -476,7 +476,7 @@ function resolver(v: Vida, x: Esp42, a: NonNullable<ReturnType<typeof atletaAtiv
     const futebol = e.modalidade === 'futebol';
     const dif = futebol ? forcaNaLiga(e.clube, pais) - forcaNaLiga(j.adversario, pais) : 0;
     const peso = reserva ? 0.35 : 1;
-    const p = sigmoide((nota - 6) * 0.55 * peso + dif * 0.45 + (j.tipo === 'estreia' ? 0.1 : 0));
+    const p = sigmoide((nota - 6) * 0.26 * peso + dif * 0.6 + (j.casa ? 0.1 : 0) + (j.tipo === 'estreia' ? 0.05 : 0));
     const empata = futebol || e.modalidade === 'futsal' ? 0.24 : 0;
     const u = r.next();
     const resultado: Feito42['resultado'] = u < p * (1 - empata) ? 'v' : u < p * (1 - empata) + empata ? 'e' : 'd';

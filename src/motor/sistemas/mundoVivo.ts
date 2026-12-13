@@ -24,6 +24,7 @@
  */
 
 import { procuraComoSeNada } from './magoas';
+import { rodizio53 } from '../v53/vistos53';
 import { clamp, rngDe, type Rng } from '../rng';
 import type { Dominio, Entrada, Pessoa, Vida, Vinculo } from '../tipos';
 import { escrever, idade, idadePessoa, lembrarCom, vinculosVivos } from '../nucleo';
@@ -94,15 +95,32 @@ function limparMarcas(v: Vida): void {
 
 /* ------------------------------------------------------------- A cidade */
 
+/** VIDA 53: a crise volta (é o ciclo da economia); o que se vê na cidade muda de uma para outra. */
+const CRISE53: ((cidade: string) => string)[] = [
+  c => `A economia entrou em crise em ${c}: lojas fechando na avenida, gente conhecida procurando emprego.`,
+  c => `Em ${c}, a crise chegou pelos detalhes: o restaurante de sempre fechou, a fila do posto de emprego dobrou a esquina.`,
+  c => `A crise pegou ${c} de jeito: placa de "passo o ponto" em toda rua comercial, conhecido vendendo o carro para pagar as contas.`,
+  c => `Tempos duros em ${c}: a maior empregadora da cidade deu férias coletivas, e o comércio do centro sentiu no mês seguinte.`,
+  c => `Em ${c}, a conversa de padaria virou uma só: quem foi mandado embora, quem está com medo de ser o próximo.`,
+  c => `A economia de ${c} travou: obra parada no meio, aluguel sobrando, gente voltando a morar com os pais.`
+];
+const CRISE_PASSOU53 = [
+  'A crise foi passando: as vagas voltaram aos poucos, os preços pararam de subir toda semana.',
+  'Aos poucos a cidade respirou: as lojas da avenida reabriram com outros nomes, e o anúncio de vaga voltou a aparecer na porta.',
+  'A crise ficou para trás sem aviso: um dia o restaurante estava cheio de novo, e ninguém mais falava em demissão no almoço.',
+  'O pior passou. A obra parada voltou a ter barulho de manhã, e quem tinha saído da cidade começou a voltar.',
+  'Os preços acalmaram e as contratações voltaram. Quem atravessou a crise com emprego respirou fundo; quem perdeu ainda está se refazendo.'
+];
+
 function anoDaCidade(v: Vida): void {
   const crise = emRecessao(v);
   const antes = v.fatos['mv_crise'] !== undefined;
   if (crise && !antes) {
     v.fatos['mv_crise'] = v.t;
-    noticia(v, 'cidade', `A economia entrou em crise em ${municipio(v.moradia.municipioId).nome}: lojas fechando na avenida, gente conhecida procurando emprego.`, { tom: 'ruim', relevancia: 'biografia', tema: 'dinheiro', economia: 'crise' });
+    noticia(v, 'cidade', rodizio53(v, 'crise_cidade', CRISE53)(municipio(v.moradia.municipioId).nome), { tom: 'ruim', relevancia: 'biografia', tema: 'dinheiro', economia: 'crise' });
   } else if (!crise && antes) {
     delete v.fatos['mv_crise'];
-    noticia(v, 'cidade', 'A crise foi passando: as vagas voltaram aos poucos, os preços pararam de subir toda semana.', { tom: 'bom', tema: 'dinheiro', economia: 'recuperacao' });
+    noticia(v, 'cidade', rodizio53(v, 'crise_passou', CRISE_PASSOU53), { tom: 'bom', tema: 'dinheiro', economia: 'recuperacao' });
   }
 }
 

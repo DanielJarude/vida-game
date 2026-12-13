@@ -1901,7 +1901,7 @@ function executarNaTransacao(v: Vida, r: Rng, a: Acao): Saida {
       const onde = lugar17 ?? (nova && a.coisaId !== 'discos' && !(funcaoDe17(a.coisaId) && vagaPara17(v, a.coisaId)) ? acomodarCompra14(v, nova) : undefined);
       return ok(onde ? `${texto} ${onde}` : texto, 'bom');
     }
-    case 'personalizar': return ok(a.op.o === 'look_vestir' ? vestirLook(v, a.op.id) : personalizar(v, a.op), 'bom');
+    case 'personalizar': return ok(a.op.o === 'look_vestir' ? vestirLook(v, a.op.id) : personalizar(v, a.op), 'neutro');
     case 'vender_coisa': return ok(venderCoisa(v, a.coisaTidaId));
     case 'usar_coisa': return ok(usarCoisa(v, a.coisaTidaId, a.uso, a.pessoaId), 'bom');
     case 'presentear': return ok(presentear(v, a.pessoaId, a.coisaId, a.ocasiao), 'bom');

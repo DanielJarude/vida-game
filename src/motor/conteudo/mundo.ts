@@ -4,6 +4,7 @@
  */
 
 import { materiasDoProfessor } from '../mundo/materias';
+import { rodizio53 } from '../v53/vistos53';
 import { dinheiro as moeda } from '../texto';
 import { OCUPACOES_DE_ATLETA } from '../sistemas/esporte';
 import { perfilDe } from '../sistemas/perfisEsportivos';
@@ -188,7 +189,7 @@ export const MUNDO: Conteudo[] = [
   {
     id: 'mun_sao_joao', tipo: 'acontecimento', idade: [5, 90], tema: 'lazer', repetir: 6,
     escopo: { divisoes: NORDESTE },
-    narrar: c => ({ texto: `O São João de ${municipio(c.v.moradia.municipioId).nome} tomou a cidade por duas semanas: forró até de manhã, milho assado e quadrilha na praça.`, relevancia: 'cotidiano', tom: 'bom', efeito: () => feliz(c, 3) })
+    narrar: c => ({ texto: rodizio53(c.v, 'sao_joao', SAO_JOAO53)(municipio(c.v.moradia.municipioId).nome), relevancia: 'cotidiano', tom: 'bom', efeito: () => feliz(c, 3) })
   },
   {
     id: 'mun_carnaval', tipo: 'decisao', idade: [16, 60], tema: 'lazer', repetir: 3,
@@ -380,3 +381,11 @@ export const MUNDO: Conteudo[] = [
 
 void tensao; void idadePessoa; void anoDe;
 
+
+/** VIDA 53: o São João volta; a festa contada de outro jeito. */
+const SAO_JOAO53: ((cidade: string) => string)[] = [
+  c => `O São João de ${c} tomou a cidade por duas semanas: forró até de manhã, milho assado e quadrilha na praça.`,
+  c => `São João em ${c}: a fogueira na rua, a quadrilha ensaiada desde maio e o sanfoneiro que tocou até o dia clarear.`,
+  c => `No São João de ${c} deste ano choveu na noite principal — e o arrasta-pé continuou debaixo da lona, mais apertado e mais animado.`,
+  c => `O São João de ${c} teve show grande no palco da praça, mas a melhor noite foi a da rua de casa: pamonha, canjica e vizinho dançando com vizinho.`
+];

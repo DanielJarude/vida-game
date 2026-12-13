@@ -29,6 +29,7 @@ import { habilidade } from '../sistemas/frentes';
 import { dinheiro as fmt } from '../texto';
 import { aoPartido, nomeCompletoPartido, oPartido, partidoDe, peloPartido } from '../dados/partidos';
 import { ehCrise129 } from '../dados/presidencia129';
+import { familiaDaCrise53, TIPOS_CRISE53 } from '../v53/politica/crises53';
 
 const doPartido = (s: string | undefined) => { const p = partidoDe(s); return p ? `${p.artigo === 'a' ? 'da' : 'do'} ${p.chamado}` : 'do partido'; };
 
@@ -355,39 +356,32 @@ export const POLITICA: Conteudo[] = [
   {
     id: 'pol_crise', tipo: 'decisao', idade: [18, 95], tema: 'escolha', prioritario: true, prioridade: 3, repetir: 0,
     quando: c => !!c.v.caminhos.politica?.mandato?.crise && c.v.caminhos.politica.mandato.crise.t === c.v.t && !ehCrise129(c.v.caminhos.politica.mandato.crise.tipo),
-    titulo: c => ({ chuva: 'A chuva', greve: 'A greve', verba: 'O dinheiro que não fecha', obra: 'A obra parada', aliado: 'O aliado no noticiário', votacao: 'A votação', pedido: 'O pedido' } as Record<string, string>)[crise(c)] ?? 'Uma crise',
-    texto: c => (({
-      chuva: 'Uma chuva de uma noite derrubou uma barreira e alagou três bairros. Tem gente dormindo na escola.',
-      greve: 'Os professores entraram em greve: o reajuste prometido não veio.',
-      verba: 'A arrecadação caiu e o dinheiro não fecha a folha do fim do ano.',
-      obra: 'A obra que era a vitrine do mandato parou: a empreiteira sumiu no meio do caminho.',
-      aliado: 'Um aliado próximo apareceu no noticiário num caso mal explicado. Os jornalistas ligam para você.',
-      votacao: 'O seu grupo quer o seu voto num projeto que contraria o que você prometeu na campanha.',
-      pedido: 'Um apoiador de campanha pede "uma força" num contrato público. Diz que é tudo dentro da lei.'
-    } as Record<string, string>)[crise(c)] ?? 'Uma crise.') + lembrancaDaCrise(c),
+    // VIDA 53: os tipos de crise (e os seus textos) vêm de `v53/politica/crises53.ts`.
+    titulo: c => TIPOS_CRISE53[crise(c)]?.titulo ?? 'Uma crise',
+    texto: c => (TIPOS_CRISE53[crise(c)]?.texto ?? 'Uma crise.') + lembrancaDaCrise(c),
     opcoes: [
       // As três respostas mudam coisas DIFERENTES (não só a frase final): a aprovação, a base, o desgaste, o nome, o
       // que sai do papel e a memória. E o desfecho sai do estado (liderança, cabeça, capital político, base), não de
       // uma moeda fixa.
-      { id: 'frente', texto: 'Ir até lá e assumir a frente', comportamento: { coragem: 1 }, disponivel: c => ['chuva', 'greve', 'verba', 'obra'].includes(crise(c)) || false,
+      { id: 'frente', texto: 'Ir até lá e assumir a frente', comportamento: { coragem: 1 }, disponivel: c => familia(c) === 'gestao',
         consequencia: () => 'A base vê você lá. Se não resolver, a foto vira cobrança.',
         resolver: c => {
           const p = pol(c);
           const deu = c.r.chance(chanceDaCrise(c, (habilidade(c.v, 'lideranca') - 40) / 40 + c.v.personalidade.tracos.coragem / 200 + (p.apoio - 40) / 80 - p.desgaste / 120));
-          const fim = ({ greve: deu ? 'A greve acabou num acordo costurado por você, na mesa com o sindicato.' : 'A greve continuou depois que as câmeras saíram.', chuva: deu ? 'As famílias voltaram para casa em uma semana; a barreira foi refeita.' : 'O abrigo na escola durou um mês.', verba: deu ? 'A folha fechou: você cortou na própria carne e explicou na rua.' : 'A folha atrasou duas semanas.', obra: deu ? 'A obra recomeçou com outra empresa em três meses.' : 'A obra continuou parada.' } as Record<string, string>)[crise(c)] ?? '';
+          const fim = TIPOS_CRISE53[crise(c)]?.fim?.frente[deu ? 0 : 1] ?? '';
           return { texto: deu ? `Você passou a madrugada no lugar. A foto correu a cidade — e o problema andou. ${fim}` : `Você foi, falou, prometeu. ${fim}`, memoria: null, tom: deu ? 'bom' : 'ruim',
             efeito: () => { p.apoio = clamp(p.apoio + (deu ? 4 : -1)); p.reputacao = clamp(p.reputacao + (deu ? 2 : 0)); if (deu && p.mandato) p.mandato.feito += 1; fecharCrise(c, deu ? 6 : 1, deu ? 2 : 6, 6, 'assumiu a frente', deu ? `Assumiu a frente ${daCrise(c)} — e resolveu: ${fim.charAt(0).toLowerCase()}${fim.slice(1)}` : undefined); } };
         } },
-      { id: 'tecnica', texto: 'Montar uma equipe técnica e explicar os números', comportamento: { disciplina: 1 }, disponivel: c => ['chuva', 'greve', 'verba', 'obra'].includes(crise(c)) || false,
+      { id: 'tecnica', texto: 'Montar uma equipe técnica e explicar os números', comportamento: { disciplina: 1 }, disponivel: c => familia(c) === 'gestao',
         consequencia: () => 'Menos aplauso, menos vaia. A base pode achar frio.',
         resolver: c => {
           const p = pol(c);
           const deu = c.r.chance(chanceDaCrise(c, (c.v.mente.cognicao - 50) / 40 + c.v.personalidade.tracos.disciplina / 200 + Math.min(8, (c.v.t - (p.mandato?.tInicio ?? c.v.t)) / 12) / 16));
-          const fim = ({ greve: deu ? 'Com os números na mesa, o reajuste saiu parcelado e as aulas voltaram.' : 'Os números não convenceram o sindicato; a greve seguiu.', chuva: deu ? 'O plano de contenção das encostas virou obra no orçamento.' : 'O plano ficou no papel.', verba: deu ? 'O corte técnico fechou a conta sem atrasar salário.' : 'A conta não fechou mesmo assim.', obra: deu ? 'A nova licitação saiu rápida e limpa.' : 'A licitação nova empacou.' } as Record<string, string>)[crise(c)] ?? '';
+          const fim = TIPOS_CRISE53[crise(c)]?.fim?.tecnica[deu ? 0 : 1] ?? '';
           return { texto: `Planilha, entrevista, calendário. ${fim}`, memoria: null, tom: deu ? 'bom' : 'neutro',
             efeito: () => { p.apoio = clamp(p.apoio - 2); if (deu && p.mandato) p.mandato.feito += 1; fecharCrise(c, deu ? 3 : -1, deu ? -3 : 1, 3, 'montou uma equipe técnica', undefined); } };
         } },
-      { id: 'culpar', texto: 'Culpar a gestão anterior', comportamento: { impulsividade: 1 }, disponivel: c => ['chuva', 'greve', 'verba', 'obra'].includes(crise(c)) || false,
+      { id: 'culpar', texto: 'Culpar a gestão anterior', comportamento: { impulsividade: 1 }, disponivel: c => familia(c) === 'gestao',
         consequencia: () => 'Tira o peso de agora. O eleitor pode cobrar a solução.',
         resolver: c => {
           const p = pol(c);
@@ -397,19 +391,19 @@ export const POLITICA: Conteudo[] = [
           return { texto: colou ? 'A culpa colou no outro — por enquanto. O problema continua lá.' : 'Ninguém quis saber de quem era a culpa: queriam solução. O vídeo da entrevista virou piada.', memoria: null, tom: colou ? 'neutro' : 'ruim',
             efeito: () => { p.apoio = clamp(p.apoio + (colou ? 1 : -3)); if (!colou) c.v.fatos['vis_polemica'] = c.v.t; fecharCrise(c, colou ? 2 : -5, colou ? 4 : 5, 2, 'culpou a gestão anterior', undefined); } };
         } },
-      { id: 'afastar', texto: 'Afastar o aliado', comportamento: { coragem: 1 }, disponivel: c => crise(c) === 'aliado' || false,
+      { id: 'afastar', texto: 'Afastar quem está envolvido', comportamento: { coragem: 1 }, disponivel: c => familia(c) === 'aliado',
         resolver: c => ({ texto: 'Você anunciou o afastamento antes do fim do dia. Parte do grupo nunca perdoou.', memoria: null, efeito: () => { pol(c).apoio = clamp(pol(c).apoio - 6); fecharCrise(c, 5, 0, 4, 'afastou o aliado'); } }) },
-      { id: 'defender', texto: 'Defender o aliado', disponivel: c => crise(c) === 'aliado' || false,
+      { id: 'defender', texto: 'Sair em defesa', disponivel: c => familia(c) === 'aliado',
         resolver: c => ({ texto: 'Você disse que confiava nele. A oposição guardou o vídeo.', memoria: null, efeito: () => { pol(c).apoio = clamp(pol(c).apoio + 3); fecharCrise(c, -6, 6, 3, 'defendeu o aliado'); } }) },
-      { id: 'promessa', texto: 'Votar como prometeu na campanha', comportamento: { independencia: 1 }, disponivel: c => crise(c) === 'votacao' || false,
+      { id: 'promessa', texto: 'Votar como prometeu na campanha', comportamento: { independencia: 1 }, disponivel: c => familia(c) === 'votacao',
         resolver: c => ({ texto: 'Você votou contra o próprio grupo. No corredor, silêncio; na rua, respeito.', memoria: 'Votou contra o próprio grupo para cumprir uma promessa de campanha.', relevancia: 'biografia', efeito: () => { pol(c).apoio = clamp(pol(c).apoio - 5); fecharCrise(c, 4, 0, 2, 'votou como prometeu'); } }) },
-      { id: 'grupo', texto: 'Votar com o grupo', disponivel: c => crise(c) === 'votacao' || false,
+      { id: 'grupo', texto: 'Votar com o grupo', disponivel: c => familia(c) === 'votacao',
         resolver: c => ({ texto: 'O projeto passou. Na rua, alguém lembrou do que você tinha dito.', memoria: null, efeito: () => { pol(c).apoio = clamp(pol(c).apoio + 5); fecharCrise(c, -4, 2, 1, 'votou com o grupo'); } }) },
-      { id: 'faltar', texto: 'Não aparecer na sessão', disponivel: c => crise(c) === 'votacao' || false,
+      { id: 'faltar', texto: 'Não aparecer na sessão', disponivel: c => familia(c) === 'votacao',
         resolver: c => ({ texto: 'Você não foi. Os dois lados notaram.', memoria: null, efeito: () => fecharCrise(c, -2, 3, 1, 'não apareceu na sessão') }) },
-      { id: 'recusar', texto: 'Recusar o pedido', comportamento: { coragem: 1 }, disponivel: c => crise(c) === 'pedido' || false,
+      { id: 'recusar', texto: 'Recusar o pedido', comportamento: { coragem: 1 }, disponivel: c => familia(c) === 'pedido',
         resolver: c => ({ texto: 'Você disse que não. O apoiador foi procurar outro nome para a próxima eleição.', memoria: null, efeito: () => { pol(c).apoio = clamp(pol(c).apoio - 4); fecharCrise(c, 0, 0, 2, 'recusou o pedido'); } }) },
-      { id: 'ajudar', texto: 'Ajudar, "dentro da lei", como ele diz', comportamento: { impulsividade: 1, generosidade: -1 }, disponivel: c => crise(c) === 'pedido' || false,
+      { id: 'ajudar', texto: 'Ajudar, "dentro da lei", como ele diz', comportamento: { impulsividade: 1, generosidade: -1 }, disponivel: c => familia(c) === 'pedido',
         resolver: c => ({ texto: 'Um telefonema, uma reunião, um contrato assinado. Nada no seu nome — por enquanto.', memoria: null, efeito: () => { pol(c).apoio = clamp(pol(c).apoio + 4); c.v.fatos['pol_risco'] = c.v.t; fecharCrise(c, 0, 2, 1, 'ajudou o apoiador'); } }) }
     ]
   },
@@ -463,8 +457,9 @@ export const POLITICA: Conteudo[] = [
 const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 
 function crise(c: Ctx): string { return c.v.caminhos.politica?.mandato?.crise?.tipo ?? ''; }
+const familia = (c: Ctx) => familiaDaCrise53(crise(c));
 
-const NOME_CRISE: Record<string, string> = { chuva: 'a chuva que alagou os bairros', greve: 'a greve dos professores', verba: 'o dinheiro que não fechava', obra: 'a obra parada', aliado: 'o aliado no noticiário', votacao: 'a votação contra a promessa', pedido: 'o pedido de um apoiador' };
+const NOME_CRISE: Record<string, string> = Object.fromEntries(Object.entries(TIPOS_CRISE53).map(([k, t]) => [k, t.nome]));
 const daCrise = (c: Ctx) => (NOME_CRISE[crise(c)] ?? 'uma crise').replace(/^a /, 'na ').replace(/^o /, 'no ');
 /** A chance de a resposta dar certo: o estado (o que a pessoa é e o que o mandato tem), não uma moeda fixa. */
 const chanceDaCrise = (_c: Ctx, x: number) => 1 / (1 + Math.exp(-(x + 0.5) * 1.6));

@@ -485,7 +485,7 @@ export type OqueProfissao =
 export type AcaoProfissaoCmd = { tipo: 'profissao'; oque: OqueProfissao; valor?: string; pessoaId?: string };
 
 /** Para onde a tela leva quando a ação não é um comando, mas um lugar. */
-export type DestinoTrabalho = 'explorar' | 'estudos' | 'tempo' | 'casa' | 'pessoas';
+export type DestinoTrabalho = 'explorar' | 'estudos' | 'tempo' | 'casa' | 'pessoas' | 'atividades' | 'gente' | 'corpo'; // VIDA 53: as abas de Minha Semana
 
 export interface AcaoProfissional {
   id: string;
@@ -567,7 +567,7 @@ export function acoesDoTrabalho(v: Vida, disp: Disp): { agora: AcaoProfissional[
       // Sem procurar, por escolha: voltar a procurar é uma decisão (que passa a contar na cabeça), não um empurrão.
       add({ id: 'voltar_procurar', rotulo: 'Voltar a procurar trabalho', porque: aperto ? 'O guardado já não fecha o mês.' : 'Pelo gosto, pelo sentido ou pela companhia.', acao: { tipo: 'intencao_trabalho', quer: 'procurar' } as Acao, peso: aperto ? 8 : 3 });
       if (!v.educacao.matricula) add({ id: 'estudar', rotulo: 'Estudar algo novo', ir: 'estudos', peso: 2 });
-      if (!v.rotinas.some(r => r.id === 'voluntariado')) add({ id: 'voluntariado', rotulo: 'Dar o seu tempo a um projeto (voluntariado)', porque: 'Um trabalho sem salário, com sentido.', ir: 'tempo', peso: 2 });
+      if (!v.rotinas.some(r => r.id === 'voluntariado')) add({ id: 'voluntariado', rotulo: 'Dar o seu tempo a um projeto (voluntariado)', porque: 'Um trabalho sem salário, com sentido.', ir: 'gente', peso: 2 });
       add({ id: 'negocio', rotulo: 'Pensar num negócio próprio', ir: 'explorar', peso: 1 });
       add({ id: 'vagas', rotulo: 'Só olhar as vagas', ir: 'explorar', peso: 1 });
       return separar(lista);
@@ -578,7 +578,7 @@ export function acoesDoTrabalho(v: Vida, disp: Disp): { agora: AcaoProfissional[
     if (podeTentar(disp(v, { tipo: 'intencao_trabalho', quer: 'nao_procurar' } as Acao))) add({ id: 'parar_procurar', rotulo: seg.nivel === 'folgado' ? 'Parar de procurar: viver do que juntou' : 'Parar de procurar por um tempo', porque: seg.nivel === 'folgado' ? 'O patrimônio paga a vida; trabalhar vira escolha.' : 'O guardado segura um tempo — e depois volta a apertar.', acao: { tipo: 'intencao_trabalho', quer: 'nao_procurar' } as Acao, peso: seg.nivel === 'folgado' ? 4 : 1 });
     add({ id: 'vagas', rotulo: 'Ver as vagas que cabem em você', porque: anos >= 1 ? 'Cada ano parado pesa mais.' : undefined, ir: 'explorar', peso: 9 });
     if (editaisAbertos(v).some(oc => podeTentar(elegibilidade(v, oc)))) add({ id: 'concursos', rotulo: 'Ver os concursos com edital aberto', ir: 'explorar', peso: 5 });
-    if (i >= 18 && !v.rotinas.some(r => r.id === 'bico')) add({ id: 'bico', rotulo: 'Fazer bicos enquanto procura', porque: aperto ? 'As contas não esperam.' : undefined, ir: 'tempo', peso: aperto ? 7 : 3 });
+    if (i >= 18 && !v.rotinas.some(r => r.id === 'bico')) add({ id: 'bico', rotulo: 'Fazer bicos enquanto procura', porque: aperto ? 'As contas não esperam.' : undefined, ir: 'atividades', peso: aperto ? 7 : 3 });
     if (i >= 17 && !v.educacao.matricula) add({ id: 'estudar', rotulo: 'Voltar a estudar para abrir outras portas', ir: 'estudos', peso: anos >= 2 ? 5 : 2 });
     if (i >= 18) add({ id: 'negocio', rotulo: 'Pensar num negócio próprio', ir: 'explorar', peso: 1 });
     return separar(lista);
@@ -689,7 +689,7 @@ export function acoesDoTrabalho(v: Vida, disp: Disp): { agora: AcaoProfissional[
   if (modo === 'militar') {
     const m = v.caminhos.militar;
     if (m && (familiaLonge(v) || (v.t - m.tGuarnicao) / 12 >= 3)) add({ id: 'movimentacao', rotulo: 'Pedir movimentação', porque: familiaLonge(v) ? `Para perto de ${familiaLonge(v)}.` : 'Anos na mesma guarnição.', acao: P('movimentacao'), peso: familiaLonge(v) ? 5 : 2 });
-    if (v.corpo.forma < 55) add({ id: 'taf', rotulo: 'Treinar para o teste físico', porque: 'O TAF é todo ano; quem não passa, espera a promoção.', ir: 'tempo', peso: 6 });
+    if (v.corpo.forma < 55) add({ id: 'taf', rotulo: 'Treinar para o teste físico', porque: 'O TAF é todo ano; quem não passa, espera a promoção.', ir: 'corpo', peso: 6 });
   }
 
   /* ---------------------------------------------- Comuns */

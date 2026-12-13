@@ -45,6 +45,7 @@ import {
   type Comodo35, type Evento35, type Gabinete35, type NivelReformulacao35, type Peca35, type Setup35
 } from './org35';
 import { executarDono33, fecharAnoDono33, problemaDono33, type OpDono33 } from '../../v33/dono/dono33';
+import { sortear53 } from '../../v53/vistos53';
 
 /* ------------------------------------------------------------------ o estado */
 
@@ -1177,6 +1178,10 @@ export function tecnicosOrg31(v: Vida, jid?: JogoId): Tecnico31[] {
 /* ------------------------------------------------------------------ a mesa do dono */
 
 interface ModeloMesa {
+  /** VIDA 53: uma vez na vida (`v53/vistos53`). */
+  unica?: boolean;
+  /** VIDA 53: anos até voltar (o mínimo do jogo é seis). */
+  espera?: number;
   tipo: string; quem: 'Comunidade' | 'Técnico' | 'Elenco' | 'Comercial';
   /** A line do assunto (os da comunidade e do comercial são da organização: ignoram). */
   cabe: (v: Vida, o: OrgEsports31, L: LinhaOrg33) => boolean; peso: number;
@@ -1324,12 +1329,10 @@ function abrirMesa(v: Vida, o: OrgEsports31, n: number): void {
   const usados = new Set<string>();
   for (let k = 0; k < n; k++) {
     const L = o.linhas[r.int(0, o.linhas.length - 1)];
+    // VIDA 53: a memória única (`v53/vistos53`) no lugar do "só não o do ano passado".
     const cand = MESA.filter(m => !recentes.has(m.tipo) && !usados.has(m.tipo) && m.cabe(v, o, L));
-    if (!cand.length) continue;
-    const total = cand.reduce((s, m) => s + m.peso, 0);
-    let u = r.next() * total, i = 0;
-    for (; i < cand.length - 1; i++) { u -= cand[i].peso; if (u <= 0) break; }
-    const m = cand[i];
+    const m = sortear53(v, 'org31', cand, m => m.tipo, r, ano, { peso: m => m.peso, regra: m => ({ espera: m.espera, unica: m.unica }) });
+    if (!m) continue;
     usados.add(m.tipo);
     const corpo = m.montar(v, o, L, r);
     const daLinha = m.quem === 'Técnico' || m.quem === 'Elenco' || m.tipo === 'fas_cobram' || m.tipo === 'festa';

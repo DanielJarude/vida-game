@@ -11,6 +11,7 @@
  * mudanças (conversão, perda de fé, retomada) são do jogador: pela ação em Você ou pelas decisões `c14_*`, nunca sorteadas.
  */
 import type { Pessoa, Vida } from '../../tipos';
+import { rodizio53 } from '../../v53/vistos53';
 import { clamp, rngDe } from '../../rng';
 import { escrever, idade, idadePessoa, marcarFato, vinculosVivos } from '../../nucleo';
 import { bloqueio, PERMITIDO, type Veredito } from '../../plausibilidade';
@@ -215,7 +216,7 @@ export function vidaDeCrencas14<C extends { id: string; tipo: string; manual?: b
   if (i >= 4 && info.celebracoes.length && e.pratica !== 'nenhuma' && v.t - (e.cena ?? -999) >= 36 && r.chance(0.3)) {
     const c = CELEBRACOES14[r.pick(info.celebracoes)];
     e.cena = v.t;
-    escrever(v, { texto: c.cena, relevancia: 'cotidiano', tema: 'familia' });
+    escrever(v, { texto: c.cenas ? rodizio53(v, `celebracao_${c.nome}`, [c.cena, ...c.cenas]) : c.cena, relevancia: 'cotidiano', tema: 'familia' });
     v.mente.felicidade = clamp(v.mente.felicidade + 2);
     const perto = vinculosVivos(v).filter(x => (x.vin.parentesco && ['mae', 'pai', 'avo', 'irmao', 'filho'].includes(x.vin.parentesco)) || (x.vin.romance && x.vin.romance.estagio !== 'ex'));
     if (perto.length) { const x = r.pick(perto); x.vin.proximidade = clamp(x.vin.proximidade + 2); }

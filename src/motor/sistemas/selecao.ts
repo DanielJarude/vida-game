@@ -43,6 +43,8 @@ import { perfilDe } from './perfisEsportivos';
 import type { FuncaoBasquete } from './modalidades';
 import { escrever, idade } from '../nucleo';
 import { flex, ge } from '../texto';
+import { sortearNome, sortearSobrenome } from '../dados/nomes';
+import { rodizio53 } from '../v53/vistos53';
 import { marcar } from './marcas';
 import { lesaoAtiva } from './lesoes';
 import { avaliarTemporada, conquistasRecentes, registrarConquista } from './palmares';
@@ -180,8 +182,22 @@ export function processarSelecao(v: Vida, r: Rng, e: CarreiraEsportiva, t: Tempo
     escrever(v, { texto: `O nome entrou na lista de observados da comissão técnica ${nac.daSelecao}.`, relevancia: 'cotidiano', tema: 'trabalho', tom: 'bom' });
   }
   const sel = e.selecao as TrajetoriaNaSelecao;
+  // VIDA 53: a comissão tem memória. Quem foi chamado no ano anterior tende a continuar (a menos que a fase tenha sido
+  // ruim); quem ainda não foi precisa de mais que um bom ano: a vaga tem dono e o técnico confia em quem já conhece.
+  const seguido = sel.tUltima !== undefined && v.t - sel.tUltima <= 15;
+  const fase = t.nota < 6.2 ? -4 : t.nota < 6.5 ? -1.5 : 0;
+  const xs = x + (seguido ? 3 + fase : fase);
+  const chance = seguido ? Math.min(0.93, 0.6 + (xs - CONVOCACAO) / 14) : Math.min(0.86, 0.3 + (xs - CONVOCACAO) / 15);
+  const rival = !individual && e.modalidade === 'futebol' && xs >= CONVOCACAO - 8 ? rivalDaVaga53(v, e, sel, t) : undefined;
   // Muitos bons para poucas vagas: perto da linha de corte, a convocação é disputa (quem está muito acima é chamado quase sempre).
-  if (x < CONVOCACAO || !r.chance(Math.min(0.92, 0.35 + (x - CONVOCACAO) / 16))) {
+  if (xs < CONVOCACAO || !r.chance(chance)) {
+    // VIDA 53: a vaga tem nome — quem foi chamado no seu lugar.
+    if (rival && xs >= CONVOCACAO - 4 && (sel.tUltima === undefined || v.t - sel.tUltima > 12)) escrever(v, { texto: rodizio53(v, '_sel53_perdeu', [
+      `A lista saiu: na sua posição, ${rival.nome}. O seu nome ficou de fora outra vez.`,
+      `${rival.nome} recebeu de novo a convocação para a vaga que você quer. A comissão disse que "observa todo mundo".`,
+      `Na coletiva da convocação, perguntaram por você. O técnico respondeu falando de ${rival.nome}.`,
+      `${rival.nome} jogou bem na última data e segurou a vaga. A sua chance vai ter de esperar a próxima lista.`,
+    ]), relevancia: 'cotidiano', tema: 'trabalho', tom: 'ruim' });
     // Ficar fora depois de ter sido chamado: o corte (a primeira vez é biografia).
     if (sel.tUltima !== undefined && v.t - sel.tUltima <= 12) {
       escrever(v, { texto: sel.convocacoes >= 3 ? `Ficou fora da lista ${nac.daSelecao} pela primeira vez em anos.` : `Não foi chamado de novo ${nac.naSelecao}.`.replace('chamado', flex(g, 'chamado', 'chamada')), relevancia: sel.convocacoes >= 3 ? 'biografia' : 'cotidiano', tema: 'trabalho', tom: 'ruim' });
@@ -195,6 +211,15 @@ export function processarSelecao(v: Vida, r: Rng, e: CarreiraEsportiva, t: Tempo
   const titular = x >= TITULAR;
   const jogos = Math.max(0, Math.round(janelas * (titular ? 1.8 : 0.6) + r.normal() * 0.8));
   const gols = e.modalidade === 'futebol' && t.posicao ? Math.round(jogos * ({ goleiro: 0, lateral: 0.04, zagueiro: 0.05, volante: 0.06, meia: 0.18, ponta: 0.28, atacante: 0.42 }[t.posicao]) * (0.6 + r.next() * 0.8)) : 0;
+  // VIDA 53: ganhar a vaga de quem a tinha (uma vez por concorrente; o próximo aparece no ano seguinte).
+  if (rival && titular && !rival.venceu) {
+    rival.venceu = v.t;
+    escrever(v, { texto: rodizio53(v, '_sel53_ganhou', [
+      `A vaga de titular na seleção agora é sua: ${rival.nome} foi para o banco.`,
+      `${rival.nome} perdeu a posição na seleção para você. Na saída do treino, os dois se cumprimentaram sem dizer nada.`,
+      `Os jornais falaram da troca: sai ${rival.nome}, entra você.`,
+    ]), relevancia: 'biografia', tema: 'trabalho', tom: 'bom' });
+  }
   sel.convocacoes += 1;
   sel.tUltima = v.t;
   sel.titular = titular;
@@ -225,6 +250,22 @@ export function processarSelecao(v: Vida, r: Rng, e: CarreiraEsportiva, t: Tempo
     escrever(v, { texto, relevancia: 'marco', tema: 'trabalho', tom: 'bom' });
     registrarConquista(v, { tipo: 'selecao', modalidade: e.modalidade, ano: t.ano, competicao: 'seleção', texto: `${flex(g, 'Capitão', 'Capitã', 'Capitão')} da seleção` });
   }
+}
+
+/**
+ * VIDA 53: o concorrente de nome na mesma posição. Um por vez: depois de vencido (ou de três anos de disputa), a
+ * comissão passa a olhar outro. O nome sai de um gerador próprio (não mexe no acaso do ano).
+ */
+function rivalDaVaga53(v: Vida, e: CarreiraEsportiva, sel: TrajetoriaNaSelecao, t: Temporada): NonNullable<TrajetoriaNaSelecao['rival53']> {
+  const atual = sel.rival53;
+  if (atual && !(atual.venceu !== undefined && v.t - atual.venceu >= 12) && v.t - atual.desde < 36) return atual;
+  const rr = rngDe(v.id, 'rival53', t.ano);
+  const pais = paisEsportivo(v);
+  const genero = v.eu.genero === 'feminino' ? 'feminino' : 'masculino';
+  const nome = `${sortearNome(rr, genero, t.ano - 24 - Math.floor(rr.next() * 6), pais)} ${sortearSobrenome(rr, pais).split(' ')[0]}`;
+  sel.rival53 = { nome, desde: v.t };
+  void e;
+  return sel.rival53;
 }
 
 /**

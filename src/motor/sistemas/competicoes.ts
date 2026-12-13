@@ -408,7 +408,7 @@ export function forcaDaSelecao(pais: string, d: Dominio = 'futebol'): number {
  * A campanha de uma seleção num torneio (três jogos de grupo e o mata-mata), pela força do país contra a do campo do
  * torneio — o Brasil e San Marino não têm a mesma chance. `extra`: o quanto quem joga acrescenta (ninguém ganha sozinho).
  */
-export function campanhaDaSelecao(r: Rng, id: CompeticaoId, pais: string, extra: number, d: Dominio = 'futebol'): Campanha {
+export function campanhaDaSelecao(r: Rng, id: CompeticaoId, pais: string, extra: number, d: Dominio = 'futebol', passaDoGrupo?: boolean): Campanha {
   const mundial = id === idDaSelecao('mundial') || id.endsWith(':mundial');
   const forca = forcaDaSelecao(pais, d) + extra + r.normal() * 0.3;
   // O campo do torneio: no mundial, o mundo inteiro (a média sobe a cada fase); no continental, o continente.
@@ -418,7 +418,8 @@ export function campanhaDaSelecao(r: Rng, id: CompeticaoId, pais: string, extra:
   const conta = (x: 'v' | 'e' | 'd') => { c.jogos++; c[x]++; };
   let pts = 0;
   for (let k = 0; k < 3; k++) { const x = partidaDeCopa(r, forca - campo(0).forca); conta(x); pts += x === 'v' ? 3 : x === 'e' ? 1 : 0; }
-  if (!(pts >= 4 || (pts === 3 && r.chance(0.5)))) return c;
+  // VIDA 53: o jogo que decide o grupo, jogado pelo técnico na tela, manda (vencer classifica; perder elimina).
+  if (!(passaDoGrupo ?? (pts >= 4 || (pts === 3 && r.chance(0.5))))) return c;
   for (let k = 1; k <= 4; k++) {
     const a = campo(k);
     const x = partidaDeCopa(r, forca - a.forca);

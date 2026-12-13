@@ -23,6 +23,7 @@ import { paisDaVida } from '../../mundo/vida';
 import { anoTemporada42, mudar } from '../../v42/comum42';
 import { sm44, vp44De } from '../criacao/criacao44';
 import type { Data44, Laco44, TipoLaco44, Vontade44 } from '../tipos44';
+import { ESPERA_MIN53, sortear53 } from '../../v53/vistos53';
 
 /* ------------------------------------------------------------------ quem tem laço */
 
@@ -113,8 +114,12 @@ interface ModeloVontade44 {
   tipo: string;
   para: TipoLaco44[];
   quando?: (v: Vida, p: Pessoa, vin: Vinculo) => boolean;
-  /** Pode voltar depois de N anos (padrão: 4). */
+  /** Pode voltar depois de N anos (padrão: 4; VIDA 53: nunca menos de seis). */
   volta?: number;
+  /** VIDA 53: uma vez na vida do laço. */
+  unica?: boolean;
+  /** VIDA 53: o peso no sorteio (o que a fase pede pesa mais). */
+  peso?: (v: Vida, p: Pessoa, vin: Vinculo) => number;
   titulo: (p: Pessoa) => string;
   intro: (v: Vida, p: Pessoa) => string;
   respostas: (v: Vida, p: Pessoa, vin: Vinculo) => Resposta44[];
@@ -323,9 +328,10 @@ export function laco44De(v: Vida, p: Pessoa): Laco44 | undefined {
     l.datas = datasDoAno44(v, p, vin, tipo, ano);
     if (!l.vontade) {
       const r = rngDe(v.id, 'laco44', p.id, ano);
-      const cabe = VONTADES44.filter(m => m.para.includes(tipo) && (l!.vistos[m.tipo] ?? -99) <= ano - (m.volta ?? 4) && (!m.quando || m.quando(v, p, vin)));
-      if (cabe.length && r.chance(tipo === 'par' ? 0.6 : 0.35)) {
-        const m = r.pick(cabe);
+      // VIDA 53: o mesmo pedido não volta antes de seis anos (era dois a oito); o que já veio pesa menos.
+      const cabe = VONTADES44.filter(m => m.para.includes(tipo) && (l!.vistos[m.tipo] ?? -99) <= ano - Math.max(ESPERA_MIN53, m.volta ?? 4) && (!m.unica || l!.vistos[m.tipo] === undefined) && (!m.quando || m.quando(v, p, vin)));
+      const m = cabe.length && r.chance(tipo === 'par' ? 0.6 : 0.35) ? sortear53(v, `laco44_${p.id}`, cabe, m => m.tipo, r, ano, { peso: m => m.peso?.(v, p, vin) ?? 1, regra: { espera: 0 } }) : undefined;
+      if (m) {
         l.vontade = { id: `${p.id}_${m.tipo}_${ano}`, tipo: m.tipo, ano, titulo: m.titulo(p) };
         l.vistos[m.tipo] = ano;
       }

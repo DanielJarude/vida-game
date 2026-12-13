@@ -78,7 +78,7 @@ describe('Casa e dinheiro (Vida · Casa: moradia; Vida · Dinheiro: o mês, os b
     expect(screen.getByText(dinheiroCheio(Math.abs(m.sobra)))).toBeTruthy();
   });
 
-  it('o balanço usa o patrimônio líquido do motor (tem − deve)', () => {
+  it('o balanço usa o patrimônio líquido do motor (tem − deve)', async () => {
     let esperado = 0;
     vidaSalva(30, v => {
       adultaDeAluguel(v);
@@ -91,16 +91,17 @@ describe('Casa e dinheiro (Vida · Casa: moradia; Vida · Dinheiro: o mês, os b
     expect(linha.textContent).toContain(dinheiroCheio(esperado));
     // Financiamento aparece como obrigação presa ao bem, não como "dívida" vermelha genérica.
     expect(screen.getByText(/obrigação presa a um bem/)).toBeTruthy();
-    expect(screen.getByText('Já é seu')).toBeTruthy();
+    // VIDA 53: o veículo mora na vitrine da garagem (carregada sob demanda), com o financiamento numa linha.
+    expect((await screen.findAllByText(/já é seu/i)).length).toBeGreaterThan(0);
   });
 
-  it('um carro que precisa de oficina tem ação: consertar (e não só vender)', () => {
+  it('um carro que precisa de oficina tem ação: consertar (e não só vender)', async () => {
     vidaSalva(30, v => {
       adultaDeAluguel(v);
       v.financas.bens.push({ id: 'car', tipo: 'veiculo', modeloId: 'carro_suv', nome: 'SUV compacto', valor: 60000, tCompra: v.t, estado: 30, anoFabricacao: 2040, usado: true, historia: [], problema: { id: 'p', texto: 'a suspensão batendo', custo: 3200, desde: v.t, gravidade: 2, adiado: 0 } });
     });
     abrirPatrimonio();
-    expect(screen.getAllByText(/Precisa de conserto/).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText(/Precisa de conserto/)).length).toBeGreaterThan(0);
     const consertar = screen.getAllByRole('button', { name: 'Consertar' })[0] as HTMLButtonElement;
     expect(consertar.disabled).toBe(false);
     expect(screen.getAllByRole('button', { name: 'Adiar' }).length).toBeGreaterThan(0);

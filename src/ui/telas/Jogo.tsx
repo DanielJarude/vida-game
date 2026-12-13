@@ -131,6 +131,9 @@ export function Jogo({ c }: { c: ControleVida }) {
     if (l.historia) setParteHistoria(l.historia);
     // HOTFIX 11.5.1: o destino que pede um segmento de Compras (Veículos, Serviços) abre nele.
     if (l.segmento) guardarCompras({ segmento: l.segmento, texto: '', deFora: true });
+    // VIDA 53: o destino que pede uma parte do Patrimônio (Empresas, e a aba de lá) abre nela.
+    if (l.patrimonio) pedirPartePatrimonio(l.patrimonio);
+    if (l.empresas) pedirAbaEmpresas(l.empresas);
     foco.current = l.foco;
     setLugar(l);
   };

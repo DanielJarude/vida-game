@@ -40,6 +40,7 @@ const Esporte42 = sobDemandaCampeonato(() => import('../v42/Esporte42').then(m =
 const Arte42 = sobDemandaCampeonato(() => import('../v42/Arte42').then(m => m.Arte42));
 // VIDA 43: o banco do técnico, a campanha vivida e o ano da empresa (cada painel some sozinho para quem não está ali).
 const Tecnico43 = sobDemandaCampeonato(() => import('../v43/Tecnico43').then(m => m.Tecnico43));
+const Selecao53 = sobDemandaCampeonato(() => import('../v53/Selecao53').then(m => m.Selecao53));
 const Campanha43 = sobDemandaCampeonato(() => import('../v43/Campanha43').then(m => m.Campanha43));
 const Empresa43 = sobDemandaCampeonato(() => import('../v43/Empresa43').then(m => m.Empresa43));
 import { CampoDoAtleta, ClaqueteDoAtor, PalcoDoMusico, PlenarioDoPolitico, PranchetaDoTecnico } from './CarreirasEspeciais';
@@ -143,6 +144,8 @@ const KICKER: Partial<Record<ModoTrabalho, string>> = {
 /** Uma ação que é vida pública (a política, o caminho dos concursos): mora na divisão Vida pública (REWORK 9.6). */
 // VIDA 13 · Ações: o governo do país (`pres_*`, da Presidência 12.9) também é vida pública — antes, os verbos da presidenta
 // ficavam em Trabalho, embaixo do aviso "o mandato está em Vida pública", e a Vida pública mostrava só três ações.
+/** VIDA 53: as ações que moram dentro de um painel temático (e não na lista genérica). */
+const doPainel53 = (x: AcaoProfissional) => x.id.startsWith('banco_');
 export const ehAcaoPublica = (x: AcaoProfissional) => x.id.startsWith('pol_') || x.id.startsWith('pres_') || x.id === 'concursos';
 
 /**
@@ -234,8 +237,9 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         )}
         {l.frases.length > 1 && modo !== 'politica' && <div className="como-vai">{l.frases.slice(1).map((f, k) => <p key={k}>{f}</p>)}</div>}
 
-        {preso && <PainelDaPena vida={vida} agir={agir} />}
-        {foragido(vida) && <PainelForagido vida={vida} agir={agir} />}
+        {/* VIDA 53: a pena e a fuga moram no Submundo (com a Justiça e o processo); aqui, só o caminho até lá. */}
+        {preso && (div ? <p className="ligacao-caminho"><span>A vida na prisão — o trabalho na cela, o estudo, a defensoria, a saída — está no Submundo.</span> <button type="button" className="link" onClick={() => irPara('submundo')}>Ir para o Submundo →</button></p> : <PainelDaPena vida={vida} agir={agir} />)}
+        {foragido(vida) && (div ? <p className="ligacao-caminho"><span>Foragido: o risco de ser encontrado e as saídas estão no Submundo.</span> <button type="button" className="link" onClick={() => irPara('submundo')}>Ir para o Submundo →</button></p> : <PainelForagido vida={vida} agir={agir} />)}
         {/* VIDA 31: os processos na Justiça (cível, trabalhista) saíram daqui — moram em Vida · Dinheiro. */}
         {modo === 'pausa' && <p className="nota-grande">{leituraDaPausa(vida)}</p>}
         {/* REWORK 10 · ECO-03: o seguro-desemprego vem em parcelas — quantas faltam, de quanto, e o que as encerra. */}
@@ -251,8 +255,9 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {(modo === 'atleta' || espSemClube) && <CampoDoAtleta vida={vida} />}
         {(modo === 'atleta' || espSemClube) && <Esporte42 vida={vida} agir={agir} />}
         {(modo === 'artista' || !!vida.caminhos.arte?.ativo || !!vida.trabalho.paralela) && <Arte42 vida={vida} agir={agir} />}
-        {modo === 'tecnico' && <PranchetaDoTecnico vida={vida} agir={agir} />}
+        {modo === 'tecnico' && <PranchetaDoTecnico vida={vida} agir={agir} acoes={[...acoes.agora, ...acoes.mais].filter(x => x.id.startsWith('banco_')) as AcaoProfissional[]} ir={ir} />}
         {modo === 'tecnico' && <Tecnico43 vida={vida} agir={agir} />}
+        {modo === 'tecnico' && vida.caminhos.tecnico?.passagens.some(x => x.selecao && x.ate === undefined) && <Selecao53 vida={vida} agir={agir} />}
         {pol && modo === 'politica' && !div && <PlenarioDoPolitico vida={vida} agir={agir} />}
         {pol && modo === 'politica' && !div && <Campanha43 vida={vida} agir={agir} />}
         {modo === 'artista' && e && ocupacaoOuNula(e.ocupacaoId)?.trilha === 'cena' ? <PainelCena vida={vida} />
@@ -284,11 +289,12 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
             concursos (vida pública) continuam a um toque, agrupados — a não ser que a vida pública SEJA a situação. */}
         {(() => {
           const publicaPrincipal = !div && (modo === 'politica' || modo === 'servidor');
-          const principais = publicaPrincipal ? acoes.agora : acoes.agora.filter(x => !ehAcaoPublica(x));
+          // VIDA 53: o que mora num painel (os verbos do banco, na prancheta) não aparece de novo aqui.
+          const principais = (publicaPrincipal ? acoes.agora : acoes.agora.filter(x => !ehAcaoPublica(x))).filter(x => !doPainel53(x));
           const publicas = publicaPrincipal ? [] : acoes.agora.filter(ehAcaoPublica);
           if (div) return (
             <>
-              {principais.length > 0 && <AcoesVivas acoes={principais as AcaoProfissional[]} agir={agir} ir={ir} rotulo="O que dá para fazer agora" />}
+              {principais.length > 0 && <AcoesVivas acoes={principais as AcaoProfissional[]} agir={agir} ir={ir} rotulo="O que dá para fazer agora" titulo="O que dá para fazer agora" />}
               {publicas.length > 0 && <p className="ligacao-caminho"><span>Concursos e política ficam em Vida pública.</span> <button type="button" className="link" onClick={() => irPara('vida_publica')}>Ir para Vida pública →</button></p>}
             </>
           );
@@ -304,7 +310,13 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
             </>
           );
         })()}
-        {(acoes.mais.length > 0 || acoes.saidas.length > 0) && <Mais mais={div ? acoes.mais.filter(x => !ehAcaoPublica(x)) : acoes.mais} saidas={acoes.saidas} agir={agir} ir={ir} />}
+        {/* VIDA 53: a conta e a lista usam as mesmas ações filtradas (antes, "Mais ações (0)" abria vazio), e a saída
+            da vida pública ("Renunciar") mora em Vida pública. */}
+        {(() => {
+          const mais = (div ? acoes.mais.filter(x => !ehAcaoPublica(x)) : acoes.mais).filter(x => !doPainel53(x));
+          const saidas = div ? acoes.saidas.filter(x => !ehAcaoPublica(x)) : acoes.saidas;
+          return (mais.length > 0 || saidas.length > 0) && <Mais mais={mais} saidas={saidas} agir={agir} ir={ir} />;
+        })()}
         {modo === 'crianca' && <p className="vazio">Trabalho é proibido antes dos 14. O trabalho agora é crescer.</p>}
       </section>}
 
@@ -1014,8 +1026,7 @@ function EmParalelo({ vida, agir, irPara, modo, divisao }: { vida: Vida; agir: (
         <section className="por-fora" aria-label="Por fora">
           <p className="por-fora__titulo">Por fora</p>
           <p>{porFora}</p>
-          <BotaoAcao vida={vida} acao={{ tipo: 'parar_por_fora' }} agir={agir} variante="secundario" ocultarBloqueado>Largar isso de vez</BotaoAcao>
-          <button type="button" className="link" onClick={() => irPara('submundo')}>A trajetória inteira, o risco e as saídas — no Submundo →</button>
+          <button type="button" className="link" onClick={() => irPara('submundo')}>A trajetória inteira, o risco e as saídas (largar isso de vez, inclusive) — no Submundo →</button>
         </section>
       )}
     </section>

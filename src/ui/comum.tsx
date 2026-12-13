@@ -250,18 +250,27 @@ function ItemDeAcao13({ x, agir, ir }: { x: AcaoViva; agir: (a: Acao) => boolean
  * a campanha, o partido, as relações, a exposição, a estratégia; o dia a dia, crescer, procurar — `gruposDeAcoes13`), as
  * de peso em destaque, as indisponíveis com o motivo, as saídas por último e separadas.
  */
-export function AcoesVivas({ acoes, agir, ir, rotulo }: { acoes: AcaoViva[]; agir: (a: Acao) => boolean; ir?: (destino: string) => void; rotulo: string }) {
+/**
+ * As ações de um caminho. VIDA 53: `titulo` mostra o nome do bloco (antes só existia para leitores de tela, e a lista
+ * ficava solta na página); `agrupar` separa por grupo mesmo com poucas ações (dentro de um painel).
+ */
+export function AcoesVivas({ acoes, agir, ir, rotulo, titulo, agrupar }: { acoes: AcaoViva[]; agir: (a: Acao) => boolean; ir?: (destino: string) => void; rotulo: string; titulo?: string; agrupar?: boolean }) {
   const base = useId();
   if (!acoes.length) return null;
-  const grupos = agruparAcoes13(acoes);
+  const grupos = agruparAcoes13(acoes, agrupar);
+  const cabeca = titulo ? <p className="acoes13__cabeca" id={`${base}-cabeca`}>{titulo}</p> : null;
   if (!grupos) {
     return (
-      <ul className="acoes-vivas acoes13" aria-label={rotulo}>
-        {acoes.map(x => <ItemDeAcao13 key={x.id} x={x} agir={agir} ir={ir} />)}
-      </ul>
+      <>
+        {cabeca}
+        <ul className="acoes-vivas acoes13" aria-label={rotulo}>
+          {acoes.map(x => <ItemDeAcao13 key={x.id} x={x} agir={agir} ir={ir} />)}
+        </ul>
+      </>
     );
   }
   return (
+    <>{cabeca}
     <ul className="acoes-vivas acoes13 acoes13--grupos" aria-label={rotulo}>
       {grupos.map(g => (
         <li key={g.grupo.id} className={`acoes13__grupo acoes13__grupo--${g.grupo.id}`}>
@@ -272,6 +281,7 @@ export function AcoesVivas({ acoes, agir, ir, rotulo }: { acoes: AcaoViva[]; agi
         </li>
       ))}
     </ul>
+    </>
   );
 }
 

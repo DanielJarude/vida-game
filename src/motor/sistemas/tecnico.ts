@@ -48,6 +48,8 @@ import { marcar } from './marcas';
 import { abalar } from './abalo';
 import { clubesNaDivisao, divisaoDoClube, fecharTemporadaDaLiga, forcaDoClube, forcaNaLiga, formaNaLiga, ultimaTemporadaDoPais } from './ligas';
 import { copaContinental, mundialDeClubes, nomeDoEstadualDaCidade , chaveCopa50 } from './competicoes';
+import { MERCADOS, pagaDaLiga, salarioDoTecnicoDeClube } from '../dados/mercadosDoFutebol';
+import { forcaDaSelecao } from './competicoes';
 import { aCompeticaoId, campanhaDaSelecao, partidaDeCopa, daCompeticaoId, faseDaSelecaoEmPalavras, idDaCopa, nomeDaCompeticao, placarDe, sortearAdversarioDeCopa, torneioDeSelecoes, anotarCopaNoHistorico } from './competicoes';
 import { pesoDaLicenca, vestiarioDeExAtleta } from './oficioDoTecnico';
 import { rngDe } from '../rng';
@@ -59,6 +61,11 @@ export const OCUPACAO_TECNICO = 'tecnico_futebol';
  * na força do time e nos jogos que decidem. Sem registro, zero — o motor base não muda.
  */
 export const GANCHOS_TECNICO43: { temporada?: (v: Vida, p: PassagemDeTecnico) => { forca: number; decisivo: number } } = {};
+/** VIDA 53: o ano da seleção jogado pelo técnico (o ciclo, a lista, os jogos que decidem) — `v53/tecnico/selecao53`. */
+export const GANCHOS_SELECAO53: {
+  ano?: (v: Vida, p: PassagemDeTecnico, ano: number) => { extra: number; grupo?: boolean; semTorneio?: boolean } | undefined;
+  fechou?: (v: Vida, ano: number, resumo: string) => void;
+} = {};
 /** A seleção que chama um técnico: a do país dele (a nacionalidade de nascença). Sede: a capital (no Brasil, o Rio da CBF). */
 const selecaoDe = (v: Vida) => nomeDaSelecao(nacionalidadesDaVida(v)[0]);
 const sedeDaSelecao = (pais: string) => (pais === 'BR' ? 'rio-de-janeiro-rj' : capitalDoPais(pais)?.id ?? grandesCentros(pais)[0]);
@@ -234,7 +241,7 @@ export function iniciarComando(v: Vida, r: Rng): boolean {
   // promovido, sim, assume o clube onde já trabalhava).
   if (daComissao && (promovido || divisaoDe(v, daComissao) <= nivelPeloNome(c.reputacao) + 1)) {
     const n = divisaoDe(v, daComissao);
-    assumir(v, r, c, { id: `tec_${v.t}_ini`, clube: daComissao.nome, municipioId: daComissao.cidade, nivel: n, meses: 24, salario: salarioDeTecnico(daComissao.nome, n, c.reputacao), t: v.t, validaAte: v.t, origem: 'mercado' }, true, true);
+    assumir(v, r, c, { id: `tec_${v.t}_ini`, clube: daComissao.nome, municipioId: daComissao.cidade, nivel: n, meses: 24, salario: salarioDeTecnico(daComissao.nome, n, c.reputacao, paisDaCidade(daComissao.cidade)), t: v.t, validaAte: v.t, origem: 'mercado' }, true, true);
     return true;
   }
   // Sem clube da comissão: um clube que caiba no nome LIGA — é uma proposta (`tec_proposta`), não uma mudança decidida
@@ -245,11 +252,11 @@ export function iniciarComando(v: Vida, r: Rng): boolean {
   // Um clube da própria cidade: é só assumir (ninguém muda de casa).
   if (clube.cidade === v.moradia.municipioId) {
     const n = divisaoDe(v, clube);
-    assumir(v, r, c, { id: `tec_${v.t}_ini`, clube: clube.nome, municipioId: clube.cidade, nivel: n, meses: 24, salario: salarioDeTecnico(clube.nome, n, c.reputacao), t: v.t, validaAte: v.t, origem: 'mercado' }, true, true);
+    assumir(v, r, c, { id: `tec_${v.t}_ini`, clube: clube.nome, municipioId: clube.cidade, nivel: n, meses: 24, salario: salarioDeTecnico(clube.nome, n, c.reputacao, paisDaCidade(clube.cidade)), t: v.t, validaAte: v.t, origem: 'mercado' }, true, true);
     return true;
   }
   if (!c.proposta) {
-    c.proposta = { id: `tec_${v.t}_ini`, clube: clube.nome, municipioId: clube.cidade, nivel: divisaoDe(v, clube), meses: 24, salario: salarioDeTecnico(clube.nome, divisaoDe(v, clube), c.reputacao), t: v.t, validaAte: v.t + 11, origem: 'mercado' };
+    c.proposta = { id: `tec_${v.t}_ini`, clube: clube.nome, municipioId: clube.cidade, nivel: divisaoDe(v, clube), meses: 24, salario: salarioDeTecnico(clube.nome, divisaoDe(v, clube), c.reputacao, paisDaCidade(clube.cidade)), t: v.t, validaAte: v.t + 11, origem: 'mercado' };
     c.convites = (c.convites ?? 0) + 1;
     v.fatos['tec_proposta_hoje'] = v.t;
   }
@@ -274,10 +281,11 @@ function escolherClube(v: Vida, r: Rng, nivel: number, excluir?: string): Clube 
 }
 
 /** O salário do comando: a divisão, o porte do clube e o nome (o mercado de técnicos paga muito mais em cima). */
-export function salarioDeTecnico(clube: string, nivel: number, rep: number): number {
-  if (clube.startsWith('Seleção ')) return Math.round(260000 * (1 + rep / 300) / 100) * 100;
-  const base = [0, 9000, 18000, 45000, 120000][nivel] ?? 9000;
-  return Math.round(base * (porteDe(clube) === 'grande' ? 1.5 : 1) * (0.8 + rep / 250) / 100) * 100;
+export function salarioDeTecnico(clube: string, nivel: number, rep: number, pais?: string): number {
+  // VIDA 53: a seleção paga pelo país (o mercado do futebol de lá e o tamanho da seleção); no Brasil, o de sempre.
+  if (clube.startsWith('Seleção ')) { const p = pais ?? 'BR'; return Math.round(260000 * (1 + rep / 300) * clamp((forcaDaSelecao(p) / forcaDaSelecao('BR')) ** 2 * (MERCADOS[p] ? pagaDaLiga(p) ** 0.5 : 0.6), 0.25, 1.6) / 100) * 100; }
+  const c = clubePorNome(clube, pais);
+  return salarioDoTecnicoDeClube(nivel, (c?.porte ?? porteDe(clube)) === 'grande', rep, pais ?? (c ? paisDaCidade(c.cidade) : 'BR'));
 }
 
 /** Executa ESTA proposta (a que a decisão mostrou): fecha a passagem atual, abre a nova, muda de cidade se preciso. */
@@ -680,7 +688,7 @@ function fimDeTemporada(v: Vida, r: Rng, c: CarreiraDeTecnico, p: PassagemDeTecn
       p.contratoAte = v.t + 24;
       p.renovacoes = (p.renovacoes ?? 0) + 1;
       p.tRenovacao = v.t;
-      p.salario = Math.max(p.salario, salarioDeTecnico(p.clube, p.nivel, c.reputacao));
+      p.salario = Math.max(p.salario, salarioDeTecnico(p.clube, p.nivel, c.reputacao, p.selecao ? nacionalidadesDaVida(v)[0] : paisDaCidade(p.municipioId)));
       if (v.trabalho.atual?.ocupacaoId === OCUPACAO_TECNICO) v.trabalho.atual.salario = p.salario;
       // A renovação conta a história da passagem (não a mesma frase a cada dois anos).
       const n = p.renovacoes;
@@ -748,7 +756,7 @@ export function propostaDeCrise(v: Vida, r: Rng, c: CarreiraDeTecnico): Proposta
     if (nivel < 2) continue;
     const tabela = ligaAteACrise(r, clube.nome, nivel as 2 | 3 | 4);
     if (!tabela) continue;
-    const p: PropostaDeTecnico = { id: `tec_${v.t}_crise_${clube.nome}`, clube: clube.nome, municipioId: clube.cidade, nivel, meses: 24, salario: salarioDeTecnico(clube.nome, nivel, c.reputacao), t: v.t, validaAte: v.t + 1, origem: 'crise', meioDeTemporada: tabela };
+    const p: PropostaDeTecnico = { id: `tec_${v.t}_crise_${clube.nome}`, clube: clube.nome, municipioId: clube.cidade, nivel, meses: 24, salario: salarioDeTecnico(clube.nome, nivel, c.reputacao, paisDaCidade(clube.cidade)), t: v.t, validaAte: v.t + 1, origem: 'crise', meioDeTemporada: tabela };
     c.proposta = p;
     c.convites = (c.convites ?? 0) + 1;
     v.fatos['tec_proposta_hoje'] = v.t;
@@ -771,8 +779,8 @@ export function criarPropostaDeTecnico(v: Vida, r: Rng, c: CarreiraDeTecnico, ni
   const sel = origem === 'selecao';
   const clube = sel ? undefined : escolherClube(v, r, nivel, excluir);
   const p: PropostaDeTecnico = sel
-    ? { id: `tec_${v.t}_sel`, clube: selecaoDe(v), municipioId: sedeDaSelecao(nacionalidadesDaVida(v)[0]), nivel: 4, meses: 48, salario: salarioDeTecnico(selecaoDe(v), 4, c.reputacao), t: v.t, validaAte: v.t + 12, origem, selecao: true }
-    : { id: `tec_${v.t}_${clube!.nome}`, clube: clube!.nome, municipioId: clube!.cidade, nivel: divisaoDe(v, clube!), meses: 24, salario: salarioDeTecnico(clube!.nome, divisaoDe(v, clube!), c.reputacao), t: v.t, validaAte: v.t + 12, origem };
+    ? { id: `tec_${v.t}_sel`, clube: selecaoDe(v), municipioId: sedeDaSelecao(nacionalidadesDaVida(v)[0]), nivel: 4, meses: 48, salario: salarioDeTecnico(selecaoDe(v), 4, c.reputacao, nacionalidadesDaVida(v)[0]), t: v.t, validaAte: v.t + 12, origem, selecao: true }
+    : { id: `tec_${v.t}_${clube!.nome}`, clube: clube!.nome, municipioId: clube!.cidade, nivel: divisaoDe(v, clube!), meses: 24, salario: salarioDeTecnico(clube!.nome, divisaoDe(v, clube!), c.reputacao, paisDaCidade(clube!.cidade)), t: v.t, validaAte: v.t + 12, origem };
   c.proposta = p;
   c.convites = (c.convites ?? 0) + 1;
   v.fatos['tec_proposta_hoje'] = v.t;
@@ -864,13 +872,28 @@ function jogarAnoDeSelecao(v: Vida, r: Rng, c: CarreiraDeTecnico, p: PassagemDeT
   p.ajuste = undefined;
   const conta = (k: 'v' | 'e' | 'd') => { t.jogos++; t[k]++; };
   for (let k = 0; k < 10; k++) conta(partida(r, forca - r.normal() * 3, c.estilo));
+  // VIDA 53: o ano jogado na tela (a lista, os jogos que decidem, a vaga na Copa) entra na campanha — o técnico pesa
+  // perto do que pesa um técnico de clube (antes, ~1/10 da força do país).
+  const s53 = GANCHOS_SELECAO53.ano?.(v, p, ano);
+  if (!passagemAtual(v)) return;
+  if (s53?.semTorneio) {
+    GANCHOS_SELECAO53.fechou?.(v, ano, 'A seleção ficou fora da Copa.');
+    if (p.pressao >= 70 && r.chance(0.85)) demitir(v, p, t);
+    return;
+  }
   // REWORK 11 · ESP-11.4: o torneio pelo nome (a Copa do Mundo, a Copa América, a Eurocopa) e a força do país: a seleção
   // do Brasil e a de San Marino não têm a mesma chance. O trabalho do técnico soma por cima (em força de seleção).
   const id = torneioDeSelecoes(paisSel, ano);
-  if (!id) return;
+  if (!id) {
+    GANCHOS_SELECAO53.fechou?.(v, ano, `O ano terminou com ${t.v} vitórias, ${t.e} empates e ${t.d} derrotas.`);
+    if (p.pressao >= 85 && r.chance(0.5)) demitir(v, p, t);
+    return;
+  }
   const torneio = aCompeticaoId(id);
   t.torneio = torneio;
-  const camp = campanhaDaSelecao(rngDe(v.id, 'selecao_tecnico', ano), id, paisSel, trabalhoDoTecnico(v) * 0.15 + (p.vestiario - 50) / 60 + x32.decisivo * 0.1);
+  const extra = s53 ? s53.extra + x32.decisivo * 0.1 : trabalhoDoTecnico(v) * 0.15 + (p.vestiario - 50) / 60 + x32.decisivo * 0.1;
+  const camp = campanhaDaSelecao(rngDe(v.id, 'selecao_tecnico', ano), id, paisSel, extra, 'futebol', s53?.grupo);
+  GANCHOS_SELECAO53.fechou?.(v, ano, `${torneio.charAt(0).toUpperCase()}${torneio.slice(1)}: a seleção ${faseDaSelecaoEmPalavras(camp.fase)}.`);
   for (let k = 0; k < camp.v; k++) conta('v');
   for (let k = 0; k < camp.e; k++) conta('e');
   for (let k = 0; k < camp.d; k++) conta('d');

@@ -23,6 +23,7 @@ import { atletaAtivo42, esp42De } from './esporte/temporada42';
 import { statusDaTorcida42 } from './esporte/torcida42';
 import { art42De, artistaAtivo42, publicoDe42 } from './arte/arte42';
 import { type Linguagem42 } from './arte/projeto42';
+import { podeVoltar53, sortearVarios53 } from '../v53/vistos53';
 
 /* ------------------------------------------------------------------ o contexto e os efeitos */
 
@@ -32,6 +33,10 @@ interface Resposta42 { id: string; rotulo: string; efeito: string; fazer: (c: Ct
 interface Montado42 { titulo: string; texto: string; opcoes: Resposta42[] }
 interface Modelo42 {
   id: string;
+  /** VIDA 53: uma vez na vida (`v53/vistos53`). */
+  unica?: boolean;
+  /** VIDA 53: anos até voltar (o mínimo do jogo é seis). */
+  espera?: number;
   area: 'esporte' | 'arte';
   /** Quando pode aparecer (fase 0). */
   quando: (c: Ctx) => boolean;
@@ -597,13 +602,10 @@ export function gerarMesa42(v: Vida): void {
     delete cc.arcos[id];
     if (m && (m.area === 'esporte' ? c.esp : c.art)) criar(m, a.fase, a.dados ?? {});
   }
-  const cand = MODELOS42.filter(m => (m.area === 'esporte' ? c.esp : c.art) && !novos.some(n => n.modelo === m.id) && (cc.vistos[m.id] === undefined || c.ano - cc.vistos[m.id] >= 4) && m.quando(c));
+  // VIDA 53: a memória única (`v53/vistos53`): nada volta antes de seis anos, e o que já veio pesa menos.
+  const cand = MODELOS42.filter(m => (m.area === 'esporte' ? c.esp : c.art) && !novos.some(n => n.modelo === m.id) && podeVoltar53(v, 'mesa42', m.id, c.ano, { unica: m.unica, espera: m.espera }) && m.quando(c));
   const n = Math.max(0, r.int(2, 4) - novos.length);
-  for (let i = 0; i < n && cand.length; i++) {
-    const total = cand.reduce((s, m) => s + (m.peso ?? 1), 0);
-    let x = r.next() * total;
-    const k = Math.max(0, cand.findIndex(m => (x -= m.peso ?? 1) < 0));
-    const m = cand.splice(k, 1)[0];
+  for (const m of sortearVarios53(v, 'mesa42', cand, m => m.id, r, c.ano, n, { peso: m => m.peso ?? 1, regra: m => ({ unica: m.unica, espera: m.espera }) })) {
     criar(m, 0, m.dados?.(c, rngDe(v.id, 'mesa42_dados', c.ano, m.id)) ?? {});
   }
   for (const s of novos) cc.vistos[s.modelo] = c.ano;

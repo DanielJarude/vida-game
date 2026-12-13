@@ -21,6 +21,7 @@ import { ocupacaoAindaNaoExiste } from '../eras/base/profissoes';
 import { converterEntrePaises, paisCorrente } from '../mundo/moeda';
 import { PAIS_PADRAO } from '../mundo/registro';
 import { rendaRelativa, salarioMinimoDoPais } from '../mundo/economia';
+import { MERCADOS } from '../dados/mercadosDoFutebol';
 import { paisDaVida } from '../mundo/vida';
 import { lancar } from './extrato';
 import { mercadoDaBase30, pagarAnoDeBase30 } from './base30';
@@ -369,11 +370,7 @@ export const propostaNaMesa = (v: Vida): PropostaDeClube | undefined => { const 
  * ligas europeias pagam várias vezes mais; a argentina, menos. Um país fora
  * da lista paga pela renda dele e quase não compra de fora.
  */
-const MERCADOS: Record<string, { peso: number; paga: number }> = {
-  GB: { peso: 6, paga: 4.5 }, ES: { peso: 5, paga: 3.5 }, IT: { peso: 4, paga: 3 }, DE: { peso: 4, paga: 3 }, FR: { peso: 3, paga: 2.5 },
-  PT: { peso: 3, paga: 1.3 }, BR: { peso: 2, paga: 1 }, MX: { peso: 1.5, paga: 1.4 }, US: { peso: 1.5, paga: 1.8 }, AR: { peso: 1, paga: 0.7 },
-  JP: { peso: 0.8, paga: 1.3 }, CN: { peso: 0.5, paga: 1.8 }, KR: { peso: 0.3, paga: 1 }, MA: { peso: 0.2, paga: 0.6 }, AU: { peso: 0.3, paga: 1 }
-};
+// (VIDA 53: a tabela mora em `dados/mercadosDoFutebol`.)
 
 /** Um clube de outro país quer você? (Só na elite, com nome no mercado; a liga de fora escolhe pelo peso dela.) */
 function clubeDeFora(v: Vida, e: CarreiraEsportiva, origem: PropostaDeClube['origem']): { nome: string; cidade: string } | undefined {
@@ -823,7 +820,7 @@ const artigo = (nome: string) => (/^(Muralha|Garçonete|Matadora|Marrenta|Capit�
 export function contribuicaoNaTemporada(nota: number, titular: number, partidas: number, max: number): number {
   if (!max) return 0;
   const participacao = clamp((titular + (partidas - titular) * 0.35) / max, 0, 1);
-  return Math.round(clamp((nota - 6) * participacao * 0.32, -1.2, 1.2) * 100) / 100;
+  return Math.round(clamp((nota - 6) * participacao * 0.2, -0.75, 0.75) * 100) / 100;
 }
 
 /** Os gols que o time sofre por jogo, pela colocação (o campeão sofre pouco; o lanterna, muito) — o placar do time. */
@@ -1561,7 +1558,12 @@ function anoProfissional(v: Vida, r: Rng, e: CarreiraEsportiva): void {
   if (e.doping && r.chance(0.24)) { flagrado(v, e); return; }
   // Lesões: mais prováveis com a idade, o treino forçado, a posição, a semana sem descanso — e jogando machucado.
   const atual = lesaoAtiva(v);
-  const lesao = (0.07 + Math.max(0, i - 26) * 0.012) * (forcar ? 1.6 : preservar ? 0.6 : 1) * (e.doping ? 1.3 : 1) * (e.modalidade === 'futebol' ? RISCO_POSICAO[pos] : e.modalidade === 'futsal' ? PRODUCAO_FUTSAL[funcaoFutsalDe(v, e)].risco : RISCO_MODALIDADE[e.modalidade] ?? 1) * fatorDeRiscoFisico(v) * (atual?.lesao.cuidado === 'sacrificio' ? 1.4 : 1) * (v.fatos['oficio:fisico'] !== undefined && v.t - v.fatos['oficio:fisico'] < 12 ? 1.15 : 1);
+  // VIDA 53: o desgaste do ano que passou — quem jogou quase tudo (e ainda a seleção e as copas) chega mais cansado.
+  const ult = e.temporadas?.[e.temporadas.length - 1];
+  const maxJ = jogosDaTemporada(e.modalidade, e.nivel);
+  const carga = ult && maxJ ? ult.partidas / maxJ + (ult.copas ?? []).reduce((n, c) => n + c.jogos, 0) / Math.max(1, maxJ) * 0.6 + (e.selecao?.titular ? 0.15 : 0) : 0.5;
+  const desgaste53 = 1 + clamp(carga - 0.7, 0, 0.8) * 0.6;
+  const lesao = (0.085 + Math.max(0, i - 26) * 0.013) * desgaste53 * (forcar ? 1.6 : preservar ? 0.6 : 1) * (e.doping ? 1.3 : 1) * (e.modalidade === 'futebol' ? RISCO_POSICAO[pos] : e.modalidade === 'futsal' ? PRODUCAO_FUTSAL[funcaoFutsalDe(v, e)].risco : RISCO_MODALIDADE[e.modalidade] ?? 1) * fatorDeRiscoFisico(v) * (atual?.lesao.cuidado === 'sacrificio' ? 1.4 : 1) * (v.fatos['oficio:fisico'] !== undefined && v.t - v.fatos['oficio:fisico'] < 12 ? 1.15 : 1);
   if ((!atual || atual.lesao.cuidado === 'sacrificio') && r.chance(lesao)) {
     e.lesoes += 1;
     const x = r.next();

@@ -87,6 +87,7 @@ import { atribuirVersoesAosVeiculos } from './sistemas/versoesVeiculo';
 import { bairroDeOrigem, reservaInicial } from './sistemas/origem';
 import { normalizarRedes } from './sistemas/redesBase';
 import { FATOR_PARALELA, tetoDosTrabalhosMiudos, unificarCarreiraArtistica } from './sistemas/trabalho';
+import { vistosEntreVidas53 } from './v53/vistos53';
 
 export const VERSAO_SAVE = 20;
 export const CHAVE_SAVE = 'VIDA_GAME_SAVE_V1';
@@ -1479,7 +1480,8 @@ export function vistosDaVida(v: Vida): string[] {
   const ja = new Set(infancia);
   const resto = [...new Set([...v.ocorrencias.filter(o => o.idade > 12).map(o => o.id), ...(v.caminhos.situacoes ?? []).map(x => x.id)])].filter(id => !ja.has(id));
   // VIDA 52: as versões de cena vistas (`<chave>#<n>`) vêm logo depois da infância: a próxima vida conta de outro jeito.
-  const variantes = (v.variantes52 ?? []).filter(x => !ja.has(x)).slice(-60);
+  // VIDA 53: os assuntos dos sistemas novos (`pool:id`) também passam para a próxima vida.
+  const variantes = [...(v.variantes52 ?? []).slice(-60), ...vistosEntreVidas53(v, 60)].filter(x => !ja.has(x));
   const cabe = Math.max(0, LIMITE_VISTOS - infancia.length - variantes.length);
   return [...infancia, ...variantes, ...(cabe ? resto.slice(-cabe) : [])].slice(0, LIMITE_VISTOS);
 }

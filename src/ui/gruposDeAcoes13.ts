@@ -22,6 +22,9 @@ const ESTRATEGIA = G('estrategia', 'Estratégia', 6);
 const DIA = G('dia', 'O dia a dia', 1);
 const CRESCER = G('crescer', 'Crescer na carreira', 2);
 const MUDAR = G('mudar', 'Procurar e mudar', 3);
+// VIDA 53: as artes (antes caíam em "Outras", no fim da lista, depois de tudo).
+const OBRA = G('obra', 'A obra e o palco', 1.2);
+const CONTRATOS = G('contratos', 'Testes, papéis e contratos', 1.4);
 const OUTRAS = G('outras', 'Outras', 8);
 export const SAIDAS13 = G('saidas', 'Saídas', 9);
 
@@ -39,7 +42,9 @@ const POR_ID: Record<string, GrupoDeAcoes13> = {
   facultativo: DIA, cooperativa: DIA, investir_terra: DIA, comprar_terra: DIA,
   vagas: MUDAR, outra_vaga: MUDAR, outras: MUDAR, mercado: MUDAR, procurar_clube: MUDAR, parar_procurar: MUDAR, voltar_procurar: MUDAR,
   voltar: MUDAR, concurso: MUDAR, concursos: MUDAR, negocio: MUDAR, outra_coisa: MUDAR, bico: MUDAR, aprendiz: MUDAR,
-  voluntariado: MUDAR, sucessao: MUDAR
+  voluntariado: MUDAR, sucessao: MUDAR,
+  lancar: OBRA, estrada: OBRA, apresentar: OBRA, compor: OBRA, gravar: OBRA, show: OBRA,
+  edital: CONTRATOS, audicao: CONTRATOS, teste: CONTRATOS, agente: CONTRATOS
 };
 
 /** O contexto de uma ação (pelo id do motor). */
@@ -50,6 +55,7 @@ export function grupoDaAcao13(x: { id: string; saida?: boolean }): GrupoDeAcoes1
   if (/^pol_(cargo_|gov_)|^pres_/.test(x.id)) return MANDATO;
   if (x.id.startsWith('pol_reforma4_')) return REFORMAS; // ERAS v4
   if (x.id.startsWith('banco_')) return DIA;
+  if (/^(av_|papel_)/.test(x.id)) return CONTRATOS;
   return OUTRAS;
 }
 
@@ -57,7 +63,7 @@ export function grupoDaAcao13(x: { id: string; saida?: boolean }): GrupoDeAcoes1
  * Separa a lista em contextos — só quando ajuda (cinco ações ou mais, em dois contextos ou mais). Dentro de cada um, a
  * ordem do motor (que já põe o que pesa mais primeiro); os contextos, na ordem fixa (o mandato antes da imagem).
  */
-export function agruparAcoes13<T extends { id: string; saida?: boolean }>(acoes: T[]): { grupo: GrupoDeAcoes13; acoes: T[] }[] | null {
+export function agruparAcoes13<T extends { id: string; saida?: boolean }>(acoes: T[], forcar = false): { grupo: GrupoDeAcoes13; acoes: T[] }[] | null {
   const mapa = new Map<string, { grupo: GrupoDeAcoes13; acoes: T[] }>();
   for (const a of acoes) {
     const g = grupoDaAcao13(a);
@@ -66,6 +72,7 @@ export function agruparAcoes13<T extends { id: string; saida?: boolean }>(acoes:
     mapa.set(g.id, e);
   }
   const semSaidas = [...mapa.values()].filter(x => x.grupo.id !== 'saidas' && x.grupo.id !== 'outras');
-  if (acoes.length < 5 || semSaidas.length < 2) return null;
+  // VIDA 53: dentro de um painel, o agrupamento vale com menos (três ações de dois contextos já pedem títulos).
+  if (forcar ? acoes.length < 3 || mapa.size < 2 : acoes.length < 5 || semSaidas.length < 2) return null;
   return [...mapa.values()].sort((a, b) => a.grupo.ordem - b.grupo.ordem);
 }

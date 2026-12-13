@@ -66,12 +66,14 @@ describe('VIDA 50 · a temporada que se decide', () => {
   it('a liga: ganhar os jogos sobe a tabela, perder afunda; o decisivo pesa mais que os outros juntos', () => {
     const x = { jogos: [] } as unknown as Esp42;
     const mk = (liga: number, r: 'v' | 'e' | 'd') => ({ ano: 2040, liga, feito: { resultado: r } } as unknown as Jogo42);
-    x.jogos = [mk(0.12, 'v'), mk(0.22, 'v'), mk(0.25, 'v'), mk(0.15, 'v'), mk(0.75, 'v')];
+    x.jogos = [mk(0.04, 'v'), mk(0.07, 'v'), mk(0.08, 'v'), mk(0.05, 'v'), mk(0.28, 'v')];
     const tudo = pesoDaLiga50(x, 2040);
-    expect(tudo).toBeGreaterThan(1.4);
-    x.jogos = [mk(0.12, 'd'), mk(0.22, 'd'), mk(0.25, 'd'), mk(0.15, 'd'), mk(0.75, 'd')];
-    expect(pesoDaLiga50(x, 2040)).toBeLessThan(-1.1);
-    x.jogos = [mk(0.12, 'd'), mk(0.22, 'd'), mk(0.25, 'd'), mk(0.15, 'd'), mk(0.75, 'v')];
+    expect(tudo).toBeGreaterThan(0.5);
+    // VIDA 53: os jogos que decidem somam no máximo ~0,5 na força do time (antes, 1,49: tirava um time do meio e fazia campeão).
+    expect(tudo).toBeLessThanOrEqual(0.55);
+    x.jogos = [mk(0.04, 'd'), mk(0.07, 'd'), mk(0.08, 'd'), mk(0.05, 'd'), mk(0.28, 'd')];
+    expect(pesoDaLiga50(x, 2040)).toBeLessThan(-0.4);
+    x.jogos = [mk(0.04, 'd'), mk(0.07, 'd'), mk(0.08, 'd'), mk(0.05, 'd'), mk(0.28, 'v')];
     expect(pesoDaLiga50(x, 2040)).toBeGreaterThan(0);
     // De outro ano, não conta.
     expect(pesoDaLiga50(x, 2041)).toBe(0);

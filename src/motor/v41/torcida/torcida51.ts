@@ -28,6 +28,7 @@ import { torcidaAtiva40, type Torcida40 } from '../../sistemas/torcida40';
 import { registrarExtra38 } from '../../sistemas/extras38';
 import { registrarGanchoDoAno39 } from '../../sistemas/ganchosDoAno39';
 import { brigar41, grupoBanido41, jogosDoAno41, momentoDoClube51, regimeTorcida41, s51De, t41De, type Momento51, type RegimeTorcida41, type Rival41, type T41, type TipoAla41, type TipoMarca41 } from './torcida41';
+import { ESPERA_MIN53, sortear53 } from '../../v53/vistos53';
 
 /* ------------------------------------------------------------------ o contexto */
 
@@ -105,8 +106,10 @@ export interface Situacao51 {
   slot?: 0 | 1 | 2;
   /** O peso no sorteio (o que vem do momento do clube e do que ficou pesa mais). */
   peso?: number;
-  /** Anos até poder voltar. */
+  /** Anos até poder voltar (VIDA 53: nunca menos de seis). */
   espera?: number;
+  /** VIDA 53: uma vez na vida. */
+  unica?: boolean;
   /** O cargo mínimo para a situação chegar (o resto vem em `quando`). */
   cargo?: number;
   /** O preço de não decidir (no fim do ano). */
@@ -526,14 +529,12 @@ export function situacoesDoAno51(v: Vida, t: Torcida40): { sit: Situacao51; aber
     if (s.abertas.some(a => a.slot === slot)) continue;
     const c = contexto51(v, t);
     const r = rngDe(v.id, 'torcida51', ano, slot);
-    const pool = SITUACOES51.filter(y => (y.slot === undefined || y.slot === slot) && !s.abertas.some(a => a.id === y.id) && (s.vistas[y.id] === undefined || ano - s.vistas[y.id] >= (y.espera ?? 4)) && seguro(() => y.quando(c)));
-    if (!pool.length) { s.abertas.push({ id: '', slot }); continue; }
-    const pesos = pool.map(y => (y.peso ?? 1) * (y.slot === slot ? 1.5 : 1));
-    let u = r.next() * pesos.reduce((p, q) => p + q, 0);
-    let k = 0;
-    while (k < pool.length - 1 && u > pesos[k]) { u -= pesos[k]; k++; }
-    s.vistas[pool[k].id] = ano;
-    s.abertas.push({ id: pool[k].id, slot });
+    // VIDA 53: a memória única (`v53/vistos53`): nada volta antes de seis anos; o que já veio pesa menos; marcos, uma vez.
+    const pool = SITUACOES51.filter(y => (y.slot === undefined || y.slot === slot) && !s.abertas.some(a => a.id === y.id) && (s.vistas[y.id] === undefined || ano - s.vistas[y.id] >= Math.max(ESPERA_MIN53, y.espera ?? 4)) && (!y.unica || s.vistas[y.id] === undefined) && seguro(() => y.quando(c)));
+    const esc = sortear53(v, 'torcida51', pool, y => y.id, r, ano, { peso: y => (y.peso ?? 1) * (y.slot === slot ? 1.5 : 1), regra: y => ({ espera: y.espera, unica: y.unica }) });
+    if (!esc) { s.abertas.push({ id: '', slot }); continue; }
+    s.vistas[esc.id] = ano;
+    s.abertas.push({ id: esc.id, slot });
   }
   return s.abertas.filter(a => a.id).map(a => ({ sit: SITUACOES51.find(y => y.id === a.id)!, aberta: a })).filter(y => y.sit);
 }

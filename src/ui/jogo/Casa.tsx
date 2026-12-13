@@ -187,12 +187,16 @@ export function OQueTem({ vida, agir, abrir, semBens }: Props & { abrir: (l: Qua
   );
 }
 
-function Objeto({ vida, agir, b }: Props & { b: LeituraBem }) {
+/**
+ * Um bem, com o que se faz com ele. VIDA 53: `compacto` (dentro da vitrine da garagem, que já mostra o desenho, o valor
+ * e o estado): só o que se faz — o conserto, a revisão, o uso, a venda, a parcela, a história.
+ */
+export function Objeto({ vida, agir, b, compacto }: Props & { b: LeituraBem; compacto?: boolean }) {
   const [valor, setValor] = useState(0);
   const f = b.financiamento;
   return (
-    <article className={`objeto objeto--${b.tipo}`}>
-      <div className="objeto__cabeca">
+    <article className={`objeto objeto--${b.tipo}${compacto ? ' objeto--compacto' : ''}`}>
+      {!compacto && <><div className="objeto__cabeca">
         {b.tipo === 'imovel' ? <span className={`icone-moradia icone-moradia--miniatura icone-moradia--${b.modeloId}`}><MiniaturaDaCasa forma={formaDoModelo(b.modeloId)} fachada={b.fachada} largura={84} rotulo={b.fachada ? `${b.titulo}, ${b.fachada.nome}` : b.titulo} /></span> : b.forma ? <DesenhoVeiculo forma={b.forma} rotulo={`${NOME_FORMA[b.forma]}${b.corNome ? `, ${b.corNome}` : ''}`} largura={72} semente={b.id} versaoId={b.versaoId} cor={b.cor} estado={b.estadoNumero} /> : <Icone nome={b.icone} />}
         <div className="objeto__nome">
           <h3>{b.titulo}</h3>
@@ -205,7 +209,8 @@ function Objeto({ vida, agir, b }: Props & { b: LeituraBem }) {
         {f && <div><dt>Falta pagar</dt><dd>{dinheiroCurto(f.saldo)}</dd></div>}
         {f && <div><dt>Parcela</dt><dd>{dinheiroCurto(f.parcela)}/mês · {f.anos} {f.anos === 1 ? 'ano' : 'anos'}</dd></div>}
         {f && <div><dt>Já é seu</dt><dd>{dinheiroCurto(f.suaParte)}</dd></div>}
-      </dl>
+      </dl></>}
+      {compacto && f && <p className="nota">Financiado: faltam {dinheiroCurto(f.saldo)} · parcela de {dinheiroCurto(f.parcela)}/mês · já é seu {dinheiroCurto(f.suaParte)}.</p>}
       {f && f.atraso > 0 && <p className="nota nota--ruim"><span aria-hidden>! </span>{f.atraso} {f.atraso === 1 ? 'mês' : 'meses'} de parcela atrasada.</p>}
       {b.problema && (
         <div className={`objeto__problema${b.problema.grave ? ' objeto__problema--grave' : ''}`}>
@@ -219,7 +224,7 @@ function Objeto({ vida, agir, b }: Props & { b: LeituraBem }) {
       )}
       {/* REWORK 10 · UX-13: o que se faz com o bem (usar, revisar, alugar, renegociar, vender) fica a um toque — o
           inventário se lê como inventário (o objeto, o estado, quanto vale), não como uma parede de botões. */}
-      <details className="objeto__fazer">
+      <details className="objeto__fazer" open={compacto}>
       <summary className="objeto__fazer-titulo">{b.tipo === 'imovel' ? 'O que fazer com o imóvel' : `O que fazer com ${b.titulo.split(' ')[0]}`}</summary>
       {b.tipo === 'veiculo' && <UsosDoVeiculo vida={vida} agir={agir} bemId={b.id} />}
       <div className="grupo-acoes grupo-acoes--linha objeto__acoes">

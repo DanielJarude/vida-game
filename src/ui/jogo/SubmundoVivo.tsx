@@ -608,8 +608,8 @@ export function Justica({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean
       {j?.bloqueado && <p className="svivo-nota">Bloqueado pela Justiça neste processo: <strong>{dinheiroCurto(j.bloqueado.valor)}</strong> (volta na absolvição; paga o confisco na condenação).</p>}
       <PorForaDosAutos vida={vida} agir={agir} />
       {j?.alternativa && <p className="svivo-nota">A pena alternativa ocupa a manhã de sábado até {anoDe(j.alternativa.tFim)} (Minha semana).</p>}
-      {j?.prisao && <PainelDaPena vida={vida} agir={agir} />}
-      {j?.foragido && <Procurado vida={vida} agir={agir} />}
+      {/* VIDA 53: a pena e a fuga ficam na Visão geral (onde se cai); aqui, a lembrança de onde estão. */}
+      {(j?.prisao || j?.foragido) && <p className="svivo-nota">{j?.prisao ? 'O dia a dia da pena' : 'O risco de ser encontrado e as saídas'} — na Visão geral do Submundo.</p>}
       <FichaDeAntecedentes vida={vida} agir={agir} />
       <p className="svivo-nota">As regras daqui: {regras.acordo ? 'há acordo com a acusação' : 'não há acordo com a acusação'}; {regras.fianca ? 'há fiança' : 'não há fiança'}; {regras.colaboracao ? 'a colaboração reduz a pena' : 'a colaboração não reduz a pena'}; a defesa gratuita é {regras.defensoria}. Dinheiro paga advogado, não compra absolvição.</p>
     </>

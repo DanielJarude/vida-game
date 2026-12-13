@@ -73,3 +73,15 @@
 .desfecho__fila { margin: 0; font-size: var(--type-caption); color: var(--text-secondary); line-height: var(--leading-snug); }
 .desfecho__botoes { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 @media (max-width: 480px) { .desfecho__botoes .botao { flex: 1 1 100%; justify-content: center; } }
+
+/* VIDA 53: o nome do bloco de ações, visível (antes a lista ficava solta, sem título). */
+.acoes13__cabeca { margin: var(--space-3) 0 var(--space-2); font-family: var(--font-display, inherit); font-size: var(--type-h4, 1.05rem); font-weight: var(--weight-bold); color: var(--text-primary); }
+.carreira-especial .acoes13__cabeca { margin-top: 0; }
+.plenario__agir { border-top: 1px solid var(--rule); padding-top: var(--space-3); }
+
+/* VIDA 53 · o que a escolha mexeu, em palavras */
+.desfecho__deltas { list-style: none; margin: var(--space-2) 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
+.desfecho__mexeu { font-size: var(--type-caption); padding: 2px 10px; border-radius: 999px; background: var(--success-wash); }
+.desfecho__mexeu--bom { color: var(--success); }
+.desfecho__mexeu--ruim { color: var(--danger); background: var(--danger-wash); }
+.desfecho__mexeu span { font-size: .8em; }

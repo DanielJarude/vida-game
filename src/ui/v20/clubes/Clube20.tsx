@@ -20,6 +20,7 @@ import { anoDe } from '../../../motor/tempo';
 import { BotaoAcao } from '../../comum';
 import { dinheiroCurto } from '../../apresentar';
 import './clube20.css';
+import { idade } from '../../../motor/nucleo';
 import { existeMunicipio, municipio, nomeLugar, paisDaCidade } from '../../../motor/dados/lugares';
 import '../../v32/esporte/esporte32.css';
 import { desenhoDoClube30, Escudo30, identidadeRegistrada33, registrarIdentidades33 } from '../../v30/escudos/Escudo30';
@@ -29,8 +30,7 @@ import { Instalacoes34 } from '../../v34/instalacoes/Instalacoes34';
 import { Diretoria40 } from '../../v40/Diretoria40';
 import { CARGOS_CLUBE40 } from '../../../motor/v40/diretoria40';
 import { emprestaveis41, livres41, taxaDeEmprestimo41 } from '../../../motor/v41/clube/financas41';
-import { socioAtivo41 } from '../../../motor/v41/clube/socio41';
-import { Calendario41, Financas41, PreviaContratacao41, Socio41, VirarSocio41 } from '../../v41/Clube41';
+import { Calendario41, Financas41, PreviaContratacao41, Socio41 } from '../../v41/Clube41';
 
 const C = (oque: OqueClube20): Acao => ({ tipo: 'clube20', oque } as Acao);
 type AbaClube = 'painel' | 'instalacoes' | 'campeonato' | 'elenco' | 'mercado' | 'base' | 'comando' | 'diretoria' | 'negocios' | 'financas' | 'socios' | 'clube';
@@ -56,11 +56,11 @@ export function Clube20({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean
   registrarIdentidades33(vida);
   // VIDA 41: sem clube, as duas portas — comprar (o dono) ou entrar como sócio (o caminho até a presidência).
   if (vida.clube20) return <MeuClube vida={vida} agir={agir} />;
+  // VIDA 53: o sócio tem a sua porta na central do esporte (`CentralEsporte34`); aqui, só a compra.
   return (
     <>
-      {socioAtivo41(vida) ? <Socio41 vida={vida} agir={agir} /> : null}
       <ComprarClube vida={vida} agir={agir} />
-      {!socioAtivo41(vida) && <VirarSocio41 vida={vida} agir={agir} />}
+      {idade(vida) >= 16 && <p className="nota">Sem comprar: o caminho do sócio até a presidência (associar-se, votar, entrar no conselho, disputar a eleição) tem a sua porta própria — “Virar sócio do clube”, na central do esporte.</p>}
     </>
   );
 }

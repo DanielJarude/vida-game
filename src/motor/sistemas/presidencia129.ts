@@ -55,6 +55,7 @@ import {
 } from './politica';
 import type { AcaoProfissional } from './profissao';
 import type { Acao } from '../acoes';
+import { sortear53 } from '../v53/vistos53';
 
 /* ================================================================ Leituras básicas */
 
@@ -520,7 +521,8 @@ function anoDoGoverno(v: Vida): void {
   }
   // A HISTÓRIA: às vezes, o ano entra nos livros (sem escolha).
   if (rng.chance(0.22)) {
-    const h = rng.pick(HISTORICOS);
+    // VIDA 53: o mesmo fato histórico não volta no mesmo governo (era um sorteio sem memória).
+    const h = sortear53(v, 'historico129', HISTORICOS.filter(x => !x.quando || x.quando(g)), x => x.id, rng, anoDe(v.t), { regra: { unica: true } }) ?? rng.pick(HISTORICOS);
     h.efeito(g, v);
     const texto = h.texto(v);
     registrarNoMandato(v, `${anoDe(v.t)} · ${texto.split('.')[0].toLowerCase()}`);

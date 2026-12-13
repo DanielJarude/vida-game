@@ -21,6 +21,7 @@
  */
 
 import { procuraComoSeNada, registrarTentativa } from './magoas';
+import { rodizio53 } from '../v53/vistos53';
 import { registrarAjudaDada, responsaveis } from './origem';
 import type { Rng } from '../rng';
 import { clamp } from '../rng';
@@ -430,7 +431,7 @@ function novaIniciativa(v: Vida, r: Rng): void {
     }
     // A distância cobrada: quem gosta de você e não te vê há anos.
     if (semContato >= 2 && vin.proximidade >= 40 && !moraJunto(vin) && vin.convivio.length === 0 && eu >= 14) {
-      const texto = papel === 'genitor' ? `${p.nome} reclamou que você quase não aparece.` : papel === 'irmao' ? `${p.nome} mandou mensagem: "a gente só se vê em enterro e casamento?"` : `${p.nome} mandou mensagem: "sumiu, hein?"`;
+      const texto = rodizio53(v, `sumiu_${papel === 'genitor' ? 'g' : papel === 'irmao' ? 'i' : 'a'}`, papel === 'genitor' ? SUMIU_PAIS53 : papel === 'irmao' ? SUMIU_IRMAO53 : SUMIU_AMIGO53)(p.nome);
       lista.push({ p, vin, tipo: 'reclamacao', peso: 1.2, texto });
       continue;
     }
@@ -459,3 +460,23 @@ function novaIniciativa(v: Vida, r: Rng): void {
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 void ele;
+
+/** VIDA 53: a mesma cobrança dita de jeitos diferentes (a pessoa é a mesma; as palavras, não). */
+const SUMIU_PAIS53: ((n: string) => string)[] = [
+  n => `${n} reclamou que você quase não aparece.`,
+  n => `${n} ligou só para dizer que fez a comida que você gosta, "caso você apareça".`,
+  n => `${n} comentou com alguém da família que não sabe mais da sua vida — e a notícia chegou até você.`,
+  n => `${n} mandou uma foto antiga sua, sem legenda. Era um recado.`
+];
+const SUMIU_IRMAO53: ((n: string) => string)[] = [
+  n => `${n} mandou mensagem: "a gente só se vê em enterro e casamento?"`,
+  n => `${n} mandou: "lembra que você tem irmão?" Com emoji, mas era sério.`,
+  n => `${n} contou uma novidade grande no grupo da família antes de contar para você.`,
+  n => `${n} perguntou se você vai aparecer no próximo aniversário ou se é para mandar foto do bolo.`
+];
+const SUMIU_AMIGO53: ((n: string) => string)[] = [
+  n => `${n} mandou mensagem: "sumiu, hein?"`,
+  n => `${n} marcou você numa foto de anos atrás: "saudade dessa época".`,
+  n => `${n} mandou áudio de quatro minutos contando tudo o que você perdeu desde a última vez.`,
+  n => `${n} perguntou se você ainda mora no mesmo lugar. Fazia tanto tempo que precisou perguntar.`
+];

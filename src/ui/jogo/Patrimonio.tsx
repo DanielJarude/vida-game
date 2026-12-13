@@ -246,13 +246,12 @@ function Garagem({ vida, agir, abrir }: Props) {
           <div key={b.id} className="pat-guardado">
             <p><strong>{cap(nomeComCor(b))}</strong> está guardad{b.modeloId.startsWith('moto') ? 'a' : 'o'} em {municipio(ondeEsta(vida, b)).nome}: não leva ninguém a lugar nenhum, segue pagando a guarda e perdendo valor devagar.</p>
             {t.bloqueio ? <p className="nota">{t.bloqueio} Dá para vender de longe.</p> : <p className="nota">Trazer custa uns {dinheiroCurto(t.custo)}{t.internacional ? ' (frete, documentos e o imposto de importação daqui)' : ''}.</p>}
-            <div className="grupo-acoes grupo-acoes--linha">
-              <BotaoAcao vida={vida} acao={{ tipo: 'veiculo', bemId: b.id, oque: 'trazer' }} agir={agir} variante="secundario" ocultarBloqueado>Trazer para cá</BotaoAcao>
-            </div>
+            <p className="nota">Para trazer ou vender, escolha {b.modeloId.startsWith('moto') ? 'a' : 'o'} na vitrine acima.</p>
           </div>
         );
       })}
-      <BensDoTipo vida={vida} agir={agir} tipo="veiculo" />
+      {/* VIDA 53: o que se faz com cada veículo mora na vitrine (o escolhido em destaque); antes, os mesmos veículos
+          apareciam de novo aqui embaixo, em cartões genéricos — e eram esses que tinham os botões. */}
       {idade(vida) >= 16 && lojas.length > 0 && (
         <div className="pat-lojas" aria-label="Lojas de veículos da cidade">
           {lojas.map(l => <button key={l} type="button" className="botao botao--discreto" onClick={() => abrir(l)}>{nomeLoja[l]}</button>)}

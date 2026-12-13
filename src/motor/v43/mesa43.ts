@@ -27,6 +27,7 @@ import { c43De, marca43 } from './comum43';
 import { tec43De, tecnicoAtivo43 } from './tecnico/tecnico43';
 import { campanhaAtiva43, majoritario43, pol43De } from './politica/campanha43';
 import { alvo43, baseDoDinheiro43, degrauAtual43, empresasAtivas43, emp43De, type Alvo43 } from './empresa/empresa43';
+import { podeVoltar53, sortearVarios53 } from '../v53/vistos53';
 
 /* ------------------------------------------------------------------ o contexto */
 
@@ -34,7 +35,7 @@ interface Ctx { v: Vida; tec?: Tec43; p?: PassagemDeTecnico; pol?: Pol43; emps: 
 type Dados = Record<string, string | number>;
 interface Resposta43 { id: string; rotulo: string; efeito: string; fazer: (c: Ctx, d: Dados, r: Rng) => string }
 interface Montado43 { titulo: string; texto: string; opcoes: Resposta43[] }
-interface Modelo43 { id: string; area: Area43; quando: (c: Ctx) => boolean; dados?: (c: Ctx, r: Rng) => Dados; montar: (c: Ctx, d: Dados, fase: number) => Montado43; peso?: number }
+interface Modelo43 { id: string; area: Area43; quando: (c: Ctx) => boolean; dados?: (c: Ctx, r: Rng) => Dados; montar: (c: Ctx, d: Dados, fase: number) => Montado43; peso?: number; /** VIDA 53 */ unica?: boolean; espera?: number }
 
 const op = (id: string, rotulo: string, efeito: string, fazer: Resposta43['fazer']): Resposta43 => ({ id, rotulo, efeito, fazer });
 const arco = (c: Ctx, id: string, fase: number, daqui: number, dados?: Dados) => { c43De(c.v).arcos[id] = { fase, volta: c.ano + daqui, ...(dados ? { dados } : {}) }; };
@@ -402,13 +403,10 @@ export function gerarMesa43(v: Vida): void {
   }
   for (const area of ['tecnico', 'politica', 'dono'] as Area43[]) {
     if (!areaAtiva(c, area)) continue;
-    const cand = MODELOS43.filter(m => m.area === area && !novos.some(n => n.modelo === m.id) && (cc.vistos[m.id] === undefined || c.ano - cc.vistos[m.id] >= 3) && (() => { try { return m.quando(c); } catch { return false; } })());
+    // VIDA 53: a memória única (`v53/vistos53`): nada volta antes de seis anos, e o que já veio pesa menos.
+    const cand = MODELOS43.filter(m => m.area === area && !novos.some(n => n.modelo === m.id) && podeVoltar53(v, 'mesa43', m.id, c.ano, { unica: m.unica }) && (() => { try { return m.quando(c); } catch { return false; } })());
     const n = Math.max(0, r.int(1, 2) - novos.filter(x => x.area === area).length);
-    for (let i = 0; i < n && cand.length; i++) {
-      const total = cand.reduce((s, m) => s + (m.peso ?? 1), 0);
-      let x = r.next() * total;
-      const k = Math.max(0, cand.findIndex(m => (x -= m.peso ?? 1) < 0));
-      const m = cand.splice(k, 1)[0];
+    for (const m of sortearVarios53(v, 'mesa43', cand, m => m.id, r, c.ano, n, { peso: m => m.peso ?? 1, regra: m => ({ unica: m.unica }) })) {
       criar(m, 0, m.dados?.(c, rngDe(v.id, 'mesa43_dados', c.ano, m.id)) ?? {});
     }
   }

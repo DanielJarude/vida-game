@@ -54,7 +54,7 @@ import { cobrirComAplicacoes, emTutela, liquidez as liquidezDe, liquidezImediata
 import { produto } from '../dados/investimentos';
 import { bloqueio, PERMITIDO, type Veredito } from '../plausibilidade';
 import { custoDosPets } from './pets';
-import { custosDeVeiculo } from './veiculos';
+import { custosDaGaragem53, custosDeVeiculo } from './veiculos';
 import { deslocamento } from './transporte';
 import type { AnoEconomico } from './economia';
 
@@ -332,6 +332,8 @@ function comuns(v: Vida, sai: (r: string, x: number, g: LinhaRazao['grupo']) => 
     const uso = d?.veiculoId === vei.id ? 1 : d ? 0.45 : 0.7;
     for (const l of custosDeVeiculo(v, vei, c, uso)) sai(l.rotulo, l.valor, 'transporte');
   }
+  // VIDA 53: o plano de manutenção ou o mecânico particular (a garagem como um todo).
+  for (const l of custosDaGaragem53(v)) sai(l.rotulo, l.valor, 'transporte');
   // A passagem só existe para quem vai de transporte público (o veículo próprio já custa acima; a pé e de bicicleta, nada).
   if (d && d.modo === 'publico' && d.passagem > 0 && i >= 16) sai('Passagem de ônibus (o trajeto de todo dia)', d.passagem, 'transporte');
   if (f.planoDeSaude && (!naFamilia || i >= 24)) {

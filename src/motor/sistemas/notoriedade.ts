@@ -25,6 +25,7 @@ import { flex, ge } from '../texto';
 import { sinalDoEstilo } from '../dados/estilo';
 import { ocupacaoOuNula } from '../dados/ocupacoes';
 import { nomeDaRede } from './redesBase';
+import { pesoDoFeito53 } from '../v53/fama/alcance53';
 
 /** Trilhas em que o trabalho, por si, põe o nome na frente do público. */
 const TRILHAS_DE_NOME = new Set(['cena', 'musica', 'danca', 'conteudo', 'literatura']);
@@ -64,14 +65,18 @@ export function candidatosDaNotoriedade(v: Vida): { valor: number; fonte: FonteD
   const recentes = pal.filter(x => v.t - x.t <= 36);
   const sel = e?.selecao;
   const daSelecao = sel && sel.tUltima !== undefined && v.t - sel.tUltima <= 24 ? 10 + Math.min(10, sel.jogos / 3) : 0;
-  const conquistas = Math.min(10, recentes.filter(x => x.tipo === 'premio' || (x.tipo === 'titulo' && x.papel === 'protagonista' && ehElite(x.competicao))).length * 4);
+  // VIDA 53: todo feito conta, no tamanho dele (a copa nacional, o título continental, o mundial de clubes, a taça com a
+  // seleção, a Bola de Ouro) — antes, só o título da liga de elite e os prêmios, com teto de 10. Teto 24.
+  const conquistas = Math.min(24, recentes.reduce((s, x) => s + pesoDoFeito53(x), 0) * 0.6);
   if (e?.fase === 'profissional' && !e.suspensoAte) {
     const rep = e.reputacao ?? 30;
     cands.push({ valor: rep * PESO_DIVISAO[e.nivel] * (e.espaco === 'titular' ? 1 : 0.6) + daSelecao + conquistas, fonte: 'esporte' });
   } else if (pal.length) {
     // O legado: o que ficou registrado, não o que se fazia. Seleção, títulos da elite, prêmios, torneios de seleções.
     const legado = Math.min(10, (sel?.jogos ?? 0) / 4) + (sel?.capitao ? 6 : 0) + pal.filter(x => x.tipo === 'selecao' && /^Campe/.test(x.texto)).length * 14
-      + Math.min(12, pal.filter(x => x.tipo === 'titulo' && ehElite(x.competicao) && x.papel === 'protagonista').length * 4) + Math.min(8, pal.filter(x => x.tipo === 'premio').length * 2);
+      + Math.min(12, pal.filter(x => x.tipo === 'titulo' && ehElite(x.competicao) && x.papel === 'protagonista').length * 4) + Math.min(8, pal.filter(x => x.tipo === 'premio').length * 2)
+      // VIDA 53: o continental, o mundial de clubes e a Bola de Ouro também ficam na memória do público.
+      + Math.min(18, pal.filter(x => /^(cont:|mundial:|premio:(bola_de_ouro|the_best))/.test(x.competicaoId ?? '')).reduce((s, x) => s + pesoDoFeito53(x), 0) * 0.5);
     if (legado > 0) cands.push({ valor: legado, fonte: 'esporte' });
   }
   const a = v.caminhos.arte;

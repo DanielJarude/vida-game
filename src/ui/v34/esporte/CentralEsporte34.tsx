@@ -17,13 +17,15 @@ import { JOGOS25 } from '../../../motor/v25/esports/jogos25';
 import { dinheiroCurto } from '../../apresentar';
 import { Escudo30, registrarIdentidades33 } from '../../v30/escudos/Escudo30';
 import { Clube20 } from '../../v20/clubes/Clube20';
+import { Socio41, VirarSocio41 } from '../../v41/Clube41';
+import { socioAtivo41 } from '../../../motor/v41/clube/socio41';
 import { CartaoEquipe32, FundarTime32 } from '../../v32/esporte/Esporte32';
 import OrgEsports31, { Distintivo31 } from '../../v31/esports/OrgEsports31';
 import { Trilha34 } from './NavTime34';
 import './central34.css';
 
 type Agir = (a: Acao) => boolean;
-type Vista34 = 'inicio' | 'futebol' | 'esports' | 'fundar' | `quadra:${string}`;
+type Vista34 = 'inicio' | 'futebol' | 'esports' | 'fundar' | 'socio' | `quadra:${string}`;
 
 /** A última tela aberta (a central volta onde estava quando o Patrimônio é reaberto na mesma sessão). */
 let lembrada: Vista34 = 'inicio';
@@ -71,7 +73,7 @@ export default function CentralEsporte34({ vida, agir }: { vida: Vida; agir: Agi
 
   if (vista !== 'inicio') {
     const outros = times.filter(t => t.vista !== vista);
-    const onde = atual ? <>{atual.nome}</> : vista === 'futebol' ? 'Comprar um clube de futebol' : vista === 'esports' ? 'Organização de e-sports' : 'Fundar um time';
+    const onde = atual ? <>{atual.nome}</> : vista === 'futebol' ? 'Comprar um clube de futebol' : vista === 'esports' ? 'Organização de e-sports' : vista === 'socio' ? 'Sócio do clube' : 'Fundar um time';
     const equipe = vista.startsWith('quadra:') ? (vida.equipes32 ?? []).find(e => `quadra:${e.id}` === vista) : undefined;
     return (
       <div className="central34">
@@ -79,6 +81,8 @@ export default function CentralEsporte34({ vida, agir }: { vida: Vida; agir: Agi
         {vista === 'futebol' && <Clube20 vida={vida} agir={agir} />}
         {vista === 'esports' && <OrgEsports31 vida={vida} agir={agir} />}
         {vista === 'fundar' && <FundarTime32 vida={vida} agir={agir} />}
+        {/* VIDA 53: ser sócio tem a sua porta (antes, só dentro de "Comprar um clube", abaixo da vitrine de compra). */}
+        {vista === 'socio' && (socioAtivo41(vida) ? <Socio41 vida={vida} agir={agir} /> : <VirarSocio41 vida={vida} agir={agir} />)}
         {equipe && <CartaoEquipe32 vida={vida} agir={agir} e={equipe} />}
       </div>
     );
@@ -87,6 +91,7 @@ export default function CentralEsporte34({ vida, agir }: { vida: Vida; agir: Agi
   const portas: { vista: Vista34; titulo: string; texto: string; icone: Icone34 }[] = [];
   if (adulto && !tem('futebol')) portas.push({ vista: 'futebol', icone: 'bola', titulo: 'Comprar um clube de futebol', texto: 'Qualquer clube em que se pode jogar, de cada país: filtre por divisão, porte e bolso.' });
   if (adulto) portas.push({ vista: 'fundar', icone: 'mais', titulo: 'Fundar um time', texto: `Do zero, com escudo e cores seus: ${tem('futebol') ? '' : 'futebol, '}basquete, vôlei ou futsal. Nasce na última divisão.` });
+  if (idade(vida) >= 16) portas.push({ vista: 'socio', icone: 'bola', titulo: socioAtivo41(vida) ? 'Sócio do clube' : 'Virar sócio do clube', texto: socioAtivo41(vida) ? 'A sua vida no clube associativo: o conselho, as chapas, a eleição, a presidência.' : 'Sem comprar nada: a carteirinha, o conselho, as chapas — o caminho até a presidência do clube do coração.' });
   if (adulto && !tem('esports')) portas.push({ vista: 'esports', icone: 'controle', titulo: 'Organização de e-sports', texto: 'Funde a sua ou compre uma que já disputa as ligas — CS, Valorant, LoL e outros.' });
 
   return (

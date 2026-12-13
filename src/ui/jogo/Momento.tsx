@@ -102,6 +102,11 @@ export function Resultado({ titulo, texto, aoFechar, vida, pessoaId, mudancas, d
             {desfecho.caixa && <LinhaDeDinheiro rotulo={`Caixa de ${desfecho.caixa.nome}`} antes={desfecho.caixa.antes} depois={desfecho.caixa.depois} />}
           </ul>
         )}
+        {(desfecho?.deltas?.length ?? 0) > 0 && (
+          <ul className="desfecho__deltas" aria-label="O que a escolha mexeu">
+            {desfecho!.deltas!.map((x, k) => <li key={k} className={`desfecho__mexeu desfecho__mexeu--${x.tom}`}><span aria-hidden>{x.tom === 'bom' ? '▲' : '▼'}</span> {x.texto}</li>)}
+          </ul>
+        )}
         {mudancas && mudancas.length > 0 && (
           <div className="mudancas">
             <p className="mudancas__titulo">O que mudou na sua vida</p>

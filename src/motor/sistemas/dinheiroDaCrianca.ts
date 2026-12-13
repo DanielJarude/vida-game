@@ -15,6 +15,7 @@
  */
 
 import type { Rng } from '../rng';
+import { rodizio53 } from '../v53/vistos53';
 import { clamp, rngDe } from '../rng';
 import type { Vida } from '../tipos';
 import { escrever, idade, idadePessoa, vinculosVivos } from '../nucleo';
@@ -78,6 +79,15 @@ export function executarCrianca(v: Vida, r: Rng, oque: OqueCrianca): { texto: st
   }
 }
 
+/** VIDA 53: o mesmo presente, contado de outro jeito a cada aniversário. */
+const ENVELOPE53: ((quem: string, valor: string) => string)[] = [
+  (q, x) => `No aniversário, ${q} deu ${x} num envelope — "para você comprar o que quiser".`,
+  (q, x) => `${q} chamou você num canto da festa e pôs ${x} na sua mão: "não conta para ninguém".`,
+  (q, x) => `O cartão de aniversário de ${q} veio com letra tremida e ${x} dobrados lá dentro.`,
+  (q, x) => `${q} não sabia o que comprar e deu ${x}. "Você escolhe melhor do que eu."`,
+  (q, x) => `De ${q}, no aniversário: ${x} e um conselho sobre guardar metade. Você não guardou.`
+];
+
 /** O aniversário: os avós (e os padrinhos) às vezes dão dinheiro — sorteio próprio, a sequência da vida não muda. */
 export function presenteDeAniversario(v: Vida): void {
   const i = idade(v);
@@ -89,5 +99,5 @@ export function presenteDeAniversario(v: Vida): void {
   const quem = avos[0].p;
   const valor = local(v, [20, 35, 60, 100, 160][recursosDaFamilia(v).folga] ?? 30);
   v.financas.conta += valor;
-  escrever(v, { texto: `No aniversário, ${quem.nome} deu ${fmt(valor)} num envelope — "para você comprar o que quiser".`, relevancia: 'cotidiano', tema: 'familia', tom: 'bom', pessoas: [quem.id] });
+  escrever(v, { texto: rodizio53(v, 'envelope_avos', ENVELOPE53)(quem.nome, fmt(valor)), relevancia: 'cotidiano', tema: 'familia', tom: 'bom', pessoas: [quem.id] });
 }

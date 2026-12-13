@@ -58,6 +58,8 @@ import { criarPessoa, vincular } from '../pessoas';
 import { novoContexto } from './relacoes';
 import { paisDaVida } from '../mundo/vida';
 import { anoDe } from '../tempo';
+import { alcanceDoNome53, feitosDoPeriodo53 } from '../v53/fama/alcance53';
+import { rodizio53 } from '../v53/vistos53';
 
 export type OpRede =
   | { oque: 'criar'; plataforma?: PlataformaId }
@@ -403,7 +405,10 @@ function criar(v: Vida, pl: Plataforma): string {
   balancoAberto(c, v.t, fama);
   mudarPublico(c, n, 'organico', v.t);
   mudarPublico(c, r.int(pl.id === 'onlyfans' ? 0 : 4, pl.id === 'onlyfans' ? 3 : 40), 'organico', v.t);
-  if (fama >= 30) mudarPublico(c, (fama - 25) ** 2 * 30, 'exposicao', v.t, 'o nome chegou antes da conta');
+  // VIDA 53: quem já é famoso abre a conta e uma parte justa do público procura na hora (25% a 40% do que o nome alcança);
+  // antes, 1/30 disso — o craque abria o Instagram com 50 mil.
+  if (fama >= 45) mudarPublico(c, publicoDoNome(pl.id, fama, alcanceDoNome53(v).fator) * (0.25 + r.next() * 0.15), 'exposicao', v.t, 'o nome chegou antes da conta');
+  else if (fama >= 30) mudarPublico(c, (fama - 25) ** 2 * 30, 'exposicao', v.t, 'o nome chegou antes da conta');
   // A biografia guarda a primeira rede da vida (e a conta de quem já é conhecido); o resto é cotidiano.
   const primeira = Object.keys(v.redes.contas).length === 1;
   escrever(v, { texto: `Criou uma conta no ${pl.nome}.`, relevancia: primeira || fama >= 40 ? 'biografia' : 'cotidiano', tema: 'amizade', escolha: true });
@@ -473,6 +478,13 @@ function publicar(v: Vida, pl: Plataforma, c: ContaSocial, tema: TemaPublicacao,
   const conta = contaDoPost(pl, real, c.comprados ?? 0, { q, notoriedade: v.notoriedade?.valor ?? 0, criador, saturacao, credibilidade: c.credibilidade, promover, sorte: [r.next(), r.next(), r.next(), r.next()] });
   const { alcance, viral } = conta;
   let novos = conta.novos;
+  // VIDA 53: para quem é famoso, o post também puxa quem ainda não segue e procura o nome (uma fração do que falta para o
+  // público do nome): pouca num post comum, bem mais num viral. Antes, o viral de um famoso rendia o mesmo que o de um anônimo.
+  const famaPost = v.notoriedade?.valor ?? 0;
+  if (famaPost >= 45) {
+    const falta = Math.max(0, publicoDoNome(pl.id, famaPost, alcanceDoNome53(v).fator) - real - novos);
+    novos += Math.round(falta * (viral ? 0.06 : 0.012) * Math.min(1.5, q));
+  }
   const conhecido = (v.notoriedade?.valor ?? 0) > 25;
   mudarPublico(c, novos, 'publicacoes', v.t);
   if (!c.comprados) c.credibilidade = clamp(c.credibilidade + 1);
@@ -540,6 +552,29 @@ function ecoDoPost(v: Vida, pl: Plataforma, c: ContaSocial, pub: Publicacao, rea
   if (colega) opcoes.push({ id: 'colega', peso: 1.4, fazer: () => { v.vinculos[colega.id].proximidade = clamp(v.vinculos[colega.id].proximidade + 2); return `No dia seguinte, ${colega.nome} puxou o assunto do post no café — e a conversa foi além do trabalho.`; } });
   opcoes.push({ id: 'estranho_gentil', peso: 1, fazer: () => `Um estranho do outro lado do ${pl.id === 'onlyfans' ? 'mundo' : 'país'} escreveu um comentário comprido, gentil, sobre o post. Você respondeu.` });
   opcoes.push({ id: 'chato', peso: 0.8, fazer: () => { v.mente.estresse = clamp(v.mente.estresse + 1); return 'Um comentário maldoso de um perfil sem foto. Você apagou — e pensou nele o resto do dia.'; } });
+  // VIDA 53: para quem tem nome, comentam DESCONHECIDOS — e o que dizem depende da fase (o feito, a fase ruim, a polêmica).
+  const famaEco = v.notoriedade?.valor ?? 0;
+  if (famaEco >= 35 && pl.id !== 'onlyfans') {
+    const feito = feitosDoPeriodo53(v, v.t - 11)[0];
+    const fase = (v.caminhos.palmares ?? []).some(x => x.tipo === 'rebaixamento' && v.t - x.t <= 12) || (v.notoriedade && v.notoriedade.valor < v.notoriedade.pico - 15);
+    if (feito) opcoes.push({ id: 'fa_feito', peso: 2.4, fazer: () => { c.engajamento = clamp((c.engajamento ?? 50) + 4); return rodizio53(v, 'eco53_feito', [
+      'Os comentários viraram uma festa: gente de outras cidades mandando o vídeo do lance, a foto da taça, "obrigado por isso".',
+      'Um menino comentou que vai usar o seu número no time da escola. A mãe dele respondeu embaixo, com uma foto da camisa.',
+      'Mil comentários em uma hora, a maioria em língua que você não fala. O tradutor dizia sempre a mesma coisa: parabéns.',
+      'Até torcedor rival comentou — "respeito" — e levou uma enxurrada de curtidas dos dois lados.'
+    ]); } });
+    if (fase) opcoes.push({ id: 'hater_fase', peso: 2, fazer: () => { v.mente.estresse = clamp(v.mente.estresse + 3); return rodizio53(v, 'eco53_fase', [
+      'Os comentários vieram cobrando: "posta menos e treina mais". Um deles tinha mais curtidas que o próprio post.',
+      'Um perfil anônimo listou, em doze comentários, tudo o que você errou no ano. Alguém respondeu defendendo; virou briga entre estranhos.',
+      'Os comentários foram desativados por você uma hora depois. Ainda assim, os prints dos piores rodaram.',
+      'Um ex-fã escreveu que tinha tatuado o seu nome e se arrependia. A frase virou meme.'
+    ]); } });
+    if (famaEco >= 60) opcoes.push({ id: 'famoso', peso: 1, fazer: () => { const g = Math.round(real * 0.01); mudarPublico(c, g, 'publicacoes', v.t, 'o comentário de outro famoso'); pub.novos += g; return rodizio53(v, 'eco53_famoso', [
+      'Uma cantora que você nunca viu pessoalmente comentou um emoji de fogo. Virou notícia de site de fofoca.',
+      'Um ex-jogador que você idolatrava na infância comentou "orgulho". Você printou antes de responder.',
+      'Um ator famoso comentou uma piada interna que ninguém entendeu. A internet passou a tarde tentando decifrar.'
+    ]); } });
+  }
   if (['receita', 'tutorial', 'pet', 'viagem'].includes(pub.tema)) opcoes.push({ id: 'pergunta', peso: 1.6, fazer: () => { c.engajamento = clamp((c.engajamento ?? 50) + 3); return pub.tema === 'receita' ? 'Choveram pedidos da receita. Você virou, por uma semana, a pessoa da receita.' : pub.tema === 'viagem' ? 'Três pessoas perguntaram onde era, e uma foi no mês seguinte.' : 'As perguntas nos comentários renderam mais que o post.'; } });
   if (real >= 1500 && real < 60000 && pl.id !== 'onlyfans') opcoes.push({ id: 'permuta', peso: 1.2, fazer: () => { v.financas.conta += Math.round(150 * economiaLocal(v.moradia.municipioId).custo); return 'Uma loja pequena da cidade mandou mensagem: um produto em troca de um post. O primeiro "publi" — pequeno, e seu.'; } });
   if (real >= 8000 && real < 5_000_000 && pl.id !== 'onlyfans') opcoes.push({ id: 'colab', peso: 1, fazer: () => { const g = Math.round(real * (0.03 + r.next() * 0.04)); mudarPublico(c, g, 'publicacoes', v.t, 'uma colaboração'); pub.novos += g; return `Uma conta maior que a sua chamou para uma colaboração. ${seguidoresEmPalavras(g)} ${pl.publico[1]} vieram de lá.`; } });
@@ -913,6 +948,9 @@ export function processarRedes(v: Vida): void {
   // notoriedade escreve ("Ficou famosa..."), que antes destravava o teto todo ano para quem já era famoso.
   const acontecimento = acontecimentosDoNome(v, v.t - 24, v.t).pop();
   let chegaramPeloNome = 0, antesDoAno = 0;
+  // VIDA 53: de onde o nome alcança (local → mundial) e o maior feito do ano (o pico de seguidores).
+  const { fator: fatorDoNome } = alcanceDoNome53(v);
+  const feitoDoAno = feitosDoPeriodo53(v, v.t - 11)[0];
   for (const c of contasAtivas(v)) {
     if (!ehPlataforma(c.plataforma)) continue;
     const pl = PLATAFORMAS[c.plataforma];
@@ -933,7 +971,9 @@ export function processarRedes(v: Vida): void {
     const fama = v.notoriedade?.valor ?? 0;
     const b = balancoAberto(c, v.t, fama);
     // A rede esquece (mais quem sumiu); quem publica com constância ganha um pouco por isso.
-    mudarPublico(c, real * pl.esquece[noAno === 0 ? 0 : 1], 'perdas', v.t, noAno === 0 ? 'um ano sem publicar' : undefined);
+    // VIDA 53: quem é famoso de verdade é menos esquecido (o nome segura a conta mesmo com poucos posts).
+    const lembra = fama >= 55 ? 0.35 : fama >= 40 ? 0.6 : 1;
+    mudarPublico(c, real * pl.esquece[noAno === 0 ? 0 : 1] * lembra, 'perdas', v.t, noAno === 0 ? 'um ano sem publicar' : undefined);
     if (noAno === 0) { c.credibilidade = clamp(c.credibilidade - 2); c.engajamento = clamp((c.engajamento ?? 50) - 8); }
     else mudarPublico(c, real * 0.01 * Math.min(6, noAno) * saturacaoDoPublico(real), 'organico', v.t, 'publicar com constância');
     // Quem faz da criação de conteúdo uma atividade da semana (`rotinas: criar_conteudo`) publica sem o jogador clicar
@@ -949,8 +989,8 @@ export function processarRedes(v: Vida): void {
     // conta se aproxima dele: devagar quando está parada; mais depressa quando publica; e com um impulso proporcional
     // quando o nome CRESCEU neste ano (um título, um papel, uma eleição — o motivo fica no balanço).
     // REWORK 9.7 · SOC-01: o impulso agora tem o tamanho da conta, a menos que um acontecimento público o explique.
-    const ganhoNome = exposicaoDoAno(pl.id, real, b.famaInicio ?? fama, fama, noAno, r.next(), !!acontecimento);
-    if (ganhoNome > 0) mudarPublico(c, ganhoNome, 'exposicao', v.t, motivoDoNome(v, b.famaInicio ?? fama, fama, ganhoNome > real * 0.5 ? acontecimento : undefined));
+    const ganhoNome = exposicaoDoAno(pl.id, real, b.famaInicio ?? fama, fama, noAno, r.next(), !!acontecimento || !!feitoDoAno, fatorDoNome, feitoDoAno?.peso ?? 0);
+    if (ganhoNome > 0) mudarPublico(c, ganhoNome, 'exposicao', v.t, feitoDoAno && feitoDoAno.peso >= 6 ? `o feito do ano: ${feitoDoAno.c.texto.replace(/\.$/, '').replace(/^./, x => x.toLowerCase())}` : motivoDoNome(v, b.famaInicio ?? fama, fama, ganhoNome > real * 0.5 ? acontecimento : undefined));
     chegaramPeloNome += ganhoNome; antesDoAno += real;
     // O comprado pode ser descoberto (algumas redes caçam mais).
     if (c.comprados) {
@@ -991,26 +1031,33 @@ const PESO_DO_NOME: Record<PlataformaId, number> = { instagram: 1, tiktok: 0.8, 
  * Abaixo de 25 (quase ninguém sabe quem é você), nada; notoriedade 40 → ~200 mil no Instagram; 60 → ~1,1 milhão;
  * 100 → ~5 milhões.
  */
-export const publicoDoNome = (pl: PlataformaId, fama: number) => (fama <= 25 ? 0 : (fama - 25) ** 2 * 900 * PESO_DO_NOME[pl]);
+export const publicoDoNome = (pl: PlataformaId, fama: number, fator = 1) => (fama <= 25 ? 0 : (fama - 25) ** 2 * 900 * PESO_DO_NOME[pl] * fator);
 
 /**
  * O que o nome trouxe à conta neste ano: a conta se aproxima do público possível — devagar parada (2% do que falta),
  * mais rápido quando publica — e ganha um impulso proporcional ao quanto o nome CRESCEU no ano. Nunca passa do que
  * falta para o público possível: a conta não cresce sozinha para sempre.
  */
-export function exposicaoDoAno(pl: PlataformaId, real: number, famaAntes: number, famaAgora: number, noAno: number, sorte: number, acontecimento = true): number {
-  const falta = Math.max(0, publicoDoNome(pl, famaAgora) - real);
+export function exposicaoDoAno(pl: PlataformaId, real: number, famaAntes: number, famaAgora: number, noAno: number, sorte: number, acontecimento = true, fator = 1, feito = 0): number {
+  const falta = Math.max(0, publicoDoNome(pl, famaAgora, fator) - real);
   if (!falta) return 0;
-  const subiu = Math.max(0, publicoDoNome(pl, famaAgora) - publicoDoNome(pl, famaAntes));
+  const subiu = Math.max(0, publicoDoNome(pl, famaAgora, fator) - publicoDoNome(pl, famaAntes, fator));
   // REWORK 10.5 · FAM-02: o nome PARADO (a notoriedade igual à do ano passado) não traz centenas de milhares por ano.
   // Antes, a conta se aproximava 12% ao ano de um público possível de milhões (notoriedade 90 → ~4 milhões no
   // Instagram): +465 mil "pela notoriedade" num ano sem publicação nenhuma. Agora o nome parado traz pouco e satura com
   // o tamanho da conta (uns 2% dela parada, 6% publicando); o salto só vem quando o nome CRESCEU — e o grande, só com um
   // acontecimento público que o explique.
-  const passivo = Math.min(falta * (noAno === 0 ? 0.01 : noAno < 3 ? 0.03 : 0.05), real * (noAno === 0 ? 0.02 : 0.06) + 3000);
+  // VIDA 53: quem é famoso de verdade (notoriedade 45+) tem a conta puxada pelo nome TODO ano — o público procura quem
+  // está no noticiário, poste ou não. Parada, ainda pouco (6% do que falta, com teto no tamanho da conta: o "+465 mil sem
+  // um post" continua sem acontecer); publicando, 12% a 22% do que falta. Abaixo disso, o ritmo de antes.
+  const passivo = famaAgora >= 45
+    ? (noAno === 0 ? Math.min(falta * 0.06, real * 0.12 + 20000) : falta * (noAno < 3 ? 0.12 : 0.22))
+    : Math.min(falta * (noAno === 0 ? 0.01 : noAno < 3 ? 0.03 : 0.05), real * (noAno === 0 ? 0.02 : 0.06) + 3000);
+  // VIDA 53: o feito do ano (a taça, a convocação, a Bola de Ouro) é o pico da semana: uma parte do que falta chega de uma vez.
+  const pico = feito > 0 ? falta * Math.min(0.35, feito / 60) : 0;
   const cresceu = famaAgora - famaAntes >= 2;
   const impulso = !cresceu ? 0 : acontecimento ? Math.min(subiu * 0.15, Math.max(200000, real * 1.2)) : Math.min(subiu * 0.12, Math.max(5000, real * (noAno === 0 ? 0.15 : 0.4)));
-  return Math.round(Math.min(falta, (passivo + impulso) * (0.8 + sorte * 0.4)));
+  return Math.round(Math.min(falta, (passivo + impulso + pico) * (0.8 + sorte * 0.4)));
 }
 /** Antes do REWORK 10.5 (mantida só para comparação nas simulações de fama). */
 export function exposicaoDoAnoAntiga(pl: PlataformaId, real: number, famaAntes: number, famaAgora: number, noAno: number, sorte: number, acontecimento = true): number {

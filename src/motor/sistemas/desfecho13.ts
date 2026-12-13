@@ -19,6 +19,7 @@
 import type { Desfecho13, Empresa, Vida } from '../tipos';
 import { abrirProximaDaFila } from '../conteudo/motor';
 import { bloqueio, PERMITIDO, type Veredito } from '../plausibilidade';
+import { comparar53, retrato53, type Retrato53 } from '../v53/medidores53';
 
 export type OqueDesfecho13 = 'seguir' | 'encerrar';
 
@@ -31,9 +32,9 @@ export function filaDoAno13(v: Vida): { restantes: number; urgentes: number } {
 const totalDeDividas = (v: Vida) => (v.financas.dividas ?? []).reduce((s, d) => s + (d.saldo > 0 ? d.saldo : 0), 0);
 
 /** O retrato de antes da ação (para dizer depois o que mudou na conta e no caixa). */
-export interface Antes13 { conta: number; dividas: number; caixa?: { id: string; nome: string; valor: number } }
+export interface Antes13 { conta: number; dividas: number; caixa?: { id: string; nome: string; valor: number }; medidas?: Retrato53 }
 export function antesDaAcao13(v: Vida, empresa?: Empresa): Antes13 {
-  return { conta: v.financas.conta, dividas: totalDeDividas(v), ...(empresa ? { caixa: { id: empresa.id, nome: empresa.nome, valor: empresa.caixa } } : {}) };
+  return { conta: v.financas.conta, dividas: totalDeDividas(v), medidas: retrato53(v),...(empresa ? { caixa: { id: empresa.id, nome: empresa.nome, valor: empresa.caixa } } : {}) };
 }
 
 /** Monta o resultado imediato de uma ação já executada (em `v`, o estado de depois). */
@@ -43,6 +44,7 @@ export function montarDesfecho13(v: Vida, antes: Antes13, x: { titulo: string; t
   const fila = filaDoAno13(v);
   const caixaDepois = x.empresa && antes.caixa && x.empresa.id === antes.caixa.id ? x.empresa.caixa : undefined;
   const mudancas = (x.mudancas ?? []).filter(m => m && m !== x.texto);
+  const deltas = comparar53(antes.medidas, v);
   return {
     t: v.t,
     titulo: x.titulo,
@@ -55,7 +57,8 @@ export function montarDesfecho13(v: Vida, antes: Antes13, x: { titulo: string; t
     ...(x.esperado?.length ? { esperado: x.esperado } : {}),
     ...(fila.restantes ? { restantes: fila.restantes } : {}),
     ...(fila.urgentes ? { urgentes: fila.urgentes } : {}),
-    ...(x.pessoaId ? { pessoaId: x.pessoaId } : {})
+    ...(x.pessoaId ? { pessoaId: x.pessoaId } : {}),
+    ...(deltas.length ? { deltas } : {})
   };
 }
 

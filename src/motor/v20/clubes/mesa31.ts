@@ -15,6 +15,7 @@ import { dinheiro as fmt } from '../../texto';
 import { oClube } from '../../dados/clubes';
 import type { Clube20, Jogador20, Setor20 } from '../../dados20/tipos20';
 import { perfisDoElenco } from './perfil31';
+import { sortear53 } from '../../v53/vistos53';
 
 export interface Situacao31 {
   id: string; tipo: string; ano: number; titulo: string; texto: string;
@@ -48,6 +49,10 @@ export const deuCerto = (r: Rng, base: number) => r.chance(clamp(base, 0.1, 0.9)
 /* ------------------------------------------------------------------ o catálogo */
 
 export interface Modelo31 {
+  /** VIDA 53: uma vez na vida (`v53/vistos53`). */
+  unica?: boolean;
+  /** VIDA 53: anos até voltar (o mínimo do jogo é seis). */
+  espera?: number;
   tipo: string;
   cabe: (v: Vida, c: Clube20, f: Ferramentas31) => boolean;
   peso: (v: Vida, c: Clube20) => number;
@@ -229,10 +234,10 @@ export function abrirMesa31(v: Vida, c: Clube20, f: Ferramentas31, n = 2): void 
   const recentes = new Set((c.mesaHist31 ?? []).filter(h => ano - h.ano <= 1).map(h => h.tipo));
   const candidatos = MODELOS.filter(m => !recentes.has(m.tipo) && m.cabe(v, c, f));
   for (let k = 0; k < n && candidatos.length; k++) {
-    const total = candidatos.reduce((s, m) => s + m.peso(v, c), 0);
-    let u = r.next() * total, i = 0;
-    for (; i < candidatos.length - 1; i++) { u -= candidatos[i].peso(v, c); if (u <= 0) break; }
-    const m = candidatos.splice(i, 1)[0];
+    // VIDA 53: a memória única (`v53/vistos53`): o tema não volta antes de seis anos, e o que já veio pesa menos.
+    const m = sortear53(v, 'mesa31', candidatos, m => m.tipo, r, ano, { peso: m => m.peso(v, c), regra: m => ({ espera: m.espera, unica: m.unica }) });
+    if (!m) break;
+    candidatos.splice(candidatos.indexOf(m), 1);
     const corpo = m.montar(v, c, r, f);
     if (!corpo) continue;
     c.mesa31.push({ id: `${m.tipo}_${ano}_${k}`, tipo: m.tipo, ano, ...corpo });

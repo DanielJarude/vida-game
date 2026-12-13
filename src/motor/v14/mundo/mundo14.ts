@@ -27,6 +27,7 @@ import {
   TEXTO_AUTOMACAO, TEXTO_EXPANSAO, TEXTO_OCUPACAO, TEXTO_PERIGO, type FatoHistorico, type MarcoFuturo, type Perigo
 } from '../../dados14/mundo/catalogo';
 import { clamp, rngDe } from '../../rng';
+import { rodizio53 } from '../../v53/vistos53';
 import { anoDe } from '../../tempo';
 import { idade } from '../../nucleo';
 import { FAMILIAS, familiaDaTrilha } from '../../dados/carreiras';
@@ -120,6 +121,24 @@ function evento(ano: number, chave: string, tipo: TipoEventoMundial, titulo: str
   return ev;
 }
 
+/** VIDA 53: a Copa e os Jogos voltam a cada quatro anos; o jeito de contar não é sempre o mesmo. */
+const COPA53 = [
+  'O torneio mundial de seleções parou o mundo por um mês: telão na praça, bar lotado em dia de jogo, escritório parado na hora da partida.',
+  'Ano de Copa: a rua pintada de novo, o álbum de figurinhas trocado no intervalo, o chefe liberando todo mundo meia hora antes do jogo.',
+  'A Copa veio e levou junto a rotina: o almoço marcado pela tabela, o vizinho soltando rojão de madrugada, o bolão do trabalho que ninguém ganhou.',
+  'O mundial de seleções teve zebra logo na estreia e um goleiro que virou herói por uma semana. No bar da esquina, a mesma discussão durou o mês inteiro.',
+  'Na Copa deste ano, a seleção jogou de manhã cedo por causa do fuso: pão na chapa, café e grito às sete da manhã, a cidade inteira acordada antes da hora.',
+  'O torneio de seleções acabou como quase sempre acaba: choro de um lado, festa do outro e todo mundo jurando que na próxima vai ser diferente.'
+];
+const JOGOS53 = [
+  'Os jogos multiesportivos mundiais encheram a televisão por duas semanas. Depois deles, as academias e escolinhas ganharam fila.',
+  'Duas semanas de Jogos: de madrugada, ginástica; de manhã, natação; à noite, alguém do país num pódio que ninguém esperava.',
+  'Nos Jogos deste ano, um esporte que quase ninguém acompanhava virou assunto no trabalho por uma semana inteira — e depois sumiu de novo.',
+  'Os Jogos mundiais trouxeram a medalha inesperada, o recorde quebrado e a atleta que chorou no hino. As quadras do bairro encheram por um tempo.',
+  'A abertura dos Jogos passou tarde da noite; o resto foram duas semanas de quadro de medalhas no jornal e criança treinando salto no sofá.',
+  'Os Jogos acabaram com a cerimônia de encerramento e a promessa de sempre: investir no esporte de base. Na escolinha da esquina, apareceram mais alunos.'
+];
+
 /** O mundo da vida (criado vazio na primeira vez). */
 export function mundoDe(v: Vida): Mundo14 {
   return (v.mundo14 ??= { eventos: [] });
@@ -151,8 +170,8 @@ export function processarMundo14(v: Vida, ec?: Pick<AnoEconomico, 'virou' | 'fas
   const pandemiaAgora = novos.some(n => n.ev.tipo === 'pandemia' && !!n.ev.mods);
   // ERAS HISTÓRICAS: até 2025, as Copas e os Jogos reais vêm da época (`eras/dados`), não os genéricos.
   const reais = !!v.era && ano <= 2025;
-  if (!reais && !pandemiaAgora && ano % 4 === 2) novos.push({ ev: evento(ano, 'mundial_selecoes', 'esporte', 'Torneio mundial de seleções', 'O torneio mundial de seleções parou o mundo por um mês: telão na praça, bar lotado em dia de jogo, escritório parado na hora da partida.', { mods: { ramos: { restaurante: 1.04 } } }), relevancia: 'cotidiano', tom: 'bom' });
-  if (!reais && !pandemiaAgora && ano % 4 === 0 && ano !== 2020) novos.push({ ev: evento(ano, 'jogos_mundiais', 'esporte', 'Jogos multiesportivos mundiais', 'Os jogos multiesportivos mundiais encheram a televisão por duas semanas. Depois deles, as academias e escolinhas ganharam fila.', { mods: { ramos: { academia: 1.05 } } }), relevancia: 'cotidiano', tom: 'bom' });
+  if (!reais && !pandemiaAgora && ano % 4 === 2) novos.push({ ev: evento(ano, 'mundial_selecoes', 'esporte', 'Torneio mundial de seleções', rodizio53(v, 'mundial_selecoes', COPA53), { mods: { ramos: { restaurante: 1.04 } } }), relevancia: 'cotidiano', tom: 'bom' });
+  if (!reais && !pandemiaAgora && ano % 4 === 0 && ano !== 2020) novos.push({ ev: evento(ano, 'jogos_mundiais', 'esporte', 'Jogos multiesportivos mundiais', rodizio53(v, 'jogos_mundiais', JOGOS53), { mods: { ramos: { academia: 1.05 } } }), relevancia: 'cotidiano', tom: 'bom' });
 
   // 4. O que cada um faz agora (inflação, saúde, estragos, aparelhos, fronteiras).
   for (const n of novos) aplicarImediato(v, m, n, ec);

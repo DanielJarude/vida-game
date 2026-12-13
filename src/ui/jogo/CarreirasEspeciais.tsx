@@ -15,7 +15,7 @@
 import { numerosDaTemporada } from '../../motor/sistemas/perfisEsportivos';
 import type { Vida } from '../../motor/tipos';
 import type { Acao } from '../../motor/acoes';
-import { BotaoAcao } from '../comum';
+import { AcoesVivas, BotaoAcao, type AcaoViva } from '../comum';
 import { disponibilidade } from '../../motor/acoes';
 import { podeTentar } from '../../motor/plausibilidade';
 import { anoDe } from '../../motor/tempo';
@@ -137,12 +137,14 @@ function Prancheta({ estilo }: { estilo: EstiloDeJogo }) {
   );
 }
 
-export function PranchetaDoTecnico({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
+/** VIDA 53: `acoes`, os verbos do banco (o elenco, a diretoria), moram aqui — antes, cartões soltos abaixo da prancheta. */
+export function PranchetaDoTecnico({ vida, agir, acoes, ir }: { vida: Vida; agir: (a: Acao) => boolean; acoes?: AcaoViva[]; ir?: (destino: string) => void }) {
   const c = vida.caminhos.tecnico;
   const p = passagemAtual(vida);
   const g = leituraDoTreinadorDeGoleiros(vida);
   const goleiros = vida.trabalho.atual?.ocupacaoId === 'treinador_goleiros';
-  if (!p && !(goleiros && g)) return null;
+  // Sem passagem de técnico principal (o auxiliar, o preparador): só os verbos do banco, num lugar próprio.
+  if (!p && !(goleiros && g)) return acoes?.length ? <section className="divisao__secao" aria-label="No banco"><AcoesVivas acoes={acoes} agir={agir} ir={ir} rotulo="No banco" titulo="No banco" /></section> : null;
   const estilo = c?.estilo ?? 'equilibrado';
   const ult = p?.temporadas[p.temporadas.length - 1];
   return (
@@ -179,9 +181,10 @@ export function PranchetaDoTecnico({ vida, agir }: { vida: Vida; agir: (a: Acao)
             {ult?.mundial && <div><dt>{nomeDaCompeticao(ult.mundial.id)}</dt><dd>{ult.mundial.fase}</dd></div>}
           </dl>
           {ult?.rivais && ult.rivais.length > 0 && <p className="carreira-especial__nota">Os rivais mais fortes da divisão: {ult.rivais.join(', ')}.</p>}
-          {c?.proposta && <p className="carreira-especial__nota">Há uma proposta de outro clube na mesa (em "O que dá para fazer agora").</p>}
+          {c?.proposta && <p className="carreira-especial__nota">Há uma proposta de outro clube na mesa (logo abaixo, em "O que dá para fazer agora").</p>}
           {/* VIDA 32: o dia a dia do técnico — treino, elenco, imprensa, diretoria e carreira. */}
           {noComando(vida) && <AcoesDoTecnico32 vida={vida} agir={agir} />}
+          {acoes && acoes.length > 0 && <AcoesVivas acoes={acoes} agir={agir} ir={ir} rotulo="No banco" titulo="No banco" />}
         </>
       )}
       {goleiros && g && (
@@ -257,7 +260,11 @@ export function PalcoDoMusico({ vida }: { vida: Vida }) {
 
 /* ---------------------------------------------------------------- o político */
 
-export function PlenarioDoPolitico({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
+/**
+ * O plenário. VIDA 53: as ações da vida pública (o mandato, a campanha, o partido, as respostas ao desgaste, os verbos do
+ * presidente) moram aqui dentro, com título — antes vinham de uma lista genérica, solta abaixo do painel.
+ */
+export function PlenarioDoPolitico({ vida, agir, acoes, ir }: { vida: Vida; agir: (a: Acao) => boolean; acoes?: AcaoViva[]; ir?: (destino: string) => void }) {
   const l = leituraPolitica(vida);
   const p = vida.caminhos.politica;
   if (!l || !p) return null;
@@ -277,6 +284,11 @@ export function PlenarioDoPolitico({ vida, agir }: { vida: Vida; agir: (a: Acao)
           <p className="carreira-especial__sub">{m ? `Mandato até ${anoDe(m.tFim)} · aprovação ${Math.round(m.aprovacao)}%` : l.etapa}{` · próxima eleição em ${prox.ano}`}</p>
         </div>
       </div>
+      {acoes && acoes.length > 0 && (
+        <div className="plenario__bloco plenario__agir" id="acoes-vida-publica">
+          <AcoesVivas acoes={acoes} agir={agir} ir={ir} rotulo="O que fazer na vida pública" titulo="O que fazer agora" agrupar />
+        </div>
+      )}
       <div className="plenario__bloco">
         <p className="carreira-especial__sub">Alianças</p>
         {ativas.length === 0 && <p className="carreira-especial__nota">Nenhuma aliança agora.</p>}

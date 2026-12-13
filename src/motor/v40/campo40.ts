@@ -198,7 +198,11 @@ export function fazerCampo40(v: Vida, op: OpCampo40): string {
 
 /* ------------------------------------------------------------------ a lida do ano: as situações */
 
-interface Molde { tipo: string; mes: number[]; regioes?: string[]; titulo: string; texto: string; opcoes: { id: string; texto: string; dica: string }[] }
+interface Molde {
+  tipo: string; mes: number[]; regioes?: string[]; titulo: string; texto: string; opcoes: { id: string; texto: string; dica: string }[];
+  /** VIDA 53: a memória (anos até voltar; uma vez na vida). */
+  espera?: number; unica?: boolean;
+}
 const MOLDES: Molde[] = [
   { tipo: 'geada', mes: [5, 6, 7], regioes: ['Sul', 'Sudeste'], titulo: 'Previsão de geada', texto: 'O rádio avisou: geada forte nas próximas noites. O café e a horta estão expostos.',
     opcoes: [{ id: 'proteger', texto: 'Cobrir o que der e fazer fogo nas bordas', dica: 'Custa uma noite em claro e algum dinheiro; salva parte.' }, { id: 'esperar', texto: 'Rezar e esperar', dica: 'De graça; pode perder muito.' }] },
@@ -228,7 +232,9 @@ export function anoDoCampo40(v: Vida): void {
   const reg = regiaoRural(v.moradia.municipioId);
   const cabem = MOLDES.filter(m => !m.regioes || m.regioes.includes(reg) || (reg === 'outro' && m.tipo !== 'onca'));
   if (!cabem.length) return;
-  const m = r.pick(cabem);
+  // VIDA 53: a memória única (`v53/vistos53`): o mesmo problema do campo não volta antes de seis anos.
+  const m = sortear53(v, 'campo40', cabem, m => m.tipo, r, a, { regra: m => ({ espera: m.espera, unica: m.unica }) });
+  if (!m) return;
   c.situacoes.push({ id: `${m.tipo}-${a}`, tipo: m.tipo, titulo: m.titulo, texto: m.texto, opcoes: m.opcoes, t: v.t });
 }
 
@@ -272,5 +278,6 @@ function responder(v: Vida, c: Campo40, id: string, opcao: string): string {
 
 import { registrarExtra38 } from '../sistemas/extras38';
 import { registrarGanchoDoAno39 } from '../sistemas/ganchosDoAno39';
+import { sortear53 } from '../v53/vistos53';
 registrarExtra38(['campo40'], disponibilidadeCampo40 as never, fazerCampo40 as never);
 registrarGanchoDoAno39(v => anoDoCampo40(v));

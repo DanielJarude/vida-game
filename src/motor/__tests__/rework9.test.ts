@@ -169,8 +169,9 @@ describe('SOC-01 · o público tem causa, e a conta fecha', () => {
     expect(fimDoBalanco(b)).toBe(b.fim);
     expect(b.fim).toBe(c.seguidores);
     expect(b.publicacoes).toBe(0);
-    // Sem publicar, a exposição só aproxima a conta do público que o nome atrai — 2% do que falta, não meio milhão.
-    expect(b.exposicao).toBeLessThanOrEqual(Math.round((publicoDoNome('instagram', 50) - 40000) * 0.02 * 1.2) + 1);
+    // Sem publicar, a exposição só aproxima a conta do público que o nome atrai — VIDA 53: 6% do que falta, com teto no
+    // tamanho da conta (12% dela + 20 mil), não meio milhão.
+    expect(b.exposicao).toBeLessThanOrEqual(Math.round(Math.min((publicoDoNome('instagram', 50) - 40000) * 0.06, 40000 * 0.12 + 20000) * 1.2) + 1);
     expect(c.seguidores).toBeLessThan(80000);
     expect(b.perdas).toBeGreaterThan(0);
   });

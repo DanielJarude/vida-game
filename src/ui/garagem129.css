@@ -41,3 +41,13 @@
 .pz-veiculo-desenho { line-height: 0; text-align: center; }
 .pz-veiculo-desenho svg, .pz-veiculo-previa svg { max-width: 100%; height: auto; }
 .pz-veiculo-previa { line-height: 0; flex-basis: 100%; }
+
+/* VIDA 53 · a oficina da garagem (a frota de uma vez) e o que se faz com o veículo em destaque, dentro da vitrine. */
+.gar53 { margin: var(--space-3) 0; padding: var(--space-3); border: 1px solid var(--rule); border-radius: var(--radius-2, 10px); background: var(--surface-2, transparent); }
+.gar53__titulo { margin: 0 0 var(--space-2); font-size: var(--type-h4, 1.05rem); }
+.gar53__cuidado { display: grid; gap: var(--space-3); margin: var(--space-3) 0 0; }
+.gar53__cuidado > div { display: grid; gap: var(--space-1); }
+.gar53__cuidado dt { font-weight: var(--weight-bold); }
+.gar53__cuidado dd { margin: 0; color: var(--text-secondary); }
+.gar53__cuidar { margin: var(--space-2) 0 var(--space-4); }
+.objeto--compacto { border-top: 0; padding-top: 0; }

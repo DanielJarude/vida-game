@@ -24,6 +24,7 @@ import { degrausAcima, nomeOcupacaoId } from '../../sistemas/trabalho';
 import { anoTemporada42, mudar, nome42 } from '../../v42/comum42';
 import { sm44, vp44De } from '../criacao/criacao44';
 import type { Caso48, Oficio48 } from '../tipos44';
+import { ESPERA_MIN53, marcarVisto53, pesoDaNovidade53, podeVoltar53 } from '../../v53/vistos53';
 
 /* ------------------------------------------------------------------ as famílias */
 
@@ -300,12 +301,14 @@ export function ofi48De(v: Vida): Oficio48 | undefined {
     }
     const r = rngDe(v.id, 'ofi48', chave, a);
     const conta = porConta(e);
-    const cabe = CASOS48.filter(m => (!m.fam || m.fam.includes(fam)) && (!m.chefia || !conta) && (o!.vistos[m.tipo] ?? -99) <= a - 3 && (!m.quando || m.quando(v, o!)));
-    // Primeiro os do ofício; depois os de todo emprego.
-    cabe.sort((x, y) => (x.fam ? -1 : 0) - (y.fam ? -1 : 0) + (r.next() - 0.5) * 1.6);
+    const cabe = CASOS48.filter(m => (!m.fam || m.fam.includes(fam)) && (!m.chefia || !conta) && (o!.vistos[m.tipo] ?? -99) <= a - ESPERA_MIN53 && podeVoltar53(v, 'oficio48', m.tipo, a) && (!m.quando || m.quando(v, o!)));
+    // Primeiro os do ofício; depois os de todo emprego. VIDA 53: a memória da vida (`vistos53`) vale também quando se troca
+    // de emprego (nada volta antes de seis anos), e o caso que já veio — nesta vida ou nas últimas — perde a vez.
+    const novo = new Map(cabe.map(m => [m.tipo, pesoDaNovidade53(v, 'oficio48', m.tipo)]));
+    cabe.sort((x, y) => (x.fam ? -1 : 0) - (y.fam ? -1 : 0) - (novo.get(x.tipo)! - novo.get(y.tipo)!) * 1.5 + (r.next() - 0.5) * 1.6);
     const meses = [r.int(2, 6), r.int(7, 11)];
     o.casos = cabe.slice(0, 2).map((m, k) => ({ id: `${chave}_${m.tipo}_${a}`, tipo: m.tipo, mes: meses[k], titulo: m.titulo(v, o!) })).sort((x, y) => x.mes - y.mes);
-    for (const c of o.casos) o.vistos[c.tipo] = a;
+    for (const c of o.casos) { o.vistos[c.tipo] = a; marcarVisto53(v, 'oficio48', c.tipo, a); }
   }
   return o;
 }

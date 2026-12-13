@@ -31,7 +31,7 @@ import { acoesDoTrabalho, modoDoTrabalho } from '../sistemas/profissao';
 import { verbosDoOficio } from '../sistemas/noOficio';
 import { candidatosDoAno } from '../sistemas/situacoes';
 import { emConstrucao } from '../sistemas/caminhosDeVida';
-import { conteudosPossiveis, exposicaoDoAno, leituraDoBalanco, processarRedes } from '../sistemas/redes';
+import { conteudosPossiveis, exposicaoDoAno, leituraDoBalanco, processarRedes, publicoDoNome } from '../sistemas/redes';
 import { contaAtiva } from '../sistemas/redesBase';
 import { anoDe } from '../tempo';
 import { modeloDaSituacao, textoDaSituacao } from '../sistemas/situacoes';
@@ -462,21 +462,22 @@ describe('FAM-02 · seguidores: crescimento com causa, no ano certo', () => {
     expect(b.ano).toBe(anoDe(c.anos![0].desde));
     expect(b.fecha).toBe(true);
   });
-  it('com o nome parado em 90, o ano não traz centenas de milhares "pela notoriedade"', () => {
+  it('com o nome parado em 90, sem publicar o ano traz pouco; publicando, o nome puxa a conta (VIDA 53), sem passar do público possível', () => {
     for (const posts of [0, 3]) {
       const v = famosa(posts, 510 + posts);
       const b = contaAtiva(v, 'instagram')!.anos![0];
-      // VIDA 30: o teto é o da regra (6% do público real, com a sorte de até 1,2) sobre o público que a conta TINHA no ano
-      // (as três publicações trazem seguidores; quantos, depende da vida sorteada, que deriva quando o ano ganha passagens).
+      // VIDA 53: parada, o teto continua no tamanho da conta (12% dela + 20 mil, com a sorte de até 1,2); publicando, quem é
+      // famoso de verdade cresce até 22% do que falta para o público que o nome atrai.
       const real = Math.max(1_400_000, b.inicio + b.publicacoes + b.organico);
-      expect(b.exposicao, `${posts} posts`).toBeLessThanOrEqual(real * 0.06 * 1.2 + 4000);
+      const teto = posts === 0 ? (real * 0.12 + 20000) * 1.2 : Math.max(0, publicoDoNome('instagram', 90) - 1_400_000) * 0.22 * 1.2;
+      expect(b.exposicao, `${posts} posts`).toBeLessThanOrEqual(teto + 4000);
     }
   });
   it('um acontecimento público com o nome subindo ainda permite o salto — e ele é explicado', () => {
     const sem = exposicaoDoAno('instagram', 40000, 64, 83, 0, 0.5, false);
     const com = exposicaoDoAno('instagram', 40000, 64, 83, 0, 0.5, true);
     expect(com).toBeGreaterThan(sem * 2);
-    expect(exposicaoDoAno('instagram', 1_400_000, 90, 90, 3, 0.5, true)).toBeLessThanOrEqual(1_400_000 * 0.06 * 1.2 + 4000);
+    expect(exposicaoDoAno('instagram', 1_400_000, 90, 90, 3, 0.5, true)).toBeLessThanOrEqual(Math.max(0, publicoDoNome('instagram', 90) - 1_400_000) * 0.22 + 1);
   });
 });
 

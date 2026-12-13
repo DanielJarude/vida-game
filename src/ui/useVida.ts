@@ -99,7 +99,7 @@ export function useVida() {
   const avisar = useCallback((texto: string, tom: Aviso['tom'] = 'neutro', de?: { pessoaId: string; quem: string }) => {
     setAviso({ id: Date.now(), texto, tom, ...(de ?? {}) });
     if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => setAviso(null), 4200);
+    timer.current = setTimeout(() => setAviso(null), texto.length > 120 ? 7000 : 4200);
   }, []);
 
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
@@ -195,6 +195,11 @@ export function useVida() {
     const deQuem = alvo ? { pessoaId: alvo.id, quem: alvo.nome } : undefined;
     // O que a ação mudou na vida (as consequências, como ficaram na Linha da Vida).
     const mudancas = (r.mudancas ?? []).filter(m => m !== r.resultado);
+    // VIDA 53 · o que a escolha mexeu (a relação, a torcida, a pressão): com mais de uma coisa, ou com uma que não seja só
+    // o humor/a saúde, o resultado abre inteiro; senão vai junto do aviso.
+    const deltas = r.desfecho?.deltas ?? [];
+    const pesa = deltas.length >= 2 || deltas.some(d => !/^(Ânimo|Estresse|Saúde)/.test(d.texto));
+    const comDeltas = (t: string) => (deltas.length ? `${t} (${deltas.map(d => d.texto).join('; ')})` : t);
     // VIDA 12.6: o que aconteceu fica nos "Últimos avisos" (neste navegador).
     const textoDoAviso = r.resultado ?? r.aviso?.texto;
     if (textoDoAviso) guardarAviso(r.vida.id, { texto: textoDoAviso, titulo: r.titulo, ano: anoDe(r.vida.t), idade: idade(r.vida) });
@@ -204,12 +209,17 @@ export function useVida() {
     if (r.resultado) {
       // Resultado de decisão aparece dentro do próprio momento (o modal decide);
       // resultado de ação que não abriu decisão vira aviso — a não ser que tenha mudado coisas na vida.
-      if (a.tipo === 'decidir') setResultado({ titulo, texto: r.resultado, mudancas });
-      else if (r.titulo || mudancas.length >= 2 || r.desfecho?.caixa || r.desfecho?.esperado) setResultado({ titulo: r.titulo ?? 'O que aconteceu', texto: r.resultado, pessoaId: r.pessoaId, mudancas, desfecho: r.desfecho });
-      else avisar(r.resultado, 'neutro', deQuem);
+      if (a.tipo === 'decidir') setResultado({ titulo, texto: r.resultado, mudancas, ...(r.desfecho ? { desfecho: r.desfecho } : {}) });
+      else if (r.titulo || mudancas.length >= 2 || r.desfecho?.caixa || r.desfecho?.esperado || pesa) setResultado({ titulo: r.titulo ?? 'O que aconteceu', texto: r.resultado, pessoaId: r.pessoaId, mudancas, desfecho: r.desfecho });
+      else avisar(comDeltas(r.resultado), 'neutro', deQuem);
     } else if (r.aviso) {
-      if (mudancas.length >= 2 && !r.vida.momento) setResultado({ titulo: 'O que mudou', texto: r.aviso.texto, mudancas });
-      else avisar(r.aviso.texto, r.aviso.tom, deQuem);
+      if ((mudancas.length >= 2 || pesa) && !r.vida.momento) setResultado({ titulo: r.titulo ?? 'O que mudou', texto: r.aviso.texto, mudancas, pessoaId: r.pessoaId, ...(r.desfecho ? { desfecho: r.desfecho } : {}) });
+      else {
+        // O tom vem do que de fato mudou (a ação que piorou algo não aparece em verde).
+        const ruins = deltas.filter(d => d.tom === 'ruim').length;
+        const tom = r.aviso.tom === 'neutro' && deltas.length ? (ruins * 2 > deltas.length ? 'ruim' : ruins ? 'neutro' : 'bom') : r.aviso.tom;
+        avisar(comDeltas(r.aviso.texto), tom, deQuem);
+      }
     }
     sound.playClick();
     return true;

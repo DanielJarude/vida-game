@@ -55,14 +55,16 @@ export function VidaPublica({ vida, agir, irPara }: { vida: Vida; agir: (a: Acao
   const pol = naPolitica(vida) || modo === 'politica' ? leituraPolitica(vida) : undefined;
   const acoes = useMemo(() => {
     const a = acoesDoTrabalho(vida, disponibilidade);
-    return { agora: a.agora.filter(ehAcaoPublica), mais: a.mais.filter(ehAcaoPublica) };
+    // VIDA 53: as saídas também (antes, "Renunciar" só aparecia em Trabalho → Mais ações). No plenário, "Ver os concursos"
+    // não entra (os concursos têm a sua seção logo abaixo).
+    return [...a.agora, ...a.mais, ...a.saidas].filter(ehAcaoPublica);
   }, [vida]);
   const construindo = useMemo(() => emConstrucao(vida, disponibilidade).filter(c => c.id === 'concurso'), [vida]);
   const preso = !!vida.justica?.prisao;
   return (
     <div className="divisao divisao--publica">
       {/* REWORK 11.5 · UI-01: o plenário (o mandato, as alianças e as promessas, com as ações). */}
-      {pol && <PlenarioDoPolitico vida={vida} agir={agir} />}
+      {pol && <PlenarioDoPolitico vida={vida} agir={agir} acoes={acoes.filter(x => x.id !== 'concursos') as AcaoProfissional[]} ir={ir} />}
       {pol && <Suspense fallback={null}><Campanha43 vida={vida} agir={agir} /></Suspense>}
       {/* VIDA 41: o ministro do STF deixou a política partidária, mas a Corte continua aqui. */}
       {!pol && vida.pol41?.stf && <section className="divisao__secao"><Politica41 vida={vida} agir={agir} /></section>}
@@ -74,11 +76,11 @@ export function VidaPublica({ vida, agir, irPara }: { vida: Vida; agir: (a: Acao
           <section className="divisao__secao desgaste-politico" aria-labelledby="titulo-desgaste" data-desgaste>
             <h2 id="titulo-desgaste" className="secao-fio">O desgaste: de onde vem e o que fazer</h2>
             {causas.length ? <ul className="desgaste-politico__causas">{causas.map(c => <li key={c.causa}><strong>{c.texto}</strong><span className="nota">{c.ajuda}</span></li>)}</ul> : <p className="nota">Um desgaste que já vinha de antes, sem causa registrada: esfria com o tempo.</p>}
-            <p className="nota"><a className="link" href="#acoes-vida-publica">Ver as respostas possíveis ↓</a></p>
+            <p className="nota"><a className="link" href="#acoes-vida-publica">Ver as respostas possíveis, no plenário ↑</a></p>
           </section>
         );
       })()}
-      {(acoes.agora.length > 0 || acoes.mais.length > 0) && <div id="acoes-vida-publica"><AcoesVivas acoes={[...acoes.agora, ...acoes.mais] as AcaoProfissional[]} agir={agir} ir={ir} rotulo="O que dá para fazer na vida pública" /></div>}
+      {!pol && acoes.length > 0 && <div id="acoes-vida-publica"><AcoesVivas acoes={acoes as AcaoProfissional[]} agir={agir} ir={ir} rotulo="O que dá para fazer na vida pública" titulo="O que dá para fazer na vida pública" /></div>}
       <EmConstrucao vida={vida} lista={construindo} agir={agir} ir={ir} />
       {i >= 17 && !preso && (
         <section className="divisao__secao" aria-labelledby="titulo-editais">
@@ -123,13 +125,16 @@ export function OutrosCaminhosDaVida({ vida, agir, irPara }: { vida: Vida; agir:
       {/* VIDA 26: as portas que os hobbies de agora podem abrir (possibilidade, não obrigação). */}
       {i >= 6 && <HobbiesQueAbrem26 vida={vida} irPara={irPara} />}
       {/* VIDA 16.1: o placar do atleta logo no alto, onde o esporte mora (o mesmo crachá de Trabalho). */}
-      {esp && esp.fase !== 'encerrada' && <Cracha15 vida={vida} />}
+      {/* VIDA 53: quem está na carreira vê o crachá em Trabalho (aqui ficava repetido). */}
+      {esp && esp.fase !== 'encerrada' && !naCarreira && <Cracha15 vida={vida} />}
       {/* VIDA 26.2: quem compete luta escolhe (ou troca) o estilo aqui também. */}
       {esp && esp.fase !== 'encerrada' && esp.modalidade === 'lutas' && <section className="divisao__secao" aria-label="Estilo de luta"><h2 className="secao-fio">O estilo de luta</h2><EstiloDeLuta26 vida={vida} agir={agir} /></section>}
       {/* VIDA 20: o automobilismo (o convite do kart para quem tem idade; a carreira, do kart à F1). */}
-      <Suspense fallback={null}><Automobilismo20 vida={vida} agir={agir} /></Suspense>
+      {/* VIDA 53: a carreira de piloto ou de e-sports, quando é o trabalho de agora, mora em Trabalho (não em dois lugares). */}
+      {vida.trabalho.atual?.ocupacaoId !== 'piloto_corrida' && <Suspense fallback={null}><Automobilismo20 vida={vida} agir={agir} /></Suspense>}
       {/* VIDA 25: os e-sports (a porta para quem tem idade; a carreira, do ranqueado ao mundial). */}
-      {i >= 12 && <Suspense fallback={null}><Esports25 vida={vida} agir={agir} /></Suspense>}
+      {i >= 12 && vida.trabalho.atual?.ocupacaoId !== 'jogador_esports' && <Suspense fallback={null}><Esports25 vida={vida} agir={agir} /></Suspense>}
+      {(vida.trabalho.atual?.ocupacaoId === 'piloto_corrida' || vida.trabalho.atual?.ocupacaoId === 'jogador_esports') && <p className="ligacao-caminho"><span>{vida.trabalho.atual.ocupacaoId === 'piloto_corrida' ? 'A equipe, o campeonato e as corridas' : 'A organização, o time e os campeonatos'} estão em Trabalho.</span> <button type="button" className="link" onClick={() => irPara('trabalho')}>Ir para Trabalho →</button></p>}
       <PortasAbertas vida={vida} agir={agir} filtro={o => ['peneira', 'seletiva', 'banda', 'grupo', 'base_transferencia'].includes(o.tipo)} titulo="Portas do esporte e da arte" />
       {esp?.fase === 'base' && (
         <section className="divisao__secao paralelo" aria-label="A base">

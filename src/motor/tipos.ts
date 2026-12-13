@@ -1268,6 +1268,8 @@ export interface Veiculo {
   parado?: boolean;
   /** Última revisão preventiva. */
   tRevisao?: number;
+  /** VIDA 53: a garantia estendida comprada vale até este mês (`v.t`). A de fábrica vem da compra (novo, 3 anos). */
+  garantiaAte?: number;
   historia?: EpisodioBem[];
   /** De quem é: só seu ou do casal (comprado durante o casamento). */
   dono?: 'eu' | 'casal';
@@ -1431,6 +1433,11 @@ export interface CoisaTida {
 export interface Financas {
   /** Dinheiro SEU, disponível. Na casa dos pais, não é o dinheiro da casa. */
   conta: number;
+  /**
+   * VIDA 53 · a garagem como um todo: o plano de manutenção (desde quando) e o mecânico particular (desde quando, e o
+   * nome). Ver `sistemas/veiculos.ts`.
+   */
+  garagem53?: { plano?: number; mecanico?: number; nomeMecanico?: string };
   investimentos: Aplicacao[];
   dividas: Divida[];
   bens: Bem[];
@@ -2225,6 +2232,8 @@ export interface Desfecho13 {
   /** Destas, as que não podem esperar (luto, gravidez, processo). */
   urgentes?: number;
   pessoaId?: string;
+  /** VIDA 53: o que a escolha mexeu e a tela não mostrava (a relação, a torcida, a pressão), dito em palavras. */
+  deltas?: { texto: string; tom: 'bom' | 'ruim' }[];
 }
 
 /* ------------------------------------------------------------------- Rotina */
@@ -2542,6 +2551,8 @@ export interface TrajetoriaNaSelecao {
   /** Titular nas últimas convocações. */
   titular?: boolean;
   capitao?: boolean;
+  /** VIDA 53: o concorrente de nome na mesma posição (quem disputa a vaga com você na lista). */
+  rival53?: { nome: string; desde: number; venceu?: number };
   /** Os torneios de seleções disputados (ano, nome, campanha). */
   torneios: { ano: number; nome: string; campanha: string; jogos: number }[];
   /** Nas modalidades individuais: medalhas em competições internacionais pelo país. */
@@ -4159,6 +4170,11 @@ export interface Vida {
   /** VIDA 52: as versões de cena que esta vida viu (`<chave>#<n>`), para a próxima vida contar de outro jeito. */
   variantes52?: string[];
   /**
+   * VIDA 53 · a memória única das situações dos sistemas que não passam pelo catálogo (mesas, laço, torcida, campo,
+   * poder, ofício, velhice, crises): `pool → id → [último ano, vezes]`. Ver `v53/vistos53.ts`.
+   */
+  vistos53?: Record<string, Record<string, [number, number]>>;
+  /**
    * ERAS HISTÓRICAS (protótipo): a vida foi criada numa época escolhida (`motor/eras`). Gravada no nascimento e nunca
    * mais mudada; o calendário anda normalmente a partir daí. Ausente: vida contemporânea (saves antigos inclusive) —
    * nenhum portão histórico vale para ela.
@@ -4225,6 +4241,8 @@ export interface Vida {
   c42?: import('./v42/tipos42').Carreira42;
   /** VIDA 43: técnico, política e donos a fundo (os jogos com plano e intervalo, a campanha vivida, os marcos da empresa, a mesa). */
   c43?: import('./v43/tipos43').Carreira43;
+  /** VIDA 53: o técnico de seleção (o ciclo, a lista, os jogos que decidem, a mesa). */
+  selTec53?: import('./v53/tecnico/tiposSel53').SelTec53;
   /** VIDA 44: a vida pessoal (a criação dos filhos; depois o laço, a travessia). */
   vp44?: import('./v44/tipos44').VidaPessoal44;
   /** VIDA 32 · os times de quadra (basquete, vôlei, futsal) fundados por você (`v32/equipes`). Ausente: nenhum. */

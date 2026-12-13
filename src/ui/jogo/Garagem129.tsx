@@ -20,7 +20,10 @@ import { custosDeVeiculo, estadoDoVeiculo, guardadoLonge, nomeComCor, ondeEsta }
 import { dinheiroCurto } from '../leituraMaterial';
 import { DesenhoVeiculo } from './material/Desenhos';
 import { PersonalizarVeiculos } from './Personalizar';
-import { Folha } from '../comum';
+import { BotaoAcao, Folha } from '../comum';
+import { Objeto } from './Casa';
+import { leituraDoBem } from '../leituraMaterial';
+import { leituraGaragem53 } from '../../motor/v53/garagem53';
 import '../garagem129.css';
 import '../v18/garagem/garagem18.css';
 
@@ -81,7 +84,12 @@ export function GaragemVisual({ vida, agir }: Props) {
       </p>
       {/* VIDA 18 · o showroom: o veículo escolhido no palco (holofote, piso com reflexo, a ficha ao lado); a fileira embaixo
           troca o destaque. A cena antiga (todos lado a lado) virou essa fileira — na escala de verdade, os de coleção primeiro. */}
+      <OficinaDaGaragem53 vida={vida} agir={agir} />
       <Palco vida={vida} b={emDestaque} custo={custo} aoAmpliar={setAmpliado} aoPersonalizar={setPersonalizar} />
+      {/* VIDA 53: o que se faz com o veículo em destaque (o conserto, a revisão, o uso, a venda) mora aqui, na vitrine. */}
+      <div className="gar53__cuidar" aria-label={`O que fazer com ${nomeComCor(emDestaque)}`}>
+        <Objeto vida={vida} agir={agir} b={leituraDoBem(vida, emDestaque)} compacto />
+      </div>
       {lista.length > 1 && (
         <ul className="gar18__fileira" aria-label="Escolher o veículo em destaque">
           {[...lista].sort((a, b2) => (b2.papel === 'colecao' ? 1 : 0) - (a.papel === 'colecao' ? 1 : 0) || b2.valor - a.valor).map(b => {
@@ -114,7 +122,7 @@ export function GaragemVisual({ vida, agir }: Props) {
         </div>
       )}
       <ul className="gar129__cartoes">
-        {visiveis.map(b => <Cartao key={b.id} vida={vida} b={b} custo={custo(b)} aoPersonalizar={() => setPersonalizar(b.id)} aoAmpliar={() => setAmpliado(b.id)} />)}
+        {visiveis.map(b => <Cartao key={b.id} vida={vida} b={b} custo={custo(b)} aoPersonalizar={() => setPersonalizar(b.id)} aoAmpliar={() => setAmpliado(b.id)} aoCuidar={b.id === emDestaque.id ? undefined : () => { setDestaque(b.id); document.querySelector('.gar18__palco')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} />)}
       </ul>
       {ampliado && (() => { const b = lista.find(x => x.id === ampliado); return b ? <DePerto vida={vida} b={b} aoFechar={() => setAmpliado(null)} aoPersonalizar={() => { setAmpliado(null); setPersonalizar(b.id); }} /> : null; })()}
       {personalizar && <PersonalizarVeiculos key={personalizar} vida={vida} agir={agir} inicial={personalizar} aoFechar={() => setPersonalizar(null)} />}
@@ -184,7 +192,7 @@ function DePerto({ vida, b, aoFechar, aoPersonalizar }: { vida: Vida; b: Veiculo
   );
 }
 
-function Cartao({ vida, b, custo, aoPersonalizar, aoAmpliar }: { vida: Vida; b: Veiculo; custo: number; aoPersonalizar: () => void; aoAmpliar: () => void }) {
+function Cartao({ vida, b, custo, aoPersonalizar, aoAmpliar, aoCuidar }: { vida: Vida; b: Veiculo; custo: number; aoPersonalizar: () => void; aoAmpliar: () => void; aoCuidar?: () => void }) {
   const m = modeloVeiculo(b.modeloId);
   const x = versaoVeiculo(b.versaoId);
   const forma = formaDaVersao(x, b.modeloId);
@@ -227,10 +235,57 @@ function Cartao({ vida, b, custo, aoPersonalizar, aoAmpliar }: { vida: Vida; b: 
             <ol>{historia.map((h, k) => <li key={k}><span className="nota">{anoDe(h.t)}</span> {h.texto}</li>)}</ol>
           </details>
         )}
-        {idade(vida) >= 18 && (
-          <button type="button" className="botao botao--discreto" onClick={aoPersonalizar}>Personalizar</button>
-        )}
+        {(b.problema || aoCuidar) && <p className="nota">{b.problema ? `Precisa de conserto: ${b.problema.texto}.` : ''}</p>}
+        <div className="grupo-acoes grupo-acoes--linha">
+          {aoCuidar && <button type="button" className="botao botao--secundario" onClick={aoCuidar}>Cuidar deste ↑</button>}
+          {idade(vida) >= 18 && <button type="button" className="botao botao--discreto" onClick={aoPersonalizar}>Personalizar</button>}
+        </div>
       </div>
     </li>
+  );
+}
+
+/**
+ * VIDA 53 · a oficina da garagem: a frota inteira de uma vez (consertar todos, revisar todos), o plano de manutenção, o
+ * mecânico particular e as garantias. Os custos vêm do motor e são ditos antes.
+ */
+const G53 = (op: Record<string, unknown>): Acao => ({ tipo: 'personalizar', op: { o: 'garagem53', ...op } } as Acao);
+function OficinaDaGaragem53({ vida, agir }: Props) {
+  const l = leituraGaragem53(vida);
+  const comGarantia = l.garantias.filter(g => g.tipo);
+  const estender = l.garantias.filter(g => g.preco !== undefined);
+  return (
+    <section className="gar53" aria-labelledby="gar53-titulo">
+      <h3 id="gar53-titulo" className="gar53__titulo">A oficina da garagem</h3>
+      <div className="grupo-acoes grupo-acoes--linha">
+        {l.consertar.n > 0 && <BotaoAcao vida={vida} agir={agir} acao={G53({ acao: 'consertar_todos' })} variante="principal">{l.consertar.n === 1 ? 'Consertar o que está quebrado' : `Consertar todos (${l.consertar.n})`} · {dinheiroCurto(l.consertar.custo)}</BotaoAcao>}
+        {l.revisar.n > 0 && <BotaoAcao vida={vida} agir={agir} acao={G53({ acao: 'revisar_todos' })} variante="secundario">{l.revisar.n === 1 ? 'Fazer a revisão' : `Revisar todos (${l.revisar.n})`} · {dinheiroCurto(l.revisar.custo)}</BotaoAcao>}
+      </div>
+      <dl className="gar53__cuidado">
+        <div>
+          <dt>Plano de manutenção</dt>
+          <dd>{l.mecanico.ativo ? 'Incluído no mecânico da casa.' : l.plano.ativo ? `Ativo · ${dinheiroCurto(l.plano.mensal)} por mês. A revisão do ano é automática, as peças pequenas estão cobertas, e os veículos quebram menos.` : `${dinheiroCurto(l.plano.mensal)} por mês: a revisão do ano de todos, automática; peças pequenas cobertas; quebra menos.`}</dd>
+          {!l.mecanico.ativo && (l.plano.ativo
+            ? <BotaoAcao vida={vida} agir={agir} acao={G53({ acao: 'cancelar_plano' })} variante="discreto">Cancelar o plano</BotaoAcao>
+            : <BotaoAcao vida={vida} agir={agir} acao={G53({ acao: 'plano' })} variante="secundario" ocultarImpossivel>Contratar o plano</BotaoAcao>)}
+        </div>
+        {(l.mecanico.cabe || l.mecanico.ativo) && (
+          <div>
+            <dt>Mecânico particular</dt>
+            <dd>{l.mecanico.ativo ? `${l.mecanico.nome ?? 'O mecânico'} cuida da garagem · ${dinheiroCurto(l.mecanico.mensal)} por mês. Revisa tudo, resolve o pequeno e o médio na hora, e o desgaste é menor.` : `${dinheiroCurto(l.mecanico.mensal)} por mês, para quem tem frota: revisa tudo, resolve o pequeno e o médio na hora (pelo preço da peça), e os veículos duram mais. O plano vem junto.`}</dd>
+            {l.mecanico.ativo
+              ? <BotaoAcao vida={vida} agir={agir} acao={G53({ acao: 'dispensar_mecanico' })} variante="discreto">Dispensar</BotaoAcao>
+              : <BotaoAcao vida={vida} agir={agir} acao={G53({ acao: 'mecanico' })} variante="secundario">Contratar um mecânico</BotaoAcao>}
+          </div>
+        )}
+        {(comGarantia.length > 0 || estender.length > 0) && (
+          <div>
+            <dt>Garantia</dt>
+            <dd>{comGarantia.length ? comGarantia.map(g => `${cap(g.nome)}: ${g.tipo === 'fabrica' ? 'de fábrica' : 'estendida'}`).join(' · ') + '. Na garantia, o conserto do que não é desgaste é pago pela fábrica, e o veículo quebra menos.' : 'Nenhum veículo na garantia.'}</dd>
+            {estender.map(g => <BotaoAcao key={g.id} vida={vida} agir={agir} acao={G53({ acao: 'garantia', bemId: g.id })} variante="discreto">Estender a de {g.nome} por mais dois anos · {dinheiroCurto(g.preco!)}</BotaoAcao>)}
+          </div>
+        )}
+      </dl>
+    </section>
   );
 }

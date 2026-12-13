@@ -26,6 +26,7 @@ import { registrarExtra38 } from '../../sistemas/extras38';
 import { registrarGanchoDoAno39 } from '../../sistemas/ganchosDoAno39';
 import { marca41, nomeNpc41, nivelInterno41, pol41De } from './partido41';
 import type { Governo41, Mesa41 } from './tipos41';
+import { sortear53 } from '../../v53/vistos53';
 
 const ano = (v: Vida) => anoDe(v.t);
 const receber = (v: Vida, rotulo: string, x: number) => { v.financas.conta += x; lancar(v, rotulo, 'renda', x); };
@@ -383,7 +384,8 @@ export function anoDoPoder41(v: Vida): void {
     if (a >= s.aposentaEm) { aposentarStf(v, `pela compulsória, aos ${aposentadoriaCompulsoria41(a)} anos`); return; }
     const anos = a - anoDe(s.desde);
     if (!s.presidencia && anos >= 8 + (r.int(0, 4)) && s.aposentaEm - a >= 2) { s.presidencia = { inicio: a, fim: a + 1 }; escrever(v, { texto: 'Pela antiguidade, chegou a sua vez: presidente do Supremo Tribunal Federal por dois anos.', relevancia: 'marco', tema: 'trabalho', tom: 'bom' }); marca41(v, 'Presidente do STF.', 'bom'); s.prestigio = clamp(s.prestigio + 10); }
-    const c = r.pick(CASOS41);
+    // VIDA 53: o caso do ano não repete antes de seis anos (era um sorteio sem memória).
+    const c = sortear53(v, 'stf41', CASOS41, c => c.id, r, a) ?? r.pick(CASOS41);
     s.caso = { ano: a, id: c.id, titulo: c.titulo, texto: c.texto };
     return;
   }
@@ -406,7 +408,7 @@ export function anoDoPoder41(v: Vida): void {
     receber(v, `Salário de ${nomeDoGoverno41(g)}`, NIVEL41[g.nivel].salario * 12);
     g.confianca = clamp(g.confianca + (g.entregas > 0 ? 2 : -4) + (x.lado === 'oposicao' ? -15 : 0));
     if (r.chance(0.12 + (60 - g.confianca) / 150)) { deixarGoverno(v, 'na reforma do governo'); }
-    else if (r.chance(0.55)) { const c = r.pick(CRISES41); g.crise = { ano: a, id: c.id, titulo: c.titulo, texto: c.texto, opcoes: c.opcoes.map(o => ({ id: o.id, nome: o.nome })) }; }
+    else if (r.chance(0.55)) { const c = sortear53(v, 'crise41', CRISES41, c => c.id, r, a); /* VIDA 53: com memória */ if (c) g.crise = { ano: a, id: c.id, titulo: c.titulo, texto: c.texto, opcoes: c.opcoes.map(o => ({ id: o.id, nome: o.nome })) }; }
   } else if (x.convite && x.convite.ano < a) delete x.convite;
   // O convite espontâneo: quem tem nome e está na base é lembrado.
   if (!x.governo && !x.convite && p && naPolitica(v) && nivelAlcancavel41(v) && x.lado !== 'oposicao' && !(p.mandato && EXECUTIVOS.includes(p.mandato.cargo)) && r.chance(x.lado === 'base' ? 0.18 : 0.06)) sortearConvite(v);

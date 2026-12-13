@@ -9,6 +9,7 @@ import { escrever } from '../../nucleo';
 import { anoTemporada42, mudar, nome42 } from '../../v42/comum42';
 import { vp44De } from '../criacao/criacao44';
 import type { Membro44, MomentoTrav44, TipoTravessia44, Travessia44 } from '../tipos44';
+import { ESPERA_MIN53, marcarVisto53, pesoDaNovidade53 } from '../../v53/vistos53';
 
 export interface EscolhaTrav44 {
   id: string;
@@ -85,10 +86,13 @@ export function montarAno44(v: Vida, t: Travessia44, n: number, rituais: ('entra
     if (m) out.push({ id: `${t.id}_${m.tipo}_${ano}`, tipo: m.tipo, n, mes: ri === 'entrada' ? 2 : 12, titulo: m.titulo(v, t), ritual: ri });
   }
   if (!rituais.includes('saida')) {
-    const cabe = def.modelos.filter(m => !m.ritual && (m.de ?? 1) <= n && (m.ate ?? 99) >= n && (m.unico ? t.vistos[m.tipo] === undefined : (t.vistos[m.tipo] ?? -99) <= ano - 3) && (!m.quando || m.quando(v, t, n)));
+    const cabe = def.modelos.filter(m => !m.ritual && (m.de ?? 1) <= n && (m.ate ?? 99) >= n && (m.unico ? t.vistos[m.tipo] === undefined : (t.vistos[m.tipo] ?? -99) <= ano - ESPERA_MIN53) && (!m.quando || m.quando(v, t, n)));
     // O que só cabe neste ano da fase vem primeiro (o TCC no último ano).
-    cabe.sort((a, b) => (a.primeiro ? -1000 : 0) - (b.primeiro ? -1000 : 0) + ((a.ate ?? 99) - (a.de ?? 1)) - ((b.ate ?? 99) - (b.de ?? 1)) + (r.next() - 0.5) * 3);
-    for (const m of cabe.slice(0, def.porAno)) out.push({ id: `${t.id}_${m.tipo}_${ano}`, tipo: m.tipo, n, mes: r.int(3, 11), titulo: m.titulo(v, t) });
+    // VIDA 53: o que se repete espera seis anos; entre os que empatam, o que já veio (nesta vida ou nas últimas) perde a vez.
+    const pool = `trav44_${t.tipo}`;
+    const novo = new Map(cabe.map(m => [m.tipo, pesoDaNovidade53(v, pool, m.tipo)]));
+    cabe.sort((a, b) => (a.primeiro ? -1000 : 0) - (b.primeiro ? -1000 : 0) + ((a.ate ?? 99) - (a.de ?? 1)) - ((b.ate ?? 99) - (b.de ?? 1)) - (novo.get(a.tipo)! - novo.get(b.tipo)!) * 4 + (r.next() - 0.5) * 3);
+    for (const m of cabe.slice(0, def.porAno)) { out.push({ id: `${t.id}_${m.tipo}_${ano}`, tipo: m.tipo, n, mes: r.int(3, 11), titulo: m.titulo(v, t) }); marcarVisto53(v, pool, m.tipo, ano); }
   }
   for (const m of out) t.vistos[m.tipo] = ano;
   t.momentos = out.sort((a, b) => a.mes - b.mes);

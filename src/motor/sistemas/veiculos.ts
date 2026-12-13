@@ -158,8 +158,46 @@ function sortearProblema(v: Vida, r: Rng, b: Veiculo): ProblemaBem {
   return { id: `pb${v.seq++}`, texto: p.texto, custo, desde: v.t, gravidade: p.gravidade, adiado: 0 };
 }
 
+/* ------------------------------------------------- VIDA 53 · a garagem como um todo */
+
+/** Os motorizados que rodam com a pessoa (o que o plano e o mecânico cuidam). */
+export const veiculosAtivos53 = (v: Vida) => veiculos(v).filter(b => !b.parado && !b.local && modeloVeiculo(b.modeloId).categoria !== 'bicicleta');
+
+/** A garantia: a de fábrica (novo, três anos da compra) ou a estendida, comprada. */
+export function emGarantia53(v: Vida, b: Veiculo): 'fabrica' | 'estendida' | undefined {
+  if (!b.usado && v.t - b.tCompra < 36) return 'fabrica';
+  if (b.garantiaAte !== undefined && v.t < b.garantiaAte) return 'estendida';
+  return undefined;
+}
+/** A garantia estendida: dois anos a mais, para quem ainda está na de fábrica. 4% do preço de novo. */
+export const precoGarantiaEstendida53 = (v: Vida, b: Veiculo) => Math.round(precoNovoLocal(v, b) * 0.04 / 100) * 100;
+
+/** O plano de manutenção, por mês: a revisão do ano de cada veículo, com o desconto do pacote e as peças pequenas. */
+export function custoDoPlano53(v: Vida): number {
+  return Math.round(veiculosAtivos53(v).reduce((s, b) => s + custoRevisao(v, b) * 1.15, 0) / 12 / 10) * 10;
+}
+/** O mecânico particular, por mês (salário e encargos): cuida de tudo, e o plano vem junto. */
+export const custoDoMecanico53 = (v: Vida) => Math.round(5200 * economiaLocal(v.moradia.municipioId).custo / 10) * 10;
+/** Quem tem frota para justificar um mecânico só seu. */
+export const cabeMecanico53 = (v: Vida) => veiculosAtivos53(v).length >= 3 || veiculos(v).some(b => ['aeronave', 'embarcacao'].includes(modeloVeiculo(b.modeloId).categoria) || modeloVeiculo(b.modeloId).segmento === 'exotico');
+
+/** As despesas mensais da garagem (entram em `dinheiro.ts`, no transporte). */
+export function custosDaGaragem53(v: Vida): { rotulo: string; valor: number }[] {
+  const g = v.financas.garagem53;
+  const out: { rotulo: string; valor: number }[] = [];
+  if (g?.mecanico !== undefined) out.push({ rotulo: `Mecânico particular${g.nomeMecanico ? ` (${g.nomeMecanico})` : ''}`, valor: custoDoMecanico53(v) });
+  else if (g?.plano !== undefined && veiculosAtivos53(v).length) out.push({ rotulo: 'Plano de manutenção dos veículos', valor: custoDoPlano53(v) });
+  return out;
+}
+
 /** O ano dos veículos: depreciar, gastar, dar problema; problema adiado cresce. */
 export function processarVeiculos(v: Vida, r: Rng): void {
+  // VIDA 53: o plano de manutenção e o mecânico revisam tudo no ano; o mecânico ainda segura o desgaste e resolve o
+  // pequeno antes de virar grande. A garantia paga o conserto (o que não é desgaste) e quebra menos.
+  const g = v.financas.garagem53;
+  const mecanico = g?.mecanico !== undefined;
+  const plano = mecanico || g?.plano !== undefined;
+  if (plano) for (const b of veiculosAtivos53(v)) if (!b.problema && (b.tRevisao === undefined || v.t - b.tRevisao >= 12)) { b.tRevisao = v.t; (b.historia ??= []).push({ t: v.t, texto: mecanico ? 'Revisão com o mecânico da casa.' : 'Revisão do plano de manutenção.' }); if (b.historia.length > 30) b.historia.splice(0, b.historia.length - 30); }
   for (const b of veiculos(v)) {
     const m = modeloVeiculo(b.modeloId);
     const anos = anosDoVeiculo(v, b);
@@ -172,7 +210,7 @@ export function processarVeiculos(v: Vida, r: Rng): void {
     // VIDA 25 · BUG-03: o veículo guardado em outra cidade (`local`) não está rodando com você: gasta como o parado e não
     // "deixa você na mão" — antes, quebrava e mandava você à oficina a centenas de quilômetros dele.
     const longe = !!b.local;
-    if (!b.parado && !longe) b.estado = clamp(Math.round(b.estado - gasto + (revisado ? 3 : 0) + r.normal()));
+    if (!b.parado && !longe) b.estado = clamp(Math.round(b.estado - gasto + (revisado ? 3 : 0) + (mecanico ? 1 : 0) + r.normal()));
     else b.estado = clamp(b.estado - 1);
 
     if (b.problema) {
@@ -196,9 +234,22 @@ export function processarVeiculos(v: Vida, r: Rng): void {
     }
     if (b.parado || longe) continue;
     // REWORK 12.4: o que foi feito nele (o pneu bom, o motor preparado) muda o quanto ele dá problema.
-    const chance = m.fragilidade * efeitoDasMods(m.categoria, b.mods).fragilidade * (0.07 + (100 - b.estado) / 260 + anos * 0.006) * (revisado ? 0.55 : 1) * (b.usado ? 1.1 : 1);
+    // VIDA 53: a idade pesa até os quinze anos (antes, crescia sem fim); a revisão do plano e do mecânico pesam mais.
+    const garantia = emGarantia53(v, b);
+    const chance = m.fragilidade * efeitoDasMods(m.categoria, b.mods).fragilidade * (0.07 + (100 - b.estado) / 260 + Math.min(0.09, anos * 0.006)) * (revisado ? (mecanico ? 0.4 : plano ? 0.45 : 0.55) : 1) * (b.usado ? 1.1 : 1) * (garantia ? 0.6 : 1);
     if (r.chance(Math.min(0.75, chance))) {
-      b.problema = sortearProblema(v, r, b);
+      const p0 = sortearProblema(v, r, b);
+      // A garantia paga o que não é desgaste; o mecânico resolve o pequeno e o médio na hora (peça e mão de obra da
+      // casa: 60%); o plano cobre as peças pequenas.
+      const cobre = garantia && p0.gravidade >= 2 ? 'garantia' : mecanico && p0.gravidade <= 2 ? 'mecanico' : plano && p0.gravidade === 1 ? 'plano' : undefined;
+      if (cobre) {
+        const pago = cobre === 'mecanico' ? Math.round(p0.custo * 0.6 / 10) * 10 : 0;
+        v.financas.conta -= pago;
+        b.estado = clamp(b.estado + 4, 0, b.usado ? 92 : 100);
+        (b.historia ??= []).push({ t: v.t, texto: cobre === 'garantia' ? `${cap(p0.texto)}: a garantia ${garantia === 'fabrica' ? 'de fábrica' : 'estendida'} pagou o conserto.` : cobre === 'mecanico' ? `${cap(p0.texto)}: o mecânico da casa resolveu (${fmt(pago)}).` : `${cap(p0.texto)}: o plano de manutenção cobriu.` });
+        continue;
+      }
+      b.problema = p0;
       const p = b.problema;
       if (p.gravidade === 3) {
         const primeira = !(b.historia ?? []).some(h => h.texto.startsWith('Quebrou'));

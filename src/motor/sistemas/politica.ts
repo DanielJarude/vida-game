@@ -70,6 +70,8 @@ import { registrarQuemApareceu } from './rede';
 import { leituraDoNome, porOrigem } from './notoriedade';
 import { ACOES_DO_CARGO, disponibilidadeDoCargo, executarDoCargo, rotuloDoCargo } from './mandato';
 import { caiNoCiclo, cargoPresidencial, ciclosDoCargo129, crisesDoCargo129, ehCrise129, eleicaoAvulsa129 } from '../dados/presidencia129';
+import { sortear53 } from '../v53/vistos53';
+import { crisesDoMandato53 } from '../v53/politica/crises53';
 
 /**
  * VIDA 12.9 · A PRESIDÊNCIA mora num pacote acima (`presidencia129`): a corrida (adversários, debate, segundo turno), o
@@ -1162,7 +1164,11 @@ export function processarPolitica(v: Vida, r: Rng): void {
       escrever(v, { texto: `O mandato também tem conta: contribuição ao partido, a base, as viagens, gente pedindo ajuda na porta. Foram ${dinheiro(custo)} no ano.`, relevancia: 'cotidiano', tema: 'trabalho' });
     }
     // Crises: acontecem (o jogador responde).
-    if (!m.crise && r.chance(c.executivo ? 0.32 : 0.2)) m.crise = { t: v.t, tipo: r.pick(crisesDoCargo129(m.cargo) ?? (c.executivo ? ['chuva', 'greve', 'verba', 'obra', 'aliado'] : ['aliado', 'votacao', 'pedido'])) };
+    if (!m.crise && r.chance(c.executivo ? 0.32 : 0.2)) {
+      // VIDA 53: a crise do mandato com memória (`v53/vistos53`); os tipos do cargo vêm de `crisesDoMandato53`.
+      const tipo = sortear53(v, 'crise_mandato', crisesDoMandato53(m.cargo, c.executivo, crisesDoCargo129(m.cargo)), x => x, r, anoDe(v.t));
+      if (tipo) m.crise = { t: v.t, tipo };
+    }
     // Brasília durante a semana: a casa sente.
     if (ocupacao(m.cargo).jornada === 'fora') {
       const par = parceiro(v);
@@ -1498,6 +1504,8 @@ export function acoesPoliticas(v: Vida, disp: (v: Vida, a: Acao) => Veredito): A
   const out: AcaoProfissional[] = [];
   const p = v.caminhos.politica;
   const A = (oque: OquePolitica, valor?: string) => ({ tipo: 'politica', oque, valor } as unknown as Acao);
+  const DO_PAINEL53 = ['projeto_lei', 'fiscalizar', 'emenda'];
+  const LEGISLATIVOS53 = ['vereador', 'deputado_estadual', 'deputado_federal', 'senador'];
   const add = (x: AcaoProfissional) => { if (x.acao && !podeTentar(disp(v, x.acao))) return; out.push(x); };
   // Fora da política, a porta mora no Rumo (é mudança de caminho, não ação de trabalho).
   if (!p || p.fase === 'encerrada') return out;
@@ -1512,7 +1520,9 @@ export function acoesPoliticas(v: Vida, disp: (v: Vida, a: Acao) => Veredito): A
   // REWORK 11 · POL-02: o que este cargo faz (o vereador legisla e fiscaliza; o prefeito monta o governo e executa).
   // ERAS v4: o que este cargo pode mudar na época (a lei, a escola, a saúde) — só numa vida histórica.
   if (m) for (const x of REFORMAS_DA_EPOCA.acoes?.(v) ?? []) add(x);
-  if (m) for (const id of ACOES_DO_CARGO[m.cargo] ?? []) { const t = rotuloDoCargo(v, id); add({ id: `pol_cargo_${id}`, rotulo: t.rotulo, porque: t.porque, acao: A('cargo', id), peso: id === 'projeto_lei' || id === 'orcamento' ? 5 : 3 }); }
+  // VIDA 53: para quem legisla, o projeto, a CPI e a emenda moram no painel do mandato (`Politica41`, aba O mandato) —
+  // a lista não repete o mesmo verbo com outro nome.
+  if (m) for (const id of (ACOES_DO_CARGO[m.cargo] ?? []).filter(id => !(DO_PAINEL53.includes(id) && LEGISLATIVOS53.includes(m.cargo)))) { const t = rotuloDoCargo(v, id); add({ id: `pol_cargo_${id}`, rotulo: t.rotulo, porque: t.porque, acao: A('cargo', id), peso: id === 'projeto_lei' || id === 'orcamento' ? 5 : 3 }); }
   if (!pres) add({ id: 'pol_comunidade', rotulo: 'Conversar com a comunidade', porque: m && m.aprovacao < 45 ? 'A rua anda reclamando.' : p.apoio < 30 ? 'A base ainda é pequena.' : undefined, acao: A('comunidade'), peso: m ? (m.aprovacao < 45 ? 7 : 4) : 6 });
   if (!p.partido || p.indicacaoMilitar) add({ id: 'pol_filiar', rotulo: 'Filiar-se a um partido', porque: 'Sem partido, não há candidatura.', acao: A('filiar'), peso: p.apoio >= 20 ? 7 : 4 });
   // Farda: não se filia, mas um partido pode escolher em convenção (TSE) — o requisito vem com a ação que o cumpre.
