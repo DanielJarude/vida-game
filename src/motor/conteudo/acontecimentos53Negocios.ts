@@ -8,7 +8,8 @@
  *
  *   neg53_concorrente   a rede, a plataforma ou a construtora de fora chegou: baixar o preço, apostar no que ela não
  *                       tem, chamar a freguesia de sempre, ou esperar
- *   neg53_ramo          um assunto do ramo por ano (três por ramo, nos quinze ramos)
+ *   neg53_ramo          um assunto do ramo por ano (oito por ramo, nos quinze ramos: três aqui, cinco em
+ *                       `acontecimentos53Ramos`)
  */
 import type { Conteudo, Ctx } from './base';
 import { clamp, rngDe } from '../rng';
@@ -20,6 +21,7 @@ import { donoIntegral, pagarPeloCaixa, presencaDe } from '../sistemas/negocio';
 import { marcarVisto53, sortear53 } from '../v53/vistos53';
 import { capitalDaUnidade, conversao, empresasAtivas, gastar } from '../sistemas/empresas';
 import type { Empresa, Negocio } from '../tipos';
+import { RAMOS53_MAIS } from './acontecimentos53Ramos';
 
 const neg = (c: Ctx): Negocio | undefined => { const n = c.v.caminhos.negocio; return n && n.estado !== 'fechado' ? n : undefined; };
 function movimento(c: Ctx, d: number): void {
@@ -75,8 +77,8 @@ const CONCORRENTE: Conteudo = {
 
 /* ------------------------------------------------------------------ os assuntos de cada ramo */
 
-interface SaidaRamo53 { id: string; texto: string; consequencia: string; efeito: { clientela?: number; fama?: number; fieis?: number; caixa?: number; estresse?: number; feliz?: number }; custo?: number }
-interface SitRamo53 { id: string; titulo: string; texto: string; desde?: number; saidas: SaidaRamo53[] }
+export interface SaidaRamo53 { id: string; texto: string; consequencia: string; efeito: { clientela?: number; fama?: number; fieis?: number; caixa?: number; estresse?: number; feliz?: number }; custo?: number }
+export interface SitRamo53 { id: string; titulo: string; texto: string; desde?: number; saidas: SaidaRamo53[] }
 
 const RAMOS53: Record<string, SitRamo53[]> = {
   salao: [
@@ -246,6 +248,9 @@ const RAMOS53: Record<string, SitRamo53[]> = {
       { id: 'encaminhar', texto: 'Encaminhar para o serviço público', consequencia: 'Não custa nada; você pensa no cachorro à noite.', efeito: { estresse: 4 } }] },
   ],
 };
+
+// Os cinco a mais de cada ramo (`acontecimentos53Ramos`).
+for (const [k, xs] of Object.entries(RAMOS53_MAIS)) RAMOS53[k] = [...(RAMOS53[k] ?? []), ...xs];
 
 /** O assunto do ramo no ano (o mesmo enquanto o ano não vira: o sorteio é do ano, e só marca na resposta). */
 export function assuntoDoRamo53(c: Ctx): SitRamo53 | undefined {

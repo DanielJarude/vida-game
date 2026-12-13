@@ -11,7 +11,11 @@ import { criarRng } from '../rng';
 import { contexto } from '../conteudo/base';
 import { conteudoPorId } from '../conteudo/motor';
 import { abrirEmpresa, contasDoAno, processarEmpresas } from '../sistemas/empresas';
-import { abrirNegocio, contaDoAno } from '../sistemas/negocio';
+import { abrirNegocio, contaDoAno, indicadorDoRamo53 } from '../sistemas/negocio';
+import { RAMOS53_MAIS } from '../conteudo/acontecimentos53Ramos';
+import { ASSUNTOS_POR_SETOR53, SETORES53 } from '../conteudo/acontecimentos53Setores';
+import { SETORES_GRANDES } from '../dados/empresas129';
+import { fundarEmpresa } from '../sistemas/empresas129';
 import { ASSUNTOS_POR_RAMO53 } from '../conteudo/acontecimentos53Negocios';
 import { NEGOCIOS } from '../dados/negocios';
 import type { Conteudo } from '../conteudo/base';
@@ -119,7 +123,71 @@ describe('VIDA 53 · negócio próprio', () => {
     expect(ops.length).toBe(4);
     for (const o of ops) expect(o.consequencia, o.id).toBeTruthy();
   });
-  it('cada um dos quinze ramos tem os seus assuntos', () => {
-    for (const t of NEGOCIOS) expect(ASSUNTOS_POR_RAMO53[t.id] ?? 0, t.id).toBeGreaterThanOrEqual(3);
+  it('cada um dos quinze ramos tem os seus assuntos (oito por ramo, sem id repetido, cada saída com o efeito dito)', () => {
+    for (const t of NEGOCIOS) expect(ASSUNTOS_POR_RAMO53[t.id] ?? 0, t.id).toBeGreaterThanOrEqual(8);
+    for (const [ramo, xs] of Object.entries(RAMOS53_MAIS)) {
+      expect(NEGOCIOS.some(t => t.id === ramo), ramo).toBe(true);
+      for (const s of xs) {
+        expect(s.saidas.length, s.id).toBeGreaterThanOrEqual(2);
+        expect(s.saidas.length, s.id).toBeLessThanOrEqual(3);
+        for (const o of s.saidas) expect(o.consequencia.length, `${ramo}/${s.id}/${o.id}`).toBeGreaterThan(8);
+      }
+    }
+  });
+  it('cada ramo tem o seu indicador (a agenda, o pátio, a nota, a carteira), e ele sobe com o movimento', () => {
+    const vistos = new Set<string>();
+    for (const t of NEGOCIOS) {
+      const v = dono(t.id, 10);
+      const pouco = indicadorDoRamo53(v, v.caminhos.negocio!);
+      v.caminhos.negocio!.clientela = 70;
+      const muito = indicadorDoRamo53(v, v.caminhos.negocio!);
+      expect(pouco.rotulo, t.id).not.toBe('O movimento');
+      expect(muito.leitura, t.id).not.toBe(pouco.leitura);
+      vistos.add(pouco.rotulo);
+    }
+    expect(vistos.size).toBeGreaterThanOrEqual(12);
+  });
+});
+
+describe('VIDA 53 · os grandes setores pedem resposta', () => {
+  function grande(setor: string, item: string): { v: Vida; e: Empresa } {
+    const v = structuredClone(BASE);
+    v.financas.conta = 5e9;
+    v.financas.empresas = [];
+    v.anoAtual = { acoes: [] };
+    fundarEmpresa(v, setor as never, item, false);
+    const e = v.financas.empresas![0];
+    e.tInicio = v.t - 24;
+    e.caixa = 1e9;
+    e.ultimo = { t: v.t - 12, publico: 1, receita: 500_000_000, custos: 400_000_000, imposto: 0, resultado: 100_000_000, distribuido: 0 };
+    return { v, e };
+  }
+  it('cada um dos dez setores tem dois assuntos, com o efeito dito antes', () => {
+    for (const s of SETORES_GRANDES) {
+      expect(ASSUNTOS_POR_SETOR53[s.id] ?? 0, s.id).toBeGreaterThanOrEqual(2);
+      for (const x of SETORES53[s.id]) for (const o of x.saidas) expect(o.consequencia.length, `${s.id}/${x.id}/${o.id}`).toBeGreaterThan(8);
+    }
+  });
+  it('a montadora: o defeito que só a engenharia viu — chamar o recall custa do caixa e mexe no nome', () => {
+    const { v, e } = grande('montadora', SETORES_GRANDES.find(s => s.id === 'montadora')!.itens[0].id);
+    const d = conteudoPorId('emp53_setor')!;
+    const ctx = { ...contexto(v, criarRng(1)), vezes: 0 };
+    expect(d.quando?.(ctx)).toBe(true);
+    const ops = opcoesDe(d);
+    const titulo = d.tipo === 'decisao' ? (typeof d.titulo === 'function' ? d.titulo(ctx) : d.titulo) : '';
+    expect(titulo).toContain(e.nome);
+    const vivas = ops.filter(o => (typeof o.disponivel === 'function' ? o.disponivel(ctx) : o.disponivel ?? true) === true);
+    expect(vivas.length).toBeGreaterThanOrEqual(2);
+    const caixa = e.caixa;
+    const res = vivas[0].resolver(ctx);
+    res.efeito?.(ctx);
+    expect(e.caixa).not.toBe(caixa);
+    // Respondido, o assunto não volta no mesmo ano.
+    expect(d.quando?.(ctx)).toBe(false);
+  });
+  it('quem só investe não é chamado', () => {
+    const { v, e } = grande('banco', SETORES_GRANDES.find(s => s.id === 'banco')!.itens[0].id);
+    e.papel = 'investidor';
+    expect(conteudoPorId('emp53_setor')!.quando?.({ ...contexto(v, criarRng(1)), vezes: 0 })).toBe(false);
   });
 });

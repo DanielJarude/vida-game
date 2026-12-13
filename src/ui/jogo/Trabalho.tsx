@@ -61,7 +61,7 @@ import { verbosDoOficio } from '../../motor/sistemas/noOficio';
 import { situacaoProfissional, type SituacaoProfissional } from '../../motor/sistemas/situacaoProfissional';
 import { acoesDasTrajetorias, acoesDoTrabalho, chefiaAtual, leituraDoClima, leituraDoTrabalho, modoDoTrabalho, ritmoDe, rotulosDoRitmo, type AcaoProfissional, type ModoTrabalho } from '../../motor/sistemas/profissao';
 import { acoesDoNegocio } from '../../motor/sistemas/gestao';
-import { contaDoAno, dedicacaoDe, donoIntegral, estrategiaDe, leituraDoNegocio, negocioAberto, negociosPossiveis, parteDoSocio, presencaDe, tetoDoMovimento, tipoDoNegocio } from '../../motor/sistemas/negocio';
+import { contaDoAno, dedicacaoDe, donoIntegral, estrategiaDe, indicadorDoRamo53, leituraDoNegocio, negocioAberto, negociosPossiveis, parteDoSocio, presencaDe, tetoDoMovimento, tipoDoNegocio } from '../../motor/sistemas/negocio';
 import { rotuloEstrategia } from '../../motor/dados/negocios';
 import { leituraPolitica, naPolitica, nomeDaBandeira } from '../../motor/sistemas/politica';
 import { escadaMilitar, perspectivasMilitares } from '../../motor/sistemas/militar';
@@ -482,6 +482,7 @@ function PainelNegocio({ vida }: { vida: Vida }) {
       <Medidor valor={n.clientela} limite={teto} rotulo={l.medidor} palavra={l.palavra} />
       <ContaDoNegocioAno vida={vida} />
       <dl className="dados">
+        {(() => { const ind = indicadorDoRamo53(vida, n); return <Dado rotulo={ind.rotulo}>{ind.valor}<small> ({ind.leitura})</small></Dado>; })()}
         <Dado rotulo="Como é tocado">{l.dedicacao}</Dado>
         <Dado rotulo="O último ano">{l.caixa}</Dado>
         <Dado rotulo="No caixa">{dinheiroCurto(n.caixa ?? 0)}<small> (do negócio, não seu)</small></Dado>

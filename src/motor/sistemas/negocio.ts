@@ -34,6 +34,7 @@
 
 import { textoLocal } from '../mundo/locais';
 import type { Rng } from '../rng';
+import { anoDe } from '../tempo';
 import { clamp, rngDe } from '../rng';
 import { nivelDeOferta } from '../dados/lugares';
 import type { EstrategiaNegocio, Funcionario, Negocio, Vida } from '../tipos';
@@ -812,3 +813,40 @@ export function leituraDoNegocio(v: Vida, n: Negocio): { movimento: string; caix
 }
 
 export { nomeOcupacao, type Ocupacao };
+
+/* ------------------------------------------------------------------ VIDA 53: o indicador de cada ramo */
+
+/**
+ * VIDA 53 · Fase 3 — o número que o dono de cada ofício olha (a agenda do salão, o pátio da oficina, a nota no
+ * aplicativo, as obras em andamento, a carteira do escritório). Sai do movimento e do nome da casa — é a mesma conta,
+ * dita na língua do ramo. `leitura`: o que o número quer dizer.
+ */
+export function indicadorDoRamo53(v: Vida, n: Negocio): { rotulo: string; valor: string; leitura: string } {
+  const c = Math.max(0, n.clientela);
+  const teto = Math.max(1, tetoDoMovimento(n, v));
+  const cheio = c / teto;
+  const rep = n.reputacao ?? 40;
+  const ano = anoDe(v.t);
+  const leitura = cheio >= 0.9 ? 'no limite do que a casa dá conta' : cheio >= 0.65 ? 'casa cheia' : cheio >= 0.4 ? 'movimento razoável' : cheio >= 0.2 ? 'movimento fraco' : 'quase parado';
+  const q = (x: number) => String(Math.max(0, Math.round(x)));
+  const nota = (4 + clamp((rep - 40) / 60, -1, 1) * 0.9 + (cheio - 0.5) * 0.3).toFixed(1).replace('.', ',');
+  const porTipo: Record<string, () => { rotulo: string; valor: string }> = {
+    salao: () => ({ rotulo: 'A agenda', valor: cheio >= 0.65 ? `${q(cheio * 6)} dias de espera` : cheio >= 0.3 ? 'horário para esta semana' : 'horário para hoje mesmo' }),
+    oficina: () => ({ rotulo: 'O pátio', valor: `${q(c / 6)} carros esperando serviço` }),
+    lanchonete: () => (ano >= 2015 ? { rotulo: 'A nota no aplicativo', valor: `${nota} estrelas · ${q(c * 9)} pedidos no mês` } : { rotulo: 'O almoço', valor: `${q(c * 1.6)} pratos por dia` }),
+    comercio: () => ({ rotulo: 'O giro', valor: `o estoque dura ${q(Math.max(1, 14 - cheio * 11))} semanas` }),
+    loja_online: () => ({ rotulo: 'Os pedidos', valor: `${q(c * 7)} no mês · nota ${nota}` }),
+    empreiteira: () => ({ rotulo: 'As obras', valor: `${q(Math.max(c > 5 ? 1 : 0, c / 12))} em andamento` }),
+    marcenaria: () => ({ rotulo: 'As encomendas', valor: `${q(c / 5)} na fila` }),
+    estudio: () => ({ rotulo: 'A agenda de eventos', valor: `${q(c / 6)} trabalhos no mês` }),
+    consultoria_ti: () => ({ rotulo: 'Os contratos', valor: `${q(Math.max(c > 5 ? 1 : 0, c / 9))} clientes ativos` }),
+    escritorio_contabil: () => ({ rotulo: 'A carteira', valor: `${q(c * 1.4)} empresas atendidas` }),
+    consultorio_psicologia: () => ({ rotulo: 'Os pacientes', valor: `${q(c / 2)} por semana` }),
+    consultorio_odonto: () => ({ rotulo: 'Os pacientes', valor: `${q(c * 2.4)} no mês` }),
+    escritorio_advocacia: () => ({ rotulo: 'Os processos', valor: `${q(c * 1.2)} ativos` }),
+    clinica_fisio: () => ({ rotulo: 'As sessões', valor: `${q(c * 1.5)} por semana` }),
+    clinica_vet: () => ({ rotulo: 'Os atendimentos', valor: `${q(c * 3)} no mês` })
+  };
+  const x = (porTipo[n.tipo] ?? (() => ({ rotulo: 'O movimento', valor: `${q(c)} clientes de sempre` })))();
+  return { ...x, leitura };
+}
