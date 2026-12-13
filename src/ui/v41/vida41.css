@@ -111,3 +111,8 @@
 .sit51__sobre { margin: 0; padding-left: 18px; }
 .car51__imprevisto { margin: 0; padding: 6px 10px; border-radius: 8px; background: var(--bg); border: 1px dashed var(--ruim); }
 .car51__ficou { margin: 0; padding-left: 18px; }
+
+/* VIDA 53 · Fase 4: o efeito de cada ação e de cada saída, dito antes (a pasta, o partido por dentro). */
+.pol41__efeito { display: block; font-weight: 400; font-size: 0.8em; opacity: 0.8; margin-top: 0.15rem; }
+.pol41__alas { list-style: none; padding: 0; margin: 0.4rem 0; display: grid; gap: 0.3rem; }
+.pol41__alas em { font-style: normal; font-weight: 600; }

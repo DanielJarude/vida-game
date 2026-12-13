@@ -92,6 +92,8 @@ export const anoDeEleicaoMunicipal41 = (a: number) => a >= 1945 && a % 4 === 0;
 /* ------------------------------------------------------------------ a direção partidária */
 
 export const NIVEIS_INTERNOS41 = ['militante', 'secretário do diretório municipal', 'presidente do diretório municipal', 'membro da executiva estadual', 'presidente estadual do partido', 'membro da executiva nacional', 'presidente nacional do partido'] as const;
+/** VIDA 53 · Fase 4: o peso das alas na convenção (`v53/politica/partido53`). */
+export const GANCHOS_PARTIDO53: { convencao?: (v: Vida) => number } = {};
 export const nivelInterno41 = (v: Vida) => { const x = v.pol41?.interno; const sig = v.caminhos.politica?.partido; return x && sig && x.sigla === sig ? x.nivel : 0; };
 
 /* ------------------------------------------------------------------ as ações */
@@ -230,7 +232,8 @@ export function fazerPartido41(v: Vida, op: OpPartido41): string {
     const pp = v.caminhos.politica!;
     const atual = nivelInterno41(v);
     x.interno = { nivel: atual, sigla: pp.partido!, desde: x.interno && x.interno.sigla === pp.partido ? x.interno.desde : v.t, tentou: a };
-    const forca = basePartidaria(v) * 0.6 + pp.reputacao * 0.3 + (pp.mandato ? 15 : 0) - atual * 9;
+    // VIDA 53: as alas que fecham com você pesam (a campanha da convenção, o fundo dividido, o núcleo organizado).
+    const forca = basePartidaria(v) * 0.6 + pp.reputacao * 0.3 + (pp.mandato ? 15 : 0) - atual * 9 + (GANCHOS_PARTIDO53.convencao?.(v) ?? 0) * 1.5;
     const ganhou = r.chance(clamp(0.25 + forca / 100, 0.08, 0.9));
     if (ganhou) {
       x.interno.nivel = atual + 1; x.interno.desde = v.t;

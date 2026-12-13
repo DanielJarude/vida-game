@@ -55,8 +55,11 @@ describe('POL-02 · o cargo determina as ações', () => {
     const pre = idsDoCargo(emMandato('prefeito'));
     const dep = idsDoCargo(emMandato('deputado_federal'));
     const gov = idsDoCargo(emMandato('governador'));
-    expect(ver).toContain('pol_cargo_projeto_lei');
-    expect(ver).toContain('pol_cargo_fiscalizar');
+    // VIDA 53: o projeto de lei, a fiscalização e a emenda do legislativo vivem no painel do mandato (não se repetem na lista).
+    expect(ACOES_DO_CARGO.vereador).toContain('projeto_lei');
+    expect(ACOES_DO_CARGO.vereador).toContain('fiscalizar');
+    expect(ver).not.toContain('pol_cargo_projeto_lei');
+    expect(ver.length).toBeGreaterThan(0);
     expect(pre).toContain('pol_cargo_orcamento');
     expect(pre).toContain('pol_cargo_obra');
     expect(ver.some(id => pre.includes(id))).toBe(false);

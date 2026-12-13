@@ -15,6 +15,8 @@ import { NIVEIS_INTERNOS41, NOMES_ACOES_PARTIDO41, nivelInterno41, precoColetore
 import { CASA41, casaDoMandato41, cotacaoStf41, nomeDoGoverno41, podeSerIndicadoStf41 } from '../../motor/v41/politica/poder41';
 import { ETAPAS_PROJETO41, TEMAS_CPI, precoPesquisa41, temCadeira41 } from '../../motor/v41/politica/mandato41';
 import { Hemiciclo41 } from './Hemiciclo41';
+import { AUDIENCIA53, EQUIPE53, acoesDaPasta53, chanceDaAcao53, ondeDo53 } from '../../motor/v53/politica/pastas53';
+import { ACOES_DENTRO53, alas53, leituraDaAla53 } from '../../motor/v53/politica/partido53';
 import './vida41.css';
 
 type Agir = (a: Acao) => boolean;
@@ -189,7 +191,51 @@ function Direcao({ vida, agir }: { vida: Vida; agir: Agir }) {
       <p className="nota">{sigla ? `Na direção ${partidoDe(sigla) ? `do ${partidoDe(sigla)!.chamado}` : 'do partido'}: a convenção é uma vez por ano. Pesam os anos de filiação, as campanhas, os mandatos e o nome.` : 'Sem partido, sem direção partidária.'}</p>
       <ol className="socio41__degraus" aria-label="A direção partidária">{NIVEIS_INTERNOS41.map((c, k) => <li key={c} className={k <= n ? 'socio41__degrau socio41__degrau--feito' : 'socio41__degrau'} aria-current={k === n ? 'step' : undefined}>{c}</li>)}</ol>
       <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'partido41', acao: 'disputar_interno' })}>Disputar o próximo cargo na convenção</BotaoAcao>
+      {sigla && <PorDentro53 vida={vida} agir={agir} />}
     </section>
+  );
+}
+
+/** VIDA 53 · Fase 4: o partido por dentro — as alas (o que pensam de você, em palavras) e o que cada degrau pode fazer. */
+function PorDentro53({ vida, agir }: { vida: Vida; agir: Agir }) {
+  // As alas são criadas na primeira vez que se olha (numa cópia: a vida da tela não muda por isso).
+  const alas = alas53(structuredClone(vida));
+  const [ala, setAla] = useState<string>(alas[0]?.id ?? '');
+  const [com, setCom] = useState<string>('');
+  const D = (op: Record<string, unknown>) => P({ o: 'partido53', ...op });
+  const outros = partidosDoPais(paisDaVida(vida)).filter(s => s !== vida.caminhos.politica?.partido);
+  const B = (k: keyof typeof ACOES_DENTRO53, op: Record<string, unknown>) => (
+    <BotaoAcao key={k} vida={vida} agir={agir} acao={D({ acao: k, ...op })} variante="secundario" ocultarImpossivel>{ACOES_DENTRO53[k].nome}<small className="pol41__efeito"> {ACOES_DENTRO53[k].sobre}</small></BotaoAcao>
+  );
+  if (!alas.length) return null;
+  return (
+    <>
+      <h4>O partido por dentro</h4>
+      <ul className="pol41__alas">
+        {alas.map(a => <li key={a.id}><strong>{a.nome.replace(/^./, c => c.toUpperCase())}</strong> · {a.tamanho}% do partido · líder: {a.lider} · <em>{leituraDaAla53(a)}</em></li>)}
+      </ul>
+      <label className="campo">Com qual ala <select value={ala} onChange={e => setAla(e.target.value)}>{alas.map(a => <option key={a.id} value={a.id}>{a.nome}</option>)}</select></label>
+      <div className="grupo-acoes">
+        {B('campanha_convencao', { ala })}
+        {B('panfletar', {})}
+        {B('nucleo', { ala })}
+        {B('formar_base', {})}
+        {B('organizar_diretorio', {})}
+        {B('filiar_gente', { ala })}
+        {B('dividir_fundo', { ala })}
+        {B('expulsar_infiel', {})}
+        {B('acordo', {})}
+      </div>
+      <div className="grupo-acoes">
+        {(['fieis', 'puxadores', 'renovacao'] as const).map(c => <BotaoAcao key={c} vida={vida} agir={agir} acao={D({ acao: 'escolher_candidatos', criterio: c })} variante="secundario" ocultarImpossivel>{c === 'fieis' ? 'Chapa dos fiéis do partido' : c === 'puxadores' ? 'Chapa com puxadores de voto' : 'Chapa de renovação'}<small className="pol41__efeito"> {c === 'fieis' ? 'As alas se sentem lembradas; a chapa elege menos.' : c === 'puxadores' ? 'Mais cadeiras; os históricos chamam de aluguel de legenda.' : 'A ala jovem comemora; os históricos se sentem empurrados.'}</small></BotaoAcao>)}
+      </div>
+      {outros.length > 0 && (
+        <div className="grupo-acoes grupo-acoes--linha">
+          <label className="campo">Coligação com <select value={com} onChange={e => setCom(e.target.value)}><option value="">—</option>{outros.map(s => <option key={s} value={s}>{partidoDe(s)?.chamado ?? s}</option>)}</select></label>
+          {com && B('coligacao', { com })}
+        </div>
+      )}
+    </>
   );
 }
 
@@ -283,9 +329,26 @@ function Governo({ vida, agir }: { vida: Vida; agir: Agir }) {
           {g.crise?.ano === a && (
             <div className="socio41__convite" role="alert">
               <strong>{g.crise.titulo}</strong><p className="nota">{g.crise.texto}</p>
-              <div className="grupo-acoes grupo-acoes--linha">{g.crise.opcoes.map(o => <BotaoAcao key={o.id} vida={vida} agir={agir} acao={G({ acao: 'crise', opcao: o.id })}>{o.nome}</BotaoAcao>)}</div>
+              <div className="grupo-acoes grupo-acoes--linha">{g.crise.opcoes.map(o => <BotaoAcao key={o.id} vida={vida} agir={agir} acao={G({ acao: 'crise', opcao: o.id })}>{o.nome}{o.sobre && <small className="pol41__efeito"> {o.sobre}</small>}</BotaoAcao>)}</div>
             </div>
           )}
+          {/* VIDA 53 · Fase 4: o que é próprio da pasta — as ações (com a verba e a chance ditas antes), a equipe, a audiência. */}
+          <h4>A pasta de {g.pasta}</h4>
+          <div className="grupo-acoes">
+            {acoesDaPasta53(g, a).map(x => (
+              <BotaoAcao key={x.id} vida={vida} agir={agir} acao={P({ o: 'pasta53', acao: 'agir', id: x.id })}>
+                {x.nome}<small className="pol41__efeito"> {x.sobre} Verba: {x.verba}. Chance de dar certo: {Math.round(chanceDaAcao53(g, x) * 100)}%.</small>
+              </BotaoAcao>
+            ))}
+          </div>
+          {!g.equipe53 ? (
+            <>
+              <h4>O secretário executivo</h4>
+              <div className="grupo-acoes">{(['tecnico', 'partido', 'aliado'] as const).map(k => <BotaoAcao key={k} vida={vida} agir={agir} acao={P({ o: 'pasta53', acao: 'equipe', escolha: k })} variante="secundario">{EQUIPE53[k].nome}<small className="pol41__efeito"> {EQUIPE53[k].sobre}</small></BotaoAcao>)}</div>
+            </>
+          ) : <p className="nota">Secretário executivo: {EQUIPE53[g.equipe53].nome.toLowerCase()}.</p>}
+          <h4>Audiência em {ondeDo53(g.nivel).casa}</h4>
+          <div className="grupo-acoes">{(['preparada', 'confronto', 'evasiva'] as const).map(k => <BotaoAcao key={k} vida={vida} agir={agir} acao={P({ o: 'pasta53', acao: 'audiencia', postura: k })} variante="secundario" ocultarImpossivel>{AUDIENCIA53[k].nome}<small className="pol41__efeito"> {AUDIENCIA53[k].sobre}</small></BotaoAcao>)}</div>
           <div className="grupo-acoes grupo-acoes--linha">
             <BotaoAcao vida={vida} agir={agir} acao={G({ acao: 'programa' })}>Tocar o programa da pasta</BotaoAcao>
             <BotaoAcao vida={vida} agir={agir} acao={G({ acao: 'verba' })} variante="secundario">Brigar por verba</BotaoAcao>

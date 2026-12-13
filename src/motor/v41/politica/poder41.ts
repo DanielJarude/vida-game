@@ -29,6 +29,11 @@ import type { Governo41, Mesa41 } from './tipos41';
 import { sortear53 } from '../../v53/vistos53';
 
 const ano = (v: Vida) => anoDe(v.t);
+/** VIDA 53 · Fase 4: os casos próprios de cada pasta (`v53/politica/pastas53`) entram pela crise do ano. */
+export const GANCHOS_PODER53: {
+  caso?: (v: Vida, g: Governo41, r: import('../../rng').Rng, a: number) => Governo41['crise'] | undefined;
+  resolver?: (v: Vida, g: Governo41, id: string, opcao: string) => string;
+} = {};
 const receber = (v: Vida, rotulo: string, x: number) => { v.financas.conta += x; lancar(v, rotulo, 'renda', x); };
 
 /* ------------------------------------------------------------------ o governo */
@@ -249,6 +254,7 @@ export function fazerPoder41(v: Vida, op: OpPoder41): string {
       const g = x.governo!;
       const c = g.crise!;
       delete g.crise;
+      if (c.id.startsWith('p53:') && GANCHOS_PODER53.resolver) return GANCHOS_PODER53.resolver(v, g, c.id, op.opcao);
       const bom = (k: number) => { g.confianca = clamp(g.confianca + k); if (p) p.reputacao = clamp(p.reputacao + Math.round(k / 2)); };
       switch (`${c.id}:${op.opcao}`) {
         case 'greve:negociar': g.verba = clamp(g.verba - 10); bom(4); return 'Acordo com os servidores: a greve acabou, a verba encolheu.';
@@ -408,7 +414,12 @@ export function anoDoPoder41(v: Vida): void {
     receber(v, `Salário de ${nomeDoGoverno41(g)}`, NIVEL41[g.nivel].salario * 12);
     g.confianca = clamp(g.confianca + (g.entregas > 0 ? 2 : -4) + (x.lado === 'oposicao' ? -15 : 0));
     if (r.chance(0.12 + (60 - g.confianca) / 150)) { deixarGoverno(v, 'na reforma do governo'); }
-    else if (r.chance(0.55)) { const c = sortear53(v, 'crise41', CRISES41, c => c.id, r, a); /* VIDA 53: com memória */ if (c) g.crise = { ano: a, id: c.id, titulo: c.titulo, texto: c.texto, opcoes: c.opcoes.map(o => ({ id: o.id, nome: o.nome })) }; }
+    else if (r.chance(0.55)) {
+      // VIDA 53: sete em cada dez crises são da pasta (`pastas53`); as outras, as gerais — todas com memória.
+      const daPasta = GANCHOS_PODER53.caso?.(v, g, r, a);
+      if (daPasta) g.crise = daPasta;
+      else { const c = sortear53(v, 'crise41', CRISES41, c => c.id, r, a); if (c) g.crise = { ano: a, id: c.id, titulo: c.titulo, texto: c.texto, opcoes: c.opcoes.map(o => ({ id: o.id, nome: o.nome })) }; }
+    }
   } else if (x.convite && x.convite.ano < a) delete x.convite;
   // O convite espontâneo: quem tem nome e está na base é lembrado.
   if (!x.governo && !x.convite && p && naPolitica(v) && nivelAlcancavel41(v) && x.lado !== 'oposicao' && !(p.mandato && EXECUTIVOS.includes(p.mandato.cargo)) && r.chance(x.lado === 'base' ? 0.18 : 0.06)) sortearConvite(v);

@@ -47,8 +47,10 @@ export interface Governo41 {
   /** 0..100: a confiança de quem nomeou. */
   confianca: number;
   /** Uma crise da pasta neste ano, para decidir. */
-  crise?: { ano: number; id: string; titulo: string; texto: string; opcoes: { id: string; nome: string }[] };
+  crise?: { ano: number; id: string; titulo: string; texto: string; opcoes: { id: string; nome: string; sobre?: string }[] };
   licencaDoMandato?: boolean;
+  /** VIDA 53: o secretário executivo (`pastas53`). */
+  equipe53?: 'tecnico' | 'partido' | 'aliado';
 }
 export interface ConviteGoverno41 { ano: number; nivel: Governo41['nivel']; pasta: string; quem: string }
 export interface Mesa41 { casa: 'camara' | 'senado' | 'assembleia' | 'camara_municipal'; inicio: number; fim: number; pautados: number; feitos: string[] }
@@ -87,4 +89,6 @@ export interface Politica41 {
   campanhaMesa?: CampanhaMesa41;
   stf?: Stf41;
   indicacao?: IndicacaoStf41;
+  /** VIDA 53: as alas do partido em que se está (`v53/politica/partido53`). */
+  dentro53?: import('../../v53/politica/partido53').Dentro53;
 }
