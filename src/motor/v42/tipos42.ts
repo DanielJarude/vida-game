@@ -95,6 +95,9 @@ export interface TorcidaDoAtleta42 {
   gritos: number;
   vaias: number;
   ultimo?: { ano: number; texto: string };
+  /** VIDA 53: o ano em que você chegou a essa torcida (a última vez) e o ano em que voltou a ela. */
+  chegou?: number;
+  voltou?: number;
 }
 
 /** Uma linha do livro da temporada (o que se viveu e o que se simulou). */

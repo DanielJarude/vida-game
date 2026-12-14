@@ -53,7 +53,7 @@ export function disponibilidadeEsporte42(v: Vida, op: OpEsporte42): Veredito {
       return PERMITIDO;
     }
     case 'torcida': {
-      if (!acoesDaTorcida42(x).includes(op.torcida)) return bloqueio('impossivel', 'Não cabe nesse esporte.');
+      if (!acoesDaTorcida42(x, ano).includes(op.torcida)) return bloqueio('impossivel', 'Isso não cabe na sua fase com a torcida agora.');
       if (feitaNoAno(x.feitas, `torcida:${op.torcida}`, ano)) return bloqueio('incompativel', 'Já foi feito neste ano.');
       if (op.torcida === 'escudo' && x.torcida < 40) return bloqueio('incompativel', 'Com a torcida contra, o beijo no escudo soa falso — e seria vaiado.');
       if (op.torcida === 'responder' && statusDaTorcida42(x.torcida) !== 'cobrado' && statusDaTorcida42(x.torcida) !== 'vaiado') return bloqueio('incompativel', 'A torcida não está contra você — não há vaia para responder.');

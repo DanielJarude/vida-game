@@ -6,10 +6,10 @@
 import { useMemo, useState } from 'react';
 import type { Vida } from '../../motor/tipos';
 import { BotaoAcao, Subnav } from '../comum';
-import { MES42 } from '../../motor/v42/comum42';
+import { MES42, anoTemporada42 } from '../../motor/v42/comum42';
 import { atletaAtivo42, esp42De, escolhasDo42, pesoDaLiga50, tendencia50 } from '../../motor/v42/esporte/temporada42';
 import { escadaDoAtleta42, nomeDoEsporte42, regrasDaEpoca42, textoDaAcaoDeGrupo42, type AcaoGrupo42 } from '../../motor/v42/esporte/grupo42';
-import { NOME_STATUS42, ROTULO_TORCIDA42, SOBRE_STATUS42, SOBRE_TORCIDA42, acoesDaTorcida42, quemTorce42, statusDaTorcida42 } from '../../motor/v42/esporte/torcida42';
+import { NOME_FASE_TORCIDA42, NOME_STATUS42, ROTULO_TORCIDA42, SOBRE_STATUS42, SOBRE_TORCIDA42, acoesDaTorcida42, faseDaTorcida42, quemTorce42, statusDaTorcida42 } from '../../motor/v42/esporte/torcida42';
 import type { Esp42 } from '../../motor/v42/tipos42';
 import { Escada42, Grupo42, LinhaDoAno42, Livro42View, Medidor42, Mesa42, P42, cap42, type Agir } from './Comum42';
 import './vida42.css';
@@ -133,7 +133,8 @@ function Torcida({ vida, agir, x }: { vida: Vida; agir: Agir; x: Esp42 }) {
       {atual?.apelido && <p className="torcida42__apelido">A arquibancada chama você de <b>“{atual.apelido}”</b>{atual.musica ? ' — e tem música com o seu nome.' : '.'}</p>}
       {atual && <p className="nota42">Gritaram o seu nome em {atual.gritos} {atual.gritos === 1 ? 'jogo' : 'jogos'}; vaiaram em {atual.vaias}.{atual.ultimo ? ` ${atual.ultimo.texto}` : ''}</p>}
       <div className="esp42__linha">
-        {acoesDaTorcida42(x).map(a => <BotaoAcao key={a} vida={vida} agir={agir} acao={P42({ o: 'esporte42', acao: 'torcida', torcida: a })}>{ROTULO_TORCIDA42[a]}<small className="mesa42__efeito">{SOBRE_TORCIDA42[a]}</small></BotaoAcao>)}
+        <p className="nota42"><b>{NOME_FASE_TORCIDA42[faseDaTorcida42(x, anoTemporada42(vida))]}</b></p>
+        {acoesDaTorcida42(x, anoTemporada42(vida)).map(a => <BotaoAcao key={a} vida={vida} agir={agir} acao={P42({ o: 'esporte42', acao: 'torcida', torcida: a })}>{ROTULO_TORCIDA42[a]}<small className="mesa42__efeito">{SOBRE_TORCIDA42[a]}</small></BotaoAcao>)}
       </div>
       {outras.length > 0 && (
         <section className="esp42__bloco">

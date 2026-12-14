@@ -66,6 +66,10 @@ export function trocarDeTorcida42(v: Vida, x: Esp42, de: string | undefined, par
   const nova = ts[kPara];
   // Torcida nova: começa no meio — mais desconfiada se você saiu brigado de um rival dela.
   x.torcida = nova ? nova.relacao : 50 - Math.round((x.odios?.[para] ?? 0) / 4);
+  // VIDA 53: a chegada (e a volta) ficam marcadas — o menu da torcida muda com elas.
+  const t = (ts[kPara] ??= { relacao: x.torcida, gritos: 0, vaias: 0 });
+  t.chegou = anoTemporada42(v);
+  if (nova) t.voltou = anoTemporada42(v); else delete t.voltou;
 }
 
 /** O que a torcida soma (ou tira) no jogo: em casa, o ídolo joga com um a mais; o vaiado, com um a menos. */
@@ -127,7 +131,8 @@ function apelido42(v: Vida, k: number): string {
 
 /* ------------------------------------------------------------------ as ações com a torcida */
 
-export type AcaoTorcida42 = 'comemorar' | 'escudo' | 'responder' | 'organizada' | 'desculpas' | 'autografos';
+export type AcaoTorcida42 = 'comemorar' | 'escudo' | 'responder' | 'organizada' | 'desculpas' | 'autografos'
+  | 'apresentacao' | 'historia' | 'renovacao' | 'projeto' | 'conversa_ct' | 'calar' | 'reencontro';
 
 export const ROTULO_TORCIDA42: Record<AcaoTorcida42, string> = {
   comemorar: 'Correr para a torcida na comemoração',
@@ -135,7 +140,14 @@ export const ROTULO_TORCIDA42: Record<AcaoTorcida42, string> = {
   responder: 'Responder às vaias, no gesto e na entrevista',
   organizada: 'Visitar a sede da organizada',
   desculpas: 'Pedir desculpas publicamente',
-  autografos: 'Ficar uma hora depois do treino para fotos e autógrafos'
+  autografos: 'Ficar uma hora depois do treino para fotos e autógrafos',
+  apresentacao: 'Pedir para ser apresentado no meio da torcida',
+  historia: 'Estudar a história do clube e falar dela na entrevista',
+  renovacao: 'Dizer em público que quer renovar',
+  projeto: 'Levar a sua fama a um projeto social do bairro',
+  conversa_ct: 'Chamar a organizada para uma conversa no CT',
+  calar: 'Sair das redes e responder em campo',
+  reencontro: 'Agradecer à torcida que te recebeu de volta'
 };
 
 export const SOBRE_TORCIDA42: Record<AcaoTorcida42, string> = {
@@ -144,12 +156,43 @@ export const SOBRE_TORCIDA42: Record<AcaoTorcida42, string> = {
   responder: 'Às vezes vira personalidade; quase sempre vira problema.',
   organizada: 'A organizada vira aliada; a imprensa e parte da torcida comum torcem o nariz.',
   desculpas: 'Depois de um jogo ruim ou de uma polêmica, baixa a temperatura.',
-  autografos: 'Devagar, mas de verdade: a torcida comum, as crianças, os vídeos nas redes.'
+  autografos: 'Devagar, mas de verdade: a torcida comum, as crianças, os vídeos nas redes.',
+  apresentacao: 'O recém-chegado que vai até a arquibancada começa com crédito. Se jogar mal, a foto volta.',
+  historia: 'Citar o ídolo antigo e o título de 30 anos atrás: a torcida sente que você entendeu onde está.',
+  renovacao: 'O ídolo pede, a torcida pressiona, a diretoria escuta. Se não renovar, a torcida cobra a diretoria — e você.',
+  projeto: 'Pouco efeito no placar, muito no bairro: a torcida comum não esquece.',
+  conversa_ct: 'O contestado que encara a organizada pode virar o jogo — ou ouvir o que não quer.',
+  calar: 'Sem redes, sem entrevista: a pressão baixa devagar, e só um bom jogo vira a chave.',
+  reencontro: 'A torcida que te recebeu de volta quer ouvir que você voltou por ela.'
 };
 
-export function acoesDaTorcida42(x: Esp42): AcaoTorcida42[] {
-  if (x.familia === 'coletivo') return ['comemorar', 'escudo', 'responder', 'organizada', 'desculpas', 'autografos'];
-  return ['comemorar', 'responder', 'desculpas', 'autografos'];
+/** VIDA 53 · 5.2: a fase com a torcida de agora — o menu muda com ela. */
+export type FaseTorcida42 = 'recem' | 'voltou' | 'idolo' | 'contestado' | 'normal';
+export function faseDaTorcida42(x: Esp42, ano?: number): FaseTorcida42 {
+  const t = x.torcidas?.[chaveDaTorcida42(x)];
+  const st = statusDaTorcida42(x.torcida);
+  if (st === 'cobrado' || st === 'vaiado') return 'contestado';
+  if (ano !== undefined && t?.voltou !== undefined && ano - t.voltou <= 1) return 'voltou';
+  if (ano !== undefined && t?.chegou !== undefined && ano - t.chegou <= 0) return 'recem';
+  if (st === 'idolo' || st === 'querido') return 'idolo';
+  return 'normal';
+}
+export const NOME_FASE_TORCIDA42: Record<FaseTorcida42, string> = { recem: 'Recém-chegado', voltou: 'O que voltou', idolo: 'Ídolo da casa', contestado: 'Contestado', normal: 'Do elenco' };
+
+export function acoesDaTorcida42(x: Esp42, ano?: number): AcaoTorcida42[] {
+  const f = faseDaTorcida42(x, ano);
+  if (x.familia === 'coletivo') {
+    switch (f) {
+      case 'recem': return ['apresentacao', 'historia', 'comemorar', 'autografos'];
+      case 'voltou': return ['reencontro', 'comemorar', 'escudo', 'autografos'];
+      case 'idolo': return ['renovacao', 'projeto', 'comemorar', 'escudo', 'organizada', 'autografos'];
+      case 'contestado': return ['conversa_ct', 'calar', 'desculpas', 'responder'];
+      default: return ['comemorar', 'escudo', 'organizada', 'autografos', 'responder'];
+    }
+  }
+  if (f === 'contestado') return ['calar', 'desculpas', 'responder'];
+  if (f === 'idolo') return ['projeto', 'comemorar', 'autografos'];
+  return ['comemorar', 'autografos', 'responder'];
 }
 
 export function fazerTorcida42(v: Vida, x: Esp42, acao: AcaoTorcida42): string {
@@ -172,6 +215,23 @@ export function fazerTorcida42(v: Vida, x: Esp42, acao: AcaoTorcida42): string {
     case 'organizada': x.torcida = mudar(x.torcida, r.int(4, 8)); somarAoNome(v, 'esporte', 0.5); texto = 'Você passou na sede da organizada: foto com a bateria, camisa autografada na parede. Parte da imprensa criticou.'; break;
     case 'desculpas': { const antes = x.torcida; x.torcida = mudar(x.torcida, antes < 45 ? r.int(6, 11) : r.int(1, 3)); texto = antes < 45 ? 'O pedido de desculpas baixou a temperatura. Vão esperar para ver.' : 'Um pedido de desculpas sem crise para resolver soou estranho — mas não fez mal.'; break; }
     case 'autografos': x.torcida = mudar(x.torcida, r.int(2, 5)); v.mente.estresse = clamp(v.mente.estresse - 1); texto = 'Uma hora de fotos e autógrafos. Um menino chorou de emoção; o vídeo rodou.'; break;
+    case 'apresentacao': x.torcida = mudar(x.torcida, r.int(5, 9)); texto = 'Você subiu a arquibancada com a camisa nova. A bateria tocou o hino, e um senhor te deu um tapinha: "agora é com você".'; break;
+    case 'historia': x.torcida = mudar(x.torcida, r.int(3, 6)); texto = 'Na entrevista, você falou do ídolo dos anos de ouro e do título que a torcida ainda canta. O vídeo rodou nos grupos.'; break;
+    case 'renovacao': {
+      x.torcida = mudar(x.torcida, r.int(3, 6));
+      v.fatos['torcida42_pediu_renovar'] = v.t;
+      texto = '"Quero ficar." A frase virou faixa no jogo seguinte: "Renova já". A diretoria ligou para o seu empresário na segunda.';
+      break;
+    }
+    case 'projeto': x.torcida = mudar(x.torcida, r.int(2, 4)); somarAoNome(v, 'esporte', 0.5); v.mente.felicidade = clamp(v.mente.felicidade + 2); texto = 'Uma tarde numa escolinha do bairro do clube. As crianças não acreditaram. A mãe de uma delas chorou.'; break;
+    case 'conversa_ct': {
+      const ok = r.chance(0.55);
+      x.torcida = mudar(x.torcida, ok ? 8 : -4);
+      texto = ok ? 'Você encarou a organizada no CT e falou olhando no olho. Saíram com um "vamos ver" — e, no jogo seguinte, cantaram o seu nome uma vez.' : 'A conversa no CT foi dura: ouviu o que não queria. Saiu de cabeça baixa, e a foto vazou.';
+      break;
+    }
+    case 'calar': x.torcida = mudar(x.torcida, r.int(1, 4)); v.mente.estresse = clamp(v.mente.estresse - 3); texto = 'Você saiu das redes e cortou as entrevistas. O barulho baixou — agora falta o jogo.'; break;
+    case 'reencontro': x.torcida = mudar(x.torcida, r.int(5, 9)); texto = 'Na primeira entrada em campo, você foi até a arquibancada e bateu no peito. A torcida respondeu com a sua música antiga.'; break;
   }
   sincronizar42(x);
   return texto;
