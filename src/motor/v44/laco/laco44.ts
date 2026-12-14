@@ -110,7 +110,7 @@ export interface Resposta44 {
   ferida?: boolean;
 }
 
-interface ModeloVontade44 {
+export interface ModeloVontade44 {
   tipo: string;
   para: TipoLaco44[];
   quando?: (v: Vida, p: Pessoa, vin: Vinculo) => boolean;
@@ -295,13 +295,43 @@ export function gestosDaData44(v: Vida, p: Pessoa, d: Data44): Gesto44[] {
   const perto = junto || !longe(v, p);
   const k = d.grande ? 2 : 1;
   const doPar = d.tipo === 'bodas' || d.tipo === 'namoro' || parceiro(v)?.p.id === p.id;
-  return [
+  const out: Gesto44[] = [
     { id: 'presente', rotulo: doPar ? 'Um presente pensado' : 'Um presente', sobre: 'Algo que mostra que você presta atenção.', custo: sm44(v, 0.4 * k), peso: 3 },
     perto
       ? { id: 'programa', rotulo: doPar ? 'Um jantar a dois' : junto ? 'Um almoço em casa, com bolo' : 'Ir até lá, almoçar junto', sobre: 'Presença vale mais que coisa.', custo: sm44(v, 0.15 * k), peso: 3 }
       : { id: 'viajar', rotulo: 'Viajar para estar junto', sobre: 'Outra cidade, mas você vai.', custo: sm44(v, 0.6 * k), peso: 4 },
     { id: 'ligar', rotulo: 'Ligar', sobre: 'Simples. Lembrar já conta.', peso: 1 }
   ];
+  // VIDA 53 · 5.1: o gesto que é DESSA pessoa (o que ela gosta) e o que a fase pede; com folga no bolso, o gesto grande.
+  if (vin) {
+    const g = gostoDe53(v, p);
+    out.splice(1, 0, { id: 'gosto', rotulo: g.rotulo, sobre: g.sobre, custo: sm44(v, g.custo * k), peso: 4 });
+    const tipo = tipoDoLaco44(v, p);
+    const f = tipo ? faseDoLaco44(v, p, vin, tipo).id : '';
+    if (f === 'crise' || f === 'brigados') out.push({ id: 'bilhete', rotulo: 'Um bilhete escrito à mão, pedindo desculpas', sobre: 'Na data, a briga pesa. Reconhecer ajuda mais que presente.', peso: 4 });
+    else if (f === 'rotina' || f === 'anos') out.push({ id: 'lembranca', rotulo: doPar ? 'Refazer o primeiro encontro' : 'Um álbum com as fotos de vocês', sobre: 'Lembrar de onde vieram.', custo: sm44(v, 0.2 * k), peso: 4 });
+    else if (f === 'cuidado') out.push({ id: 'dia_inteiro', rotulo: 'Passar o dia inteiro junto, sem pressa', sobre: 'O presente agora é tempo.', peso: 4 });
+    if (d.grande && v.financas.conta >= sm44(v, 30)) out.push({ id: 'grande', rotulo: doPar ? 'Uma viagem surpresa' : 'Uma festa com a família toda', sobre: 'Uma data redonda pede um gesto do tamanho dela.', custo: sm44(v, 3), peso: 6 });
+  }
+  return out;
+}
+
+/** O que essa pessoa gosta (fixo por pessoa; a época decide o que existe). */
+function gostoDe53(v: Vida, p: Pessoa): { rotulo: string; sobre: string; custo: number } {
+  let h = 0;
+  for (const ch of p.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const ano = Math.floor(v.t / 12);
+  const ip = idadePessoa(v, p);
+  const xs = [
+    { rotulo: `Ingressos para o show de que ${p.nome} gosta`, sobre: 'Você lembrou da banda. Isso conta mais que o show.', custo: 0.5 },
+    { rotulo: 'Um livro com dedicatória', sobre: 'Escolhido a dedo, com uma frase na primeira página.', custo: 0.15 },
+    { rotulo: 'Cozinhar o prato preferido', sobre: 'A receita que dá trabalho — e por isso vale.', custo: 0.1 },
+    { rotulo: 'Uma planta para a varanda', sobre: `${p.nome} cuida de plantas como de gente.`, custo: 0.1 },
+    { rotulo: 'Uma camisa do time', sobre: 'Com o nome nas costas.', custo: 0.3 },
+    ip >= 60 ? { rotulo: 'Fotos antigas restauradas e emolduradas', sobre: 'Os rostos de quem já se foi, de volta na parede.', custo: 0.3 } : { rotulo: 'Um dia num lugar que ' + flex(p.genero, 'ele', 'ela', 'ele') + ' quer conhecer', sobre: 'Sai do roteiro de sempre.', custo: 0.4 },
+    ano >= 2000 ? { rotulo: 'Um vídeo com recados dos amigos', sobre: 'Gente de longe dizendo o que ninguém diz em voz alta.', custo: 0 } : { rotulo: 'Uma carta longa, escrita à mão', sobre: 'Três páginas que vão ficar guardadas numa gaveta.', custo: 0 }
+  ];
+  return xs[h % xs.length];
 }
 
 /* ------------------------------------------------------------------ o laço de cada pessoa, no ano */

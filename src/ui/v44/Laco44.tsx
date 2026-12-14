@@ -9,6 +9,7 @@ import { MES42 } from '../../motor/v42/comum42';
 import { album44, comoEstamos44, faseDoLaco44, gestosDaData44, introDaVontade44, laco44De, NOME_FASE_LACO44, respostasDaVontade44, tipoDoLaco44 } from '../../motor/v44/laco/laco44';
 import { P42, type Agir } from '../v42/Comum42';
 import { dinheiro as fmt } from '../../motor/texto';
+import { acoesDoLaco53, assuntoPorId53, chanceDaAcaoLaco53, efeitoDaAcaoLaco53, efeitoDaSaida53, saidasDoAssunto53, textoDoAssunto53 } from '../../motor/v53/laco/laco53';
 
 /** O preço não quebra entre o símbolo e o número. */
 const dinheiro = (x: number) => fmt(x).replace(/ /g, '\u00a0');
@@ -40,6 +41,48 @@ export function Laco44({ vida, agir, pessoa }: { vida: Vida; agir: Agir; pessoa:
       )}
       <h4 className="cria44__sub">Como vocês estão</h4>
       <ul className="laco44__como">{comoEstamos44(vida, p, vin, l).map((t, k) => <li key={k}>{t}</li>)}</ul>
+
+      {l.assunto53 && (() => {
+        const as = assuntoPorId53(l.assunto53.id);
+        return as ? (
+          <>
+            <h4 className="cria44__sub">O assunto entre vocês</h4>
+            <div className="jogos42__jogo jogos42__jogo--proximo laco44__vontade">
+              <header><b>{as.titulo}</b>{l.assunto53.voltou ? <span className="jogos42__tags"><em>voltou</em></span> : null}</header>
+              <p className="jogos42__contra">{textoDoAssunto53(vida, p, l)}</p>
+              <div className="jogos42__escolhas">
+                {saidasDoAssunto53(vida, p, l).map(s => (
+                  <BotaoAcao key={s.id} vida={vida} agir={agir} acao={P42({ o: 'laco53', acao: 'assunto', pessoa: p.id, saida: s.id })}>
+                    {s.rotulo}<small className="mesa42__efeito">{s.sobre}{s.custo ? ` · ${dinheiro(s.custo(vida))}` : ''}{efeitoDaSaida53(s) ? ` (${efeitoDaSaida53(s)}${l.assunto53!.voltou ? ', mais forte porque voltou' : ''})` : ''}</small>
+                  </BotaoAcao>
+                ))}
+              </div>
+              <p className="nota44">Sem resposta até o fim do ano, o assunto fica para depois — e volta.</p>
+            </div>
+          </>
+        ) : null;
+      })()}
+
+      {(() => {
+        const acoes = acoesDoLaco53(vida, p);
+        return acoes.length ? (
+          <>
+            <h4 className="cria44__sub">O que fazer nesta fase</h4>
+            <div className="jogos42__escolhas">
+              {acoes.map(a => {
+                const ch = chanceDaAcaoLaco53(vin, a);
+                const c = a.custo?.(vida) ?? 0;
+                return (
+                  <BotaoAcao key={a.id} vida={vida} agir={agir} acao={P42({ o: 'laco53', acao: 'iniciar', pessoa: p.id, id: a.id })}>
+                    {a.rotulo(p, vida, tipo!)}<small className="mesa42__efeito">{a.sobre}{c ? ` · ${dinheiro(c)}` : ''} ({efeitoDaAcaoLaco53(a)}{a.chance !== undefined ? ` · chance ${Math.round(ch * 100)}%` : ''})</small>
+                  </BotaoAcao>
+                );
+              })}
+            </div>
+            <p className="nota44">Duas coisas por ano com cada pessoa.</p>
+          </>
+        ) : null;
+      })()}
 
       <h4 className="cria44__sub">O que {p.nome} quer</h4>
       {w ? (

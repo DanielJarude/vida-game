@@ -97,6 +97,11 @@ export interface Laco44 {
   /** O que entrou no álbum por aqui (a data lembrada, a vontade atendida, a recusada que ficou). */
   album: { ano: number; texto: string; ferida?: boolean }[];
   vistos: Record<string, number>;
+  /** VIDA 53: o que você começou com essa pessoa (a ação → o último ano). */
+  acoes53?: Record<string, number>;
+  /** VIDA 53: o assunto do ano (o ciúme, a dívida, a sogra) e os que ficaram para depois (voltam). */
+  assunto53?: { id: string; ano: number; voltou?: boolean };
+  abertos53?: { id: string; ano: number }[];
 }
 
 /* ------------------------------------------------------------------ a travessia (modelo 9) */

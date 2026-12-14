@@ -1700,6 +1700,8 @@ export const rotuloInteracao = (v: Vida, id: string, interacao: string) => {
  * pede brincadeira; quem mora longe, a ligação; o amigo, um programa. É a mesma lista (`interacoesPara`), lida pelo
  * contexto — não um segundo catálogo.
  */
+/** VIDA 53 · 5.1: a fase do laço (registrada por `v53/laco/laco53`) decide a lista do par e do cuidado com os pais. */
+export const GANCHO_FASE53: { prioridades?: (v: Vida, id: string) => { ids: string[]; porque?: string } | undefined } = {};
 export function prioridadesDaFicha(v: Vida, id: string): { ids: string[]; porque?: string } {
   const c = ctxPessoa(v, id);
   if (!c || !c.p.vivo) return { ids: [] };
@@ -1722,10 +1724,10 @@ export function prioridadesDaFicha(v: Vida, id: string): { ids: string[]; porque
   else if (rom?.estagio === 'interesse' && rom.pediuTempo === undefined) { porque = 'Tem alguma coisa entre vocês.'; ids = escolher(['convidar', 'app_encontro', 'cinema', 'caminhar_junto']); }
   else if (faiscaRecente(v, id) && tem.has('demonstrar_interesse')) { porque = 'Aquele abraço ainda está na sua cabeça.'; ids = escolher(['demonstrar_interesse', 'cinema', 'show', 'conversar']); }
   else if (c.papel === 'saindo') { porque = 'Vocês estão se conhecendo.'; ids = escolher(['pedir_namoro', 'jantar_romantico', 'conhecer', 'sair_juntos', 'show']); }
-  else if (c.papel === 'parceiro') { ids = escolher(['jantar_romantico', 'fim_de_semana', 'carinho', 'cozinhar_junto', 'comemorar', 'conversar']); }
+  else if (c.papel === 'parceiro') { const f = GANCHO_FASE53.prioridades?.(v, id); ids = escolher(f?.ids ?? ['jantar_romantico', 'fim_de_semana', 'carinho', 'cozinhar_junto', 'comemorar', 'conversar']); porque = f?.porque; }
   else if (ehDescendenteOuCrianca(c) && c.ip <= 11) { porque = c.ip <= 3 ? undefined : 'Criança quer tempo junto, não conversa.'; ids = escolher(['brincar', 'parque', 'ensinar', 'ler', 'cozinhar_junto', 'cinema', 'cuidar']); }
   else if (c.longe) { porque = `${nome} mora longe.`; ids = escolher(['ligar', 'visitar', 'ligar_par', 'visitar_par', 'fim_de_semana', 'conversar']); }
-  else if ((c.papel === 'genitor' || c.papel === 'avo') && c.ip >= 65) { ids = escolher(['visitar', 'jantar_fora', 'aniversario', 'caminhar_junto', 'ligar', 'medico']); }
+  else if ((c.papel === 'genitor' || c.papel === 'avo') && c.ip >= 65) { const f = c.papel === 'genitor' ? GANCHO_FASE53.prioridades?.(v, id) : undefined; ids = escolher([...(f?.ids ?? []), 'visitar', 'jantar_fora', 'aniversario', 'caminhar_junto', 'ligar', 'medico']); porque = f?.porque; }
   else if (['amigo', 'amigo_proximo', 'colega', 'conhecido'].includes(c.papel)) {
     const programas = escolher(['cinema', 'show', 'jantar_fora', 'caminhar_junto', 'estadio', 'sair_juntos', 'treinar_junto'], 2);
     ids = [...programas, ...escolher(['conversar', 'perguntar_vida', 'desabafar', 'tempo'], 1)];
