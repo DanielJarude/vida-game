@@ -292,6 +292,8 @@ export function escolherAssunto53(v: Vida, p: Pessoa, l: Laco44, ano: number) {
   if (!vin || l.assunto53) return;
   const volta = (l.abertos53 ?? []).find(x => ano - x.ano >= 1);
   if (volta) { l.assunto53 = { id: volta.id, ano, voltou: true }; l.abertos53 = (l.abertos53 ?? []).filter(x => x !== volta); return; }
+  // Um assunto por ano com cada pessoa: o que já foi respondido (ou adiado) neste ano não abre a porta para outro.
+  if (Object.values(v.vistos53?.[`laco53_${p.id}`] ?? {}).some(x => x[0] === ano)) return;
   const r = rngDe(v.id, 'laco53_assunto', p.id, ano);
   if (!r.chance(l.tipo === 'par' ? 0.35 : 0.2)) return;
   const cands = ASSUNTOS53.filter(a => a.para.includes(l.tipo) && (!a.quando || a.quando(v, p, vin)));

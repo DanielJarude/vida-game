@@ -99,6 +99,9 @@ Um agente só fez o trabalho, sem subagentes, como manda o §4 do Manual Mestre.
 - **Novos:** `vida53_pools` (5), `vida53_obra` (6), `vida53_fase7` (7) e `vida53_fase8` (3). Todos passam.
 - **Regressão das áreas tocadas:** fama, vida30, vida42, vida43, vida45 laço, vida47, vida48 ofício, presidência, 12.9 e rework11 artes. Todos passam.
 - **Teste corrigido:** em `vida30Vida`, a vida reserva era refeita sempre com a mesma semente. Quando ela também morria antes da idade pedida, o teste entrava em laço sem fim. Foi isso que travou a primeira bateria por mais de uma hora. Agora a semente muda a cada tentativa.
+- **Sorteio comum:** a primeira bateria completa mostrou 27 falhas. A maior parte vinha de uma vida de teste de tela (semente 7, Recife) que passou a morrer aos 20 anos num acidente de trânsito. A causa: os ganchos anuais do bicho e do astronauta gastavam um número do sorteio comum de todas as vidas, mesmo de quem não era bicheiro nem astronauta. Agora só rodam para quem está nessas carreiras, com sorteio próprio (`22de4e79`).
+- **Boatos (defeito antigo, da VIDA 29):** a frase sobre a família saía como "A notícia de que você sua avó morreu…". Agora sai "que sua avó morreu", no texto do ano e na ficha da pessoa. Tentei também impedir que a frase sobre outra pessoa ("Sua mãe perdeu o emprego") virasse notícia sua. Isso mexia nas relações de todas as vidas e quebrava as vidas fixas de testes antigos, então foi desfeito (`9658e065`) e fica para uma versão própria.
+- **Ajustes de teste:** a vida de `vida13Tatuagens` não depende mais da saúde sorteada (o teste é de tatuagem). O espalhar dos boatos é conferido em três vidas, porque espalhar é sorteio.
 - **Bateria completa:** ver a seção 5.
 
 ## 4. Pendências conhecidas (não bloqueiam a publicação)
