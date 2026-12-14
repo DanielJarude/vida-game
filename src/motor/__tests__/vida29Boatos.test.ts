@@ -5,8 +5,8 @@ import { escrever } from '../nucleo';
 import { oQueSabeDeVoce29, processarBoatos29, tipoDaNoticia29, velocidadeDaEpoca29, esclarecer29 } from '../sistemas/boatos29';
 import type { Vida } from '../tipos';
 
-function base(): { v: Vida; mae: string; tia: string; par: string } {
-  const v = structuredClone(adulto(35, { semente: 29 }));
+function base(semente = 29): { v: Vida; mae: string; tia: string; par: string } {
+  const v = structuredClone(adulto(35, { semente }));
   for (const id of Object.keys(v.vinculos)) delete v.vinculos[id];
   const par = comParceiro(v, { estagio: 'casamento', anos: 5 }).p.id;
   const mae = comParente(v, 'mae', 62, 'feminino', 80).p.id;
@@ -23,15 +23,23 @@ describe('VIDA 29 · boatos', () => {
   });
 
   it('a notícia grande anda da parceria para a família; cada um sabe por quem soube', () => {
-    const { v, mae, tia, par } = base();
-    v.fatos['boatos29_lido'] = v.t - 1;
-    escrever(v, { texto: 'Foi demitido da empresa depois de oito anos.', relevancia: 'biografia', tema: 'trabalho', pessoas: [par] });
-    for (let k = 0; k < 4; k++) { processarBoatos29(v); v.t += 12; }
-    expect(oQueSabeDeVoce29(v, par)[0].via).toBe('por você');
-    const daMae = oQueSabeDeVoce29(v, mae);
-    const daTia = oQueSabeDeVoce29(v, tia);
-    expect(daMae.length + daTia.length).toBeGreaterThan(0);
-    for (const x of [...daMae, ...daTia]) expect(x.texto).toMatch(/demitido/);
+    // VIDA 53: espalhar é sorteio (a notícia anda três anos e para); a regra vale numa das três vidas.
+    let chegou = 0;
+    for (const semente of [29, 30, 31]) {
+      const { v, mae, tia, par } = base(semente);
+      v.fatos['boatos29_lido'] = v.t - 1;
+      escrever(v, { texto: 'Foi demitido da empresa depois de oito anos.', relevancia: 'biografia', tema: 'trabalho', pessoas: [par] });
+      for (let k = 0; k < 4; k++) { processarBoatos29(v); v.t += 12; }
+      expect(oQueSabeDeVoce29(v, par)[0].via).toBe('por você');
+      const daMae = oQueSabeDeVoce29(v, mae);
+      const daTia = oQueSabeDeVoce29(v, tia);
+      chegou += daMae.length + daTia.length;
+      for (const x of [...daMae, ...daTia]) expect(x.texto).toMatch(/demitido/);
+    }
+    expect(chegou).toBeGreaterThan(0);
+    // E a notícia da família não ganha um "você" a mais.
+    expect(tipoDaNoticia29({ texto: 'Sua mãe perdeu o emprego de ajudante de obras.', tema: 'familia', relevancia: 'biografia' })).toBeUndefined();
+    expect(tipoDaNoticia29({ texto: 'Você foi demitido da loja.', tema: 'trabalho', relevancia: 'biografia' })).toBe('demissao');
   });
 
   it('quem não devia saber (a traição, para a parceria) e soube por outros reage como enganado', () => {

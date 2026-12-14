@@ -26,7 +26,7 @@ import type { Acao } from '../acoes';
 import type { Vida } from '../tipos';
 import { DESENHOS_17 } from '../dados17/tatuagens/tatuagens17';
 
-const rica = (i = 30): Vida => transacao(adulto(i, { semente: 1300, municipioId: 'sao-paulo-sp' }), x => { x.financas.conta = 5_000_000; x.momento = null; }).vida;
+const rica = (i = 30): Vida => transacao(adulto(i, { semente: 1300, municipioId: 'sao-paulo-sp' }), x => { x.financas.conta = 5_000_000; x.momento = null; x.corpo.saude = Math.max(x.corpo.saude, 80); /* VIDA 53: o teste é de tatuagem, não de saúde (a vida de teste mudou com o sorteio) */ }).vida;
 const fazer = (v: Vida, a: Acao) => { const d = disponibilidade(v, a); expect(podeTentar(d), d.motivo).toBe(true); return executar(v, a).vida; };
 /** O catálogo da 12.9.1 (publicada): 251 desenhos soltos e 5 peças inteiras. */
 const CATALOGO_ANTES = 256;

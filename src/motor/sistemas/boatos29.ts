@@ -56,6 +56,9 @@ export function tipoDaNoticia29(e: Pick<Entrada, 'texto' | 'tema' | 'evento' | '
   if (ev === 'traicao_descoberta') return 'traicao';
   if (ev === 'morte' || ev === 'viuvez') return 'morte_na_familia';
   const x = e.texto;
+  // VIDA 53: a frase cujo sujeito é outra pessoa ("Sua mãe perdeu o emprego", "Roberta foi presa") não é notícia SUA
+  // (antes, virava "A notícia de que você sua mãe perdeu o emprego chegou a…", repetida para cada parente).
+  if (/^(Sua|Seu|Suas|Seus)\s/.test(x) || /^(?!Você\s)[A-ZÀ-Ú][a-zà-ú]+(\s[A-ZÀ-Ú][a-zà-ú]+)?\s(perdeu|foi|ganhou|formou-se|colou|recebeu|descobriu|teve|faliu|pediu|acertou|está|ficou)\b/.test(x)) return undefined;
   if (/\b(foi preso|foi presa|condenad[oa]|prisão preventiva|algemad)/i.test(x)) return 'prisao';
   if (/\b(demitid[oa]|mandad[oa] embora|perdeu o emprego|dispensad[oa] d[oa] empresa)/i.test(x)) return 'demissao';
   if (/\b(promovid[oa]|a promoção)/i.test(x)) return 'promocao';
@@ -67,6 +70,9 @@ export function tipoDaNoticia29(e: Pick<Entrada, 'texto' | 'tema' | 'evento' | '
   if (/^(Contratad[oa]|Começou a trabalhar|Assinou (o primeiro )?contrato)/.test(x)) return 'emprego';
   return undefined;
 }
+
+/** VIDA 53: "que você foi demitido", mas "que sua avó morreu" (a notícia da família não ganha um "você" a mais). */
+export const oQue = (n: Pick<Noticia29, 'texto'>) => (/^(sua|seu|suas|seus)\s/i.test(n.texto) ? n.texto : `você ${n.texto}`);
 
 /** Uma frase curta, na terceira pessoa, a partir da entrada (a primeira oração, sem o ponto). */
 function frase(e: Entrada): string {
@@ -202,28 +208,28 @@ function saber(v: Vida, n: Noticia29, id: string, via: string, torto: boolean): 
   if (n.segredoDe?.includes(id)) {
     vin.tensao = clamp(vin.tensao + (n.tipo === 'traicao' ? 25 : 12));
     vin.confianca = clamp(vin.confianca - (n.tipo === 'traicao' ? 20 : 10));
-    marco(`Soube ${de} — e não por você — que você ${n.texto}.`, n.tipo === 'traicao' ? 'traicao' : 'conflito');
-    escrever(v, { texto: `${p.nome} soube ${de} que você ${n.texto}${torto ? ', numa versão ainda pior do que a verdade' : ''}. Não foi você quem contou.`, relevancia: 'biografia', tema: n.tipo === 'traicao' ? 'amor' : 'familia', tom: 'ruim', pessoas: [id] });
+    marco(`Soube ${de} — e não por você — que ${oQue(n)}.`, n.tipo === 'traicao' ? 'traicao' : 'conflito');
+    escrever(v, { texto: `${p.nome} soube ${de} que ${oQue(n)}${torto ? ', numa versão ainda pior do que a verdade' : ''}. Não foi você quem contou.`, relevancia: 'biografia', tema: n.tipo === 'traicao' ? 'amor' : 'familia', tom: 'ruim', pessoas: [id] });
     return;
   }
   const perto = vin.proximidade >= 55 && vin.tensao < 40;
   const atrito = vin.tensao >= 45 || vin.estagio === 'rival' || vin.estagio === 'ex_amigo' || tem(p, 'rancoroso');
   if (BOAS.has(n.tipo)) {
-    if (perto) { vin.proximidade = clamp(vin.proximidade + 2); marco(`Ficou sabendo ${de} que você ${n.texto}, e ficou feliz por você.`, 'amizade'); }
-    else if (atrito) { vin.tensao = clamp(vin.tensao + 3); marco(`Soube ${de} que você ${n.texto}. Não comentou.`, undefined); }
+    if (perto) { vin.proximidade = clamp(vin.proximidade + 2); marco(`Ficou sabendo ${de} que ${oQue(n)}, e ficou feliz por você.`, 'amizade'); }
+    else if (atrito) { vin.tensao = clamp(vin.tensao + 3); marco(`Soube ${de} que ${oQue(n)}. Não comentou.`, undefined); }
   } else {
     if (perto || tem(p, 'generoso') || tem(p, 'carinhoso')) {
       vin.proximidade = clamp(vin.proximidade + 2);
-      marco(`Soube ${de} que você ${n.texto}${torto ? ' (contaram aumentado)' : ''}, e procurou saber como você estava.`, 'apoio');
+      marco(`Soube ${de} que ${oQue(n)}${torto ? ' (contaram aumentado)' : ''}, e procurou saber como você estava.`, 'apoio');
     } else {
       if (n.tipo === 'prisao' || n.tipo === 'divida' || n.tipo === 'traicao') vin.confianca = clamp(vin.confianca - (torto ? 6 : 3));
       if (atrito) vin.tensao = clamp(vin.tensao + 2);
-      marco(`Ouviu ${de} que você ${n.texto}${torto ? ' — numa versão aumentada' : ''}.`, undefined);
+      marco(`Ouviu ${de} que ${oQue(n)}${torto ? ' — numa versão aumentada' : ''}.`, undefined);
     }
   }
   // Quem importa e ficou sabendo por outros: você fica sabendo que ele sabe.
   if ((vin.proximidade >= 60 || vin.parentesco) && via !== 'voce' && n.peso >= 2) {
-    escrever(v, { texto: `A notícia de que você ${n.texto} chegou a ${p.nome} ${de}${torto ? ' — aumentada no caminho' : ''}.`, relevancia: 'cotidiano', tema: vin.parentesco ? 'familia' : 'amizade', tom: BOAS.has(n.tipo) ? 'neutro' : 'ruim', pessoas: [id] });
+    escrever(v, { texto: `A notícia de que ${oQue(n)} chegou a ${p.nome} ${de}${torto ? ' — aumentada no caminho' : ''}.`, relevancia: 'cotidiano', tema: vin.parentesco ? 'familia' : 'amizade', tom: BOAS.has(n.tipo) ? 'neutro' : 'ruim', pessoas: [id] });
   }
 }
 

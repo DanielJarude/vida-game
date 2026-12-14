@@ -246,4 +246,4 @@ export function anoDoBicho53(v: Vida, r: Rng): void {
   anotar(b, a, texto);
 }
 
-registrarGanchoDoAno39((v, r) => anoDoBicho53(v, rngDe(v.id, 'bicho53_ano', v.t, r.int(0, 9))));
+registrarGanchoDoAno39(v => { if (bicho53De(v)) anoDoBicho53(v, rngDe(v.id, 'bicho53_ano', v.t)); });

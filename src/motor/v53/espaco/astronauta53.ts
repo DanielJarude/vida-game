@@ -166,4 +166,4 @@ export function anoDoAstro53(v: Vida, r: Rng): void {
   }
 }
 
-registrarGanchoDoAno39((v, r) => anoDoAstro53(v, rngDe(v.id, 'astro53_ano', v.t, r.int(0, 9))));
+registrarGanchoDoAno39(v => { if (astro53De(v)) anoDoAstro53(v, rngDe(v.id, 'astro53_ano', v.t)); });
