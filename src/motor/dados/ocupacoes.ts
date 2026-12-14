@@ -391,6 +391,10 @@ export const OCUPACOES: readonly Ocupacao[] = [
   o({ id: 'fotografo', nome: ['fotógrafo', 'fotógrafa'], trilha: 'imagem', setor: 'criativo', nivel: 3, salario: 3600, contrato: 'autonomo', carga: 'integral', idadeMin: 18, habilidade: { dominio: 'fotografia', minimo: 55 }, oferta: 0, estresse: 3, promocao: 'clientela' }),
   o({ id: 'fotografo_estudio', nome: ['fotógrafo de estúdio', 'fotógrafa de estúdio'], trilha: 'imagem', setor: 'criativo', nivel: 2, salario: 2500, contrato: 'clt', carga: 'integral', idadeMin: 18, habilidade: { dominio: 'fotografia', minimo: 48 }, oferta: 1, estresse: 2 }),
   o({ id: 'produtor_audiovisual', nome: ['produtor audiovisual', 'produtora audiovisual'], trilha: 'imagem', setor: 'criativo', nivel: 4, salario: 6500, contrato: 'autonomo', carga: 'integral', idadeMin: 23, habilidade: { dominio: 'fotografia', minimo: 62 }, experiencia: 36, oferta: 2, estresse: 4, promocao: 'clientela' }),
+  // VIDA 53 · Fase 6: a carreira de diretor de cinema (o ciclo do filme e a escada do curta ao autor mora em `v53/arte/obra53`).
+  o({ id: 'diretor_cinema', nome: ['diretor de cinema', 'diretora de cinema'], trilha: 'imagem', setor: 'criativo', nivel: 4, salario: 3000, contrato: 'autonomo', carga: 'integral', idadeMin: 20, habilidade: { dominio: 'teatro', minimo: 55 }, entrada: 'oportunidade', oferta: 0, estresse: 4 }),
+  // VIDA 53 · Fase 7.1: o astronauta (a seleção, o treino, as missões e a escada moram em `v53/espaco/astronauta53`; fontes em docs/VIDA53-FONTES.md).
+  o({ id: 'astronauta', nome: ['astronauta', 'astronauta'], trilha: 'espaco', setor: 'publico', nivel: 5, salario: 14000, contrato: 'servidor', carga: 'integral', idadeMin: 26, habilidade: { dominio: 'exatas', minimo: 60 }, entrada: 'oportunidade', oferta: 0, estresse: 5 }),
   o({ id: 'jornalista', nome: ['jornalista', 'jornalista'], trilha: 'comunicacao', setor: 'comunicacao', nivel: 3, salario: 4100, contrato: 'clt', carga: 'integral', idadeMin: 21, area: ['comunicacao', 'letras'], nivelCurso: 'superior', habilidade: { dominio: 'escrita', minimo: 70, ouFormacao: true }, oferta: 1, estresse: 4, jornada: 'longa', fundamento: 'Desde 2009 (STF) o diploma de Jornalismo não é obrigatório; o mercado ainda o prefere.' }),
   o({ id: 'redator', nome: ['redator', 'redatora'], trilha: 'comunicacao', setor: 'comunicacao', nivel: 3, salario: 3900, contrato: 'clt', carga: 'integral', idadeMin: 20, area: ['comunicacao', 'letras'], nivelCurso: 'superior', habilidade: { dominio: 'escrita', minimo: 62, ouFormacao: true }, oferta: 2, estresse: 3 }),
   o({ id: 'editor', nome: ['editor', 'editora'], trilha: 'comunicacao', setor: 'comunicacao', nivel: 4, salario: 7000, contrato: 'clt', carga: 'integral', idadeMin: 26, area: ['comunicacao', 'letras'], nivelCurso: 'superior', habilidade: { dominio: 'escrita', minimo: 62, ouFormacao: true }, experiencia: 60, oferta: 2, estresse: 4, anosNoPosto: 3 }),
@@ -540,7 +544,7 @@ export const AFINS: Record<string, string[]> = {
 };
 
 export const ROTULO_TRILHA: Record<string, string> = {
-  politica: 'vida política',
+  politica: 'vida política', espaco: 'o espaço',
   informal: 'trabalho de rua', cuidado: 'cuidado de pessoas', transporte: 'aplicativos', estrada: 'direção profissional', beleza: 'beleza',
   comercio: 'comércio', vendas: 'vendas', alimentacao: 'cozinha', confeitaria: 'confeitaria', administrativo: 'escritório',
   contabil: 'contabilidade', logistica: 'logística', ti: 'tecnologia', dados: 'dados', enfermagem: 'enfermagem', radiologia: 'radiologia',

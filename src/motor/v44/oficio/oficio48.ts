@@ -28,7 +28,7 @@ import { ESPERA_MIN53, marcarVisto53, pesoDaNovidade53, podeVoltar53 } from '../
 
 /* ------------------------------------------------------------------ as famílias */
 
-const FAMILIA_DA_TRILHA: Record<string, string> = {
+export const FAMILIA_DA_TRILHA: Record<string, string> = {
   comercio: 'balcao', vendas: 'balcao', atendimento: 'balcao', posto: 'balcao',
   alimentacao: 'cozinha', confeitaria: 'cozinha',
   transporte: 'estrada', logistica: 'estrada', estrada: 'estrada',
@@ -38,6 +38,8 @@ const FAMILIA_DA_TRILHA: Record<string, string> = {
   administrativo: 'escritorio', financas: 'escritorio',
   beleza: 'salao', vigilancia: 'portaria', agro: 'campo', campo: 'campo', pesca: 'campo', informal: 'rua', reciclagem: 'rua'
 };
+/** VIDA 53 · Fase 8: a família por ocupação (vence a da trilha): o técnico principal dos outros esportes. */
+export const FAMILIA_DA_OCUPACAO48: Record<string, string> = {};
 export const NOME_FAMILIA48: Record<string, string> = {
   balcao: 'O balcão', cozinha: 'A cozinha', estrada: 'A estrada', obra: 'A obra', casa: 'A casa dos outros', fabrica: 'A fábrica',
   escritorio: 'O escritório', salao: 'O salão', portaria: 'A portaria', campo: 'O campo', rua: 'A rua'
@@ -50,12 +52,12 @@ export function familia48(v: Vida): string | undefined {
   const e = v.trabalho.atual;
   if (!e || e.formacaoAte || e.posAposentadoria || e.contrato === 'estagio' || e.contrato === 'aprendiz' || idade(v) < 16 || v.justica?.prisao) return undefined;
   const o = ocupacaoOuNula(e.ocupacaoId);
-  return o ? FAMILIA_DA_TRILHA[o.trilha] : undefined;
+  return o ? FAMILIA_DA_OCUPACAO48[o.id] ?? FAMILIA_DA_TRILHA[o.trilha] : undefined;
 }
 
 /* ------------------------------------------------------------------ os casos */
 
-interface Risco48 { chance: number; texto: string; desemp?: number; clima?: number; saude?: number; din?: number; estresse?: number }
+export interface Risco48 { chance: number; texto: string; desemp?: number; clima?: number; saude?: number; din?: number; estresse?: number }
 export interface Resposta48 {
   id: string;
   rotulo: string;
@@ -73,7 +75,7 @@ export interface Resposta48 {
   risco?: Risco48;
   padrao?: boolean;
 }
-interface ModeloCaso48 {
+export interface ModeloCaso48 {
   tipo: string;
   /** As famílias em que cabe (ausente: qualquer uma). */
   fam?: string[];
@@ -400,3 +402,6 @@ export function escada48(v: Vida): { degraus: Degrau48[]; falta: string[] } {
 export const palavraDoClima48 = (c: number) => (c >= 70 ? 'a chefia aposta em você' : c >= 55 ? 'boa relação com a chefia' : c >= 40 ? 'relação morna com a chefia' : 'a chefia anda de olho torto');
 export const conta48 = (v: Vida) => { const e = v.trabalho.atual; return !!e && porConta(e); };
 export const generoEu48 = (v: Vida) => flex(v.eu.genero, 'o', 'a', 'e');
+
+/** VIDA 53 · 5.3: os auxiliares dos casos, para quem acrescenta casos (`v53/oficio/oficio53`). */
+export const VERBOS_OFICIO48 = { ano, nomeCol, ele, proximo48 };

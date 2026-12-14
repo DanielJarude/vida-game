@@ -26,13 +26,41 @@ const feliz = (c: Ctx, x: number) => { c.v.mente.felicidade = clamp(Math.round(c
 const priv = (c: Ctx, x: number) => { const m = c.v.fama30; if (m) m.privacidade = clamp(Math.round(m.privacidade + x), 5, 100); };
 const lembrou = (c: Ctx) => { const l = cena(c)?.lembrou; return l ? ` Alguém comentou: "${l.replace(/\.$/, '')} — eu vi!"` : ''; };
 
+/**
+ * VIDA 53 · 5.3: o mesmo encontro na rua contado de quatro jeitos por tamanho de nome, em rodízio (a quantas cenas de
+ * rua você já viveu: o texto não volta igual na vez seguinte).
+ */
+const RUA53: ((c: Ctx, onde: string) => string)[][] = [
+  [
+    (c, onde) => `Em ${onde}, a pessoa do caixa olhou duas vezes antes de perguntar: "você não é ${c.v.eu.nome}?". Um senhor atrás na fila sorriu, sem saber muito bem quem era você.`,
+    (_c, onde) => `Em ${onde}, uma senhora segurou o seu braço: "minha neta adora você". Mostrou a foto da neta no celular, com calma, uma por uma.`,
+    (_c, onde) => `Em ${onde}, dois adolescentes passaram, voltaram, passaram de novo. Na terceira vez, um tomou coragem: "é você mesmo?"`,
+    (_c, onde) => `Em ${onde}, o atendente demorou a entregar o troco. "Desculpa, é que eu te vi na internet ontem."`
+  ],
+  [
+    (_c, onde) => `Em ${onde}, um grupo cochichou, apontou e se aproximou com os celulares na mão: "tira uma foto com a gente?".`,
+    (_c, onde) => `Em ${onde}, uma mãe empurrou o filho tímido na sua direção: "fala, filho, você não queria tanto?"`,
+    (_c, onde) => `Em ${onde}, alguém te filmou de longe sem pedir. Quando você olhou, a pessoa baixou o celular, sem graça, e acenou.`,
+    (_c, onde) => `Em ${onde}, um rapaz parou na sua frente com a mão no peito: "você mudou a minha vida, sério". Você não sabe bem como.`
+  ],
+  [
+    (_c, onde) => `Em ${onde}, alguém gritou o seu nome — e em um minuto havia uma pequena fila de gente querendo foto, autógrafo, um vídeo para a mãe.`,
+    (_c, onde) => `Em ${onde}, o gerente veio pessoalmente oferecer uma sala reservada "para o seu conforto". Lá fora, um grupo já esperava.`,
+    (_c, onde) => `Em ${onde}, uma criança pediu um autógrafo na mão, porque não tinha papel. A fila atrás dela também não tinha.`,
+    (_c, onde) => `Em ${onde}, você tentou passar de boné e óculos escuros. Durou quatro minutos.`
+  ],
+  [
+    (_c, onde) => `Em ${onde}, a notícia de que você estava ali correu mais rápido do que você: celulares erguidos, gente se empurrando, um segurança do lugar pedindo calma.`,
+    (_c, onde) => `Em ${onde}, o lugar teve que fechar as portas por meia hora. Do lado de fora, gente cantando o seu nome.`,
+    (_c, onde) => `Em ${onde}, um carro de reportagem chegou antes de você terminar o café. Alguém tinha avisado.`,
+    (_c, onde) => `Em ${onde}, uma multidão educada fez fila sozinha, sem ninguém pedir. Uma senhora distribuía senhas de papel.`
+  ]
+];
 function textoDaRua(c: Ctx): string {
   const x = cena(c)!;
-  const onde = x.onde;
-  if (x.nivel <= 1) return `Em ${onde}, a pessoa do caixa olhou duas vezes antes de perguntar: "você não é ${c.v.eu.nome}?". Um senhor atrás na fila sorriu, sem saber muito bem quem era você.${lembrou(c)}`;
-  if (x.nivel === 2) return `Em ${onde}, um grupo cochichou, apontou e se aproximou com os celulares na mão: "tira uma foto com a gente?".${lembrou(c)}`;
-  if (x.nivel === 3) return `Em ${onde}, alguém gritou o seu nome — e em um minuto havia uma pequena fila de gente querendo foto, autógrafo, um vídeo para a mãe.${lembrou(c)}`;
-  return `Em ${onde}, a notícia de que você estava ali correu mais rápido do que você: celulares erguidos, gente se empurrando, um segurança do lugar pedindo calma.${lembrou(c)}`;
+  const vezes = c.v.fama30?.vividas.filter(y => y.tipo === 'rua').length ?? 0;
+  const xs = RUA53[Math.max(0, Math.min(4, x.nivel) - 1)];
+  return `${xs[vezes % xs.length](c, x.onde)}${lembrou(c)}`;
 }
 
 /** A proposta pelo que é o seu nome (quem chega e o que quer). */

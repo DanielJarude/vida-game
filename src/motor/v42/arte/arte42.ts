@@ -35,7 +35,9 @@ const DA_TRILHA: Record<string, Linguagem42> = { musica: 'musica', orquestra: 'm
 export function artistaAtivo42(v: Vida): { ling: Linguagem42; oficio: 'principal' | 'paralelo' | 'grupo' } | undefined {
   if (idade(v) < 14 || v.morte) return undefined;
   const tr = v.trabalho.atual ? ocupacaoOuNula(v.trabalho.atual.ocupacaoId)?.trilha : undefined;
-  if (tr && DA_TRILHA[tr]) return { ling: DA_TRILHA[tr], oficio: 'principal' };
+  // VIDA 53 · Fase 6: o músico de orquestra e o produtor musical têm o ciclo próprio (`v53/arte/obra53`), não o do palco.
+  const semPalco = (id?: string) => id === 'musico_orquestra' || id === 'produtor_musical';
+  if (tr && DA_TRILHA[tr] && !semPalco(v.trabalho.atual?.ocupacaoId)) return { ling: DA_TRILHA[tr], oficio: 'principal' };
   const tp = v.trabalho.paralela ? ocupacaoOuNula(v.trabalho.paralela.ocupacaoId)?.trilha : undefined;
   if (tp && DA_TRILHA[tp]) return { ling: DA_TRILHA[tp], oficio: 'paralelo' };
   const p = v.caminhos.arte;

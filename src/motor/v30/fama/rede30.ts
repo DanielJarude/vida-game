@@ -313,7 +313,9 @@ export function fama30DoAno(v: Vida, semDecisao: boolean): string | undefined {
     const lugares = LUGARES_RUA[Math.min(4, n)].filter(l => !m.vividas.some(x => x.onde === l && v.t - x.t < 36));
     const marco = marcosDaFama13(v).filter(x => v.t - x.t <= 18).slice(-1)[0];
     const proposta = n >= 2 && r.chance(0.25);
-    m.cena = { t: v.t, tipo: proposta ? 'proposta' : 'rua', onde: r.pick(lugares.length ? lugares : LUGARES_RUA[Math.min(4, n)]), nivel: n, ...(marco ? { lembrou: marco.texto } : {}) };
+    // VIDA 53: ser reconhecido na rua não é cena de todo ano — espera dois anos (a proposta não espera).
+    if (!proposta && m.vividas.some(x => x.tipo === 'rua' && v.t - x.t < 24)) return undefined;
+    m.cena ={ t: v.t, tipo: proposta ? 'proposta' : 'rua', onde: r.pick(lugares.length ? lugares : LUGARES_RUA[Math.min(4, n)]), nivel: n, ...(marco ? { lembrou: marco.texto } : {}) };
     return proposta ? 'fama30_proposta' : 'fama30_rua';
   }
   return undefined;

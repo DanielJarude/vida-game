@@ -1,0 +1,42 @@
+/**
+ * VIDA 53 · Fase 8 — O REGISTRO ÚNICO dos ofícios: para cada trilha de ocupação, o que ela tem por dentro (o módulo
+ * de ofício, a mesa, a carreira própria) e a trajetória de situações. O teste `vida53_fase8` falha quando uma ocupação
+ * jogável não tem nem um nem outro.
+ *
+ * Duas fontes vêm sozinhas: a mesa do ofício (`v44/oficio/oficio48`, as famílias) e as situações próprias do emprego
+ * (`sistemas/situacoes`, `TRILHAS_COM_OFICIO`). O resto é a lista abaixo — as carreiras que moram num módulo próprio.
+ */
+import { FAMILIA_DA_TRILHA } from '../v44/oficio/oficio48';
+import { TRILHAS_COM_OFICIO } from '../sistemas/situacoes';
+import './oficio/oficio53b';
+
+const MODULOS_PROPRIOS: Record<string, string[]> = {
+  politica: ['o mandato e o partido (v41/politica, v53/politica)', 'a presidência (sistemas/presidencia129)'],
+  atleta: ['a temporada do atleta (v42/esporte)'], esports: ['a mesa do e-sports (v42/mesa42, v53/mesa)'], automobilismo: ['a temporada do piloto (v42/esporte)'],
+  treino: ['o técnico de futebol (v43/tecnico)', 'a escolinha e a comissão (v30/oficio)', 'o técnico dos outros esportes (v53/oficio/oficio53b)'],
+  midia_esportiva: ['a mídia (v30/oficio)'], midia_esports: ['a mídia (v30/oficio)'], analise_esportiva: ['a comissão (v30/oficio)'], comissao_esports: ['a comissão (v30/oficio)'],
+  gestao_esportiva: ['a gestão (v30/oficio)'], pilotagem: ['a formação de pilotos (v30/oficio, v20/automobilismo)'],
+  cena: ['o palco (v42/arte)'], musica: ['o palco (v42/arte)'], danca: ['a obra (v53/arte)'], orquestra: ['a obra (v53/arte)'],
+  literatura: ['a obra (v53/arte)'], imagem: ['a obra (v53/arte)'], ilustracao: ['a obra (v53/arte)'], design: ['a obra (v53/arte)'], artesanato: ['a obra (v53/arte)'],
+  conteudo: ['as redes (v30/fama)'], comunicacao: ['o jornalismo (v16/oficios16b)'],
+  medicina: ['o plantão (v16/oficios)'], enfermagem: ['a escala (v16/oficios16b)'], psicologia: ['os pacientes (v16/oficios16b)'], contabil: ['a carteira (v16/oficios16b)'],
+  direito: ['os processos (v16/oficios)'], educacao: ['as turmas (v16/oficios)'], docencia_superior: ['as turmas (v16/oficios)'], academia: ['a vida acadêmica (sistemas/paralelas)'],
+  ti: ['o projeto (v16/oficios)'], dados: ['o projeto (v16/oficios)'], engenharia: ['a obra (v16/oficios16b)'], eng_industrial: ['a parada (v16/oficios16b)'],
+  exercito_oficial: ['a farda (v40/farda)'], exercito_praca: ['a farda (v40/farda)'], exercito_sargento: ['a farda (v40/farda)'],
+  pm: ['a farda (v40/farda)'], pm_oficial: ['a farda (v40/farda)'], bombeiro: ['a farda (v40/farda)'], inteligencia: ['o espião (v40/espiao40)'],
+  espaco: ['o astronauta (v53/espaco)'], arbitragem: ['o apito (v53/oficio/oficio53b)'], educacao_fisica: ['as situações do emprego (sistemas/situacoes)']
+};
+
+/** O que a trilha tem por dentro (vazio: nada além das cenas genéricas do emprego). */
+export function modulosDaTrilha53(trilha: string): string[] {
+  const m = [...(MODULOS_PROPRIOS[trilha] ?? [])];
+  if (FAMILIA_DA_TRILHA[trilha]) m.push(`a mesa do ofício: ${FAMILIA_DA_TRILHA[trilha]} (v44/oficio)`);
+  if (TRILHAS_COM_OFICIO.has(trilha)) m.push('as situações do ofício (sistemas/situacoes)');
+  return m;
+}
+
+/**
+ * As carreiras que o jogo ainda não tem (ficam para uma versão própria): o juiz, o promotor, o defensor, o reitor, o
+ * sindicalista, o empresário de atletas e o diretor de hospital.
+ */
+export const CARREIRAS_FUTURAS53 = ['juiz', 'promotor', 'defensor', 'reitor', 'sindicalista', 'empresario_atletas', 'diretor_hospital'];

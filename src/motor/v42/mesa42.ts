@@ -27,11 +27,11 @@ import { podeVoltar53, sortearVarios53 } from '../v53/vistos53';
 
 /* ------------------------------------------------------------------ o contexto e os efeitos */
 
-interface Ctx { v: Vida; esp?: Esp42; art?: Art42; fam?: string; ling?: Linguagem42; nivel: number; ano: number; br: boolean }
-type Dados = Record<string, string | number>;
-interface Resposta42 { id: string; rotulo: string; efeito: string; fazer: (c: Ctx, d: Dados, r: Rng) => string }
-interface Montado42 { titulo: string; texto: string; opcoes: Resposta42[] }
-interface Modelo42 {
+export interface Ctx { v: Vida; esp?: Esp42; art?: Art42; fam?: string; ling?: Linguagem42; nivel: number; ano: number; br: boolean }
+export type Dados = Record<string, string | number>;
+export interface Resposta42 { id: string; rotulo: string; efeito: string; fazer: (c: Ctx, d: Dados, r: Rng) => string }
+export interface Montado42 { titulo: string; texto: string; opcoes: Resposta42[] }
+export interface Modelo42 {
   id: string;
   /** VIDA 53: uma vez na vida (`v53/vistos53`). */
   unica?: boolean;
@@ -675,3 +675,6 @@ export const statusDaMesa42 = (v: Vida) => ({ abertos: v.c42?.mesa.length ?? 0, 
 
 registrarExtra38(['mesa42'], disponibilidadeMesa42 as never, ((v: Vida, op: OpMesa42) => { garantirMesa42(v); return responderMesa42(v, op.id, op.resposta); }) as never);
 registrarGanchoDoAno39(v => anoDaMesa42(v));
+
+/** VIDA 53 · 5.3: os verbos da mesa, para quem acrescenta assuntos (`v53/mesa/mesa53`). */
+export const VERBOS_MESA42 = { escala, din, R, tor, mor, conf, fas, grupo, estresse, bonus, arco, op };

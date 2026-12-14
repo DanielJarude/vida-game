@@ -41,9 +41,13 @@ const Arte42 = sobDemandaCampeonato(() => import('../v42/Arte42').then(m => m.Ar
 // VIDA 43: o banco do técnico, a campanha vivida e o ano da empresa (cada painel some sozinho para quem não está ali).
 const Tecnico43 = sobDemandaCampeonato(() => import('../v43/Tecnico43').then(m => m.Tecnico43));
 const Selecao53 = sobDemandaCampeonato(() => import('../v53/Selecao53').then(m => m.Selecao53));
+// VIDA 53 · Fase 6: a obra de cada carreira artística (a dança, a escrita, a orquestra, o produtor, as visuais, o cinema).
+const Obra53 = sobDemandaCampeonato(() => import('../v53/Obra53').then(m => m.Obra53));
+const Astro53 = sobDemandaCampeonato(() => import('../v53/Fase7v53').then(m => m.Astro53));
 const Campanha43 = sobDemandaCampeonato(() => import('../v43/Campanha43').then(m => m.Campanha43));
 const Empresa43 = sobDemandaCampeonato(() => import('../v43/Empresa43').then(m => m.Empresa43));
 import { CampoDoAtleta, ClaqueteDoAtor, PalcoDoMusico, PlenarioDoPolitico, PranchetaDoTecnico } from './CarreirasEspeciais';
+import { PERFIL_DA_OC53 } from '../../motor/v53/arte/tiposObra53';
 import { habilitacaoDaVida } from '../../motor/sistemas/autoescola';
 import { regrasDaVida } from '../../motor/mundo/regras';
 import { nomeDoRegistro, previdenciaDaVida, textoLocal } from '../../motor/mundo/locais';
@@ -255,6 +259,8 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {(modo === 'atleta' || espSemClube) && <CampoDoAtleta vida={vida} />}
         {(modo === 'atleta' || espSemClube) && <Esporte42 vida={vida} agir={agir} />}
         {(modo === 'artista' || !!vida.caminhos.arte?.ativo || !!vida.trabalho.paralela) && <Arte42 vida={vida} agir={agir} />}
+        {e && PERFIL_DA_OC53[e.ocupacaoId] && <Obra53 vida={vida} agir={agir} />}
+        {e?.ocupacaoId === 'astronauta' && <Astro53 vida={vida} agir={agir} />}
         {modo === 'tecnico' && <PranchetaDoTecnico vida={vida} agir={agir} acoes={[...acoes.agora, ...acoes.mais].filter(x => x.id.startsWith('banco_')) as AcaoProfissional[]} ir={ir} />}
         {modo === 'tecnico' && <Tecnico43 vida={vida} agir={agir} />}
         {modo === 'tecnico' && vida.caminhos.tecnico?.passagens.some(x => x.selecao && x.ate === undefined) && <Selecao53 vida={vida} agir={agir} />}

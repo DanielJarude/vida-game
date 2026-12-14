@@ -4247,6 +4247,14 @@ export interface Vida {
   c43?: import('./v43/tipos43').Carreira43;
   /** VIDA 53: o técnico de seleção (o ciclo, a lista, os jogos que decidem, a mesa). */
   selTec53?: import('./v53/tecnico/tiposSel53').SelTec53;
+  /** VIDA 53 · Fase 6: a obra (o ciclo próprio de cada carreira artística: dança, escrita, orquestra, produtor, visuais, cinema). */
+  obra53?: import('./v53/arte/tiposObra53').Obra53;
+  /** VIDA 53 · Fase 7.3: o jogo do bicho por dentro (as bancas, o resultado, a proteção, a cúpula). */
+  bicho53?: import('./v53/bicho/bicho53').Bicho53;
+  /** VIDA 53 · Fase 7.2: a escola de samba (Rio e São Paulo): o cargo, o ciclo do carnaval, a apuração. */
+  carnaval53?: import('./v53/carnaval/tiposCarnaval53').Carnaval53;
+  /** VIDA 53 · Fase 7.1: o astronauta (a agência, a escada, as missões). */
+  astro53?: import('./v53/espaco/tiposEspaco53').Astro53;
   /** VIDA 44: a vida pessoal (a criação dos filhos; depois o laço, a travessia). */
   vp44?: import('./v44/tipos44').VidaPessoal44;
   /** VIDA 32 · os times de quadra (basquete, vôlei, futsal) fundados por você (`v32/equipes`). Ausente: nenhum. */

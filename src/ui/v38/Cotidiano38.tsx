@@ -5,6 +5,9 @@ import type { Vida } from '../../motor/tipos';
 import { idade } from '../../motor/nucleo';
 import { Torcida40 } from '../v40/Torcida40';
 import { ClubeDeTiro40 } from '../v40/Arsenal40';
+import { lazy, Suspense } from 'react';
+// VIDA 53 · 7.2: a escola de samba (Rio e São Paulo), sob demanda.
+const Carnaval53 = lazy(() => import('../v53/Fase7v53').then(m => ({ default: m.Carnaval53 })));
 
 type Props = { vida: Vida; agir: (a: Acao) => boolean };
 const P = (op: Extract<Acao, { tipo: 'personalizar' }>['op']): Acao => ({ tipo: 'personalizar', op });
@@ -24,6 +27,7 @@ export function PasseiosETorcida({ vida, agir }: Props) {
       </div>
     </section>
     <Torcida40 vida={vida} agir={agir} />
+    {vida.carnaval53 && vida.carnaval53.saiu === undefined && <Suspense fallback={null}><Carnaval53 vida={vida} agir={agir} /></Suspense>}
     <ClubeDeTiro40 vida={vida} agir={agir} />
     </>
   );

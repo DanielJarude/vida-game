@@ -30,7 +30,8 @@ describe('VIDA 30 · §4 cada cena cabe na idade e resolve', () => {
     const vidas: Vida[] = [];
     for (const [i, s] of [[8, 61], [15, 62], [24, 63], [36, 64], [52, 65], [72, 66]] as const) {
       let v = viverAte(nova({ semente: s, genero: s % 2 ? 'feminino' : 'masculino', municipioId: 'recife-pe' }), i);
-      while (v.morte) v = viverAte(nova({ semente: s + 100, municipioId: 'recife-pe' }), i);
+      let k = 0;
+      while (v.morte) v = viverAte(nova({ semente: s + 100 * ++k, municipioId: 'recife-pe' }), i);
       v.momento = null; delete v.fila;
       vidas.push(v);
     }

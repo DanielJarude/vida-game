@@ -3,7 +3,7 @@
  * trabalhos do ano (o quê, o quem, o pagamento e o risco ditos antes; o plano), os perigos (o calor, o medo, os inimigos,
  * as dívidas), o código pessoal e a ficha. Nada aqui ensina coisa alguma: o jogo conta o depois.
  */
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import type { Acao } from '../../motor/acoes';
 import type { Vida } from '../../motor/tipos';
 import { idade } from '../../motor/nucleo';
@@ -13,6 +13,8 @@ import { dinheiro as fmt } from '../../motor/texto';
 import { CODIGOS40, carreirasDoLugar40, degrauDe40, palavraDaRep40, palavraDoCalor40, palavraDoMedo40, temPorta40, type Codigo40, type OpCrime40, type Plano40, type Proposta40 } from '../../motor/v40/crime/crime40';
 import { ORGANIZACOES_DA_LUTA40, carreira40 } from '../../motor/v40/crime/dados40';
 import { Equipamentos40 } from './Equipamentos40';
+// VIDA 53 · 7.3: o bicho por dentro, sob demanda.
+const Bicho53 = lazy(() => import('../v53/Fase7v53').then(m => ({ default: m.Bicho53 })));
 
 const P = (op: OpCrime40): Acao => ({ tipo: 'personalizar', op });
 type Aba = 'carreira' | 'trabalhos' | 'perigos' | 'equipamentos' | 'ficha';
@@ -48,6 +50,8 @@ export function Crime40({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean
           {aba === 'trabalhos' && <Trabalhos vida={vida} agir={agir} />}
           {aba === 'carreira' && (
             <div>
+              {/* VIDA 53 · 7.3: o bicho por dentro (as bancas, o resultado, a proteção, a cúpula). */}
+              {vida.crime40?.carreiras.bicheiro && <Suspense fallback={null}><Bicho53 vida={vida} agir={agir} /></Suspense>}
               {ativas.length > 0 && (
                 <ul className="crime40__lista">
                   {ativas.map(ca => {

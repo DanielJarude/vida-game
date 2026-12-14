@@ -26,6 +26,40 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '53',
+    data: '2026-12-13',
+    titulo: 'Menos repetição, mais ofício e carreiras novas',
+    novidades: [
+      'Três carreiras novas, cada uma com o seu caminho por dentro: astronauta (só nos países e nas épocas que tiveram programa espacial), a escola de samba no Rio e em São Paulo, e o bicho visto pelo lado da banca.',
+      'Astronauta: a seleção, dois anos de treinamento e as missões em cinco etapas (preparação, lançamento, órbita, caminhada espacial e retorno). O risco de cada escolha aparece antes de você decidir.',
+      'Escola de samba: o ano do carnaval, do enredo à apuração, com notas nos nove quesitos, a colocação, a subida e a queda de grupo. Dá para tentar a bateria, o casal de mestre-sala e porta-bandeira, a ala dos compositores e a presidência.',
+      'O bicho por dentro: as bancas com ponto e apontador com nome, o resultado do ano, a proteção, o patrocínio da escola e a cúpula. Os marcos da história do jogo do bicho aparecem quando chegam. O jogador não aposta.',
+      'Diretor de cinema: o convite para quem já tem estrada (ator, fotógrafo, produtor ou escritor) e o filme em seis etapas. O dinheiro para filmar depende da época: Embrafilme, lei de incentivo, edital ou streaming.',
+      'A obra de cada arte: o livro do manuscrito ao lançamento, a temporada da dança e da orquestra, o disco do produtor, a encomenda e a exposição das artes visuais, cada uma com a sua escada.',
+      'Técnico de seleção: o ciclo de quatro anos, a convocação com nomes, os jogos que decidem e a vaga na Copa.',
+      'O partido por dentro (as alas, a convenção, as ações de cada degrau) e as pastas do governo, com casos, equipe e audiência.',
+      'Os laços têm ações que mudam com a fase da relação e assuntos que voltam quando ficam para depois.',
+      'A torcida de todo dia: dezenas de situações novas, marcos de uma vez na vida e histórias que duram anos.',
+      'Profissões que não tinham nada próprio ganharam casos no ofício: nutrição, fisioterapia, farmácia, radiologia, agente de saúde, veterinária, odontologia, arquitetura, servidor público, professor livre, árbitro e técnico dos outros esportes.'
+    ],
+    melhorias: [
+      'O jogo lembra o que já mostrou: os acontecimentos não voltam iguais em poucos anos e os textos de datas e crises variam.',
+      'Depois de cada escolha importante, a ficha mostra o que mudou.',
+      'A fama tem alcance (local, nacional, continental, mundial) e os seguidores acompanham o feito do ano.',
+      'O futebol ficou mais difícil: a convocação para a seleção e os títulos continentais não vêm mais quase sozinhos.',
+      'Empresas: o dono que cuida bem do negócio tem mais chance de durar; cada ramo tem os seus assuntos e o seu indicador no painel.',
+      'Os calendários do atleta, do artista, do técnico e da empresa mudam de ano para ano.',
+      'Mais assuntos no e-sports, na escrita, nas lutas, para o técnico, na campanha, para o dono de empresa, na fazenda, na velhice e na presidência.',
+      'Garagem: consertar e revisar todos de uma vez, plano de manutenção, mecânico, garantia de carro novo e seguro que paga o conserto.',
+      'Salários revistos para técnicos, comissão técnica, governador e árbitros.'
+    ],
+    correcoes: [
+      'Painéis repetidos foram tirados (crachá, automobilismo, e-sports, plenário).',
+      'O músico de orquestra e o produtor musical não caem mais no ciclo de palco do cantor.',
+      'A fama de rua não aparece mais todo ano para quem não tem proposta.'
+    ]
+  },
+  {
     versao: '52',
     data: '2026-12-08',
     titulo: 'A temporada que decide, a torcida viva e vidas diferentes',

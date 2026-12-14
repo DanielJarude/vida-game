@@ -31,11 +31,11 @@ import { podeVoltar53, sortearVarios53 } from '../v53/vistos53';
 
 /* ------------------------------------------------------------------ o contexto */
 
-interface Ctx { v: Vida; tec?: Tec43; p?: PassagemDeTecnico; pol?: Pol43; emps: Alvo43[]; ano: number; br: boolean }
-type Dados = Record<string, string | number>;
-interface Resposta43 { id: string; rotulo: string; efeito: string; fazer: (c: Ctx, d: Dados, r: Rng) => string }
-interface Montado43 { titulo: string; texto: string; opcoes: Resposta43[] }
-interface Modelo43 { id: string; area: Area43; quando: (c: Ctx) => boolean; dados?: (c: Ctx, r: Rng) => Dados; montar: (c: Ctx, d: Dados, fase: number) => Montado43; peso?: number; /** VIDA 53 */ unica?: boolean; espera?: number }
+export interface Ctx { v: Vida; tec?: Tec43; p?: PassagemDeTecnico; pol?: Pol43; emps: Alvo43[]; ano: number; br: boolean }
+export type Dados = Record<string, string | number>;
+export interface Resposta43 { id: string; rotulo: string; efeito: string; fazer: (c: Ctx, d: Dados, r: Rng) => string }
+export interface Montado43 { titulo: string; texto: string; opcoes: Resposta43[] }
+export interface Modelo43 { id: string; area: Area43; quando: (c: Ctx) => boolean; dados?: (c: Ctx, r: Rng) => Dados; montar: (c: Ctx, d: Dados, fase: number) => Montado43; peso?: number; /** VIDA 53 */ unica?: boolean; espera?: number }
 
 const op = (id: string, rotulo: string, efeito: string, fazer: Resposta43['fazer']): Resposta43 => ({ id, rotulo, efeito, fazer });
 const arco = (c: Ctx, id: string, fase: number, daqui: number, dados?: Dados) => { c43De(c.v).arcos[id] = { fase, volta: c.ano + daqui, ...(dados ? { dados } : {}) }; };
@@ -472,3 +472,6 @@ export function garantirMesa43(v: Vida): void {
 
 registrarExtra38(['mesa43'], disponibilidadeMesa43 as never, ((v: Vida, op: OpMesa43) => { garantirMesa43(v); return responderMesa43(v, op.id, op.resposta); }) as never);
 registrarGanchoDoAno39(v => anoDaMesa43(v));
+
+/** VIDA 53 · 5.3: os verbos da mesa, para quem acrescenta assuntos (`v53/mesa/mesa53b`). */
+export const VERBOS_MESA43 = { op, arco, tor, pressao, vest, ajuste, rep, nomeDe, camp, apoio, din, caixa, repEmp, movEmp, temEmp, nomeEmp, umaEmp };
