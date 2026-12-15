@@ -118,7 +118,9 @@ export function perfil54(v: Vida): string | undefined {
   const exAtleta = (exp.atleta ?? 0) >= 24 || !!v.caminhos.esporte;
   const formado = v.educacao.concluidos.some(c => ['direito', 'administracao', 'educacao_fisica'].includes(c.area));
   const doEsporte = ['treino', 'atleta', 'gestao_esportiva'].some(t => (exp[t] ?? 0) >= 24);
-  if (!exAtleta && !formado && !doEsporte) return 'Sem contatos no futebol: o empresário costuma ser ex-atleta, advogado, administrador ou alguém que já trabalhou no esporte.';
+  // O advogado e o administrador precisam de um pé no futebol: jogar bem, a torcida, o clube.
+  const peNoFutebol = habilidade(v, 'futebol') >= 25 || !!v.torcida40 || !!v.socio41;
+  if (!exAtleta && !doEsporte && !(formado && peNoFutebol)) return 'Sem contatos no futebol: o empresário costuma ser ex-atleta, alguém que já trabalhou no esporte, ou advogado e administrador com um pé no futebol (jogar bem, a torcida, o clube).';
   return undefined;
 }
 export const empresario54De = (v: Vida): Emp54 | undefined => (v.trabalho.atual?.ocupacaoId === 'empresario_atletas' ? v.emp54 : undefined);

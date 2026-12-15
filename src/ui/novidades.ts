@@ -26,6 +26,30 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '54',
+    data: '2026-12-15',
+    titulo: 'A Justiça, o empresário, o rosto escolhido e o que se faz aparecendo no desenho',
+    novidades: [
+      'Juiz, promotor e defensor público: o concurso, o curso de formação e a carreira (entrância inicial, intermediária e final, o tribunal ou a procuradoria; as classes da Defensoria). A partir de 2005, o concurso de juiz e de promotor pede três anos de atividade jurídica, e a Defensoria só existe no estado depois de criada.',
+      'A mesa da Justiça: a pilha de processos desenhada (pastas de papel, depois a tela do processo eletrônico), dois ou três casos por ano de cada carreira e de cada época, o júri com os sete jurados e os votos, o mutirão e a promoção por merecimento.',
+      'Empresário de atletas: abrir a agência, a licença de cada época, a carteira de atletas em cartões (força, potencial, clube, contrato, confiança), as negociações desenhadas como uma mesa com os dois lados e os casos do ano. Desde outubro de 2023, a comissão tem teto.',
+      'Escolher o rosto ao nascer: pele, olhos, cabelo, formato do rosto, nariz, boca, queixo, orelhas, sardas e mais, cada opção em miniatura com o próprio rosto. Ou puxar os pais, como antes.',
+      'A sede da torcida tem salas de verdade: a quadra, o depósito, a loja e a diretoria, cada uma com o que fazer. O que se faz aparece no desenho da arquibancada e da sede (o mosaico, a faixa, o bandeirão, a camisa nova, a quadra cheia).',
+      'A torcida e o samba: a ala numa escola do bairro ou, em São Paulo, a escola da própria torcida, que sobe e desce de grupo. E a torcida na política do clube: apoiar uma chapa, levar a bancada à assembleia do conselho.',
+      'A crise como travessia: a depressão sem cuidado vira uma travessia de vários anos, com a insônia, as faltas, o afastamento e a volta, o primeiro psiquiatra, as semanas do remédio, o pânico e quem está do lado. O tratamento conta, e o céu desenhado mostra como está por dentro.'
+    ],
+    melhorias: [
+      'A criação dos filhos ficou bem mais variada: cada traço tem cinco graus, e a criança tem gosto, medo e talento. São 55 situações novas que dependem do jeito dela e da casa, e o quarto da criança aparece desenhado. Dois irmãos quase nunca vivem as mesmas coisas.',
+      'O ponto do negócio aparece desenhado: o tamanho, a fila na porta, a equipe, as estrelas, o jeito de vender, as outras unidades e o concorrente ao lado. Contratar, ampliar e melhorar mudam o desenho.',
+      'A clínica veterinária conta como saúde (não encolhe mais todo ano na cidade grande).'
+    ],
+    correcoes: [
+      'A janela de novidades aparecia vazia em alguns computadores com Windows.',
+      'Uma frase sobre outra pessoa ("Sua mãe perdeu o emprego") não vira mais notícia sua.',
+      'O sócio sem dinheiro para levar desiste, em vez de "sair levando R$ 0".'
+    ]
+  },
+  {
     versao: '53',
     data: '2026-12-13',
     titulo: 'Menos repetição, mais ofício e carreiras novas',
