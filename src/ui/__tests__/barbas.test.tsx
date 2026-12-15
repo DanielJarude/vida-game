@@ -110,8 +110,8 @@ describe('os tipos novos no jogo', () => {
     const c = { setTela: () => {}, nascer: () => {} } as unknown as ControleVida;
     render(<Criacao c={c} />);
     fireEvent.click(screen.getByRole('radio', { name: 'Homem' }));
-    const puxar = screen.getByRole('checkbox', { name: /Puxar os traços dos pais/ }) as HTMLInputElement;
-    if (puxar.checked) fireEvent.click(puxar);
+    // VIDA 54: "Puxar os pais" ou "Escolher o rosto" (antes, um checkbox).
+    fireEvent.click(screen.getByRole('radio', { name: 'Escolher o rosto' }));
     const sel = screen.getByRole('combobox', { name: 'Barba quando adulto' }) as HTMLSelectElement;
     expect([...sel.options].map(o => o.value)).toEqual(BARBAS.map(b => (b.id === 'nenhuma' ? '' : b.id)));
   });

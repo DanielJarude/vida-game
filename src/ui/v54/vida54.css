@@ -13,3 +13,16 @@
 .regua54 small { font-size: 10px; color: var(--tinta-2); }
 .regua54__ponto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--tinta-2); }
 .regua54__ponto--aqui { background: var(--acao); border-color: var(--acao); width: 10px; height: 10px; }
+
+/* Nascer: rosto e corpo. */
+.rosto54 { display: grid; gap: 6px; }
+.rosto54__acoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.rosto54__grupos { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.rosto54__grupo { padding: 4px 10px; border-radius: var(--radius-pill); border: 1px solid var(--fio); background: none; color: var(--tinta); cursor: pointer; font: inherit; font-size: var(--type-caption); }
+.rosto54__grupo--ativo { background: var(--acao); border-color: var(--acao); color: #fff; }
+.rosto54__traco { border: 0; margin: 6px 0 0; padding: 0; }
+.rosto54__traco legend { font-size: var(--type-caption); color: var(--tinta-2); padding: 0; margin-bottom: 4px; }
+.rosto54__opcoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.rosto54__opcao { display: grid; justify-items: center; gap: 2px; padding: 4px; border-radius: 10px; border: 1px solid var(--fio); background: var(--bg-inset); cursor: pointer; color: var(--tinta); font: inherit; }
+.rosto54__opcao small { font-size: 10px; }
+.rosto54__opcao--ativa { border: 2px solid var(--acao); }

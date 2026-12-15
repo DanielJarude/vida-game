@@ -9,10 +9,9 @@ import { carregarMundo } from '../../motor/mundo/carregar';
 import { LugarDeNascimento, notaDoLugar } from '../jogo/Mundo';
 import { sortearNome, sortearSobrenome } from '../../motor/dados/nomes';
 import { criarRng } from '../../motor/rng';
-import { CABELOS_F, CABELOS_M, CABELOS_N, CORES_CABELO, CORES_OLHOS, PELES, visualAleatorio } from '../../motor/pessoas';
+import { CABELOS_F, CABELOS_M, CABELOS_N, visualAleatorio } from '../../motor/pessoas';
 import { Retrato } from '../avatar/Retrato';
-import { texturaDe } from '../avatar/cabelos';
-import { BARBAS, TIPOS_DE_CABELO } from '../../motor/dados/estilo';
+import { BARBAS } from '../../motor/dados/estilo';
 import { Escolha } from '../comum';
 import { paisesVivenciaveis } from '../../motor/mundo/registro';
 import { ATRIBUTOS, type Atributo } from '../../motor/sistemas/predisposicao';
@@ -20,15 +19,13 @@ import { AO_NASCER, NOME_ATRIBUTO, O_QUE_E } from '../atributos';
 import { EscolhaDaEpoca, type Epoca } from '../eras/EscolhaDaEpoca';
 import { sortearMunicipio } from '../../motor/dados/lugares';
 import { CorpoDeNascenca, type EscolhaDoCorpo } from './CorpoDeNascenca';
+import { RostoECorpo54 } from '../v54/RostoECorpo54';
 
 const ROTULO_CABELO: Record<string, string> = {
   raspado: 'Raspado', curto: 'Curto', curto_lado: 'Curto de lado', ondulado: 'Ondulado', crespo_curto: 'Crespo curto', cacheado: 'Cacheado',
   longo_liso: 'Longo liso', longo_ondulado: 'Longo ondulado', cacheado_longo: 'Cacheado longo', black: 'Black', chanel: 'Chanel',
   coque: 'Coque', trancas: 'Tranças', rabo: 'Rabo de cavalo', topete: 'Topete', pixie: 'Pixie', locs: 'Dreads (locs)'
 };
-const COR_PELE: Record<string, string> = { p1: '#f3d7c2', p2: '#e9c09d', p3: '#d49f75', p4: '#b27b52', p5: '#8b5b3a', p6: '#5f3c27' };
-const COR_CABELO: Record<string, string> = { preto: '#1c1917', castanho_escuro: '#35251c', castanho: '#563a28', castanho_claro: '#86603f', loiro: '#caa25e', ruivo: '#a24a27' };
-const COR_OLHO: Record<string, string> = { castanho_escuro: '#2f1d14', castanho: '#553620', mel: '#86662b', verde: '#56764a', azul: '#4b75a0' };
 
 const aleatorio = () => criarRng(Math.floor(Math.random() * 2 ** 31));
 
@@ -95,6 +92,8 @@ export function Criacao({ c }: { c: ControleVida }) {
   const [classe, setClasse] = useState<Classe | 'sorte'>('sorte');
   const [visual, setVisual] = useState<Visual>(inicial.visual);
   const [heranca, setHeranca] = useState(true);
+  // VIDA 54: o rosto que veio dos pais quando o jogador passou a escolher (o "voltar ao dos pais").
+  const [dosPais, setDosPais] = useState<Visual | undefined>(undefined);
   // A semente do nascimento é da tela: a prévia (o bebê e os pais) é o MESMO nascimento que "Nascer" vai criar.
   const [semente, setSemente] = useState(inicial.semente);
   // REWORK 9.6 · ATR-01: os atributos iniciais — ao acaso (da semente) ou escolhidos um a um, sem orçamento de pontos.
@@ -250,33 +249,16 @@ export function Criacao({ c }: { c: ControleVida }) {
 
           <fieldset className="campo">
             <legend className="campo__rotulo">Aparência</legend>
-            <label className="campo campo--check">
-              <input type="checkbox" checked={heranca} onChange={e => setHeranca(e.target.checked)} />
-              <span>Puxar os traços dos pais (pele, rosto, olhos, cabelo)</span>
-            </label>
-            {!heranca && (
-              <>
-                <p className="amostras__rotulo" aria-hidden="true">Pele</p>
-                <div className="amostras" role="radiogroup" aria-label="Tom de pele">
-                  {PELES.map(p => <button key={p} type="button" role="radio" aria-checked={visual.pele === p} aria-label={`Tom ${p.slice(1)}`} className={`amostra${visual.pele === p ? ' amostra--ativa' : ''}`} style={{ background: COR_PELE[p] }} onClick={() => setVisual(v => ({ ...v, pele: p }))} />)}
-                </div>
-                <p className="amostras__rotulo" aria-hidden="true">Cabelo</p>
-                <div className="amostras" role="radiogroup" aria-label="Cor do cabelo">
-                  {CORES_CABELO.map(p => <button key={p} type="button" role="radio" aria-checked={visual.corCabelo === p} aria-label={p.replace('_', ' ')} className={`amostra${visual.corCabelo === p ? ' amostra--ativa' : ''}`} style={{ background: COR_CABELO[p] }} onClick={() => setVisual(v => ({ ...v, corCabelo: p }))} />)}
-                </div>
-                <p className="amostras__rotulo" aria-hidden="true">Olhos</p>
-                <div className="amostras" role="radiogroup" aria-label="Cor dos olhos">
-                  {CORES_OLHOS.map(p => <button key={p} type="button" role="radio" aria-checked={visual.olhos === p} aria-label={p.replace('_', ' ')} className={`amostra amostra--olho${visual.olhos === p ? ' amostra--ativa' : ''}`} style={{ background: COR_OLHO[p] }} onClick={() => setVisual(v => ({ ...v, olhos: p }))} />)}
-                </div>
-                {/* HOTFIX dos cabelos: o tipo de cabelo de nascença (o retrato aos 9, 30 e 75 já mostra). */}
-                <label className="campo">
-                  <span className="campo__rotulo">Tipo de cabelo</span>
-                  <select value={texturaDe(visual.cabelo, visual.textura)} onChange={e => setVisual(v => ({ ...v, textura: e.target.value }))}>
-                    {TIPOS_DE_CABELO.map(t => <option key={t.id} value={t.id}>{t.nome} — {t.nota}</option>)}
-                  </select>
-                </label>
-              </>
-            )}
+            {/* VIDA 54: puxar os pais, ou escolher traço por traço (rosto, olhos, nariz, boca, cabelo, pele) com miniaturas. */}
+            <Escolha rotulo="Aparência" valor={heranca ? 'pais' : 'escolher'} aoMudar={x => {
+              tocado.current = true;
+              if (x === 'pais') { setHeranca(true); return; }
+              // Escolher começa do rosto que os pais dariam (o jogador ajusta a partir dele).
+              const base = { ...visualDoBebe, cabelo: visual.cabelo, barba: visual.barba };
+              setDosPais(base); setVisual(base); setHeranca(false);
+            }} opcoes={[{ id: 'pais', rotulo: 'Puxar os pais' }, { id: 'escolher', rotulo: 'Escolher o rosto' }]} />
+            {heranca && <p className="nota">Pele, rosto, olhos e cabelo vêm da mãe e do pai, misturados.</p>}
+            {!heranca && <RostoECorpo54 visual={visual} genero={genero} aoMudar={v => { tocado.current = true; setVisual(v); }} dosPais={dosPais} />}
             <label className="campo">
               <span className="campo__rotulo">Cabelo quando crescer</span>
               <select value={visual.cabelo} onChange={e => setVisual(v => ({ ...v, cabelo: e.target.value }))}>

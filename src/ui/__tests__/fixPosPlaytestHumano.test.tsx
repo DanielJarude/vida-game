@@ -67,7 +67,7 @@ describe('Nascer', () => {
     expect(screen.getByText('bebê')).toBeTruthy();
     expect(screen.getByText('De quem vêm os traços')).toBeTruthy();
     expect(screen.getByText('mãe')).toBeTruthy();
-    fireEvent.click(screen.getByRole('checkbox', { name: /Puxar os traços dos pais/ }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Escolher o rosto' })); // VIDA 54 (antes, um checkbox)
     expect(screen.queryByText('De quem vêm os traços')).toBeNull();
   });
 });
