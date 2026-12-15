@@ -42,6 +42,7 @@ import type { Ops42 } from '../v42/ops42';
 import type { Ops43 } from '../v43/ops43';
 import type { Ops44 } from '../v44/ops44';
 import type { Ops53 } from '../v53/ops53';
+import type { Ops54 } from '../v54/ops54';
 import { variantesDaCoisa } from '../dados/pertences';
 import { itemEstilo, estiloDominante, nomeDoEstilo } from '../dados/estilo';
 import { COFRE_ANUAL, COISAS_GRANDES, COMODOS, comodo as modeloComodo, DEPOSITO, plantaDe, VAGA_MENSAL, type TipoComodo } from '../dados/lar';
@@ -109,6 +110,7 @@ export type OpPersonalizar =
   | Ops41 // VIDA 41: clube (finanças, sócio e presidência), torcida com peso, política além dos cargos eleitos
   | Ops44 // VIDA 44: a vida pessoal (a criação dos filhos)
   | Ops53 // VIDA 53: a garagem como um todo (e o que vier da versão 53)
+  | Ops54 // VIDA 54: a sede da torcida, a Justiça, o empresário de atletas
   | Ops43 // VIDA 43: técnico, campanha e empresa a fundo (os jogos com plano e intervalo, as datas, os marcos, a mesa)
   | Ops42 // VIDA 42: esportes e artes a fundo (a temporada vivida, o projeto em etapas, o grupo, a torcida, a mesa)
   /** VIDA 12.8: o lado de fora, visto antes na prévia (fachada, jardim, caminho, luz, portão) — uma conta só. */
