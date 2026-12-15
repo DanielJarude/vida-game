@@ -4,3 +4,12 @@
 .tempo54 svg { display: block; width: 100%; height: auto; }
 .tempo54__legenda { display: grid; gap: 2px; padding: 8px 12px; font-size: var(--type-caption); color: var(--tinta-2); }
 .tempo54__legenda b { color: var(--tinta); }
+
+/* A criação: o quarto da criança e a régua dos cinco graus. */
+.quarto54 { margin: 0 0 8px; border-radius: 14px; overflow: hidden; border: 1px solid var(--fio); background: var(--bg-inset); }
+.quarto54 svg { display: block; width: 100%; height: auto; }
+.quarto54__legenda { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 8px 12px; font-size: var(--type-caption); color: var(--tinta-2); }
+.regua54 { display: flex; align-items: center; gap: 4px; margin: 2px 0; }
+.regua54 small { font-size: 10px; color: var(--tinta-2); }
+.regua54__ponto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--tinta-2); }
+.regua54__ponto--aqui { background: var(--acao); border-color: var(--acao); width: 10px; height: 10px; }

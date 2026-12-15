@@ -10,6 +10,8 @@ import { BotaoAcao } from '../comum';
 import { MES42 } from '../../motor/v42/comum42';
 import { cria44De, escolhasDoMarco44, estiloDaCasa44, idades44, introDoMarco44, JEITOS44, leituraDoRumo44, tracoDoJeito44 } from '../../motor/v44/criacao/criacao44';
 import type { Cria44, Estilo44 } from '../../motor/v44/tipos44';
+import { nomeDoMedo54, quarto54 } from '../../motor/v54/criacao/criacao54';
+import { Quarto54, Regua54 } from '../v54/Quarto54';
 import { Livro42View, P42, type Agir } from '../v42/Comum42';
 import '../v42/vida42.css';
 import './vida44.css';
@@ -28,15 +30,28 @@ function Idades({ idade }: { idade: number }) {
   );
 }
 
-function Jeito({ p, c, idade }: { p: Pessoa; c: Cria44; idade: number }) {
+function Jeito({ vida, p, c, idade }: { vida: Vida; p: Pessoa; c: Cria44; idade: number }) {
   return (
     <ul className="cria44__jeito" aria-label={`O jeito de ${p.nome}`}>
       {JEITOS44.map(j => {
         const visto = c.jeito.some(x => x.id === j.id);
         if (!visto) return <li key={j.id} className="cria44__traco cria44__traco--oculto"><b>?</b><small>{idade < j.idade ? `aparece por volta dos ${j.idade} anos` : 'ainda não deu para saber'}</small></li>;
         const t = tracoDoJeito44(p, j);
-        return <li key={j.id} className="cria44__traco"><b>{t.nome.charAt(0).toUpperCase() + t.nome.slice(1)}</b><small>{t.sobre}</small></li>;
+        // VIDA 54: cinco graus, na régua entre os dois polos.
+        return <li key={j.id} className="cria44__traco" aria-label={`${t.nome}: ${t.sobre}`}><b>{t.nome.charAt(0).toUpperCase() + t.nome.slice(1)}</b><Regua54 grau={t.grau} baixo={j.baixo} alto={j.alto} /><small>{t.sobre}</small></li>;
       })}
+      {(() => {
+        // VIDA 54: o que não é temperamento — o gosto, o medo, o talento.
+        const q = quarto54(vida, p);
+        const cult = q.talento?.cultivo ?? 0;
+        return (
+          <>
+            <li className={`cria44__traco${q.gosto ? '' : ' cria44__traco--oculto'}`}><b>{q.gosto ? `Gosta d${q.gosto.nome}` : '?'}</b><small>{q.gosto ? 'O brinquedo de que não larga.' : 'o brinquedo preferido aparece por volta dos 2 anos'}</small></li>
+            <li className={`cria44__traco${q.medo ? '' : ' cria44__traco--oculto'}`}><b>{q.medo ? `Medo de ${nomeDoMedo54(p, q.medo.m)}` : '?'}</b><small>{q.medo ? (q.medo.passou ? 'Já passou.' : 'Ainda está lá. Pode passar — com ajuda, ou com a idade.') : 'o primeiro medo aparece por volta dos 3 anos'}</small></li>
+            <li className={`cria44__traco${q.talento ? '' : ' cria44__traco--oculto'}`}><b>{q.talento ? `Jeito para ${q.talento.t.nome}` : '?'}</b><small>{q.talento ? (cult >= 3 ? 'Cultivado: virou parte de quem é.' : cult >= 1 ? 'Sendo cultivado.' : cult < 0 ? 'Foi ficando de lado.' : 'Apareceu. Ninguém fez nada com isso ainda.') : idade < 5 ? 'um talento aparece entre os 5 e os 8 anos' : 'ainda não apareceu'}</small></li>
+          </>
+        );
+      })()}
     </ul>
   );
 }
@@ -100,7 +115,8 @@ export function Criacao44({ vida, agir, pessoa }: { vida: Vida; agir: Agir; pess
         <>
           <Idades idade={idade} />
           <h4 className="cria44__sub">O jeito {flex(p.genero, 'dele', 'dela', 'delu')}, aparecendo</h4>
-          <Jeito p={p} c={c} idade={idade} />
+          <Quarto54 vida={vida} p={p} />
+          <Jeito vida={vida} p={p} c={c} idade={idade} />
           <h4 className="cria44__sub">Este ano</h4>
           <Momentos vida={vida} agir={agir} p={p} c={c} />
           <h4 className="cria44__sub">Para onde vai</h4>

@@ -1,2 +1,3 @@
 /** VIDA 54: carrega os sistemas da versão 54 (cada um se registra ao ser avaliado). Importado pela interface. */
 import '../v54/mente/crise54';
+import '../v54/criacao/criacao54';

@@ -39,23 +39,43 @@ export const emCriacao44 = (v: Vida, p: Pessoa) => !p.especie && !!p.nome && p.v
 
 /* ------------------------------------------------------------------ o jeito */
 
-interface Jeito44 { id: string; eixo: keyof Temperamento; idade: number; alto: string; baixo: string; sobreAlto: string; sobreBaixo: string }
+/**
+ * VIDA 54: cada eixo tem CINCO graus (antes eram três: o alto, o baixo e o "nem um, nem outro"). O muito (|x| ≥ 0,6) tem
+ * nome e jeito próprios — o agitado e o elétrico não dão o mesmo trabalho —, e o meio tem nome (não é "nem isso, nem aquilo").
+ */
+interface Jeito44 {
+  id: string; eixo: keyof Temperamento; idade: number;
+  alto: string; baixo: string; sobreAlto: string; sobreBaixo: string;
+  muitoAlto: string; muitoBaixo: string; sobreMuitoAlto: string; sobreMuitoBaixo: string; meio: string; sobreMeio: string;
+}
 export const JEITOS44: Jeito44[] = [
-  { id: 'extroversao', eixo: 'extroversao', idade: 2, alto: 'agitado', baixo: 'quieto', sobreAlto: 'Fala com todo mundo, não para quieto, quer plateia.', sobreBaixo: 'Observa antes de chegar perto; brinca sozinho bem.' },
-  { id: 'afabilidade', eixo: 'afabilidade', idade: 4, alto: 'carinhoso', baixo: 'genioso', sobreAlto: 'Divide, abraça, se preocupa com quem chora.', sobreBaixo: 'Sabe o que quer e briga por isso.' },
-  { id: 'responsabilidade', eixo: 'responsabilidade', idade: 7, alto: 'caprichoso', baixo: 'desligado', sobreAlto: 'Faz a lição sem ninguém mandar; guarda as coisas.', sobreBaixo: 'Esquece o caderno, perde o casaco, vive no mundo da lua.' },
-  { id: 'abertura', eixo: 'abertura', idade: 10, alto: 'curioso', baixo: 'de rotina', sobreAlto: 'Pergunta tudo, quer experimentar tudo.', sobreBaixo: 'Gosta do que já conhece; mudança incomoda.' },
-  { id: 'estabilidade', eixo: 'estabilidade', idade: 13, alto: 'tranquilo', baixo: 'sensível', sobreAlto: 'Leva as coisas com calma; a bronca passa rápido.', sobreBaixo: 'Sente tudo muito; uma palavra dura fica dias.' }
+  { id: 'extroversao', eixo: 'extroversao', idade: 2, alto: 'agitado', baixo: 'quieto', sobreAlto: 'Fala com todo mundo, não para quieto, quer plateia.', sobreBaixo: 'Observa antes de chegar perto; brinca sozinho bem.',
+    muitoAlto: 'elétrico', sobreMuitoAlto: 'Não senta nem para comer. Sobe em tudo, fala com estranhos, acorda a casa.', muitoBaixo: 'tímido', sobreMuitoBaixo: 'Esconde atrás da sua perna; numa festa, fica no canto até ir embora.', meio: 'na medida', sobreMeio: 'Brinca em turma e sozinho; depende do dia e de quem está.' },
+  { id: 'afabilidade', eixo: 'afabilidade', idade: 4, alto: 'carinhoso', baixo: 'genioso', sobreAlto: 'Divide, abraça, se preocupa com quem chora.', sobreBaixo: 'Sabe o que quer e briga por isso.',
+    muitoAlto: 'grudado', sobreMuitoAlto: 'Abraça todo mundo, dá o lanche para o colega, sofre quando alguém briga perto.', muitoBaixo: 'brigão', sobreMuitoBaixo: 'Não leva desaforo: empurra, grita, quer tudo do jeito dele.', meio: 'de lua', sobreMeio: 'Num dia divide tudo; no outro, não empresta nem o lápis.' },
+  { id: 'responsabilidade', eixo: 'responsabilidade', idade: 7, alto: 'caprichoso', baixo: 'desligado', sobreAlto: 'Faz a lição sem ninguém mandar; guarda as coisas.', sobreBaixo: 'Esquece o caderno, perde o casaco, vive no mundo da lua.',
+    muitoAlto: 'perfeccionista', sobreMuitoAlto: 'Apaga a lição inteira por uma letra torta. Chora com um oito.', muitoBaixo: 'avoado', sobreMuitoBaixo: 'Perde o tênis na escola, esquece a prova, sai de casa com a roupa do avesso.', meio: 'faz quando lembra', sobreMeio: 'Cumpre o combinado — quando alguém lembra.' },
+  { id: 'abertura', eixo: 'abertura', idade: 10, alto: 'curioso', baixo: 'de rotina', sobreAlto: 'Pergunta tudo, quer experimentar tudo.', sobreBaixo: 'Gosta do que já conhece; mudança incomoda.',
+    muitoAlto: 'inventor', sobreMuitoAlto: 'Desmonta o rádio, quer saber de onde vem tudo, começa dez coisas por semana.', muitoBaixo: 'apegado ao de sempre', sobreMuitoBaixo: 'Come a mesma coisa, quer a mesma rua, a viagem nova é um sofrimento.', meio: 'experimenta aos poucos', sobreMeio: 'Topa o novo, desde que venha devagar.' },
+  { id: 'estabilidade', eixo: 'estabilidade', idade: 13, alto: 'tranquilo', baixo: 'sensível', sobreAlto: 'Leva as coisas com calma; a bronca passa rápido.', sobreBaixo: 'Sente tudo muito; uma palavra dura fica dias.',
+    muitoAlto: 'inabalável', sobreMuitoAlto: 'Nada tira do sério — nem o que deveria.', muitoBaixo: 'à flor da pele', sobreMuitoBaixo: 'Chora fácil, explode fácil; uma frase errada estraga a semana.', meio: 'oscila', sobreMeio: 'Tem semanas de calma e semanas de tempestade.' }
 ];
+/** O grau de um eixo: −2 (muito baixo) a 2 (muito alto). */
+export function grauDoJeito44(x: number): -2 | -1 | 0 | 1 | 2 {
+  return x >= 0.6 ? 2 : x >= 0.25 ? 1 : x <= -0.6 ? -2 : x <= -0.25 ? -1 : 0;
+}
 
 /** O traço de um eixo, quando ele já apareceu e é marcado (no meio-termo, ele aparece como "meio-termo"). */
 /** O traço no gênero da pessoa ("quieta", "carinhosa"; "sensível" e "de rotina" não mudam). */
-const noGenero = (p: Pessoa, x: string) => (p.genero === 'feminino' ? x.replace(/o$/, 'a') : x);
-export function tracoDoJeito44(p: Pessoa, j: Jeito44): { nome: string; sobre: string } {
-  const x = p.temperamento?.[j.eixo] ?? 0;
-  if (x >= 0.25) return { nome: noGenero(p, j.alto), sobre: j.sobreAlto };
-  if (x <= -0.25) return { nome: noGenero(p, j.baixo), sobre: j.sobreBaixo };
-  return { nome: `nem ${noGenero(p, j.alto)}, nem ${noGenero(p, j.baixo)}`, sobre: 'Depende do dia.' };
+// VIDA 54: só a primeira palavra flexiona ("apegada ao de sempre"), e "brigão" vira "brigona", "inventor", "inventora".
+const noGenero = (p: Pessoa, x: string) => (p.genero === 'feminino' ? x.replace(/^\S+/, w => (w.endsWith('ão') ? `${w.slice(0, -2)}ona` : w.endsWith('or') ? `${w}a` : w.replace(/o$/, 'a'))) : x);
+export function tracoDoJeito44(p: Pessoa, j: Jeito44): { nome: string; sobre: string; grau: -2 | -1 | 0 | 1 | 2 } {
+  const grau = grauDoJeito44(p.temperamento?.[j.eixo] ?? 0);
+  if (grau === 2) return { nome: noGenero(p, j.muitoAlto), sobre: j.sobreMuitoAlto, grau };
+  if (grau === 1) return { nome: noGenero(p, j.alto), sobre: j.sobreAlto, grau };
+  if (grau === -2) return { nome: noGenero(p, j.muitoBaixo), sobre: j.sobreMuitoBaixo, grau };
+  if (grau === -1) return { nome: noGenero(p, j.baixo), sobre: j.sobreBaixo, grau };
+  return { nome: j.meio, sobre: j.sobreMeio, grau };
 }
 
 function revelarJeito(c: Cria44, idade: number): Jeito44[] {
@@ -83,15 +103,19 @@ export interface Escolha44 {
   conversa?: boolean;
   /** No soltar: proibir o que é dele (aos 16, 17) costuma sair pela culatra. */
   proibe?: boolean;
+  /** VIDA 54: o que a escolha deixa além do rumo (o talento cultivado, o medo enfrentado); devolve um fecho para o texto. */
+  depois?: (v: Vida, p: Pessoa) => string | void;
 }
 
-interface Modelo44 {
+export interface Modelo44 {
   tipo: string;
   de: number;
   ate: number;
   /** Só uma vez na vida da criança. */
   unico?: boolean;
   dele?: boolean;
+  /** VIDA 54: o marco que existe por causa do jeito desta criança (o elétrico, o tímido, o talento, o medo): vem antes. */
+  doJeito?: boolean;
   quando?: (v: Vida, p: Pessoa, ano: number) => boolean;
   titulo: (p: Pessoa, ano: number) => string;
   intro: (v: Vida, p: Pessoa, ano: number) => string;
@@ -311,11 +335,16 @@ function marcosDoAno44(v: Vida, p: Pessoa, c: Cria44, ano: number, idade: number
   const escolhidos: Modelo44[] = [];
   const pool = [...cabe];
   // O marco que só existe nesta idade vem primeiro (o vestibular aos 17, as noites no primeiro ano).
-  pool.sort((a, b) => (a.ate - a.de) - (b.ate - b.de) + (r.next() - 0.5));
+  // VIDA 54: o marco do jeito desta criança vem antes do marco de qualquer criança.
+  const chave = new Map(pool.map(m => [m, (m.ate - m.de) - (m.doJeito ? 4 : 0) + r.next() * 3]));
+  pool.sort((a, b) => chave.get(a)! - chave.get(b)!);
   while (escolhidos.length < n && pool.length) escolhidos.push(pool.shift()!);
   const meses = n === 1 ? [r.int(3, 10)] : [r.int(2, 5), r.int(7, 11)];
   return escolhidos.map((m, k) => ({ id: `${p.id}_${m.tipo}_${ano}`, tipo: m.tipo, idade, mes: meses[k], titulo: m.titulo(p, ano), ...(m.dele ? { dele: true } : {}) })).sort((a, b) => a.mes - b.mes);
 }
+
+/** VIDA 54: o que mais aparece no ano da criança antes dos marcos (o gosto, o medo, o talento) — registrado por fora. */
+export const AO_ANO_CRIA44: ((v: Vida, p: Pessoa, c: Cria44, idade: number, ano: number) => void)[] = [];
 
 /** A ficha de criação da criança, no ano de agora (cria, revela o jeito da idade e monta os marcos). */
 export function cria44De(v: Vida, p: Pessoa): Cria44 | undefined {
@@ -328,6 +357,7 @@ export function cria44De(v: Vida, p: Pessoa): Cria44 | undefined {
   if (c.ano !== ano) {
     c.ano = ano;
     revelarJeito(c, idade);
+    for (const f of AO_ANO_CRIA44) f(v, p, c, idade, ano);
     c.marcos = marcosDoAno44(v, p, c, ano, idade, moraJunto(v.vinculos[p.id]));
     for (const m of c.marcos) c.vistos[m.tipo] = ano;
   }
@@ -367,7 +397,8 @@ export function decidirMarco44(v: Vida, pessoaId: string, id: string, escolha: s
   if (!simulado && (e.estilo === 'acolher' || e.estilo === 'conversar')) vin.proximidade = mudar(vin.proximidade, 2);
   if (e.custo && !simulado) v.financas.conta -= e.custo;
   if (e.conversa) v.fatos[`fil_conversou_${p.id}`] = v.t;
-  const texto = textoDoFeito44(p, e, contra);
+  const fecho = !contra && e.depois ? e.depois(v, p) : undefined;
+  const texto = `${textoDoFeito44(p, e, contra)}${fecho ? ` ${fecho}` : ''}`;
   m.feito = { escolha: e.id, estilo: e.estilo, texto, ...(simulado ? { simulado: true } : {}) };
   if (!simulado && (m.dele || ['namoro', 'vestibular', 'noites', 'profissao', 'bebida'].includes(m.tipo))) lembrarCom(v, p.id, `${m.titulo}: ${texto}`, m.tipo === 'vestibular' ? 'escola' : 'antigo', 2);
   return texto;
@@ -441,7 +472,7 @@ export function quemVirou44(v: Vida, p: Pessoa, c: Cria44, vin: Vinculo): void {
   vida.aptidao = Math.round(clamp(vida.aptidao + (r.limite + r.autoestima) / 1200, -1, 1) * 100) / 100 + 0;
   const tracos = leituraDoRumo44(r).filter(x => x.tom !== 'neutro').slice(0, 3).map(x => x.texto);
   const estilo = estiloDaCasa44(c) ?? 'conversar';
-  const jeitos = c.jeito.map(j => tracoDoJeito44(p, JEITOS44.find(x => x.id === j.id)!).nome).filter(x => !x.startsWith('nem '));
+  const jeitos = c.jeito.map(j => tracoDoJeito44(p, JEITOS44.find(x => x.id === j.id)!)).filter(x => x.grau !== 0).map(x => x.nome);
   const texto = `Aos 18, ${p.nome} é ${jeitos.length ? jeitos.slice(0, 2).join(' e ') : 'do jeito ' + dele(p)}${tracos.length ? `: ${tracos.join(', ')}` : ''}. A casa foi, quase sempre, de ${NOME_ESTILO44[estilo]}.`;
   c.quem = { ano: anoTemporada42(v), tracos, texto, estilo };
   c.marcos = [];

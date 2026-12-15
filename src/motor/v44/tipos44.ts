@@ -53,6 +53,8 @@ export interface Cria44 {
   livro: Livro44[];
   /** Aos 18: quem virou (o resultado que aparece depois). */
   quem?: { ano: number; tracos: string[]; texto: string; estilo: Estilo44 };
+  /** VIDA 54: o que não é temperamento — o gosto (o brinquedo), o medo (e quando passou), o talento (e quanto foi cultivado). */
+  x54?: { gosto?: string; medo?: string; medoFim?: number; talento?: string; cultivo?: number; futuro?: string };
 }
 
 /* ------------------------------------------------------------------ o laço (modelo 7) */

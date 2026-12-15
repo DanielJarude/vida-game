@@ -338,7 +338,9 @@ function trajetoria(v: Vida, r: Rng, f: Pessoa, vin: Vinculo, i: number, cota: C
   }
   if (i >= 17 && i <= 21 && v.fatos[`fil_quer_${k}`] === 1 && !f.formacao && v.fatos[`fil_vest_privada_${k}`] === undefined && !f.estudo) {
     const pc = doJogador && moraJunto(vin) ? rendaPerCapita(v) : 1500;
-    const idx = Math.floor(hash(k + 'curso') * CURSOS_NPC.length);
+    // VIDA 54: o talento cultivado na infância (o desenho, os números, os bichos) vira o curso — quase sempre.
+    const doTalento = v.fatos[`fil_curso_talento_${k}`];
+    const idx = doTalento !== undefined && hash(k + 'talento') < 0.75 ? doTalento : Math.floor(hash(k + 'curso') * CURSOS_NPC.length);
     const curso = nomeCurso(CURSOS_NPC[idx]);
     const escolaPrivada = doJogador && temFato(v, 'filhos_escola_privada') ? 0.22 : 0;
     // ERAS v3: numa vida histórica, a universidade estava ao alcance de poucos (`eras/base/sociedade.fatorDoSuperior`).
