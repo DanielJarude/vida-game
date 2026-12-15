@@ -26,3 +26,16 @@
 .rosto54__opcao { display: grid; justify-items: center; gap: 2px; padding: 4px; border-radius: 10px; border: 1px solid var(--fio); background: var(--bg-inset); cursor: pointer; color: var(--tinta); font: inherit; }
 .rosto54__opcao small { font-size: 10px; }
 .rosto54__opcao--ativa { border: 2px solid var(--acao); }
+
+/* A torcida: a sede com salas e o plenário do conselho. */
+.sede54 { display: grid; gap: 8px; }
+.sede54__desenho { width: 100%; height: auto; display: block; border-radius: 12px; }
+.sede54__sala { cursor: pointer; outline: none; }
+.sede54__porta { fill: transparent; stroke: var(--fio); }
+.sede54__sala:hover .sede54__porta, .sede54__sala:focus-visible .sede54__porta { stroke: var(--acao); stroke-width: 1.5; }
+.sede54__sala--aberta .sede54__porta { stroke: var(--acao); stroke-width: 2.2; fill: var(--tom-wash); }
+.sede54__painel h4 { margin: 0 0 6px; }
+.plenario54 { margin: 0 0 8px; }
+.plenario54 svg { width: 100%; height: auto; display: block; }
+.plenario54__cor { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin: 0 4px 0 8px; vertical-align: middle; }
+.arq41__marca { font-style: italic; }

@@ -2,6 +2,7 @@
  * VIDA 41 · a torcida com peso, na tela: a arquibancada desenhada (o tamanho, as alas, o humor, a festa, o banimento), os
  * jogos da temporada (os clássicos em destaque), a caravana em etapas, as alas e os rivais com memória, as marcas da lei.
  */
+import type { ReactNode } from 'react';
 import type { Acao } from '../../motor/acoes';
 import type { Vida } from '../../motor/tipos';
 import { BotaoAcao } from '../comum';
@@ -27,7 +28,7 @@ const cap = (s: string) => s.replace(/^./, c => c.toUpperCase());
  * O setor atrás do gol: uma cabeça por grupo de sócios, colorida pela ala; o bandeirão quando o humor está alto; vazio,
  * com a faixa da Justiça, quando a torcida está banida.
  */
-export function Arquibancada41({ t, x, banida }: { t: Torcida40; x: T41; banida: boolean }) {
+export function Arquibancada41({ t, x, banida, marcas, legenda }: { t: Torcida40; x: T41; banida: boolean; /** VIDA 54: o que as ações deixaram no desenho. */ marcas?: ReactNode; legenda?: string[] }) {
   const socios = t.gestao?.socios ?? 1500;
   const humor = t.gestao?.humor ?? 55;
   const vivas = x.alas.filter(a => a.saiu === undefined);
@@ -47,7 +48,7 @@ export function Arquibancada41({ t, x, banida }: { t: Torcida40; x: T41; banida:
   const festa = humor >= 65;
   return (
     <figure className="arq41">
-      <svg viewBox="0 0 320 140" role="img" aria-label={banida ? `A arquibancada vazia: a ${t.nome} está banida dos estádios` : `A arquibancada da ${t.nome}: ${socios.toLocaleString('pt-BR')} sócios, humor ${humor >= 65 ? 'em festa' : humor >= 45 ? 'animado' : humor >= 30 ? 'desconfiado' : 'revoltado'}`}>
+      <svg viewBox="0 0 320 140" role="img" aria-label={banida ? `A arquibancada vazia: a ${t.nome} está banida dos estádios` : `A arquibancada da ${t.nome}: ${socios.toLocaleString('pt-BR')} sócios, humor ${humor >= 65 ? 'em festa' : humor >= 45 ? 'animado' : humor >= 30 ? 'desconfiado' : 'revoltado'}${legenda?.length ? `; ${legenda.join(', ')}` : ''}`}>
         {/* os degraus */}
         {[...Array(filas + 1)].map((_, i) => <rect key={i} x="6" y={34 + i * 12} width="308" height="12" fill={i % 2 ? 'var(--bg-inset)' : 'transparent'} />)}
         <rect x="6" y="122" width="308" height="14" fill="var(--bom)" opacity="0.35" />
@@ -64,11 +65,13 @@ export function Arquibancada41({ t, x, banida }: { t: Torcida40; x: T41; banida:
             {festa && <text x="160" y="21" textAnchor="middle" fontSize="9" fill="var(--tinta)">{t.nome.toUpperCase().slice(0, 40)}</text>}
             {!festa && humor < 30 && <rect x="90" y="16" width="140" height="14" rx="2" fill="var(--ruim)" opacity="0.8" />}
             {!festa && humor < 30 && <text x="160" y="26" textAnchor="middle" fontSize="8" fill="#fff">FORA, DIRETORIA</text>}
+            {marcas}
           </>
         )}
       </svg>
       <figcaption className="hemi41__legenda">
         {vivas.map(a => <span key={a.id}><i style={{ background: COR_ALA[a.id] }} />{cap(a.nome)} · {a.peso}%</span>)}
+        {!banida && legenda?.map(l => <span key={l} className="arq41__marca">{cap(l)}</span>)}
       </figcaption>
     </figure>
   );

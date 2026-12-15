@@ -27,7 +27,7 @@ import { machucarNaBriga } from '../../sistemas/lesoes';
 import { abrirProcesso } from '../../sistemas/justica';
 import { sortearNome, sortearSobrenome } from '../../dados/nomes';
 import { nomeGenerico40 } from '../../dados40/torcidas40';
-import { GANCHOS_TORCIDA41, gruposDoClube40, torcidaAtiva40, type Torcida40 } from '../../sistemas/torcida40';
+import { GANCHOS_TORCIDA41, gruposDoClube40, marcarTorcida54, torcidaAtiva40, type Torcida40 } from '../../sistemas/torcida40';
 import { divisaoDoClube, tabelaDaUltimaTemporada } from '../../sistemas/ligas';
 import { registrarExtra38 } from '../../sistemas/extras38';
 import { registrarGanchoDoAno39 } from '../../sistemas/ganchosDoAno39';
@@ -520,6 +520,9 @@ export function fazerTorcida41(v: Vida, op: OpTorcida41): string {
     case 'jogo': {
       const j = jogosDoAno41(v, t).find(y => y.id === op.id)!;
       pagar(v, op.modo === 'festa' ? precoFesta(v) : precoJogo(v));
+      // VIDA 54: a festa e o protesto aparecem na arquibancada desenhada.
+      if (op.modo === 'festa') marcarTorcida54(t, 'festa', v.t);
+      if (op.modo === 'protesto') marcarTorcida54(t, 'protesto', v.t);
       return jogar(v, t, x, j, op.modo, false, 0, 0);
     }
     case 'caravana': {
@@ -597,6 +600,7 @@ export function fazerTorcida41(v: Vida, op: OpTorcida41): string {
       rv.odio = clamp(rv.odio + 10);
       if (rad) rad.apoio = clamp(rad.apoio + 8);
       t.reputacao = clamp(t.reputacao + 3);
+      marcarTorcida54(t, 'faixa_rival', v.t, rv.grupo);
       return `A faixa provocando a ${rv.grupo} rodou a cidade inteira. Os radicais estão do seu lado; o próximo clássico vai ser quente.`;
     }
     case 'campanha': {

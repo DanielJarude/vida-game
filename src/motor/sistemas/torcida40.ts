@@ -81,7 +81,29 @@ export interface Torcida40 {
   historico: { t: number; texto: string }[];
   /** VIDA 41: as alas, os rivais, os jogos, as marcas, a caravana em etapas, a campanha (v41/torcida). */
   t41?: import('../v41/torcida/torcida41').T41;
+  /** VIDA 54: o que as ações deixaram no desenho (o mosaico, a faixa, o bandeirão, a bateria, a camisa, a quadra cheia...). */
+  marcas54?: MarcaTorcida54[];
+  /** VIDA 54: a sede (o que se fez em cada sala no ano), o samba e o peso na política do clube (v54/torcida). */
+  t54?: import('../v54/torcida/torcida54').T54;
 }
+
+/**
+ * VIDA 54 · as ações aparecem no mundo (manual, seção 9): cada ação que muda a torcida deixa uma marca no desenho, por um
+ * tempo — o mosaico do clássico (o certo e o torto), a faixa nova no alambrado, o bandeirão, a bateria na frente, a camisa
+ * nova colorindo a arquibancada, a quadra cheia, o mural da fachada, o carro do carnaval, a bancada no conselho do clube.
+ */
+export type TipoMarca54 = 'mosaico' | 'mosaico_torto' | 'faixa' | 'faixa_rival' | 'bandeirao' | 'festa' | 'bateria' | 'camisa' | 'quadra_cheia' | 'mural' | 'carro' | 'bancada' | 'protesto' | 'folhas';
+export interface MarcaTorcida54 { tipo: TipoMarca54; t: number; texto?: string }
+/** Quantos meses cada marca fica no desenho. */
+export const DURACAO_MARCA54: Record<TipoMarca54, number> = { mosaico: 12, mosaico_torto: 8, faixa: 24, faixa_rival: 12, bandeirao: 36, festa: 6, bateria: 12, camisa: 24, quadra_cheia: 12, mural: 72, carro: 12, bancada: 36, protesto: 6, folhas: 12 };
+export function marcarTorcida54(t: Torcida40, tipo: TipoMarca54, quando: number, texto?: string): void {
+  const xs = (t.marcas54 ??= []);
+  for (let i = xs.length - 1; i >= 0; i--) if (xs[i].tipo === tipo || (tipo.startsWith('mosaico') && xs[i].tipo.startsWith('mosaico'))) xs.splice(i, 1);
+  xs.push({ tipo, t: quando, ...(texto ? { texto } : {}) });
+  if (xs.length > 16) xs.splice(0, xs.length - 16);
+}
+/** As marcas que ainda estão no desenho agora. */
+export const marcasVisiveis54 = (t: Torcida40, agora: number): MarcaTorcida54[] => (t.marcas54 ?? []).filter(m => agora - m.t < DURACAO_MARCA54[m.tipo]);
 /** VIDA 41: o peso da campanha e das alas na eleição (preenchido por v41/torcida). */
 export const GANCHOS_TORCIDA41: { eleicao?: (v: Vida, t: Torcida40) => number; candidatura?: (v: Vida) => Veredito | undefined } = {};
 

@@ -34,7 +34,7 @@ import { dinheiro as fmt } from '../texto';
 import { habilidade } from '../sistemas/frentes';
 import { pagar, vereditoDePagar } from '../sistemas/dinheiro';
 import { criarPessoa, vincular } from '../pessoas';
-import { CARGOS40, confusaoNaTorcida40, dadosDoGrupo40, gruposDoClube40, torcidaAtiva40, type Torcida40 } from '../sistemas/torcida40';
+import { CARGOS40, confusaoNaTorcida40, dadosDoGrupo40, gruposDoClube40, marcarTorcida54, torcidaAtiva40, type Torcida40 } from '../sistemas/torcida40';
 
 export type AcaoTorcida404 =
   | 'rifa' | 'teste_bateria'
@@ -146,6 +146,7 @@ export function fazerTorcida404(v: Vida, op: OpTorcida404): string {
       break;
     }
     case 'ensaio': {
+      marcarTorcida54(t, 'bateria', v.t);
       t.reputacao = clamp(t.reputacao + 3);
       v.mente.felicidade = clamp(v.mente.felicidade + 2);
       texto = `Quartas-feiras na quadra até tarde: a bateria da ${t.nome} nunca soou tão firme.`;
@@ -195,7 +196,10 @@ export function fazerTorcida404(v: Vida, op: OpTorcida404): string {
       break;
     }
     case 'mosaico': {
-      const ok = r.chance(clamp(0.5 + t.amigos.length * 0.05 + t.reputacao / 300, 0.4, 0.9));
+      // VIDA 54: as folhas preparadas com antecedência no depósito ajudam o mosaico a subir certo.
+      const folhas = (t.marcas54 ?? []).some(m => m.tipo === 'folhas' && anoDe(m.t) === ano) ? 0.2 : 0;
+      const ok = r.chance(clamp(0.5 + folhas + t.amigos.length * 0.05 + t.reputacao / 300, 0.4, 0.95));
+      marcarTorcida54(t, ok ? 'mosaico' : 'mosaico_torto', v.t);
       if (ok) {
         t.reputacao = clamp(t.reputacao + 8);
         v.mente.felicidade = clamp(v.mente.felicidade + 5);
@@ -240,6 +244,7 @@ export function fazerTorcida404(v: Vida, op: OpTorcida404): string {
       break;
     }
     case 'aniversario': {
+      marcarTorcida54(t, 'quadra_cheia', v.t);
       g!.humor = clamp(g!.humor + 10); g!.socios = Math.round(g!.socios * 1.04);
       t.reputacao = clamp(t.reputacao + 3);
       texto = `A festa de aniversário da ${t.nome} lotou a quadra: sócios antigos, bateria, bolo gigante. O humor da arquibancada subiu.`;

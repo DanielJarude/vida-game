@@ -4,7 +4,8 @@ import type { Acao } from '../../motor/acoes';
 import type { Vida } from '../../motor/tipos';
 import { idade } from '../../motor/nucleo';
 import { BotaoAcao, Subnav } from '../comum';
-import { AlasERivais41, Arquibancada41, Campanha41, Jogos41, Marcas41, Sede41 } from '../v41/Torcida41';
+import { AlasERivais41, Arquibancada41, Campanha41, Jogos41, Marcas41 } from '../v41/Torcida41';
+import { legendaArquibancada54, MarcasArquibancada54, Sede54 } from '../v54/Torcida54';
 import { Ano51 } from '../v41/Torcida51';
 import { situacoesDoAno51 } from '../../motor/v41/torcida/torcida51';
 import { grupoBanido41, jogosDoAno41, t41De } from '../../motor/v41/torcida/torcida41';
@@ -77,14 +78,14 @@ export function Torcida40({ vida, agir }: Props) {
         {CARGOS40.map((c, i) => <li key={c} aria-current={i === t.cargo ? 'step' : undefined} className={i <= t.cargo ? 'torcida40__degrau torcida40__degrau--feito' : 'torcida40__degrau'}>{c}</li>)}
       </ol>
       {/* VIDA 41: a arquibancada desenhada pelo estado da torcida; as partes em abas (o modelo do Campo). */}
-      <Arquibancada41 t={t} x={x41} banida={grupoBanido41(vida, x41)} />
+      <Arquibancada41 t={t} x={x41} banida={grupoBanido41(vida, x41)} marcas={<MarcasArquibancada54 t={t} agora={vida.t} />} legenda={legendaArquibancada54(t, vida.t)} />
       <Subnav rotulo={`Partes da ${t.nome}`} prefixo="torcida41" atual={parte} aoMudar={setParte} itens={[
         { id: 'ano', rotulo: 'O ano da torcida', conta: situacoesDoAno51(vida, t).filter(y => !y.aberta.feita).length },
         { id: 'jogos', rotulo: 'Jogos e caravanas', conta: jogosDoAno41(vida, t).filter(j => !j.feito).length },
         { id: 'cargo', rotulo: `O que é de ${CARGOS40[t.cargo]}` },
         { id: 'alas', rotulo: 'Alas e rivais' },
         { id: 'marcas', rotulo: 'A lei e as marcas', conta: x41.marcas.filter(m => m.ano === anoDe(vida.t)).length },
-        { id: 'sede', rotulo: 'Sede e história' }
+        { id: 'sede', rotulo: 'A sede' }
       ]} />
       <div id="torcida41-painel" role="tabpanel" aria-labelledby={`torcida41-aba-${parte}`}>
       {parte === 'ano' && <Ano51 vida={vida} agir={agir} t={t} />}
@@ -122,7 +123,8 @@ export function Torcida40({ vida, agir }: Props) {
         </ul>
         {t.cargo < 5 && <p className="nota tor404-proximo">Em {CARGOS40[t.cargo + 1]}: {acoesDoCargo404(t.cargo + 1, anoDe(vida.t)).map(a => ACOES_TORCIDA404[a].nome.toLowerCase()).join('; ')}{t.cargo + 1 === 4 ? '; disputar a presidência' : ''}.</p>}
       </div>}
-      {parte === 'sede' && <Sede41 t={t} vida={vida} />}
+      {/* VIDA 54: a sede com salas clicáveis (cada uma com o que fazer) no lugar do desenho sem ação. */}
+      {parte === 'sede' && <Sede54 vida={vida} agir={agir} t={t} />}
       {parte === 'sede' && irmas.length > 0 && (
         <details className="torcida40__irmas">
           <summary>As outras organizadas {doClube(t.clube)} ({irmas.length})</summary>
