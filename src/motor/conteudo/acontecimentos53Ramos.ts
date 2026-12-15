@@ -126,6 +126,14 @@ export const RAMOS53_MAIS: Record<string, SitRamo53[]> = {
       { id: 'aceitar', texto: 'Aceitar o restauro', consequencia: 'Paga pouco pelo tempo; o trabalho fica na cidade por cem anos.', efeito: { fama: 7, caixa: 1000, feliz: 3 } },
       { id: 'nao', texto: 'Recusar: não dá para parar a oficina', consequencia: 'Nada muda.', efeito: {} }] },
   ],
+  produtora: [
+    { id: 'diaria', titulo: 'A diária que estourou', texto: 'Choveu na externa. Ou a equipe volta amanhã, ou a cena muda para dentro.', saidas: [
+      { id: 'voltar', texto: 'Pagar mais um dia', consequencia: 'Custa a diária de todo mundo; a cena sai como foi escrita.', custo: 3000, efeito: { fama: 3 } },
+      { id: 'dentro', texto: 'Reescrever para dentro', consequencia: 'Não custa; ninguém vai saber — a não ser você.', efeito: { estresse: 3 } }] },
+    { id: 'direito', titulo: 'A música do filme', texto: 'A canção que amarra o filme custa caro para usar.', saidas: [
+      { id: 'pagar', texto: 'Pagar os direitos', consequencia: 'Sai do caixa; o filme fica inteiro.', custo: 3500, efeito: { fama: 4 } },
+      { id: 'trocar', texto: 'Encomendar uma parecida', consequencia: 'Barato; parecida não é igual.', efeito: { caixa: -600 } }] },
+  ],
   estudio: [
     { id: 'arquivo', titulo: 'O HD que morreu', texto: 'O disco com as fotos de um casamento ainda não entregue parou de funcionar.', desde: 2005, saidas: [
       { id: 'recuperar', texto: 'Pagar a recuperação de dados', consequencia: 'Custa caro; as fotos voltam quase todas.', efeito: { caixa: -2500 } },

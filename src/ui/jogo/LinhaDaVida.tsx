@@ -32,7 +32,7 @@ import { anosDaBiografia, faseDaVida, fiosDoAno, naturezaDe, TEMA_ROTULO } from 
 import { Retrato } from '../avatar/Retrato';
 import { anoDe } from '../../motor/tempo';
 import { leituraDoPalmares } from '../../motor/sistemas/palmares';
-import { padraoEm } from '../../motor/eras/base/moedas';
+import { simboloEm55 } from '../eras/epoca';
 import '../eras/eras.css';
 
 /**
@@ -111,7 +111,7 @@ export function LinhaDaVida({ vida, marca, abrirPessoa, compacta }: { vida: Vida
               <div className="ano__corpo">
                 <h3 className="ano__cabeca">
                   <span className="ano__idade">{a.idade}<span className="ano__unidade"> {a.idade === 0 ? 'ao nascer' : a.idade === 1 ? 'ano' : 'anos'}</span></span>
-                  <span className="ano__calendario">{a.calendario}{vida.era && a.ano <= 2025 ? <span className="ano__moeda">{padraoEm(a.ano * 12 + 6).simbolo}</span> : null}</span>
+                  <span className="ano__calendario">{a.calendario}{simboloEm55(vida, a.ano * 12 + 6) ? <span className="ano__moeda">{simboloEm55(vida, a.ano * 12 + 6)}</span> : null}</span>
                   {novo && <span className="ano__selo">este ano</span>}
                 </h3>
                 <ul className="entradas">

@@ -471,6 +471,16 @@ function quebraOCodigo(c: Crime40, p: Proposta40, k: Carreira40): boolean {
   return false;
 }
 
+/** O que cada dia muda: o dinheiro, o risco, a atenção da polícia. */
+function diaMult55(dia?: Dia40): { paga: number; risco: number; calor: number } {
+  return dia === 'madrugada' ? { paga: 0.95, risco: 0.85, calor: 0.85 } : dia === 'feriado' ? { paga: 1, risco: 0.92, calor: 1.1 } : dia === 'comercial' ? { paga: 1.12, risco: 1.12, calor: 1.2 } : { paga: 1, risco: 1, calor: 1 };
+}
+/** VIDA 55: o que fica com você se der certo (o dia, o cuidado, a divisão) — a mesma conta na tela e no pagamento. */
+export function suaParte55(p: Proposta40, plano: Plano40, equipe: number, dia?: Dia40, partilha?: Partilha40): number {
+  const fatia = equipe ? (partilha === 'maior' ? 1 + equipe * 0.12 : 1 + equipe * 0.25) : 1;
+  return Math.round(p.paga * diaMult55(dia).paga * (plano === 'rapido' ? 1 : 0.92) / fatia);
+}
+
 function trabalho(v: Vida, c: Crime40, id: string, plano: Plano40, confronto: boolean, comEquipe: boolean, equipeIds?: string[], dia?: Dia40, partilha?: Partilha40): string {
   const p = c.propostas.find(x => x.id === id)!;
   const ca = c.carreiras[p.carreira]!;
@@ -483,7 +493,7 @@ function trabalho(v: Vida, c: Crime40, id: string, plano: Plano40, confronto: bo
   if (comEquipe && !equipeIds?.length && !parceirosAtivos40(v).length) novoParceiro(v, c, p.carreira, r);
   const equipe = comEquipe ? (equipeIds?.length ? equipeIds : parceirosAtivos40(v).map(x => x.id)).filter(x => ps[x]?.estado === 'ativo' && v.pessoas[x]?.vivo !== false).slice(0, limiteDaEquipe40(v)) : [];
   const competencia = equipe.length ? equipe.reduce((s, x) => s + ps[x].competencia, 0) / equipe.length : 0;
-  const diaMult = dia === 'madrugada' ? { paga: 0.95, risco: 0.85, calor: 0.85 } : dia === 'feriado' ? { paga: 1, risco: 0.92, calor: 1.1 } : dia === 'comercial' ? { paga: 1.12, risco: 1.12, calor: 1.2 } : { paga: 1, risco: 1, calor: 1 };
+  const diaMult = diaMult55(dia);
   // VIDA 40 · equipamentos: a arma dá um pouco mais de chance no trabalho violento (e mais gravidade quando dá errado).
   const armado = k.violenta && (temEquip40(v, 'arma_ilegal') || temArmaLegal40(v));
   const chance = clamp((armado ? 0.04 : 0) + 0.7 + ca.degrau * 0.05 + ca.rep / 500 + (plano === 'cuidadoso' ? 0.1 : 0) + (equipe.length ? 0.04 + (competencia - 45) / 600 : 0) + (p.investigada ? 0.06 : 0) - p.risco * diaMult.risco * 0.55 - c.calor / 400 - (p.grande ? 0.05 : 0), 0.12, 0.93);
@@ -497,8 +507,7 @@ function trabalho(v: Vida, c: Crime40, id: string, plano: Plano40, confronto: bo
   const alvoTxt = p.alvo ? ` (${p.alvo.nome}${p.alvo.quem ? `, ${p.alvo.quem}` : ''})` : '';
   if (ok) {
     // A partilha: com a equipe, cada um leva a sua parte (a maior para você custa lealdade).
-    const fatia = equipe.length ? (partilha === 'maior' ? 1 + equipe.length * 0.12 : 1 + equipe.length * 0.25) : 1;
-    let ganho = Math.round(p.paga * diaMult.paga * (plano === 'rapido' ? 1 : 0.92) / fatia);
+    let ganho = suaParte55(p, plano, equipe.length, dia, partilha);
     const extras: string[] = [];
     for (const x of equipe) {
       const pa = ps[x];

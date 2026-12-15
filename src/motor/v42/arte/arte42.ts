@@ -22,6 +22,7 @@ import { modoDoTrabalho } from '../../sistemas/profissao';
 import { agenteDe, emProducao, novaProposta, porteMaximoDoTeste } from '../../sistemas/audiovisual';
 import { paisDaVida } from '../../mundo/vida';
 import { economiaLocal, municipio } from '../../dados/lugares';
+import { lancar } from '../../sistemas/extrato';
 import type { Art42, Data42, Pessoa42 } from '../tipos42';
 import { ano42, anoTemporada42, marca42, mudar, nome42, pessoa42, vivos42 } from '../comum42';
 import { DOMINIO_DA_LINGUAGEM42, alcanceDoContrato, suporteDaEpoca42, type Linguagem42 } from './projeto42';
@@ -211,7 +212,7 @@ export function fazerData42(v: Vida, x: Art42, id: string, escolha: string, simu
   const custo = economiaLocal(v.moradia.municipioId).custo;
   const teste = ling === 'cena' && ['teste', 'comercial', 'leitura', 'curta', 'novela'].includes(d.tipo);
   const renda = teste ? (d.tipo === 'comercial' && nota >= 6.5 ? Math.round(2500 * custo * (1 + pub / 60) / 100) * 100 : 0) : Math.round(600 * custo * (1 + pub / 12) * lotacao / 100 * (op.id === 'convidado' ? 0.8 : 1) / 100) * 100;
-  if (renda) v.financas.conta += renda;
+  if (renda) { v.financas.conta += renda; lancar(v, teste ? 'Cachês de cena' : 'Cachês de apresentações', 'renda', renda); }
   const marcante = nota >= 8.6;
   crescerPublico(v, (nota - 5.5) * 0.6 * d.peso);
   {

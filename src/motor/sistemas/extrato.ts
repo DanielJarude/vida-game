@@ -85,6 +85,23 @@ export function medir<T>(v: Vida, rotulo: string, tipo: TipoMovimento, fn: () =>
 }
 
 /**
+ * VIDA 55: como `medir`, mas só o que `fn` mexeu SEM lançar linha própria (o efeito que já lança a sua não conta duas vezes).
+ * É por aqui que cada acontecimento e cada decisão entram no extrato com o próprio nome.
+ */
+export function nomear<T>(v: Vida, rotulo: string, tipo: TipoMovimento, fn: () => T): T {
+  const a = pendente(v);
+  const out = fn();
+  const d = pendente(v);
+  lancar(v, rotulo, tipo, r2(d.conta - a.conta), r2(d.aplicado - a.aplicado));
+  return out;
+}
+/** O nome de um acontecimento no extrato: a primeira frase, sem o valor, curta. */
+export const rotuloDoAcontecido55 = (texto: string): string => {
+  const s = texto.split(/[:;—]|\. /)[0].trim().replace(/\.$/, '');
+  return s.length > 64 ? `${s.slice(0, 61).replace(/\s+\S*$/, '')}…` : s;
+};
+
+/**
  * Fecha o período (no aniversário): o pendente vira linha de acontecimentos,
  * o saldo final é o de agora, e um período novo começa com ele.
  */

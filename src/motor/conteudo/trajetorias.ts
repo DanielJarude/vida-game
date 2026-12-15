@@ -75,6 +75,9 @@ function aceitar(c: Ctx, cat: CategoriaIlicita): Resultado {
   };
 }
 
+/** VIDA 55: o edital paga o projeto; a parte de quem assina é menor (e depende do alcance do trabalho). */
+const bolsaDoEdital55 = (c: Ctx) => { const total = Math.round(local(c, 14000 + (c.v.caminhos.arte?.publico ?? 0) * 160) / 100) * 100; return { total, sua: Math.round(total * 0.35 / 100) * 100 }; };
+
 export const TRAJETORIAS: Conteudo[] = [
   /* ============================================== ILEGALIDADE: a proposta */
   {
@@ -386,8 +389,8 @@ export const TRAJETORIAS: Conteudo[] = [
 
   /* ================================================================= ARTE */
   {
-    id: 'arte_edital', tipo: 'decisao', idade: [16, 80], tema: 'lazer', prioritario: true, repetir: 3, peso: 2,
-    quando: c => ['musica', 'teatro', 'danca', 'desenho', 'escrita', 'fotografia'].some(d => c.v.rotinas.some(r => r.id === (d === 'escrita' ? 'escrever' : d)) && habilidade(c.v, d as never) >= 52) && c.r.chance(0.18),
+    id: 'arte_edital', tipo: 'decisao', idade: [16, 80], tema: 'lazer', prioritario: true, repetir: 4, peso: 2,
+    quando: c => (c.v.fatos['edital55_t'] === undefined || c.v.t - c.v.fatos['edital55_t'] >= 72) && ['musica', 'teatro', 'danca', 'desenho', 'escrita', 'fotografia'].some(d => c.v.rotinas.some(r => r.id === (d === 'escrita' ? 'escrever' : d)) && habilidade(c.v, d as never) >= 52) && c.r.chance(0.18),
     titulo: 'Um edital de cultura',
     texto: c => `Saiu o edital de cultura ${nivelDeOferta(c.v.moradia.municipioId) >= 2 ? 'do estado' : 'da prefeitura'}: bolsa para projetos de artistas da cidade. Pede um projeto escrito, portfólio, orçamento. ${c.v.caminhos.arte?.ativo ? `${c.v.caminhos.arte.nome} poderia concorrer.` : 'Dá trabalho montar.'}`,
     opcoes: [
@@ -399,7 +402,7 @@ export const TRAJETORIAS: Conteudo[] = [
           c.v.fatos['editais_tentados'] = (c.v.fatos['editais_tentados'] ?? 0) + 1;
           if (!passou) registrarDevolutiva(c.v, { tipo: 'concurso', titulo: 'Edital de cultura', texto: 'O parecer elogiou a proposta, mas o orçamento e o portfólio ficaram abaixo dos selecionados.', passou: false, perto: chance > 0.25, falta: 'concorrencia', dominio: d });
           return passou
-            ? { texto: 'Aprovado. O dinheiro não é muito, mas é o primeiro que vem por causa do que você faz.', memoria: 'Teve um projeto aprovado num edital de cultura.', relevancia: 'marco', tom: 'bom', efeito: () => { c.v.financas.conta += local(c, 18000); if (c.v.caminhos.arte) c.v.caminhos.arte.publico = clamp(c.v.caminhos.arte.publico + 15); marcar(c.v, 'conquista', 'Projeto aprovado num edital de cultura.', 2, { dominio: d }); const f = c.v.caminhos.frentes[d]; if (f) f.interesse = clamp(f.interesse + 10); } }
+            ? { texto: (() => { const b = bolsaDoEdital55(c); return `Aprovado: ${fmt(b.total)} para o projeto. A produção, o espaço e quem trabalha com você levam a maior parte; a sua paga é de ${fmt(b.sua)}. Quem foi aprovado espera alguns anos para concorrer de novo.`; })(), memoria: 'Teve um projeto aprovado num edital de cultura.', relevancia: 'marco', tom: 'bom', efeito: () => { c.v.fatos['edital55_t'] = c.v.t; c.v.financas.conta += bolsaDoEdital55(c).sua; if (c.v.caminhos.arte) c.v.caminhos.arte.publico = clamp(c.v.caminhos.arte.publico + 15); marcar(c.v, 'conquista', 'Projeto aprovado num edital de cultura.', 2, { dominio: d }); const f = c.v.caminhos.frentes[d]; if (f) f.interesse = clamp(f.interesse + 10); } }
             : { texto: 'Não passou. Veio um parecer de duas linhas e a lista dos aprovados.', memoria: null, tom: 'ruim', efeito: () => abalar(c.v, 'o edital que não passou', -2, 1) };
         } },
       { id: 'nao', texto: 'Deixar para o próximo', resolver: () => ({ texto: 'Ficou para o próximo edital.', memoria: null }) }

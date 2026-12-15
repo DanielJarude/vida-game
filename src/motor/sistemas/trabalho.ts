@@ -420,6 +420,11 @@ export const porContaPropria = (oc: Ocupacao) => (oc.contrato === 'autonomo' || 
 /** Trocar de emprego é ir para OUTRO lugar (a proposta do concorrente nunca é o próprio empregador). */
 const outroLugar = (lista: string[], anterior?: string) => { const x = lista.filter(e => e !== anterior); return x.length ? x : lista; };
 
+/** VIDA 55: o salário do anúncio — o do lugar e da época, o mesmo do contrato (que varia até 10% para cada lado). Antes, a tela mostrava o número bruto da tabela. */
+export const salarioAnunciado55 = (v: Vida, oc: Ocupacao): number => oc.promocao === 'clientela' ? rendaDeClientela(v, oc, clientelaInicial(v, oc)) : salarioCheio55(v, oc);
+/** O que o ofício paga com a agenda cheia (por conta) ou a faixa do cargo (empregado). */
+export const salarioCheio55 = (v: Vida, oc: Ocupacao): number => Math.round(salarioLocal(oc, v.moradia.municipioId) * fatorRendaMedica(v, oc) * epocaNoSalario(v, oc).fator / 10) * 10;
+
 export function contratar(v: Vida, r: Rng, oc: Ocupacao, via = 'curriculo'): Emprego {
   const t = v.trabalho;
   const anterior = t.atual?.empregador;

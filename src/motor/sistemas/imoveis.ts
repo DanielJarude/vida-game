@@ -61,7 +61,11 @@ export function processarImoveis(v: Vida, r: Rng, ec?: AnoEconomico): void {
     const justo = valorJustoDoImovel(v, b);
     const andou = b.valor * (1 + variacao);
     b.valor = Math.max(10000, Math.round((andou + (justo - andou) * 0.12) / 1000) * 1000);
+    const estadoAntes = b.estado;
     b.estado = clamp(b.estado - (b.alugadoPor ? 2.5 : 1.5) - (b.problema ? 3 : 0));
+    // VIDA 55: imóvel sem cuidado perde valor de verdade — e o jogo avisa quando passa do ponto (antes, só se via na venda).
+    for (const [limite, como] of [[30, 'está gasto'], [12, 'está caindo aos pedaços']] as const) if (estadoAntes >= limite && b.estado < limite)
+      escrever(v, { texto: `${b.nome.charAt(0).toUpperCase()}${b.nome.slice(1)}: sem reforma há anos, o imóvel ${como}. Hoje vale ${fmt(b.valor)}; uma reforma segura o preço.`, relevancia: 'cotidiano', tema: 'dinheiro', tom: 'ruim' });
     // Aluguel de quem aluga para terceiros acompanha o mercado; às vezes o imóvel fica vazio.
     if (b.alugadoPor) {
       b.alugadoPor = aluguelLiquido(b, aluguelDeMercado(v, b));

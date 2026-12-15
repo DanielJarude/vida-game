@@ -20,6 +20,7 @@ import type { Dominio, Obra, ProjetoArtistico, Vida } from '../tipos';
 import { amigos, escrever, idade, lembrarCom, marcarFato, temFato, vinculosVivos } from '../nucleo';
 import { forcaDoSetor } from '../dados/mercado';
 import { habilidade } from './frentes';
+import { lancar } from './extrato';
 import { marcar } from './marcas';
 import { novaOportunidade } from './oportunidades';
 import { anoDe } from '../tempo';
@@ -239,6 +240,7 @@ export function lancarObra(v: Vida, r: Rng, ajuste?: AjusteDaObra42): Obra {
   (v.caminhos.obras ??= []).push(o);
   if (v.caminhos.obras.length > 20) v.caminhos.obras.splice(0, v.caminhos.obras.length - 20);
   v.financas.conta += renda;
+  lancar(v, `O que rendeu "${titulo}"`, 'renda', renda);
   if (p?.ativo) p.publico = Math.round(subirPublico(p.publico, [2, 6, 12, 20][comercial]));
   const e = v.trabalho.atual;
   if (e?.clientela !== undefined) e.clientela = Math.round(subirPublico(e.clientela, [1, 4, 8, 14][comercial]));

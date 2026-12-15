@@ -159,6 +159,17 @@ const RAMOS53: Record<string, SitRamo53[]> = {
       { id: 'ensinar', texto: 'Ensinar', consequencia: 'Toma tempo no começo; em dois anos, é mais um par de mãos.', efeito: { estresse: 3, clientela: 3, feliz: 3 } },
       { id: 'nao', texto: 'Não ter tempo agora', consequencia: 'Nada muda.', efeito: {} }] },
   ],
+  produtora: [
+    { id: 'comercial', titulo: 'O comercial', texto: 'Uma rede de lojas quer um filme de trinta segundos para a semana que vem.', desde: 1955, saidas: [
+      { id: 'aceitar', texto: 'Parar o filme e fazer o comercial', consequencia: 'Paga bem e rápido; o projeto seu espera.', efeito: { caixa: 5000, estresse: 5 } },
+      { id: 'nao', texto: 'Ficar no filme', consequencia: 'Não entra dinheiro; a equipe agradece.', efeito: { fama: 3 } }] },
+    { id: 'coproducao', titulo: 'A coprodução', texto: 'Uma produtora maior entra com dinheiro no próximo filme, em troca de metade do que ele render.', saidas: [
+      { id: 'dividir', texto: 'Dividir o filme', consequencia: 'O caixa respira; o corte final passa a ter dois donos.', efeito: { caixa: 6000, fama: 2 } },
+      { id: 'sozinho', texto: 'Fazer com o que se tem', consequencia: 'Filme menor, e todo seu.', custo: 4000, efeito: { fama: 5 } }] },
+    { id: 'equipamento', titulo: 'A câmera alugada', texto: 'O aluguel da câmera come metade do orçamento de cada filmagem.', saidas: [
+      { id: 'comprar', texto: 'Comprar uma usada', consequencia: 'Custa agora; cada filmagem sai mais barata.', custo: 8000, efeito: { clientela: 5 } },
+      { id: 'nao', texto: 'Continuar alugando', consequencia: 'Nada muda.', efeito: {} }] },
+  ],
   estudio: [
     { id: 'casamento', titulo: 'A temporada de casamentos', texto: 'Três casais querem o estúdio no mesmo fim de semana de outubro.', saidas: [
       { id: 'todos', texto: 'Pegar os três, com freelancers', consequencia: 'Dinheiro bom; se um freelancer falhar, o nome do estúdio paga.', efeito: { caixa: 5000, estresse: 6 } },

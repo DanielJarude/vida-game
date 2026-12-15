@@ -28,7 +28,7 @@ import { municipio, paisDaCidade } from '../dados/lugares';
 import { cidadesDaVida, deEscritorio } from './local';
 import { perfilDaVida } from '../mundo/vida';
 import { degrausAcima, elegibilidade, encerrarEmprego, horizonte, nomeOcupacao, podeAposentar, aposentar, tetoSalarial } from '../sistemas/trabalho';
-import { ambienteDoNegocio, comprarParteDoSocio, contratarFuncionario, demitirFuncionario, donoIntegral, estrategiaDe, fecharNegocio, modosDeAbrir, mudarEstrategia, negocioAtivo, NEGOCIOS, parteDoSocio, precoDaParteDoSocio, presencaDe, salarioDaFuncao, tipoDoNegocio, valorDoNegocio, venderNegocio, custoLocal, tamanhoDaEquipe } from '../sistemas/negocio';
+import { ambienteDoNegocio, comprarParteDoSocio, contaDeContratar55, contratarFuncionario, demitirFuncionario, donoIntegral, estrategiaDe, fecharNegocio, modosDeAbrir, mudarEstrategia, negocioAtivo, NEGOCIOS, parteDoSocio, precoDaParteDoSocio, presencaDe, salarioDaFuncao, tipoDoNegocio, valorDoNegocio, venderNegocio, custoLocal, tamanhoDaEquipe } from '../sistemas/negocio';
 import { rotuloEstrategia } from '../dados/negocios';
 import { analisarEntrada, propor } from '../sistemas/compromissos';
 import type { EstrategiaNegocio } from '../tipos';
@@ -262,7 +262,7 @@ export const PROFISSAO: Conteudo[] = [
   {
     id: 'neg_contratar', tipo: 'decisao', idade: [18, 85], tema: 'trabalho', manual: true, repetir: 0,
     titulo: 'Contratar alguém',
-    texto: c => { const n = negocioAtivo(c.v)!; const sal = salarioDaFuncao(c.v, tipoDoNegocio(n)!); return `${n.nome} precisa de mais mãos. Um salário de uns ${fmt(sal)} por mês, mais os encargos — que saem do caixa antes de sair para você. ${n.estado === 'apertado' ? 'E o movimento anda fraco.' : ''}`; },
+    texto: c => { const n = negocioAtivo(c.v)!; const sal = salarioDaFuncao(c.v, tipoDoNegocio(n)!); return `${n.nome} precisa de mais mãos. Um salário de uns ${fmt(sal)} por mês. ${contaDeContratar55(c.v, n).texto} ${n.estado === 'apertado' ? 'E o movimento anda fraco.' : ''}`; },
     opcoes: [
       { id: 'indicacao', texto: 'Alguém indicado por um conhecido',
         resolver: c => { const f = contratarFuncionario(c.v, c.r, 'indicacao', c.p.amigo?.id); const p = f && c.v.pessoas[f.pessoaId]; return { texto: p ? `${p.nome} chegou com a recomendação de quem você confia. Na primeira semana, já sabia onde ficava tudo.` : 'Ninguém apareceu.', memoria: null }; } },

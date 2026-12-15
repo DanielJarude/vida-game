@@ -49,13 +49,13 @@ const custoFrac = (v: Vida, n: Negocio, f: number) => Math.round(custoLocal(v, t
 const ROTULO_ESTRUTURA: Record<string, string> = {
   salao: 'Reformar o salão: cadeiras novas, lavatório, espelho grande', lanchonete: 'Cozinha nova: chapa, fritadeira, freezer maior', comercio: 'Reformar a loja e a vitrine',
   oficina: 'Comprar elevador e scanner de diagnóstico', loja_online: 'Estoque maior e um catálogo mais amplo', marcenaria: 'Máquinas melhores: seccionadora, coladeira de borda',
-  estudio: 'Câmera, luz e lentes novas', consultoria_ti: 'Um escritório de verdade e ferramentas pagas', escritorio_contabil: 'Sistema contábil e uma sala maior',
+  produtora: 'Câmera de cinema, luz e uma ilha de edição', estudio: 'Câmera, luz e lentes novas', consultoria_ti: 'Um escritório de verdade e ferramentas pagas', escritorio_contabil: 'Sistema contábil e uma sala maior',
   consultorio_psicologia: 'Uma sala mais acolhedora, com isolamento acústico', clinica_fisio: 'Aparelhos novos de fisioterapia', clinica_vet: 'Centro cirúrgico e raio-x', empreiteira: 'Andaimes, betoneira e ferramentas próprias'
 };
 const ROTULO_ESPECIALIZAR: Record<string, string> = {
   salao: 'Especializar-se em coloração e noivas', lanchonete: 'Um cardápio novo, com um prato da casa', comercio: 'Mudar o mix: produtos que o bairro não acha',
   oficina: 'Especializar-se em injeção eletrônica e carros híbridos', loja_online: 'Focar num nicho: menos produtos, cliente fiel', marcenaria: 'Móveis planejados, sob medida',
-  estudio: 'Focar em casamentos e eventos', consultoria_ti: 'Especializar-se num setor (saúde, agro, varejo)', escritorio_contabil: 'Especializar-se em empresas do campo e do comércio',
+  produtora: 'Focar em documentário e publicidade', estudio: 'Focar em casamentos e eventos', consultoria_ti: 'Especializar-se num setor (saúde, agro, varejo)', escritorio_contabil: 'Especializar-se em empresas do campo e do comércio',
   consultorio_psicologia: 'Fazer uma especialização clínica', clinica_fisio: 'Especializar-se em fisioterapia esportiva e pilates', clinica_vet: 'Atender também animais exóticos legalizados', empreiteira: 'Especializar-se em reforma com acabamento fino'
 };
 const DIVULGAR: Record<string, [rotulo: string, texto: string]> = {
@@ -68,14 +68,14 @@ const DIVULGAR: Record<string, [rotulo: string, texto: string]> = {
 /** Quem indica, por ofício (a parceria de um consultório não é a de uma consultoria de software). */
 const QUEM_INDICA: Record<string, string> = {
   consultorio_psicologia: 'médicos, escolas e o RH de empresas', clinica_fisio: 'ortopedistas, academias e clubes', clinica_vet: 'pet shops, criadores e abrigos',
-  consultoria_ti: 'contadores, associações comerciais e agências', escritorio_contabil: 'bancos, sindicatos patronais e quem abre empresa', estudio: 'cerimonialistas, buffets e salões de festa'
+  consultoria_ti: 'contadores, associações comerciais e agências', escritorio_contabil: 'bancos, sindicatos patronais e quem abre empresa', produtora: 'agências, canais de TV e distribuidoras', estudio: 'cerimonialistas, buffets e salões de festa'
 };
 
 /** O que a especialização vira, dito como fato ("a referência em noivas da cidade"). */
 const ESPECIALIDADE: Record<string, string> = {
   salao: 'coloração e noivas', lanchonete: 'o prato da casa, que atrai gente de outros bairros', comercio: 'os produtos que o bairro não achava em outro lugar',
   oficina: 'injeção eletrônica e carros híbridos', loja_online: 'um nicho, com cliente que volta a comprar', marcenaria: 'móveis planejados, sob medida',
-  estudio: 'casamentos e eventos', consultoria_ti: 'sistemas para um setor só (saúde, agro, varejo)', escritorio_contabil: 'empresas do campo e do comércio',
+  produtora: 'documentário e publicidade', estudio: 'casamentos e eventos', consultoria_ti: 'sistemas para um setor só (saúde, agro, varejo)', escritorio_contabil: 'empresas do campo e do comércio',
   consultorio_psicologia: 'uma especialização clínica', clinica_fisio: 'fisioterapia esportiva e pilates', clinica_vet: 'animais exóticos legalizados', empreiteira: 'reforma com acabamento fino'
 };
 

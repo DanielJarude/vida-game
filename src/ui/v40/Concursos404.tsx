@@ -13,6 +13,7 @@
  *
  * As contas são as de sempre (`sistemas/concurso`): nada aqui muda chance, edital ou preparo — só o que se vê e onde.
  */
+import { salarioAnunciado55 } from '../../motor/sistemas/trabalho';
 import { useState } from 'react';
 import type { Acao } from '../../motor/acoes';
 import type { FocoConcurso, Vida } from '../../motor/tipos';
@@ -158,7 +159,7 @@ function Edital({ vida, agir, oc }: { vida: Vida; agir: (a: Acao) => boolean; oc
         <div><dt>Vagas</dt><dd>{ed.vagas.toLocaleString('pt-BR')}</dd></div>
         <div><dt>Inscritos</dt><dd>~{ed.inscritos.toLocaleString('pt-BR')}</dd></div>
         <div><dt>Por vaga</dt><dd>{ed.porVaga}</dd></div>
-        <div><dt>Salário inicial</dt><dd>{dinheiroCurto(oc.salario)}</dd></div>
+        <div><dt>Salário inicial</dt><dd>{dinheiroCurto(salarioAnunciado55(vida, oc))}</dd></div>
       </dl>
       <p className="conc404-edital__prova"><strong>A prova:</strong> {p.materias.map(materia).join(', ')}{oc.forma ? '; teste físico' : ''}{foco === 'academico' ? '; prova de títulos' : ''}.</p>
       <div className="conc404-edital__preparo">

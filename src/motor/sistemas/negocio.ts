@@ -198,7 +198,7 @@ export function abrirNegocio(v: Vida, r: Rng, id: string, opcoes: OpcoesAbertura
 function nomeDoNegocio(v: Vida, t: TipoNegocio): string {
   const nome = v.eu.nome;
   const sob = v.eu.sobrenome;
-  return ({ salao: `Salão ${nome}`, oficina: `Auto Mecânica ${nome}`, lanchonete: `Lanchonete da ${v.eu.genero === 'feminino' ? nome : 'Esquina'}`, comercio: `Empório ${nome}`, loja_online: `Loja ${nome} (on-line)`, empreiteira: `${sob} Construções`, marcenaria: `Marcenaria ${nome}`, estudio: `Estúdio ${nome}`, consultoria_ti: `${sob} Tecnologia`, escritorio_contabil: `${sob} Contabilidade`, consultorio_psicologia: `Consultório de ${nome} ${sob}`, clinica_fisio: `Clínica ${sob} de Fisioterapia`, clinica_vet: `Clínica Veterinária ${nome}` } as Record<string, string>)[t.id] ?? `${t.nome} de ${nome}`;
+  return ({ salao: `Salão ${nome}`, oficina: `Auto Mecânica ${nome}`, lanchonete: `Lanchonete da ${v.eu.genero === 'feminino' ? nome : 'Esquina'}`, comercio: `Empório ${nome}`, loja_online: `Loja ${nome} (on-line)`, empreiteira: `${sob} Construções`, marcenaria: `Marcenaria ${nome}`, estudio: `Estúdio ${nome}`, produtora: `${sob} Filmes`, consultoria_ti: `${sob} Tecnologia`, escritorio_contabil: `${sob} Contabilidade`, consultorio_psicologia: `Consultório de ${nome} ${sob}`, clinica_fisio: `Clínica ${sob} de Fisioterapia`, clinica_vet: `Clínica Veterinária ${nome}` } as Record<string, string>)[t.id] ?? `${t.nome} de ${nome}`;
 }
 
 /* ------------------------------------------------------- Dedicação */
@@ -555,6 +555,15 @@ export const em = (nome: string) => `n${negocioFeminino(nome) ? 'a' : 'o'} ${nom
 
 /* ------------------------------------------------------ Gente e porte */
 
+/** VIDA 55: a conta de contratar, dita antes (o salário com 13º, férias e encargos contra o que o negócio lucra hoje). */
+export function contaDeContratar55(v: Vida, n: Negocio): { custo: number; lucro: number; sobra: number; texto: string } {
+  const t = tipoDoNegocio(n)!;
+  const custo = Math.round(salarioDaFuncao(v, t) * 13.33 * 1.3 / 100) * 100;
+  const lucro = contaDoAno(v, n, true).lucro;
+  const sobra = lucro - custo;
+  return { custo, lucro, sobra, texto: `Com salário, férias e encargos, são uns ${fmt(custo)} por ano. Hoje o negócio lucra ${lucro >= 0 ? fmt(lucro) : `menos que nada (${fmt(lucro)})`} por ano: ${sobra >= 0 ? `sobrariam ${fmt(sobra)}` : `faltariam ${fmt(-sobra)}, que sairiam do caixa e depois do seu bolso`}, até o movimento crescer.` };
+}
+
 /** Uma pessoa nova entra para trabalhar no negócio (e na sua vida). */
 export function contratarFuncionario(v: Vida, r: Rng, perfil: 'indicacao' | 'experiente' | 'jovem', indicadoPor?: string): Funcionario | undefined {
   const n = negocioAberto(v);
@@ -838,6 +847,7 @@ export function indicadorDoRamo53(v: Vida, n: Negocio): { rotulo: string; valor:
     loja_online: () => ({ rotulo: 'Os pedidos', valor: `${q(c * 7)} no mês · nota ${nota}` }),
     empreiteira: () => ({ rotulo: 'As obras', valor: `${q(Math.max(c > 5 ? 1 : 0, c / 12))} em andamento` }),
     marcenaria: () => ({ rotulo: 'As encomendas', valor: `${q(c / 5)} na fila` }),
+    produtora: () => ({ rotulo: 'Os projetos em produção', valor: `${q(c / 18)} no ano` }),
     estudio: () => ({ rotulo: 'A agenda de eventos', valor: `${q(c / 6)} trabalhos no mês` }),
     consultoria_ti: () => ({ rotulo: 'Os contratos', valor: `${q(Math.max(c > 5 ? 1 : 0, c / 9))} clientes ativos` }),
     escritorio_contabil: () => ({ rotulo: 'A carteira', valor: `${q(c * 1.4)} empresas atendidas` }),

@@ -4255,6 +4255,8 @@ export interface Vida {
   bicho53?: import('./v53/bicho/bicho53').Bicho53;
   /** VIDA 53 · Fase 7.2: a escola de samba (Rio e São Paulo): o cargo, o ciclo do carnaval, a apuração. */
   carnaval53?: import('./v53/carnaval/tiposCarnaval53').Carnaval53;
+  /** VIDA 55: as mudanças de país (quando e para onde), para a moeda e as leituras de cada ano. Ausente: nunca mudou, ou save antigo. */
+  paises55?: { t: number; pais: string }[];
   /** VIDA 55: o que já passou e os sistemas não guardavam (as obras de antes, o degrau do crime, as empresas que se foram). */
   passado55?: import('./v55/legado/legado55').Passado55;
   /** VIDA 53 · Fase 7.1: o astronauta (a agência, a escada, as missões). */

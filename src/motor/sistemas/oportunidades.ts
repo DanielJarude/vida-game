@@ -30,6 +30,7 @@ import { municipio, nivelDeOferta } from '../dados/lugares';
 import { forcaDoSetor } from '../dados/mercado';
 import { habilidade } from './frentes';
 import { marcar } from './marcas';
+import { horarioQueImpede } from './compromissos';
 import { elegibilidade, experienciaNaTrilha, nomeOcupacao, porContaPropria, semOcupacao, TRILHAS_ARTISTICAS } from './trabalho';
 import { mediaEscolar } from './frentes';
 import { modeloRotina, podeComecarRotina } from './rotinas';
@@ -58,6 +59,8 @@ export function novaOportunidade(v: Vida, o: { tipo: TipoOportunidade; titulo: s
   const lista = v.caminhos.oportunidades;
   // Uma carreira de mercado próprio (o clube, o palco, a academia) não recebe as portas do emprego comum (`mercados`).
   if (oportunidadeCoerente(v, o) !== true) return undefined;
+  // VIDA 55: o estágio e o aprendiz existem para caber com a escola: se nenhum turno serve, a porta nem abre (antes, depois de aprovado, só restava "Recusar").
+  if ((o.tipo === 'estagio' || o.tipo === 'aprendiz') && o.ocupacaoId && horarioQueImpede(v, o.ocupacaoId)) return undefined;
   if (lista.some(x => x.tipo === o.tipo && x.ocupacaoId === o.ocupacaoId && x.dominio === o.dominio)) return undefined;
   if (lista.length >= LIMITE_OPORTUNIDADES) lista.shift();
   const op: Oportunidade = { id: novoId(v, 'op'), tipo: o.tipo, titulo: o.titulo, texto: o.texto, tInicio: v.t, tFim: v.t + o.meses, ocupacaoId: o.ocupacaoId, dominio: o.dominio, pessoaId: o.pessoaId, municipioId: o.municipioId, bonus: o.bonus, ...(o.atividade ? { atividade: o.atividade } : {}), ...(o.natureza ? { natureza: o.natureza } : {}), ...(o.clube ? { clube: o.clube } : {}), ...(o.empregador ? { empregador: o.empregador } : {}), ...(o.orgId ? { orgId: o.orgId } : {}), ...(o.salario ? { salario: o.salario } : {}), ...(o.formal ? { formal: true } : {}) };

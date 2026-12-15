@@ -70,6 +70,8 @@ export function ODinheiro({ vida, agir, irParaCasa }: { vida: Vida; agir: (a: Ac
   const t = tendencia(vida, b.liquido);
   const porFora = vida.caminhos.envolvimento ? contasPorFora(vida).totalAno : 0;
   const extrato = leituraDoExtrato(vida);
+  // VIDA 55: o dinheiro avulso do ano (a casa lia "renda R$ 0" de quem vivia de cachê).
+  const avulso = (vida.financas.extrato?.linhas ?? []).filter(l => l.conta > 0 && (l.tipo === 'acontecimento' || /^(Cachê|O que rendeu)/.test(l.rotulo))).reduce((s, l) => s + l.conta, 0);
   const intencao = intencaoProfissional(vida);
   const total = Math.max(m.orcamento.renda, m.orcamento.despesa, 1);
   const principais = m.saidas.slice(0, 5);
@@ -96,6 +98,7 @@ export function ODinheiro({ vida, agir, irParaCasa }: { vida: Vida; agir: (a: Ac
       {aplicado > 0 && <p className="nota">{rendeuTexto(vida)}</p>}
       {/* REWORK 12.25 · FIN-12.25-01: o que entra (e sai) por fora não é salário — aparece aqui pelo ano, e no extrato numa linha própria. */}
       {porFora !== 0 && <p className="nota">Por fora, no último ano: {porFora > 0 ? 'entraram' : 'saíram'} {dinheiroCurto(Math.abs(porFora))} (operações, encomendas, negócios, a parte da organização, os custos e as perdas). Não é renda do mês: varia de um ano para outro. O detalhe está na conta do ano, abaixo, e em Caminhos · Submundo.</p>}
+      {avulso > 0 && <p className="nota">No último ano entraram também {dinheiroCurto(avulso)} que não são renda do mês (cachês, obras, prêmios, acontecimentos). Estão na conta do ano, uma a uma.</p>}
       {/* A mesma leitura que Trabalho e Você usam (`intencao`): o patrimônio que paga a vida e o que a pessoa quer fazer com o tempo. */}
       {intencao.intencao !== 'nao_se_aplica' && (intencao.livre || intencao.intencao === 'sem_procurar') && <p className="nota">{intencao.texto}</p>}
       {negocio && (negocio.caixa ?? 0) >= 1000 && <p className="nota">No caixa de {negocio.nome}: {dinheiroCurto(negocio.caixa ?? 0)} — do negócio; vira seu quando você tira (em Caminhos).</p>}

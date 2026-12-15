@@ -24,7 +24,7 @@ import { BotaoAcao, type ItemDeSubnav } from '../comum';
 import { NavDoSubmundo15 } from '../v15/submundo/NavDoSubmundo15';
 import { DESENHOS } from '../jogo/Emblemas';
 import {
-  CODIGOS40, DIAS40, PARTILHAS40, carreirasDoLugar40, faltaNoCrime55, frentesAntigas40, limiteDaEquipe40, palavraDaCompetencia40, palavraDaLealdade40, palavraDaRep40,
+  CODIGOS40, DIAS40, PARTILHAS40, carreirasDoLugar40, faltaNoCrime55, parceirosAtivos40, suaParte55, frentesAntigas40, limiteDaEquipe40, palavraDaCompetencia40, palavraDaLealdade40, palavraDaRep40,
   palavraDoCalor40, palavraDoMedo40, parceiros40, precoDeRecrutar40, precoDoAgrado40, temPorta40,
   type Codigo40, type Dia40, type OpCrime40, type Parceiro40, type Partilha40, type Plano40, type Proposta40
 } from '../../motor/v40/crime/crime40';
@@ -312,7 +312,7 @@ function FichaDoTrabalho({ vida, agir, p }: { vida: Vida; agir: (a: Acao) => boo
         {p.onde && <div><dt>Onde</dt><dd>{p.onde}</dd></div>}
         {p.alvo && <div><dt>Alvo</dt><dd>{p.alvo.nome}{p.alvo.quem ? `, ${p.alvo.quem}` : ''}</dd></div>}
         {p.contratante && <div><dt>Quem encomenda</dt><dd>{p.contratante.nome} — {p.contratante.motivo}</dd></div>}
-        <div><dt>Paga</dt><dd>{p.paga ? `uns ${fmt(p.paga)}` : 'não é por dinheiro'}</dd></div>
+        <div><dt>O trabalho rende</dt><dd>{p.paga ? `${fmt(p.paga)} no total` : 'não é por dinheiro'}</dd></div>
         {p.violencia >= 2 && <div><dt>Violência</dt><dd>{p.violencia >= 3 ? 'é o trabalho' : 'pode haver'}</dd></div>}
         {p.detalhe && <div><dt>O que se sabe</dt><dd>{p.detalhe}</dd></div>}
       </dl>
@@ -331,6 +331,7 @@ function FichaDoTrabalho({ vida, agir, p }: { vida: Vida; agir: (a: Acao) => boo
               {k.violenta && <label className="cc404-opcao"><input type="checkbox" checked={confronto} onChange={x => setConfronto(x.target.checked)} /> Aceitar o confronto, se vier</label>}
               <label className="cc404-opcao"><input type="checkbox" checked={equipe} onChange={x => setEquipe(x.target.checked)} /> Levar a equipe <span className="nota">divide o dinheiro</span></label>
             </div>
+            {p.paga > 0 && <p className="nota" data-sua-parte55 aria-live="polite">Se der certo, a sua parte: <strong>{fmt(suaParte55(p, plano, equipe ? Math.min(parceirosAtivos40(vida).length, limiteDaEquipe40(vida)) : 0))}</strong>.</p>}
             <div className="grupo-acoes grupo-acoes--linha">
               <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'crime40', acao: 'trabalho', proposta: p.id, plano, confronto, equipe })} variante="secundario">Fazer</BotaoAcao>
               {!p.investigada && <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'crime40', acao: 'investigar', proposta: p.id })} variante="discreto">Levantar informação antes</BotaoAcao>}

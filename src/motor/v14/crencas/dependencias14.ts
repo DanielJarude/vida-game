@@ -144,7 +144,7 @@ export function processarDependencias14(v: Vida): void {
     const k = est0 === 'grave' ? 3 : est0 === 'dependencia' ? 2 : est0 === 'risco' ? 1 : 0;
     const renda = (v.trabalho.atual?.salario ?? 0);
     const custo = r100(t === 'compras' ? renda * info.custo[k] * 12 : info.custo[k] * custoLocal(v) * 12);
-    if (custo > 0 && idade(v) >= 16) { pagar(v, Math.min(custo, Math.max(0, v.financas.conta) + custo * 0.3)); lancar(v, info.linha, 'despesa', -custo); }
+    if (custo > 0 && idade(v) >= 16) { const pago = Math.min(custo, Math.round(Math.max(0, v.financas.conta) + custo * 0.3)); pagar(v, pago); /* VIDA 55: o extrato lança o que saiu de verdade */ lancar(v, info.linha, 'despesa', -pago); }
     // As consequências, pelo estágio.
     // (o cigarro e a bebida já pesam na saúde pelos hábitos de sempre — `corpo.habitos`; aqui, só o que é novo: as drogas)
     if (k >= 1) { if (t === 'drogas') v.corpo.saude = clamp(v.corpo.saude - k * 1.5); if (k >= 2) v.mente.estresse = clamp(v.mente.estresse + k - 1); }

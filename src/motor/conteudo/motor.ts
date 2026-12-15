@@ -11,6 +11,7 @@ import { entradaDaMorte, escrever, filhos, idade, idadePessoa, lembrarCom, novoI
 import { CATALOGO } from './catalogo';
 import { aplicarPersonalidade } from '../personalidade';
 import { clamp, rngDe } from '../rng';
+import { nomear, rotuloDoAcontecido55 } from '../sistemas/extrato';
 import { DECISOES_DE_CONTRATO, registrarDecisaoDeCarreira, trajetoriaDeSituacao } from '../sistemas/situacoes';
 
 const POR_ID = new Map<string, Conteudo>();
@@ -121,7 +122,8 @@ export function aplicarAcontecimento(v: Vida, a: Acontecimento, ctx: Ctx): boole
   const n = a.narrar(ctx);
   registrarOcorrencia(v, a.id, ctx);
   if (!n) return false;
-  n.efeito?.(ctx);
+  // VIDA 55: o dinheiro que um acontecimento mexe leva o nome dele no extrato (antes, tudo ia para "outros acontecimentos").
+  if (n.efeito) nomear(v, rotuloDoAcontecido55(n.texto), 'acontecimento', () => n.efeito!(ctx));
   // A segunda vez de algo comum já não é biografia: é textura.
   const relevancia = n.relevancia ?? (ctx.vezes > 0 ? 'cotidiano' : 'biografia');
   const segue = a.origem?.(ctx) ?? origemDosPapeis(v, ctx);
@@ -207,7 +209,7 @@ export function resolverDecisao(v: Vida, r: Rng, opcaoId: string, segurarFila = 
   // REWORK 11 · CAR-11.9: a decisão de contrato (renovar, a proposta) entra nos momentos da carreira em que foi tomada.
   const trDoContrato = DECISOES_DE_CONTRATO.has(d.id) ? trajetoriaDeSituacao(v) : undefined;
   const res = opcao.resolver(ctx);
-  res.efeito?.(ctx);
+  if (res.efeito) nomear(v, m.titulo.replace(/ · .*$/, ''), 'escolha', () => res.efeito!(ctx));
   if (trDoContrato) registrarDecisaoDeCarreira(v, trDoContrato, d.id, aberta.texto, res.memoria ?? res.texto, res.tom);
   if (opcao.comportamento && !d.biografica) aplicarPersonalidade(v, `${d.id}:${opcao.id}`, opcao.comportamento);
   let escrita: string | undefined;

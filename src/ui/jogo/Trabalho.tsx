@@ -15,6 +15,7 @@
  *      da vida política. Cada coisa diz, antes, com o que ela conflitaria.
  */
 
+import { salarioAnunciado55, salarioCheio55 } from '../../motor/sistemas/trabalho';
 import { faltaParaDirigir55, faltaParaOEspaco55, type Falta55 } from '../../motor/v55/rumos/portas55';
 import { Espiao40 } from '../v40/Espiao40';
 import { Farda403 } from '../v40/Farda403';
@@ -1153,7 +1154,7 @@ export function FichaDaVaga({ vida, oc, motivo, perfil, agir, id }: { vida: Vida
         <p className="anuncio__lugar">{nomeLugar(vida.moradia.municipioId)}</p>
       </header>
       <dl className="anuncio__condicoes">
-        <div><dt>Remuneração</dt><dd>{modelo === 'por_conta' ? `por volta de ${dinheiroCurto(oc.salario)} por mês, conforme a freguesia` : `${dinheiroCurto(oc.salario)} por mês`}</dd></div>
+        <div><dt>Remuneração</dt><dd>{modelo === 'por_conta' ? salarioCheio55(vida, oc) > salarioAnunciado55(vida, oc) ? `uns ${dinheiroCurto(salarioAnunciado55(vida, oc))} por mês no começo; perto de ${dinheiroCurto(salarioCheio55(vida, oc))} com freguesia formada` : `por volta de ${dinheiroCurto(salarioAnunciado55(vida, oc))} por mês, conforme a freguesia` : `${dinheiroCurto(salarioAnunciado55(vida, oc))} por mês`}</dd></div>
         <div><dt>Contrato</dt><dd>{ROTULO_MODELO[modelo].explica}</dd></div>
         <div><dt>Jornada</dt><dd>{jornada}</dd></div>
       </dl>
@@ -1206,7 +1207,7 @@ function VagaNaCamada({ vida, x, agir }: { vida: Vida; x: Relevante<Vaga>; agir:
         <span className="vaga-resumo__cargo">{cap(nomeOcupacao(vida, oc))}</span>
         <span className="vaga-resumo__org">{org ? `${quem} · ${ROTULO_MODELO[modelo].curto}` : quem}</span>
         <span className="vaga-resumo__meta">{ROTULO_SETOR[oc.setor]} · {nomeLugar(vida.moradia.municipioId)}{oc.carga === 'parcial' ? ' · meio período' : ''}</span>
-        <span className="vaga-resumo__salario">{modelo === 'por_conta' ? `~${dinheiroCurto(oc.salario)}` : dinheiroCurto(oc.salario)}</span>
+        <span className="vaga-resumo__salario">{modelo === 'por_conta' ? `~${dinheiroCurto(salarioAnunciado55(vida, oc))}` : dinheiroCurto(salarioAnunciado55(vida, oc))}</span>
         <span className={`vaga-resumo__compat vaga-resumo__compat--${compat}`}>{x.item.perfil?.palavra ?? '—'}</span>
       </button>
       {aberta && <div className="vaga-camada__detalhe"><FichaDaVaga vida={vida} oc={oc} motivo={x.motivo} perfil={x.item.perfil} agir={agir} id={`anuncio-${oc.id}`} /></div>}
@@ -1244,7 +1245,7 @@ function Vagas({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
       )}
       {vagasAcima(vida).length > 0 && (
         <BlocoDeVagas titulo="Acima do seu nível, por enquanto" dica="O que a estrada de agora ainda não alcança — e o que falta.">
-          <ul>{vagasAcima(vida).map(({ oc, falta }) => <li key={oc.id} className="vaga-acima"><strong>{nomeOcupacao(vida, oc).charAt(0).toUpperCase() + nomeOcupacao(vida, oc).slice(1)}</strong><span>{ROTULO_SETOR[oc.setor]} · {dinheiroCurto(oc.salario)}</span><span className="nota">{falta}</span></li>)}</ul>
+          <ul>{vagasAcima(vida).map(({ oc, falta }) => <li key={oc.id} className="vaga-acima"><strong>{nomeOcupacao(vida, oc).charAt(0).toUpperCase() + nomeOcupacao(vida, oc).slice(1)}</strong><span>{ROTULO_SETOR[oc.setor]} · {dinheiroCurto(salarioAnunciado55(vida, oc))}</span><span className="nota">{falta}</span></li>)}</ul>
         </BlocoDeVagas>
       )}
       <div className="explorar-todas">
@@ -1277,7 +1278,7 @@ function CatalogoDeVagas({ vida, agir, atual }: { vida: Vida; agir: (a: Acao) =>
       titulo: nomeOcupacao(vida, oc),
       grupo: f.nome,
       tipo,
-      meta: `${ROTULO_MODELO[modelo].curto} · ${ROTULO_SETOR[oc.setor]} · a partir de ${dinheiroCurto(oc.salario)}${oc.carga === 'parcial' ? ' · meio período' : ''}${oc.jornada === 'fora' ? ' · dias fora de casa' : oc.jornada === 'longa' ? ' · jornada longa' : oc.jornada === 'plantao' ? ' · plantões' : ''}`,
+      meta: `${ROTULO_MODELO[modelo].curto} · ${ROTULO_SETOR[oc.setor]} · a partir de ${dinheiroCurto(salarioAnunciado55(vida, oc))}${oc.carga === 'parcial' ? ' · meio período' : ''}${oc.jornada === 'fora' ? ' · dias fora de casa' : oc.jornada === 'longa' ? ' · jornada longa' : oc.jornada === 'plantao' ? ' · plantões' : ''}`,
       motivo: perfil?.camada === 'trajetoria' ? perfil.porque : undefined,
       destaque: perfil?.camada === 'trajetoria',
       possivel: pode,

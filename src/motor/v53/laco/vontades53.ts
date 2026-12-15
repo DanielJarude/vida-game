@@ -7,8 +7,9 @@
  */
 import type { Pessoa, Vida, Vinculo } from '../../tipos';
 import { rngDe } from '../../rng';
-import { filhos, idade, idadePessoa, irmaos, pais, parceiro } from '../../nucleo';
-import { flex } from '../../texto';
+import { escrever, filhos, idade, idadePessoa, irmaos, pais, parceiro } from '../../nucleo';
+import { lancar } from '../../sistemas/extrato';
+import { dinheiro as fmt, flex } from '../../texto';
 import { anoDe } from '../../tempo';
 import { moraJunto } from '../../sistemas/vinculos';
 import { paisDaVida } from '../../mundo/vida';
@@ -244,7 +245,7 @@ export const VONTADES53: ModeloVontade44[] = [
     quando: (v, p) => ip(v, p) >= 24 && ip(v, p) <= 55 && v.financas.conta >= sm44(v, 10),
     titulo: () => 'Um negócio entre irmãos', intro: (_v, p) => `${p.nome} tem uma ideia de negócio — "melhor sócio que irmão não tem" — e quer você junto, com dinheiro.`,
     respostas: (v, p) => [
-      { id: 'entrar', rotulo: 'Entrar com o dinheiro', sobre: 'Pode dar certo. Se der errado, o almoço de domingo fica pesado.', sim: true, custo: sm44(v, 8), ef: { prox: 6, conf: 6 }, efeito: (v2, p2) => { if (rngDe(v2.id, 'laco53_socio', p2.id, v2.t).chance(0.45)) v2.financas.conta += sm44(v2, 14); else { const vin = v2.vinculos[p2.id]; if (vin) vin.tensao = Math.min(100, vin.tensao + 10); } } },
+      { id: 'entrar', rotulo: 'Entrar com o dinheiro', sobre: 'Pode dar certo. Se der errado, o almoço de domingo fica pesado.', sim: true, custo: sm44(v, 8), ef: { prox: 6, conf: 6 }, efeito: (v2, p2) => { const deu = rngDe(v2.id, 'laco53_socio', p2.id, v2.t).chance(0.45); const pos = sm44(v2, 8), veio = deu ? sm44(v2, 14) : 0; /* VIDA 55: o resultado do negócio aparece, com os números */ escrever(v2, { texto: deu ? `O negócio com ${p2.nome} deu certo: você pôs ${fmt(pos)} e recebeu ${fmt(veio)}.` : `O negócio com ${p2.nome} não vingou: os ${fmt(pos)} que você pôs não voltaram.`, relevancia: 'biografia', tema: 'dinheiro', tom: deu ? 'bom' : 'ruim', pessoas: [p2.id] }); if (deu) { v2.financas.conta += veio; lancar(v2, `O negócio com ${p2.nome}`, 'acontecimento', veio); } else { const vin = v2.vinculos[p2.id]; if (vin) vin.tensao = Math.min(100, vin.tensao + 10); } } },
       { id: 'conselho', rotulo: 'Ajudar com conselho, sem dinheiro', sobre: 'Negócio é negócio.', sim: true, ef: { conf: 2 } },
       { id: 'nao', rotulo: 'Dizer que a ideia é ruim', sobre: `${p.nome} vai provar que você estava errado.`, sim: false, ef: { tensao: 7, prox: -3 } }
     ] },

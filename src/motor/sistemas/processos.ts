@@ -145,6 +145,7 @@ export function concluirMudanca(v: Vida, p: Extract<Processo, { tipo: 'mudanca' 
   // A trajetória em paralelo (por conta, por projeto) vai junto; a de lugar fixo, não.
   const par = v.trabalho.paralela;
   if (par && par.municipioId !== p.destinoId) { if (['autonomo', 'informal'].includes(par.contrato) || par.clientela !== undefined) par.municipioId = p.destinoId; else encerrarParalela(v, 'mudança de cidade', false); }
+  if (paisDaCidade(origem) !== paisDaCidade(p.destinoId)) (v.paises55 ??= []).push({ t: v.t, pais: paisDaCidade(p.destinoId) });
   v.moradia.municipioId = p.destinoId;
   v.moradia.tInicio = v.t;
   // A escola da cidade antiga fica para trás agora (o time, o grêmio) — não no fim do ano.

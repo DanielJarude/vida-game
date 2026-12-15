@@ -19,7 +19,7 @@ import { clamp, rngDe, type Rng } from '../../rng';
 import { escrever } from '../../nucleo';
 import { dinheiro } from '../../texto';
 import { habilidade } from '../../sistemas/frentes';
-import { contratarFuncionario, donoIntegral, negocioAberto, pagarPeloCaixa, tetoDoMovimento } from '../../sistemas/negocio';
+import { contaDeContratar55, contratarFuncionario, donoIntegral, negocioAberto, pagarPeloCaixa, tetoDoMovimento } from '../../sistemas/negocio';
 import { paisDaVida } from '../../mundo/vida';
 import { anoTemporada42, mudar, pessoa42 } from '../../v42/comum42';
 import type { Pessoa42 } from '../../v42/tipos42';
@@ -117,7 +117,7 @@ export function introDoMarco43(v: Vida, a: Alvo43, x: Emp43, m: Marco43): string
   const ano = x.ano;
   switch (m.tipo) {
     case 'plano': return `Começo de ano em ${a.nome}: onde pôr o pouco que sobra?`;
-    case 'gente_primeiro': return `${a.nome} cresceu além do que uma pessoa dá conta: você abre, atende, fecha e faz as contas de madrugada.`;
+    case 'gente_primeiro': return `${a.n && contaDeContratar55(v, a.n).sobra < 0 ? `${a.nome} já cansa uma pessoa só, mas ainda não paga um salário` : `${a.nome} cresceu além do que uma pessoa dá conta`}: você abre, atende, fecha e faz as contas de madrugada.${a.n ? ` Contratar tem preço: ${contaDeContratar55(v, a.n).texto.replace(/^Com/, 'com')}` : ''}`;
     case 'gente_aumento': return `${b} pediu uma conversa: quer aumento. Está com você desde o começo — e sabe disso.`;
     case 'gente_proposta': return `O concorrente da rua ofereceu mais para ${b}. Ainda não aceitou: veio perguntar se você cobre.`;
     case 'gente_erro': return `${b} errou feio com um cliente antigo: a reclamação foi parar nas redes${ano < 2008 ? ' — no caso, no jornal do bairro' : ''}.`;

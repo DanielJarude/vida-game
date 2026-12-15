@@ -8,6 +8,7 @@ import { meioDeComunicacao } from '../../motor/eras/base/contexto';
 import { padraoEm } from '../../motor/eras/base/moedas';
 import { moedaNoMes, pacoteDaEra } from '../../motor/eras/base/pacote';
 import { ladoDaVida, paisDaVida } from '../../motor/mundo/vida';
+import { paisDaCidade } from '../../motor/dados/lugares';
 import type { MeioDeComunicacao } from '../../motor/eras/base/tecnologias';
 
 /** A década que dá o tom da tela (depois de 2025, a vida histórica fica no tom dos anos 2020). */
@@ -28,13 +29,23 @@ export const ICONE_DO_APARELHO: Record<MeioDeComunicacao, string> = {
 export const meioDaVida = (v: Vida): MeioDeComunicacao => meioDeComunicacao(v);
 
 /** O símbolo da moeda do mês (vida histórica até 2025); senão, nada. */
-export function simboloDaEpoca(v: Vida): string | undefined {
-  if (!v.era || anoDe(v.t) > 2025) return undefined;
+export const simboloDaEpoca = (v: Vida): string | undefined => simboloEm55(v, v.t);
+
+/** VIDA 55: o país em que a vida estava no mês `t` (as mudanças registradas; num save antigo, o natal até a moradia de agora). */
+export function paisEm55(v: Vida, t: number): string {
+  const mud = v.paises55 ?? [];
+  const natal = paisDaCidade(v.eu.municipioNatal);
+  if (!mud.length) return t >= v.moradia.tInicio || natal === paisDaVida(v) ? paisDaVida(v) : natal;
+  return mud.filter(m => m.t <= t).pop()?.pais ?? natal;
+}
+/** A moeda do mês `t`, no país em que a vida estava (antes, a linha do tempo mostrava sempre a moeda do Brasil). */
+export function simboloEm55(v: Vida, t: number): string | undefined {
+  if (!v.era || anoDe(t) > 2025) return undefined;
   // ERAS v3: a moeda do país onde a vida está (o Brasil pela cadeia da v1; os outros pelos pacotes).
-  const pais = paisDaVida(v);
-  if (pais === 'BR') return padraoEm(v.t).simbolo;
+  const pais = paisEm55(v, t);
+  if (pais === 'BR') return padraoEm(t).simbolo;
   const p = pacoteDaEra(pais);
-  return p ? moedaNoMes(p, v.t, ladoDaVida(v)).simbolo : undefined;
+  return p ? moedaNoMes(p, t, ladoDaVida(v)).simbolo : undefined;
 }
 
 /** ERAS v3: o país da época como selo (nome curto) — fora do Brasil e quando o Estado tem outro nome no período. */

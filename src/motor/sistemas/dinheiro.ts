@@ -493,6 +493,9 @@ export function seguranca(v: Vida): Seguranca {
   // "O guardado paga a vida" mede a vida por conta própria: quem mora com a família quase não tem despesa sua, e
   // R$ 418 não "pagam 15 anos" (pacote pré-América do Sul — a mesma régua decide se a pessoa pode viver do patrimônio).
   const custoDeVida = o.arranjo === 'familia' ? Math.max(despesa, Math.round(2000 * economiaLocal(v.moradia.municipioId).custo)) : despesa;
+  // VIDA 55: sem renda e com o guardado descendo, "seguro" não serve: a leitura diz quanto tempo falta.
+  const anosDeFolego = o.sobra < 0 ? financeiro / (-o.sobra * 12) : Infinity;
+  if (o.sobra < 0 && o.renda < despesa * 0.5 && meses >= 12 && anosDeFolego < 15) return { nivel: anosDeFolego >= 4 ? 'equilibrado' : 'no_limite', meses, texto: `Você vive do que guardou: a conta desce todo mês e, neste ritmo, dura ${anosDeFolego >= 2 ? `uns ${Math.floor(anosDeFolego)} anos` : 'pouco mais de um ano'}.` };
   if (financeiro >= custoDeVida * 12 * 15) return { nivel: 'folgado', meses, texto: 'O que você juntou paga muitos anos de vida. Dinheiro deixou de ser a preocupação.' };
   if ((meses >= 12 && financeiro >= custoDeVida * 12) || financeiro >= custoDeVida * 12 * 4) return { nivel: 'seguro', meses, texto: `Se a renda parasse hoje, o guardado seguraria ${meses >= 24 ? `uns ${Math.floor(meses / 12)} anos` : `${Math.floor(meses)} meses`}.` };
   // A leitura olha as DUAS coisas que decidem o aperto: a margem do mês (o que sobra da renda depois do que sai)
