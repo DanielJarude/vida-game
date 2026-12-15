@@ -782,6 +782,8 @@ export interface Mente {
   estresseAlto?: { anos: number; t: number };
   /** VIDA 27 · §15: o sofrimento psicológico como processo (fase difícil, crise, recuperação) — `v27/mente/mente27`. Ausente: nunca houve. */
   crise27?: import('./v27/mente/mente27').Crise27;
+  /** VIDA 54: o tratamento (o remédio, o afastamento, os episódios) — `v54/mente/crise54`. */
+  trat54?: import('./v54/mente/crise54').Tratamento54;
 }
 
 /**

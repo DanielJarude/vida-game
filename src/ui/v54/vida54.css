@@ -1,0 +1,6 @@
+/* VIDA 54 — a crise como travessia ("o tempo por dentro"), a criação, a aparência, a torcida e as carreiras novas. */
+.crise54 { display: grid; gap: 10px; margin-top: 8px; }
+.tempo54 { margin: 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--fio); background: var(--bg-inset); }
+.tempo54 svg { display: block; width: 100%; height: auto; }
+.tempo54__legenda { display: grid; gap: 2px; padding: 8px 12px; font-size: var(--type-caption); color: var(--tinta-2); }
+.tempo54__legenda b { color: var(--tinta); }

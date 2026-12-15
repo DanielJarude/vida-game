@@ -75,6 +75,13 @@ export function fatoresDoSofrimento27(v: Vida): Fator27[] {
   const apoio = (v.mente.crise27?.apoio ?? []).filter(a => v.t - a.t <= 24);
   if (apoio.length) out.push({ id: 'apoio', texto: 'a ajuda que você aceitou', peso: -10 });
   if (!v.corpo.habitos.sedentario && v.corpo.forma >= 55) out.push({ id: 'corpo', texto: 'o corpo em movimento', peso: -4 });
+  // VIDA 54: o tratamento da travessia (`v54/mente/crise54`). O remédio tomado protege (pouco nas primeiras semanas);
+  // o remédio parado por conta pesa por dois anos — é daí que vem boa parte das recaídas; o afastamento dá fôlego.
+  const tr = v.mente.trat54;
+  const rem = tr?.remedio;
+  if (rem && rem.parou === undefined && rem.desmame === undefined) out.push({ id: 'remedio', texto: 'o remédio, no horário', peso: v.t - rem.t >= 3 ? -10 : -3 });
+  if (rem?.parou !== undefined && v.t - rem.parou <= 24) out.push({ id: 'parou', texto: 'o remédio parado por conta', peso: 12 });
+  if (tr?.afastado && v.t - tr.afastado.t <= tr.afastado.meses + 2) out.push({ id: 'afastado', texto: 'o afastamento para se cuidar', peso: -6 });
   return out;
 }
 

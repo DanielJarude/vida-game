@@ -18,6 +18,7 @@ import { sobDemanda } from '../util/sobDemanda';
 const GostosECultura = sobDemanda(() => import('./Personalizar').then(m => m.GostosECultura));
 // VIDA 47: a velhice como travessia (da aposentadoria — ou dos 65 — à aceitação).
 const Velhice44 = sobDemanda(() => import('../v44/Travessia44').then(m => m.Velhice44));
+const Crise54 = sobDemanda(() => import('../v54/Crise54').then(m => m.Crise54));
 import { TratamentoEmCurso } from './Alcance';
 import { leituraDaFama13 } from '../../motor/sistemas/reconhecimento13';
 // VIDA 30: o painel da Fama vem sob demanda (só quem tem nome o vê; o pacote do Jogo está no limite).
@@ -168,6 +169,8 @@ export function Voce({ vida, agir, irPara, abrirPessoa, parte: parteDeFora, irPa
       {parte === 'saude' && vida.dependencias14 && <Dependencias14 vida={vida} agir={agir} />}
       {/* VIDA 27 · §15: a saúde mental como processo (a fase, o que pesa, o que ajuda, a recuperação). */}
       <SaudeMental27 vida={vida} />
+      {/* VIDA 54: a crise como travessia (o tempo por dentro, os momentos do ano, a saída). */}
+      {parte === 'saude' && vida.vp44?.trav && Object.values(vida.vp44.trav).some(t => t.tipo === 'crise') && <Crise54 vida={vida} agir={agir} />}
       {!(sinais.length > 0 || condicoes.length > 0) && (
         <div id="voce-saude" className="voce-saude prontuario papel papel--sem-dobra">
           <p className="prontuario__cabeca"><span>Prontuário</span><span>{vida.eu.nome} {vida.eu.sobrenome} · {i} anos</span></p>

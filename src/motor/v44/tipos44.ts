@@ -111,7 +111,7 @@ export interface Laco44 {
  * marcante e uma escolha), a saída (a formatura, a despedida, a aceitação) e o que se leva (quem você virou, os amigos
  * daquela fase, as memórias) — o resultado, no lugar de um número.
  */
-export type TipoTravessia44 = 'faculdade' | 'velhice';
+export type TipoTravessia44 = 'faculdade' | 'velhice' | 'crise';
 
 export interface MomentoTrav44 {
   id: string;

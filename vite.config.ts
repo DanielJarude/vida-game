@@ -181,6 +181,8 @@ export default defineConfig({
           // Ficam de fora o que a camada de baixo importa (a memória, as vagas, os medidores, a fama, as crises, os tipos e o
           // partido, que os acontecimentos da política usam).
           if (/[\\/]src[\\/]motor[\\/](sistemas[\\/]extrasCarregar53\.ts|v53[\\/](garagem53|registroOficios53|tecnico[\\/]selecao53|politica[\\/](pastas53|partido53)|laco[\\/](laco53|vontades53)|torcida[\\/]torcida53|mesa[\\/]mesa53b?|oficio[\\/]oficio53b?|velhice[\\/]velhice53|arte[\\/]obra53|bicho[\\/]bicho53|carnaval[\\/]carnaval53|espaco[\\/]astronauta53)\.ts)/.test(id)) return 'motor-extras53';
+          // VIDA 54: o mesmo molde — tudo o que mora em `v54/` só é importado pelo `extrasCarregar54` e pelas telas.
+          if (/[\\/]src[\\/]motor[\\/](v54[\\/]|sistemas[\\/]extrasCarregar54\.ts)/.test(id)) return 'motor-extras54';
           if (/[\\/]src[\\/]motor[\\/]dados20[\\/]/.test(id)) return 'dados20';
           // VIDA 21: a mesma regra (motor/v21/<frente> → motor21-<frente>; os catálogos e as falas em dados21-<frente>).
           const v21 = /[\\/]src[\\/]motor[\\/]v21[\\/]([a-z0-9]+)[\\/]/.exec(id);

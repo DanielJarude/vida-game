@@ -16,6 +16,8 @@ function base(i = 30): Vida {
   const v = adulto(i, { semente: 27 });
   v.momento = null; delete v.fila;
   v.corpo.condicoes = []; v.luto = []; v.mente.estresseAlto = undefined; v.mente.felicidade = 55;
+  // VIDA 54: a vida fixa pode chegar aos 30 com uma crise antiga já vivida (a deriva das vidas sorteadas): a régua começa limpa.
+  delete v.mente.crise27; delete v.mente.trat54;
   v.rotinas = v.rotinas.filter(r => r.id !== 'terapia');
   for (const id of Object.keys(v.vinculos)) { v.vinculos[id].proximidade = 30; if (v.vinculos[id].romance) v.vinculos[id].romance = undefined; }
   return v;
