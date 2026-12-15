@@ -2,3 +2,4 @@
 import '../v54/mente/crise54';
 import '../v54/criacao/criacao54';
 import '../v54/torcida/torcida54';
+import '../v54/justica/justica54';

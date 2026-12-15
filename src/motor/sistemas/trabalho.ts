@@ -55,7 +55,7 @@ import { em, nivelEsc, rotuloEscolaridade, temEscolaridade } from './escola';
 import { habilidade, praticar } from './frentes';
 import { modeloFrente } from '../dados/frentes';
 import { marcar } from './marcas';
-import { chanceNoConcurso, editalAberto } from './concurso';
+import { atividadeJuridicaDe, chanceNoConcurso, defensoriaDesde, editalAberto } from './concurso';
 import { clubeDaComissao } from './comissao';
 import { artigoDoClube, clubePorNome } from '../dados/clubes';
 import { PARTE_DA_COMISSAO, salarioDoTecnicoDeClube } from '../dados/mercadosDoFutebol';
@@ -184,6 +184,9 @@ export function elegibilidade(v: Vida, oc: Ocupacao, via: ViaDeEntrada = 'curric
   if (t.aposentadoria && eMilitar(oc)) return bloqueio('incompativel', 'Carreira militar não recebe quem já se aposentou.');
   if (v.justica?.prisao && v.justica.prisao.regime === 'fechado') return bloqueio('impossivel', 'Cumprindo pena em regime fechado, o trabalho possível é o da unidade.');
   if (oc.idoneidade && via !== 'promocao' && antecedenteAdulto(v)) return bloqueio('requisito', 'A investigação social pede ficha limpa: os antecedentes fecham esta porta.');
+  // VIDA 54: a Defensoria só existe no estado depois de criada; o juiz e o promotor pedem três anos de atividade jurídica (EC 45/2004).
+  if (oc.trilha === 'defensoria' && via !== 'promocao' && anoDe(v.t) < defensoriaDesde(municipio(v.moradia.municipioId).uf)) return bloqueio('impossivel', `Aqui a Defensoria Pública ainda não existe: o estado só a criou em ${defensoriaDesde(municipio(v.moradia.municipioId).uf)}.`);
+  if (oc.atividadeJuridica && via !== 'promocao' && anoDe(v.t) >= 2005 && atividadeJuridicaDe(v) < oc.atividadeJuridica) return bloqueio('requisito', `Desde a EC 45/2004, o concurso pede ${anosTxt(oc.atividadeJuridica)} de atividade jurídica depois de formado (advocacia, cargo em tribunal, delegacia); você tem ${anosTxt(atividadeJuridicaDe(v))}.`);
   if (oc.lugar === 'agua' && !pertoDaAgua(v.moradia.municipioId)) return bloqueio('requisito', `Não há mar nem rio de pesca por perto de ${municipio(v.moradia.municipioId).nome}.`);
 
   // VIDA 30 · §8: a proposta formal de quem contrata É a oportunidade concreta (antes, era lida como currículo e o "Aceitar" travava).

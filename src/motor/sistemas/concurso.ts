@@ -70,8 +70,23 @@ const PERFIS: Record<string, PerfilConcurso> = {
   perito_criminal: { preparo: 26, teto: 0.09, frequencia: 0.2, materias: ['ciencias', 'exatas', 'linguagens'], esfera: 'estadual' },
   policial_rodoviario: { preparo: 24, teto: 0.08, frequencia: 0.2, materias: ['linguagens', 'humanas', 'exatas'], esfera: 'federal' },
   aluno_oficial_pm: { preparo: 22, teto: 0.09, frequencia: 0.3, materias: ['linguagens', 'humanas'], esfera: 'estadual' },
-  aluno_oficial_tecnico: { preparo: 18, teto: 0.12, frequencia: 0.8, materias: ['ciencias', 'linguagens'], esfera: 'federal' }
+  aluno_oficial_tecnico: { preparo: 18, teto: 0.12, frequencia: 0.8, materias: ['ciencias', 'linguagens'], esfera: 'federal' },
+  // VIDA 54: as carreiras da Justiça — os concursos mais duros do país (preparo longo, poucas vagas, edital a cada dois ou três anos).
+  juiz_formacao: { preparo: 60, teto: 0.04, frequencia: 0.35, materias: ['linguagens', 'humanas'], esfera: 'estadual' },
+  promotor_formacao: { preparo: 55, teto: 0.045, frequencia: 0.35, materias: ['linguagens', 'humanas'], esfera: 'estadual' },
+  defensor_formacao: { preparo: 45, teto: 0.06, frequencia: 0.3, materias: ['linguagens', 'humanas'], esfera: 'estadual' }
 };
+
+/**
+ * VIDA 54 · a Defensoria Pública está na Constituição desde 1988 (art. 134), mas cada estado a criou num ano: São Paulo
+ * em 2006 (LC 988), Santa Catarina em 2012 (LC 575), Paraná em 2011 e Goiás em 2005 (as datas mais tardias, onde as
+ * fontes divergem); os demais, o jogo trata como existentes desde 1990 [abstração]. Antes disso, não há concurso.
+ */
+const DEFENSORIA_DESDE: Record<string, number> = { SP: 2006, SC: 2012, PR: 2011, GO: 2005 };
+export const defensoriaDesde = (uf: string) => DEFENSORIA_DESDE[uf] ?? 1990;
+/** Os meses de atividade jurídica (EC 45/2004): a advocacia, o tribunal, a delegacia, a própria carreira da Justiça. */
+const TRILHAS_JURIDICAS = ['direito', 'judiciario', 'policia_civil', 'magistratura', 'ministerio_publico', 'defensoria'];
+export const atividadeJuridicaDe = (v: Vida) => TRILHAS_JURIDICAS.reduce((s, t) => s + (t === 'policia_civil' ? 0 : v.trabalho.experiencia[t] ?? 0), 0) + (v.trabalho.atual?.ocupacaoId === 'delegado' ? v.trabalho.experiencia.policia_civil ?? 0 : 0);
 
 const PADRAO: PerfilConcurso = { preparo: 10, teto: 0.35, frequencia: 0.3, materias: ['linguagens'], esfera: 'estadual' };
 import { propor } from './compromissos';
@@ -88,6 +103,7 @@ export function editalAberto(v: Vida, oc: Ocupacao): boolean {
   if (oc.paises && !oc.paises.includes(paisDaVida(v))) return false;
   const p = perfilConcurso(oc.id);
   const m = municipio(v.moradia.municipioId);
+  if (oc.trilha === 'defensoria' && anoDe(v.t) < defensoriaDesde(m.uf)) return false;
   // O edital federal é do país onde se mora (no Brasil, a chave de sempre: 'BR').
   const onde = p.esfera === 'municipal' ? m.id : p.esfera === 'estadual' ? m.uf : paisDaVida(v);
   // REWORK 9.7: com a mistura final — sem ela, o ano no fim da chave quase não mudava o número (edital aberto 10 anos seguidos).
@@ -125,6 +141,7 @@ export function editaisAbertos(v: Vida): Ocupacao[] {
 
 /** A área de cada edital (o que o estudo dirigido cobre). */
 export const FOCO_DO_CARGO: Record<string, FocoConcurso> = {
+  juiz_formacao: 'administrativo', promotor_formacao: 'administrativo', defensor_formacao: 'administrativo',
   aluno_pm: 'policial', aluno_policia: 'policial', aluno_bombeiro: 'policial', aluno_sargento: 'policial', cadete: 'policial', policial_civil: 'policial', delegado: 'policial',
   policial_penal: 'policial', perito_criminal: 'policial', policial_rodoviario: 'policial', aluno_oficial_pm: 'policial', aluno_oficial_tecnico: 'policial', guarda_municipal: 'policial',
   tecnico_publico: 'administrativo', analista_judiciario: 'administrativo', auditor_fiscal: 'fiscal', escriturario_banco: 'bancario',

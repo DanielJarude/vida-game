@@ -44,3 +44,17 @@
 .ponto54 { margin: 0 0 8px; border-radius: 12px; overflow: hidden; border: 1px solid var(--fio); }
 .ponto54 svg { display: block; width: 100%; height: auto; }
 .ponto54 figcaption { padding: 6px 10px; }
+
+/* VIDA 54 · a Justiça: a pilha, a escada, o júri, a mesa */
+.jus54 { margin: 1rem 0; }
+.jus54-nota { color: var(--texto-suave, #555); font-size: 0.92rem; }
+.jus54-desenhos { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.jus54-fig { margin: 0; flex: 1 1 180px; max-width: 260px; }
+.jus54-fig svg { width: 100%; height: auto; display: block; border-radius: 6px; background: #f6f3ee; }
+.jus54-fig figcaption { font-size: 0.8rem; color: var(--texto-suave, #555); margin-top: 0.25rem; }
+.jus54-caso { border: 1px solid var(--borda, #ddd); border-radius: 8px; padding: 0.6rem 0.8rem; margin: 0.5rem 0; }
+.jus54-caso h5 { margin: 0 0 0.3rem; font-size: 1rem; }
+.jus54-caso ul { list-style: none; padding: 0; margin: 0.4rem 0 0; display: grid; gap: 0.4rem; }
+.jus54-caso small { display: block; color: var(--texto-suave, #666); margin-top: 0.1rem; }
+.jus54-acoes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.jus54-livro ul { padding-left: 1rem; font-size: 0.9rem; }

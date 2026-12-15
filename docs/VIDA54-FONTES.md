@@ -27,6 +27,15 @@ Datas e regras reais que o jogo passa a usar, registradas antes de implementar (
 | Audiência de custódia: projeto do CNJ em 2015 (Resolução 213/2015), no CPP pela Lei 13.964/2019 | O caso "a audiência de custódia" só a partir de 2015 | documentado | CNJ; Lei 13.964/2019 |
 | Acordo de não persecução penal (CPP, art. 28-A), Lei 13.964/2019, em vigor em 2020 | O caso do promotor "o acordo de não persecução" a partir de 2020 | documentado | Lei 13.964/2019 |
 | Júri para crimes dolosos contra a vida | O júri na mesa do juiz, do promotor e do defensor | documentado | CF, art. 5º, XXXVIII |
+| Desde 2008 (Lei 11.689), a votação dos quesitos para no quarto voto igual, e o quesito genérico ("o jurado absolve o acusado?") permite absolver por clemência | O desenho do júri apaga os votos não lidos; a tese de clemência da defesa depende do ano | documentado | CPP, arts. 483 e 489 (Lei 11.689/2008) |
+| Processo eletrônico: Lei 11.419/2006; o PJe do CNJ a partir de 2011 | A pilha é de pastas até 2011 e vira tela a partir de 2012 [a data de corte é abstração: cada tribunal migrou num ano] | provável | Lei 11.419/2006; CNJ, Resolução 185/2013 |
+| Guarda compartilhada como regra: Lei 13.058/2014 | No caso da guarda, antes de 2014 o tribunal reforma a compartilhada imposta | documentado | Lei 13.058/2014 |
+| Lesão corporal na Lei Maria da Penha: ação penal pública incondicionada (STF, ADI 4424, 2012) | No caso da vítima que quer "retirar a queixa" | documentado | STF, ADI 4424 (9/2/2012) |
+| Medidas protetivas e o prazo de 48 horas: Lei 11.340/2006 | O caso da medida protetiva, a partir de 2006 | documentado | Lei 11.340/2006, art. 18 |
+| A compra de votos cassa o registro (Lei 9.840/1999); a recuperação judicial (Lei 11.101/2005); a colaboração premiada (Lei 12.850/2013); a ação civil pública (Lei 7.347/1985); o Estatuto do Idoso (2003); a lei de migração (Lei 13.445/2017); o superendividamento (Lei 14.181/2021) | As datas de início dos casos de cada tema | documentado | as leis citadas |
+| O juiz não pode opinar sobre processo pendente (LOMAN, art. 36, III) e só pode acumular o magistério (CF, art. 95, parágrafo único, I) | O caso do repórter e o do cursinho | documentado | LC 35/1979; CF |
+| As Metas do CNJ (a Meta 2, dos processos antigos) a partir de 2009 | O caso da meta | documentado | CNJ, Encontro Nacional do Judiciário, 2009 |
+| A promoção ao tribunal depois de cerca de 20 anos de carreira | O jogo pede 18 anos de juiz de direito (ou merecimento, com bom nome, depois dos 45) | abstração | — |
 | Fora do Brasil | A carreira só aparece nos países onde o jogo já tem a família de justiça; a regra de entrada é abstração (concurso ou nomeação conforme a família: civil, por concurso; common law, por nomeação depois de anos de advocacia) | abstração | `mundo/justicaPorPais.ts` |
 
 ## Empresário de atletas
