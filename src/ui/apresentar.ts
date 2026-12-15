@@ -22,6 +22,8 @@ import { municipio, nomeDaDivisao, rotuloPerfil } from '../motor/dados/lugares';
 export interface AnoDeVida {
   idade: number;
   ano: number;
+  /** VIDA 55: "1966–67": o ano de vida vai de um aniversário ao outro e cruza dois do calendário. */
+  calendario: string;
   entradas: Entrada[];
 }
 
@@ -39,9 +41,16 @@ export function anosDaBiografia(v: Vida, incluirCotidiano = true): AnoDeVida[] {
     .map(([i, entradas]) => ({
       idade: i,
       ano: anoDe(v.eu.tNasc) + i,
+      calendario: calendarioDoAno(anoDe(v.eu.tNasc) + i, entradas),
       // marcos primeiro, depois a ordem em que aconteceram
       entradas: [...entradas].sort((a, b) => peso(b) - peso(a) || a.t - b.t)
     }));
+}
+
+/** Só junta o ano seguinte quando algo do bloco aconteceu nele. */
+function calendarioDoAno(ano: number, entradas: Entrada[]): string {
+  const depois = entradas.some(e => anoDe(e.t) > ano), antes = entradas.some(e => anoDe(e.t) <= ano);
+  return !depois ? String(ano) : antes ? `${ano}–${String(ano + 1).slice(2)}` : String(ano + 1);
 }
 
 const peso = (e: Entrada) => (e.relevancia === 'marco' ? 2 : e.relevancia === 'biografia' ? 1 : 0);
@@ -204,7 +213,7 @@ export function ocupacaoAtual(v: Vida): string {
   else if (situacaoProfissional(v).semVinculo) partes.push(situacaoProfissional(v).rotulo.toLowerCase());
   else if (v.trabalho.aposentadoria) partes.push(flex(v.eu.tratamento ?? v.eu.genero, 'aposentado', 'aposentada', 'aposentade'));
   else if (i >= 18 && !m) partes.push('sem trabalho');
-  if (partes.length === 0) return i < 2 ? 'bebê' : 'criança';
+  if (partes.length === 0) return i < 2 ? 'bebê' : i < 12 ? 'criança' : i < 18 ? 'adolescente' : 'sem ocupação';
   return partes.join(' · ');
 }
 

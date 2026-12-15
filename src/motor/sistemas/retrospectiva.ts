@@ -22,6 +22,9 @@ interface Frase { peso: number; texto: string }
 
 const anos = (n: number) => `${n} ${n === 1 ? 'ano' : 'anos'}`;
 
+/** Os anos desde o casamento (o namoro de antes conta no total, não aqui). */
+const deCasados = (x: Vida['vinculos'][string], fim: number) => { const c = x.historia.filter(h => h.tipo === 'casamento').map(h => h.t); return c.length ? Math.max(1, Math.floor((fim - Math.min(...c)) / 12)) : Infinity; };
+
 export function retrospectiva(v: Vida): string[] {
   const g = v.eu.tratamento ?? v.eu.genero;
   const fim = v.morte?.t ?? v.t;
@@ -50,7 +53,7 @@ export function retrospectiva(v: Vida): string[] {
   if (maior) {
     const casou = maior.x.historia.some(h => h.tipo === 'casamento');
     const como = maior.x.romance!.fim === 'divorcio' ? `, até o divórcio em ${anoDe(maior.fimR)}` : maior.x.romance!.fim === 'termino' ? `, até a separação em ${anoDe(maior.fimR)}` : maior.x.romance!.fim === 'morte' ? `, até a morte ${flex(maior.p.genero, 'dele', 'dela', 'delu')}, em ${anoDe(maior.fimR)}` : ' — juntos até o fim';
-    out.push({ peso: 90 + maior.dur, texto: `${anos(maior.dur)} com ${maior.p.nome}${casou ? `, ${flex(g, 'casado', 'casada', 'casade')}` : ''}${como}.` });
+    out.push({ peso: 90 + maior.dur, texto: `${anos(maior.dur)} com ${maior.p.nome}${casou ? `, ${deCasados(maior.x, maior.fimR) < maior.dur ? `${anos(deCasados(maior.x, maior.fimR))} de casamento` : flex(g, 'casado', 'casada', 'casade')}` : ''}${como}.` });
     if (romances.length > 1 && romances[1].dur >= 5) out.push({ peso: 40, texto: `Antes ou depois, ${romances.length === 2 ? `outra história longa: ${romances[1].p.nome}, por ${anos(romances[1].dur)}` : `outras ${romances.length - 1} histórias de anos`}.` });
   }
 

@@ -42,9 +42,10 @@ import { obraAcademica, OCUPACOES_ACADEMICAS } from './academia';
 import { modeloEspecialidade } from '../dados/especialidades';
 import { mercadoDe } from './mercados';
 import { nomeOcupacao } from './trabalho';
+import { trajetorias55 } from '../v55/legado/legado55';
 import { comoAcabou, linhaDoTecnico, periodoDaPassagem, resumoDaPassagem, resumoDoTecnico } from './tecnico';
 
-export type AreaTrajetoria = 'esporte' | 'tecnico' | 'atuacao' | 'musica' | 'escrita' | 'artes' | 'academia' | 'medicina' | 'politica' | 'militar' | 'rural' | 'negocio' | 'emprego' | 'formacao';
+export type AreaTrajetoria = 'esporte' | 'tecnico' | 'atuacao' | 'musica' | 'escrita' | 'artes' | 'academia' | 'medicina' | 'politica' | 'militar' | 'rural' | 'negocio' | 'emprego' | 'formacao' | 'crime' | 'samba' | 'torcida' | 'cinema' | 'empresa';
 
 export interface DetalheTrajetoria { titulo: string; linhas: string[]; tabela?: HistoricoEsportivo }
 
@@ -588,7 +589,8 @@ export function trajetoriasDaVida(v: Vida): TrajetoriaDaVida[] {
     trajetoriaRural(v),
     trajetoriaNegocio(v),
     ...trajetoriasDeEmprego(v),
-    trajetoriaPolitica(v)
+    trajetoriaPolitica(v),
+    ...trajetorias55(v)
   ];
   return out.filter((x): x is TrajetoriaDaVida => !!x).sort((a, b) => a.de - b.de || b.peso - a.peso);
 }

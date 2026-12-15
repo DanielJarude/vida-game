@@ -443,6 +443,7 @@ function parar(v: Vida, c: Crime40, id: CarreiraId40): string {
   const ca = c.carreiras[id]!;
   const k = carreira40(id)!;
   delete c.carreiras[id];
+  ((v.passado55 ??= {}).crime ??= []).push({ id, degrau: ca.degrau, trabalhos: ca.trabalhos, desde: anoDe(ca.desde), ate: anoDe(v.t) });
   (c.parou ??= {})[id] = v.t;
   c.propostas = c.propostas.filter(p => p.carreira !== id);
   let texto = `Parou de ser ${k.degraus[ca.degrau]}.`;

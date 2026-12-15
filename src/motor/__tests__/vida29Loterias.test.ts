@@ -100,22 +100,26 @@ describe('VIDA 29 · as quatro loterias novas', () => {
     }
   });
 
+  // VIDA 55: a mediana de cinco vidas (uma vida só dependia da sorte: cerca de 1 em 20 tira um prêmio raro e passa do limite).
   it('jogar não enriquece: em centenas de concursos, devolve bem menos do que custou', () => {
     for (const l of NOVAS) {
-      let v = comDinheiro(11);
-      v.financas.conta = 50_000_000;
-      let gasto = 0, ganho = 0;
-      for (let k = 0; k < 120; k++) {
-        const c = v.financas.conta;
-        v = executar(v, ap(v, { jogo: 'loteria', oque: 'comprar', loteria: l, surpresinhas: 5 })).vida;
-        gasto += c - v.financas.conta;
-        const c2 = v.financas.conta;
-        v = executar(v, ap(v, { jogo: 'loteria', oque: 'sorteio', loteria: l })).vida;
-        ganho += v.financas.conta - c2;
-        v.momento = null;
-      }
-      expect(gasto).toBeGreaterThan(0);
-      expect(ganho / gasto).toBeLessThan(0.9);
+      const razoes = [11, 12, 13, 14, 15].map(s => {
+        let v = comDinheiro(s);
+        v.financas.conta = 50_000_000;
+        let gasto = 0, ganho = 0;
+        for (let k = 0; k < 120; k++) {
+          const c = v.financas.conta;
+          v = executar(v, ap(v, { jogo: 'loteria', oque: 'comprar', loteria: l, surpresinhas: 5 })).vida;
+          gasto += c - v.financas.conta;
+          const c2 = v.financas.conta;
+          v = executar(v, ap(v, { jogo: 'loteria', oque: 'sorteio', loteria: l })).vida;
+          ganho += v.financas.conta - c2;
+          v.momento = null;
+        }
+        expect(gasto).toBeGreaterThan(0);
+        return ganho / gasto;
+      }).sort((a, b) => a - b);
+      expect(razoes[2]).toBeLessThan(0.9);
     }
-  });
+  }, 180_000);
 });

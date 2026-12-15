@@ -13,7 +13,9 @@ import { idade } from '../../motor/nucleo';
 import { anoDe } from '../../motor/tempo';
 import { nomeLugar } from '../../motor/dados/lugares';
 import { patrimonio } from '../../motor/sistemas/dinheiro';
-import { nomeOcupacaoId } from '../../motor/sistemas/trabalho';
+import { herancaDoFim } from '../../motor/sistemas/sucessao';
+import { trajetoriasDaVida } from '../../motor/sistemas/legado';
+import { oficioDaVida55 } from '../../motor/v55/legado/legado55';
 import { tracosMarcantes } from '../../motor/personalidade';
 import { retrospectiva } from '../../motor/sistemas/retrospectiva';
 import { flex } from '../../motor/texto';
@@ -44,13 +46,10 @@ const cortar = (t: string, n: number) => (t.length <= n ? t : `${t.slice(0, n - 
 export function dadosDoCartao52(v: Vida): DadosDoCartao52 {
   const g = v.eu.tratamento ?? v.eu.genero;
   const i = idade(v);
-  // A profissão de mais anos (não a de mais passagens: 17 anos num ofício pesam mais que três contratos curtos).
-  const anosEm: Record<string, number> = {};
-  for (const e of [...v.trabalho.historico, ...(v.trabalho.atual ? [{ ...v.trabalho.atual, tFim: v.morte?.t ?? v.t }] : [])]) anosEm[e.ocupacaoId] = (anosEm[e.ocupacaoId] ?? 0) + Math.max(1, e.tFim - e.tInicio);
-  const topo = Object.entries(anosEm).sort((a, b) => b[1] - a[1])[0]?.[0];
-  const principal = topo ? nomeOcupacaoId(v, topo) : undefined;
-  const h = v.morte?.heranca;
-  const liq = h?.liquido ?? patrimonio(v);
+  // O ofício da vida (os anos de emprego, o mandato, o crime): a mesma conta da tela do fim.
+  const principal = oficioDaVida55(v, trajetoriasDaVida(v));
+  const bruto = patrimonio(v);
+  const liq = bruto < -1000 ? bruto : herancaDoFim(v).liquido;
   const dinheiro = liq > 1000 ? `Deixou ${dinheiroCurto(liq)}` : liq < -1000 ? `Morreu devendo ${dinheiroCurto(-liq)}` : 'Não deixou bens';
   const vinc = Object.values(v.vinculos);
   const nFilhos = vinc.filter(x => x.parentesco === 'filho').length;

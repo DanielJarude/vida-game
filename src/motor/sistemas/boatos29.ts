@@ -40,6 +40,8 @@ export interface Noticia29 {
   segredoDe?: string[];
   /** Quem sabe: desde quando, por quem (id, 'voce', 'jornal', 'redes'), e se a versão chegou aumentada. */
   sabem: Record<string, { t: number; via: string; torto?: boolean }>;
+  /** VIDA 55: já apareceu na Linha da Vida que alguém soube (uma vez por notícia). */
+  naFita55?: boolean;
 }
 
 const BOAS = new Set<TipoDeNoticia29>(['casamento', 'filho', 'gravidez', 'emprego', 'promocao', 'premio', 'formatura', 'fama']);
@@ -72,7 +74,7 @@ export function tipoDaNoticia29(e: Pick<Entrada, 'texto' | 'tema' | 'evento' | '
 }
 
 /** VIDA 53: "que você foi demitido", mas "que sua avó morreu" (a notícia da família não ganha um "você" a mais). */
-export const oQue = (n: Pick<Noticia29, 'texto'>) => (/^(sua|seu|suas|seus)\s/i.test(n.texto) ? n.texto : `você ${n.texto}`);
+export const oQue = (n: Pick<Noticia29, 'texto'>) => (/^(sua|seu|suas|seus|o|a|os|as|um|uma|em|no|na|não)\s/i.test(n.texto) ? n.texto : `você ${n.texto}`);
 
 /** Uma frase curta, na terceira pessoa, a partir da entrada (a primeira oração, sem o ponto). */
 function frase(e: Entrada): string {
@@ -228,7 +230,9 @@ function saber(v: Vida, n: Noticia29, id: string, via: string, torto: boolean): 
     }
   }
   // Quem importa e ficou sabendo por outros: você fica sabendo que ele sabe.
-  if ((vin.proximidade >= 60 || vin.parentesco) && via !== 'voce' && n.peso >= 2) {
+  if ((vin.proximidade >= 60 || vin.parentesco) && via !== 'voce' && n.peso >= 2 && !n.naFita55 && !(n.tipo === 'morte_na_familia' && vin.parentesco)) {
+    // VIDA 55: uma linha por notícia (era uma por parente, ano após ano); e a família não "fica sabendo por outros" da própria perda.
+    n.naFita55 = true;
     escrever(v, { texto: `A notícia de que ${oQue(n)} chegou a ${p.nome} ${de}${torto ? ' — aumentada no caminho' : ''}.`, relevancia: 'cotidiano', tema: vin.parentesco ? 'familia' : 'amizade', tom: BOAS.has(n.tipo) ? 'neutro' : 'ruim', pessoas: [id] });
   }
 }

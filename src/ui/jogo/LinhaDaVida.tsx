@@ -111,7 +111,7 @@ export function LinhaDaVida({ vida, marca, abrirPessoa, compacta }: { vida: Vida
               <div className="ano__corpo">
                 <h3 className="ano__cabeca">
                   <span className="ano__idade">{a.idade}<span className="ano__unidade"> {a.idade === 0 ? 'ao nascer' : a.idade === 1 ? 'ano' : 'anos'}</span></span>
-                  <span className="ano__calendario">{a.ano}{vida.era && a.ano <= 2025 ? <span className="ano__moeda">{padraoEm(a.ano * 12 + 6).simbolo}</span> : null}</span>
+                  <span className="ano__calendario">{a.calendario}{vida.era && a.ano <= 2025 ? <span className="ano__moeda">{padraoEm(a.ano * 12 + 6).simbolo}</span> : null}</span>
                   {novo && <span className="ano__selo">este ano</span>}
                 </h3>
                 <ul className="entradas">
@@ -132,12 +132,12 @@ export function LinhaDaVida({ vida, marca, abrirPessoa, compacta }: { vida: Vida
       {compacta && !visiveis.length && anos.length > 0 && <p className="nota linha-da-vida__tranquilo">Anos tranquilos: nada que tenha marcado desde {anos[anos.length - 1].ano}.</p>}
       {compacta && anos.length > visiveis.length && (
         <button type="button" className="botao botao--secundario linha-da-vida__mais" onClick={compacta.aoVerTudo}>
-          Ler a biografia inteira <span className="linha-da-vida__faltam">({anos.length} {anos.length === 1 ? 'ano' : 'anos'} com história)</span>
+          Ler a biografia inteira <span className="linha-da-vida__faltam">({anos.length} {anos.length === 1 ? 'capítulo' : 'capítulos'})</span>
         </button>
       )}
       {!compacta && faltam > 0 && fio !== 'conquistas' && (
         <button type="button" className="botao botao--secundario linha-da-vida__mais" onClick={() => setLimite(l => l + ANOS_POR_VEZ)}>
-          {doComeco ? 'Continuar lendo' : 'Ver anos anteriores'} <span className="linha-da-vida__faltam">({faltam} {faltam === 1 ? 'ano' : 'anos'} com história)</span>
+          {doComeco ? 'Continuar lendo' : 'Ver anos anteriores'} <span className="linha-da-vida__faltam">({faltam} {faltam === 1 ? 'capítulo' : 'capítulos'})</span>
         </button>
       )}
     </div>

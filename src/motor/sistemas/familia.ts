@@ -25,7 +25,7 @@ import { criarPessoa, vincular, visualHerdado } from '../pessoas';
 import { geneticaDe } from './identidade';
 import { processarCorpoDePessoa } from './corpo';
 import { flex, ge } from '../texto';
-import { MESES, mesDe } from '../tempo';
+import { idadeEm, MESES, mesDe } from '../tempo';
 import { OCUPACOES, ocupacoesDaClasse, ocupacao } from '../dados/ocupacoes';
 import { liquido, salarioLocal } from './renda';
 import { modeloMoradia } from '../dados/bens';
@@ -521,13 +521,13 @@ export function registrarNascimento(v: Vida, bebe: Pessoa, nome: string): void {
   const outro = outroId ? v.pessoas[outroId] : undefined;
   escrever(v, {
     t: bebe.tNasc,
-    texto: `Em ${mes}, nasceu ${nome}. ${primeiro ? `${flex(ge(v), 'Pai', 'Mãe', 'Mãe')} pela primeira vez, aos ${idade(v)}.` : `Mais ${flex(bebe.genero, 'um filho', 'uma filha')} na casa.`}`,
+    texto: `Em ${mes}, nasceu ${nome}. ${primeiro ? `${flex(ge(v), 'Pai', 'Mãe', 'Mãe')} pela primeira vez, aos ${idadeEm(v.eu.tNasc, bebe.tNasc)}.` : `Mais ${flex(bebe.genero, 'um filho', 'uma filha')} na casa.`}`,
     relevancia: 'marco', tema: 'filhos', tom: 'bom', pessoas: [bebe.id, ...(outro ? [outro.id] : [])],
     evento: { tipo: 'filho_nasceu', pessoaId: bebe.id, peso: 80 }
   });
   // Os pais do jogador viram avós: isso também é história deles com você.
   for (const x of vinculosVivos(v)) if (x.vin.parentesco === 'mae' || x.vin.parentesco === 'pai') lembrarCom(v, x.p.id, primeiro ? `Viraram avós: nasceu ${nome}.` : `Nasceu ${nome}, mais um neto.`, 'filho', primeiro ? 2 : 1, bebe.tNasc);
-  lembrarCom(v, bebe.id, `Nasceu em ${mes} de ${Math.floor(bebe.tNasc / 12)}${outro ? `, ${flex(bebe.genero, 'filho seu', 'filha sua', 'filhe sue')} e de ${outro.nome}` : ''}. Você tinha ${idade(v)} anos.`, 'inicio', 3, bebe.tNasc);
+  lembrarCom(v, bebe.id, `Nasceu em ${mes} de ${Math.floor(bebe.tNasc / 12)}${outro ? `, ${flex(bebe.genero, 'filho seu', 'filha sua', 'filhe sue')} e de ${outro.nome}` : ''}. Você tinha ${idadeEm(v.eu.tNasc, bebe.tNasc)} anos.`, 'inicio', 3, bebe.tNasc);
   // REWORK 11.5 · REL-22: no trio, a terceira pessoa também cria — e lembra.
   const trio = v.trisal;
   if (trio) for (const id of [trio.a, trio.b]) if (id !== outroId && v.pessoas[id]?.vivo && v.vinculos[id]) lembrarCom(v, id, `Nasceu ${nome} — uma criança criada pelos três.`, 'filho', 2, bebe.tNasc);

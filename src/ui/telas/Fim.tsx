@@ -4,12 +4,11 @@ import { LegadoDaAjuda } from '../v38/LegadoDaAjuda'; // VIDA 38: o que a pessoa
 import { entrarNaVida } from '../../motor/mundo/vida';
 import type { Vida } from '../../motor/tipos';
 import type { ControleVida } from '../useVida';
-import { filhos, idade, vinculosVivos } from '../../motor/nucleo';
+import { idade, vinculosVivos } from '../../motor/nucleo';
 import { anoDe } from '../../motor/tempo';
 import { nomeLugar } from '../../motor/dados/lugares';
 import { patrimonio } from '../../motor/sistemas/dinheiro';
 import { rotuloEscolaridade } from '../../motor/sistemas/escola';
-import { nomeOcupacaoId } from '../../motor/sistemas/trabalho';
 import { tracosMarcantes } from '../../motor/personalidade';
 import { flex } from '../../motor/texto';
 import { Retrato } from '../avatar/Retrato';
@@ -18,7 +17,8 @@ import { importancia } from '../../motor/sistemas/vinculos';
 import { situacaoAfetiva } from '../leitura';
 import { retrospectiva } from '../../motor/sistemas/retrospectiva';
 import { trajetoriasDaVida } from '../../motor/sistemas/legado';
-import { oQueFicou } from '../../motor/sistemas/sucessao';
+import { oficioDaVida55 } from '../../motor/v55/legado/legado55';
+import { filhosDaVida55, herancaDoFim, oQueFicou } from '../../motor/sistemas/sucessao';
 import { ContinuarFamilia, PartilhaDoLegado } from './Legado';
 import { useState } from 'react';
 import { sobDemanda } from '../util/sobDemanda';
@@ -33,9 +33,11 @@ export function Fim({ vida, c }: { vida: Vida; c: ControleVida }) {
   const [verRetro, setVerRetro] = useState(false);
   const i = idade(vida);
   const g = vida.eu.tratamento ?? vida.eu.genero;
-  const nFilhos = Object.values(vida.vinculos).filter(v => v.parentesco === 'filho').length;
+  const osFilhos = filhosDaVida55(vida);
   const empregos = [...vida.trabalho.historico.map(h => h.ocupacaoId), ...(vida.trabalho.atual ? [vida.trabalho.atual.ocupacaoId] : [])];
-  const principal = empregos.length ? nomeOcupacaoId(vida, empregos.sort((a, b) => empregos.filter(x => x === b).length - empregos.filter(x => x === a).length)[0]) : null;
+  const principal = oficioDaVida55(vida, trajetoriasDaVida(vida));
+  // O que a pessoa foi fora do emprego (a escola de samba, a torcida, a empresa): também é a vida dela.
+  const tambem = trajetoriasDaVida(vida).filter(t => ['samba', 'torcida', 'empresa', 'cinema'].includes(t.area)).sort((a, b) => b.peso - a.peso).slice(0, 3);
   const cidades = new Set(vida.biografia.filter(e => e.tema === 'lugar' && /mudou-se/i.test(e.texto)).map(e => e.texto));
   // Quem mais pesava na vida (papel, afeto, casa, anos, história), não só quem era parente.
   const perto = vinculosVivos(vida).filter(x => !x.p.especie && x.p.nome && importancia(vida, x.p, x.vin) >= 20).sort((a, b) => importancia(vida, b.p, b.vin) - importancia(vida, a.p, a.vin)).slice(0, 8);
@@ -82,8 +84,9 @@ export function Fim({ vida, c }: { vida: Vida; c: ControleVida }) {
         <h2>Em números</h2>
         <ul>
           <li>{vida.educacao.concluidos.length ? `Estudou ${vida.educacao.concluidos.map(c => c.nome).join(', ')}.` : `Escolaridade: ${rotuloEscolaridade(vida, vida.educacao.escolaridade)}.`}</li>
-          <li>{principal ? `Trabalhou sobretudo como ${principal}.` : empregos.length === 0 ? 'Nunca teve emprego fixo.' : ''}</li>
-          <li>{nFilhos === 0 ? 'Não teve filhos.' : nFilhos === 1 ? `Teve um filho: ${filhos(vida)[0]?.nome ?? ''}.` : `Teve ${nFilhos} filhos.`}{netos ? ` ${netos === 1 ? 'Um neto' : `${netos} netos`}${bisnetos ? ` e ${bisnetos === 1 ? 'um bisneto' : `${bisnetos} bisnetos`}` : ''}.` : ''}</li>
+          <li>{principal ? `Viveu sobretudo como ${principal}.` : empregos.length === 0 ? 'Nunca teve emprego fixo.' : ''}</li>
+          {tambem.map(t => <li key={t.id}>{t.titulo} ({t.periodo}): {t.resumo}</li>)}
+          <li>{osFilhos.texto}.{netos ? ` ${netos === 1 ? 'Um neto' : `${netos} netos`}${bisnetos ? ` e ${bisnetos === 1 ? 'um bisneto' : `${bisnetos} bisnetos`}` : ''}.` : ''}</li>
           {situacaoAfetiva(vida) && <li>Ao fim, {situacaoAfetiva(vida)}.</li>}
           {cidades.size > 0 && <li>Mudou de cidade {cidades.size === 1 ? 'uma vez' : `${cidades.size} vezes`}.</li>}
           <li>{textoDaHeranca(vida)}</li>
@@ -106,7 +109,7 @@ export function Fim({ vida, c }: { vida: Vida; c: ControleVida }) {
         <h2>Uma vida</h2>
         {anos.map(a => (
           <div key={a.idade} className="fim__ano">
-            <span className="fim__ano-idade">{a.idade === 0 ? anoDe(vida.eu.tNasc) : `${a.idade}`}</span>
+            <span className="fim__ano-idade">{a.idade === 0 ? a.calendario : <>{a.idade} <small>{a.calendario}</small></>}</span>
             <div>{a.entradas.map(e => <p key={e.id} className={`fim__entrada fim__entrada--${e.relevancia}`}>{e.texto}</p>)}</div>
           </div>
         ))}
@@ -121,9 +124,9 @@ export function Fim({ vida, c }: { vida: Vida; c: ControleVida }) {
 
 /** O que ficou, em palavras (ATT 4 aprofunda a apresentação). */
 function textoDaHeranca(vida: Vida): string {
-  const h = vida.morte?.heranca;
-  const liq = h?.liquido ?? patrimonio(vida);
-  if (!h || liq <= 1000) return patrimonio(vida) < -1000 ? 'As dívidas foram pagas com o que havia; não sobrou herança.' : 'Não deixou bens.';
+  const h = herancaDoFim(vida);
+  const liq = h.liquido;
+  if (liq <= 1000) return patrimonio(vida) < -1000 ? 'As dívidas foram pagas com o que havia; não sobrou herança.' : 'Não deixou bens.';
   const nomes = h.partes.filter(p => p.valor > 0).map(p => `${vida.pessoas[p.pessoaId]?.nome ?? 'alguém'}${p.meacao ? ' (a metade do que construíram juntos, e mais uma parte)' : ''}`);
   const unicos = [...new Set(nomes)];
   return `Deixou ${dinheiroCurto(liq)}${h.bens.length ? ` — ${h.bens.slice(0, 3).join(', ')}` : ''}${unicos.length ? `, para ${unicos.slice(0, 4).join(', ').replace(/, ([^,]*)$/, ' e $1')}` : ''}.`;

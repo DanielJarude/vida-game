@@ -4255,6 +4255,8 @@ export interface Vida {
   bicho53?: import('./v53/bicho/bicho53').Bicho53;
   /** VIDA 53 · Fase 7.2: a escola de samba (Rio e São Paulo): o cargo, o ciclo do carnaval, a apuração. */
   carnaval53?: import('./v53/carnaval/tiposCarnaval53').Carnaval53;
+  /** VIDA 55: o que já passou e os sistemas não guardavam (as obras de antes, o degrau do crime, as empresas que se foram). */
+  passado55?: import('./v55/legado/legado55').Passado55;
   /** VIDA 53 · Fase 7.1: o astronauta (a agência, a escada, as missões). */
   astro53?: import('./v53/espaco/tiposEspaco53').Astro53;
   /** VIDA 54: a Justiça por dentro (o juiz, o promotor, o defensor: a pilha, a mesa, o júri, a entrância) — `v54/justica/justica54`. */

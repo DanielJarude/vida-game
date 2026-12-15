@@ -49,6 +49,8 @@ export function obra53De(v: Vida): Obra53 | undefined {
   if (!e || !perfil || v.morte || idade(v) < 16) return undefined;
   let x = v.obra53;
   if (!x || x.oc !== e.ocupacaoId) {
+    // VIDA 55: a obra do ofício de antes fica guardada (era apagada: o escritor que virava ator perdia os livros).
+    if (x?.feitos.length) ((v.passado55 ??= {}).obras ??= []).push({ ...x, ate: x.ano });
     x = v.obra53 = { oc: e.ocupacaoId, perfil, desde: ano(v), ano: ano(v), degrau: degrauInicial(v, e.ocupacaoId, perfil), feitos: [], feitasNoAno: {}, etapasNoAno: 0, livro: [], ...(perfil === 'danca' ? { vinculo: 'companhia' as const, lesoes: 0 } : {}) };
   }
   if (x.ano !== ano(v)) { x.ano = ano(v); x.feitasNoAno = {}; x.etapasNoAno = 0; }

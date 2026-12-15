@@ -108,7 +108,7 @@ import { processarFortuna129, vidaEconomicaDoAno129 } from './sistemas/fortuna12
 import { mundoReage13 } from './sistemas/reconhecimento13';
 import { processarPets } from './sistemas/pets';
 import { processarObrigacoes } from './sistemas/obrigacoes';
-import { calcularHeranca } from './sistemas/partilha';
+import { partilhar, registroDaPartilha } from './sistemas/sucessao';
 import { processarJustica } from './sistemas/justica';
 import { processarIlicito } from './sistemas/ilicito';
 import { processarServicos } from './sistemas/servicosPorFora';
@@ -413,7 +413,7 @@ function viverAno(v: Vida, r: Rng): void {
 
   const causa = morreEsteAno(v, r);
   if (causa) {
-    v.morte = { t: v.t, causa, heranca: calcularHeranca(v) };
+    v.morte = { t: v.t, causa, heranca: registroDaPartilha(v, partilhar(v)) };
     escrever(v, { texto: `Morreu aos ${idade(v)} anos (${causa}).`, relevancia: 'marco', tema: 'morte' });
     v.anoAtual = { acoes: [] };
     return;

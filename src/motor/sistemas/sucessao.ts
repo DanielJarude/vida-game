@@ -1165,13 +1165,33 @@ function escreverVidaAnterior(v: Vida, h: Pessoa, trajetoria: NonNullable<Pessoa
 
 /* ------------------------------------------------------------ Leituras */
 
+/**
+ * VIDA 55: a herança que TODAS as telas do fim mostram, sempre a da partilha de agora (com as decisões do testamento). Havia
+ * duas contas: o resumo lia a estimativa da hora da morte e a partilha lia o inventário, com valores e nomes diferentes.
+ */
+export const herancaDoFim = (v: Vida): Heranca => (v.morte?.encerrada && v.morte.heranca?.bruto !== undefined ? v.morte.heranca : registroDaPartilha(v, partilhar(v, v.morte?.decisoes)));
+
+/** Os filhos que a pessoa teve (vivos ou não), em palavras: "Um filho, Caio" · "Uma filha, Elza (morreu em 1970)". */
+export function filhosDaVida55(v: Vida): { n: number; texto: string } {
+  const xs = Object.values(v.vinculos).filter(x => x.parentesco === 'filho').map(x => v.pessoas[x.pessoaId]).filter(Boolean);
+  if (!xs.length) return { n: 0, texto: 'Não teve filhos' };
+  const todasMulheres = xs.every(p => p.genero === 'feminino');
+  const fim = (p: (typeof xs)[number]) => (p.vivo || p.tMorte === undefined ? '' : ` (morreu em ${anoDe(p.tMorte)})`);
+  if (xs.length === 1) return { n: 1, texto: `Teve ${flex(xs[0].genero, 'um filho', 'uma filha', 'um filho')}${xs[0].nome ? `, ${xs[0].nome}${fim(xs[0])}` : ''}` };
+  const mortos = xs.filter(p => !p.vivo).length;
+  return { n: xs.length, texto: `Teve ${xs.length} ${todasMulheres ? 'filhas' : 'filhos'}${mortos ? `, ${mortos === xs.length ? 'que morreram antes' : `${mortos === 1 ? (todasMulheres ? 'uma já morta' : 'um já morto') : `${mortos} já ${todasMulheres ? 'mortas' : 'mortos'}`}`}` : ''}` };
+}
+
 /** O que ficou, em frases (a tela do legado). */
 export function oQueFicou(v: Vida): string[] {
   const out: string[] = [];
   const p = partilhar(v, v.morte?.decisoes);
-  const nFilhos = Object.values(v.vinculos).filter(x => x.parentesco === 'filho').length;
-  const netos = Object.values(v.vinculos).filter(x => x.parentesco === 'neto').length;
-  if (nFilhos) out.push(`${nFilhos === 1 ? 'Um filho' : `${nFilhos} filhos`}${netos ? `, ${netos === 1 ? 'um neto' : `${netos} netos`}` : ''}.`);
+  // Só quem ficou: o filho que morreu antes não "ficou" (a vida dele está em "O que marcou").
+  const vivos = (k: string) => Object.values(v.vinculos).filter(x => x.parentesco === k && v.pessoas[x.pessoaId]?.vivo);
+  const nFilhos = vivos('filho').length;
+  const netos = vivos('neto').length;
+  const umaFilha = nFilhos === 1 && v.pessoas[vivos('filho')[0].pessoaId].genero === 'feminino';
+  if (nFilhos) out.push(`${nFilhos === 1 ? (umaFilha ? 'Uma filha' : 'Um filho') : `${nFilhos} filhos`}${netos ? `, ${netos === 1 ? 'um neto' : `${netos} netos`}` : ''}.`);
   if (p.bruto > 0) out.push(`Um patrimônio de ${fmt(p.liquido)}${p.dividasPagas > 0 ? `, depois de pagar ${fmt(p.dividasPagas)} em dívidas` : ''}.`);
   else if (p.dividas > 0) out.push('Dívidas maiores do que os bens — e ninguém herda dívida.');
   return out;

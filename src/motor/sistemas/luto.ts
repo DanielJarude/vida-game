@@ -20,9 +20,9 @@
 import type { Rng } from '../rng';
 import type { Pessoa, Vida, Vinculo } from '../tipos';
 import { animal, palavraDoBicho } from '../dados/animais';
-import { escrever, idade, idadePessoa, lembrarCom, marcarFato, vinculosVivos, foraDaParceria } from '../nucleo';
+import { escrever, idadePessoa, lembrarCom, marcarFato, vinculosVivos, foraDaParceria } from '../nucleo';
 import { flex, ge, listaNatural, rotuloParentesco } from '../texto';
-import { MESES, anoDe, mesDe } from '../tempo';
+import { MESES, anoDe, idadeEm, mesDe } from '../tempo';
 import { descricaoOrigem } from './social';
 import { esquecerMorto } from './citacoes';
 import { filhosEmComum, importancia, papelDe } from './vinculos';
@@ -160,6 +160,10 @@ export function registrarMortes(v: Vida, r: Rng, mortes: { p: Pessoa; vin: Vincu
   }
 }
 
+/** VIDA 55: a conta é até a DATA da morte (era até o fim do ano: "morreu aos 8, foram 9 anos juntos"), e só o que você viveu. */
+const anosAte = (v: Vida, p: Pessoa, desde: number) => Math.floor(((p.tMorte ?? v.t) - Math.max(desde, v.eu.tNasc)) / 12);
+const idadeNaData = (v: Vida, p: Pessoa) => idadeEm(v.eu.tNasc, p.tMorte ?? v.t);
+
 function textoDaMorte(v: Vida, p: Pessoa, vin: Vinculo, causa: string, nivel: NivelPerda): string {
   const papel = papelDe(p, vin);
   const ip = idadePessoa(v, p);
@@ -167,20 +171,20 @@ function textoDaMorte(v: Vida, p: Pessoa, vin: Vinculo, causa: string, nivel: Ni
   const g = ge(v);
   if (papel === 'parceiro') {
     const rom = vin.romance!;
-    const anos = Math.max(1, Math.round((v.t - (rom.tInicio ?? vin.tInicio)) / 12));
+    const anos = Math.max(1, anosAte(v, p, rom.tInicio ?? vin.tInicio));
     const casados = anosDeCasamento(v, vin);
     const filhosJuntos = filhosEmComum(v, p.id).length;
     const partes = [`${anos === 1 ? 'Foi um ano' : `Foram ${anos} anos`} juntos`];
     if (casados && casados < anos) partes.push(`${casados} de casamento`);
     const junto = partes.join(', ') + (filhosJuntos ? `, ${filhosJuntos === 1 ? 'um filho' : `${filhosJuntos} filhos`}` : '');
     const casa = vinculosVivos(v).some(x => x.vin.convivio.includes('casa') && !x.p.especie) ? 'A casa ficou com um lugar vazio na mesa.' : 'A casa ficou em silêncio.';
-    return `Em ${mes}, ${p.nome} morreu, ${aosAnos(ip)} (${causa}). ${junto}. ${casa} ${flex(g, 'Viúvo', 'Viúva', 'Viúve')} aos ${idade(v)}.`;
+    return `Em ${mes}, ${p.nome} morreu, ${aosAnos(ip)} (${causa}). ${junto}. ${casa} ${flex(g, 'Viúvo', 'Viúva', 'Viúve')} aos ${idadeNaData(v, p)}.`;
   }
   if (papel === 'filho') {
     return `${capital(quem(v, p, vin))} ${p.nome} morreu em ${mes}, ${aosAnos(ip)} (${causa}). Não existe palavra para quem perde ${flex(p.genero, 'um filho', 'uma filha', 'um filho')}.`;
   }
   if (p.especie) {
-    const anos = Math.max(1, Math.round((v.t - (p.pet?.tChegada ?? vin.tInicio)) / 12));
+    const anos = Math.min(Math.max(1, ip), Math.max(1, anosAte(v, p, p.pet?.tChegada ?? vin.tInicio)));
     const bicho = palavraDoBicho(p.especie, p.genero);
     const paliativo = v.fatos[`paliativo_${p.id}`] !== undefined;
     const grupo = animal(p.especie).grupo;
@@ -190,7 +194,7 @@ function textoDaMorte(v: Vida, p: Pessoa, vin: Vinculo, causa: string, nivel: Ni
   }
   const rotulo = quem(v, p, vin);
   if (vin.parentesco === 'mae' || vin.parentesco === 'pai') {
-    const perto = vin.proximidade >= 55 ? ` ${idade(v)} anos com ${flex(p.genero, 'ele', 'ela', 'elu')} na sua vida.` : '';
+    const perto = vin.proximidade >= 55 && idadeNaData(v, p) >= 1 ? ` ${idadeNaData(v, p) === 1 ? 'Um ano' : `${idadeNaData(v, p)} anos`} com ${flex(p.genero, 'ele', 'ela', 'elu')} na sua vida.` : '';
     return `${capital(rotulo)}, ${p.nome}, morreu em ${mes}, ${aosAnos(ip)} (${causa}).${nivel === 'interrompe' ? perto : ''}`;
   }
   if (rotulo && vin.parentesco) return `${capital(rotulo)} ${p.nome} morreu, ${aosAnos(ip)} (${causa}).`;

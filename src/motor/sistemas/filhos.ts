@@ -51,7 +51,7 @@ import { cidadesDoPais, municipio, paisDaCidade } from '../dados/lugares';
 import { converterEntrePaises } from '../mundo/moeda';
 import { noPais, paisesVivenciaveis, perfilDoPais, temPerfil } from '../mundo/registro';
 import { flex, ge } from '../texto';
-import { anoDe, MESES, mesDe } from '../tempo';
+import { anoDe, idadeEm, MESES, mesDe } from '../tempo';
 import { faseDeIdade, mesmaCidade, moraJunto } from './vinculos';
 import { abalar } from './abalo';
 import { economiasEstimadas, taxaDePoupanca } from './economiasNpc';
@@ -725,11 +725,11 @@ function nascerDescendente(v: Vida, r: Rng, pai: Pessoa, outro: Pessoa | undefin
   if (primeiroNeto) {
     marcarFato(v, 'virou_avo');
     evento = 'virou_avo';
-    texto = `Em ${MESES[mesDe(tParto)]}, nasceu ${nome}, ${deQuem}. ${flex(g, 'Avô', 'Avó', 'Avó')} pela primeira vez, aos ${idade(v)}.`;
+    texto = `Em ${MESES[mesDe(tParto)]}, nasceu ${nome}, ${deQuem}. ${flex(g, 'Avô', 'Avó', 'Avó')} pela primeira vez, aos ${idadeEm(v.eu.tNasc, tParto)}.`;
   } else if (primeiroBisneto) {
     marcarFato(v, 'virou_bisavo');
     evento = 'virou_bisavo';
-    texto = `Nasceu ${nome}, ${deQuem}. ${flex(g, 'Bisavô', 'Bisavó', 'Bisavó')}, aos ${idade(v)} — quatro gerações vivas ao mesmo tempo.`;
+    texto = `Nasceu ${nome}, ${deQuem}. ${flex(g, 'Bisavô', 'Bisavó', 'Bisavó')}, aos ${idadeEm(v.eu.tNasc, tParto)} — quatro gerações vivas ao mesmo tempo.`;
   } else {
     texto = `Nasceu ${nome}, ${deQuem}.`;
   }

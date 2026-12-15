@@ -29,6 +29,7 @@ import { okDePagar } from './dinheiro';
 import { lancar } from './extrato';
 import type { Veredito } from '../plausibilidade';
 import { MULTIPLO_PEQUENA_14, descontoMinoritario14, precoDeVenda14, valorJusto14, type ValorDetalhado14 } from '../dados14/empresas/valuation';
+import { guardarEmpresa55 } from '../v55/legado/legado55';
 import { anoDoSetor, bemEstarDoZoo, efeitosDoSetor, garantirSetor, sincronizarZoo, temaMaisForte, montarExposicaoDoTema } from './setores';
 
 export const empresas = (v: Vida): Empresa[] => v.financas.empresas ?? [];
@@ -468,6 +469,7 @@ export function detalheDoValorPequena14(v: Vida, e: Empresa): ValorDetalhado14 {
  */
 export function falir(v: Vida, e: Empresa): void {
   const sobra = e.ativos * 0.3 + e.caixa;
+  guardarEmpresa55(v, e, 'faliu');
   e.estado = 'encerrada';
   e.tFim = v.t;
   e.avaliacao = 0;
@@ -606,6 +608,7 @@ export function decidirEmpresa(v: Vida, e: Empresa, d: DecisaoEmpresa): string {
       e.tFim = v.t;
       const ganho = valor - e.investido;
       hist(`Vendeu a sua parte por ${fmt(valor)}.`);
+      guardarEmpresa55(v, e, 'vendida');
       escrever(v, { texto: `Vendeu ${e.parte < 1 ? `a sua parte d${t.artigo === 'a' ? 'a' : 'o'}` : ''} ${e.nome} por ${fmt(valor)} — ${ganho >= 0 ? `${fmt(ganho)} acima` : `${fmt(-ganho)} abaixo`} do que tinha posto.`.replace('  ', ' '), relevancia: 'biografia', tema: 'trabalho', tom: ganho >= 0 ? 'bom' : 'ruim', escolha: true });
       v.financas.empresas = empresas(v).filter(x => x.id !== e.id);
       return `Vendida: ${fmt(valor)} na conta.`;
@@ -628,6 +631,7 @@ export function decidirEmpresa(v: Vida, e: Empresa, d: DecisaoEmpresa): string {
       e.estado = 'encerrada';
       e.tFim = v.t;
       hist('Fechou as portas.');
+      guardarEmpresa55(v, e, 'fechada');
       escrever(v, { texto: `Fechou ${e.nome}${e.zoo ? ', depois de transferir os animais para outras instituições' : ''}.`, relevancia: 'biografia', tema: 'trabalho', tom: 'ruim', escolha: true });
       v.financas.empresas = empresas(v).filter(x => x.id !== e.id);
       return e.zoo ? 'Os animais foram transferidos para outros zoológicos e santuários — com custo, não com venda. As portas fecharam.' : `Portas fechadas.${sobra ? ` Sobrou ${fmt(sobra)} das instalações e do caixa.` : ''}`;
