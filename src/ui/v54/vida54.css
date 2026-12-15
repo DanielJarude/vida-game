@@ -58,3 +58,16 @@
 .jus54-caso small { display: block; color: var(--texto-suave, #666); margin-top: 0.1rem; }
 .jus54-acoes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .jus54-livro ul { padding-left: 1rem; font-size: 0.9rem; }
+
+/* VIDA 54 · o empresário: o quadro de cartões e a mesa da negociação */
+.emp54 { margin: 1rem 0; }
+.emp54-nota { color: var(--texto-suave, #555); font-size: 0.92rem; }
+.emp54-quadro { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.6rem; }
+.emp54-celula { border: 1px solid var(--borda, #ddd); border-radius: 8px; padding: 0.4rem; }
+.emp54-cartao { display: flex; gap: 0.5rem; align-items: flex-start; }
+.emp54-cartao svg { width: 64px; flex: 0 0 64px; }
+.emp54-cartao small { display: block; color: var(--texto-suave, #555); font-size: 0.78rem; }
+.emp54-neg { border: 1px solid var(--borda, #ddd); border-radius: 8px; padding: 0.5rem 0.7rem; margin: 0.5rem 0; }
+.emp54-neg h5 { margin: 0 0 0.3rem; }
+.emp54-mesa { width: 100%; max-width: 360px; height: auto; display: block; }
+.emp54-botoes { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.3rem; }

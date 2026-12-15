@@ -4259,6 +4259,8 @@ export interface Vida {
   astro53?: import('./v53/espaco/tiposEspaco53').Astro53;
   /** VIDA 54: a Justiça por dentro (o juiz, o promotor, o defensor: a pilha, a mesa, o júri, a entrância) — `v54/justica/justica54`. */
   jus54?: import('./v54/justica/justica54').Jus54;
+  /** VIDA 54: a agência de atletas (a carteira, as negociações, a mesa) — `v54/empresario/empresario54`. */
+  emp54?: import('./v54/empresario/empresario54').Emp54;
   /** VIDA 44: a vida pessoal (a criação dos filhos; depois o laço, a travessia). */
   vp44?: import('./v44/tipos44').VidaPessoal44;
   /** VIDA 32 · os times de quadra (basquete, vôlei, futsal) fundados por você (`v32/equipes`). Ausente: nenhum. */

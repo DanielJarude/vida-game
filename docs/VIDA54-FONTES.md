@@ -48,6 +48,12 @@ Datas e regras reais que o jogo passa a usar, registradas antes de implementar (
 | FIFA Football Agent Regulations: publicadas em 6/1/2023; licença com prova e teto de comissão a partir de 1/10/2023 | A partir de outubro de 2023, a licença com prova volta; a comissão pelo lado do atleta tem teto (3% do salário anual acima de 200 mil dólares; 5% abaixo) | documentado | inside.fifa.com ("FIFA Football Agent Regulations to fully enter into force as of 1 October"); ESPN, 2023 |
 | O teto foi contestado na Justiça em vários países depois de 2023 | O jogo aplica o teto e diz na tela que ele é contestado | provável | Imprensa especializada |
 | A comissão antes de 2023 (sem teto da FIFA; o mercado praticava cerca de 10%) | Antes de 2023, a comissão combinada vai até 10% | abstração | — |
+| O teto de 2023 em dólares, convertido para o jogo | 200 mil dólares por ano ≈ 1 milhão por ano em valores de base | abstração | — |
+| A parte do empresário numa venda antes da Lei Pelé (o passe era do clube) | 3% da venda (depois de 2001, 10%) | abstração | — |
+| A FIFA proibiu que fundos tenham parte dos direitos econômicos de jogadores (TPO), a partir de maio de 2015 | O caso "o fundo de investimento" vale de 1998 a 2015 | documentado | FIFA, circular 1464 (2014), RSTP art. 18ter |
+| Os mercados que pagam muito em cada época (a China de 2011 a 2020, a Arábia Saudita a partir de 2023; o Japão desde 1993, a MLS desde 1996) | As propostas do exterior, com salário maior nos mercados ricos | provável | imprensa esportiva |
+| A rescisão indireta por salário atrasado (três meses, na Lei Pelé, art. 31) | O caso "o clube que não paga" | documentado | Lei 9.615/1998, art. 31 |
+| A câmara de resolução de disputas da FIFA para salário atrasado no exterior | O caso "o salário em outra moeda" | documentado | FIFA, RSTP |
 
 ## Torcida, samba e política do clube
 

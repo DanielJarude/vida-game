@@ -43,6 +43,8 @@ const Tecnico43 = sobDemandaCampeonato(() => import('../v43/Tecnico43').then(m =
 const Selecao53 = sobDemandaCampeonato(() => import('../v53/Selecao53').then(m => m.Selecao53));
 // VIDA 54: a Justiça por dentro (o juiz, o promotor, o defensor): a pilha, a escada, o júri, a mesa.
 const Justica54 = sobDemandaCampeonato(() => import('../v54/Justica54').then(m => m.Justica54));
+// VIDA 54: o empresário de atletas (a carteira, as negociações; e a porta, para quem tem o perfil).
+const Empresario54 = sobDemandaCampeonato(() => import('../v54/Empresario54').then(m => m.Empresario54));
 // VIDA 53 · Fase 6: a obra de cada carreira artística (a dança, a escrita, a orquestra, o produtor, as visuais, o cinema).
 const Obra53 = sobDemandaCampeonato(() => import('../v53/Obra53').then(m => m.Obra53));
 const Astro53 = sobDemandaCampeonato(() => import('../v53/Fase7v53').then(m => m.Astro53));
@@ -284,6 +286,7 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {/* VIDA 25: o jogador profissional de e-sports vê a carreira inteira aqui também. */}
         {vida.trabalho.atual?.ocupacaoId === 'jogador_esports' && <Esports25 vida={vida} agir={agir} />}
         {/^(juiz|promotor|desembargador|procurador_justica|defensor)/.test(vida.trabalho.atual?.ocupacaoId ?? '') && <Justica54 vida={vida} agir={agir} />}
+        {idade(vida) >= 21 && <Empresario54 vida={vida} agir={agir} />}
         {vida.trabalho.atual?.ocupacaoId === 'jogador_esports' && <Esporte42 vida={vida} agir={agir} />}
         {modo === 'base' && !div && <PainelBase vida={vida} />}
         {modo === 'base' && div && <p className="ligacao-caminho"><span>A base, os treinos e a peneira estão em Outros caminhos.</span> <button type="button" className="link" onClick={() => irPara('outros_caminhos')}>Ir para Outros caminhos →</button></p>}
