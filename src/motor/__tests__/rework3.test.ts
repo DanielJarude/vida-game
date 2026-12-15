@@ -474,6 +474,7 @@ describe('K. personalização → persistência → avatar', () => {
   it('mudar o corte, a cor e pôr óculos: fica no estado e sobrevive ao salvar e reabrir', () => {
     let v = adulto(26, { semente: 111 });
     v.financas.conta = 5000;
+    const bio0 = v.biografia.length;
     const corte = v.eu.visual.cabelo === 'curto' ? 'cacheado' : 'curto';
     v = executar(v, { tipo: 'aparencia', mudanca: { cabelo: corte, corCabelo: 'azul' } }).vida;
     expect(v.eu.visual.cabelo).toBe(corte);
@@ -491,7 +492,8 @@ describe('K. personalização → persistência → avatar', () => {
     v = executar(v, { tipo: 'usar_item', itemId: 'oculos_redondo', usar: false }).vida;
     expect(v.eu.visual.oculos).toBeUndefined();
     // Cortar o cabelo não é biografia.
-    expect(v.biografia.some(b => /cabelo|visual/i.test(b.texto) && b.relevancia !== 'tecnico')).toBe(false);
+    // (VIDA 54: só o que entrou depois do corte — a vida-base pode ter um "cabelo" na história, de outra coisa.)
+    expect(v.biografia.slice(bio0).some(b => /cabelo|visual/i.test(b.texto) && b.relevancia !== 'tecnico')).toBe(false);
   });
 
   it('autonomia por idade: a criança pequena não decide o visual; o adolescente não pinta; barba só quando o rosto chega lá', () => {

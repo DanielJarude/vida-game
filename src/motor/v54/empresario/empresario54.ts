@@ -131,18 +131,18 @@ function clubeDe(v: Vida, nivel: number, h: number, excluir?: string): string {
   const l = clubesDoNivel(Math.max(1, Math.min(4, nivel)), excluir, paisDaVida(v));
   return l.length ? l[Math.floor(h * l.length) % l.length].nome : 'um clube do interior';
 }
-const FORA54: { pais: string; nome: string; desde: number; ate?: number; rico?: boolean }[] = [
-  { pais: 'PT', nome: 'Portugal', desde: 1970 }, { pais: 'ES', nome: 'Espanha', desde: 1970 }, { pais: 'IT', nome: 'Itália', desde: 1980 },
-  { pais: 'DE', nome: 'Alemanha', desde: 1990 }, { pais: 'FR', nome: 'França', desde: 1990 }, { pais: 'JP', nome: 'Japão', desde: 1993 },
-  { pais: 'MX', nome: 'México', desde: 1980 }, { pais: 'UA', nome: 'Ucrânia', desde: 2000, ate: 2021 }, { pais: 'CN', nome: 'China', desde: 2011, ate: 2020, rico: true },
-  { pais: 'SA', nome: 'Arábia Saudita', desde: 2023, rico: true }, { pais: 'US', nome: 'Estados Unidos', desde: 1996 }
+const FORA54: { pais: string; nome: string; de: string; desde: number; ate?: number; rico?: boolean }[] = [
+  { pais: 'PT', nome: 'Portugal', de: 'de Portugal', desde: 1970 }, { pais: 'ES', nome: 'Espanha', de: 'da Espanha', desde: 1970 }, { pais: 'IT', nome: 'Itália', de: 'da Itália', desde: 1980 },
+  { pais: 'DE', nome: 'Alemanha', de: 'da Alemanha', desde: 1990 }, { pais: 'FR', nome: 'França', de: 'da França', desde: 1990 }, { pais: 'JP', nome: 'Japão', de: 'do Japão', desde: 1993 },
+  { pais: 'MX', nome: 'México', de: 'do México', desde: 1980 }, { pais: 'UA', nome: 'Ucrânia', de: 'da Ucrânia', desde: 2000, ate: 2021 }, { pais: 'CN', nome: 'China', de: 'da China', desde: 2011, ate: 2020, rico: true },
+  { pais: 'SA', nome: 'Arábia Saudita', de: 'da Arábia Saudita', desde: 2023, rico: true }, { pais: 'US', nome: 'Estados Unidos', de: 'dos Estados Unidos', desde: 1996 }
 ];
 function clubeFora(v: Vida, h: number): { clube: string; pais: string; rico: boolean } {
   const a = ano(v);
   const l = FORA54.filter(f => a >= f.desde && (f.ate === undefined || a <= f.ate) && f.pais !== paisDaVida(v));
   const f = l[Math.floor(h * l.length) % l.length];
   const clubes = clubesDoPais(f.pais);
-  return { clube: clubes.length ? clubes[Math.floor(h * 97) % clubes.length].nome : `um clube de ${f.nome === 'Estados Unidos' ? 'dos Estados Unidos' : f.nome}`, pais: f.nome, rico: !!f.rico };
+  return { clube: clubes.length ? clubes[Math.floor(h * 97) % clubes.length].nome : `um clube ${f.de}`, pais: f.nome, rico: !!f.rico };
 }
 /** O salário de mercado de um atleta (mensal, base). */
 export function salarioDeMercado54(v: Vida, a: Pick<Atleta54, 'forca' | 'nivel'>): number {
@@ -180,7 +180,7 @@ const conf = (c: CtxEmp54, n: number) => { c.a.confianca = clamp(c.a.confianca +
 const rep = (c: CtxEmp54, n: number) => { c.x.rep = clamp(c.x.rep + n); };
 const din = (c: CtxEmp54, n: number) => { if (n >= 0) { c.v.financas.conta += n; renda(c.x, c.ano, n); } else pagar(c.v, -n); };
 const renda = (x: Emp54, a: number, n: number) => { const r = x.renda.find(y => y.ano === a); if (r) r.valor += n; else { x.renda.push({ ano: a, valor: n }); if (x.renda.length > 40) x.renda.shift(); } };
-const forca = (c: CtxEmp54, n: number) => { c.a.forca = clamp(c.a.forca + n); };
+const forca = (c: CtxEmp54, n: number) => { c.a.forca = clamp(c.a.forca + n); c.a.pot = Math.max(c.a.pot, c.a.forca); };
 const jovem = (c: CtxEmp54) => idadeAtleta54(c.v, c.a) <= 21;
 const veterano = (c: CtxEmp54) => idadeAtleta54(c.v, c.a) >= 31;
 
@@ -499,7 +499,7 @@ function decidirNeg54(v: Vida, x: Emp54, id: string, escolha: string): string {
     a.comissao = Math.min(0.1, tetoComissao54(v, a.salario * 12));
     const t = n.tipo === 'renovacao'
       ? `${a.nome} renovou com ${n.clube} por ${n.anos} ${n.anos === 1 ? 'ano' : 'anos'}, ganhando ${fmt(salario)} por mês.`
-      : `${a.nome} trocou ${antes ?? 'o clube'} por ${n.clube}${n.pais ? ` (${n.pais})` : ''}: venda de ${fmt(taxa)}, salário de ${fmt(salario)}. A sua parte: ${fmt(ganho)}${licenciado54(v, x) ? '' : ' (metade, sem a licença: assinou um advogado no seu lugar)'}.`;
+      : `${a.nome} trocou ${antes ?? 'o clube'} por ${n.clube}${n.pais && !n.clube.startsWith('um clube') ? ` (${n.pais})` : ''}: venda de ${fmt(taxa)}, salário de ${fmt(salario)}. A sua parte: ${fmt(ganho)}${licenciado54(v, x) ? '' : ' (metade, sem a licença: assinou um advogado no seu lugar)'}.`;
     nota(x, an, t);
     escrever(v, { texto: t, relevancia: n.tipo === 'renovacao' ? 'cotidiano' : 'biografia', tema: 'trabalho', tom: 'bom' });
     return t;
@@ -557,6 +557,7 @@ export function anoDoEmpresario54(v: Vida): void {
     // Crescer, estacionar, cair.
     const d = i <= 23 ? (a.pot - a.forca) * (0.12 + r.next() * 0.2) : i <= 29 ? r.int(-2, 3) : -r.int(2, 7);
     a.forca = clamp(Math.round(a.forca + d));
+    a.pot = Math.max(a.pot, a.forca);
     if (i >= 35 + r.int(0, 3) || (i >= 32 && a.forca < 40)) { a.saiu = { ano: an, porque: 'pendurou as chuteiras' }; nota(x, an, `${a.nome} se aposentou, aos ${i} anos.`); continue; }
     // A confiança esfria sem atenção; abaixo de 25, outro empresário leva.
     if (a.cuidado === undefined || an - a.cuidado >= 2) a.confianca = clamp(a.confianca - r.int(4, 10));
@@ -578,7 +579,7 @@ export function anoDoEmpresario54(v: Vida): void {
       const f = vaiFora ? clubeFora(v, r.next()) : undefined;
       const nivel = vaiFora ? 5 : Math.min(4, a.nivel + 1);
       const sal = salarioDeMercado54(v, { forca: a.forca, nivel }) * (f?.rico ? 2.5 : 1);
-      x.negs.push({ id: `n${x.seq++}`, atleta: a.id, tipo: vaiFora ? 'fora' : 'venda', clube: f ? f.clube : clubeDe(v, nivel, r.next(), a.clube), nivel, pais: f?.pais, taxa: valor54(v, a) * (passe54(v) ? 1.2 : 1), salario: Math.round(sal / 10) * 10, anos: r.int(2, 4), ano: an });
+      x.negs.push({ id: `n${x.seq++}`, atleta: a.id, tipo: vaiFora ? 'fora' : 'venda', clube: f ? f.clube : clubeDe(v, nivel, r.next(), a.clube), nivel, pais: f?.pais, taxa: Math.round(valor54(v, { ...a, nivel }) * (f?.rico ? 1.5 : 1) * (passe54(v) ? 1.2 : 1) / 1000) * 1000, salario: Math.round(sal / 10) * 10, anos: r.int(2, 4), ano: an });
     }
   }
   if (comissoes > 0) { v.financas.conta += comissoes; renda(x, an, comissoes); }

@@ -102,6 +102,8 @@ export interface Ctx54 { v: Vida; x: Jus54; ano: number; nome: string; nome2: st
 export interface Opcao54 { id: string; nome: string; sobre: string; fazer: (c: Ctx54) => string }
 export interface Caso54 {
   id: string; quem: Carreira54[]; desde?: number; ate?: number; peso?: number; juri?: boolean;
+  /** O gênero de quem está no caso (o nome sorteado combina com o texto). Padrão: masculino. */
+  ela?: boolean;
   quando?: (c: Ctx54) => boolean;
   titulo: string;
   texto: (c: Ctx54) => string;
@@ -145,7 +147,7 @@ const JUIZ: Caso54[] = [
       op('preventiva', 'Converter em preventiva', 'A fila do presídio aumenta.', c => { feito(c); alma(c, -5); rep(c, -1); return 'Ele foi para o presídio. O habeas corpus da Defensoria saiu em três semanas: o tribunal chamou a prisão de desproporcional.'; }),
       op('cautelar', 'Liberdade com tornozeleira', 'Um meio-termo que custa ao Estado.', c => { feito(c); return 'Tornozeleira por seis meses. Ele cumpriu; a avó contou que ele escondia o aparelho com a calça até no calor.'; })
     ] },
-  { id: 'j_protetiva', quem: ['juiz'], desde: 2006, titulo: 'A medida protetiva das onze da noite',
+  { id: 'j_protetiva', ela: true, quem: ['juiz'], desde: 2006, titulo: 'A medida protetiva das onze da noite',
     texto: c => `${c.nome} chegou à delegacia com o rosto marcado. O pedido de medida protetiva caiu no plantão, às 23h. A lei dá 48 horas.`,
     opcoes: [
       op('agora', 'Despachar na hora', 'O afastamento sai esta noite.', c => { feito(c); alma(c, 5); rep(c, 1); return 'O oficial de justiça entregou a intimação à 1h da manhã. Ele saiu de casa com uma mochila.'; }),
@@ -357,7 +359,7 @@ const PROMOTOR: Caso54[] = [
       op('receber', 'Receber, com tempo', 'Uma hora que pesa.', c => { alma(c, 4); cabeca(c, 4); return 'Ela mostrou o filho com 5, 10, 18 anos. Você usou uma das fotos no júri.'; }),
       op('encaminhar', 'Encaminhar ao serviço de apoio à vítima', 'Profissional; distante.', () => { return 'A assistente social a atendeu bem. Ela queria era falar com você.'; })
     ] },
-  { id: 'p_fake', quem: ['promotor'], desde: 2018, titulo: 'O vídeo falso',
+  { id: 'p_fake', ela: true, quem: ['promotor'], desde: 2018, titulo: 'O vídeo falso',
     texto: c => `Promotoria eleitoral: um vídeo falso sobre ${c.nome}, candidata a prefeita, roda em todos os grupos da cidade.`,
     opcoes: [
       op('remover', 'Pedir a remoção ao juiz eleitoral', 'Tira do ar — onde der.', c => { feito(c); if (c.r.chance(0.5)) return 'Saiu das redes em 24 horas. Nos grupos de mensagem, continuou.'; return 'O juiz demorou; o vídeo já tinha sido visto 200 mil vezes.'; }),
@@ -369,7 +371,7 @@ const PROMOTOR: Caso54[] = [
       op('acao', 'Ação coletiva de consumo', 'Devolução para todos.', c => { feito(c); imp(c, 6); alma(c, 4); return 'Três anos depois: devolução em dobro para 4 mil aposentados.'; }),
       op('tac', 'Termo de ajustamento', 'Para a cobrança; a devolução é menor.', c => { feito(c); return 'O banco parou de cobrar e devolveu metade.'; })
     ] },
-  { id: 'p_retratacao', quem: ['promotor'], desde: 2006, titulo: 'Ela quer retirar a queixa',
+  { id: 'p_retratacao', ela: true, quem: ['promotor'], desde: 2006, titulo: 'Ela quer retirar a queixa',
     texto: c => `${c.nome} quer "retirar a queixa" contra o marido, que a agrediu. Diz que ele mudou.`,
     opcoes: [
       op('explicar', 'Explicar que a ação segue (lesão corporal na Lei Maria da Penha não depende dela)', 'A lei protege mesmo contra a vontade dela.', c => { feito(c); if (c.ano < 2012) return 'Antes de 2012, a dúvida sobre isso era grande no tribunal. Você seguiu com a ação; o juiz aceitou.'; return 'Desde 2012 o STF diz que a ação segue. Você explicou com calma. Ela chorou; depois agradeceu.'; }),
@@ -474,12 +476,12 @@ const DEFENSOR: Caso54[] = [
       op('representar', 'Representar à corregedoria e ao MP', 'O vídeo fala.', c => { feito(c); imp(c, 5); return 'Os policiais foram afastados. O processo disciplinar ainda corre.'; }),
       op('indenizacao', 'Ação de indenização contra o Estado', 'Dinheiro, para ele.', c => { feito(c); pilha(c, 1); return 'A ação começou. Ele ganha em uns quatro anos.'; })
     ] },
-  { id: 'd_superendividado', quem: ['defensor'], desde: 2021, titulo: 'A aposentada e os cinco bancos',
+  { id: 'd_superendividado', ela: true, quem: ['defensor'], desde: 2021, titulo: 'A aposentada e os cinco bancos',
     texto: c => `${c.nome}, aposentada, deve a cinco bancos: os empréstimos comem 90% da aposentadoria.`,
     opcoes: [
       op('repactuar', 'Pedir a repactuação (lei do superendividamento)', 'Todos os credores numa mesa.', c => { feito(c); alma(c, 5); return 'Plano de cinco anos, com o mínimo para viver garantido. Ela voltou a comprar carne.'; })
     ] },
-  { id: 'd_mulher', quem: ['defensor'], desde: 2006, titulo: 'O núcleo da mulher',
+  { id: 'd_mulher', ela: true, quem: ['defensor'], desde: 2006, titulo: 'O núcleo da mulher',
     texto: c => `${c.nome} quer sair de casa com os filhos e não tem para onde ir. O marido controla o dinheiro.`,
     opcoes: [
       op('protetiva', 'Medida protetiva com afastamento dele, e alimentos', 'Ela fica na casa.', c => { feito(c); alma(c, 5); return 'Ele saiu da casa. Os alimentos começaram a cair no mês seguinte.'; }),
@@ -548,7 +550,8 @@ const caso54 = (id: string) => CASOS54.find(c => c.id === id);
 
 const ctxDe = (v: Vida, x: Jus54, id: string): Ctx54 => {
   const ano = anoDe(v.t);
-  return { v, x, ano, nome: nome42(v, `jus54_${id}_${ano}`, 35), nome2: nome42(v, `jus54_${id}_${ano}_b`, 35), r: rngDe(v.id, 'jus54', id, ano) };
+  const ela = caso54(id)?.ela;
+  return { v, x, ano, nome: nome42(v, `jus54_${id}_${ano}`, 35, ela ? 'feminino' : 'masculino'), nome2: nome42(v, `jus54_${id}_${ano}_b`, 35, ela ? 'masculino' : 'feminino'), r: rngDe(v.id, 'jus54', id, ano) };
 };
 const cabeNaEpoca = (c: Caso54, ano: number) => (c.desde === undefined || ano >= c.desde) && (c.ate === undefined || ano <= c.ate);
 export function casoVisivel54(v: Vida, id: string): { caso: Caso54; titulo: string; texto: string } | undefined {
@@ -686,7 +689,7 @@ export function onde54(v: Vida, x: Jus54): string {
   const oc = ocupacao(id);
   const nome = oc.nome[ge(v) === 'feminino' ? 1 : 0];
   const ent = id === 'juiz_direito' || id === 'promotor' ? `, ${NOME_ENTRANCIA54[x.entrancia]}` : '';
-  return `${nome.charAt(0).toUpperCase()}${nome.slice(1)}${ent}, em ${x.comarca}`;
+  return `${nome.charAt(0).toUpperCase()}${nome.slice(1)}${ent}, na comarca de ${x.comarca}`;
 }
 
 registrarExtra38(['justica54'], dispJustica54 as never, fazerJustica54 as never);

@@ -156,8 +156,8 @@ Ações e telas que existiam sem que o desenho mudasse:
 
 | Política | Renda anual mediana | Comparação com o advogado pleno | Faixa | Carteira final mediana |
 |---|---|---|---|---|
-| Presente | 161.876 | 1,65× | de 0,16× a 5,6× | 14 |
-| Ausente | 27.691 | 0,28× | — | 0 (a carteira se perde) |
+| Presente | 185.676 | 1,89× | de 0,16× a 8,5× | 15 |
+| Ausente | 28.927 | 0,29× | — | 0 (a carteira se perde) |
 
 ## 3. Testes
 
@@ -186,4 +186,30 @@ Ações e telas que existiam sem que o desenho mudasse:
 
 ## 5. Bateria completa
 
-(preenchida no fechamento)
+A bateria rodou no commit `f342a6c5`: 361 arquivos, em 8 lotes de 45.
+
+- **3859 testes, 3844 passam, 15 falham.** Todas as 15 falhas foram tratadas e os arquivos rodaram de novo: todos passam.
+
+| Falhas | Causa | O que foi feito |
+|---|---|---|
+| 2 (`trajetorias`, `vida53_fase8`) | As trilhas novas não estavam no registro das famílias de carreira nem no dos ofícios | Entraram no registro: a magistratura, o Ministério Público e a Defensoria no serviço público; o agenciamento de atletas no esporte. O juiz, o promotor, o defensor e o empresário saíram da lista das "carreiras futuras". |
+| 2 (`vida30Novidades`, `rework106`) | A constante da versão (`VERSAO_ATUAL`) ainda dizia 53 | Passou a 54. |
+| 7 | Desvio de vida fixa: as mudanças da v54 (os boatos, sobretudo) mudam o rumo das vidas simuladas dos testes. Um exemplo: a vida `adulto(30, semente 2)` chega aos 30 anos sem dinheiro. | Cada teste foi ajustado ao que ele testa, sem afrouxar a regra. Ver a lista abaixo da tabela. |
+| 4 (`att3`, `profissao`, `vida40Armas`, `vida40Crime`) | Tempo esgotado: esses testes montam de 40 a 240 vidas inteiras | O motor tem a mesma velocidade da 53: 20 vidas até os 30 anos levam 6,7 s nas duas versões, medido lado a lado. O limite de tempo desses testes subiu, e a asserção passa. |
+
+Os 7 testes de vida fixa e o ajuste de cada um:
+- **`vida38Vicios` (2) e `vida40Vicios`:** a vida recebe dinheiro para o teste, que é de vício e de idade.
+- **`rework3`:** só olha o que entrou na biografia depois do corte de cabelo. A vida-base tinha "Otávio segurou o seu cabelo" na história.
+- **`vida28`:** conta só os próximos vivos e sem ruptura, que é a própria regra do eco.
+- **`rework65`:** põe uma escolha no ano dos 40 antes de desenhar, porque o teste é da ordem de leitura.
+- **`fixPosPlaytestHumano`:** "já tinha outro compromisso" também é programa desmarcado.
+
+- **Avisos:** os lotes de tela mostram avisos de CSS carregado depois que o ambiente de teste fechou (EnvironmentTeardownError). Nenhum teste falha por isso.
+- **Build de produção:** passou (`vite build`, 254 arquivos no pré-cache do PWA). O pacote `motor-extras54` tem 162 kB.
+  - O build avisa de 10 ciclos entre pacotes. São os mesmos 10 da VIDA 53 publicada, conferidos com um build da 53 lado a lado, e nenhum envolve o pacote da v54.
+- **O site construído, aberto no navegador** (Edge, `vite preview`): os saves de QA da juíza, da defensora, do promotor e do empresário foram importados e as telas novas abertas, sem nenhum erro de página nem de console. A conferência achou e corrigiu cinco defeitos:
+  - o nome sorteado no caso não combinava com o texto ("Patrícia…, preso");
+  - o empregador aparecia como "uma empresa" (agora é o Tribunal de Justiça, o Ministério Público ou a Defensoria Pública);
+  - a frase do dia a dia era de polícia ("ronda, relatório"), porque o setor público caía no ambiente de segurança: as carreiras da Justiça passaram ao setor jurídico;
+  - a taxa de venda do atleta era calculada pelo salário de agora, e não pelo do clube de destino;
+  - "um clube de Ucrânia (Ucrânia)".

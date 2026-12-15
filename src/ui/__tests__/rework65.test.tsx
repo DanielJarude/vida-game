@@ -24,6 +24,7 @@ import { criarRng } from '../../motor/rng';
 import { criarVida } from '../../motor/criacao';
 import { avancarAno } from '../../motor/ano';
 import { executar, type Acao } from '../../motor/acoes';
+import { escrever } from '../../motor/nucleo';
 import { contratar } from '../../motor/sistemas/trabalho';
 import { ocupacao } from '../../motor/dados/ocupacoes';
 import { criarPessoa, vincular } from '../../motor/pessoas';
@@ -228,7 +229,8 @@ describe('Linha da Vida: nada se sobrepõe', () => {
     expect(temaDoMarco(e('amor', 'biografia'), 20)).toBeNull();
   });
   it('a ordem de leitura: o tipo numa linha própria, ANTES da narrativa — nunca dentro dela', () => {
-    const v = vida(40, () => {}, 11);
+    // (VIDA 54: a vida-base mudou e o ano dos 40 pode não ter marco nem escolha; o teste é da ordem, então põe uma escolha no ano.)
+    const v = vida(40, x => { escrever(x, { texto: 'Decidiu voltar a estudar à noite.', relevancia: 'biografia', tema: 'estudo', escolha: true }); }, 11);
     const { container } = render(<LinhaDaVida vida={v} marca={0} />);
     const tipos = [...container.querySelectorAll('.entrada__tipo')];
     expect(tipos.length).toBeGreaterThan(0);

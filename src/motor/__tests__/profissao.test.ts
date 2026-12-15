@@ -463,7 +463,7 @@ describe('atleta: contrato, banco, foco, doping abstrato, carreira curta', () =>
     }
     expect(lesF).toBeGreaterThan(lesP);
     expect(durP).toBeGreaterThanOrEqual(durF);
-  }, 90000);
+  }, 240000); // (VIDA 54: na máquina da bateria, passa de 90 s)
   it('carreiras de atleta não são eternas: ninguém joga profissional aos 42', () => {
     for (let s = 1; s <= 12; s++) {
       let v = atleta(s, 88);

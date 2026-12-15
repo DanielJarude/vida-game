@@ -106,7 +106,9 @@ const EMPREGADORES: Record<string, string[]> = {
   imagem: ['por encomenda', 'um estúdio de fotografia'], comunicacao: ['um portal de notícias', 'uma agência', 'um jornal da região'], conteudo: ['a internet'], literatura: ['uma editora'], musica: ['bares, festas e casamentos'],
   orquestra: ['a orquestra sinfônica'], cena: ['uma companhia de teatro'], danca: ['uma companhia de dança'], atleta: ['o clube'], treino: ['uma escolinha do bairro', 'um clube'], arbitragem: ['a federação'],
   vigilancia: ['uma empresa de segurança'], exercito_praca: ['o Exército'], exercito_sargento: ['o Exército'], exercito_oficial: ['o Exército'], pm: ['a Polícia Militar'], policia: ['a polícia'], bombeiro: ['o Corpo de Bombeiros'],
-  guarda: ['a prefeitura'], policia_civil: ['a Polícia Civil'], financas: ['um banco', 'uma corretora'], publico: ['a prefeitura'], judiciario: ['o Tribunal Regional'], fiscal: ['a Receita']
+  guarda: ['a prefeitura'], policia_civil: ['a Polícia Civil'], financas: ['um banco', 'uma corretora'], publico: ['a prefeitura'], judiciario: ['o Tribunal Regional'], fiscal: ['a Receita'],
+  // VIDA 54: a Justiça e a agência de atletas.
+  magistratura: ['o Tribunal de Justiça'], ministerio_publico: ['o Ministério Público'], defensoria: ['a Defensoria Pública'], agente_esportivo: ['a própria agência']
 };
 
 /** Quem entra sem concurso não trabalha para a rede pública direta (e não seria "cortado" dela): só os empregadores que contratam assim. */

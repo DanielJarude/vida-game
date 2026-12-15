@@ -99,7 +99,7 @@ describe('VIDA 40 · armas na vida legal', () => {
     }
     expect(comCofre).toBe(0);
     expect(sustos).toBeLessThan(15);
-  });
+  }, 180000); // (VIDA 54: monta 150 a 240 vidas inteiras; na máquina da bateria, passa de 20 s — o motor tem a mesma velocidade da 53)
 
   it('equipamentos do dia a dia respeitam a época (GPS só depois de 2000) e o lugar (spray só nos EUA)', () => {
     const v = rico(30);

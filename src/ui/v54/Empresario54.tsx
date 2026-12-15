@@ -64,9 +64,9 @@ export function MesaNeg54({ n, a }: { n: Neg54; a: Atleta54 }) {
       <circle cx="22" cy="42" r="12" fill={cor} /><text x="22" y="46" textAnchor="middle" fontSize="10" fill="#fff" fontWeight="bold">{n.clube.replace(/^um clube d[aeo]s? /, '')[0]}</text>
       <circle cx="186" cy="40" r="8" fill="#5d4b3c" /><rect x="178" y="48" width="16" height="16" rx="3" fill="#37474f" />
       <circle cx="204" cy="42" r="7" fill="#5d4b3c" /><rect x="197" y="49" width="14" height="15" rx="3" fill={corDoClube(a.clube)} />
-      <rect x="70" y="8" width="80" height="34" rx="4" fill="#fff" stroke="#c9a227" />
-      {n.taxa > 0 && <text x="110" y="21" textAnchor="middle" fontSize="8">venda {dinheiro(n.taxa)}</text>}
-      <text x="110" y={n.taxa > 0 ? 33 : 28} textAnchor="middle" fontSize="8">{dinheiro(n.salario)}/mês · {n.anos}a</text>
+      <rect x="46" y="6" width="128" height="38" rx="4" fill="#fff" stroke="#c9a227" />
+      {n.taxa > 0 && <text x="110" y="20" textAnchor="middle" fontSize="7.5">venda: {dinheiro(n.taxa)}</text>}
+      <text x="110" y={n.taxa > 0 ? 33 : 28} textAnchor="middle" fontSize="7.5">{dinheiro(n.salario)}/mês · {n.anos} {n.anos === 1 ? 'ano' : 'anos'}</text>
       <rect x="96" y="54" width="28" height="9" fill="#f5f5f5" /><line x1="100" y1="58" x2="120" y2="58" stroke="#999" />
     </svg>
   );
@@ -114,7 +114,7 @@ export function Empresario54({ vida, agir }: { vida: Vida; agir: Agir }) {
         const a = x.carteira.find(y => y.id === n.atleta)!;
         return (
           <article key={n.id} className="emp54-neg" data-negid54={n.id}>
-            <h5>{TIPO_NEG[n.tipo]}: {a.nome} · {n.clube}{n.pais ? ` (${n.pais})` : ''}</h5>
+            <h5>{TIPO_NEG[n.tipo]}: {a.nome} · {n.clube}{n.pais && !n.clube.startsWith('um clube') ? ` (${n.pais})` : ''}</h5>
             <MesaNeg54 n={n} a={a} />
             <div className="emp54-botoes">
               <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'empresario54', acao: 'neg', id: n.id, escolha: 'aceitar' })}>Fechar</BotaoAcao>

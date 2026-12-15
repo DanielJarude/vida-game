@@ -9,7 +9,7 @@ import { interpretar } from '../save';
 import { avancarAno } from '../ano';
 import { nova, viverAte } from './ajuda';
 import { executar } from '../acoes';
-import { escrever, transacao } from '../nucleo';
+import { escrever, transacao, vinculosVivos } from '../nucleo';
 import { criarRng } from '../rng';
 import { novaOportunidade } from '../sistemas/oportunidades';
 import { arquivarCarreiraEsportiva, bolsaDaBase, bonusDaTemporada, clubesQueDispensaram, conviteDaBase, encerrarCarreira, entrarNaBase, portaDaPeneira, riscoDeDispensa, transferirPara } from '../sistemas/esporte';
@@ -308,7 +308,8 @@ describe('VIDA 28 · relações em mais dimensões', () => {
 
   it('o título fica na memória de quem é próximo e vira admiração; a dispensa traz quem é afável para perto', () => {
     const v = jovem(20, 2912);
-    const proximos = Object.values(v.vinculos).filter(x => x.proximidade >= 45 && !v.pessoas[x.pessoaId].especie);
+    // (VIDA 54: só quem está vivo e sem ruptura — a regra do eco; a vida-base passou a ter um próximo rompido.)
+    const proximos = vinculosVivos(v).map(x => x.vin).filter(x => x.proximidade >= 45 && !x.ruptura && !v.pessoas[x.pessoaId].especie);
     ecoNasRelacoes(v, 'titulo', 'Comemoraram juntos o título.', 2);
     for (const x of proximos) { expect(x.historia.some(h => h.texto === 'Comemoraram juntos o título.')).toBe(true); expect(x.admiracao ?? 0).toBeGreaterThan(0); }
   });

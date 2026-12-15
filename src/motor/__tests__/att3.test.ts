@@ -514,7 +514,7 @@ describe('veículos', () => {
       expect(disponibilidadeVeiculo(v, b, 'consertar').ok).toBe(true);
     }
     expect(problemas).toBeGreaterThan(20);
-  });
+  }, 120000); // (VIDA 54: monta 40 vidas; na máquina da bateria, passa de 20 s)
 
   it('consertar paga e melhora; adiar deixa o conserto crescer; parado não custa uso e não dá condução', () => {
     const v = sozinha(35, 82);

@@ -24,7 +24,10 @@ const MODULOS_PROPRIOS: Record<string, string[]> = {
   ti: ['o projeto (v16/oficios)'], dados: ['o projeto (v16/oficios)'], engenharia: ['a obra (v16/oficios16b)'], eng_industrial: ['a parada (v16/oficios16b)'],
   exercito_oficial: ['a farda (v40/farda)'], exercito_praca: ['a farda (v40/farda)'], exercito_sargento: ['a farda (v40/farda)'],
   pm: ['a farda (v40/farda)'], pm_oficial: ['a farda (v40/farda)'], bombeiro: ['a farda (v40/farda)'], inteligencia: ['o espião (v40/espiao40)'],
-  espaco: ['o astronauta (v53/espaco)'], arbitragem: ['o apito (v53/oficio/oficio53b)'], educacao_fisica: ['as situações do emprego (sistemas/situacoes)']
+  espaco: ['o astronauta (v53/espaco)'], arbitragem: ['o apito (v53/oficio/oficio53b)'], educacao_fisica: ['as situações do emprego (sistemas/situacoes)'],
+  // VIDA 54: a Justiça e o empresário de atletas, cada um no seu módulo.
+  magistratura: ['a mesa da Justiça (v54/justica)'], ministerio_publico: ['a mesa da Justiça (v54/justica)'], defensoria: ['a mesa da Justiça (v54/justica)'],
+  agente_esportivo: ['a agência de atletas (v54/empresario)']
 };
 
 /** O que a trilha tem por dentro (vazio: nada além das cenas genéricas do emprego). */
@@ -36,7 +39,7 @@ export function modulosDaTrilha53(trilha: string): string[] {
 }
 
 /**
- * As carreiras que o jogo ainda não tem (ficam para uma versão própria): o juiz, o promotor, o defensor, o reitor, o
- * sindicalista, o empresário de atletas e o diretor de hospital.
+ * As carreiras que o jogo ainda não tem (ficam para uma versão própria): o reitor, o sindicalista e o diretor de hospital
+ * (o juiz, o promotor, o defensor e o empresário de atletas chegaram na VIDA 54).
  */
-export const CARREIRAS_FUTURAS53 = ['juiz', 'promotor', 'defensor', 'reitor', 'sindicalista', 'empresario_atletas', 'diretor_hospital'];
+export const CARREIRAS_FUTURAS53 = ['reitor', 'sindicalista', 'diretor_hospital'];

@@ -12,6 +12,7 @@ const p = (op: Extract<Acao, { tipo: 'personalizar' }>['op']): Acao => ({ tipo: 
 describe('dependências (VIDA 38 · bloco 3)', () => {
   it('usar custa dinheiro e sobe o nível', () => {
     let v = adulto(30, { semente: 2 });
+    v.financas.conta = 1000; // (VIDA 54: a vida-base chega aos 30 sem dinheiro; o teste é do vício, não do saldo.)
     const conta0 = v.financas.conta;
     v = executar(v, p({ o: 'vicio', substancia: 'alcool', acao: 'usar' })).vida;
     expect(v.financas.conta).toBeLessThan(conta0);
@@ -22,6 +23,7 @@ describe('dependências (VIDA 38 · bloco 3)', () => {
     let v = adulto(30, { semente: 2 });
     v.fatos['vicio:cigarro'] = 50;
     v.corpo.saude = 80;
+    v.financas.conta = 1000;
     v = executar(v, p({ o: 'vicio', substancia: 'cigarro', acao: 'usar' })).vida;
     expect(v.corpo.saude).toBeLessThan(80);
   });

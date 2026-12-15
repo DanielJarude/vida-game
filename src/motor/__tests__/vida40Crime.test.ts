@@ -80,7 +80,7 @@ describe('VIDA 40 · crime: o trabalho e o peso', () => {
     expect(total).toBeGreaterThan(60);
     expect(mortes / total).toBeLessThan(0.05);
     expect(presos).toBeGreaterThan(0);
-  });
+  }, 180000); // (VIDA 54: monta 150 a 240 vidas inteiras; na máquina da bateria, passa de 20 s — o motor tem a mesma velocidade da 53)
 
   it('o código pessoal: quebrá-lo pesa na cabeça', () => {
     let v = comPorta(30, 11);

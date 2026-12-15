@@ -35,6 +35,7 @@ describe('idade para beber e fumar (VIDA 40)', () => {
 
   it('adulto continua livre', () => {
     const v = adulto(30, { semente: 2 });
+    v.financas.conta = 1000; // (VIDA 54: a vida-base chega aos 30 sem dinheiro; o teste é da idade.)
     expect(disponibilidade(v, beber).grau).toBe('permitido');
   });
 

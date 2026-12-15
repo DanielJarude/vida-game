@@ -43,7 +43,7 @@ salvar('defensora', jurista('defensor', 2019, 543, ['d_fila', 'd_juri', 'd_cumpr
 let e = noAno(adulto(36, { semente: 544, municipioId: 'sao-paulo-sp' }), 2009);
 e.trabalho.experiencia.atleta = 150; e.financas.conta = 300000;
 e = executar(e, P({ o: 'empresario54', acao: 'abrir' })).vida;
-for (const a of e.emp54!.carteira) a.forca += 22;
+for (const a of e.emp54!.carteira) { a.forca += 22; a.pot = Math.max(a.pot, a.forca + 4); }
 noAno(e, 2010); anoDoEmpresario54(e);
 salvar('empresario', e);
 
