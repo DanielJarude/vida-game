@@ -211,7 +211,18 @@ function anoDoNegocio(v: Vida, e: NonNullable<Vida['caminhos']['envolvimento']>,
     const f = e.fichas?.[sc.pessoaId];
     if (!f || !v.pessoas[sc.pessoaId]?.vivo || f.afastado !== undefined || f.traiu !== undefined) { n.socios = n.socios.filter(x => x !== sc); continue; }
     f.confianca = clamp(f.confianca + (dosSocios > 0 ? 3 : -6) - (n.ritmo === 2 ? 2 : 0));
-    if (f.confianca < 22 && r.chance(0.35)) {
+    // VIDA 54: sem caixa para levar, quem desconfia não trai — desiste. Sai reclamando que nunca viu dinheiro; sabe
+    // o bastante para preocupar (um pouco de exposição), mas não some com nada nem entrega ninguém.
+    if (f.confianca >= 22 || !r.chance(0.35)) continue;
+    if (n.caixa * 0.6 < Math.max(1000, n.capital * 0.02)) {
+      f.afastado = v.t;
+      e.exposicao = clamp(e.exposicao + 3);
+      n.socios = n.socios.filter(x => x !== sc);
+      nota = `${v.pessoas[sc.pessoaId].nome} desistiu da parte: disse que nunca viu a cor do dinheiro. Saiu reclamando — e sabendo de tudo.`;
+      lembrarCom(v, sc.pessoaId, 'Desistiu do negócio por fora, reclamando do dinheiro que nunca veio.', 'conflito', 1);
+      continue;
+    }
+    {
       const levou = Math.max(0, Math.round(n.caixa * 0.6));
       n.caixa -= levou;
       f.traiu = v.t;

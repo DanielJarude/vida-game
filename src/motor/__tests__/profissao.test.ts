@@ -248,8 +248,9 @@ describe('clima com a chefia: pesa na cabeça, na promoção e no corte', () => 
   });
   it('com clima péssimo, cortes acontecem mais (mesmas sementes)', () => {
     let ruim = 0; let bom = 0;
+    // VIDA 54: a vida é a mesma nas 60 rodadas (semente 7): montada uma vez (antes, 60 vidas do zero estouravam o tempo).
+    const base = com(adulto(34, 7), 'vendedor');
     for (let s = 1; s <= 60; s++) {
-      const base = com(adulto(34, 7), 'vendedor');
       const a = transacao(base, x => { x.trabalho.atual!.clima = 15; x.trabalho.atual!.desempenho = 55; x.rng = s * 7919; processarTrabalho(x, criarRng(s)); }).vida;
       const b = transacao(base, x => { x.trabalho.atual!.clima = 85; x.trabalho.atual!.desempenho = 55; x.rng = s * 7919; processarTrabalho(x, criarRng(s)); }).vida;
       if (!a.trabalho.atual) ruim++;

@@ -299,17 +299,20 @@ describe('Relações 2.0 — tipo, estado e história', () => {
   });
 
   it('4. a mesma discussão, pessoas diferentes: quem tem bom gênio resolve muito mais do que quem não tem', () => {
+    // VIDA 54: a vida de 30 anos (semente fixa) é a mesma nas 240 rodadas — montada uma vez e copiada (antes: 240 vidas
+    // simuladas do zero, o que estourava o tempo no Windows). A regra testada não muda.
+    const base = adulto(30, { semente: 17 });
     const contar = (afab: number) => {
       let resolveu = 0;
       for (let s = 0; s < 120; s++) {
-        const v = adulto(30, { semente: 17 });
+        const v = structuredClone(base);
         const { p, vin } = gente(v, { afab, prox: 70, conf: 60 });
         if (discutir(v, criarRng(1000 + s * 31), p, vin, 1, 'política') === 'resolveu') resolveu++;
       }
       return resolveu / 120;
     };
     expect(contar(0.9)).toBeGreaterThan(contar(-0.9) + 0.25);
-  }, 60_000); // (REWORK 4: 240 vidas de 30 anos; o estado da vida cresceu ~20% — o teto padrão de 20 s ficou curto no WSL.)
+  }, 60_000);
 
   it('5–7. amigos brigam, a amizade acaba — e a história fica; pedir desculpas pode reconciliar', () => {
     const v = adulto(30, { semente: 18 });
