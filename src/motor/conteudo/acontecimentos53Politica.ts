@@ -9,9 +9,14 @@ import type { Conteudo, Ctx } from './base';
 import { clamp, rngDe } from '../rng';
 import { anoDe } from '../tempo';
 import { paisDaVida } from '../mundo/vida';
-import { nivelInterno41 } from '../v41/politica/partido41';
-import { alas53, type Ala53 } from '../v53/politica/partido53';
+import type { Vida } from '../tipos';
+import type { Ala53 } from '../v53/politica/partido53';
 import { marcarVisto53, sortear53 } from '../v53/vistos53';
+
+// Lidos direto do estado (o catálogo não importa os pacotes de cima: v41 e os extras da v53 — sem ciclo entre pacotes).
+// As alas são criadas pelo gancho anual do partido (`v53/politica/partido53`) para todo filiado.
+const nivelInterno41 = (v: Vida) => { const x = v.pol41?.interno; const sig = v.caminhos.politica?.partido; return x && sig && x.sigla === sig ? x.nivel : 0; };
+const alas53 = (v: Vida): Ala53[] => { const sig = v.caminhos.politica?.partido; const d = v.pol41?.dentro53; return sig && d?.sigla === sig ? d.alas : []; };
 
 interface SaidaP53 { id: string; texto: string; consequencia: string; efeito: (c: Ctx, a: Ala53[]) => void; fim: string }
 interface SitP53 { id: string; titulo: string; texto: (a: Ala53[]) => string; desde?: number; saidas: SaidaP53[] }

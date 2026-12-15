@@ -175,6 +175,12 @@ export default defineConfig({
           if (/[\\/]src[\\/]motor[\\/](v42[\\/]|sistemas[\\/]extrasCarregar42\.ts)/.test(id)) return 'motor-extras42';
           if (/[\\/]src[\\/]motor[\\/](v43[\\/]|sistemas[\\/]extrasCarregar43\.ts)/.test(id)) return 'motor-extras43';
           if (/[\\/]src[\\/]motor[\\/](v44[\\/]|sistemas[\\/]extrasCarregar44\.ts)/.test(id)) return 'motor-extras44';
+          // VIDA 53: os sistemas que só o `extrasCarregar53` (e as telas) importam ficam num pacote próprio, acima do motor.
+          // Sem esta regra, o bicho (que usa um nome da v42) caiu na base (`motor-dados`) e fechou o ciclo motor-dados →
+          // motor-extras42 → motor25-esports → motor-dados: o site abria em branco ("Cannot access before initialization").
+          // Ficam de fora o que a camada de baixo importa (a memória, as vagas, os medidores, a fama, as crises, os tipos e o
+          // partido, que os acontecimentos da política usam).
+          if (/[\\/]src[\\/]motor[\\/](sistemas[\\/]extrasCarregar53\.ts|v53[\\/](garagem53|registroOficios53|tecnico[\\/]selecao53|politica[\\/](pastas53|partido53)|laco[\\/](laco53|vontades53)|torcida[\\/]torcida53|mesa[\\/]mesa53b?|oficio[\\/]oficio53b?|velhice[\\/]velhice53|arte[\\/]obra53|bicho[\\/]bicho53|carnaval[\\/]carnaval53|espaco[\\/]astronauta53)\.ts)/.test(id)) return 'motor-extras53';
           if (/[\\/]src[\\/]motor[\\/]dados20[\\/]/.test(id)) return 'dados20';
           // VIDA 21: a mesma regra (motor/v21/<frente> → motor21-<frente>; os catálogos e as falas em dados21-<frente>).
           const v21 = /[\\/]src[\\/]motor[\\/]v21[\\/]([a-z0-9]+)[\\/]/.exec(id);
