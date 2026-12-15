@@ -113,4 +113,9 @@ Um agente só fez o trabalho, sem subagentes, como manda o §4 do Manual Mestre.
 
 ## 5. Bateria completa
 
-(preenchido depois da rodada final)
+Commit `31303785`. A bateria rodou em duas partes, porque a sessão caiu no meio da primeira: 84 arquivos na rodada inteira e os 271 restantes em seis lotes.
+
+- **3825 testes, 3821 passam, 1 ignorado.** As 3 falhas são as antigas da seção 4 (rework122, fechamentoMundo e a janela de novidades no Windows).
+- **Avisos:** os lotes de tela mostram avisos de CSS carregado depois que o ambiente de teste fechou (EnvironmentTeardownError). Nenhum teste falha por isso.
+- **Correção no meio do caminho:** o laço podia abrir um segundo assunto no mesmo ano depois de o primeiro ser respondido ou adiado. Agora é um assunto por ano com cada pessoa (`31303785`).
+- **Build de produção:** passou (`vite build`, 248 arquivos no pré-cache do PWA).
