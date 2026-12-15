@@ -39,7 +39,7 @@ import { NOME_ANTIGO40, nomeDeOrg40, type EstiloOrg40 } from '../../dados/crimeN
 import { sortearSobrenome } from '../../dados/nomes';
 import { temEquip40 } from '../equipamentos40';
 import { temArmaLegal40 } from '../armas40';
-import { CARREIRAS40, ORGANIZACOES_DA_LUTA40, SEQUESTRO_DO_EMBAIXADOR40, carreira40, type Carreira40, type CarreiraId40, type Trabalho40 } from './dados40';
+import { ANOS_NO_CRIME40, CARREIRAS40, LIMIAR_REP40, LIMIAR_TRAB40, ORGANIZACOES_DA_LUTA40, SEQUESTRO_DO_EMBAIXADOR40, carreira40, type Carreira40, type CarreiraId40, type Trabalho40 } from './dados40';
 import type { Ramo } from '../../tipos';
 
 export type Plano40 = 'cuidadoso' | 'rapido';
@@ -118,8 +118,6 @@ export type OpCrime40 =
   | { o: 'crime40'; acao: 'codigo'; regra: Codigo40; ativo: boolean }
   | { o: 'crime40'; acao: 'pagar'; divida: number };
 
-const LIMIAR_REP = [0, 22, 48, 74];
-const LIMIAR_TRAB = [0, 3, 7, 12];
 const anoV = (v: Vida) => anoDe(v.t);
 const custo = (v: Vida) => economiaLocal(v.moradia.municipioId).custo;
 const r10 = (x: number) => Math.round(x / 10) * 10;
@@ -624,11 +622,20 @@ function desfechoReal(v: Vida, c: Crime40, ok: boolean): string {
 
 function subir(v: Vida, c: Crime40, ca: CarreiraAtiva40, k: Carreira40): void {
   const prox = ca.degrau + 1;
-  if (prox > 3 || ca.rep < LIMIAR_REP[prox] || ca.trabalhos < LIMIAR_TRAB[prox]) return;
+  if (prox > 3 || ca.rep < LIMIAR_REP40[prox] || ca.trabalhos < LIMIAR_TRAB40[prox] || (v.t - ca.desde) / 12 < ANOS_NO_CRIME40[prox]) return;
   ca.degrau = prox;
   const texto = `No meio, passou a ser ${k.degraus[prox]}${ca.org ? ` na ${ca.org}` : ''}.`;
   anotar(c, v.t, texto, ca.id, prox >= 2);
   escrever(v, { texto, relevancia: prox >= 2 ? 'biografia' : 'cotidiano', tema: 'escolha' });
+}
+
+/** VIDA 55: o que falta para o próximo degrau (a conta é a de `subir`), dito na tela. */
+export function faltaNoCrime55(v: Vida, ca: CarreiraAtiva40): { nome: string; falta: string } | undefined {
+  const prox = ca.degrau + 1;
+  if (prox > 3) return undefined;
+  const anos = Math.ceil(ANOS_NO_CRIME40[prox] - (v.t - ca.desde) / 12), trab = LIMIAR_TRAB40[prox] - ca.trabalhos, rep = Math.ceil(LIMIAR_REP40[prox] - ca.rep);
+  const partes = [rep > 0 ? `${rep} de nome no meio` : '', trab > 0 ? `${trab} ${trab === 1 ? 'trabalho que dê' : 'trabalhos que deem'} certo` : '', anos > 0 ? `${anos} ${anos === 1 ? 'ano' : 'anos'} de casa` : ''].filter(Boolean);
+  return { nome: carreira40(ca.id)!.degraus[prox], falta: partes.length ? `falta ${partes.join(', ')}` : 'pronto: o próximo trabalho que der certo leva você lá' };
 }
 
 /* ------------------------------------------------------------------ o ano */

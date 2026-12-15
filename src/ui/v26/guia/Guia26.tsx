@@ -20,7 +20,7 @@ import './guia26.css';
 const GRUPOS: { id: Trajeto26['grupo']; nome: string }[] = [{ id: 'esporte', nome: 'Esportes' }, { id: 'esports', nome: 'E-sports' }, { id: 'pistas', nome: 'Automobilismo' }, { id: 'profissao', nome: 'Profissões' }, { id: 'rumos', nome: 'Clubes, comando e outros rumos' }];
 const ORDEM_ESTADO: EstadoDoTrajeto[] = ['andamento', 'disponivel', 'futuro', 'encerrado', 'fora'];
 
-function Trajeto({ t, aberto, irPara }: { t: Trajeto26; aberto?: boolean; irPara?: (a: Aba) => void }) {
+export function Trajeto({ t, aberto, irPara }: { t: Trajeto26; aberto?: boolean; irPara?: (a: Aba) => void }) {
   const aqui = t.etapas.findIndex(e => e.aqui);
   return (
     <details className={`g26-trajeto${t.meu ? ' g26-trajeto--meu' : ''}`} data-trajeto={t.id} data-estado={t.estado} open={aberto || undefined}>
@@ -36,6 +36,12 @@ function Trajeto({ t, aberto, irPara }: { t: Trajeto26; aberto?: boolean; irPara
           <div className="g26-entradas" aria-label="Formas de começar">
             <span className="g26-entradas__rot">Formas de começar — nenhuma obrigatória</span>
             <ul>{t.entradas.map((x, k) => <li key={k}>{x}</li>)}</ul>
+          </div>
+        )}
+        {!!t.faltam?.length && (
+          <div className="g26-entradas" aria-label="O que falta">
+            <span className="g26-entradas__rot">O que você já tem e o que falta</span>
+            <ul className="g26-faltam">{t.faltam.map((x, k) => <li key={k} data-ok={x.ok}><span aria-hidden>{x.ok ? '✓' : '○'} </span><span className="sr-only">{x.ok ? 'Você já tem: ' : 'Falta: '}</span>{x.texto}</li>)}</ul>
           </div>
         )}
         <ol className="g26-etapas" aria-label={`Etapas: ${t.nome}`}>
@@ -104,12 +110,12 @@ export function PosCarreira26({ vida, agir }: { vida: Vida; agir: (a: Acao) => b
  * O EXPLORADOR: filtros por tipo e por estado, busca, a lista (o que já está em andamento primeiro). `foco`: um caminho
  * a abrir (vindo da busca da central). `semPos`: sem o painel do depois (a central já é uma folha; ele mora em Caminhos).
  */
-export function Explorador26({ vida, agir, irPara, foco, semPos }: { vida?: Vida; agir: (a: Acao) => boolean; irPara?: (a: Aba) => void; foco?: string; semPos?: boolean }) {
+export function Explorador26({ vida, agir, irPara, foco, semPos, buscaInicial }: { vida?: Vida; agir: (a: Acao) => boolean; irPara?: (a: Aba) => void; foco?: string; semPos?: boolean; buscaInicial?: string }) {
   const todos = useMemo(() => trajetorias26(vida), [vida]);
   const focado = todos.find(t => t.id === foco);
   const [grupo, setGrupo] = useState<Trajeto26['grupo']>(() => focado?.grupo ?? todos.find(t => t.meu && t.estado === 'andamento')?.grupo ?? 'esporte');
   const [estado, setEstado] = useState<EstadoDoTrajeto | 'todos'>('todos');
-  const [busca, setBusca] = useState('');
+  const [busca, setBusca] = useState(buscaInicial ?? '');
   const base = busca.trim() ? buscarTrajetorias(todos, busca) : todos.filter(t => t.grupo === grupo).sort((a, b) => ORDEM_ESTADO.indexOf(a.estado) - ORDEM_ESTADO.indexOf(b.estado));
   const lista = estado === 'todos' ? base : base.filter(t => t.estado === estado);
   return (
@@ -119,7 +125,7 @@ export function Explorador26({ vida, agir, irPara, foco, semPos }: { vida?: Vida
       <div className="g26-controles">
         <label className="catalogo__busca g26-busca"><span className="sr-only">Procurar um caminho</span>
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
-          <input type="search" value={busca} onChange={e => setBusca(e.target.value)} placeholder="Procurar um caminho (futebol, Muay Thai, Counter-Strike, saúde…)" autoComplete="off" aria-label="Procurar um caminho" />
+          <input type="search" value={busca} onChange={e => setBusca(e.target.value)} placeholder="Procurar um caminho (futebol, samba, cinema, bicho, saúde…)" autoComplete="off" aria-label="Procurar um caminho" />
         </label>
         {!busca.trim() && (
           <div className="g26-filtros" role="group" aria-label="Tipo de caminho">

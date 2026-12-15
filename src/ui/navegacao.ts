@@ -409,13 +409,13 @@ function quase(a: string, b: string): boolean {
   }
   return erros + (a.length - i) + (b.length - j) <= 1;
 }
-/** A palavra (ou uma equivalente) está no texto: inteira, no texto colado, pelo radical (5+ letras em comum) ou com um erro. */
+/** A palavra (ou uma equivalente) está no texto: inteira, no texto colado ou pelo radical (5+ letras em comum). */
 function bate(w: string, texto: string): boolean {
   const colado = texto.replace(/ /g, '');
   const cands = [w, ...(SINONIMOS[w] ?? [])];
   const palavras = texto.split(' ');
   return cands.some(c => texto.includes(c) || (c.length >= 3 && colado.includes(c.replace(/ /g, '')))) ||
-    palavras.some(t => (w.length >= 5 && t.length >= 5 && prefixoComum(w, t) >= Math.min(w.length, t.length, 6) - 1 && prefixoComum(w, t) >= 5) || quase(w, t));
+    palavras.some(t => (w.length >= 5 && t.length >= 5 && prefixoComum(w, t) >= Math.min(w.length, t.length, 6) - 1 && prefixoComum(w, t) >= 5));
 }
 /**
  * A pontuação de um item na busca: TODA palavra buscada precisa bater em algum campo; o campo pesa (o pedido > as
@@ -427,7 +427,8 @@ export function pontuarBusca(busca: string, campos: [texto: string, peso: number
   const cs = campos.map(([t, p]) => [normalizarBusca(t), p] as const);
   let total = 0;
   for (const w of palavras) {
-    const melhor = Math.max(0, ...cs.filter(([t]) => bate(w, t)).map(([, p]) => p));
+    // VIDA 55: a palavra só parecida (um erro de digitação) vale metade: "banca" achava "dança" antes do bicho.
+    const melhor = Math.max(0, ...cs.map(([t, p]) => (bate(w, t) ? p : t.split(' ').some(x => quase(w, x)) ? p / 2 : 0)));
     if (!melhor) return 0;
     total += melhor;
   }

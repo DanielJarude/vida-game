@@ -6,31 +6,14 @@
  * os 46 anos. A chance é pequena e dita antes; quem passa vira astronauta em treinamento (`v53/espaco/astronauta53`).
  */
 import type { Conteudo, Ctx } from './base';
-import { idade } from '../nucleo';
-import { ocupacao, ocupacaoOuNula } from '../dados/ocupacoes';
+import { ocupacao } from '../dados/ocupacoes';
 import { contratar } from '../sistemas/trabalho';
 import { habilidade } from '../sistemas/frentes';
-import { paisDaVida } from '../mundo/vida';
 import { anoDe } from '../tempo';
-import { programaDoPais53 } from '../v53/espaco/tiposEspaco53';
+import { selecaoAberta55 } from '../v55/rumos/portas55';
 
-const TRILHAS_CIENCIA = ['engenharia', 'pesquisa', 'academia', 'medicina', 'tecnologia', 'dados'];
-const piloto = (c: Ctx) => c.v.farda403?.corp === 'aeronautica' && (c.v.t - c.v.farda403.tCorp) / 12 >= 5;
-const cientista = (c: Ctx) => {
-  const tr = c.v.trabalho.atual ? ocupacaoOuNula(c.v.trabalho.atual.ocupacaoId)?.trilha : undefined;
-  return !!tr && TRILHAS_CIENCIA.includes(tr) && c.v.educacao.concluidos.some(x => ['superior', 'pos', 'mestrado', 'doutorado', 'residencia'].includes(x.nivel));
-};
-
-function aberta(c: Ctx) {
-  const a = anoDe(c.v.t);
-  const p = programaDoPais53(paisDaVida(c.v), a);
-  if (!p || c.v.trabalho.atual?.ocupacaoId === 'astronauta' || c.v.astro53) return undefined;
-  if (idade(c.v) < 26 || idade(c.v) > 46) return undefined;
-  const pil = piloto(c);
-  if (p.soPilotos && !pil) return undefined;
-  if (!pil && !cientista(c)) return undefined;
-  return { p, pil };
-}
+/** VIDA 55: a regra mora em `v55/rumos/portas55` (a mesma que o explorador de carreiras mostra). */
+const aberta = (c: Ctx) => selecaoAberta55(c.v);
 
 /** A chance de passar (as agências recebem milhares por vaga): a vaga do país, a formação, a forma física. */
 export function chanceDaSelecao53(c: Ctx): number {
@@ -43,7 +26,9 @@ export function chanceDaSelecao53(c: Ctx): number {
 }
 
 const SELECAO: Conteudo = {
-  id: 'espaco53_selecao', tipo: 'decisao', idade: [26, 46], tema: 'trabalho', repetir: 4, peso: 2,
+  id: 'espaco53_selecao', tipo: 'decisao', idade: [26, 46], tema: 'trabalho', repetir: 4,
+  // VIDA 55: quem cabe na seleção fica sabendo quando ela abre (antes, era um sorteio entre centenas: em 15 anos, podia nunca vir).
+  prioritario: true, prioridade: 3,
   quando: c => !!aberta(c),
   titulo: 'A seleção de astronautas',
   texto: c => {

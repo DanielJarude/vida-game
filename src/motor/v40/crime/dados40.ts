@@ -55,6 +55,12 @@ function T(nome: string, alvo: AlvoTipo40, paga: number, risco: number, violenci
   return { nome, alvo, paga, risco, violencia, ...(grande ? { grande } : {}), ...(desde ? { desde } : {}) };
 }
 
+/** O nome no meio (0–100) e os trabalhos que deram certo que cada degrau pede. */
+export const LIMIAR_REP40 = [0, 22, 48, 74];
+export const LIMIAR_TRAB40 = [0, 3, 7, 12];
+/** VIDA 55: os anos de casa que cada degrau pede (subia-se de um para o outro no mesmo ano). */
+export const ANOS_NO_CRIME40 = [0, 1, 4, 8];
+
 export const CARREIRAS40: readonly Carreira40[] = [
   {
     id: 'ladrao', nome: 'Ladrão (furtos)', categoria: 'patrimonial', desde: 1940, violenta: false, idade: 14,

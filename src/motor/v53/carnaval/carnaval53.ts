@@ -21,8 +21,9 @@ import { registrarGanchoAntesDoAno43 } from '../../sistemas/ganchosDoAno39';
 import { habilidade } from '../../sistemas/frentes';
 import { lancar } from '../../sistemas/extrato';
 import { economiaLocal } from '../../dados/lugares';
+import { dinheiro as fmt } from '../../texto';
 import { anoDe } from '../../tempo';
-import { cidadeDoCarnaval53, type Carnaval53, type CargoCarnaval53, type Ciclo53 } from './tiposCarnaval53';
+import { cidadeDoCarnaval53, entrarNaEscola55, type Carnaval53, type CargoCarnaval53 } from './tiposCarnaval53';
 
 const ano = (v: Vida) => anoDe(v.t);
 const fem = (v: Vida) => v.eu.genero === 'feminino';
@@ -31,7 +32,11 @@ const hab = (v: Vida, d: string) => habilidade(v, d as never);
 const anosNaEscola = (v: Vida, c: Carnaval53) => ano(v) - c.desde;
 const custo = (v: Vida) => economiaLocal(v.moradia.municipioId).custo / 100;
 
-export const NOME_GRUPO53 = (c: Carnaval53) => (c.cidade === 'rio' ? ['o Grupo Especial', 'a Série Ouro', 'a Série Prata'] : ['o Grupo Especial', 'o Acesso I', 'o Acesso II'])[c.grupo];
+/** VIDA 55: o nome do grupo é o da época (o Grupo Especial é de 1990; a Série Ouro e a Série Prata, dos anos 2020). Simplificação: os mesmos anos nas duas cidades. */
+export const NOME_GRUPO53 = (c: Carnaval53, a = c.ciclo?.ano ?? 2026) => (a < 1990 ? ['o primeiro grupo', 'o segundo grupo', 'o terceiro grupo']
+  : c.cidade === 'rio' && a >= 2021 ? ['o Grupo Especial', 'a Série Ouro', 'a Série Prata'] : c.cidade === 'sp' ? ['o Grupo Especial', 'o Acesso I', 'o Acesso II'] : ['o Grupo Especial', 'o primeiro grupo de acesso', 'o segundo grupo de acesso'])[c.grupo];
+/** Onde se desfila: o Sambódromo do Rio é de 1984; o do Anhembi, de 1991. Antes, a avenida com arquibancada montada. */
+const PASSARELA = (c: Carnaval53) => ((c.ciclo?.ano ?? 2026) >= (c.cidade === 'rio' ? 1984 : 1991) ? 'no Sambódromo' : 'na avenida, entre arquibancadas de madeira');
 export const QUESITOS53 = ['Bateria', 'Samba-enredo', 'Harmonia', 'Evolução', 'Enredo', 'Alegorias e adereços', 'Fantasias', 'Comissão de frente', 'Mestre-sala e porta-bandeira'];
 
 export const NOME_CARGO53: Record<CargoCarnaval53, (v: Vida) => string> = {
@@ -63,7 +68,14 @@ export const CARGOS53: Cargo53[] = [
   { id: 'carnavalesco', sobre: 'Desenhar o carnaval inteiro: o enredo, as fantasias, os carros.', requisito: (v, c) => (anosNaEscola(v, c) < 5 ? 'Cinco carnavais na escola, antes.' : Math.max(hab(v, 'desenho'), hab(v, 'escrita')) < 50 ? 'Falta mão de artista (o desenho ou a escrita).' : true), chance: v => clamp(0.1 + Math.max(hab(v, 'desenho'), hab(v, 'escrita')) / 250, 0.08, 0.45) },
   { id: 'presidente', sobre: 'A eleição da escola: a quadra, as contas, o patrono, a liga.', requisito: (v, c) => (anosNaEscola(v, c) < 10 ? 'Dez carnavais na escola, antes.' : idade(v) < 35 ? 'A velha guarda não vota em quem tem menos de 35.' : true), chance: (_v, c) => clamp(0.15 + c.historico.filter(h => h.colocacao <= 3).length * 0.05, 0.1, 0.5) }
 ];
-export const cargosPossiveis53 = (_v: Vida, c: Carnaval53) => CARGOS53.filter(k => k.id !== c.cargo);
+/** VIDA 55: o casal é um mestre-sala e uma porta-bandeira: cada pessoa vê o seu lugar (quem não é homem nem mulher escolhe). */
+export const cargosPossiveis53 = (v: Vida, c: Carnaval53) => CARGOS53.filter(k => k.id !== c.cargo && !(k.id === 'mestre_sala' && v.eu.genero === 'feminino') && !(k.id === 'porta_bandeira' && v.eu.genero === 'masculino'));
+/** VIDA 55: o que a escola paga por carnaval (estimativa do jogo, em reais de hoje, no grupo mais alto; os de baixo pagam menos). Ala, bateria e presidência não têm cachê. */
+const CACHE55: Partial<Record<CargoCarnaval53, number>> = { puxador: 18000, carnavalesco: 30000, mestre_bateria: 12000, mestre_sala: 9000, porta_bandeira: 9000 };
+const FATOR_GRUPO55 = [1, 0.4, 0.12];
+export const cacheDoCarnaval55 = (v: Vida, c: Carnaval53) => Math.round((CACHE55[c.cargo] ?? 0) * FATOR_GRUPO55[c.grupo] * custo(v) / 10) * 10;
+/** A fantasia de quem sai na ala ou no chão: paga por quem desfila (os outros cargos vestem a escola). */
+export const fantasia55 = (v: Vida, c: Carnaval53) => (c.cargo === 'componente' || c.cargo === 'passista' ? Math.round(500 * (1 - c.grupo * 0.25) * custo(v) / 10) * 10 : 0);
 
 /* ------------------------------------------------------------------ o ciclo do ano */
 
@@ -90,11 +102,11 @@ export const CICLO53: EtapaCarnaval53[] = [
     { id: 'cortar', rotulo: 'Cortar um carro e caprichar nos outros', sobre: 'Menos volume; mais acabamento.', forca: 2, quesitos: { 'Alegorias e adereços': -0.1, Fantasias: 0.15 }, texto: 'Um carro a menos. Os outros, impecáveis.' },
     { id: 'doar', rotulo: 'Pôr dinheiro do próprio bolso', sobre: 'Você paga; a escola agradece.', custo: 4000, forca: 5, quesitos: { Fantasias: 0.2 }, texto: 'O seu dinheiro virou plumas e paetês.' }
   ] },
-  { titulo: 'Os ensaios técnicos', texto: () => 'Os ensaios técnicos na avenida: a escola inteira cronometrada, a evolução testada.', saidas: [
+  { titulo: 'Os ensaios', texto: (_v, c) => ((c.ciclo?.ano ?? 2026) >= 2000 ? 'Os ensaios técnicos na avenida: a escola inteira cronometrada, a evolução testada.' : 'Os ensaios de rua: a escola inteira no bairro, a evolução testada no asfalto.'), saidas: [
     { id: 'todos', rotulo: 'Ir a todos os ensaios, de domingo a domingo', sobre: 'A escola chega afiada; o corpo chega no limite.', forca: 5, quesitos: { Harmonia: 0.15, Evolução: 0.15 }, texto: 'Você não faltou a nenhum. A ala aprendeu a andar junto.' },
     { id: 'alguns', rotulo: 'Ir aos principais', sobre: 'O equilíbrio.', forca: 2, quesitos: { Evolução: 0.05 }, texto: 'Os ensaios principais, sem faltar.' }
   ] },
-  { titulo: 'O desfile', texto: (v, c) => `A noite do desfile de ${NOME_GRUPO53(c)}. Você entra como ${NOME_CARGO53[c.cargo](v)}. A escola está na concentração.`, saidas: [
+  { titulo: 'O desfile', texto: (v, c) => `A noite do desfile de ${NOME_GRUPO53(c)}. Você entra como ${NOME_CARGO53[c.cargo](v)}. ${PASSARELA(c).charAt(0).toUpperCase()}${PASSARELA(c).slice(1)}. A escola está na concentração.${fantasia55(v, c) ? ` A sua fantasia custa ${fmt(fantasia55(v, c))}.` : ''}`, saidas: [
     { id: 'ousar', rotulo: 'Ousar na avenida', sobre: 'A paradinha da bateria, o giro do casal, a ala que dança fora do script: o público delira, o júri pode punir.', forca: 8, risco: 12, quesitos: { Bateria: 0.15, 'Mestre-sala e porta-bandeira': 0.15, 'Comissão de frente': 0.1 }, texto: 'Você ousou. A arquibancada levantou.' },
     { id: 'correto', rotulo: 'Desfilar no tempo e no script', sobre: 'Sem estouro de tempo, sem buraco.', forca: 4, quesitos: { Harmonia: 0.1, Evolução: 0.1 }, texto: 'Sessenta e oito minutos: no tempo, sem buraco.' },
     { id: 'emocao', rotulo: 'Cantar o samba com a alma', sobre: 'Harmonia é a escola cantando.', forca: 5, quesitos: { Harmonia: 0.2, 'Samba-enredo': 0.1 }, texto: 'A escola inteira cantou. Você não lembra de ter respirado.' }
@@ -109,10 +121,18 @@ export const custoDaSaida53 = (v: Vida, s: Saida53) => (s.custo ? Math.round(s.c
 export type OpCarnaval53 =
   | { o: 'carnaval53'; acao: 'etapa'; saida: string }
   | { o: 'carnaval53'; acao: 'cargo'; cargo: CargoCarnaval53 }
-  | { o: 'carnaval53'; acao: 'sair' };
+  | { o: 'carnaval53'; acao: 'sair' }
+  /** VIDA 55: ir à quadra e pedir lugar na ala (sem esperar o convite). */
+  | { o: 'carnaval53'; acao: 'entrar' };
 
 export function dispCarnaval53(v: Vida, op: OpCarnaval53): Veredito {
   const c = carnaval53De(v);
+  if (op.acao === 'entrar') {
+    if (c) return bloqueio('incompativel', 'Você já é de uma escola.');
+    if (!cidadeDoCarnaval53(v.moradia.municipioId)) return bloqueio('requisito', 'Só no Rio de Janeiro e em São Paulo.');
+    if (ano(v) < 1935) return bloqueio('requisito', 'O desfile oficial começa em 1935.');
+    return idade(v) < 12 || idade(v) > 75 ? bloqueio('requisito', 'A ala recebe dos 12 aos 75 anos.') : v.justica?.prisao ? bloqueio('incompativel', 'Preso, não dá para ir à quadra.') : PERMITIDO;
+  }
   if (!c) return bloqueio('requisito', 'Só quem é de uma escola de samba (no Rio ou em São Paulo).');
   if (op.acao === 'sair') return PERMITIDO;
   if (op.acao === 'cargo') {
@@ -129,14 +149,20 @@ export function dispCarnaval53(v: Vida, op: OpCarnaval53): Veredito {
 }
 
 export function fazerCarnaval53(v: Vida, op: OpCarnaval53): string {
+  if (op.acao === 'entrar') {
+    entrarNaEscola55(v);
+    escrever(v, { texto: `Foi à quadra da ${v.carnaval53!.escola} e entrou para a ala.`, relevancia: 'biografia', tema: 'lazer', tom: 'bom' });
+    return 'A moça da porta anotou o seu nome num caderno. Na segunda sexta, você já tinha apelido.';
+  }
   const c = carnaval53De(v)!;
-  const a = ano(v);
+  const a = c.ciclo?.ano ?? ano(v);
   const r = rngDe(v.id, 'carnaval53', v.t, op.acao, 'saida' in op ? op.saida : 'cargo' in op ? op.cargo : '');
   if (op.acao === 'sair') { c.saiu = a; c.livro.push({ ano: a, texto: `Saiu da ${c.escola}.` }); return `Você se despediu da ${c.escola}. A quadra fica, e a saudade também.`; }
   if (op.acao === 'cargo') {
     const k = CARGOS53.find(x => x.id === op.cargo)!;
     c.tentativas[k.id] = a;
     if (!r.chance(k.chance(v, c))) return k.id === 'presidente' ? 'A eleição da escola foi apertada. A chapa da situação ganhou por quarenta votos.' : `O teste para ${NOME_CARGO53[k.id](v)} ficou com outra pessoa. No ano que vem, de novo.`;
+    (c.cargos ??= []).push({ cargo: c.cargo, ate: a });
     c.cargo = k.id;
     c.livro.push({ ano: a, texto: `Virou ${NOME_CARGO53[k.id](v)}.` });
     escrever(v, { texto: `Na ${c.escola}, você virou ${NOME_CARGO53[k.id](v)}.`, relevancia: k.id === 'presidente' || k.id === 'carnavalesco' || k.id === 'mestre_bateria' ? 'marco' : 'biografia', tema: 'lazer', tom: 'bom' });
@@ -159,24 +185,35 @@ export function fazerCarnaval53(v: Vida, op: OpCarnaval53): string {
   }
   if (ci.etapa === 0) ci.enredo = { id: s.id, titulo: s.marca ?? s.rotulo };
   ci.etapa++;
-  if (ci.etapa === CICLO53.length) texto += ' ' + apurar(v, c, r);
+  if (ci.etapa === CICLO53.length) {
+    // VIDA 55: o dinheiro do carnaval — a fantasia de quem sai na ala, o cachê de quem tem cargo, os direitos de quem ganhou o samba.
+    const f = fantasia55(v, c);
+    if (f && v.financas.conta >= f) { v.financas.conta -= f; lancar(v, `${c.escola}: a fantasia`, 'escolha', -f); texto += ` A fantasia custou ${fmt(f)}.`; }
+    else if (f) texto += ' Sem dinheiro para a fantasia, você saiu com uma emprestada da comunidade.';
+    const cache = cacheDoCarnaval55(v, c) + (ci.marcas.includes('o seu samba') ? Math.round(6000 * FATOR_GRUPO55[c.grupo] * custo(v) / 10) * 10 : 0);
+    if (cache) { v.financas.conta += cache; lancar(v, `${c.escola}: o cachê`, 'escolha', cache); texto += ` A escola pagou ${fmt(cache)}.`; }
+    texto += ' ' + apurar(v, c, r);
+  }
   v.mente.felicidade = Math.round(clamp(v.mente.felicidade + 1));
   return texto;
 }
 
+/** VIDA 55: a força média das rivais em cada grupo (medida: quem deixa o ano passar fica no meio ou cai; quem se dedica disputa o título). */
+const MEDIA_RIVAIS55 = [86.6, 85.6, 84.5];
+
 /** A apuração: nove quesitos, de 9 a 10, quatro jurados cada (aqui, a média); a colocação; o acesso e a queda. */
 function apurar(v: Vida, c: Carnaval53, r: Rng): string {
   const ci = c.ciclo!;
-  const a = ano(v);
+  const a = ci.ano;
   const notas = QUESITOS53.map(q => Math.round(clamp(9.3 + (ci.forca - 55) / 120 + (ci.quesitos[q] ?? 0) + r.normal() * 0.12, 9, 10) * 10) / 10);
   const total = Math.round(notas.reduce((s, n) => s + n, 0) * 10) / 10;
   const escolas = c.grupo === 0 ? 12 : 14;
   // As rivais: a força do grupo e a sorte do ano.
-  const melhores = Array.from({ length: escolas - 1 }, () => 87.5 + (2 - c.grupo) * 0.6 + r.normal() * 1.1).filter(x => x > total).length;
+  const melhores = Array.from({ length: escolas - 1 }, () => MEDIA_RIVAIS55[c.grupo] + r.normal() * 0.9).filter(x => x > total).length;
   const colocacao = melhores + 1;
   const subiu = c.grupo > 0 && colocacao === 1;
   const caiu = c.grupo < 2 && colocacao === escolas;
-  const de = NOME_GRUPO53(c);
+  const de = NOME_GRUPO53(c, a);
   if (subiu) c.grupo--;
   if (caiu) c.grupo++;
   const melhor = QUESITOS53[notas.indexOf(Math.max(...notas))];
@@ -184,7 +221,7 @@ function apurar(v: Vida, c: Carnaval53, r: Rng): string {
   const texto = colocacao === 1 ? (subiu ? `Campeã de ${de}: a ${c.escola} sobe para ${NOME_GRUPO53(c)}! ${total} pontos.` : `CAMPEÃ! A ${c.escola} ganhou o carnaval com ${total} pontos. A quadra virou a madrugada.`)
     : caiu ? `Última colocada: a ${c.escola} cai para ${NOME_GRUPO53(c)}. ${total} pontos; a nota de ${pior} pesou.`
     : `A ${c.escola} ficou em ${colocacao}º lugar, com ${total} pontos. O melhor quesito: ${melhor}; o pior: ${pior}.`;
-  c.historico.push({ ano: a, grupo: subiu ? c.grupo + 1 : caiu ? c.grupo - 1 : c.grupo, colocacao, nota: total, texto, ...(subiu ? { subiu } : {}), ...(caiu ? { caiu } : {}) });
+  c.historico.push({ notas, ano: a, grupo: subiu ? c.grupo + 1 : caiu ? c.grupo - 1 : c.grupo, colocacao, nota: total, texto, ...(subiu ? { subiu } : {}), ...(caiu ? { caiu } : {}) });
   c.livro.push({ ano: a, texto });
   v.mente.felicidade = Math.round(clamp(v.mente.felicidade + (colocacao === 1 ? 10 : caiu ? -8 : colocacao <= 3 ? 4 : 0)));
   escrever(v, { texto, relevancia: colocacao === 1 || caiu ? 'marco' : 'biografia', tema: 'lazer', tom: colocacao <= 3 ? 'bom' : caiu ? 'ruim' : undefined });
@@ -195,15 +232,17 @@ registrarExtra38(['carnaval53'], dispCarnaval53 as never, fazerCarnaval53 as nev
 
 /** O ano que fechou sem o ciclo completo: o resto se resolve pelo padrão (a última saída de cada etapa). */
 registrarGanchoAntesDoAno43((v: Vida) => {
-  const c = carnaval53De(v);
-  if (!c?.ciclo || c.ciclo.etapa >= CICLO53.length) return;
+  // VIDA 55: o ano já virou quando isto roda — só o ciclo do ano que FECHOU se completa. Antes, criava-se o do ano novo e ele
+  // saía jogado sozinho: os botões do carnaval só existiam no primeiro ano.
+  const c = v.carnaval53;
+  if (!c?.ciclo || c.saiu !== undefined || c.ciclo.ano >= ano(v) || c.ciclo.etapa >= CICLO53.length || cidadeDoCarnaval53(v.moradia.municipioId) !== c.cidade) return;
+  const hoje = v.t;
+  v.t = hoje - 12;
   for (let i = 0; i < CICLO53.length && c.ciclo.etapa < CICLO53.length; i++) {
     const ss = saidasDaEtapa53(v, c).filter(s => !s.custo && s.chance === undefined);
     const s = ss[ss.length - 1];
     if (!s) break;
     fazerCarnaval53(v, { o: 'carnaval53', acao: 'etapa', saida: s.id });
   }
+  v.t = hoje;
 });
-
-export const statusDoCarnaval53 = (v: Vida) => { const c = carnaval53De(v); return c ? { escola: c.escola, cargo: c.cargo, grupo: NOME_GRUPO53(c), etapa: c.ciclo?.etapa } : undefined; };
-export type { Ciclo53 };

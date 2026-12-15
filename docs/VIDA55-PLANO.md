@@ -41,3 +41,29 @@ Antes de cada bloco, registrar aqui o que muda na tela e por quanto tempo (Manua
 ## Registro por item
 
 Preenchido conforme cada bloco fecha (item, causa, correção, teste).
+
+### Fechados até agora
+
+Situação: **C** corrigido e testado · **R** já resolvido · **N** não reproduzido · **I** intencional.
+
+| Item | Situação | O que foi feito |
+|---|---|---|
+| 1, 26, 86 | C | a notícia de uma perda sai uma vez só e sem "você o cachorro morreu" |
+| 4 | C | dos 12 aos 17, o rótulo é "adolescente" |
+| 7 | C | "N capítulos" no lugar de "N anos com história" |
+| 22, 37, 61, 69, 103 | C | a idade e os anos juntos contam até a data do acontecimento |
+| 23, 38, 81 | C | o título do ano mostra os dois anos do calendário ("1968–69") |
+| 35 | C | o total do namoro e os anos de casamento são ditos separados |
+| 36, 50, 60, 68, 80, 100, 102, 123, 130 | C em parte | a tela final conta o ofício e o que a vida teve; faltam 80 (a tentativa do espaço) e a conferência no navegador |
+| 29, 54, 62, 75, 84, 93, 98, 104 (busca), 118 | C | as três buscas usam a mesma lista, com samba, cinema, astronauta, bicho e cada carreira do crime |
+| 31, 55 (limites) | C | os degraus do crime pedem anos de casa e a tela diz o que falta |
+| 63 | C | o ciclo do samba se joga todo ano (a virada jogava sozinha o ano novo) |
+| 64 | C | as rivais foram medidas de novo: há título, meio de tabela, acesso e queda |
+| 65 | C | a fantasia é debitada; cargos têm cachê; o samba vencedor paga direitos |
+| 66 | C | os cargos ficam no currículo; porta-bandeira e mestre-sala separados |
+| 76, 83 | C | quem cabe na seleção de astronautas a recebe no ano em que abre (a cada quatro); passar segue raro |
+| 77, 78 | C | a ficha diz a porta certa, o país, a época, a idade e o que falta |
+| 79 | C | "Forças Armadas" e "Polícia" dizem o motivo de cada concurso estar fechado |
+| 104 (progressão) | C | um ano parado não derruba mais abaixo do cargo, a casa conta e a tela diz o que falta |
+
+Pendência de teste (já existia na VIDA 54, medida no commit `71e32d1e`): `navegacao.test.tsx` termina antes de telas sob demanda carregarem e o Vitest acusa erros de ambiente; os 129 testes do grupo passam.

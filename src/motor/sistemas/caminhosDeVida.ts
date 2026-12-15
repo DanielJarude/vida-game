@@ -260,6 +260,12 @@ function servicoMilitarEmPalavras(v: Vida): string {
       : `O alistamento voluntário, a partir dos ${m.idade}`;
 }
 
+/** VIDA 55: o porquê de cada concurso estar fechado, com o nome dele (antes: "fora do alcance", sem dizer o que faltava). */
+function motivoDoConcurso(v: Vida, ids: string[]): string {
+  return ids.map(ocupacao).map(oc => ({ oc, m: elegibilidade(v, oc, 'oportunidade').motivo })).filter(x => x.m).slice(0, 2)
+    .map(x => `${nomeOcupacao(v, x.oc)} — ${x.m!.charAt(0).toLowerCase()}${x.m!.slice(1).replace(/\.$/, '')}`).join('; ') + '.';
+}
+
 export function caminhosPossiveis(v: Vida, disp: Disp): CaminhoPossivel[] {
   const i = idade(v);
   const e = v.trabalho.atual;
@@ -315,7 +321,7 @@ export function caminhosPossiveis(v: Vida, disp: Disp): CaminhoPossivel[] {
     out.push({
       id: 'forcas', titulo: 'Forças Armadas',
       como: `${servicoMilitarEmPalavras(v)} — ou o concurso para a escola de sargentos ou a academia, com estudo e teste físico. Formação longe de casa; transferências pela carreira.`,
-      agora: dentro ? 'Você está na farda.' : escola ? `Dá para prestar ${nomeOcupacao(v, escola)} (estudo para concurso, área de carreiras policiais e militares).` : i < 17 ? 'Aos 17, os concursos das escolas militares abrem para você.' : 'Os concursos das escolas têm limite de idade (e pedem ensino médio).',
+      agora: dentro ? 'Você está na farda.' : escola ? `Dá para prestar ${nomeOcupacao(v, escola)} (estudo para concurso, área de carreiras policiais e militares).` : i < 17 ? 'Aos 17, os concursos das escolas militares abrem para você.' : `Hoje não dá: ${motivoDoConcurso(v, ['aluno_sargento', 'cadete'])}`,
       estado: dentro ? 'aqui' : escola ? 'pronto' : i < 17 ? 'preparar' : 'fora',
       passo: dentro ? undefined : escola ? { rotulo: 'Estudar para o concurso (e ver os editais)', ir: 'concursos' } : undefined
     });
@@ -327,7 +333,7 @@ export function caminhosPossiveis(v: Vida, disp: Disp): CaminhoPossivel[] {
     out.push({
       id: 'seguranca', titulo: 'Polícia e bombeiros',
       como: `${perfilDaVida(v).trabalho.concurso ? 'Concurso' : 'Seleção'} (prova, teste físico, investigação social: pede ficha limpa) → curso de formação → a carreira, que sobe por antiguidade.`,
-      agora: dentro ? 'Você está na segurança pública.' : alvo ? `Dá para prestar ${nomeOcupacao(v, alvo)}: estudo dirigido para carreiras policiais, e o físico em dia.` : 'Fora do alcance agora (idade, escolaridade ou antecedentes).',
+      agora: dentro ? 'Você está na segurança pública.' : alvo ? `Dá para prestar ${nomeOcupacao(v, alvo)}: estudo dirigido para carreiras policiais, e o físico em dia.` : `Hoje não dá: ${motivoDoConcurso(v, ['aluno_pm', 'policial_penal', 'guarda_municipal', 'policial_civil'])}`,
       estado: dentro ? 'aqui' : alvo ? 'pronto' : 'fora',
       passo: dentro || !alvo ? undefined : { rotulo: 'Estudar para o concurso (e ver os editais)', ir: 'concursos' }
     });

@@ -24,7 +24,7 @@ import { BotaoAcao, type ItemDeSubnav } from '../comum';
 import { NavDoSubmundo15 } from '../v15/submundo/NavDoSubmundo15';
 import { DESENHOS } from '../jogo/Emblemas';
 import {
-  CODIGOS40, DIAS40, PARTILHAS40, carreirasDoLugar40, frentesAntigas40, limiteDaEquipe40, palavraDaCompetencia40, palavraDaLealdade40, palavraDaRep40,
+  CODIGOS40, DIAS40, PARTILHAS40, carreirasDoLugar40, faltaNoCrime55, frentesAntigas40, limiteDaEquipe40, palavraDaCompetencia40, palavraDaLealdade40, palavraDaRep40,
   palavraDoCalor40, palavraDoMedo40, parceiros40, precoDeRecrutar40, precoDoAgrado40, temPorta40,
   type Codigo40, type Dia40, type OpCrime40, type Parceiro40, type Partilha40, type Plano40, type Proposta40
 } from '../../motor/v40/crime/crime40';
@@ -225,6 +225,7 @@ function Carreiras({ vida, agir, ir }: { vida: Vida; agir: (a: Acao) => boolean;
                   {k.degraus.map((d, i) => <li key={d} aria-current={i === ca!.degrau ? 'step' : undefined} className={`cc404-degrau${i < ca!.degrau ? ' cc404-degrau--feito' : ''}${i === ca!.degrau ? ' cc404-degrau--atual' : ''}`}>{d}</li>)}
                 </ol>
                 <div className="cc404-carreira__linha"><span>Nome no meio</span><Medidor valor={ca!.rep} rotulo={`Nome em ${k.nome}`} tom="progresso" /><span>{palavraDaRep40(ca!.rep)}</span></div>
+                {(() => { const f = faltaNoCrime55(vida, ca!); return f && <p className="nota" data-falta55><strong>Para ser {f.nome}:</strong> {f.falta}.</p>; })()}
                 <p className="cc404-perigo"><strong>O que pode dar errado:</strong> {k.perigo}</p>
                 <div className="grupo-acoes grupo-acoes--linha">
                   <button type="button" className="botao botao--secundario" onClick={() => ir('trabalhos')}>{trabalhosDela ? `Ver ${trabalhosDela === 1 ? 'o trabalho' : `os ${trabalhosDela} trabalhos`} do ano →` : 'Trabalhos do ano →'}</button>

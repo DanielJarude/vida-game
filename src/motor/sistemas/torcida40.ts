@@ -217,6 +217,18 @@ export function disponibilidadeTorcida40(v: Vida, op: OpTorcida40): Veredito {
   }
 }
 
+/** VIDA 55: o que falta para o próximo cargo (a conta é a do fim do ano), dito na tela. Null: já é o presidente. */
+export function faltaNaTorcida55(v: Vida, t: Torcida40): { nome: string; falta: string } | null {
+  const prox = t.cargo + 1;
+  if (prox > 5) return null;
+  if (prox === 5) return { nome: CARGOS40[5], falta: t.reputacao >= LIMIAR[5] ? 'disputar a eleição' : `falta ${Math.ceil(LIMIAR[5] - t.reputacao)} de nome lá dentro para disputar a eleição` };
+  const porte = t.generica ? undefined : dadosDoGrupo40(t.clube, t.nome)?.porte;
+  const pede = LIMIAR[prox] + (prox >= 2 ? (porte === 'pequena' ? -8 : porte === 'grande' ? 4 : 0) : 0);
+  const rep = Math.ceil(pede - t.reputacao), meses = 12 - (v.t - t.tCargo);
+  const partes = [rep > 0 ? `${rep} de nome lá dentro (${Math.round(t.reputacao)} de ${pede})` : '', meses > 0 ? 'um ano no cargo de agora' : ''].filter(Boolean);
+  return { nome: CARGOS40[prox], falta: partes.length ? `falta ${partes.join(' e ')}` : 'pronto: a promoção sai na virada do ano' };
+}
+
 function novoAmigo(v: Vida, t: Torcida40, chave: string): string | undefined {
   const r = rngDe(v.id, 'torcida40:amigo', chave, v.t);
   const p = criarPessoa(v, r, { idade: clamp(idade(v) + r.int(-6, 10), 15, 70), municipioId: v.moradia.municipioId, ocupacao: 'da torcida' });
@@ -419,7 +431,9 @@ export function anoDaTorcida40(v: Vida): void {
   // Quem só tem a carteirinha esfria.
   const a = t.ano?.ano === ano ? t.ano : undefined;
   const fezDoCargo = Object.keys(v.fatos).some(k => k.startsWith('torcida404:') && v.fatos[k] === ano && !k.endsWith('_desde'));
-  if ((!a || (a.jogos === 0 && a.caravanas === 0 && !a.sede)) && !fezDoCargo) t.reputacao = clamp(t.reputacao - 4);
+  if ((!a || (a.jogos === 0 && a.caravanas === 0 && !a.sede)) && !fezDoCargo) t.reputacao = Math.min(t.reputacao, Math.max(LIMIAR[t.cargo], t.reputacao - 3));
+  // VIDA 55: a casa conta — um ano a mais de torcida, um ponto (antes, um ano parado tirava quatro, sem piso: ninguém passava de organizador).
+  else t.reputacao = clamp(t.reputacao + 1);
   // O atleta do clube sente a torcida.
   const esp = v.caminhos.esporte;
   if (esp?.clube === t.clube && esp.modalidade === 'futebol') esp.reputacao = Math.round(clamp((esp.reputacao ?? 30) + 1));

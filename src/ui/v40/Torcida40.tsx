@@ -10,7 +10,7 @@ import { Ano51 } from '../v41/Torcida51';
 import { situacoesDoAno51 } from '../../motor/v41/torcida/torcida51';
 import { grupoBanido41, jogosDoAno41, t41De } from '../../motor/v41/torcida/torcida41';
 import { doClube } from '../../motor/dados/clubes';
-import { CARGOS40, PRIORIDADES40, anoDeFundacao40, dadosDoGrupo40, gruposDoClube40, opcoesDeTorcida40, torcidaAtiva40, type OpcaoDeTorcida40, type Prioridade40 } from '../../motor/sistemas/torcida40';
+import { CARGOS40, PRIORIDADES40, anoDeFundacao40, dadosDoGrupo40, faltaNaTorcida55, gruposDoClube40, opcoesDeTorcida40, torcidaAtiva40, type OpcaoDeTorcida40, type Prioridade40 } from '../../motor/sistemas/torcida40';
 import { anoDe } from '../../motor/tempo';
 import { dinheiro as formatarDinheiro } from '../../motor/texto';
 import { ACOES_TORCIDA404, acoesDoCargo404, feitaNoAno404, precoDaAcao404 } from '../../motor/v40/torcida404';
@@ -121,6 +121,7 @@ export function Torcida40({ vida, agir }: Props) {
             </li>
           )}
         </ul>
+        {(() => { const f = faltaNaTorcida55(vida, t); return f && <p className="nota" data-falta55><strong>Para ser {f.nome}:</strong> {f.falta}. Jogo, caravana e sede dão nome; um ano parado tira.</p>; })()}
         {t.cargo < 5 && <p className="nota tor404-proximo">Em {CARGOS40[t.cargo + 1]}: {acoesDoCargo404(t.cargo + 1, anoDe(vida.t)).map(a => ACOES_TORCIDA404[a].nome.toLowerCase()).join('; ')}{t.cargo + 1 === 4 ? '; disputar a presidência' : ''}.</p>}
       </div>}
       {/* VIDA 54: a sede com salas clicáveis (cada uma com o que fazer) no lugar do desenho sem ação. */}

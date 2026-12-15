@@ -15,6 +15,7 @@
  *      da vida política. Cada coisa diz, antes, com o que ela conflitaria.
  */
 
+import { faltaParaDirigir55, faltaParaOEspaco55, type Falta55 } from '../../motor/v55/rumos/portas55';
 import { Espiao40 } from '../v40/Espiao40';
 import { Farda403 } from '../v40/Farda403';
 import { NumerosDoOficio } from '../v21/carreiras/NumerosDoOficio';
@@ -1254,6 +1255,12 @@ function Vagas({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
   );
 }
 
+/** VIDA 55: as profissões que só chegam por convite ou seleção dizem a porta delas (a ficha mostrava a da família: "iniciação científica" para o astronauta). */
+const FALTA_DA_PORTA55: Record<string, { como: string; faltam: (v: Vida) => Falta55[] }> = {
+  astronauta: { como: 'pela seleção da agência espacial do país, que abre de tempos em tempos. Quem cabe nela fica sabendo no ano.', faltam: faltaParaOEspaco55 },
+  diretor_cinema: { como: 'pelo convite de um produtor, a quem já tem estrada no palco, na imagem ou no livro.', faltam: faltaParaDirigir55 }
+};
+
 /** O catálogo inteiro (terceira camada): todas as ocupações, por família, com o que falta em cada uma. */
 function CatalogoDeVagas({ vida, agir, atual }: { vida: Vida; agir: (a: Acao) => boolean; atual?: string }) {
   const itens: ItemCatalogo[] = OCUPACOES.filter(oc => !oc.concurso && oc.id !== atual && oc.entrada !== 'eleicao' && oc.entrada !== 'negocio').map(oc => {
@@ -1274,14 +1281,16 @@ function CatalogoDeVagas({ vida, agir, atual }: { vida: Vida; agir: (a: Acao) =>
       motivo: perfil?.camada === 'trajetoria' ? perfil.porque : undefined,
       destaque: perfil?.camada === 'trajetoria',
       possivel: pode,
-      bloqueio: oc.entrada === 'oportunidade' ? 'Não se entra por currículo: chega por uma oportunidade concreta (convite, peneira, contrato). Em "Outros caminhos", como cada uma começa.' : d.motivo,
+      bloqueio: oc.entrada === 'oportunidade' ? 'Não se entra por currículo: chega por uma oportunidade concreta (convite, peneira, contrato). Em Caminhos de carreira, como cada uma começa.' : d.motivo,
       busca: `${ROTULO_TRILHA[oc.trilha] ?? ''} ${ROTULO_SETOR[oc.setor]} ${ROTULO_MODELO[modelo].curto}`,
       detalhe: (
         <div className="vaga-detalhe">
           <p className="modelo-trabalho"><strong>{ROTULO_MODELO[modelo].curto[0].toUpperCase() + ROTULO_MODELO[modelo].curto.slice(1)}.</strong> {ROTULO_MODELO[modelo].explica}</p>
-          <p><strong>Como se entra:</strong> {f.entrada}.</p>
+          {FALTA_DA_PORTA55[oc.id]
+            ? <><p><strong>Como se entra:</strong> {FALTA_DA_PORTA55[oc.id].como}</p><ul className="anuncio__requisitos" aria-label="O que você já tem e o que falta">{FALTA_DA_PORTA55[oc.id].faltam(vida).map((x, k) => <li key={k} className={`anuncio__req anuncio__req--${x.ok ? 'ok' : 'falta'}`}><span aria-hidden>{x.ok ? '✓' : '○'}</span><span>{x.texto}</span></li>)}</ul></>
+            : <p><strong>Como se entra:</strong> {f.entrada}.</p>}
           {acima.length > 0 && <p><strong>Para onde leva:</strong> {acima.join(', ')}.</p>}
-          {f.degraus.length > 0 && <p><strong>Como se cresce:</strong> {f.degraus.join(' → ')}.</p>}
+          {f.degraus.length > 0 && !FALTA_DA_PORTA55[oc.id] && <p><strong>Como se cresce:</strong> {f.degraus.join(' → ')}.</p>}
           {(() => { const reqs = requisitosDaVaga(vida, oc); return reqs.length > 0 && <ul className="anuncio__requisitos" aria-label="Requisitos">{reqs.map((r, k) => <li key={k} className={r.ok ? 'anuncio__req anuncio__req--ok' : 'anuncio__req anuncio__req--falta'}><span aria-hidden>{r.ok ? '✓' : '✗'}</span><span className="sr-only">{r.ok ? 'Atende: ' : 'Falta: '}</span>{r.texto}</li>)}</ul>; })()}
           {perfil && <PerfilDaVaga perfil={perfil} />}
           {aviso && <p className="nota nota--atencao"><span aria-hidden>! </span>{aviso}</p>}

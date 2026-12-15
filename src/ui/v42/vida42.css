@@ -108,3 +108,8 @@
 .tendencia50--bom { border-left-color: var(--bom); }
 .tendencia50--ruim { border-left-color: var(--ruim); }
 .nota42--sem-voce { font-style: italic; }
+/* VIDA 55: as nove notas da apuração. */
+.apuracao55 summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.apuracao55__tabela { width: 100%; max-width: 26rem; border-collapse: collapse; }
+.apuracao55__tabela th { text-align: left; font-weight: 400; padding: .3rem 0; }
+.apuracao55__tabela td { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }

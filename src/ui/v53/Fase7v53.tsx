@@ -6,7 +6,7 @@
 import type { Vida } from '../../motor/tipos';
 import { BotaoAcao } from '../comum';
 import { acoesDoBicho53, bicho53De, LIMITE_BANCAS53 } from '../../motor/v53/bicho/bicho53';
-import { CARGOS53, CICLO53, NOME_CARGO53, NOME_GRUPO53, carnaval53De, cargosPossiveis53, custoDaSaida53, saidasDaEtapa53 } from '../../motor/v53/carnaval/carnaval53';
+import { CARGOS53, CICLO53, NOME_CARGO53, NOME_GRUPO53, QUESITOS53, cacheDoCarnaval55, carnaval53De, cargosPossiveis53, custoDaSaida53, saidasDaEtapa53 } from '../../motor/v53/carnaval/carnaval53';
 import { ESCADA_ASTRO53, ETAPAS_MISSAO53, astro53De, escolhasDaMissao53, faltaParaSubir53 } from '../../motor/v53/espaco/astronauta53';
 import { dinheiro } from '../../motor/texto';
 import { Escada42, P42, type Agir } from '../v42/Comum42';
@@ -61,7 +61,14 @@ export function Carnaval53({ vida, agir }: { vida: Vida; agir: Agir }) {
   return (
     <section className="tec43" aria-labelledby="carnaval53-titulo">
       <h2 id="carnaval53-titulo" className="secao-fio">A {c.escola}</h2>
-      <p className="nota42">Você é {NOME_CARGO53[c.cargo](vida)}, desde {c.desde} na escola. A escola desfila em {NOME_GRUPO53(c)}.{ultimo ? ` O último carnaval: ${ultimo.texto}` : ''}</p>
+      <p className="nota42">Você é {NOME_CARGO53[c.cargo](vida)}, desde {c.desde} na escola. A escola desfila em {NOME_GRUPO53(c)}.{ultimo ? ` O último carnaval: ${ultimo.texto}` : ''}{cacheDoCarnaval55(vida, c) ? ` O cachê do cargo: ${dinheiro(cacheDoCarnaval55(vida, c))} por carnaval.` : ''}</p>
+      {!!c.cargos?.length && <p className="nota42"><b>Na escola você já foi:</b> {[...new Set(c.cargos.map(x => NOME_CARGO53[x.cargo](vida)))].join(', ')}.</p>}
+      {ultimo?.notas && (
+        <details className="apuracao55">
+          <summary>A apuração de {ultimo.ano}: {ultimo.colocacao}º lugar, {ultimo.nota.toLocaleString('pt-BR')} pontos</summary>
+          <table className="apuracao55__tabela"><tbody>{QUESITOS53.map((q, k) => <tr key={q}><th scope="row">{q}</th><td>{ultimo.notas![k].toLocaleString('pt-BR', { minimumFractionDigits: 1 })}</td></tr>)}</tbody></table>
+        </details>
+      )}
       <ol className="jogos42">
         {[...CICLO53.map(e => e.titulo), 'A apuração'].map((t, k) => (
           <li key={t} className={`jogos42__jogo${k === ci.etapa ? ' jogos42__jogo--proximo' : ''}${k < ci.etapa ? ' jogos42__jogo--feito' : ''}`}>

@@ -1,3 +1,7 @@
+import type { Vida } from '../../tipos';
+import { rngDe } from '../../rng';
+import { anoDe } from '../../tempo';
+
 /** VIDA 53 · Fase 7.2 — os tipos da escola de samba. */
 
 export type CargoCarnaval53 = 'componente' | 'passista' | 'ritmista' | 'mestre_bateria' | 'puxador' | 'mestre_sala' | 'porta_bandeira' | 'compositor' | 'carnavalesco' | 'presidente';
@@ -22,7 +26,10 @@ export interface Carnaval53 {
   cargo: CargoCarnaval53;
   desde: number;
   ciclo?: Ciclo53;
-  historico: { ano: number; grupo: number; colocacao: number; nota: number; texto: string; subiu?: boolean; caiu?: boolean }[];
+  /** VIDA 55: os cargos que já teve (o de agora fica em `cargo`) e o ano em que passou a outro. */
+  cargos?: { cargo: CargoCarnaval53; ate: number }[];
+  /** VIDA 55: `notas`, as dos nove quesitos, na ordem de `QUESITOS53`. */
+  historico: { notas?: number[]; ano: number; grupo: number; colocacao: number; nota: number; texto: string; subiu?: boolean; caiu?: boolean }[];
   /** Os cargos que tentou (o teste, a disputa): uma vez por ano cada. */
   tentativas: Record<string, number>;
   livro: { ano: number; texto: string }[];
@@ -40,4 +47,15 @@ export function escolaDoBairro53(vidaId: string, municipioId: string): string {
   let h = 2166136261;
   for (const ch of vidaId) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
   return nomes[(h >>> 0) % nomes.length];
+}
+
+/** Entrar para a escola do bairro (pelo convite ou batendo na quadra). */
+export function entrarNaEscola55(v: Vida): void {
+  const cidade = cidadeDoCarnaval53(v.moradia.municipioId)!;
+  const a = anoDe(v.t);
+  const escola = escolaDoBairro53(v.id, v.moradia.municipioId);
+  const antes = v.carnaval53;
+  // Quem volta para a mesma escola encontra a história dela.
+  if (antes && antes.escola === escola) { const { saiu: _s, ...resto } = antes; void _s; v.carnaval53 = { ...resto, cargo: 'componente', livro: [...antes.livro, { ano: a, texto: 'Voltou para a escola.' }] }; return; }
+  v.carnaval53 = { escola, cidade, grupo: rngDe(v.id, 'carnaval53:grupo', a).int(0, 2), cargo: 'componente', desde: a, historico: [], tentativas: {}, livro: [{ ano: a, texto: 'Entrou para a escola.' }] };
 }

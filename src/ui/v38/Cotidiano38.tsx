@@ -5,6 +5,7 @@ import type { Vida } from '../../motor/tipos';
 import { idade } from '../../motor/nucleo';
 import { Torcida40 } from '../v40/Torcida40';
 import { ClubeDeTiro40 } from '../v40/Arsenal40';
+import { cidadeDoCarnaval53, escolaDoBairro53 } from '../../motor/v53/carnaval/tiposCarnaval53';
 import { lazy, Suspense } from 'react';
 // VIDA 53 · 7.2: a escola de samba (Rio e São Paulo), sob demanda.
 const Carnaval53 = lazy(() => import('../v53/Fase7v53').then(m => ({ default: m.Carnaval53 })));
@@ -28,6 +29,13 @@ export function PasseiosETorcida({ vida, agir }: Props) {
     </section>
     <Torcida40 vida={vida} agir={agir} />
     {vida.carnaval53 && vida.carnaval53.saiu === undefined && <Suspense fallback={null}><Carnaval53 vida={vida} agir={agir} /></Suspense>}
+    {!(vida.carnaval53 && vida.carnaval53.saiu === undefined) && cidadeDoCarnaval53(vida.moradia.municipioId) && idade(vida) >= 12 && (
+      <section className="cotidiano38" aria-labelledby="titulo-samba55">
+        <h2 id="titulo-samba55" className="secao-fio">A escola de samba do bairro</h2>
+        <p className="nota">A quadra da {escolaDoBairro53(vida.id, vida.moradia.municipioId)} é logo ali. Quem entra vive o ano da escola: o enredo, o samba, o barracão, os ensaios, o desfile e a apuração.</p>
+        <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'carnaval53', acao: 'entrar' } as never)} variante="secundario">Ir à quadra e entrar na ala</BotaoAcao>
+      </section>
+    )}
     <ClubeDeTiro40 vida={vida} agir={agir} />
     </>
   );
