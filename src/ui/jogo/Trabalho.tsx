@@ -66,6 +66,7 @@ import { situacaoProfissional, type SituacaoProfissional } from '../../motor/sis
 import { acoesDasTrajetorias, acoesDoTrabalho, chefiaAtual, leituraDoClima, leituraDoTrabalho, modoDoTrabalho, ritmoDe, rotulosDoRitmo, type AcaoProfissional, type ModoTrabalho } from '../../motor/sistemas/profissao';
 import { acoesDoNegocio } from '../../motor/sistemas/gestao';
 import { contaDoAno, dedicacaoDe, donoIntegral, estrategiaDe, indicadorDoRamo53, leituraDoNegocio, negocioAberto, negociosPossiveis, parteDoSocio, presencaDe, tetoDoMovimento, tipoDoNegocio } from '../../motor/sistemas/negocio';
+import { Ponto54 } from '../v54/Ponto54';
 import { rotuloEstrategia } from '../../motor/dados/negocios';
 import { leituraPolitica, naPolitica, nomeDaBandeira } from '../../motor/sistemas/politica';
 import { escadaMilitar, perspectivasMilitares } from '../../motor/sistemas/militar';
@@ -484,6 +485,8 @@ function PainelNegocio({ vida }: { vida: Vida }) {
   const melhorias = (n.melhorias ?? []).filter(m => m !== 'fornecedor_ruim');
   return (
     <section className="painel painel--negocio" aria-label="O negócio">
+      {/* VIDA 54: o ponto desenhado — cada decisão do negócio muda alguma coisa nele. */}
+      <Ponto54 n={n} teto={teto} presenca={p} />
       <p className="painel__frase">{l.movimento}</p>
       <Medidor valor={n.clientela} limite={teto} rotulo={l.medidor} palavra={l.palavra} />
       <ContaDoNegocioAno vida={vida} />
