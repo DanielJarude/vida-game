@@ -56,6 +56,9 @@ export function tipoDaNoticia29(e: Pick<Entrada, 'texto' | 'tema' | 'evento' | '
   if (ev === 'traicao_descoberta') return 'traicao';
   if (ev === 'morte' || ev === 'viuvez') return 'morte_na_familia';
   const x = e.texto;
+  // VIDA 54 (tentado na 53): a frase cujo sujeito é outra pessoa ("Sua mãe perdeu o emprego", "Roberta foi presa") não é notícia SUA
+  // (antes, virava "A notícia de que você sua mãe perdeu o emprego chegou a…", repetida para cada parente).
+  if (/^(Sua|Seu|Suas|Seus)\s/.test(x) || /^(?!Você\s)[A-ZÀ-Ú][a-zà-ú]+(\s[A-ZÀ-Ú][a-zà-ú]+)?\s(perdeu|foi|ganhou|formou-se|colou|recebeu|descobriu|teve|faliu|pediu|acertou|está|ficou)\b/.test(x)) return undefined;
   if (/\b(foi preso|foi presa|condenad[oa]|prisão preventiva|algemad)/i.test(x)) return 'prisao';
   if (/\b(demitid[oa]|mandad[oa] embora|perdeu o emprego|dispensad[oa] d[oa] empresa)/i.test(x)) return 'demissao';
   if (/\b(promovid[oa]|a promoção)/i.test(x)) return 'promocao';

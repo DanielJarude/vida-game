@@ -37,6 +37,9 @@ describe('VIDA 29 · boatos', () => {
       for (const x of [...daMae, ...daTia]) expect(x.texto).toMatch(/demitido/);
     }
     expect(chegou).toBeGreaterThan(0);
+    // E a notícia da família não ganha um "você" a mais.
+    expect(tipoDaNoticia29({ texto: 'Sua mãe perdeu o emprego de ajudante de obras.', tema: 'familia', relevancia: 'biografia' })).toBeUndefined();
+    expect(tipoDaNoticia29({ texto: 'Você foi demitido da loja.', tema: 'trabalho', relevancia: 'biografia' })).toBe('demissao');
   });
 
   it('quem não devia saber (a traição, para a parceria) e soube por outros reage como enganado', () => {
