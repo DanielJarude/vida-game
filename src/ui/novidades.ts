@@ -32,6 +32,7 @@ export const NOTAS: NotaDeVersao[] = [
     novidades: [
       'A tela final conta a vida que foi vivida: o crime, a escola de samba, a torcida, o cinema, os livros, a música, as empresas e a guerra entram no legado, com as medidas do último ano e as conquistas.',
       'Outros Caminhos e o Menu acham todas as carreiras (samba, bicho, cinema, astronauta, cada carreira do crime), e cada uma diz o que já se tem e o que falta para entrar ou subir.',
+      'A busca entende palavra errada, parecida ou equivalente nas lojas, nos carros, na faculdade, nas carreiras e no Menu: "geladera", "xuteira" e "refrigerador" acham o que você queria.',
       'A Segunda Guerra no Brasil: o racionamento em casa, o chamado da Força Expedicionária, a frente na Itália e a volta são decisões.',
       'Técnico: o desenho do time (4-3-3, 4-4-2 e outros, cada um na sua época) e quem entra entre os onze, na aba do elenco. O que muda vale para o próximo jogo.',
       'Música: lançar uma música avulsa, gravar a versão de um sucesso ou propor uma participação, uma de cada por ano. A carreira mostra o que falta para viver só disso, e a banda nova herda parte do público da antiga.',

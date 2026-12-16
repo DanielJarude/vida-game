@@ -37,7 +37,7 @@ Entraram os 138 bugs da lista e as sugestões 1 a 18. Ficaram de fora, por decis
 | Sugestão | Na tela |
 |---|---|
 | 1 Tela final | O legado com todas as trajetórias, as medidas do último ano e as conquistas |
-| 2 Busca e "o que falta" | A mesma lista nas três buscas, com os requisitos |
+| 2 Busca e "o que falta" | A mesma lista nas três buscas, com os requisitos. Sem resultado exato, a busca corrige a palavra (`v55/buscaParecida55.ts`): lojas, carros, faculdade, catálogos, vinhos, carreiras e Menu |
 | 3 Extrato | Cada entrada e saída com o seu nome |
 | 4 Cotidiano | Frases em rodízio, filtradas por ano e país |
 | 5 Celular | Faixa do botão, "Nascer" à vista, fechar maior |
@@ -54,7 +54,11 @@ Entraram os 138 bugs da lista e as sugestões 1 a 18. Ficaram de fora, por decis
 
 ## 5. Testes
 
-@@TESTES@@
+- **Suíte completa no commit `3cf593f5`:** 371 arquivos passaram e 1 foi pulado; **3.936 testes passaram, nenhum falhou, 1 pulado**. O Vitest acusa ainda 42 erros de ambiente (ver Pendências).
+- **Depois dela** só mudaram uma linha das notas da versão e os documentos; os testes das notas rodaram de novo.
+- **Rodada anterior, antes dos últimos acertos (`1d6878a1`):** 9 falhas, todas tratadas.
+- **Navegador (pacote de produção, 1366 e 390 px):** técnico, música, negócio, empresa, guerra e fim abriram sem erro e sem rolagem lateral.
+- **TypeScript:** sem erros.
 
 O limite de tempo por teste foi aumentado só na linha de comando (`--testTimeout=200000`): nesta máquina, cerca de 11 testes antigos passam de 20 segundos, também na 54.
 
@@ -70,6 +74,8 @@ O limite de tempo por teste foi aumentado só na linha de comando (`--testTimeou
 - `navegacao.test.tsx` termina antes de telas sob demanda carregarem, e o Vitest acusa erros de ambiente. Já acontecia na 54; os testes passam.
 - Dois ciclos antigos entre pacotes continuam, sem efeito no jogo aberto.
 
+- A correção de palavras não vale nas buscas menores (contatos, clubes, armas, tatuagens). Carros, catálogos e vinhos usam a mesma regra, sem teste próprio de palavra errada.
+
 ## 7. Publicação
 
-@@PUB@@
+Enviada para `main` e para o ramo de produção; o site (https://vida-game.pages.dev/) é montado pela Cloudflare a partir daí. A conferência do site pelos textos novos é feita depois do envio e informada ao dono do jogo.
