@@ -14,7 +14,7 @@
  * A parte aberta fica na memória enquanto o jogo está aberto: agir, ir a outra divisão e voltar não devolve ao começo.
  * Nada aqui ensina coisa alguma: o jogo diz o quê e quem, nunca o como, e conta o depois.
  */
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import type { Acao } from '../../motor/acoes';
 import type { Vida } from '../../motor/tipos';
 import { idade } from '../../motor/nucleo';
@@ -37,6 +37,10 @@ import { mercadosClandestinos } from '../../motor/sistemas/paralelos';
 import { APorta, Atividades, Contatos, Historico, Justica, Medidor, MercadoPorFora, Organizacoes, PedidosPorFora, VisaoGeral } from '../jogo/SubmundoVivo';
 import { carimboDoCaminho, NegociosPorFora } from '../jogo/Submundo';
 import { Equipamentos40 } from './Equipamentos40';
+import { MODOS55 } from '../../motor/v55/crime/crime55';
+import { montagem55 } from '../../motor/v40/crime/crime40';
+/** VIDA 55: o bicho por dentro (as bancas, o resultado, a cúpula) ficou sem tela quando a central nova tomou o lugar da antiga. */
+const Bicho53 = lazy(() => import('../v53/Fase7v53').then(m => ({ default: m.Bicho53 })));
 
 type Parte = 'geral' | 'carreiras' | 'trabalhos' | 'equipe' | 'contatos' | 'organizacoes' | 'negocios' | 'mercados' | 'pedidos' | 'equipamentos' | 'perigos' | 'justica' | 'ficha';
 const P = (op: OpCrime40): Acao => ({ tipo: 'personalizar', op });
@@ -227,6 +231,7 @@ function Carreiras({ vida, agir, ir }: { vida: Vida; agir: (a: Acao) => boolean;
                 <div className="cc404-carreira__linha"><span>Nome no meio</span><Medidor valor={ca!.rep} rotulo={`Nome em ${k.nome}`} tom="progresso" /><span>{palavraDaRep40(ca!.rep)}</span></div>
                 {(() => { const f = faltaNoCrime55(vida, ca!); return f && <p className="nota" data-falta55><strong>Para ser {f.nome}:</strong> {f.falta}.</p>; })()}
                 <p className="cc404-perigo"><strong>O que pode dar errado:</strong> {k.perigo}</p>
+                {ca!.id === 'bicheiro' && <Suspense fallback={null}><Bicho53 vida={vida} agir={agir} /></Suspense>}
                 <div className="grupo-acoes grupo-acoes--linha">
                   <button type="button" className="botao botao--secundario" onClick={() => ir('trabalhos')}>{trabalhosDela ? `Ver ${trabalhosDela === 1 ? 'o trabalho' : `os ${trabalhosDela} trabalhos`} do ano →` : 'Trabalhos do ano →'}</button>
                   <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'crime40', acao: 'parar', carreira: ca!.id })} variante="discreto">{ca!.degrau >= 2 ? 'Parar (quem sai de cima sabe demais)' : 'Parar com isso'}</BotaoAcao>
@@ -273,6 +278,7 @@ function Trabalhos({ vida, agir, ir }: { vida: Vida; agir: (a: Acao) => boolean;
   const c = vida.crime40;
   const props = (c?.propostas ?? []).filter(p => c?.carreiras[p.carreira]);
   const temCarreira = Object.keys(c?.carreiras ?? {}).length > 0;
+  const montagem = montagem55(vida);
   const e = vida.caminhos.envolvimento;
   return (
     <>
@@ -282,6 +288,13 @@ function Trabalhos({ vida, agir, ir }: { vida: Vida; agir: (a: Acao) => boolean;
         {!temCarreira && <button type="button" className="link" onClick={() => ir('carreiras')}>Ver as carreiras →</button>}
         <ul className="cc404-fichas">{props.map(p => <FichaDoTrabalho key={p.id} vida={vida} agir={agir} p={p} />)}</ul>
       </section>
+      {montagem && (
+        <section aria-labelledby="cc404-montar" className="cc404-bloco" data-montar55>
+          <h3 id="cc404-montar" className="cc404-sub">Montar um trabalho grande</h3>
+          <p className="nota">No topo, quem chama é você: um por ano, {fmt(montagem.custo)} antes de render qualquer coisa. Repetir o mesmo trabalho aumenta o risco — a polícia também lembra.</p>
+          <div className="grupo-acoes">{montagem.nomes.map(n => <BotaoAcao key={n} vida={vida} agir={agir} acao={P({ o: 'crime40', acao: 'montar', carreira: montagem.carreira, nome: n })} variante="secundario">{cap(n)}</BotaoAcao>)}</div>
+        </section>
+      )}
       {e && e.parou === undefined && (
         <section aria-labelledby="cc404-pedidos" className="cc404-bloco">
           <h3 id="cc404-pedidos" className="cc404-sub">Pedidos de gente do meio</h3>
@@ -326,10 +339,10 @@ function FichaDoTrabalho({ vida, agir, p }: { vida: Vida; agir: (a: Acao) => boo
         : (
           <>
             <div className="cc404-escolhas" role="group" aria-label="Como topar">
-              <label className="cc404-opcao"><input type="radio" name={`plano-${p.id}`} checked={plano === 'cuidadoso'} onChange={() => setPlano('cuidadoso')} /> Com cuidado <span className="nota">menos calor, paga um pouco menos</span></label>
-              <label className="cc404-opcao"><input type="radio" name={`plano-${p.id}`} checked={plano === 'rapido'} onChange={() => setPlano('rapido')} /> Rápido <span className="nota">paga mais, deixa mais rastro</span></label>
+              <label className="cc404-opcao"><input type="radio" name={`plano-${p.id}`} checked={plano === 'cuidadoso'} onChange={() => setPlano('cuidadoso')} /> {MODOS55[p.carreira]?.cuidadoso ?? 'Com cuidado'} <span className="nota">menos calor, paga um pouco menos</span></label>
+              <label className="cc404-opcao"><input type="radio" name={`plano-${p.id}`} checked={plano === 'rapido'} onChange={() => setPlano('rapido')} /> {MODOS55[p.carreira]?.rapido ?? 'Rápido'} <span className="nota">paga mais, deixa mais rastro</span></label>
               {k.violenta && <label className="cc404-opcao"><input type="checkbox" checked={confronto} onChange={x => setConfronto(x.target.checked)} /> Aceitar o confronto, se vier</label>}
-              <label className="cc404-opcao"><input type="checkbox" checked={equipe} onChange={x => setEquipe(x.target.checked)} /> Levar a equipe <span className="nota">divide o dinheiro</span></label>
+              <label className="cc404-opcao"><input type="checkbox" checked={equipe} onChange={x => setEquipe(x.target.checked)} /> {MODOS55[p.carreira]?.equipe ?? 'Levar a equipe'} <span className="nota">divide o dinheiro</span></label>
             </div>
             {p.paga > 0 && <p className="nota" data-sua-parte55 aria-live="polite">Se der certo, a sua parte: <strong>{fmt(suaParte55(p, plano, equipe ? Math.min(parceirosAtivos40(vida).length, limiteDaEquipe40(vida)) : 0))}</strong>.</p>}
             <div className="grupo-acoes grupo-acoes--linha">
@@ -384,8 +397,8 @@ function PlanoEmEtapas({ vida, agir, p }: { vida: Vida; agir: (a: Acao) => boole
         )}
         {etapa === 2 && (
           <div className="cc404-escolhas" role="group" aria-label="O plano">
-            <label className="cc404-opcao"><input type="radio" name={`gplano-${p.id}`} checked={plano === 'cuidadoso'} onChange={() => setPlano('cuidadoso')} /> Com cuidado <span className="nota">mais chance, menos calor; paga um pouco menos</span></label>
-            <label className="cc404-opcao"><input type="radio" name={`gplano-${p.id}`} checked={plano === 'rapido'} onChange={() => setPlano('rapido')} /> Rápido <span className="nota">paga tudo, deixa rastro</span></label>
+            <label className="cc404-opcao"><input type="radio" name={`gplano-${p.id}`} checked={plano === 'cuidadoso'} onChange={() => setPlano('cuidadoso')} /> {MODOS55[p.carreira]?.cuidadoso ?? 'Com cuidado'} <span className="nota">mais chance, menos calor; paga um pouco menos</span></label>
+            <label className="cc404-opcao"><input type="radio" name={`gplano-${p.id}`} checked={plano === 'rapido'} onChange={() => setPlano('rapido')} /> {MODOS55[p.carreira]?.rapido ?? 'Rápido'} <span className="nota">paga tudo, deixa rastro</span></label>
             {k.violenta && <label className="cc404-opcao"><input type="checkbox" checked={confronto} onChange={x => setConfronto(x.target.checked)} /> Aceitar o confronto, se vier <span className="nota">se der errado, pode ser pior</span></label>}
           </div>
         )}
@@ -425,6 +438,7 @@ function Equipe({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
       <section aria-labelledby="cc404-equipe">
         <h3 id="cc404-equipe" className="cc404-sub">A equipe</h3>
         <p className="nota">No seu degrau, dá para confiar em até {limiteDaEquipe40(vida)} {limiteDaEquipe40(vida) === 1 ? 'pessoa' : 'pessoas'}. A lealdade esfria sem agrado; quem está preso sem visita começa a pensar em falar.</p>
+        {c?.vazamento55 && <p className="cc404-perigo" role="status"><strong>Tem um X9 perto de você.</strong> Desde {anoDe(c.vazamento55.desde)} a polícia sabe antes: {c.vazamento55.sinais} {c.vazamento55.sinais === 1 ? 'vez' : 'vezes'} até aqui. Dá para pôr uma pessoa contra a parede por ano. Se não for ela, a equipe inteira confia menos em você; se você deixar passar, o que ela sabe vira processo.</p>}
         {!ativos.length && <p className="vazio">Ninguém na equipe ainda.</p>}
         <ul className="cc404-parceiros">
           {ativos.map(x => {
@@ -441,6 +455,7 @@ function Equipe({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
                 <div className="grupo-acoes grupo-acoes--linha">
                   {x.estado === 'ativo' && <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'crime40', acao: 'agradar', parceiro: x.id })} variante="discreto" ocultarImpossivel>{`Dar um agrado (${fmt(precoDoAgrado40(vida))})`}</BotaoAcao>}
                   {x.estado === 'ativo' && <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'crime40', acao: 'afastar', parceiro: x.id })} variante="discreto">Afastar da equipe</BotaoAcao>}
+                  {x.estado === 'ativo' && c?.vazamento55 && <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'crime40', acao: 'x9', parceiro: x.id })} variante="discreto">Pôr contra a parede</BotaoAcao>}
                   {x.estado === 'preso' && <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'crime40', acao: 'visitar', parceiro: x.id })} variante="secundario">Visitar na cadeia</BotaoAcao>}
                 </div>
               </li>

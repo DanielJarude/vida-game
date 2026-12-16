@@ -14,6 +14,7 @@
  * sabendo: AUTONOMIA NÃO É OPACIDADE.
  */
 
+import { familiaLiga55 } from './desgaste';
 import { fatorDoSuperior } from '../eras/base/sociedade';
 import { bolsaDaEpoca } from '../eras/base/profissoes';
 import { doPrograma, educacaoDaVida, oPrograma } from '../mundo/vida';
@@ -208,6 +209,7 @@ function relacaoParental(v: Vida, r: Rng, f: Pessoa, vin: Vinculo, i: number): v
   const presenca = vin.presenca;
   if (i >= 4 && i < 18 && !f.vida?.parouDeEstudar) f.ocupacao = 'estudante';
 
+  if (i >= 18) familiaLiga55(v, vin);
   const contatoRecente = v.t - vin.tUltimoContato < 24 || casa;
   if (casa) vin.tUltimoContato = v.t;
   const alvo = i < 18

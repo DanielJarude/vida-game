@@ -24,6 +24,7 @@ import { registrarGanchoDoAno39 } from '../../sistemas/ganchosDoAno39';
 import { lancar } from '../../sistemas/extrato';
 import { economiaLocal, municipio } from '../../dados/lugares';
 import { anoDe } from '../../tempo';
+import { dinheiro } from '../../texto';
 import { nome42 } from '../../v42/comum42';
 import { cidadeDoCarnaval53, escolaDoBairro53 } from '../carnaval/tiposCarnaval53';
 
@@ -43,6 +44,8 @@ export interface Bicho53 {
   livro: { ano: number; texto: string }[];
   /** A cúpula: o acordo de território (ou a guerra em curso). */
   cupula?: { acordo?: number; guerra?: number; rival?: string };
+  /** VIDA 55 · item 58: outro bicheiro quer um ponto seu (a disputa é do bicho, e não do contrabando). */
+  disputa55?: { rival: string; banca: string; desde: number };
   marcos: string[];
   ano: number;
   feitasNoAno: string[];
@@ -75,6 +78,7 @@ export type OpBicho53 =
   | { o: 'bicho53'; acao: 'proteger'; quem: 'policia' | 'politico' }
   | { o: 'bicho53'; acao: 'patrocinar' }
   | { o: 'bicho53'; acao: 'cupula'; escolha: 'acordo' | 'guerra' }
+  | { o: 'bicho53'; acao: 'ponto'; escolha: 'dividir' | 'segurar' | 'ceder' }
   | { o: 'bicho53'; acao: 'sacar' };
 
 export function acoesDoBicho53(v: Vida): { op: OpBicho53; rotulo: string; sobre: string }[] {
@@ -86,14 +90,20 @@ export function acoesDoBicho53(v: Vida): { op: OpBicho53; rotulo: string; sobre:
   if (d >= 1 && !b.feitasNoAno.includes('policia')) out.push({ op: { o: 'bicho53', acao: 'proteger', quem: 'policia' }, rotulo: 'Acertar com a polícia da área', sobre: `${dinheiro(precoDaProtecao53(v, 'policia'))} no ano: menos chance de batida nas bancas.` });
   if (d >= 2 && !b.feitasNoAno.includes('politico')) out.push({ op: { o: 'bicho53', acao: 'proteger', quem: 'politico' }, rotulo: 'Financiar um político', sobre: `${dinheiro(precoDaProtecao53(v, 'politico'))} na campanha dele: a operação grande demora mais a chegar.` });
   if (d >= 2 && !b.patrono && carnavalDaCidade(v)) out.push({ op: { o: 'bicho53', acao: 'patrocinar' }, rotulo: 'Virar patrono da escola de samba do bairro', sobre: 'O barracão passa a ter dinheiro; o bairro passa a ter dono. E o nome aparece.' });
-  if (d >= 3 && !b.cupula?.acordo && !b.cupula?.guerra) {
+  const z = b.disputa55, alvo = z && b.bancas.find(x => x.id === z.banca);
+  if (z && alvo) {
+    out.push({ op: { o: 'bicho53', acao: 'ponto', escolha: 'dividir' }, rotulo: `Dividir ${alvo.ponto} com ${z.rival.split(' ')[0]}`, sobre: 'Metade da arrecadação da banca passa para o outro lado. Ninguém se machuca.' });
+    out.push({ op: { o: 'bicho53', acao: 'ponto', escolha: 'segurar' }, rotulo: 'Segurar o ponto', sobre: `Com gente na esquina e a polícia reparando. ${alvo.lealdade >= 60 ? `${alvo.apontador.split(' ')[0]} fica do seu lado.` : `${alvo.apontador.split(' ')[0]} ainda não decidiu de que lado está.`}` });
+    out.push({ op: { o: 'bicho53', acao: 'ponto', escolha: 'ceder' }, rotulo: 'Entregar o ponto', sobre: 'Uma banca a menos e nenhuma briga.' });
+  }
+  // VIDA 55: a guerra não é uma só na vida: cinco anos depois, o assunto volta.
+  if (d >= 3 && !b.cupula?.acordo && (!b.cupula?.guerra || ano(v) - b.cupula.guerra >= 5)) {
     out.push({ op: { o: 'bicho53', acao: 'cupula', escolha: 'acordo' }, rotulo: 'Sentar com a cúpula e dividir o território', sobre: 'Cada um na sua zona: paz e menos crescimento.' });
     out.push({ op: { o: 'bicho53', acao: 'cupula', escolha: 'guerra' }, rotulo: 'Tomar a zona de um rival', sobre: 'Mais bancas — se ganhar. Sangue, calor e a polícia em cima.' });
   }
   if (b.caixa > 0) out.push({ op: { o: 'bicho53', acao: 'sacar' }, rotulo: 'Tirar o lucro do caixa da banca', sobre: `${dinheiro(b.caixa)} no caixa. O que fica no caixa paga o prêmio grande.` });
   return out;
 }
-const dinheiro = (n: number) => `R$ ${Math.round(n).toLocaleString('pt-BR')}`;
 const carnavalDaCidade = (v: Vida) => !!cidadeDoCarnaval53(v.moradia.municipioId);
 
 export function dispBicho53(v: Vida, op: OpBicho53): Veredito {
@@ -174,6 +184,26 @@ export function fazerBicho53(v: Vida, op: OpBicho53): string {
       anotar(b, a, `Perdeu a guerra para ${rival} (${perdeu} bancas).`);
       return `${rival} reagiu. Você perdeu ${perdeu} bancas e dois homens de confiança.`;
     }
+    case 'ponto': {
+      const z = b.disputa55!, x = b.bancas.find(y => y.id === z.banca)!, quem = z.rival.split(' ')[0];
+      delete b.disputa55;
+      if (op.escolha === 'dividir') {
+        x.arrecada = r100(x.arrecada / 2);
+        anotar(b, a, `Dividiu ${x.ponto} com ${z.rival}.`);
+        return `Meio a meio em ${x.ponto}. ${quem} manda alguém conferir toda sexta, e os dois fingem que é amizade.`;
+      }
+      if (op.escolha === 'ceder') {
+        b.bancas.splice(b.bancas.indexOf(x), 1);
+        anotar(b, a, `Entregou ${x.ponto} a ${z.rival}.`);
+        return `${quem} ficou com ${x.ponto}. No bairro, quem entrega um ponto é perguntado pelo próximo.`;
+      }
+      calor(v, 8);
+      const segurou = r.chance(0.4 + x.lealdade / 250 + b.protecao.policia / 400);
+      if (segurou) { x.lealdade = Math.min(100, x.lealdade + 10); anotar(b, a, `Segurou ${x.ponto} contra ${z.rival}.`); return `Foram três semanas de carro parado na esquina. ${quem} desistiu de ${x.ponto}, por enquanto.`; }
+      b.bancas.splice(b.bancas.indexOf(x), 1);
+      anotar(b, a, `Perdeu ${x.ponto} para ${z.rival}.`);
+      return `${x.apontador.split(' ')[0]} passou para o lado de ${quem}, com os fregueses e o caderno. ${x.ponto.charAt(0).toUpperCase() + x.ponto.slice(1)} agora é deles.`;
+    }
     case 'sacar': {
       const n = b.caixa;
       b.caixa = 0;
@@ -229,6 +259,17 @@ export function anoDoBicho53(v: Vida, r: Rng): void {
   }
   // O apontador que some com o dinheiro.
   for (const x of [...b.bancas]) if (x.lealdade < 35 && r.chance(0.3)) { b.bancas.splice(b.bancas.indexOf(x), 1); texto += ` ${x.apontador.split(' ')[0]}, de ${x.ponto}, sumiu com o dinheiro do mês.`; }
+  // VIDA 55 · item 58: a disputa pelo ponto. Sem resposta em um ano, o rival fica com ele.
+  if (b.disputa55) {
+    const z = b.disputa55, x = b.bancas.find(y => y.id === z.banca);
+    if (x && a > z.desde) { b.bancas.splice(b.bancas.indexOf(x), 1); texto += ` Sem resposta sua, ${z.rival} ficou com ${x.ponto}.`; }
+    if (!x || a > z.desde) delete b.disputa55;
+  } else if (b.bancas.length >= 2 && r.chance(0.16)) {
+    const x = b.bancas[r.int(0, b.bancas.length - 1)], rival = nome42(v, `bicheiro_ponto55_${a}`, r.int(35, 68), 'masculino');
+    b.disputa55 = { rival, banca: x.id, desde: a };
+    escrever(v, { texto: `${rival}, bicheiro do outro lado do bairro, quer ${x.ponto}. Mandou dizer que espera uma resposta.`, relevancia: 'biografia', tema: 'trabalho' });
+  }
+  if (!b.bancas.length) { b.resultados.push({ ano: a, milhar, bicho, texto }); anotar(b, a, texto); return; }
   // A batida: a proteção pesa contra; o calor, a favor.
   const chanceBatida = clamp(0.12 + (v.crime40?.calor ?? 0) / 300 - b.protecao.policia / 400 - b.protecao.politico / 500, 0.02, 0.5);
   if (r.chance(chanceBatida)) {

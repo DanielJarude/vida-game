@@ -257,12 +257,15 @@ export function resumoDoAno(v: Vida, recorrente: number, seco: boolean, perda: n
           : traicao ? 'o ano de uma traição de dentro'
             : undefined;
   if (abre) partes.unshift(abre);
+  // VIDA 55 · item 120: os trabalhos da carreira entram na conta do ano — antes o resumo dizia só o de sempre, e não batia.
+  const daCarreira = (v.crime40?.ganhos55 ?? []).filter(g => g.t >= v.t - 12 && g.t < v.t);
+  if (daCarreira.length) partes.push(`${extenso(daCarreira.length)} ${daCarreira.length === 1 ? 'trabalho da carreira deixou' : 'trabalhos da carreira deixaram'} ${dinheiroCurto(daCarreira.reduce((s, g) => s + g.valor, 0))}`);
   if (feitas.length) partes.push(`${extenso(feitas.length)} ${feitas.length === 1 ? 'trabalho aceito' : 'trabalhos aceitos'}${feitas.length > 1 ? ` (${deram === feitas.length ? 'todos deram certo' : deram === 0 ? 'nenhum deu certo' : `${extenso(deram)} ${deram === 1 ? 'deu' : 'deram'} certo`})` : deram ? ', que deu certo' : ', que deu errado'}${top && top[1] >= 2 ? `, quase todos com ${top[0]}` : top ? `, com ${top[0]}` : ''}`);
   if (delegadas.length) partes.push(`${extenso(delegadas.length)} ${delegadas.length === 1 ? 'encomenda feita' : 'encomendas feitas'} a outras pessoas`);
   if (!partes.length) return undefined;
   const frase = partes.length === 1 ? partes[0] : `${partes.slice(0, -1).join('; ')}; e ${partes[partes.length - 1]}`;
   const ano = anoDe(v.t) - 1;
-  const quieto = !abre && !feitas.length && !delegadas.length;
+  const quieto = !abre && !daCarreira.length && !feitas.length && !delegadas.length;
   return variante(v, quieto ? 'res_quieto' : 'res_abre', quieto
     ? [`Por fora, em ${ano}: ${frase}. Um ano quieto.`, `${ano} foi um ano sem barulho por fora: ${frase}.`, `Em ${ano}, por fora, só a rotina: ${frase}.`]
     : [`Por fora, em ${ano}: ${frase}.`, `O ano de ${ano}, por fora: ${frase}.`, `Em ${ano}, no que você faz por fora: ${frase}.`]);

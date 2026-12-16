@@ -12,6 +12,7 @@
  *   a carreira     entrância inicial, intermediária e final, por antiguidade ou por merecimento (CF, art. 93, II): quem
  *                  se inscreve e tem bom nome na corregedoria sobe antes. [A] os pesos são abstração.
  */
+import { temCarro55 } from '../../sistemas/transporte';
 import type { Vida } from '../../tipos';
 import { clamp, rngDe, type Rng } from '../../rng';
 import { escrever, idade } from '../../nucleo';
@@ -222,7 +223,7 @@ const JUIZ: Caso54[] = [
       op('falencia', 'Decretar a falência', 'Os credores recebem o que sobrar.', c => { feito(c); alma(c, -4); imp(c, 8); return 'Novecentas demissões numa semana. O sindicato fez um ato na porta do fórum.'; })
     ] },
   { id: 'j_ameaca', quem: ['juiz', 'promotor'], titulo: 'O bilhete no para-brisa',
-    texto: c => `Depois da condenação de ${c.nome}, apareceu um bilhete no seu carro: o endereço da escola dos seus filhos.`,
+    texto: c => `Depois da condenação de ${c.nome}, apareceu um bilhete ${temCarro55(c.v) ? 'no seu carro' : 'embaixo da sua porta'}: o endereço da escola dos seus filhos.`,
     opcoes: [
       op('escolta', 'Pedir escolta ao tribunal', 'Segurança; a vida muda.', c => { cabeca(c, 8); return 'Seis meses com dois policiais na porta de casa. As crianças acharam o máximo; você nunca mais dormiu direito.'; }),
       op('seguir', 'Registrar e seguir a vida', 'Coragem — ou descuido.', c => { cabeca(c, 4); if (c.r.chance(0.2)) { abalar(c.v, 'a ameaça', -10, 12); return 'Uma noite, um carro seguiu o seu até em casa. No dia seguinte, você pediu a escolta.'; } return 'Foi só um bilhete. Você troca o caminho para o fórum toda semana, desde então.'; })

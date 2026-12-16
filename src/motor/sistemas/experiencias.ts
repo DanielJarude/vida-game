@@ -41,7 +41,7 @@ import type { Dominio, Pessoa, Vida } from '../tipos';
 import { escrever, idade, idadePessoa, lembrarCom, moraCom, parceiro, vinculosVivos } from '../nucleo';
 import { bloqueio, type Veredito } from '../plausibilidade';
 import { cidadesDoPais, economiaLocal, grandesCentros, municipio, nomeDaDivisao, regiaoDaUf, type Municipio } from '../dados/lugares';
-import { dinheiro as fmt, flex, listaNatural } from '../texto';
+import { dinheiroCurto, dinheiro as fmt, flex, listaNatural } from '../texto';
 import { disponivel, pagar, vereditoDePagar } from './dinheiro';
 import { garantirFrente, praticar } from './frentes';
 import { marcar } from './marcas';
@@ -381,6 +381,14 @@ export function experienciasPossiveis(v: Vida): TipoExperiencia[] {
   if (idade(v) < 18 || v.justica?.prisao) return [];
   const d = disponivel(v);
   return EXPERIENCIAS.filter(x => d >= x.aparece && (x.id !== 'presente_familia' || presenteaveis(v).length > 0) && (x.id !== 'sabatico' || !!v.trabalho.atual)).map(x => x.id);
+}
+
+/** VIDA 55 · item 134: por que a aba Viagens está sem nada (a idade, a prisão, o dinheiro) — antes ela abria em branco. */
+export function porqueSemViagens55(v: Vida): string {
+  if (v.justica?.prisao) return 'Viajar fica para depois da pena. O calendário aqui é outro.';
+  if (idade(v) < 18) return 'Viajar por conta própria é a partir dos 18. Até lá, viaja-se com a família, quando ela decide ir.';
+  const menor = Math.min(...EXPERIENCIAS.map(x => x.aparece));
+  return `A viagem mais simples cabe com ${dinheiroCurto(menor)} guardados. Hoje você tem ${dinheiroCurto(Math.max(0, disponivel(v)))}. Os passeios da cidade, que custam menos, estão em Minha Semana.`;
 }
 
 export function disponibilidadeExperiencia(v: Vida, id: TipoExperiencia, escolha?: string, luaDeMel?: boolean): Veredito {

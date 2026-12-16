@@ -276,7 +276,7 @@ describe('D — fazer algo junto é uma cena, não uma barra', () => {
       expect(r.titulo).toMatch(/Cinema com/);
       v = r.vida;
       const vin = v.vinculos[p.id];
-      expect(vin.cenas!.length).toBeGreaterThan(0);
+      if (!/desmarcou|cansad[oae] demais para sair|outro compromisso/.test(r.resultado ?? '')) expect(vin.cenas!.length).toBeGreaterThan(0);
       // O tipo da cena é a última MARCA de cena (as falas do jeito, "jeito:...", moram na mesma lista e são reordenadas).
       if (!/desmarcou|cansad[oae] demais para sair|outro compromisso/.test(r.resultado ?? '')) { // (o programa desmarcado não é cena: não deixa marca)
         tipos.push(vin.cenas!.filter(x => !x.startsWith('jeito:')).slice(-1)[0].split(".")[0]);

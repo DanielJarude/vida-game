@@ -5,6 +5,7 @@ import { useVida } from './useVida';
 import { Inicio } from './telas/Inicio';
 import { sobDemanda } from './util/sobDemanda';
 import { carregarMotor } from './motor';
+import { LimiteDeErro } from './LimiteDeErro';
 import { AvisoAtualizacao } from './pwa/AvisoAtualizacao';
 
 // O jogo, a criação e as vidas passadas chegam sob demanda (pacotes à parte): a primeira tela é só a inicial.
@@ -29,10 +30,12 @@ export function App() {
   const ocupado = c.tela === 'criacao' || (c.tela === 'jogo' && (!!c.vida?.momento || !!c.resultado));
   return (
     <div className="app">
+      <LimiteDeErro chave={`${c.tela}:${c.vida?.t ?? ''}`} inteira>
       {c.tela === 'inicio' && <Inicio c={c} />}
       {c.tela === 'criacao' && <Criacao c={c} />}
       {c.tela === 'jogo' && c.vida && <Jogo c={c} />}
       {c.tela === 'vidas' && <Vidas c={c} />}
+      </LimiteDeErro>
       {novidades && !ocupado && <Novidades aoFechar={() => { marcarNovidadesVistas(); setNovidades(false); }} />}
       <AvisoAtualizacao />
       <div className="avisos" aria-live="polite">

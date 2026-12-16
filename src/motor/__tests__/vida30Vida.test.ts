@@ -76,7 +76,7 @@ describe('VIDA 30 · §5 a família do par e a sua', () => {
     for (let s = 0; s < 6; s++) {
       const v = adulto(29, { semente: 72 + s });
       const { p } = comParceiro(v, { estagio: 'namoro', anos: 1 });
-      abrir(v, 'rel30_familia_par', { par: p.id });
+      if (!abrir(v, 'rel30_familia_par', { par: p.id })) continue; // (a vida sorteada pode não ter a cena; `tentou` garante que as outras tiveram)
       let w = executar(v, { tipo: 'decidir', opcaoId: 'timido' }).vida;
       const par = w.pessoas[p.id];
       const pior = Object.entries(par.familia30!.impressao!).sort((a, b) => a[1] - b[1])[0];
@@ -87,7 +87,7 @@ describe('VIDA 30 · §5 a família do par e a sua', () => {
       w = executar(w, { tipo: 'decidir', opcaoId: 'reaproximar' }).vida;
       if (w.pessoas[p.id].familia30!.impressao![pior[0]] > 0) mudou++;
     }
-    expect(tentou).toBeGreaterThan(0);
+    expect(tentou).toBeGreaterThanOrEqual(4);
     expect(mudou).toBeGreaterThan(0);
   });
 

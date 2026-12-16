@@ -157,7 +157,7 @@ const MODELOS: Modelo31[] = [
   },
   {
     tipo: 'jogador_indisciplina', cabe: (v, c) => !!indisciplinado(v, c), peso: () => 2,
-    montar: (v, c) => { const j = indisciplinado(v, c)!; return { titulo: `${j.nome.split(' ')[0]} aprontou`, texto: `${j.nome} chegou atrasado ao treino depois de uma noitada que foi parar nas redes. O elenco olha para a diretoria.`, jogadorId: j.id,
+    montar: (v, c) => { const j = indisciplinado(v, c)!; return { titulo: `${j.nome.split(' ')[0]} aprontou`, texto: `${j.nome} chegou tarde ao treino depois de uma noitada que foi parar nas redes. O elenco olha para a diretoria.`, jogadorId: j.id,
       opcoes: [{ id: 'multar', texto: 'Multar e seguir', dica: 'O regulamento existe para isso.' }, { id: 'afastar', texto: 'Afastar por duas semanas', dica: 'Recado firme; ele perde ritmo.' }, { id: 'perdoar', texto: 'Deixar passar', dica: 'Ele agradece; o grupo repara.' }] }; },
     resolver: (_v, c, s, o, r) => {
       const j = c.elenco.find(x => x.id === s.jogadorId); if (!j) return 'O jogador já não estava no elenco.';

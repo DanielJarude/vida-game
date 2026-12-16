@@ -54,6 +54,8 @@ export interface Pessoa {
   temperamento: Temperamento;
   /** Rótulo do que a pessoa faz hoje ("professora", "estudante", "aposentado"). */
   ocupacao?: string;
+  /** VIDA 55: o que fazia antes de ficar sem trabalho (a troca se conta com as duas pontas). */
+  ocupacaoAntes55?: string;
   /** Ocupação de referência (catálogo), quando a pessoa tem uma — dá continuidade à carreira dela. */
   ocupacaoId?: string;
   /** Renda mensal líquida (0 quando não tem). Entra no domicílio se morar junto. */
@@ -4260,6 +4262,8 @@ export interface Vida {
   /** VIDA 55: as mudanças de país (quando e para onde), para a moeda e as leituras de cada ano. Ausente: nunca mudou, ou save antigo. */
   paises55?: { t: number; pais: string }[];
   /** VIDA 55: o que já passou e os sistemas não guardavam (as obras de antes, o degrau do crime, as empresas que se foram). */
+  /** VIDA 55: a Força Expedicionária (como foi, a frente, o que fez lá, a volta). */
+  feb55?: { desde: number; como: 'voluntario' | 'convocado' | 'enfermeira'; frente?: number; ato?: string; medalha?: boolean; ferido?: boolean; volta?: number; associacao?: boolean };
   passado55?: import('./v55/legado/legado55').Passado55;
   /** VIDA 53 · Fase 7.1: o astronauta (a agência, a escada, as missões). */
   astro53?: import('./v53/espaco/tiposEspaco53').Astro53;

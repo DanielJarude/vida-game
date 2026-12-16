@@ -220,10 +220,11 @@ export const SISTEMICOS: Conteudo[] = [
     // REWORK 11 · REL-16: quem está planejando o casamento (Pessoas) não é atropelado pela decisão rápida.
     // REWORK 12.3 · G1: o noivado não vira casamento sozinho. Quem adiou espera um ano inteiro antes de a pergunta voltar; e
     // a pergunta tem a porta de adiar e a de desfazer (antes, todas as opções casavam).
-    quando: c => estaNoivo(c.v, c.v.vinculos[c.p.pessoa.id]) && !c.v.vinculos[c.p.pessoa.id].romance?.noivado?.plano && c.v.t - (c.v.fatos[`noivado_${c.p.pessoa.id}`] ?? c.v.t) >= 12
+    quando: c => estaNoivo(c.v, c.v.vinculos[c.p.pessoa.id]) && !(c.v.vinculos[c.p.pessoa.id].romance?.noivado?.plano && c.v.t - (c.v.vinculos[c.p.pessoa.id].romance!.noivado!.plano!.t ?? c.v.t) < 12) && c.v.t - (c.v.fatos[`noivado_${c.p.pessoa.id}`] ?? c.v.t) >= 12
       && !(c.v.fatos[`casamento_adiado_${c.p.pessoa.id}`] !== undefined && c.v.t - c.v.fatos[`casamento_adiado_${c.p.pessoa.id}`] < 12),
     titulo: 'Como vai ser o casamento',
-    texto: c => `A data está marcada. Falta decidir o tamanho da festa — e de onde vem o dinheiro. Você tem ${c.v.financas.conta > 0 ? `${moeda(c.v.financas.conta)} na conta` : 'pouco dinheiro na conta'}${totalAplicado(c.v) > 1000 ? ` e ${moeda(totalAplicado(c.v))} aplicados` : ''}.`,
+    // VIDA 55 · item 108: quem combinou um plano e não casou também é perguntado um ano depois (o plano ficava treze anos na gaveta).
+    texto: c => c.v.vinculos[c.p.pessoa.id].romance?.noivado?.plano ? `O casamento está combinado há mais de um ano, e o dia não chega. ${c.p.pessoa.nome} perguntou se é para guardar o papel ou usar. Dá para casar como combinado (na ficha de ${c.p.pessoa.nome}, em Pessoas) ou resolver agora, de outro jeito.` : `A data está marcada. Falta decidir o tamanho da festa — e de onde vem o dinheiro. Você tem ${c.v.financas.conta > 0 ? `${moeda(c.v.financas.conta)} na conta` : 'pouco dinheiro na conta'}${totalAplicado(c.v) > 1000 ? ` e ${moeda(totalAplicado(c.v))} aplicados` : ''}.`,
     opcoes: [
       { id: 'cartorio', texto: c => `Só ${registroCivil(c.v)} e um almoço com os mais próximos`, comportamento: { disciplina: 1 },
         resolver: c => ({ texto: cotidiano(c.v).registroCivil ? `Assinaram n${registroCivil(c.v)} de manhã. O almoço foi na casa de um parente, com churrasco.` : `Assinaram n${registroCivil(c.v)} de manhã. O almoço foi na casa de um parente.`, memoria: `Casou-se com ${c.p.pessoa.nome} n${registroCivil(c.v)}, com almoço para os mais próximos.`, relevancia: 'marco', tom: 'bom', efeito: () => casar(c, 2500) }) },

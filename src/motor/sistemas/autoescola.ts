@@ -168,7 +168,7 @@ function tirou(v: Vida): string {
 
 /** A prova prática: a mão (as aulas, as extras) e os nervos. */
 function provaPratica(v: Vida, r: Rng, p: ProcessoCnh): { passou: boolean; texto: string } {
-  const chance = clamp(0.5 + (p.pratica ?? 0) * 0.12 + (p.tentativasPratica ?? 0) * 0.06 - (v.mente.estresse > 60 ? 0.12 : 0) + (v.mente.cognicao - 50) / 400, 0.25, 0.92);
+  const chance = clamp(0.58 + (p.pratica ?? 0) * 0.12 + (p.tentativasPratica ?? 0) * 0.06 - (v.mente.estresse > 60 ? 0.12 : 0) + (v.mente.cognicao - 50) / 400, 0.25, 0.92);
   if (r.chance(chance)) {
     v.processos = v.processos.filter(x => x.id !== p.id);
     v.trabalho.licencas.push('cnh');
@@ -183,7 +183,7 @@ function provaPratica(v: Vida, r: Rng, p: ProcessoCnh): { passou: boolean; texto
   p.tFim = v.t + 3;
   pagar(v, 450);
   const erro = rngDe(v.id, 'cnh_erro', p.id, p.tentativasPratica).pick(['a baliza não entrou', 'o carro morreu na subida', 'faltou olhar o retrovisor na conversão', 'o nervosismo apertou no cruzamento']);
-  const texto = `Na prática, ${erro}: reprovad${v.eu.genero === 'feminino' ? 'a' : 'o'}. A teórica continua valendo; a nova prática é em alguns meses — aulas extras ajudam.`;
+  const texto = `Na prática, ${erro}: reprovad${v.eu.genero === 'feminino' ? 'a' : 'o'}. As respostas da teórica estavam certas e continuam valendo; no volante é outra prova, e o que pesa são as aulas e os nervos. A nova prática é em alguns meses.`;
   escrever(v, { texto: `Reprovou na prova prática ${doTransito(v)}: ${erro}.`, relevancia: relevanciaDaReprovacao(v), tema: 'lugar', tom: 'ruim' });
   if (p.tentativasPratica >= 3) desistir(v, p);
   return { passou: false, texto };

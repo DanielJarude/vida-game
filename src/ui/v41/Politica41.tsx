@@ -142,7 +142,7 @@ function Partido({ vida, agir }: { vida: Vida; agir: Agir }) {
           {reg.risco && <p className="fin41__julgamento fin41__julgamento--ruim">O risco, por ano: {Math.round(Math.min(70, (4 + p.exposicao / 1.8) * (pais === 'BR' && a >= 1969 && a <= 1974 ? 1.6 : 1)))}% de a repressão chegar. {reg.risco}</p>}
           {x?.ameaca?.ano === a && (
             <div className="socio41__convite" role="alert">
-              <strong>{x.ameaca.grave ? 'Você foi preso e solto: estão de olho.' : 'O seu nome apareceu numa lista.'}</strong>
+              <strong>{x.ameaca.grave ? 'Prenderam você e soltaram: estão de olho.' : 'O seu nome apareceu numa lista.'}</strong>
               <div className="grupo-acoes grupo-acoes--linha">
                 <BotaoAcao vida={vida} agir={agir} acao={A('ficar')}>Ficar e continuar</BotaoAcao>
                 <BotaoAcao vida={vida} agir={agir} acao={A('exilio')} variante="perigo">Sair do país (o exílio)</BotaoAcao>

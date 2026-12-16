@@ -20,6 +20,14 @@ const recente = (t: number | undefined, v: Vida, meses: number) => t !== undefin
 /** Houve contato de verdade (presencial, ligação, mensagem) nos últimos `meses`. */
 export const contatoReal = (v: Vida, vin: Vinculo, meses: number) => v.t - vin.tUltimoContato < meses || recente(vin.digital?.mensagem, v, meses);
 
+/**
+ * VIDA 55 · item 109: filho, pai, mãe e irmão próximos também ligam. A relação ainda muda (a distância e a briga pesam),
+ * mas quem é próximo não vira "sem contato" só porque o jogador não abriu a ficha naquele ano.
+ */
+export function familiaLiga55(v: Vida, vin: Vinculo): void {
+  if (vin.proximidade >= 55 && vin.tensao < 40 && !vin.ruptura && vin.distancia === undefined && v.t - vin.tUltimoContato >= 12) vin.tUltimoContato = v.t - 6;
+}
+
 /** O quanto a proximidade muda num ano sem convivência (negativo: esfria). */
 export function desgasteSemConvivio(v: Vida, p: Pessoa, vin: Vinculo): number {
   const outraCidade = p.municipioId !== v.moradia.municipioId;

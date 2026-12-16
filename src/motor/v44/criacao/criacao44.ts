@@ -324,7 +324,8 @@ export function escolhasDoMarco44(v: Vida, p: Pessoa, m: Marco44): Escolha44[] {
   return mod ? mod.escolhas(v, p, anoDoMarco(v, m)) : [];
 }
 const anoDoMarco = (v: Vida, m: Marco44) => Number(m.id.split('_').pop()) || anoTemporada42(v);
-export const introDoMarco44 = (v: Vida, p: Pessoa, m: Marco44) => MODELOS44.find(x => x.tipo === m.tipo)?.intro(v, p, anoDoMarco(v, m)) ?? '';
+/** VIDA 55 · item 106: a cena de um momento já decidido é a que foi vista antes ("Ir junto" fazia o medo passar, e a tela procurava o medo). */
+export const introDoMarco44 = (v: Vida, p: Pessoa, m: Marco44) => m.intro55 ?? MODELOS44.find(x => x.tipo === m.tipo)?.intro(v, p, anoDoMarco(v, m)) ?? '';
 
 /* ------------------------------------------------------------------ o ano de cada criança */
 
@@ -381,6 +382,8 @@ export function decidirMarco44(v: Vida, pessoaId: string, id: string, escolha: s
     e = ops.find(x => est.includes(x.estilo) && !x.custo && !x.proibe) ?? ops.find(x => !x.custo && !x.proibe) ?? ops[0];
   }
   const r = rngDe(v.id, 'cria44_dec', id, e.id);
+  m.intro55 = introDoMarco44(v, p, m);
+  const antes55 = { ...c.rumo };
   const ef = efeitoNoJeito44(p, e);
   // O soltar: proibir o que já é decisão dele (aos 16, 17) — ele faz mesmo assim, e o atrito fica.
   const contra = !!e.proibe && m.idade >= 16 && r.chance(0.6);
@@ -397,11 +400,28 @@ export function decidirMarco44(v: Vida, pessoaId: string, id: string, escolha: s
   if (!simulado && (e.estilo === 'acolher' || e.estilo === 'conversar')) vin.proximidade = mudar(vin.proximidade, 2);
   if (e.custo && !simulado) v.financas.conta -= e.custo;
   if (e.conversa) v.fatos[`fil_conversou_${p.id}`] = v.t;
+  const efeito = efeitoEmPalavras55(p, e, antes55, c.rumo);
+  const soma55 = (Object.keys(antes55) as (keyof Rumo44)[]).reduce((s, k) => s + Math.abs(c.rumo[k] - antes55[k]), 0);
+  if (soma55 > (c.pesou55?.soma ?? 4)) c.pesou55 = { titulo: m.titulo, idade: m.idade, rotulo: e.rotulo, soma: soma55 };
   const fecho = !contra && e.depois ? e.depois(v, p) : undefined;
   const texto = `${textoDoFeito44(p, e, contra)}${fecho ? ` ${fecho}` : ''}`;
-  m.feito = { escolha: e.id, estilo: e.estilo, texto, ...(simulado ? { simulado: true } : {}) };
+  m.feito = { escolha: e.id, estilo: e.estilo, texto, ...(efeito ? { efeito } : {}), ...(simulado ? { simulado: true } : {}) };
   if (!simulado && (m.dele || ['namoro', 'vestibular', 'noites', 'profissao', 'bebida'].includes(m.tipo))) lembrarCom(v, p.id, `${m.titulo}: ${texto}`, m.tipo === 'vestibular' ? 'escola' : 'antigo', 2);
   return texto;
+}
+
+/** VIDA 55 · sugestão 18: para onde a escolha puxou, e o que o jeito da criança fez com ela. Sem número e sem nota. */
+function efeitoEmPalavras55(p: Pessoa, e: Escolha44, antes: Rumo44, depois: Rumo44): string | undefined {
+  const NOME: Record<keyof Rumo44, [string, string]> = { confianca: ['mais confiança em você', 'menos confiança em você'], autonomia: ['mais autonomia', 'mais dependência de casa'], limite: ['mais noção de limite', 'menos noção de limite'], autoestima: ['mais segurança em si', 'menos segurança em si'] };
+  const xs = (Object.keys(NOME) as (keyof Rumo44)[]).map(k => ({ k, d: depois[k] - antes[k] })).filter(x => Math.abs(x.d) >= 1).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 2);
+  if (!xs.length) return undefined;
+  const sens = eixo(p, 'estabilidade') <= -0.25, desligado = eixo(p, 'responsabilidade') <= -0.25, curioso = eixo(p, 'abertura') >= 0.25;
+  const jeito = e.estilo === 'firme' && sens ? ` Por ser sensível, ${p.nome} sentiu mais a bronca do que a regra.`
+    : e.estilo === 'acolher' && sens ? ` Por ser sensível, ${p.nome} guardou o colo.`
+      : e.estilo === 'firme' && desligado ? ' Para quem vive no mundo da lua, a regra ajudou.'
+        : e.estilo === 'deixar' && desligado ? ` ${p.nome} ainda se perde sem alguém por perto.`
+          : e.estilo === 'conversar' && curioso ? ` ${p.nome} gosta de entender o porquê.` : '';
+  return `Ficou ${xs.map(x => NOME[x.k][x.d > 0 ? 0 : 1]).join(' e ')}.${jeito}`;
 }
 
 function textoDoFeito44(p: Pessoa, e: Escolha44, contra: boolean): string {
@@ -428,17 +448,17 @@ export function fecharAnoCria44(v: Vida, ano: number): void {
     for (const m of c.marcos) if (!m.feito) decidirMarco44(v, p.id, m.id, '', true);
     if (c.marcos.length && !c.livro.some(l => l.ano === ano)) {
       const idade = c.marcos[0].idade;
-      c.livro.push({ ano, idade, linhas: c.marcos.map(m => ({ titulo: m.titulo, resultado: `${m.feito!.texto}${m.feito!.simulado ? ' (sem você decidir)' : ''}` })), resumo: `${p.nome}, ${idade} ${idade === 1 ? 'ano' : 'anos'}: ${leituraDoRumo44(c.rumo)[0]?.texto ?? 'um ano comum'}.` });
+      c.livro.push({ ano, idade, linhas: c.marcos.map(m => ({ titulo: m.titulo, resultado: `${m.feito!.texto}${m.feito!.simulado ? ' (sem você decidir)' : ''}` })), resumo: `${p.nome}, ${idade} ${idade === 1 ? 'ano' : 'anos'}: ${leituraDoRumo44(c.rumo, p)[0]?.texto ?? 'um ano comum'}.` });
       if (c.livro.length > 20) c.livro.splice(0, c.livro.length - 20);
     }
   }
 }
 
 /** A leitura do rumo, em palavras (o que a tela mostra no lugar de números). */
-export function leituraDoRumo44(r: Rumo44): { eixo: keyof Rumo44; texto: string; tom: 'bom' | 'ruim' | 'neutro' }[] {
+export function leituraDoRumo44(r: Rumo44, p?: Pessoa): { eixo: keyof Rumo44; texto: string; tom: 'bom' | 'ruim' | 'neutro' }[] {
   const L: Record<keyof Rumo44, [string, string, string]> = {
     confianca: ['conta as coisas para você', 'guarda a vida para si', 'conta algumas coisas'],
-    autonomia: ['se vira sozinho', 'ainda depende muito de casa', 'pede ajuda quando precisa'],
+    autonomia: [`se vira ${p ? o(p, 'sozinho', 'sozinha') : 'sozinho'}`, 'ainda depende muito de casa', 'pede ajuda quando precisa'],
     limite: ['cumpre o combinado', 'vive no improviso', 'cumpre quando quer'],
     autoestima: ['acredita que dá conta', 'duvida de si', 'tem dias bons e ruins']
   };
@@ -470,10 +490,10 @@ export function quemVirou44(v: Vida, p: Pessoa, c: Cria44, vin: Vinculo): void {
   vin.proximidade = mudar(vin.proximidade, r.confianca / 8);
   const vida = garantirVida(p);
   vida.aptidao = Math.round(clamp(vida.aptidao + (r.limite + r.autoestima) / 1200, -1, 1) * 100) / 100 + 0;
-  const tracos = leituraDoRumo44(r).filter(x => x.tom !== 'neutro').slice(0, 3).map(x => x.texto);
+  const tracos = leituraDoRumo44(r, p).filter(x => x.tom !== 'neutro').slice(0, 3).map(x => x.texto);
   const estilo = estiloDaCasa44(c) ?? 'conversar';
   const jeitos = c.jeito.map(j => tracoDoJeito44(p, JEITOS44.find(x => x.id === j.id)!)).filter(x => x.grau !== 0).map(x => x.nome);
-  const texto = `Aos 18, ${p.nome} é ${jeitos.length ? jeitos.slice(0, 2).join(' e ') : 'do jeito ' + dele(p)}${tracos.length ? `: ${tracos.join(', ')}` : ''}. A casa foi, quase sempre, de ${NOME_ESTILO44[estilo]}.`;
+  const texto = `Aos 18, ${p.nome} é ${jeitos.length ? jeitos.slice(0, 2).join(' e ') : 'do jeito ' + dele(p)}${tracos.length ? `: ${tracos.join(', ')}` : ''}. A casa foi, quase sempre, de ${NOME_ESTILO44[estilo]}.${c.pesou55 ? ` O que mais pesou foi aos ${c.pesou55.idade}: ${c.pesou55.titulo.charAt(0).toLowerCase() + c.pesou55.titulo.slice(1)} (“${c.pesou55.rotulo}”).` : ''}`;
   c.quem = { ano: anoTemporada42(v), tracos, texto, estilo };
   c.marcos = [];
   lembrarCom(v, p.id, texto, 'antigo', 3);

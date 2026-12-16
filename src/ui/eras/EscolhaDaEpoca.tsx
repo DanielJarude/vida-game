@@ -112,6 +112,7 @@ export function EscolhaDaEpoca({ epoca, ano, mes, dia, aoMudar, aoMudarData }: {
               </button>
             ))}
           </div>
+          <p className="nota">A década abre no meio dela: o ano do nascimento é o marcado aqui.</p>
           <div className="epoca__anos" role="radiogroup" aria-label="Ano de nascimento">
             {anosDaDecada(pais, epoca.decada).map(a => (
               <button key={a} type="button" role="radio" aria-checked={a === ano} className="chip epoca__ano" onClick={() => aoMudar(epoca, a)}>{a}</button>
@@ -153,7 +154,7 @@ export function EscolhaDaEpoca({ epoca, ano, mes, dia, aoMudar, aoMudarData }: {
               </div>
             </div>
           )}
-          <p className="epoca__rotulo">O que a sua infância atravessa</p>
+          <p className="epoca__rotulo" data-ano-escolhido55>Você nasce em {ano}. O que a sua infância atravessa:</p>
           <ul className="epoca__marcos">
             {marcosDaInfancia(d?.marcos ?? [], ano, pais).map(a => (
               <li key={a.id}><span className="epoca__marco-ano">{a.ano}</span>{a.titulo}</li>

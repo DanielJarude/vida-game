@@ -1250,6 +1250,23 @@ export function podeAposentar(v: Vida): Veredito {
   return { grau: 'permitido' };
 }
 
+/**
+ * VIDA 55 · sugestão 10: o que falta para se aposentar, com as duas contas (a idade e a contribuição) e, para quem paga
+ * hoje, a idade em que as duas se encontram. Antes a tela dizia só quantos anos já foram pagos.
+ */
+export function faltaParaAposentar55(v: Vida): string | undefined {
+  const t = v.trabalho, i = idade(v);
+  if (t.aposentadoria || i < 25) return undefined;
+  const atual = t.atual ? ocupacao(t.atual.ocupacaoId) : undefined;
+  if (atual && eMilitar(atual)) { const a = anosDeServicoMilitar(v); return a >= 35 || i >= 62 ? 'A reserva já pode ser pedida.' : `Para a reserva: ${35 - a} ${35 - a === 1 ? 'ano' : 'anos'} de serviço, ou os 62 de idade.`; }
+  const prev = perfilDaVida(v).trabalho.previdencia, k = v.eu.genero === 'feminino' ? 1 : 0;
+  const deIdade = Math.max(0, prev.idade[k] - i), deConta = Math.max(0, Math.ceil(prev.anos[k] - t.contribuicao / 12));
+  if (!deIdade && !deConta) return 'Você já pode se aposentar.';
+  const anos = (n: number) => `${n} ${n === 1 ? 'ano' : 'anos'}`;
+  const partes = [deIdade ? `${anos(deIdade)} de idade (é aos ${prev.idade[k]})` : 'a idade já chegou', deConta ? `${anos(deConta)} de contribuição (são ${prev.anos[k]})` : 'a contribuição já basta'];
+  return `Para se aposentar: ${deIdade && deConta ? 'faltam ' : ''}${partes.join(' e ')}. ${deConta ? `Contribuindo sem parar a partir de agora, aos ${i + Math.max(deIdade, deConta)}.` : `Aos ${i + deIdade}.`}`;
+}
+
 export function valorAposentadoria(v: Vida): number {
   const t = v.trabalho;
   const atual = t.atual ? ocupacao(t.atual.ocupacaoId) : undefined;

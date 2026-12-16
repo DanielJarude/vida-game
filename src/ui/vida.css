@@ -828,7 +828,12 @@ button.agora-sinal:hover { color: var(--text-primary); }
   .abas { display: none; }
   /* A barra de áreas é fixa embaixo: o fim da página reserva a altura dela (e a área segura), para o avançar não ficar sob ela. */
   .palco { padding: var(--space-5) var(--space-4) calc(var(--barra-altura) + var(--space-3) + env(safe-area-inset-bottom)); }
-  .avancar { bottom: calc(var(--barra-altura) + env(safe-area-inset-bottom) + var(--space-2)); margin-top: var(--space-6); }
+  /* VIDA 55 · item 131: no celular, o botão flutuava por cima do texto. Agora é uma faixa opaca, encostada na barra de baixo. */
+  .avancar {
+    bottom: calc(var(--barra-altura) + env(safe-area-inset-bottom)); margin: var(--space-6) calc(-1 * var(--space-4)) 0; padding: 6px var(--space-4);
+    background: var(--fundo); border-top: 1px solid var(--fio);
+  }
+  .avancar .avancar__botao { min-height: 44px; box-shadow: none; }
   .folio__titulo { max-width: none; }
   .barra {
     display: grid; grid-template-columns: repeat(7, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-sticky);
@@ -1333,3 +1338,15 @@ button.agora-sinal:hover { color: var(--text-primary); }
 .fim-medidas55 strong { font-family: var(--font-serif); font-size: var(--type-title); font-variant-numeric: tabular-nums; }
 .fim-medidas55__trilho { height: 4px; border-radius: 2px; background: var(--fio); overflow: hidden; }
 .fim-medidas55__trilho span { display: block; height: 100%; background: var(--tinta-2); }
+
+/* VIDA 55 · item 106: a parte que não abriu (o resto da tela continua). */
+.erro55 { margin: var(--space-5) 0; padding: var(--space-5); border: 1px solid var(--fio-forte); border-radius: var(--radius-md); background: var(--surface); display: grid; gap: var(--space-3); }
+.erro55 code { display: block; margin-top: var(--space-2); overflow-wrap: anywhere; font-size: var(--type-caption); }
+
+/* VIDA 55 · itens 132 e 133: no celular, "Nascer" acompanha a tela (o formulário é longo) e o fechar tem corpo de botão. */
+@media (max-width: 719px) {
+  #root .criacao__form > .criacao__nascer {
+    position: sticky; bottom: calc(env(safe-area-inset-bottom) + 10px); z-index: var(--z-sticky); box-shadow: 0 0 0 10px var(--fundo), 0 -14px 18px 6px var(--fundo);
+  }
+  .folha__fechar { width: 48px; height: 48px; flex: none; font-size: 2rem; line-height: 1; color: var(--text-primary); background: var(--surface); border-radius: 50%; }
+}

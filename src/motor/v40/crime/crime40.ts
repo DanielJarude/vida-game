@@ -39,6 +39,7 @@ import { NOME_ANTIGO40, nomeDeOrg40, type EstiloOrg40 } from '../../dados/crimeN
 import { sortearSobrenome } from '../../dados/nomes';
 import { temEquip40 } from '../equipamentos40';
 import { temArmaLegal40 } from '../armas40';
+import { DETALHES_DO_ALVO55, detalheDoTrabalho55 } from '../../v55/crime/crime55';
 import { ANOS_NO_CRIME40, CARREIRAS40, LIMIAR_REP40, LIMIAR_TRAB40, ORGANIZACOES_DA_LUTA40, SEQUESTRO_DO_EMBAIXADOR40, carreira40, type Carreira40, type CarreiraId40, type Trabalho40 } from './dados40';
 import type { Ramo } from '../../tipos';
 
@@ -57,7 +58,7 @@ export const PARTILHAS40: Record<Partilha40, { nome: string; sobre: string }> = 
 };
 /** VIDA 40.4 · o parceiro de crime com nome: o que faz, o quanto é bom, o quanto é fiel, o que já viveu com você. */
 export type EstadoParceiro40 = 'ativo' | 'preso' | 'morto' | 'traiu' | 'afastado';
-export interface Parceiro40 { id: string; oficio: string; competencia: number; lealdade: number; desde: number; trabalhos: number; estado: EstadoParceiro40; quando?: number }
+export interface Parceiro40 { id: string; oficio: string; competencia: number; lealdade: number; desde: number; trabalhos: number; estado: EstadoParceiro40; quando?: number; /** VIDA 55: desde quando fala com a polícia (o jogador não vê; vê os sinais). */ fala?: number }
 const OFICIOS40: Partial<Record<CarreiraId40, string[]>> = {
   ladrao: ['olheiro', 'receptador', 'parceiro de rua'], assaltante: ['motorista', 'olheiro', 'segurança do bando', 'receptador'], matador: ['motorista', 'informante', 'quem arruma o carro'],
   traficante: ['vapor', 'olheiro', 'gerente', 'segurança da boca'], estelionatario: ['laranja', 'falsário', 'quem faz a voz no telefone'], ladrao_veiculos: ['motorista', 'mecânico do desmanche', 'despachante'],
@@ -96,6 +97,9 @@ export interface Crime40 {
   propostas: Proposta40[];
   inimigos: Inimigo40[];
   dividas: Divida40[];
+  /** VIDA 55 · item 33: alguém da equipe está falando — os sinais que você viu, desde quando, e de quem já se desconfiou. */
+  ganhos55?: { t: number; valor: number }[];
+  vazamento55?: { desde: number; sinais: number; acusados: string[] };
   equipe: string[];
   /** VIDA 40.4: os parceiros com nome (a equipe de antes vira parceiros na primeira leitura). */
   parceiros?: Record<string, Parceiro40>;
@@ -107,6 +111,8 @@ export interface Crime40 {
 }
 
 export type OpCrime40 =
+  | { o: 'crime40'; acao: 'montar'; carreira: CarreiraId40; nome: string }
+  | { o: 'crime40'; acao: 'x9'; parceiro: string }
   | { o: 'crime40'; acao: 'procurar' }
   | { o: 'crime40'; acao: 'entrar'; carreira: CarreiraId40; org?: string }
   | { o: 'crime40'; acao: 'trabalho'; proposta: string; plano: Plano40; confronto: boolean; equipe: boolean; /** VIDA 40.4 */ equipeIds?: string[]; dia?: Dia40; partilha?: Partilha40 }
@@ -126,7 +132,7 @@ const garantir = (v: Vida): Crime40 => (v.crime40 ??= { carreiras: {}, calor: 0,
 const anotar = (c: Crime40, t: number, texto: string, carreira?: CarreiraId40, grave?: boolean) => { c.ficha.push({ t, texto, ...(carreira ? { carreira } : {}), ...(grave ? { grave } : {}) }); if (c.ficha.length > 80) c.ficha.splice(0, c.ficha.length - 80); };
 export const palavraDoCalor40 = (n: number) => (n >= 75 ? 'caçado' : n >= 50 ? 'quente' : n >= 25 ? 'morno' : 'frio');
 export const palavraDoMedo40 = (n: number) => (n >= 70 ? 'paranoia' : n >= 45 ? 'medo constante' : n >= 20 ? 'alerta' : 'tranquilo');
-export const palavraDaRep40 = (n: number) => (n >= 75 ? 'nome respeitado' : n >= 50 ? 'conhecido no meio' : n >= 25 ? 'começando a ter nome' : 'ninguém');
+export const palavraDaRep40 = (n: number) => (n >= 75 ? 'nome respeitado' : n >= 50 ? 'conhecido no meio' : n >= 25 ? 'começando a ter nome' : n >= 10 ? 'já ouviram falar' : 'ninguém');
 export const degrauDe40 = (c: CarreiraAtiva40) => carreira40(c.id)!.degraus[c.degrau];
 
 /** A porta: um contato do crime (o de agora, ou o do Submundo de antes). */
@@ -184,6 +190,14 @@ export function disponibilidadeCrime40(v: Vida, op: OpCrime40): Veredito {
       if (op.acao === 'agradar') return v.fatos[`crime40:agrado:${op.parceiro}`] === anoV(v) ? bloqueio('incompativel', 'Já deu um agrado este ano.') : v.financas.conta >= precoDoAgrado40(v) ? PERMITIDO : bloqueio('requisito', `Um agrado decente custa ${fmt(precoDoAgrado40(v))}.`);
       return PERMITIDO;
     }
+    case 'montar': {
+      const x = montagem55(v);
+      if (!x || x.carreira !== op.carreira || !x.nomes.includes(op.nome)) return bloqueio('requisito', 'Montar um trabalho grande é para quem chegou ao último degrau da carreira.');
+      if (v.fatos['crime55:montou'] === anoV(v)) return bloqueio('incompativel', 'Um por ano já é muito: o meio inteiro fica sabendo.');
+      if (c!.calor >= 75) return bloqueio('requisito', 'Com a polícia tão perto, ninguém entra num trabalho grande seu. Espere esfriar.');
+      return v.financas.conta >= x.custo ? PERMITIDO : bloqueio('requisito', `Montar custa ${fmt(x.custo)} antes de render qualquer coisa.`);
+    }
+    case 'x9': return !c?.vazamento55 ? bloqueio('impossivel', 'Nada indica que alguém esteja falando.') : c.parceiros?.[op.parceiro]?.estado !== 'ativo' ? bloqueio('impossivel', 'Essa pessoa não está na equipe.') : v.fatos['crime55:x9'] === anoV(v) ? bloqueio('incompativel', 'Uma desconfiança por ano: mais do que isso acaba com a equipe.') : c.vazamento55.acusados.includes(op.parceiro) ? bloqueio('incompativel', 'Você já pôs essa pessoa contra a parede, e não era ela.') : PERMITIDO;
     case 'migrar': return frentesAntigas40(v).length && !Object.keys(c?.carreiras ?? {}).length ? PERMITIDO : bloqueio('impossivel', 'Não há frentes antigas para assumir.');
     case 'codigo': return PERMITIDO;
     case 'pagar': {
@@ -375,7 +389,8 @@ export function fazerCrime40(v: Vida, op: OpCrime40): string {
       pagarPorFora(v, 'custos', r10(800 * k$));
       p.investigada = true; p.risco = Math.max(0.05, p.risco - 0.08);
       const r = rngDe(v.id, 'crime40:investigar', p.id);
-      p.detalhe = p.alvo?.famoso ? 'Segurança particular e câmera em tudo; a rotina muda toda semana.' : p.alvo?.conhecido ? 'Você conhece a rotina — e a pessoa conhece o seu rosto.' : r.pick(['A rotina é sempre a mesma: os horários batem.', 'Há um vigia que dorme no turno da madrugada.', 'Alguém de dentro passa informação por uma parte do dinheiro.', 'A polícia passa por ali duas vezes por noite.']);
+      const alvo55 = carreira40(p.carreira)!.trabalhos.flat().find(t => t.nome === p.nome)?.alvo ?? 'lugar';
+      p.detalhe = p.alvo?.famoso ? DETALHES_DO_ALVO55.famoso[0] : p.alvo?.conhecido ? DETALHES_DO_ALVO55.conhecido[0] : detalheDoTrabalho55(p.carreira, p.nome, xs => r.pick(xs)) ?? r.pick(DETALHES_DO_ALVO55[alvo55]);
       return `Informação levantada: ${p.detalhe}`;
     }
     case 'recusar': {
@@ -399,6 +414,8 @@ export function fazerCrime40(v: Vida, op: OpCrime40): string {
     case 'parar': return parar(v, c, op.carreira);
     case 'trabalho': return trabalho(v, c, op.proposta, op.plano, op.confronto, op.equipe, op.equipeIds, op.dia, op.partilha);
     case 'migrar': return migrar(v, c);
+    case 'montar': return montar55(v, c, op.carreira, op.nome);
+    case 'x9': return acusar55(v, c, op.parceiro);
     case 'recrutar': {
       pagarPorFora(v, 'custos', precoDeRecrutar40(v));
       const pa = novoParceiro(v, c, op.carreira, rngDe(v.id, 'crime40:recrutar', v.t, c.equipe.length));
@@ -523,7 +540,7 @@ function trabalho(v: Vida, c: Crime40, id: string, plano: Plano40, confronto: bo
       c.inimigos.push({ pessoaId: traidor, motivo: 'a partilha do trabalho', desde: v.t, raiva: 55 });
       extras.push(`${v.pessoas[traidor]?.nome ?? 'Um parceiro'} sumiu com parte do dinheiro antes da divisão.`);
     }
-    if (ganho > 0) { movimentoPorFora(v, 'ocasional', ganho); if (env) env.ganhos += ganho; }
+    if (ganho > 0) { movimentoPorFora(v, 'ocasional', ganho); if (env) env.ganhos += ganho; (c.ganhos55 ??= []).push({ t: v.t, valor: ganho }); if (c.ganhos55.length > 12) c.ganhos55.shift(); }
     ca.rep = clamp(ca.rep + (p.grande ? 10 : 5) + (quebra ? -3 : 0));
     c.medo = clamp(c.medo + p.violencia * 3);
     const partes: string[] = [`${p.nome}${alvoTxt}: deu certo.${ganho ? ` ${fmt(ganho)} na sua parte.` : ''}`];
@@ -647,6 +664,85 @@ export function faltaNoCrime55(v: Vida, ca: CarreiraAtiva40): { nome: string; fa
   return { nome: carreira40(ca.id)!.degraus[prox], falta: partes.length ? `falta ${partes.join(', ')}` : 'pronto: o próximo trabalho que der certo leva você lá' };
 }
 
+/* ------------------------------------------------------------------ VIDA 55 · o trabalho grande que você monta, e o X9 */
+
+/** Item 122: no último degrau, quem chama é você. Os trabalhos grandes do ofício voltam, um por ano, e custam para montar. */
+export function montagem55(v: Vida): { carreira: CarreiraId40; nomes: string[]; custo: number } | undefined {
+  const ca = Object.values(v.crime40?.carreiras ?? {}).find(x => x && x.degrau >= 3);
+  if (!ca) return undefined;
+  const k = carreira40(ca.id)!;
+  const a = anoV(v), grandes = trabalhosDoAno40(k, 3, a).filter(t => t.grande && t.alvo !== 'famoso' && t.alvo !== 'conhecido');
+  if (!grandes.length) return undefined;
+  return { carreira: ca.id, nomes: grandes.map(t => t.nome), custo: r10(Math.max(2000, ...grandes.map(t => t.paga * 0.04)) * custo(v)) };
+}
+/** Quantas vezes você já fez este trabalho nos últimos dez anos: a polícia também lembra. */
+const vezesFeito55 = (c: Crime40, v: Vida, nome: string) => c.ficha.filter(f => v.t - f.t <= 120 && f.texto.startsWith(nome)).length;
+function montar55(v: Vida, c: Crime40, id: CarreiraId40, nome: string): string {
+  const x = montagem55(v)!, k = carreira40(id)!, a = anoV(v);
+  const t = trabalhosDoAno40(k, 3, a).find(y => y.nome === nome)!;
+  const r = rngDe(v.id, 'crime55:montar', id, nome, a);
+  const vezes = vezesFeito55(c, v, nome);
+  pagarPorFora(v, 'custos', x.custo);
+  v.fatos['crime55:montou'] = a;
+  const onde = ondeDoTrabalho(v, t, r), alvo = alvoDe(v, k, t.alvo, r);
+  c.propostas.push({ id: `montado-${id}-${a}`, carreira: id, nome, paga: r10(t.paga * custo(v) * (0.9 + r.next() * 0.35)), risco: Math.min(0.85, t.risco + vezes * 0.07), violencia: t.violencia, grande: true, ...(onde ? { onde } : {}), ...(alvo ? { alvo } : {}), ano: a });
+  c.calor = clamp(c.calor + 4);
+  return `Você chamou as pessoas e pagou o que precisava ser pago antes (${fmt(x.custo)}). O trabalho está de pé, para planejar em etapas.${vezes ? ' A polícia já viu você fazer isso: o risco é maior.' : ''}`;
+}
+
+/** Item 33: quem está descontente, com a polícia em cima, pode passar a falar. Você não sabe quem; vê o que acontece. */
+function vazamentoDoAno55(v: Vida, c: Crime40): void {
+  const a = anoV(v), r = rngDe(v.id, 'crime55:x9', a);
+  const ativos = parceirosAtivos40(v).map(p => c.parceiros![p.id]).filter(Boolean);
+  const falando = ativos.find(p => p.fala !== undefined);
+  if (!falando) {
+    if (c.vazamento55) delete c.vazamento55;
+    if (!Object.keys(c.carreiras).length) return;
+    const cand = ativos.filter(p => p.lealdade < 45 && v.t - p.desde >= 12).sort((x, y) => x.lealdade - y.lealdade)[0];
+    if (!cand || !r.chance(0.12 + c.calor / 250 + (45 - cand.lealdade) / 200)) return;
+    cand.fala = v.t;
+    c.vazamento55 = { desde: v.t, sinais: 1, acusados: [] };
+    c.calor = clamp(c.calor + 10);
+    const texto = r.pick(['A polícia chegou antes num lugar que só a sua equipe conhecia.', 'O carro da polícia estava na esquina certa, na hora certa. Alguém contou.', 'Perguntaram por você num bar, com um detalhe que só gente sua sabia.']);
+    anotar(c, v.t, texto, undefined, true);
+    escrever(v, { texto: `${texto} Tem um X9 perto de você.`, relevancia: 'biografia', tema: 'escolha', tom: 'ruim' });
+    return;
+  }
+  const z = (c.vazamento55 ??= { desde: falando.fala!, sinais: 1, acusados: [] });
+  z.sinais++;
+  c.calor = clamp(c.calor + 12);
+  const env = v.caminhos.envolvimento;
+  if (env) env.exposicao = clamp(env.exposicao + 12);
+  const nome = v.pessoas[falando.id]?.nome ?? 'Alguém';
+  if (z.sinais >= 3) {
+    falando.estado = 'traiu'; falando.quando = v.t;
+    c.equipe = c.equipe.filter(x => x !== falando.id);
+    if (env && !v.justica?.processo) abrirProcesso(v, r, carreira40(Object.keys(c.carreiras)[0] ?? 'ladrao')!.categoria);
+    delete c.vazamento55;
+    anotar(c, v.t, `O X9 era ${nome}: anos de conversa estão nos autos.`, undefined, true);
+    escrever(v, { texto: `O X9 era ${nome}. Você leu o nome no processo, no fim de uma folha, embaixo de tudo o que vocês fizeram juntos.`, relevancia: 'biografia', tema: 'escolha', tom: 'ruim' });
+  } else escrever(v, { texto: r.pick(['Mais uma vez, a polícia sabia antes. O X9 continua na sua equipe.', 'Outro serviço queimado na véspera. Alguém da equipe segue falando.']), relevancia: 'biografia', tema: 'escolha', tom: 'ruim' });
+}
+/** Pôr alguém contra a parede: se era, sai e vira inimigo; se não era, a confiança da equipe inteira cai. */
+function acusar55(v: Vida, c: Crime40, id: string): string {
+  const pa = garantirParceiros(v, c)[id], nome = v.pessoas[id].nome;
+  v.fatos['crime55:x9'] = anoV(v);
+  if (pa.fala !== undefined) {
+    pa.estado = 'traiu'; pa.quando = v.t;
+    c.equipe = c.equipe.filter(x => x !== id);
+    c.inimigos.push({ pessoaId: id, motivo: 'ter sido descoberto', desde: v.t, raiva: 50 });
+    c.calor = clamp(c.calor - 10);
+    delete c.vazamento55;
+    anotar(c, v.t, `Descobriu o X9: era ${nome}.`, undefined, true);
+    escrever(v, { texto: `Você descobriu o X9: era ${nome}. Foi embora da cidade na mesma semana, e o que já contou não volta.`, relevancia: 'biografia', tema: 'escolha', tom: 'ruim' });
+    return `${nome} demorou para responder, e a demora respondeu. Saiu da equipe e da cidade. A polícia perdeu o ouvido que tinha, e você ganhou um inimigo.`;
+  }
+  c.vazamento55!.acusados.push(id);
+  for (const p of parceirosAtivos40(v)) { const x = c.parceiros![p.id]; x.lealdade = clamp(x.lealdade - (p.id === id ? 25 : 6)); }
+  anotar(c, v.t, `Acusou ${nome} de ser X9. Não era.`);
+  return `${nome} não era. Ouviu a acusação até o fim e saiu sem bater a porta. A equipe ficou sabendo — e quem fala de verdade continua ali.`;
+}
+
 /* ------------------------------------------------------------------ o ano */
 
 export function anoDoCrime40(v: Vida): void {
@@ -705,6 +801,7 @@ export function anoDoCrime40(v: Vida): void {
     if (r.chance(c.calor / 450)) { pa.estado = 'preso'; pa.quando = v.t; c.equipe = c.equipe.filter(x => x !== pa.id); escrever(v, { texto: `${pe.nome}, da sua equipe, foi preso numa operação. Agora é esperar para saber se fala.`, relevancia: 'biografia', tema: 'escolha', tom: 'ruim' }); anotar(c, v.t, `${pe.nome} foi preso numa operação.`, undefined, true); }
     else if (violenta && r.chance(0.012)) { pe.vivo = false; pe.tMorte = v.t; pe.causaMorte = 'morto no crime'; pa.estado = 'morto'; pa.quando = v.t; c.equipe = c.equipe.filter(x => x !== pa.id); c.medo = clamp(c.medo + 12); escrever(v, { texto: `${pe.nome}, da sua equipe, morreu numa troca de tiros com rivais. O enterro foi de manhã cedo, com pouca gente.`, relevancia: 'biografia', tema: 'escolha', tom: 'ruim' }); anotar(c, v.t, `${pe.nome} morreu.`, undefined, true); }
   }
+  vazamentoDoAno55(v, c);
   // As dívidas: o prazo passa, a cobrança vem.
   for (const d of c.dividas) {
     if (v.t < d.prazo) continue;

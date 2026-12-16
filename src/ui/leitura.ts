@@ -53,7 +53,7 @@ export function circulos(v: Vida): Circulos {
       (distante ? out.familiaExtensa : out.familia).push(x);
     } else if (c === 'amigos') out.amigos.push(x);
     else if (c === 'contexto') out.contexto.push(x);
-    else if (x.vin.historia.length > 0 || x.vin.romance?.estagio === 'ex' || x.vin.estagio === 'afastado') out.passado.push(x);
+    else if (x.vin.historia.length > 0 || x.vin.romance?.estagio === 'ex' || x.vin.estagio === 'afastado' || x.vin.proximidade >= 10) out.passado.push(x); // VIDA 55 · item 109: quem tem ficha e não cabe em outro círculo aparece no fim, em vez de sumir
   }
   const peso = (x: Par) => importancia(v, x.p, x.vin);
   const nucleoOrdem = (x: Par) => {
@@ -80,7 +80,7 @@ export function etiqueta(v: Vida, p: Pessoa, vin: Vinculo): string {
   if (!p.vivo) return `†${p.tMorte ? anoDe(p.tMorte) : ''}`;
   if (p.especie) return vin.proximidade >= 60 ? 'grudado em você' : 'em casa';
   if (vin.tensao >= 55) return 'relação tensa';
-  if (p.aperto && v.t - p.aperto.t <= 24 && vin.proximidade >= 35) return ({ desemprego: 'sem trabalho', separacao: 'se separando', doenca: 'saúde frágil', luto: 'de luto', dinheiro: 'no aperto', fase: 'numa fase difícil' })[p.aperto.tipo];
+  if (p.aperto && v.t - p.aperto.t <= 24 && vin.proximidade >= 35) return ({ desemprego: 'sem trabalho', separacao: 'se separando', doenca: 'saúde frágil', luto: lutoDe(v, p) ?? 'de luto', dinheiro: 'no aperto', fase: 'numa fase difícil' })[p.aperto.tipo];
   // Relações 2.0: à direita do nome vai o ESTADO da relação (o tipo já está no rótulo) — nunca "muito próximo".
   const e = estadoDaRelacao(v, vin);
   if (e === 'rompido') return vin.parentesco ? 'romperam' : 'não se falam';

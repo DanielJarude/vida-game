@@ -75,6 +75,11 @@ export function APorta({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean 
         <section className="divisao__secao submundo__porta" aria-labelledby="titulo-submundo-porta">
           <h2 id="titulo-submundo-porta" className="secao-fio">A porta</h2>
           <p className="nota">O crime não tem vaga nem edital: a porta aparece pela vida — a turma, a necessidade, um contato antigo, o acesso a um dinheiro que não é seu — ou quando você a procura. A decisão é sempre sua.</p>
+          <ol className="submundo__pesa" data-entrada55>
+            <li><strong>Um contato.</strong> Procure alguém do meio. Nem todo mundo que aparece é quem diz ser.</li>
+            <li><strong>Uma carreira.</strong> Com o contato, abrem em “Carreiras” os caminhos que existem na sua cidade e no seu ano: furto, golpe, contrabando, bicho e outros. Os que têm violência pedem 18 anos.</li>
+            <li><strong>O primeiro trabalho.</strong> Todo ano chegam trabalhos, com o que pagam e o risco. Nome no meio, trabalhos certos e anos de casa levam ao degrau seguinte.</li>
+          </ol>
           <div className="grupo-acoes"><BotaoAcao vida={vida} acao={{ tipo: 'margem', oque: 'procurar_contato' }} agir={agir} variante="discreto">Procurar um contato</BotaoAcao></div>
           <ul className="submundo__pesa">
             <li>Dá para começar pequeno, ganhar prática, contatos e nome — e chegar longe: uma organização, um negócio, o comando.</li>

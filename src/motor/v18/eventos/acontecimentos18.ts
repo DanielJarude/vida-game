@@ -193,7 +193,7 @@ export const ACONTECIMENTOS_18: Conteudo[] = [
       const dono = Object.values(c.v.pessoas).find(p => p.vivo && p.posses?.bens.some(b => b.tipo === 'imovel' && b.rural))!;
       const b = dono.posses!.bens.find(x => x.tipo === 'imovel' && x.rural)!;
       fato(c, 'cresceu_no_campo');
-      return { texto: c.r.pick([`As férias em ${b.nome}: tirar leite de manhã cedo, subir no pé de manga, voltar com o joelho ralado e a roupa vermelha de terra.`, `${dono.nome} deixou você ajudar na colheita. Ganhou um chapéu de palha e uma bolha na mão, e voltou para casa contando para todo mundo.`, `Um bezerro nasceu em ${b.nome} numa noite de chuva, e você ficou acordado para ver. Escolheu o nome dele.`]), relevancia: 'biografia', tom: 'bom' };
+      return { texto: c.r.pick([`As férias em ${b.nome}: tirar leite de manhã cedo, subir no pé de manga, voltar com o joelho ralado e a roupa vermelha de terra.`, `${dono.nome} deixou você ajudar na colheita. Ganhou um chapéu de palha e uma bolha na mão, e voltou para casa contando para todo mundo.`, `Um bezerro nasceu em ${b.nome} numa noite de chuva, e você não dormiu para ver. Escolheu o nome dele.`]), relevancia: 'biografia', tom: 'bom' };
     }
   }
 ];

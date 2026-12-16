@@ -699,7 +699,7 @@ function expulsarPor(v: Vida, o: OrgViva, rel: RelacaoComOrganizacao, motivo: st
   v.fatos['pressao_grupo'] = v.t;
   const g = v.eu.genero === 'feminino' ? 'a' : v.eu.genero === 'nao_binario' ? 'e' : 'o';
   anotar(v, `Foi post${g} para fora de ${o.nome}. O motivo: ${motivo}.`, 'ruim');
-  escrever(v, { texto: contrair(`Foi expuls${g} de ${o.nome} — ${motivo}. Quem sai assim não sai em paz.`), relevancia: 'marco', tema: 'trabalho', tom: 'ruim' });
+  escrever(v, { texto: contrair(`Foi expuls${g} de ${o.nome}${rel.desde && v.t - rel.desde >= 12 ? `, onde estava desde ${anoDe(rel.desde)}` : ''} — ${motivo}. Quem sai assim não sai em paz.`), relevancia: 'marco', tema: 'trabalho', tom: 'ruim' });
   abalar(v, 'a expulsão', -8, 12);
   pedirRumo(v, 'perda');
 }

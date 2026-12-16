@@ -77,7 +77,7 @@ const ESPORTS53: Modelo42[] = [
       opcoes: [
         op('coach', 'Levar ao coach, em particular', 'O certo. Pode custar a amizade.', c => { grupo(c, 3, /coach/); return 'O coach investigou. O colega foi afastado; o caso foi para a federação.'; }),
         op('confrontar', 'Falar direto com ele', 'Pode ser engano.', (c, _d, r) => { if (r.chance(0.5)) return 'Era engano: ele estava com um problema na família. Você ajudou como pôde.'; grupo(c, -4); return 'Ele negou, irritado. Duas semanas depois, foi pego.'; }),
-        op('calar', 'Não se meter', 'Se estourar, sobra para todos.', c => { estresse(c, 4); return 'Você ficou quieto. O assunto não sumiu.'; })
+        op('calar', 'Não se meter', 'Se estourar, sobra para todos.', c => { estresse(c, 4); return 'Você não disse nada. O assunto não sumiu.'; })
       ] }) },
   { id: 'e53_lan', area: 'esporte', quando: c => esports(c) && c.ano < 2012,
     montar: () => ({ titulo: 'O campeonato da lan house', texto: 'A lan house do bairro organizou um campeonato com prêmio em dinheiro. Os melhores da cidade vão.',

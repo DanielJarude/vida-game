@@ -9,6 +9,7 @@
  * Regras da casa: papéis `fixo` (não gastam o gerador do ano); `quando` não sorteia; versões por `variante52d`
  * (sorteio derivado, lembrado entre vidas); nada de festa ou costume local sem `escopo`.
  */
+import { temCarro55 } from '../sistemas/transporte';
 import { variante52d, type Conteudo, type Ctx } from './base';
 import * as P from './papeis';
 import { fixo } from './papeis';
@@ -446,7 +447,7 @@ export const ACONTECIMENTOS_52: Conteudo[] = [
     ] },
   { id: 'v52_voluntario', tipo: 'acontecimento', idade: [20, 70], tema: 'escolha',
     quando: c => c.v.mente.felicidade >= 50 && !simples(c.v),
-    narrar: c => ({ texto: v52(c, 'voluntario', ['Passou a ser voluntári' + o(c) + ' aos sábados num abrigo de animais. Os cachorros reconheciam o seu carro de longe.', 'Dava aula de reforço de graça para crianças do bairro, uma vez por semana. Aprendeu mais do que ensinou.']), relevancia: 'biografia', tom: 'bom', efeito: () => feliz(c, 3) }), peso: 0.4 },
+    narrar: c => ({ texto: v52(c, 'voluntario', ['Passou a ser voluntári' + o(c) + ' aos sábados num abrigo de animais. ' + (temCarro55(c.v) ? 'Os cachorros reconheciam o seu carro de longe.' : 'Os cachorros reconheciam o seu passo no portão.'), 'Dava aula de reforço de graça para crianças do bairro, uma vez por semana. Aprendeu mais do que ensinou.']), relevancia: 'biografia', tom: 'bom', efeito: () => feliz(c, 3) }), peso: 0.4 },
   { id: 'v52_curso_noite', tipo: 'acontecimento', idade: [22, 50], tema: 'estudo',
     quando: c => !!c.v.trabalho.atual && simples(c.v),
     narrar: c => ({ texto: v52(c, 'curso_noite', ['Fez um curso técnico à noite, depois do expediente. Dormia no ônibus de volta, com a apostila no colo.', 'Voltou a estudar à noite: o supletivo, numa sala de adultos cansados e determinados.']), relevancia: 'biografia', efeito: () => { cognicao(c, 2); estresse(c, 3); } }), peso: 0.4 }

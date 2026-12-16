@@ -61,9 +61,9 @@ function Rumo({ c, p }: { c: Cria44; p: Pessoa }) {
   return (
     <div className="cria44__rumo">
       <ul aria-label={`Para onde a criação de ${p.nome} está levando`}>
-        {leituraDoRumo44(c.rumo).map(x => <li key={x.eixo} className={`cria44__leitura cria44__leitura--${x.tom}`}>{x.texto}</li>)}
+        {leituraDoRumo44(c.rumo, p).map(x => <li key={x.eixo} className={`cria44__leitura cria44__leitura--${x.tom}`}>{x.texto}</li>)}
       </ul>
-      <p className="nota44">{casa ? <>Até aqui, a casa tem sido de <b>{SOBRE_ESTILO[casa]}</b>. </> : null}Não há nota: o mesmo jeito de responder cai diferente em cada criança. O resultado aparece aos 18.</p>
+      <p className="nota44">{casa ? <>Até aqui, a casa tem sido de <b>{SOBRE_ESTILO[casa]}</b>. </> : null}{c.pesou55 ? <>O que mais pesou até aqui foi aos {c.pesou55.idade}: {c.pesou55.titulo.charAt(0).toLowerCase() + c.pesou55.titulo.slice(1)}. </> : null}Não há nota: o mesmo jeito de responder cai diferente em cada criança. O resultado aparece aos 18.</p>
     </div>
   );
 }
@@ -80,7 +80,7 @@ function Momentos({ vida, agir, p, c }: { vida: Vida; agir: Agir; p: Pessoa; c: 
             <span className="jogos42__tags">{m.dele && <em>{flex(p.genero, 'é decisão dele', 'é decisão dela', 'é decisão delu')}</em>}</span>
           </header>
           <p className="jogos42__contra">{introDoMarco44(vida, p, m)}</p>
-          {m.feito && <p className="jogos42__feito">{m.feito.texto}{m.feito.simulado && <small> (sem você decidir)</small>}</p>}
+          {m.feito && <p className="jogos42__feito">{m.feito.texto}{m.feito.simulado && <small> (sem você decidir)</small>}{m.feito.efeito && <small className="cria55__efeito" data-efeito55>{m.feito.efeito}</small>}</p>}
           {!m.feito && (
             <div className="jogos42__escolhas">
               {m.dele && <p className="nota44">{p.nome} já decidiu. A sua escolha é como reagir.</p>}

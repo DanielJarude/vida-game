@@ -15,7 +15,7 @@
  *      da vida política. Cada coisa diz, antes, com o que ela conflitaria.
  */
 
-import { salarioAnunciado55, salarioCheio55 } from '../../motor/sistemas/trabalho';
+import { faltaParaAposentar55, salarioAnunciado55, salarioCheio55 } from '../../motor/sistemas/trabalho';
 import { faltaParaDirigir55, faltaParaOEspaco55, type Falta55 } from '../../motor/v55/rumos/portas55';
 import { Espiao40 } from '../v40/Espiao40';
 import { Farda403 } from '../v40/Farda403';
@@ -1601,6 +1601,7 @@ function PorOndePassou({ vida }: { vida: Vida }) {
       {/* As áreas da carreira, em fases: a mudança não apaga a anterior. */}
       {trajetoriaDeAreas(vida).length > 0 && <p className="nota">Áreas: {trajetoriaDeAreas(vida).map(f => `${f.area} (${anoDe(f.tInicio)}${f.tFim !== undefined ? `–${anoDe(f.tFim)}` : '–hoje'})`).join(' → ')}.</p>}
       {trilhas.length > 0 && <p className="nota">Estrada: {trilhas.map(([tr, m]) => `${Math.floor(m / 12)} ${Math.floor(m / 12) === 1 ? 'ano' : 'anos'} em ${ROTULO_TRILHA[tr] ?? tr}`).join(' · ')}.</p>}
+      {faltaParaAposentar55(vida) && <p className="nota" data-aposentadoria55><strong>{faltaParaAposentar55(vida)}</strong></p>}
       <p className="nota">{previdenciaDaVida(vida).nome}: {Math.floor(t.contribuicao / 12)} {Math.floor(t.contribuicao / 12) === 1 ? 'ano' : 'anos'} de contribuição.{t.licencas.length ? ` Registros: ${t.licencas.map(l => (l === 'cnh' ? habilitacaoDaVida(vida).regra.nome : nomeDoRegistro(vida, l))).join(', ')}.` : ''}</p>
       </div>
     </Secao>

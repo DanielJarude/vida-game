@@ -15,7 +15,7 @@ export const JEITO_ELOGIO: Record<TomDaPessoa, Pedacos> = {
   expansivo: { abre: ['{n} soltou uma risada alta.', '"Sério? Repete!", pediu {n}.', '{n} animou-se na hora.'], corpo: ['e contou a todo mundo o que você tinha dito', 'e respondeu com um elogio bem maior que o seu', 'e pediu mais detalhes, empolgad{o}'], fecha: ['A mesa inteira riu junto.', 'Ninguém mais falou de outra coisa por um tempo.'] },
   brincalhao: { abre: ['"Ué, só agora você percebeu?", brincou {n}.', '{n} fez uma careta engraçada.', '{n} fingiu que anotava num guardanapo.'], corpo: ['e disse que ia cobrar depois', 'e transformou o elogio numa piada interna', 'e pediu que repetisse na frente dos outros'], fecha: ['Riram os dois.', 'O elogio virou piada de casa.'] },
   serio: { abre: ['{n} assentiu, pensativ{o}.', '{n} não respondeu de imediato.', '"Fico feliz que tenha reparado", disse {n}.'], corpo: ['e disse que levaria aquilo a sério', 'e comentou que era um bom critério para julgar as coisas', 'e voltou ao assunto com mais atenção'], fecha: ['Sem sorriso, mas com interesse.', 'Foi uma conversa curta e boa.'] },
-  neutro: { abre: ['{n} ficou sem graça.', '{n} respondeu, um pouco atrapalhado.', '"Sério?", perguntou {n}.'], corpo: ['e depois ficou muito contente', 'e devolveu um elogio de volta', 'e a conversa seguiu mais leve'], fecha: ['Um dia comum, bom.', 'Ficou registrado.'] }
+  neutro: { abre: ['{n} ficou sem graça.', '{n} respondeu, tropeçando nas palavras.', '"Sério?", perguntou {n}.'], corpo: ['e depois ficou muito contente', 'e devolveu um elogio de volta', 'e a conversa seguiu mais leve'], fecha: ['Um dia comum, bom.', 'Ficou registrado.'] }
 };
 
 export const JEITO_CONVERSA: Record<TomDaPessoa, Pedacos> = {
@@ -29,7 +29,7 @@ export const JEITO_CONVERSA: Record<TomDaPessoa, Pedacos> = {
 };
 
 export const JEITO_TEMPO: Record<TomDaPessoa, Pedacos> = {
-  timido: { abre: ['{n} ficou quieto no começo.', 'O tempo passou devagar, com pouca fala.', '{n} aceitou o convite sem pressa.'], corpo: ['e foi se soltando aos poucos', 'mas gostou de ficar por perto', 'e deixou você escolher o que fazer'], fecha: ['No fim, pareceu mais à vontade.', 'Sem grande história, mas bom.'] },
+  timido: { abre: ['{n} falou pouco no começo.', 'O tempo passou devagar, com pouca fala.', '{n} aceitou o convite sem pressa.'], corpo: ['e foi se soltando aos poucos', 'mas gostou de ficar por perto', 'e deixou você escolher o que fazer'], fecha: ['No fim, pareceu mais à vontade.', 'Sem grande história, mas bom.'] },
   desconfiado: { abre: ['{n} aceitou, mas olhou o relógio.', 'O programa foi correto, sem entusiasmo.', '{n} quis saber o que você queria com aquilo.'], corpo: ['e ficou de lado por um tempo', 'e só relaxou quando o assunto saiu de você', 'e observou tudo com atenção'], fecha: ['A confiança ainda está em construção.', 'Ficou no ar uma pergunta.'] },
   afetuoso: { abre: ['O tempo passou sem ninguém perceber.', '{n} fez questão de estar ali.', '{n} trouxe um lanche sem avisar.'], corpo: ['e cada um contou um pouco da semana', 'e riram das bobagens de sempre', 'e prometeram repetir logo'], fecha: ['Foi um daqueles dias que fazem falta.', 'Saíram com vontade de voltar.'] },
   expansivo: { abre: ['{n} chegou animad{o} e já tinha um plano.', 'Foi um programa cheio de ideias.', '{n} não parou de falar.'], corpo: ['e arrastou você para dois lugares diferentes', 'e chamou mais gente no caminho', 'e fez da tarde uma aventura'], fecha: ['Cansaço gostoso no fim.', 'A cidade inteira parecia pequena.'] },
@@ -75,7 +75,7 @@ export const ENCERRA: Record<TomDaPessoa, { magoou: string[]; aceitou: string[] 
   expansivo: { magoou: ['{n} gritou que você estava sendo injusto e saiu batendo a porta.', '{n} contou para todo mundo, aos berros, o que tinha acontecido.'], aceitou: ['{n} deu de ombros e disse que outro amigo aparece.', '"Tudo bem, então", disse {n}, já procurando outra roda.'] },
   brincalhao: { magoou: ['{n} tentou rir, mas a piada não saiu.', '{n} disse que não acreditava, e esperou você desmentir.'], aceitou: ['{n} brincou que ia cobrar a amizade depois.', '"Ok, mas não me esquece", riu {n}.'] },
   serio: { magoou: ['{n} disse que lamentava, e que a decisão era sua.', '{n} ouviu tudo e anotou, em tom calmo, as razões que você deu.'], aceitou: ['{n} disse que respeitava a decisão, sem mais.', '"Entendo", disse {n}, e se despediu com educação.'] },
-  neutro: { magoou: ['{n} ficou chateado e não quis mais conversar naquele dia.', '{n} disse que não esperava aquilo.'], aceitou: ['{n} disse "tudo bem", e seguiu.', '{n} aceitou sem muita reação.'] }
+  neutro: { magoou: ['{n} não gostou e não quis mais conversar naquele dia.', '{n} disse que não esperava aquilo.'], aceitou: ['{n} disse "tudo bem", e seguiu.', '{n} aceitou sem muita reação.'] }
 };
 
 export const DESCULPAS: Record<TomDaPessoa, { aceitas: string[]; em_parte: string[]; nao: string[] }> = {

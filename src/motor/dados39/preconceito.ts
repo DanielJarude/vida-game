@@ -36,7 +36,7 @@ export const MARCADORES39: Record<Marcador39, string> = {
 
 export const EPISODIOS39: Episodio39[] = [
   // Brasil — o nordestino
-  { id: 'br_nordeste_sotaque', pais: 'BR', marcador: 'nordestino', intensidade: 2, tema: 'trabalho', texto: 'Numa roda de trabalho, alguém imitou o seu sotaque e riu sozinho. Você ficou quieto até a pausa do café.', apoio: 'depois, um colega de outro estado disse que também já tinha ouvido aquilo.' },
+  { id: 'br_nordeste_sotaque', pais: 'BR', marcador: 'nordestino', intensidade: 2, tema: 'trabalho', texto: 'Numa roda de trabalho, alguém imitou o seu sotaque e riu sozinho. Você não disse nada até a pausa do café.', apoio: 'depois, um colega de outro estado disse que também já tinha ouvido aquilo.' },
   { id: 'br_nordeste_vaga', pais: 'BR', marcador: 'nordestino', intensidade: 2, tema: 'trabalho', texto: 'Na entrevista, o recrutador perguntou se você ia "aguentar o ritmo daqui", sem perguntar nada do que você sabia fazer.' },
   { id: 'br_nordeste_piada', pais: 'BR', marcador: 'nordestino', intensidade: 1, tema: 'amizade', texto: 'Uma piada sobre "nordestino" passou na mesa do almoço, e a turma olhou para você antes de rir.', apoio: 'alguém mudou de assunto de propósito, e foi o seu melhor amigo.' },
   // Brasil — o negro

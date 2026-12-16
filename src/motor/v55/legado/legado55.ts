@@ -144,7 +144,19 @@ function dasEmpresas(v: Vida): TrajetoriaDaVida[] {
   });
 }
 
-export const trajetorias55 = (v: Vida): TrajetoriaDaVida[] => [...doCrime(v), ...doSamba(v), ...daTorcida(v), ...dasObras(v), ...dasEmpresas(v)];
+function daGuerra(v: Vida): TrajetoriaDaVida[] {
+  const g = v.feb55;
+  if (g?.frente === undefined) return [];
+  const como = { voluntario: flex(ge(v), 'voluntário', 'voluntária'), convocado: flex(ge(v), 'convocado', 'convocada'), enfermeira: 'enfermeira' }[g.como];
+  return [montar(v, {
+    id: 'feb', area: 'militar', titulo: 'A guerra, na Itália', de: anoDe(g.desde), ate: 1945,
+    resumo: `Foi à Itália com a Força Expedicionária Brasileira (${como}); ${g.ato ?? 'esteve na frente'}.`,
+    marcas: [...(g.medalha ? ['Medalha por bravura'] : []), ...(g.ferido ? ['Ferimento em combate'] : []), ...(g.associacao ? ['Fundou uma associação de ex-combatentes'] : [])],
+    peso: 14 + (g.medalha ? 6 : 0) + (g.associacao ? 4 : 0)
+  })];
+}
+
+export const trajetorias55 = (v: Vida): TrajetoriaDaVida[] => [...daGuerra(v), ...doCrime(v), ...doSamba(v), ...daTorcida(v), ...dasObras(v), ...dasEmpresas(v)];
 
 /**
  * O que a pessoa foi, em uma expressão: o ofício que mais definiu a vida. Conta os anos de emprego e também o que não é

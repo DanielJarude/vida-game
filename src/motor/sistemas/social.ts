@@ -15,7 +15,7 @@
 import { ROTINAS_SOCIAIS } from './rotinasSociais';
 import { emComum, gostosDoProtagonista } from './jeito';
 import type { Rng } from '../rng';
-import { contatoReal, desgasteSemConvivio, soReacao } from './desgaste';
+import { familiaLiga55, contatoReal, desgasteSemConvivio, soReacao } from './desgaste';
 import { clamp } from '../rng';
 import type { Convivio, Pessoa, Vida, Vinculo } from '../tipos';
 import { escrever, idade, idadePessoa, lembrarCom, vinculosVivos, foraDaParceria } from '../nucleo';
@@ -242,6 +242,7 @@ export function processarSocial(v: Vida, r: Rng): void {
     if (vin.parentesco && ['filho', 'enteado', 'neto', 'bisneto'].includes(vin.parentesco)) continue; // sistema de filhos
     if (vin.parentesco) {
       // Família: proximidade anda devagar; distância pesa pouco, ausência de contato pesa.
+      if (vin.parentesco === 'mae' || vin.parentesco === 'pai' || vin.parentesco === 'irmao' || vin.parentesco === 'meio_irmao') familiaLiga55(v, vin);
       const junto = vin.convivio.length > 0;
       const contatoRecente = contatoReal(v, vin, 24);
       const alvo = junto ? 70 : contatoRecente ? 55 : 40;

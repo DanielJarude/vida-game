@@ -42,7 +42,7 @@ import { dinheiroCurto } from '../apresentar';
 import { areaDaPorta, PortasAbertas } from './Estudos';
 import type { Aba } from '../navegacao';
 import { MODS as MODS_ESPORTE } from '../../motor/sistemas/oportunidades';
-import { custoDaExperiencia, escolhasDaExperiencia, experienciasPossiveis, nomeDaExperiencia, type TipoExperiencia } from '../../motor/sistemas/experiencias';
+import { custoDaExperiencia, escolhasDaExperiencia, experienciasPossiveis, nomeDaExperiencia, porqueSemViagens55, type TipoExperiencia } from '../../motor/sistemas/experiencias';
 import { EscolherViagem } from './Viagem';
 import { sobDemanda as sobDemandaV14 } from '../util/sobDemanda';
 const Viagens14 = sobDemandaV14(() => import('../v14/viagens/Viagens14').then(m => m.Viagens14));
@@ -185,7 +185,13 @@ function ComoVoceVai({ vida, agir, irPara }: { vida: Vida; agir: (a: Acao) => bo
 export function Experiencias({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
   const [aberta, setAberta] = useState<TipoExperiencia | null>(null);
   const lista = experienciasPossiveis(vida);
-  if (!lista.length) return null;
+  if (!lista.length) return (
+    <section className="experiencias" aria-labelledby="titulo-experiencias">
+      <h2 id="titulo-experiencias" className="secao-fio">Viagens e experiências</h2>
+      <Passaporte161 vida={vida} />
+      <p className="nota" data-sem-viagens55>{porqueSemViagens55(vida)}</p>
+    </section>
+  );
   return (
     <section className="experiencias" aria-labelledby="titulo-experiencias">
       <h2 id="titulo-experiencias" className="secao-fio">Viagens e experiências</h2>

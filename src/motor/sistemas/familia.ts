@@ -220,6 +220,7 @@ export function processarFamiliaDeOrigem(v: Vida, r: Rng): void {
       const antes = p.ocupacao;
       p.ocupacao = flex(p.genero, 'desempregado', 'desempregada');
       p.aperto = { tipo: 'desemprego', t: v.t };
+      if (antes) p.ocupacaoAntes55 = antes;
       if (i < 25 && moraComFamiliaDeOrigem(v)) {
         escrever(v, { texto: `${capital(seuSua(p, v.vinculos[p.id].parentesco === 'mae' ? 'mãe' : 'pai'))} perdeu o emprego${antes ? ` de ${antes}` : ''}. O dinheiro em casa encurtou.`, relevancia: 'biografia', tema: 'familia', tom: 'ruim', pessoas: [p.id] });
         v.mente.estresse = clamp(v.mente.estresse + 6);
@@ -235,6 +236,9 @@ export function processarFamiliaDeOrigem(v: Vida, r: Rng): void {
         // Resolvido não é esquecido: a relação ainda lembra, um ano depois, quem esteve por perto.
         if (p.aperto?.tipo === 'desemprego') { if (v.t - p.aperto!.t < 24) p.aperto!.resolvido ??= v.t; else p.aperto = undefined; }
         if (i < 25 && moraComFamiliaDeOrigem(v)) escrever(v, { texto: `${capital(seuSua(p, v.vinculos[p.id].parentesco === 'mae' ? 'mãe' : 'pai'))} arrumou trabalho de novo, como ${p.ocupacao}.`, relevancia: 'cotidiano', tema: 'familia', pessoas: [p.id] });
+        // VIDA 55 · item 20: depois que você sai de casa, a troca também se conta (gerente → ambulante sem linha nenhuma no meio).
+        else if (p.ocupacaoAntes55 && p.ocupacaoAntes55 !== p.ocupacao && (v.vinculos[p.id]?.proximidade ?? 0) >= 30) escrever(v, { texto: `${capital(seuSua(p, v.vinculos[p.id].parentesco === 'mae' ? 'mãe' : 'pai'))} trocou de trabalho: era ${p.ocupacaoAntes55}, agora é ${p.ocupacao}.`, relevancia: 'cotidiano', tema: 'familia', pessoas: [p.id] });
+        delete p.ocupacaoAntes55;
       }
     }
   }

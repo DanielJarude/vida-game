@@ -107,7 +107,7 @@ export function VidaConcreta({ vida, agir, secao, irSecao, abrirPessoa }: Props)
         {secao === 'pertences' && <Patrimonio vida={vida} agir={agir} abrir={setLugar} parte={partePat} irParte={setPartePat} />}
         {secao === 'cidade' && <Cidade vida={vida} agir={agir} irCompras={() => irSecao('compras')} abrir={setLugar} />}
         {/* REWORK 9: as viagens são experiência material (destino, custo, com quem) — saíram de Tempo livre. */}
-        {secao === 'viagens' && (i >= 12 ? <Experiencias vida={vida} agir={agir} /> : <p className="nota">Viajar, por enquanto, é com a família — quando ela decide ir.</p>)}
+        {secao === 'viagens' && <Experiencias vida={vida} agir={agir} />}
         {secao === 'campo' && <Campo18 vida={vida} agir={agir} />}
         {secao === 'apostas' && <Apostas vida={vida} agir={agir} />}
       </div>

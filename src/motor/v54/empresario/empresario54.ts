@@ -268,7 +268,7 @@ export const CASOS_EMP54: CasoEmp54[] = [
   { id: 'e_ultimo', quando: veterano, titulo: 'O último contrato',
     texto: c => `${c.a.nome}, ${idadeAtleta54(c.v, c.a)} anos, quer um último contrato longo. Ninguém dá mais de um ano.`,
     opcoes: [
-      op('honesto', 'Dizer a verdade', 'Doído; respeitoso.', c => { conf(c, 8); return 'Ele ficou quieto, depois agradeceu. Aceitou um ano num clube do interior.'; }),
+      op('honesto', 'Dizer a verdade', 'Doído; respeitoso.', c => { conf(c, 8); return 'Um silêncio, depois um obrigado. Aceitou um ano num clube do interior.'; }),
       op('insistir', 'Rodar o país atrás do contrato', 'Pode achar; pode humilhar.', c => { if (c.r.chance(0.4)) { conf(c, 10); c.a.ate = c.ano + 2; return 'Um clube da Série B deu dois anos. Ele chorou na assinatura.'; } conf(c, -4); return 'Nada. Ele percebeu antes de você dizer.'; })
     ] },
   { id: 'e_aposentar', quando: c => idadeAtleta54(c.v, c.a) >= 33, titulo: 'Depois do futebol',

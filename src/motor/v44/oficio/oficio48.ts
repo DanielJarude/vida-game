@@ -133,7 +133,7 @@ export const CASOS48: ModeloCaso48[] = [
       { id: 'puxar', rotulo: 'Puxar o saco', sobre: `Funciona — e ${nomeCol(o, 'parceiro', 'a turma')} vê.`, clima: 8, colega: { papel: 'parceiro', d: -6 } },
       { id: 'sua', rotulo: 'Ficar na sua', sobre: 'O tempo mostra.', padrao: true }
     ] },
-  { tipo: 'novato', chefia: true, titulo: (_v, o) => `${nomeCol(o, 'novato', 'O novato')}, o novato`, intro: (_v, o) => `${nomeCol(o, 'novato', 'O novato')} chegou perdido e ninguém tem tempo para explicar nada.`,
+  { tipo: 'novato', chefia: true, titulo: (_v, o) => `${nomeCol(o, 'novato', 'O novato')}, o novato`, intro: (_v, o) => `${nomeCol(o, 'novato', 'O novato')} chegou sem saber por onde começar, e ninguém tem tempo para explicar nada.`,
     respostas: () => [
       { id: 'ensinar', rotulo: 'Ensinar o serviço', sobre: 'Perde tempo agora; ganha um aliado.', desemp: -2, colega: { papel: 'novato', d: 20 }, feito: true },
       { id: 'largar', rotulo: 'Deixar se virar', sobre: 'Todo mundo aprendeu assim.', colega: { papel: 'novato', d: -6 }, padrao: true }
@@ -226,7 +226,7 @@ export const CASOS48: ModeloCaso48[] = [
       { id: 'nao', rotulo: 'Ficar no que já sabe', sobre: 'O que sabe ainda dá conta. Por enquanto.', padrao: true }
     ] },
   /* --- a portaria --- */
-  { tipo: 'madrugada', fam: ['portaria'], titulo: () => 'O barulho de madrugada', intro: () => 'Três da manhã. Um barulho no estacionamento. Você está sozinho na guarita.',
+  { tipo: 'madrugada', fam: ['portaria'], titulo: () => 'O barulho de madrugada', intro: () => 'Três da manhã. Um barulho no estacionamento. Na guarita, só você.',
     respostas: () => [
       { id: 'ver', rotulo: 'Ir ver', sobre: 'É o seu serviço.', desemp: 4, risco: { chance: 0.15, texto: 'Não era gato. Você levou um susto — e um soco.', saude: -10, estresse: 10 } },
       { id: 'policia', rotulo: 'Chamar a polícia e esperar', sobre: 'Pelo manual.', padrao: true, clima: 1 },

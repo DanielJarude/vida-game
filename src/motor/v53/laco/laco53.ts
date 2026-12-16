@@ -240,7 +240,7 @@ export const ASSUNTOS53: Assunto53[] = [
     saidas: (_v, p) => [
       { id: 'engolir', rotulo: 'Engolir e tratar bem', sobre: 'Pelo seu irmão.', ef: { prox: 6, conf: 2 }, fim: 'Você sorri nos almoços. Funciona.' },
       { id: 'dizer', rotulo: 'Dizer o que pensa', sobre: 'Irmão fala a verdade. E paga por isso.', ef: { tensao: 10, conf: 4 }, fim: `${p.nome} ficou um mês sem falar com você.` },
-      ADIAR('Você ficou quieto no último almoço.')
+      ADIAR('Você não disse nada no último almoço.')
     ] },
   { id: 'heranca', para: ['irmao'], quando: v => Object.values(v.vinculos).some(x => (x.parentesco === 'mae' || x.parentesco === 'pai') && v.pessoas[x.pessoaId] && !v.pessoas[x.pessoaId].vivo),
     titulo: 'O inventário', texto: (_v, p) => `O inventário dos pais está parado. ${p.nome} quer vender o imóvel; você quer alugar. O advogado espera.`, voltou: p => `O inventário continua parado. Agora ${p.nome} fala com você pelo advogado.`,

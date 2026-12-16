@@ -22,7 +22,7 @@ export interface Rumo44 {
   autoestima: number;
 }
 
-export interface FeitoMarco44 { escolha: string; estilo: Estilo44; texto: string; simulado?: boolean }
+export interface FeitoMarco44 { escolha: string; estilo: Estilo44; texto: string; simulado?: boolean; /** VIDA 55: para onde a escolha puxou, em palavras. */ efeito?: string }
 
 export interface Marco44 {
   id: string;
@@ -34,6 +34,8 @@ export interface Marco44 {
   /** Do soltar: a decisão é da criança (a sua escolha é a reação). */
   dele?: boolean;
   feito?: FeitoMarco44;
+  /** VIDA 55: a cena como foi vista antes da escolha (depois dela, o medo pode já ter passado). */
+  intro55?: string;
 }
 
 export interface Livro44 { ano: number; idade: number; linhas: { titulo: string; resultado: string }[]; resumo: string }
@@ -51,6 +53,8 @@ export interface Cria44 {
   /** Os tipos de marco já vividos, com o ano (não repetir cedo demais). */
   vistos: Record<string, number>;
   livro: Livro44[];
+  /** VIDA 55: a escolha que mais pesou até aqui (o "quem virou" conta qual foi). */
+  pesou55?: { titulo: string; idade: number; rotulo: string; soma: number };
   /** Aos 18: quem virou (o resultado que aparece depois). */
   quem?: { ano: number; tracos: string[]; texto: string; estilo: Estilo44 };
   /** VIDA 54: o que não é temperamento — o gosto (o brinquedo), o medo (e quando passou), o talento (e quanto foi cultivado). */

@@ -14,6 +14,7 @@
  * "Agora" (desktop) diz o que pede atenção, sem repetir as áreas.
  */
 
+import { LimiteDeErro } from '../LimiteDeErro';
 import type { Acao } from '../../motor/acoes';
 import { SeusAtalhos, UltimosAvisos } from '../jogo/Atalhos';
 import { noticiasDoAno, type Noticia } from '../../motor/sistemas/mundoVivo';
@@ -211,6 +212,7 @@ export function Jogo({ c }: { c: ControleVida }) {
 
       <div className={`palco palco--${area}`}>
         <main className={`conteudo pagina pagina--${area}${area === 'vida' ? ` pagina--vida-${secao}` : ''}`} ref={conteudo}>
+          <LimiteDeErro chave={`${area}:${secao}:${divisao}:${parteVoce}:${partePessoas}:${pessoaAberta ?? ''}:${vida.t}`}>
           {area === 'linha' && <Historia vida={vida} marca={c.marcaAno} parte={parteHistoria} irParte={setParteHistoria} irPara={ir} abrirPessoa={abrirPessoa}
             anoQuePassou={c.marcaAno > 0 ? <AnoQuePassou vida={vida} desde={c.marcaAno} abrirPessoa={abrirPessoa} /> : undefined}
             pedeVoce={<Agora vida={vida} area={area} irPara={ir} abrirPessoa={abrirPessoa} abrirConvite={setConvite} agir={c.agir} />} />}
@@ -225,6 +227,7 @@ export function Jogo({ c }: { c: ControleVida }) {
           {area === 'vida' && inicio.vida && <VidaInicio31 vida={vida} agir={c.agir} irSecao={s => ir(s)} />}
           {area === 'vida' && !inicio.vida && <Voltar31 rotulo="Minha vida" ir={() => voltarAoInicio('vida')} />}
           {area === 'vida' && !inicio.vida && <VidaConcreta vida={vida} agir={c.agir} secao={secao} irSecao={s => ir(s)} irPara={ir} abrirPessoa={abrirPessoa} />}
+          </LimiteDeErro>
           {/* FIX pós-playtest humano: "Viver mais um ano" é "terminei o que queria fazer neste ano" — mora no FIM da
               página, depois de tudo o que dá para ver e fazer nela; nunca por cima do conteúdo. */}
           <div className="avancar">

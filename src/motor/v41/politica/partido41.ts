@@ -128,7 +128,7 @@ export function disponibilidadePartido41(v: Vida, op: OpPartido41): Veredito {
   const a = ano(v);
   const pais = paisDaVida(v);
   if (x.stf && x.stf.aposentado === undefined) return bloqueio('incompativel', 'Ministro do STF não pode ter atividade partidária (CF, art. 95).');
-  if (x.presoAte !== undefined && v.t < x.presoAte) return bloqueio('incompativel', 'Você está preso pela polícia política.');
+  if (x.presoAte !== undefined && v.t < x.presoAte) return bloqueio('incompativel', 'Você está na prisão, pela polícia política.');
   if (x.exilio && x.exilio.volta === undefined && op.acao !== 'exilio') return bloqueio('incompativel', 'No exílio, a política é de longe: cartas, jornais, reuniões no estrangeiro.');
   if (op.acao === 'fundar') {
     if (!naPolitica(v)) return bloqueio('requisito', 'Primeiro, entre na vida política (pela comunidade, pela faculdade, pelo sindicato, por uma causa).');

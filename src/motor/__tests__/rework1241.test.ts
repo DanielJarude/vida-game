@@ -234,6 +234,7 @@ describe('saves', () => {
   it('o save antigo carrega; marca, loja, cenário e o visual novo persistem', () => {
     const v = adulto(30, { municipioId: 'sao-paulo-sp' });
     v.financas.conta = 100000;
+    v.moradia = { tipo: 'aluguel', municipioId: v.moradia.municipioId, modeloId: 'apto_2q', aluguel: 1500, padrao: 3, tInicio: v.t }; // (a casa do cenário tem sala para o sofá)
     expect(interpretar(JSON.stringify(v)).tipo).toBe('ok');
     let x = fazer(v, { tipo: 'comprar_item', itemId: 'jeans', marca: 'levis', loja: 'roupas' }).vida;
     x = fazer(x, { tipo: 'comprar_coisa', coisaId: 'sofa', marca: 'tokstok', loja: 'moveis' }).vida;

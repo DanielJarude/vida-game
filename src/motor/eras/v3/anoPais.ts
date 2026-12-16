@@ -271,6 +271,7 @@ export function guerrasDoAno(v: Vida, pais: string, lado: LadoDaDivisao): void {
   const i = idade(v);
   for (const g of guerrasDoPais(pais)) {
     if (g.lado && g.lado !== lado) continue;
+    if (g.id === 'br_feb') continue; // VIDA 55: a FEB se joga (`conteudo/acontecimentos55Guerra`): o chamado, a frente e a volta são decisões
     const ini = tDe(g.de[0], g.de[1] - 1), fim = tDe(g.ate[0], g.ate[1] - 1);
     if (v.t < ini || v.t - 12 > fim) continue;
     const servidas = (v.era!.guerras ??= []);

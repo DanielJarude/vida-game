@@ -39,6 +39,7 @@ describe('o dia a dia (VIDA 38 · bloco 3)', () => {
   it('o presente custa e aproxima mais que a carta', () => {
     let v = adulto(30, { semente: 3 });
     const id = alguem(v);
+    v.financas.conta = 5000; // (o cenário: quem dá presente tem com o que pagar)
     const conta0 = v.financas.conta;
     v = executar(v, p({ o: 'presente', pessoaId: id })).vida;
     expect(v.financas.conta).toBeLessThan(conta0);
@@ -58,6 +59,7 @@ describe('o dia a dia (VIDA 38 · bloco 3)', () => {
     let v = adulto(20, { semente: 3 });
     expect(pode(v, p({ o: 'torcida', acao: 'jogo' }))).toBe(false);
     v = executar(v, p({ o: 'torcida', acao: 'entrar' })).vida;
+    v.financas.conta = 5000; // (o cenário: há dinheiro para o ingresso)
     const conta0 = v.financas.conta;
     v = executar(v, p({ o: 'torcida', acao: 'jogo' })).vida;
     expect(v.financas.conta).toBeLessThan(conta0);

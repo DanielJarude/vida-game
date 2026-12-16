@@ -103,6 +103,8 @@ export function semTrajeto(v: Vida): string {
 const temCnh = (v: Vida) => v.trabalho.licencas.includes('cnh');
 
 /** Os veículos que levam a pessoa (útil, e com carteira quando precisa). */
+/** VIDA 55 · item 137: há um carro seu na garagem, e você pode dirigi-lo (o texto que diz "o seu carro" pergunta aqui). */
+export const temCarro55 = (v: Vida) => temCnh(v) && v.financas.bens.some(b => b.tipo === 'veiculo' && categoriaDoVeiculo(b) === 'carro' && veiculoUtil(b));
 function veiculosQueLevam(v: Vida): { b: Veiculo; modo: Modo }[] {
   const out: { b: Veiculo; modo: Modo }[] = [];
   for (const b of v.financas.bens) {

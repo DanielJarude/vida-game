@@ -189,8 +189,10 @@ describe('ritmo: trabalho excessivo tem custo; preservar a saúde tem valor', ()
     expect(tenta(v, P('ritmo', { valor: 'normal' }))).toBe(false); // uma mudança por ano
     // (A vida pode trazer uma decisão no meio do ano; aqui, a que não mexe na jornada.)
     v = avancarAno(v).vida; if (v.momento) v = responder(v, 'dar_conta');
+    v.momento = null; delete v.fila; // (outra decisão da vida sorteada, como um pedido de namoro, seguraria a ação)
+    const puxado = v.trabalho.atual!.salario; // (o ano pode trazer aumento por mérito: a volta desfaz os 25%, não o aumento)
     v = executar(v, P('ritmo', { valor: 'normal' })).vida;
-    expect(Math.abs(v.trabalho.atual!.salario / antes - 1)).toBeLessThan(0.12);
+    expect(Math.abs(v.trabalho.atual!.salario * 1.25 / puxado - 1)).toBeLessThan(0.03);
   });
   it('anos no ritmo puxado cobram do corpo: a saúde fica abaixo de quem manteve o ritmo leve (média de várias vidas)', () => {
     let puxado = 0; let leve = 0;

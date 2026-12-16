@@ -725,7 +725,7 @@ export function leituraDoSubmundo(v: Vida): {
   const principal = ramoPrincipal(e);
   const ramos = RAMOS.filter(r => e.especializacoes?.[r]).map(r => {
     const s = e.especializacoes![r]!;
-    return { ramo: r, nome: NOME_DO_RAMO[r], ativa: s.largou === undefined && e.parou === undefined, principal: r === principal && s.largou === undefined, experiencia: s.experiencia, fama: s.nome, operacoes: s.operacoes, falhas: s.falhas, ganhos: s.ganhos, desde: anoDe(s.tInicio), ...(s.posto ? { posto: POSTO[s.posto] } : {}), ...(r === 'contrabando' ? { mercado: s.mercado ?? 0, estoque: s.estoque ?? 0 } : {}), acoes: ACOES_DO_RAMO[r] };
+    return { ramo: r, nome: r === 'contrabando' && v.crime40?.carreiras.bicheiro && !v.crime40.carreiras.contrabandista && !v.crime40.carreiras.traficante ? 'Jogo do bicho' : NOME_DO_RAMO[r], ativa: s.largou === undefined && e.parou === undefined, principal: r === principal && s.largou === undefined, experiencia: s.experiencia, fama: s.nome, operacoes: s.operacoes, falhas: s.falhas, ganhos: s.ganhos, desde: anoDe(s.tInicio), ...(s.posto ? { posto: POSTO[s.posto] } : {}), ...(r === 'contrabando' ? { mercado: s.mercado ?? 0, estoque: s.estoque ?? 0 } : {}), acoes: ACOES_DO_RAMO[r] };
   });
   const orgs = e.organizacoes ?? [];
   const contatos = Object.entries(e.fichas ?? {}).filter(([id]) => v.pessoas[id]).map(([id, f]) => ({

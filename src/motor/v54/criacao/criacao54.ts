@@ -321,10 +321,10 @@ export const MODELOS54: Modelo44[] = [
 
   /* ---- o medo */
   M({ tipo: 'medo_aparece', de: 3, ate: 6, unico: true, quando: (v, p) => !!medoAtivo(v, p) && medoAtivo(v, p) !== 'escuro', titulo: 'O medo de criança',
-    intro: (v, p) => medo54(medoAtivo(v, p))!.aparece,
+    intro: (v, p) => medo54(ficha(v, p)?.x54?.medo)!.aparece,
     escolhas: () => [['respeitar', 'Respeitar o medo e ficar perto', 'Medo de criança não é manha.', 'acolher', { confianca: 5, autoestima: 2 }], ['aos_poucos', 'Chegar perto do medo aos poucos, junto', 'Um passo por semana.', 'conversar', { autoestima: 4, autonomia: 3 }, enfrenta(0.35)], ['forcar', 'Mostrar que não tem nada de mais, à força', 'Às vezes passa. Às vezes vira pavor.', 'firme', { autonomia: 2, confianca: -4, autoestima: -2 }, enfrenta(0.2)], ['evitar', 'Evitar o que dá medo', 'Ninguém sofre. O medo cresce quieto.', 'deixar', { autonomia: -2 }]] }),
   M({ tipo: 'medo_enfrentar', de: 6, ate: 11, unico: true, quando: (v, p) => !!medoAtivo(v, p) && medoAtivo(v, p) !== 'escuro', titulo: 'A chance de enfrentar',
-    intro: (v, p) => medo54(medoAtivo(v, p))!.enfrentar,
+    intro: (v, p) => medo54(ficha(v, p)?.x54?.medo)!.enfrentar,
     escolhas: (v, p) => [['junto', 'Ir junto, de mãos dadas, até onde der', 'Hoje, um pouco mais longe que ontem.', 'acolher', { autoestima: 5, confianca: 4 }, { presenca: 3, ...enfrenta(0.6) }], ['coragem', 'Combinar um prêmio pela coragem', 'Funciona — o prêmio ajuda o medo a perder.', 'conversar', { autoestima: 3, limite: 2 }, enfrenta(0.45)], ['sozinho', 'Deixar {n} decidir se vai', 'Se for, a vitória é toda {dele}.', 'deixar', { autonomia: 4 }, enfrenta(grau54(v, p, 'extroversao') >= 1 ? 0.4 : 0.2)], ['poupar', 'Poupar: ainda não é hora', 'Fica para depois.', 'acolher', { confianca: 2, autonomia: -2 }]] }),
 
   /* ---- o gosto */

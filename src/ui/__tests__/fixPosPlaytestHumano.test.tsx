@@ -89,7 +89,7 @@ describe('Pessoas: a ficha entende quem é a pessoa', () => {
   // primeiro (até três), o resto agrupado e recolhido (nada some), e o romance com a ação lá dentro.
   it('"o que faz sentido agora" vem primeiro; o resto, por situação, recolhido (nada some) — e há "Romance" com a amizade', () => {
     const v = vida(29, comAmiga);
-    const id = Object.values(v.vinculos).find(x => x.estagio === 'amigo_proximo' && v.pessoas[x.pessoaId].nome)!.pessoaId;
+    const id = Object.values(v.vinculos).find(x => x.estagio === 'amigo_proximo' && x.proximidade === 72 && v.pessoas[x.pessoaId].atracao === 'mulheres')!.pessoaId;
     render(<Ligado v0={v} tela={(vv, agir) => <Pessoas vida={vv} agir={agir} aberta={id} abrir={() => {}} />} />);
     const ficha = screen.getByRole('dialog');
     const agora = within(ficha).getByText('O que faz sentido agora').closest('.ficha__agora') as HTMLElement;
