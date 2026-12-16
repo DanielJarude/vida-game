@@ -7,7 +7,7 @@ const OUT = process.env.OUT ?? 'docs/vida55-capturas';
 const b = await chromium.launch({ channel: 'chrome' });
 const ROTAS = {
   tecnico: [['area', '^Caminhos'], ['area', '^Trabalho Técnico|^Trabalho'], ['tab', 'elenco|Elenco']], musica: [['area', '^Caminhos'], ['area', '^Trabalho'], ['tab', '^A carreira']],
-  negocio: [['css', '.barra__item:has-text("Vida"), .abas button:has-text("Vida"), .abas a:has-text("Vida")'], ['area', 'Patrimônio'], ['area', 'mpresas']], guerra: [], fim: [['area', 'Voltar ao legado']]
+  negocio: [['css', '.barra__item:has-text("Vida"), .abas button:has-text("Vida"), .abas a:has-text("Vida")'], ['area', 'O QUE É SEU|O que é seu'], ['tab', '^Patrimônio'], ['tab', 'mpresa'], ['tab', 'inhas empresas']], empresa: [['css', '.barra__item:has-text("Vida"), .abas button:has-text("Vida"), .abas a:has-text("Vida")'], ['area', 'O QUE É SEU|O que é seu'], ['tab', '^Patrimônio'], ['tab', 'mpresa'], ['tab', 'inhas empresas']], guerra: [], fim: [['area', 'Voltar ao legado']]
 };
 for (const [nome, passos] of Object.entries(ROTAS)) for (const [W, H] of [[1366, 900], [390, 844]]) {
   const p = await (await b.newContext({ viewport: { width: W, height: H }, serviceWorkers: 'block' })).newPage();
