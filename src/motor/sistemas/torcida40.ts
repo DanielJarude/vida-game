@@ -30,7 +30,8 @@ import { machucarNaBriga } from './lesoes';
 import { divisaoDoClube, fecharTemporadasAte, tabelaDaUltimaTemporada, temporadaCorrente } from './ligas';
 import { PRIMEIRA_ORGANIZADA40, TORCIDAS_REAIS40, nomeGenerico40, type TorcidaReal40 } from '../dados40/torcidas40';
 
-export const CARGOS40 = ['integrante', 'ritmista da bateria', 'organizador de caravana', 'diretor', 'vice-presidente', 'presidente'] as const;
+import { CARGOS40 } from '../dados40/cargosTorcida40';
+export { CARGOS40 };
 /** A reputação lá dentro para cada cargo (o presidente é eleito: a reputação só abre a candidatura). */
 const LIMIAR = [0, 15, 32, 52, 70, 80];
 export type Prioridade40 = 'festa' | 'social' | 'pressao' | 'paz' | 'rivalidade' | 'caixa';

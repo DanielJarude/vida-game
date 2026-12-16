@@ -15,6 +15,7 @@ import { dispArte55, lancamentos55 } from '../v55/arte/arte55';
 import { contaDaPonte55, dispPonte55, fazerPonte55 } from '../v55/ponte/ponte55';
 import { empresasAtivas } from '../sistemas/empresas';
 import { nomeDoGoverno41 } from '../v41/politica/poder41';
+import { trajetorias55 } from '../v55/legado/legado55';
 import { variar55 } from '../v55/texto/variar55';
 import type { Tec43 } from '../v43/tipos43';
 
@@ -67,7 +68,7 @@ describe('VIDA 55 · arte e negócio', () => {
 
 describe('VIDA 55 · mercado e época', () => {
   it('o carro a combustão rareia e encarece depois de 2037, sem sumir; antes, nada muda', () => {
-    expect(combustaoNoFuturo55(2030)).toEqual({ some: 0, preco: 1 });
+    expect(combustaoNoFuturo55(2030)).toEqual({ some: 0, preco: 1, eletrico: 1 });
     const v = adulto(30, { semente: 7 });
     v.t += (2030 - anoDe(v.t)) * 12;
     const hoje = ofertasDeVeiculos(v, 'concessionaria');
@@ -93,6 +94,12 @@ describe('VIDA 55 · mercado e época', () => {
 });
 
 describe('VIDA 55 · textos', () => {
+  it('a tentativa de ir ao espaço entra na tela final; quem foi, não a tem', () => {
+    const v = adulto(40, { semente: 9 });
+    expect(trajetorias55(v).some(t => t.id === 'espaco')).toBe(false);
+    v.fatos['espaco55_n'] = 2; v.fatos['espaco55_de'] = v.t - 96; v.fatos['espaco55_ate'] = v.t - 48;
+    expect(trajetorias55(v).find(t => t.id === 'espaco')!.resumo).toContain('2 vezes');
+  });
   it('ministra e secretária concordam', () => {
     expect(nomeDoGoverno41({ nivel: 'ministerio', pasta: 'Saúde' }, 'feminino')).toBe('ministra da pasta de Saúde');
     expect(nomeDoGoverno41({ nivel: 'secretaria_municipal', pasta: 'Saúde' })).toBe('secretário municipal de Saúde');

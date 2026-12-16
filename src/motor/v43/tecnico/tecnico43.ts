@@ -97,7 +97,7 @@ export const DESENHOS55: Desenho55[] = [
   { id: '4-3-3', sobre: 'O desenho de partida: equilibrado.', defesa: 4, meio: 3, ataque: 3, nos: 1, eles: 1 },
   { id: '4-2-4', sobre: 'Mais gol dos dois lados.', defesa: 4, meio: 2, ataque: 4, nos: 1.14, eles: 1.15 },
   { id: '4-4-2', sobre: 'Meio cheio: menos gol dos dois lados.', defesa: 4, meio: 4, ataque: 2, nos: 0.94, eles: 0.94 },
-  { id: '3-5-2', sobre: 'Três zagueiros e a bola no meio: ataca mais, deixa espaço atrás.', defesa: 3, meio: 5, ataque: 2, nos: 1.07, eles: 1.07, desde: 1980 },
+  { id: '3-5-2', sobre: 'Três zagueiros e a bola no meio: ataca mais, deixa espaço atrás.', defesa: 3, meio: 5, ataque: 2, nos: 1.07, eles: 1.07, desde: 1984 },
   { id: '5-3-2', sobre: 'Trancado: pouco gol, dos dois lados.', defesa: 5, meio: 3, ataque: 2, nos: 0.85, eles: 0.84 }
 ];
 export const desenhosDaEpoca55 = (ano: number) => DESENHOS55.filter(d => !d.desde || ano >= d.desde);

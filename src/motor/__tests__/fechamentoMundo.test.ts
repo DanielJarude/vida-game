@@ -410,7 +410,7 @@ describe('Relações 2.0 — tipo, estado e história', () => {
       void filho;
       x.morte = { t: x.t, causa: 'infarto' };
     }).vida;
-    const filha = Object.values(v.pessoas).find(p => p.genitores?.includes('eu') && p.genero === 'feminino')!;
+    const filha = Object.values(v.pessoas).find(p => p.genitores?.includes('eu') && p.genero === 'feminino' && !!p.parceiroId)!;
     const irmao = Object.values(v.pessoas).find(p => p.genitores?.includes('eu') && p.genero === 'masculino')!;
     const r = continuarComo(v, filha.id);
     expect(r.erro).toBeUndefined();

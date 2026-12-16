@@ -16,7 +16,10 @@ import { opcoesDeDeslocamento } from '../sistemas/transporte';
 import { disponibilidadeUsoVeiculo } from '../sistemas/usos';
 import { exportarVida, importarVida } from '../save';
 
-const rico = (conta: number): Vida => transacao(adulto(40, { semente: 2131, municipioId: 'sao-paulo-sp' }), x => {
+/** VIDA 55: o catálogo descrito aqui é o do mercado de hoje (depois de 2037, o carro a combustão rareia). */
+const hoje55 = (v: Vida): Vida => { const d = v.t - (2030 * 12 + 3); v.t -= d; v.eu.tNasc -= d; return v; };
+
+const rico = (conta: number): Vida => transacao(hoje55(adulto(40, { semente: 2131, municipioId: 'sao-paulo-sp' })), x => {
   x.financas.conta = conta; x.financas.dividas = []; x.momento = null; delete x.fila;
   if (!x.trabalho.licencas.includes('cnh')) x.trabalho.licencas.push('cnh');
 }).vida;

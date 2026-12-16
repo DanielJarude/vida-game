@@ -22,6 +22,8 @@ function adulta(semente = 21): Vida {
   let s = semente;
   let v = viverAte(nova({ semente: s }), 30);
   while (v.morte) v = viverAte(nova({ semente: ++s }), 30);
+  // VIDA 55: o catálogo descrito aqui é o do mercado de hoje (depois de 2037, o carro a combustão rareia).
+  const d55 = v.t - (2030 * 12 + 3); v.t -= d55; v.eu.tNasc -= d55;
   v.momento = null;
   v.trabalho.atual = undefined;
   contratar(v, criarRng(3), ocupacao('assistente_adm'));

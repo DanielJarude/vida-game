@@ -41,7 +41,7 @@ const SELECAO: Conteudo = {
       resolver: c => {
         const x = aberta(c)!;
         const passou = c.r.chance(chanceDaSelecao53(c));
-        if (!passou) return { texto: 'Você chegou à última fase — e o nome que saiu na lista não era o seu. Ficou a carta da agência e o corpo mais forte do que nunca.', memoria: 'Tentou a seleção de astronautas.', relevancia: 'biografia' };
+        if (!passou) return { texto: 'Você chegou à última fase — e o nome que saiu na lista não era o seu. Ficou a carta da agência e o corpo mais forte do que nunca.', memoria: 'Tentou a seleção de astronautas.', relevancia: 'biografia', efeito: () => { const f = c.v.fatos; f['espaco55_de'] ??= c.v.t; f['espaco55_ate'] = c.v.t; f['espaco55_n'] = (f['espaco55_n'] ?? 0) + 1; } };
         return { texto: `O telefone tocou numa terça-feira: "${c.v.eu.genero === 'feminino' ? 'Bem-vinda' : 'Bem-vindo'} à turma de astronautas". Você vai treinar para ir ao espaço com ${x.p.agencia}.`, memoria: c.v.eu.genero === 'feminino' ? 'Foi escolhida para ser astronauta.' : 'Foi escolhido para ser astronauta.', relevancia: 'marco', efeito: () => {
           const pil = x.pil;
           contratar(c.v, c.r, ocupacao('astronauta'), 'selecao');

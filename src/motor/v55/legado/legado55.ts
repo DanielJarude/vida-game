@@ -6,31 +6,15 @@
  * Leitura pura do que cada sistema já guarda. O que se perdia no caminho agora fica em `v.passado55`: a obra de um ofício
  * quando se muda para outro, o degrau do crime de quem parou e a empresa vendida ou fechada.
  */
-import { nomeDoObjetivo14 } from '../../v14/conquistas/objetivos';
-import type { Empresa, Vida } from '../../tipos';
+import type { Vida } from '../../tipos';
 import type { Obra53 } from '../../v53/arte/tiposObra53';
 import type { TrajetoriaDaVida } from '../../sistemas/legado';
 import { anoDe } from '../../tempo';
 import { dinheiro as fmt, flex, ge, listaNatural } from '../../texto';
 import { carreira40 } from '../../v40/crime/dados40';
-import { CARGOS40 } from '../../sistemas/torcida40';
+import { CARGOS40 } from '../../dados40/cargosTorcida40';
 import { nomeOcupacaoId } from '../../sistemas/trabalho';
 import { nomeCargo, ORDEM_CARGOS } from '../../sistemas/politica';
-
-export interface Passado55 {
-  /** As obras dos ofícios de antes (`obra53` guarda só a do ofício de agora). */
-  obras?: (Obra53 & { ate: number })[];
-  /** As carreiras do crime que a pessoa largou, com o degrau a que chegou. */
-  crime?: { id: string; degrau: number; trabalhos: number; desde: number; ate: number }[];
-  /** As empresas vendidas, fechadas ou falidas. */
-  empresas?: { nome: string; de: number; ate: number; como: string; pico: number }[];
-}
-
-export const passado55 = (v: Vida): Passado55 => (v.passado55 ??= {});
-
-export function guardarEmpresa55(v: Vida, e: Empresa, como: string): void {
-  (passado55(v).empresas ??= []).push({ nome: e.nome, de: anoDe(e.tInicio), ate: anoDe(v.t), como, pico: Math.round(Math.max(e.marco40 ?? 0, e.avaliacao ?? 0)) });
-}
 
 const anos = (n: number) => `${n} ${n === 1 ? 'ano' : 'anos'}`;
 const qtd = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
@@ -156,7 +140,18 @@ function daGuerra(v: Vida): TrajetoriaDaVida[] {
   })];
 }
 
-export const trajetorias55 = (v: Vida): TrajetoriaDaVida[] => [...daGuerra(v), ...doCrime(v), ...doSamba(v), ...daTorcida(v), ...dasObras(v), ...dasEmpresas(v)];
+/** Item 80: quem tentou ir ao espaço e não foi. A tentativa também é parte da vida (quem foi tem a carreira no lugar dela). */
+function daTentativaDoEspaco(v: Vida): TrajetoriaDaVida[] {
+  const n = v.fatos['espaco55_n'] ?? 0;
+  if (!n || v.astro53) return [];
+  return [montar(v, {
+    id: 'espaco', area: 'academia', titulo: 'O espaço, que não veio', de: anoDe(v.fatos['espaco55_de']), ate: anoDe(v.fatos['espaco55_ate']),
+    resumo: `${n === 1 ? 'Tentou uma vez' : `Tentou ${n} vezes`} a seleção de astronautas. O nome que saiu na lista era outro.`,
+    marcas: [], peso: 5 + n * 2
+  })];
+}
+
+export const trajetorias55 = (v: Vida): TrajetoriaDaVida[] => [...daTentativaDoEspaco(v), ...daGuerra(v), ...doCrime(v), ...doSamba(v), ...daTorcida(v), ...dasObras(v), ...dasEmpresas(v)];
 
 /**
  * O que a pessoa foi, em uma expressão: o ofício que mais definiu a vida. Conta os anos de emprego e também o que não é
@@ -178,24 +173,4 @@ export function oficioDaVida55(v: Vida, trajetorias: TrajetoriaDaVida[]): string
   const cargo = alto ? nomeCargo(v, alto) : undefined;
   if (cargo && (!emprego || ORDEM_CARGOS.indexOf(alto!) >= 4)) return cargo;
   return emprego ?? cargo;
-}
-
-/* ------------------------------------------------------------------ como a pessoa estava no fim */
-
-export interface FimDaVida55 { medidas: { id: string; rotulo: string; valor: number; texto: string }[]; conquistas: string[] }
-
-/** VIDA 55: os atributos do último ano e o que foi conquistado (a tela final contava a história, não o estado). */
-export function comoEstava55(v: Vida): FimDaVida55 {
-  const n = (x: number) => Math.max(0, Math.min(100, Math.round(x)));
-  const medidas = [
-    { id: 'saude', rotulo: 'Saúde', valor: n(v.corpo.saude) }, { id: 'forma', rotulo: 'Forma', valor: n(v.corpo.forma) },
-    { id: 'felicidade', rotulo: 'Felicidade', valor: n(v.mente.felicidade) }, { id: 'estresse', rotulo: 'Estresse', valor: n(v.mente.estresse) },
-    { id: 'inteligencia', rotulo: 'Inteligência', valor: n(v.mente.cognicao) }
-  ].map(x => ({ ...x, texto: String(x.valor) }));
-  const conquistas = [
-    ...(v.conquistas14?.objetivos ?? []).filter(o => o.estado === 'concluido').map(o => `Objetivo cumprido: ${nomeDoObjetivo14(v, o.tipo).toLowerCase()}`),
-    ...(v.conquistas14?.reconhecimentos ?? []).filter(r => r.peso === 2).map(r => `${r.texto.replace(/\.$/, '')} (${anoDe(r.t)})`),
-    ...(v.caminhos.palmares ?? []).filter(c => c.tipo === 'titulo' || c.tipo === 'premio').map(c => `${c.tipo === 'titulo' ? 'Título' : 'Prêmio'}: ${c.competicao} (${anoDe(c.t)})`)
-  ];
-  return { medidas, conquistas: [...new Set(conquistas)].slice(0, 12) };
 }

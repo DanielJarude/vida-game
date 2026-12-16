@@ -26,6 +26,38 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '55',
+    data: '2026-12-15',
+    titulo: 'A vida contada até o fim, os caminhos à vista e a guerra que se joga',
+    novidades: [
+      'A tela final conta a vida que foi vivida: o crime, a escola de samba, a torcida, o cinema, os livros, a música, as empresas e a guerra entram no legado, com as medidas do último ano e as conquistas.',
+      'Outros Caminhos e o Menu acham todas as carreiras (samba, bicho, cinema, astronauta, cada carreira do crime), e cada uma diz o que já se tem e o que falta para entrar ou subir.',
+      'A Segunda Guerra no Brasil: o racionamento em casa, o chamado da Força Expedicionária, a frente na Itália e a volta são decisões.',
+      'Técnico: o desenho do time (4-3-3, 4-4-2 e outros, cada um na sua época) e quem entra entre os onze, na aba do elenco. O que muda vale para o próximo jogo.',
+      'Música: lançar uma música avulsa, gravar a versão de um sucesso ou propor uma participação, uma de cada por ano. A carreira mostra o que falta para viver só disso, e a banda nova herda parte do público da antiga.',
+      'O negócio próprio aparece em Minhas empresas e, firme há dois anos, pode virar empresa com o mesmo nome e a mesma história.',
+      'No crime, montar um trabalho grande, ver a sua parte antes de aceitar e desconfiar de quem está falando com a polícia. O bicho voltou a ter a tela dele.',
+      'Dois cursos novos: Engenharia Aeronáutica e Aeroespacial, e Cinema e Audiovisual.'
+    ],
+    melhorias: [
+      'O extrato do ano dá nome ao que entrou e ao que saiu, e o salário do anúncio é o que se contrata.',
+      'A aposentadoria diz quantos anos faltam, pela idade e pela contribuição.',
+      'Política: a pesquisa explica o que pesou nela, o partido clandestino tem desfecho e o legado do governo é contado em fatos.',
+      'Samba: o ciclo do carnaval se joga todo ano, com as nove notas, o acesso e a queda. Torcida: um ano parado não derruba mais ninguém, e a tela diz o que falta.',
+      'O dia a dia repete menos: a mesma notícia sai com outras palavras, e lojas, marcas e profissões respeitam mais o ano e o país.',
+      'No futuro, o carro a combustão não some: a cada ano há menos modelos na loja, e mais caros.',
+      'A criação dos filhos mostra para onde cada escolha puxou a criança.',
+      'No celular, o botão de passar o ano não cobre mais o texto, e a tela de nascer ficou mais curta.'
+    ],
+    correcoes: [
+      'Um erro na tela da criação deixava o jogo preto. Agora o resto da tela continua funcionando.',
+      'Idades, anos de casamento e anos de convivência contam até a data do acontecimento.',
+      'Trocar de ofício não apaga mais as obras, e parar com o crime não apaga até onde se chegou.',
+      'A lesão não se repete igual ano após ano, e a causa da morte tem ligação com a vida que se levou.',
+      'Buscar "camisa" com o nome de um clube encontra a camisa de time.'
+    ]
+  },
+  {
     versao: '54',
     data: '2026-12-15',
     titulo: 'A Justiça, o empresário, o rosto escolhido e o que se faz aparecendo no desenho',

@@ -85,7 +85,7 @@ describe('atividade: começar → praticar → evoluir → a tela diz o que o mo
 
     render(<main><Tempo vida={v} agir={() => true} irPara={nada} abrirPessoa={nada} /></main>);
     const cartao = screen.getByRole('button', { name: /Tocar um instrumento: abrir a história/ }).closest('.pratica') as HTMLElement;
-    expect(within(cartao).getByText(/^há 3 anos/)).toBeTruthy();
+    expect(within(cartao).getByText(/^na semana há 3 anos/)).toBeTruthy();
     expect(within(cartao).getByRole('img', { name: `Música: ${l.principal!.palavra}` })).toBeTruthy();
     fireEvent.click(within(cartao).getByRole('button', { name: /abrir a história/ }));
     const ficha = screen.getByRole('dialog', { name: 'Tocar um instrumento' });

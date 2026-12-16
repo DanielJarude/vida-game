@@ -4264,7 +4264,7 @@ export interface Vida {
   /** VIDA 55: o que já passou e os sistemas não guardavam (as obras de antes, o degrau do crime, as empresas que se foram). */
   /** VIDA 55: a Força Expedicionária (como foi, a frente, o que fez lá, a volta). */
   feb55?: { desde: number; como: 'voluntario' | 'convocado' | 'enfermeira'; frente?: number; ato?: string; medalha?: boolean; ferido?: boolean; volta?: number; associacao?: boolean };
-  passado55?: import('./v55/legado/legado55').Passado55;
+  passado55?: import('./v55/legado/guardar55').Passado55;
   /** VIDA 53 · Fase 7.1: o astronauta (a agência, a escada, as missões). */
   astro53?: import('./v53/espaco/tiposEspaco53').Astro53;
   /** VIDA 54: a Justiça por dentro (o juiz, o promotor, o defensor: a pilha, a mesa, o júri, a entrância) — `v54/justica/justica54`. */

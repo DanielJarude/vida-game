@@ -182,6 +182,16 @@ export default defineConfig({
           // partido, que os acontecimentos da política usam).
           if (/[\\/]src[\\/]motor[\\/](sistemas[\\/]extrasCarregar53\.ts|v53[\\/](garagem53|registroOficios53|tecnico[\\/]selecao53|politica[\\/](pastas53|partido53)|laco[\\/](laco53|vontades53)|torcida[\\/]torcida53|mesa[\\/]mesa53b?|oficio[\\/]oficio53b?|velhice[\\/]velhice53|arte[\\/]obra53|bicho[\\/]bicho53|carnaval[\\/]carnaval53|espaco[\\/]astronauta53)\.ts)/.test(id)) return 'motor-extras53';
           // VIDA 54: o mesmo molde — tudo o que mora em `v54/` só é importado pelo `extrasCarregar54` e pelas telas.
+          // VIDA 55: o que só o `extrasCarregar53` e as telas importam fica em cima, com os da 53; os dados puros do crime e da
+          // torcida descem para os dados (a tela final e os caminhos leem); o resto fica junto de quem o chama. Sem isto, o
+          // motor importava os pacotes de cima e o jogo abria em branco. Conferir: node scripts/pacotes-ciclo.mjs
+          if (/[\\/]src[\\/]motor[\\/]v55[\\/](arte|ponte)[\\/]/.test(id)) return 'motor-extras53';
+          if (/[\\/]src[\\/]motor[\\/](v40[\\/]crime[\\/]dados40|dados40[\\/]cargosTorcida40|v55[\\/]legado[\\/]guardar55)\.ts/.test(id)) return 'motor-dados';
+          if (/[\\/]src[\\/]motor[\\/]v55[\\/]crime[\\/]/.test(id)) return 'motor-extras40';
+          if (/[\\/]src[\\/]motor[\\/]v55[\\/]legado[\\/]legado55\.ts/.test(id)) return 'motor-carreira';
+          if (/[\\/]src[\\/]motor[\\/]v55[\\/]rumos[\\/]portas55\.ts/.test(id)) return 'motor-acontecimentos';
+          if (/[\\/]src[\\/]motor[\\/]v55[\\/]rumos[\\/]/.test(id)) return 'motor26-carreira';
+          if (/[\\/]src[\\/]motor[\\/]v55[\\/]legado[\\/]fim55\.ts/.test(id)) return 'motor-extras53';
           if (/[\\/]src[\\/]motor[\\/](v54[\\/]|sistemas[\\/]extrasCarregar54\.ts)/.test(id)) return 'motor-extras54';
           if (/[\\/]src[\\/]motor[\\/]dados20[\\/]/.test(id)) return 'dados20';
           // VIDA 21: a mesma regra (motor/v21/<frente> → motor21-<frente>; os catálogos e as falas em dados21-<frente>).

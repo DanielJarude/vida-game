@@ -29,7 +29,7 @@ import { okDePagar } from './dinheiro';
 import { lancar } from './extrato';
 import type { Veredito } from '../plausibilidade';
 import { MULTIPLO_PEQUENA_14, descontoMinoritario14, precoDeVenda14, valorJusto14, type ValorDetalhado14 } from '../dados14/empresas/valuation';
-import { guardarEmpresa55 } from '../v55/legado/legado55';
+import { guardarEmpresa55 } from '../v55/legado/guardar55';
 import { anoDoSetor, bemEstarDoZoo, efeitosDoSetor, garantirSetor, sincronizarZoo, temaMaisForte, montarExposicaoDoTema } from './setores';
 
 export const empresas = (v: Vida): Empresa[] => v.financas.empresas ?? [];

@@ -492,7 +492,8 @@ describe('veículos', () => {
     expect(b.tipo === 'veiculo' && (b.anoFabricacao ?? 9999) < Math.floor(v.t / 12)).toBe(true);
     expect(b.tipo === 'veiculo' && b.historia?.[0].texto).toMatch(/usado/);
     d = structuredClone(v); d.trabalho.atual!.salario = 12000;
-    const zero = ofertasDeVeiculos(d, 'concessionaria')[0];
+    // VIDA 55: esta vida está em 2056, quando o carro a combustão zero custa mais; o teste é do financiamento, então é o mais barato.
+    const zero = ofertasDeVeiculos(d, 'concessionaria').sort((a, b) => a.preco - b.preco)[0];
     d = executar(d, { tipo: 'comprar_veiculo', ofertaId: zero.id, financiar: true }).vida;
     const fin = d.financas.dividas.find(x => x.tipo === 'financiamento_veiculo');
     expect(fin?.bemId).toBe(d.financas.bens[0].id);

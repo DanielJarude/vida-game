@@ -62,7 +62,7 @@ describe('"Viver mais um ano" sempre à mão', () => {
   });
   it('no celular, fica acima da barra de áreas e da área segura; a página reserva a altura da barra', () => {
     const celular = VIDA_CSS.slice(VIDA_CSS.indexOf('@media (max-width: 760px)'));
-    expect(celular).toMatch(/\.avancar \{ bottom: calc\(var\(--barra-altura\) \+ env\(safe-area-inset-bottom\)/);
+    expect(celular).toMatch(/\.avancar \{\s*bottom: calc\(var\(--barra-altura\) \+ env\(safe-area-inset-bottom\)/);
     expect(celular).toMatch(/\.palco \{ padding: [^;]*var\(--barra-altura\)[^;]*env\(safe-area-inset-bottom\)/);
     expect(celular).toMatch(/\.barra \{[^}]*height: calc\(var\(--barra-altura\) \+ env\(safe-area-inset-bottom\)\)/);
   });
