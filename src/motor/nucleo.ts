@@ -6,6 +6,7 @@
  * grava o estado do gerador de volta. Fora da transação a vida é imutável.
  */
 
+import { variar55 } from './v55/texto/variar55';
 import { criarRng, type Rng } from './rng';
 import { entrarNaVida } from './mundo/vida';
 import type {
@@ -159,6 +160,8 @@ export function escrever(v: Vida, e: NovaEntrada): Entrada {
   // VIDA 28: o mesmo fato, narrado duas vezes, fica uma vez só (a chave é do fato, não da frase).
   if (e.chave) { const ja = v.biografia.find(x => x.chave === e.chave); if (ja) return ja; }
   const t = e.t ?? v.t;
+  // VIDA 55: a notícia que já saiu com esta frase sai com outra (`v55/texto/variar55`).
+  const dito = variar55(v, e.texto);
   const entrada: Entrada = {
     id: novoId(v, 'e'),
     t,
@@ -166,7 +169,7 @@ export function escrever(v: Vida, e: NovaEntrada): Entrada {
     // ERAS HISTÓRICAS: numa vida histórica, a frase fala do jeito da época (vida contemporânea: a mesma frase).
     // ERAS v3: os textos da própria época (acontecimentos, lembranças, regras) já são do ano certo — a peneira não os toca
     // (ela trocaria a chegada da televisão por "rádio" para quem ainda não tem TV).
-    texto: v.era && e.fato?.tipo !== 'era' ? textoDaEpoca(v, e.texto) : e.texto,
+    texto: v.era && e.fato?.tipo !== 'era' ? textoDaEpoca(v, dito) : dito,
     relevancia: e.relevancia ?? 'biografia',
     tema: e.tema,
     tom: e.tom,

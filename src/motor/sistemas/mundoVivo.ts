@@ -30,7 +30,7 @@ import type { Dominio, Entrada, Pessoa, Vida, Vinculo } from '../tipos';
 import { escrever, idade, idadePessoa, lembrarCom, vinculosVivos } from '../nucleo';
 import { criarPessoa, vincular } from '../pessoas';
 import { papelDe } from './vinculos';
-import { cidadesDoPais, municipio, paisDaCidade } from '../dados/lugares';
+import { cidadeJaExiste55, cidadesDoPais, municipio, paisDaCidade } from '../dados/lugares';
 import { FRENTES } from '../dados/frentes';
 import { garantirVida } from './filhos';
 import { novaOportunidade } from './oportunidades';
@@ -101,7 +101,7 @@ const CRISE53: ((cidade: string) => string)[] = [
   c => `Em ${c}, a crise chegou pelos detalhes: o restaurante de sempre fechou, a fila do posto de emprego dobrou a esquina.`,
   c => `A crise pegou ${c} de jeito: placa de "passo o ponto" em toda rua comercial, conhecido vendendo o carro para pagar as contas.`,
   c => `Tempos duros em ${c}: a maior empregadora da cidade deu férias coletivas, e o comércio do centro sentiu no mês seguinte.`,
-  c => `Em ${c}, a conversa de padaria virou uma só: quem foi mandado embora, quem está com medo de ser o próximo.`,
+  c => `Em ${c}, a conversa na fila virou uma só: quem foi mandado embora, quem está com medo de ser o próximo.`,
   c => `A economia de ${c} travou: obra parada no meio, aluguel sobrando, gente voltando a morar com os pais.`
 ];
 const CRISE_PASSOU53 = [
@@ -230,7 +230,7 @@ function acontecerCom(v: Vida, r: Rng, p: Pessoa, vin: Vinculo): boolean {
   }
   // Um parente adulto (irmão, primo, tio) muda de cidade: a convivência muda — e a visita vira viagem.
   if ((papel === 'irmao' || papel === 'parente') && ip >= 22 && ip <= 60 && p.municipioId === v.moradia.municipioId && !vin.convivio.includes('casa') && r.chance(0.02)) {
-    const destinos = cidadesDoPais(paisDaCidade(p.municipioId)).filter(m => m.id !== p.municipioId && (m.perfil === 'metropole' || m.perfil === 'capital'));
+    const destinos = cidadesDoPais(paisDaCidade(p.municipioId)).filter(m => m.id !== p.municipioId && cidadeJaExiste55(m.id, v.t) && (m.perfil === 'metropole' || m.perfil === 'capital'));
     if (!destinos.length) return false;
     const d = destinos[Math.floor(r.next() * destinos.length)];
     p.municipioId = d.id;
@@ -312,7 +312,10 @@ function convitesDoTalento(v: Vida, r: Rng, conta: () => void): void {
       conta();
       return;
     }
-    const [onde, base] = d === 'musica' ? ['tocar num casamento no sábado, porque o músico da banda furou', 600] as const : d === 'fotografia' ? ['fotografar a festa de quinze anos da filha de um conhecido', 500] as const : d === 'teatro' ? ['fazer uma participação numa peça do grupo da cidade', 300] as const : d === 'danca' ? ['dançar na abertura de um festival da cidade', 350] as const : d === 'desenho' ? ['desenhar o cardápio e a fachada de um bar novo', 450] as const : ['escrever o texto de apresentação de uma loja', 300] as const;
+    // VIDA 55: o convite não é sempre o mesmo (a festa de quinze anos voltava seis vezes na vida).
+    const vezes55 = v.fatos[`mv_bico_${d}`] ?? 0;
+    v.fatos[`mv_bico_${d}`] = vezes55 + 1;
+    const [onde, base] = d === 'musica' ? ['tocar num casamento no sábado, porque o músico da banda furou', 600] as const : d === 'fotografia' ? ([['fotografar a festa de quinze anos da filha de um conhecido', 500], ['fotografar o batizado do neto de uma vizinha', 400], ['fotografar a formatura de uma turma da noite', 650], ['fazer as fotos da inauguração de uma loja no centro', 550], ['fotografar as bodas de ouro de um casal do bairro', 600]] as const)[vezes55 % 5] : d === 'teatro' ? ['fazer uma participação numa peça do grupo da cidade', 300] as const : d === 'danca' ? ['dançar na abertura de um festival da cidade', 350] as const : d === 'desenho' ? ['desenhar o cardápio e a fachada de um bar novo', 450] as const : ['escrever o texto de apresentação de uma loja', 300] as const;
     const cache = Math.round(base * economiaLocal(v.moradia.municipioId).custo / 10) * 10;
     v.financas.conta += cache;
     f.interesse = clamp(f.interesse + 6);

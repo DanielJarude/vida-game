@@ -45,9 +45,12 @@ function hash(s: string): number {
 
 function nomeDoProjeto(v: Vida, d: Dominio): string {
   const h = hash(`${v.id}:${v.t}:${d}`);
-  if (d === 'musica') return ['Madrugada Fria', 'Os Últimos da Fila', 'Quintal Elétrico', 'Sete Cordas', 'Maré Baixa', 'Fim de Feira', 'Varanda'][Math.floor(h * 7)];
-  if (d === 'teatro') return ['Grupo Tapete Vermelho', 'Cia. Porão', 'Grupo Pano de Boca', 'Coletivo Palco Aberto'][Math.floor(h * 4)];
-  return ['Cia. Chão Batido', 'Grupo Passo Largo', 'Coletivo Corpo Aberto'][Math.floor(h * 3)];
+  // VIDA 55: o grupo novo nunca repete o nome de um que você já teve.
+  const usados = new Set((v.caminhos.grupos55 ?? []).map(x => x.nome));
+  const escolhe = (nomes: string[]) => { const k = Math.floor(h * nomes.length); const ordem = [...nomes.slice(k), ...nomes.slice(0, k)]; return ordem.find(n => !usados.has(n)) ?? `${ordem[0]} II`; };
+  if (d === 'musica') return escolhe(['Madrugada Fria', 'Os Últimos da Fila', 'Quintal Elétrico', 'Sete Cordas', 'Maré Baixa', 'Fim de Feira', 'Varanda']);
+  if (d === 'teatro') return escolhe(['Grupo Tapete Vermelho', 'Cia. Porão', 'Grupo Pano de Boca', 'Coletivo Palco Aberto', 'Cia. da Lona', 'Grupo Terceiro Sinal', 'Teatro do Quintal']);
+  return escolhe(['Cia. Chão Batido', 'Grupo Passo Largo', 'Coletivo Corpo Aberto', 'Cia. Meia Ponta', 'Grupo Giro']);
 }
 
 export function processarArte(v: Vida, r: Rng): void {
@@ -110,12 +113,16 @@ export function criarProjeto(v: Vida, r: Rng, d: Dominio, pessoaId?: string): Pr
     vincular(v, novo, { origem: 'rotina', estagio: 'colega', proximidade: 38, convivio: ['rotina'] });
     membros.push(novo.id);
   }
-  const p: ProjetoArtistico = { linguagem: d, nome: nomeDoProjeto(v, d), tipo: d === 'musica' ? 'banda' : d === 'teatro' ? 'grupo' : 'companhia', tInicio: v.t, publico: 5, membros, ativo: true };
+  // VIDA 55: quem já tinha público não recomeça do zero. Parte de quem ia ver o grupo de antes vai ver o novo (metade no primeiro
+  // ano, menos a cada ano parado), na mesma linguagem.
+  const antes = [...(v.caminhos.grupos55 ?? [])].reverse().find(x => x.linguagem === d);
+  const herdado = antes ? Math.round(antes.publico * Math.max(0.1, 0.5 - ((v.t - antes.t) / 12) * 0.05)) : 0;
+  const p: ProjetoArtistico = { linguagem: d, nome: nomeDoProjeto(v, d), tipo: d === 'musica' ? 'banda' : d === 'teatro' ? 'grupo' : 'companhia', tInicio: v.t, publico: Math.max(5, herdado), membros, ativo: true };
   v.caminhos.arte = p;
   const rot = v.rotinas.find(x => x.id === d);
   if (rot) rot.nivel = 3;
   for (const id of membros) lembrarCom(v, id, `${d === 'musica' ? 'Montaram a banda' : 'Entraram juntos no grupo'} ${p.nome}.`, 'amizade', 2);
-  const texto = d === 'musica' ? `Entrou para uma banda: ${p.nome}.` : `Entrou para ${d === 'teatro' ? 'o grupo de teatro' : 'o grupo de dança'} ${p.nome}.`;
+  const texto = d === 'musica' ? `Entrou para uma banda: ${p.nome}.` : `Entrou para ${d === 'teatro' ? 'o grupo de teatro' : 'o grupo de dança'} ${p.nome}.${herdado > 8 && antes ? ` Na estreia, dava para reconhecer gente que ia ver ${antes.nome}.` : ''}`;
   escrever(v, { texto, relevancia: 'marco', tema: 'lazer', tom: 'bom', escolha: true, pessoas: membros });
   marcar(v, 'ingresso', texto, 2, { dominio: d });
   return p;
@@ -173,6 +180,7 @@ function anoDoProjeto(v: Vida, r: Rng, p: ProjetoArtistico): void {
   if (r.chance(fim)) {
     p.ativo = false;
     p.tFim = v.t;
+    (v.caminhos.grupos55 ??= []).push({ nome: p.nome, linguagem: p.linguagem, de: p.tInicio, t: v.t, publico: p.publico });
     const motivo = longe ? 'gente foi morar longe' : n === 0 ? 'você parou de ensaiar' : p.publico < 15 ? 'o público não veio' : 'a vida de cada um puxou para um lado';
     const texto = `${p.nome} acabou depois de ${Math.max(1, Math.round(anos))} ${Math.round(anos) === 1 ? 'ano' : 'anos'}: ${motivo}.`;
     escrever(v, { texto, relevancia: 'biografia', tema: 'lazer', tom: 'ruim', pessoas: vivos });

@@ -14,6 +14,7 @@
  * vividos aparecem contados, não listados como botões mortos.
  */
 
+import { padraoEm } from '../../motor/eras/base/moedas';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MotivoMigracao, Vida } from '../../motor/tipos';
 import type { Acao } from '../../motor/acoes';
@@ -140,11 +141,11 @@ export function LugarDeNascimento({ cidade, aoMudar, soBrasil }: { cidade: strin
 }
 
 /** Uma linha do país para quem vai nascer: porte da cidade, língua, moeda — e que o lugar muda a vida. */
-export function notaDoLugar(municipioId: string): string {
+export function notaDoLugar(municipioId: string, ano?: number): string {
   const m = municipio(municipioId);
   const p = perfilDoPais(m.pais);
   const pc = paisDoCatalogo(m.pais);
-  return `${m.nome}: ${rotuloPerfil(m.perfil)}${m.regiao ? ` no ${m.regiao}` : ''}, ${noPais(m.pais)}. Fala-se ${p.idiomas[0]}; a moeda é o ${nomeDaMoeda(pc.moeda)}. O lugar muda escola, faculdade, trabalho, custo de vida — e as portas que existem.`;
+  return `${m.nome}: ${rotuloPerfil(m.perfil)}${m.regiao ? ` no ${m.regiao}` : ''}, ${noPais(m.pais)}. Fala-se ${p.idiomas[0]}; a moeda ${ano !== undefined && ano <= 2025 ? `de ${ano} é` : 'é'} o ${ano !== undefined && ano <= 2025 && m.pais === 'BR' ? padraoEm(ano * 12 + 6).nome : nomeDaMoeda(pc.moeda)}. O lugar muda escola, faculdade, trabalho, custo de vida — e as portas que existem.`;
 }
 
 /* --------------------------------------------------------------- Você */

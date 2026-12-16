@@ -100,6 +100,8 @@ export function lerEntrada(v: Vida, e: Entrada): Leitura | undefined {
     const d = f.dados ?? {};
     switch (f.tipo) {
       case 'mundo': case 'febre': return undefined;
+      // VIDA 55: o que o país viveu enquanto a pessoa vivia (a guerra, a morte de Vargas, a Copa) também é memória dela.
+      case 'era': return d.titulo && !String(d.evento).startsWith('partido:') ? { categoria: 'momentos', tipo: 'epoca', titulo: String(d.titulo), destaque: 0 } : undefined;
       case 'primeiro_dia': return { categoria: 'educacao', tipo: 'escola', titulo: 'O primeiro dia de aula', destaque: 1 };
       case 'm_viagem': return { categoria: 'viagens', tipo: 'viagem', titulo: d.lua ? `Lua de mel: ${d.destino}` : `Viagem: ${d.destino}`, destaque: d.lua ? 1 : 0 };
       case 'm_veiculo': return d.primeiro ? { categoria: 'patrimonio', tipo: 'veiculo', titulo: 'O primeiro veículo', destaque: 1 } : e.relevancia === 'cotidiano' ? undefined : { categoria: 'patrimonio', tipo: 'veiculo', titulo: 'Um veículo novo', destaque: 0 };
@@ -194,6 +196,16 @@ function daEstrutura(v: Vida): Omit<Memoria, 'id' | 'idade' | 'ano'>[] {
     const para = cidade(m.para);
     out.push({ t: m.t, categoria: 'momentos', tipo: 'migracao', titulo: `Outro país${para ? `: ${para}` : ''}`, texto: `Mudou-se para ${para ?? 'outro país'}.`, destaque: 2 });
   }
+  // VIDA 55: o samba, a torcida, o crime e as obras também têm álbum (antes, só a Linha da Vida os guardava).
+  const noAno = (ano: number) => Math.max(v.eu.tNasc, ano * 12 + 1);
+  for (const x of v.carnaval53?.historico ?? []) {
+    if (x.colocacao === 1) out.push({ t: noAno(x.ano), categoria: 'conquistas', tipo: 'carnaval', titulo: `Campeã do carnaval: ${v.carnaval53!.escola}`, texto: `${v.carnaval53!.escola} venceu o desfile de ${x.ano}.`, destaque: 2, tom: 'bom' });
+    else if (x.subiu) out.push({ t: noAno(x.ano), categoria: 'conquistas', tipo: 'carnaval', titulo: `O acesso: ${v.carnaval53!.escola}`, texto: `${v.carnaval53!.escola} subiu de grupo em ${x.ano}.`, destaque: 1, tom: 'bom' });
+  }
+  for (const x of v.torcida40?.historico ?? []) if (/^Passou a|Eleit/i.test(x.texto)) out.push({ t: x.t, categoria: 'conquistas', tipo: 'torcida', titulo: v.torcida40!.nome, texto: x.texto, destaque: 1, tom: 'bom' });
+  for (const o of [...(v.passado55?.obras ?? []), ...(v.obra53 ? [v.obra53] : [])]) for (const x of o.feitos) if (x.premio || x.resultado === 'sucesso')
+    out.push({ t: noAno(x.ano), categoria: x.premio ? 'conquistas' : 'carreira', tipo: 'obra', titulo: `"${x.titulo}"`, texto: x.premio ? `${x.premio}. ${x.texto}` : x.texto, destaque: x.premio ? 2 : 1, tom: 'bom' });
+  for (const x of v.crime40?.ficha ?? []) if (x.grave) out.push({ t: x.t, categoria: 'momentos', tipo: 'crime', titulo: 'O que a ficha guarda', texto: x.texto, destaque: 1, tom: 'ruim' });
   for (const a of v.justica?.antecedentes ?? []) if (a.desfecho === 'prisao')
     out.push({ t: a.t, categoria: 'momentos', tipo: 'prisao', titulo: 'A condenação', texto: `${g(v, 'Condenado', 'Condenada')}${a.anos ? ` a ${a.anos} ${a.anos === 1 ? 'ano' : 'anos'}` : ''}.`, destaque: 1, tom: 'ruim' });
   return out;
@@ -252,7 +264,8 @@ export function memoriasDaVida(v: Vida): Memoria[] {
     const f = estrutura.find(x => x.tipo === 'formatura' && anoDe(x.t) === anoDe(m.t));
     if (f) { f.texto = m.texto; m.tipo = '__fora'; }
   }
-  const todas = [...estrutura, ...daBiografia.filter(m => m.tipo !== '__fora')].sort((a, b) => a.t - b.t);
+  const fim55 = v.morte?.t ?? Infinity;
+  const todas = [...estrutura, ...daBiografia.filter(m => m.tipo !== '__fora')].filter(m => m.t <= fim55).sort((a, b) => a.t - b.t);
   return todas.map((m, k) => ({ ...m, id: `mem${k}`, idade: Math.max(0, idadeEm(v.eu.tNasc, m.t)), ano: anoDe(m.t) }));
 }
 

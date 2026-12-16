@@ -154,8 +154,9 @@ function comoChegou(v: Vida, a: AcontecimentoBR, ano: number): string {
   const i = idade(v);
   if (i < 12) {
     if (a.id === 'tetra' || a.id === 'penta' || a.id === 'copa_1970') return 'Você era criança e lembra da rua inteira em festa, buzina e bandeira na janela. ';
-    if (a.id === 'senna' || a.categoria === 'desastre') return 'Você era criança, mas lembra do silêncio dos adultos diante da televisão. ';
-    if (a.categoria === 'esporte') return 'Você era criança e lembra da televisão ligada o dia inteiro. ';
+    const tv = tecnologia(v, 'tv', ano) !== 'indisponivel';
+    if (a.id === 'senna' || a.categoria === 'desastre') return `Você era criança, mas lembra do silêncio dos adultos diante ${tv ? 'da televisão' : 'do rádio'}. `;
+    if (a.categoria === 'esporte') return tv ? 'Você era criança e lembra da televisão ligada o dia inteiro. ' : temAcesso(v, 'radio', ano) ? 'Você era criança e lembra da roda em volta do rádio. ' : 'Você era criança e lembra dos homens na porta do jornal, esperando o telegrama. ';
     return 'Você era criança, mas lembra dos adultos falando disso na sala. ';
   }
   if (a.ufs) return '';
@@ -209,7 +210,7 @@ function acontecimentos(v: Vida, tIni: number, tFim: number): void {
     if (a.especial === 'covid_br') pessoal = i < 18 ? ' A escola fechou; as aulas, quando houve, foram por uma tela.' : v.trabalho.atual ? ' O trabalho mudou de um dia para o outro.' : '';
     const efeito = a.efeito && a.mods ? ` ${a.efeito}` : '';
     const peso = a.peso === 'biografia' ? 'biografia' : 'cotidiano';
-    escrever(v, { t, texto: `${comoChegou(v, a, ano)}${a.fato}${notaDaHistoriaAlternativa(v, 'BR', a.id)}${efeito}${pessoal}`, relevancia: peso, tema: a.categoria === 'economia' ? 'dinheiro' : a.categoria === 'saude' ? 'saude' : 'lugar', tom: a.categoria === 'desastre' ? 'ruim' : a.id === 'tetra' || a.id === 'penta' || a.id === 'copa_1970' || a.id.startsWith('jogos_') ? 'bom' : 'neutro', fato: { tipo: 'era', dados: { categoria: a.categoria, evento: a.id } } });
+    escrever(v, { t, texto: `${comoChegou(v, a, ano)}${a.fato}${notaDaHistoriaAlternativa(v, 'BR', a.id)}${efeito}${pessoal}`, relevancia: peso, tema: a.categoria === 'economia' ? 'dinheiro' : a.categoria === 'saude' ? 'saude' : 'lugar', tom: a.categoria === 'desastre' ? 'ruim' : a.id === 'tetra' || a.id === 'penta' || a.id === 'copa_1970' || a.id.startsWith('jogos_') ? 'bom' : 'neutro', fato: { tipo: 'era', dados: { categoria: a.categoria, evento: a.id, titulo: a.titulo } } });
   }
 }
 
@@ -269,6 +270,11 @@ function partidoMuda(v: Vida, tFim: number): void {
   if (!s || s.id === p.partido) {
     if (!s && p.fase !== 'encerrada') {
       // Extinto sem sucessor (não há caso na lista atual): a filiação acaba.
+      // VIDA 55: a filiação não acaba em silêncio, nem a pré-candidatura.
+      const fim = PARTIDO_NO_TEMPO.get(p.partido)!;
+      const quis = v.fatos['pol_quer'] !== undefined && !p.mandato;
+      escrever(v, { t: Math.min(mesDaMudanca(fim) ?? tFim, tFim), texto: `O ${fim.sigla}, o seu partido, foi extinto: a sua filiação acabou com ele${quis ? ', e a pré-candidatura também' : ''}. Quem quiser disputar eleição precisa de outra legenda.`, relevancia: 'biografia', tema: 'lugar', tom: 'ruim', fato: { tipo: 'era', dados: { categoria: 'politica', evento: `partido:${fim.id}` } } });
+      if (quis) { delete v.fatos['pol_quer']; delete v.fatos['pol_quer_ano']; }
       p.partido = undefined; p.tFiliacao = undefined;
     }
     return;

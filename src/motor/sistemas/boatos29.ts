@@ -230,7 +230,7 @@ function saber(v: Vida, n: Noticia29, id: string, via: string, torto: boolean): 
     }
   }
   // Quem importa e ficou sabendo por outros: você fica sabendo que ele sabe.
-  if ((vin.proximidade >= 60 || vin.parentesco) && via !== 'voce' && n.peso >= 2 && !n.naFita55 && !(n.tipo === 'morte_na_familia' && vin.parentesco)) {
+  if ((vin.proximidade >= 60 || vin.parentesco) && via !== 'voce' && n.peso >= 2 && !n.naFita55 && n.tipo !== 'morte_na_familia') {
     // VIDA 55: uma linha por notícia (era uma por parente, ano após ano); e a família não "fica sabendo por outros" da própria perda.
     n.naFita55 = true;
     escrever(v, { texto: `A notícia de que ${oQue(n)} chegou a ${p.nome} ${de}${torto ? ' — aumentada no caminho' : ''}.`, relevancia: 'cotidiano', tema: vin.parentesco ? 'familia' : 'amizade', tom: BOAS.has(n.tipo) ? 'neutro' : 'ruim', pessoas: [id] });

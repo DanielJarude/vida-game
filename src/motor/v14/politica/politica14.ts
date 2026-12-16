@@ -73,6 +73,17 @@ export function gestao14(v: Vida): Gestao14 | undefined {
   return x.gestao;
 }
 
+/** VIDA 55: o legado em fatos (o que andou e o que piorou), não só no adjetivo. */
+export function efeitosDoLegado55(d: Legado14['delta']): string {
+  const x: string[] = [];
+  const diz = (n: number, sobe: string, desce: string) => { if (n >= 2) x.push(sobe); else if (n <= -2) x.push(desce); };
+  diz(d.economia, 'a economia melhorou', 'a economia piorou');
+  diz(d.populacao, 'a vida nos bairros melhorou', 'a vida nos bairros piorou');
+  diz(d.instituicoes, 'os órgãos públicos funcionam melhor', 'os órgãos públicos funcionam pior');
+  diz(d.divida / 3, 'a dívida subiu', 'a dívida caiu');
+  return x.length > 1 ? `${x.slice(0, -1).join(', ')} e ${x[x.length - 1]}` : x[0] ?? '';
+}
+
 /** Fecha a gestão de um mandato que acabou: o legado (e a reputação que ele dá ou tira). */
 function fecharGestao(v: Vida, p: VidaPolitica): void {
   const x = pol14(p);
@@ -84,11 +95,12 @@ function fecharGestao(v: Vida, p: VidaPolitica): void {
   if (!aprovadas.length && !g.anos.length) return; // um mandato sem nada decidido não deixa legado de gestão
   const soma = d.economia + d.populacao + d.instituicoes * 0.7 - Math.max(0, d.divida) / 6;
   const veredito = soma >= 12 ? 'uma gestão que mudou a vida de quem morava lá' : soma >= 4 ? 'uma gestão que deixou coisas de pé' : soma > -4 ? 'uma gestão sem grandes marcas' : 'uma gestão que deixou a casa pior do que encontrou';
+  const efeitos = efeitosDoLegado55(d);
   const leg: Legado14 = { cargo: g.cargo, de: anoDe(g.tInicio), ate: anoDe(v.t), aprovadas, rejeitadas: g.medidas.filter(z => z.estado === 'rejeitada').length, revogadas: g.medidas.filter(z => z.estado === 'revogada').length, delta: d, veredito };
   (x.legados ??= []).push(leg);
   if (x.legados.length > 10) x.legados.splice(0, x.legados.length - 10);
   p.reputacao = clamp(p.reputacao + clamp(soma / 3, -6, 6));
-  escrever(v, { texto: `O legado de ${nomeCargo(v, g.cargo)} (${leg.de}–${leg.ate}): ${veredito}${aprovadas.length ? ` — ${aprovadas.slice(0, 3).join(', ')}` : ''}.`, relevancia: 'biografia', tema: 'trabalho', tom: soma >= 4 ? 'bom' : soma <= -4 ? 'ruim' : undefined });
+  escrever(v, { texto: `O legado de ${nomeCargo(v, g.cargo)} (${leg.de}–${leg.ate}): ${veredito}${aprovadas.length ? ` — ${aprovadas.slice(0, 3).join(', ')}` : ''}.${efeitos ? ` O que mudou no período: ${efeitos}.` : ''}${aprovadas.length ? '' : ' Nenhuma medida sua saiu do papel.'}`, relevancia: 'biografia', tema: 'trabalho', tom: soma >= 4 ? 'bom' : soma <= -4 ? 'ruim' : undefined });
 }
 
 /** As medidas que este cargo pode tomar (o Executivo executa e propõe; o Legislativo propõe leis). */

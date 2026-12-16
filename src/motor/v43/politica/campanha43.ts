@@ -12,12 +12,13 @@
  *
  * A corrida presidencial tem a campanha dela (`presidencia129`): não entra aqui.
  */
+import { flex } from '../../texto';
 import type { CargoEletivo, Vida } from '../../tipos';
 import { clamp, rngDe } from '../../rng';
 import { escrever } from '../../nucleo';
 import { anoDe } from '../../tempo';
 import { habilidade } from '../../sistemas/frentes';
-import { cargoNoPais, chanceDeVitoria, nomeCargo, partidosDoPais } from '../../sistemas/politica';
+import { cargoNoPais, chanceDeVitoria, nomeCargo, partidosDoPais, perspectiva } from '../../sistemas/politica';
 import { desgastar } from '../../sistemas/desgastePolitico';
 import { oPartido } from '../../dados/partidos';
 import { paisDaVida } from '../../mundo/vida';
@@ -165,6 +166,14 @@ export function pesquisa43(v: Vida, x: Pol43): number {
   if (majoritario43(v, x.cargo as CargoEletivo)) return Math.round(clamp(18 + ch * 44 + (rngDe(v.id, 'pol43_pesq', x.tEleicao, x.pesquisas.length).normal() * 2.5), 3, 75));
   return Math.round(clamp(ch * 100, 1, 99));
 }
+/** VIDA 55: o que o número quer dizer e do que é feito (os mesmos fatores da apuração), para dar o que planejar. */
+export function explicacaoDaPesquisa55(v: Vida, x: Pol43): string {
+  const cargo = x.cargo as CargoEletivo;
+  const maj = majoritario43(v, cargo);
+  const ch = Math.round(chanceDeVitoria(v, cargo, x.tEleicao) * 100);
+  const leitura = maj ? `É intenção de voto: com isso, a chance de vencer está perto de ${ch} em 100.` : `É a chance de entrar na lista dos eleitos, não a parte dos votos: com ${ch} em 100, ${ch >= 60 ? 'o provável é entrar, mas dá para ficar de fora' : ch >= 35 ? 'pode dar qualquer coisa' : 'o provável é não entrar, mas acontece'}.`;
+  return `${leitura} ${perspectiva(v, cargo, x.tEleicao)} Mexem no número: a base (trabalho no bairro e no partido), o nome, o dinheiro da campanha e o tom. No dia, a maré do ano ainda empurra para um lado ou para o outro.`;
+}
 export const rotuloDaPesquisa43 = (v: Vida, x: Pol43) => (majoritario43(v, x.cargo as CargoEletivo) ? 'intenção de voto' : 'chance de se eleger, na pesquisa interna');
 
 /* ------------------------------------------------------------------ fazer uma data */
@@ -186,7 +195,7 @@ export function fazerData43(v: Vida, id: string, escolha: string, simulado = fal
   const confianca = eq.length ? (eq.reduce((s, p) => s + p.relacao, 0) / eq.length - 50) / 40 : 0;
   // A nota da data: −3..+4 (o que entra na campanha, pesado pelo tamanho da data).
   // Centrada: a escolha média com a pessoa média soma perto de zero (a campanha de antes da VIDA 43 não mudava a chance).
-  const nota = Math.round(clamp(op.media - 0.55 + fala + confianca + r.normal() * op.variancia, -3, 4) * 10) / 10;
+  const nota = Math.round(clamp(op.media - 0.55 - (simulado ? 0.4 : 0) + fala + confianca + r.normal() * op.variancia, -3, 4) * 10) / 10;
   const soma = clamp(x.somado + nota * (d.peso === 3 ? 1 : d.peso === 2 ? 0.8 : 0.6), -TETO, TETO);
   const delta = Math.round((soma - x.somado) * 10) / 10;
   x.somado = Math.round(soma * 10) / 10;
@@ -285,7 +294,7 @@ export function fecharCampanha43(v: Vida): Livro43 | undefined {
   const l: Livro43 = {
     ano: x.ano, soma: x.somado,
     linhas: x.datas.filter(d => d.feito).map(d => ({ titulo: d.titulo, resultado: `${d.feito!.pesquisa}% depois${d.feito!.simulado ? ' (sem você decidir)' : ''}`, nota: d.feito!.nota })),
-    resumo: `${ganhou ? 'Eleito' : 'Derrotado'} para ${nomeCargo(v, x.cargo as CargoEletivo)} contra ${x.adversario}${x.partidoAdv ? ` (${oPartido(x.partidoAdv)})` : ''}. A última pesquisa dava ${ult?.valor ?? '?'}%; as cinco datas somaram ${x.somado >= 0 ? '+' : ''}${x.somado.toFixed(1)} na campanha.`
+    resumo: `${ganhou ? flex(v.eu.genero, 'Eleito', 'Eleita', 'Eleite') : flex(v.eu.genero, 'Derrotado', 'Derrotada', 'Derrotade')} para ${nomeCargo(v, x.cargo as CargoEletivo)} contra ${x.adversario}${x.partidoAdv ? ` (${oPartido(x.partidoAdv)})` : ''}. A última pesquisa dava ${ult?.valor ?? '?'}%; as cinco datas somaram ${x.somado >= 0 ? '+' : ''}${x.somado.toFixed(1)} na campanha.`
   };
   x.livro.push(l);
   if (x.livro.length > 20) x.livro.splice(0, x.livro.length - 20);

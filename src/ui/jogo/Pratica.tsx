@@ -42,7 +42,7 @@ const ESTADO_COISA = (e: number) => (e >= 80 ? 'nova' : e >= 50 ? 'boa' : e >= 2
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** "há 4 anos", "começou este ano". */
-export const tempoNaSemana = (l: LeituraPratica) => (l.anosNaSemana < 1 ? 'começou este ano' : `há ${l.anosNaSemana} ${l.anosNaSemana === 1 ? 'ano' : 'anos'}`);
+export const tempoNaSemana = (l: LeituraPratica) => (l.anosNaSemana < 1 ? 'começou este ano' : `na semana há ${l.anosNaSemana} ${l.anosNaSemana === 1 ? 'ano' : 'anos'}`);
 
 /** O que está acontecendo agora nessa prática, numa linha: a etapa do time, o último marco recente, a porta aberta. */
 export function agoraNaPratica(vida: Vida, l: LeituraPratica): string | undefined {

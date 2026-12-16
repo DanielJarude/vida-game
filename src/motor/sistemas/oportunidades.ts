@@ -93,7 +93,7 @@ export function processarOportunidades(v: Vida, r: Rng): void {
   // Portas que expiraram (ou deixaram de fazer sentido).
   // (Também as que deixaram de caber na trajetória — inclusive as que um save antigo trouxe: `mercados.oportunidadeCoerente`.)
   // REWORK 10.6 · D3: o convite de alguém que passou sem resposta fica dito (uma linha) — e sai das portas abertas.
-  for (const o of v.caminhos.oportunidades) if (o.tFim <= v.t && o.pessoaId && v.pessoas[o.pessoaId]?.vivo) escrever(v, { texto: `O convite de ${v.pessoas[o.pessoaId].nome} passou sem resposta (${o.titulo.charAt(0).toLowerCase()}${o.titulo.slice(1)}).`, relevancia: (v.vinculos[o.pessoaId]?.proximidade ?? 0) >= 60 ? 'cotidiano' : 'tecnico', // VIDA 12.5: era a linha de trabalho mais frequente da biografia
+  for (const o of v.caminhos.oportunidades) if (o.tFim <= v.t && o.pessoaId && v.pessoas[o.pessoaId]?.vivo) escrever(v, { chave: `convite55_${o.pessoaId}`, texto: `O convite de ${v.pessoas[o.pessoaId].nome} passou sem resposta (${o.titulo.charAt(0).toLowerCase()}${o.titulo.slice(1)}).`, relevancia: (v.vinculos[o.pessoaId]?.proximidade ?? 0) >= 60 ? 'cotidiano' : 'tecnico', // VIDA 12.5: era a linha de trabalho mais frequente da biografia
  tema: 'trabalho', pessoas: [o.pessoaId] });
   v.caminhos.oportunidades = v.caminhos.oportunidades.filter(o => o.tFim > v.t && (!o.pessoaId || v.pessoas[o.pessoaId]?.vivo) && oportunidadeCoerente(v, o) === true && !conviteObsoleto(v, o));
   expirarPropostasBase30(v);

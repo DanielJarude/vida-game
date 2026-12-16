@@ -8,6 +8,7 @@
  * causas externas que pesam sobre jovens no Brasil.
  */
 
+import { causaPelaVida55, leituraDoExame55 } from '../v55/saude/corpo55';
 import { fatoresDeMortalidade, causaDaEpoca } from '../eras/base/mortalidade';
 import { riscoDeGuerraDaPessoa, guerraEmCurso } from '../eras/base/sociedade';
 import { redeDeSaude } from './saude';
@@ -178,7 +179,7 @@ export function checkupDoEvento(v: Vida): { texto: string; memoria: string | nul
   if (semNome) return { texto: `Os exames acharam ${semNome.nome}, que vinha dando sinais. Melhor saber agora: o tratamento começa já.`, memoria: `Descobriu ${semNome.nome} num check-up.`, efeito: () => { diagnosticar(v, semNome, 'checkup'); semNome.tratando = true; } };
   const limite = limiteNoCheckup(v);
   if (limite) return { texto: `Nada fechado como doença, mas ${limite.nome} no limite${limite.pesa.length ? ` — e pesa ${listaNatural(limite.pesa)}` : ''}. Dieta, caminhada, voltar daqui a um ano.`, memoria: null, efeito: () => { v.fatos[`limite_${limite.id}`] = v.t; } };
-  return { texto: 'Tudo em ordem, disse o médico — por enquanto.', memoria: null };
+  return { texto: leituraDoExame55(v), memoria: null };
 }
 
 /** Envelhecimento e condições do ano. Devolve se algo marcante aconteceu. */
@@ -329,7 +330,8 @@ export function morreEsteAno(v: Vida, r: Rng): string | null {
   const causa = causaDaEpoca(i, rngDe(v.id, 'causa_epoca', v.t).next()) ?? causaDaMorte(r, i, v.eu.genero === 'masculino', v.corpo.condicoes.map(c => c.id));
   // O coração cobra o que a cabeça carregou (sorteio derivado: não mexe no acaso de quem não chegou aqui).
   if (fator > 1.15 && causa !== 'câncer' && !/violência|acidente/.test(causa) && rngDe(v.id, 'causa_estresse', v.t).chance(0.5)) return rngDe(v.id, 'causa_estresse2', v.t).chance(0.6) ? 'infarto' : 'AVC';
-  return causa;
+  // VIDA 55: com o corpo gasto, a causa vem do que o gastou (sorteio derivado).
+  return causaPelaVida55(v, causa) ?? causa;
 }
 
 /**

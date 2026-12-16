@@ -162,6 +162,9 @@ function trajetoriaDeAtuacao(v: Vida): TrajetoriaDaVida | undefined {
   const conta = (tipos: string[]) => itens.filter(x => tipos.includes(x.tipo)).length;
   const tv = conta(['serie', 'novela']), cinema = conta(['filme', 'curta']), palco = conta(['teatro', 'festival']);
   const protag = itens.filter(x => /protagonista/.test(x.papel));
+  // VIDA 55: o grupo de bairro e a profissão têm datas diferentes; a tela final dizia "atuação desde 1982" a quem virou profissional em 1996.
+  const t55 = [...v.trabalho.historico, ...(v.trabalho.atual ? [v.trabalho.atual] : []), ...(v.trabalho.paralela ? [v.trabalho.paralela] : [])].filter(e => ocupacaoOuNula(e.ocupacaoId)?.trilha === 'cena').map(e => e.tInicio);
+  const prof = t55.length ? anoDe(Math.min(...t55)) : undefined;
   const r: Realizacao[] = [];
   const primeiroProt = ord.find(x => /protagonista/.test(x.papel) && x.tipo !== 'publicidade');
   if (primeiroProt) r.push({ texto: `Primeiro papel de protagonista: "${primeiroProt.titulo}" (${TIPO_AV[primeiroProt.tipo]}, ${anoDe(primeiroProt.t)})`, peso: 7 });
@@ -173,7 +176,7 @@ function trajetoriaDeAtuacao(v: Vida): TrajetoriaDaVida | undefined {
   const partes = [tv && `${tv} na TV e no streaming`, cinema && `${cinema} no cinema`, palco && `${palco} no teatro`, conta(['publicidade']) && `${conta(['publicidade'])} em publicidade`].filter(Boolean) as string[];
   return {
     id: 'atuacao', area: 'atuacao', titulo: 'Atuação', periodo: periodo(de, ate, ativa), de, ate, ativa,
-    resumo: `${itens.length} ${itens.length === 1 ? 'trabalho' : 'trabalhos'}${partes.length ? ` — ${listaNatural(partes)}` : ''}${protag.length ? `; ${protag.length} como protagonista` : ''}.`,
+    resumo: `${itens.length} ${itens.length === 1 ? 'trabalho' : 'trabalhos'}${partes.length ? ` — ${listaNatural(partes)}` : ''}${protag.length ? `; ${protag.length} como protagonista` : ''}.${prof !== undefined && prof > de ? ` Começou no grupo em ${de}; de profissão, em ${prof}.` : prof === undefined ? ' Sempre por gosto, sem viver disso.' : ''}`,
     realizacoes: top(r), reconhecimento: itens.filter(x => x.premio).map(x => `${anoDe(x.t)} · ${x.premio!.venceu ? 'Venceu' : 'Indicação:'} ${x.premio!.categoria ? textoDoPremio({ ...x.premio!, obra: x.premio!.obra ?? x.titulo }) : `${x.premio!.nome} ("${x.titulo}")`}`),
     detalhe: [
       { titulo: 'Trabalhos', linhas: [...ord].reverse().map(x => `${anoDe(x.t)} · "${x.titulo}" — ${TIPO_AV[x.tipo]} — ${x.papel}${x.onde ? ` (${x.onde})` : ''} · ${REP[x.repercussao]}${x.premio ? ` · ${x.premio.venceu ? 'prêmio' : 'indicação'}` : ''}`) },

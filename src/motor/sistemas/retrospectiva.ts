@@ -42,7 +42,7 @@ export function retrospectiva(v: Vida): string[] {
       const deles = v.biografia.filter(e => e.pessoas?.includes(p.id));
       const antes = deles.filter(e => (e.evento?.tipo === 'termino' || e.evento?.tipo === 'divorcio') && e.t < fimR - 6).map(e => e.t);
       const corte = antes.length ? Math.max(...antes) : -Infinity;
-      const inicios = deles.filter(e => e.t > corte && (e.evento?.tipo === 'namoro' || e.evento?.tipo === 'uniao' || e.evento?.tipo === 'casamento' || /^Começou a namorar|^Começaram a namorar/.test(e.texto))).map(e => e.t);
+      const inicios = deles.filter(e => e.t > corte && !/a sair\b|saindo/.test(e.texto) && (e.evento?.tipo === 'namoro' || e.evento?.tipo === 'uniao' || e.evento?.tipo === 'casamento' || /^Começou a namorar|^Começaram a namorar/.test(e.texto))).map(e => e.t);
       const chegouANamorar = inicios.length > 0 || x.historia.some(h => h.tipo === 'casamento' || h.tipo === 'casa');
       const ini = inicios.length ? Math.min(...inicios) : x.romance!.tInicio ?? x.tInicio;
       return { x, p, dur: chegouANamorar ? Math.max(0, Math.round((fimR - ini) / 12)) : 0, ini, fimR };

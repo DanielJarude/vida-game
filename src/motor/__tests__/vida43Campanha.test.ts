@@ -68,7 +68,7 @@ describe('VIDA 43 · a campanha', () => {
     const l = v.c43?.pol?.livro.find(y => y.ano === ano);
     expect(l?.linhas).toHaveLength(5);
     expect(l!.linhas.every(y => /sem você decidir/.test(y.resultado))).toBe(true);
-    expect(l!.resumo).toMatch(/^(Eleito|Derrotado)/);
+    expect(l!.resumo).toMatch(/^(Eleit|Derrotad)[oae] /);
   });
 
   it('a época: sem debate na TV antes de 1982, a Lei Falcão no horário de 1976 a 1984', () => {

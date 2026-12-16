@@ -42,7 +42,7 @@ import { criarPessoa, visualHerdado } from '../../pessoas';
 import { garantirVida, empregarAdulto } from '../../sistemas/filhos';
 import { importaParaCarreira } from '../../sistemas/social';
 import { livreParaRomance } from '../../sistemas/estadoConjugal';
-import { cidadesDoPais, economiaLocal, municipio, paisDaCidade } from '../../dados/lugares';
+import { cidadeJaExiste55, cidadesDoPais, economiaLocal, municipio, paisDaCidade } from '../../dados/lugares';
 import { OCUPACOES, ocupacao, ocupacaoOuNula } from '../../dados/ocupacoes';
 import { liquido, salarioLocal } from '../../sistemas/renda';
 import { modeloCondicao } from '../../sistemas/corpo';
@@ -600,7 +600,9 @@ function uniao(v: Vida, r: Rng, p: Pessoa, vin: Vinculo, n: Npc19, nivel: Nivel1
     viver(v, p, cota, { texto: casados ? `Separou-se de ${par.nome}.` : `Terminou com ${par.nome}.`, tipo: 'amor', noticia: casados ? `${p.nome} e ${par.nome} se separaram.` : undefined, peso: casados ? 'grande' : 'pequeno', tom: 'ruim' });
     return;
   }
-  if (u.tipo === 'namoro' && v.t - u.t >= 12 && r.chance(0.22 * (n.meta === 'familia' ? 1.5 : 1) * (0.6 + c * 0.6))) {
+  // VIDA 55: quem estava saindo com você (ou acabou de reencontrar você) não aparece casando com outra pessoa no mesmo ano.
+  const contigo = !!vin.romance && (vin.romance.estagio !== 'ex' || v.t - vin.romance.tEstagio < 24) || vin.historia.some(h => h.tipo === 'reconciliacao' && v.t - h.t < 24);
+  if (u.tipo === 'namoro' && v.t - u.t >= 12 && !contigo && r.chance(0.22 * (n.meta === 'familia' ? 1.5 : 1) * (0.6 + c * 0.6))) {
     const casa = r.chance(0.5);
     u.tipo = casa ? 'casados' : 'juntos'; u.t = v.t;
     if (nPar?.uniao) { nPar.uniao.tipo = u.tipo; nPar.uniao.t = v.t; }
@@ -688,7 +690,7 @@ function mudanca(v: Vida, r: Rng, p: Pessoa, vin: Vinculo, n: Npc19, cota: Cota1
     const fora = n.meta === 'mudar' && p.temperamento.abertura > 0.55 && r.chance(0.25);
     const destinos = fora
       ? ['PT', 'US', 'ES', 'IE', 'CA', 'DE', 'GB'].filter(x => x !== pais).flatMap(x => cidadesDoPais(x).filter(m => m.perfil === 'metropole' || m.perfil === 'capital'))
-      : cidadesDoPais(pais).filter(m => m.id !== p.municipioId && (m.perfil === 'metropole' || m.perfil === 'capital'));
+      : cidadesDoPais(pais).filter(m => m.id !== p.municipioId && cidadeJaExiste55(m.id, v.t) && (m.perfil === 'metropole' || m.perfil === 'capital'));
     if (!destinos.length) return;
     const d = destinos[Math.floor(r.next() * destinos.length)];
     p.municipioId = d.id;

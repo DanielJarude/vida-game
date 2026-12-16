@@ -90,7 +90,7 @@ export function rotinaDoAno(v: Vida): Fechamento | undefined {
   const peso = PESO_DA_SEMANA[r.faixa] ?? r.faixa;
   const mudou = antes && PESO_DA_SEMANA[antes.faixa] !== peso;
   if (mudou || r.faixa === 'sobrecarregada' || r.faixa === 'alem') linhas.push(`A semana foi ${peso}${mudou ? ` (no ano anterior, ${PESO_DA_SEMANA[antes!.faixa] ?? antes!.faixa})` : ''}.`);
-  if (r.conflitos) linhas.push(r.conflitos === 1 ? 'Um conflito de horário ficou sem resolver: o que perdeu as horas não aconteceu inteiro.' : `${r.conflitos} conflitos de horário ficaram sem resolver.`);
+  if (r.conflitos) linhas.push(`${r.bateu55 ?? 'Duas coisas da sua semana caíram no mesmo horário, e uma delas ficou pela metade.'}${r.conflitos > 1 ? ` E mais ${r.conflitos - 1} ${r.conflitos === 2 ? 'choque' : 'choques'} de horário na semana.` : ''}`);
   if (r.postura === 'dedicada' && r.estudo !== undefined && r.estudo < 0.99) linhas.push(r.estudo <= 0 ? 'A dedicação aos estudos não achou horário na semana: ficou na intenção.' : `Das horas de estudo em casa, ${Math.round(r.estudo * 100)}% acharam horário — a dedicação rendeu nessa medida.`);
   if (antes && Math.abs(r.estresse - antes.estresse) >= 12) linhas.push(`A cabeça ${r.estresse > antes.estresse ? 'pesou mais' : 'aliviou'}: o estresse foi de ${antes.estresse}% para ${r.estresse}%.`);
   return linhas.length ? { titulo: `A rotina em ${anoDe(v.t - 6)}`, linhas } : undefined;

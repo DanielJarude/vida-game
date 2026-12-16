@@ -84,12 +84,14 @@ function despejo(v: Vida): void {
     v.fatos['despejos'] = n;
     escrever(v, { texto: ['O aluguel atrasado virou ação de despejo. As coisas couberam num carro emprestado.', 'Outro despejo. Desta vez, as caixas já estavam meio prontas.', 'O oficial de justiça bateu na porta de novo. Voltou para a família com o que coube nas mãos.'][(n - 1) % 3], relevancia: n <= 2 ? 'biografia' : 'cotidiano', tema: 'casa', tom: 'ruim' });
   } else {
-    const amigo = vinculosVivos(v).find(x => !x.vin.parentesco && (x.vin.estagio === 'amigo_proximo' || x.vin.estagio === 'amigo') && x.p.municipioId === m.municipioId);
+    // VIDA 55: quem já abriu a casa uma vez não é o endereço de todo despejo, e quem foi par não vira sofá.
+    const amigo = vinculosVivos(v).find(x => !x.vin.parentesco && x.vin.romance?.estagio !== 'ex' && v.fatos[`sofa55_${x.p.id}`] === undefined && (x.vin.estagio === 'amigo_proximo' || x.vin.estagio === 'amigo') && x.p.municipioId === m.municipioId);
     v.moradia = { tipo: 'cedida', municipioId: m.municipioId, aluguel: 0, padrao: 1, tInicio: v.t };
     escrever(v, {
       texto: amigo ? `Despejo. ${amigo.p.nome} ofereceu o sofá da sala "por uns dias", que viraram meses.` : 'Despejo. Sem ter para onde ir, foi dormir de favor num quartinho nos fundos da casa de um conhecido.',
       relevancia: 'marco', tema: 'casa', tom: 'ruim', pessoas: amigo ? [amigo.p.id] : []
     });
+    if (amigo) v.fatos[`sofa55_${amigo.p.id}`] = v.t;
     if (amigo) lembrarCom(v, amigo.p.id, 'Abriu a casa quando você foi despejado.', 'apoio', 3);
   }
   abalar(v, 'o despejo', -8, 15);

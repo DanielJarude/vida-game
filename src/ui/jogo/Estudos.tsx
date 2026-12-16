@@ -23,7 +23,7 @@ import { OCUPACOES, ocupacaoOuNula } from '../../motor/dados/ocupacoes';
 import { nomeLugar } from '../../motor/dados/lugares';
 import { consequenciasDaMudanca } from '../../motor/sistemas/processos';
 import { nomeOcupacao, porContaPropria } from '../../motor/sistemas/trabalho';
-import { areaDaPos, melhorNotaRecente, nomeDaFormacao, nomeDaMatricula, notasDaqui, rotuloEscolaridade, rotuloSerie, temCota, NOME_MATERIA } from '../../motor/sistemas/escola';
+import { areaDaPos, melhorNotaRecente, nomeDaFormacao, nomeDaMatricula, notasDaqui, rotuloEscolaridade, rotuloSerie, temCota, temEscolaridade, NOME_MATERIA } from '../../motor/sistemas/escola';
 import { educacaoDaVida, perfilDaVida } from '../../motor/mundo/vida';
 import { textoLocal } from '../../motor/mundo/locais';
 import { materiasExtremas } from '../../motor/sistemas/frentes';
@@ -755,7 +755,7 @@ function MinhaFormacao({ vida, irPara }: { vida: Vida; irPara?: (a: Aba) => void
   const m = e.matricula;
   const prox = proximoMarcoDaFormacao(vida);
   const emFaculdade = !!m && cursoOuNulo(m.cursoId)?.nivel === 'superior';
-  const medio = e.escolaridade !== 'nenhuma' && (e.concluidos.length > 0 || ['medio', 'superior', 'pos'].includes(e.escolaridade));
+  const medio = e.escolaridade !== 'nenhuma' && temEscolaridade(vida, 'medio');
   const faltaMedio = !medio && !emFaculdade;
   const acoes: { id: string; rotulo: string; destino: Aba; nota?: string }[] = [
     { id: 'faculdade', rotulo: emFaculdade ? 'Minha faculdade' : 'Entrar na faculdade', destino: emFaculdade ? 'desenvolvimento' : 'faculdade', nota: emFaculdade ? 'as disciplinas, as notas, o que falta para formar' : faltaMedio ? `pede ${educacaoDaVida(vida).medio.completo} — veja já os cursos e o que cada um pede` : undefined },
@@ -822,7 +822,7 @@ function VagaAprovada({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }
 function EntrarNaFaculdade({ vida, agir, voltar, irBolsas }: { vida: Vida; agir: (a: Acao) => boolean; voltar: () => void; irBolsas: () => void }) {
   const ed = educacaoDaVida(vida);
   const e = vida.educacao;
-  const medio = ['medio', 'superior', 'pos'].includes(e.escolaridade);
+  const medio = temEscolaridade(vida, 'medio');
   const nota = melhorNotaRecente(vida);
   const emCurso = e.matricula && !e.matricula.trancado;
   // VIDA 12.9: escolher o curso, a instituição e o campus, o processo (cada um com fases e notas próprias), o resultado e

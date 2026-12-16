@@ -73,7 +73,23 @@ export function penaDeChegada(v: Vida): number {
  * escrito à mão.
  */
 export function educacaoDaVida(v: Vida) {
-  return educacaoDoPais(paisDaVida(v));
+  const pais = paisDaVida(v);
+  const ano = Math.floor(v.t / 12);
+  return v.era && pais === 'BR' && ano < 2010 ? educacaoDoPais(pais, ano) : educacaoDoPais(pais);
+}
+
+/**
+ * VIDA 55: a entrada na universidade no Brasil de cada época. Antes do Enem (1998), o vestibular; o Enem só passou a distribuir
+ * vagas com o Sisu (2010); o ProUni é de 2005; o crédito, do Crédito Educativo (1976) ao FIES (1999). Antes disso, nada disso havia.
+ */
+function educacaoBR55(ano: number) {
+  return {
+    ...(ano < 1998 ? { exame: { nome: 'vestibular', artigo: 'o' as const } } : {}),
+    sistemaDeVagas: 'a classificação no vestibular',
+    ...(ano < 2005 ? { bolsa: undefined } : {}),
+    credito: ano >= 1999 ? { nome: 'FIES', teto: 3 } : ano >= 1976 ? { nome: 'Crédito Educativo', teto: 3 } : undefined,
+    ...(ano < 2004 ? { cotas: false } : {})
+  };
 }
 
 /** O gênero do nome de uma etapa ("a primária", "o liceu", "a ESO", "o Gymnasium"). */
@@ -88,8 +104,9 @@ const formas = (nome: string) => {
  * ingresso: o rótulo do botão, a elegibilidade, a ação, o resultado, a
  * Linha da Vida e a tela leem daqui. Se o lugar usa o SAT, tudo diz SAT.
  */
-export function educacaoDoPais(pais: string) {
-  const e = perfilDoPais(temPerfil(pais) ? pais : PAIS_PADRAO).educacao;
+export function educacaoDoPais(pais: string, anoBR?: number) {
+  const base = perfilDoPais(temPerfil(pais) ? pais : PAIS_PADRAO).educacao;
+  const e: typeof base = anoBR !== undefined ? { ...base, ...educacaoBR55(anoBR) } : base;
   const a = e.exame.artigo;
   const nome = e.exame.nome;
   const prova = e.exame.prova !== false;

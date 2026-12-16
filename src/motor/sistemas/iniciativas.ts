@@ -311,7 +311,7 @@ function apoioEspontaneo(v: Vida, r: Rng): void {
   const motivo = momentoDificil(v);
   if (!motivo) return;
   const chave = `apoio_recebido_${Math.floor(v.t / 12)}`;
-  if (temFato(v, chave) || (v.fatos['apoio_recebido_t'] !== undefined && v.t - v.fatos['apoio_recebido_t'] < 24)) return;
+  if (temFato(v, chave) || (v.fatos['apoio_recebido_t'] !== undefined && v.t - v.fatos['apoio_recebido_t'] < 48)) return;
   const candidatos = vinculosVivos(v).filter(({ p, vin }) => {
     const papel = papelDe(p, vin);
     return !vin.chamado && (papel === 'parceiro' || importante(v, p, vin, papel)) && idadePessoa(v, p) >= 14 && vin.tensao < 45 && procuraComoSeNada(v, vin);
@@ -324,10 +324,13 @@ function apoioEspontaneo(v: Vida, r: Rng): void {
   // O apoio acontece — a pessoa não pede licença para aparecer. Amortece, não apaga.
   abalar(v, `${p.nome} por perto`, 3, -4);
   afeto(vin, 4); confiar(vin, 3);
-  const texto = motivo === 'luto' ? `${p.nome} apareceu com comida, ficou, e voltou nos dias seguintes.`
+  // VIDA 55: a visita não é sempre a mesma frase.
+  const n55 = v.fatos['apoio55_n'] ?? 0;
+  v.fatos['apoio55_n'] = n55 + 1;
+  const texto = motivo === 'luto' ? [`${p.nome} apareceu com comida, ficou, e voltou nos dias seguintes.`, `${p.nome} cuidou dos papéis do enterro para você não precisar pensar nisso.`, `${p.nome} não disse nada que prestasse, e ficou sentad${o(p)} do seu lado até tarde.`][n55 % 3]
     : motivo === 'doenca' ? `Quando veio o diagnóstico, ${p.nome} foi a primeira pessoa a aparecer — e se ofereceu para ir junto às consultas.`
       : motivo === 'desemprego' ? `${p.nome} mandou vaga, revisou currículo, pagou um almoço sem dizer que era por isso.`
-        : `${p.nome} percebeu que você não andava bem e apareceu, sem ser chamad${o(p)}.`;
+        : [`${p.nome} percebeu que você não andava bem e apareceu, sem ser chamad${o(p)}.`, `${p.nome} tirou você de casa num domingo em que você não ia sair.`, `${p.nome} perguntou como você estava e esperou a resposta de verdade.`, `${p.nome} passou a ligar toda quarta, "só para saber".`][n55 % 4];
   lembrarCom(v, p.id, 'Apareceu quando você precisava.', 'apoio', 2);
   escrever(v, { texto, relevancia: 'biografia', tema: papelDe(p, vin) === 'amigo_proximo' || papelDe(p, vin) === 'amigo' ? 'amizade' : papelDe(p, vin) === 'parceiro' ? 'amor' : 'familia', tom: 'bom', pessoas: [p.id] });
   // VIDA 17: o apoio acontece de todo jeito; a mensagem só chega se houver cota no ano.

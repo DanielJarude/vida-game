@@ -203,7 +203,7 @@ function ocasiaoDeOlhar(v: Vida, f: Pessoa): string | undefined {
 
 /* --------------------------------------------------------------- As bodas */
 
-const anosDoCasal = (v: Vida, p: Pessoa) => { const vin = v.vinculos[p.id]; return Math.floor((v.t - (vin.romance?.tInicio ?? vin.tInicio)) / 12); };
+const anosDoCasal = (v: Vida, p: Pessoa) => { const vin = v.vinculos[p.id]; const rom = vin.romance; /* VIDA 55: as bodas contam do casamento, não do primeiro encontro. */ return Math.floor((v.t - (rom?.estagio === 'casamento' ? rom.tEstagio : rom?.tInicio ?? vin.tInicio)) / 12); };
 const marcoDasBodas = (v: Vida, p: Pessoa): 25 | 50 | undefined => { const a = anosDoCasal(v, p); return a >= 25 && a < 27 ? 25 : a >= 50 && a < 52 ? 50 : undefined; };
 
 function historiaDoCasal(v: Vida, par: Pessoa): string {

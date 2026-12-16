@@ -228,7 +228,17 @@ export function tiposDeEleicao(ano: number, pais = paisCorrente()): ('municipal'
   // históricas). Antes, `ano >= base`: no Brasil, nenhuma eleição existia antes de 2028 — e a candidatura de quem vivia
   // nas Eras históricas nunca tinha eleição a disputar. Fora do Brasil (só vidas de hoje), o ciclo de trás é abstração.
   const cai = ([base, cada]: [number, number]) => (((ano - base) % cada) + cada) % cada === 0;
-  return [...(cai(local) ? ['municipal' as const] : []), ...(cai(geral) ? ['geral' as const] : [])];
+  // VIDA 55: no Brasil, os anos em que o ciclo de quatro em quatro não valeu (docs/VIDA55-FONTES.md): de 1937 a 1944 não houve
+  // eleição; a municipal de 1980 foi cancelada (os eleitos em 1976 ficaram até o fim de 1982) e a de 1982 valeu até 1988.
+  if (pais === 'BR' && ano >= 1936 && ano <= 1944) return [];
+  const municipal = pais === 'BR' && ano >= 1977 && ano <= 1987 ? ano === 1982 : cai(local);
+  return [...(municipal ? ['municipal' as const] : []), ...(cai(geral) ? ['geral' as const] : [])];
+}
+/** VIDA 55: quanto dura o mandato que começa depois da eleição de `ano` (o municipal brasileiro vai até a eleição seguinte). */
+function anosDoMandato55(cargo: CargoEletivo, anoEleicao: number, pais: string, anos: number): number {
+  if (pais !== 'BR' || cargoNoPais(cargo).tipo !== 'municipal' || anoEleicao < 1976 || anoEleicao > 1987) return anos;
+  for (let a = anoEleicao + 1; a < anoEleicao + 12; a++) if (tiposDeEleicao(a, pais).includes('municipal')) return a - anoEleicao;
+  return anos;
 }
 export const tipoDeEleicao = (ano: number, pais = paisCorrente()): 'municipal' | 'geral' | undefined => {
   const t = tiposDeEleicao(ano, pais);
@@ -965,7 +975,7 @@ function tomarPosse(v: Vida, r: Rng): void {
   const emprego: Emprego = { ocupacaoId: cargo, empregador: orgaoDe(v, cargo), contrato: 'eletivo', salario: subsidio(v, cargo), tInicio: inicio, tPosto: inicio, desempenho: 60, municipioId: v.moradia.municipioId, carga: 'integral', via: 'eleicao' };
   v.trabalho.atual = emprego;
   v.trabalho.desempregadoDesde = undefined;
-  const fim = tPosse + c.anos * 12;
+  const fim = tPosse + anosDoMandato55(cargo, anoDe(tPosse) - 1, paisDaVida(v), c.anos) * 12;
   // A reeleição fecha o registro do mandato que acabou (o que ele entregou fica na história).
   if (reeleicao && p.mandato) p.historico.push({ t: tPosse, cargo, resultado: 'concluiu', ...resumoDoMandato(p) });
   p.consecutivos = reeleicao ? p.consecutivos + 1 : 1;
@@ -1184,10 +1194,17 @@ export function processarPolitica(v: Vida, r: Rng): void {
   // REWORK 10.5 · POL-04: o desgaste esfria pela causa (a exposição passa logo; o mandato, devagar; a campanha, depois
   // da eleição) — também para quem está no cargo ou em campanha (antes, nesses casos, nunca descia).
   esfriarNoAno(p, { emMandato: !!p.mandato, entregou: (p.mandato?.feito ?? 0) > 0, emCampanha: !!p.campanha || p.fase === 'candidato', nasBases: v.anoAtual.acoes.includes('pol_comunidade') || v.anoAtual.acoes.includes('pol_bases') });
+  // VIDA 55: a pré-candidatura tem desfecho. Passou a eleição sem o nome na urna, fica dito (antes, sumia sem aviso).
+  const alvo55 = v.fatos['pol_quer_ano'];
+  if (alvo55 !== undefined && v.fatos['pol_quer'] !== undefined && !p.campanha && v.t > alvo55 * 12 + 9 && !(eleicaoNaJanela(v)?.ano === alvo55)) {
+    if (!p.historico.some(h => anoDe(h.t) === alvo55)) escrever(v, { texto: p.partido ? `A eleição de ${alvo55} passou, e a pré-candidatura não virou candidatura.` : `A eleição de ${alvo55} passou. Sem partido, a pré-candidatura não saiu do papel.`, relevancia: 'biografia', tema: 'trabalho', chave: `pre55_${alvo55}` });
+    delete v.fatos['pol_quer']; delete v.fatos['pol_quer_ano'];
+  }
   // A janela de uma eleição: a vida pergunta (conteúdo `pol_eleicao`).
   const e = eleicaoNaJanela(v);
   if (e && !p.campanha && !p.posse && p.partido && (p.fase !== 'mandato' || (p.mandato && (mandatoAcabaNaEleicao(p.mandato, e.ano) || cargoNoPais(p.mandato.cargo).tipo !== e.tipo)))) {
-    const quer = v.fatos['pol_quer'] !== undefined || p.fase === 'mandato' || p.apoio >= 25 || p.historico.length > 0;
+    // VIDA 55: quem anunciou que não disputa mais não é perguntado a cada dois anos (volta se pedir a candidatura).
+    const quer = v.fatos['pol_nao_concorre'] === undefined && v.fatos['pol_fora_ano'] !== e.ano && (v.fatos['pol_quer'] !== undefined || p.fase === 'mandato' || p.apoio >= 25 || p.historico.length > 0);
     if (quer) v.fatos['pol_eleicao'] = v.t;
   }
   // Conflito de interesses: dono de negócio com mandato (abstrato).
@@ -1399,6 +1416,14 @@ export function executarPolitica(v: Vida, r: Rng, a: AcaoPoliticaCmd): SaidaPoli
     }
     case 'negociar': v.anoAtual.acoes.push('pol_negociar'); return { decisao: 'pol_negociar', papeis: aliado(v) ? { aliado: aliado(v)!.id } : {} };
     case 'candidatura': {
+      // VIDA 55: quem pede a candidatura mudou de ideia (o "desta vez não" e o "último mandato" deixam de valer).
+      // Voltar atrás depois do "não" custa: a chapa já estava montada sem você.
+      if (eleicaoNaJanela(v) && v.fatos['pol_fora_ano'] === eleicaoNaJanela(v)!.ano && p) {
+        p.apoio = clamp(p.apoio - 5);
+        escrever(v, { texto: 'Depois de dizer que não disputava, você pediu a vaga de volta. Alguém já tinha sido avisado que seria a sua: parte do apoio ficou com essa pessoa.', relevancia: 'cotidiano', tema: 'trabalho', escolha: true });
+      }
+      delete v.fatos['pol_fora_ano'];
+      delete v.fatos['pol_nao_concorre'];
       if (eleicaoNaJanela(v)) { v.fatos['pol_eleicao'] = v.t; return { decisao: 'pol_eleicao' }; }
       v.fatos['pol_quer'] = v.t;
       // Uma vez por eleição na Linha da Vida (antes, a mesma frase entrava todo ano — até dez vezes numa vida).

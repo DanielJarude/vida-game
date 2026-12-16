@@ -27,7 +27,7 @@ import { paisDaVida } from '../../mundo/vida';
 import { pagar, vereditoDePagar } from '../../sistemas/dinheiro';
 import { sortearNome, sortearSobrenome } from '../../dados/nomes';
 import { PARTIDOS_FUNDADOS41, PARTIDOS_REAIS, partidoDe } from '../../dados/partidos';
-import { GANCHOS_POLITICA41, NOME_PRIORIDADE, basePartidaria, naPolitica, partidosDoPais, regraDaTroca, trocarDePartido } from '../../sistemas/politica';
+import { GANCHOS_POLITICA41, NOME_PRIORIDADE, basePartidaria, naPolitica, partidosDoPais, regraDaTroca, tiposDeEleicao, trocarDePartido } from '../../sistemas/politica';
 import { registrarExtra38 } from '../../sistemas/extras38';
 import { registrarGanchoDoAno39 } from '../../sistemas/ganchosDoAno39';
 import type { FasePartido41, Partido41, Politica41 } from './tipos41';
@@ -86,8 +86,9 @@ export function regimePartidario41(a: number, pais: string, comunista = false): 
 export const barreira41 = (a: number) => (a < 2018 ? 0 : a < 2022 ? 1.5 : a < 2026 ? 2 : a < 2030 ? 2.5 : 3);
 /** O fundo partidário do ano, no total (aproximação [A], em reais de hoje). */
 const fundoTotal = (a: number) => (a < 1995 ? 0 : a < 2006 ? 150e6 : a < 2015 ? 300e6 : a < 2020 ? 800e6 : 1.1e9);
-export const anoDeEleicaoGeral41 = (a: number) => a >= 1945 && a % 4 === 2;
-export const anoDeEleicaoMunicipal41 = (a: number) => a >= 1945 && a % 4 === 0;
+// VIDA 55: o mesmo calendário das candidaturas (no Brasil, sem a municipal de 1980 e com a de 1982).
+export const anoDeEleicaoGeral41 = (a: number, pais = 'BR') => a >= 1945 && tiposDeEleicao(a, pais).includes('geral');
+export const anoDeEleicaoMunicipal41 = (a: number, pais = 'BR') => a >= 1945 && tiposDeEleicao(a, pais).includes('municipal');
 
 /* ------------------------------------------------------------------ a direção partidária */
 
@@ -375,6 +376,22 @@ export function anoDoPartido41(v: Vida): void {
     }
     // A legalização chegou: avisar (a ação fica liberada).
     if (reg.id !== 'clandestino' && !v.fatos['partido41:pode_legalizar']) { v.fatos['partido41:pode_legalizar'] = a; escrever(v, { texto: `A lei mudou: ${p.nome} pode sair da clandestinidade e pedir o registro.`, relevancia: 'biografia', tema: 'trabalho', tom: 'bom' }); }
+    // VIDA 55: a legalização tem desfecho mesmo se ninguém decidir: dois anos depois, o partido pede o registro com quem tem, ou se
+    // dissolve nos partidos que já existem (antes, a lei mudava e o partido ficava parado para sempre).
+    else if (reg.id !== 'clandestino' && a - v.fatos['partido41:pode_legalizar']! >= 2) {
+      if (p.filiados >= 60) {
+        p.fase = 'formacao'; p.exposicao = 0;
+        p.assinaturas = Math.min(reg.assinaturas ?? 0, p.filiados * 40);
+        p.estados = Math.max(p.estados, Math.min(reg.estados ?? 1, 1 + Math.floor(p.filiados / 40)));
+        p.prazoAte = reg.prazo ? a + reg.prazo : undefined;
+        escrever(v, { texto: `A militância não esperou mais: ${p.nome} saiu da clandestinidade, em assembleia aberta, e começou a juntar as assinaturas do registro.`, relevancia: 'marco', tema: 'trabalho', tom: 'bom' });
+        marca41(v, `${p.sigla} saiu da clandestinidade por decisão da assembleia.`, 'bom');
+      } else {
+        p.fase = 'extinto';
+        escrever(v, { texto: `${p.nome} não chegou a pedir o registro. Na última reunião, já sem medo de vizinho, os que restaram decidiram que cada um entraria no partido que quisesse. Guardaram o mimeógrafo.`, relevancia: 'marco', tema: 'trabalho' });
+        marca41(v, `${p.sigla} se dissolveu depois da legalização.`, 'neutro');
+      }
+    }
     return;
   }
   if (p.fase === 'formacao') {
@@ -391,7 +408,7 @@ export function anoDoPartido41(v: Vida): void {
   const forca = clamp(Math.log10(Math.max(10, p.filiados)) * 9 + p.diretorios * 0.8 + rep * 0.25 + (p.unidade - 50) * 0.15 + (pp?.mandato ? 5 : 0));
   p.filiados = Math.round(p.filiados * (1 + (forca - 30) / 400 + (p.unidade < 30 ? -0.08 : 0)));
   const quadros = v.fatos['partido41:quadros'] !== undefined && a - v.fatos['partido41:quadros'] <= 2 ? 1.2 : 1;
-  if (anoDeEleicaoGeral41(a)) {
+  if (anoDeEleicaoGeral41(a, pais)) {
     const fed = p.federacao && p.federacao.ate >= a ? 2.5 : 0;
     const votos = Math.round(Math.max(0.05, (forca / 100) * 6 * quadros * (0.7 + r.next() * 0.6)) * 100) / 100;
     p.votos = votos;
@@ -406,7 +423,7 @@ export function anoDoPartido41(v: Vida): void {
     }
     marca41(v, `Eleição de ${a}: ${votos}% para a Câmara, ${p.bancada.federal} deputados federais.`, p.bancada.federal > 0 ? 'bom' : 'neutro');
   }
-  if (anoDeEleicaoMunicipal41(a)) {
+  if (anoDeEleicaoMunicipal41(a, pais)) {
     p.bancada.vereadores = Math.round(p.filiados / 900 * quadros * (0.7 + r.next() * 0.6));
     p.bancada.prefeitos = Math.round(p.bancada.vereadores / 9);
   }

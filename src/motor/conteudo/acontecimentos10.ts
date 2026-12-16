@@ -12,6 +12,7 @@
  * custo de vida de onde se mora (`economiaLocal`), nunca reais fixos; a opção que fala de mudança muda de fato.
  */
 
+import { leituraDoExame55 } from '../v55/saude/corpo55';
 import { procuraComoSeNada } from '../sistemas/magoas';
 import { encerrarMatricula129 } from '../sistemas/estudos129';
 import type { Conteudo, Ctx } from './base';
@@ -760,7 +761,7 @@ export const ACONTECIMENTOS_10: Conteudo[] = [
     opcoes: [
       { id: 'fazer', texto: c => `Fazer o check-up${c.v.financas.planoDeSaude ? ' (o plano cobre)' : ` (uns ${fmt(preco(c, 500))})`}`, comportamento: { disciplina: 1 },
         disponivel: c => !!c.v.financas.planoDeSaude || custa(c, preco(c, 500)),
-        resolver: c => ({ texto: 'Exames de sangue, um eletro, a esteira. Tudo dentro do esperado — e uma lista de cuidados para o ano.', memoria: null, efeito: () => { if (!c.v.financas.planoDeSaude) pagar(c.v, preco(c, 500)); saude(c, 2); estresse(c, -2); c.v.fatos['checkup'] = c.v.t; } }) },
+        resolver: c => ({ texto: `Exames de sangue, um eletro, a esteira. ${leituraDoExame55(c.v)}`, memoria: null, efeito: () => { if (!c.v.financas.planoDeSaude) pagar(c.v, preco(c, 500)); saude(c, 2); estresse(c, -2); c.v.fatos['checkup'] = c.v.t; } }) },
       { id: 'depois', texto: 'Deixar para o ano que vem', resolver: c => ({ texto: 'O ano que vem é sempre mais tranquilo. Dizem.', memoria: null, efeito: () => saude(c, -1) }) }
     ]
   },

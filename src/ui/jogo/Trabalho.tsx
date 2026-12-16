@@ -62,7 +62,7 @@ import type { Devolutiva, Vida } from '../../motor/tipos';
 import type { Acao } from '../../motor/acoes';
 import { disponibilidade } from '../../motor/acoes';
 import { idade } from '../../motor/nucleo';
-import { anoDe, mesDe } from '../../motor/tempo';
+import { anoDe, MESES, mesDe } from '../../motor/tempo';
 import { OCUPACOES, ROTULO_SETOR, ROTULO_TRILHA, ocupacao, ocupacaoOuNula, type Ocupacao } from '../../motor/dados/ocupacoes';
 import { familiaDaTrilha } from '../../motor/dados/carreiras';
 import { ESPECIALIDADES } from '../../motor/dados/forcas';
@@ -945,6 +945,9 @@ export function PainelPolitico({ vida, principal }: { vida: Vida; principal: boo
  * REWORK 5 — A PENA COMO CAMADA PRÓPRIA: a situação (regime, tempo cumprido, saída prevista, disciplina, benefícios), o
  * que o pavilhão pede agora (com as respostas), e a rotina de dentro. Tudo lido de `leituraDaPena` (a fonte única).
  */
+/** VIDA 55: a pena em palavras (a curta, em meses; antes saía "—" ou "0 anos"). */
+const tempoDePena55 = (m: number) => { const a = Math.floor(m / 12), r = Math.round(m % 12); const A = a ? `${a} ${a === 1 ? 'ano' : 'anos'}` : '', R = r ? `${r} ${r === 1 ? 'mês' : 'meses'}` : ''; return [A, R].filter(Boolean).join(' e ') || 'menos de um mês'; };
+
 export function PainelDaPena({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
   const l = leituraDaPena(vida);
   const t = situacaoNaJustica(vida);
@@ -957,8 +960,8 @@ export function PainelDaPena({ vida, agir }: { vida: Vida; agir: (a: Acao) => bo
       <dl className="pena__ficha">
         <Dado rotulo="Regime">{l.regime === 'fechado' ? 'Fechado' : 'Semiaberto'}</Dado>
         <Dado rotulo="Desde">{anoDe(l.inicio)}</Dado>
-        <Dado rotulo={l.preventiva ? 'Situação' : 'Pena'}>{l.preventiva ? 'Preventiva, à espera do julgamento' : l.pena ? `${Math.round(l.pena / 12)} anos` : '—'}</Dado>
-        <Dado rotulo="Saída prevista">{anoDe(l.saida)}</Dado>
+        <Dado rotulo={l.preventiva ? 'Situação' : 'Pena'}>{l.preventiva ? 'Preventiva, à espera do julgamento' : tempoDePena55(l.pena ?? l.saida - l.inicio)}</Dado>
+        <Dado rotulo="Saída prevista">{MESES[mesDe(l.saida)]} de {anoDe(l.saida)}</Dado>
         <Dado rotulo="Comportamento"><span className={`pena__disciplina pena__disciplina--${l.disciplina}`}>{l.disciplina}</span></Dado>
       </dl>
       <div className="pena__barra" role="img" aria-label={`${feito}% do tempo até a saída já cumprido`}><span style={{ width: `${feito}%` }} /></div>

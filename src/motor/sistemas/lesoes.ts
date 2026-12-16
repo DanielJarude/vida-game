@@ -60,7 +60,15 @@ export function lesionar(v: Vida, r: Rng, gravidade: 1 | 2 | 3, origem: Lesao['o
     v.fatos['lesao_decidir'] = v.t;
     return atual;
   }
-  const parte = r.pick((origem === 'briga' ? PARTES_BRIGA : PARTES)[gravidade]);
+  // VIDA 55: o corpo lembra. A lesão nova não é a mesma de há pouco (o nariz quebrado três anos seguidos); e, quando o
+  // mesmo lugar volta a machucar anos depois, a frase diz que é de novo.
+  const lista = (origem === 'briga' ? PARTES_BRIGA : PARTES)[gravidade];
+  const marca55 = (p: string) => `lesao55_${lista.indexOf(p)}_${gravidade}_${origem === 'briga' ? 'b' : 'e'}`;
+  const recente = (p: string) => v.fatos[marca55(p)] !== undefined && v.t - v.fatos[marca55(p)]! < 96;
+  const livres = lista.filter(p => !recente(p));
+  const parte = r.pick(livres.length ? livres : [[...lista].sort((a, b) => v.fatos[marca55(a)]! - v.fatos[marca55(b)]!)[0]]);
+  const deNovo = v.fatos[marca55(parte)] !== undefined;
+  v.fatos[marca55(parte)] = v.t;
   const lesao: Lesao = { parte, gravidade, tFim: v.t + MESES_BASE[gravidade], origem };
   const cond: Condicao = { id: 'lesao', nome: parte, tInicio: v.t, cronica: false, gravidade, tratando: false, diagnosticada: true, tDiagnostico: v.t, lesao };
   v.corpo.condicoes.push(cond);
@@ -68,7 +76,7 @@ export function lesionar(v: Vida, r: Rng, gravidade: 1 | 2 | 3, origem: Lesao['o
   v.fatos['lesoes_total'] = (v.fatos['lesoes_total'] ?? 0) + 1;
   const onde = origem === 'profissional' ? (gravidade >= 3 ? 'num lance de jogo' : 'num treino') : origem === 'trabalho' ? 'no trabalho' : origem === 'briga' ? 'na briga' : 'jogando';
   const texto = gravidade >= 3 ? `Sofreu uma lesão grave ${onde}: ${parte}.` : gravidade === 2 ? `Machucou-se ${onde}: ${parte}. Coisa de meses.` : `Sentiu ${parte} ${onde}.`;
-  escrever(v, { texto, relevancia: gravidade >= 2 ? 'biografia' : 'cotidiano', tema: 'saude', tom: 'ruim' });
+  escrever(v, { texto: deNovo ? `${texto} É a segunda vez no mesmo lugar, e o corpo não esqueceu a primeira.` : texto, relevancia: gravidade >= 2 ? 'biografia' : 'cotidiano', tema: 'saude', tom: 'ruim' });
   if (gravidade >= 3) marcar(v, 'fracasso', texto, 2);
   abalar(v, gravidade >= 3 ? 'a lesão grave' : 'a lesão', gravidade >= 3 ? -8 : gravidade === 2 ? -4 : -1, gravidade >= 2 ? 5 : 1);
   return cond;

@@ -6,6 +6,7 @@
  * Leitura pura do que cada sistema já guarda. O que se perdia no caminho agora fica em `v.passado55`: a obra de um ofício
  * quando se muda para outro, o degrau do crime de quem parou e a empresa vendida ou fechada.
  */
+import { nomeDoObjetivo14 } from '../../v14/conquistas/objetivos';
 import type { Empresa, Vida } from '../../tipos';
 import type { Obra53 } from '../../v53/arte/tiposObra53';
 import type { TrajetoriaDaVida } from '../../sistemas/legado';
@@ -165,4 +166,24 @@ export function oficioDaVida55(v: Vida, trajetorias: TrajetoriaDaVida[]): string
   const cargo = alto ? nomeCargo(v, alto) : undefined;
   if (cargo && (!emprego || ORDEM_CARGOS.indexOf(alto!) >= 4)) return cargo;
   return emprego ?? cargo;
+}
+
+/* ------------------------------------------------------------------ como a pessoa estava no fim */
+
+export interface FimDaVida55 { medidas: { id: string; rotulo: string; valor: number; texto: string }[]; conquistas: string[] }
+
+/** VIDA 55: os atributos do último ano e o que foi conquistado (a tela final contava a história, não o estado). */
+export function comoEstava55(v: Vida): FimDaVida55 {
+  const n = (x: number) => Math.max(0, Math.min(100, Math.round(x)));
+  const medidas = [
+    { id: 'saude', rotulo: 'Saúde', valor: n(v.corpo.saude) }, { id: 'forma', rotulo: 'Forma', valor: n(v.corpo.forma) },
+    { id: 'felicidade', rotulo: 'Felicidade', valor: n(v.mente.felicidade) }, { id: 'estresse', rotulo: 'Estresse', valor: n(v.mente.estresse) },
+    { id: 'inteligencia', rotulo: 'Inteligência', valor: n(v.mente.cognicao) }
+  ].map(x => ({ ...x, texto: String(x.valor) }));
+  const conquistas = [
+    ...(v.conquistas14?.objetivos ?? []).filter(o => o.estado === 'concluido').map(o => `Objetivo cumprido: ${nomeDoObjetivo14(v, o.tipo).toLowerCase()}`),
+    ...(v.conquistas14?.reconhecimentos ?? []).filter(r => r.peso === 2).map(r => `${r.texto.replace(/\.$/, '')} (${anoDe(r.t)})`),
+    ...(v.caminhos.palmares ?? []).filter(c => c.tipo === 'titulo' || c.tipo === 'premio').map(c => `${c.tipo === 'titulo' ? 'Título' : 'Prêmio'}: ${c.competicao} (${anoDe(c.t)})`)
+  ];
+  return { medidas, conquistas: [...new Set(conquistas)].slice(0, 12) };
 }

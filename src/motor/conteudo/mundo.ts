@@ -28,7 +28,8 @@ import { cidadesDaVida, temFesta } from './local';
 const VOOS: Record<string, string[]> = { BR: ['visitar um parente em São Paulo', 'um casamento em Recife', 'uma entrevista de emprego em Brasília', 'as férias em Salvador', 'um congresso em Porto Alegre'] };
 function primeirosVoos(v: Vida): string[] {
   const curados = VOOS[paisDaVida(v)];
-  if (curados) return curados;
+  // VIDA 55: Brasília é de abril de 1960; antes, a capital era o Rio.
+  if (curados) return Math.floor(v.t / 12) < 1960 ? curados.map(x => x.replace('em Brasília', 'no Rio de Janeiro')) : curados;
   const grandes = cidadesDaVida(v).filter(m => m.id !== v.moradia.municipioId && (m.perfil === 'metropole' || m.capital));
   const cidades = (grandes.length ? grandes : cidadesDaVida(v).filter(m => m.id !== v.moradia.municipioId)).map(m => m.nome);
   if (!cidades.length) return ['uma viagem de férias'];

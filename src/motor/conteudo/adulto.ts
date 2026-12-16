@@ -304,7 +304,7 @@ export const ADULTO: Conteudo[] = [
   },
   {
     id: 'adu_ex_reaparece', tipo: 'decisao', idade: [20, 70], tema: 'amor', repetir: 8,
-    papeis: { ex: (v) => Object.values(v.vinculos).filter(x => x.romance?.estagio === 'ex' && x.romance.fim !== 'morte' && v.pessoas[x.pessoaId]?.vivo && x.proximidade >= 25 && !v.pessoas[x.pessoaId].parceiroId).map(x => v.pessoas[x.pessoaId]) },
+    papeis: { ex: (v) => Object.values(v.vinculos).filter(x => x.romance?.estagio === 'ex' && x.romance.fim !== 'morte' && v.pessoas[x.pessoaId]?.vivo && x.proximidade >= 25 && !v.pessoas[x.pessoaId].parceiroId && (v.fatos[`ex55_${x.pessoaId}`] === undefined || v.t - v.fatos[`ex55_${x.pessoaId}`]! >= 240)).map(x => v.pessoas[x.pessoaId]) },
     quando: c => !P.parceiro(c.v).length && !P.saindoCom(c.v).length,
     titulo: c => `${c.p.ex.nome}`,
     texto: c => `Mensagem de ${c.p.ex.nome}, depois de muito tempo: "Tava pensando em você. Café?"`,
@@ -312,9 +312,11 @@ export const ADULTO: Conteudo[] = [
       { id: 'cafe', texto: 'Aceitar o café', resolver: c => {
         const vin = c.v.vinculos[c.p.ex.id];
         const volta = c.r.chance(0.4);
+        // VIDA 55: a mesma história não bate na porta a cada poucos anos (era a mesma mensagem aos 64, 65, 67, 77 e 78).
+        c.v.fatos[`ex55_${c.p.ex.id}`] = c.v.t;
         return { texto: volta ? 'O café virou jantar. O jantar virou outra coisa.' : 'Foi bom, e foi só isso. Cada um seguiu.', memoria: volta ? `Reatou com ${c.p.ex.nome}.` : null, efeito: () => { if (volta) { vin.romance = { ...vin.romance!, estagio: 'saindo', tEstagio: c.v.t, envolvimento: 58, fim: undefined }; lembrarCom(c.v, c.p.ex.id, 'Voltaram, anos depois.', 'reconciliacao', 2); } else prox(c, 'ex', 5); } };
       } },
-      { id: 'ignorar', texto: 'Visualizar e não responder', comportamento: { independencia: 1 }, resolver: () => ({ texto: 'O "visto" ficou lá.', memoria: null }) }
+      { id: 'ignorar', texto: 'Visualizar e não responder', comportamento: { independencia: 1 }, resolver: c => ({ texto: 'O "visto" ficou lá.', memoria: null, efeito: () => { c.v.fatos[`ex55_${c.p.ex.id}`] = c.v.t; } }) }
     ]
   },
 

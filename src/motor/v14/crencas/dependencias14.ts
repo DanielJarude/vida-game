@@ -79,7 +79,7 @@ function inicios(v: Vida): void {
     marco(v, 'compras', 'inicio');
     escrever(v, { texto: 'Comprar virou o alívio do fim do dia: o carrinho cheio, a caixa na porta, a culpa depois.', relevancia: 'cotidiano', tema: 'dinheiro' });
   }
-  if (!l.telas && i <= 35 && r.chance(0.006 + (est > 60 ? 0.006 : 0))) {
+  if (!l.telas && i <= 35 && Math.floor(v.t / 12) >= 1998 && r.chance(0.006 + (est > 60 ? 0.006 : 0))) {
     l.telas = { nivel: 25, pico: 25, desde: v.t, recaidas: 0, tentativas: 0 };
     marco(v, 'telas', 'inicio');
     escrever(v, { texto: 'O celular passou a ser a primeira coisa do dia e a última da noite — e as horas no meio somem.', relevancia: 'cotidiano', tema: 'saude' });

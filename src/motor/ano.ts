@@ -8,6 +8,7 @@
  * Silêncio é permitido: nem todo ano precisa de uma história.
  */
 
+import { porqueDaMorte55 } from './v55/saude/corpo55';
 import { processarEquipes32 } from './v32/equipes/equipe32';
 import { iniciativaDasDimensoes, processarRelacoes28 } from './sistemas/relacoes28';
 import { processarBoatos29 } from './sistemas/boatos29';
@@ -406,7 +407,7 @@ function viverAno(v: Vida, r: Rng): void {
   fotografarEvolucao(v);
   // REWORK 9.5: a rotina que o ano de fato teve (a mesma semana que a escola, o curso e as atividades leram).
   const foto = v.evolucao?.[v.evolucao.length - 1];
-  if (foto && idade(v) >= 4) foto.rotina = { faixa: faixaDaSemana(v), estresse: Math.round(v.mente.estresse), conflitos: agendaDoAno.conflitos.filter(c => c.perda >= 0.05).length, ...(estudaAgora(v) ? { postura: v.educacao.postura, ...(v.educacao.postura === 'dedicada' ? { estudo: Math.round(estudoDoAno * 100) / 100 } : {}) } : {}) };
+  if (foto && idade(v) >= 4) foto.rotina = { faixa: faixaDaSemana(v), estresse: Math.round(v.mente.estresse), conflitos: agendaDoAno.conflitos.filter(c => c.perda >= 0.05).length, ...(agendaDoAno.conflitos.some(c => c.perda >= 0.05) ? { bateu55: agendaDoAno.conflitos.filter(c => c.perda >= 0.05).sort((a, b) => b.perda - a.perda)[0].texto } : {}), ...(estudaAgora(v) ? { postura: v.educacao.postura, ...(v.educacao.postura === 'dedicada' ? { estudo: Math.round(estudoDoAno * 100) / 100 } : {}) } : {}) };
   // As horas extras valiam para ESTE ano (semana, cabeça, sobrecarga, desempenho); no próximo, é outra escolha.
   v.trabalho.horasExtras = false;
   fotografar(v);
@@ -414,7 +415,10 @@ function viverAno(v: Vida, r: Rng): void {
   const causa = morreEsteAno(v, r);
   if (causa) {
     v.morte = { t: v.t, causa, heranca: registroDaPartilha(v, partilhar(v)) };
-    escrever(v, { texto: `Morreu aos ${idade(v)} anos (${causa}).`, relevancia: 'marco', tema: 'morte' });
+    const porque55 = porqueDaMorte55(v, causa);
+    // VIDA 55: o que estava datado para depois não aconteceu para quem morreu antes.
+    v.biografia = v.biografia.filter(e => e.t <= v.t);
+    escrever(v, { texto: `Morreu aos ${idade(v)} anos (${causa}).${porque55 ? ` ${porque55}` : ''}`, relevancia: 'marco', tema: 'morte' });
     v.anoAtual = { acoes: [] };
     return;
   }

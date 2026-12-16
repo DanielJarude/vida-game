@@ -231,14 +231,18 @@ export function estimuloCognitivo(v: Vida): Estimulo {
 }
 
 /** O teto plausível do aprendizado: a predisposição cognitiva desloca, não decide. */
-export const tetoDeAprendizado = (v: Vida) => Math.min(92, Math.round(70 + predisposicao(v, 'cognitiva') * 14));
+// VIDA 55: quem estudou mais chega mais longe (a faculdade e a pós levantam o teto; antes, a inteligência congelava aos vinte e poucos).
+const TETO_DO_ESTUDO55: Record<string, number> = { superior: 3, pos: 5, mestrado: 6, doutorado: 8 };
+export const tetoDeAprendizado = (v: Vida) => Math.min(92, Math.round(70 + predisposicao(v, 'cognitiva') * 14) + (TETO_DO_ESTUDO55[v.educacao.escolaridade] ?? 0));
 
 export function fatoresAprendizado(v: Vida): Fator[] {
   const i = idade(v);
   const out: Fator[] = [];
   const est = estimuloCognitivo(v);
   if (est.total > 0) out.push({ id: 'estimulo', texto: est.fontes.slice(0, 2).map(f => f.texto).join(' e '), efeito: ganhoCognitivo(v, est.total) });
+  // VIDA 55: a cabeça sem uso perde fio antes da velhice (devagar, dos 50 em diante); lendo, estudando ou aprendendo, segura.
   if (i >= 72) out.push({ id: 'idade', texto: 'a idade', efeito: -0.4 * (est.total >= 0.8 ? 0.4 : 1) });
+  else if (i >= 50 && est.total < 0.3) out.push({ id: 'idade', texto: 'a cabeça sem nada novo para aprender', efeito: i >= 62 ? -0.3 : -0.2 });
   if (v.mente.estresse >= 75) out.push({ id: 'cabeca', texto: 'a cabeça no limite (que atrapalha a concentração)', efeito: -0.3 });
   return out.filter(f => Math.abs(f.efeito) >= 0.05);
 }

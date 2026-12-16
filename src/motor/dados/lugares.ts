@@ -341,3 +341,7 @@ export function pertoDaAgua(id: string): boolean {
   if (m.perfil === 'metropolitana' || (m.perfil === 'metropole' && !m.capital)) return false;
   return LITORAL.has(m.uf) || m.perfil === 'pequena' || m.perfil === 'polo';
 }
+
+/** VIDA 55: as cidades planejadas só recebem gente depois de existir (Brasília, inaugurada em 21/04/1960; Palmas, fundada em 1989). */
+const CIDADE_DESDE_55: Readonly<Record<string, number>> = { 'brasilia-df': 1960 * 12 + 3, 'palmas-to': 1989 * 12 + 4 };
+export const cidadeJaExiste55 = (id: string, t: number): boolean => t >= (CIDADE_DESDE_55[id] ?? 0);

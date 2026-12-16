@@ -286,7 +286,7 @@ export const POLITICA: Conteudo[] = [
     opcoes: [
       ...CARGO_OPCOES,
       { id: 'nao', texto: 'Não concorrer desta vez', disponivel: c => (etapa(c) === 0 && !pol(c).mandato ? true : false),
-        resolver: c => ({ texto: 'Você disse ao partido que desta vez não. A próxima eleição fica no horizonte.', memoria: null, efeito: () => { delete c.v.fatos['pol_quer']; } }) },
+        resolver: c => ({ texto: 'Você disse ao partido que desta vez não. A próxima eleição fica no horizonte.', memoria: null, efeito: () => { delete c.v.fatos['pol_quer']; const e55 = eleicaoNaJanela(c.v); if (e55) c.v.fatos['pol_fora_ano'] = e55.ano; } }) },
       // O mesmo calendário do texto: só a eleição que encerra o mandato é "terminar e voltar"; a do meio do mandato é "seguir nele".
       { id: 'voltar', texto: c => (calendarioDoMandato(c.v)?.naJanela?.encerra === false ? `Não disputar: seguir no mandato de ${nomeCargo(c.v, pol(c).mandato!.cargo)} até o fim` : 'Não concorrer: terminar o mandato e voltar para a vida de antes'), disponivel: c => (etapa(c) === 0 && !!pol(c).mandato ? true : false),
         resolver: c => {

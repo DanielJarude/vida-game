@@ -133,6 +133,15 @@ export const RAMOS53_MAIS: Record<string, SitRamo53[]> = {
     { id: 'direito', titulo: 'A música do filme', texto: 'A canção que amarra o filme custa caro para usar.', saidas: [
       { id: 'pagar', texto: 'Pagar os direitos', consequencia: 'Sai do caixa; o filme fica inteiro.', custo: 3500, efeito: { fama: 4 } },
       { id: 'trocar', texto: 'Encomendar uma parecida', consequencia: 'Barato; parecida não é igual.', efeito: { caixa: -600 } }] },
+    { id: 'ator', titulo: 'O protagonista que quer mais', texto: 'A duas semanas da filmagem, o ator principal pediu o dobro do combinado.', saidas: [
+      { id: 'pagar', texto: 'Pagar a diferença', consequencia: 'Sai do caixa; o elenco fica, e os outros vão ficar sabendo.', custo: 4000, efeito: { fama: 2 } },
+      { id: 'trocar', texto: 'Dar o papel a quem ninguém conhece', consequencia: 'Não custa; o cartaz perde um nome e o filme ganha uma descoberta.', efeito: { fama: -1, estresse: 4 } }] },
+    { id: 'salas', titulo: 'As salas', texto: 'O exibidor oferece uma semana em três salas, no horário da tarde. Ou nada.', saidas: [
+      { id: 'aceitar', texto: 'Aceitar as três salas', consequencia: 'Pouca bilheteria, mas o filme entra em cartaz e a crítica vê.', efeito: { caixa: 1500, fama: 4 } },
+      { id: 'mostra', texto: 'Levar para mostras e cineclubes', consequencia: 'Não entra dinheiro; o público é pequeno e volta.', efeito: { fieis: 4, fama: 2 } }] },
+    { id: 'tecnico', titulo: 'A montadora convidada', texto: 'A montadora que está com você desde o primeiro filme recebeu convite de uma produtora grande.', saidas: [
+      { id: 'socia', texto: 'Dar a ela uma parte de cada filme', consequencia: 'A sua fatia diminui; a equipe continua inteira.', efeito: { caixa: -2500, clientela: 3 } },
+      { id: 'deixar', texto: 'Deixar ir, com festa', consequencia: 'O próximo filme atrasa até achar alguém; ela indica trabalho.', efeito: { estresse: 5, clientela: 2 } }] },
   ],
   estudio: [
     { id: 'arquivo', titulo: 'O HD que morreu', texto: 'O disco com as fotos de um casamento ainda não entregue parou de funcionar.', desde: 2005, saidas: [

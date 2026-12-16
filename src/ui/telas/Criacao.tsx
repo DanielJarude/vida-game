@@ -238,7 +238,7 @@ export function Criacao({ c }: { c: ControleVida }) {
             <legend className="campo__rotulo">Onde você nasce</legend>
             <LugarDeNascimento cidade={cidade} aoMudar={mudarCidade} soBrasil={historica} />
           </fieldset>
-          <p className="nota">{notaDoLugar(cidade)}</p>
+          <p className="nota">{notaDoLugar(cidade, historica ? anoNasc : undefined)}</p>
           <fieldset className="campo">
             <legend className="campo__rotulo">Família em que você nasce</legend>
             <Escolha rotulo="Classe social" valor={classe} aoMudar={x => { tocado.current = true; setClasse(x); }} opcoes={[

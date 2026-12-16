@@ -8,6 +8,7 @@
  * Os da vida comum são `manual` e têm sorteio próprio (`motor.vidaComumDoAno`, um gerador derivado): entram na vida sem
  * mudar a sequência do sorteio principal do ano (as vidas de antes continuam as mesmas até um deles acontecer).
  */
+import { leituraDoExame55 } from '../v55/saude/corpo55';
 import { variante52, type Conteudo, type Ctx } from './base';
 import type { Pessoa, Vida } from '../tipos';
 import * as P from './papeis';
@@ -193,7 +194,7 @@ export const ACONTECIMENTOS_123: Conteudo[] = [
     titulo: 'O exame de rotina',
     texto: () => 'O médico pediu exames de rotina. Já faz um tempo que você adia.',
     opcoes: [
-      { id: 'fazer', texto: 'Fazer todos', comportamento: { disciplina: 1 }, resolver: c => ({ texto: c.v.corpo.saude < 60 ? 'Os exames acharam uma coisa no começo — do tamanho que ainda se trata com remédio e caminhada.' : 'Tudo dentro do esperado. O médico pediu para voltar em dois anos.', memoria: null, efeito: () => { saude(c, 3); estresse(c, -2); } }) },
+      { id: 'fazer', texto: 'Fazer todos', comportamento: { disciplina: 1 }, resolver: c => ({ texto: leituraDoExame55(c.v), memoria: null, efeito: () => { saude(c, 3); estresse(c, -2); } }) },
       { id: 'adiar', texto: 'Adiar mais um pouco', resolver: c => ({ texto: 'O pedido ficou na gaveta.', memoria: null, efeito: () => { if (c.v.corpo.saude < 55) saude(c, -2); } }) }
     ]
   },

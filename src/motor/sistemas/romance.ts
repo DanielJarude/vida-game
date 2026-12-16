@@ -265,7 +265,7 @@ export function processarRomance(v: Vida, r: Rng): void {
       if (rom.envolvimento < 32 || (meses >= 24 && rom.envolvimento < 55)) {
         mudarEstagio(v, vin, 'ex');
         vin.estagio = 'conhecido';
-        escrever(v, { texto: `As saídas com ${p.nome} foram rareando até pararem.`, relevancia: 'cotidiano', tema: 'amor', pessoas: [p.id] });
+        escrever(v, { texto: `As saídas com ${p.nome} foram rareando até pararem. Não chegou a ser namoro.`, relevancia: 'biografia', tema: 'amor', pessoas: [p.id] });
       }
       continue;
     }

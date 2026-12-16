@@ -3264,6 +3264,8 @@ export interface Caminhos {
   concurso: PreparoConcurso;
   esporte?: CarreiraEsportiva;
   arte?: ProjetoArtistico;
+  /** VIDA 55: os grupos que acabaram (o nome não se repete; parte do público segue para o próximo). */
+  grupos55?: { nome: string; linguagem: Dominio; de: number; t: number; publico: number }[];
   negocio?: Negocio;
   /** Carreira nas Forças Armadas (força, quadro, especialidade, guarnição). */
   militar?: CarreiraMilitar;
@@ -4340,7 +4342,7 @@ export interface FotoDoAno {
   esporte?: { reputacao: number; nivel: number };
   /** REWORK 9.5 · ROT-01/03: a rotina do ano que fechou — a exigência (a faixa), a cabeça (o estresse), os conflitos de
    *  horário, a dedicação aos estudos e quanto do estudo em casa aconteceu (0..1). O que de fato foi, não o previsto. */
-  rotina?: { faixa: string; estresse: number; conflitos: number; postura?: 'dedicada' | 'normal' | 'relaxada'; estudo?: number };
+  rotina?: { faixa: string; estresse: number; conflitos: number; /** VIDA 55: o que bateu com o quê. */ bateu55?: string; postura?: 'dedicada' | 'normal' | 'relaxada'; estudo?: number };
 }
 
 

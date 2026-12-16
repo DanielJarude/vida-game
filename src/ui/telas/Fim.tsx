@@ -17,7 +17,7 @@ import { importancia } from '../../motor/sistemas/vinculos';
 import { situacaoAfetiva } from '../leitura';
 import { retrospectiva } from '../../motor/sistemas/retrospectiva';
 import { trajetoriasDaVida } from '../../motor/sistemas/legado';
-import { oficioDaVida55 } from '../../motor/v55/legado/legado55';
+import { comoEstava55, oficioDaVida55 } from '../../motor/v55/legado/legado55';
 import { filhosDaVida55, herancaDoFim, oQueFicou } from '../../motor/sistemas/sucessao';
 import { ContinuarFamilia, PartilhaDoLegado } from './Legado';
 import { useState } from 'react';
@@ -45,6 +45,7 @@ export function Fim({ vida, c }: { vida: Vida; c: ControleVida }) {
   const bisnetos = Object.values(vida.vinculos).filter(v => v.parentesco === 'bisneto').length;
   const tracos = tracosMarcantes(vida);
   const anos = anosDaBiografia(vida, false);
+  const estado55 = comoEstava55(vida);
   const trajetorias = trajetoriasDaVida(vida).filter(t => t.area !== 'formacao').sort((a, b) => b.peso - a.peso);
   return (
     <div className="fim">
@@ -100,6 +101,14 @@ export function Fim({ vida, c }: { vida: Vida; c: ControleVida }) {
             </ul>
           </>
         )}
+      </section>
+      <section className="fim__estado55" aria-labelledby="fim-estado">
+        <h2 id="fim-estado">Como estava no fim</h2>
+        <dl className="fim-medidas55">
+          {estado55.medidas.map(m => <div key={m.id}><dt>{m.rotulo}</dt><dd><strong>{m.texto}</strong><span className="fim-medidas55__trilho" aria-hidden><span style={{ width: `${m.valor}%` }} /></span></dd></div>)}
+        </dl>
+        <h3>Conquistas</h3>
+        {estado55.conquistas.length ? <ul>{estado55.conquistas.map((t, k) => <li key={k}>{t}</li>)}</ul> : <p className="nota">Nenhum objetivo marcado foi cumprido e não houve prêmio nem título. O que ficou está acima.</p>}
       </section>
       <section className="fim__retrospectiva" aria-labelledby="fim-retro">
         <h2 id="fim-retro">Retrospectiva</h2>

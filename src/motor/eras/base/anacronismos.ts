@@ -21,6 +21,16 @@ const antes = (ano: number) => (_v: Vida, a: number) => a < ano;
 const antesNoBrasil = (ano: number) => (v: Vida, a: number) => a < ano && paisDaEpoca(v) === 'BR';
 
 const REGRAS: Regra[] = [
+  // VIDA 55 (auditoria de trinta vidas inteiras): as frases que sobraram fora do tempo.
+  { quando: sem('mensageiro_app'), trocas: [
+    [/As mensagens no grupo passaram a ser fotos de bebê/g, 'Toda conversa passou a ser sobre o bebê'], [/ Com emoji, mas era sério\./g, ' Em tom de brincadeira, mas era sério.'],
+    [/mandou áudio de quatro minutos contando/g, 'apareceu e ficou a tarde inteira contando'], [/marcou você numa foto de anos atrás/g, 'achou uma foto de anos atrás e mostrou para você'],
+    [/se é para mandar foto do bolo/g, 'se é para guardar um pedaço do bolo'], [/grupo de mensagens/g, 'grupo de amigos'], [/com emoji/g, 'com um desenho no canto']
+  ] },
+  { quando: antesNoBrasil(2000), trocas: [[/jovem aprendiz/g, 'aprendiz'], [/Jovem aprendiz/g, 'Aprendiz']] },
+  { quando: antesNoBrasil(1998), trocas: [[/\bo ENEM\b/g, 'o vestibular'], [/\bO ENEM\b/g, 'O vestibular'], [/\bENEM\b/g, 'vestibular']] },
+  { quando: antesNoBrasil(1955), trocas: [[/no cadastro de devedores/g, 'no caderno dos maus pagadores'], [/do cadastro de devedores/g, 'do caderno dos maus pagadores'], [/para o cadastro de devedores/g, 'para o caderno dos maus pagadores'], [/o cadastro de devedores/g, 'o caderno dos maus pagadores']] },
+  { quando: antesNoBrasil(1956), trocas: [[/A fatura do cartão/g, 'A conta no armazém'], [/a fatura do cartão/g, 'a conta no armazém']] },
   { quando: sem('celular'), trocas: [
     [/pelo celular/g, 'por telefone'], [/Pelo celular/g, 'Por telefone'], [/no celular/g, 'no telefone'], [/No celular/g, 'No telefone'],
     [/do celular/g, 'do telefone'], [/o celular/g, 'o telefone'], [/O celular/g, 'O telefone'], [/um celular/g, 'um telefone'], [/celular/g, 'telefone']
@@ -128,7 +138,11 @@ export const TERMOS_DATADOS: readonly { re: RegExp; desde: number; nome: string;
   { re: /\bon-?line\b/i, desde: 1995, nome: 'on-line', tec: 'internet' },
   { re: /\bcelular(es)?\b/i, desde: 1990, nome: 'celular', tec: 'celular' },
   { re: /\btorpedos?\b|\bSMS\b/, desde: 1999, nome: 'torpedo', tec: 'sms' },
-  { re: /\bEnem\b/, desde: 1998, nome: 'Enem', soBR: true },
+  { re: /\bEnem\b/i, desde: 1998, nome: 'Enem', soBR: true },
+  { re: /\bjovem aprendiz\b/i, desde: 2000, nome: 'jovem aprendiz', soBR: true },
+  { re: /\bcadastro de devedores\b|\bSerasa\b/i, desde: 1955, nome: 'cadastro de devedores', soBR: true },
+  { re: /\bmensagens no grupo\b|\bgrupo de mensagens\b/i, desde: 2010, nome: 'grupo de mensagens' },
+  { re: /\btelas e redes\b/i, desde: 1998, nome: 'telas e redes' },
   { re: /\bSisu\b/, desde: 2010, nome: 'Sisu', soBR: true },
   { re: /\bProUni\b/i, desde: 2005, nome: 'ProUni', soBR: true },
   { re: /\bFIES\b/, desde: 1999, nome: 'FIES', soBR: true },

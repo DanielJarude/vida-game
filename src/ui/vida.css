@@ -1325,3 +1325,11 @@ button.agora-sinal:hover { color: var(--text-primary); }
 /* VIDA 26.1: abaixo da central, as opções do jogo em grade (no celular, uma coluna). */
 .menu--jogo { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); align-items: start; margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--rule); }
 .menu--jogo > :not(button) { grid-column: 1 / -1; }
+
+/* VIDA 55 — como a pessoa estava no fim: cinco medidas que não são botão (nada levanta nem muda o cursor). */
+.fim-medidas55 { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--space-4); margin: 0 0 var(--space-4); }
+.fim-medidas55 dt { font-size: var(--type-caption); color: var(--text-secondary); }
+.fim-medidas55 dd { margin: 0; display: grid; gap: 6px; }
+.fim-medidas55 strong { font-family: var(--font-serif); font-size: var(--type-title); font-variant-numeric: tabular-nums; }
+.fim-medidas55__trilho { height: 4px; border-radius: 2px; background: var(--fio); overflow: hidden; }
+.fim-medidas55__trilho span { display: block; height: 100%; background: var(--tinta-2); }

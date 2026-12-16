@@ -7,7 +7,7 @@ import { useState } from 'react';
 import type { Vida } from '../../../motor/tipos';
 import type { Acao } from '../../../motor/acoes';
 import { BotaoAcao } from '../../comum';
-import { acaoMedida14, leituraPolitica14, type LeituraPolitica14 } from '../../../motor/v14/politica/politica14';
+import { acaoMedida14, efeitosDoLegado55, leituraPolitica14, type LeituraPolitica14 } from '../../../motor/v14/politica/politica14';
 import './politica14.css';
 
 const n = (x: number) => String(Math.round(x * 10) / 10).replace('.', ',');
@@ -106,7 +106,7 @@ export function Politica14({ vida, agir }: { vida: Vida; agir: (a: Acao) => bool
         <div className="p14__bloco">
           <p className="p14__kicker">O legado</p>
           <ul className="historico-politico">
-            {l.legados.slice(-5).map((x, k) => <li key={k}><strong>{x.de}–{x.ate}</strong> · {x.veredito}{x.aprovadas.length ? ` · ${x.aprovadas.slice(0, 3).join(', ')}` : ''}{x.delta.divida > 10 ? ' · a dívida subiu' : x.delta.divida < -10 ? ' · a dívida caiu' : ''}.</li>)}
+            {l.legados.slice(-5).map((x, k) => <li key={k}><strong>{x.de}–{x.ate}</strong> · {x.veredito}{x.aprovadas.length ? ` · ${x.aprovadas.slice(0, 3).join(', ')}` : ''}{efeitosDoLegado55(x.delta) ? ` · ${efeitosDoLegado55(x.delta)}` : ''}.</li>)}
           </ul>
         </div>
       )}

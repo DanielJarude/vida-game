@@ -9,7 +9,7 @@ import { MES42 } from '../../motor/v42/comum42';
 import { nomeCargo } from '../../motor/sistemas/politica';
 import { oPartido } from '../../motor/dados/partidos';
 import { paisDaVida } from '../../motor/mundo/vida';
-import { escolhasDaData43, pol43De, regrasDaCampanha43, rotuloDaPesquisa43 } from '../../motor/v43/politica/campanha43';
+import { explicacaoDaPesquisa55, escolhasDaData43, pol43De, regrasDaCampanha43, rotuloDaPesquisa43 } from '../../motor/v43/politica/campanha43';
 import type { Pol43 } from '../../motor/v43/tipos43';
 import { Escada42, Grupo42, LinhaDoAno42, Livro42View, P42, type Agir } from '../v42/Comum42';
 import { Mesa43, Pesquisa43 } from './Comum43';
@@ -22,6 +22,7 @@ function Datas({ vida, agir, x }: { vida: Vida; agir: Agir; x: Pol43 }) {
   return (
     <div>
       <Pesquisa43 pontos={x.pesquisas} rotulo={`A pesquisa (${rotuloDaPesquisa43(vida, x)}), data a data`} />
+      <p className="nota42" data-explica55>{explicacaoDaPesquisa55(vida, x)}</p>
       <LinhaDoAno42 pontos={pontos} rotulo={`As cinco datas da campanha de ${x.ano}`} />
       <p className="nota42">O adversário principal: <b>{x.adversario}</b>{x.partidoAdv ? `, ${oPartido(x.partidoAdv)}` : ''}. O que as datas somam entra na nota da campanha — até um teto: a trajetória ainda pesa mais. Até aqui: <b>{x.somado >= 0 ? '+' : ''}{x.somado.toFixed(1)}</b>.</p>
       <ol className="jogos42">

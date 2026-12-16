@@ -306,7 +306,9 @@ export function ofertasDeVeiculos(v: Vida, lugar: OfertaVeiculo['lugar']): Ofert
       return;
     }
     const anos = m.categoria === 'bicicleta' ? r.int(1, 5) : m.raro ? r.int(3, 20) : m.segmento ? r.int(1, 8) : r.int(2, 14);
-    const [historico, de, dp] = r.pick(HISTORICOS);
+    // VIDA 55: carro de aplicativo só existe desde 2014 (antes, quem rodava muito era o táxi).
+    const sorteado = r.pick(HISTORICOS);
+    const [historico, de, dp] = sorteado[0] === 'rodou em aplicativo' && ano < 2015 ? ['foi táxi, muito rodado', sorteado[1], sorteado[2]] as const : sorteado;
     const estado = Math.round(Math.max(25, Math.min(95, 92 - anos * 4 + de + r.normal() * 5)));
     const preco = Math.round(x.preco * fatorUsado * depreciacao(m, anos) * dp * (0.85 + estado / 600) / 100) * 100;
     out.push({ id: `ve-${lugar}-${ano}-${k++}`, lugar, modeloId: m.id, versaoId: x.id, usado: true, anoFabricacao: ano - anos, preco, estado, historico, cor: '', corNome: '' });
