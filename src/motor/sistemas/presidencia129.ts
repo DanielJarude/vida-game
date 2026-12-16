@@ -32,7 +32,7 @@ import type { Vida, VidaPolitica } from '../tipos';
 import { escrever, idade, parceiro } from '../nucleo';
 import { bloqueio, PERMITIDO, podeTentar, type Veredito } from '../plausibilidade';
 import { anoDe } from '../tempo';
-import { flex, ge } from '../texto';
+import { contrair, flex, ge } from '../texto';
 import { paisDaVida, paisNatal, nacionalidadesDaVida } from '../mundo/vida';
 import { perfilDoPais, temPerfil } from '../mundo/registro';
 import { municipio } from '../dados/lugares';
@@ -559,7 +559,7 @@ function tramitar(v: Vida, g: Governo129, r: RegraPresidencial, m: NonNullable<V
   if (votosDaReforma >= quorum) {
     if (rf.etapa === 1 && r.casas[1]) {
       g.reforma = { id: rf.id, etapa: 2, t: v.t };
-      escrever(v, { texto: `${cap(md.nome)} passou em ${casa}, com ${Math.round(Math.min(98, votosDaReforma))}% dos votos. Agora, ${r.casas[1]}.`, relevancia: 'cotidiano', tema: 'trabalho', tom: 'bom' });
+      escrever(v, { texto: `${cap(md.nome)} passou ${contrair(`em ${casa}`)}, com ${Math.round(Math.min(98, votosDaReforma))}% dos votos. Agora, ${r.casas[1]}.`, relevancia: 'cotidiano', tema: 'trabalho', tom: 'bom' });
       return;
     }
     g.reforma = undefined;
@@ -568,7 +568,7 @@ function tramitar(v: Vida, g: Governo129, r: RegraPresidencial, m: NonNullable<V
     m.feito += 3;
     g.conquistas.push(`${anoDe(v.t)} · ${md.nome} aprovada`);
     registrarNoMandato(v, `${anoDe(v.t)} · ${md.nome} aprovada em ${r.congresso}`);
-    escrever(v, { texto: `${cap(md.nome)} foi aprovada em ${casa} e promulgada. É a marca do governo — para o bem e para o mal.`, relevancia: 'marco', tema: 'trabalho', tom: 'bom' });
+    escrever(v, { texto: `${cap(md.nome)} foi aprovada ${contrair(`em ${casa}`)} e promulgada. É a marca do governo — para o bem e para o mal.`, relevancia: 'marco', tema: 'trabalho', tom: 'bom' });
     return;
   }
   g.reforma = undefined;
@@ -576,8 +576,8 @@ function tramitar(v: Vida, g: Governo129, r: RegraPresidencial, m: NonNullable<V
   m.aprovacao = clamp(m.aprovacao - 3);
   g.base = Math.round(clamp(g.base - 3, 0, 100));
   desgastar(p, 4, 'mandato');
-  registrarNoMandato(v, `${anoDe(v.t)} · ${md.nome} derrotada em ${casa}`);
-  escrever(v, { texto: `${cap(md.nome)} foi derrotada em ${casa}: faltaram votos (precisava de ${quorum}% das cadeiras). A oposição comemorou no plenário.`, relevancia: 'biografia', tema: 'trabalho', tom: 'ruim' });
+  registrarNoMandato(v, `${anoDe(v.t)} · ${md.nome} derrotada ${contrair(`em ${casa}`)}`);
+  escrever(v, { texto: `${cap(md.nome)} foi derrotada ${contrair(`em ${casa}`)}: faltaram votos (precisava de ${quorum}% das cadeiras). A oposição comemorou no plenário.`, relevancia: 'biografia', tema: 'trabalho', tom: 'ruim' });
 }
 
 function aplicarReforma(g: Governo129, id: Reforma129, m: NonNullable<VidaPolitica['mandato']>): void {
@@ -609,8 +609,8 @@ export function julgarImpeachment(v: Vida, rng: Rng, defesa: number | undefined)
     g.impeachment = undefined;
     delete v.fatos['pres_impeachment'];
     g.conquistas.push(`${anoDe(v.t)} · sobreviveu ao processo de afastamento`);
-    registrarNoMandato(v, `${anoDe(v.t)} · ${r.impeachment.nome} barrado em ${casa}`);
-    escrever(v, { texto: `${cap(r.impeachment.nome)} foi barrado em ${casa}: ${contra}% votaram contra você, e precisavam de ${quorum}%. O governo sobreviveu — mais fraco.`, relevancia: 'marco', tema: 'trabalho', tom: 'bom' });
+    registrarNoMandato(v, `${anoDe(v.t)} · ${r.impeachment.nome} barrado ${contrair(`em ${casa}`)}`);
+    escrever(v, { texto: `${cap(r.impeachment.nome)} foi barrado ${contrair(`em ${casa}`)}: ${contra}% votaram contra você, e precisavam de ${quorum}%. O governo sobreviveu — mais fraco.`, relevancia: 'marco', tema: 'trabalho', tom: 'bom' });
     g.base = Math.round(clamp(g.base - 2));
     return { caiu: false, etapa, contra, seguiu: false };
   }
@@ -817,7 +817,7 @@ export function leituraPresidencial(v: Vida): LeituraPresidencial | undefined {
   if (g) {
     out.governo = {
       inflacao: g.inflacao, pib: g.pib, desemprego: g.desemprego, base: g.base, mundo: g.mundo, conflito: g.conflito, inicio: g.inicio,
-      eixos: g.eixos.map(x => EIXOS_129[x]), reforma: g.reforma ? `${cap(REFORMAS_129[g.reforma.id].nome)} — em ${r?.casas[g.reforma.etapa - 1] ?? r?.congresso}` : undefined,
+      eixos: g.eixos.map(x => EIXOS_129[x]), reforma: g.reforma ? `${cap(REFORMAS_129[g.reforma.id].nome)} — ${contrair(`em ${r?.casas[g.reforma.etapa - 1] ?? r?.congresso}`)}` : undefined,
       reformas: g.reformas.map(x => `${anoDe(x.t)}: ${REFORMAS_129[x.id].nome} ${x.aprovada ? 'aprovada' : 'derrotada'}`),
       conquistas: g.conquistas.slice(-6), escandalos: g.escandalos,
       impeachment: g.impeachment ? `${cap(r?.impeachment.nome ?? 'o processo de afastamento')} em ${r?.casas[g.impeachment.etapa - 1] ?? r?.congresso}` : undefined,

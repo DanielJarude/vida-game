@@ -13,7 +13,8 @@
  *
  * Fontes: docs/VIDA41-PESQUISA.md. Sorteios derivados (`rngDe`).
  */
-import type { CargoEletivo, Vida } from '../../tipos';
+import { flex, ge } from '../../texto';
+import type { CargoEletivo, Genero, Vida } from '../../tipos';
 import { clamp, rngDe } from '../../rng';
 import { escrever, idade } from '../../nucleo';
 import { anoDe } from '../../tempo';
@@ -39,12 +40,12 @@ const receber = (v: Vida, rotulo: string, x: number) => { v.financas.conta += x;
 /* ------------------------------------------------------------------ o governo */
 
 export const PASTAS41 = ['Saúde', 'Educação', 'Fazenda', 'Justiça', 'Trabalho', 'Agricultura', 'Cidades', 'Esporte', 'Cultura', 'Meio Ambiente', 'Transportes', 'Desenvolvimento Social', 'Ciência e Tecnologia', 'Relações Exteriores'] as const;
-const NIVEL41: Record<Governo41['nivel'], { nome: (p: string) => string; salario: number; rep: number }> = {
-  ministerio: { nome: p => `ministro da pasta de ${p}`, salario: 40000, rep: 55 },
-  secretaria_estadual: { nome: p => `secretário estadual de ${p}`, salario: 25000, rep: 40 },
-  secretaria_municipal: { nome: p => `secretário municipal de ${p}`, salario: 15000, rep: 28 }
+const NIVEL41: Record<Governo41['nivel'], { nome: (p: string, g?: Genero) => string; salario: number; rep: number }> = {
+  ministerio: { nome: (p, g = 'masculino') => `${flex(g, 'ministro', 'ministra', 'ministre')} da pasta de ${p}`, salario: 40000, rep: 55 },
+  secretaria_estadual: { nome: (p, g = 'masculino') => `${flex(g, 'secretário', 'secretária', 'secretárie')} estadual de ${p}`, salario: 25000, rep: 40 },
+  secretaria_municipal: { nome: (p, g = 'masculino') => `${flex(g, 'secretário', 'secretária', 'secretárie')} municipal de ${p}`, salario: 15000, rep: 28 }
 };
-export const nomeDoGoverno41 = (g: { nivel: Governo41['nivel']; pasta: string }) => NIVEL41[g.nivel].nome(g.pasta);
+export const nomeDoGoverno41 = (g: { nivel: Governo41['nivel']; pasta: string }, genero?: Genero) => NIVEL41[g.nivel].nome(g.pasta, genero);
 const LEGISLATIVOS: CargoEletivo[] = ['vereador', 'deputado_estadual', 'deputado_federal', 'senador'];
 const EXECUTIVOS: CargoEletivo[] = ['prefeito', 'governador', 'presidente'];
 
@@ -139,7 +140,7 @@ export function disponibilidadePoder41(v: Vida, op: OpPoder41): Veredito {
     case 'pedir_cargo':
       if (noStf) return bloqueio('incompativel', 'Ministro do STF não ocupa cargo de governo.');
       if (!naPolitica(v)) return bloqueio('requisito', 'Primeiro, a vida política.');
-      if (x.governo) return bloqueio('incompativel', `Você já é ${nomeDoGoverno41(x.governo)}.`);
+      if (x.governo) return bloqueio('incompativel', `Você já é ${nomeDoGoverno41(x.governo, ge(v))}.`);
       if (p?.mandato && EXECUTIVOS.includes(p.mandato.cargo)) return bloqueio('incompativel', 'Quem governa nomeia; não é nomeado.');
       if (!nivelAlcancavel41(v)) return bloqueio('requisito', idade(v) <= 21 ? 'Ministro e secretário, só depois dos 21 anos (CF, art. 87).' : 'O nome ainda não pesa o bastante para pedir uma pasta.');
       if (x.lado === 'oposicao') return bloqueio('incompativel', 'Na oposição, o governo não dá pasta.');
@@ -203,7 +204,7 @@ function deixarGoverno(v: Vida, motivo: string) {
   const g = x.governo!;
   (x.exGoverno ??= []).push({ nivel: g.nivel, pasta: g.pasta, ate: ano(v) });
   delete x.governo;
-  const t = `Deixou o cargo de ${nomeDoGoverno41(g)} ${motivo}.${g.licencaDoMandato ? ' Voltou ao mandato.' : ''}`;
+  const t = `Deixou o cargo de ${nomeDoGoverno41(g, ge(v))} ${motivo}.${g.licencaDoMandato ? ' Voltou ao mandato.' : ''}`;
   escrever(v, { texto: t, relevancia: 'marco', tema: 'trabalho' });
   marca41(v, t, 'neutro');
   return t;
@@ -220,14 +221,14 @@ export function fazerPoder41(v: Vida, op: OpPoder41): string {
       const deu = r.chance(clamp(0.25 + (p?.reputacao ?? 0) / 200 + (x.lado === 'base' ? 0.2 : 0) + nivelInterno41(v) * 0.04, 0.1, 0.85));
       if (!deu) return 'Você pediu, o governo ouviu, a resposta foi "vamos ver". Por ora, nada.';
       sortearConvite(v);
-      return `O convite veio: ${nomeDoGoverno41(x.convite!)}.`;
+      return `O convite veio: ${nomeDoGoverno41(x.convite!, ge(v))}.`;
     }
     case 'aceitar_governo': {
       const c = x.convite!;
       const leg = !!p?.mandato && LEGISLATIVOS.includes(p.mandato.cargo);
       x.governo = { nivel: c.nivel, pasta: c.pasta, desde: v.t, entregas: 0, verba: 50, confianca: 60, licencaDoMandato: leg || undefined };
       delete x.convite;
-      const t = `Você tomou posse como ${nomeDoGoverno41(x.governo)}, a convite de ${c.quem}.${leg ? ' Licenciou-se do mandato: o suplente assume a cadeira enquanto você estiver no governo (CF, art. 56).' : ''}`;
+      const t = `Você tomou posse como ${nomeDoGoverno41(x.governo, ge(v))}, a convite de ${c.quem}.${leg ? ' Licenciou-se do mandato: o suplente assume a cadeira enquanto você estiver no governo (CF, art. 56).' : ''}`;
       escrever(v, { texto: t, relevancia: 'marco', tema: 'trabalho', tom: 'bom', escolha: true });
       marca41(v, t, 'bom');
       if (p) p.reputacao = clamp(p.reputacao + 6);
@@ -411,7 +412,7 @@ export function anoDoPoder41(v: Vida): void {
   // O governo: o salário (sem o do mandato, quando licenciado), as crises, a reforma ministerial.
   if (x.governo) {
     const g = x.governo;
-    receber(v, `Salário de ${nomeDoGoverno41(g)}`, NIVEL41[g.nivel].salario * 12);
+    receber(v, `Salário de ${nomeDoGoverno41(g, ge(v))}`, NIVEL41[g.nivel].salario * 12);
     g.confianca = clamp(g.confianca + (g.entregas > 0 ? 2 : -4) + (x.lado === 'oposicao' ? -15 : 0));
     if (r.chance(0.12 + (60 - g.confianca) / 150)) { deixarGoverno(v, 'na reforma do governo'); }
     else if (r.chance(0.55)) {

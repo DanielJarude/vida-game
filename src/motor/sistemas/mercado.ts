@@ -255,6 +255,8 @@ export interface OfertaVeiculo {
   estado: number;
   /** A história do usado, em uma linha. */
   historico?: string;
+  /** VIDA 55: o que a época diz deste carro (a combustão saindo de linha, depois de 2037). */
+  nota55?: string;
   /** FIX pós-REWORK 4: a cor deste veículo (do anúncio; é ela que vai para a garagem). */
   cor: string;
   corNome: string;
@@ -282,6 +284,16 @@ const HISTORICOS_CLASSICO: [string, number][] = [
  * punhado de anúncios, sorteados pelo que é comum na rua (peso da classe e
  * da versão), cada um com ano, estado e uma história.
  */
+/**
+ * VIDA 55 · item 74: o carro a combustão no futuro. Ninguém o proíbe; ele vai rareando e encarecendo (menos modelos na
+ * loja e preço maior a cada ano, a partir de 2038), enquanto o elétrico segue no preço de sempre. É projeção do jogo.
+ */
+const ehEletrico55 = (x: VersaoVeiculo) => /el[ée]tric/i.test(`${x.dica} ${x.acabamento ?? ''} ${x.descricao ?? ''}`);
+export function combustaoNoFuturo55(ano: number): { some: number; preco: number } {
+  const n = Math.max(0, ano - 2037);
+  return { some: Math.min(0.7, n * 0.04), preco: 1 + Math.min(0.6, n * 0.025) };
+}
+
 export function ofertasDeVeiculos(v: Vida, lugar: OfertaVeiculo['lugar']): OfertaVeiculo[] {
   if (!lojaNaCidade(v.moradia.municipioId, lugar)) return [];
   const ano = anoDe(v.t);
@@ -314,7 +326,19 @@ export function ofertasDeVeiculos(v: Vida, lugar: OfertaVeiculo['lugar']): Ofert
     out.push({ id: `ve-${lugar}-${ano}-${k++}`, lugar, modeloId: m.id, versaoId: x.id, usado: true, anoFabricacao: ano - anos, preco, estado, historico, cor: '', corNome: '' });
   };
   const daCategoria = (f: (m: ModeloVeiculo) => boolean) => locais.filter(x => f(modeloVeiculo(x.classe)));
-  if (lugar === 'concessionaria') for (const x of daCategoria(m => m.categoria === 'carro' && !m.segmento)) novo(x);
+  if (lugar === 'concessionaria') {
+    const f = combustaoNoFuturo55(ano);
+    const carros = daCategoria(m => m.categoria === 'carro' && !m.segmento);
+    // Quem já saiu de linha não volta no ano seguinte: a sorte é da versão, não do ano.
+    const sorte = new Map(carros.map(x => [x.id, rngDe(v, `comb55:${x.id}`).next()]));
+    const ficam = new Set([...carros].filter(x => !ehEletrico55(x)).sort((a, b) => sorte.get(b.id)! - sorte.get(a.id)!).slice(0, 4).map(x => x.id));
+    for (const x of carros) {
+      if (f.some && !ehEletrico55(x) && sorte.get(x.id)! < f.some && !ficam.has(x.id)) continue;
+      novo(x);
+      const o = out[out.length - 1];
+      if (f.some && !ehEletrico55(x)) { o.preco = Math.round(o.preco * f.preco / 100) * 100; o.nota55 = 'a combustão: cada ano há menos modelos, e mais caros'; }
+    }
+  }
   else if (lugar === 'colecionador') {
     // Zero: os exóticos do mercado. Usados: um ou dois exóticos e uns clássicos (cada um com a sua história).
     // VIDA 21: e os de competição (zero, da preparadora). Os usados continuam sorteados só entre os que existem usados.

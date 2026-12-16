@@ -19,6 +19,7 @@ import { escrever } from '../../nucleo';
 import { anoDe } from '../../tempo';
 import { bloqueio, PERMITIDO, type Veredito } from '../../plausibilidade';
 import { registrarExtra38 } from '../../sistemas/extras38';
+import { ge } from '../../texto';
 import { GANCHOS_PODER53, nomeDoGoverno41 } from '../../v41/politica/poder41';
 import { marca41, pol41De } from '../../v41/politica/partido41';
 import type { Governo41 } from '../../v41/politica/tipos41';
@@ -468,7 +469,7 @@ export function fazerPasta53(v: Vida, op: OpPasta53): string {
     g.verba = clamp(g.verba - x.verba);
     const deu = r.chance(chanceDaAcao53(g, x));
     aplicar(v, g, deu ? x.bom : x.ruim);
-    if (deu && x.bom.entregas) escrever(v, { texto: `${nomeDoGoverno41(g).replace(/^./, c => c.toUpperCase())}: ${x.nome.toLowerCase()}. ${x.tBom}`, relevancia: 'biografia', tema: 'trabalho', tom: 'bom' });
+    if (deu && x.bom.entregas) escrever(v, { texto: `${nomeDoGoverno41(g, ge(v)).replace(/^./, c => c.toUpperCase())}: ${x.nome.toLowerCase()}. ${x.tBom}`, relevancia: 'biografia', tema: 'trabalho', tom: 'bom' });
     marca41(v, `${x.nome}: ${deu ? 'deu certo' : 'travou'}.`, deu ? 'bom' : 'ruim');
     return deu ? x.tBom : x.tRuim;
   }

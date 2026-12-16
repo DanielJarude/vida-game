@@ -268,7 +268,7 @@ export function PaginaCaminhos({ vida, agir, irPara, abrirPessoa, divisao = 'ini
         </ul>
       </nav>
       {divisao === 'inicio'
-        ? <Trajetoria31 vida={vida} irDivisao={irDivisao} irPara={irPara} abrirConvite={abrirConvite} />
+        ? <Trajetoria31 vida={vida} agir={agir} irDivisao={irDivisao} irPara={irPara} abrirConvite={abrirConvite} />
         : (
           <header className="folio folio--caminhos folio--divisao">
             <p className="folio__kicker"><span className="folio__area">Caminhos</span> · {rotulo.toLowerCase()}</p>

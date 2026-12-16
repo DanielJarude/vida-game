@@ -245,7 +245,7 @@ export function concluirProducao(v: Vida, c: ContratoAV, r: Rng | undefined): vo
   const primeiroProtagonista = protagonista && !(v.caminhos.curriculo ?? []).some(x => /protagonista/.test(x.papel) && ['serie', 'novela', 'filme', 'curta', 'teatro'].includes(x.tipo));
   // A indicação (fictícia, do universo desta vida): só para o trabalho que repercutiu, e mais para quem carregou a produção.
   // REWORK 10.5 · CAR-09: com o nome da premiação, a categoria (a da obra e do papel), a edição e a obra.
-  const premio = premioDoTrabalho(v, c, repercussao, h, r);
+  const premio = premioDoTrabalho(v, c, repercussao, h, r, publico);
   registrarNoCurriculo(v, { tipo: c.tipo, titulo: c.titulo, papel: c.papel, onde: c.casa, repercussao, publico, cache: c.bruto, pessoaId: c.pessoaId, producaoId: c.id, porte: c.porte, ...(c.genero ? { genero: c.genero } : {}), ...(c.personagem ? { personagem: c.personagem } : {}), ...(c.continuacaoDe ? { continuacaoDe: c.continuacaoDe } : {}), ...(premio ? { premio } : {}) });
   if (primeiroProtagonista && Math.max(repercussao, publico) >= 1) {
     const texto = `O primeiro papel de protagonista: "${c.titulo}" (${NOME_TIPO_AV[c.tipo] ?? c.tipo}).`;

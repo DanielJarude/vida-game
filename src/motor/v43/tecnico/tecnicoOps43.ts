@@ -11,15 +11,16 @@ import { escrever } from '../../nucleo';
 import { habilidade } from '../../sistemas/frentes';
 import { oClube } from '../../dados/clubes';
 import { anoQueFecha42, anoTemporada42, mudar } from '../../v42/comum42';
-import { anoDoTec43, simularPendentesTec43, jogarIntervalo43, jogarPlano43, planos43, statusTorcidaTec43, tec43De, tecnicoAtivo43, trocas43 } from './tecnico43';
+import { DESENHOS55, NOME_POSICAO43, desenhosDaEpoca55, onze43, refazerForcas55, anoDoTec43, simularPendentesTec43, jogarIntervalo43, jogarPlano43, planos43, statusTorcidaTec43, tec43De, tecnicoAtivo43, trocas43 } from './tecnico43';
 
-export type AcaoElenco43 = 'conversar' | 'capitao' | 'barrar' | 'promover' | 'reuniao';
+export type AcaoElenco43 = 'conversar' | 'capitao' | 'barrar' | 'promover' | 'reuniao' | 'escalar';
 export type AcaoTorcidaTec43 = 'coletiva' | 'dedicar' | 'responder';
 
 export type OpTecnico43 =
   | { o: 'tecnico43'; acao: 'plano'; id: string; plano: string }
   | { o: 'tecnico43'; acao: 'intervalo'; id: string; troca: string }
   | { o: 'tecnico43'; acao: 'elenco'; elenco: AcaoElenco43; alvo?: string }
+  | { o: 'tecnico43'; acao: 'desenho'; desenho: string }
   | { o: 'tecnico43'; acao: 'torcida'; torcida: AcaoTorcidaTec43 };
 
 const feita = (f: Record<string, number>, k: string, ano: number) => f[k] === ano;
@@ -46,6 +47,12 @@ export function disponibilidadeTecnico43(v: Vida, op: OpTecnico43): Veredito {
       return PERMITIDO;
     }
     case 'elenco': {
+      if (op.elenco === 'escalar') {
+        const e = x.elenco.find(y => y.id === op.alvo && y.saiu === undefined);
+        if (!e?.posicao) return bloqueio('impossivel', 'Essa pessoa não está mais no grupo.');
+        if (onze43(x, ano).some(y => y.id === e.id)) return bloqueio('incompativel', 'Ele já está entre os onze.');
+        return PERMITIDO;
+      }
       const chave = op.elenco === 'conversar' ? `conversar:${op.alvo}` : op.elenco;
       if (feita(x.feitas, chave, ano)) return bloqueio('incompativel', 'Já foi feito nesta temporada.');
       if (op.elenco === 'reuniao') return PERMITIDO;
@@ -54,6 +61,11 @@ export function disponibilidadeTecnico43(v: Vida, op: OpTecnico43): Veredito {
       if (op.elenco === 'capitao' && x.capitao === a.id) return bloqueio('incompativel', 'Ele já é o capitão.');
       if (op.elenco === 'barrar' && a.barrado === ano) return bloqueio('incompativel', 'Ele já está fora do time.');
       if (op.elenco === 'promover' && a.papel !== 'garoto da base') return bloqueio('impossivel', 'Só o garoto da base sobe para o time de cima.');
+      return PERMITIDO;
+    }
+    case 'desenho': {
+      if (!desenhosDaEpoca55(ano).some(d => d.id === op.desenho)) return bloqueio('impossivel', 'Ninguém joga assim nesta época.');
+      if ((x.desenho ?? DESENHOS55[0].id) === op.desenho) return bloqueio('incompativel', 'O time já joga assim.');
       return PERMITIDO;
     }
     case 'torcida': {
@@ -76,7 +88,23 @@ export function fazerTecnico43(v: Vida, op: OpTecnico43): string {
       const f = jogarIntervalo43(v, op.id, op.troca);
       return f ? f.texto : 'O jogo não terminou.';
     }
+    case 'desenho': {
+      x.desenho = op.desenho;
+      refazerForcas55(v, x);
+      return `O time passa a jogar no ${op.desenho}. ${DESENHOS55.find(d => d.id === op.desenho)!.sobre}`;
+    }
     case 'elenco': {
+      if (op.elenco === 'escalar') {
+        const e = x.elenco.find(y => y.id === op.alvo)!;
+        // Quem sai é o mais fraco do setor; se foi escalado à mão, deixa de ser.
+        const sai = onze43(x, ano).filter(y => y.posicao === e.posicao).sort((a, b) => (a.forca ?? 0) - (b.forca ?? 0))[0];
+        x.escalados = [...(x.escalados ?? []).filter(id => id !== sai?.id), e.id];
+        e.barrado = undefined;
+        e.relacao = mudar(e.relacao, 5);
+        if (sai) sai.relacao = mudar(sai.relacao, -4);
+        refazerForcas55(v, x);
+        return `${e.nome} entra no time (${NOME_POSICAO43[e.posicao!]}, bola ${e.forca})${sai ? `; ${sai.nome} (bola ${sai.forca}) vai para o banco` : ''}.`;
+      }
       x.feitas[op.elenco === 'conversar' ? `conversar:${op.alvo}` : op.elenco] = ano;
       const a = x.elenco.find(y => y.id === op.alvo) ?? x.staff.find(y => y.id === op.alvo);
       const lid = habilidade(v, 'lideranca');
@@ -98,6 +126,8 @@ export function fazerTecnico43(v: Vida, op: OpTecnico43): string {
         }
         case 'barrar': {
           a!.barrado = ano;
+          x.escalados = x.escalados?.filter(id => id !== a!.id);
+          refazerForcas55(v, x);
           a!.relacao = mudar(a!.relacao, -18);
           const craque = a!.papel === 'o craque';
           p.vestiario = Math.round(clamp(p.vestiario + (craque ? (lid >= 55 ? 3 : -5) : 1)));

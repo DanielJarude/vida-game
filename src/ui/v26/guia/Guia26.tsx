@@ -14,13 +14,16 @@ import type { Acao } from '../../../motor/acoes';
 import { NOME_ESTADO26, trajetorias26, type EstadoDoTrajeto, type Trajeto26 } from '../../../motor/v26/carreira/trajetorias26';
 import { chanceEmPalavras26, portasDoPosCarreira26 } from '../../../motor/v26/carreira/posCarreira26';
 import type { Aba } from '../../navegacao';
+import { BotaoAcao } from '../../comum';
 import { buscarTrajetorias } from '../central/buscaDeTrajetorias';
 import './guia26.css';
 
 const GRUPOS: { id: Trajeto26['grupo']; nome: string }[] = [{ id: 'esporte', nome: 'Esportes' }, { id: 'esports', nome: 'E-sports' }, { id: 'pistas', nome: 'Automobilismo' }, { id: 'profissao', nome: 'Profissões' }, { id: 'rumos', nome: 'Clubes, comando e outros rumos' }];
 const ORDEM_ESTADO: EstadoDoTrajeto[] = ['andamento', 'disponivel', 'futuro', 'encerrado', 'fora'];
 
-export function Trajeto({ t, aberto, irPara }: { t: Trajeto26; aberto?: boolean; irPara?: (a: Aba) => void }) {
+export function Trajeto({ t, aberto, irPara, vida, agir }: { t: Trajeto26; aberto?: boolean; irPara?: (a: Aba) => void; vida?: Vida; agir?: (a: Acao) => boolean }) {
+  // VIDA 55 · item 71: "Começar a praticar" começa aqui mesmo (antes, levava a uma tela vazia).
+  const direto = !!t.comecar && !!vida && !!agir;
   const aqui = t.etapas.findIndex(e => e.aqui);
   return (
     <details className={`g26-trajeto${t.meu ? ' g26-trajeto--meu' : ''}`} data-trajeto={t.id} data-estado={t.estado} open={aberto || undefined}>
@@ -61,7 +64,8 @@ export function Trajeto({ t, aberto, irPara }: { t: Trajeto26; aberto?: boolean;
           <section><h4>{t.grupo === 'profissao' || t.grupo === 'rumos' ? 'Para onde se costuma ir depois' : 'Depois de competir'}</h4><p>{t.depois.join(' · ')}</p></section>
           <section><h4>Outras portas</h4><ul>{t.alternativas.map((f, k) => <li key={k}>{f}</li>)}</ul></section>
         </div>
-        {t.ir && irPara && <button type="button" className="botao botao--secundario g26-ir" onClick={() => irPara(t.ir!.destino as Aba)}>{t.ir.rotulo} →</button>}
+        {direto && <BotaoAcao vida={vida!} agir={agir!} acao={{ tipo: 'rotina', id: t.comecar!, ativa: true, nivel: 1 }}>Começar a praticar</BotaoAcao>}
+        {t.ir && irPara && !direto && <button type="button" className="botao botao--secundario g26-ir" onClick={() => irPara(t.ir!.destino as Aba)}>{t.ir.rotulo} →</button>}
       </div>
     </details>
   );
@@ -141,7 +145,7 @@ export function Explorador26({ vida, agir, irPara, foco, semPos, buscaInicial }:
         </div>
       </div>
       {!lista.length && <p className="nota">Nenhum caminho com isso. Tente outra palavra — ou outro tipo.</p>}
-      <div className="g26-lista">{lista.map(t => <Trajeto key={t.id} t={t} aberto={t.id === foco || (!foco && !busca && t.meu && t.estado === 'andamento')} irPara={irPara} />)}</div>
+      <div className="g26-lista">{lista.map(t => <Trajeto key={t.id} t={t} aberto={t.id === foco || (!foco && !busca && t.meu && t.estado === 'andamento')} irPara={irPara} vida={vida} agir={semPos ? undefined : agir} />)}</div>
       <p className="nota g26-rodape">Possibilidades, não garantias: cada etapa depende do que você faz, do desempenho e do contexto, e dá para parar, mudar de direção ou ficar no hobby. As idades e regras são as do jogo; o contrato de atleta segue a Lei Geral do Esporte (Lei 14.597/2023, art. 99). Nomes de divisões e circuitos reais; clubes, equipes e organizações dos e-sports são fictícios.</p>
     </div>
   );

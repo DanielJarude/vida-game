@@ -64,9 +64,17 @@ export function momentosPossiveis(v: Vida): { lista: MomentoDeFormacao[]; curso:
   }
   if (v.educacao.basica) {
     const i = idade(v);
-    return { lista: MOMENTOS_DA_ESCOLA.filter(x => i >= x.de && i <= x.ate && !ja(x.id) && condicao(v, x.se)), curso: false };
+    return { lista: MOMENTOS_DA_ESCOLA.filter(x => i >= x.de && i <= x.ate && !ja(x.id) && condicao(v, x.se) && naSerie55(v, x.id)), curso: false };
   }
   return { lista: [], curso: false };
+}
+
+/** VIDA 55 · item 52: a prova de fim de etapa é de quem está na última série dela, não de quem tem a idade. */
+function naSerie55(v: Vida, id: string): boolean {
+  const b = v.educacao.basica!;
+  if (id === 'esc_prova_etapa') return b.etapa !== 'medio' && b.serie >= 9;
+  if (id === 'esc_prova_medio') return b.etapa === 'medio' && b.serie >= 3;
+  return true;
 }
 
 /** Um colega de verdade da instituição de agora (quem convive ali e não é da família). */

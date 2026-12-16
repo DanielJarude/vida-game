@@ -121,7 +121,7 @@ export function registrarMortes(v: Vida, r: Rng, mortes: { p: Pessoa; vin: Vincu
     lembrarCom(v, p.id, `Morreu, aos ${idadePessoa(v, p)} anos.`, 'perda', 3, p.tMorte);
     if (eraParceria) {
       marcarFato(v, 'viuvez');
-      v.fatos['viuvez'] = v.t;
+      v.fatos['viuvez'] = p.tMorte ?? v.t; // VIDA 55 · item 136: o ano da viuvez é o da morte, não o da virada
     }
     // A morte chega a quem mais perdeu alguém: o luto de cada um vem do laço real com quem morreu (`sistemas/rede`).
     const ficaram = repercutirMorte(v, p);

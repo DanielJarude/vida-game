@@ -4,6 +4,7 @@
  * só mudam o preço e ficam registradas no objeto. Nenhuma logística: o mercado do país decide o que há nas lojas; a
  * cidade, se a loja cabe nela; o resto vem pela internet, com frete (e a importação, quando a marca não é vendida aqui).
  */
+import { CLUBES } from '../dados/clubes';
 import { fatorDePrecoDaEpoca, marcaExisteNoAno, motivoSemCoisa } from '../eras/base/coisas';
 import { precoDaCategoriaNaEpoca } from '../eras/base/economia';
 import { itemDeEstiloAVenda } from '../eras/base/moda';
@@ -211,9 +212,15 @@ export const FAIXAS_DE_PRECO: { id: string; rotulo: string; min?: number; max?: 
  * mostrado é o da melhor oferta que passou). Relevância: o nome que começa com o texto, depois o nome que contém,
  * depois a marca, depois a loja; no empate, o mais barato.
  */
+let clubes55: Set<string> | undefined;
+/** As palavras dos nomes de clube (sem acento), para a busca de camisa. */
+const NOMES_DE_CLUBE55 = () => (clubes55 ??= new Set(CLUBES.flatMap(c => normalizarBusca(c.nome).split(/[\s-]+/)).filter(t => t.length >= 4)));
+
 export function buscarNasLojas(indice: ProdutoNasLojas[], f: FiltroDeCompras): (ProdutoNasLojas & { relevancia: number; melhor: ProdutoNasLojas['ofertas'][number] })[] {
   const q = normalizarBusca(f.texto ?? '');
-  const termos = q.split(/\s+/).filter(Boolean);
+  // VIDA 55 · item 110: "camisa Flamengo" é camisa de time: o nome do clube na busca vale como "time".
+  const daCamisa = /\bcamisas?\b|\buniforme\b/.test(q);
+  const termos = q.split(/\s+/).filter(t => t && !(daCamisa && /^(do|da|de)$/.test(t))).map(t => (daCamisa && t.length >= 4 && NOMES_DE_CLUBE55().has(t) ? 'time' : t));
   const out: (ProdutoNasLojas & { relevancia: number; melhor: ProdutoNasLojas['ofertas'][number] })[] = [];
   for (const x of indice) {
     if (f.categoria && x.categoria !== f.categoria) continue;

@@ -99,7 +99,7 @@ function limparMarcas(v: Vida): void {
 const CRISE53: ((cidade: string) => string)[] = [
   c => `A economia entrou em crise em ${c}: lojas fechando na avenida, gente conhecida procurando emprego.`,
   c => `Em ${c}, a crise chegou pelos detalhes: o restaurante de sempre fechou, a fila do posto de emprego dobrou a esquina.`,
-  c => `A crise pegou ${c} de jeito: placa de "passo o ponto" em toda rua comercial, conhecido vendendo o carro para pagar as contas.`,
+  c => `A crise pegou ${c} de jeito: placa de "fechado" em toda rua comercial, conhecido vendendo o carro para pagar as contas.`,
   c => `Tempos duros em ${c}: a maior empregadora da cidade deu férias coletivas, e o comércio do centro sentiu no mês seguinte.`,
   c => `Em ${c}, a conversa na fila virou uma só: quem foi mandado embora, quem está com medo de ser o próximo.`,
   c => `A economia de ${c} travou: obra parada no meio, aluguel sobrando, gente voltando a morar com os pais.`

@@ -46,6 +46,8 @@ export interface Trajeto26 {
   faltam?: { ok: boolean; texto: string }[];
   /** VIDA 26.1: onde se dá o próximo passo de verdade (um destino de navegação existente) e o rótulo do botão. */
   ir?: { rotulo: string; destino: string };
+  /** VIDA 55: a modalidade que dá para começar já, deste cartão. */
+  comecar?: string;
   /** VIDA 26.1: palavras para a busca (sinônimos, estilos, nomes dos jogos). */
   chaves: string;
   /** Como começa (o hobby, a atividade da semana). */
@@ -120,6 +122,7 @@ function trajetoEsporte(v: Vida | undefined, d: Dominio): Trajeto26 {
       ...(amador ? [`Depois da idade das bases: a porta amadora (${IDADE_AMADOR[0]}–${IDADE_AMADOR[1]} anos), ${lutas ? 'pelos torneios abertos' : 'pelas competições amadoras'}`] : [])
     ],
     ir: pro ? { rotulo: 'Ver a carreira', destino: 'trabalho' } : es?.fase === 'base' || acabou ? { rotulo: 'Ver em Outros caminhos', destino: 'outros_caminhos' } : { rotulo: pratica ? 'Ver a prática' : 'Começar a praticar', destino: 'corpo' },
+    ...(!pro && es?.fase !== 'base' && !acabou && !pratica ? { comecar: d } : {}),
     chaves: [d, NOME_MOD[d] ?? '', lutas ? 'luta lutador arte marcial muay thai jiu jitsu judo boxe karate mma taekwondo' : '', d === 'futebol' ? 'bola soccer jogador' : '', d === 'volei' ? 'voleibol' : '', d === 'atletismo' ? 'corrida maratona salto arremesso' : '', d === 'natacao' ? 'nadar piscina nadador' : ''].join(' '),
     comeco: `Começa como atividade da semana, por gosto. ${d === 'tenis' ? 'É caro desde cedo (aulas, viagens do circuito juvenil): a família pesa.' : lutas ? 'Muay Thai, jiu-jitsu, judô, boxe, MMA: no jogo, as artes marciais são uma modalidade só — o que muda de um lutador para outro é o perfil (golpes em pé, luta no chão, defesa) e a categoria de peso.' : ''}`.trim(),
     etapas,

@@ -159,7 +159,7 @@ export const ACONTECIMENTOS_52: Conteudo[] = [
     narrar: c => ({ texto: v52(c, 'rio', ['Aprendeu a nadar no rio, com os primos mais velhos, sem ninguém de casa saber.', 'As tardes de calor eram no açude: pular do galho mais alto era prova de coragem.', 'Pescou o primeiro peixe com vara de bambu e minhoca. Era pequeno demais; soltou.']), relevancia: 'cotidiano', efeito: () => feliz(c, 3) }) },
   { id: 'v52_praia_infancia', tipo: 'acontecimento', idade: [5, 11], tema: 'lazer',
     quando: c => !!cid(c.v).litoral,
-    narrar: c => ({ texto: v52(c, 'praia_inf', ['Os domingos eram de praia: farofa, guarda-sol emprestado e a volta de ônibus cheio de areia.', 'Aprendeu a furar onda antes de aprender a nadar direito. Uma vez, a onda ganhou.', 'Construiu um castelo de areia com fosso que a maré levou inteiro, de uma vez.']), relevancia: 'cotidiano', efeito: () => feliz(c, 3) }) },
+    narrar: c => ({ texto: v52(c, 'praia_inf', ['Os domingos eram de praia: comida de casa, guarda-sol emprestado e a volta de ônibus cheio de areia.', 'Aprendeu a furar onda antes de aprender a nadar direito. Uma vez, a onda ganhou.', 'Construiu um castelo de areia com fosso que a maré levou inteiro, de uma vez.']), relevancia: 'cotidiano', efeito: () => feliz(c, 3) }) },
   { id: 'v52_neve_ou_frio', tipo: 'acontecimento', idade: [6, 11], tema: 'lazer',
     quando: c => cid(c.v).regiao === 'Sul',
     narrar: c => ({ texto: v52(c, 'frio_sul', ['No inverno, ia para a escola de touca e luva, com a geada branquinha no gramado.', 'Viu neve uma vez, fininha, numa viagem para a serra. Guardou um punhado no congelador, que derreteu na volta.']), relevancia: 'cotidiano' }) },

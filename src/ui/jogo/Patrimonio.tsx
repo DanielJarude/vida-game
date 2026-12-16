@@ -32,6 +32,8 @@ import { custoDaDecisao, empresasAtivas, leituraDoGestor, ofertasDeParticipacao,
 import { NOME_PRECO_EMPRESA, TIPOS_DE_EMPRESA, tipoDeEmpresa } from '../../motor/dados/empresas';
 import { setorGrande } from '../../motor/dados/empresas129';
 import { lojaNaCidade } from '../../motor/sistemas/mercado';
+import { leituraDoNegocio, negocioAberto, valorDoNegocio } from '../../motor/sistemas/negocio';
+import { contaDaPonte55 } from '../../motor/v55/ponte/ponte55';
 import { BotaoAcao, Secao, Subnav, type ItemDeSubnav } from '../comum';
 import { consumirAbaEmpresas } from '../v31/destinoPatrimonio';
 import '../v32/esporte/esporte32.css';
@@ -456,10 +458,10 @@ function Empresas({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
   const lista = empresasAtivas(vida);
   const adulto = idade(vida) >= 18;
   const temEsporte = !!vida.clube20 || !!vida.orgEsports31 || (vida.equipes32?.length ?? 0) > 0;
-  const [aba, setAba] = useState<AbaEmpresas>(() => consumirAbaEmpresas() ?? (lista.length ? 'minhas' : temEsporte ? 'esporte' : adulto ? 'abrir' : 'minhas'));
+  const [aba, setAba] = useState<AbaEmpresas>(() => consumirAbaEmpresas() ?? (lista.length || negocioAberto(vida) ? 'minhas' : temEsporte ? 'esporte' : adulto ? 'abrir' : 'minhas'));
   const ofertas = ofertasDeParticipacao(vida);
   const abas: { id: AbaEmpresas; rotulo: string; n?: number }[] = [
-    { id: 'minhas', rotulo: 'Minhas empresas', n: lista.length },
+    { id: 'minhas', rotulo: 'Minhas empresas', n: lista.length + (negocioAberto(vida) ? 1 : 0) },
     ...(adulto || temEsporte ? [{ id: 'esporte' as const, rotulo: 'Esporte', n: (vida.clube20 ? 1 : 0) + (vida.orgEsports31 ? 1 : 0) + (vida.equipes32?.length ?? 0) }] : []),
     ...(adulto ? [{ id: 'abrir' as const, rotulo: 'Abrir ou comprar' }] : [])
   ];
@@ -473,7 +475,8 @@ function Empresas({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
           <p className="nota">Empresa sua não é salário: o caixa é dela; o lucro só vira seu quando é distribuído. Dá para ter uma sem largar a profissão — com alguém contratado tocando, ou tocando você mesm{vida.eu.genero === 'feminino' ? 'a' : 'o'} (algumas noites e os sábados).</p>
           <VisaoGeralDasEmpresas vida={vida} />
           {lista.map(e => <CartaoEmpresa key={e.id} vida={vida} agir={agir} e={e} />)}
-          {!lista.length && <p className="vazio">Nenhuma empresa ainda.{adulto ? ' Em “Abrir ou comprar” dá para começar uma — ou comprar a parte de alguém.' : ''}</p>}
+          <NegocioProprio55 vida={vida} agir={agir} />
+          {!lista.length && !negocioAberto(vida) && <p className="vazio">Nenhuma empresa ainda.{adulto ? ' Em “Abrir ou comprar” dá para começar uma — ou comprar a parte de alguém.' : ''}</p>}
         </>
       )}
       {aba === 'esporte' && (
@@ -531,6 +534,25 @@ type AbaEmp49 = 'resumo' | 'ano' | 'dentro' | 'decidir' | 'gente' | 'historia';
  * dentro, as decisões, a gestão e a diretoria, os números e a história — antes eram quatro blocos recolhidos, um painel que
  * abria e fechava, e decisões espalhadas entre eles.
  */
+/** VIDA 55 · sugestão 15: o negócio próprio também é patrimônio, e pode virar empresa. */
+function NegocioProprio55({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
+  const n = negocioAberto(vida);
+  if (!n) return null;
+  const c = contaDaPonte55(vida), l = leituraDoNegocio(vida, n);
+  return (
+    <article className="cartao" data-negocio55>
+      <h3 className="subtitulo">{n.nome.charAt(0).toUpperCase() + n.nome.slice(1)}</h3>
+      <p>O seu negócio próprio, desde {anoDe(n.tInicio)}. {l.palavra.charAt(0).toUpperCase() + l.palavra.slice(1)}. A sua parte vale perto de {dinheiroCurto(valorDoNegocio(vida, n))}. O dia a dia dele fica em Caminhos, Trabalho.</p>
+      {c && (
+        <>
+          <p className="nota">Como empresa, ele ganha equipe, unidades e gestor, e deixa de ser o seu emprego. A empresa pede {dinheiroCurto(c.pede)}; o negócio entra com {dinheiroCurto(Math.min(c.vale, c.pede))}{c.falta ? ` e você completa ${dinheiroCurto(c.falta)}` : ''}.</p>
+          <BotaoAcao vida={vida} agir={agir} variante="secundario" acao={{ tipo: 'personalizar', op: { o: 'ponte55', acao: 'virar_empresa' } }}>Transformar em empresa</BotaoAcao>
+        </>
+      )}
+    </article>
+  );
+}
+
 function CartaoEmpresa({ vida, agir, e }: { vida: Vida; agir: (a: Acao) => boolean; e: Empresa }) {
   const t = tipoDeEmpresa(e.tipo);
   // VIDA 12.9: as empresas grandes (`e.corp`) mostram o painel de gestão no lugar dos números de balcão.

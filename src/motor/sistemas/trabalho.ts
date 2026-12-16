@@ -924,6 +924,8 @@ function demissao(v: Vida, r: Rng, e: Emprego, oc: Ocupacao): boolean {
     if (parcela > 0 && parcelas > 0) v.trabalho.seguroDesemprego = { parcela, restantes: parcelas, total: parcelas, tProxima: v.t - Math.min(6, Math.max(0, v.t - e.tInicio)) + 1 };
     const motivo = e.desempenho < 35 ? 'O desempenho vinha caindo.' : epoca > 0.2 && r.chance(0.6) ? 'A função vinha sendo automatizada.' : '';
     escrever(v, { texto: e.desempenho < 35 ? `Foi ${flex(ge(v), 'demitido', 'demitida')} de ${e.empregador}, onde era ${nome}. ${motivo}` : `Foi ${flex(ge(v), 'demitido', 'demitida')} num corte de pessoal ${em(e.empregador)}, depois de ${tempo}.${motivo ? ' ' + motivo : ''}`, relevancia: 'marco', tema: 'trabalho', tom: 'ruim' });
+    // VIDA 55 · item 72: a comissão técnica não sai em "corte de pessoal": sai com o técnico.
+    if (oc.trilha === 'treino' && e.clube && e.desempenho >= 35) { const u = v.biografia[v.biografia.length - 1]; if (u && /num corte de pessoal/.test(u.texto)) u.texto = `O técnico caiu ${em(e.empregador)}, e a comissão inteira saiu com ele: você também, depois de ${tempo}.`; }
     marcar(v, 'demissao', `${flex(ge(v), 'Demitido', 'Demitida', 'Demitide')} de ${e.empregador} depois de ${anos} ${anos === 1 ? 'ano' : 'anos'}.`, anos >= 5 ? 3 : 2, { trilha: oc.trilha, ocupacaoId: oc.id });
   } else {
     escrever(v, { texto: `O trabalho como ${nome} minguou até acabar.`, relevancia: 'biografia', tema: 'trabalho', tom: 'ruim' });

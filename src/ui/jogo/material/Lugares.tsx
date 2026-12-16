@@ -595,6 +595,7 @@ function CartaoVeiculo({ o, motivo, abrir }: { o: OfertaVeiculo; motivo?: string
       <span className="oferta__texto">
         <strong>{vt.nome} {o.anoFabricacao}</strong>
         <span><span className="oferta__cor" style={{ ['--cor-veiculo' as string]: o.cor }}>{corDoAnuncio(o)}</span> · {o.usado ? 'usado' : 'novo, zero km'} · {vt.linha}</span>
+        {o.nota55 && <span>{o.nota55}</span>}
         {o.usado && <span>{`${o.historico} · ${o.estado >= 80 ? 'bem conservado' : o.estado >= 60 ? 'marcas de uso' : 'cansado'}`}</span>}
         {motivo && <span className="oferta__motivo">{motivo}</span>}
       </span>

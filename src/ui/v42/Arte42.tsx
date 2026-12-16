@@ -10,6 +10,7 @@ import { dinheiro } from '../../motor/texto';
 import { ano42, anoTemporada42, MES42 } from '../../motor/v42/comum42';
 import { ROTULO_GRUPO_ARTE42, art42De, artistaAtivo42, escadaDaArte42, escolhasDaData42, nomeDaLinguagem42, publicoDe42, regrasDaArte42, type AcaoGrupoArte42 } from '../../motor/v42/arte/arte42';
 import { ETAPAS42, ETAPAS_POR_ANO42, NOME_DO_PROJETO42, custoBase42, etapaAtual42, etapasNoAno42, opcoesDaEtapa42, type Linguagem42 } from '../../motor/v42/arte/projeto42';
+import { lancamentos55, viverDaArte55 } from '../../motor/v55/arte/arte55';
 import { projetosPossiveis42 } from '../../motor/v42/arte/arteOps42';
 import type { Art42, Projeto42 } from '../../motor/v42/tipos42';
 import { Escada42, Grupo42, LinhaDoAno42, Livro42View, Medidor42, Mesa42, P42, cap42, type Agir } from './Comum42';
@@ -135,9 +136,36 @@ function GrupoArte({ vida, agir, x, ling }: { vida: Vida; agir: Agir; x: Art42; 
   );
 }
 
-function Carreira({ vida, x }: { vida: Vida; x: Art42 }) {
+/** VIDA 55 · sugestão 14: o que falta para viver disso, com os números, e o que se lança fora do álbum. */
+function ViverDisso55({ vida, agir }: { vida: Vida; agir: Agir }) {
+  const x = viverDaArte55(vida);
+  if (!x || x.vive) return null;
+  const linha = (rotulo: string, tem: number, pede: number) => <li className={tem >= pede ? 'ok55' : ''}>{tem >= pede ? '✓' : '○'} {rotulo}: {tem} de {pede}</li>;
+  return (
+    <section className="esp42__bloco" data-viver55>
+      <h4>Viver disso</h4>
+      <ul className="viver55">{linha('Técnica', x.tecnica, x.pedeTecnica)}{linha('Público', x.publico, x.pedePublico)}</ul>
+      <p className="nota42">Hoje, o palco renderia perto de {dinheiro(x.porMes)} por mês, num ano comum.</p>
+      <div className="esp42__linha"><BotaoAcao vida={vida} agir={agir} acao={P42({ o: 'arte55', acao: 'viver' })}>Viver disso<small className="mesa42__efeito">Deixa o trabalho de agora. A renda passa a variar com o ano.</small></BotaoAcao></div>
+    </section>
+  );
+}
+
+function Lancar55({ vida, agir }: { vida: Vida; agir: Agir }) {
+  return (
+    <section className="esp42__bloco" data-lancar55>
+      <h4>Entre um álbum e outro</h4>
+      <div className="jogos42__escolhas">
+        {lancamentos55(vida).map(l => <BotaoAcao key={l.id} vida={vida} agir={agir} acao={P42({ o: 'arte55', acao: 'lancar', qual: l.id })}>{l.rotulo}{l.custo ? ` · ${dinheiro(l.custo)}` : ''}<small className="mesa42__efeito">{l.sobre} Uma vez por ano.</small></BotaoAcao>)}
+      </div>
+    </section>
+  );
+}
+
+function Carreira({ vida, x, agir }: { vida: Vida; x: Art42; agir: Agir }) {
   return (
     <div>
+      <ViverDisso55 vida={vida} agir={agir} />
       <Medidor42 valor={x.fas} faixas={FAIXAS_FAS} rotulo="Os seus fãs" legenda={`Os fãs: ${x.fas}/100${x.faClube ? ` · ${x.faClube}` : ' · o fã-clube nasce quando passarem de 75'}.${publicoDe42(vida) >= 1 ? ` Público: ${Math.round(publicoDe42(vida))}.` : ''}`} />
       {x.contrato
         ? <p className="nota42">Contrato com <b>{x.contrato.nome}</b> até {x.contrato.ate}: {Math.round(x.contrato.royalties * 100)}% do que a obra render; {x.contrato.controle >= 0.4 ? 'a casa opina muito no trabalho' : 'você manda no trabalho'}.</p>
@@ -174,9 +202,9 @@ export function Arte42({ vida, agir }: { vida: Vida; agir: Agir }) {
       <Subnav rotulo="Partes da carreira artística" prefixo="art42" itens={itens} atual={parte} aoMudar={setParte} />
       <div id="art42-painel" role="tabpanel" aria-labelledby={`art42-aba-${parte}`}>
         {parte === 'agenda' && <Agenda vida={vida} agir={agir} x={x} ling={a.ling} />}
-        {parte === 'projeto' && <Projeto vida={vida} agir={agir} x={x} ling={a.ling} />}
+        {parte === 'projeto' && <><Projeto vida={vida} agir={agir} x={x} ling={a.ling} />{a.ling === 'musica' && <Lancar55 vida={vida} agir={agir} />}</>}
         {parte === 'grupo' && <GrupoArte vida={vida} agir={agir} x={x} ling={a.ling} />}
-        {parte === 'carreira' && <Carreira vida={vida} x={x} />}
+        {parte === 'carreira' && <Carreira vida={vida} x={x} agir={agir} />}
         {parte === 'mesa' && <Mesa42 vida={vida} agir={agir} area="arte" />}
         {parte === 'livro' && <Livro42View livro={x.livro} vazio="O livro começa quando o primeiro ano fechar." />}
       </div>

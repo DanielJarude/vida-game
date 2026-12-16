@@ -88,11 +88,27 @@ function staffInicial(v: Vida, p: PassagemDeTecnico): Atleta43[] {
   ].map(a => ({ ...a, posicao: undefined, forca: undefined }));
 }
 
-/** Os onze que jogam (os melhores de cada setor, sem os barrados): a média deles contra a régua. */
+/**
+ * VIDA 55 · sugestão 11 (item 72): a escalação. O desenho diz quantos jogam em cada setor e o que muda no jogo; quem é
+ * escalado à mão entra primeiro no seu setor. Cada desenho ganha de um lado o que perde do outro.
+ */
+export interface Desenho55 { id: string; sobre: string; defesa: number; meio: number; ataque: number; nos: number; eles: number; desde?: number }
+export const DESENHOS55: Desenho55[] = [
+  { id: '4-3-3', sobre: 'O desenho de partida: equilibrado.', defesa: 4, meio: 3, ataque: 3, nos: 1, eles: 1 },
+  { id: '4-2-4', sobre: 'Mais gol dos dois lados.', defesa: 4, meio: 2, ataque: 4, nos: 1.14, eles: 1.15 },
+  { id: '4-4-2', sobre: 'Meio cheio: menos gol dos dois lados.', defesa: 4, meio: 4, ataque: 2, nos: 0.94, eles: 0.94 },
+  { id: '3-5-2', sobre: 'Três zagueiros e a bola no meio: ataca mais, deixa espaço atrás.', defesa: 3, meio: 5, ataque: 2, nos: 1.07, eles: 1.07, desde: 1980 },
+  { id: '5-3-2', sobre: 'Trancado: pouco gol, dos dois lados.', defesa: 5, meio: 3, ataque: 2, nos: 0.85, eles: 0.84 }
+];
+export const desenhosDaEpoca55 = (ano: number) => DESENHOS55.filter(d => !d.desde || ano >= d.desde);
+export const desenhoDe55 = (x: Tec43) => DESENHOS55.find(d => d.id === x.desenho) ?? DESENHOS55[0];
+
+/** Os onze que jogam (os escalados à mão, depois os melhores de cada setor, sem os barrados): a média deles contra a régua. */
 export function onze43(x: Tec43, ano: number): Atleta43[] {
   const livres = x.elenco.filter(a => a.saiu === undefined && a.barrado !== ano);
-  const pega = (pos: Atleta43['posicao'], n: number) => livres.filter(a => a.posicao === pos).sort((a, b) => (b.forca ?? 0) - (a.forca ?? 0)).slice(0, n);
-  return [...pega('goleiro', 1), ...pega('defesa', 4), ...pega('meio', 3), ...pega('ataque', 3)];
+  const pega = (pos: Atleta43['posicao'], n: number) => livres.filter(a => a.posicao === pos).sort((a, b) => Number(x.escalados?.includes(b.id) ?? false) - Number(x.escalados?.includes(a.id) ?? false) || (b.forca ?? 0) - (a.forca ?? 0)).slice(0, n);
+  const d = desenhoDe55(x);
+  return [...pega('goleiro', 1), ...pega('defesa', d.defesa), ...pega('meio', d.meio), ...pega('ataque', d.ataque)];
 }
 const mediaDoOnze = (x: Tec43, ano: number) => { const o = onze43(x, ano); return o.length ? o.reduce((s, a) => s + (a.forca ?? 60), 0) / o.length : 60; };
 
@@ -114,6 +130,12 @@ export function tec43De(v: Vida, ano = anoTemporada42(v)): Tec43 | undefined {
   const x = c.tec;
   if (x.ano !== ano) { x.ano = ano; x.jogos = calendarioTec43(v, p, x, ano); }
   return x;
+}
+
+/** A escalação mudou: a força dos jogos que faltam é refeita com os onze de agora. */
+export function refazerForcas55(v: Vida, x: Tec43): void {
+  const p = tecnicoAtivo43(v);
+  if (p) for (const j of x.jogos) if (!j.feito && !j.meio) j.dif = dif43(v, p, x, j.adversario, j.casa, x.ano);
 }
 
 /* ------------------------------------------------------------------ o calendário */
@@ -251,7 +273,7 @@ export function jogarPlano43(v: Vida, id: string, plano: string, ano = anoTempor
   const fol = folegoDe(x, j);
   const m = medias(j.dif + fol);
   const enc = encaixe(v, j, pl);
-  const a = gols(r, m.nos * pl.nos * enc), b = gols(r, m.eles * pl.eles / enc);
+  const a = gols(r, m.nos * pl.nos * enc * desenhoDe55(x).nos), b = gols(r, m.eles * pl.eles / enc * desenhoDe55(x).eles);
   if (pl.id !== 'poupar' && fol) x.folego = undefined;
   if (pl.id === 'poupar') x.folego = { ano: j.ano, valor: 0.6 };
   const placar: [number, number] = [a, b];
@@ -273,7 +295,7 @@ export function jogarIntervalo43(v: Vida, id: string, troca: string, simulado = 
   const r = rngDe(v.id, 'tec43_2t', j.id, pl.id, op.id);
   const m = medias(j.dif);
   const enc = encaixe(v, j, pl);
-  let nos = m.nos * pl.nos * enc * op.nos, eles = m.eles * pl.eles / enc * op.eles;
+  let nos = m.nos * pl.nos * enc * op.nos * desenhoDe55(x).nos, eles = m.eles * pl.eles / enc * op.eles * desenhoDe55(x).eles;
   if (pl.id === 'pressao') nos *= 0.9;
   let bronca: boolean | undefined;
   if (op.id === 'bronca') { bronca = r.chance(clamp(0.45 + (lider(v) - 50) / 200 + (p.vestiario - 50) / 300, 0.2, 0.8)); nos *= bronca ? 1.3 : 0.9; eles *= bronca ? 0.9 : 1.1; }

@@ -837,7 +837,7 @@ function EntrarNaFaculdade({ vida, agir, voltar, irBolsas }: { vida: Vida; agir:
         <li><strong>Confirmar a matrícula</strong><span>a vaga espera um ano</span></li>
       </ol>
       <div className="entrar129__situacao">
-        <Linha rotulo="Requisito" valor={medio ? `${ed.medio.completo.charAt(0).toUpperCase()}${ed.medio.completo.slice(1)}: ok` : `Pede ${ed.medio.completo} — ${e.basica ? `você está no ${rotuloSerie(e.basica)}` : 'você ainda não concluiu'}`} tom={medio ? 'bom' : 'ruim'} />
+        <Linha rotulo="Requisito" valor={medio ? `${ed.medio.completo.charAt(0).toUpperCase()}${ed.medio.completo.slice(1)}: ok` : `Pede ${ed.medio.completo} — ${e.basica ? `você está ${e.basica.etapa === 'medio' && rotuloSerie(e.basica).includes('série') ? 'na' : 'no'} ${rotuloSerie(e.basica)}` : 'você ainda não concluiu'}`} tom={medio ? 'bom' : 'ruim'} />
         {!ed.aberto && <Linha rotulo={`Nota ${ed.do}`} valor={nota > 0 ? `${nota}${temCota(vida) ? ' · você concorre por cota' : ''}` : `ainda sem nota — ${idade(vida) >= 15 ? `${ed.acao.toLowerCase()} em Minha formação` : 'a partir dos 15'}`} />}
         <Linha rotulo="Onde você mora" valor={nomeLugar(vida.moradia.municipioId)} />
       </div>

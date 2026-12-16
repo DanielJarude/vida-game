@@ -154,7 +154,7 @@ export function temaDoMarco(e: Entrada, idadeDoAno: number): string | null {
 /** A frase de origem em poucas palavras (para "por causa de: …"). */
 function resumo(t: string): string {
   const limpo = t.replace(/\.$/, '');
-  return limpo.length <= 56 ? `“${limpo}”` : `“${limpo.slice(0, 54).replace(/\s+\S*$/, '')}…”`;
+  return limpo.length <= 110 ? `“${limpo}”` : `“${limpo.slice(0, 108).replace(/\s+\S*$/, '')}…”`;
 }
 
 /** Quantas histórias de gente ganham o rosto desenhado por página (as outras, o nome). */

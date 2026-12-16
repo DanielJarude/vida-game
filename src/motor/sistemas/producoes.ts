@@ -144,10 +144,16 @@ export function categoriaDoPremio(tipo: Tipo, papel: string, genero: string, rev
 }
 
 /** A indicação (e, mais raro, o prêmio): nasce da repercussão, do papel, do porte e do ano — com nome, categoria e edição. */
-export function premioDoTrabalho(v: Vida, c: Pick<ContratoAV, 'tipo' | 'papel' | 'porte' | 'titulo'>, repercussao: number, habilidade: number, r: Rng | undefined): PremioIdentificado | undefined {
+export function premioDoTrabalho(v: Vida, c: Pick<ContratoAV, 'tipo' | 'papel' | 'porte' | 'titulo'>, repercussao: number, habilidade: number, r: Rng | undefined, publico = 0): PremioIdentificado | undefined {
   const p = premiacaoDe(c.tipo, c.porte);
-  if (!p || repercussao < 2 || !r) return undefined;
+  if (!p || !r) return undefined;
   const imp = importanciaDoPapel(c.papel);
+  // VIDA 55 · item 94: casa cheia também dá prêmio, o do voto popular, para quem carregou a produção. A crítica não precisa gostar.
+  if (repercussao < 2) {
+    if (publico < 3 || imp !== 'protagonista') return undefined;
+    const sorte = rngDe(v.id, 'premio55', c.titulo, v.t);
+    return sorte.chance(0.35) ? { nome: p.nome, venceu: sorte.chance(0.5), categoria: 'Voto popular', edicao: anoDe(v.t), obra: c.titulo, alcance: p.alcance } : undefined;
+  }
   const peso = imp === 'protagonista' ? 1 : imp === 'destaque' || imp === 'coadjuvante' ? 0.6 : 0.25;
   if (!r.chance(clamp((repercussao - 1) * 0.22 * peso + c.porte * 0.03, 0, 0.6))) return undefined;
   const venceu = r.chance(clamp(0.18 + (habilidade - 70) / 100 + (repercussao === 3 ? 0.12 : 0), 0.05, 0.5));

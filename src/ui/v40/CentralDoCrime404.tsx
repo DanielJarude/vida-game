@@ -414,6 +414,7 @@ function PlanoEmEtapas({ vida, agir, p }: { vida: Vida; agir: (a: Acao) => boole
         )}
       </div>
       <p className="cc404-plano__resumo">{p.investigada ? 'Com informação' : 'Sem informação'} · {ids.length ? `${ids.length} na equipe` : 'sozinho'} · {plano === 'cuidadoso' ? 'com cuidado' : 'rápido'}{confronto ? ', aceitando confronto' : ''} · {DIAS40[dia].nome.toLowerCase()}{ids.length ? ` · ${PARTILHAS40[partilha].nome.toLowerCase()}` : ''}</p>
+      {p.paga > 0 && <p className="nota" data-sua-parte55 aria-live="polite">Se der certo, a sua parte: <strong>{fmt(suaParte55(p, plano, ids.length, dia, partilha))}</strong> de {fmt(p.paga)}.</p>}
       <div className="grupo-acoes grupo-acoes--linha">
         {etapa > 0 && <button type="button" className="botao botao--discreto" onClick={() => setEtapa(etapa - 1)}>← Voltar</button>}
         {etapa < ultima && <button type="button" className="botao botao--secundario" onClick={() => setEtapa(etapa + 1)}>Próxima etapa →</button>}

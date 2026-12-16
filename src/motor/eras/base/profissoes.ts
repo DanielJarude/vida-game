@@ -92,6 +92,8 @@ export const CURSOS_NO_TEMPO: Readonly<Record<string, { desde?: number; antes?: 
   // os pacotes dos outros países sobrepõem as que diferem lá: `PacoteDeEra.cursos`).
   computacao: { desde: 1968 }, estatistica: { desde: 1935 }, administracao: { desde: 1952 }, economia: { desde: 1935 }, psicologia: { desde: 1953 },
   fisioterapia: { desde: 1951 }, nutricao: { desde: 1939 }, jornalismo: { desde: 1947 }, publicidade: { desde: 1951 }, design: { desde: 1963 },
+  // VIDA 55 (aproximações: o ITA forma desde 1950; os primeiros cursos de cinema são de meados dos anos 1960).
+  eng_aeronautica: { desde: 1950 }, cinema: { desde: 1965 },
   eng_producao: { desde: 1958 }, ed_fisica: { desde: 1939 }, artes_cenicas: { desde: 1948 }, pedagogia: { desde: 1939 },
   mestrado: { desde: 1965 }, doutorado: { desde: 1965 }, especializacao: { desde: 1950 }, esp_educacao: { desde: 1960 }, residencia: { desde: 1945 },
   tec_eletronica: { desde: 1950 }, tec_telecomunicacoes: { desde: 1960 }, tec_mecatronica: { desde: 1992 }, tec_automacao: { desde: 1980 },

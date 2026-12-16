@@ -7,7 +7,7 @@ import type { Acao } from '../../motor/acoes';
 import type { Prioridade, Vida } from '../../motor/tipos';
 import { BotaoAcao, Subnav } from '../comum';
 import { anoDe } from '../../motor/tempo';
-import { dinheiro } from '../../motor/texto';
+import { dinheiro, ge } from '../../motor/texto';
 import { paisDaVida } from '../../motor/mundo/vida';
 import { partidoDe } from '../../motor/dados/partidos';
 import { NOME_PRIORIDADE, PRIORIDADES, partidosDoPais } from '../../motor/sistemas/politica';
@@ -318,13 +318,13 @@ function Governo({ vida, agir }: { vida: Vida; agir: Agir }) {
     <div className="pol41">
       {x?.convite?.ano === a && (
         <div className="socio41__convite" role="status">
-          <strong>Convite: {nomeDoGoverno41(x.convite)}, de {x.convite.quem}</strong>
+          <strong>Convite: {nomeDoGoverno41(x.convite, ge(vida))}, de {x.convite.quem}</strong>
           <div className="grupo-acoes grupo-acoes--linha"><BotaoAcao vida={vida} agir={agir} acao={G({ acao: 'aceitar_governo' })}>Aceitar</BotaoAcao><BotaoAcao vida={vida} agir={agir} acao={G({ acao: 'recusar_governo' })} variante="discreto">Recusar</BotaoAcao></div>
         </div>
       )}
       {g ? (
         <section className="pol41__bloco">
-          <h4>{nomeDoGoverno41(g).replace(/^./, c => c.toUpperCase())} desde {anoDe(g.desde)}</h4>
+          <h4>{nomeDoGoverno41(g, ge(vida)).replace(/^./, c => c.toUpperCase())} desde {anoDe(g.desde)}</h4>
           <p className="socio41__numeros"><span>Entregas <b>{g.entregas}</b></span><span>Verba <b>{g.verba}</b></span><span>Confiança de quem nomeou <b className={g.confianca < 40 ? 'fin41__previa--ruim' : undefined}>{g.confianca}</b></span>{g.licencaDoMandato && <span>Mandato <b>licenciado</b></span>}</p>
           {g.crise?.ano === a && (
             <div className="socio41__convite" role="alert">
@@ -361,7 +361,7 @@ function Governo({ vida, agir }: { vida: Vida; agir: Agir }) {
           <BotaoAcao vida={vida} agir={agir} acao={G({ acao: 'pedir_cargo' })}>Pedir uma pasta ao governo</BotaoAcao>
         </section>
       )}
-      {(x?.exGoverno?.length ?? 0) > 0 && <p className="nota">Já foi: {x!.exGoverno!.map(e => `${nomeDoGoverno41(e)} (até ${e.ate})`).join('; ')}.</p>}
+      {(x?.exGoverno?.length ?? 0) > 0 && <p className="nota">Já foi: {x!.exGoverno!.map(e => `${nomeDoGoverno41(e, ge(vida))} (até ${e.ate})`).join('; ')}.</p>}
     </div>
   );
 }

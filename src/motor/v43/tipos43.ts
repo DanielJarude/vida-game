@@ -70,6 +70,9 @@ export interface Tec43 {
   /** A comissão e a diretoria (o auxiliar, o preparador, o presidente). */
   staff: Atleta43[];
   capitao?: string;
+  /** VIDA 55: o desenho do time e quem foi escalado à mão (entra no lugar do mais fraco do setor). */
+  desenho?: string;
+  escalados?: string[];
   /** A torcida do clube de agora com você, 0..100 (o espelho de `torcidas[clube]`). */
   torcida: number;
   torcidas: Record<string, TorcidaDoTecnico43>;

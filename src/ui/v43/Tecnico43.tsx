@@ -10,7 +10,7 @@ import { MES42 } from '../../motor/v42/comum42';
 import { oClube } from '../../motor/dados/clubes';
 import { paisDaCidade } from '../../motor/dados/lugares';
 import {
-  NOME_POSICAO43, NOME_TORCIDA_TEC43, chanceDoJogo43, contexto43, escadaDoTecnico43, onze43, planos43, regrasDoTecnico43, statusTorcidaTec43, tec43De, tecnicoAtivo43, trocas43, trocasDaEpoca43
+  desenhoDe55, desenhosDaEpoca55, NOME_POSICAO43, NOME_TORCIDA_TEC43, chanceDoJogo43, contexto43, escadaDoTecnico43, onze43, planos43, regrasDoTecnico43, statusTorcidaTec43, tec43De, tecnicoAtivo43, trocas43, trocasDaEpoca43
 } from '../../motor/v43/tecnico/tecnico43';
 import type { Atleta43, Tec43 } from '../../motor/v43/tipos43';
 import { Escada42, Grupo42, LinhaDoAno42, Livro42View, Medidor42, P42, cap42, type Agir } from '../v42/Comum42';
@@ -112,6 +112,7 @@ function Elenco({ vida, agir, x }: { vida: Vida; agir: Agir; x: Tec43 }) {
         : onze.has(a.id)
           ? <BotaoAcao vida={vida} agir={agir} ocultarBloqueado variante="discreto" acao={P42({ o: 'tecnico43', acao: 'elenco', elenco: 'barrar', alvo: a.id })}>Barrar</BotaoAcao>
           : null}
+      {!onze.has(a.id) && a.saiu === undefined && <BotaoAcao vida={vida} agir={agir} ocultarBloqueado variante="discreto" acao={P42({ o: 'tecnico43', acao: 'elenco', elenco: 'escalar', alvo: a.id })}>Escalar</BotaoAcao>}
       {x.capitao !== a.id && (a.idade ?? 0) >= 24 && <BotaoAcao vida={vida} agir={agir} ocultarBloqueado variante="discreto" acao={P42({ o: 'tecnico43', acao: 'elenco', elenco: 'capitao', alvo: a.id })}>Dar a braçadeira</BotaoAcao>}
     </span>
   );
@@ -119,6 +120,15 @@ function Elenco({ vida, agir, x }: { vida: Vida; agir: Agir; x: Tec43 }) {
   return (
     <div>
       {p && <div className="esp42__barras"><span>O vestiário <b>{p.vestiario}</b><s><i style={{ width: `${p.vestiario}%` }} /></s></span></div>}
+      <section className="esp42__bloco" data-desenho55>
+        <h4>O desenho: {desenhoDe55(x).id}</h4>
+        <p className="nota42">{desenhoDe55(x).sobre} Vale para os jogos que faltam. Escalar alguém do banco tira o mais fraco do mesmo setor.</p>
+        <div className="jogos42__escolhas">
+          {desenhosDaEpoca55(x.ano).filter(d => d.id !== desenhoDe55(x).id).map(d => (
+            <BotaoAcao key={d.id} vida={vida} agir={agir} acao={P42({ o: 'tecnico43', acao: 'desenho', desenho: d.id })}>{d.id}<small className="mesa42__efeito">{d.sobre}</small></BotaoAcao>
+          ))}
+        </div>
+      </section>
       <section className="esp42__bloco"><h4>Os onze</h4><Grupo42 grupo={titulares.map(a => comoPessoa(a, x.capitao))} acao={pp => acoes(x.elenco.find(a => a.id === pp.id)!)} /></section>
       <section className="esp42__bloco"><h4>O banco e a base</h4><Grupo42 grupo={[...banco, ...x.elenco.filter(a => a.saiu !== undefined)].map(a => comoPessoa(a, x.capitao))} acao={pp => acoes(x.elenco.find(a => a.id === pp.id)!)} /></section>
       <section className="esp42__bloco"><h4>A comissão e a diretoria</h4><Grupo42 grupo={x.staff} acao={pp => <BotaoAcao vida={vida} agir={agir} ocultarBloqueado variante="discreto" acao={P42({ o: 'tecnico43', acao: 'elenco', elenco: 'conversar', alvo: pp.id })}>Conversar</BotaoAcao>} /></section>

@@ -118,6 +118,9 @@ export function fatorDePrecoDaEpoca(v: Vida, id: string): number {
  * restringiu a importação de computadores até 1991/1992.
  */
 export const MARCAS_DESDE: Readonly<Record<string, number>> = {
+  // VIDA 55 · item 59: o ano em que a marca nasceu (antes dele, em loja nenhuma) ou chegou ao Brasil, quando conhecido.
+  nike: 1971, vans: 1966, swatch: 1983, oakley: 1975, olympikus: 1975, penalty: 1970, havaianas: 1962, tokstok: 1978, etna: 2004, positivo: 1989, samsung: 1986,
+  trama: 2014, louboutin: 1991, passo_firme: 1992, prata_fina: 1982, pandora: 1982,
   xiaomi: 2019, lg: 1995, lenovo: 2005, dell: 1999, garmin: 2000, nintendo: 1993, chilli: 1997, decathlon: 2001, uniqlo: 2020,
   zara: 1999, hm: 2025, westwing: 2012, apple: 1992, genericos: 1992,
   amazon: 2012, mercadolivre: 1999, aliexpress: 2010, farfetch: 2008, zalando: 2008

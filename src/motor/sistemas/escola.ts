@@ -275,7 +275,7 @@ export function processarEscola(v: Vida, r: Rng, presenca = 1, estudo = 1, cansa
   // onde se avança por etapas. Antes, uma adulta seguia "repetindo o 4º ano" ano após ano, com "colegas cada vez mais novos".
   if (!b.eja && b.reprovacoes >= 2 && ((b.etapa !== 'medio' && i >= 15) || (b.etapa === 'medio' && i >= 18))) {
     b.eja = true;
-    escrever(v, { texto: `Com ${i} anos ${b.etapa === 'medio' ? 'na' : 'no'} ${rotuloSerie(b)}, foi para ${textoLocal(v, 'eja')}, à noite: turma de gente de todas as idades, avançando por etapas.`, relevancia: 'biografia', tema: 'escola' });
+    escrever(v, { texto: `Com ${i} anos ${b.etapa === 'medio' && rotuloSerie(b).includes('série') ? 'na' : 'no'} ${rotuloSerie(b)}, foi para ${textoLocal(v, 'eja')}, à noite: turma de gente de todas as idades, avançando por etapas.`, relevancia: 'biografia', tema: 'escola' });
   }
   // Reprovação: nunca no 1º ano (progressão continuada), mais comum no fundamental II e médio. Na EJA, rara (as etapas são mais curtas).
   const reprova = b.serie > 1 && (b.eja ? b.desempenho < 26 && r.chance(0.3) : b.desempenho < 38 && r.chance(b.desempenho < 28 ? 0.7 : 0.35));
@@ -290,9 +290,9 @@ export function processarEscola(v: Vida, r: Rng, presenca = 1, estudo = 1, cansa
   if (reprova) {
     b.reprovacoes += 1;
     escrever(v, {
-      texto: b.eja ? `Ficou mais um semestre na mesma etapa ${textoLocal(v, 'eja').replace(/^o /, 'do ').replace(/^a /, 'da ')}${b.reprovacoes >= 4 ? ' — o cansaço do dia pesava na aula da noite' : ''}.` : b.reprovacoes === 1 ? `Repetiu ${b.etapa === 'medio' ? 'a' : 'o'} ${rotuloSerie(b)}.`
-        : b.reprovacoes === 2 ? `Repetiu de ano pela segunda vez, agora ${b.etapa === 'medio' ? 'na' : 'no'} ${rotuloSerie(b)}.`
-          : `${b.reprovacoes}ª reprovação: ${b.etapa === 'medio' ? 'a' : 'o'} ${rotuloSerie(b)} de novo, com colegas cada vez mais novos.`,
+      texto: b.eja ? `Ficou mais um semestre na mesma etapa ${textoLocal(v, 'eja').replace(/^o /, 'do ').replace(/^a /, 'da ')}${b.reprovacoes >= 4 ? ' — o cansaço do dia pesava na aula da noite' : ''}.` : b.reprovacoes === 1 ? `Repetiu ${b.etapa === 'medio' && rotuloSerie(b).includes('série') ? 'a' : 'o'} ${rotuloSerie(b)}.`
+        : b.reprovacoes === 2 ? `Repetiu de ano pela segunda vez, agora ${b.etapa === 'medio' && rotuloSerie(b).includes('série') ? 'na' : 'no'} ${rotuloSerie(b)}.`
+          : `${b.reprovacoes}ª reprovação: ${b.etapa === 'medio' && rotuloSerie(b).includes('série') ? 'a' : 'o'} ${rotuloSerie(b)} de novo, com colegas cada vez mais novos.`,
       relevancia: b.eja ? 'cotidiano' : 'biografia', tema: 'escola', tom: 'ruim'
     });
     abalar(v, 'a repetência', -6, 3);
@@ -390,7 +390,7 @@ export function largarEscola(v: Vida): void {
   if (b.etapa !== 'creche' && b.etapa !== 'pre') registrarAnoLetivo(v, { nivel: 'escola', instituicao: instituicaoAtual(v)?.nome ?? (b.rede === 'privada' ? 'Escola particular' : 'Escola pública'), rotulo: rotuloSerie(b), pais: paisDaVida(v), disciplinas: [], situacao: 'abandonado' });
   v.educacao.evadiu = true;
   v.educacao.basica = undefined;
-  escrever(v, { texto: `Largou a escola no ${rotuloSerie(b)}.`, relevancia: 'marco', tema: 'escola', tom: 'ruim', escolha: true });
+  escrever(v, { texto: `Largou a escola ${b.etapa === 'medio' && rotuloSerie(b).includes('série') ? 'na' : 'no'} ${rotuloSerie(b)}.`, relevancia: 'marco', tema: 'escola', tom: 'ruim', escolha: true });
 }
 
 /** Voltar a estudar (EJA / supletivo) depois de ter largado. */

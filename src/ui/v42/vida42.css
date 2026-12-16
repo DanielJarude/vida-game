@@ -113,3 +113,7 @@
 .apuracao55__tabela { width: 100%; max-width: 26rem; border-collapse: collapse; }
 .apuracao55__tabela th { text-align: left; font-weight: 400; padding: .3rem 0; }
 .apuracao55__tabela td { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+
+/* VIDA 55: o que falta para viver da arte */
+.viver55 { list-style: none; margin: 0 0 .5rem; padding: 0; display: grid; gap: .25rem; }
+.viver55 .ok55 { color: var(--bom); }

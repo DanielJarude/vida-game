@@ -15,8 +15,9 @@ import { marcarVisto53, sortear53 } from '../v53/vistos53';
 
 // Lidos direto do estado (o catálogo não importa os pacotes de cima: v41 e os extras da v53 — sem ciclo entre pacotes).
 // As alas são criadas pelo gancho anual do partido (`v53/politica/partido53`) para todo filiado.
-const nivelInterno41 = (v: Vida) => { const x = v.pol41?.interno; const sig = v.caminhos.politica?.partido; return x && sig && x.sigla === sig ? x.nivel : 0; };
-const alas53 = (v: Vida): Ala53[] => { const sig = v.caminhos.politica?.partido; const d = v.pol41?.dentro53; return sig && d?.sigla === sig ? d.alas : []; };
+// VIDA 55 · item 115: quem encerrou a vida pública não é mais chamado para as conversas do partido.
+const nivelInterno41 = (v: Vida) => { if (v.caminhos.politica?.fase === 'encerrada') return 0; const x = v.pol41?.interno; const sig = v.caminhos.politica?.partido; return x && sig && x.sigla === sig ? x.nivel : 0; };
+const alas53 = (v: Vida): Ala53[] => { if (v.caminhos.politica?.fase === 'encerrada') return []; const sig = v.caminhos.politica?.partido; const d = v.pol41?.dentro53; return sig && d?.sigla === sig ? d.alas : []; };
 
 interface SaidaP53 { id: string; texto: string; consequencia: string; efeito: (c: Ctx, a: Ala53[]) => void; fim: string }
 interface SitP53 { id: string; titulo: string; texto: (a: Ala53[]) => string; desde?: number; saidas: SaidaP53[] }

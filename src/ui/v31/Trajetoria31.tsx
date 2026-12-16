@@ -6,6 +6,7 @@ import { trajetorias26 } from '../../motor/v26/carreira/trajetorias26';
 import { buscarTrajetorias } from '../v26/central/buscaDeTrajetorias';
 import { Trajeto } from '../v26/guia/Guia26';
 import type { Vida } from '../../motor/tipos';
+import type { Acao } from '../../motor/acoes';
 import { idade } from '../../motor/nucleo';
 import { anoDe } from '../../motor/tempo';
 import { ocupacaoOuNula } from '../../motor/dados/ocupacoes';
@@ -36,7 +37,7 @@ function Ic31({ d }: { d: string }) {
   return <svg className="traj31__icone" viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
 }
 
-export default function Trajetoria31({ vida, irDivisao, irPara, abrirConvite }: { vida: Vida; irDivisao: (d: DivisaoCaminhos, p?: ParteCaminhos) => void; irPara: (a: Aba) => void; abrirConvite?: (id: string) => void }) {
+export default function Trajetoria31({ vida, agir, irDivisao, irPara, abrirConvite }: { vida: Vida; agir?: (a: Acao) => boolean; irDivisao: (d: DivisaoCaminhos, p?: ParteCaminhos) => void; irPara: (a: Aba) => void; abrirConvite?: (id: string) => void }) {
   const i = idade(vida);
   const agora = situacaoAtual(vida);
   const prox = proximoNosCaminhos(vida);
@@ -127,7 +128,7 @@ export default function Trajetoria31({ vida, irDivisao, irPara, abrirConvite }: 
       <section className="traj31__bloco traj31__explorar" aria-labelledby="traj31-explorar">
         <h2 id="traj31-explorar" className="traj31__titulo">Explorar caminhos</h2>
         <label className="traj31__busca"><span className="sr-only">Procurar um caminho</span><input type="search" value={busca} onChange={e => setBusca(e.target.value)} placeholder="Procurar: faculdade, samba, cinema, bicho, astronauta…" /></label>
-        {carreiras.length > 0 && <div className="g26-lista" aria-live="polite" data-carreiras-achadas>{carreiras.map(t => <Trajeto key={t.id} t={t} aberto={carreiras.length === 1} irPara={irPara} />)}</div>}
+        {carreiras.length > 0 && <div className="g26-lista" aria-live="polite" data-carreiras-achadas>{carreiras.map(t => <Trajeto key={t.id} t={t} aberto={carreiras.length === 1} irPara={irPara} vida={vida} agir={agir} />)}</div>}
         <ul className="entradas-caminhos traj31__lista" aria-label="Os caminhos">
           {achadas.map(d => {
             const x = DIVISOES_CAMINHOS.find(y => y.id === d)!;

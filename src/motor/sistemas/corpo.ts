@@ -477,11 +477,14 @@ function registrarNaVidaDela(p: Pessoa, t: number, texto: string): void {
 
 /** O diagnóstico de alguém da família: entra na vida dela; o que é grave chega a você (e vira um momento difícil em que dá para estar junto). */
 function noticiaDoDiagnostico(v: Vida, p: Pessoa, c: CondicaoNpc, nome: string): void {
-  registrarNaVidaDela(p, v.t, `Recebeu o diagnóstico: ${nome}${c.tratando ? '. Começou o tratamento' : ''}.`);
+  // VIDA 55 · item 115: depois de uma remissão, o segundo diagnóstico é a volta da doença (não a mesma notícia de novo).
+  const k55 = `diag55_${p.id}_${c.id}`, voltou = v.fatos[k55] !== undefined;
+  v.fatos[k55] = v.t;
+  registrarNaVidaDela(p, v.t, `${voltou ? 'A doença voltou' : 'Recebeu o diagnóstico'}: ${nome}${c.tratando ? '. Começou o tratamento' : ''}.`);
   const vin = v.vinculos[p.id];
   if (!vin || c.gravidade < 2 || MENTAIS.has(c.id) || vin.proximidade < 35) return;
   const quem = vin.parentesco ? `${flex(p.genero, 'seu', 'sua', 'sue')} ${rotuloParentesco(p, vin.parentesco)}, ${p.nome},` : p.nome;
-  escrever(v, { texto: `${quem.charAt(0).toUpperCase() + quem.slice(1)} recebeu o diagnóstico: ${nome}${c.tarde ? ', descoberto tarde' : ''}.`, relevancia: c.gravidade >= 3 ? 'biografia' : 'cotidiano', tema: 'familia', tom: 'ruim', pessoas: [p.id] });
+  escrever(v, { texto: `${quem.charAt(0).toUpperCase() + quem.slice(1)} ${voltou ? `voltou a se tratar: ${nome}, depois de um tempo sem sinal da doença` : `recebeu o diagnóstico: ${nome}${c.tarde ? ', descoberto tarde' : ''}`}.`, relevancia: c.gravidade >= 3 ? 'biografia' : 'cotidiano', tema: 'familia', tom: 'ruim', pessoas: [p.id] });
   if (c.gravidade >= 3 && (!p.aperto || v.t - p.aperto.t > 24)) p.aperto = { tipo: 'doenca', t: v.t };
 }
 

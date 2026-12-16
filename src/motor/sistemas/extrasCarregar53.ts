@@ -14,3 +14,6 @@ import '../v53/bicho/bicho53';
 import '../v53/carnaval/carnaval53';
 import '../v53/espaco/astronauta53';
 import '../v53/oficio/oficio53b';
+// VIDA 55: viver da arte e os lançamentos; a ponte do negócio para a empresa.
+import '../v55/arte/arte55';
+import '../v55/ponte/ponte55';

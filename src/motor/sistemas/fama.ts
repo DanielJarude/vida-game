@@ -30,12 +30,19 @@ export interface LeituraDaFama {
   imagem?: string;
 }
 
+/** VIDA 55 · item 126: shows são da música e espetáculos, da dança (a musicista tinha prestígio "na atuação"). */
+function meioDaArte55(v: Vida, trilha?: string): string {
+  const cv = v.caminhos.curriculo ?? [];
+  if (trilha === 'cena' || cv.some(x => ['serie', 'novela', 'filme', 'curta', 'teatro'].includes(x.tipo))) return 'na atuação';
+  return cv.some(x => x.tipo === 'show') ? 'na música' : cv.some(x => x.tipo === 'espetaculo') ? 'na dança' : 'na arte';
+}
+
 /** O prestígio no próprio meio (0..100): a área em que ele é maior. */
 export function prestigioProfissional(v: Vida): { valor: number; por?: string } {
   const cands: { valor: number; por: string }[] = [];
   const e = v.trabalho.atual;
   const oc = e ? ocupacaoOuNula(e.ocupacaoId) : undefined;
-  if (oc?.trilha === 'cena' || (v.caminhos.curriculo ?? []).length) cands.push({ valor: prestigioArtistico(v) * 100, por: 'na atuação' });
+  if (oc?.trilha === 'cena' || (v.caminhos.curriculo ?? []).length) cands.push({ valor: prestigioArtistico(v) * 100, por: meioDaArte55(v, oc?.trilha) });
   const pal = v.caminhos.palmares ?? [];
   if (pal.length || v.caminhos.esporte?.fase === 'profissional') cands.push({ valor: clamp(pal.filter(x => x.tipo === 'titulo' || x.tipo === 'premio').length * 9 + (v.caminhos.esporte?.reputacao ?? 0) * 0.5), por: 'no esporte' });
   const a = v.caminhos.academia;

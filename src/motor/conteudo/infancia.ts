@@ -146,7 +146,7 @@ export const INFANCIA: Conteudo[] = [
     id: 'prc_mudanca_bairro', tipo: 'acontecimento', idade: [3, 11], tema: 'lugar', peso: 1,
     quando: c => c.v.moradia.tipo === 'pais' && ['vulneravel', 'trabalhadora'].includes(c.v.origem.classe),
     narrar: c => ({
-      texto: 'O aluguel subiu e a família mudou de casa, para uma rua mais longe. Tudo coube numa kombi fretada.',
+      texto: 'O aluguel subiu e a família mudou de casa, para uma rua mais longe. Tudo coube num caminhão pequeno, alugado por um dia.',
       relevancia: 'biografia',
       efeito: () => { c.v.moradia.tInicio = c.v.t; estresse(c, 4); }
     })
