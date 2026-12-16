@@ -186,7 +186,7 @@ export default defineConfig({
           // torcida descem para os dados (a tela final e os caminhos leem); o resto fica junto de quem o chama. Sem isto, o
           // motor importava os pacotes de cima e o jogo abria em branco. Conferir: node scripts/pacotes-ciclo.mjs
           if (/[\\/]src[\\/]motor[\\/]v55[\\/](arte|ponte)[\\/]/.test(id)) return 'motor-extras53';
-          if (/[\\/]src[\\/]motor[\\/](v40[\\/]crime[\\/]dados40|dados40[\\/]cargosTorcida40|v55[\\/]legado[\\/]guardar55)\.ts/.test(id)) return 'motor-dados';
+          if (/[\\/]src[\\/]motor[\\/](v40[\\/]crime[\\/]dados40|dados40[\\/]cargosTorcida40|v55[\\/](legado[\\/]guardar55|buscaParecida55))\.ts/.test(id)) return 'motor-dados';
           if (/[\\/]src[\\/]motor[\\/]v55[\\/]crime[\\/]/.test(id)) return 'motor-extras40';
           if (/[\\/]src[\\/]motor[\\/]v55[\\/]legado[\\/]legado55\.ts/.test(id)) return 'motor-carreira';
           if (/[\\/]src[\\/]motor[\\/]v55[\\/]rumos[\\/]portas55\.ts/.test(id)) return 'motor-acontecimentos';

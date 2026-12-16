@@ -6,6 +6,7 @@
 import type { OfertaVeiculo } from './mercado';
 import { modeloVeiculo, versaoVeiculo, type FaixaVeiculo } from '../dados/bens';
 import { normalizarBusca } from './lojas';
+import { filtrarComCorrecao55 } from '../v55/buscaParecida55';
 
 export type OrdemDeVeiculos = 'relevancia' | 'menor' | 'maior' | 'nova' | 'conforto' | 'nome';
 
@@ -77,8 +78,8 @@ export function classesDaVitrine(fichas: FichaDeVeiculo[]): string[] {
 /** Filtra e ordena. Sem filtro, devolve tudo na ordem pedida (a relevância é a ordem que a loja já dá). */
 export function filtrarVeiculos(fichas: FichaDeVeiculo[], f: FiltroDeVeiculos): FichaDeVeiculo[] {
   const t = f.texto ? normalizarBusca(f.texto) : '';
-  let out = fichas.filter(x => {
-    if (t && !normalizarBusca(`${x.nome} ${x.classe} ${x.categoria}`).includes(t)) return false;
+  const textoDe = (x: FichaDeVeiculo) => `${x.nome} ${x.classe} ${x.categoria}`;
+  let out = filtrarComCorrecao55(fichas, t, textoDe, x => !t || normalizarBusca(textoDe(x)).includes(t)).filter(x => {
     if (f.marca && x.marca !== f.marca) return false;
     if (f.classe && x.classe !== f.classe) return false;
     if (f.faixa && x.faixa !== f.faixa) return false;

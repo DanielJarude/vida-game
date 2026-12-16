@@ -13,6 +13,7 @@
  * escondido para parecer simples.
  */
 
+import { filtrarComCorrecao55 } from '../../motor/v55/buscaParecida55';
 import { useId, useMemo, useState, type ReactNode } from 'react';
 
 export interface ItemCatalogo {
@@ -42,6 +43,7 @@ export interface ItemCatalogo {
   ordemGrupo?: number;
 }
 
+const textoDoItem = (x: ItemCatalogo) => `${x.titulo} ${x.grupo} ${x.busca ?? ''} ${x.meta}`;
 const normal = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export function Catalogo({ itens, rotulo, tipos, vazio, porGrupo = 4, dicaBusca, todosInicial = false }: {
@@ -63,7 +65,7 @@ export function Catalogo({ itens, rotulo, tipos, vazio, porGrupo = 4, dicaBusca,
   const idBusca = useId();
   const termo = normal(busca.trim());
 
-  const filtrados = useMemo(() => itens.filter(x => (todos || x.possivel) && (!tipo || x.tipo === tipo) && (!termo || normal(`${x.titulo} ${x.grupo} ${x.busca ?? ''} ${x.meta}`).includes(termo))), [itens, todos, tipo, termo]);
+  const filtrados = useMemo(() => filtrarComCorrecao55(itens.filter(x => (todos || x.possivel) && (!tipo || x.tipo === tipo)), termo, textoDoItem, x => !termo || normal(textoDoItem(x)).includes(termo)), [itens, todos, tipo, termo]);
   // "Para você, agora": só o que dá para tentar, pela relevância para esta vida (não pela ordem do catálogo).
   const porOrdem = (a: ItemCatalogo, b: ItemCatalogo) => (b.ordem ?? 0) - (a.ordem ?? 0);
   const destaques = filtrados.filter(x => x.destaque && x.possivel).sort(porOrdem).slice(0, 5);

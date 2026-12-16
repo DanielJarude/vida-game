@@ -9,6 +9,7 @@ import type { Vida } from '../../../motor/tipos';
 import type { Acao } from '../../../motor/acoes';
 import { colecao, temAdega, type OfertaDeColecao } from '../../../motor/sistemas/colecao';
 import { NOME_RARIDADE, pecaDeColecao, type EstiloDeVinho } from '../../../motor/dados/colecionaveis';
+import { filtrarComCorrecao55 } from '../../../motor/v55/buscaParecida55';
 import { FAIXAS_DE_PRECO, normalizarBusca, type OrdemDeCompras } from '../../../motor/sistemas/lojas';
 import { BotaoAcao, Escolha } from '../../comum';
 import { dinheiroCurto } from '../../leituraMaterial';
@@ -30,8 +31,8 @@ export function ImportadoraDeVinhos({ vida, agir, ofertas }: { vida: Vida; agir:
   const faixa = FAIXAS_DE_PRECO.find(f => f.id === preco);
   const q = normalizarBusca(texto);
   const busca = (o: OfertaDeColecao) => normalizarBusca([o.nome, o.fabricante, o.periodo, o.material, pecaDeColecao(o.pecaId)?.descricao].filter(Boolean).join(' '));
-  const visiveis = ofertas
-    .filter(o => (!estilo || estiloDoVinho(o) === estilo) && (faixa?.min === undefined || o.preco >= faixa.min) && (faixa?.max === undefined || o.preco <= faixa.max) && (!q || q.split(/\s+/).every(t => busca(o).includes(t))))
+  const visiveis = filtrarComCorrecao55(ofertas, q, busca, o => !q || q.split(/\s+/).every(t => busca(o).includes(t)))
+    .filter(o => (!estilo || estiloDoVinho(o) === estilo) && (faixa?.min === undefined || o.preco >= faixa.min) && (faixa?.max === undefined || o.preco <= faixa.max))
     .sort((a, b) => (ordem === 'menor' ? a.preco - b.preco : ordem === 'maior' ? b.preco - a.preco : 0));
   const naAdega = new Map<string, number>();
   for (const c of colecao(vida)) if (c.categoria === 'vinho') naAdega.set(c.pecaId, (naAdega.get(c.pecaId) ?? 0) + 1);

@@ -5,6 +5,7 @@
  * cidade, se a loja cabe nela; o resto vem pela internet, com frete (e a importação, quando a marca não é vendida aqui).
  */
 import { CLUBES } from '../dados/clubes';
+import { corrigirBusca55, filtrarComCorrecao55 } from '../v55/buscaParecida55';
 import { fatorDePrecoDaEpoca, marcaExisteNoAno, motivoSemCoisa } from '../eras/base/coisas';
 import { precoDaCategoriaNaEpoca } from '../eras/base/economia';
 import { itemDeEstiloAVenda } from '../eras/base/moda';
@@ -216,7 +217,17 @@ let clubes55: Set<string> | undefined;
 /** As palavras dos nomes de clube (sem acento), para a busca de camisa. */
 const NOMES_DE_CLUBE55 = () => (clubes55 ??= new Set(CLUBES.flatMap(c => normalizarBusca(c.nome).split(/[\s-]+/)).filter(t => t.length >= 4)));
 
-export function buscarNasLojas(indice: ProdutoNasLojas[], f: FiltroDeCompras): (ProdutoNasLojas & { relevancia: number; melhor: ProdutoNasLojas['ofertas'][number] })[] {
+type AchadoNasLojas = ProdutoNasLojas & { relevancia: number; melhor: ProdutoNasLojas['ofertas'][number] };
+/** A busca como foi escrita; sem nada, com as palavras erradas trocadas pelas mais próximas (VIDA 55). */
+export function buscarNasLojas(indice: ProdutoNasLojas[], f: FiltroDeCompras): AchadoNasLojas[] {
+  const certos = buscaExataNasLojas(indice, f);
+  if (certos.length || !f.texto?.trim()) return certos;
+  const textos = indice.flatMap(x => [x.nome, NOME_CATEGORIA_BUSCA[x.categoria], ...x.marcas.map(m => marcaPorId(m)?.nome ?? '')]);
+  const corrigida = corrigirBusca55(f.texto, [...textos, ...NOMES_DE_CLUBE55()]);
+  return corrigida ? buscaExataNasLojas(indice, { ...f, texto: corrigida }) : certos;
+}
+
+function buscaExataNasLojas(indice: ProdutoNasLojas[], f: FiltroDeCompras): AchadoNasLojas[] {
   const q = normalizarBusca(f.texto ?? '');
   // VIDA 55 · item 110: "camisa Flamengo" é camisa de time: o nome do clube na busca vale como "time".
   const daCamisa = /\bcamisas?\b|\buniforme\b/.test(q);
@@ -256,7 +267,7 @@ export function buscarNasLojas(indice: ProdutoNasLojas[], f: FiltroDeCompras): (
 export function buscarLojas(v: Vida, texto: string): Estabelecimento[] {
   const q = normalizarBusca(texto);
   if (q.length < 2) return [];
-  return lojasDaVida(v).filter(e => normalizarBusca(e.nome).includes(q) || normalizarBusca(e.frase).split(/[\s,]+/).some(w => w.startsWith(q)));
+  return filtrarComCorrecao55(lojasDaVida(v), q, e => e.nome, e => normalizarBusca(e.nome).includes(q) || normalizarBusca(e.frase).split(/[\s,]+/).some(w => w.startsWith(q)));
 }
 
 const NOME_CATEGORIA_BUSCA: Record<CategoriaDeProduto, string> = {

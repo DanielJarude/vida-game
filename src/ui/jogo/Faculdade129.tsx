@@ -13,6 +13,7 @@
  *
  * Tudo o que se mostra sai do motor (`sistemas/estudos129`): a tela não inventa nota, corte nem mensalidade.
  */
+import { filtrarComCorrecao55 } from '../../motor/v55/buscaParecida55';
 import { useMemo, useState } from 'react';
 import type { Matricula, Vida } from '../../motor/tipos';
 import type { Acao } from '../../motor/acoes';
@@ -221,7 +222,8 @@ export function Ingresso129({ vida, agir, troca = false }: { vida: Vida; agir: A
   const pais = paisDaVida(vida);
   const lista = useMemo(() => {
     const q = busca.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-    const xs = q ? graduacoes.filter(c => `${c.nome} ${ROTULO_AREA[c.area as AreaFormacao] ?? ''} ${c.descricao}`.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q)) : graduacoes;
+    const textoDe = (c: Curso) => `${c.nome} ${ROTULO_AREA[c.area as AreaFormacao] ?? ''} ${c.descricao}`;
+    const xs = q ? filtrarComCorrecao55(graduacoes, q, textoDe, c => textoDe(c).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q)) : graduacoes;
     const peso = (c: Curso) => (c.id === objetivo ? -2 : MIRAS.includes(c.id) ? -1 : 0);
     return [...xs].sort((a, b) => peso(a) - peso(b) || a.nome.localeCompare(b.nome, 'pt-BR'));
   }, [busca, graduacoes, objetivo]);

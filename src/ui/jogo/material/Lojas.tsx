@@ -23,6 +23,7 @@ import { leituraDaMarca, segmentoDaMarca } from '../../../motor/sistemas/perfilD
 import { NOME_SEGMENTO_DE_MARCA, NOME_QUALIDADE, type SegmentoDeMarca } from '../../../motor/dados/perfisDeMarca';
 import { MiniaturaDaPeca, visualComPecaDoRosto } from '../../avatar/MiniaturaDaPeca';
 import { estabelecimento, marca as marcaPorId, NOME_CATEGORIA, type CategoriaDeProduto } from '../../../motor/dados/lojas';
+import { filtrarComCorrecao55 } from '../../../motor/v55/buscaParecida55';
 import { categoriaDoProduto, FAIXAS_DE_PRECO, nomeDoProduto, normalizarBusca, ofertasDaLoja, type Oferta, type OrdemDeCompras } from '../../../motor/sistemas/lojas';
 import { memoriaDasLojas, type EstadoDaLoja } from '../memoriaDeCompras';
 import { temCoisa } from '../../../motor/sistemas/coisas';
@@ -120,9 +121,10 @@ export function LojaDaVida({ vida, agir, lojaId }: { vida: Vida; agir: (a: Acao)
   const contaSub = new Map<string, number>();
   if (joiaSel) for (const l of linhas) if (catJoiaDe(l) === joiaSel) { const sc = subJoiaDe(l); if (sc) contaSub.set(sc, (contaSub.get(sc) ?? 0) + 1); }
   const subSel = m.subjoia && contaSub.has(m.subjoia) ? m.subjoia : '';
-  const visiveis = linhas
+  const textoDaLinha = (l: Linha) => [nomeDoProduto(l.produto), ...l.ofertas.map(o => (o.marca ? marcaPorId(o.marca)!.nome : ''))].join(' ');
+  const visiveis = filtrarComCorrecao55(linhas, q, textoDaLinha, l => !q || q.split(/\s+/).every(t => normalizarBusca(textoDaLinha(l)).includes(t)))
     .filter(l => (!joiaSel || catJoiaDe(l) === joiaSel) && (!subSel || subJoiaDe(l) === subSel))
-    .filter(l => (!m.metal || joiaDe(l)?.metal === m.metal) && (!m.pedra || (m.pedra === 'sem' ? !joiaDe(l)?.pedra : joiaDe(l)?.pedra === m.pedra)) && (!m.meus || ehMeu(l)) && (!tipo || tipoDe(l) === tipo) && noAmbiente(l) && (!ambiente || ambienteDe(l) === ambiente) && (!cat || l.categoria === cat) && l.ofertas.some(passa) && (!q || q.split(/\s+/).every(t => normalizarBusca(nomeDoProduto(l.produto)).includes(t) || l.ofertas.some(o => o.marca && normalizarBusca(marcaPorId(o.marca)!.nome).includes(t)))))
+    .filter(l => (!m.metal || joiaDe(l)?.metal === m.metal) && (!m.pedra || (m.pedra === 'sem' ? !joiaDe(l)?.pedra : joiaDe(l)?.pedra === m.pedra)) && (!m.meus || ehMeu(l)) && (!tipo || tipoDe(l) === tipo) && noAmbiente(l) && (!ambiente || ambienteDe(l) === ambiente) && (!cat || l.categoria === cat) && l.ofertas.some(passa))
     .sort((a, b) => m.ordem === 'menor' ? Math.min(...a.ofertas.filter(passa).map(o => o.preco)) - Math.min(...b.ofertas.filter(passa).map(o => o.preco)) : m.ordem === 'maior' ? Math.max(...b.ofertas.filter(passa).map(o => o.preco)) - Math.max(...a.ofertas.filter(passa).map(o => o.preco)) : m.ordem === 'qualidade' ? nivelDe(b) - nivelDe(a) : m.ordem === 'nome' ? nomeDoProduto(a.produto).localeCompare(nomeDoProduto(b.produto)) : m.ordem === 'marca' ? nomeDaMarcaDe(a).localeCompare(nomeDaMarcaDe(b)) || Math.min(...a.ofertas.filter(passa).map(o => o.preco)) - Math.min(...b.ofertas.filter(passa).map(o => o.preco)) : 0);
   const i = idade(vida);
   // VIDA 27 · §9: a rolagem da lista volta para onde estava (comprar, experimentar, sair e voltar).

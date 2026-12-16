@@ -21,6 +21,7 @@
  * o mostra e os testes de navegação o percorrem.
  */
 
+import { corrigirBusca55 } from '../motor/v55/buscaParecida55';
 export type Area = 'linha' | 'voce' | 'pessoas' | 'caminhos' | 'tempo' | 'vida';
 export type SecaoVida = 'casa' | 'dinheiro' | 'compras' | 'pertences' | 'cidade' | 'viagens' | 'campo' | 'apostas';
 /** As abas de Minha Semana: a agenda primeiro; depois "quero fazer algo físico", "um hobby", "sair, ver gente", "o celular". */
@@ -440,11 +441,15 @@ export function pontuarBusca(busca: string, campos: [texto: string, peso: number
  * no "lá" ou no destino), e o que bate no PEDIDO vem antes do que só bate na explicação. VIDA 26.1: com sinônimos,
  * variação de escrita, radical comum e um erro de digitação (`pontuarBusca`); sem repetir resultado.
  */
-export function buscarIntencoes(busca: string): Intencao[] {
+export function buscarIntencoes(busca: string, corrigida = false): Intencao[] {
   if (!normalizarBusca(busca)) return MAPA_DE_INTENCOES;
   const pontos = (x: Intencao) => {
     const p = pontuarBusca(busca, [[x.quero, 4], [x.chaves ?? '', 3], [rotuloDoLugar(x.lugar), 1.5], [x.la, 1]]);
     return p ? p + (tipoDaIntencao(x) === 'fazer' ? 0.2 : 0) : 0;
   };
-  return MAPA_DE_INTENCOES.map(x => ({ x, p: pontos(x) })).filter(y => y.p > 0).sort((a, b) => b.p - a.p).map(y => y.x);
+  const certas = MAPA_DE_INTENCOES.map(x => ({ x, p: pontos(x) })).filter(y => y.p > 0).sort((a, b) => b.p - a.p).map(y => y.x);
+  if (certas.length || corrigida) return certas;
+  // VIDA 55: nada com a palavra como foi escrita: procura com a mais próxima.
+  const c = corrigirBusca55(busca, MAPA_DE_INTENCOES.flatMap(x => [x.quero, x.chaves ?? '', rotuloDoLugar(x.lugar)]));
+  return c ? buscarIntencoes(c, true) : certas;
 }
