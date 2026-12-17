@@ -82,6 +82,8 @@ export interface Emp54 {
   captou?: number;
   renda: { ano: number; valor: number }[];
   livro: { ano: number; texto: string }[];
+  /** VIDA 56: os atletas da carteira que já entraram no elenco do clube de que você é dono. */
+  noClube56?: string[];
   seq: number;
   /** VIDA 56: a sede (0 uma sala … 3 agência internacional) e a equipe (o ano em que cada um entrou). */
   estrutura?: { sede: number; equipe: Record<string, number> };

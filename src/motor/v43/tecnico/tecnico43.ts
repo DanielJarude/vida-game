@@ -114,6 +114,9 @@ const mediaDoOnze = (x: Tec43, ano: number) => { const o = onze43(x, ano); retur
 
 /* ------------------------------------------------------------------ o estado */
 
+/** VIDA 56: quem mais entra no elenco quando ele é montado e a cada temporada (os atletas que você agenciou e jogam neste clube). */
+export const AO_MONTAR_ELENCO43: ((v: Vida, x: Tec43) => void)[] = [];
+
 export function tec43De(v: Vida, ano = anoTemporada42(v)): Tec43 | undefined {
   const p = tecnicoAtivo43(v);
   if (!p) return undefined;
@@ -128,7 +131,7 @@ export function tec43De(v: Vida, ano = anoTemporada42(v)): Tec43 | undefined {
     c.tec.capitao = c.tec.elenco.find(a => a.papel === 'o capitão')?.id;
   }
   const x = c.tec;
-  if (x.ano !== ano) { x.ano = ano; x.jogos = calendarioTec43(v, p, x, ano); }
+  if (x.ano !== ano) { for (const f of AO_MONTAR_ELENCO43) f(v, x); x.ano = ano; x.jogos = calendarioTec43(v, p, x, ano); }
   return x;
 }
 

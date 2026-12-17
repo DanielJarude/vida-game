@@ -254,7 +254,7 @@ function CartaoJogador({ j, ano, perfil, titularDaPos, capitao, origem, preco, a
         <span className="jog31__pos" title={perfil ? NOME_DO_PAPEL[perfil.papel] : j.pos}>{perfil ? SIGLA[perfil.papel] : j.pos}</span>
         <div className="jog31__quem">
           <strong>{j.nome}{capitao && <span className="jog31__bracadeira" title="Capitão">C</span>}</strong>
-          <span className="clube30__meta">{perfil ? NOME_DO_PAPEL[perfil.papel] : ''} · {i} anos{j.daBase ? ' · da base' : ''}{origem ? ` · no ${origem}` : ''}</span>
+          <span className="clube30__meta">{perfil ? NOME_DO_PAPEL[perfil.papel] : ''} · {i} anos{j.daBase ? ' · da base' : ''}{(j as { id?: string }).id?.startsWith('ag54_') ? ' · seu agenciado' : ''}{origem ? ` · no ${origem}` : ''}</span>
         </div>
         <span className="jog31__forca" aria-label={`Força ${j.forca}`}>{j.forca}</span>
       </div>

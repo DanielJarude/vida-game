@@ -29,6 +29,8 @@ import { bloqueio, PERMITIDO, type Veredito } from '../../plausibilidade';
 import { paisDaVida } from '../../mundo/vida';
 import { pagar, vereditoDePagar } from '../../sistemas/dinheiro';
 import { registrarExtra38 } from '../../sistemas/extras38';
+import { registrarGanchoDoAno39 } from '../../sistemas/ganchosDoAno39';
+import { AO_MONTAR_ELENCO43 } from '../../v43/tecnico/tecnico43';
 import {
   AJUDA54, CASOS_EXTRA54, DEPOIS_DO_ANO54, ativos54, empresario54De, idadeAtleta54, licenciado54, limiteDaCarteira54, marcarAtleta56, novoAtleta, parte56, passe54,
   salarioDeMercado54, seguir56, temNaEquipe54, valor54, type Atleta54, type CasoEmp54, type CtxEmp54, type Emp54
@@ -385,3 +387,63 @@ function anoDaAgencia56(v: Vida, x: Emp54): void {
 CASOS_EXTRA54.push(...CASOS_EMP56);
 DEPOIS_DO_ANO54.push((v, x) => anoDaAgencia56(v, x));
 registrarExtra38(['agente56'], dispAgente56 as never, fazerAgente56 as never);
+
+/* ------------------------------------------------------------------ os agenciados no elenco do seu clube (pendência da 54) */
+
+/**
+ * Os atletas da sua carteira que jogam num clube: enquanto você é agente, todos os que estão lá; depois de largar a
+ * agência, só enquanto durar o contrato que você fechou (a carteira para de andar quando você sai da profissão).
+ */
+export function agenciadosNoClube56(v: Vida, clube: string): Atleta54[] {
+  const x = v.emp54;
+  if (!x) return [];
+  const a = anoDe(v.t), ativo = v.trabalho.atual?.ocupacaoId === 'empresario_atletas';
+  return x.carteira.filter(j => !j.saiu && !j.genero && j.clube === clube && a - j.nasc <= 38 && (ativo || j.ate >= a));
+}
+const SETOR43 = { goleiro: 'goleiro', zagueiro: 'defesa', lateral: 'defesa', volante: 'meio', meia: 'meio', atacante: 'ataque' } as const;
+const SETOR20 = { goleiro: 'GOL', zagueiro: 'DEF', lateral: 'DEF', volante: 'MEI', meia: 'MEI', atacante: 'ATA' } as const;
+export const ehAgenciado56 = (id: string) => id.startsWith('ag54_');
+
+// O técnico: o agenciado entra no elenco que você treina (e sai quando deixa o clube).
+AO_MONTAR_ELENCO43.push((v, x) => {
+  const a = anoDe(v.t);
+  const la = agenciadosNoClube56(v, x.clube);
+  for (const j of la) {
+    const id = `ag54_${j.id}`;
+    const ja = x.elenco.find(e => e.id === id);
+    if (ja) { ja.forca = j.forca; ja.idade = a - j.nasc; ja.saiu = undefined; continue; }
+    x.elenco.push({ id, nome: j.nome, papel: j.forca >= 70 ? 'titular' : 'reserva', relacao: clamp(j.confianca), traco: 'foi você quem o trouxe: é seu agenciado', desde: v.t, posicao: SETOR43[j.pos], forca: j.forca, idade: a - j.nasc });
+    x.livro.push({ ano: a, linhas: [], resumo: `${j.nome}, que você agenciou, está no elenco.` });
+  }
+  for (const e of x.elenco) if (ehAgenciado56(e.id) && e.saiu === undefined && !la.some(j => `ag54_${j.id}` === e.id)) e.saiu = v.t;
+});
+
+/** O dono: o agenciado entra no elenco do clube que é seu; se o clube o dispensa ou vende, ele fica sem clube na sua carteira. */
+export function sincronizarAgenciadosNoClube56(v: Vida): string[] {
+  const c = v.clube20, x = v.emp54;
+  if (!c || !x) return [];
+  const a = anoDe(v.t), novos: string[] = [];
+  const dentro = (x.noClube56 ??= []);
+  for (const id of [...dentro]) {
+    const j = x.carteira.find(y => y.id === id);
+    const noElenco = c.elenco.some(e => e.id === `ag54_${id}`);
+    if (j && !j.saiu && j.clube === c.nome && !noElenco) {
+      // O dono (você, na outra cadeira) vendeu ou dispensou.
+      j.clube = undefined; j.ate = a;
+      x.livro.unshift({ ano: a, texto: `${j.nome} saiu do ${c.nome}, o seu próprio clube, e está sem contrato: o agente dele é você.` });
+    }
+    if (!j || j.saiu || j.clube !== c.nome) { dentro.splice(dentro.indexOf(id), 1); const k = c.elenco.findIndex(e => e.id === `ag54_${id}`); if (k >= 0) c.elenco.splice(k, 1); }
+  }
+  for (const j of agenciadosNoClube56(v, c.nome)) {
+    const id = `ag54_${j.id}`;
+    const ja = c.elenco.find(e => e.id === id);
+    if (ja) { ja.forca = j.forca; ja.potencial = Math.max(j.forca, j.pot); ja.salario = j.salario * 12; ja.contratoAte = j.ate; continue; }
+    if (dentro.includes(j.id)) continue;
+    c.elenco.push({ id, nome: j.nome, tNasc: j.nasc * 12, pos: SETOR20[j.pos], forca: j.forca, potencial: Math.max(j.forca, j.pot), salario: j.salario * 12, contratoAte: j.ate });
+    dentro.push(j.id);
+    novos.push(j.nome);
+  }
+  if (novos.length) escrever(v, { texto: `${novos.join(', ')}: ${novos.length === 1 ? 'o seu agenciado joga' : 'os seus agenciados jogam'} no ${c.nome}, que é seu. Você está dos dois lados da mesa.`, relevancia: 'cotidiano', tema: 'trabalho' });
+  return novos;
+}
+registrarGanchoDoAno39(v => { sincronizarAgenciadosNoClube56(v); });

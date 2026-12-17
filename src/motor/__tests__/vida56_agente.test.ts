@@ -223,3 +223,65 @@ describe('VIDA 56 · o agente de jogadores', () => {
     expect(SEDES56).toHaveLength(4);
   });
 });
+
+import { agenciadosNoClube56, sincronizarAgenciadosNoClube56 } from '../v56/empresario/agente56';
+import { AO_MONTAR_ELENCO43 } from '../v43/tecnico/tecnico43';
+import type { Tec43 } from '../v43/tipos43';
+
+let guardada56: Vida | undefined;
+function baseAgente56(): Vida {
+  if (!guardada56) { let v = agente(2005); for (let k = 0; k < 3; k++) { X(v).captou = undefined; v = executar(v, E('captar')).vida; } guardada56 = v; }
+  return guardada56;
+}
+
+describe('VIDA 56 · os agenciados no elenco do seu clube (pendência da 54)', () => {
+  it('o atleta da carteira que joga no clube do dono entra no elenco; vendido pelo clube, fica sem contrato na carteira', () => {
+    const v = structuredClone(baseAgente56());
+    const x = v.emp54!;
+    const j = x.carteira.find(a => !a.saiu && !a.genero && a.clube)!;
+    v.clube20 = { nome: j.clube!, pais: 'BR', cidade: 'Recife', desde: 2000, preco: 0, caixa: 0, divida: 0, torcida: 50, reputacao: 50, elenco: [], juniores: [], seq: 1, vendas: [] } as unknown as Vida['clube20'];
+    expect(agenciadosNoClube56(v, j.clube!).map(a => a.id)).toContain(j.id);
+    expect(sincronizarAgenciadosNoClube56(v)).toContain(j.nome);
+    const no = v.clube20!.elenco.find(e => e.id === `ag54_${j.id}`)!;
+    expect(no.nome).toBe(j.nome);
+    expect(no.forca).toBe(j.forca);
+    // De novo: não duplica, e acompanha a força.
+    j.forca += 3;
+    expect(sincronizarAgenciadosNoClube56(v)).toEqual([]);
+    expect(v.clube20!.elenco.filter(e => e.id === `ag54_${j.id}`).length).toBe(1);
+    expect(v.clube20!.elenco.find(e => e.id === `ag54_${j.id}`)!.forca).toBe(j.forca);
+    // O clube (você, na outra cadeira) vendeu: ele fica sem clube na carteira, e a agência anota.
+    v.clube20!.elenco = v.clube20!.elenco.filter(e => e.id !== `ag54_${j.id}`);
+    sincronizarAgenciadosNoClube56(v);
+    expect(j.clube).toBeUndefined();
+    expect(x.livro[0].texto).toContain(j.nome);
+    expect(x.noClube56).toEqual([]);
+  }, 120000);
+
+  it('quem virou técnico encontra no elenco o atleta que agenciou, enquanto durar o contrato; quando ele sai do clube, sai do elenco', () => {
+    const v = structuredClone(baseAgente56());
+    const j = v.emp54!.carteira.find(a => !a.saiu && !a.genero && a.clube)!;
+    const ano = Math.floor(v.t / 12);
+    const clube = j.clube!;
+    // Fora da agência, só vale o contrato vigente.
+    v.trabalho.atual!.ocupacaoId = 'advogado';
+    j.ate = ano - 1;
+    expect(agenciadosNoClube56(v, clube)).toEqual([]);
+    j.ate = ano + 2;
+    expect(agenciadosNoClube56(v, clube).map(a => a.id)).toContain(j.id);
+    const x = { clube, ano: 0, jogos: [], elenco: [], staff: [], torcida: 50, torcidas: {}, feitas: {}, livro: [] } as Tec43;
+    for (const f of AO_MONTAR_ELENCO43) f(v, x);
+    const no = x.elenco.find(e => e.id === `ag54_${j.id}`)!;
+    expect(no.nome).toBe(j.nome);
+    expect(no.traco).toMatch(/agenciado/);
+    expect(no.posicao).toBeTruthy();
+    expect(x.livro[0].resumo).toContain(j.nome);
+    // Outra temporada: não duplica.
+    for (const f of AO_MONTAR_ELENCO43) f(v, x);
+    expect(x.elenco.filter(e => e.id === `ag54_${j.id}`).length).toBe(1);
+    // Ele foi para outro clube: sai do elenco.
+    j.clube = 'Outro Clube';
+    for (const f of AO_MONTAR_ELENCO43) f(v, x);
+    expect(x.elenco.find(e => e.id === `ag54_${j.id}`)!.saiu).toBe(v.t);
+  }, 120000);
+});
