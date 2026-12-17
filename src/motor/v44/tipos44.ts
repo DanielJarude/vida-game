@@ -174,6 +174,9 @@ export interface Oficio48 {
   rival?: { nome: string; genero: 'masculino' | 'feminino'; desde: number; passou?: number };
   vistos: Record<string, number>;
   livro: { ano: number; resumo: string; linhas: { titulo: string; resultado: string }[] }[];
+  /** VIDA 56: as marcas que as respostas deixaram neste emprego (até que ano valem) e o ano em que cada uma foi deixada. */
+  marcas?: Record<string, number>;
+  marcasDesde?: Record<string, number>;
 }
 
 export interface VidaPessoal44 {

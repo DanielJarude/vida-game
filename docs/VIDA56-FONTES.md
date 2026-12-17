@@ -50,7 +50,8 @@ Datas e regras reais que o jogo passa a usar, registradas antes de implementar (
 | Organização Nacional de Acreditação, 1999; o manual brasileiro de acreditação é de 1998 | A acreditação a partir de 1999 | provável | material da ONA |
 | Lei 9.637/1998 (organizações sociais); Lei 9.656/1998 (planos de saúde); Lei 9.431/1997 (controle de infecção hospitalar); Lei 9.434/1997 (transplantes); Lei 14.434/2022 (piso da enfermagem) | As datas dos casos | provável | as leis citadas |
 | Primeiros casos de aids no Brasil no começo da década de 1980 | O caso "a doença nova" de 1983 a 1996 | provável | — |
-| Tomografia nos hospitais brasileiros a partir do fim da década de 1970 | O tomógrafo só pode ser comprado a partir de 1980 | abstração | — |
+| Tomografia nos hospitais brasileiros a partir do fim da década de 1970 | O tomógrafo só pode ser comprado a partir de 1977 | provável | — |
+| Primeiras unidades de terapia intensiva do Brasil no começo da década de 1970 | A UTI só pode ser aberta a partir de 1971 | provável | — |
 | Leitos, fila, caixa, qualidade e o efeito de cada ação | Regras de jogo | abstração | — |
 
 ## Agente de jogadores (fase 6b)

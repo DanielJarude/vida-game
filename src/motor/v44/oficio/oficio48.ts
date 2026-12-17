@@ -57,7 +57,9 @@ export function familia48(v: Vida): string | undefined {
 
 /* ------------------------------------------------------------------ os casos */
 
-export interface Risco48 { chance: number; texto: string; desemp?: number; clima?: number; saude?: number; din?: number; estresse?: number }
+/** VIDA 56: a marca que a resposta deixa no emprego (aparece no desenho do lugar e abre a continuação), por quantos anos além deste. */
+export interface Marca56 { id: string; anos: number }
+export interface Risco48 { chance: number; texto: string; desemp?: number; clima?: number; saude?: number; din?: number; estresse?: number; marca?: Marca56 }
 export interface Resposta48 {
   id: string;
   rotulo: string;
@@ -74,6 +76,7 @@ export interface Resposta48 {
   saude?: number;
   risco?: Risco48;
   padrao?: boolean;
+  marca?: Marca56;
 }
 export interface ModeloCaso48 {
   tipo: string;
@@ -307,7 +310,9 @@ export function ofi48De(v: Vida): Oficio48 | undefined {
     // Primeiro os do ofício; depois os de todo emprego. VIDA 53: a memória da vida (`vistos53`) vale também quando se troca
     // de emprego (nada volta antes de seis anos), e o caso que já veio — nesta vida ou nas últimas — perde a vez.
     const novo = new Map(cabe.map(m => [m.tipo, pesoDaNovidade53(v, 'oficio48', m.tipo)]));
-    cabe.sort((x, y) => (x.fam ? -1 : 0) - (y.fam ? -1 : 0) - (novo.get(x.tipo)! - novo.get(y.tipo)!) * 1.5 + (r.next() - 0.5) * 1.6);
+    // VIDA 56: o caso que já veio NESTE emprego vai para o fim da fila: um inédito, mesmo dos de todo emprego, passa na frente.
+    const ja = (m: ModeloCaso48) => (o!.vistos[m.tipo] !== undefined ? 10 : 0);
+    cabe.sort((x, y) => ja(x) - ja(y) + (x.fam ? -1 : 0) - (y.fam ? -1 : 0) - (novo.get(x.tipo)! - novo.get(y.tipo)!) * 1.5 + (r.next() - 0.5) * 1.6);
     const meses = [r.int(2, 6), r.int(7, 11)];
     o.casos = cabe.slice(0, 2).map((m, k) => ({ id: `${chave}_${m.tipo}_${a}`, tipo: m.tipo, mes: meses[k], titulo: m.titulo(v, o!) })).sort((x, y) => x.mes - y.mes);
     for (const c of o.casos) { o.vistos[c.tipo] = a; marcarVisto53(v, 'oficio48', c.tipo, a); }
@@ -341,8 +346,11 @@ export function responder48(v: Vida, id: string, resposta: string, simulado = fa
   if (e.feito && emp && !simulado) emp.feitos = (emp.feitos ?? 0) + 1;
   if (e.promo && !simulado) v.fatos.promocao_pedida = v.t;
   if (e.colega) for (const g of o.colegas) if (g.papel === e.colega.papel) g.relacao = mudar(g.relacao, e.colega.d * f);
+  // VIDA 56: a marca fica no emprego (só quando a decisão foi sua).
+  const marcar56 = (m?: Marca56) => { if (!m || simulado) return; const a = ano(v); (o.marcas ??= {})[m.id] = a + m.anos; (o.marcasDesde ??= {})[m.id] = a; };
+  marcar56(e.marca);
   let extra = '';
-  if (e.risco && rngDe(v.id, 'ofi48_risco', id, e.id).chance(e.risco.chance)) { aplicar48(v, o, e.risco); extra = ` ${e.risco.texto}`; }
+  if (e.risco && rngDe(v.id, 'ofi48_risco', id, e.id).chance(e.risco.chance)) { aplicar48(v, o, e.risco); marcar56(e.risco.marca); extra = ` ${e.risco.texto}`; }
   const texto = `${e.rotulo}. ${e.sobre}${extra}`;
   c.feito = { escolha: e.id, texto, ...(simulado ? { simulado: true } : {}) };
   if (extra && !simulado) escrever(v, { texto: `${c.titulo}: ${e.risco!.texto}`, relevancia: 'cotidiano', tema: 'trabalho', tom: 'ruim', chave: `ofi48_${id}` });

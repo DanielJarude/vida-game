@@ -10,6 +10,7 @@ import { salarioMinimoDoPais } from '../../motor/mundo/economia';
 import { paisDaVida } from '../../motor/mundo/vida';
 import { dinheiro as fmt } from '../../motor/texto';
 import { Livro42View, P42, type Agir } from '../v42/Comum42';
+import { LugarDoOficio56 } from '../v56/Lugar56';
 import '../v42/vida42.css';
 import './vida44.css';
 
@@ -27,6 +28,7 @@ export function Oficio48({ vida, agir }: { vida: Vida; agir: Agir }) {
       <h3 id="ofi48-t" className="subtitulo">{NOME_FAMILIA48[o.familia] ?? 'O trabalho'}, por dentro</h3>
       <p className="nota44">{conta ? 'Por conta: a freguesia é o seu chefe.' : `${palavraDoClima48(e.clima ?? 50).charAt(0).toUpperCase()}${palavraDoClima48(e.clima ?? 50).slice(1)}.`}</p>
 
+      <LugarDoOficio56 vida={vida} o={o} />
       <h4 className="cria44__sub">Os casos do ano</h4>
       {o.casos.length ? (
         <ol className="jogos42">
@@ -38,7 +40,7 @@ export function Oficio48({ vida, agir }: { vida: Vida; agir: Agir }) {
                 <div className="jogos42__escolhas">
                   {respostas48(vida, o, c).map(r => (
                     <BotaoAcao key={r.id} vida={vida} agir={agir} acao={P42({ o: 'ofi48', acao: 'caso', id: c.id, resposta: r.id })}>
-                      {r.rotulo}<small className="mesa42__efeito">{r.sobre}{r.din ? ` · ${r.din > 0 ? '+' : '−'}${dinheiro(Math.round(Math.abs(r.din) * sm))}` : ''}{r.risco ? ' · tem risco' : ''}</small>
+                      {r.rotulo}<small className="mesa42__efeito">{r.sobre}{r.din ? ` · ${r.din > 0 ? '+' : '−'}${dinheiro(Math.round(Math.abs(r.din) * sm))}` : ''}{r.risco ? ` · ${Math.round(r.risco.chance * 100)}% de chance de: ${r.risco.texto}` : ''}{r.marca ? ' · fica marcado no desenho do lugar' : ''}</small>
                     </BotaoAcao>
                   ))}
                 </div>
