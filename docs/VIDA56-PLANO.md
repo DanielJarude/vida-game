@@ -12,6 +12,7 @@
 | Profissões rasas | As famílias que a 53 abriu com 4 a 6 casos cada (consultório, prancheta, repartição, aula, apito, comissão) | 4 |
 | Desenho que muda | A pendência da auditoria visual da 54 (submundo, estudos, ofício da v16, decisões das empresas, técnico, e-sports) | 5 |
 | Pendências da 54 | A Justiça fora do Brasil, a mesa de quem toma posse no meio do ano, o atleta do empresário no elenco | 6 |
+| Agente de jogadores | Pedido do dono do jogo durante a execução: aprofundar a carreira do empresário de atletas | 6b |
 
 Uma decisão vale para as três carreiras novas: **o emprego de base continua** (o professor segue professor, o médico segue médico, o trabalhador segue na empresa). O cargo novo fica num estado próprio, com gratificação somada ao salário enquanto dura. Assim a pesquisa do professor, o plantão do médico e a escada do emprego não se perdem, e o fim do mandato devolve a pessoa ao que ela era.
 
@@ -158,6 +159,14 @@ A lista de cada área entra no relatório, com o que foi desenhado e o que ficou
 - **A Justiça fora do Brasil:** as três carreiras nos países do jogo, pela família jurídica (`mundo/justicaPorPais`): concurso nos de direito continental, nomeação depois de anos de advocacia nos de direito anglo-saxão. Os casos presos a uma lei brasileira ficam só no Brasil.
 - **A posse no meio do ano:** quem toma posse assume o gabinete na hora, com a pilha herdada e os casos do ano.
 - **O empresário:** o atleta da carteira aparece no elenco do clube do dono e no do técnico, quando joga lá.
+
+---
+
+## Fase 6b — O agente de jogadores (pedido do dono do jogo, 16/12/2026, no meio do trabalho)
+
+**Modelo principal:** Campo (a carteira, que se cuida). **Apoio:** Mesa (as negociações e os casos) e Escada (o tamanho da agência).
+
+Primeiro a auditoria do que a 54 entregou, contra os dez elementos do padrão do manual (desenho do estado, abas, diagnóstico, conta do período, situações com efeito dito antes, histórias de vários anos, ações personalizadas, progressão com etapas, integração, época). O que faltar entra aqui, com a tabela "ação, o que o desenho mostra, por quanto tempo".
 
 ---
 

@@ -4271,6 +4271,12 @@ export interface Vida {
   jus54?: import('./v54/justica/justica54').Jus54;
   /** VIDA 54: a agência de atletas (a carteira, as negociações, a mesa) — `v54/empresario/empresario54`. */
   emp54?: import('./v54/empresario/empresario54').Emp54;
+  /** VIDA 56: a reitoria (os cargos de direção do professor da universidade pública) — `v56/reitoria/reitoria56`. */
+  reit56?: import('./v56/reitoria/reitoria56').Reit56;
+  /** VIDA 56: o sindicato (a filiação, as alas, a escada, a campanha salarial) — `v56/sindicato/sindicato56`. */
+  sind56?: import('./v56/sindicato/sindicato56').Sind56;
+  /** VIDA 56: o que passou e a tela final conta (o sindicato que se deixou, os cargos da universidade e do hospital). */
+  passado56?: { sindicato?: { nome: string; cargo: string; de: number; ate: number; mandatos: number; greves: number } };
   /** VIDA 44: a vida pessoal (a criação dos filhos; depois o laço, a travessia). */
   vp44?: import('./v44/tipos44').VidaPessoal44;
   /** VIDA 32 · os times de quadra (basquete, vôlei, futsal) fundados por você (`v32/equipes`). Ausente: nenhum. */

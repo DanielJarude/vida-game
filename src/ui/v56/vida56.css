@@ -1,0 +1,20 @@
+/* VIDA 56 — a reitoria, o sindicato, a direção do hospital e o lugar de trabalho das profissões. */
+.v56 { margin: 1rem 0; }
+.v56-nota { color: var(--tinta-2); font-size: 0.92rem; }
+.v56-desenhos { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.v56-fig { margin: 0; flex: 1 1 220px; max-width: 360px; }
+.v56-fig--larga { flex: 2 1 300px; max-width: 520px; }
+.v56-fig svg { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--fio); }
+.v56-fig figcaption { font-size: 0.8rem; color: var(--tinta-2); margin-top: 0.25rem; }
+.v56-caso { border: 1px solid var(--fio); border-radius: 8px; padding: 0.6rem 0.8rem; margin: 0.5rem 0; }
+.v56-caso h5 { margin: 0 0 0.3rem; font-size: 1rem; }
+.v56-caso ul, .v56-lista { list-style: none; padding: 0; margin: 0.4rem 0 0; display: grid; gap: 0.4rem; }
+.v56-caso small, .v56-lista small { display: block; color: var(--tinta-2); margin-top: 0.1rem; }
+.v56-acoes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.v56-livro ul { padding-left: 1rem; font-size: 0.9rem; }
+.v56-medidas { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; padding: 0; margin: 0.4rem 0; list-style: none; font-size: 0.9rem; }
+.v56-medidas b { font-weight: 600; }
+.v56-etapas { display: flex; flex-wrap: wrap; gap: 0.3rem; padding: 0; margin: 0.4rem 0; list-style: none; }
+.v56-etapas li { padding: 0.2rem 0.6rem; border-radius: 999px; border: 1px solid var(--fio); font-size: 0.82rem; color: var(--tinta-2); }
+.v56-etapas li[aria-current] { border-color: var(--acao); color: var(--tinta); font-weight: 600; }
+.v56-etapas li[data-feita] { background: var(--veu-2); }

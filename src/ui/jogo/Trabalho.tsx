@@ -47,6 +47,10 @@ const Selecao53 = sobDemandaCampeonato(() => import('../v53/Selecao53').then(m =
 const Justica54 = sobDemandaCampeonato(() => import('../v54/Justica54').then(m => m.Justica54));
 // VIDA 54: o empresário de atletas (a carteira, as negociações; e a porta, para quem tem o perfil).
 const Empresario54 = sobDemandaCampeonato(() => import('../v54/Empresario54').then(m => m.Empresario54));
+// VIDA 56: a reitoria (o campus, o conselho, a escada dos cargos, a mesa).
+const Reitoria56 = sobDemandaCampeonato(() => import('../v56/Reitoria56').then(m => m.Reitoria56));
+// VIDA 56: o sindicato (a porta da empresa, as alas, a campanha salarial em etapas) e a porta de entrada dele.
+const Sindicato56 = sobDemandaCampeonato(() => import('../v56/Sindicato56').then(m => m.Sindicato56));
 // VIDA 53 · Fase 6: a obra de cada carreira artística (a dança, a escrita, a orquestra, o produtor, as visuais, o cinema).
 const Obra53 = sobDemandaCampeonato(() => import('../v53/Obra53').then(m => m.Obra53));
 const Astro53 = sobDemandaCampeonato(() => import('../v53/Fase7v53').then(m => m.Astro53));
@@ -289,6 +293,8 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {vida.trabalho.atual?.ocupacaoId === 'jogador_esports' && <Esports25 vida={vida} agir={agir} />}
         {/^(juiz|promotor|desembargador|procurador_justica|defensor)/.test(vida.trabalho.atual?.ocupacaoId ?? '') && <Justica54 vida={vida} agir={agir} />}
         {idade(vida) >= 21 && <Empresario54 vida={vida} agir={agir} />}
+        {vida.trabalho.atual?.ocupacaoId === 'professor_univ' && <Reitoria56 vida={vida} agir={agir} />}
+        {vida.trabalho.atual && ['clt', 'servidor'].includes(vida.trabalho.atual.contrato) && <Sindicato56 vida={vida} agir={agir} />}
         {vida.trabalho.atual?.ocupacaoId === 'jogador_esports' && <Esporte42 vida={vida} agir={agir} />}
         {modo === 'base' && !div && <PainelBase vida={vida} />}
         {modo === 'base' && div && <p className="ligacao-caminho"><span>A base, os treinos e a peneira estão em Outros caminhos.</span> <button type="button" className="link" onClick={() => irPara('outros_caminhos')}>Ir para Outros caminhos →</button></p>}

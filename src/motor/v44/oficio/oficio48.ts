@@ -114,7 +114,7 @@ export const CASOS48: ModeloCaso48[] = [
       { id: 'esconder', rotulo: 'Consertar calado', sobre: 'Se ninguém notar, ninguém notou.', risco: { chance: 0.35, texto: 'Notaram. O problema agora não é o erro, é o silêncio.', clima: -10, desemp: -6 } },
       { id: 'culpar', rotulo: `Deixar cair no colo de ${nomeCol(o, 'parceiro', 'um colega')}`, sobre: 'Funciona. Uma vez.', colega: { papel: 'parceiro', d: -25 }, risco: { chance: 0.4, texto: 'A verdade apareceu. Ninguém esquece.', clima: -12, desemp: -4 } }
     ] },
-  { tipo: 'greve', chefia: true, quando: v => ano(v) >= 1979,
+  { tipo: 'greve', chefia: true, quando: v => ano(v) >= 1979 && !(v.sind56 && v.sind56.chave === v.trabalho.atual?.tInicio && ['diretor', 'presidente', 'federacao'].includes(v.sind56.cargo)),
     titulo: () => 'A greve da categoria', intro: () => 'O sindicato chamou greve. Na porta, metade quer parar e metade tem conta para pagar.',
     respostas: (_v, o) => [
       { id: 'aderir', rotulo: 'Parar com a categoria', sobre: 'Dias sem salário, e um aumento — se der certo.', clima: -5, din: -0.3, colega: { papel: 'parceiro', d: 8 }, risco: { chance: 0.5, texto: 'Deu certo: a categoria conquistou o reajuste.', din: 1.2 } },

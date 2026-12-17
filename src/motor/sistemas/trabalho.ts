@@ -892,9 +892,17 @@ function marcoDeEstrada(v: Vida, oc: Ocupacao): void {
 /** VIDA 14 (`v14/mundo`): o que os acontecimentos mundiais ativos fazem com um setor (1 = nada; lido de um campo da vida). */
 function mundoNoSetor(v: Vida, setor: string): number { return v.mundo14?.efeitos?.setores?.[setor] ?? 1; }
 
+/** VIDA 56: o emprego protegido pelo mandato sindical (lido do estado do sindicato; o módulo mora em `v56/sindicato`). */
+export function protegidoPeloSindicato56(v: Vida, e: Emprego): boolean {
+  const x = v.sind56;
+  return !!x && e.contrato === 'clt' && x.chave === e.tInicio && x.estavelAte !== undefined && anoDe(v.t) <= x.estavelAte;
+}
+
 function demissao(v: Vida, r: Rng, e: Emprego, oc: Ocupacao): boolean {
   // Atleta não sai em "corte de pessoal": o contrato tem prazo e acaba na renovação (`esporte`).
   if (oc.trilha === 'atleta') return false;
+  // VIDA 56: o dirigente sindical não pode ser demitido, do registro da candidatura até um ano depois do mandato (CLT, art. 543, § 3º).
+  if (protegidoPeloSindicato56(v, e)) return false;
   const i = idade(v);
   const epoca = 1 - sobraNaEpoca(oc.declinio, anoDe(v.t));
   const base = e.contrato === 'servidor' ? 0.002 : e.contrato === 'militar' ? 0.003 : e.desempenho < 35 ? 0.3 : e.contrato === 'clt' ? 0.045 : 0.03;
