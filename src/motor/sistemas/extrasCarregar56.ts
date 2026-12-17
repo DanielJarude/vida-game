@@ -2,3 +2,4 @@
 import '../v56/reitoria/reitoria56';
 import '../v56/sindicato/sindicato56';
 import '../v56/hospital/hospital56';
+import '../v56/empresario/agente56';

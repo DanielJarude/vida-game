@@ -166,7 +166,31 @@ A lista de cada área entra no relatório, com o que foi desenhado e o que ficou
 
 **Modelo principal:** Campo (a carteira, que se cuida). **Apoio:** Mesa (as negociações e os casos) e Escada (o tamanho da agência).
 
-Primeiro a auditoria do que a 54 entregou, contra os dez elementos do padrão do manual (desenho do estado, abas, diagnóstico, conta do período, situações com efeito dito antes, histórias de vários anos, ações personalizadas, progressão com etapas, integração, época). O que faltar entra aqui, com a tabela "ação, o que o desenho mostra, por quanto tempo".
+**A auditoria do que a 54 entregou, contra o padrão do manual:**
+
+| Elemento | Na 54 | Na 56 |
+|---|---|---|
+| Desenho do estado | Os cartões dos atletas e a mesa da negociação | A sede da agência, que cresce; as marcas no cartão |
+| Diagnóstico | Não havia | "O que a carteira pede agora" |
+| Conta do período | Só o total do ano anterior | Por partes: salários, vendas, outros, custos |
+| Efeito dito antes | "Pedir mais (o outro lado pode sair)" | A chance em número; cada plano e cada pessoa da equipe com a conta que muda |
+| Histórias de vários anos | Não havia | Cinco casos que voltam com o mesmo atleta |
+| Ações personalizadas | Só "ir ver" | O plano de carreira de cada atleta (um por ano) e "liberar" (que não tinha botão) |
+| Progressão | Não havia | A escada da sede (6, 10, 15, 22 atletas) e a equipe |
+| Época | Licenças, passe, fundos | Passaporte comunitário, menor de 18, solidariedade, janela, imagem, clube-empresa, futebol feminino |
+| Custos | A agência não custava nada | A sede e a equipe custam todo ano |
+
+**O que muda na tela:**
+
+| Ação | O que o desenho mostra | Por quanto tempo |
+|---|---|---|
+| Mudar de sede | O prédio cresce e a parede ganha mais molduras | Para sempre |
+| Contratar alguém | Uma janela acesa com o nome do setor | Enquanto trabalhar na agência |
+| Captar ou perder um atleta | Um retrato a mais ou a menos na parede | Enquanto estiver na carteira |
+| Escolher o plano do atleta | Um selo no cartão; "na vitrine" na faixa | Até o fim do ano |
+| Decidir um caso (lesão, suspensão, empréstimo, seleção, sem jogar) | Uma faixa colorida no cartão, e a atadura na lesão | Até o ano em que o estado acaba |
+| Fechar contrato de material | Uma etiqueta na camisa do cartão | Enquanto o atleta estiver na agência |
+| Vender parte dos direitos a um fundo | O sinal de porcentagem no cartão | Até a venda ou a recompra |
 
 ---
 

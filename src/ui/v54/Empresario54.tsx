@@ -10,9 +10,10 @@ import { BotaoAcao } from '../comum';
 import { anoDe } from '../../motor/tempo';
 import { dinheiro } from '../../motor/texto';
 import {
-  NOME_DIVISAO54, ativos54, casoEmp54, empresario54De, idadeAtleta54, licenciado54, passe54, perfil54, regime54, rendaDoAno54, tetoComissao54,
+  NOME_DIVISAO54, ativos54, casoEmp54, chanceDePedir54, empresario54De, idadeAtleta54, licenciado54, passe54, perfil54, regime54, rendaDoAno54, tetoComissao54,
   type Atleta54, type Emp54, type Neg54
 } from '../../motor/v54/empresario/empresario54';
+import { Agencia56, PlanosDoAtleta56 } from '../v56/Agencia56';
 import './vida54.css';
 
 type Agir = (a: Acao) => boolean;
@@ -28,12 +29,18 @@ export function Cartao54({ vida, a }: { vida: Vida; a: Atleta54 }) {
   const i = idadeAtleta54(vida, a);
   const cor = corDoClube(a.clube);
   const fim = a.clube && a.ate <= ano;
-  const rotulo = `${a.nome}, ${i} anos, ${a.pos}, ${a.clube ? `${a.clube} (${NOME_DIVISAO54(vida, a.nivel, a.pais)})` : 'sem clube'}, força ${a.forca} de potencial ${a.pot}, ${palavraConf(a.confianca)}`;
+  // VIDA 56: o que está acontecendo com ele (até o ano) e o plano que você escolheu para este ano aparecem no cartão.
+  const estado = a.estado && ano <= a.estado.ate ? a.estado.tipo : undefined;
+  const plano = a.plano?.ano === ano ? a.plano.id : undefined;
+  const NOME_ESTADO = { lesao: 'MACHUCADO', suspenso: 'SUSPENSO', emprestado: 'EMPRESTADO', selecao: 'SELEÇÃO', encostado: 'SEM JOGAR', vitrine: 'NA VITRINE' } as const;
+  const COR_ESTADO = { lesao: '#c62828', suspenso: '#424242', emprestado: '#1565c0', selecao: '#f9a825', encostado: '#757575', vitrine: '#2e7d32' } as const;
+  const rotulo = `${a.nome}, ${i} anos, ${a.pos}, ${a.clube ? `${a.clube} (${NOME_DIVISAO54(vida, a.nivel, a.pais)})` : 'sem clube'}, força ${a.forca} de potencial ${a.pot}, ${palavraConf(a.confianca)}${estado ? `, ${NOME_ESTADO[estado].toLowerCase()}` : ''}${plano ? `, com plano para este ano` : ''}${a.patrocinio ? ', com contrato de material esportivo' : ''}${a.fundo ? ', com um fundo dono de parte dos direitos' : ''}`;
   return (
-    <article className="emp54-cartao" data-atleta54={a.id} data-forca54={a.forca} data-clube54={a.clube ?? ''}>
+    <article className="emp54-cartao" data-atleta54={a.id} data-forca54={a.forca} data-clube54={a.clube ?? ''} data-estado56={estado ?? ''} data-plano56={plano ?? ''}>
       <svg viewBox="0 0 80 96" role="img" aria-label={rotulo}>
         <rect width="80" height="96" rx="6" fill="#f3efe6" />
         <circle cx="40" cy="22" r="11" fill="#5d4b3c" />
+        {a.genero === 'feminino' && <path d="M29 22 Q28 36 33 38 L33 26 Z M51 22 Q52 36 47 38 L47 26 Z" fill="#3e2f23" />}
         <path d={`M18 58 Q18 38 40 36 Q62 38 62 58 L62 70 L18 70 Z`} fill={cor} />
         <text x="40" y="60" textAnchor="middle" fontSize="12" fill="#fff" fontWeight="bold">{(a.pos[0] ?? '').toUpperCase()}</text>
         <rect x="8" y="76" width="64" height="5" rx="2" fill="#ddd" />
@@ -41,7 +48,12 @@ export function Cartao54({ vida, a }: { vida: Vida; a: Atleta54 }) {
         <rect x="8" y="76" width={64 * a.forca / 100} height="5" rx="2" fill="#c9a227" />
         <rect x="8" y="85" width="64" height="4" rx="2" fill="#eee" />
         <rect x="8" y="85" width={64 * a.confianca / 100} height="4" rx="2" fill={a.confianca >= 50 ? '#2e7d32' : a.confianca >= 30 ? '#ef6c00' : '#c62828'} />
-        {!a.clube && <text x="40" y="12" textAnchor="middle" fontSize="7" fill="#c62828">SEM CLUBE</text>}
+        {!a.clube && !estado && <text x="40" y="12" textAnchor="middle" fontSize="7" fill="#c62828">SEM CLUBE</text>}
+        {estado && <g><rect x="0" y="0" width="80" height="11" rx="5" fill={COR_ESTADO[estado]} /><text x="40" y="8" textAnchor="middle" fontSize="6.5" fontWeight="bold" fill={estado === 'selecao' ? '#222' : '#fff'}>{NOME_ESTADO[estado]}</text></g>}
+        {estado === 'lesao' && <path d="M52 62 h10 v8 h-10 Z M54 62 v8 M58 62 v8" fill="#fff" stroke="#c62828" strokeWidth="1" />}
+        {plano && <g><circle cx="68" cy="22" r="7" fill="#fff" stroke="#2e7d32" strokeWidth="1.5" /><path d="M64.5 22 l2.5 2.5 l4.5 -5" stroke="#2e7d32" strokeWidth="1.6" fill="none" /></g>}
+        {a.patrocinio ? <rect x="10" y="64" width="12" height="4" fill="#fff" opacity="0.9" /> : null}
+        {a.fundo ? <text x="12" y="24" fontSize="9" fontWeight="bold" fill="#6a1b9a">%</text> : null}
       </svg>
       <div>
         <b>{a.nome}</b>
@@ -107,6 +119,7 @@ export function Empresario54({ vida, agir }: { vida: Vida; agir: Agir }) {
           <div className="emp54-botoes">
             <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'empresario54', acao: 'cuidar', id: a.id })} ocultarBloqueado>Ir ver</BotaoAcao>
           </div>
+          <PlanosDoAtleta56 vida={vida} agir={agir} a={a} />
         </div>
       ))}</div>
       {x.negs.length > 0 && <h4>As negociações</h4>}
@@ -118,7 +131,7 @@ export function Empresario54({ vida, agir }: { vida: Vida; agir: Agir }) {
             <MesaNeg54 n={n} a={a} />
             <div className="emp54-botoes">
               <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'empresario54', acao: 'neg', id: n.id, escolha: 'aceitar' })}>Fechar</BotaoAcao>
-              <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'empresario54', acao: 'neg', id: n.id, escolha: 'pedir' })}>Pedir mais (o outro lado pode sair)</BotaoAcao>
+              <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'empresario54', acao: 'neg', id: n.id, escolha: 'pedir' })}>Pedir mais ({Math.round(chanceDePedir54(x, a) * 100)}% de o outro lado subir; senão, ele sai da mesa)</BotaoAcao>
               {n.tipo === 'renovacao' && <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'empresario54', acao: 'neg', id: n.id, escolha: 'mercado' })}>Não renovar: ir ao mercado livre</BotaoAcao>}
               <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'empresario54', acao: 'neg', id: n.id, escolha: 'recusar' })}>Recusar</BotaoAcao>
             </div>
@@ -135,9 +148,11 @@ export function Empresario54({ vida, agir }: { vida: Vida; agir: Agir }) {
           ))}</ul>
         </article>
       ))}
-      <h4>A agência</h4>
+      <Agencia56 vida={vida} agir={agir} />
+      <h4>A carteira: chegar gente nova</h4>
       <div className="emp54-botoes">
         <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'empresario54', acao: 'captar' })}>Rodar a base e a várzea atrás de um garoto</BotaoAcao>
+        <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'agente56', acao: 'captarF' })} ocultarImpossivel>Rodar o futebol feminino atrás de uma atleta</BotaoAcao>
         <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'empresario54', acao: 'prova' })} ocultarImpossivel ocultarBloqueado>Fazer a prova da FIFA</BotaoAcao>
         <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'empresario54', acao: 'registrar' })} ocultarBloqueado>Registrar-se como intermediário</BotaoAcao>
       </div>

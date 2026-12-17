@@ -8,4 +8,7 @@ export type OpReitoria56 = { o: 'reitoria56'; acao: string; id?: string; escolha
 export type OpSindicato56 = { o: 'sindicato56'; acao: string; id?: string; escolha?: string };
 export type OpHospital56 = { o: 'hospital56'; acao: string; id?: string; escolha?: string };
 
-export type Ops56 = OpReitoria56 | OpSindicato56 | OpHospital56;
+/** O agente de jogadores (a sede, a equipe, o plano de cada atleta, o futebol feminino). */
+export type OpAgente56 = { o: 'agente56'; acao: string; id?: string; escolha?: string };
+
+export type Ops56 = OpReitoria56 | OpSindicato56 | OpHospital56 | OpAgente56;

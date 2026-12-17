@@ -18,3 +18,10 @@
 .v56-etapas li { padding: 0.2rem 0.6rem; border-radius: 999px; border: 1px solid var(--fio); font-size: 0.82rem; color: var(--tinta-2); }
 .v56-etapas li[aria-current] { border-color: var(--acao); color: var(--tinta); font-weight: 600; }
 .v56-etapas li[data-feita] { background: var(--veu-2); }
+
+/* a conta do ano da agência */
+.v56-conta { border-collapse: collapse; margin: 0.3rem 0; font-size: 0.92rem; }
+.v56-conta th { text-align: left; font-weight: normal; padding: 0.15rem 1rem 0.15rem 0; }
+.v56-conta td { text-align: right; padding: 0.15rem 0; font-variant-numeric: tabular-nums; }
+.v56-conta tr:last-child th, .v56-conta tr:last-child td { border-top: 1px solid var(--borda, #ccc); padding-top: 0.3rem; }
+.v56-medidas li[data-grave56="1"] { color: var(--alerta, #b03a2e); }

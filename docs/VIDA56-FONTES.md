@@ -52,3 +52,22 @@ Datas e regras reais que o jogo passa a usar, registradas antes de implementar (
 | Primeiros casos de aids no Brasil no começo da década de 1980 | O caso "a doença nova" de 1983 a 1996 | provável | — |
 | Tomografia nos hospitais brasileiros a partir do fim da década de 1970 | O tomógrafo só pode ser comprado a partir de 1980 | abstração | — |
 | Leitos, fila, caixa, qualidade e o efeito de cada ação | Regras de jogo | abstração | — |
+
+## Agente de jogadores (fase 6b)
+
+| Fato | Onde entra no jogo | Certeza | Fonte |
+|---|---|---|---|
+| Decreto-Lei 3.199, de 14/4/1941 (art. 54): o futebol feminino proibido no Brasil; revogação em 1979; regulamentação em 1983 | A agência só capta atletas do futebol feminino, no Brasil, a partir de 1983 | documentado | gov.br/memoriasreveladas (Baú da Política); lance.com.br (80 anos do decreto) |
+| Lei Pelé, art. 29 (redação da Lei 12.395/2011): primeiro contrato profissional a partir dos 16 anos, por até 5 anos | O caso "O primeiro contrato do menino" (5 anos de 2011 em diante; 3 antes) | documentado para 2011 em diante; o prazo anterior é provável | jus.com.br/artigos/45030; ambitojuridico.com.br/lei-pele |
+| Lei Pelé, art. 87-A, parágrafo único (Lei 13.155/2015): o direito de imagem não passa de 40% da remuneração | O caso "Metade por fora" (40% de 2015 em diante) | documentado | jus.com.br/artigos/45030 |
+| Regulamento da FIFA de 2001: indenização por formação e mecanismo de solidariedade (5% da transferência para os clubes formadores) | O caso "O clube que formou", de 2001 em diante | documentado (o sistema de 2001); o percentual de 5% é provável | link.springer.com/article/10.1007/s40318-018-0134-y; fai.ie (FIFA Solidarity and Compensation Payments) |
+| Regulamento da FIFA, art. 19: proteção de menores (transferência internacional de menores de 18 proibida, com exceções como a mudança da família por motivo alheio ao futebol) | O caso "O menino que não pode ir", de 2002 em diante | provável (o artigo existe; o texto das exceções não foi conferido nesta pesquisa) | uaf.ua (RSTP, edição de 2024) |
+| Acórdão Bosman, do Tribunal de Justiça europeu, de 15/12/1995 (processo C-415/93) | O caso "O passaporte comunitário" (1996 a 2006) e o parceiro no exterior (de 1996 em diante) | provável (data conhecida, não conferida nesta pesquisa) | — |
+| Passaportes europeus falsos de jogadores sul-americanos descobertos em 2000 e 2001 | O risco maior do despachante de 2000 em diante | provável | — |
+| Janelas de transferência obrigatórias da FIFA a partir da temporada 2002/2003 | O caso "O último dia da janela", de 2003 em diante | provável (a pesquisa não confirmou o ano) | — |
+| Lei 14.193, de 2021: a sociedade anônima do futebol | O caso "O clube virou empresa", de 2022 em diante | provável | — |
+| Regras de maternidade da FIFA em vigor desde janeiro de 2021 (licença de 14 semanas) | O caso "A notícia" | provável | — |
+| Exigência de time feminino para os clubes da primeira divisão a partir de 2019 | O salário do feminino sobe de 3% para 10% do masculino em 2019 (regra de jogo) | provável | — |
+
+Regra de jogo, sem fonte: os tamanhos da carteira por sede (6, 10, 15, 22), os custos da sede e da equipe, as chances dos casos e os efeitos dos planos.
+
