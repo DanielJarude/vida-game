@@ -309,6 +309,8 @@ export function anoDoBerco56(v: Vida): void {
   if (!prox) return;
   const e = berco56De(v);
   e.caso = prox.id; e.ano = ano;
+  // Quem joga precisa saber que há algo à espera (a resposta fica em Vida › Dinheiro, no berço).
+  escrever(v, { texto: `Em casa: ${prox.titulo.charAt(0).toLowerCase() + prox.titulo.slice(1)}. A resposta é sua, em Vida › Dinheiro; sem ela, a casa decide na virada do ano.`, relevancia: 'cotidiano', tema: 'familia' });
 }
 
 registrarExtra38(['berco56'], dispBerco56 as never, fazerBerco56 as never);

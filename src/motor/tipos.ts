@@ -4285,7 +4285,7 @@ export interface Vida {
   /** VIDA 56: o que passou e a tela final conta (o sindicato que se deixou, os cargos da universidade e do hospital). */
   /** VIDA 56: a direção do hospital (o cargo, o hospital que se cuida, as obras, os casos) — `v56/hospital/hospital56`. */
   hosp56?: import('./v56/hospital/hospital56').Hosp56;
-  passado56?: { sindicato?: { nome: string; cargo: string; de: number; ate: number; mandatos: number; greves: number }; hospital?: { nome: string; cargo: string; de: number; ate: number; leitos: number; obras: number } };
+  passado56?: { reitoria?: { cargos: string[]; de: number; ate: number; mandatos: number; obras: number; livro: string[] }[]; sindicato?: { nome: string; cargo: string; de: number; ate: number; mandatos: number; greves: number }; hospital?: { nome: string; cargo: string; de: number; ate: number; leitos: number; obras: number } };
   /** VIDA 44: a vida pessoal (a criação dos filhos; depois o laço, a travessia). */
   vp44?: import('./v44/tipos44').VidaPessoal44;
   /** VIDA 32 · os times de quadra (basquete, vôlei, futsal) fundados por você (`v32/equipes`). Ausente: nenhum. */

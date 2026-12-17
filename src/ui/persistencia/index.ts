@@ -112,7 +112,8 @@ export class Persistencia {
     const bruto = ls?.lerJa?.('principal') ?? null;
     const backup = ls?.lerJa?.('backup') ?? null;
     const estat = ls?.lerJa?.('estatisticas') ?? null;
-    if (bruto === null && backup === null && estat === null) return;
+    const outros = ESPACOS.some(n => n > 1 && (ls?.lerDoEspacoJa?.('principal', n) ?? null) !== null);
+    if (bruto === null && backup === null && estat === null && !outros) return;
     if (bruto !== null && (await idb.ler('principal')) === null) {
       const erro = this.validar(bruto);
       if (erro) { await idb.gravar('backup', bruto); this.migracaoInvalida = erro; }
@@ -120,6 +121,14 @@ export class Persistencia {
     }
     if (backup !== null && (await idb.ler('backup')) === null && !this.migracaoInvalida) await idb.gravar('backup', backup);
     if (estat !== null && (await idb.ler('estatisticas')) === null) await idb.gravar('estatisticas', estat);
+    // VIDA 56: as vidas dos espaços 2 e 3 que estiverem no localStorage vão junto (as que abrem; as outras ficam lá).
+    for (const n of ESPACOS) {
+      if (n === 1) continue;
+      const t = ls?.lerDoEspacoJa?.('principal', n) ?? null;
+      if (t === null || (await idb.lerDoEspaco('principal', n)) !== null || this.validar(t)) continue;
+      idb.definirEspaco(n);
+      try { await idb.gravarSave(t); } finally { idb.definirEspaco(1); }
+    }
     // A marca vem por último: se algo acima falhar, a próxima abertura tenta de novo. O localStorage fica intacto.
     await idb.gravarMeta?.({ migradoDoLocalStorage: Date.now() });
   }

@@ -26,6 +26,30 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '56',
+    data: '2026-12-17',
+    titulo: 'O berço, três vidas guardadas e as profissões mais fundas',
+    novidades: [
+      'Três espaços de save na tela inicial: cada um guarda uma vida inteira, diferente das outras. Trocar de espaço não apaga nada; a vida que você já tinha está na Vida 1.',
+      'A família em que você nasce agora pesa de verdade, e dá para escolher: de pobre a milionária e bilionária. A tela de nascer diz o que cada uma muda antes de você escolher.',
+      'Cada berço tem os seus anos. Na casa pobre: a luz cortada, o bico depois da aula, o cursinho que não cabe, o primeiro salário que vai para casa. Na casa rica: a babá, o colégio, o segurança, o presente dos dezoito, o fundo, a vaga na empresa da família, a sucessão.',
+      'Em Vida › Dinheiro, o berço mostra a casa de onde você veio desenhada, o que ela cobre agora (mesada, estudo, ajuda para morar fora) e a situação à espera da sua resposta, com o efeito de cada saída.',
+      'Três carreiras novas em cima das que já existiam: a administração da universidade, o sindicato e a direção do hospital, cada uma com a sua escada, as suas eleições, as suas obras e os seus casos.',
+      'O agente de atletas ganhou sede, equipe, um plano para cada atleta e o futebol feminino. Os seus agenciados aparecem no elenco do clube que você treina ou possui.',
+      'A Justiça fora do Brasil: os cargos seguem o direito de cada país, com casos e escadas próprios. E dá para assumir o gabinete no meio do ano, com a pilha que o antecessor deixou.'
+    ],
+    melhorias: [
+      'As profissões que tinham poucos casos ganharam mais de cem casos novos; o que você ainda não viu passa na frente do repetido, e algumas decisões voltam anos depois, marcadas no desenho do lugar de trabalho.',
+      'O desenho muda com o que você faz em mais seis áreas: o técnico, os e-sports, o ofício, os estudos, o submundo e as empresas.',
+      'A herança da família com fortuna é a própria fortuna, repartida entre os filhos.',
+      'A tela final conta a universidade, o sindicato e o hospital que você dirigiu.'
+    ],
+    correcoes: [
+      'Um cargo que não existe no país onde você mora avisa isso primeiro, em vez de pedir idade ou diploma.',
+      'Nascer de novo com uma vida salva avisa que ela será substituída, e aponta o espaço vazio.'
+    ]
+  },
+  {
     versao: '55',
     data: '2026-12-15',
     titulo: 'A vida contada até o fim, os caminhos à vista e a guerra que se joga',

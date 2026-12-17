@@ -209,3 +209,27 @@ A lista de cada área entra no relatório, com o que foi desenhado e o que ficou
 1. **As centrais sindicais não têm nome real.** O jogo diz "a central", como faz com as organizações do crime.
 2. **A reitoria vale para a universidade pública.** Na faculdade particular, quem nomeia é a mantenedora; fica para depois.
 3. **A direção do hospital vale para médicos e para a enfermagem.** O administrador hospitalar de formação fica para depois.
+
+## Fase 8 — O berço (pedido do dono do jogo, 16/12/2026, no meio do trabalho)
+
+O pedido: nascer numa família pobre ou numa bilionária não fazia diferença; e o jogador quer escolher.
+
+Modelo de caminho: **Mesa** (uma situação por ano, da idade e do berço) com o desenho da casa de origem.
+
+| Elemento | Antes | Na 56 |
+|---|---|---|
+| Degraus | Cinco classes; a "rica" rendia o mesmo que a média alta | A família milionária e a bilionária são degraus próprios, com a fortuna como reserva da casa |
+| Escolha | Cinco classes ou o acaso | As cinco, mais milionária e bilionária; a tela diz o que cada uma muda antes de escolher |
+| Contas | Mesada, estudo, ajuda e pedido paravam no teto da folga do mês | Cada conta tem o valor da fortuna; a herança é a própria fortuna |
+| Situações | As mesmas para todos | 11 da casa pobre e 12 da casa rica, cada saída com o efeito dito antes |
+
+| Ação | O que o desenho mostra | Por quanto tempo |
+|---|---|---|
+| Nascer num berço | A casa de origem: um cômodo, a casa simples, o sobrado, a mansão, a propriedade com guarita | Enquanto o berço for esse |
+| A casa no limite | A janela apagada (a luz cortada) | Enquanto a casa estiver no limite |
+| Situação à espera | O envelope na porta | Até você responder, ou até a virada do ano |
+| Combinar o fundo | O cofre aceso | Enquanto o fundo depositar |
+
+## Fase 9 — Três espaços de save (pedido do dono do jogo, 16/12/2026)
+
+Três espaços na tela inicial, cada um com uma vida inteira (o save e o anterior dele). O espaço 1 usa as chaves de sempre: a vida que já existia não é convertida nem movida. As vidas passadas e a cópia de segurança são do jogo, não do espaço. Trocar de espaço grava antes o que estava pendente, no espaço de onde veio.

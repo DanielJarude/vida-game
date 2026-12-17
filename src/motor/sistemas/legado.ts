@@ -43,6 +43,7 @@ import { modeloEspecialidade } from '../dados/especialidades';
 import { mercadoDe } from './mercados';
 import { nomeOcupacao } from './trabalho';
 import { trajetorias55 } from '../v55/legado/legado55';
+import { trajetorias56 } from '../v56/legado56';
 import { comoAcabou, linhaDoTecnico, periodoDaPassagem, resumoDaPassagem, resumoDoTecnico } from './tecnico';
 
 export type AreaTrajetoria = 'esporte' | 'tecnico' | 'atuacao' | 'musica' | 'escrita' | 'artes' | 'academia' | 'medicina' | 'politica' | 'militar' | 'rural' | 'negocio' | 'emprego' | 'formacao' | 'crime' | 'samba' | 'torcida' | 'cinema' | 'empresa';
@@ -593,7 +594,8 @@ export function trajetoriasDaVida(v: Vida): TrajetoriaDaVida[] {
     trajetoriaNegocio(v),
     ...trajetoriasDeEmprego(v),
     trajetoriaPolitica(v),
-    ...trajetorias55(v)
+    ...trajetorias55(v),
+    ...trajetorias56(v)
   ];
   return out.filter((x): x is TrajetoriaDaVida => !!x).sort((a, b) => a.de - b.de || b.peso - a.peso);
 }

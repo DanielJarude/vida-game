@@ -100,6 +100,11 @@ describe('os três espaços · a vida de antes', () => {
     // E a do IndexedDB também: migrada do localStorage para o espaço 1.
     const q = criar(new IDBFactory(), local);
     expect((await q.textosDosEspacos()).map(nomeDe)).toEqual(['Antiga', null, null]);
+    // As vidas dos espaços 2 e 3 que estavam no localStorage também são levadas.
+    const l2 = new Local();
+    l2.setItem(CHAVES_LOCAIS.principal, vida('Um'));
+    l2.setItem(chaveLocalDoEspaco('principal', 3), vida('Três'));
+    expect((await criar(new IDBFactory(), l2).textosDosEspacos()).map(nomeDe)).toEqual(['Um', null, 'Três']);
     expect(chaveLocalDoEspaco('principal', 1)).toBe(CHAVES_LOCAIS.principal);
     expect(chaveLocalDoEspaco('principal', 2)).not.toBe(CHAVES_LOCAIS.principal);
     expect(chaveLocalDoEspaco('estatisticas', 3)).toBe(CHAVES_LOCAIS.estatisticas);

@@ -293,8 +293,11 @@ describe('formação e carreira', () => {
   it('15 e 17. diploma não cria senioridade: todo cargo experiente pede estrada (salvo concurso, residência, negócio ou oportunidade)', () => {
     for (const oc of OCUPACOES) {
       if (oc.nivel < 4 || oc.concurso || oc.nivelCurso === 'residencia' || oc.entrada) continue;
-      expect([oc.id, oc.experiencia ?? 0]).toEqual([oc.id, expect.any(Number)]);
-      expect(oc.experiencia ?? 0).toBeGreaterThanOrEqual(24);
+      // VIDA 56: a nomeação do juiz nos países de direito anglo-saxão pede anos de PRÁTICA JURÍDICA (outro campo, a mesma
+      // regra: sem estrada, não há cargo experiente). O mínimo continua o de sempre.
+      const estrada = Math.max(oc.experiencia ?? 0, oc.praticaJuridica ?? 0);
+      expect([oc.id, estrada]).toEqual([oc.id, expect.any(Number)]);
+      expect(estrada, oc.id).toBeGreaterThanOrEqual(24);
     }
     const v = adulto(7);
     formar(v, 'agronomia', ['crea']);

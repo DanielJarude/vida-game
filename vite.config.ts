@@ -194,6 +194,9 @@ export default defineConfig({
           if (/[\\/]src[\\/]motor[\\/]v55[\\/]legado[\\/]fim55\.ts/.test(id)) return 'motor-extras53';
           if (/[\\/]src[\\/]motor[\\/](v54[\\/]|sistemas[\\/]extrasCarregar54\.ts)/.test(id)) return 'motor-extras54';
           // VIDA 56: o mesmo molde da 54 (os módulos de `v56/` só são importados pelo `extrasCarregar56` e pelas telas).
+          // O que o pacote-base lê da 56 vai com quem o lê (como na 55): o legado com a carreira, os caminhos com a busca.
+          if (/[\\/]src[\\/]motor[\\/]v56[\\/]legado56\.ts/.test(id)) return 'motor-carreira';
+          if (/[\\/]src[\\/]motor[\\/]v56[\\/]rumos56\.ts/.test(id)) return 'motor26-carreira';
           if (/[\\/]src[\\/]motor[\\/](v56[\\/]|sistemas[\\/]extrasCarregar56\.ts)/.test(id)) return 'motor-extras56';
           if (/[\\/]src[\\/]motor[\\/]dados20[\\/]/.test(id)) return 'dados20';
           // VIDA 21: a mesma regra (motor/v21/<frente> → motor21-<frente>; os catálogos e as falas em dados21-<frente>).

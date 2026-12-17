@@ -72,3 +72,21 @@ Datas e regras reais que o jogo passa a usar, registradas antes de implementar (
 
 Regra de jogo, sem fonte: os tamanhos da carteira por sede (6, 10, 15, 22), os custos da sede e da equipe, as chances dos casos e os efeitos dos planos.
 
+## A Justiça fora do Brasil (fase 6)
+
+| Fato | Onde entra no jogo | Certeza | Fonte |
+|---|---|---|---|
+| Na França, o juiz e o promotor entram por concurso para a Escola Nacional da Magistratura; a formação dura 31 meses, com estágio e exame de saída | Nos países de direito civil, a escada começa na escola da magistratura (`magistrado_escola`, `procurador_escola`) antes da primeira instância | confirmado para a França; generalizado aos outros países de direito civil (provável) | vie-publique.fr, "Comment sont recrutés les magistrats"; e-justice.europa.eu, formação inicial de juízes e procuradores na União Europeia |
+| Na Inglaterra e no País de Gales, o cargo de juiz exige uma qualificação jurídica mantida por um mínimo de anos (5 ou 7, conforme o cargo, desde a lei de 2007; antes, 7 ou 10) | Nos países de direito anglo-saxão não há concurso: o juiz é nomeado depois de 7 anos de prática (`praticaJuridica: 84`) | confirmado para a Inglaterra; os 7 anos valem no jogo para todos os países dessa família (generalização) | legislation.gov.uk, Tribunals, Courts and Enforcement Act 2007, parte 2 e notas explicativas |
+| A defesa de quem não pode pagar tem dois modelos: o defensor público de carreira, pago pelo Estado, e o advogado particular nomeado caso a caso. A América Latina adotou em geral o primeiro; boa parte da Europa usa o segundo | A carreira de defensor público só existe fora do Brasil onde o país tem esse modelo (`defesaPublica`); nos demais, o cargo não aparece | provável (a divisão por país no jogo é uma aproximação) | Federal Judicial Center, "Judiciaries Worldwide: right to counsel"; relatório da OSCE sobre defesa nomeada de ofício; Crime, Law and Social Change (2023) sobre a defensoria na América Latina |
+
+Regra de jogo, sem fonte: os nomes dos degraus de cada escada, os salários, os anos em cada posto, os 48 casos de fora e a janela de cinco anos sem repetir caso.
+
+## O berço (fase 8)
+
+Não há fato datado nesta fase. Tudo é regra de jogo: as faixas da fortuna ao nascer (de 6 a 25 milhões na família milionária; de 1,2 a 6 bilhões na bilionária, em reais de hoje), o rendimento de 4% ao ano, os valores da mesada, do estudo, da ajuda e do fundo, e as 23 situações.
+
+## Os três espaços de save (fase 9)
+
+Não há fato externo. É decisão de projeto: três espaços, o primeiro nas chaves antigas.
+

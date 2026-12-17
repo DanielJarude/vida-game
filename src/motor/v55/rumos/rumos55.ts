@@ -11,6 +11,7 @@ import { regiaoRural } from '../../v18/rural/fazenda18';
 import { CARREIRAS40, ANOS_NO_CRIME40, LIMIAR_REP40, LIMIAR_TRAB40, type Carreira40 } from '../../v40/crime/dados40';
 import { cidadeDoCarnaval53 } from '../../v53/carnaval/tiposCarnaval53';
 import type { EstadoDoTrajeto, Trajeto26 } from '../../v26/carreira/trajetorias26';
+import { rumos56 } from '../../v56/rumos56';
 import { faltaParaDirigir55, faltaParaOEspaco55, IDADE_CINEMA55, IDADE_ESPACO55, portaDoCinema55, selecaoAberta55, type Falta55 } from './portas55';
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -129,5 +130,5 @@ function crimesDaVida(v?: Vida): Carreira40[] {
 }
 
 export function rumos55(v?: Vida): Trajeto26[] {
-  return [cinema(v), astronauta(v), samba(v), ...crimesDaVida(v).map(k => crime(v, k))];
+  return [cinema(v), astronauta(v), samba(v), ...rumos56(v), ...crimesDaVida(v).map(k => crime(v, k))];
 }

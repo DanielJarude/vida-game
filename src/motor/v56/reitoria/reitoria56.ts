@@ -141,6 +141,8 @@ export function reit56De(v: Vida): Reit56 | undefined {
     reitor: novoReitor(v, ano, String(e.tInicio)), rival: { nome: nome42(v, `reit56_rival_${e.tInicio}`, 50, g), genero: g },
     ano: 0, casos: [], vistos: {}, livro: []
   };
+  // A tela final conta a universidade de antes: os cargos que se teve nela ficam guardados quando o emprego muda.
+  if (x && (x.foi.length || x.cargo !== 'docente')) ((v.passado56 ??= {}).reitoria ??= []).push({ cargos: [...x.foi, x.cargo], de: x.desde, ate: ano, mandatos: x.mandatos, obras: x.obras.length, livro: x.livro.slice(0, 8).map(l => `${l.ano} · ${l.texto}`) });
   v.reit56 = nova;
   return nova;
 }
