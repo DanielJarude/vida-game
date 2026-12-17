@@ -45,6 +45,8 @@ export interface VerboDaFormacao { oque: OqueFormacao; rotulo: string; porque: s
 const MATERIA = (d: Dominio | undefined) => (d && ['exatas', 'linguagens', 'ciencias', 'humanas'].includes(d) ? nomeDaMateria(d, 'aula') : undefined);
 const chave = (v: Vida, oque: OqueFormacao) => `formacao:${oque}:${Math.floor(v.t / 12)}`;
 const feito = (v: Vida, oque: OqueFormacao) => v.fatos[chave(v, oque)] !== undefined;
+/** VIDA 56: o que já foi feito neste ano letivo (o desenho da carteira lê daqui). */
+export const feitosDoAnoLetivo56 = (v: Vida): OqueFormacao[] => (['estudar', 'professor', 'festa', 'matar', 'colar', 'grupo', 'projeto', 'congresso', 'bolsa_atleta'] as OqueFormacao[]).filter(o => feito(v, o));
 const naFaculdade = (v: Vida) => { const m = v.educacao.matricula; return !!m && !m.trancado && ['superior', 'tecnico', 'pos', 'mestrado', 'doutorado'].includes(curso(m.cursoId).nivel); };
 const naEscola = (v: Vida) => !!v.educacao.basica && !v.educacao.evadiu && !naFaculdade(v);
 const preco = (v: Vida, x: number) => Math.round(x * economiaLocal(v.moradia.municipioId).custo / 10) * 10;

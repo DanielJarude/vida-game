@@ -20,6 +20,7 @@ import { IndicadoresEmpresa14 } from '../v14/empresas/IndicadoresEmpresa14';
 import { HistoriaDaEmpresa40 } from '../v40/HistoriaDaEmpresa40';
 import { NOME_POSICAO_13, POSICOES_13, produtosDoSetor13 } from '../../motor/sistemas/empresas13';
 import { indicadores, NOME_ESCALA } from '../../motor/sistemas/fortuna129';
+import { Planta56 } from '../v56/Desenhos56';
 import { DESCRICAO_PERFIL, NOME_CARGO, PERFIL_NO_CARGO, NOME_PERFIL, setorGrande } from '../../motor/dados/empresas129';
 import { BotaoAcao, navegarAbas } from '../comum';
 import { dinheiroCurto } from '../leituraMaterial';
@@ -97,6 +98,8 @@ export function PainelDaEmpresa129({ vida, agir, e, parte }: { vida: Vida; agir:
           )}
         </section>
       )}
+      {ver('decidir') && <Planta56 unidades={e.unidades} nomeUnidade={setorGrande(e.tipo)?.unidade[0] ?? 'unidade'} ativos={p.projetos.filter(x => x.p.estado === 'ativo').length} emDesenvolvimento={p.projetos.filter(x => x.p.estado === 'desenvolvimento').length}
+        qualidade={e.qualidade} preco={e.preco} diretoria={p.diretoria.filter(d => d.cargo !== 'ceo').map(d => NOME_CARGO[d.cargo as keyof typeof NOME_CARGO] ?? d.cargo)} gestao={e.gestao.quem} delegado={p.delegado} divida={(e.corp?.divida ?? 0) > 0} caixa={e.caixa} estado={e.estado} obras={e.corp?.obras?.length ?? 0} />}
       {ver('decidir') && manda && <Decidir vida={vida} agir={agir} e={e} grande={p.grande} delegado={p.delegado} a={a} />}
       {ver('diretoria') && <Diretoria vida={vida} agir={agir} e={e} manda={manda} diretoria={p.diretoria} a={a} />}
       {/* VIDA 40: a linha do tempo (abertura ou compra, aportes, sócios, marcos, crises, venda) e o sucessor. */}

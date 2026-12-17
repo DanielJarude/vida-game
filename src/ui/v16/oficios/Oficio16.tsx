@@ -11,6 +11,7 @@ import { anoDe } from '../../../motor/tempo';
 import { decisoesDe16, pastaDe16, type Item16, type Oficio16 } from '../../../motor/v16/oficios/oficios16';
 import { PLANOS_B } from '../../../motor/v16/oficios/oficios16b';
 import { ABORDAGENS16, AREA_JURIDICA16, PERFIS_DE_TURMA16, RITMOS16, type Abordagem16, type Ritmo16 } from '../../../motor/dados16/oficios/catalogo16';
+import { Quadro56 } from '../../v56/Desenhos56';
 import '../jogo16.css';
 
 const TITULO: Record<Oficio16['ramo'], string> = { direito: 'A pasta do escritório', docencia: 'As turmas do ano', tecnologia: 'O projeto do ano',
@@ -92,6 +93,9 @@ export default function Oficio16({ vida, agir }: { vida: Vida; agir: (a: Acao) =
           {!(p.plano && aberta) && PLANOS_B[p.ramo].opcoes.map(o => <BotaoAcao key={o.id} vida={vida} acao={{ tipo: 'oficio16', oque: { op: 'plano', escolha: o.id } }} agir={agir} variante="secundario"><span className="of16__opcao"><strong>{o.nome}</strong><span>{o.texto}</span></span></BotaoAcao>)}
         </div>
       )}
+      <Quadro56 cartoes={p.itens.map(it => ({ id: it.id, estado: it.estado, bom: it.bom, preparo: it.preparo, recurso: it.recurso, escolha: it.escolha }))}
+        plano={!aberta ? undefined : p.ramo === 'docencia' && p.abordagem ? ABORDAGENS16[p.abordagem].nome.toLowerCase() : p.ramo === 'tecnologia' && p.ritmo ? RITMOS16[p.ritmo].nome.toLowerCase() : p.plano ? PLANOS_B[p.ramo]?.opcoes.find(o => o.id === p.plano)?.nome.toLowerCase() : undefined}
+        feitosBons={p.feitos.filter(f => f.bom).length} feitosMaus={p.feitos.filter(f => !f.bom).length} />
       <ul className="of16__itens">{p.itens.map(it => <Item key={it.id} vida={vida} it={it} agir={agir} />)}</ul>
       {p.feitos.length > 0 && (
         <details className="of16__feitos">

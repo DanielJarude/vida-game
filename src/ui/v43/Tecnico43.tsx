@@ -15,6 +15,7 @@ import {
 import type { Atleta43, Tec43 } from '../../motor/v43/tipos43';
 import { Escada42, Grupo42, LinhaDoAno42, Livro42View, Medidor42, P42, cap42, type Agir } from '../v42/Comum42';
 import { Mesa43, Placar43 } from './Comum43';
+import { Arquibancada56, Prancheta56 } from '../v56/Desenhos56';
 
 type Parte = 'temporada' | 'elenco' | 'torcida' | 'carreira' | 'mesa' | 'livro';
 
@@ -120,6 +121,9 @@ function Elenco({ vida, agir, x }: { vida: Vida; agir: Agir; x: Tec43 }) {
   return (
     <div>
       {p && <div className="esp42__barras"><span>O vestiário <b>{p.vestiario}</b><s><i style={{ width: `${p.vestiario}%` }} /></s></span></div>}
+      <Prancheta56 desenho={desenhoDe55(x).id}
+        onze={titulares.filter(a => a.posicao).map(a => ({ id: a.id, nome: a.nome, posicao: a.posicao!, capitao: a.id === x.capitao, escalado: x.escalados?.includes(a.id), garoto: a.papel === 'garoto da base' }))}
+        barrados={vivos.filter(a => a.barrado === x.ano).map(a => a.nome)} banco={banco.filter(a => a.barrado !== x.ano).length} />
       <section className="esp42__bloco" data-desenho55>
         <h4>O desenho: {desenhoDe55(x).id}</h4>
         <p className="nota42">{desenhoDe55(x).sobre} Vale para os jogos que faltam. Escalar alguém do banco tira o mais fraco do mesmo setor.</p>
@@ -143,6 +147,7 @@ function Torcida({ vida, agir, x }: { vida: Vida; agir: Agir; x: Tec43 }) {
   const outras = Object.entries(x.torcidas).filter(([k]) => k !== x.clube);
   return (
     <div>
+      <Arquibancada56 status={st} gritos={atual?.gritos ?? 0} vaias={atual?.vaias ?? 0} />
       <Medidor42 valor={x.torcida} faixas={FAIXAS} rotulo={`Você e a torcida ${oClube(x.clube).replace(/^o /, 'do ')}`} legenda={`${cap42(NOME_TORCIDA_TEC43[st])}${/[!?]$/.test(NOME_TORCIDA_TEC43[st]) ? '' : '.'} ${SOBRE_TORCIDA[st]}`} />
       {atual && <p className="nota42">{atual.gritos ? `Gritaram o seu nome em ${atual.gritos} ${atual.gritos === 1 ? 'jogo' : 'jogos'}` : 'Ainda não gritaram o seu nome'}; {atual.vaias ? `vaiaram em ${atual.vaias}` : 'vaia, nenhuma'}.{atual.ultimo ? ` ${atual.ultimo.texto}` : ''}</p>}
       <div className="esp42__linha">

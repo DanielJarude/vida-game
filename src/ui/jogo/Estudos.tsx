@@ -9,7 +9,8 @@
  * busca e pelo que faz sentido para esta vida.
  */
 
-import { verbosDaFormacao } from '../../motor/sistemas/naFormacao';
+import { feitosDoAnoLetivo56, verbosDaFormacao } from '../../motor/sistemas/naFormacao';
+import { Carteira56 } from '../v56/Desenhos56';
 import { noPais } from '../../motor/mundo/registro';
 import { useMemo } from 'react';
 import type { Oportunidade, Vida } from '../../motor/tipos';
@@ -621,6 +622,7 @@ function Estudo({ vida, agir }: Props) {
       {/* VIDA 12.9: o curso em andamento (onde, turno, custo, semestres, trancar, trocar, abandonar) mora no cartão
           `MinhaFaculdade129`, logo acima; aqui ficam a escola, a dedicação e o exame. */}
       {e.evadiu && !b && <p className="nota">{`Você largou a escola. Dá para voltar pelo ${textoLocal(vida, 'supletivo').replace(/^(o|a) /, '')}.`}</p>}
+      {estudando && i >= 7 && !m?.trancado && <Carteira56 postura={e.postura} desempenho={b ? b.desempenho : m?.desempenho ?? 50} feitos={feitosDoAnoLetivo56(vida)} faculdade={!b} />}
       {estudando && i >= 7 && <DedicacaoNosEstudos vida={vida} agir={agir} />}
       <div className="grupo-acoes">
         {i >= 15 && <BotaoAcao vida={vida} acao={{ tipo: 'enem' }} agir={agir} ocultarImpossivel>{educacaoDaVida(vida).acao}</BotaoAcao>}

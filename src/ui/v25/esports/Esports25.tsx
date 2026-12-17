@@ -16,6 +16,7 @@ import { pesosDaFuncao } from '../../../motor/v25/esports/esports25';
 import { anoDe } from '../../../motor/tempo';
 import { municipio } from '../../../motor/dados/lugares';
 import { BotaoAcao } from '../../comum';
+import { Estacao56 } from '../../v56/Desenhos56';
 import { dinheiroCurto } from '../../apresentar';
 import { FichaDeAtleta25, type LinhaFicha25 } from '../ficha/FichaDeAtleta25';
 import './esports25.css';
@@ -73,6 +74,7 @@ export function Esports25({ vida, agir }: { vida: Vida; agir: (a: Acao) => boole
         <h3 id="esp25-t" className="subtitulo">E-sports · {l.nomeJogo}</h3>
         <p className="esp25__placar"><span className={`esp25__estado esp25__estado--${e.fase}`}>{fase}</span>{l.funcao ? <span> · {l.funcao.nome}</span> : null}{!encerrada && <span> · {l.caminho[e.nivel - 1].nome}</span>}</p>
       </header>
+      <Estacao56 foco={e.foco?.ano === anoDe(vida.t) ? e.foco.qual : undefined} equipe={e.equipe?.nome} titular={e.equipe?.titular} profissional={e.fase === 'profissional'} titulos={e.totais.titulos} intensidade={l.intensidade} encerrada={encerrada} />
       <Perfil28 modalidade="esports" perfil={e.perfil28} genero={vida.eu.genero} />
       <ol className="esp25__caminho" aria-label="O caminho até a elite">
         {l.caminho.map(c => <li key={c.n} className={`esp25__degrau${c.atual && !encerrada ? ' esp25__degrau--atual' : ''}${c.feito ? ' esp25__degrau--feito' : ''}`}><span className="esp25__degrau-n">{c.n}</span> {c.nome}</li>)}

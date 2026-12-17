@@ -39,6 +39,7 @@ import { carimboDoCaminho, NegociosPorFora } from '../jogo/Submundo';
 import { Equipamentos40 } from './Equipamentos40';
 import { MODOS55 } from '../../motor/v55/crime/crime55';
 import { montagem55 } from '../../motor/v40/crime/crime40';
+import { Rua56 } from '../v56/Desenhos56';
 /** VIDA 55: o bicho por dentro (as bancas, o resultado, a cúpula) ficou sem tela quando a central nova tomou o lugar da antiga. */
 const Bicho53 = lazy(() => import('../v53/Fase7v53').then(m => ({ default: m.Bicho53 })));
 
@@ -184,6 +185,7 @@ function Capa({ vida, ir }: { vida: Vida; ir: (p: Parte) => void }) {
         {e && <div><dt>Exposição</dt><dd><Medidor valor={e.exposicao} rotulo="Exposição às autoridades" tom="risco" /><span>{e.investigado !== undefined ? 'há investigação' : e.exposicao < 25 ? 'pouca gente sabe' : e.exposicao < 55 ? 'gente demais sabe' : 'é questão de tempo'}</span></dd></div>}
         <div><dt>Nome no meio</dt><dd><Medidor valor={melhor?.rep ?? 0} rotulo="Nome no meio" tom="progresso" /><span>{palavraDaRep40(melhor?.rep ?? 0)}</span></dd></div>
       </dl>
+      <Rua56 calor={c?.calor ?? 0} medo={c?.medo ?? 0} exposicao={e?.exposicao ?? 0} rep={melhor?.rep ?? 0} soltos={parceiros40(vida).filter(x => x.estado !== 'preso' && vida.pessoas[x.id]?.vivo !== false).length} presos={parceiros40(vida).filter(x => x.estado === 'preso').length} dividas={c?.dividas.length ?? 0} investigado={e?.investigado !== undefined} preso={!!vida.justica?.prisao} />
       {atencao.length > 0 && (
         <ul className="svivo-atencao cc404-capa__atencao" aria-label="Pede atenção">
           {atencao.map((x, k) => <li key={k}><button type="button" className="link" onClick={() => ir(x.parte)}>{x.texto} →</button></li>)}
