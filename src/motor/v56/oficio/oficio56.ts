@@ -613,6 +613,50 @@ export const CASOS56B: ModeloCaso48[] = [
       { id: 'apitar', rotulo: 'Apitar e cobrar por escrito', sobre: 'Fica bem com a comissão. Fica mal no vestiário.', clima: 4, colega: { papel: 'parceiro', d: -8 } },
       { id: 'puxar', rotulo: 'Organizar a paralisação', sobre: 'Alguém tem de puxar.', clima: -10, rep: 3, colega: { papel: 'parceiro', d: 12 }, feito: true, risco: { chance: 0.5, texto: 'A federação pagou tudo. O seu nome sumiu da escala por dois meses.', din: 2 }, marca: { id: 'geladeira', anos: 0 } }
     ] },
+  /* --- mais da aula --- */
+  { tipo: 'v56_aula_desigual', fam: ['aula'], titulo: () => 'A turma desigual',
+    intro: () => 'Na mesma turma, um aluno que já sabe tudo e boceja, e outro que não acompanhou nem a primeira semana e tem vergonha de perguntar. Os outros dez estão no meio.',
+    respostas: () => [
+      { id: 'dupla', rotulo: 'Pôr o que sabe para ensinar o que não acompanha', sobre: 'Um aprende ensinando, o outro perde a vergonha. Às vezes.', rep: 2, risco: { chance: 0.6, texto: 'Viraram dupla. O que bocejava descobriu que gosta de ensinar.', desemp: 5 }, feito: true, padrao: true },
+      { id: 'extra', rotulo: 'Dar meia hora a mais, antes da aula, para quem ficou para trás', sobre: 'Meia hora sua, todo dia, de graça.', estresse: 4, rep: 2 },
+      { id: 'meio', rotulo: 'Dar a aula para os dez do meio', sobre: 'A maioria é atendida.', desemp: 1 }
+    ] },
+  { tipo: 'v56_aula_quebrou', fam: ['aula'], titulo: () => 'O que quebrou',
+    intro: v => (trilha(v) === 'ensino_musica' ? 'Um aluno derrubou o violão que você empresta a quem não tem instrumento. O braço rachou. Ele tem dez anos e está branco de medo.' : trilha(v) === 'ensino_tecnico' ? 'Um aluno forçou a máquina da oficina-escola e queimou o motor. Era a única. Ele trabalha de dia para pagar o curso.' : trilha(v) === 'ensino_danca' ? 'Uma aluna esbarrou no espelho da sala, e ele trincou de alto a baixo. Ninguém se machucou. Ela não tem como pagar.' : 'Um aluno derrubou café no computador da sala, o único. Ele não tem como pagar.'),
+    respostas: () => [
+      { id: 'acidente', rotulo: 'Dizer que acidente acontece, e arcar', sobre: 'O prejuízo é seu. Ele volta na semana que vem.', din: -0.6, rep: 2, feito: true, padrao: true },
+      { id: 'dividir', rotulo: 'Combinar um pagamento pequeno, em muitas vezes', sobre: 'Ele aprende que as coisas custam, sem ser esmagado.', din: -0.3 },
+      { id: 'cobrar', rotulo: 'Cobrar o conserto', sobre: 'É justo. Ele pode largar o curso.', risco: { chance: 0.5, texto: 'Ele pagou a primeira parcela e não voltou mais.', desemp: -3 } }
+    ] },
+  /* --- mais da repartição --- */
+  { tipo: 'v56_pub_sumiu', fam: ['reparticao'], titulo: () => 'O documento que sumiu',
+    intro: () => 'A certidão original que uma senhora entregou há seis meses não está no processo. O carimbo de recebimento é do seu setor. Sem ela, o pedido de pensão volta ao começo.',
+    respostas: () => [
+      { id: 'procurar', rotulo: 'Procurar, pasta por pasta, depois do expediente', sobre: 'Três noites no arquivo.', estresse: 5, risco: { chance: 0.6, texto: 'Estava grampeada no processo de outra pessoa com o mesmo sobrenome.', desemp: 5 }, rep: 2, feito: true, padrao: true },
+      { id: 'assumir', rotulo: 'Certificar no processo que o órgão perdeu, para ela não ter de provar de novo', sobre: 'O erro fica escrito, com o nome do setor.', clima: -5, rep: 3 },
+      { id: 'pedir', rotulo: 'Pedir que ela traga outra via', sobre: 'O cartório fica em outro estado.', estresse: 2 }
+    ] },
+  { tipo: 'v56_pub_governo', fam: ['reparticao'], chefia: true, titulo: () => 'O governo mudou',
+    intro: () => 'Eleição, governo novo, chefia nova. A primeira ordem é desfazer o programa em que o setor trabalhou quatro anos: "era do outro". Funcionava, e há gente atendida por ele.',
+    respostas: () => [
+      { id: 'nota', rotulo: 'Escrever uma nota técnica com os resultados e pedir que mantenham', sobre: 'Servidor é do Estado, não do governo. A chefia nova pode não achar isso.', clima: -6, rep: 3, risco: { chance: 0.4, texto: 'Mantiveram o programa, com outro nome e outra cor.', desemp: 6 }, feito: true },
+      { id: 'cumprir', rotulo: 'Cumprir a ordem e guardar os arquivos', sobre: 'Governos passam. Os arquivos ficam.', padrao: true },
+      { id: 'aderir', rotulo: 'Ajudar a desmontar, com gosto', sobre: 'A chefia nova repara em quem ajuda.', clima: 8, rep: -3 }
+    ] },
+  { tipo: 'v56_pub_cesta', fam: ['reparticao'], titulo: () => 'A cesta de dezembro',
+    intro: () => 'Chegou ao setor, em dezembro, uma cesta de Natal para cada servidor, mandada pela empresa que tem contrato com o órgão e cuja renovação passa pela sua mesa em janeiro.',
+    respostas: () => [
+      { id: 'devolver', rotulo: 'Devolver a sua e registrar', sobre: 'Os colegas que ficaram com as deles vão olhar torto.', clima: -3, rep: 3, feito: true, padrao: true },
+      { id: 'doar', rotulo: 'Propor que o setor doe todas a um asilo', sobre: 'Ninguém fica com nada. Ninguém fica mal.', rep: 2, colega: { papel: 'parceiro', d: 4 } },
+      { id: 'ficar', rotulo: 'Levar para casa', sobre: 'É só uma cesta.', risco: { chance: 0.15, texto: 'Na auditoria do contrato, a lista de quem recebeu cesta estava anexada.', desemp: -5, estresse: 6 } }
+    ] },
+  { tipo: 'v56_pub_colega_doente', fam: ['reparticao'], chefia: true, titulo: () => 'A licença',
+    intro: (_v, o) => `${nomeCol(o, 'parceiro', 'A colega da mesa em frente')} entrou em licença médica por depressão, e não há quem a substitua. No corredor, dizem que é "frescura de quem é estável". O serviço dela veio para a sua mesa.`,
+    respostas: () => [
+      { id: 'cobrir', rotulo: 'Cobrir, e calar o corredor', sobre: 'Meses de serviço dobrado.', estresse: 7, colega: { papel: 'parceiro', d: 14 }, rep: 2, feito: true, padrao: true },
+      { id: 'pedir', rotulo: 'Cobrir, e exigir da chefia um substituto', sobre: 'A chefia vai dizer que não há.', estresse: 5, clima: -3, colega: { papel: 'parceiro', d: 8 } },
+      { id: 'recusar', rotulo: 'Dizer que não é sua atribuição', sobre: 'O público dela fica sem atendimento.', estresse: 2, colega: { papel: 'parceiro', d: -10 } }
+    ] },
   /* --- o apito, ainda --- */
   { tipo: 'v56_apito_segunda', fam: ['apito'], titulo: () => 'Segunda-feira',
     intro: () => 'Apitar não paga as contas: você tem um emprego de segunda a sexta. A escala de quarta à noite é a seiscentos quilômetros, e o chefe do outro emprego já avisou que não libera mais.',
