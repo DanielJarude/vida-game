@@ -51,6 +51,8 @@ const Empresario54 = sobDemandaCampeonato(() => import('../v54/Empresario54').th
 const Reitoria56 = sobDemandaCampeonato(() => import('../v56/Reitoria56').then(m => m.Reitoria56));
 // VIDA 56: o sindicato (a porta da empresa, as alas, a campanha salarial em etapas) e a porta de entrada dele.
 const Sindicato56 = sobDemandaCampeonato(() => import('../v56/Sindicato56').then(m => m.Sindicato56));
+// VIDA 56: a direção do hospital (a fachada que muda, a escada, as obras e os casos).
+const Hospital56 = sobDemandaCampeonato(() => import('../v56/Hospital56').then(m => m.Hospital56));
 // VIDA 53 · Fase 6: a obra de cada carreira artística (a dança, a escrita, a orquestra, o produtor, as visuais, o cinema).
 const Obra53 = sobDemandaCampeonato(() => import('../v53/Obra53').then(m => m.Obra53));
 const Astro53 = sobDemandaCampeonato(() => import('../v53/Fase7v53').then(m => m.Astro53));
@@ -294,6 +296,7 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {/^(juiz|promotor|desembargador|procurador_justica|defensor)/.test(vida.trabalho.atual?.ocupacaoId ?? '') && <Justica54 vida={vida} agir={agir} />}
         {idade(vida) >= 21 && <Empresario54 vida={vida} agir={agir} />}
         {vida.trabalho.atual?.ocupacaoId === 'professor_univ' && <Reitoria56 vida={vida} agir={agir} />}
+        {vida.trabalho.atual && ['medico', 'medico_hospital', 'cirurgiao', 'enfermeiro', 'enfermeiro_chefe'].includes(vida.trabalho.atual.ocupacaoId) && <Hospital56 vida={vida} agir={agir} />}
         {vida.trabalho.atual && ['clt', 'servidor'].includes(vida.trabalho.atual.contrato) && <Sindicato56 vida={vida} agir={agir} />}
         {vida.trabalho.atual?.ocupacaoId === 'jogador_esports' && <Esporte42 vida={vida} agir={agir} />}
         {modo === 'base' && !div && <PainelBase vida={vida} />}

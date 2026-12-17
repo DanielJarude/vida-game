@@ -176,6 +176,22 @@ describe('VIDA 56 · o sindicato', () => {
     expect(base.sind56!.casos.length).toBe(1);
   });
 
+  it('toda saída de todo caso roda e devolve um texto', () => {
+    const bases = new Map<number, Vida>();
+    for (const c of CASOS_SIND56) for (const o of c.opcoes) {
+      const ano = c.fim !== undefined && c.fim < 2005 ? c.fim : Math.max(c.desde ?? 2005, 2005);
+      if (!bases.has(ano)) bases.set(ano, dirigente(ano));
+      let v = structuredClone(bases.get(ano)!);
+      v.sind56!.casos = [c.id];
+      const r = executar(v, S('caso', c.id, o.id));
+      v = r.vida;
+      // Só uma saída tira a pessoa do sindicato: aceitar a vaga do outro lado da mesa.
+      if (c.id === 's_proposta_patrao' && o.id === 'aceitar') { expect(v.sind56).toBeUndefined(); expect(v.passado56!.sindicato).toBeTruthy(); continue; }
+      expect(v.sind56!.livro[0].texto.length, `${c.id}/${o.id}`).toBeGreaterThan(c.titulo.length + 10);
+      expect(v.sind56!.casos).not.toContain(c.id);
+    }
+  }, 120000);
+
   it('o desenho muda: a assembleia cresce com a base, a pauta vira faixa, a greve fecha os portões, a intervenção lacra a sede', () => {
     const d = (p: Parameters<typeof Porta56>[0]) => renderToStaticMarkup(createElement(Porta56, p));
     const pouca = d({ gente: 20, greve: false, lacrada: false, ano: 2005 });

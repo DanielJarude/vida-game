@@ -161,6 +161,22 @@ describe('VIDA 56 · a reitoria', () => {
     // Uma obra a cada dois anos, e nunca a mesma.
     expect(podeTentar(disponibilidade(v, P({ o: 'reitoria56', acao: 'obra', id: 'biblioteca' })))).toBe(false);
   });
+
+  it('toda saída de todo caso roda e devolve um texto', () => {
+    const bases = new Map<number, Vida>();
+    for (const c of CASOS56) for (const o of c.opcoes) {
+      const ano = c.fim !== undefined && c.fim < 2005 ? c.fim : Math.max(c.desde ?? 2005, 2005);
+      if (!bases.has(ano)) { const b = professor(ano); const x = reit56De(b)!; x.cargo = 'reitor'; x.ate = ano + 3; bases.set(ano, b); }
+      let v = structuredClone(bases.get(ano)!);
+      v.reit56!.casos = [c.id]; v.reit56!.ano = ano;
+      const acao = P({ o: 'reitoria56', acao: 'caso', id: c.id, escolha: o.id });
+      expect(podeTentar(disponibilidade(v, acao)), `${c.id}/${o.id}`).toBe(true);
+      v = executar(v, acao).vida;
+      const x = v.reit56!;
+      expect(x.casos, `${c.id}/${o.id}`).not.toContain(c.id);
+      expect(x.livro[0].texto.length, `${c.id}/${o.id}`).toBeGreaterThan(20);
+    }
+  }, 120000);
 });
 
 function anoAtual(v: Vida): number { return Math.floor(v.t / 12); }
