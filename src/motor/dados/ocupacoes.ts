@@ -33,6 +33,8 @@
 
 import { ocupacaoExisteAgora } from '../eras/base/profissoes';
 import { paisCorrente } from '../mundo/moeda';
+import { perfilPenal } from '../mundo/justicaPorPais';
+import { paisDoCatalogo } from '../mundo/registro';
 import type { Contrato, Dominio, Escolaridade, NivelCurso } from '../tipos';
 import type { AreaFormacao } from './cursos';
 import type { EspecialidadeMedica } from './especialidades';
@@ -111,6 +113,14 @@ export interface Ocupacao {
    * Ausente: existe em todo lugar.
    */
   paises?: string[];
+  /** VIDA 56: o contrário de `paises` — o cargo existe em todo lugar, menos nestes países (as carreiras da Justiça de fora do Brasil). */
+  foraDe?: string[];
+  /** VIDA 56: só existe nos países desta família jurídica (`mundo/justicaPorPais`): direito continental ou anglo-saxão. */
+  familiaJuridica?: 'civil' | 'common';
+  /** VIDA 56: só existe onde a defesa pública é uma instituição com carreira (os países de direito anglo-saxão e a América Latina). */
+  defesaPublica?: boolean;
+  /** VIDA 56: meses de prática jurídica exigidos para a nomeação (o juiz dos países de direito anglo-saxão sai da advocacia). */
+  praticaJuridica?: number;
   estresse: 1 | 2 | 3 | 4 | 5;
   /** Época: a função encolhe depois deste ano (automação), ou só existe a partir dele. */
   declinio?: number;
@@ -511,6 +521,22 @@ export const OCUPACOES: readonly Ocupacao[] = [
   o({ id: 'defensor', paises: ['BR'], nome: ['defensor público', 'defensora pública'], trilha: 'defensoria', setor: 'juridico', nivel: 3, salario: 26000, contrato: 'servidor', carga: 'integral', idadeMin: 23, entrada: 'oportunidade', oferta: 0, estresse: 5, promocao: 'antiguidade', anosNoPosto: 4 }),
   o({ id: 'defensor_segunda', paises: ['BR'], nome: ['defensor público de segunda classe', 'defensora pública de segunda classe'], trilha: 'defensoria', setor: 'juridico', nivel: 4, salario: 29500, contrato: 'servidor', carga: 'integral', idadeMin: 27, entrada: 'oportunidade', oferta: 0, estresse: 5, promocao: 'antiguidade', anosNoPosto: 12 }),
   o({ id: 'defensor_especial', paises: ['BR'], nome: ['defensor público de classe especial', 'defensora pública de classe especial'], trilha: 'defensoria', setor: 'juridico', nivel: 5, salario: 33000, contrato: 'servidor', carga: 'integral', idadeMin: 35, entrada: 'oportunidade', oferta: 0, estresse: 4, promocao: 'antiguidade' }),
+  // VIDA 56 · a Justiça fora do Brasil. Direito continental: concurso e escola da magistratura, juízes e procuradores na mesma carreira de Estado.
+  o({ id: 'magistrado_escola', foraDe: ['BR'], familiaJuridica: 'civil', nome: ['auditor de justiça (escola da magistratura)', 'auditora de justiça (escola da magistratura)'], trilha: 'magistratura', setor: 'juridico', nivel: 2, salario: 9000, contrato: 'servidor', carga: 'integral', idadeMin: 23, area: ['direito'], nivelCurso: 'superior', concurso: true, idoneidade: true, formacaoInicial: { meses: 24, destino: 'juiz_tribunal' }, oferta: 1, estresse: 4, fundamento: 'Nos países de direito continental, o juiz entra jovem, por concurso, e passa por uma escola da magistratura antes de julgar.' }),
+  o({ id: 'juiz_tribunal', foraDe: ['BR'], familiaJuridica: 'civil', nome: ['juiz de primeira instância', 'juíza de primeira instância'], trilha: 'magistratura', setor: 'juridico', nivel: 4, salario: 21000, contrato: 'servidor', carga: 'integral', idadeMin: 25, entrada: 'oportunidade', oferta: 0, estresse: 4, promocao: 'antiguidade', anosNoPosto: 14 }),
+  o({ id: 'juiz_apelacao', foraDe: ['BR'], familiaJuridica: 'civil', nome: ['juiz do tribunal de apelação', 'juíza do tribunal de apelação'], trilha: 'magistratura', setor: 'juridico', nivel: 5, salario: 31000, contrato: 'servidor', carga: 'integral', idadeMin: 40, entrada: 'oportunidade', experiencia: 168, oferta: 0, estresse: 3, promocao: 'antiguidade' }),
+  o({ id: 'procurador_escola', foraDe: ['BR'], familiaJuridica: 'civil', nome: ['auditor de justiça (Ministério Público)', 'auditora de justiça (Ministério Público)'], trilha: 'ministerio_publico', setor: 'juridico', nivel: 2, salario: 9000, contrato: 'servidor', carga: 'integral', idadeMin: 23, area: ['direito'], nivelCurso: 'superior', concurso: true, idoneidade: true, formacaoInicial: { meses: 24, destino: 'procurador_tribunal' }, oferta: 1, estresse: 4, fundamento: 'Nos países de direito continental, quem acusa também entra por concurso e faz a escola antes de assumir.' }),
+  o({ id: 'procurador_tribunal', foraDe: ['BR'], familiaJuridica: 'civil', nome: ['procurador do Ministério Público', 'procuradora do Ministério Público'], trilha: 'ministerio_publico', setor: 'juridico', nivel: 4, salario: 21000, contrato: 'servidor', carga: 'integral', idadeMin: 25, entrada: 'oportunidade', oferta: 0, estresse: 4, promocao: 'antiguidade', anosNoPosto: 14 }),
+  o({ id: 'procurador_adjunto', foraDe: ['BR'], familiaJuridica: 'civil', nome: ['procurador-geral adjunto', 'procuradora-geral adjunta'], trilha: 'ministerio_publico', setor: 'juridico', nivel: 5, salario: 31000, contrato: 'servidor', carga: 'integral', idadeMin: 40, entrada: 'oportunidade', experiencia: 168, oferta: 0, estresse: 3, promocao: 'antiguidade' }),
+  // Direito anglo-saxão: o juiz é nomeado depois de anos de advocacia; a promotoria e a defensoria contratam advogados.
+  o({ id: 'juiz_nomeado', foraDe: ['BR'], familiaJuridica: 'common', nome: ['juiz (nomeado)', 'juíza (nomeada)'], trilha: 'magistratura', setor: 'juridico', nivel: 4, salario: 30000, contrato: 'servidor', carga: 'integral', idadeMin: 32, area: ['direito'], nivelCurso: 'superior', praticaJuridica: 84, idoneidade: true, oferta: 1, estresse: 4, promocao: 'antiguidade', anosNoPosto: 10, fundamento: 'Nos países de direito anglo-saxão não há concurso para juiz: a nomeação vem depois de anos de prática jurídica.' }),
+  o({ id: 'juiz_recursos', foraDe: ['BR'], familiaJuridica: 'common', nome: ['juiz do tribunal de recursos', 'juíza do tribunal de recursos'], trilha: 'magistratura', setor: 'juridico', nivel: 5, salario: 38000, contrato: 'servidor', carga: 'integral', idadeMin: 42, entrada: 'oportunidade', experiencia: 120, oferta: 0, estresse: 3, promocao: 'antiguidade' }),
+  o({ id: 'promotor_assistente', foraDe: ['BR'], familiaJuridica: 'common', nome: ['promotor assistente', 'promotora assistente'], trilha: 'ministerio_publico', setor: 'juridico', nivel: 3, salario: 9500, contrato: 'servidor', carga: 'integral', idadeMin: 23, area: ['direito'], nivelCurso: 'superior', idoneidade: true, oferta: 1, estresse: 4, promocao: 'antiguidade', anosNoPosto: 5, fundamento: 'A promotoria dos países de direito anglo-saxão contrata advogados formados; não há concurso de provas.' }),
+  o({ id: 'promotor_senior', foraDe: ['BR'], familiaJuridica: 'common', nome: ['promotor sênior', 'promotora sênior'], trilha: 'ministerio_publico', setor: 'juridico', nivel: 4, salario: 15500, contrato: 'servidor', carga: 'integral', idadeMin: 28, entrada: 'oportunidade', oferta: 0, estresse: 4, promocao: 'antiguidade', anosNoPosto: 10 }),
+  o({ id: 'promotor_chefe', foraDe: ['BR'], familiaJuridica: 'common', nome: ['promotor-chefe', 'promotora-chefe'], trilha: 'ministerio_publico', setor: 'juridico', nivel: 5, salario: 24000, contrato: 'servidor', carga: 'integral', idadeMin: 38, entrada: 'oportunidade', experiencia: 144, oferta: 0, estresse: 4, promocao: 'antiguidade' }),
+  o({ id: 'defensor_assistente', foraDe: ['BR'], defesaPublica: true, nome: ['defensor público assistente', 'defensora pública assistente'], trilha: 'defensoria', setor: 'juridico', nivel: 3, salario: 8000, contrato: 'servidor', carga: 'integral', idadeMin: 23, area: ['direito'], nivelCurso: 'superior', oferta: 1, estresse: 5, promocao: 'antiguidade', anosNoPosto: 5, fundamento: 'Onde a defesa de quem não pode pagar é feita por um órgão público com carreira (e não por advogados nomeados caso a caso).' }),
+  o({ id: 'defensor_senior', foraDe: ['BR'], defesaPublica: true, nome: ['defensor público sênior', 'defensora pública sênior'], trilha: 'defensoria', setor: 'juridico', nivel: 4, salario: 12500, contrato: 'servidor', carga: 'integral', idadeMin: 28, entrada: 'oportunidade', oferta: 0, estresse: 5, promocao: 'antiguidade', anosNoPosto: 10 }),
+  o({ id: 'defensor_chefe', foraDe: ['BR'], defesaPublica: true, nome: ['defensor público-chefe', 'defensora pública-chefe'], trilha: 'defensoria', setor: 'juridico', nivel: 5, salario: 19000, contrato: 'servidor', carga: 'integral', idadeMin: 38, entrada: 'oportunidade', experiencia: 144, oferta: 0, estresse: 4, promocao: 'antiguidade' }),
   // VIDA 54 · o empresário de atletas (`v54/empresario/empresario54`): abre-se a agência (ação), não se candidata.
   o({ id: 'empresario_atletas', nome: ['empresário de atletas', 'empresária de atletas'], trilha: 'agente_esportivo', setor: 'esporte', nivel: 4, salario: 1500, contrato: 'autonomo', carga: 'integral', idadeMin: 21, entrada: 'oportunidade', oferta: 0, estresse: 4, fundamento: 'Agente de atletas: a licença da FIFA (1991–2015 e desde outubro de 2023) ou o registro de intermediário (2015–2023).' })
 ];
@@ -595,8 +621,26 @@ export const ROTULO_SETOR: Record<Setor, string> = {
 
 /** Ocupações típicas dos pais por classe — para gerar a família de origem. */
 /** As ocupações de uma classe que existem no país (a Polícia Militar é do Brasil: um pai em Lisboa não é "soldado da PM"). */
+/**
+ * VIDA 56: o cargo existe neste país? `paises` (só nestes), `foraDe` (em todos menos nestes), a família jurídica (o juiz
+ * de concurso e escola é do direito continental; o nomeado depois de anos de advocacia, do anglo-saxão) e a defesa pública
+ * com carreira (direito anglo-saxão e América Latina; na Europa continental a defesa de quem não pode pagar é feita por
+ * advogados nomeados caso a caso).
+ */
+export function existeNoPais(oc: Ocupacao, pais: string): boolean {
+  if (oc.paises && !oc.paises.includes(pais)) return false;
+  if (oc.foraDe?.includes(pais)) return false;
+  if (!oc.familiaJuridica && !oc.defesaPublica) return true;
+  const p = perfilPenal(pais);
+  if (oc.familiaJuridica && p.familia !== oc.familiaJuridica) return false;
+  if (oc.defesaPublica) {
+    const regiao = (() => { try { return paisDoCatalogo(pais).regiao; } catch { return undefined; } })();
+    return p.familia === 'common' || regiao === 'america_sul' || regiao === 'america_central_caribe';
+  }
+  return true;
+}
 export const ocupacoesDaClasse = (classe: string, pais: string): string[] =>
-  (OCUPACOES_POR_CLASSE[classe] ?? []).filter(id => { const oc = ocupacao(id); return (!oc.paises || oc.paises.includes(pais)) && ocupacaoExisteAgora(id); });
+  (OCUPACOES_POR_CLASSE[classe] ?? []).filter(id => existeNoPais(ocupacao(id), pais) && ocupacaoExisteAgora(id));
 
 export const OCUPACOES_POR_CLASSE: Record<string, string[]> = {
   vulneravel: ['ambulante', 'diarista', 'ajudante_obras', 'trabalhador_rural', 'manicure', 'aux_cozinha', 'entregador_app', 'cuidador', 'estoquista', 'catador', 'trabalhador_domestico', 'aux_limpeza', 'feirante', 'pescador', 'costureiro'],

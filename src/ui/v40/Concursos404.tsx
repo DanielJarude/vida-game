@@ -18,7 +18,7 @@ import { useState } from 'react';
 import type { Acao } from '../../motor/acoes';
 import type { FocoConcurso, Vida } from '../../motor/tipos';
 import type { Ocupacao } from '../../motor/dados/ocupacoes';
-import { OCUPACOES, ocupacao, ocupacaoOuNula } from '../../motor/dados/ocupacoes';
+import { OCUPACOES, ocupacao, ocupacaoOuNula, existeNoPais } from '../../motor/dados/ocupacoes';
 import { editaisAbertos, editalAberto, editalDe, FOCO_DO_CARGO, lerPreparo, NOME_FOCO, nivelDoPreparo, PALAVRA_PREPARO, perfilConcurso } from '../../motor/sistemas/concurso';
 import { elegibilidade, nomeOcupacao } from '../../motor/sistemas/trabalho';
 import { podeTentar } from '../../motor/plausibilidade';
@@ -186,7 +186,7 @@ function Edital({ vida, agir, oc }: { vida: Vida; agir: (a: Acao) => boolean; oc
 
 function Preparacao({ vida, agir, irPara }: { vida: Vida; agir: (a: Acao) => boolean; irPara: (a: Aba) => void }) {
   const pais = paisDaVida(vida);
-  const cargos = OCUPACOES.filter(oc => oc.concurso && (!oc.paises || oc.paises.includes(pais)) && FOCO_DO_CARGO[oc.id]);
+  const cargos = OCUPACOES.filter(oc => oc.concurso && existeNoPais(oc, pais) && FOCO_DO_CARGO[oc.id]);
   const porArea = AREAS.filter(a => a.id !== 'todas').map(a => ({ ...a, cargos: cargos.filter(oc => FOCO_DO_CARGO[oc.id] === a.id) })).filter(a => a.cargos.length);
   return (
     <>

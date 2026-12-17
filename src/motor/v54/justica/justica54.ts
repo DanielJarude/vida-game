@@ -28,6 +28,8 @@ import { registrarGanchoDoAno39 } from '../../sistemas/ganchosDoAno39';
 import { nome42 } from '../../v42/comum42';
 import { VERBOS_MESA42 } from '../../v42/mesa42';
 import type { OpJustica54 } from '../ops54';
+import { paisDaVida } from '../../mundo/vida';
+import { perfilPenal } from '../../mundo/justicaPorPais';
 
 export type Carreira54 = 'juiz' | 'promotor' | 'defensor';
 const TRILHA54: Record<string, Carreira54> = { magistratura: 'juiz', ministerio_publico: 'promotor', defensoria: 'defensor' };
@@ -81,7 +83,12 @@ export const jus54De = (v: Vida): Jus54 | undefined => {
 export const NOME_CARREIRA54: Record<Carreira54, string> = { juiz: 'a magistratura', promotor: 'o Ministério Público', defensor: 'a Defensoria Pública' };
 export const NOME_ENTRANCIA54 = ['entrância inicial', 'entrância intermediária', 'entrância final'] as const;
 /** Os degraus desenhados na escada da carreira. */
-export function degraus54(c: Carreira54): string[] {
+/** VIDA 56: a escada das carreiras de fora do Brasil, por cargo (preenchida por `v56/justica`). */
+export const ESCADA_FORA54: Record<string, { nomes: string[]; degrau: number }> = {};
+export const foraDoBrasil54 = (v: Vida) => paisDaVida(v) !== 'BR';
+export function degraus54(c: Carreira54, v?: Vida): string[] {
+  const f = v && ESCADA_FORA54[v.trabalho.atual?.ocupacaoId ?? ''];
+  if (f) return f.nomes;
   if (c === 'juiz') return ['Juiz substituto', 'Entrância inicial', 'Intermediária', 'Final', 'Tribunal'];
   if (c === 'promotor') return ['Promotor substituto', 'Entrância inicial', 'Intermediária', 'Final', 'Procuradoria'];
   return ['Curso de formação', 'Defensor', 'Segunda classe', 'Classe especial'];
@@ -89,6 +96,7 @@ export function degraus54(c: Carreira54): string[] {
 /** Em que degrau da escada a vida está. */
 export function degrauAtual54(v: Vida, x: Jus54): number {
   const id = v.trabalho.atual?.ocupacaoId ?? '';
+  if (ESCADA_FORA54[id]) return ESCADA_FORA54[id].degrau;
   if (x.carreira === 'defensor') return id === 'defensor_especial' ? 3 : id === 'defensor_segunda' ? 2 : 1;
   if (/substituto$/.test(id)) return 0;
   if (id === 'desembargador' || id === 'procurador_justica') return 4;
@@ -106,6 +114,9 @@ export interface Caso54 {
   /** O gênero de quem está no caso (o nome sorteado combina com o texto). Padrão: masculino. */
   ela?: boolean;
   quando?: (c: Ctx54) => boolean;
+  /** VIDA 56: caso de fora do Brasil (os sem a marca são presos à lei brasileira e ficam no Brasil); e a família jurídica, quando só vale numa. */
+  fora?: boolean;
+  familia?: 'civil' | 'common';
   titulo: string;
   texto: (c: Ctx54) => string;
   opcoes: Opcao54[];
@@ -119,6 +130,9 @@ const alma = (c: Ctx54, n: number) => abalar(c.v, 'a consciência', n, n < 0 ? -
 const seguir = (c: Ctx54, id: string, anos = 1) => { (c.x.seguir ??= []).push({ id, ano: c.ano + anos }); };
 const feito = (c: Ctx54, n = 1) => { c.x.feitos += n; };
 const op = (id: string, nome: string, sobre: string, fazer: (c: Ctx54) => string): Opcao54 => ({ id, nome, sobre, fazer });
+
+/** VIDA 56: os verbos dos casos, para os casos de fora do Brasil (`v56/justica`). */
+export const AJUDA_JUS54 = { pilha, rep, imp, cabeca, alma, seguir, feito, op };
 
 /** O júri: sete jurados; a chance de condenar sai do caso e da escolha. Desde 2008, a leitura para no quarto voto igual. */
 function juri(c: Ctx54, chanceCondenar: number, titulo: string): Juri54 {
@@ -575,8 +589,10 @@ export function montarAnoJus54(v: Vida, x: Jus54): void {
   for (const id of voltam) if (x.casos.length < 2) x.casos.push(id);
   const n = 2 + (r.chance(0.4) ? 1 : 0);
   const ctx = (c: Caso54) => ctxDe(v, x, c.id);
-  const elegiveis = CASOS54.filter(c => c.quem.includes(x.carreira) && (c.peso ?? 1) > 0 && cabeNaEpoca(c, ano)
-    && (x.vistos[c.id] === undefined || ano - x.vistos[c.id] >= 8) && !x.casos.includes(c.id) && (!c.quando || c.quando(ctx(c))));
+  const fora = foraDoBrasil54(v), familia = perfilPenal(paisDaVida(v)).familia;
+  const elegiveis = CASOS54.filter(c => c.quem.includes(x.carreira) && !!c.fora === fora && (!c.familia || c.familia === familia) && (c.peso ?? 1) > 0 && cabeNaEpoca(c, ano)
+    // VIDA 56: fora do Brasil há menos casos por carreira; o mesmo caso só volta depois de cinco anos (no Brasil, oito).
+    && (x.vistos[c.id] === undefined || ano - x.vistos[c.id] >= (fora ? 5 : 8)) && !x.casos.includes(c.id) && (!c.quando || c.quando(ctx(c))));
   // O júri: no máximo um por ano.
   let juriNoAno = x.casos.some(id => caso54(id)?.juri);
   while (x.casos.length < n && elegiveis.length) {
@@ -592,6 +608,11 @@ export function montarAnoJus54(v: Vida, x: Jus54): void {
 
 export const MERECIMENTO_MIN54 = 65;
 export function dispJustica54(v: Vida, op: OpJustica54): Veredito {
+  // VIDA 56: quem toma posse no meio do ano assume o gabinete na hora (a pilha de quem saiu e os casos do ano).
+  if (op.acao === 'assumir') {
+    if (!carreiraJus54(v)) return bloqueio('incompativel', 'Você não está na magistratura, no Ministério Público nem na Defensoria (ou ainda está no curso de formação).');
+    return v.jus54?.carreira === carreiraJus54(v) && v.jus54?.ano === anoDe(v.t) ? bloqueio('incompativel', 'O gabinete já é seu: a mesa deste ano está aberta.') : PERMITIDO;
+  }
   const x = jus54De(v);
   if (!x) return bloqueio('incompativel', 'Você não está na magistratura, no Ministério Público nem na Defensoria (ou ainda está no curso de formação).');
   if (op.acao === 'caso') {
@@ -603,13 +624,31 @@ export function dispJustica54(v: Vida, op: OpJustica54): Veredito {
   if (op.acao === 'mutirao') return x.mutirao === anoDe(v.t) ? bloqueio('incompativel', 'Já houve mutirão este ano.') : PERMITIDO;
   if (op.acao === 'merecimento') {
     if (x.merecimento !== undefined && anoDe(v.t) - x.merecimento < 2) return bloqueio('incompativel', 'A sua inscrição está valendo.');
-    if (degrauAtual54(v, x) >= degraus54(x.carreira).length - 1) return bloqueio('incompativel', 'Você já está no último degrau da carreira.');
+    if (degrauAtual54(v, x) >= degraus54(x.carreira, v).length - 1) return bloqueio('incompativel', 'Você já está no último degrau da carreira.');
     return PERMITIDO;
   }
   return bloqueio('impossivel', 'Isso não existe.');
 }
 
+const PORTE_PILHA56: Record<string, number> = { metropole: 1.5, capital: 1.3, grande: 1.3, media: 1.1, metropolitana: 1.1, pequena: 0.8, rural: 0.8, interior: 0.9 };
+/** A pilha que o antecessor deixou: maior nas cidades maiores (estável pela vida e pelo ano). */
+export function pilhaHerdada56(v: Vida): number {
+  const m = municipio(v.moradia.municipioId);
+  const porte = PORTE_PILHA56[m.perfil as string] ?? (m.capital ? 1.3 : 1);
+  return Math.round((500 + rngDe(v.id, 'jus56_herdada', anoDe(v.t)).next() * 600) * porte / 10) * 10;
+}
 export function fazerJustica54(v: Vida, op: OpJustica54): string {
+  if (op.acao === 'assumir') {
+    const nova = !(v.jus54 && v.jus54.carreira === carreiraJus54(v));
+    const y = jus54De(v)!;
+    if (nova) y.pilha = pilhaHerdada56(v);
+    y.comarca = municipio(v.moradia.municipioId).nome;
+    montarAnoJus54(v, y);
+    const t = `Você assumiu o gabinete em ${y.comarca}: ${y.pilha.toLocaleString('pt-BR')} processos esperando e ${y.casos.length} ${y.casos.length === 1 ? 'caso' : 'casos'} para decidir ainda este ano.`;
+    y.livro.unshift({ ano: anoDe(v.t), texto: t });
+    escrever(v, { texto: t, relevancia: 'cotidiano', tema: 'trabalho' });
+    return t;
+  }
   const x = jus54De(v)!;
   const ano = anoDe(v.t);
   if (op.acao === 'caso') {
@@ -638,13 +677,17 @@ export function fazerJustica54(v: Vida, op: OpJustica54): string {
   // a inscrição na promoção por merecimento
   x.merecimento = ano;
   const t = x.rep >= MERECIMENTO_MIN54
-    ? 'Inscrição feita na promoção por merecimento. Os seus números e o seu nome na corregedoria contam a favor.'
-    : 'Inscrição feita na promoção por merecimento — mas o seu nome na corregedoria ainda não ajuda: a pilha e as reclamações pesam.';
+    ? (foraDoBrasil54(v) ? 'Candidatura feita à promoção. Os seus números e o seu nome entre os colegas contam a favor.' : 'Inscrição feita na promoção por merecimento. Os seus números e o seu nome na corregedoria contam a favor.')
+    : (foraDoBrasil54(v) ? 'Candidatura feita à promoção, mas o seu nome ainda não ajuda: a pilha e as reclamações pesam.' : 'Inscrição feita na promoção por merecimento — mas o seu nome na corregedoria ainda não ajuda: a pilha e as reclamações pesam.');
   x.livro.unshift({ ano, texto: t });
   return t;
 }
 
 /* ------------------------------------------------------------------ o ano */
+
+/** O degrau seguinte por merecimento, e os anos no posto antes dele (a 56 acrescenta os cargos de fora do Brasil). */
+export const PROX54: Record<string, string> = { juiz_direito: 'desembargador', promotor: 'procurador_justica', defensor: 'defensor_segunda', defensor_segunda: 'defensor_especial' };
+export const ANOS_PRONTO54: Record<string, number> = {};
 
 function anoDaJustica54(v: Vida): void {
   const x = jus54De(v);
@@ -675,8 +718,8 @@ function anoDaJustica54(v: Vida): void {
   }
   // Ao tribunal (ou à classe seguinte da Defensoria) por merecimento, antes do tempo da antiguidade.
   const oc = ocupacao(id);
-  const prox = { juiz_direito: 'desembargador', promotor: 'procurador_justica', defensor: 'defensor_segunda', defensor_segunda: 'defensor_especial' }[id];
-  const pronto = id === 'juiz_direito' || id === 'promotor' ? x.entrancia === 2 && anosNaEntrancia >= 3 && idade(v) >= 45 : (v.t - (e.tPosto ?? e.tInicio)) / 12 >= 2;
+  const prox = PROX54[id];
+  const pronto = id === 'juiz_direito' || id === 'promotor' ? x.entrancia === 2 && anosNaEntrancia >= 3 && idade(v) >= 45 : (v.t - (e.tPosto ?? e.tInicio)) / 12 >= (ANOS_PRONTO54[id] ?? 2) && idade(v) >= ocupacao(prox ?? id).idadeMin;
   if (prox && pronto && inscrito && x.rep >= MERECIMENTO_MIN54 + 10 && r.chance(0.35)) {
     x.merecimento = undefined;
     subirDeCargo(v, e, oc, ocupacao(prox));
@@ -690,7 +733,7 @@ export function onde54(v: Vida, x: Jus54): string {
   const oc = ocupacao(id);
   const nome = oc.nome[ge(v) === 'feminino' ? 1 : 0];
   const ent = id === 'juiz_direito' || id === 'promotor' ? `, ${NOME_ENTRANCIA54[x.entrancia]}` : '';
-  return `${nome.charAt(0).toUpperCase()}${nome.slice(1)}${ent}, na comarca de ${x.comarca}`;
+  return `${nome.charAt(0).toUpperCase()}${nome.slice(1)}${ent}, ${foraDoBrasil54(v) ? 'em' : 'na comarca de'} ${x.comarca}`;
 }
 
 registrarExtra38(['justica54'], dispJustica54 as never, fazerJustica54 as never);

@@ -11,6 +11,7 @@ import { anoDe } from '../../motor/tempo';
 import {
   MERECIMENTO_MIN54, NOME_CARREIRA54, carreiraJus54, casoVisivel54, degrauAtual54, degraus54, eletronico54, onde54, type Juri54, type Jus54
 } from '../../motor/v54/justica/justica54';
+import { foraDoBrasil54 } from '../../motor/v54/justica/justica54';
 import './vida54.css';
 
 type Agir = (a: Acao) => boolean;
@@ -108,20 +109,28 @@ export function Justica54({ vida, agir }: { vida: Vida; agir: Agir }) {
   const carreira = carreiraJus54(vida);
   if (!carreira) return null;
   const x: Jus54 | undefined = vida.jus54?.carreira === carreira ? vida.jus54 : undefined;
-  if (!x) return <section className="jus54"><p className="jus54-nota">A mesa de {NOME_CARREIRA54[carreira]} começa com o ano novo: a pilha que herdou, os primeiros casos.</p></section>;
+  const assumir = (
+    <div className="jus54-acoes" data-assumir56>
+      <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'justica54', acao: 'assumir' })}>Assumir o gabinete agora</BotaoAcao>
+      <small>Você recebe a pilha de quem saiu (entre 400 e 1.650 processos, conforme o tamanho da cidade) e dois ou três casos para decidir ainda este ano. Caso que ficar sem decisão na virada volta para a pilha e pesa no seu nome. Sem assumir, a mesa só abre no ano novo.</small>
+    </div>
+  );
+  if (!x) return <section className="jus54"><p className="jus54-nota">Você tomou posse em {NOME_CARREIRA54[carreira]} com o ano em andamento.</p>{assumir}</section>;
+  const fora = foraDoBrasil54(vida);
   const ano = anoDe(vida.t);
   const casos = x.ano === ano ? x.casos.map(id => ({ id, c: casoVisivel54(vida, id) })).filter(c => c.c) : [];
   return (
     <section className="jus54" aria-label={`A mesa: ${NOME_CARREIRA54[x.carreira]}`}>
       <h3>{onde54(vida, x)}</h3>
-      <p className="jus54-nota">Pilha {palavraPilha(x.pilha)}; {x.feitos.toLocaleString('pt-BR')} processos despachados desde {x.desde}. Na corregedoria, {palavraNome(x.rep)}.{x.imprensa >= 40 ? ' A imprensa da cidade conhece o seu nome.' : ''}</p>
+      <p className="jus54-nota">Pilha {palavraPilha(x.pilha)}; {x.feitos.toLocaleString('pt-BR')} processos despachados desde {x.desde}. {fora ? 'Entre os colegas e no conselho da carreira' : 'Na corregedoria'}, {fora ? palavraNome(x.rep).replace('na mira da corregedoria', 'na mira do conselho') : palavraNome(x.rep)}.{x.imprensa >= 40 ? ' A imprensa da cidade conhece o seu nome.' : ''}</p>
       <div className="jus54-desenhos">
         <Pilha54 pilha={x.pilha} ano={ano} />
-        <Escada54 nomes={degraus54(x.carreira)} atual={degrauAtual54(vida, x)} />
+        <Escada54 nomes={degraus54(x.carreira, vida)} atual={degrauAtual54(vida, x)} />
         {x.juri && <Juri54View j={x.juri} />}
       </div>
       <h4>A mesa de {ano}</h4>
-      {casos.length === 0 && <p className="jus54-nota">{x.ano === ano ? 'Os casos do ano estão decididos.' : 'Os casos chegam com o ano novo.'}</p>}
+      {casos.length === 0 && <p className="jus54-nota">{x.ano === ano ? 'Os casos do ano estão decididos.' : 'Os casos chegam com o ano novo, ou agora, se você assumir o gabinete.'}</p>}
+      {x.ano !== ano && assumir}
       {casos.map(({ id, c }) => (
         <article key={id} className="jus54-caso" data-caso54={id}>
           <h5>{c!.titulo}{c!.caso.juri ? ' · júri' : ''}</h5>
@@ -139,7 +148,7 @@ export function Justica54({ vida, agir }: { vida: Vida; agir: Agir }) {
       <h4>O gabinete</h4>
       <div className="jus54-acoes">
         <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'justica54', acao: 'mutirao' })}>Fazer um mutirão (um mês de noites: a pilha cai 30%)</BotaoAcao>
-        <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'justica54', acao: 'merecimento' })}>Inscrever-se na promoção por merecimento{x.rep < MERECIMENTO_MIN54 ? ' (o nome ainda não ajuda)' : ''}</BotaoAcao>
+        <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'justica54', acao: 'merecimento' })}>{fora ? 'Candidatar-se à promoção' : 'Inscrever-se na promoção por merecimento'}{x.rep < MERECIMENTO_MIN54 ? ' (o nome ainda não ajuda)' : ''}</BotaoAcao>
       </div>
       {x.livro.length > 0 && (
         <details className="jus54-livro">

@@ -44,7 +44,7 @@ import type { Dominio, Emprego, Vida } from '../tipos';
 import { emRecessao, escrever, idade, marcarFato, temFato, somarExperiencia } from '../nucleo';
 import { ajusteClientela, ajusteContratacao, fatorDemissao, reajusteReal } from './economia';
 import { categoriaDoVeiculo, veiculoUtil } from './veiculos';
-import { OCUPACOES, AFINS, comissaoDe, daTrilha, ocupacao, ocupacaoOuNula, ROTULO_TRILHA, type Ocupacao } from '../dados/ocupacoes';
+import { OCUPACOES, AFINS, comissaoDe, daTrilha, existeNoPais, ocupacao, ocupacaoOuNula, ROTULO_TRILHA, type Ocupacao } from '../dados/ocupacoes';
 import { economiaLocal, municipio, nivelDeOferta, nomeLugar, paisDaCidade } from '../dados/lugares';
 import { ORDEM_NIVEL, ROTULO_AREA, cursoOuNulo } from '../dados/cursos';
 import { forcaDoSetor, sobraNaEpoca } from '../dados/mercado';
@@ -164,6 +164,8 @@ export function elegibilidade(v: Vida, oc: Ocupacao, via: ViaDeEntrada = 'curric
   const t = v.trabalho;
   const ano = anoDe(v.t);
 
+  // VIDA 56: o cargo é de outro país, ou de outra família jurídica.
+  if (!existeNoPais(oc, paisDaVida(v))) return bloqueio('impossivel', 'Este cargo não existe no país onde você mora.');
   if (oc.surge && ano < oc.surge) return bloqueio('impossivel', 'Ainda não existe.');
   // ERAS HISTÓRICAS: a profissão que só surgiu depois (motorista de aplicativo antes de 2014, cientista de dados antes de 2012...).
   const desde = ocupacaoAindaNaoExiste(v, oc.id);
@@ -186,8 +188,10 @@ export function elegibilidade(v: Vida, oc: Ocupacao, via: ViaDeEntrada = 'curric
   if (t.aposentadoria && eMilitar(oc)) return bloqueio('incompativel', 'Carreira militar não recebe quem já se aposentou.');
   if (v.justica?.prisao && v.justica.prisao.regime === 'fechado') return bloqueio('impossivel', 'Cumprindo pena em regime fechado, o trabalho possível é o da unidade.');
   if (oc.idoneidade && via !== 'promocao' && antecedenteAdulto(v)) return bloqueio('requisito', 'A investigação social pede ficha limpa: os antecedentes fecham esta porta.');
+  // VIDA 56: o cargo é de outro país (ou de outra família jurídica); a nomeação do juiz anglo-saxão pede anos de prática.
+  if (oc.praticaJuridica && via !== 'promocao' && atividadeJuridicaDe(v) < oc.praticaJuridica) return bloqueio('requisito', `A nomeação pede ${anosTxt(oc.praticaJuridica)} de prática jurídica depois de formado; você tem ${anosTxt(atividadeJuridicaDe(v))}.`);
   // VIDA 54: a Defensoria só existe no estado depois de criada; o juiz e o promotor pedem três anos de atividade jurídica (EC 45/2004).
-  if (oc.trilha === 'defensoria' && via !== 'promocao' && anoDe(v.t) < defensoriaDesde(municipio(v.moradia.municipioId).uf)) return bloqueio('impossivel', `Aqui a Defensoria Pública ainda não existe: o estado só a criou em ${defensoriaDesde(municipio(v.moradia.municipioId).uf)}.`);
+  if (oc.trilha === 'defensoria' && !oc.foraDe && via !== 'promocao' && anoDe(v.t) < defensoriaDesde(municipio(v.moradia.municipioId).uf)) return bloqueio('impossivel', `Aqui a Defensoria Pública ainda não existe: o estado só a criou em ${defensoriaDesde(municipio(v.moradia.municipioId).uf)}.`);
   if (oc.atividadeJuridica && via !== 'promocao' && anoDe(v.t) >= 2005 && atividadeJuridicaDe(v) < oc.atividadeJuridica) return bloqueio('requisito', `Desde a EC 45/2004, o concurso pede ${anosTxt(oc.atividadeJuridica)} de atividade jurídica depois de formado (advocacia, cargo em tribunal, delegacia); você tem ${anosTxt(atividadeJuridicaDe(v))}.`);
   if (oc.lugar === 'agua' && !pertoDaAgua(v.moradia.municipioId)) return bloqueio('requisito', `Não há mar nem rio de pesca por perto de ${municipio(v.moradia.municipioId).nome}.`);
 
@@ -546,7 +550,7 @@ export function unificarCarreiraArtistica(v: Vida): boolean {
 }
 
 /** Este cargo entra por concurso no país onde a pessoa mora? (No Brasil, sim; onde o perfil diz que não, é seleção.) */
-export const porConcursoAqui = (v: Vida, oc: Ocupacao) => perfilDaVida(v).trabalho.concurso || (!!oc.paises && !oc.paises.includes(paisDaVida(v)));
+export const porConcursoAqui = (v: Vida, oc: Ocupacao) => perfilDaVida(v).trabalho.concurso || !existeNoPais(oc, paisDaVida(v));
 
 function orgaoDoConcurso(oc: Ocupacao): string {
   return ({

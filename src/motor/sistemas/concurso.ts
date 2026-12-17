@@ -21,7 +21,7 @@ import type { Rng } from '../rng';
 import { clamp, hashMisturado } from '../rng';
 import type { FocoConcurso, Vida } from '../tipos';
 import type { Ocupacao } from '../dados/ocupacoes';
-import { OCUPACOES, ocupacao } from '../dados/ocupacoes';
+import { OCUPACOES, existeNoPais, ocupacao } from '../dados/ocupacoes';
 import { escrever, idade, marcarFato } from '../nucleo';
 import { municipio } from '../dados/lugares';
 import { habilidade } from './frentes';
@@ -100,10 +100,10 @@ export function editalAberto(v: Vida, oc: Ocupacao): boolean {
   if (!oc.concurso) return false;
   // Onde o serviço público não entra por concurso de provas (o perfil do país), não há edital.
   if (!perfilDaVida(v).trabalho.concurso) return false;
-  if (oc.paises && !oc.paises.includes(paisDaVida(v))) return false;
+  if (!existeNoPais(oc, paisDaVida(v))) return false;
   const p = perfilConcurso(oc.id);
   const m = municipio(v.moradia.municipioId);
-  if (oc.trilha === 'defensoria' && anoDe(v.t) < defensoriaDesde(m.uf)) return false;
+  if (oc.trilha === 'defensoria' && !oc.foraDe && anoDe(v.t) < defensoriaDesde(m.uf)) return false;
   // O edital federal é do país onde se mora (no Brasil, a chave de sempre: 'BR').
   const onde = p.esfera === 'municipal' ? m.id : p.esfera === 'estadual' ? m.uf : paisDaVida(v);
   // REWORK 9.7: com a mistura final — sem ela, o ano no fim da chave quase não mudava o número (edital aberto 10 anos seguidos).
