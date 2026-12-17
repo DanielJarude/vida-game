@@ -38,6 +38,9 @@ function gaveta(bruto: string | null): Armazenamento & { bruto: string | null } 
   return { bruto, getItem() { return this.bruto; }, setItem(_k: string, v: string) { this.bruto = v; }, removeItem() { this.bruto = null; } };
 }
 
+/** VIDA 56 · fase 9: o que a tela inicial mostra de cada espaço de save. */
+export interface ResumoDoEspaco { nome: string; idade: number; morta?: boolean; lugar?: string; ano?: number; ilegivel?: boolean }
+
 export function useVida() {
   const [tela, setTela] = useState<Tela>('inicio');
   const [vida, setVida] = useState<Vida | null>(null);
@@ -62,12 +65,26 @@ export function useVida() {
   /** A última vida salva (para continuar sem reler o IndexedDB). */
   const salvaRef = useRef<Vida | null>(null);
   const avisouFalhaAoSalvar = useRef(false);
+  /** VIDA 56 · fase 9: o espaço em uso (1 a 3) e o resumo da vida guardada em cada um. */
+  const [espaco, setEspaco] = useState(1);
+  const [espacos, setEspacos] = useState<(ResumoDoEspaco | null)[]>([null, null, null]);
+  useEffect(() => { if (persist) setEspaco(persist.espacoAtual()); }, [persist]);
 
   useEffect(() => { sound.enabled = som; try { localStorage.setItem('VIDA_SOM', som ? '1' : '0'); } catch { /* sem armazenamento */ } }, [som]);
 
   useEffect(() => {
     if (!motor || !persist) return;
     const { idade, interpretar, lerEstatisticas } = motor;
+    let vivo = true;
+    // VIDA 56 · fase 9: o resumo dos três espaços (lido à parte; a vida em uso vem de `salva`).
+    const resumir = (ts: (string | null)[]) => setEspacos(ts.map(t => {
+      if (t === null) return null;
+      const r = interpretar(t);
+      if (r.tipo !== 'ok') return { nome: 'Vida que não abriu', idade: 0, ilegivel: true };
+      return { nome: r.vida.eu.nome, idade: idade(r.vida), morta: !!r.vida.morte, lugar: motor.nomeLugar(r.vida.moradia.municipioId), ano: motor.anoDe(r.vida.t) };
+    }));
+    const tsJa = persist.textosDosEspacosJa();
+    if (tsJa) resumir(tsJa); else void persist.textosDosEspacos().then(ts => { if (vivo) resumir(ts); });
     const abrir = (c: Carga) => {
       setCarregado(true);
       setEstatisticas(lerEstatisticas(gaveta(c.estatisticas)));
@@ -90,11 +107,26 @@ export function useVida() {
     };
     // localStorage: na hora (a primeira tela já abre com o "Continuar"). IndexedDB: quando a leitura chegar.
     const ja = persist.carregarJa();
-    if (ja) { abrir(ja); return; }
-    let vivo = true;
+    if (ja) { abrir(ja); return () => { vivo = false; }; }
     void persist.carregar().then(c => { if (vivo) abrir(c); });
     return () => { vivo = false; };
-  }, [motor, persist]);
+  }, [motor, persist, espaco]);
+
+  /** VIDA 56 · fase 9: passa a jogar em outro espaço. A vida de agora fica gravada no dela; nada é apagado. */
+  const escolherEspaco = useCallback((n: number) => {
+    if (!persist || n === espaco || n < 1 || n > 3) return;
+    // O resumo do espaço que fica para trás é o da vida que estava nele.
+    const deixada = salvaRef.current;
+    if (motor) setEspacos(xs => xs.map((x, k) => (k === espaco - 1 ? (deixada ? { nome: deixada.eu.nome, idade: motor.idade(deixada), morta: !!deixada.morte, lugar: motor.nomeLugar(deixada.moradia.municipioId), ano: motor.anoDe(deixada.t) } : null) : x)));
+    salvaRef.current = null;
+    setVida(null);
+    setSalva(null);
+    setResultado(null);
+    setCarregado(false);
+    // Armazém síncrono: a troca já valeu. IndexedDB: vale quando a fila chegar nela (atrás do que ainda ia ser gravado).
+    const troca = persist.usarEspaco(n);
+    if (persist.espacoAtual() === n) setEspaco(n); else void troca.then(() => setEspaco(n));
+  }, [persist, espaco, motor]);
 
   const avisar = useCallback((texto: string, tom: Aviso['tom'] = 'neutro', de?: { pessoaId: string; quem: string }) => {
     setAviso({ id: Date.now(), texto, tom, ...(de ?? {}) });
@@ -312,7 +344,7 @@ export function useVida() {
   }, [apagarSave, motor, persist, vida]);
 
   return {
-    pronto: !!motor && carregado, estatisticas,
+    pronto: !!motor && carregado, estatisticas, espaco, espacos, escolherEspaco,
     tela, setTela, vida, salva, aviso, avisoSave, setAvisoSave, resultado, fecharResultado: () => setResultado(null),
     /** Outra pessoa entrou em foco: o que era de outra interação sai da tela. */
     focarPessoa: (id: string | null) => {

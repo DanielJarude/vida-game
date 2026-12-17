@@ -21,7 +21,7 @@
  *     uma versão; ver docs/notas/PWA-OFFLINE.md).
  */
 
-import { abrirBanco, armazemIndexado, armazemLocal, CHAVES_LOCAIS, type Armazem, type Gaveta } from './armazens';
+import { abrirBanco, armazemIndexado, armazemLocal, CHAVE_ESPACO, chaveLocalDoEspaco, ESPACOS, espacoValido, type Armazem, type Gaveta } from './armazens';
 
 /** O que a interface precisa para abrir o jogo: os dois saves (o atual e o de antes) e o placar. */
 export interface Carga {
@@ -68,13 +68,17 @@ export class Persistencia {
   private fila: Promise<unknown> = Promise.resolve();
   /** A gravação de save que ainda não começou — uma nova chegada só troca o texto dela. */
   private esperando: { bruto: string } | null = null;
+  /** VIDA 56: o espaço em uso (1 a 3). Lembrado no localStorage; sem ele, o 1 (onde a vida de antes está). */
+  private espaco = 1;
 
   constructor(o: OpcoesPersistencia) {
     this.validar = o.validar;
     this.local = o.localStorage === undefined ? localPadrao() : o.localStorage;
     const fabrica = o.indexedDB === undefined ? fabricaPadrao() : o.indexedDB;
+    try { const n = Number(this.local?.getItem(CHAVE_ESPACO)); if (espacoValido(n)) this.espaco = n; } catch { /* sem localStorage: espaço 1 */ }
     if (!fabrica) {
       this.armazem = armazemLocal(this.local);
+      this.armazem?.definirEspaco(this.espaco);
       this.pronto = Promise.resolve(this.armazem);
     } else {
       this.pronto = this.iniciar(fabrica);
@@ -87,11 +91,12 @@ export class Persistencia {
   private async iniciar(fabrica: IDBFactory): Promise<Armazem | null> {
     try {
       const idb = armazemIndexado(await abrirBanco(fabrica));
-      await this.migrar(idb);
+      await this.migrar(idb); // a migração é do espaço 1 (a vida de antes dos espaços)
       this.armazem = idb;
     } catch {
       this.armazem = armazemLocal(this.local);
     }
+    this.armazem?.definirEspaco(this.espaco);
     return this.armazem;
   }
 
@@ -173,11 +178,47 @@ export class Persistencia {
     // próximo save abre uma vez nova (atrás do apagar).
     this.esperando = null;
     const a = this.armazem;
+    const n = this.espaco;
     if (a?.sincrono) return a.apagarSave();
     return this.enfileirar(async arm => {
       await arm.apagarSave();
-      try { this.local?.removeItem(CHAVES_LOCAIS.principal); this.local?.removeItem(CHAVES_LOCAIS.anterior); } catch { /* sem localStorage */ }
+      try { this.local?.removeItem(chaveLocalDoEspaco('principal', n)); this.local?.removeItem(chaveLocalDoEspaco('anterior', n)); } catch { /* sem localStorage */ }
     }).catch(() => undefined);
+  }
+
+  /** VIDA 56: o espaço em uso (1 a 3). */
+  espacoAtual(): number { return this.espaco; }
+
+  /**
+   * VIDA 56: passa a usar outro espaço. O que estava na fila é gravado ANTES, no espaço de onde veio (a troca entra
+   * atrás na fila); daqui em diante, carregar, salvar e apagar valem para o espaço novo. As outras vidas não são tocadas.
+   */
+  usarEspaco(n: number): Promise<void> {
+    if (!espacoValido(n)) return Promise.resolve();
+    const trocar = (a: Armazem | null) => {
+      this.espaco = n;
+      a?.definirEspaco(n);
+      try { this.local?.setItem(CHAVE_ESPACO, String(n)); } catch { /* sem localStorage: vale até fechar a página */ }
+    };
+    const a = this.armazem;
+    if (a?.sincrono) { trocar(a); return Promise.resolve(); }
+    // O save que espera a vez pertence ao espaço de agora: a troca entra na fila atrás dele, e o próximo save abre
+    // uma vez nova (atrás da troca) — o texto da outra vida nunca entra na vez que já esperava.
+    this.esperando = null;
+    return this.enfileirar(async arm => { trocar(arm); }).catch(() => undefined);
+  }
+
+  /** VIDA 56: o mesmo, na hora, quando o armazém é síncrono (null se não for). */
+  textosDosEspacosJa(): (string | null)[] | null {
+    const a = this.armazem;
+    if (!a?.sincrono || !a.lerDoEspacoJa) return null;
+    return ESPACOS.map(n => a.lerDoEspacoJa!('principal', n) ?? a.lerDoEspacoJa!('anterior', n));
+  }
+
+  /** VIDA 56: o texto da vida de cada um dos três espaços (o principal; sem ele, o anterior), para a tela inicial. */
+  textosDosEspacos(): Promise<(string | null)[]> {
+    return this.enfileirar(arm => Promise.all(ESPACOS.map(async n => (await arm.lerDoEspaco('principal', n)) ?? (await arm.lerDoEspaco('anterior', n)))))
+      .catch(() => ESPACOS.map(() => null));
   }
 
   /** Guarda um texto no backup (um save que não abriu, ou o original de um save migrado de versão). */

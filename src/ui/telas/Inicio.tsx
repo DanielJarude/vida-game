@@ -21,6 +21,22 @@ export function Inicio({ c }: { c: ControleVida }) {
       <section className="inicio31__painel">
         <div className="inicio__miolo">
           {!c.pronto && <p className="nota" role="status">Carregando…</p>}
+          {/* VIDA 56 · fase 9: os três espaços. Cada um guarda uma vida inteira; trocar de espaço não apaga nada. */}
+          <div className="espacos56" role="group" aria-label="Os três espaços de save: cada um guarda uma vida diferente">
+            {[1, 2, 3].map(n => {
+              const emUso = n === c.espaco;
+              const guardado = c.espacos[n - 1];
+              const r = emUso ? (c.pronto ? (c.salva ? { ...guardado, ...c.salva } : null) : guardado) : guardado;
+              return (
+                <button key={n} type="button" className={`espacos56__um${emUso ? ' espacos56__um--em-uso' : ''}`} aria-pressed={emUso} data-espaco56={n} data-cheio56={r ? 1 : 0} onClick={() => c.escolherEspaco(n)}>
+                  <span className="espacos56__rotulo">Vida {n}{emUso ? ' · em uso' : ''}</span>
+                  <strong className="espacos56__nome">{r ? (r.ilegivel ? r.nome : `${r.nome}${r.morta ? ' (legado)' : `, ${r.idade} ${r.idade === 1 ? 'ano' : 'anos'}`}`) : 'Espaço vazio'}</strong>
+                  <span className="espacos56__onde">{r ? [r.lugar, r.ano].filter(Boolean).join(' · ') || ' ' : 'nascer aqui'}</span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="nota espacos56__nota">Toque num espaço para jogar nele. A vida dos outros espaços continua guardada, do jeito que você deixou.</p>
           {c.pronto && <div className="inicio__acoes">
             {c.salva && (
               <div className="inicio31__salva">
@@ -30,6 +46,7 @@ export function Inicio({ c }: { c: ControleVida }) {
               </div>
             )}
             <button type="button" className={`botao ${c.salva ? 'botao--secundario' : 'botao--principal'}`} onClick={() => c.setTela('criacao')}>Nascer de novo</button>
+            {c.salva && !c.salva.morta && <p className="nota" data-substitui56>Nascer de novo na Vida {c.espaco} substitui {c.salva.nome}. {c.espacos.some((x, k) => !x && k !== c.espaco - 1) ? 'Para guardar as duas, escolha antes um espaço vazio.' : 'Os três espaços estão ocupados.'}</p>}
             {est.vidasJogadas > 0 && <button type="button" className="botao botao--discreto" onClick={() => c.setTela('vidas')}>Vidas passadas ({est.vidasJogadas})</button>}
             <ImportarVida c={c} />
           </div>}
