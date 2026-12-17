@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ControleVida } from '../useVida';
 import type { Classe, Genero, Visual } from '../../motor/tipos';
+import { NOTA_DO_BERCO56 } from '../../motor/sistemas/origem';
 import { municipio } from '../../motor/dados/lugares';
 import { corteCoerente, diasNoMes, previaDoNascimento, sortearNascimento } from '../../motor/criacao';
 import { carregarMundo } from '../../motor/mundo/carregar';
@@ -89,7 +90,7 @@ export function Criacao({ c }: { c: ControleVida }) {
     // O nome sugerido é o da época (os nomes da moda mudam com os anos).
     if (!nomeEscrito) setNome(sortearNome(aleatorio(), genero, ano, m.pais, m.uf));
   };
-  const [classe, setClasse] = useState<Classe | 'sorte'>('sorte');
+  const [classe, setClasse] = useState<Classe | 'sorte' | 'milionaria' | 'bilionaria'>('sorte');
   const [visual, setVisual] = useState<Visual>(inicial.visual);
   const [heranca, setHeranca] = useState(true);
   // VIDA 54: o rosto que veio dos pais quando o jogador passou a escolher (o "voltar ao dos pais").
@@ -103,7 +104,8 @@ export function Criacao({ c }: { c: ControleVida }) {
   const [corpo, setCorpo] = useState<EscolhaDoCorpo>({ modo: 'heranca' });
   const opcoes = {
     nome: nome.trim() || 'Ana', sobrenome: sobrenome.trim() || 'Silva', genero, municipioId: cidade,
-    classe: classe === 'sorte' ? undefined : classe,
+    classe: classe === 'sorte' || classe === 'milionaria' || classe === 'bilionaria' ? undefined : classe,
+    fortuna: classe === 'milionaria' || classe === 'bilionaria' ? classe : undefined,
     podeGestar: genero === 'nao_binario' ? podeGestar : undefined,
     tratamento: genero === 'nao_binario' ? tratamento : undefined,
     visual,
@@ -243,8 +245,11 @@ export function Criacao({ c }: { c: ControleVida }) {
             <legend className="campo__rotulo">Família em que você nasce</legend>
             <Escolha rotulo="Classe social" valor={classe} aoMudar={x => { tocado.current = true; setClasse(x); }} opcoes={[
               { id: 'sorte', rotulo: 'Deixar ao acaso' }, { id: 'vulneravel', rotulo: 'Pobre' }, { id: 'trabalhadora', rotulo: 'Trabalhadora' },
-              { id: 'media_baixa', rotulo: 'Média baixa' }, { id: 'media', rotulo: 'Média' }, { id: 'alta', rotulo: 'Rica' }
+              { id: 'media_baixa', rotulo: 'Média baixa' }, { id: 'media', rotulo: 'Média' }, { id: 'alta', rotulo: 'Rica' },
+              { id: 'milionaria', rotulo: 'Milionária' }, { id: 'bilionaria', rotulo: 'Bilionária' }
             ]} />
+            {/* VIDA 56 · fase 8: o que cada berço muda, dito antes de nascer. */}
+            <p className="nota" data-berco56-nota={classe}>{NOTA_DO_BERCO56[classe]}</p>
           </fieldset>
 
           <fieldset className="campo">

@@ -10,7 +10,7 @@
 import { CURSOS } from './dados/cursos';
 import { derivarPredisposicoes } from './sistemas/pessoa';
 import { predisposicoesDosAtributos, type Atributo } from './sistemas/predisposicao';
-import { bairroDeOrigem, reservaInicial } from './sistemas/origem';
+import { bairroDeOrigem, FORTUNA_INICIAL56, reservaInicial } from './sistemas/origem';
 import { caminhosVazios } from './sistemas/marcas';
 import { criarRng, rngDe, type Rng } from './rng';
 import { geneticaDe, ancestralidadeDe, ancestralidadesDosPais, familiaInicial, misturar, perfilInicial, visualDaAncestralidade, visualDeQuemGerou, visualDosPais } from './sistemas/identidade';
@@ -43,6 +43,8 @@ export interface OpcoesCriacao {
   genero: Genero;
   municipioId: string;
   classe?: Classe;
+  /** VIDA 56: nascer numa família com fortuna (a classe vira 'alta'; a reserva da casa é a fortuna). */
+  fortuna?: 'milionaria' | 'bilionaria';
   /** Só relevante para pessoas não binárias; nos demais casos deriva do gênero. */
   podeGestar?: boolean;
   visual?: Visual;
@@ -212,7 +214,7 @@ export function criarVida(o: OpcoesCriacao): Vida {
   // ERAS v3: o mês escolhido substitui o sorteado (o sorteio acontece do mesmo jeito: o resto do nascimento não muda).
   const mesSorteado = r.int(0, 11);
   const t = tDe(ano, o.mes !== undefined && Number.isInteger(o.mes) && o.mes >= 0 && o.mes <= 11 ? o.mes : mesSorteado);
-  const classe = o.classe ?? sortearClasse(r, o.municipioId);
+  const classe = o.fortuna ? 'alta' : o.classe ?? sortearClasse(r, o.municipioId);
   const arranjo = sortearArranjo(r, classe);
   const podeGestar = o.genero === 'feminino' ? true : o.genero === 'masculino' ? false : !!o.podeGestar;
 
@@ -360,6 +362,24 @@ export function criarVida(o: OpcoesCriacao): Vida {
   empregarPai(v, r, mae, classe, cidade, arranjo === 'pais_juntos');
   if (pai) empregarPai(v, r, pai, classe, cidade, false);
   if (pai && arranjo === 'pais_juntos') { mae.parceiroId = pai.id; pai.parceiroId = mae.id; }
+  // VIDA 56: a família com fortuna. Quem sustenta a casa é dono do negócio; a reserva da casa é a fortuna.
+  if (o.fortuna) {
+    const rf = criarRng(o.semente + 5601);
+    const pais56 = paisDaCidade(cidade);
+    const [de, ate] = FORTUNA_INICIAL56[o.fortuna];
+    v.origem.fortuna = o.fortuna;
+    v.origem.reserva = Math.round(rendaNoPais(pais56, de + rf.next() * (ate - de)) / 1000) * 1000;
+    const dono = (pai && arranjo !== 'mae_solo' ? pai : mae);
+    for (const p of [mae, pai].filter((x): x is Pessoa => !!x)) {
+      const eDono = p === dono;
+      if (!eDono && p.renda === 0) continue;
+      p.ocupacao = o.fortuna === 'bilionaria'
+        ? (eDono ? flex(p.genero, 'dono de um grupo de empresas', 'dona de um grupo de empresas') : flex(p.genero, 'conselheiro das empresas da família', 'conselheira das empresas da família'))
+        : (eDono ? flex(p.genero, 'empresário', 'empresária') : flex(p.genero, 'sócio da empresa da família', 'sócia da empresa da família'));
+      p.ocupacaoId = undefined;
+      p.renda = rendaNoPais(pais56, Math.round((o.fortuna === 'bilionaria' ? 1_500_000 + rf.next() * 3_500_000 : 90_000 + rf.next() * 160_000) * (eDono ? 1 : 0.4)));
+    }
+  }
   const [grandeCentro, outraCapital] = grandesCentros(paisNatal);
   if (pai && arranjo === 'mae_solo' && r.chance(0.3)) pai.municipioId = r.chance(0.5) ? cidade : grandeCentro;
 

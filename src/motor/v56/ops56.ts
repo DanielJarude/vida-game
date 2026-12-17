@@ -11,4 +11,7 @@ export type OpHospital56 = { o: 'hospital56'; acao: string; id?: string; escolha
 /** O agente de jogadores (a sede, a equipe, o plano de cada atleta, o futebol feminino). */
 export type OpAgente56 = { o: 'agente56'; acao: string; id?: string; escolha?: string };
 
-export type Ops56 = OpReitoria56 | OpSindicato56 | OpHospital56 | OpAgente56;
+/** O berço (fase 8): a resposta a uma situação da casa de origem. */
+export type OpBerco56 = { o: 'berco56'; id: string; escolha: string };
+
+export type Ops56 = OpReitoria56 | OpSindicato56 | OpHospital56 | OpAgente56 | OpBerco56;

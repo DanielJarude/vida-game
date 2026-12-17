@@ -890,8 +890,11 @@ export function continuarComo(vida: Vida, herdeiroId: string): { vida: Vida; err
     const casaDeOrigem = outroGenitor ?? (guarda ? v.pessoas[guarda.id] : undefined);
     let reserva = 0;
     if (casaDeOrigem?.posses && casaDeOrigem.posses.dinheiro > 0) { reserva = casaDeOrigem.posses.dinheiro; casaDeOrigem.posses.dinheiro = 0; casaDeOrigem.posses.historia.push({ t: tMorte, texto: 'Virou a reserva da casa', valor: -reserva }); }
+    // VIDA 56: quem continua a vida de quem tinha fortuna nasceu nela (a reserva que ficou com o outro genitor decide o degrau).
+    const fortuna56 = reserva >= 300_000_000 ? 'bilionaria' as const : reserva >= 1_000_000 ? 'milionaria' as const : vida.origem.fortuna && reserva > 0 ? vida.origem.fortuna : undefined;
     v.origem = {
-      classe,
+      classe: fortuna56 ? 'alta' : classe,
+      ...(fortuna56 ? { fortuna: fortuna56 } : {}),
       arranjo: (h.genitores ?? []).length >= 2 ? 'pais_juntos' : vida.eu.genero === 'masculino' ? 'pai_solo' : 'mae_solo',
       reserva,
       ...(casaDeOrigem && reserva > 0 ? { reservaDe: casaDeOrigem.id } : {}),

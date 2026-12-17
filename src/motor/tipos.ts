@@ -2042,6 +2042,11 @@ export interface Moradia {
  */
 export interface Origem {
   classe: Classe;
+  /**
+   * VIDA 56: a família com fortuna, um degrau acima da classe alta (a `classe` fica 'alta'). Enquanto alguém sustenta a
+   * casa de origem e a fortuna não acabou, a mesada, o estudo, a ajuda e a herança saem dela (`sistemas/origem`).
+   */
+  fortuna?: 'milionaria' | 'bilionaria';
   /** Estrutura do lar em que nasceu. */
   arranjo: 'pais_juntos' | 'mae_solo' | 'pai_solo' | 'avos';
   /**
@@ -4272,6 +4277,8 @@ export interface Vida {
   /** VIDA 54: a agência de atletas (a carteira, as negociações, a mesa) — `v54/empresario/empresario54`. */
   emp54?: import('./v54/empresario/empresario54').Emp54;
   /** VIDA 56: a reitoria (os cargos de direção do professor da universidade pública) — `v56/reitoria/reitoria56`. */
+  /** VIDA 56 · fase 8: as situações do berço (a casa de origem). */
+  berco56?: import('./v56/familia/berco56').EstadoBerco56;
   reit56?: import('./v56/reitoria/reitoria56').Reit56;
   /** VIDA 56: o sindicato (a filiação, as alas, a escada, a campanha salarial) — `v56/sindicato/sindicato56`. */
   sind56?: import('./v56/sindicato/sindicato56').Sind56;

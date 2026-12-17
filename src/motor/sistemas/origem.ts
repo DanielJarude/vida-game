@@ -116,6 +116,37 @@ export function recursosDaFamilia(v: Vida): RecursosDaFamilia {
   return { renda: Math.round(renda * k), porPessoa: Math.round(porPessoa), folga, reserva: Math.round((v.origem.reserva ?? 0) * k), existe: true };
 }
 
+/* --------------------------------------------------------------- VIDA 56 · o berço */
+
+/**
+ * O berço: de onde você veio, em cinco degraus. Antes da 56, tudo o que a família dava passava pela folga do mês
+ * (0 a 4), e a família muito rica rendia o mesmo que a classe média alta. Agora a fortuna é um degrau próprio, e cada
+ * conta abaixo (mesada, estudo, ajuda, pedido) tem o valor dela.
+ */
+export type Berco56 = 'pobre' | 'comum' | 'rica' | 'milionaria' | 'bilionaria';
+export const NOME_BERCO56: Record<Berco56, string> = { pobre: 'família pobre', comum: 'família remediada', rica: 'família rica', milionaria: 'família milionária', bilionaria: 'família bilionária' };
+/** A fortuna que a família tem ao nascer (reais de hoje, no Brasil; nos outros países, pelo nível de renda de lá). */
+export const FORTUNA_INICIAL56 = { milionaria: [6_000_000, 25_000_000], bilionaria: [1_200_000_000, 6_000_000_000] } as const;
+/** A fortuna de agora: vale enquanto alguém sustenta a casa de origem e ainda há dinheiro guardado. */
+export function fortunaDaFamilia56(v: Vida): 'milionaria' | 'bilionaria' | undefined {
+  const f = v.origem.fortuna;
+  if (!f || !principal(v) || (v.origem.reserva ?? 0) <= 0) return undefined;
+  return f;
+}
+export function bercoDe56(v: Vida): Berco56 {
+  const f = fortunaDaFamilia56(v);
+  if (f) return f;
+  const rec = recursosDaFamilia(v);
+  if (!rec.existe) return v.origem.classe === 'vulneravel' ? 'pobre' : v.origem.classe === 'alta' ? 'rica' : 'comum';
+  if (rec.folga === 0 || (v.origem.classe === 'vulneravel' && rec.folga <= 1)) return 'pobre';
+  return rec.folga === 4 || v.origem.classe === 'alta' ? 'rica' : 'comum';
+}
+/** O valor de uma conta do berço: o da fortuna, quando há; senão, o da folga do mês. */
+const porBerco = (v: Vida, folga: Folga, porFolga: readonly number[], milionaria: number, bilionaria: number): number => {
+  const f = fortunaDaFamilia56(v);
+  return f === 'bilionaria' ? bilionaria : f === 'milionaria' ? milionaria : porFolga[folga];
+};
+
 /* --------------------------------------------------------------- A reserva */
 
 function hash(s: string): number {
@@ -168,7 +199,9 @@ export function processarOrigem(v: Vida): void {
   const m = v.educacao.matricula;
   const noEstudo = m && !m.trancado && m.mensalidade > 0 && !m.financiamento ? Math.min(m.mensalidade, familiaPagaEstudo(v)) : 0;
   reserva -= (noEstudo + ajudaMensalDaFamilia(v)) * 12 * 0.5;
-  const teto = rec.renda * 12 * 8 + reservaInicial(v.id, o.classe);
+  let teto = rec.renda * 12 * 8 + reservaInicial(v.id, o.classe);
+  // VIDA 56: a fortuna rende (4% ao ano, depois do que a família gasta) e não tem o teto da família que vive do salário.
+  if (fortunaDaFamilia56(v)) { reserva = Math.max(reserva, 0) + (o.reserva ?? 0) * 0.04; teto = Math.max(teto, reserva); }
   o.reserva = Math.round(clamp(reserva, 0, Math.max(teto, 0)));
   if (o.apoios && o.apoios.length > 12) o.apoios = o.apoios.slice(-12);
 
@@ -195,13 +228,14 @@ export function mesadaDaFamilia(v: Vida): number {
   const i = idade(v);
   if (i < 8 || i >= 18 || !moraComFamiliaDeOrigem(v)) return 0;
   const rec = recursosDaFamilia(v);
-  const base = [0, 25, 60, 150, 400][rec.folga];
+  const base = porBerco(v, rec.folga, [0, 25, 60, 150, 400], 2500, 12000);
   // REWORK 10.5 · ECO-04: no custo de vida de onde se mora (antes, reais de uma cidade média brasileira em qualquer país).
   return Math.round(base * Math.min(1, (i - 6) / 10) * economiaLocal(v.moradia.municipioId).custo);
 }
 
 /** Parte da renda que quem trabalha e mora com a família põe em casa — pelo que a casa precisa, não pela classe. */
 export function contribuicaoEsperada(v: Vida): number {
+  if (fortunaDaFamilia56(v)) return 0;
   return [0.4, 0.3, 0.2, 0.1, 0][recursosDaFamilia(v).folga];
 }
 
@@ -224,7 +258,7 @@ export function familiaPagaEstudo(v: Vida): number {
   const i = idade(v);
   if (i >= 27) return 0;
   const rec = recursosDaFamilia(v);
-  const base = [0, 80, 450, 1600, 9000][rec.folga];
+  const base = porBerco(v, rec.folga, [0, 80, 450, 1600, 9000], 40000, 300000);
   // Uma reserva gorda segura um pouco mais quando a folga do mês é pouca.
   const daReserva = Math.min(900, (rec.reserva ?? 0) / 60);
   // Quem já ganha o próprio salário recebe menos (a família ajuda quem precisa, não quem já se sustenta).
@@ -243,7 +277,7 @@ export function ajudaMensalDaFamilia(v: Vida): number {
   if (!pr || moraComFamiliaDeOrigem(v) || idade(v) >= 26 || !m || m.trancado) return 0;
   const e = v.trabalho.atual;
   if (e && e.contrato !== 'estagio' && e.contrato !== 'aprendiz') return 0;
-  const base = [0, 0, 250, 700, 2500][recursosDaFamilia(v).folga];
+  const base = porBerco(v, recursosDaFamilia(v).folga, [0, 0, 250, 700, 2500], 12000, 60000);
   return Math.round(base * fatorDaRelacao(pr.vin) / 10) * 10;
 }
 
@@ -261,7 +295,7 @@ export function apoioEmCasa(v: Vida, essenciais: number, rendaPropria: number): 
   const pr = principal(v);
   if (!pr) return 0;
   const rec = recursosDaFamilia(v);
-  const teto = [60, 220, 600, 1400, 3500][rec.folga] * economiaLocal(v.moradia.municipioId).custo;
+  const teto = porBerco(v, rec.folga, [60, 220, 600, 1400, 3500], 15000, 80000) * economiaLocal(v.moradia.municipioId).custo;
   const m = v.educacao.matricula;
   const estuda = (!!m && !m.trancado) || !!v.educacao.basica || !!v.educacao.cursinho;
   const fase = estuda ? 1 : i < 21 ? 0.7 : i < 25 ? 0.35 : 0.15;
@@ -272,7 +306,7 @@ export function apoioEmCasa(v: Vida, essenciais: number, rendaPropria: number): 
 /** A família banca o cursinho? (Numa casa com folga, sim; apertada, é com a pessoa.) */
 export function familiaPagaCursinho(v: Vida): boolean {
   const pr = principal(v);
-  return !!pr && recursosDaFamilia(v).folga >= 3 && fatorDaRelacao(pr.vin) >= 0.4 && idade(v) < 25;
+  return !!pr && (recursosDaFamilia(v).folga >= 3 || !!fortunaDaFamilia56(v)) && fatorDaRelacao(pr.vin) >= 0.4 && idade(v) < 25;
 }
 
 /* -------------------------------------------------------- Pedir ajuda */
@@ -309,7 +343,7 @@ export function apoioPossivel(v: Vida, motivo: MotivoDeAjuda): ApoioPossivel {
   const rel = fatorDaRelacao(pr.vin);
   const hist = recebidoRecente(v);
   // Numa emergência, até a casa apertada junta alguma coisa; com folga, a margem do mês e parte da reserva.
-  const margemMensal = [60, 150, 400, 1400, 6000][rec.folga];
+  const margemMensal = porBerco(v, rec.folga, [60, 150, 400, 1400, 6000], 80000, 2000000);
   const ate = Math.max(0, Math.round((rec.reserva * (motivo === 'emergencia' ? 0.6 : 0.4) + margemMensal * (motivo === 'emergencia' ? 4 : 3)) * (0.5 + rel * 0.5) / 100) * 100);
   const chance = clamp((0.12 + rel * 0.72) * NECESSIDADE[motivo] - hist.vezes * 0.14, 0.04, 0.93);
   const quem = pr.p;
@@ -424,9 +458,22 @@ export function leituraDaOrigem(v: Vida): string {
   if (!rec.existe || !pr) return 'A casa de onde você veio já não existe como casa: quem a sustentava não está mais aqui.';
   const quem = casaDaPrincipal(v).map(p => p.nome);
   const deQuem = quem.length > 1 ? `${quem.slice(0, -1).join(', ')} e ${quem[quem.length - 1]}` : quem[0];
+  const f = fortunaDaFamilia56(v);
+  if (f) return `A casa de ${deQuem} é de uma ${NOME_BERCO56[f]}: o dinheiro não é assunto, e quase tudo o que você precisar sai de lá — enquanto vocês se falarem.`;
   return `A casa de ${deQuem} anda ${PALAVRA_FOLGA[rec.folga]}${rec.reserva >= 20000 ? ', com um dinheiro guardado' : rec.reserva < 1000 ? ', sem reserva' : ''}.`;
 }
 
 /** Validação leve (para o save). */
 export const origemValida = (v: Vida) => v.origem.reserva === undefined || Number.isFinite(v.origem.reserva);
 
+/** VIDA 56 · fase 8: o que muda em cada família, dito antes da escolha. */
+export const NOTA_DO_BERCO56: Record<string, string> = {
+  sorte: 'A família sai do sorteio, pelo retrato do país e da cidade: a maioria nasce em casa trabalhadora ou pobre; quase ninguém, em casa rica.',
+  vulneravel: 'Pobre: sem mesada, sem plano de saúde, escola pública. A casa pode ficar sem luz; aos doze aparece o bico, aos dezesseis a casa pode precisar do seu salário. O cursinho e a faculdade paga são por sua conta. Quando você ganhar, a família conta com você. Herança: pouco ou nada.',
+  trabalhadora: 'Trabalhadora: a casa fecha o mês sem sobra. Mesada pequena, quando há. A família ajuda pouco no estudo pago, e espera que você ponha uma parte do salário em casa enquanto morar lá.',
+  media_baixa: 'Média baixa: o básico garantido, com alguma mesada. A família paga um curso barato, não uma faculdade cara.',
+  media: 'Média: mesada, plano de saúde na maior parte dos países, cursinho pago e ajuda para estudar fora de casa. Uma casa e algum dinheiro de herança.',
+  alta: 'Rica: colégio particular, intercâmbio, faculdade paga inteira, um presente grande aos dezoito e ajuda larga enquanto você estudar. Herança de casa grande e dinheiro guardado.',
+  milionaria: 'Milionária: babá, o colégio mais caro, mesada de milhares, qualquer faculdade do mundo paga, um fundo mensal até os trinta, uma vaga na empresa da família e uma herança de milhões. Em troca: pais ausentes, amigos interessados e a pergunta de quem você seria sem o sobrenome.',
+  bilionaria: 'Bilionária: tudo o que a milionária tem, multiplicado — e segurança armada, carro blindado, internato fora do país, o seu rosto na revista e uma herança que passa de um bilhão. O dinheiro nunca será problema. A liberdade, às vezes.'
+};

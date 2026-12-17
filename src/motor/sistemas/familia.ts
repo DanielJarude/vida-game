@@ -213,6 +213,8 @@ export function processarFamiliaDeOrigem(v: Vida, r: Rng): void {
     if (p.ocupacao?.startsWith('aposentad') || ip < 18) continue;
     // Emprego dos pais oscila: é daqui que vêm os anos apertados da infância.
     // Servidor quase nunca perde o cargo; informal e autônomo, com mais frequência.
+    // VIDA 56: quem é dono do negócio da família com fortuna não é demitido (a renda dele é a do que é dele).
+    if (v.origem.fortuna && !p.ocupacaoId && p.renda > 0 && (v.vinculos[p.id].parentesco === 'mae' || v.vinculos[p.id].parentesco === 'pai')) continue;
     const ocAtual = p.ocupacaoId ? ocupacao(p.ocupacaoId) : undefined;
     const riscoPerda = (!ocAtual ? 0.05 : ocAtual.contrato === 'servidor' || (ocAtual.contrato === 'militar' && !ocAtual.duracao && ocAtual.nivel > 0) ? 0.003 : ocAtual.contrato === 'clt' ? 0.045 : 0.06) * (emRecessao(v) ? 2 : 1);
     if (p.renda > 0 && r.chance(riscoPerda)) {
