@@ -26,6 +26,41 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '58',
+    data: '2026-12-18',
+    titulo: 'A família enxerga a casa, o voltar anda dentro do jogo e o modo rápido espera a sua resposta',
+    novidades: [
+      'O filho que não quer faculdade vira conversa: você oferece pagar o curso, dá o capital de um começo, respeita ou exige. Ele aceita ou recusa pelo jeito dele, e lembra do que foi oferecido.',
+      'Quem vive com você tem vontade própria quando a casa tem muito: pode parar de trabalhar ou abrir o próprio negócio com o dinheiro da casa. A chance de dar certo aparece antes da escolha.',
+      'O padrão de vida: a casa que enriqueceu e ainda vive no modesto recebe o aviso com a conta do mês nos dois padrões. Dá para subir ou recusar.',
+      'O voltar do navegador (e o gesto de voltar do celular) anda dentro do jogo: cada lugar tem endereço, e o menu aberto fecha no primeiro voltar.'
+    ],
+    melhorias: [
+      'A casa é lida pela renda e pelo patrimônio. Quem tem milhões e renda baixa deixou de ser tratado como casa apertada: isso vale para a escola e a faculdade dos filhos e para o hospital.',
+      'O modo rápido para no que espera a sua resposta (o pedido de um filho, a crise do casal, o caso da estrada) e diz onde responder. O pedido que vence sem resposta fica lembrado como sem resposta, e não como um não.',
+      'O Hoje mostra o que espera resposta, com os botões ali mesmo.',
+      'As abas mudaram de nome: Caminhos virou Carreira, Minha Semana virou Semana e Vida virou Dinheiro e lugares. "Outros caminhos" virou "Esporte, arte e fé". O botão de voltar de cada área usa o nome da aba.',
+      'Todo dinheiro da estrada e das viagens tem linha com nome no extrato do ano: o frete com a carga e a rota, a revisão, os pneus, a venda do caminhão, a viagem com o destino.',
+      'Dos 15 aos 34 anos, o risco de morrer no trânsito ou pela violência passou a pesar o que a pessoa faz (a moto, a bebida, o crime, os meses seguidos na estrada). Sem comportamento de risco, ele cai um pouco; com ele, sobe bastante. O jogo avisa antes.',
+      'A criação de uma vida diz qual vida será substituída, no próprio botão de nascer, e tem um voltar ao lado.',
+      'A tela final tem saída antes de encerrar a história.',
+      'A viagem mostra os dias no destino e os dias de caminho, e a viagem a trabalho diz que o transporte é pago pela firma.'
+    ],
+    correcoes: [
+      '"Você namora" aparecia para quem era casado há décadas: o texto agora lê o estado da relação.',
+      'A cidade dizia "subiu para a terceira divisão" quando o clube caía da primeira para a segunda.',
+      'O apelido da torcida combina com a posição: atacante não vira mais "Muralha".',
+      'A prova teórica da habilitação mostrava dois totais diferentes de perguntas.',
+      'O ônibus de uma viagem curta saía a R$ 0.',
+      'A tela final contava netos e bisnetos de três jeitos diferentes.',
+      '"Nenhum filho veio cuidar" aparecia com a filha morando na mesma casa.',
+      'A tela inicial mostrava "Espaço vazio" e já respondia ao toque antes de o jogo carregar.',
+      'A ficha da criança dizia "na escola" aos 4 anos e a história dizia "começou na escola" aos 6: dos 4 aos 5 é a pré-escola.',
+      'Quem assumia o crime no processo podia sair absolvido. Agora a confissão leva à pena, menor.',
+      'O filho da casa rica sem plano de saúde ia para o corredor do hospital público.'
+    ]
+  },
+  {
     versao: '57',
     data: '2026-12-18',
     titulo: 'A estrada, a Copa, o nome, a família que envelhece e a vida em quinze minutos',

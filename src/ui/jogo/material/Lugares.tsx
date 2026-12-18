@@ -32,6 +32,7 @@ import { PRODUTOS, PALAVRA_RISCO, produto } from '../../../motor/dados/investime
 import { animaisParaVoce, imoveisParaVoce, investimentosParaVoce, veiculosParaVoce } from '../../../motor/sistemas/relevancia';
 import { aplicacao } from '../../../motor/sistemas/investimentos';
 import { rendaPropriaMensal, seguranca, orcamento } from '../../../motor/sistemas/dinheiro';
+import { rendaComFretes58 } from '../../../motor/sistemas/posse58';
 import { amigoParaDividir, custoDeEntrada } from '../../../motor/sistemas/moradia';
 import { moraComFamiliaDeOrigem } from '../../../motor/sistemas/domicilio';
 import { estadoDoVeiculo, custoRevisao, nomeComCor, vecFeminino } from '../../../motor/sistemas/veiculos';
@@ -316,10 +317,11 @@ function Imobiliaria({ vida, agir, modo }: { vida: Vida; agir: (a: Acao) => bool
   const [verTudo, setVerTudo] = useState(false);
   const escolhida = [...para.map(x => x.item), ...resto].find(o => o.id === aberta);
   if (escolhida) return <DetalheImovel vida={vida} agir={agir} o={escolhida} voltar={() => setAberta(null)} />;
-  const renda = rendaPropriaMensal(vida);
+  // VIDA 58: a renda de quem vive de frete conta (a média do ano na estrada).
+  const { renda, dosFretes } = rendaComFretes58(vida, rendaPropriaMensal(vida));
   return (
     <>
-      <p className="nota">{modo === 'aluguel' ? `Com a sua renda (${dinheiroCurto(renda)} por mês), um aluguel confortável fica até uns ${dinheiroCurto(renda * 0.3)}.` : 'Comprar prende dinheiro e traz manutenção; forma patrimônio. Alugar deixa mudar com facilidade. Nenhum dos dois é vitória.'}</p>
+      <p className="nota">{modo === 'aluguel' ? renda > 0 ? `Com a sua renda (${dinheiroCurto(renda)} por mês${dosFretes ? `, contando ${dinheiroCurto(dosFretes)} dos fretes` : ''}), um aluguel confortável fica até uns ${dinheiroCurto(renda * 0.3)}.` : 'Você está sem renda no mês: o aluguel sairia do que há guardado.' : 'Comprar prende dinheiro e traz manutenção; forma patrimônio. Alugar deixa mudar com facilidade. Nenhum dos dois é vitória.'}</p>
       {para.length > 0 ? (
         <>
           <h3 className="subtitulo">Para você, agora</h3>
@@ -346,7 +348,7 @@ function faltaParaComprar(vida: Vida, ofertas: OfertaImovel[]): string {
 
 function CartaoImovel({ o, motivo, abrir, vida }: { o: OfertaImovel; motivo?: string; abrir: () => void; vida: Vida }) {
   const m = modeloMoradia(o.modeloId);
-  const renda = Math.max(1, rendaPropriaMensal(vida));
+  const renda = rendaComFretes58(vida, rendaPropriaMensal(vida)).renda;
   const valor = o.modo === 'aluguel' ? o.aluguel : o.preco;
   return (
     <button type="button" className="oferta oferta--casa" onClick={abrir}>
@@ -356,7 +358,7 @@ function CartaoImovel({ o, motivo, abrir, vida }: { o: OfertaImovel; motivo?: st
         <span>{o.detalhe} · {m.quartos} {m.quartos === 1 ? 'quarto' : 'quartos'}{o.aceitaPet ? ' · aceita animais' : ''} · {NOME_DA_MOBILIA[mobiliaDaOferta14(vida, o).nivel].toLowerCase()}</span>
         {motivo && <span className="oferta__motivo">{motivo}</span>}
       </span>
-      <span className="oferta__preco">{dinheiroCurto(valor)}{o.modo === 'aluguel' ? <small>/mês · {Math.round(valor / renda * 100)}% da renda</small> : <small>à venda</small>}</span>
+      <span className="oferta__preco">{dinheiroCurto(valor)}{o.modo === 'aluguel' ? <small>/mês · {renda >= 100 ? `${Math.round(valor / renda * 100)}% da renda` : 'sem renda no mês'}</small> : <small>à venda</small>}</span>
     </button>
   );
 }

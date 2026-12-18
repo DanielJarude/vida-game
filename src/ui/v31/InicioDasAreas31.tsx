@@ -88,7 +88,7 @@ export function VidaInicio31({ vida, agir, irSecao }: { vida: Vida; agir: (a: Ac
   const destinos: Destino31[] = SECOES_VIDA.map(s => ({ id: s.id, rotulo: s.rotulo, oque: s.oque, estado: estado[s.id], icone: ICONE31[s.id], ir: () => irSecao(s.id) }));
   return (
     <>
-      <Inicio31 area="Dinheiro e lugares" classe="inicio31--vida" kicker="dinheiro e lugares" titulo={`${cap(ondeMora(vida))}, em ${cidade}`}
+      <Inicio31 area="Dinheiro e lugares" classe="inicio31--vida" kicker="onde e como você vive" titulo={`${cap(ondeMora(vida))}, em ${cidade}`}
         cena={<Lar vida={vida} agir={agir} abrir={setLugar} />}
         agora={agora} passos={passos} destinos={destinos} tituloExplorar="Explorar a vida" buscaDica="Procurar: aluguel, carro, loja, viagem, fazenda…"
         abas={SECOES_VIDA.map(s => ({ id: s.id, rotulo: s.rotulo, ir: () => irSecao(s.id) }))} rotuloAbas="Seções de Vida" />

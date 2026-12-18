@@ -10,6 +10,7 @@ import { transacao } from '../nucleo';
 import { extratoAberto, pendente } from '../sistemas/extrato';
 import { casoAberto57, dispEstrada57, fazerEstrada57, fretesDoAno57, pesados57, temCat57, type OpEstrada57 } from '../v57/estrada/estrada57';
 import { contaDaViagem57, destinosDaVida57, dispViagem57, fazerViagem57, fechado57, meios57, type OpViagem57 } from '../v57/viagem/viagem57';
+import { rendaComFretes58 } from '../sistemas/posse58';
 import type { Vida } from '../tipos';
 
 const E = (o: Record<string, unknown>) => ({ o: 'estrada57', ...o }) as OpEstrada57;
@@ -79,5 +80,25 @@ describe('VIDA 58 · a viagem no extrato', () => {
     const linha = extratoAberto(v).linhas.find(l => l.rotulo === `Viagem: ${d.nome}`);
     expect(linha?.conta).toBe(-Math.round(total));
     expect(pendente(v).conta).toBeCloseTo(antes, 1);
+  });
+});
+
+describe('VIDA 58 · a renda de quem vive de frete', () => {
+  it('sem veículo de trabalho, a renda é a de sempre', () => {
+    const v = motorista();
+    expect(rendaComFretes58(v, 3000)).toEqual({ renda: 3000, dosFretes: 0 });
+  });
+
+  it('com o caminhão, a média mensal do que os fretes deixaram entra na renda que a imobiliária lê', () => {
+    let v = motorista();
+    for (let k = 0; k < 12 && !temCat57(v, 'C'); k++) v = transacao(faz(v, E({ acao: 'tirar', cat: 'C' })), x => { x.t += 1; }).vida;
+    v = faz(v, E({ acao: 'comprar', modelo: 'toco', idade: 0 }));
+    v = transacao(v, x => { x.estrada57!.livro.push({ ano: 2000, fretes: 9, km: 40000, liquido: 96000, quebras: 0 }); }).vida;
+    const r = rendaComFretes58(v, 0);
+    expect(r.dosFretes).toBe(8000);
+    expect(r.renda).toBe(8000);
+    // Um ano de prejuízo não vira renda negativa.
+    const ruim = transacao(v, x => { x.estrada57!.livro = [{ ano: 2001, fretes: 2, km: 9000, liquido: -15000, quebras: 2 }]; x.estrada57!.parcial.liquido = -500; }).vida;
+    expect(rendaComFretes58(ruim, 1200)).toEqual({ renda: 1200, dosFretes: 0 });
   });
 });

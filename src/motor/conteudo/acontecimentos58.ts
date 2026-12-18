@@ -24,6 +24,8 @@ import { CURSOS_NPC } from '../sistemas/filhos';
 import { despesasMensais } from '../sistemas/dinheiro';
 import { escalaDaCasa58, faixaDaCasa58 } from '../sistemas/posse58';
 
+/** Um capital dito em número redondo (a dezena de milhar acima de 100 mil; o milhar abaixo). */
+const redondo = (x: number) => (x >= 100000 ? Math.round(x / 10000) * 10000 : Math.round(x / 1000) * 1000);
 const k = (c: Ctx) => c.p.filho.id;
 const jaFoi = (c: Ctx) => c.v.fatos[`fil58_futuro_${k(c)}`] !== undefined;
 const fechar = (c: Ctx) => { c.v.fatos[`fil58_futuro_${k(c)}`] = c.v.t; };
@@ -32,7 +34,7 @@ const idxDoCurso = (c: Ctx) => c.v.fatos[`fil_curso_${k(c)}`] ?? Math.abs([...k(
 const nomeDoCurso = (c: Ctx) => curso(CURSOS_NPC[idxDoCurso(c)] ?? 'administracao').nome;
 const mensalidade = (c: Ctx) => Math.round(curso(CURSOS_NPC[idxDoCurso(c)] ?? 'administracao').mensalidade * economiaLocal(c.v.moradia.municipioId).custo / 10) * 10;
 /** O capital de um começo: escrito para uma casa comum, na escala da casa. */
-export const capitalDoComeco58 = (c: Ctx) => local(c, Math.round(40000 * escalaDaCasa58(c.v)));
+export const capitalDoComeco58 = (c: Ctx) => redondo(local(c, Math.round(40000 * escalaDaCasa58(c.v))));
 /** A chance de ele aceitar uma oferta: a proximidade de vocês e o jeito dele para o estudo. */
 export const aceitaOferta58 = (c: Ctx, base: number) => clamp(base + ((c.v.vinculos[k(c)]?.proximidade ?? 50) - 50) / 200 + (c.p.filho.vida?.aptidao ?? 0) * 0.3, 0.1, 0.92);
 const emDez = (p: number) => `${Math.max(1, Math.min(9, Math.round(p * 10)))} em cada 10`;
@@ -42,7 +44,7 @@ const foiTrabalhar = (c: Ctx) => { if (c.p.filho.vida) c.p.filho.vida.parouDeEst
 const gastoDoMes = (v: Vida, estilo?: EstiloDeVida) => Math.round(despesasMensais(v, estilo).reduce((s, l) => s + l.valor, 0));
 
 const par = (c: Ctx) => c.p.pessoa;
-const capitalDoPar58 = (c: Ctx) => local(c, Math.round(60000 * escalaDaCasa58(c.v)));
+const capitalDoPar58 = (c: Ctx) => redondo(local(c, Math.round(60000 * escalaDaCasa58(c.v))));
 
 export const ACONTECIMENTOS_58_FAMILIA: Conteudo[] = [
   {
@@ -89,8 +91,8 @@ export const ACONTECIMENTOS_58_FAMILIA: Conteudo[] = [
         }
       },
       {
-        id: 'respeitar', texto: 'Dizer que a vida é dele, e que a porta fica aberta', comportamento: { empatia: 1 },
-        consequencia: () => 'Nada sai da conta. A proximidade sobe um pouco, e ele segue para o mercado de trabalho com o que estudou até aqui.',
+        id: 'respeitar', texto: c => `Dizer que a vida é ${gp(c, 'filho', 'dele', 'dela', 'delu')}, e que a porta fica aberta`, comportamento: { empatia: 1 },
+        consequencia: c => `Nada sai da conta. A proximidade sobe um pouco, e ${gp(c, 'filho', 'ele', 'ela', 'elu')} segue para o mercado de trabalho com o que estudou até aqui.`,
         resolver: c => { fechar(c); return { texto: `${c.p.filho.nome} respirou aliviad${gp(c, 'filho', 'o', 'a', 'e')}. Na semana seguinte já estava entregando currículo.`, memoria: null, lembrar: ['filho', 'Quando disse que não queria faculdade, você respeitou.', 'apoio'], efeito: () => { foiTrabalhar(c); prox(c, 'filho', 5); } }; }
       },
       {
@@ -99,7 +101,7 @@ export const ACONTECIMENTOS_58_FAMILIA: Conteudo[] = [
         resolver: c => {
           fechar(c);
           if (c.r.chance(aceitaOferta58(c, 0.25))) return { texto: `${c.p.filho.nome} bateu a porta do quarto e, um mês depois, se inscreveu no vestibular.`, memoria: null, lembrar: ['filho', 'A faculdade foi exigência sua.', 'conflito'], efeito: () => { c.v.fatos[`fil_quer_${k(c)}`] = 1; tensao(c, 'filho', 14); prox(c, 'filho', -4); } };
-          return { texto: `${c.p.filho.nome} ouviu até o fim e disse que ia trabalhar assim mesmo. Passaram uns dias sem se falar.`, memoria: `Exigiu que ${c.p.filho.nome} fizesse faculdade, e não foi atendido.`, tom: 'ruim', lembrar: ['filho', 'Você exigiu a faculdade, e a briga ficou.', 'conflito'], efeito: () => { foiTrabalhar(c); tensao(c, 'filho', 20); prox(c, 'filho', -8); } };
+          return { texto: `${c.p.filho.nome} ouviu até o fim e disse que ia trabalhar assim mesmo. Passaram uns dias sem se falar.`, memoria: `Exigiu que ${c.p.filho.nome} fizesse faculdade, e não adiantou.`, tom: 'ruim', lembrar: ['filho', 'Você exigiu a faculdade, e a briga ficou.', 'conflito'], efeito: () => { foiTrabalhar(c); tensao(c, 'filho', 20); prox(c, 'filho', -8); } };
         }
       }
     ]
@@ -110,7 +112,7 @@ export const ACONTECIMENTOS_58_FAMILIA: Conteudo[] = [
     // A casa é rica, a outra pessoa ainda trabalha, e o que ela ganha é pouco perto do que a casa tem.
     quando: c => faixaDaCasa58(c.v) >= 3 && par(c).renda > 0 && c.v.fatos[`par58_parou_${par(c).id}`] === undefined && c.v.fatos[`par58_negocio_${par(c).id}`] === undefined && !(par(c).ocupacao ?? '').startsWith('aposentad'),
     titulo: c => `O trabalho de ${par(c).nome}`,
-    texto: c => `${par(c).nome} chegou tarde de novo, largou a bolsa e perguntou, meio rindo, por que ainda acorda às seis para ganhar ${moeda(par(c).renda)} por mês com o que a casa tem. Não era só piada.`,
+    texto: c => `${par(c).nome} chegou tarde de novo, largou as chaves e perguntou, meio rindo, por que ainda acorda às seis para ganhar ${moeda(par(c).renda)} por mês com o que a casa tem. Não era só piada.`,
     opcoes: [
       {
         id: 'parar', texto: c => `Dizer que ${gp(c, 'pessoa', 'ele', 'ela', 'elu')} pode parar quando quiser`, comportamento: { generosidade: 1 },
@@ -119,7 +121,7 @@ export const ACONTECIMENTOS_58_FAMILIA: Conteudo[] = [
           const bem = c.r.chance(0.6);
           return {
             texto: bem ? `${par(c).nome} pediu demissão no mês seguinte. Voltou a ter manhãs, e a casa ganhou outra cara.` : `${par(c).nome} parou. Nos primeiros meses foi um alívio; depois, as tardes ficaram compridas demais.`,
-            memoria: `${par(c).nome} deixou de trabalhar: a casa não precisava mais.`, tom: bem ? 'bom' : 'neutro', lembrar: ['pessoa', 'Parou de trabalhar quando a casa já não precisava, e a decisão foi dela.', 'apoio'],
+            memoria: `${par(c).nome} deixou de trabalhar: a casa não precisava mais.`, tom: bem ? 'bom' : 'neutro', lembrar: ['pessoa', 'Parou de trabalhar quando a casa já não precisava, e a decisão foi de quem parou.', 'apoio'],
             efeito: () => { c.v.fatos[`par58_parou_${par(c).id}`] = c.v.t; par(c).renda = 0; par(c).ocupacaoId = undefined; par(c).ocupacao = 'não trabalha fora, por escolha'; par(c).aperto = undefined; envolvimento(c, 'pessoa', bem ? 8 : 2); tensao(c, 'pessoa', bem ? -8 : 6); feliz(c, bem ? 3 : 0); }
           };
         }
@@ -143,14 +145,14 @@ export const ACONTECIMENTOS_58_FAMILIA: Conteudo[] = [
         }
       },
       {
-        id: 'seguir', texto: 'Dizer que o trabalho é dela, e a escolha também', comportamento: { empatia: 1 },
+        id: 'seguir', texto: c => `Dizer que o trabalho é ${gp(c, 'pessoa', 'dele', 'dela', 'delu')}, e a escolha também`, comportamento: { empatia: 1 },
         consequencia: () => 'Nada muda na conta. O assunto volta daqui a alguns anos.',
         resolver: c => ({ texto: `${par(c).nome} riu, disse que no fundo gosta do que faz, e foi dormir.`, memoria: null, efeito: () => { envolvimento(c, 'pessoa', 2); } })
       },
       {
         id: 'cobrar', texto: 'Dizer que todo mundo em casa trabalha, com dinheiro ou sem', comportamento: { empatia: -1 },
         consequencia: () => 'A tensão sobe (+14). O assunto volta.',
-        resolver: c => ({ texto: `${par(c).nome} não respondeu. Pegou a bolsa de volta e foi tomar banho.`, memoria: null, lembrar: ['pessoa', 'Quis parar de trabalhar; você disse que não era hora.', 'conflito'], efeito: () => { tensao(c, 'pessoa', 14); envolvimento(c, 'pessoa', -4); estresse(c, 2); } })
+        resolver: c => ({ texto: `${par(c).nome} não respondeu. Pegou as chaves de volta e saiu da sala.`, memoria: null, lembrar: ['pessoa', 'Quis parar de trabalhar; você disse que não era hora.', 'conflito'], efeito: () => { tensao(c, 'pessoa', 14); envolvimento(c, 'pessoa', -4); estresse(c, 2); } })
       }
     ]
   },

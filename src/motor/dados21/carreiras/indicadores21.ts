@@ -56,7 +56,7 @@ export const INDICADORES21: Record<string, Indicador21[]> = {
   beleza: [I('atendimentos', 'clientes atendidas e atendidos', { mes: 150, marcos: M3 }), I('fieis', 'clientes fiéis', { ano: 25, marcos: [50, 200, 500] })],
   logistica: [I('entregas', 'entregas feitas', { mes: 580, marcos: [10000, 100000, 500000] })],
   transporte: [I('viagens', 'viagens', { mes: 160, marcos: M3 }), I('km', 'quilômetros rodados', { mes: 4800, marcos: [100000, 1000000] })],
-  estrada: [I('fretes', 'fretes entregues', { mes: 9, marcos: M2 }), I('km', 'quilômetros rodados', { mes: 9500, marcos: [100000, 1000000, 3000000] })],
+  estrada: [I('fretes', 'entregas feitas', { mes: 9, marcos: M2 }), I('km', 'quilômetros rodados', { mes: 9500, marcos: [100000, 1000000, 3000000] })],
   posto: [I('abastecimentos', 'carros abastecidos', { mes: 2400, marcos: [10000, 100000, 1000000] })],
   limpeza: [I('ambientes', 'ambientes limpos', { mes: 300, marcos: M3 })],
   domestico: [I('dias', 'dias de casa cuidada', { mes: 22, marcos: [1000, 5000] })],

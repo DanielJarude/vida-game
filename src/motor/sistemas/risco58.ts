@@ -6,12 +6,13 @@
  * do crime corria o mesmo risco que ela.
  *
  * Agora o risco externo do protagonista é multiplicado pelo que ele faz. Quem não tem comportamento de risco fica com
- * 0,6 do número antigo; cada comportamento soma. A causa sai dos mesmos pesos (a moto puxa o trânsito, o crime puxa a
+ * 0,85 do número antigo; cada comportamento soma. A causa sai dos mesmos pesos (a moto puxa o trânsito, o crime puxa a
  * violência). Antes de pesar, o jogo AVISA: a linha do ano diz o que está pondo a vida em risco.
  *
- * Abstração do jogo: os pesos (0,6 de base; +0,8 a moto; +0,7 beber muito; +1,2 o crime; +0,3 viver na estrada) não vêm
- * de fonte; foram escolhidos para a média de uma população de vidas ficar perto do número antigo (medido em
- * `__tests__/vida58_risco.test.ts`). As pessoas do mundo (que não são o protagonista) seguem na conta antiga.
+ * Abstração do jogo: os pesos (0,85 de base; +0,8 a moto; +0,7 beber muito; +1,2 o crime; +0,3 viver na estrada) não
+ * vêm de fonte. A taxa total de antes se mantém quando cerca de uma em cada seis vidas carrega um comportamento de
+ * risco. Medido em `__tests__/vida58_risco.test.ts`: nas vidas que o jogo vive sozinho, ninguém carrega (média 0,85);
+ * a primeira versão usava 0,6 de base e derrubava a taxa total em 40% nessas vidas, por isso a base subiu. As pessoas do mundo (que não são o protagonista) seguem na conta antiga.
  */
 import type { Vida } from '../tipos';
 import { categoriaDoVeiculo, veiculos } from './veiculos';
@@ -20,7 +21,7 @@ export interface Risco58 { fator: number; transito: number; violencia: number; s
 
 export function riscoExterno58(v: Vida): Risco58 {
   const sinais: string[] = [];
-  let fator = 0.6, transito = 1, violencia = v.eu.genero === 'masculino' ? 0.8 : 0.33;
+  let fator = 0.85, transito = 1, violencia = v.eu.genero === 'masculino' ? 0.8 : 0.33;
   const moto = veiculos(v).some(b => !b.parado && categoriaDoVeiculo(b) === 'moto');
   if (moto) { fator += 0.8; transito += 3; sinais.push('a moto no trânsito de todo dia'); }
   // A dependência conta quando pesa (nível 40 ou mais: de 'risco' para cima), não o uso de vez em quando.

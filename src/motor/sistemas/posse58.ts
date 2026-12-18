@@ -45,3 +45,17 @@ export function pcDaCasa58(v: Vida): number {
 
 /** Quanto a casa multiplica um valor de conteúdo escrito para uma casa comum (o presente, a ajuda, o capital). */
 export const escalaDaCasa58 = (v: Vida): number => [1, 1, 1.5, 6, 25][faixaDaCasa58(v)];
+
+/**
+ * VIDA 58 · fase 3: a renda que a imobiliária lê. Quem vive de frete por conta própria não tem salário: o que entra é o
+ * que sobrou dos fretes (no extrato, com nome). Aqui a média mensal do melhor entre o ano fechado mais recente e o ano
+ * corrente da estrada entra junto da renda de sempre. Antes, a caminhoneira aparecia com renda R$ 0, e o aluguel pesava
+ * "94.000% da renda".
+ */
+export function rendaComFretes58(v: Vida, rendaMensal: number): { renda: number; dosFretes: number } {
+  const x = v.estrada57;
+  if (!x || !x.veiculos.length) return { renda: rendaMensal, dosFretes: 0 };
+  const ultimo = x.livro[x.livro.length - 1]?.liquido ?? 0;
+  const dosFretes = Math.max(0, Math.round(Math.max(ultimo, x.parcial.liquido) / 12 / 10) * 10);
+  return { renda: rendaMensal + dosFretes, dosFretes };
+}

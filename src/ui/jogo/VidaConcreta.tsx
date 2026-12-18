@@ -134,7 +134,7 @@ function CabecaVida({ vida, secao, irSecao }: { vida: Vida; secao: SecaoVida; ir
   const liquido = i >= 12 ? balanco(vida).liquido : 0;
   const emCasaDosPais = vida.moradia.tipo === 'pais' || vida.moradia.tipo === 'parente';
   return (
-    <CabecaDaArea area="Vida" kicker={SECOES_VIDA.find(x => x.id === secao)!.rotulo.toLowerCase()} titulo={`${ondeMora(vida).charAt(0).toUpperCase()}${ondeMora(vida).slice(1)}, em ${nomeLugar(vida.moradia.municipioId)}`}
+    <CabecaDaArea area="Dinheiro e lugares" kicker={SECOES_VIDA.find(x => x.id === secao)!.rotulo.toLowerCase()} titulo={`${ondeMora(vida).charAt(0).toUpperCase()}${ondeMora(vida).slice(1)}, em ${nomeLugar(vida.moradia.municipioId)}`}
       fatos={[
         ...(i >= 8 ? [{ rotulo: 'O dinheiro', valor: seg.palavra, tom: aperta ? 'ruim' as const : undefined }] : []),
         ...(i >= 12 && liquido !== 0 ? [{ rotulo: 'O que é seu', valor: dinheiroCurto(liquido), tom: liquido < 0 ? 'ruim' as const : undefined }] : []),

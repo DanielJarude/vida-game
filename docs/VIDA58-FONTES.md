@@ -26,8 +26,8 @@ Esta versão é quase toda de correção e de leitura do que o jogo já tinha. N
 | Fato | Uso no jogo | Certeza | Fonte |
 |---|---|---|---|
 | Risco externo (trânsito e violência) dos 15 aos 34: 0,18% ao ano para homens e 0,04% para mulheres | Já era o número do jogo (`sistemas/corpo.ts`); a 58 não mudou o número de base | o que as versões anteriores usavam; **não conferido** contra tábua de mortalidade nesta versão | — |
-| Pesos do comportamento: 0,6 de base; +0,8 a moto; +0,7 beber muito ou dependência; +1,2 o crime ativo; +0,3 meses seguidos na estrada | `sistemas/risco58.ts`: multiplicam o risco externo só do protagonista | abstração | — |
-| A média dos pesos numa população de vidas | Medida em `__tests__/vida58_risco.test.ts` (ver o relatório) | medido no jogo | — |
+| Pesos do comportamento: 0,85 de base; +0,8 a moto; +0,7 beber muito ou dependência; +1,2 o crime ativo; +0,3 meses seguidos na estrada | `sistemas/risco58.ts`: multiplicam o risco externo só do protagonista | abstração | — |
+| A média dos pesos numa população de vidas | Medida em `__tests__/vida58_risco.test.ts`: em 24 vidas que o jogo viveu sozinho até os 24 anos, nenhuma carregava comportamento de risco (média 0,85). Com a base 0,6 da primeira versão, a taxa total cairia 40% nessas vidas; por isso a base subiu para 0,85. A taxa de antes volta quando cerca de uma em seis vidas carrega um risco. Quanto os jogadores de verdade carregam não foi medido | medido no jogo | — |
 
 **O que ficou sem fonte e por quê.** O plano pedia conferir a mortalidade por idade contra uma tábua oficial antes de mexer. Isso não foi feito: a versão manteve o número de base que o jogo já usava e só redistribuiu o risco externo pelo comportamento. A conferência contra a fonte continua pendente.
 

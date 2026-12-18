@@ -249,3 +249,31 @@ describe('VIDA 58 · o modo rápido respeita a família', () => {
     expect(pesa57(abrir('fil_faculdade', fac))).toBe(true);
   });
 });
+
+describe('VIDA 58 · o gênero nas conversas novas', () => {
+  it('a filha não vira "ele" nem "dele" em nenhum texto da conversa (título, texto, opções, o que cada uma muda)', () => {
+    const v = casa(50, RICA);
+    const f = comAdolescente(v); // filha
+    v.fatos[`fil_quer_${f.p.id}`] = 0; v.fatos[`fil58_conversa_${f.p.id}`] = v.t;
+    const tudo = JSON.stringify(abrir('fil58_futuro', v));
+    expect(tudo).not.toMatch(/\b(dele|ele|dono|aliviado)\b/i);
+    expect(tudo).toMatch(/\bdela\b/);
+  });
+
+  it('o parceiro homem não vira "ela" nem "dela" na conversa do trabalho', () => {
+    const v = casa(50, RICA);
+    const par = comParceiro(v, { genero: 'masculino' }); par.p.renda = 3000;
+    const tudo = JSON.stringify(abrir('par58_trabalho', v));
+    expect(tudo).not.toMatch(/\b(dela|ela|bolsa)\b/i);
+    expect(tudo).toMatch(/\bdele\b/);
+  });
+
+  it('o capital oferecido é um número redondo', () => {
+    const v = casa(50, RICA);
+    const f = comAdolescente(v);
+    v.fatos[`fil_quer_${f.p.id}`] = 0; v.fatos[`fil58_conversa_${f.p.id}`] = v.t;
+    const antes = v.financas.conta;
+    escolher('fil58_futuro', v, 'capital');
+    expect((antes - v.financas.conta) % 10000).toBe(0);
+  });
+});

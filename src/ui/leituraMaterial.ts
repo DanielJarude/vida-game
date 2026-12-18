@@ -15,6 +15,7 @@ import { formaDaVersao, modeloMoradia, modeloVeiculo, versaoVeiculo, type FormaV
 import { municipio, nomeLugar, rotuloPerfil } from '../motor/dados/lugares';
 import { mesesRestantes, orcamento, seguranca, type NivelSeguranca, type Orcamento } from '../motor/sistemas/dinheiro';
 import { moraComFamiliaDeOrigem } from '../motor/sistemas/domicilio';
+import { rendaComFretes58 } from '../motor/sistemas/posse58';
 import { petsDaCasa, estadoDoPet } from '../motor/sistemas/pets';
 import { estadoDoVeiculo, anosDoVeiculo, nomeComCor, versaoDoVeiculo } from '../motor/sistemas/veiculos';
 import { casaApertada } from '../motor/sistemas/imoveis';
@@ -239,6 +240,10 @@ export function leituraDoMes(v: Vida): LeituraMes {
   else if (o.renda <= 0 && o.despesa <= 0) frase = 'Nada entra e nada sai: por enquanto, as contas são da família.';
   else if (o.sobra >= 0) frase = `Entra ${dinheiroCurto(o.renda)}, sai ${dinheiroCurto(o.despesa)}${maior ? ` — o que mais pesa é ${maior.rotulo.toLowerCase()}` : ''}. Sobram ${dinheiroCurto(o.sobra)} por mês.`;
   else frase = `Entra ${dinheiroCurto(o.renda)}, sai ${dinheiroCurto(o.despesa)}. Faltam ${dinheiroCurto(-o.sobra)} por mês${maior ? `, e ${maior.rotulo.toLowerCase()} é o que mais pesa` : ''}.`;
+  // VIDA 58 · fase 3: quem vive de frete não tem salário no mês; o que os fretes deixam entra na conta quando fecham.
+  // A frase diz isso (antes, a caminhoneira lia só "Entra R$ 0").
+  const fretes58 = dependente ? 0 : rendaComFretes58(v, o.renda).dosFretes;
+  if (fretes58 > 0) frase += ` Fora disso, os fretes deixaram em média ${dinheiroCurto(fretes58)} por mês neste ano: entram na conta quando o frete fecha, e cada um tem linha no extrato.`;
   let casa: LeituraMes['casa'];
   if (o.daCasa && moraComFamiliaDeOrigem(v)) {
     const pp = o.daCasa.porPessoa;

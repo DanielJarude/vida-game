@@ -42,15 +42,15 @@ function mortes(v: Vida, n = 60000): { total: number; causas: Record<string, num
 }
 
 describe('VIDA 58 · o risco externo lê a vida', () => {
-  it('sem comportamento de risco, o fator é 0,6 e não há sinal; cada comportamento soma e tem nome', () => {
+  it('sem comportamento de risco, o fator é 0,85 e não há sinal; cada comportamento soma e tem nome', () => {
     const v = calma();
-    expect(riscoExterno58(v)).toMatchObject({ fator: 0.6, sinais: [] });
-    expect(riscoExterno58(comMoto(v)).fator).toBeCloseTo(1.4, 5);
+    expect(riscoExterno58(v)).toMatchObject({ fator: 0.85, sinais: [] });
+    expect(riscoExterno58(comMoto(v)).fator).toBeCloseTo(1.65, 5);
     expect(riscoExterno58(comMoto(v)).sinais).toEqual(['a moto no trânsito de todo dia']);
-    expect(riscoExterno58(noCrime(v)).fator).toBeCloseTo(1.8, 5);
+    expect(riscoExterno58(noCrime(v)).fator).toBeCloseTo(2.05, 5);
     expect(riscoExterno58(com(v, x => { x.corpo.habitos.bebe = 'muito'; })).sinais).toEqual(['a bebida']);
     // Quem saiu do crime deixa de carregar esse peso.
-    expect(riscoExterno58(com(noCrime(v), x => { x.caminhos.envolvimento!.parou = x.t; })).fator).toBe(0.6);
+    expect(riscoExterno58(com(noCrime(v), x => { x.caminhos.envolvimento!.parou = x.t; })).fator).toBe(0.85);
   });
 
   it('a causa segue o que a pessoa faz: a moto puxa o trânsito, o crime puxa a violência', () => {
@@ -65,10 +65,11 @@ describe('VIDA 58 · o risco externo lê a vida', () => {
     const v = calma();
     const a = mortes(v), b = mortes(noCrime(comMoto(v)));
     const ext = (m: { causas: Record<string, number> }) => (m.causas['violência urbana'] ?? 0) + (m.causas['acidente de trânsito'] ?? 0);
-    // A conta antiga dava 0,0018 de risco externo ao homem: ~108 em 60 mil. Sem risco, 0,6 disso; com moto e crime, 2,6.
-    expect(ext(a)).toBeGreaterThan(30);
-    expect(ext(a)).toBeLessThan(108);
-    expect(ext(b)).toBeGreaterThan(ext(a) * 2.5);
+    // A conta antiga dava 0,0018 de risco externo ao homem: ~108 em 60 mil. Sem risco, 0,85 disso (~92); com moto e
+    // crime, 2,85 (~308).
+    expect(ext(a)).toBeGreaterThan(55);
+    expect(ext(a)).toBeLessThan(130);
+    expect(ext(b)).toBeGreaterThan(ext(a) * 2.2);
     expect(b.total).toBeGreaterThan(a.total);
   });
 
@@ -88,5 +89,18 @@ describe('VIDA 58 · o risco externo lê a vida', () => {
   it('fora dos 15 aos 34, nada muda', () => {
     const v = com(noCrime(comMoto(calma())), x => { x.eu.tNasc = x.t - 40 * 12; });
     expect(transacao(v, x => { morreEsteAno(x, criarRng(7)); }).vida.fatos['risco58_aviso']).toBeUndefined();
+  });
+});
+
+describe('VIDA 58 · a média do risco numa amostra de vidas', () => {
+  it('em 24 vidas de 24 anos, a média do fator fica entre 0,85 (ninguém em risco) e 1,4', () => {
+    const fatores: number[] = [];
+    for (let s = 0; s < 24; s++) fatores.push(riscoExterno58(adulto(24, { semente: 7000 + s * 13, genero: s % 2 ? 'masculino' : 'feminino' })).fator);
+    const media = fatores.reduce((a, b) => a + b, 0) / fatores.length;
+    const comRisco = fatores.filter(f => f > 0.851).length;
+    // O número medido vai para o relatório da versão.
+    console.log(`[vida58] fator médio do risco externo em 24 vidas: ${media.toFixed(3)} (${comRisco} com algum comportamento de risco)`);
+    expect(media).toBeGreaterThanOrEqual(0.849);
+    expect(media).toBeLessThanOrEqual(1.4);
   });
 });
