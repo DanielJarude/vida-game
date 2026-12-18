@@ -8,6 +8,7 @@
  * causas externas que pesam sobre jovens no Brasil.
  */
 
+import { causaExterna58, riscoExterno58 } from './risco58';
 import { causaPelaVida55, leituraDoExame55 } from '../v55/saude/corpo55';
 import { fatoresDeMortalidade, causaDaEpoca } from '../eras/base/mortalidade';
 import { riscoDeGuerraDaPessoa, guerraEmCurso } from '../eras/base/sociedade';
@@ -324,8 +325,22 @@ export function morreEsteAno(v: Vida, r: Rng): string | null {
   }
   const i = idade(v);
   const fator = fatorDoEstresseProlongado(v);
-  const risco = riscoDeMorte(i, v.corpo.saude, v.eu.genero === 'masculino', v.corpo.condicoes, true) * fator;
+  // VIDA 58 · fase 9: dos 15 aos 34, a parte externa do risco (trânsito e violência) lê o que a pessoa faz
+  // (`sistemas/risco58`): sem comportamento de risco, cai; com a moto, a bebida ou o crime, sobe. E avisa antes.
+  const k58 = i >= 15 && i <= 34 ? riscoExterno58(v) : undefined;
+  const externasBase = v.eu.genero === 'masculino' ? 0.0018 : 0.0004;
+  const risco = (riscoDeMorte(i, v.corpo.saude, v.eu.genero === 'masculino', v.corpo.condicoes, true) + (k58 ? externasBase * (k58.fator - 1) : 0)) * fator;
+  if (k58 && k58.fator >= 1.3 && (v.fatos['risco58_aviso'] === undefined || v.t - v.fatos['risco58_aviso'] >= 60)) {
+    v.fatos['risco58_aviso'] = v.t;
+    escrever(v, { texto: `Você anda perto demais do perigo: ${listaNatural(k58.sinais)}. Na sua idade, é disso que mais se morre.`, relevancia: 'cotidiano', tema: 'saude', tom: 'ruim' });
+  }
   if (!r.chance(Math.min(0.95, risco))) return null;
+  if (k58) {
+    // A causa segue a mesma conta do risco: a parte externa na proporção que ela tem no risco deste ano.
+    if (rngDe(v.id, 'causa58', v.t).chance(Math.min(1, externasBase * k58.fator * fator / Math.max(1e-9, risco)))) return causaExterna58(v, rngDe(v.id, 'causa58b', v.t).next());
+    const outra = causaDaEpoca(i, rngDe(v.id, 'causa_epoca', v.t).next()) ?? causaDaMorte(r, 35, v.eu.genero === 'masculino', v.corpo.condicoes.map(c => c.id));
+    return causaPelaVida55(v, outra) ?? outra;
+  }
   // ERAS v3: antes dos antibióticos, a causa da época (sorteio derivado: não mexe no acaso da vida).
   const causa = causaDaEpoca(i, rngDe(v.id, 'causa_epoca', v.t).next()) ?? causaDaMorte(r, i, v.eu.genero === 'masculino', v.corpo.condicoes.map(c => c.id));
   // O coração cobra o que a cabeça carregou (sorteio derivado: não mexe no acaso de quem não chegou aqui).
