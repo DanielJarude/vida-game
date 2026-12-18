@@ -126,8 +126,16 @@ const APELIDOS = ['o Imperador', 'o Maestro', 'o Monstro', 'a Fera', 'o Mágico'
 function apelido42(v: Vida, k: number): string {
   const fem = (v.eu as { genero?: string }).genero === 'feminino';
   const lista = APELIDOS.map(a => (fem ? a.replace(/^o /, 'a ').replace('Imperador', 'Imperatriz').replace('Maestro', 'Maestrina').replace('Monstro', 'Monstra').replace('Mágico', 'Mágica').replace('Xerife', 'Xerife').replace('Pequeno Príncipe', 'Pequena Princesa').replace('Matador', 'Matadora').replace('Paredão', 'Paredona').replace('Professor', 'Professora').replace('Leão', 'Leoa').replace('Gênio', 'Gênia').replace('Guerreiro', 'Guerreira').replace('Dono', 'Dona').replace('Rei', 'Rainha').replace('Trator', 'Tratora').replace('Furacão', 'Furacão') : a));
-  return lista[k % lista.length].replace(/^(o|a) /, '');
+  // VIDA 58: o apelido combina com a posição (antes, o atacante virava "Muralha"). Os de defesa são de quem defende; os
+  // de gol são de quem ataca. Fora do futebol (sem posição), a lista inteira vale.
+  const pos = v.caminhos.esporte?.posicao;
+  const defende = pos === 'goleiro' || pos === 'zagueiro' || pos === 'volante';
+  const DE_DEFESA = /Muralha|Pared|Xerife/, DE_ATAQUE = /Matador|Foguete|Furacão|Mágic/;
+  const cabe = pos ? lista.filter(a => (defende ? !DE_ATAQUE.test(a) : !DE_DEFESA.test(a))) : lista;
+  return cabe[k % cabe.length].replace(/^(o|a) /, '');
 }
+/** Só para o teste: o apelido que sairia para esta vida com o sorteio `k`. */
+export const apelidoDeTeste58 = (v: Vida, k: number) => apelido42(v, k);
 
 /* ------------------------------------------------------------------ as ações com a torcida */
 

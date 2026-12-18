@@ -30,6 +30,7 @@ import { filhosEmComum } from '../../sistemas/vinculos';
 import { CASAL57, FICHA57 } from '../../sistemas/ganchos57';
 import { registrarExtra38 } from '../../sistemas/extras38';
 import { registrarGanchoDoAno39 } from '../../sistemas/ganchosDoAno39';
+import { ESPERAS58 } from '../../sistemas/ganchos58';
 import type { OpCasal57 } from '../ops57';
 
 /* ------------------------------------------------------------------ estado */
@@ -539,3 +540,4 @@ CASAL57.antesDeTerminar = antesDeTerminar57;
 CASAL57.parteDoPar = parteDoPar57;
 registrarExtra38(['casal57'], dispCasal57 as never, fazerCasal57 as never);
 registrarGanchoDoAno39(v => viradaDoCasal57(v));
+ESPERAS58.push(v => { const m = casoDoCasal57(v); return m ? { id: `casal:${m.id}:${v.casal57?.caso?.t ?? v.casal57?.guarda?.ex ?? ''}`, titulo: m.titulo, onde: 'Pessoas' } : undefined; });

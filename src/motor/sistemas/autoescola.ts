@@ -128,7 +128,9 @@ export function responderPerguntaCnh(v: Vida, r: Rng, k: number): { continua: tr
     p.fase = 'aulas';
     p.tFim = v.t + 3;
     pagar(v, 250);
-    const texto = `Prova teórica: ${total} acertos de ${TOTAL_DA_PROVA} (${prova.acertos} das ${PERGUNTAS_DO_JOGADOR} que você respondeu). Precisava de ${MINIMO}. Nova prova em alguns meses — estudar a apostila e fazer simulados é o que mais ajuda.`;
+    // VIDA 58: a conta dita por inteiro (antes, quem acertava as três que respondeu lia "3 acertos de 5" sem saber de onde vinham as outras duas).
+    const outras = TOTAL_DA_PROVA - PERGUNTAS_DO_JOGADOR;
+    const texto = `Prova teórica de ${TOTAL_DA_PROVA} questões: você acertou ${prova.acertos} das ${PERGUNTAS_DO_JOGADOR} que respondeu; das outras ${outras}, que saem do estudo da apostila, ${doPreparo === 0 ? "nenhuma" : doPreparo}. Total: ${total}. Precisava de ${MINIMO}. Nova prova em alguns meses — estudar a apostila e fazer simulados é o que mais ajuda.`;
     // FIX pós-REWORK 4: a reprovação é desta vida (quão perto, a tentativa, o nervoso, quem esperava).
     escrever(v, { texto: fraseDaReprovacaoTeorica(v, { total, minimo: MINIMO, deTotal: TOTAL_DA_PROVA, tentativa: p.tentativas, preparo: p.preparo ?? 0, nomeDaProva: doTransito(v), chave: p.id }), relevancia: relevanciaDaReprovacao(v), tema: 'lugar', tom: 'ruim' });
     if (p.tentativas >= 3) desistir(v, p);

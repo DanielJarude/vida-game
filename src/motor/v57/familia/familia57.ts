@@ -29,6 +29,7 @@ import { paisDaVida } from '../../mundo/vida';
 import { lancar } from '../../sistemas/extrato';
 import { balanco } from '../../sistemas/dinheiro';
 import { TESTAMENTO57 } from '../../sistemas/ganchos57';
+import { ESPERAS58 } from '../../sistemas/ganchos58';
 import { registrarExtra38 } from '../../sistemas/extras38';
 import { registrarGanchoDoAno39 } from '../../sistemas/ganchosDoAno39';
 import type { OpFamilia57 } from '../ops57';
@@ -37,7 +38,7 @@ import type { OpFamilia57 } from '../ops57';
 
 export type Pedido57 = 'dinheiro' | 'voltar' | 'neto' | 'emprego';
 export type CasoDaFamilia57 = Pedido57 | 'heranca' | 'contestacao';
-export interface Memoria57 { atendidos: { tipo: Pedido57; ano: number }[]; negados: { tipo: Pedido57; ano: number }[] }
+export interface Memoria57 { atendidos: { tipo: Pedido57; ano: number }[]; negados: { tipo: Pedido57; ano: number }[]; /** VIDA 58: o pedido que venceu sem resposta (não é um não dito por você, e pesa menos). */ semResposta?: { tipo: Pedido57; ano: number }[] }
 export interface Testamento57 {
   t: number;
   /** Quantas vezes foi escrito ou mudado. */
@@ -84,6 +85,7 @@ export function fichaDoFilho57(v: Vida, f: Pessoa): FichaDoFilho57 {
   const lembra = [
     ...(m?.atendidos ?? []).map(x => `Você ajudou em ${x.ano} (${NOME_PEDIDO[x.tipo]}).`),
     ...(m?.negados ?? []).map(x => `Você negou em ${x.ano} (${NOME_PEDIDO[x.tipo]}).`),
+    ...(m?.semResposta ?? []).map(x => `Um pedido ficou sem resposta em ${x.ano} (${NOME_PEDIDO[x.tipo]}).`),
     ...(v.familia57?.cuidador?.filho === f.id ? [`Cuida de você desde ${anoDe(v.familia57.cuidador.t)}.`] : [])
   ];
   const naCasa = vin?.convivio.includes('casa');
@@ -307,6 +309,7 @@ export function chanceDeCuidar57(v: Vida, f: Pessoa): { chance: number; pesa: st
   if ((vin?.proximidade ?? 0) >= 70) pesa.push('a proximidade de vocês');
   if (m?.atendidos.length) { c += 0.12 * m.atendidos.length; pesa.push(`a ajuda que você deu (${m.atendidos.map(x => x.ano).join(', ')})`); }
   if (m?.negados.length) { c -= 0.2 * m.negados.length; pesa.push(`o que você negou (${m.negados.map(x => x.ano).join(', ')})`); }
+  if (m?.semResposta?.length) { c -= 0.08 * m.semResposta.length; pesa.push(`o pedido que ficou sem resposta (${m.semResposta.map(x => x.ano).join(', ')})`); }
   if (longe) { c -= 0.15; pesa.push('a distância: mora em outra cidade'); }
   if ((vin?.tensao ?? 0) >= 50) { c -= 0.15; pesa.push('a mágoa entre vocês'); }
   return { chance: clamp(c, 0.03, 0.95), pesa };
@@ -320,16 +323,20 @@ export function viradaDaFamilia57(v: Vida): void {
   const x = st(v);
   const ano = anoDe(v.t);
   const i = idade(v);
-  // O pedido sem resposta por dois anos conta como não (e é lembrado assim).
+  // O pedido sem resposta por dois anos vence. VIDA 58: fica lembrado como "ficou sem resposta", e não como um não
+  // dito pelo jogador (antes, a tela final cobrava "o que você negou" de quem nunca viu o pedido).
   if (x.caso && v.t - x.caso.t >= 24) {
     const c = x.caso; const f = v.pessoas[c.filho];
-    if (f?.vivo && c.tipo !== 'heranca' && c.tipo !== 'contestacao') { mem(v, f.id).negados.push({ tipo: c.tipo as Pedido57, ano }); const vin = v.vinculos[f.id]; vin.proximidade = clamp(vin.proximidade - 6); escrever(v, { texto: `${f.nome} pediu ${NOME_PEDIDO[c.tipo as Pedido57]} e ficou sem resposta.`, relevancia: 'cotidiano', tema: 'familia', tom: 'ruim', pessoas: [f.id] }); }
+    if (f?.vivo && c.tipo !== 'heranca' && c.tipo !== 'contestacao') { (mem(v, f.id).semResposta ??= []).push({ tipo: c.tipo as Pedido57, ano }); const vin = v.vinculos[f.id]; vin.proximidade = clamp(vin.proximidade - 4); escrever(v, { texto: `${f.nome} pediu ${NOME_PEDIDO[c.tipo as Pedido57]} e ficou sem resposta.`, relevancia: 'cotidiano', tema: 'familia', tom: 'ruim', pessoas: [f.id] }); }
     delete x.caso;
   }
   // O filho também cuida: na velhice com saúde fraca, cada um decide vir ou não (uma vez; de novo cinco anos depois).
   if (i >= 70 && v.corpo.saude < 45 && !x.cuidador && (x.ninguemVeio === undefined || ano - x.ninguemVeio >= 5)) {
     const ordem = adultos.map(f => ({ f, ...chanceDeCuidar57(v, f) })).sort((a, b) => b.chance - a.chance);
-    const veio = ordem.find(q => rngDe(v.id, `familia57:cuidar:${q.f.id}`, v.t).chance(q.chance));
+    // VIDA 58: o filho que já mora com você é quem cuida (antes, a tela final dizia "nenhum filho veio cuidar" com a
+    // filha dentro de casa).
+    const emCasa = adultos.find(f => v.vinculos[f.id]?.convivio.includes('casa'));
+    const veio = emCasa ? { f: emCasa, chance: 1, pesa: ['que já morava com você'] } : ordem.find(q => rngDe(v.id, `familia57:cuidar:${q.f.id}`, v.t).chance(q.chance));
     if (veio) {
       x.cuidador = { filho: veio.f.id, t: v.t };
       veio.f.municipioId = v.moradia.municipioId;
@@ -383,7 +390,7 @@ export function viradaDaFamilia57(v: Vida): void {
   if (semTrabalho(f) && temNegocio(v)) opcoes.push('emprego');
   if (!naCasa && (semTrabalho(f) || !f.parceiroId) && idadePessoa(v, f) < 45) opcoes.push('voltar');
   if (netoPequeno && i < 80) opcoes.push('neto');
-  const ultimo = [...(x.memoria?.[f.id]?.atendidos ?? []), ...(x.memoria?.[f.id]?.negados ?? [])].sort((a, b) => b.ano - a.ano)[0]?.tipo;
+  const ultimo = [...(x.memoria?.[f.id]?.atendidos ?? []), ...(x.memoria?.[f.id]?.negados ?? []), ...(x.memoria?.[f.id]?.semResposta ?? [])].sort((a, b) => b.ano - a.ano)[0]?.tipo;
   const livres = opcoes.filter(q => q !== ultimo);
   const tipo = r.pick(livres.length ? livres : opcoes);
   x.caso = { tipo, filho: f.id, t: v.t, ...(tipo === 'dinheiro' ? { valor: valorDoPedido(v, f) } : {}), ...(tipo === 'neto' ? { neto: netoPequeno!.id } : {}) };
@@ -391,5 +398,6 @@ export function viradaDaFamilia57(v: Vida): void {
 }
 
 TESTAMENTO57.de = decisoesDoTestamento57;
+ESPERAS58.push(v => { const c = v.familia57?.caso; const m = c && casoDaFamilia57(v); return c && m ? { id: `familia:${c.tipo}:${c.filho}:${c.t}`, titulo: m.titulo, onde: 'Pessoas' } : undefined; });
 registrarExtra38(['familia57'], dispFamilia57 as never, fazerFamilia57 as never);
 registrarGanchoDoAno39(v => viradaDaFamilia57(v));

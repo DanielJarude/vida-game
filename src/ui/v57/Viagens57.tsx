@@ -65,7 +65,7 @@ function Destino({ vida, agir, d }: { vida: Vida; agir: Agir; d: Destino57 }) {
         {opcoes.map(o => (
           <label key={o.meio} data-meio57={o.meio}>
             <input type="radio" name={`meio-${d.id}`} checked={escolhido.meio === o.meio} onChange={() => setMeio(o.meio)} /> {cap(NOME_MEIO57[o.meio])}
-            <small> · {o.caminho ? `${o.caminho} dias de caminho, ida e volta` : 'chega no mesmo dia'}{m === 'trabalho' ? '' : ` · ${dinheiro(o.transporte)}`}{o.nota ? ` · ${o.nota}` : ''}</small>
+            <small> · {o.caminho ? `${o.caminho} dias de caminho, ida e volta` : 'chega no mesmo dia'}{m === 'trabalho' ? ' · pago pela firma' : ` · ${dinheiro(o.transporte)}`}{o.nota ? ` · ${o.nota}` : ''}</small>
           </label>
         ))}
       </div>
@@ -74,7 +74,7 @@ function Destino({ vida, agir, d }: { vida: Vida; agir: Agir; d: Destino57 }) {
           const c = contaDaViagem57(vida, d, n, m, escolhido.meio, quem);
           return c && (
             <BotaoAcao key={n} vida={vida} agir={agir} variante="discreto" acao={P({ acao: 'ir', destino: d.id, dias: n, motivo: m, meio: escolhido.meio, com: quem })}>
-              {`${n} dias lá · ${dinheiro(c.total)}`}<small className="mesa42__efeito">{c.diasFora} dias fora de casa. Transporte {dinheiro(c.transporte)}, hospedagem e dia a dia {dinheiro(c.hospedagem)}.</small>
+              {`${n} dias lá${c.diasFora > n ? ` + ${c.diasFora - n} de caminho` : ''} · ${dinheiro(c.total)}`}<small className="mesa42__efeito">{c.diasFora} dias fora de casa ao todo. Transporte {dinheiro(c.transporte)}, hospedagem e dia a dia {dinheiro(c.hospedagem)}.</small>
             </BotaoAcao>
           );
         })}

@@ -46,7 +46,9 @@ export const NOME_MEIO57: Record<Meio57, string> = { aviao: 'de avião', navio: 
 const INTERVALO: Record<Motivo57, number> = { ferias: 6, trabalho: 4, evento: 10, familia: 6, romaria: 10 };
 const AMERICA_DO_SUL = ['BR', 'AR', 'UY', 'PY', 'CL', 'BO', 'PE', 'CO', 'EC', 'VE'];
 const PARENTES = ['mae', 'pai', 'irmao', 'filho', 'avo', 'neto', 'tio', 'primo'];
-const R100 = (x: number) => Math.round(x / 100) * 100;
+// VIDA 58: o arredondamento acompanha o tamanho do valor. Antes era sempre para a centena, e uma passagem de ônibus de
+// R$ 32 virava R$ 0. Um custo que existe nunca arredonda para zero.
+const R100 = (x: number) => (x <= 0 ? 0 : x >= 1000 ? Math.round(x / 100) * 100 : x >= 100 ? Math.round(x / 10) * 10 : Math.max(1, Math.round(x)));
 
 /* ------------------------------------------------------------------ os destinos desta vida */
 

@@ -125,8 +125,11 @@ export const SISTEMICOS: Conteudo[] = [
     texto: c => {
       const onde = descricaoOrigem(c.v, c.v.vinculos[c.p.pessoa.id]);
       const ja = P.parceiro(c.v)[0];
+      // VIDA 58: a frase lê o estado da relação (antes, "Você namora" mesmo depois de 53 anos de casamento).
+      const estagioJa = ja ? c.v.vinculos[ja.id]?.romance?.estagio : undefined;
+      const comQuem = estagioJa === 'casamento' ? `Você é casad${c.g('o', 'a', 'e')} com` : estagioJa === 'morando_junto' ? 'Você mora com' : 'Você namora';
       return ja
-        ? `Você namora ${ja.nome}. Mesmo assim, ${c.p.pessoa.nome}, que você conhece ${onde}, não sai da sua cabeça há semanas.`
+        ? `${comQuem} ${ja.nome}. Mesmo assim, ${c.p.pessoa.nome}, que você conhece ${onde}, não sai da sua cabeça há semanas.`
         : `${c.p.pessoa.nome}, que você conhece ${onde}, tem ocupado seus pensamentos mais do que deveria. Quando ${c.p.pessoa.genero === 'feminino' ? 'ela' : c.p.pessoa.genero === 'masculino' ? 'ele' : 'elu'} ri, você repara.`;
     },
     opcoes: [

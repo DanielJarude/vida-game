@@ -121,13 +121,14 @@ describe('VIDA 57 · o time da cidade e a volta', () => {
   it('o time sobe e cai, e a cidade comenta (onde a tabela do país está viva)', () => {
     const clube = CLUBES.find(c => c.porte === 'tradicional' && timeDaCidade57(c.cidade)?.nome === c.nome)!;
     const pais = paisDaCidade(clube.cidade);
+    // VIDA 58: o nível é o de `sistemas/ligas` (4 é a primeira divisão, 3 a segunda). O teste antigo usava o número ao contrário.
     const v = com(dono(), x => {
       x.moradia.municipioId = clube.cidade;
-      (x.caminhos as unknown as { ligas: unknown }).ligas = { [pais]: { ano: anoDe(x.t) - 1, div: { [clube.nome]: 2 } } };
+      (x.caminhos as unknown as { ligas: unknown }).ligas = { [pais]: { ano: anoDe(x.t) - 1, div: { [clube.nome]: 3 } } };
       viradaDaCidade57(x);
-      x.t += 12; x.caminhos.ligas![pais].div[clube.nome] = 1; viradaDaCidade57(x);
+      x.t += 12; x.caminhos.ligas![pais].div[clube.nome] = 4; viradaDaCidade57(x);
       x.t += 12; viradaDaCidade57(x);
-      x.t += 12; x.caminhos.ligas![pais].div[clube.nome] = 2; viradaDaCidade57(x);
+      x.t += 12; x.caminhos.ligas![pais].div[clube.nome] = 3; viradaDaCidade57(x);
     });
     expect(v.biografia.filter(e => e.texto.includes(`${clube.nome} subiu para a primeira divisão. A cidade parou para a festa.`)).length).toBe(1);
     expect(v.biografia.filter(e => e.texto.includes(`${clube.nome} caiu para a segunda divisão.`)).length).toBe(1);

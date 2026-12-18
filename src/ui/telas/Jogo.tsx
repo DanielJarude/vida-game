@@ -16,6 +16,9 @@
 
 import { BarraRapida57, ResumoDoTrecho57, useRapido57 } from '../v57/Rapido57';
 import { Portoes57 } from '../v57/Portoes57';
+import { PendenciasDoCasal57 } from '../v57/Casal57';
+import { PendenciasDaFamilia57 } from '../v57/Familia57';
+import { esperas58 } from '../../motor/sistemas/ganchos58';
 import { LimiteDeErro } from '../LimiteDeErro';
 import type { Acao } from '../../motor/acoes';
 import { SeusAtalhos, UltimosAvisos } from '../jogo/Atalhos';
@@ -382,6 +385,15 @@ function Agora({ vida, area, irPara, abrirPessoa, abrirConvite, agir }: { vida: 
   return (
     <div className="painel-agora">
       {agir && <SeusAtalhos vida={vida} agir={agir} />}
+      {/* VIDA 58: o que espera resposta fora da folha de decisão responde-se aqui mesmo (antes, só em Pessoas, e o Hoje
+          não avisava): o pedido do filho, a conversa da herança, a crise e o caso do casal, a guarda. */}
+      {agir && area !== 'pessoas' && <div className="esperas58" data-esperas58={esperas58(vida).length}><PendenciasDoCasal57 vida={vida} agir={agir} /><PendenciasDaFamilia57 vida={vida} agir={agir} /></div>}
+      {esperas58(vida).filter(e => e.id.startsWith('estrada:')).map(e => (
+        <button key={e.id} type="button" className="agora-dinheiro agora-espera58" data-espera58={e.id} onClick={() => irPara('trabalho')}>
+          <span className="agora-dinheiro__rotulo">A estrada espera</span>
+          <strong>{e.titulo}</strong>
+        </button>
+      ))}
       {/* VIDA 25: a carteira de motorista, lembrada quando há motivo (idade, veículo sem carteira) — uma vez por motivo. */}
       {agir && <LembreteCnh25 vida={vida} agir={agir} />}
       {pessoal && area !== 'voce' && (
@@ -514,5 +526,5 @@ export { ImportarVida };
 
 /** Há algo no Hoje pedindo você (uma porta com prazo, um conflito na semana, alguém precisando)? O ponto na barra. */
 function pedeAtencao(v: Vida): boolean {
-  return oportunidadesAbertas(v).length > 0 || conflitoObrigatorio(v) || sinaisSociais(v, 12).some(x => x.escopo === 'global');
+  return esperas58(v).length > 0 || oportunidadesAbertas(v).length > 0 || conflitoObrigatorio(v) || sinaisSociais(v, 12).some(x => x.escopo === 'global');
 }

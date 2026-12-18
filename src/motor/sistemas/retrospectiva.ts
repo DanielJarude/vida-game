@@ -8,7 +8,7 @@
  * Cada frase sai do estado, nunca de um adjetivo sobre como a pessoa foi.
  */
 
-import type { Vida } from '../tipos';
+import type { Pessoa, Vida } from '../tipos';
 import { vinculosVivos, foraDaParceria } from '../nucleo';
 import { anoDe } from '../tempo';
 import { flex, listaNatural } from '../texto';
@@ -67,7 +67,7 @@ export function retrospectiva(v: Vida): string[] {
   const netos = vivos.filter(x => x.vin.parentesco === 'neto' || x.vin.parentesco === 'bisneto');
   if (filhos.length >= 3 || netos.length >= 2) {
     const umFilho = filhos.length === 1 ? flex(filhos[0].p.genero, 'um filho', 'uma filha', 'um filho') : `${filhos.length} ${filhos.every(f => f.p.genero === 'feminino') ? 'filhas' : 'filhos'}`;
-    const osNetos = netos.length === 1 ? flex(netos[0].p.genero, 'um neto', 'uma neta', 'um neto') : `${netos.length} ${netos.every(x => x.p.genero === 'feminino') ? 'netas' : 'netos'}`;
+    const osNetos = netosEmPalavras58(v);
     // A frase dos netos criados em casa vem à parte (abaixo); aqui, só quem ficou.
     out.push({ peso: 70, texto: filhos.length ? `Deixou ${umFilho}${netos.length ? ` e ${osNetos}` : ''}.` : `Não deixou filhos vivos; deixou ${osNetos}.` });
   }
@@ -130,4 +130,18 @@ export function retrospectiva(v: Vida): string[] {
   const fimFrase = casaNoFim.length ? `No fim, em casa: ${listaNatural(casaNoFim.slice(0, 3))}.` : pertos.length ? `No fim, os mais próximos eram ${listaNatural(pertos.slice(0, 3))}.` : 'No fim, havia pouca gente por perto.';
 
   return [...out.sort((a, b) => b.peso - a.peso).slice(0, 6).map(f => f.texto), fimFrase];
+}
+
+/**
+ * VIDA 58: os netos e os bisnetos que ficaram, numa contagem só para a tela final inteira. Antes havia três: uma somava
+ * bisneto como neto ("2 netas"), outra contava também os mortos, e a terceira não lia o gênero ("um neto" para a neta).
+ */
+export function netosQueFicaram58(v: Vida): { netos: Pessoa[]; bisnetos: Pessoa[] } {
+  const vivos = vinculosVivos(v).filter(x => !x.p.especie);
+  return { netos: vivos.filter(x => x.vin.parentesco === 'neto').map(x => x.p), bisnetos: vivos.filter(x => x.vin.parentesco === 'bisneto').map(x => x.p) };
+}
+export function netosEmPalavras58(v: Vida): string {
+  const { netos, bisnetos } = netosQueFicaram58(v);
+  const dizer = (xs: Pessoa[], um: string, uma: string, uns: string, umas: string) => (xs.length === 1 ? flex(xs[0].genero, um, uma, um) : `${xs.length} ${xs.every(p => p.genero === 'feminino') ? umas : uns}`);
+  return [netos.length ? dizer(netos, 'um neto', 'uma neta', 'netos', 'netas') : '', bisnetos.length ? dizer(bisnetos, 'um bisneto', 'uma bisneta', 'bisnetos', 'bisnetas') : ''].filter(Boolean).join(' e ');
 }

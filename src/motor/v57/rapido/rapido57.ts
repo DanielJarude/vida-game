@@ -10,6 +10,7 @@ import type { Entrada, Momento, Tema, Vida } from '../../tipos';
 import { idade, transacao } from '../../nucleo';
 import { avancarAno } from '../../ano';
 import { executar } from '../../acoes';
+import { esperas58 } from '../../sistemas/ganchos58';
 
 /** Os temas em que uma decisão pesa: o jogo para e espera o jogador. */
 export const TEMAS_QUE_PESAM57: readonly Tema[] = ['amor', 'filhos', 'trabalho', 'estudo', 'morte', 'perda', 'casa', 'saude'];
@@ -20,7 +21,7 @@ export const IDADES_DE_PARADA57: readonly number[] = [6, 12, 15, 18, 60];
 /** O maior trecho sem parada, em anos. */
 export const TRECHO57 = 8;
 
-export type Motivo57 = 'decisao' | 'idade' | 'trecho' | 'morte' | 'aviso';
+export type Motivo57 = 'decisao' | 'idade' | 'trecho' | 'morte' | 'aviso' | 'espera';
 
 /** Esta decisão pesa (o modo rápido para nela)? */
 export function pesa57(m: Momento): boolean {
@@ -52,6 +53,13 @@ export function passoRapido57(v: Vida, anosNoTrecho = 0, trecho = TRECHO57): { v
     if (r.vida === v) return { vida: marcar(v, 0, 1), parou: 'decisao' };
     if (idadeDeParar(r.vida)) return { vida: pararPelaIdade(r.vida), parou: 'idade' };
     return { vida: r.vida };
+  }
+  // VIDA 58: o que espera resposta fora da folha de decisão (o pedido do filho, a crise do casal, o caso da estrada)
+  // para o modo uma vez. Seguir sem responder é escolha do jogador, e a espera continua aberta.
+  const espera = esperas58(v).find(e => !v.rapido57?.esperas?.includes(e.id));
+  if (espera) {
+    const vida = transacao(v, x => { const m = x.rapido57 ?? { anos: 0, paradas: 0 }; x.rapido57 = { ...m, paradas: m.paradas + 1, esperas: [...(m.esperas ?? []), espera.id].slice(-8) }; }).vida;
+    return { vida, parou: 'espera', aviso: `${espera.titulo}: espera a sua resposta em ${espera.onde}.` };
   }
   const r = avancarAno(v);
   if (r.aviso) {
@@ -96,5 +104,6 @@ export function motivoEmPalavras57(m: Motivo57, v: Vida, aviso?: string): string
     case 'trecho': return `Passaram ${TRECHO57} anos sem nada que pedisse você: uma parada para olhar a vida.`;
     case 'morte': return 'A vida terminou.';
     case 'aviso': return aviso ?? 'O jogo pede a sua atenção.';
+    case 'espera': return aviso ?? 'Alguém espera a sua resposta.';
   }
 }

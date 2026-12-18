@@ -32,6 +32,15 @@ export function Inicio({ c }: { c: ControleVida }) {
               const emUso = n === c.espaco;
               const guardado = c.espacos[n - 1];
               const r = emUso ? (c.pronto ? (c.salva ? { ...guardado, ...c.salva } : null) : guardado) : guardado;
+              // VIDA 58: enquanto o jogo carrega, o espaço não diz "Espaço vazio" nem responde ao toque (antes, um toque
+              // rápido num espaço que ainda não tinha sido lido podia levar a nascer por cima de uma vida guardada).
+              if (!c.pronto) return (
+                <button key={n} type="button" className="espacos56__um espacos56__um--carregando" disabled aria-busy="true" data-espaco56={n} data-carregando58>
+                  <span className="espacos56__rotulo">Vida {n}</span>
+                  <strong className="espacos56__nome">{guardado ? guardado.nome : 'Carregando…'}</strong>
+                  <span className="espacos56__onde"> </span>
+                </button>
+              );
               return (
                 <button key={n} type="button" className={`espacos56__um${emUso ? ' espacos56__um--em-uso' : ''}`} aria-pressed={emUso} data-espaco56={n} data-cheio56={r ? 1 : 0} onClick={() => c.escolherEspaco(n)}>
                   <span className="espacos56__rotulo">Vida {n}{emUso ? ' · em uso' : ''}</span>

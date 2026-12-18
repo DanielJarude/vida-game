@@ -128,7 +128,9 @@ export function oQueMudou57(v: Vida, municipioId: string, fora: number): string[
 
 /* ------------------------------------------------------------------ o time da cidade */
 
-const NOME_DA_DIVISAO = ['', 'a primeira divisão', 'a segunda divisão', 'a terceira divisão', 'a quarta divisão'];
+// VIDA 58: o nível da liga cresce com a divisão (`sistemas/ligas`: 4 é a elite, 1 é o estadual). Antes, a cidade lia o
+// número ao contrário: o time que caía para a segunda divisão "subia para a terceira".
+const NOME_DA_DIVISAO = ['', 'o estadual', 'a terceira divisão', 'a segunda divisão', 'a primeira divisão'];
 /** O maior clube da cidade (o primeiro do catálogo entre os de maior porte). */
 export function timeDaCidade57(municipioId: string): { nome: string; artigo: string } | undefined {
   const daqui = clubesDoPais(paisDaCidade(municipioId)).filter(c => c.cidade === municipioId);
@@ -195,7 +197,7 @@ export function viradaDaCidade57(v: Vida): void {
   if (time && div !== undefined && idade(v) >= 8) {
     const antes = (x.time ??= {})[aqui];
     if (antes && antes.clube === time.nome && antes.div !== div) {
-      const subiu = div < antes.div;
+      const subiu = div > antes.div;
       escrever(v, { texto: subiu ? `${time.artigo.toUpperCase()} ${time.nome} subiu para ${NOME_DA_DIVISAO[div] ?? 'a divisão de cima'}. A cidade parou para a festa.` : `${time.artigo.toUpperCase()} ${time.nome} caiu para ${NOME_DA_DIVISAO[div] ?? 'a divisão de baixo'}. Na padaria não se falou de outra coisa.`, relevancia: 'cotidiano', tema: 'lugar', tom: subiu ? 'bom' : 'ruim' });
       lembrar(v, aqui, `time:${ano}`, subiu ? `${ano}: o ano em que ${time.artigo} ${time.nome} subiu.` : `${ano}: o ano em que ${time.artigo} ${time.nome} caiu.`);
     }

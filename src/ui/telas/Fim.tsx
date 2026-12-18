@@ -16,7 +16,7 @@ import { Retrato } from '../avatar/Retrato';
 import { anosDaBiografia, dinheiroCurto, rotuloDe } from '../apresentar';
 import { importancia } from '../../motor/sistemas/vinculos';
 import { situacaoAfetiva } from '../leitura';
-import { retrospectiva } from '../../motor/sistemas/retrospectiva';
+import { netosEmPalavras58, retrospectiva } from '../../motor/sistemas/retrospectiva';
 import { trajetoriasDaVida } from '../../motor/sistemas/legado';
 import { oficioDaVida55 } from '../../motor/v55/legado/legado55';
 import { comoEstava55 } from '../../motor/v55/legado/fim55';
@@ -46,8 +46,6 @@ export function Fim({ vida, c }: { vida: Vida; c: ControleVida }) {
   const cidades = new Set(vida.biografia.filter(e => e.tema === 'lugar' && /mudou-se/i.test(e.texto)).map(e => e.texto));
   // Quem mais pesava na vida (papel, afeto, casa, anos, história), não só quem era parente.
   const perto = vinculosVivos(vida).filter(x => !x.p.especie && x.p.nome && importancia(vida, x.p, x.vin) >= 20).sort((a, b) => importancia(vida, b.p, b.vin) - importancia(vida, a.p, a.vin)).slice(0, 8);
-  const netos = Object.values(vida.vinculos).filter(v => v.parentesco === 'neto').length;
-  const bisnetos = Object.values(vida.vinculos).filter(v => v.parentesco === 'bisneto').length;
   const tracos = tracosMarcantes(vida);
   const anos = anosDaBiografia(vida, false);
   const estado55 = comoEstava55(vida);
@@ -95,7 +93,8 @@ export function Fim({ vida, c }: { vida: Vida; c: ControleVida }) {
           <li>{vida.educacao.concluidos.length ? `Estudou ${vida.educacao.concluidos.map(c => c.nome).join(', ')}.` : `Escolaridade: ${rotuloEscolaridade(vida, vida.educacao.escolaridade)}.`}</li>
           <li>{principal ? `Viveu sobretudo como ${principal}.` : empregos.length === 0 ? 'Nunca teve emprego fixo.' : ''}</li>
           {tambem.map(t => <li key={t.id}>{t.titulo} ({t.periodo}): {t.resumo}</li>)}
-          <li>{osFilhos.texto}.{netos ? ` ${netos === 1 ? 'Um neto' : `${netos} netos`}${bisnetos ? ` e ${bisnetos === 1 ? 'um bisneto' : `${bisnetos} bisnetos`}` : ''}.` : ''}</li>
+          {/* VIDA 58: a mesma contagem de "O que marcou esta vida" (só quem ficou, netos e bisnetos à parte, com o gênero). */}
+          <li>{osFilhos.texto}.{netosEmPalavras58(vida) ? ` Ficaram ${netosEmPalavras58(vida)}.` : ''}</li>
           {situacaoAfetiva(vida) && <li>Ao fim, {situacaoAfetiva(vida)}.</li>}
           {cidades.size > 0 && <li>Mudou de cidade {cidades.size === 1 ? 'uma vez' : `${cidades.size} vezes`}.</li>}
           <li>{textoDaHeranca(vida)}</li>

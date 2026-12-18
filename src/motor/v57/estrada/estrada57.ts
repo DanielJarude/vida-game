@@ -20,6 +20,7 @@ import { ocupacaoOuNula } from '../../dados/ocupacoes';
 import { pagar, parcelaPrice, vereditoDePagar, PESADOS_DO_PATRIMONIO } from '../../sistemas/dinheiro';
 import { registrarExtra38 } from '../../sistemas/extras38';
 import { registrarGanchoDoAno39 } from '../../sistemas/ganchosDoAno39';
+import { ESPERAS58 } from '../../sistemas/ganchos58';
 import { CARGAS57, CATEGORIA57, LICENCA57, PESADOS57, REGRAS_BR57, ROTAS57, SERVICOS57, diesel57, modeloPesado57, type Carroceria57, type Cat57, type ModeloPesado57 } from '../../dados57/pesados57';
 import type { OpEstrada57 } from '../ops57';
 import { CASOS_ESTRADA57, type CasoEstrada57, type CtxCaso57, type Mao57 } from './casosEstrada57';
@@ -363,5 +364,6 @@ function anoDaEstrada57(v: Vida, r: Rng): void {
 PESADOS_DO_PATRIMONIO.de = v => pesados57(v).map(p => { const m = modeloPesado57(p.modelo); return { id: p.id, nome: `${m.artigo} ${m.nome}`, valor: valorDoPesado57(v, p) }; });
 registrarExtra38(['estrada57'], dispEstrada57 as never, fazerEstrada57 as never);
 registrarGanchoDoAno39(anoDaEstrada57);
+ESPERAS58.push(v => { const k = casoAberto57(v); return k ? { id: `estrada:${k.caso.id}:${estrada57De(v)?.ano ?? ''}`, titulo: k.caso.t, onde: 'Caminhos › Trabalho › A estrada' } : undefined; });
 
 export { PESADOS57 };

@@ -96,7 +96,7 @@ describe('VIDA 57 · o pedido de ajuda', () => {
     expect(fichaDoFilho57(sim, sim.pessoas[a])).toMatchObject({ ondeMora: 'Mora com você', comQuem: 'Na sua casa' });
   });
 
-  it('um pedido a cada três anos, e o pedido sem resposta por dois anos conta como não', () => {
+  it('um pedido a cada três anos, e o pedido sem resposta por dois anos vence como sem resposta (VIDA 58: não como um não seu)', () => {
     const { v, a } = familia(5912, 50);
     let x = v; const anos: number[] = [];
     for (let k = 0; k < 14; k++) {
@@ -108,7 +108,8 @@ describe('VIDA 57 · o pedido de ajuda', () => {
     for (let k = 1; k < anos.length; k++) expect(anos[k] - anos[k - 1]).toBeGreaterThanOrEqual(3);
     const largado = virar(com(v, y => { y.familia57 = { caso: { tipo: 'dinheiro', filho: a, t: y.t, valor: 5000 }, proximo: 9999 }; }), 2);
     expect(largado.familia57!.caso).toBeUndefined();
-    expect(largado.familia57!.memoria![a].negados).toMatchObject([{ tipo: 'dinheiro' }]);
+    expect(largado.familia57!.memoria![a].semResposta).toMatchObject([{ tipo: 'dinheiro' }]);
+    expect(largado.familia57!.memoria![a].negados).toEqual([]);
     expect(largado.biografia.some(e => /pediu dinheiro e ficou sem resposta/.test(e.texto))).toBe(true);
   });
 });

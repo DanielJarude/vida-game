@@ -4306,7 +4306,7 @@ export interface Vida {
   /** VIDA 57 · fase 18: a vida nasceu do desafio da semana (a semana e o objetivo): `v57/link/desafio57`. */
   desafio57?: { semana: string; objetivo: string };
   /** VIDA 57 · fase 19: a vida andou no modo rápido (quantos anos e quantas paradas): `v57/rapido/rapido57`. */
-  rapido57?: { anos: number; paradas: number; /** A última idade em que o modo parou só pela idade. */ paradaAos?: number };
+  rapido57?: { anos: number; paradas: number; /** A última idade em que o modo parou só pela idade. */ paradaAos?: number; /** VIDA 58: as esperas em que o modo já parou (para parar uma vez em cada). */ esperas?: string[] };
   /** VIDA 56 · fase 8: as situações do berço (a casa de origem). */
   berco56?: import('./v56/familia/berco56').EstadoBerco56;
   reit56?: import('./v56/reitoria/reitoria56').Reit56;

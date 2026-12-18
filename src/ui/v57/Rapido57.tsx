@@ -8,7 +8,7 @@ import type { Vida } from '../../motor/tipos';
 import { motorCarregado } from '../motor';
 import './rapido57.css';
 
-type Motivo = 'decisao' | 'idade' | 'trecho' | 'morte' | 'aviso';
+type Motivo = 'decisao' | 'idade' | 'trecho' | 'morte' | 'aviso' | 'espera';
 export interface Parada57 { motivo: Motivo; de: number; ate: number; linhas: string[]; texto: string }
 /** O que o modo precisa do controle da vida (o teste dá um controle de mentira com o motor de verdade). */
 export interface ControleRapido57 { vida: Vida | null; passoRapido57: (anosNoTrecho: number) => { vida: Vida; parou?: Motivo; aviso?: string; viveu?: boolean } | null }

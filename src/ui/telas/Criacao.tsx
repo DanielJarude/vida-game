@@ -180,6 +180,8 @@ export function Criacao({ c }: { c: ControleVida }) {
     setModoAtributos(m);
   };
   const nascer = () => c.nascer(opcoes);
+  // VIDA 58: a vida viva que este nascimento vai substituir (a do espaço em uso).
+  const substitui = c.salva && !c.salva.morta ? c.salva.nome : undefined;
 
   return (
     <div className="criacao">
@@ -304,7 +306,10 @@ export function Criacao({ c }: { c: ControleVida }) {
             </ul>
           </fieldset>
 
-          <button type="submit" className="botao botao--principal criacao__nascer">Nascer</button>
+          {/* VIDA 58: o aviso de substituição também aqui, junto do botão (antes, só em letra pequena na tela inicial). */}
+          {substitui && <p className="nota criacao__substitui" role="note" data-substitui58>Esta vida nasce na Vida {c.espaco} e substitui {substitui}. Para guardar as duas, volte e escolha antes um espaço vazio.</p>}
+          <button type="submit" className="botao botao--principal criacao__nascer">{substitui ? `Nascer e substituir ${substitui}` : 'Nascer'}</button>
+          <button type="button" className="botao botao--discreto criacao__voltar58" onClick={() => c.setTela('inicio')}>← Voltar sem nascer</button>
         </form>
       </div>
     </div>
