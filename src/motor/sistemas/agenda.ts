@@ -867,8 +867,8 @@ export function fichaDoBloco(v: Vida, b: Bloco, custoDe?: (id: string, nivel: nu
     case 'cuidado': return { ...base, efeito: 'o cuidado de quem depende de você', termina: 'enquanto for preciso' };
     case 'pets': return { ...base, efeito: 'o bicho bem cuidado', termina: 'enquanto ele estiver com você' };
     case 'prisao': case 'pena': return { ...base, efeito: 'o cumprimento da pena', termina: 'até o fim da pena' };
-    case 'trajeto': return { ...base, efeito: 'ir e voltar — a condução muda quanto (Vida · Cidade)', termina: 'enquanto o trajeto for esse' };
-    case 'submundo': return { ...base, efeito: 'os encontros, a organização, os negócios por fora: o que mantém o caminho andando', termina: 'enquanto você estiver nisso (o rumo se escolhe em Caminhos · Submundo)' };
+    case 'trajeto': return { ...base, efeito: 'ir e voltar — a condução muda quanto (Dinheiro e lugares · Cidade)', termina: 'enquanto o trajeto for esse' };
+    case 'submundo': return { ...base, efeito: 'os encontros, a organização, os negócios por fora: o que mantém o caminho andando', termina: 'enquanto você estiver nisso (o rumo se escolhe em Carreira · Submundo)' };
     case 'rotina': {
       const r = v.rotinas.find(x => x.id === b.ref);
       const m = r ? modeloRotina(r.id) : undefined;

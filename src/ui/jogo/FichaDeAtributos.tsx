@@ -65,8 +65,8 @@ export function predisposicaoEmPalavras(v: Vida, a: Atributo): string {
 }
 
 const IR: Partial<Record<Atributo, { rotulo: string; aba: Aba }>> = {
-  fisico: { rotulo: 'Treinar, correr, um esporte — em Minha Semana', aba: 'corpo' },
-  inteligencia: { rotulo: 'Ler, estudar, xadrez — em Minha Semana', aba: 'atividades' }
+  fisico: { rotulo: 'Treinar, correr, um esporte — na Semana', aba: 'corpo' },
+  inteligencia: { rotulo: 'Ler, estudar, xadrez — na Semana', aba: 'atividades' }
 };
 
 export function FichaDeAtributos({ vida, agir, irPara, abrirPessoa }: { vida: Vida; agir: (a: Acao) => boolean; irPara: (a: Aba) => void; abrirPessoa?: (id: string) => void }) {

@@ -23,7 +23,7 @@ afterEach(() => { cleanup(); });
 function aos(idade: number, s = 2601): Vida { const v = nova({ semente: s, genero: 'feminino', municipioId: 'recife-pe' } as never); v.t = v.eu.tNasc + idade * 12; v.momento = null; return v; }
 
 describe('VIDA 26 · Guia de carreiras', () => {
-  it('é uma divisão de Caminhos com destino próprio', () => {
+  it('é uma divisão de Carreira com destino próprio', () => {
     expect(DIVISOES_CAMINHOS.map(d => d.id)).toContain('guia');
     expect(resolverDestino('guia_carreiras')).toMatchObject({ area: 'caminhos', divisao: 'guia' });
   });

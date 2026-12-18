@@ -247,7 +247,7 @@ function Carreiras({ vida, agir, ir }: { vida: Vida; agir: (a: Acao) => boolean;
       {!porta && <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'crime40', acao: 'procurar' })} variante="secundario">Procurar alguém do meio</BotaoAcao>}
       {porta && possiveis.length > 0 && (
         <section aria-labelledby="cc404-possiveis">
-          <h3 id="cc404-possiveis" className="cc404-sub">{ativas.length ? 'Outros caminhos que existem aqui' : 'Os caminhos que existem aqui'}{ano < 1980 ? ', nesta época' : ''}</h3>
+          <h3 id="cc404-possiveis" className="cc404-sub">{ativas.length ? 'Esporte, arte e fé que existem aqui' : 'Os caminhos que existem aqui'}{ano < 1980 ? ', nesta época' : ''}</h3>
           <ul className="cc404-portas">
             {possiveis.map(k => {
               const minima = k.idade ?? (k.violenta ? 18 : 16);

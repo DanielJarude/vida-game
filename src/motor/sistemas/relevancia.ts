@@ -116,7 +116,7 @@ export interface VagasEmCamadas {
   trajetoria: Relevante<Vaga>[];
   /** Relacionadas: vizinhas, a estrada que se transfere, o ofício que se sabe. */
   relacionadas: Relevante<Vaga>[];
-  /** Outros caminhos: tudo o mais que está ao alcance. */
+  /** Esporte, arte e fé: tudo o mais que está ao alcance. */
   outras: Relevante<Vaga>[];
 }
 

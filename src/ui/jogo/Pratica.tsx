@@ -81,7 +81,7 @@ export function CartaoPratica({ vida, l, abrir, agir, irPara, leitura }: PropsCa
         {/* VIDA 26.2: na luta, o estilo (Muay Thai, boxe, jiu-jitsu...) e a faixa. */}
         {l.id === 'lutas' && <EstiloDeLuta26 vida={vida} agir={agir} />}
         {!l.daFormacao && <HobbyPorta26 vida={vida} id={l.id} categoria={l.categoria} irPara={irPara} />}
-        {l.daFormacao && irPara && <button type="button" className="link pratica__ir" onClick={() => irPara('formacao')}>ver em Caminhos →</button>}
+        {l.daFormacao && irPara && <button type="button" className="link pratica__ir" onClick={() => irPara('formacao')}>ver em Carreira →</button>}
         {!l.daFormacao && l.niveis.length > 1 && l.nivel < l.niveis.length && (
           <div className="pratica__acao">
             <BotaoAcao vida={vida} acao={{ tipo: 'rotina', id: l.id, ativa: true, nivel: (l.nivel + 1) as 2 | 3 }} agir={agir} variante="discreto" ocultarBloqueado>{`Mais a sério: ${l.niveis[l.nivel].rotulo.toLowerCase()}`}</BotaoAcao>
@@ -191,7 +191,7 @@ export function FichaPratica({ vida, l, agir, aoFechar, irPara, abrirPessoa }: P
                 </div>
               ))}
               {l.daFormacao ? (
-                <p className="nota">Esta atividade é da sua formação: a dedicação e a saída ficam em {irPara ? <button type="button" className="link" onClick={() => ir('formacao')}>Caminhos →</button> : 'Caminhos'}.</p>
+                <p className="nota">Esta atividade é da sua formação: a dedicação e a saída ficam em {irPara ? <button type="button" className="link" onClick={() => ir('formacao')}>Carreira →</button> : 'Carreira'}.</p>
               ) : (
                 <>
                   {l.niveis.length > 1 && (
@@ -209,7 +209,7 @@ export function FichaPratica({ vida, l, agir, aoFechar, irPara, abrirPessoa }: P
                     </div>
                   )}
                   {fundamentos && <BotaoAcao vida={vida} acao={{ tipo: 'perseguir', oque: 'treino_fundamentos', valor: p!.d } as unknown as Acao} agir={agir} variante={peneira?.falta === 'tecnica' ? 'secundario' : 'discreto'} ocultarImpossivel>Programa de fundamentos, com treinador (dura o próximo ano)</BotaoAcao>}
-                  {carreira && irPara && <button type="button" className="botao botao--discreto" onClick={() => ir('oportunidades')}>{l.categoria === 'esporte' ? 'Tentar ir mais longe (peneiras, clubes) — em Caminhos' : 'Tentar viver disso (banda, grupo, editais) — em Caminhos'}</button>}
+                  {carreira && irPara && <button type="button" className="botao botao--discreto" onClick={() => ir('oportunidades')}>{l.categoria === 'esporte' ? 'Tentar ir mais longe (peneiras, clubes) — em Carreira' : 'Tentar viver disso (banda, grupo, editais) — em Carreira'}</button>}
                   <BotaoAcao vida={vida} acao={{ tipo: 'rotina', id: l.id, ativa: false }} agir={agir} variante="discreto" aoAgir={aoFechar}>Parar</BotaoAcao>
                 </>
               )}

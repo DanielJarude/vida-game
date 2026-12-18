@@ -216,7 +216,7 @@ export const ACONTECIMENTOS_10: Conteudo[] = [
     texto: c => `O mural do curso de ${curso(c.v.educacao.matricula!.cursoId).nome} tem uma vaga de estágio na área, com bolsa.`,
     opcoes: [
       { id: 'candidatar', texto: 'Mandar o currículo', comportamento: { disciplina: 1 },
-        consequencia: () => 'Abre a porta do estágio (em Caminhos · Trabalho): aceitar ou não é com você.',
+        consequencia: () => 'Abre a porta do estágio (em Carreira · Trabalho): aceitar ou não é com você.',
         resolver: c => ({ texto: 'O currículo foi. A resposta veio: há uma vaga esperando a sua decisão.', memoria: null, efeito: () => { novaOportunidade(c.v, { tipo: 'estagio', ocupacaoId: 'estagio_adm', meses: 12, chave: 'estagio_mural', titulo: 'O estágio do mural', texto: 'A vaga do mural da faculdade: meio período, com bolsa, na área.', bonus: 0.3 }); } }) },
       { id: 'focar', texto: 'Focar nos estudos agora', comportamento: { disciplina: 1 },
         resolver: c => ({ texto: 'Você deixou a vaga para outro. O semestre rendeu.', memoria: null, efeito: () => subirNota(c, 4) }) }
@@ -255,7 +255,7 @@ export const ACONTECIMENTOS_10: Conteudo[] = [
     texto: c => `Faz ${Math.round((c.v.t - c.v.educacao.matricula!.tInicio) / 12)} ano(s) de ${curso(c.v.educacao.matricula!.cursoId).nome}, e cada aula pesa mais. Às vezes a dúvida é sobre o curso, não sobre você.`,
     opcoes: [
       { id: 'mudar', texto: 'Largar e tentar outro curso no próximo processo', comportamento: { coragem: 1 },
-        consequencia: () => 'O curso acaba agora; o próximo começa do zero (a escolha volta em Caminhos · Estudos).',
+        consequencia: () => 'O curso acaba agora; o próximo começa do zero (a escolha volta em Carreira · Estudos).',
         resolver: c => ({ texto: 'Você largou. Ficou um alívio e uma pergunta: e agora?', memoria: `Largou ${curso(c.v.educacao.matricula!.cursoId).nome} para tentar outro curso.`, relevancia: 'marco', efeito: () => { registrarEco(c.v, 'mudou_de_curso', { texto: curso(c.v.educacao.matricula!.cursoId).nome, cursoId: c.v.educacao.matricula!.cursoId, de: 3, ate: 10 }); encerrarMatricula129(c.v); estresse(c, -8); } }) },
       { id: 'insistir', texto: 'Insistir: mais um semestre com outra postura', comportamento: { disciplina: 2 },
         resolver: c => ({ texto: 'Você mudou o horário de estudo, sentou na frente. O semestre foi difícil — e melhor.', memoria: null, efeito: () => { subirNota(c, 7); estresse(c, 6); } }) },
@@ -544,7 +544,7 @@ export const ACONTECIMENTOS_10: Conteudo[] = [
     texto: () => 'Na consulta de rotina, o médico tirou os óculos: "do jeito que está, não dá". Pediu mudança de hábitos.',
     opcoes: [
       { id: 'academia', texto: 'Começar a se mexer de verdade', comportamento: { disciplina: 2 },
-        consequencia: () => 'Entra na semana (Minha Semana): corpo e saúde respondem com o tempo.',
+        consequencia: () => 'Entra na semana (Semana): corpo e saúde respondem com o tempo.',
         resolver: c => ({ texto: 'Primeira semana: dor em músculos que você nem sabia que tinha. Terceira: vontade de ir.', memoria: 'Mudou de hábitos depois de um susto na consulta.', efeito: () => { if (!c.v.rotinas.some(r => r.id === 'corrida' || r.id === 'academia')) c.v.rotinas.push({ id: 'corrida', tInicio: c.v.t, nivel: 1 }); forma(c, 2); } }) },
       { id: 'comida', texto: 'Mudar a comida', comportamento: { disciplina: 1 },
         resolver: c => ({ texto: 'Menos sal, menos fritura, mais panela. O exame do ano seguinte agradeceu.', memoria: null, efeito: () => { saude(c, 4); feliz(c, -1); } }) },
@@ -633,7 +633,7 @@ export const ACONTECIMENTOS_10: Conteudo[] = [
         // REWORK 10.5 · EVT-07: a negociação que não dá certo não é igual a aceitar — baixa pouco, e o desgaste com o dono fica.
         resolver: c => { const ok = c.r.chance(0.6); return { texto: ok ? 'Fecharam em 6%. O dono gosta de inquilino que paga em dia.' : 'O dono baixou quase nada (12%) — e ficou um clima de cobrança a cada mês.', memoria: null, efeito: () => { c.v.moradia.aluguel = Math.round(c.v.moradia.aluguel * (ok ? 1.06 : 1.12)); if (!ok) { c.v.mente.estresse = clamp(c.v.mente.estresse + 3); c.v.fatos['dono_cobra'] = c.v.t; } } }; } },
       { id: 'aceitar', texto: 'Aceitar', resolver: c => ({ texto: 'Mais caro, mas sem mudança.', memoria: null, efeito: () => { c.v.moradia.aluguel = Math.round(c.v.moradia.aluguel * 1.15); } }) },
-      { id: 'procurar', texto: 'Procurar outro lugar (em Vida · Casa)', resolver: c => ({ texto: 'Você começou a olhar anúncios. A decisão é sua, na imobiliária.', memoria: null, efeito: () => { c.v.moradia.aluguel = Math.round(c.v.moradia.aluguel * 1.15); c.v.fatos['procurando_casa'] = c.v.t; } }) }
+      { id: 'procurar', texto: 'Procurar outro lugar (em Dinheiro e lugares · Casa)', resolver: c => ({ texto: 'Você começou a olhar anúncios. A decisão é sua, na imobiliária.', memoria: null, efeito: () => { c.v.moradia.aluguel = Math.round(c.v.moradia.aluguel * 1.15); c.v.fatos['procurando_casa'] = c.v.t; } }) }
     ]
   },
 
@@ -835,7 +835,7 @@ export const ACONTECIMENTOS_10: Conteudo[] = [
     texto: () => 'As contas não esperam a vaga certa. Muita gente na sua situação está fazendo entregas por aplicativo.',
     opcoes: [
       { id: 'entregas', texto: 'Fazer entregas por um tempo', comportamento: { disciplina: 1 },
-        consequencia: () => 'Abre a vaga de entregador (em Caminhos · Trabalho): o dinheiro de agora, menos tempo para procurar.',
+        consequencia: () => 'Abre a vaga de entregador (em Carreira · Trabalho): o dinheiro de agora, menos tempo para procurar.',
         resolver: c => ({ texto: 'O aplicativo aprovou o cadastro em dois dias. A vaga está lá, esperando a sua decisão.', memoria: null, efeito: () => { novaOportunidade(c.v, { tipo: 'vaga', ocupacaoId: 'entregador_app', meses: 6, chave: 'aplicativo', titulo: 'As entregas por aplicativo', texto: 'Cadastro aprovado: é só começar. Paga por entrega, sem carteira.', bonus: 0.6 }); } }) },
       { id: 'bicos', texto: 'Pegar bicos na sua área, por indicação', comportamento: { sociabilidade: 1 },
         resolver: c => ({ texto: 'Três trabalhos avulsos em dois meses. Pouco dinheiro, mas os contatos voltaram a falar com você.', memoria: null, efeito: () => { c.v.financas.conta += preco(c, 1500); estresse(c, 2); } }) },

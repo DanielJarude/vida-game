@@ -1,5 +1,5 @@
 /**
- * VIDA 15 · O CRACHÁ DA CARREIRA — o topo de Caminhos · Trabalho com a cara do ofício: a ficha do atleta (clube, posição,
+ * VIDA 15 · O CRACHÁ DA CARREIRA — o topo de Carreira · Trabalho com a cara do ofício: a ficha do atleta (clube, posição,
  * a temporada, os números da carreira, os títulos), o jaleco do médico (instituição, especialidade), o cartão do
  * empresário (as empresas, a parte, o papel), o do político (partido, mandato, a trajetória nas urnas), o currículo do
  * artista (os trabalhos e o que repercutiu) — ou o crachá do emprego. Só LÊ o que os sistemas já guardam; nada novo.

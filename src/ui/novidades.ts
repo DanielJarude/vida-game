@@ -48,7 +48,7 @@ export const NOTAS: NotaDeVersao[] = [
       'Crime com consequência longa: a condicional com regras, a tornozeleira na época em que existe, a ficha que fecha portas até a reabilitação e quem dá uma chance depois.'
     ],
     melhorias: [
-      'O dinheiro tem uma conta só: Vida › Dinheiro, Patrimônio, a tela final, a partilha e o cartão mostram o mesmo número, e o que é da empresa ou da família aparece ao lado, com etiqueta.',
+      'O dinheiro tem uma conta só: Dinheiro e lugares › Dinheiro, Patrimônio, a tela final, a partilha e o cartão mostram o mesmo número, e o que é da empresa ou da família aparece ao lado, com etiqueta.',
       'Todo portão fechado diz o que falta, com número: quanto você tem, quanto precisa e onde se resolve; ou a data em que abre; ou por que não existe aqui.',
       'A busca do Menu acha por sinônimo e por nome popular, e diz se o lugar está aberto, fechado ou cedo demais.',
       'A renda de imagem passou a ser a soma dos contratos assinados.',
@@ -56,7 +56,7 @@ export const NOTAS: NotaDeVersao[] = [
     ],
     correcoes: [
       'As empresas de portes diferentes não recebem mais as mesmas situações em "A mesa".',
-      'O negócio aberto em Caminhos aparece em Patrimônio › Minhas empresas.',
+      'O negócio aberto em Carreira aparece em Patrimônio › Minhas empresas.',
       'A aba de viagens do celular não fica mais vazia: sem dinheiro ou sem idade, diz o que falta.',
       'A ficha criminal deixa de fechar para sempre as portas que pedem idoneidade: a reabilitação as reabre.'
     ]
@@ -69,7 +69,7 @@ export const NOTAS: NotaDeVersao[] = [
       'Três espaços de save na tela inicial: cada um guarda uma vida inteira, diferente das outras. Trocar de espaço não apaga nada; a vida que você já tinha está na Vida 1.',
       'A família em que você nasce agora pesa de verdade, e dá para escolher: de pobre a milionária e bilionária. A tela de nascer diz o que cada uma muda antes de você escolher.',
       'Cada berço tem os seus anos. Na casa pobre: a luz cortada, o bico depois da aula, o cursinho que não cabe, o primeiro salário que vai para casa. Na casa rica: a babá, o colégio, o segurança, o presente dos dezoito, o fundo, a vaga na empresa da família, a sucessão.',
-      'Em Vida › Dinheiro, o berço mostra a casa de onde você veio desenhada, o que ela cobre agora (mesada, estudo, ajuda para morar fora) e a situação à espera da sua resposta, com o efeito de cada saída.',
+      'Em Dinheiro e lugares › Dinheiro, o berço mostra a casa de onde você veio desenhada, o que ela cobre agora (mesada, estudo, ajuda para morar fora) e a situação à espera da sua resposta, com o efeito de cada saída.',
       'Três carreiras novas em cima das que já existiam: a administração da universidade, o sindicato e a direção do hospital, cada uma com a sua escada, as suas eleições, as suas obras e os seus casos.',
       'O agente de atletas ganhou sede, equipe, um plano para cada atleta e o futebol feminino. Os seus agenciados aparecem no elenco do clube que você treina ou possui.',
       'A Justiça fora do Brasil: os cargos seguem o direito de cada país, com casos e escadas próprios. E dá para assumir o gabinete no meio do ano, com a pilha que o antecessor deixou.'
@@ -230,7 +230,7 @@ export const NOTAS: NotaDeVersao[] = [
     data: '2026-12-07',
     titulo: 'O trabalho de todo dia',
     novidades: [
-      'Em Caminhos → Trabalho, as profissões comuns ganham um dia a dia: o balcão, a cozinha, a estrada, a obra, a casa dos outros, a fábrica, o escritório, o salão, a portaria, o campo e a rua.',
+      'Em Carreira → Trabalho, as profissões comuns ganham um dia a dia: o balcão, a cozinha, a estrada, a obra, a casa dos outros, a fábrica, o escritório, o salão, a portaria, o campo e a rua.',
       'Dois casos por ano, com escolha: o cliente que grita, o caixa que não fecha, o sábado lotado, a vigilância sanitária, o prazo da entrega, a carga suspeita, o andaime sem trava, a patroa que pede além do combinado, a planilha que ninguém entende, a ronda da madrugada, a colheita que não espera, o fiscal na calçada.',
       'E os de todo emprego: a hora extra, a promessa do chefe, o erro que foi seu, a greve, o colega que vai ser demitido, o chefe novo, o novato que precisa de ajuda.',
       'As respostas mexem no que já pesa na carreira: o desempenho, a relação com a chefia, o estresse, a saúde, o dinheiro, o nome no ofício e o pedido de promoção. Se você não responder, o ano fecha do jeito de sempre.',
@@ -415,8 +415,8 @@ export const NOTAS: NotaDeVersao[] = [
     data: '2026-12-05',
     titulo: 'Armas na vida legal: a loja, o clube de tiro e a caça',
     novidades: [
-      'Loja de armas e equipamentos em Vida → Compras: revólver, pistola, espingarda, carabina de caça e arma de pressão, com a lei do lugar e da época — no Brasil, a regra de antes de 1941, a Lei das Contravenções, o SINARM de 1997, o Estatuto do Desarmamento de 2003, os decretos de 2019 e o de 2023; nos Estados Unidos, o Gun Control Act de 1968; nos outros países, a licença.',
-      'Clube de tiro em Minha Semana: treinos no estande, a mira que sobe (e cai sem treino), provas do clube ao campeonato internacional, medalhas e prêmios — e, no Brasil, o CR de atirador, caçador e colecionador.',
+      'Loja de armas e equipamentos em Dinheiro e lugares → Compras: revólver, pistola, espingarda, carabina de caça e arma de pressão, com a lei do lugar e da época — no Brasil, a regra de antes de 1941, a Lei das Contravenções, o SINARM de 1997, o Estatuto do Desarmamento de 2003, os decretos de 2019 e o de 2023; nos Estados Unidos, o Gun Control Act de 1968; nos outros países, a licença.',
+      'Clube de tiro na Semana: treinos no estande, a mira que sobe (e cai sem treino), provas do clube ao campeonato internacional, medalhas e prêmios — e, no Brasil, o CR de atirador, caçador e colecionador.',
       'Caça legal: a licença do ano, a arma longa registrada, e a lei de cada época (no Brasil, proibida desde 1967, com a temporada gaúcha até os anos 2000 e o controle do javali desde 2013). Caçar sem licença é crime ambiental.',
       'Equipamentos do dia a dia: canivete, multiferramenta, binóculo, lanterna, kit de camping, GPS, drone, rádio portátil e spray de pimenta onde é legal — cada um só a partir de quando existe.',
       'Porte: o que vem com a profissão (polícia, forças armadas, inteligência) e o civil, onde a lei deixa.',
@@ -682,7 +682,7 @@ export const NOTAS: NotaDeVersao[] = [
     melhorias: [
       'Nenhuma ação aparece mais como texto solto: o que se toca tem cara de botão.',
       'Abas iguais em todo o jogo; no celular, todas à vista.',
-      'Os processos na Justiça moram em Vida · Dinheiro (antes, em Trabalho).',
+      'Os processos na Justiça moram em Dinheiro e lugares · Dinheiro (antes, em Trabalho).',
       'No celular, as lojas aparecem em duas colunas e o calendário também.'
     ],
     correcoes: []
@@ -874,7 +874,7 @@ export const NOTAS: NotaDeVersao[] = [
     data: '2026-11-18',
     titulo: 'Estilos de luta',
     novidades: [
-      'Escolha o estilo de luta — Muay Thai, boxe, jiu-jitsu, judô, karatê, taekwondo ou MMA (a partir dos 18) — na prática de luta (Minha Semana · Corpo e mente) ou em Outros caminhos, para quem compete.',
+      'Escolha o estilo de luta — Muay Thai, boxe, jiu-jitsu, judô, karatê, taekwondo ou MMA (a partir dos 18) — na prática de luta (Semana · Corpo e mente) ou em Esporte, arte e fé, para quem compete.',
       'Cada estilo pesa atributos diferentes na luta (o boxeador vive de golpes, defesa e distância; o jiu-jiteiro, do chão, do equilíbrio e da força) e tem as suas competições.',
       'Faixas no jiu-jitsu, no judô, no karatê e no taekwondo, pela técnica, pelos anos de prática e pela idade — com o que falta para a próxima.'
     ],
@@ -889,7 +889,7 @@ export const NOTAS: NotaDeVersao[] = [
     data: '2026-11-18',
     titulo: 'A central "Onde fica cada coisa" e os caminhos de carreira',
     novidades: [
-      'Caminhos de carreira (no Menu e em Caminhos): cada esporte, jogo de e-sports, as pistas e 23 famílias de profissões — como começa, as formas de começar, as etapas, o que faz evoluir, o depois e onde você está (em andamento, ao seu alcance, mais adiante, já percorrido ou fora de alcance), com o botão que leva ao lugar certo.'
+      'Caminhos de carreira (no Menu e em Carreira): cada esporte, jogo de e-sports, as pistas e 23 famílias de profissões — como começa, as formas de começar, as etapas, o que faz evoluir, o depois e onde você está (em andamento, ao seu alcance, mais adiante, já percorrido ou fora de alcance), com o botão que leva ao lugar certo.'
     ],
     melhorias: [
       '"Onde fica cada coisa" organizada por áreas da vida (pessoas, estudos, trabalho, esportes, hobbies, rotina, corpo, dinheiro, casa, vida pública, história): escolha a área e veja as ações, cada uma com o que se faz lá.',
@@ -924,7 +924,7 @@ export const NOTAS: NotaDeVersao[] = [
     data: '2026-11-17',
     titulo: 'Esportes, e-sports e formação de atletas',
     novidades: [
-      'Carreira de e-sports em seis jogos (Counter-Strike, VALORANT, League of Legends, Rainbow Six Siege, Fortnite e Rocket League): do ranqueado ao mundial, com peneiras, equipes, contratos, temporadas e títulos — em Caminhos · Outros caminhos.',
+      'Carreira de e-sports em seis jogos (Counter-Strike, VALORANT, League of Legends, Rainbow Six Siege, Fortnite e Rocket League): do ranqueado ao mundial, com peneiras, equipes, contratos, temporadas e títulos — em Carreira · Esporte, arte e fé.',
       'Cada jogo tem os seus atributos e funções na equipe, e os circuitos têm os nomes reais da época; as equipes são do universo do jogo.',
       'A formação do atleta, ano a ano: as categorias, os jogos, a titularidade, a nota, a colocação, os títulos de base e a chegada ao profissional.'
     ],
@@ -1034,7 +1034,7 @@ export const NOTAS: NotaDeVersao[] = [
     novidades: [
       'Propriedades rurais: a sede fica num quintal próprio, gramado e cercado, com jardim e árvores de sombra — fora da lavoura. O terreiro reúne o que a propriedade tem (galpão com as máquinas, silos, curral, estábulo, cocheiras, granja, aviário, terreiro de café, viveiro, estufas, placas solares), o carreador sai da porteira e entra nas glebas, e cada uso aparece como é: o pivô em círculo, o café em curvas de nível, a horta em canteiros, a floresta plantada em fileiras, os tanques em quadras, a pista oval do haras, a reserva de mata no fundo.',
       'A casa no lugar dela: vizinhos dos lados, postes, fiação, árvores da calçada e carros parados, conforme o bairro e a cidade (a periferia, o bairro de casas, o centro com prédios, o bairro nobre, o condomínio, a cidade pequena, a zona rural). O que a casa tem do lado de fora aparece no desenho: a garagem, a piscina com deck, a área de lazer com churrasqueira e pergolado, a quadra, a varanda — e no quintal o gazebo, a fonte, o playground, a cama elástica, as espreguiçadeiras.',
-      'Sobre o imóvel (Vida · Casa): tipo, onde fica, situação, área e terreno livre, quartos, banheiros e suítes, vagas, o que há do lado de fora, as melhorias feitas, quantos moram, conforto, conservação e custos fixos — e o valor estimado separado do dinheiro na conta e do patrimônio.',
+      'Sobre o imóvel (Dinheiro e lugares · Casa): tipo, onde fica, situação, área e terreno livre, quartos, banheiros e suítes, vagas, o que há do lado de fora, as melhorias feitas, quantos moram, conforto, conservação e custos fixos — e o valor estimado separado do dinheiro na conta e do patrimônio.',
       'Fama: a agenda pública. Os convites chegam pela sua trajetória — o programa de auditório, o talk show (depois de um auditório que deu certo), o podcast, a entrevista, o encontro com fãs, a sessão de autógrafos, a premiação (com uma conquista recente), a homenagem, a festa de gala, a campanha e o contrato de embaixador; e, pela origem do nome, a mesa-redonda e a coletiva do atleta, a apresentação especial e a rádio de quem canta, o festival de quem atua, o fórum e a inauguração do empresário, o debate e a cerimônia do político, a publi e o encontro com seguidores de quem vive das redes. Cada um diz quem convida, o que pede e o que pode trazer; o resultado é incerto e mexe no nome, na imagem, no cachê e na carreira. Em "Na imprensa e nas ruas", o que se disse do seu nome no ano.',
       'Guarda-roupa: as peças lisas deixaram de ser a mesma peça em outra cor — tecido leve, médio, encorpado, técnico ou canelado; comprimento cropped ou longline; gola de ribana larga ou estreita; manga raglan; recortes laterais; carcela de botões; bolso no peito; barra de costura dupla; alças finas ou nadador. Sete básicas novas (oversized, algodão pima, henley, com bolso, manga longa, raglan de beisebol, regata de alcinha). A marca aparece no desenho: o premium e o luxo têm pesponto de contraste e etiqueta, e caem mais justos.',
       'Provador: experimente várias peças — uma de cada parte monta a combinação; duas da mesma parte aparecem lado a lado, com a construção de cada uma em palavras. Os looks salvos ganham ocasião (casual, trabalho, formal, esporte, festa, noite, casa) e avisam quando uma peça não é mais sua.',
@@ -1133,7 +1133,7 @@ export const NOTAS: NotaDeVersao[] = [
     data: '2026-11-13',
     titulo: 'Vida rural, apostas e loterias',
     novidades: [
-      'Vida · Campo: sítio, chácara, fazenda agrícola, de gado ou de café, haras, floresta plantada e piscicultura — cada uma com área, reserva legal, solo, água e vocação. Comprar à vista ou com crédito rural, arrendar de alguém, arrendar a sua, expandir, reduzir, morar nela ou guardar como investimento.',
+      'Dinheiro e lugares · Campo: sítio, chácara, fazenda agrícola, de gado ou de café, haras, floresta plantada e piscicultura — cada uma com área, reserva legal, solo, água e vocação. Comprar à vista ou com crédito rural, arrendar de alguém, arrendar a sua, expandir, reduzir, morar nela ou guardar como investimento.',
       'Lavoura em talhões com o calendário de plantio e colheita: soja (com a safrinha de milho), milho, arroz, feijão, algodão, cana, café, trigo, mandioca, pomar, hortaliças, cacau, açaí, uva, eucalipto e pínus. O clima da região, as pragas, a rotação, o orgânico certificado, a irrigação e a tecnologia mudam a safra.',
       'Rebanhos: gado de corte e de leite, cavalos, ovelhas, cabras, porcos, galinhas, frangos, tilápia e tambaqui — genética, sanidade, alimentação, crias, perdas, vendas. Galpão, silo, estufa, pivô, curral, ordenha, cocheiras, aviário, tanques, poço, represa, energia solar e máquinas.',
       'A terra da família: quem vem do campo tem um sítio (ou uma fazenda) na família, que passa adiante na herança; quem herda decide continuar, pôr um gerente, arrendar, vender ou guardar.',
@@ -1162,7 +1162,7 @@ export const NOTAS: NotaDeVersao[] = [
     melhorias: [
       'No máximo quatro mensagens por ano no celular, somando tudo: menos mensagens, mais significado.',
       'Móveis com função: o sofá da sala, a cama de cada quarto, a geladeira da cozinha. Comprar outro modelo oferece trocar (o antigo vai para o depósito); a segunda cama vai para o segundo quarto.',
-      'O guarda-roupa virou uma grade de peças; Pessoas ganhou a constelação do seu círculo; Minha Semana, a semana em tiras; História, a fita da vida.',
+      'O guarda-roupa virou uma grade de peças; Pessoas ganhou a constelação do seu círculo; Semana, a semana em tiras; História, a fita da vida.',
       'As lojas falam a mesma língua: o estado de cada produto (é seu, em uso) no mesmo canto, a cor de cada loja na vitrine, e os tecidos com textura (o jeans, o tricô, o linho, o couro, a seda).',
       'A clínica separa rosto, corpo e procedimentos funcionais, com a prévia do corpo inteiro.'
     ],
@@ -1184,7 +1184,7 @@ export const NOTAS: NotaDeVersao[] = [
       'Você virou um perfil: o retrato, a ficha (dinheiro, o que é seu, a cidade) e os números da vida social numa peça só.',
       'A fama ganhou a sua capa de revista, com a manchete do momento.',
       'Compras mostra a fachada de cada segmento; a garagem virou showroom; a casa aparece sobre a planta.',
-      'Viagens com passaporte e carimbos dos países visitados; Estudos com a carteirinha de estudante; o atleta com o placar da carreira também em Outros caminhos.',
+      'Viagens com passaporte e carimbos dos países visitados; Estudos com a carteirinha de estudante; o atleta com o placar da carreira também em Esporte, arte e fé.',
       'Em Vida, as abas ganharam ícones e ficam à mão enquanto você rola (no computador).'
     ],
     correcoes: ['Em Vida, a cabeça da área (onde mora, o dinheiro, o que é seu) não se repete mais inteira em cada seção: dentro de Compras, Patrimônio, Viagens e as outras, vira uma faixa curta.']
@@ -1227,14 +1227,14 @@ export const NOTAS: NotaDeVersao[] = [
     melhorias: [
       'Você ganhou um perfil: amigos, família, seguidores, estado civil, fama e objetivos, cada um levando à sua tela.',
       'Pessoas mostram quando foi a última conversa com cada um, e quem é famoso.',
-      'Caminhos · Trabalho abre com o crachá da sua carreira: o clube, a posição e os números do atleta; a especialidade do médico; as empresas; o partido e o mandato; os trabalhos do artista.',
+      'Carreira · Trabalho abre com o crachá da sua carreira: o clube, a posição e os números do atleta; a especialidade do médico; as empresas; o partido e o mandato; os trabalhos do artista.',
       'O Submundo organizado em grupos (você no meio, o que se faz, gente e poder, a lei), cada parte dizendo o que tem.',
       'Conhecidos podem ficar famosos — e isso aparece na vida deles, na rede e no jornal.',
       'Rodas com profundidade (flanco, aro, disco de freio) e faróis com lente nos desenhos dos veículos.'
     ],
     correcoes: [
       'Natação, atletismo, lutas e outras modalidades não falam mais de bola, chuteira ou gramado.',
-      'A aba de redes em Minha Semana passou a se chamar Redes sociais (o celular agora é o aparelho).'
+      'A aba de redes na Semana passou a se chamar Redes sociais (o celular agora é o aparelho).'
     ]
   },
   {
@@ -1283,7 +1283,7 @@ export const NOTAS: NotaDeVersao[] = [
     ],
     melhorias: [
       'Uma decisão de cada vez: depois de escolher, o resultado aparece na hora (o que você escolheu, a conta antes e depois, o que mudou e o que esperar), e só então vem a próxima — já levando em conta o que acabou de acontecer. Dá para deixar as que podem esperar para depois.',
-      'As ações de Caminhos viraram botões de verdade, agrupadas pelo que fazem (na política: mandato, campanha, partido, relações, exposição, estratégia), com o motivo à vista quando algo não está ao alcance.',
+      'As ações de Carreira viraram botões de verdade, agrupadas pelo que fazem (na política: mandato, campanha, partido, relações, exposição, estratégia), com o motivo à vista quando algo não está ao alcance.',
       'A gestão da empresa ficou mais clara: as decisões estão em abas, a opção escolhida aparece marcada, o que não dá para fazer diz por quê, e cada decisão deixa registrado o que custou, o que mudou e, no fim do ano, o que aconteceu.',
       'Móveis com volume: tampo, laterais e profundidade — a penteadeira, cômodas, aparadores, escrivaninhas, armários e bancadas deixaram de parecer recortes de papel quando ficam de lado.',
       'Carros e motos redesenhados pelas medidas reais de cada modelo: um 911, um Huracán, um Fusca, um sedã, um SUV e uma picape têm formas próprias, com faróis, lanternas, rodas e para-choques de cada um. Suspensão, motor preparado, escape e baú aparecem no desenho; na garagem, os veículos ficam em escala e dá para ver cada um de perto.',
@@ -1704,7 +1704,7 @@ export const NOTAS: NotaDeVersao[] = [
     data: '2026-10-22',
     titulo: 'Uma vida ao seu alcance',
     novidades: [
-      'Caminhos · Estudos abre com "Minha formação" e as ações principais: entrar na faculdade, fazer cursos, bolsas e auxílios, histórico acadêmico.',
+      'Carreira · Estudos abre com "Minha formação" e as ações principais: entrar na faculdade, fazer cursos, bolsas e auxílios, histórico acadêmico.',
       'Entrar na faculdade tem passos próprios: escolher o curso (com o que pede, quanto custa e quanto dura), candidatar-se, ver o resultado e confirmar a matrícula.',
       'Os convites do painel "Portas abertas" abrem o próprio convite: quem chamou, o prazo, o que pede, o que muda — aceitar, deixar passar ou decidir depois.',
       'Crianças pedem aos responsáveis: para ir ao estádio ou ao cinema, e para comprar algo da loja (inteiro, ou completando o que há no cofrinho).',
@@ -1712,8 +1712,8 @@ export const NOTAS: NotaDeVersao[] = [
       'Esta janela de novidades — que também fica no Menu, com o histórico.'
     ],
     melhorias: [
-      'Caminhos · Trabalho mostra logo no alto: procurar (ou mudar de) trabalho, candidaturas, minha carreira e outras possibilidades.',
-      'Outros caminhos destaca a carreira já começada em "Em andamento"; Vida pública mostra as causas do desgaste e as respostas.',
+      'Carreira · Trabalho mostra logo no alto: procurar (ou mudar de) trabalho, candidaturas, minha carreira e outras possibilidades.',
+      'Esporte, arte e fé destaca a carreira já começada em "Em andamento"; Vida pública mostra as causas do desgaste e as respostas.',
       'O fim do ensino médio reconhece quem já tem carreira (atleta, trabalho de verdade) e oferece escolhas que cabem nela.',
       'Os treinos extras do atleta seguem a posição (o goleiro treina reflexos e saídas) e aparecem na temporada.',
       'A confiança de quem se acabou de conhecer aparece como "ainda se formando" — "abalada" só quando algo a abalou.'

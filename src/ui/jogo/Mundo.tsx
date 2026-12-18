@@ -6,7 +6,7 @@
  *     em que cidade.
  *   - Você: onde nasceu, de onde é (as nacionalidades), onde mora, há
  *     quanto tempo, as línguas, as mudanças de país.
- *   - Vida · Cidade: quanto custa viver aqui (na moeda daqui) e, para quem
+ *   - Dinheiro e lugares · Cidade: quanto custa viver aqui (na moeda daqui) e, para quem
  *     quer, mudar de país — o motivo → o país (com a porta de cada um, dita
  *     antes) → a cidade → o que muda → confirmar.
  *
@@ -185,7 +185,7 @@ export function QuemNoMundo({ vida, agir }: { vida: Vida; agir: (a: Acao) => boo
   );
 }
 
-/* -------------------------------------------------------- Vida · Cidade */
+/* -------------------------------------------------------- Dinheiro e lugares · Cidade */
 
 /** Quanto custa viver aqui, na moeda daqui. */
 export function CustoDeViverAqui({ vida }: { vida: Vida }) {

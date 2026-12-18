@@ -3,7 +3,7 @@
  * REWORK 9 · Fase D — as integrações de verdade: trajetórias completas, não componentes soltos. Cada cenário segue a
  * cadeia AÇÃO → ESTADO → AGENDA/ANO → CONSEQUÊNCIA → TELA → SAVE, com as premissas ditas no começo.
  *
- *   A  estudante e futebol      escola + escolinha → agenda → treino com causa → gente → peneira em Caminhos → Você →
+ *   A  estudante e futebol      escola + escolinha → agenda → treino com causa → gente → peneira em Carreira → Você →
  *                               História → save
  *   B  trabalho e faculdade     emprego integral + curso → turno da noite (o da manhã é bloqueado, com o porquê) →
  *                               o conflito forçado cobra a nota → Caminhos mostra os dois → biografia
@@ -58,7 +58,7 @@ const reabrir = (v: Vida): Vida => { const r = interpretar(JSON.stringify(v)); i
 const fazer = (v: Vida, a: Acao) => executar(v, a).vida;
 
 describe('Cenário A — estudante e futebol', () => {
-  it('escola + escolinha → horários reservados → treino com causa → gente nova → peneira em Caminhos → Você → História → save', () => {
+  it('escola + escolinha → horários reservados → treino com causa → gente nova → peneira em Carreira → Você → História → save', () => {
     let v = criarVida({ nome: 'Caio', sobrenome: 'Nunes', genero: 'masculino', municipioId: 'recife-pe', semente: 77 });
     for (let k = 0; k < 11; k++) v = ano(v);
     // Premissa: na escola, sem outras atividades — e com jeito para a bola (o motor só abre peneira para quem se destaca).
@@ -81,7 +81,7 @@ describe('Cenário A — estudante e futebol', () => {
     expect((v.evolucao ?? []).some(f => (f.causas?.futebol ?? []).some(([fonte, x]) => fonte === 'rotina:futebol' && x > 0))).toBe(true);
     // Conheceu gente pela atividade.
     expect(Object.values(v.vinculos).some(x => (x.ambiente ?? '').startsWith('rotina:futebol') && x.tInicio >= t0)).toBe(true);
-    // A peneira aparece em Caminhos · Outros caminhos (REWORK 9.6: a divisão do esporte e da arte) — e a página inicial aponta para lá.
+    // A peneira aparece em Carreira · Esporte, arte e fé (REWORK 9.6: a divisão do esporte e da arte) — e a página inicial aponta para lá.
     expect(peneira).toBe(true);
     const porta = v.caminhos.oportunidades.find(o => o.tipo === 'peneira')!;
     const c = render(<main><PaginaCaminhos vida={v} agir={() => true} irPara={() => {}} divisao="outros" parte="agora" irParte={() => {}} /></main>);

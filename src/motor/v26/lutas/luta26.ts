@@ -33,7 +33,7 @@ export function tecnicaNoEstilo26(v: Vida, para: EstiloLuta26): number {
 
 export function disponibilidadeLuta26(v: Vida, estilo: EstiloLuta26): Veredito {
   if (!ESTILOS26[estilo]) return bloqueio('impossivel', 'Estilo desconhecido.');
-  if (!praticaLuta(v)) return bloqueio('requisito', 'Primeiro, começar a treinar luta (Minha Semana · Corpo e mente).');
+  if (!praticaLuta(v)) return bloqueio('requisito', 'Primeiro, começar a treinar luta (Semana · Corpo e mente).');
   if (estiloDaLuta26(v) === estilo) return bloqueio('impossivel', 'Já é o seu estilo.');
   if (estilo === 'mma' && idade(v) < 18) return bloqueio('requisito', 'MMA de competição é para maiores de 18; até lá, dá para treinar os estilos que o compõem.');
   return PERMITIDO;

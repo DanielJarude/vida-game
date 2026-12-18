@@ -373,7 +373,7 @@ export function Valor({ valor, className }: { valor: number; className?: string 
 export interface ItemDeSubnav<T extends string> { id: T; rotulo: string; oque?: string; conta?: number }
 
 /**
- * As partes de uma área (o mesmo padrão de abas de Pessoas, Minha Semana e Vida: `role=tablist`, setas do teclado). A
+ * As partes de uma área (o mesmo padrão de abas de Pessoas, Semana e Vida: `role=tablist`, setas do teclado). A
  * parte aberta é guardada por quem chama (o Jogo), para voltar à área ser voltar para onde se estava.
  */
 export function Subnav<T extends string>({ rotulo, itens, atual, aoMudar, prefixo, classe }: { rotulo: string; itens: ItemDeSubnav<T>[]; atual: T; aoMudar: (id: T) => void; prefixo: string; classe?: string }) {

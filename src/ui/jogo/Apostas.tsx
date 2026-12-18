@@ -1,5 +1,5 @@
 /**
- * REWORK 10 · JOG-01 — Vida · Apostas: a loteria, o blackjack, a roleta e o caça-níquel da Raposa, jogáveis de verdade,
+ * REWORK 10 · JOG-01 — Dinheiro e lugares · Apostas: a loteria, o blackjack, a roleta e o caça-níquel da Raposa, jogáveis de verdade,
  * só com o dinheiro do jogo. Carregada sob demanda (um pacote à parte; o service worker guarda para o modo offline).
  *
  * O que a tela respeita: cada controle tem regra por trás (não há botão de "dividir" no blackjack porque a regra não

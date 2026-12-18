@@ -62,7 +62,7 @@ export interface OfertaParalela {
 const grande = (id: string) => ['metropole', 'capital'].includes(municipio(id).perfil);
 
 /** Os mercados que esta vida enxerga hoje (o por fora, só com gente no caminho). */
-/** REWORK 12.3 · B4: Vida → Compras mostra só o que é legal; o que é clandestino mora no Submundo → Mercados paralelos. */
+/** REWORK 12.3 · B4: Dinheiro e lugares → Compras mostra só o que é legal; o que é clandestino mora no Submundo → Mercados paralelos. */
 export const mercadosLegais = (v: Vida) => mercadosVisiveis(v).filter(m => MERCADOS_PARALELOS[m].legal);
 export const mercadosClandestinos = (v: Vida) => mercadosVisiveis(v).filter(m => !MERCADOS_PARALELOS[m].legal);
 export function mercadosVisiveis(v: Vida): MercadoParalelo[] {

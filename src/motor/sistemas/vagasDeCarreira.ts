@@ -40,7 +40,7 @@ export const temVagaDeCarreira = (v: Vida) => carreirasAtivas(v).length < LIMITE
 /** O porquê, para quem tenta começar uma terceira: quais carreiras ocupam as vagas e onde liberar uma. */
 export function motivoDoLimite(v: Vida): string {
   const cs = carreirasAtivas(v);
-  return `Limite de ${LIMITE_DE_CARREIRAS} carreiras profissionais ao mesmo tempo: as vagas estão com ${cs.map(c => c.nome).join(' e ')}. Para começar outra, deixe uma delas (Caminhos · Trabalho) — o histórico continua.`;
+  return `Limite de ${LIMITE_DE_CARREIRAS} carreiras profissionais ao mesmo tempo: as vagas estão com ${cs.map(c => c.nome).join(' e ')}. Para começar outra, deixe uma delas (Carreira · Trabalho) — o histórico continua.`;
 }
 
 /** O veredito de começar uma carreira a mais (sem substituir a principal). */

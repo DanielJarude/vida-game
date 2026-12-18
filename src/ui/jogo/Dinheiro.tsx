@@ -1,5 +1,5 @@
 /**
- * O dinheiro, em Vida · Dinheiro (REWORK 3; antes, dentro de "Você" — Você
+ * O dinheiro, em Dinheiro e lugares · Dinheiro (REWORK 3; antes, dentro de "Você" — Você
  * guarda um atalho): porque a situação material faz parte de
  * como a pessoa está. Responde "como eu estou de dinheiro?" — o que tenho
  * à mão, quanto entra que é meu, quanto ponho em casa, quanto sai, o que
@@ -100,11 +100,11 @@ export function ODinheiro({ vida, agir, irParaCasa }: { vida: Vida; agir: (a: Ac
       <Contas57 vida={vida} />
       {aplicado > 0 && <p className="nota">{rendeuTexto(vida)}</p>}
       {/* REWORK 12.25 · FIN-12.25-01: o que entra (e sai) por fora não é salário — aparece aqui pelo ano, e no extrato numa linha própria. */}
-      {porFora !== 0 && <p className="nota">Por fora, no último ano: {porFora > 0 ? 'entraram' : 'saíram'} {dinheiroCurto(Math.abs(porFora))} (operações, encomendas, negócios, a parte da organização, os custos e as perdas). Não é renda do mês: varia de um ano para outro. O detalhe está na conta do ano, abaixo, e em Caminhos · Submundo.</p>}
+      {porFora !== 0 && <p className="nota">Por fora, no último ano: {porFora > 0 ? 'entraram' : 'saíram'} {dinheiroCurto(Math.abs(porFora))} (operações, encomendas, negócios, a parte da organização, os custos e as perdas). Não é renda do mês: varia de um ano para outro. O detalhe está na conta do ano, abaixo, e em Carreira · Submundo.</p>}
       {avulso > 0 && <p className="nota">No último ano entraram também {dinheiroCurto(avulso)} que não são renda do mês (cachês, obras, prêmios, acontecimentos). Estão na conta do ano, uma a uma.</p>}
       {/* A mesma leitura que Trabalho e Você usam (`intencao`): o patrimônio que paga a vida e o que a pessoa quer fazer com o tempo. */}
       {intencao.intencao !== 'nao_se_aplica' && (intencao.livre || intencao.intencao === 'sem_procurar') && <p className="nota">{intencao.texto}</p>}
-      {negocio && (negocio.caixa ?? 0) >= 1000 && <p className="nota">No caixa de {negocio.nome}: {dinheiroCurto(negocio.caixa ?? 0)} — conta no seu patrimônio, mas só vira dinheiro de gastar quando você tira (em Caminhos).</p>}
+      {negocio && (negocio.caixa ?? 0) >= 1000 && <p className="nota">No caixa de {negocio.nome}: {dinheiroCurto(negocio.caixa ?? 0)} — conta no seu patrimônio, mas só vira dinheiro de gastar quando você tira (em Carreira).</p>}
       {parcelas.length > 0 && <p className="nota">Compromissos de todo mês: {parcelas.length === 1 ? parcelas[0].descricao.toLowerCase() : `${parcelas.length} parcelas`}, {dinheiroCurto(parcelas.reduce((s, d) => s + d.parcela, 0))} por mês.</p>}
       {(m.orcamento.renda > 0 || m.orcamento.despesa > 0) && (
         <div className="balanca" role="group" aria-label="Quanto entra e quanto sai por mês">
@@ -194,7 +194,7 @@ function ContaDoAno({ x }: { x: LeituraDoExtrato }) {
       ))}
       <Linha rotulo="Na conta, no fim do ano" valor={<strong>{dinheiroCheio(x.fim)}</strong>} />
       {x.depois !== 0 && <p className="nota">Depois do fechamento, {x.depois > 0 ? 'entraram' : 'saíram'} {dinheiroCurto(Math.abs(x.depois))} (acontecimentos e escolhas deste ano, que entram na conta do ano que vem).</p>}
-      {a && <p className="nota">Nas aplicações: {dinheiroCurto(a.inicio)} no começo, {dinheiroCurto(a.fim)} no fim{[a.rendeu ? `${a.rendeu > 0 ? 'renderam' : 'perderam'} ${dinheiroCurto(Math.abs(a.rendeu))}` : '', a.posto ? `você pôs ${dinheiroCurto(a.posto)}` : '', a.tirado ? `saíram ${dinheiroCurto(-a.tirado)}` : '', a.outros ? `${a.outros > 0 ? 'entraram' : 'saíram'} ${dinheiroCurto(Math.abs(a.outros))} por outros caminhos (herança, partilha, compras pagas com elas)` : ''].filter(Boolean).map((p, k) => `${k === 0 ? ' — ' : '; '}${p}`).join('')}. Nada vai para as aplicações sozinho: só o que você põe.</p>}
+      {a && <p className="nota">Nas aplicações: {dinheiroCurto(a.inicio)} no começo, {dinheiroCurto(a.fim)} no fim{[a.rendeu ? `${a.rendeu > 0 ? 'renderam' : 'perderam'} ${dinheiroCurto(Math.abs(a.rendeu))}` : '', a.posto ? `você pôs ${dinheiroCurto(a.posto)}` : '', a.tirado ? `saíram ${dinheiroCurto(-a.tirado)}` : '', a.outros ? `${a.outros > 0 ? 'entraram' : 'saíram'} ${dinheiroCurto(Math.abs(a.outros))} por esporte, arte e fé (herança, partilha, compras pagas com elas)` : ''].filter(Boolean).map((p, k) => `${k === 0 ? ' — ' : '; '}${p}`).join('')}. Nada vai para as aplicações sozinho: só o que você põe.</p>}
     </details>
   );
 }

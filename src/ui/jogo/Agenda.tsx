@@ -61,7 +61,7 @@ export function Agenda({ vida, agir, irPara, abrirPessoa }: { vida: Vida; agir: 
   const ocupados = a.blocos.filter(b => b.origem !== 'trajeto').flatMap(b => b.dias);
   const [dia, setDia] = useState<Dia>(() => (comConflito.length ? Math.min(...comConflito) : ocupados.length ? Math.min(...ocupados) : 0) as Dia);
   const bloco = aberto ? a.blocos.find(b => b.id === aberto) : undefined;
-  // REWORK 9.5: as horas livres são as da avaliação da rotina (a janela da idade) — um número só em Minha Semana.
+  // REWORK 9.5: as horas livres são as da avaliação da rotina (a janela da idade) — um número só na Semana.
   const folga = folgaNosHorarios(vida, a);
   const conflitoDe = (id: string) => a.conflitos.find(c => c.perde === id || c.perde === a.blocos.find(b => b.id === id)?.ref);
   const pratica = ficha ? vida.rotinas.find(r => r.id === ficha) : undefined;

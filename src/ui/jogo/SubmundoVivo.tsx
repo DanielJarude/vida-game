@@ -241,7 +241,7 @@ export function VisaoGeral({ vida, agir }: { vida: Vida; agir: (a: Acao) => bool
               <div className="svivo-contas__total"><dt>No ano</dt><dd>{contas.totalAno < 0 ? '− ' : '+ '}{dinheiroCurto(Math.abs(contas.totalAno))}</dd></div>
             </dl>
           ) : <p className="svivo-nota">Nada entrou nem saiu por fora no último ano fechado.</p>}
-          <p className="svivo-nota">Não é salário: varia de um ano para outro. Está no extrato do ano (Vida · Dinheiro), numa linha própria.</p>
+          <p className="svivo-nota">Não é salário: varia de um ano para outro. Está no extrato do ano (Dinheiro e lugares · Dinheiro), numa linha própria.</p>
           {naoRegularizado(vida) >= 20000 && <p className="svivo-nota">Entrou por fora e ainda está "solto" (é o que a Justiça mais facilmente acha): uns {dinheiroCurto(naoRegularizado(vida))}{e?.regularizado ? `; já "posto em ordem": uns ${dinheiroCurto(e.regularizado)}` : ''}.</p>}
           <div className="grupo-acoes"><BotaoAcao vida={vida} acao={crime({ area: 'dinheiro', oque: 'regularizar' })} agir={agir} variante="discreto" ocultarImpossivel ocultarBloqueado>Pôr o dinheiro em ordem (ilegal; não protege tudo)</BotaoAcao></div>
         </section>

@@ -776,8 +776,8 @@ export function AtividadesCulturais({ vida, agir }: Props) {
         </div>
         <p className="nota">A obra fica sua (Patrimônio · Coleção): dá para expor em casa ou dar de presente.</p>
       </details>
-      <p className="nota">Compor, gravar, fazer shows e expor como carreira: na prática da música ou da arte (Minha Semana) e em Caminhos · Trabalho.</p>
-      {oficios.length > 0 && <p className="nota">O hobby já pode virar ofício: {oficios.map(x => ocupacaoOuNula(x.oficio)?.nome[0] ?? x.oficio).join(', ')} — em Caminhos · Trabalho.</p>}
+      <p className="nota">Compor, gravar, fazer shows e expor como carreira: na prática da música ou da arte (Semana) e em Carreira · Trabalho.</p>
+      {oficios.length > 0 && <p className="nota">O hobby já pode virar ofício: {oficios.map(x => ocupacaoOuNula(x.oficio)?.nome[0] ?? x.oficio).join(', ')} — em Carreira · Trabalho.</p>}
     </section>
   );
 }

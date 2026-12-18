@@ -210,7 +210,7 @@ function empresario(v?: Vida): Trajeto26 {
   const [estado, porque] = estadoPor(v, ativas > 0, passou, 18, ativas === 1 ? 'Você tem uma empresa.' : `Você tem ${ativas} empresas.`);
   return {
     id: 'rumo_empresario', grupo: 'rumos', nome: 'Empresário', area: 'negócios · a empresa', estado, porque,
-    entradas: ['Abrir um negócio pequeno (Caminhos · Trabalho · Procurar trabalho)', 'Comprar uma empresa ou a parte de um sócio (Patrimônio · Empresas)', 'Herdar o negócio da família'],
+    entradas: ['Abrir um negócio pequeno (Carreira · Trabalho · Procurar trabalho)', 'Comprar uma empresa ou a parte de um sócio (Patrimônio · Empresas)', 'Herdar o negócio da família'],
     ir: { rotulo: 'Ver as empresas', destino: 'pertences' },
     chaves: 'empresario empresa negocio dono socio abrir empresa comprar empresa lucro diretoria executivo grupo',
     comeco: 'Começa com um negócio pequeno — ou com dinheiro para comprar um que já anda.',
@@ -236,7 +236,7 @@ function influenciador(v?: Vida): Trajeto26 {
   const [estado, porque] = estadoPor(v, contas.length > 0, false, 13, `${contas.length === 1 ? 'Uma conta' : `${contas.length} contas`}; a maior com ${max.toLocaleString('pt-BR')} seguidores.`);
   return {
     id: 'rumo_influenciador', grupo: 'rumos', nome: 'Criador de conteúdo e influenciador', area: 'internet · as redes', estado, porque,
-    entradas: ['Criar uma conta e postar (Minha Semana · Redes sociais)', 'Levar uma carreira (esporte, música, arte) para as redes', 'A fama que veio de outro lugar'],
+    entradas: ['Criar uma conta e postar (Semana · Redes sociais)', 'Levar uma carreira (esporte, música, arte) para as redes', 'A fama que veio de outro lugar'],
     ir: { rotulo: 'Ver as redes', destino: 'redes' },
     chaves: 'influenciador influencer youtuber streamer tiktok instagram criador de conteudo seguidores monetizar publi',
     comeco: 'Começa com uma conta e as primeiras publicações — a idade de cada rede conta.',
@@ -259,7 +259,7 @@ function terra(v?: Vida): Trajeto26 {
   const [estado, porque] = estadoPor(v, tem, false, 18, 'Você tem (ou arrenda) terra.');
   return {
     id: 'rumo_terra', grupo: 'rumos', nome: 'Dono de terra: sítio, fazenda, haras', area: 'campo · a propriedade', estado, porque,
-    entradas: ['Comprar ou arrendar um sítio, uma chácara, uma fazenda (Vida · Campo)', 'Herdar a terra da família'],
+    entradas: ['Comprar ou arrendar um sítio, uma chácara, uma fazenda (Dinheiro e lugares · Campo)', 'Herdar a terra da família'],
     ir: { rotulo: 'Ver o campo', destino: 'campo' },
     chaves: 'fazenda sitio chacara haras terra gado lavoura plantar safra rebanho cavalo rodeio vaquejada agro',
     comeco: 'Começa com a terra — comprada, arrendada ou herdada — e a primeira safra.',
@@ -283,7 +283,7 @@ function religiosa(v?: Vida): Trajeto26 {
   const [estado, porque] = estadoPor(v, ativo, !!r && !ativo, 14, 'Você segue a vida religiosa.');
   return {
     id: 'rumo_religiosa', grupo: 'rumos', nome: 'Vida religiosa', area: 'fé · servir', estado, porque,
-    entradas: ['A tradição da família ou a fé escolhida (Eu · Resumo: a crença)', 'O chamado: a formação que a tradição pede (Caminhos · Outros caminhos)'],
+    entradas: ['A tradição da família ou a fé escolhida (Eu · Resumo: a crença)', 'O chamado: a formação que a tradição pede (Carreira · Esporte, arte e fé)'],
     ir: { rotulo: 'Ver a vida religiosa', destino: 'outros_caminhos' },
     chaves: 'religiao padre pastor freira monge rabino sacerdote seminario igreja templo terreiro fe vocacao',
     comeco: 'Começa na fé de todo dia — e, para quem sente o chamado, na formação que a tradição pede.',

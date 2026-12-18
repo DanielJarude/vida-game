@@ -51,10 +51,10 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 // REWORK 3: Casa, Dinheiro e Compras são seções de Vida (a navegação estável de seis áreas).
-function abrirCasa() { abrir('Vida', 'Casa'); }
-function abrirDinheiro() { abrir('Vida', 'Dinheiro'); }
-/** REWORK 9.5: o balanço, os bens e as aplicações moram em Vida · Patrimônio (o inventário). */
-function abrirPatrimonio() { abrir('Vida', 'Patrimônio'); }
+function abrirCasa() { abrir('Dinheiro e lugares', 'Casa'); }
+function abrirDinheiro() { abrir('Dinheiro e lugares', 'Dinheiro'); }
+/** REWORK 9.5: o balanço, os bens e as aplicações moram em Dinheiro e lugares · Patrimônio (o inventário). */
+function abrirPatrimonio() { abrir('Dinheiro e lugares', 'Patrimônio'); }
 function abrir(area: string, secao?: string) {
   render(<App />);
   fireEvent.click(screen.getByRole('button', { name: /Continuar/ }));
@@ -62,7 +62,7 @@ function abrir(area: string, secao?: string) {
   if (secao) fireEvent.click(screen.getByRole('tab', { name: secao }));
 }
 
-describe('Casa e dinheiro (Vida · Casa: moradia; Vida · Dinheiro: o mês, os bens, as aplicações)', () => {
+describe('Casa e dinheiro (Dinheiro e lugares · Casa: moradia; Dinheiro e lugares · Dinheiro: o mês, os bens, as aplicações)', () => {
   it('de relance: onde mora e de quem é (Casa); quanto entra, quanto sai e o que sobra (Dinheiro) — com os números do motor', () => {
     const v = vidaSalva(27, adultaDeAluguel);
     abrirCasa();
@@ -154,7 +154,7 @@ describe('Casa e dinheiro (Vida · Casa: moradia; Vida · Dinheiro: o mês, os b
     expect(screen.getByText(/pelo preço do dia/)).toBeTruthy();
   });
 
-  it('criança: o dinheiro dela e o da casa aparecem separados (em Vida · Dinheiro)', () => {
+  it('criança: o dinheiro dela e o da casa aparecem separados (em Dinheiro e lugares · Dinheiro)', () => {
     vidaSalva(11, () => {});
     abrirDinheiro();
     expect(screen.getByText('O que é seu')).toBeTruthy();

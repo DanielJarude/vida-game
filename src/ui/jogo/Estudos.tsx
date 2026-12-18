@@ -102,7 +102,7 @@ export function areaDaPorta(o: Oportunidade): 'trabalho' | 'estudos' | 'tempo' {
 export const ehPortaDeTrabalho = (o: Oportunidade) => areaDaPorta(o) === 'trabalho';
 
 /**
- * A FORMAÇÃO como um lado de Caminhos (REWORK 9). Sem `parte`, a página inteira (como antes — os testes de componente
+ * A FORMAÇÃO como um lado de Carreira (REWORK 9). Sem `parte`, a página inteira (como antes — os testes de componente
  * e quem a usa sozinha); com `parte`, só o que pertence a ela: AGORA (o caminho e o próximo passo, o lugar, o ano
  * letivo, os estudos agora), DESENVOLVIMENTO (como você está se saindo, matéria por matéria), OPORTUNIDADES (as
  * portas, a preparação, os cursos) e HISTÓRICO (a formação que já é sua, o que ficou, a história de cada escola).
@@ -120,7 +120,7 @@ export function Estudos({ vida, agir, irPara, abrirPessoa, parte, explorar, aoEx
       {!parte && <Folio kicker={<><span className="folio__area">Formação</span> · {inst ? inst.rotulo : i < 4 ? 'ainda não' : 'caminhos possíveis'}</>} titulo={titulo} lede={lede} />}
       {parte === 'agora' && i < 6 && (
         <header className="lado-caminho__cabeca">
-          {/* O título (a série, o curso) já está na situação, no alto de Caminhos, e no caminho logo abaixo: aqui, o lado e o como vai. */}
+          {/* O título (a série, o curso) já está na situação, no alto de Carreira, e no caminho logo abaixo: aqui, o lado e o como vai. */}
           <h2 className="lado-caminho__kicker">Formação · {inst ? inst.rotulo : i < 4 ? 'ainda não' : 'caminhos possíveis'}</h2>
           {!inst && !e.matricula && <p className="lado-caminho__titulo">{titulo}</p>}
           {lede && <p className="lado-caminho__lede">{lede}</p>}
@@ -179,7 +179,7 @@ function ComoVai({ vida }: { vida: Vida }) {
 /**
  * A instituição como ambiente: como ela é, quem está lá (a professora que
  * reparou, os colegas), e o que dá para fazer ali — atividades de verdade,
- * que ocupam a semana (a mesma rotina que Minha Semana conta) e deixam
+ * que ocupam a semana (a mesma rotina que Semana conta) e deixam
  * vivências que pesam depois (`formacao`).
  */
 function OLugar({ vida, agir, abrirPessoa, irPara }: { vida: Vida; agir: (a: Acao) => boolean; abrirPessoa?: (id: string) => void; irPara?: (a: Aba) => void }) {
@@ -222,7 +222,7 @@ function OLugar({ vida, agir, abrirPessoa, irPara }: { vida: Vida; agir: (a: Aca
               );
             })}
           </ul>
-          <p className="nota">Cada atividade ocupa parte da semana (veja em <button type="button" className="link" onClick={() => irPara?.('tempo')}>Minha Semana</button>).</p>
+          <p className="nota">Cada atividade ocupa parte da semana (veja em <button type="button" className="link" onClick={() => irPara?.('tempo')}>Semana</button>).</p>
         </details>
       )}
     </section>
@@ -556,7 +556,7 @@ export function EstudoParaConcurso({ vida, agir, irPara }: { vida: Vida; agir: (
           <p className="nota">Estudo dirigido rende mais nos editais daquela área; mudar de área não apaga o que se estudou. A sua estrada (a farda para a polícia, o Direito para tribunal, Contábeis para o fiscal) também pesa.</p>
         </div>
       )}
-      {irPara && (rot || c.meses >= 6) && <button type="button" className="link rotina__ir" onClick={() => irPara('concursos')}>Os editais e o preparo de cada um, em Caminhos · Vida pública →</button>}
+      {irPara && (rot || c.meses >= 6) && <button type="button" className="link rotina__ir" onClick={() => irPara('concursos')}>Os editais e o preparo de cada um, em Carreira · Vida pública →</button>}
     </div>
   );
 }

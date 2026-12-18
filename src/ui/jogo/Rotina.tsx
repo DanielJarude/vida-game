@@ -13,7 +13,7 @@ import { idade } from '../../motor/nucleo';
 
 const PALAVRA_DO_PESO: Record<PesoDaRotina, string> = { leve: 'leve', movimentada: 'movimentada', pesada: 'pesada' };
 
-/** O título curto de Minha Semana (a frase inteira mora na leitura logo abaixo). */
+/** O título curto da Semana (a frase inteira mora na leitura logo abaixo). */
 export function tituloDaRotina(av: AvaliacaoDaRotina): string {
   const bem = (av.cabeca.nivel === 'baixo' || av.cabeca.nivel === 'moderado') && av.cabeca.tendencia !== 'subindo';
   if (av.exigencia.peso === 'leve') return bem ? 'Uma rotina leve.' : 'A rotina é leve; a cabeça, não.';

@@ -19,7 +19,7 @@ function marcarVisto(): void {
 
 export const PASSOS_DO_TUTORIAL: { titulo: string; texto: string }[] = [
   { titulo: 'Sua vida passa ano a ano', texto: 'Cada ano tem escolhas e acontecimentos. O que você faz aparece na História, a linha do tempo da sua vida.' },
-  { titulo: 'Seis áreas, no topo', texto: 'História, Você, Pessoas, Caminhos, Minha Semana e Vida. Cada uma responde a uma pergunta: quem sou, com quem vivo, o que faço, como uso o tempo, onde moro.' },
+  { titulo: 'Seis áreas, no topo', texto: 'História, Você, Pessoas, Caminhos, Semana e Vida. Cada uma responde a uma pergunta: quem sou, com quem vivo, o que faço, como uso o tempo, onde moro.' },
   { titulo: 'Tudo pesa', texto: 'Dinheiro, horas da semana e humor andam juntos. Antes de confirmar uma escolha, o jogo mostra o que ela custa.' },
   { titulo: 'Você decide o ritmo', texto: 'Pode pular este tutorial a qualquer momento. Ele não volta sozinho.' },
 ];

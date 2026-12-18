@@ -4,7 +4,7 @@
  *   O QUE FAZER AGORA   as intenções do mapa (`navegacao.MAPA_DE_INTENCOES`), agrupadas pela finalidade (as áreas de
  *                       `GRUPOS_DE_INTENCAO`): a grade das áreas → a área → a ação → a tela real. A busca atravessa
  *                       tudo (sinônimos, variação de escrita, erro de digitação) e também encontra os caminhos de carreira;
- *   CAMINHOS DE CARREIRA o explorador de trajetórias (`Explorador26`, o mesmo de Caminhos · Caminhos de carreira).
+ *   CAMINHOS DE CARREIRA o explorador de trajetórias (`Explorador26`, o mesmo de Carreira · Caminhos de carreira).
  *
  * Nenhum destino novo: cada ação abre o lugar que já abria (o id e o `lugar` de cada intenção ficam iguais).
  */

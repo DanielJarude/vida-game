@@ -1149,7 +1149,7 @@ export function executar(vida: Vida, a: Acao): Retorno {
     // Um conflito de trajetórias criado pela ação vira pergunta na hora (nunca fica resolvido em silêncio).
     if (v.caminhos.pendente && !v.momento) abrirConflitoPendente(v, r);
     // REWORK 11.5 · EVT-01: a decisão do ano que esperava a vez abre quando esta ação fechou a que estava aberta por outro
-    // caminho (o conflito resolvido em Caminhos) — nunca se perde por isso. (A resolução normal já abre a próxima.)
+    // caminho (o conflito resolvido em Carreira) — nunca se perde por isso. (A resolução normal já abre a próxima.)
     if (tinhaMomento && !v.momento && !umaPorVez) abrirProximaDaFila(v);
     conferir(v, ...linhaDoExtrato(a));
     // VIDA 15: o ano anda com o que você faz — chega mais gente; um lugar pode pôr alguém conhecido no caminho.
@@ -1442,12 +1442,12 @@ function executarNaTransacao(v: Vida, r: Rng, a: Acao): Saida {
       const res = tentarIngresso(v, r, o);
       if (!res.entrou) { v.fatos[`tentou_${o.curso.id}_${Math.floor(v.t / 12)}`] = v.t; return { resultado: res.texto, titulo: 'Resultado da candidatura' }; }
       // REWORK 10.6 · C2: candidatar-se, ser aprovado e matricular-se são passos diferentes. Aprovada, a vaga é reservada
-      // até o próximo ano: a matrícula é confirmada (ou recusada) em Caminhos · Estudos, sabendo o que ela pede.
+      // até o próximo ano: a matrícula é confirmada (ou recusada) em Carreira · Estudos, sabendo o que ela pede.
       if (a.etapa === 'candidatar') {
         const novo = novaMatricula(v, o);
         v.educacao.aprovacao = { novo, nome: `${o.curso.nome}, ${novo.instituicao}`, t: v.t, tAte: v.t + 12 };
         escrever(v, { texto: res.texto, relevancia: 'biografia', tema: 'estudo', tom: 'bom' });
-        return { resultado: `${res.texto} A vaga está reservada até ${anoDe(v.t + 12)}: falta confirmar a matrícula (Caminhos · Estudos).`, titulo: 'Resultado da candidatura' };
+        return { resultado: `${res.texto} A vaga está reservada até ${anoDe(v.t + 12)}: falta confirmar a matrícula (Carreira · Estudos).`, titulo: 'Resultado da candidatura' };
       }
       // Aprovado: a matrícula entra pelo mesmo caminho de tudo que chega — se não cabe com o trabalho, a vida pergunta antes.
       const situacao = propor(v, r, novaMatricula(v, o));

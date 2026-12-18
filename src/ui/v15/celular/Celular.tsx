@@ -5,7 +5,7 @@
  *   Namoro      os perfis do ano (curtir/passar, o match é da outra pessoa); as conversas seguem as interações de sempre
  *   Rede        o que as pessoas da sua vida postaram (a trajetória delas) e as suas contas (`Redes`)
  *   Notícias    o jornal do ano (`noticias15`)
- *   Agenda      os programas aceitos, os aniversários de quem importa; a semana mora em Minha Semana
+ *   Agenda      os programas aceitos, os aniversários de quem importa; a semana mora na Semana
  *   Mapas       onde você está e onde está a sua gente; a cidade e as viagens
  *   Banco       o saldo, o aplicado, as dívidas, o extrato do ano
  *   E-mail      as portas abertas (oportunidades) e as propostas

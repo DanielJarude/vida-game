@@ -36,7 +36,7 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 const nada = () => {};
-/** 17 anos, técnico em informática concluído, procurando o primeiro emprego (o save do playtest de Caminhos). */
+/** 17 anos, técnico em informática concluído, procurando o primeiro emprego (o save do playtest de Carreira). */
 const tecnico = (i = 17) => transacao(adulto(i, { semente: 29 }), x => {
   const tc = curso('tec_informatica');
   x.trabalho.atual = undefined; x.educacao.basica = undefined; x.educacao.matricula = undefined; x.educacao.evadiu = false;

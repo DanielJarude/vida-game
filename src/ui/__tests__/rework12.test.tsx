@@ -55,11 +55,11 @@ function abrirPatrimonio(v: Vida) {
   salvar(v);
   render(<App />);
   fireEvent.click(screen.getByRole('button', { name: /Continuar/ }));
-  fireEvent.click(screen.getAllByRole('button', { name: 'Vida' })[0]);
+  fireEvent.click(screen.getAllByRole('button', { name: 'Dinheiro e lugares' })[0]);
   fireEvent.click(screen.getByRole('tab', { name: 'Patrimônio' }));
 }
 
-describe('Vida · Patrimônio em partes', () => {
+describe('Dinheiro e lugares · Patrimônio em partes', () => {
   it('as seis partes são abas de verdade (tablist, teclado); o resumo separa o que tem, o que deve e o que dá para usar agora', () => {
     abrirPatrimonio(comTudo());
     const lista = screen.getByRole('navigation', { name: 'Partes do patrimônio' });

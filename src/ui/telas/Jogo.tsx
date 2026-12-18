@@ -8,7 +8,7 @@
  *   Você           quem eu sou (corpo, cabeça, humor, aparência e estilo)
  *   Pessoas        com quem vivo e me relaciono
  *   Caminhos       estudos, trabalho e trajetória: Agora · Desenvolvimento · Oportunidades · Histórico
- *   Minha Semana   como organizo o tempo: Agenda · Corpo e mente · Hobbies · Sair · Celular
+ *   Semana   como organizo o tempo: Agenda · Corpo e mente · Hobbies · Sair · Celular
  *   Vida           a vida concreta: Casa · Dinheiro · Compras · Pertences · Cidade · Viagens
  * Dentro das áreas, seções internas — em vez de mais abas no topo. O painel
  * "Agora" (desktop) diz o que pede atenção, sem repetir as áreas.
@@ -147,7 +147,7 @@ export function Jogo({ c }: { c: ControleVida }) {
   const ir = (d: Aba) => irLugar(resolverDestino(d));
   // VIDA 14: a loja de piercings leva ao painel (Você · Aparência · Piercings) — `v14/aparencia/irAosPiercings`.
   useEffect(() => { const f = () => irLugar({ area: 'voce', voce: 'aparencia' }); window.addEventListener(EVENTO_IR_PIERCINGS, f); return () => window.removeEventListener(EVENTO_IR_PIERCINGS, f); });
-  // Tocar em Caminhos estando em Caminhos volta à página inicial dele; vindo de outra área, abre onde estava.
+  // Tocar em Carreira estando em Carreira volta à página inicial dele; vindo de outra área, abre onde estava.
   const irArea = (a: Area) => {
     if (a === 'caminhos' && area === 'caminhos') irLugar({ area: 'caminhos', divisao: 'inicio' });
     else if ((a === 'vida' || a === 'pessoas' || a === 'voce') && areaDaBarra(area) === a) { voltarAoInicio(a); if (a === 'pessoas') focar(null); ir(a); }
@@ -239,12 +239,12 @@ export function Jogo({ c }: { c: ControleVida }) {
           {area === 'voce' && !inicio.voce && <Voltar31 rotulo="Eu" ir={() => { voltarAoInicio('voce'); ir('voce'); }} />}
           {area === 'voce' && !inicio.voce && <Voce vida={vida} agir={c.agir} irPara={ir} abrirPessoa={abrirPessoa} parte={parteVoce} irParte={setParteVoce} />}
           {area === 'pessoas' && inicio.pessoas && !pessoaAberta && <PessoasInicio31 vida={vida} abrir={focar} irParte={p => { setPartePessoas(p); sairDoInicio('pessoas'); }} irPara={ir} />}
-          {area === 'pessoas' && (!inicio.pessoas || pessoaAberta) && <Voltar31 rotulo="Minhas pessoas" ir={() => { focar(null); voltarAoInicio('pessoas'); }} />}
+          {area === 'pessoas' && (!inicio.pessoas || pessoaAberta) && <Voltar31 rotulo="Pessoas" ir={() => { focar(null); voltarAoInicio('pessoas'); }} />}
           {area === 'pessoas' && (!inicio.pessoas || pessoaAberta) && <Pessoas vida={vida} agir={c.agir} aberta={pessoaAberta} abrir={focar} parte={partePessoas} irParte={setPartePessoas} />}
           {area === 'caminhos' && <PaginaCaminhos vida={vida} agir={c.agir} irPara={ir} abrirPessoa={abrirPessoa} divisao={divisao} irDivisao={(d, p) => irLugar({ area: 'caminhos', divisao: d, parte: p })} parte={parte} irParte={p => irLugar({ area: 'caminhos', divisao, parte: p })} explorar={explorar} aoExplorar={setExplorar} abrirConvite={setConvite} />}
           {area === 'tempo' && <Tempo vida={vida} agir={c.agir} irPara={ir} aba={abaTempo} irAba={a => ir(a)} abrirPessoa={abrirPessoa} />}
           {area === 'vida' && inicio.vida && <VidaInicio31 vida={vida} agir={c.agir} irSecao={s => ir(s)} />}
-          {area === 'vida' && !inicio.vida && <Voltar31 rotulo="Minha vida" ir={() => voltarAoInicio('vida')} />}
+          {area === 'vida' && !inicio.vida && <Voltar31 rotulo="Dinheiro e lugares" ir={() => voltarAoInicio('vida')} />}
           {area === 'vida' && !inicio.vida && <VidaConcreta vida={vida} agir={c.agir} secao={secao} irSecao={s => ir(s)} irPara={ir} abrirPessoa={abrirPessoa} />}
           </LimiteDeErro>
           {/* FIX pós-playtest humano: "Viver mais um ano" é "terminei o que queria fazer neste ano" — mora no FIM da

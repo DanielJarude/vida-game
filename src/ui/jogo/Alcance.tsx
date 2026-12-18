@@ -144,7 +144,7 @@ export function PedidoDeCompra({ vida, coisaId, agir }: { vida: Vida; coisaId: s
         <BotaoAcao vida={vida} acao={{ tipo: 'pedir_compra', coisaId, responsavelId: quem }} agir={agir} variante="secundario">{`Pedir a ${nome} para comprar`}</BotaoAcao>
         {s.tem > 0 && s.falta > 0 && <BotaoAcao vida={vida} acao={{ tipo: 'pedir_compra', coisaId, completar: true, responsavelId: quem }} agir={agir} variante="discreto" ocultarBloqueado>{`Pedir ajuda para completar ${dinheiroCurto(s.falta)}`}</BotaoAcao>}
       </div>
-      {s.falta > 0 && <p className="nota">Ou guardar e voltar depois: a mesada, as tarefas pagas e os presentes enchem o cofrinho (Vida · Dinheiro).</p>}
+      {s.falta > 0 && <p className="nota">Ou guardar e voltar depois: a mesada, as tarefas pagas e os presentes enchem o cofrinho (Dinheiro e lugares · Dinheiro).</p>}
     </div>
   );
 }

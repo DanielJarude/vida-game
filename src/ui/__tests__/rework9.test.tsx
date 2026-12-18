@@ -79,7 +79,7 @@ describe('Fase A · Caminhos une Formação e Trabalho sem perder ação nenhuma
     ['adulta sem trabalho', () => vidaAos(31, v => { v.trabalho.atual = undefined; v.financas.conta = 2000; })]
   ];
   for (const [nome, fazer] of casos) {
-    it(`${nome}: todo botão das páginas antigas de Formação e Trabalho existe em Caminhos (numa das quatro abas)`, () => {
+    it(`${nome}: todo botão das páginas antigas de Formação e Trabalho existe em Carreira (numa das quatro abas)`, () => {
       const v = fazer();
       const antes = new Set<string>();
       const a = render(<main><Estudos vida={v} agir={() => true} irPara={() => {}} /></main>);
@@ -93,8 +93,8 @@ describe('Fase A · Caminhos une Formação e Trabalho sem perder ação nenhuma
         botoes(b.container).forEach(x => antes.add(x));
         b.unmount();
       }
-      // REWORK 9.5 · UX-07: só a parte aberta é desenhada — o que existe em Caminhos é a soma das quatro partes.
-      // REWORK 9.6 · UX-09/10: e das divisões — Estudos e Trabalho (com as quatro partes), Vida pública, Outros caminhos.
+      // REWORK 9.5 · UX-07: só a parte aberta é desenhada — o que existe em Carreira é a soma das quatro partes.
+      // REWORK 9.6 · UX-09/10: e das divisões — Estudos e Trabalho (com as quatro partes), Vida pública, Esporte, arte e fé.
       const depois = new Set<string>();
       for (const divisao of ['inicio', 'estudos', 'trabalho', 'publica', 'outros'] as const) {
         for (const parte of (divisao === 'estudos' || divisao === 'trabalho' ? ['agora', 'desenvolvimento', 'oportunidades', 'historico'] as const : ['agora'] as const)) {
@@ -104,8 +104,8 @@ describe('Fase A · Caminhos une Formação e Trabalho sem perder ação nenhuma
         }
       }
       // O que muda de nome por causa da navegação nova (o destino mudou, a ação é a mesma). As pastas "Vida pública" e
-      // "Outras trajetórias" da procura viraram divisões de Caminhos (os mesmos editais e caminhos, lá).
-      const renomeados = /Formação|em Trabalho|Procurar outro caminho|Tempo livre|^Vida pública$|^Outras trajetórias$|^Profissões$|Caminhos · Agora|Caminhos · Oportunidades/;
+      // "Outras trajetórias" da procura viraram divisões de Carreira (os mesmos editais e caminhos, lá).
+      const renomeados = /Formação|em Trabalho|Procurar outro caminho|Tempo livre|^Vida pública$|^Outras trajetórias$|^Profissões$|Carreira · Agora|Carreira · Oportunidades/;
       const faltando = [...antes].filter(x => !depois.has(x) && !renomeados.test(x));
       expect(faltando, nome).toEqual([]);
     });
@@ -131,8 +131,8 @@ describe('Fase A · Caminhos une Formação e Trabalho sem perder ação nenhuma
     expect(resolverDestino('vagas')).toMatchObject({ area: 'caminhos', divisao: 'trabalho', parte: 'oportunidades', explorar: 'vagas' });
     expect(resolverDestino('cursos')).toMatchObject({ area: 'caminhos', divisao: 'estudos', parte: 'oportunidades' });
     expect(resolverDestino('viagens')).toMatchObject({ area: 'vida', secao: 'viagens' });
-    // VIDA 31: História virou Hoje e Você virou Eu (Minha Semana continua uma área, aberta de dentro de Eu).
-    expect(AREAS.map(a => a.rotulo)).toEqual(['Hoje', 'Eu', 'Pessoas', 'Caminhos', 'Minha Semana', 'Vida']);
+    // VIDA 31: História virou Hoje e Você virou Eu (Semana continua uma área, aberta de dentro de Eu).
+    expect(AREAS.map(a => a.rotulo)).toEqual(['Hoje', 'Eu', 'Pessoas', 'Carreira', 'Semana', 'Dinheiro e lugares']);
     // Toda intenção aponta para uma área que existe.
     for (const x of MAPA_DE_INTENCOES) expect(AREAS.some(a => a.id === x.lugar.area), x.id).toBe(true);
   });
@@ -147,7 +147,7 @@ import { evolucaoDaFrente } from '../../motor/sistemas/progressao';
 import { MATERIAS } from '../../motor/dados/frentes';
 
 describe('PROG-01 · a tela mostra o número do motor e a causa que ele registrou', () => {
-  it('Caminhos · Desenvolvimento: a nota e as matérias, antes → agora, com as causas do ano', () => {
+  it('Carreira · Desenvolvimento: a nota e as matérias, antes → agora, com as causas do ano', () => {
     const v = vidaAos(13);
     render(<main><DesenvolvimentoReal vida={v} /></main>);
     const nota = document.querySelector('[data-nota="escola"]')!;

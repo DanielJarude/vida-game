@@ -1,5 +1,5 @@
 /**
- * VIDA 40 · ARMAS NA VIDA LEGAL — a loja de armas e equipamentos (Vida → Compras) e o clube de tiro com a caça (Semana).
+ * VIDA 40 · ARMAS NA VIDA LEGAL — a loja de armas e equipamentos (Dinheiro e lugares → Compras) e o clube de tiro com a caça (Semana).
  * A lei do lugar e da época aparece antes de tudo: o que pede, a idade, o limite. O mercado ilegal fica no Submundo.
  */
 import { useState } from 'react';
@@ -132,7 +132,7 @@ function VitrineDeArmas404({ vida, agir, existem }: Props & { existem: ArmaId40[
   );
 }
 
-/** Vida → Compras → Armas e equipamentos. */
+/** Dinheiro e lugares → Compras → Armas e equipamentos. */
 export function LojaDeArmas40({ vida, agir }: Props) {
   const [aba, setAbaLocal] = useState(memoriaDaLoja404.aba);
   const setAba = (x: typeof aba) => { memoriaDaLoja404.aba = x; setAbaLocal(x); };

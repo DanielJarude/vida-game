@@ -42,8 +42,8 @@ export function contas57(v: Vida): Contas57 {
   if (n && n.estado !== 'fechado') {
     const caixa = Math.max(0, Math.round(n.caixa ?? 0));
     const ponto = valorDoNegocio(v, n);
-    if (ponto > 0) partes.push({ id: 'negocio:ponto', grupo: 'negocio', nome: `${n.nome} (o que pagariam pela sua parte)`, valor: ponto, onde: 'Caminhos › Negócio próprio' });
-    if (caixa > 0) partes.push({ id: 'negocio:caixa', grupo: 'negocio', nome: `O caixa de ${n.nome}`, valor: caixa, onde: 'Caminhos › Negócio próprio' });
+    if (ponto > 0) partes.push({ id: 'negocio:ponto', grupo: 'negocio', nome: `${n.nome} (o que pagariam pela sua parte)`, valor: ponto, onde: 'Carreira › Negócio próprio' });
+    if (caixa > 0) partes.push({ id: 'negocio:caixa', grupo: 'negocio', nome: `O caixa de ${n.nome}`, valor: caixa, onde: 'Carreira › Negócio próprio' });
   }
   for (const e of f.empresas ?? []) {
     if (e.estado === 'encerrada') continue;

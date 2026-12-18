@@ -244,7 +244,7 @@ export function Compras({ vida, agir, abrir }: Props) {
   return (
     <div className="compras">
       <header className="folio folio--compras">
-        <p className="folio__kicker"><span className="folio__area">Vida · Compras</span>{i >= 8 ? <> · {i < 12 ? 'no cofrinho' : 'na conta'}: <strong>{dinheiroCurto(Math.max(0, vida.financas.conta))}</strong>{i >= 18 ? ` · ${leituraDaSeguranca(vida).palavra.toLowerCase()}` : ''}</> : null}</p>
+        <p className="folio__kicker"><span className="folio__area">Dinheiro e lugares · Compras</span>{i >= 8 ? <> · {i < 12 ? 'no cofrinho' : 'na conta'}: <strong>{dinheiroCurto(Math.max(0, vida.financas.conta))}</strong>{i >= 18 ? ` · ${leituraDaSeguranca(vida).palavra.toLowerCase()}` : ''}</> : null}</p>
         <h1 className="folio__titulo">{i < 12 ? 'Quase tudo ainda vem dos adultos da casa' : i < 18 ? 'O que dá para comprar com o seu dinheiro' : sg.nivel === 'no_vermelho' || sg.nivel === 'apertado' ? 'O dinheiro está curto: olhe antes de comprar' : 'O que esta cidade tem para a sua vida'}</h1>
       </header>
       {i >= AUTONOMIA.compra_pessoal.idade && <BuscaDeCompras vida={vida} agir={agir} abrir={abrir} estado={estado} mudar={mudar} />}
@@ -274,7 +274,7 @@ function ComprasDaCrianca({ vida, grupos, agir }: { vida: Vida; grupos: ReturnTy
   return (
     <div className="compras compras--crianca">
       <header className="folio folio--compras">
-        <p className="folio__kicker"><span className="folio__area">Vida · Compras</span></p>
+        <p className="folio__kicker"><span className="folio__area">Dinheiro e lugares · Compras</span></p>
         <h1 className="folio__titulo">As compras são dos adultos da casa</h1>
         <p className="folio__lede">{leituraDaOrigem(vida)}</p>
       </header>

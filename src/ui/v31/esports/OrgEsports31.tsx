@@ -3,7 +3,7 @@
  * região real dela) ou fundar a sua (o nome, o escudo, o jogo, a região do circuito, como entrar — do zero, comprando a
  * vaga na segunda divisão ou na liga principal — e o investimento). Como dono: o painel com a mesa, uma aba por line
  * (o time, o elenco, o mercado, o comando, as temporadas), os negócios (patrocínios, camisa e loja, identidade) e a
- * organização (conteúdo, entrar num jogo novo, aporte, venda). Montado em Vida · Patrimônio · Empresas · Esporte.
+ * organização (conteúdo, entrar num jogo novo, aporte, venda). Montado em Dinheiro e lugares · Patrimônio · Empresas · Esporte.
  */
 import { useMemo, useState, type ReactNode } from 'react';
 import type { Vida } from '../../../motor/tipos';

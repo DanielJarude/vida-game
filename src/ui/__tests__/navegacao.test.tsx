@@ -55,13 +55,13 @@ function ir(l: Lugar): void {
   if (l.secao) fireEvent.click(screen.getByRole('tab', { name: SECOES_VIDA.find(s => s.id === l.secao)!.rotulo }));
   // HOTFIX 11.5.1: Compras tem segmentos — o destino que pede um (Veículos, Serviços) é o clique no segmento.
   if (l.segmento) fireEvent.click(within(document.querySelector('.compras__segmentos') as HTMLElement).getByRole('button', { name: SEGMENTOS.find(s => s.id === l.segmento)!.nome }));
-  // FIX pós-REWORK 4: as abas de Tempo livre (REWORK 9: Minha Semana).
+  // FIX pós-REWORK 4: as abas de Tempo livre (REWORK 9: Semana).
   if (l.aba) fireEvent.click(screen.getByRole('tab', { name: SECOES_TEMPO.find(s => s.id === l.aba)!.rotulo }));
-  // REWORK 9.6: Caminhos → a divisão → a parte (Estudos e Trabalho têm partes; Vida pública e Outros caminhos, não).
-  if (l.divisao) fireEvent.click(within(screen.getByRole('navigation', { name: 'Divisões de Caminhos' })).getByRole('button', { name: DIVISOES_CAMINHOS.find(d => d.id === l.divisao)!.rotulo }));
+  // REWORK 9.6: Carreira → a divisão → a parte (Estudos e Trabalho têm partes; Vida pública e Esporte, arte e fé, não).
+  if (l.divisao) fireEvent.click(within(screen.getByRole('navigation', { name: 'Divisões de Carreira' })).getByRole('button', { name: DIVISOES_CAMINHOS.find(d => d.id === l.divisao)!.rotulo }));
   if (l.parte && (l.divisao === 'estudos' || l.divisao === 'trabalho')) fireEvent.click(screen.getByRole('tab', { name: PARTES_DA_DIVISAO[l.divisao].find(s => s.id === l.parte)!.rotulo }));
 }
-/** O que está À VISTA no destino: em Caminhos, o cabeçalho e a aba aberta (as outras ficam no documento, escondidas). */
+/** O que está À VISTA no destino: em Carreira, o cabeçalho e a aba aberta (as outras ficam no documento, escondidas). */
 function visivel(l: Lugar): string {
   const main = document.querySelector('main')!;
   if (l.area !== 'caminhos') return main.textContent ?? '';
@@ -76,13 +76,14 @@ const adulta = (v: Vida) => {
 // VIDA 31: História virou Hoje e Você virou Eu — as seis áreas continuam no mesmo lugar.
 describe('os lugares da barra são estáveis (não mudam de lugar com a idade) — REWORK 9 / VIDA 31', () => {
   for (const idade of [5, 15, 32]) {
-    it(`aos ${idade}: Hoje, Eu, Pessoas, Caminhos, Minha Semana, Vida — e nada de "Formação", "Trabalho", "Casa" ou "Cidade" no topo`, () => {
+    it(`aos ${idade}: Hoje, Eu, Pessoas, Carreira, Semana, Dinheiro e lugares — e nada de "Formação", "Trabalho", "Casa" ou "Cidade" no topo`, () => {
       abrirJogo(vida(idade, idade >= 18 ? adulta : undefined));
       const navs = screen.getAllByRole('navigation', { name: 'Áreas' });
       expect(navs.length).toBe(2); // o topo (desktop) e a barra (celular): a mesma estrutura
       for (const nav of navs) {
         const nomes = within(nav).getAllByRole('button').map(b => b.getAttribute('aria-label') ?? b.textContent);
-        expect(nomes).toEqual(nav === navs[0] ? ['Hoje', 'Eu', 'Pessoas', 'Caminhos', 'Minha Semana', 'Vida'] : ['Hoje', 'Eu', 'Pessoas', 'Caminhos', 'Semana', 'Vida']);
+        // VIDA 58: no topo, o nome inteiro; na barra do celular, o nome curto.
+        expect(nomes).toEqual(nav === navs[0] ? ['Hoje', 'Eu', 'Pessoas', 'Carreira', 'Semana', 'Dinheiro e lugares'] : ['Hoje', 'Eu', 'Pessoas', 'Carreira', 'Semana', 'Dinheiro']);
       }
       for (const a of AREAS_DA_BARRA) expect(screen.getAllByRole('button', { name: a.rotulo }).length).toBeGreaterThan(0);
       for (const velho of ['Casa', 'Cidade', 'Estudos', 'Formação', 'Trabalho', 'Tempo livre', 'Linha da Vida']) expect(within(navs[0]).queryByRole('button', { name: velho })).toBeNull();
@@ -91,7 +92,7 @@ describe('os lugares da barra são estáveis (não mudam de lugar com a idade) �
     });
   }
 
-  it('criança: em Caminhos, os estudos vêm primeiro — e o trabalho explica (quem sustenta a casa, quando vira possibilidade)', () => {
+  it('criança: em Carreira, os estudos vêm primeiro — e o trabalho explica (quem sustenta a casa, quando vira possibilidade)', () => {
     abrirJogo(vida(8));
     ir({ area: 'caminhos' });
     // REWORK 9.6: a página inicial põe as entradas na ordem da fase da vida (nenhuma some).
@@ -124,7 +125,7 @@ describe('"eu quero fazer X — onde começo?" (o mapa de intenções, com cliqu
     agenda: /A agenda da semana/, dedicacao: /A agenda da semana/, celular: /Tela inicial|Instagram/, homenagear: /Em memória|Quem se foi|Família/,
     // VIDA 31: 'aparencia' (o Menu, no alto) e 'historia' levam ao Hoje — a antiga História.
     agradecer: /Família|Amigos|Perto|Gente da sua vida/, triste: /pesa|Cabeça|Como você está/, aparencia: /Hoje/, profissional: /A sua situação agora|Procurar outro caminho/,
-    // REWORK 9.6: as divisões de Caminhos.
+    // REWORK 9.6: as divisões de Carreira.
     // REWORK 10: as apostas (o pacote dos jogos chega sob demanda — o teste vê a tela ou o "carregando" dela).
     apostar: /Loteria|Carregando/,
     concurso: /Concursos|Carreiras públicas/, carreira_esporte: /Esporte, arte, universidade/, boletim: /Boletim|O ano letivo|Ainda não há o que medir/,
@@ -172,7 +173,7 @@ describe('"eu quero fazer X — onde começo?" (o mapa de intenções, com cliqu
     expect(screen.getByText('Concessionária')).toBeTruthy();
   });
 
-  it('os destinos antigos continuam chegando (o "Agora" leva o dinheiro para Vida · Dinheiro)', () => {
+  it('os destinos antigos continuam chegando (o "Agora" leva o dinheiro para Dinheiro e lugares · Dinheiro)', () => {
     abrirJogo(vida(30, x => { adulta(x); x.financas.conta = -20000; }));
     const agora = document.querySelector('.agora');
     const btn = agora ? within(agora as HTMLElement).queryByRole('button', { name: /O dinheiro/ }) : null;

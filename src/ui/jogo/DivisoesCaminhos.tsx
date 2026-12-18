@@ -1,9 +1,9 @@
 /**
- * REWORK 9.6 · UX-09/10 — as duas divisões de Caminhos que não são estudo nem emprego:
+ * REWORK 9.6 · UX-09/10 — as duas divisões de Carreira que não são estudo nem emprego:
  *
  *   Vida pública      concursos (os editais, o preparo), a política (o partido, a candidatura, o mandato), as
  *                     carreiras de farda e de serviço público — e como cada uma começa
- *   Outros caminhos   o esporte (a base, as peneiras, a carreira de atleta e de técnico), a arte (o grupo, a banda,
+ *   Esporte, arte e fé   o esporte (a base, as peneiras, a carreira de atleta e de técnico), a arte (o grupo, a banda,
  *                     o currículo artístico), a universidade como carreira — e as portas que a prática abriu
  *
  * Nada aqui é um sistema novo: são as mesmas leituras e ações de antes (`profissao.acoesDoTrabalho`, `concurso`,
@@ -169,7 +169,7 @@ export function OutrosCaminhosDaVida({ vida, agir, irPara }: { vida: Vida; agir:
 
 /**
  * REWORK 10.5 · CRI-02 — SUBMUNDO: a porta clara para o crime que o jogo já tem. Antes, a vida à margem era a primeira
- * seção de "Outros caminhos" (e só aparecia para quem já estava nela), a pena e a fuga ficavam no Trabalho e o
+ * seção de "Esporte, arte e fé" (e só aparecia para quem já estava nela), a pena e a fuga ficavam no Trabalho e o
  * envolvimento, numa linha "Por fora". Aqui, na ordem de sempre: a situação, o que está em andamento (a pena, a fuga,
  * a trajetória, o processo), a porta (para quem não está nisso) e o histórico (a ficha).
  *

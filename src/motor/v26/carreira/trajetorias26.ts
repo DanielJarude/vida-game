@@ -93,13 +93,13 @@ function trajetoEsporte(v: Vida | undefined, d: Dominio): Trajeto26 {
   const acabou = es?.fase === 'encerrada';
   const lista = d === 'futebol' ? ATRIBUTOS_DA_POSICAO.meia : d === 'basquete' ? ATRIBUTOS_BASQUETE.ala : ATRIBUTOS_DA_MODALIDADE[d] ?? [];
   const etapas: Etapa26[] = [
-    { nome: 'Praticar por gosto', quando: 'desde a infância', como: `${cap(NOME_MOD[d] ?? d)} na semana (Minha Semana · Corpo e mente), com os amigos, na escola. Pode ficar só nisso a vida inteira.`, aqui: pratica && !es, feita: pratica || !!es },
+    { nome: 'Praticar por gosto', quando: 'desde a infância', como: `${cap(NOME_MOD[d] ?? d)} na semana (Semana · Corpo e mente), com os amigos, na escola. Pode ficar só nisso a vida inteira.`, aqui: pratica && !es, feita: pratica || !!es },
     { nome: 'Treinar a sério', quando: `antes da janela da peneira (${ini}–${fim} anos)`, como: 'Mais vezes por semana, com treinador. A técnica sobe com a prática, a facilidade de nascença e o corpo em dia.' },
     { nome: d === 'futebol' || d === 'futsal' ? 'A peneira' : 'A seletiva', quando: `${ini} a ${fim} anos`, como: 'O teste num clube: chega sozinho para quem treina e se destaca, ou se pede. Passar é raro; reprovar não fecha a porta.', aqui: etapa === 'convidado' || etapa === 'decidindo', feita: !!es },
     { nome: 'A formação', quando: categorias, como: 'Cada ano registra jogos, nota, títulos e a leitura da comissão: capacidade atual, potencial (estimativa) e prontidão. Subir de categoria antes da idade e treinar com o profissional são raros e dependem de desempenho e físico.', aqui: es?.fase === 'base', feita: pro || acabou },
     { nome: d === 'tenis' ? 'Virar profissional' : 'O primeiro contrato', quando: `${c.idade[0]} a ${c.idade[1]} anos (a lei permite a partir dos ${IDADE_LEGAL_CONTRATO}; aqui, aos ${IDADE_LEGAL_CONTRATO} só o excepcional)`, como: d === 'tenis' ? 'Sem clube nem salário: a premiação paga, e treinador e viagens passam a ser seus.' : `Pede técnica de ${c.tecnica} ou mais e prontidão (físico, experiência, maturidade). A maioria é dispensada antes.`, feita: pro || (acabou && !!es?.temporadas?.length) },
     { nome: 'A carreira', quando: d === 'tenis' ? 'o ranking decide o circuito' : 'temporada a temporada', como: `Contratos, propostas, divisões que sobem e caem: ${[1, 2, 3, 4].map(n => divisaoDe(d, n, 'BR')).filter(Boolean).join(' → ')}.`, aqui: pro, feita: acabou && !!es?.temporadas?.length },
-    { nome: 'Depois de competir', como: 'Pela trajetória (anos, nível, títulos, nome, formação): convites no ano seguinte ao fim e portas que se procuram (Caminhos · Trabalho).', aqui: acabou }
+    { nome: 'Depois de competir', como: 'Pela trajetória (anos, nível, títulos, nome, formação): convites no ano seguinte ao fim e portas que se procuram (Carreira · Trabalho).', aqui: acabou }
   ];
   // VIDA 26.1: o estado desta vida no caminho (pela regra real: a janela da peneira, a porta amadora, a carreira).
   const i = v ? idade(v) : 15;
@@ -116,12 +116,12 @@ function trajetoEsporte(v: Vida | undefined, d: Dominio): Trajeto26 {
     area: ['futebol', 'futsal', 'basquete', 'volei'].includes(d) ? 'esporte coletivo, de clube' : d === 'tenis' ? 'esporte individual, de circuito' : 'esporte individual, com equipe',
     estado, porque,
     entradas: [
-      `Por gosto, na semana (Minha Semana · Corpo e mente)${lutas ? ': aulas numa academia; o treino de competição pede algumas faixas' : d === 'tenis' ? ': aulas, depois uma academia — é caro, a família pesa' : ''}`,
+      `Por gosto, na semana (Semana · Corpo e mente)${lutas ? ': aulas numa academia; o treino de competição pede algumas faixas' : d === 'tenis' ? ': aulas, depois uma academia — é caro, a família pesa' : ''}`,
       `A ${d === 'futebol' || d === 'futsal' ? 'peneira' : 'seletiva'} que chega sozinha a quem treina e se destaca (${ini}–${fim} anos)`,
-      'Pedir um teste num clube (Caminhos · Outros caminhos)',
+      'Pedir um teste num clube (Carreira · Esporte, arte e fé)',
       ...(amador ? [`Depois da idade das bases: a porta amadora (${IDADE_AMADOR[0]}–${IDADE_AMADOR[1]} anos), ${lutas ? 'pelos torneios abertos' : 'pelas competições amadoras'}`] : [])
     ],
-    ir: pro ? { rotulo: 'Ver a carreira', destino: 'trabalho' } : es?.fase === 'base' || acabou ? { rotulo: 'Ver em Outros caminhos', destino: 'outros_caminhos' } : { rotulo: pratica ? 'Ver a prática' : 'Começar a praticar', destino: 'corpo' },
+    ir: pro ? { rotulo: 'Ver a carreira', destino: 'trabalho' } : es?.fase === 'base' || acabou ? { rotulo: 'Ver em Esporte, arte e fé', destino: 'outros_caminhos' } : { rotulo: pratica ? 'Ver a prática' : 'Começar a praticar', destino: 'corpo' },
     ...(!pro && es?.fase !== 'base' && !acabou && !pratica ? { comecar: d } : {}),
     chaves: [d, NOME_MOD[d] ?? '', lutas ? 'luta lutador arte marcial muay thai jiu jitsu judo boxe karate mma taekwondo' : '', d === 'futebol' ? 'bola soccer jogador' : '', d === 'volei' ? 'voleibol' : '', d === 'atletismo' ? 'corrida maratona salto arremesso' : '', d === 'natacao' ? 'nadar piscina nadador' : ''].join(' '),
     comeco: `Começa como atividade da semana, por gosto. ${d === 'tenis' ? 'É caro desde cedo (aulas, viagens do circuito juvenil): a família pesa.' : lutas ? 'Muay Thai, jiu-jitsu, judô, boxe, MMA: no jogo, as artes marciais são uma modalidade só — o que muda de um lutador para outro é o perfil (golpes em pé, luta no chão, defesa) e a categoria de peso.' : ''}`.trim(),
@@ -156,19 +156,19 @@ function trajetoEstilo(v: Vida | undefined, id: EstiloLuta26): Trajeto26 {
   if (pratica && b.estado !== 'encerrado' && !esteEoMeu) {
     if (b.estado === 'andamento') estado = 'disponivel';
     porque = meu ? `Você luta ${ESTILOS26[meu].nome}; trocar aproveita parte da técnica (começaria em ${Math.round(tecnicaNoEstilo26(v!, id))}). ${b.estado === 'andamento' ? '' : b.porque}`.trim()
-      : 'Você treina luta sem estilo definido: escolha o estilo na prática (Minha Semana · Corpo e mente).';
+      : 'Você treina luta sem estilo definido: escolha o estilo na prática (Semana · Corpo e mente).';
   }
   if (id === 'mma' && i < 18 && estado !== 'encerrado' && estado !== 'fora') { estado = estado === 'andamento' ? estado : 'futuro'; porque = 'MMA de competição só a partir dos 18; antes, dá para treinar os estilos que o compõem.'; }
   const faixas = st.faixas ? `Faixas: ${st.faixas.map(f => f.nome).join(' → ')} (pela técnica, pelos anos de prática e pela idade).` : '';
   const etapas = b.etapas.map((e, k) => ({ ...e,
     // A etapa "você está aqui" só no estilo que é o seu (sem estilo escolhido, nenhum: a tela pede a escolha).
     aqui: !!e.aqui && esteEoMeu,
-    como: k === 0 ? `Aulas de ${st.nome} numa academia (Minha Semana · Corpo e mente: luta, com o estilo escolhido). ${faixas}`.trim()
+    como: k === 0 ? `Aulas de ${st.nome} numa academia (Semana · Corpo e mente: luta, com o estilo escolhido). ${faixas}`.trim()
       : e.nome === 'A seletiva' ? `A seletiva de uma equipe, ou ${st.amador}: chega a quem treina e se destaca, ou se pede.`
         : e.nome === 'A carreira' ? `${cap(st.profissional)}: as categorias de peso, o cartel (vitórias, derrotas, antes do tempo), os títulos.` : e.como }));
   return { ...b, id: `lutas_${id}`, nome: st.nome, area: `${NOME_FAMILIA26[st.familia]} · lutas`, estado, porque, etapas,
     comeco: `${st.sobre} Começa como atividade da semana, por gosto — o treino de competição pede algumas faixas (ou técnica).`,
-    entradas: [`Aulas por gosto (Minha Semana · Corpo e mente) — escolher ${st.nome} como estilo`, ...b.entradas.slice(1).map(x => x.replace('pelos torneios abertos', `pelos torneios abertos (${st.amador})`)), ...(meu && meu !== id ? [`Trocar do ${ESTILOS26[meu].nome}: a técnica começa em ${Math.round(tecnicaNoEstilo26(v!, id))}; a do ${ESTILOS26[meu].nome} fica guardada`] : [])],
+    entradas: [`Aulas por gosto (Semana · Corpo e mente) — escolher ${st.nome} como estilo`, ...b.entradas.slice(1).map(x => x.replace('pelos torneios abertos', `pelos torneios abertos (${st.amador})`)), ...(meu && meu !== id ? [`Trocar do ${ESTILOS26[meu].nome}: a técnica começa em ${Math.round(tecnicaNoEstilo26(v!, id))}; a do ${ESTILOS26[meu].nome} fica guardada`] : [])],
     fatores: [`O que mais pesa: ${primeiros(st.atributos).join(', ')}.`, 'Lutas são por categoria de peso: o corpo decide a categoria, não a chance.', 'A cabeça conta: disciplina, coragem e controle emocional viram concentração, determinação e compostura.'],
     chaves: `${st.chaves} ${st.nome} luta lutas lutador arte marcial ${NOME_FAMILIA26[st.familia]}`,
     meu: esteEoMeu && b.meu };
@@ -191,13 +191,13 @@ function trajetoJogo(v: Vida | undefined, j: JogoId): Trajeto26 {
     id: `esports_${j}`, grupo: 'esports', nome: g.nome(ano),
     area: `e-sports · ${{ tatico: 'tiro tático em equipe', battle_royale: 'battle royale', moba: 'MOBA', carros: 'futebol de carros' }[g.genero]}`,
     estado, porque,
-    entradas: ['Jogar por diversão (Minha Semana · Hobbies: videogame) — pode ficar só nisso', 'Levar a sério: Caminhos · Outros caminhos · E-sports (ranqueadas, treino na semana)', 'O convite de um time amador, para quem joga há anos', `Peneiras: uma por ano, com vaga por função (${g.funcoes.map(f => f.nome).join(', ')})`],
-    ir: { rotulo: e ? 'Ver a carreira' : 'Ver em Outros caminhos', destino: 'outros_caminhos' },
+    entradas: ['Jogar por diversão (Semana · Hobbies: videogame) — pode ficar só nisso', 'Levar a sério: Carreira · Esporte, arte e fé · E-sports (ranqueadas, treino na semana)', 'O convite de um time amador, para quem joga há anos', `Peneiras: uma por ano, com vaga por função (${g.funcoes.map(f => f.nome).join(', ')})`],
+    ir: { rotulo: e ? 'Ver a carreira' : 'Ver em Esporte, arte e fé', destino: 'outros_caminhos' },
     chaves: `${j} ${g.nome(ano)} ${{ cs: 'counter strike counterstrike csgo cs2 cs 1.6', r6: 'rainbow six siege r6', fortnite: 'fortnite fn', valorant: 'valorant valo', lol: 'league of legends lol', rocket: 'rocket league' }[j]} esports e-sports videogame gamer competitivo`,
-    comeco: `Começa jogando por diversão (Minha Semana · Hobbies: videogame). ${ano < g.lancado ? `O jogo só existe a partir de ${g.lancado}.` : ''}`.trim(),
+    comeco: `Começa jogando por diversão (Semana · Hobbies: videogame). ${ano < g.lancado ? `O jogo só existe a partir de ${g.lancado}.` : ''}`.trim(),
     etapas: [
       { nome: 'Jogar por diversão', quando: 'qualquer idade', como: 'O videogame na semana. Pode ficar só nisso.', aqui: joga && !e, feita: joga || !!e },
-      { nome: 'Treinar a sério', quando: 'a partir dos 12', como: `Caminhos · Outros caminhos · E-sports: o treino vira atividade da semana (horas e custo). ${n(0)}.`, aqui: e?.fase === 'amador', feita: !!e && e.nivel >= 2 },
+      { nome: 'Treinar a sério', quando: 'a partir dos 12', como: `Carreira · Esporte, arte e fé · E-sports: o treino vira atividade da semana (horas e custo). ${n(0)}.`, aqui: e?.fase === 'amador', feita: !!e && e.nivel >= 2 },
       { nome: 'Competir no amador', como: `${n(1)}: peneiras uma vez por ano, equipes amadoras, campeonatos abertos.`, aqui: !!e && e.fase !== 'encerrada' && e.nivel === 2, feita: !!e && e.nivel >= 3 },
       { nome: 'A primeira equipe profissional', quando: `a partir dos ${g.idadePro}`, como: `${n(2)}: contrato com salário, gaming house (às vezes em outra cidade), banco ou titularidade.`, aqui: !!e && e.fase !== 'encerrada' && e.nivel === 3, feita: !!e && e.nivel >= 4 },
       { nome: 'A elite', como: `${n(3)} → ${n(4)}: o mundial vem por classificação; a mão tem auge (por volta dos ${g.auge}) e a leitura cresce com os anos.`, aqui: !!e && e.fase !== 'encerrada' && e.nivel >= 4 },
@@ -222,10 +222,10 @@ function trajetoPistas(v: Vida | undefined): Trajeto26 {
         : v && idade(v) < CATEGORIAS20.kart.idadeMin ? ['futuro', p20.motivo ?? ''] : ['fora', p20.motivo ?? ''];
   return {
     id: 'automobilismo', grupo: 'pistas', nome: 'Automobilismo', area: 'esporte a motor', estado, porque,
-    entradas: [`O kart, a partir dos ${CATEGORIAS20.kart.idadeMin} (Caminhos · Outros caminhos) — até os 17`, 'Quem paga: a família, um patrocinador ou a academia de uma equipe', 'Depois dos 17: só o kart amador'],
-    ir: { rotulo: a ? 'Ver a carreira' : 'Ver em Outros caminhos', destino: 'outros_caminhos' },
+    entradas: [`O kart, a partir dos ${CATEGORIAS20.kart.idadeMin} (Carreira · Esporte, arte e fé) — até os 17`, 'Quem paga: a família, um patrocinador ou a academia de uma equipe', 'Depois dos 17: só o kart amador'],
+    ir: { rotulo: a ? 'Ver a carreira' : 'Ver em Esporte, arte e fé', destino: 'outros_caminhos' },
     chaves: 'automobilismo kart formula f1 f2 f3 f4 piloto corrida pista carro',
-    comeco: 'Começa no kart, criança ou adolescente (Caminhos · Outros caminhos). Cada categoria custa mais: a família, um patrocinador ou a academia de uma equipe paga.',
+    comeco: 'Começa no kart, criança ou adolescente (Carreira · Esporte, arte e fé). Cada categoria custa mais: a família, um patrocinador ou a academia de uma equipe paga.',
     etapas: [
       ...ordem.map((c, k) => ({ nome: nomeCategoria20(c), quando: `a partir dos ${CATEGORIAS20[c].idadeMin}`, como: c === 'f1' ? 'Pede superlicença (pontos dos campeonatos de base) e vaga numa equipe.' : `Temporada de ${CATEGORIAS20[c].corridas} corridas.`, aqui: k === atual, feita: atual > k || a?.fase === 'encerrada' && (a.temporadas ?? []).some(t => ordem.indexOf(t.categoria) > k) })),
       { nome: 'Depois de competir', como: 'Instrução de pilotagem, a preparação de pilotos jovens, a transmissão.', aqui: a?.fase === 'encerrada' }
@@ -244,7 +244,7 @@ const IR_DA_FAMILIA: Record<string, { rotulo: string; destino: string }> = {
   politica: { rotulo: 'Ver a vida pública', destino: 'vida_publica' },
   academia: { rotulo: 'Ver a faculdade', destino: 'faculdade' }, saude: { rotulo: 'Ver a faculdade e os cursos', destino: 'cursos' }, direito: { rotulo: 'Ver a faculdade', destino: 'faculdade' },
   engenharia: { rotulo: 'Ver a faculdade', destino: 'faculdade' }, docencia: { rotulo: 'Ver os cursos', destino: 'cursos' }, tecnologia: { rotulo: 'Ver os cursos', destino: 'cursos' },
-  palco: { rotulo: 'Ver em Outros caminhos', destino: 'outros_caminhos' }, criacao: { rotulo: 'Ver as redes e os hobbies', destino: 'atividades' }
+  palco: { rotulo: 'Ver em Esporte, arte e fé', destino: 'outros_caminhos' }, criacao: { rotulo: 'Ver as redes e os hobbies', destino: 'atividades' }
 };
 const RENDA: Record<string, string> = { estavel: 'renda estável', variavel: 'renda variável (bons e maus meses)', sazonal: 'renda que muda com a estação', projeto: 'renda por projeto, contrato ou temporada' };
 const DESGASTE: Record<string, string> = { corpo: 'o corpo', cabeca: 'a cabeça', noite: 'noites e fins de semana', longe: 'tempo longe de casa' };
@@ -268,7 +268,7 @@ function trajetoProfissao(v: Vida | undefined, f: (typeof FAMILIAS)[number]): Tr
     fatores: [`${cap(RENDA[f.renda])}.`, desgaste.length ? `O que cobra: ${desgaste.join(', ')}.` : 'Desgaste moderado.', ...(f.sentido?.length ? ['Para quem gosta da área, o trabalho alimenta (não só cobra).'] : [])],
     destinos: f.degraus.map(cap),
     depois: f.saidas.map(t => ROTULO_TRILHA[t] ?? t),
-    alternativas: ['Mudar de área: parte da experiência conta nas trilhas vizinhas.', 'Estudar para abrir outras portas (Caminhos · Estudos).'],
+    alternativas: ['Mudar de área: parte da experiência conta nas trilhas vizinhas.', 'Estudar para abrir outras portas (Carreira · Estudos).'],
     ir: IR_DA_FAMILIA[f.id] ?? { rotulo: 'Ver as vagas', destino: 'vagas' },
     chaves: `${f.nome} ${f.trilhas.map(t => ROTULO_TRILHA[t] ?? t).join(' ')} profissao trabalho emprego carreira`,
     meu: estado === 'andamento'

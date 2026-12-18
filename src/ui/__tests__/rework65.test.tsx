@@ -331,7 +331,7 @@ describe('acessibilidade do seletor e do sistema', () => {
     localStorage.setItem('VIDA_GAME_SAVE_V1', JSON.stringify(vida(30)));
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /Continuar a vida/ }));
-    fireEvent.click(screen.getAllByRole('button', { name: 'Vida' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Dinheiro e lugares' })[0]);
     // VIDA 31: a área abre na página inicial; a seção abre pela aba (ou pelo Explorar).
     fireEvent.click(screen.getByRole('tab', { name: 'Casa' }));
     const lista = screen.getByRole('tablist');

@@ -162,7 +162,7 @@ export const ACONTECIMENTOS_58_FAMILIA: Conteudo[] = [
     opcoes: [
       {
         id: 'subir', texto: c => `Subir para o padrão ${faixaDaCasa58(c.v) >= 4 ? 'folgado' : 'confortável'}`,
-        consequencia: c => `O mês passa a custar ${moeda(gastoDoMes(c.v, faixaDaCasa58(c.v) >= 4 ? 'folgado' : 'confortavel'))}. Dá para voltar atrás em Vida › Dinheiro.`,
+        consequencia: c => `O mês passa a custar ${moeda(gastoDoMes(c.v, faixaDaCasa58(c.v) >= 4 ? 'folgado' : 'confortavel'))}. Dá para voltar atrás em Dinheiro e lugares › Dinheiro.`,
         resolver: c => { const novo = faixaDaCasa58(c.v) >= 4 ? 'folgado' as const : 'confortavel' as const; return { texto: 'A geladeira mudou, as férias mudaram, e ninguém em casa reclamou.', memoria: 'Passou a viver no padrão que o dinheiro da casa permitia.', efeito: () => { c.v.financas.estilo = novo; feliz(c, 3); } }; }
       },
       {

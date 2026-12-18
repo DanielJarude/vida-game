@@ -1,5 +1,5 @@
 /**
- * VIDA 16 · A VIDA RELIGIOSA — em Caminhos · Outros: os caminhos que a sua tradição conhece (com o que cada um pede) e,
+ * VIDA 16 · A VIDA RELIGIOSA — em Carreira · Outros: os caminhos que a sua tradição conhece (com o que cada um pede) e,
  * para quem segue um, a etapa, o que falta, os gestos do ano, a comunidade, o projeto, a questão do ano e a trajetória.
  */
 import type { Vida } from '../../../motor/tipos';

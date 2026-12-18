@@ -1,10 +1,10 @@
 /**
- * VIDA 17 · o rework visual de Pessoas, Minha Semana e História — cada área ganha a sua peça principal, lida só do
+ * VIDA 17 · o rework visual de Pessoas, Semana e História — cada área ganha a sua peça principal, lida só do
  * estado real (nada fictício; sem dado, a peça encolhe ou diz que está vazia):
  *
  *   Pessoas       a CONSTELAÇÃO: você no meio; quem está em casa no primeiro anel; quem é perto, no segundo; quem
  *                 anda longe, na borda. A cor diz o laço (família, amor, amizade); tocar abre a pessoa.
- *   Minha Semana  a SEMANA EM TIRAS: os sete dias lado a lado, quanto cada um tem de compromisso (das 7h às 23h) e o
+ *   Semana  a SEMANA EM TIRAS: os sete dias lado a lado, quanto cada um tem de compromisso (das 7h às 23h) e o
  *                 que ocupa cada dia; o fim de semana separado.
  *   História      a FITA DA VIDA: do nascimento até hoje, as fases e os marcos de verdade (o que a biografia guardou
  *                 como marco), cada um no ano em que aconteceu.
@@ -83,7 +83,7 @@ export function ConstelacaoDePessoas({ vida, abrir }: { vida: Vida; abrir: (id: 
   );
 }
 
-/* ================================================================ Minha Semana: a semana em tiras */
+/* ================================================================ Semana: a semana em tiras */
 
 export function SemanaEmTiras({ vida }: { vida: Vida }) {
   const a = useMemo(() => agendaDaSemana(vida), [vida]);

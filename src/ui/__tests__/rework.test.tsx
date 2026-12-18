@@ -84,7 +84,7 @@ describe('Trabalho', () => {
     expect(pedidos.some(a => (a as { tipo: string; oque?: string }).tipo === 'perseguir' && (a as { oque?: string }).oque === 'pedir_teste')).toBe(true);
   });
 
-  it('"Outros caminhos": como começa cada vida, e a política é uma entre as outras', () => {
+  it('"Esporte, arte e fé": como começa cada vida, e a política é uma entre as outras', () => {
     const v = adulta(20, () => {});
     tela(v);
     const abrir = screen.getByRole('button', { name: /Procurar outro caminho/ });

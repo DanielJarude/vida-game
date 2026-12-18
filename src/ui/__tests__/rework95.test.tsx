@@ -2,7 +2,7 @@
 /**
  * REWORK 9.5 — A vida em objetos (a interface).
  *
- * Fase A: Minha Semana diz a rotina em três leituras (horários, exigência, cabeça) que não se contradizem; a dedicação
+ * Fase A: Semana diz a rotina em três leituras (horários, exigência, cabeça) que não se contradizem; a dedicação
  * aos estudos diz antes o que pede (as horas) e o que tende a dar.
  * Fase B: a escola é um boletim (o domínio do motor, a evolução com causa, a frequência real, nenhum valor de enfeite);
  * cada habilidade é uma ficha — e aparece uma vez só.
@@ -45,7 +45,7 @@ function vidaAos(idade: number, ajuste: (v: Vida) => void = () => {}, semente = 
 /** A criança do playtest: escola, futebol duas vezes, leitura, xadrez — e estresse de 11%. */
 const crianca = () => vidaAos(9, x => { x.mente.estresse = 11; x.rotinas = [rot('futebol', 2, x.t - 12), rot('leitura', 1, x.t - 12), rot('xadrez', 2, x.t - 12)]; });
 
-describe('Fase A · Minha Semana: as três leituras da rotina', () => {
+describe('Fase A · Semana: as três leituras da rotina', () => {
   it('a criança do playtest: nenhuma contradição na tela (cabeça tranquila, semana que ainda tem horário)', () => {
     const v = crianca();
     render(<main><Tempo vida={v} agir={() => true} aba="semana" /></main>);
@@ -57,7 +57,7 @@ describe('Fase A · Minha Semana: as três leituras da rotina', () => {
     expect(tudo).not.toMatch(/não cabe mais nada|Sobra espaço para descansar|mais atividades do que cabe/i);
     // cada nota diz uma coisa: horários, exigência, cabeça — com o número do motor
     expect(within(notas).getByRole('article', { name: 'Horários' }).textContent).toContain(`${av.horarios.livres} h livres`);
-    // e a agenda diz o MESMO número (uma conta só para "horas livres" em Minha Semana)
+    // e a agenda diz o MESMO número (uma conta só para "horas livres" na Semana)
     expect(screen.getByRole('region', { name: 'A agenda da semana' }).textContent).toContain(`uns ${av.horarios.livres} h livres na semana`);
     expect(within(notas).getByRole('article', { name: 'Cabeça' }).textContent).toContain(`${av.cabeca.valor}%`);
   });
@@ -138,7 +138,7 @@ const tecnico = () => transacao(adulto(17, { semente: 29 }), x => {
 const caminhos = (v: Vida, parte: ParteCaminhos, divisao: DivisaoCaminhos = 'trabalho') => render(<main><PaginaCaminhos vida={v} agir={() => true} irPara={nada} divisao={divisao} parte={parte} irParte={nada} /></main>);
 
 // REWORK 9.6 · UX-09/10: o que o REWORK 9.5 agrupava dentro do Trabalho (a vida pública, as outras trajetórias) virou
-// divisão de Caminhos. Os mesmos cenários: as vagas primeiro; a política existe — no lugar dela, nunca misturada.
+// divisão de Carreira. Os mesmos cenários: as vagas primeiro; a política existe — no lugar dela, nunca misturada.
 describe('Cenário 6 · Caminhos aos 17, com técnico e procurando emprego', () => {
   it('em Trabalho · Agora, as vagas vêm primeiro; nada de política no meio', () => {
     caminhos(tecnico(), 'agora');
@@ -161,7 +161,7 @@ describe('Cenário 6 · Caminhos aos 17, com técnico e procurando emprego', () 
     expect(screen.getByRole('list', { name: 'O que dá para fazer na vida pública' }).textContent).toMatch(/partido|bandeira|comunidade|concurso/i);
   });
 
-  it('as pastas e as divisões mantêm tudo acessível: profissões e negócio em Trabalho, serviço público em Vida pública, esporte em Outros caminhos', () => {
+  it('as pastas e as divisões mantêm tudo acessível: profissões e negócio em Trabalho, serviço público em Vida pública, esporte em Esporte, arte e fé', () => {
     caminhos(tecnico(), 'oportunidades');
     // aos 17, a procura de trabalho tem uma pasta só (Profissões): as vagas, sem o seletor; nada de vida pública aqui
     expect(document.querySelectorAll('.vaga-resumo').length).toBeGreaterThan(0);

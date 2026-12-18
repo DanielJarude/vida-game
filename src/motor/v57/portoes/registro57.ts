@@ -170,7 +170,7 @@ const edital: Leitor = v => {
     if (v.trabalho.atual?.ocupacaoId === oc.id) continue;
     const el = elegibilidade(v, oc);
     const nome = `Edital: ${nomeOcupacao(v, oc)}`;
-    const base = { id: `edital:${oc.id}`, nome, area: 'Concurso', onde: 'Caminhos › Vida pública › Concursos' };
+    const base = { id: `edital:${oc.id}`, nome, area: 'Concurso', onde: 'Carreira › Vida pública › Concursos' };
     if (el.grau === 'impossivel') { if (/não existe no país/.test(el.motivo ?? '')) continue; out.push({ ...base, estado: 'falta', faltas: [{ o: el.motivo ?? 'Requisito do edital' }] }); continue; }
     const abre = proximoEdital57(v, oc.id);
     if (abre === undefined) out.push({ ...base, estado: 'nao_existe', faltas: [], motivo: `Não há edital previsto para os próximos 12 anos em ${NOME_FOCO[foco]} onde você mora.` });

@@ -29,7 +29,7 @@ function cinema(v?: Vida): Trajeto26 {
     id: 'rumo_cinema', grupo: 'rumos', nome: 'Diretor de cinema', area: 'arte · cinema', estado, porque,
     entradas: ['Pelo palco e pela tela: o ator com estrada', 'Pela imagem: o fotógrafo ou o produtor audiovisual', 'Pelo livro: o escritor chamado para a adaptação'],
     ...(v && !dirige ? { faltam: faltaParaDirigir55(v) } : {}),
-    ir: dirige ? { rotulo: 'Ver o filme', destino: 'trabalho' } : { rotulo: 'Ver a arte em Outros caminhos', destino: 'outros_caminhos' },
+    ir: dirige ? { rotulo: 'Ver o filme', destino: 'trabalho' } : { rotulo: 'Ver a arte em Esporte, arte e fé', destino: 'outros_caminhos' },
     chaves: 'cinema diretor diretora direcao dirigir filme filmes longa curta cineasta roteirista roteiro produtor set camera festival oscar',
     comeco: 'Começa noutra arte — o palco, a fotografia, o livro — até um produtor chamar para dirigir um curta.',
     etapas: etapas([['o primeiro curta', 'O convite; o set pequeno, quase sem dinheiro.'], ['assistente de direção', 'O set dos outros: aprender como se faz.'], ['o primeiro longa', 'Um longa com o seu nome, do roteiro à estreia.'], ['diretor estabelecido', 'Os produtores ligam com projetos.'], ['autor ou blockbuster', 'O cinema de autor nos festivais, ou a bilheteria dos grandes.']], dirige ? v!.obra53?.degrau ?? 0 : -1),
@@ -75,8 +75,8 @@ function samba(v?: Vida): Trajeto26 {
     : pronto ? ['disponivel', 'Dá para ir à quadra hoje e pedir lugar na ala.'] : i > 75 ? ['fora', 'O convite para a ala vai até os 75.'] : ['futuro', 'Veja o que falta.'];
   return {
     id: 'rumo_samba', grupo: 'rumos', nome: 'Escola de samba', area: 'carnaval · a escola do bairro', estado, porque,
-    entradas: ['Ir à quadra e pedir lugar na ala (Minha Semana · Hobbies)', 'O convite da vizinhança, que pode chegar sozinho'], ...(v && !ativo ? { faltam } : {}),
-    ir: { rotulo: ativo ? 'Ver a escola' : 'Ver Minha Semana', destino: 'atividades' },
+    entradas: ['Ir à quadra e pedir lugar na ala (Semana · Hobbies)', 'O convite da vizinhança, que pode chegar sozinho'], ...(v && !ativo ? { faltam } : {}),
+    ir: { rotulo: ativo ? 'Ver a escola' : 'Ver Semana', destino: 'atividades' },
     chaves: 'samba escola de samba carnaval desfile avenida sambodromo bateria ritmista passista mestre sala porta bandeira carnavalesco puxador enredo ala quadra barracao',
     comeco: 'Começa na ala, como componente. Os cargos vêm com o tempo e o preparo.',
     etapas: [
@@ -108,12 +108,12 @@ function crime(v: Vida | undefined, k: Carreira40): Trajeto26 {
     { ok: ca!.rep >= LIMIAR_REP40[prox], texto: `Para ${k.degraus[prox]}: nome no meio em ${LIMIAR_REP40[prox]} (o seu: ${Math.round(ca!.rep)})` },
     { ok: ca!.trabalhos >= LIMIAR_TRAB40[prox], texto: `${LIMIAR_TRAB40[prox]} trabalhos que deram certo (você fez ${ca!.trabalhos})` },
     { ok: (v!.t - ca!.desde) / 12 >= ANOS_NO_CRIME40[prox], texto: `${ANOS_NO_CRIME40[prox]} ${ANOS_NO_CRIME40[prox] === 1 ? 'ano' : 'anos'} nesta vida (você tem ${Math.floor((v!.t - ca!.desde) / 12)})` }
-  ] : [{ ok: i >= minima, texto: `Ter ${minima} anos ou mais` }, { ok: temContato, texto: 'Conhecer alguém do meio (Caminhos · Submundo · Procurar um contato)' }];
+  ] : [{ ok: i >= minima, texto: `Ter ${minima} anos ou mais` }, { ok: temContato, texto: 'Conhecer alguém do meio (Carreira · Submundo · Procurar um contato)' }];
   const [estado, porque]: [EstadoDoTrajeto, string] = ca ? ['andamento', `Hoje: ${k.degraus[ca.degrau]}.`] : passado ? ['encerrado', 'Você já passou por aqui.']
     : i < minima ? ['futuro', `A partir dos ${minima} anos.`] : ['disponivel', temContato ? 'Você já conhece gente do meio.' : 'A porta é um contato.'];
   return {
     id: `crime_${k.id}`, grupo: 'rumos', nome: k.nome, area: 'à margem da lei', estado, porque,
-    entradas: ['Procurar um contato (Caminhos · Submundo) e aceitar o primeiro trabalho', 'O esquema por fora que alguém oferece — e o passo seguinte'], ...(v && !(ca && !prox) ? { faltam } : {}),
+    entradas: ['Procurar um contato (Carreira · Submundo) e aceitar o primeiro trabalho', 'O esquema por fora que alguém oferece — e o passo seguinte'], ...(v && !(ca && !prox) ? { faltam } : {}),
     ir: { rotulo: 'Ver o Submundo', destino: 'submundo' }, chaves: `crime submundo ilegal ${k.nome} ${PALAVRAS[k.id] ?? ''} ${k.degraus.join(' ')}`,
     comeco: `Começa como ${k.degraus[0]}, pela mão de um contato.`,
     etapas: k.degraus.map((nome, j) => ({ nome: cap(nome), como: j ? `Nome no meio em ${LIMIAR_REP40[j]} e ${LIMIAR_TRAB40[j]} trabalhos que deram certo, com ${ANOS_NO_CRIME40[j]} ${ANOS_NO_CRIME40[j] === 1 ? 'ano' : 'anos'} de casa.` : 'A entrada.', aqui: ca?.degrau === j, feita: !!ca && ca.degrau > j })),

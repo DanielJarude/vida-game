@@ -1,5 +1,5 @@
 /**
- * VIDA 31 · MINHA TRAJETÓRIA — a página inicial de Caminhos (pacote à parte, carregado ao abrir Caminhos).
+ * VIDA 31 · MINHA TRAJETÓRIA — a página inicial de Carreira (pacote à parte, carregado ao abrir Carreira).
  */
 import { useMemo, useState as useState31 } from 'react';
 import { trajetorias26 } from '../../motor/v26/carreira/trajetorias26';
@@ -19,7 +19,7 @@ import { areaDaPorta } from '../jogo/Estudos';
 import { cap, divisaoDaOcupacao, estadoDaDivisao, faseDosCaminhos, ordemDasDivisoes, proximoNosCaminhos, situacaoAtual } from '../jogo/CaminhosDaVida';
 
 /**
- * VIDA 31 · MINHA TRAJETÓRIA — a página inicial de Caminhos. Uma tela só responde: onde estou (o que ocupa a vida, cada
+ * VIDA 31 · MINHA TRAJETÓRIA — a página inicial de Carreira. Uma tela só responde: onde estou (o que ocupa a vida, cada
  * coisa leva à sua divisão), quanto falta para o próximo degrau (os requisitos que o motor cobra — nada estimado), o que
  * fazer a seguir, as portas abertas (com prazo) e, embaixo, EXPLORAR: os outros caminhos numa lista com busca, em vez de
  * sete abas no alto. As divisões continuam todas lá dentro, iguais.
@@ -63,7 +63,7 @@ export default function Trajetoria31({ vida, agir, irDivisao, irPara, abrirConvi
   return (
     <div className="traj31">
       <header className="folio folio--caminhos traj31__cabeca">
-        <p className="folio__kicker"><span className="folio__area">Caminhos</span> · minha trajetória</p>
+        <p className="folio__kicker"><span className="folio__area">Carreira</span> · minha trajetória</p>
         <h1 className="folio__titulo">{faseDosCaminhos(vida)}</h1>
       </header>
 

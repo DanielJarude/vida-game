@@ -1,5 +1,5 @@
 /**
- * VIDA 16 · A PASTA DO OFÍCIO — em Caminhos · Trabalho · Agora, abaixo do crachá, para direito, docência e tecnologia:
+ * VIDA 16 · A PASTA DO OFÍCIO — em Carreira · Trabalho · Agora, abaixo do crachá, para direito, docência e tecnologia:
  * o que chegou este ano (os casos, as turmas, o projeto), as decisões de cada coisa e o que ficou (reputação, placar,
  * feitos). Só lê e chama as ações de `motor/v16/oficios`.
  */

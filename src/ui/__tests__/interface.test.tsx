@@ -56,7 +56,7 @@ function avancar(n: number) {
 
 
 /** REWORK 9.6: Caminhos abre na página inicial; o trabalho e os estudos são divisões dela. */
-const divisao = (nome: string) => fireEvent.click(within(screen.getByRole('navigation', { name: 'Divisões de Caminhos' })).getByRole('button', { name: nome }));
+const divisao = (nome: string) => fireEvent.click(within(screen.getByRole('navigation', { name: 'Divisões de Carreira' })).getByRole('button', { name: nome }));
 
 describe('interface', () => {
   it('nasce, vive, decide e registra na Linha da Vida', () => {
@@ -107,7 +107,7 @@ describe('interface', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Nascer' }));
     avancar(8);
     // FIX pós-REWORK 3: Tempo livre é uma área própria (a mais visitada no dia a dia).
-    fireEvent.click(screen.getAllByRole('button', { name: 'Minha Semana' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Semana' })[0]);
     expect(screen.getByText('Sua semana')).toBeTruthy();
   });
 
@@ -119,7 +119,7 @@ describe('interface', () => {
     });
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /Continuar a vida de Rita/ }));
-    fireEvent.click(screen.getAllByRole('button', { name: 'Caminhos' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Carreira' })[0]);
     divisao('Trabalho');
     if (!screen.queryByRole('button', { name: /Pedir aumento/ })) fireEvent.click(screen.getByRole('button', { name: /Mais ações/ }));
     fireEvent.click(screen.getByRole('button', { name: /Pedir aumento/ }));
@@ -138,7 +138,7 @@ describe('interface', () => {
     });
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /Continuar a vida de Rita/ }));
-    fireEvent.click(screen.getAllByRole('button', { name: 'Caminhos' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Carreira' })[0]);
     divisao('Estudos');
     expect(screen.getByText(/\(trancado\)/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Voltar ao curso/ }));
@@ -190,7 +190,7 @@ describe('interface', () => {
     fireEvent.click(screen.getByRole('button', { name: /Continuar a vida/ }));
     resolverMomentos();
     // FIX pós-REWORK 3: Tempo livre é uma área própria (a mais visitada no dia a dia).
-    fireEvent.click(screen.getAllByRole('button', { name: 'Minha Semana' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Semana' })[0]);
     const main = screen.getByRole('main');
     // REWORK 9.5 · ROT-01: as notas da rotina dizem o que mais exige (a agenda mostra os blocos; a lista de antes saiu).
     const rotina = within(main).getByRole('region', { name: 'Como está a rotina' });
@@ -221,12 +221,12 @@ describe('interface', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /Continuar a vida/ }));
     resolverMomentos();
-    fireEvent.click(screen.getAllByRole('button', { name: 'Caminhos' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Carreira' })[0]);
     divisao('Trabalho');
-    // Estrada e próximo passo, em frases — nunca "nível 2" ou "sênior" por conta do número interno (Caminhos · Agora).
+    // Estrada e próximo passo, em frases — nunca "nível 2" ou "sênior" por conta do número interno (Carreira · Agora).
     expect(within(screen.getByRole('main')).getAllByText(/anos em escritório|Começando em escritório|Um ano em escritório/).length).toBeGreaterThan(0);
     expect(within(screen.getByRole('main')).queryByText(/nível \d/i)).toBeNull();
-    // REWORK 9.5 · UX-07: só a parte aberta de Caminhos é desenhada — as portas moram nas vagas (REWORK 9.6: Trabalho · Vagas).
+    // REWORK 9.5 · UX-07: só a parte aberta de Carreira é desenhada — as portas moram nas vagas (REWORK 9.6: Trabalho · Vagas).
     fireEvent.click(screen.getByRole('tab', { name: 'Procurar trabalho' })); // REWORK 10.6 · C3: "Vagas" virou "Procurar trabalho"
     const main = screen.getByRole('main');
     expect(within(main).getByText('Portas de trabalho')).toBeTruthy();
@@ -267,7 +267,7 @@ describe('interface', () => {
     fireEvent.click(screen.getByRole('button', { name: /Continuar a vida/ }));
     resolverMomentos();
     // FIX pós-REWORK 3: Tempo livre é uma área própria (a mais visitada no dia a dia).
-    fireEvent.click(screen.getAllByRole('button', { name: 'Minha Semana' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Semana' })[0]);
     const main = screen.getByRole('main');
     expect(within(main).getByRole('region', { name: 'Como está a rotina' })).toBeTruthy();
     // FIX pós-REWORK 4: o catálogo mora nas abas (aqui, "Hobbies"): poucas sugestões com motivo, o resto a um toque.
@@ -305,7 +305,7 @@ describe('interface', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /Continuar a vida/ }));
     resolverMomentos();
-    fireEvent.click(screen.getAllByRole('button', { name: 'Caminhos' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Carreira' })[0]);
     divisao('Trabalho');
     fireEvent.click(screen.getByRole('tab', { name: 'Procurar trabalho' })); // REWORK 10.6 · C3: "Vagas" virou "Procurar trabalho"
     // REWORK 4: a vaga é um resumo escaneável; o botão está no detalhe (abre ao tocar).

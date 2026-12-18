@@ -1,5 +1,5 @@
 /**
- * REWORK 10 · CRI-01 — À MARGEM E A JUSTIÇA, numa tela só (Caminhos · Outros caminhos). Antes, o envolvimento era uma
+ * REWORK 10 · CRI-01 — À MARGEM E A JUSTIÇA, numa tela só (Carreira · Esporte, arte e fé). Antes, o envolvimento era uma
  * linha "Por fora" no fim do Trabalho e o processo, uma frase. Agora a trajetória se lê como as outras: há quanto
  * tempo, a confiança do meio, quem sabe o seu nome, o risco — e o que dá para fazer (pedir ajuda, negociar a saída,
  * largar). O processo é uma FICHA (as provas, a defesa, o acordo, a fiança, o julgamento), com as decisões que cabem

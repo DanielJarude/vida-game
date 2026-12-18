@@ -15,7 +15,7 @@ export function HobbyPorta26({ vida, id, categoria, irPara }: { vida: Vida; id: 
   if (nat === 'hobby' && !porta) return null;
   return (
     <div className="h26" data-natureza={nat}>
-      {nat !== 'hobby' && <span className={`h26__natureza h26__natureza--${nat}`}>{NOME_NATUREZA26[nat]}{nat === 'renda' ? ' — trabalho por conta, não hobby' : nat === 'caminho' ? ' — o caminho está em Caminhos · Outros caminhos' : ''}</span>}
+      {nat !== 'hobby' && <span className={`h26__natureza h26__natureza--${nat}`}>{NOME_NATUREZA26[nat]}{nat === 'renda' ? ' — trabalho por conta, não hobby' : nat === 'caminho' ? ' — o caminho está em Carreira · Esporte, arte e fé' : ''}</span>}
       {porta && (
         <details className="h26__porta">
           <summary><span className="h26__rot">{porta.dentro ? 'O caminho em que você está' : 'Pode levar a'}</span> {porta.sequencia.join(' → ')}</summary>
@@ -29,7 +29,7 @@ export function HobbyPorta26({ vida, id, categoria, irPara }: { vida: Vida; id: 
 }
 
 /**
- * Em Caminhos · Outros caminhos: as portas que os hobbies de agora podem abrir (o esporte, o videogame, a arte) — para
+ * Em Carreira · Esporte, arte e fé: as portas que os hobbies de agora podem abrir (o esporte, o videogame, a arte) — para
  * quem ainda não está no caminho. Os que já estão nele aparecem nas seções próprias logo abaixo.
  */
 export function HobbiesQueAbrem26({ vida, irPara }: { vida: Vida; irPara?: (a: Aba) => void }) {

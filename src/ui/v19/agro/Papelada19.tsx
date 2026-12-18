@@ -1,5 +1,5 @@
 /**
- * VIDA 19 · A papelada e o crédito do campo (dentro de Vida · Campo · Contas): o CAR, a divisa certificada, a outorga
+ * VIDA 19 · A papelada e o crédito do campo (dentro de Dinheiro e lugares · Campo · Contas): o CAR, a divisa certificada, a outorga
  * da água e o custeio do Plano Safra — com o que cada um abre, o que custa e o estado de agora.
  */
 import type { Vida } from '../../../motor/tipos';

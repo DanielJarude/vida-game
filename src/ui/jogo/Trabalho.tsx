@@ -170,7 +170,7 @@ const doPainel53 = (x: AcaoProfissional) => x.id.startsWith('banco_');
 export const ehAcaoPublica = (x: AcaoProfissional) => x.id.startsWith('pol_') || x.id.startsWith('pres_') || x.id === 'concursos';
 
 /**
- * O TRABALHO como um lado de Caminhos (REWORK 9). Sem `parte`, a página inteira (como antes); com `parte`, só o que é
+ * O TRABALHO como um lado de Carreira (REWORK 9). Sem `parte`, a página inteira (como antes); com `parte`, só o que é
  * dela: AGORA (o ofício, a situação, os painéis de cada carreira, o dia a dia, o que corre em paralelo, a trajetória),
  * DESENVOLVIMENTO (o que você está construindo, os retornos das tentativas), OPORTUNIDADES (as portas, procurar outro
  * caminho — aberto, nesta aba —, os objetivos) e HISTÓRICO (o currículo, a carreira no esporte e no banco, os
@@ -179,8 +179,8 @@ export const ehAcaoPublica = (x: AcaoProfissional) => x.id.startsWith('pol_') ||
  */
 export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExplorar, divisao }: Props & { parte?: ParteCaminhos; explorar?: string; aoExplorar?: (a: string) => void; divisao?: boolean }) {
   const em = (p: ParteCaminhos) => !parte || parte === p;
-  // REWORK 9.6 · UX-09/10: como DIVISÃO de Caminhos, o Trabalho é só trabalho — a vida pública (concursos, política) e
-  // os outros caminhos (esporte, arte) têm a sua própria divisão; aqui ficam ligações para lá, nunca as mesmas ações.
+  // REWORK 9.6 · UX-09/10: como DIVISÃO de Carreira, o Trabalho é só trabalho — a vida pública (concursos, política) e
+  // os esporte, arte e fé (esporte, arte) têm a sua própria divisão; aqui ficam ligações para lá, nunca as mesmas ações.
   const div = !!divisao;
   const modo = modoDoTrabalho(vida);
   const l = leituraDoTrabalho(vida);
@@ -261,7 +261,7 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {/* VIDA 53: a pena e a fuga moram no Submundo (com a Justiça e o processo); aqui, só o caminho até lá. */}
         {preso && (div ? <p className="ligacao-caminho"><span>A vida na prisão — o trabalho na cela, o estudo, a defensoria, a saída — está no Submundo.</span> <button type="button" className="link" onClick={() => irPara('submundo')}>Ir para o Submundo →</button></p> : <PainelDaPena vida={vida} agir={agir} />)}
         {foragido(vida) && (div ? <p className="ligacao-caminho"><span>Foragido: o risco de ser encontrado e as saídas estão no Submundo.</span> <button type="button" className="link" onClick={() => irPara('submundo')}>Ir para o Submundo →</button></p> : <PainelForagido vida={vida} agir={agir} />)}
-        {/* VIDA 31: os processos na Justiça (cível, trabalhista) saíram daqui — moram em Vida · Dinheiro. */}
+        {/* VIDA 31: os processos na Justiça (cível, trabalhista) saíram daqui — moram em Dinheiro e lugares · Dinheiro. */}
         {modo === 'pausa' && <p className="nota-grande">{leituraDaPausa(vida)}</p>}
         {/* REWORK 10 · ECO-03: o seguro-desemprego vem em parcelas — quantas faltam, de quanto, e o que as encerra. */}
         {vida.trabalho.seguroDesemprego && <p className="nota-grande">Seguro-desemprego: faltam {vida.trabalho.seguroDesemprego.restantes} de {vida.trabalho.seguroDesemprego.total} parcelas de {fmtDinheiro(vida.trabalho.seguroDesemprego.parcela)}, uma por mês. Um emprego formal encerra as que faltarem; um bico, não.</p>}
@@ -309,7 +309,7 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         <Estrada57 vida={vida} agir={agir} sempre={vida.trabalho.licencas.includes('cnh')} />
         {vida.trabalho.atual?.ocupacaoId === 'jogador_esports' && <Esporte42 vida={vida} agir={agir} />}
         {modo === 'base' && !div && <PainelBase vida={vida} />}
-        {modo === 'base' && div && <p className="ligacao-caminho"><span>A base, os treinos e a peneira estão em Outros caminhos.</span> <button type="button" className="link" onClick={() => irPara('outros_caminhos')}>Ir para Outros caminhos →</button></p>}
+        {modo === 'base' && div && <p className="ligacao-caminho"><span>A base, os treinos e a peneira estão em Esporte, arte e fé.</span> <button type="button" className="link" onClick={() => irPara('outros_caminhos')}>Ir para Esporte, arte e fé →</button></p>}
         {modo === 'militar' && <PainelFarda vida={vida} />}
         {(modo === 'servidor' || modo === 'docente') && <PainelCarreiraPublica vida={vida} />}
         {(modo === 'empregado' || modo === 'saude' || modo === 'seguranca' || modo === 'aprendiz' || modo === 'estagio' || modo === 'formacao') && <PainelEstrada vida={vida} />}
@@ -1025,7 +1025,7 @@ function EmParalelo({ vida, agir, irPara, modo, divisao }: { vida: Vida; agir: (
   const n = negocioAberto(vida);
   // Sem outro trabalho, o negócio já é a situação de agora (não aparece duas vezes).
   const negocioParalelo = n && !donoIntegral(vida) && modo !== 'negocio' ? n : undefined;
-  // Na divisão Trabalho, a base e o grupo moram em Outros caminhos; a política, em Vida pública.
+  // Na divisão Trabalho, a base e o grupo moram em Esporte, arte e fé; a política, em Vida pública.
   const base = !divisao && vida.caminhos.esporte?.fase === 'base' && modo !== 'base';
   const pol = !divisao && !!leituraPolitica(vida) && naPolitica(vida) && modo !== 'politica';
   const arte = !divisao && !!vida.caminhos.arte?.ativo && modo !== 'artista';
@@ -1060,7 +1060,7 @@ function EmParalelo({ vida, agir, irPara, modo, divisao }: { vida: Vida; agir: (
           <AcoesVivas acoes={g.acoes} agir={agir} ir={d => irPara(d as Aba)} rotulo={`O que fazer: ${g.titulo}`} />
         </div>
       ))}
-      {renda.length > 0 && <div className="paralelo"><h3 className="paralelo__titulo">Por fora</h3><p className="nota">{renda.map(m => m!.nome).join(' · ')} — na sua semana, em <button type="button" className="link" onClick={() => irPara('tempo')}>Minha Semana</button>.</p></div>}
+      {renda.length > 0 && <div className="paralelo"><h3 className="paralelo__titulo">Por fora</h3><p className="nota">{renda.map(m => m!.nome).join(' · ')} — na sua semana, em <button type="button" className="link" onClick={() => irPara('tempo')}>Semana</button>.</p></div>}
       {porFora && (
         <section className="por-fora" aria-label="Por fora">
           <p className="por-fora__titulo">Por fora</p>
@@ -1085,7 +1085,7 @@ function separarNegocio(lista: AcaoProfissional[]): { agora: AcaoProfissional[];
 function OutrasPossibilidades({ vida, agir, aberto, alternar, irPara, aba, setAba, ir, fixo, divisao }: { vida: Vida; agir: (a: Acao) => boolean; aberto: boolean; alternar: () => void; irPara: (a: Aba) => void; aba: string; setAba: (a: string) => void; ir: (d: string) => void; fixo?: boolean; divisao?: boolean }) {
   const i = idade(vida);
   // REWORK 9.5 · UX-07: a procura em pastas — Profissões, Vida pública, Negócio próprio, Outras trajetórias (os estudos
-  // são o outro lado de Caminhos). Os ids ficam os de antes: a navegação por intenção ('vagas', 'concursos', 'negocio')
+  // são o outro lado de Carreira). Os ids ficam os de antes: a navegação por intenção ('vagas', 'concursos', 'negocio')
   // continua a cair na pasta certa.
   const abas = [
     { id: 'vagas', rotulo: 'Profissões' },
@@ -1096,7 +1096,7 @@ function OutrasPossibilidades({ vida, agir, aberto, alternar, irPara, aba, setAb
   const atual = abas.some(x => x.id === aba) ? aba : 'vagas';
   return (
     <section className="explorar-trabalho camada camada--explorar" aria-labelledby="titulo-explorar">
-      {/* Em Caminhos · Oportunidades, a procura é o assunto da aba: aberta, sem botão de recolher. */}
+      {/* Em Carreira · Oportunidades, a procura é o assunto da aba: aberta, sem botão de recolher. */}
       {fixo
         ? <h2 id="titulo-explorar" className="explorar-trabalho__titulo explorar-trabalho__titulo--fixo"><span>{divisao ? 'Procurar trabalho' : 'Procurar outro caminho'}</span><span className="explorar-trabalho__sub">{divisao ? 'vagas de emprego, trabalhar por conta, abrir o próprio negócio' : 'profissões, vida pública, o próprio negócio, outras trajetórias'}</span></h2>
         : (
@@ -1106,7 +1106,7 @@ function OutrasPossibilidades({ vida, agir, aberto, alternar, irPara, aba, setAb
         )}
       {aberto && (
         <div className="explorar-trabalho__corpo">
-          {divisao && <p className="ligacao-caminho"><span>Concursos ficam em Vida pública; esporte e arte, em Outros caminhos; cursos, em Estudos.</span></p>}
+          {divisao && <p className="ligacao-caminho"><span>Concursos ficam em Vida pública; esporte e arte, em Esporte, arte e fé; cursos, em Estudos.</span></p>}
           {abas.length > 1 && <Escolha rotulo="O que procurar" valor={atual} aoMudar={setAba} opcoes={abas} />}
           {atual === 'vagas' && <><Vagas vida={vida} agir={agir} /><OutrosCaminhos vida={vida} agir={agir} irPara={irPara} ir={ir} ids={['por_conta']} titulo="Por conta própria" /></>}
           {atual === 'concursos' && <>{i >= 17 && <Concursos vida={vida} agir={agir} irPara={irPara} />}<OutrosCaminhos vida={vida} agir={agir} irPara={irPara} ir={ir} ids={['publico', 'forcas', 'seguranca', 'politica']} titulo="Carreiras públicas e política" /></>}
@@ -1254,7 +1254,7 @@ function Vagas({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
         </BlocoDeVagas>
       )}
       {camadas.relacionadas.length > 0 && (
-        <BlocoDeVagas titulo={vazio ? 'Para começar' : 'Outros caminhos ao seu alcance'} dica="Perto do que você já fez: parte da estrada se transfere.">
+        <BlocoDeVagas titulo={vazio ? 'Para começar' : 'Esporte, arte e fé ao seu alcance'} dica="Perto do que você já fez: parte da estrada se transfere.">
           <ul>{camadas.relacionadas.slice(0, 5).map(x => <VagaNaCamada key={x.item.oc.id} vida={vida} x={x} agir={agir} />)}</ul>
         </BlocoDeVagas>
       )}

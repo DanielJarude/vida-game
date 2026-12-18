@@ -542,7 +542,7 @@ function NegocioProprio55({ vida, agir }: { vida: Vida; agir: (a: Acao) => boole
   return (
     <article className="cartao" data-negocio55>
       <h3 className="subtitulo">{n.nome.charAt(0).toUpperCase() + n.nome.slice(1)}</h3>
-      <p>O seu negócio próprio, desde {anoDe(n.tInicio)}. {l.palavra.charAt(0).toUpperCase() + l.palavra.slice(1)}. A sua parte vale perto de {dinheiroCurto(valorDoNegocio(vida, n))}. O dia a dia dele fica em Caminhos, Trabalho.</p>
+      <p>O seu negócio próprio, desde {anoDe(n.tInicio)}. {l.palavra.charAt(0).toUpperCase() + l.palavra.slice(1)}. A sua parte vale perto de {dinheiroCurto(valorDoNegocio(vida, n))}. O dia a dia dele fica em Carreira, Trabalho.</p>
       {c && (
         <>
           <p className="nota">Como empresa, ele ganha equipe, unidades e gestor, e deixa de ser o seu emprego. A empresa pede {dinheiroCurto(c.pede)}; o negócio entra com {dinheiroCurto(Math.min(c.vale, c.pede))}{c.falta ? ` e você completa ${dinheiroCurto(c.falta)}` : ''}.</p>

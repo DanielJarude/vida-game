@@ -1,7 +1,7 @@
 /**
  * Você · Aparência e estilo: como você escolhe se apresentar. Mudar o corte,
  * a cor, a barba é de graça; óculos, chapéus e roupas são coisas que você
- * tem (compradas em Vida · Compras) e usa ou guarda. A prévia mostra o
+ * tem (compradas em Dinheiro e lugares · Compras) e usa ou guarda. A prévia mostra o
  * rosto antes de mudar. Nada disso é moral, e nada disso dá fama.
  */
 
@@ -98,7 +98,7 @@ export function AparenciaEEstilo({ vida, agir, irPara }: Props) {
   const atual = categorias.some(c => c.id === cat) ? cat : 'corpo';
   const familia = fase === 'familia_decide';
   const compras = i >= AUTONOMIA.compra_pessoal.idade && (
-    <p className="nota">{precisaDeOculos(vida) && !itens.some(x => x.itemId === 'oculos_grau') ? 'A vista anda pedindo óculos de grau. ' : ''}Óculos, chapéus, roupas, joias: <button type="button" className="link" onClick={() => irPara('compras')}>Vida · Compras →</button></p>
+    <p className="nota">{precisaDeOculos(vida) && !itens.some(x => x.itemId === 'oculos_grau') ? 'A vista anda pedindo óculos de grau. ' : ''}Óculos, chapéus, roupas, joias: <button type="button" className="link" onClick={() => irPara('compras')}>Dinheiro e lugares · Compras →</button></p>
   );
   const vitrine = (conteudo: ReactNode) => (
     <div className="ap24__vitrine">
@@ -277,7 +277,7 @@ function ParteDoCorpo({ vida, agir, parte }: { vida: Vida; agir: (a: Acao) => bo
       <span className="vestir__miniatura" aria-hidden={!atual}>{atual ? <Miniatura vida={vida} itemId={atual.itemId} id={sementeDaPeca(atual)} largura={64} marca={atual.marca} /> : <span className="vestir__vazio">—</span>}</span>
       <span className="vestir__info">
         <span className="vestir__nome">{parte.nome}</span>
-        <span className="vestir__atual">{it ? it.nome : <span className="nota">{parte.itens.length ? 'nada' : 'nenhum seu ainda — Vida · Compras'}</span>}{inteira ? <span className="nota"> (a peça inteira)</span> : null}</span>
+        <span className="vestir__atual">{it ? it.nome : <span className="nota">{parte.itens.length ? 'nada' : 'nenhum seu ainda — Dinheiro e lugares · Compras'}</span>}{inteira ? <span className="nota"> (a peça inteira)</span> : null}</span>
         {atual?.marca && <span className="nota vestir__marca">{nomeDaMarca(atual.marca) ?? atual.marca}</span>}
       </span>
       <span className="vestir__trocar">

@@ -54,12 +54,12 @@ function abrirJogo(v: Vida): void {
   fireEvent.click(screen.getByRole('button', { name: /Continuar/ }));
 }
 const area = (rotulo: string) => fireEvent.click(screen.getAllByRole('button', { name: rotulo })[0]);
-const divisao = (rotulo: string) => fireEvent.click(within(screen.getByRole('navigation', { name: 'Divisões de Caminhos' })).getByRole('button', { name: rotulo }));
+const divisao = (rotulo: string) => fireEvent.click(within(screen.getByRole('navigation', { name: 'Divisões de Carreira' })).getByRole('button', { name: rotulo }));
 
 describe('K1 · entrar na faculdade', () => {
-  it('Caminhos → Estudos → "Entrar na faculdade": os passos, as graduações com o que pedem, candidatar-se', () => {
+  it('Carreira → Estudos → "Entrar na faculdade": os passos, as graduações com o que pedem, candidatar-se', () => {
     abrirJogo(vida(18, v => { v.educacao.basica = undefined; v.educacao.matricula = undefined; v.educacao.escolaridade = 'medio'; v.trabalho.atual = undefined; v.financas.conta = 30000; }));
-    area('Caminhos');
+    area('Carreira');
     divisao('Estudos');
     // A primeira visualização: a formação e as ações principais.
     const painel = document.querySelector('[data-painel="minha-formacao"]')!;
@@ -87,7 +87,7 @@ describe('K1 · entrar na faculdade', () => {
     const v = vida(19, x => { x.educacao.basica = undefined; x.educacao.matricula = undefined; x.educacao.escolaridade = 'medio'; x.trabalho.atual = undefined;
       x.educacao.aprovacao = { novo: { tipo: 'curso', cursoId: 'direito', via: 'privada', modalidade: 'ead', rede: 'privada', mensalidade: 500, municipioId: x.moradia.municipioId, instituicao: 'uma faculdade particular' }, nome: 'Direito, uma faculdade particular', t: x.t, tAte: x.t + 12 }; x.financas.conta = 30000; });
     abrirJogo(v);
-    area('Caminhos');
+    area('Carreira');
     divisao('Estudos');
     const vaga = document.querySelector('[data-vaga-aprovada]')!;
     expect(vaga.textContent).toMatch(/Candidatura.*Aprovação.*Matrícula/);
@@ -163,11 +163,11 @@ describe('K4 · parar o tratamento', () => {
 describe('K5 · o trabalho segue a vida', () => {
   it('quem nunca trabalhou lê "Procurar o primeiro trabalho"; quem trabalha, "Mudar de trabalho"', () => {
     abrirJogo(vida(18, x => { x.trabalho.atual = undefined; x.trabalho.historico = []; }));
-    area('Caminhos'); divisao('Trabalho');
+    area('Carreira'); divisao('Trabalho');
     expect(document.querySelector('[data-acao-principal="vagas"]')!.textContent).toMatch(/Procurar o primeiro trabalho/);
     cleanup();
     abrirJogo(vida(30, x => { x.trabalho.atual = undefined; contratar(x, criarRng(2), ocupacao('assistente_adm')); }));
-    area('Caminhos'); divisao('Trabalho');
+    area('Carreira'); divisao('Trabalho');
     expect(document.querySelector('[data-acao-principal="vagas"]')!.textContent).toMatch(/Mudar de trabalho/);
     fireEvent.click(document.querySelector('[data-acao-principal="carreira"]')!);
     expect(document.querySelector('[data-painel="minha-carreira"]')).toBeTruthy();
@@ -175,14 +175,14 @@ describe('K5 · o trabalho segue a vida', () => {
 });
 
 describe('K6 · o goleiro profissional', () => {
-  it('Outros caminhos destaca a carreira em andamento; o treino extra é de goleiro', () => {
+  it('Esporte, arte e fé destaca a carreira em andamento; o treino extra é de goleiro', () => {
     const v = vida(22, x => {
       x.trabalho.atual = undefined;
       contratar(x, criarRng(1), ocupacao('jogador_futebol'));
       x.caminhos.esporte = { modalidade: 'futebol', fase: 'profissional', clube: 'Clube', nivel: 3, tInicio: x.t - 60, tFase: x.t - 24, lesoes: 0, municipioId: x.moradia.municipioId, reputacao: 40, posicao: 'goleiro', espaco: 'titular' };
     });
     abrirJogo(v);
-    area('Caminhos'); divisao('Outros caminhos');
+    area('Carreira'); divisao('Esporte, arte e fé');
     expect(document.querySelector('[data-em-andamento]')).toBeTruthy();
     divisao('Trabalho');
     const texto = document.querySelector('main')!.textContent ?? '';

@@ -1,5 +1,5 @@
 /**
- * VIDA 55 · sugestão 15 (item 101) — DO NEGÓCIO PRÓPRIO À EMPRESA. O negócio aberto em Caminhos e as empresas do
+ * VIDA 55 · sugestão 15 (item 101) — DO NEGÓCIO PRÓPRIO À EMPRESA. O negócio aberto em Carreira e as empresas do
  * Patrimônio eram dois mundos: nove anos de lucro num, "nenhuma empresa ainda" no outro. Agora o negócio aparece em
  * Minhas empresas, e o que tem ramo equivalente pode virar empresa: o que ele vale entra como capital, a pessoa completa
  * o que falta, e o nome, a história e quem toca continuam.

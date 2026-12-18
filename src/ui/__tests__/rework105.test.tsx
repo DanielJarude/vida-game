@@ -149,7 +149,7 @@ import { novaProposta } from '../../motor/sistemas/audiovisual';
 import { marcar } from '../../motor/sistemas/marcas';
 import { conquistasDoAno } from '../../motor/sistemas/fechamento';
 
-describe('CRI-02 · Caminhos → Submundo', () => {
+describe('CRI-02 · Carreira → Submundo', () => {
   it('o adulto vê a divisão Submundo, com a situação, a porta e o que pesa — sem ensinar nada', () => {
     const v = adulto(25, { semente: 3 });
     render(<main><PaginaCaminhos vida={v} agir={nada} irPara={() => {}} divisao="submundo" parte="agora" irParte={() => {}} /></main>);

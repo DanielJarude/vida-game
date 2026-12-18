@@ -99,8 +99,8 @@ export function disponibilidadeImovel(v: Vida, b: Imovel | undefined, oque: Acao
   if (!b) return { ok: false, motivo: 'Imóvel não encontrado.' };
   const aqui = v.moradia.imovelId === b.id;
   // VIDA 18: a terra se arrenda (por safra, no Campo), não se aluga como apartamento; e só se mora onde há casa.
-  if (b.rural && (oque === 'alugar' || oque === 'administrar')) return { ok: false, motivo: 'Propriedade rural se arrenda: veja em Vida · Campo.' };
-  if (b.rural && oque === 'morar' && !b.rural.estruturas.some(e => e.id === 'sede')) return { ok: false, motivo: 'Não há casa na propriedade: construa a sede primeiro (Vida · Campo).' };
+  if (b.rural && (oque === 'alugar' || oque === 'administrar')) return { ok: false, motivo: 'Propriedade rural se arrenda: veja em Dinheiro e lugares · Campo.' };
+  if (b.rural && oque === 'morar' && !b.rural.estruturas.some(e => e.id === 'sede')) return { ok: false, motivo: 'Não há casa na propriedade: construa a sede primeiro (Dinheiro e lugares · Campo).' };
   switch (oque) {
     case 'reparar':
       if (!b.problema) return { ok: false, motivo: 'Não há reparo pendente.' };

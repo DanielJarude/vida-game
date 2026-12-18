@@ -145,14 +145,14 @@ export function Voce({ vida, agir, irPara, abrirPessoa, parte: parteDeFora, irPa
           {leituras.map(l => <Estado key={l.d} l={l} vida={vida} agir={agir} irPara={irPara} abrirPessoa={abrirPessoa} />)}
         </div>
       )}
-      {/* REWORK 9.5 · ROT-01: a cabeça e o corpo vivem a mesma semana — a mesma leitura da rotina de Minha Semana. */}
+      {/* REWORK 9.5 · ROT-01: a cabeça e o corpo vivem a mesma semana — a mesma leitura da rotina da Semana. */}
       {i >= 6 && <ResumoDaRotina vida={vida} irPara={() => irPara('semana')} />}
       {i >= 8 && (
         <section className="voce-dinheiro" aria-label="O dinheiro">
           <button type="button" className="voce-dinheiro__ir" onClick={() => irPara('dinheiro')}>
             <span className="rotulo-pequeno">O dinheiro</span>
             <strong>{leituraDaSeguranca(vida).palavra}</strong>
-            <span className="nota">o mês, o que é seu e o que deve — em Vida · Dinheiro →</span>
+            <span className="nota">o mês, o que é seu e o que deve — em Dinheiro e lugares · Dinheiro →</span>
           </button>
         </section>
       )}
@@ -345,7 +345,7 @@ function Estado({ l, vida, agir, irPara, abrirPessoa }: { l: LeituraDimensao; vi
 /**
  * REWORK 7 — "No que você é bom", com forma: cada habilidade que conta na vida (as praticadas e as que já foram
  * fortes — `frentesDaVida`) com os degraus da escada real, a palavra do estágio e se está praticando ou parou; os
- * jeitos de nascença e a cabeça para aprender (`noQueEBom`), em palavras, ao lado. Um toque leva a Minha Semana.
+ * jeitos de nascença e a cabeça para aprender (`noQueEBom`), em palavras, ao lado. Um toque leva a Semana.
  */
 function Habilidades({ vida, irPara }: { vida: Vida; irPara: (a: Destino) => void }) {
   const frentes = frentesDaVida(vida);
@@ -365,7 +365,7 @@ function Habilidades({ vida, irPara }: { vida: Vida; irPara: (a: Destino) => voi
         </details>
       )}
       {jeitos.length > 0 && <dl className="dados">{jeitos.map(x => <div key={x.rotulo} className="dado"><dt>{x.rotulo}</dt><dd>{x.texto}</dd></div>)}</dl>}
-      <button type="button" className="link" onClick={() => irPara('atividades')}>Praticar algo — em Minha Semana →</button>
+      <button type="button" className="link" onClick={() => irPara('atividades')}>Praticar algo — na Semana →</button>
     </section>
   );
 }

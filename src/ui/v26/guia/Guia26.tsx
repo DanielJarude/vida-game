@@ -5,7 +5,7 @@
  * de começar (as bifurcações da entrada), as etapas (com a etapa desta vida marcada), o que faz evoluir, onde se
  * compete, o depois e as outras portas — e onde se dá o próximo passo de verdade (o botão leva à tela real). VIDA 26.1:
  * o estado de cada caminho para esta vida (em andamento, ao alcance, mais adiante, já percorrido, fora de alcance), com o
- * porquê; filtros por tipo e por estado; busca (a mesma da central). Mora em Caminhos · Caminhos de carreira e na
+ * porquê; filtros por tipo e por estado; busca (a mesma da central). Mora em Carreira · Caminhos de carreira e na
  * central "Onde fica cada coisa" (Menu). Tudo lido do motor (`v26/carreira/trajetorias26`): orienta, não concede.
  */
 import { useMemo, useState } from 'react';
@@ -73,9 +73,9 @@ export function Trajeto({ t, aberto, irPara, vida, agir }: { t: Trajeto26; abert
 
 const LEGENDA = (
   <section className="g26-legenda" aria-label="Hobby, outros caminhos e profissão">
-        <div><b>Hobby</b><span>Atividade por gosto, na semana (Minha Semana). Pode durar a vida toda sem virar carreira.</span></div>
+        <div><b>Hobby</b><span>Atividade por gosto, na semana (Semana). Pode durar a vida toda sem virar carreira.</span></div>
         <div><b>Caminho</b><span>Uma trajetória que o hobby pode abrir: a base, a peneira, a equipe amadora, o kart, a banda.</span></div>
-        <div><b>Profissão</b><span>Contrato, salário, rotina e progressão (Caminhos · Trabalho) — durante a carreira e depois dela.</span></div>
+        <div><b>Profissão</b><span>Contrato, salário, rotina e progressão (Carreira · Trabalho) — durante a carreira e depois dela.</span></div>
       </section>
 );
 
@@ -112,7 +112,7 @@ export function PosCarreira26({ vida, agir }: { vida: Vida; agir: (a: Acao) => b
 
 /**
  * O EXPLORADOR: filtros por tipo e por estado, busca, a lista (o que já está em andamento primeiro). `foco`: um caminho
- * a abrir (vindo da busca da central). `semPos`: sem o painel do depois (a central já é uma folha; ele mora em Caminhos).
+ * a abrir (vindo da busca da central). `semPos`: sem o painel do depois (a central já é uma folha; ele mora em Carreira).
  */
 export function Explorador26({ vida, agir, irPara, foco, semPos, buscaInicial }: { vida?: Vida; agir: (a: Acao) => boolean; irPara?: (a: Aba) => void; foco?: string; semPos?: boolean; buscaInicial?: string }) {
   const todos = useMemo(() => trajetorias26(vida), [vida]);

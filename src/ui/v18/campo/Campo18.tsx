@@ -1,5 +1,5 @@
 /**
- * VIDA 18 · Vida · Campo — as propriedades rurais por dentro: a terra (área útil, reserva legal, solo, água), a lavoura
+ * VIDA 18 · Dinheiro e lugares · Campo — as propriedades rurais por dentro: a terra (área útil, reserva legal, solo, água), a lavoura
  * em talhões com o calendário, o rebanho com o manejo, as estruturas e as máquinas, o uso e a gestão, o ano que passou
  * (receita e custo, linha a linha) e a previsão de um ano normal. Também as ofertas da região (comprar, financiar,
  * arrendar), a terra da família e as festas do campo. Carregada sob demanda (pacote próprio).

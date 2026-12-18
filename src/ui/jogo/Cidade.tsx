@@ -1,5 +1,5 @@
 /**
- * Vida · Cidade: onde se vive — o custo, os salários, o transporte, o seu
+ * Dinheiro e lugares · Cidade: onde se vive — o custo, os salários, o transporte, o seu
  * trajeto — e de onde se muda de cidade, sabendo antes o que fica para trás.
  * As lojas (imobiliária, concessionária, banco, óticas) moram em Compras.
  */
@@ -40,7 +40,7 @@ export function Cidade({ vida, agir, irCompras, abrir }: Props & { irCompras?: (
   const desl = deslocamento(vida);
   return (
     <div className="cidade material">
-      <Folio kicker={<><span className="folio__area">Vida · Cidade</span> · {siglaDaDivisao(m)}</>} titulo={m.nome} lede={`${PERFIL[m.perfil] ?? 'uma cidade'}${m.capital ? ' — a capital' : ''}. ${anos >= 1 ? `Você vive aqui há ${anos} ${anos === 1 ? 'ano' : 'anos'}.` : 'Você chegou há pouco.'}`} />
+      <Folio kicker={<><span className="folio__area">Dinheiro e lugares · Cidade</span> · {siglaDaDivisao(m)}</>} titulo={m.nome} lede={`${PERFIL[m.perfil] ?? 'uma cidade'}${m.capital ? ' — a capital' : ''}. ${anos >= 1 ? `Você vive aqui há ${anos} ${anos === 1 ? 'ano' : 'anos'}.` : 'Você chegou há pouco.'}`} />
       <dl className="dados cidade__dados">
         <div className="dado"><dt>Custo de vida</dt><dd>{ec.custo > 1.15 ? 'alto' : ec.custo < 0.9 ? 'baixo' : 'médio'}</dd></div>
         <div className="dado"><dt>Salários</dt><dd>{ec.salario > 1.1 ? 'acima da média' : ec.salario < 0.9 ? 'abaixo da média' : 'na média'}</dd></div>
@@ -53,7 +53,7 @@ export function Cidade({ vida, agir, irCompras, abrir }: Props & { irCompras?: (
       <SeusLugares vida={vida} />
       <NaCidade vida={vida} />
 
-      <p className="nota">{i >= 12 ? 'A imobiliária, a concessionária, o banco, as lojas e o abrigo de animais ficam em ' : 'Por enquanto, a cidade é o caminho da escola e a rua de casa. As lojas ficam em '}{irCompras ? <button type="button" className="link" onClick={irCompras}>Vida · Compras →</button> : 'Vida · Compras'}.</p>
+      <p className="nota">{i >= 12 ? 'A imobiliária, a concessionária, o banco, as lojas e o abrigo de animais ficam em ' : 'Por enquanto, a cidade é o caminho da escola e a rua de casa. As lojas ficam em '}{irCompras ? <button type="button" className="link" onClick={irCompras}>Dinheiro e lugares · Compras →</button> : 'Dinheiro e lugares · Compras'}.</p>
       {abrir && i >= 10 && (
         <Secao titulo="Lojas da cidade" recolhivel aberta={false}>
           <ul className="lugares">

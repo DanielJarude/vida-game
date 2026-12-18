@@ -27,7 +27,7 @@
  * REWORK 9.6 · UX-09/10: a página misturava, em cada parte, a escola, as vagas, os concursos, a política e o esporte.
  * Agora Caminhos tem uma PÁGINA INICIAL curta (a situação, o próximo passo, as entradas — na ordem que a fase da vida
  * pede, sem esconder nenhuma) e quatro DIVISÕES que não se misturam: Estudos e Trabalho (cada um com as suas partes:
- * agora, desempenho, oportunidades, histórico), Vida pública e Outros caminhos. O que cruza as divisões vira LIGAÇÃO
+ * agora, desempenho, oportunidades, histórico), Vida pública e Esporte, arte e fé. O que cruza as divisões vira LIGAÇÃO
  * (o técnico concluído abre vagas em Trabalho; a vaga mora em Trabalho, não no boletim) — nunca a mesma ação em dois
  * lugares. Só a divisão aberta (e a parte aberta) é desenhada.
  */
@@ -73,7 +73,7 @@ import { Carteirinha161 } from '../v16/areas/Capas161';
 /** Uma coisa que ocupa a vida agora (a situação atual, em uma linha). */
 export interface Ocupacao { id: string; lado: 'formacao' | 'trabalho'; rotulo: string; detalhe?: string }
 
-/** A divisão de Caminhos onde mora cada coisa que ocupa a vida (a base é esporte; o mandato, vida pública). */
+/** A divisão de Carreira onde mora cada coisa que ocupa a vida (a base é esporte; o mandato, vida pública). */
 export function divisaoDaOcupacao(o: Ocupacao, v: Vida): Exclude<DivisaoCaminhos, 'inicio'> {
   if (o.lado === 'formacao') return o.id === 'concurso' ? 'publica' : 'estudos';
   if (o.id === 'pena' || o.id === 'por_fora') return 'submundo';
@@ -208,7 +208,7 @@ function ordemDasDivisoesBase(v: Vida): Exclude<DivisaoCaminhos, 'inicio' | 'sub
   const modo = modoDoTrabalho(v);
   const estuda = (!!v.educacao.basica && !v.educacao.evadiu) || !!v.educacao.matricula;
   if (modo === 'politica' || modo === 'servidor' || (naPolitica(v) && !v.trabalho.atual)) return ['publica', 'trabalho', 'estudos', 'outros'];
-  // A base é formação (mora em Outros caminhos). REWORK 11 · Fase B: a carreira de atleta, de técnico ou de artista — com
+  // A base é formação (mora em Esporte, arte e fé). REWORK 11 · Fase B: a carreira de atleta, de técnico ou de artista — com
   // contrato ou sem — mora em Trabalho (o painel, o contrato ou a falta dele, as ações): Trabalho vem primeiro, e Outros
   // caminhos logo depois (as portas do esporte e da arte). Antes, o atleta com clube via Outros primeiro, e o sem clube
   // via "Procurando trabalho" primeiro e a carreira só no fim, em "Em andamento".
@@ -258,7 +258,7 @@ export function PaginaCaminhos({ vida, agir, irPara, abrirPessoa, divisao = 'ini
   return (
     <div className={`pagina-caminhos pagina-caminhos--${divisao}`}>
       {divisao !== 'inicio' && <button type="button" className="traj31__voltar" onClick={() => irDivisao('inicio')}>← Minha trajetória</button>}
-      <nav className={`divisoes-caminhos${divisao === 'inicio' ? ' divisoes-caminhos--inicio' : ''}`} aria-label="Divisões de Caminhos">
+      <nav className={`divisoes-caminhos${divisao === 'inicio' ? ' divisoes-caminhos--inicio' : ''}`} aria-label="Divisões de Carreira">
         <ul className="divisoes-caminhos__lista">
           {DIVISOES_CAMINHOS.filter(x => x.id !== 'submundo' || submundoVisivel(vida) || divisao === 'submundo').map(x => (
             <li key={x.id}>
@@ -271,7 +271,7 @@ export function PaginaCaminhos({ vida, agir, irPara, abrirPessoa, divisao = 'ini
         ? <Trajetoria31 vida={vida} agir={agir} irDivisao={irDivisao} irPara={irPara} abrirConvite={abrirConvite} />
         : (
           <header className="folio folio--caminhos folio--divisao">
-            <p className="folio__kicker"><span className="folio__area">Caminhos</span> · {rotulo.toLowerCase()}</p>
+            <p className="folio__kicker"><span className="folio__area">Carreira</span> · {rotulo.toLowerCase()}</p>
             <h1 className="folio__titulo">{rotulo}</h1>
             <p className="folio__lede">{estadoDaDivisao(vida, divisao)}</p>
             {divisao === 'estudos' && parte === 'agora' && i >= 6 && <ResumoDaRotina vida={vida} irPara={() => irPara('semana')} />}

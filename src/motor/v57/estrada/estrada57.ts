@@ -370,6 +370,6 @@ function anoDaEstrada57(v: Vida, r: Rng): void {
 PESADOS_DO_PATRIMONIO.de = v => pesados57(v).map(p => { const m = modeloPesado57(p.modelo); return { id: p.id, nome: `${m.artigo} ${m.nome}`, valor: valorDoPesado57(v, p) }; });
 registrarExtra38(['estrada57'], dispEstrada57 as never, fazerEstrada57 as never);
 registrarGanchoDoAno39(anoDaEstrada57);
-ESPERAS58.push(v => { const k = casoAberto57(v); return k ? { id: `estrada:${k.caso.id}:${estrada57De(v)?.ano ?? ''}`, titulo: k.caso.t, onde: 'Caminhos › Trabalho › A estrada' } : undefined; });
+ESPERAS58.push(v => { const k = casoAberto57(v); return k ? { id: `estrada:${k.caso.id}:${estrada57De(v)?.ano ?? ''}`, titulo: k.caso.t, onde: 'Carreira › Trabalho › A estrada' } : undefined; });
 
 export { PESADOS57 };

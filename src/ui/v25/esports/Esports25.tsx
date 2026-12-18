@@ -1,5 +1,5 @@
 /**
- * VIDA 25 · A CARREIRA DE E-SPORTS (em Caminhos · Outros caminhos e, no profissional, também em Trabalho).
+ * VIDA 25 · A CARREIRA DE E-SPORTS (em Carreira · Esporte, arte e fé e, no profissional, também em Trabalho).
  * Sem carreira: a porta (os jogos que existem no ano, o que cada um é). Com carreira: o jogo e a função, o caminho dos
  * cinco degraus (com os nomes reais da época), a equipe e o contrato, a ficha de atributos, a última temporada
  * (competições, colocações, a métrica individual, o prêmio), a proposta na mesa, o que dá para fazer no ano e o
@@ -83,7 +83,7 @@ export function Esports25({ vida, agir }: { vida: Vida; agir: (a: Acao) => boole
         <dl className="esp25__ficha">
           <div><dt>Equipe</dt><dd>{e.equipe ? <>{e.equipe.nome} <small>· {e.equipe.titular ? 'titular' : 'reserva'}</small></> : j.id === 'fortnite' ? 'joga pelas divisões (a dupla muda por copa)' : 'nenhuma — a peneira e as propostas abrem a porta'}</dd></div>
           {e.equipe && <div><dt>Contrato</dt><dd>{e.equipe.salario ? `${dinheiroCurto(e.equipe.salario)}/mês` : 'sem salário'}{e.equipe.contratoAte ? ` · até ${anoDe(e.equipe.contratoAte)}` : ''}{e.equipe.municipioId ? ` · ${municipio(e.equipe.municipioId).nome}` : ''}</dd></div>}
-          <div><dt>Treino</dt><dd>{l.intensidade === 3 ? (e.fase === 'profissional' ? 'o dia inteiro, com a equipe (é o trabalho)' : 'o dia inteiro') : l.intensidade === 2 ? 'todo dia, com horário' : l.intensidade === 1 ? 'umas horas, nos dias livres' : <strong>parado — sem treino, a mão esfria (Minha Semana)</strong>}</dd></div>
+          <div><dt>Treino</dt><dd>{l.intensidade === 3 ? (e.fase === 'profissional' ? 'o dia inteiro, com a equipe (é o trabalho)' : 'o dia inteiro') : l.intensidade === 2 ? 'todo dia, com horário' : l.intensidade === 1 ? 'umas horas, nos dias livres' : <strong>parado — sem treino, a mão esfria (Semana)</strong>}</dd></div>
           <div><dt>No cenário</dt><dd>{e.reputacao >= 70 ? 'nome conhecido' : e.reputacao >= 45 ? 'respeitado no circuito' : e.reputacao >= 20 ? 'começando a ser visto' : 'desconhecido'}</dd></div>
           {l.proximo && <div><dt>Próximo degrau</dt><dd>{l.proximo.nome}: nível de jogo perto de {Math.round(l.proximo.precisa)} (o seu: {Math.round(l.nivelDeJogo)}){l.proximo.idade > 13 ? `, ${l.proximo.idade}+ anos` : ''}</dd></div>}
         </dl>

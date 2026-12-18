@@ -65,9 +65,9 @@ function portaDoEsporte(v: Vida, d: Dominio): Porta26 {
   const dentro = es?.modalidade === d && es.fase !== 'encerrada';
   const etapa = dentro ? etapaNaBase(v) : 'fora';
   const pesa = [`prática: ${palavraAnos(anosDe(v, d))}${r && (r.nivel ?? 1) > 1 ? ', mais vezes por semana' : ', uma vez por semana'}`, `técnica ${Math.round(habilidade(v, d))}`];
-  const passo = dentro ? (etapa === 'profissional' ? 'Você já é profissional: a carreira está em Caminhos · Trabalho.' : 'Você já está na formação (Caminhos · Outros caminhos).')
+  const passo = dentro ? (etapa === 'profissional' ? 'Você já é profissional: a carreira está em Carreira · Trabalho.' : 'Você já está na formação (Carreira · Esporte, arte e fé).')
     : i < ini ? `A peneira abre por volta dos ${ini} anos. Até lá, o que conta é treinar mais vezes e com gosto — quem se destaca é chamado.`
-      : i <= fim ? 'Pedir um teste num clube (Caminhos · Outros caminhos) — ou esperar a peneira, que chega para quem treina e se destaca.'
+      : i <= fim ? 'Pedir um teste num clube (Carreira · Esporte, arte e fé) — ou esperar a peneira, que chega para quem treina e se destaca.'
         : MODALIDADES_AMADORAS.includes(d) && i <= IDADE_AMADOR[1] ? `A idade das bases passou (até uns ${fim}); a porta que sobra é o amador: um teste num time adulto.`
           : 'A idade de competir passou: o esporte segue como hobby — e quem jogou a sério pode ensinar (escolinha, aulas).';
   return { sequencia: [`${cap(nome)} por gosto`, d === 'tenis' ? 'Circuito juvenil' : 'Formação esportiva', `${cap(nome)} profissional`, 'Depois de competir'], passo, pesa, dentro };
@@ -78,8 +78,8 @@ function portaDoVideogame(v: Vida): Porta26 {
   const dentro = !!e && e.fase !== 'encerrada';
   const pode = podeComecar25(v);
   const anos = anosDe(v, 'videogame');
-  const passo = dentro ? 'Você já está nos e-sports (Caminhos · Outros caminhos).'
-    : pode.grau === 'permitido' ? `Levar a sério: Caminhos · Outros caminhos · E-sports.${conviteAmador26(v) ? ' Um time amador já chamou — você começaria no competitivo amador.' : ' Os anos de jogo contam no começo.'}`
+  const passo = dentro ? 'Você já está nos e-sports (Carreira · Esporte, arte e fé).'
+    : pode.grau === 'permitido' ? `Levar a sério: Carreira · Esporte, arte e fé · E-sports.${conviteAmador26(v) ? ' Um time amador já chamou — você começaria no competitivo amador.' : ' Os anos de jogo contam no começo.'}`
       : pode.motivo ?? 'Agora não.';
   return { sequencia: ['Videogame por diversão', 'Competitivo amador', 'E-sports profissional', 'Depois de competir'], passo, pesa: [`jogando há ${palavraAnos(anos)}`, 'a cabeça (cognição) e a coragem contam no começo'], dentro };
 }
@@ -93,7 +93,7 @@ export function portaDoHobby26(v: Vida, id: string, pratica?: Partial<Record<Dom
   if (id === 'videogame') return portaDoVideogame(v);
   if (ARTE[id]) {
     const dentro = !!v.caminhos.arte?.ativo;
-    return { sequencia: [`${NOME_ARTE26[id] ?? cap(id)} por gosto`, ARTE[id]!, 'Público e editais', 'Viver de arte'], passo: dentro ? `Você já está em ${v.caminhos.arte!.nome}.` : `Montar ${ARTE[id] === 'Banda' ? 'uma banda' : 'um grupo'} (Caminhos · Outros caminhos) quando a prática estiver firme.`, pesa: [`prática: ${palavraAnos(anosDe(v, id))}`, `técnica ${Math.round(habilidade(v, id as Dominio))}`], dentro };
+    return { sequencia: [`${NOME_ARTE26[id] ?? cap(id)} por gosto`, ARTE[id]!, 'Público e editais', 'Viver de arte'], passo: dentro ? `Você já está em ${v.caminhos.arte!.nome}.` : `Montar ${ARTE[id] === 'Banda' ? 'uma banda' : 'um grupo'} (Carreira · Esporte, arte e fé) quando a prática estiver firme.`, pesa: [`prática: ${palavraAnos(anosDe(v, id))}`, `técnica ${Math.round(habilidade(v, id as Dominio))}`], dentro };
   }
   // O hobby que é um ofício: as profissões que pedem a técnica que ele treina (o mesmo número que a vaga cobra).
   const d = pratica ? (Object.entries(pratica).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))[0]?.[0] as Dominio | undefined) : undefined;
@@ -103,7 +103,7 @@ export function portaDoHobby26(v: Vida, id: string, pratica?: Partial<Record<Dom
   const h = Math.round(habilidade(v, d));
   return {
     sequencia: [`${cap(NOME_MOD[d] ?? d)} por gosto`, 'Pegar o jeito', cap(nomeOcupacao(v, ocs[0]))],
-    passo: ocs.map(o => `${cap(nomeOcupacao(v, o))} pede técnica ${o.habilidade!.minimo}${o.habilidade!.ouFormacao ? ' (ou o curso)' : ''}`).join('; ') + `; a sua: ${h}. As vagas estão em Caminhos · Trabalho.`,
+    passo: ocs.map(o => `${cap(nomeOcupacao(v, o))} pede técnica ${o.habilidade!.minimo}${o.habilidade!.ouFormacao ? ' (ou o curso)' : ''}`).join('; ') + `; a sua: ${h}. As vagas estão em Carreira · Trabalho.`,
     pesa: [`prática: ${palavraAnos(anosDe(v, id))}`, `técnica ${h}`]
   };
 }

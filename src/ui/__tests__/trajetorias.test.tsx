@@ -27,9 +27,9 @@ function vidaSalva(idade: number, ajuste: (v: Vida) => void): void {
 function abrirTrabalho(): void {
   render(<App />);
   fireEvent.click(screen.getByRole('button', { name: /Continuar/ }));
-  fireEvent.click(screen.getAllByRole('button', { name: 'Caminhos' })[0]);
+  fireEvent.click(screen.getAllByRole('button', { name: 'Carreira' })[0]);
   // REWORK 9.6: Caminhos abre na página inicial; o trabalho é uma divisão dela.
-  fireEvent.click(within(screen.getByRole('navigation', { name: 'Divisões de Caminhos' })).getByRole('button', { name: 'Trabalho' }));
+  fireEvent.click(within(screen.getByRole('navigation', { name: 'Divisões de Carreira' })).getByRole('button', { name: 'Trabalho' }));
 }
 
 beforeEach(() => { localStorage.clear(); window.scrollTo = () => {}; window.confirm = () => true; });

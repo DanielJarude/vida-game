@@ -3,7 +3,7 @@
  *
  * O playtest: uma criança de 10 anos, com 193 no cofrinho, recebia "pagar 240 pelos ingressos do estádio"; a loja
  * mostrava a chuteira e a bola por 920 com o botão apagado ("na conta há 193") — e o pedido de dinheiro existia em
- * Vida · Dinheiro, longe dali, genérico, sem o produto. A criança era tratada como um adulto em miniatura.
+ * Dinheiro e lugares · Dinheiro, longe dali, genérico, sem o produto. A criança era tratada como um adulto em miniatura.
  *
  * Agora, o que envolve dinheiro de verdade passa pelos adultos da casa, a partir do lugar onde a vontade nasceu:
  *
@@ -83,7 +83,7 @@ const chaveDoPedido = (coisaId: string) => `crianca:pedido:${coisaId}`;
 export function disponibilidadePedidoDeCompra(v: Vida, coisaId: string, completar: boolean, responsavelId?: string): Veredito {
   const c = coisa(coisaId);
   if (!c) return bloqueio('impossivel', 'Isso não existe na loja.');
-  if (!dependeDosResponsaveis(v)) return bloqueio('impossivel', idade(v) >= 16 ? 'A partir daqui, a compra é sua (ou um pedido de ajuda de adulto, em Vida · Dinheiro).' : 'Sem os adultos da casa por perto, não há a quem pedir.');
+  if (!dependeDosResponsaveis(v)) return bloqueio('impossivel', idade(v) >= 16 ? 'A partir daqui, a compra é sua (ou um pedido de ajuda de adulto, em Dinheiro e lugares · Dinheiro).' : 'Sem os adultos da casa por perto, não há a quem pedir.');
   if (idade(v) < 4) return bloqueio('impossivel', 'Ainda é cedo para pedir.');
   if (c.daCasa) return bloqueio('impossivel', 'Os móveis e os eletrodomésticos da casa são decisão dos adultos.');
   if ((c.idadeMin ?? 12) > idade(v) + 4) return bloqueio('impossivel', `Isso é para quem tem uns ${c.idadeMin} anos.`);

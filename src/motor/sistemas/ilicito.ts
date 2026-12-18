@@ -219,7 +219,7 @@ export function processarIlicito(v: Vida, r: Rng): void {
 /**
  * A porta: a categoria que a vida oferece, quem chega com a conversa (alguém que já está por perto, ou um conhecido
  * novo do bairro) — e a decisão `ilic_proposta` fica de hoje. REWORK 10.5 · CRI-02: a mesma porta serve a quem a
- * procura (Caminhos · Submundo, "procurar um contato"): o jogo não fica esperando o acaso para deixar a pessoa errar.
+ * procura (Carreira · Submundo, "procurar um contato"): o jogo não fica esperando o acaso para deixar a pessoa errar.
  */
 export function abrirAPorta(v: Vida, r: Rng): void {
   {

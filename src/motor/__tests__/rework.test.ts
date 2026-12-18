@@ -129,7 +129,7 @@ describe('formação e estrada transformam as oportunidades', () => {
     expect(primeira.some(id => ['nutricionista', 'nutricionista_especialista', 'professor_faculdade'].includes(id))).toBe(true);
     for (const id of ['diarista', 'trabalhador_domestico', 'confeiteiro', 'cuidador']) expect(primeira).not.toContain(id);
     expect(primeira).toContain('professor_faculdade');
-    // Outros caminhos seguem possíveis.
+    // Esporte, arte e fé seguem possíveis.
     expect(c.outras.length + c.relacionadas.length).toBeGreaterThan(0);
   });
 
@@ -384,7 +384,7 @@ describe('arte e universidade perseguíveis', () => {
     expect(disponibilidade(w, P('bolsa_pesquisa')).motivo).toMatch(/doutorado concluído/);
   });
 
-  it('"Outros caminhos" diz como começa cada vida, com o passo quando dá — e a política é uma entre as outras', () => {
+  it('"Esporte, arte e fé" diz como começa cada vida, com o passo quando dá — e a política é uma entre as outras', () => {
     const v = adulto(20);
     const l = caminhosPossiveis(v, disponibilidade);
     expect(l.map(x => x.id)).toEqual(expect.arrayContaining(['esporte', 'arte', 'academia', 'forcas', 'seguranca', 'publico', 'negocio', 'por_conta', 'politica']));
@@ -599,7 +599,7 @@ describe('achados da auditoria independente do rework', () => {
     expect(noTrabalho(v, 'organizacao', 'colegas')).toBe(true);
   });
 
-  it('L2: "Outros caminhos" diz o cargo no gênero da pessoa', () => {
+  it('L2: "Esporte, arte e fé" diz o cargo no gênero da pessoa', () => {
     const v = adulto(19, { genero: 'feminino' });
     v.educacao.escolaridade = 'medio';
     const t = caminhosPossiveis(v, disponibilidade).map(c => c.agora).join(' ');

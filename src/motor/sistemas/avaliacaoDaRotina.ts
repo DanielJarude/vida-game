@@ -1,5 +1,5 @@
 /**
- * REWORK 9.5 · ROT-01 — A ROTINA, LIDA EM TRÊS DIMENSÕES (fonte única de Minha Semana, da agenda, das atividades, da
+ * REWORK 9.5 · ROT-01 — A ROTINA, LIDA EM TRÊS DIMENSÕES (fonte única da Semana, da agenda, das atividades, da
  * escola, do trabalho, de Você e do fim do ano).
  *
  * O playtest viu, na mesma tela: estresse de 11% com "a cabeça está tranquila, sobra espaço para descansar", "semana

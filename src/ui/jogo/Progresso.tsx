@@ -103,12 +103,12 @@ export function Progressao({ vida, dominios, titulo, vazio }: { vida: Vida; domi
 }
 
 /**
- * Caminhos · Desenvolvimento: o que se mede no estudo e no trabalho, ano a ano — a nota, as matérias, o desempenho e
+ * Carreira · Desenvolvimento: o que se mede no estudo e no trabalho, ano a ano — a nota, as matérias, o desempenho e
  * o salário no ofício, as frentes que o ofício e o esporte usam.
  */
 export function DesenvolvimentoReal({ vida, lado }: { vida: Vida; lado?: 'estudos' | 'trabalho' | 'esporte' }) {
-  // REWORK 9.6 · UX-09/10: cada divisão de Caminhos mede o que é seu — Estudos, o boletim e o curso; Trabalho, o
-  // desempenho, o salário e o que o ofício pede; Outros caminhos, o que o esporte pede. Sem `lado`, tudo (como antes).
+  // REWORK 9.6 · UX-09/10: cada divisão de Carreira mede o que é seu — Estudos, o boletim e o curso; Trabalho, o
+  // desempenho, o salário e o que o ofício pede; Esporte, arte e fé, o que o esporte pede. Sem `lado`, tudo (como antes).
   const ver = (l: 'estudos' | 'trabalho' | 'esporte') => !lado || lado === l;
   const e = ver('trabalho') ? vida.trabalho.atual : undefined;
   const oc = e ? ocupacaoOuNula(e.ocupacaoId) : undefined;

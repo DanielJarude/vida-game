@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * REWORK 11 · Fase B — o estado profissional nas telas (jornadas de verdade: Caminhos → divisão → o que se lê).
+ * REWORK 11 · Fase B — o estado profissional nas telas (jornadas de verdade: Carreira → divisão → o que se lê).
  *
  *   B1  o atleta sem clube aparece em Trabalho como jogador sem clube (nunca "Procurando trabalho", nem "Em andamento"
  *       com link para um "Meu trabalho" que diz "Sem trabalho"); sem contrato, nenhum salário de contrato
@@ -49,7 +49,7 @@ function abrirJogo(v: Vida): void {
   fireEvent.click(screen.getByRole('button', { name: /Continuar/ }));
 }
 const area = (rotulo: string) => fireEvent.click(screen.getAllByRole('button', { name: rotulo })[0]);
-const divisao = (rotulo: string) => fireEvent.click(within(screen.getByRole('navigation', { name: 'Divisões de Caminhos' })).getByRole('button', { name: rotulo }));
+const divisao = (rotulo: string) => fireEvent.click(within(screen.getByRole('navigation', { name: 'Divisões de Carreira' })).getByRole('button', { name: rotulo }));
 
 /** Um futebolista do Sport cujo contrato acabou sem renovação (o estado que o motor do esporte deixa). */
 function jogadorSemClube(): Vida {
@@ -73,9 +73,9 @@ describe('B1 · o atleta sem clube mora em Trabalho, como jogador sem clube', ()
     expect(ocupacaoAtual(v)).toMatch(/jogador de futebol sem clube/);
   });
 
-  it('Caminhos → Trabalho: o título é a carreira sem clube, o placar diz o ÚLTIMO clube, e não há salário de contrato', () => {
+  it('Carreira → Trabalho: o título é a carreira sem clube, o placar diz o ÚLTIMO clube, e não há salário de contrato', () => {
     abrirJogo(jogadorSemClube());
-    area('Caminhos'); divisao('Trabalho');
+    area('Carreira'); divisao('Trabalho');
     const main = document.querySelector('main')!;
     const titulo = main.querySelector('.folio--oficio .folio__titulo')!.textContent ?? '';
     expect(titulo).toMatch(/sem clube/);
@@ -86,9 +86,9 @@ describe('B1 · o atleta sem clube mora em Trabalho, como jogador sem clube', ()
     expect(texto).toMatch(/sem salário de clube/);
   });
 
-  it('Outros caminhos → "Em andamento" diz a situação e leva a Trabalho — que mostra a carreira (nada de beco "Meu trabalho")', () => {
+  it('Esporte, arte e fé → "Em andamento" diz a situação e leva a Trabalho — que mostra a carreira (nada de beco "Meu trabalho")', () => {
     abrirJogo(jogadorSemClube());
-    area('Caminhos'); divisao('Outros caminhos');
+    area('Carreira'); divisao('Esporte, arte e fé');
     const sec = document.querySelector('[data-em-andamento]')!;
     expect(sec).toBeTruthy();
     expect(sec.textContent).toMatch(/sem clube/);

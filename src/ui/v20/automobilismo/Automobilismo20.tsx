@@ -1,5 +1,5 @@
 /**
- * VIDA 20 · A carreira nas pistas: do kart à Fórmula 1 (em Caminhos · Outros caminhos e, na F1, também em Trabalho).
+ * VIDA 20 · A carreira nas pistas: do kart à Fórmula 1 (em Carreira · Esporte, arte e fé e, na F1, também em Trabalho).
  * O caminho de categorias, a equipe e o carro, os atributos de piloto, a última temporada, a Superlicença, o orçamento
  * (quem paga), a proposta na mesa e o que dá para fazer no ano.
  */

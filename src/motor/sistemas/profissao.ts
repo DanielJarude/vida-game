@@ -485,7 +485,7 @@ export type OqueProfissao =
 export type AcaoProfissaoCmd = { tipo: 'profissao'; oque: OqueProfissao; valor?: string; pessoaId?: string };
 
 /** Para onde a tela leva quando a ação não é um comando, mas um lugar. */
-export type DestinoTrabalho = 'explorar' | 'estudos' | 'tempo' | 'casa' | 'pessoas' | 'atividades' | 'gente' | 'corpo'; // VIDA 53: as abas de Minha Semana
+export type DestinoTrabalho = 'explorar' | 'estudos' | 'tempo' | 'casa' | 'pessoas' | 'atividades' | 'gente' | 'corpo'; // VIDA 53: as abas da Semana
 
 export interface AcaoProfissional {
   id: string;

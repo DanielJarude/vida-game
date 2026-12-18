@@ -1,5 +1,5 @@
 /**
- * Minha Semana (REWORK 9; antes, "Tempo livre"): a semana — e o que fazer com ela. As viagens foram para Vida.
+ * Semana (REWORK 9; antes, "Tempo livre"): a semana — e o que fazer com ela. As viagens foram para Vida.
  *
  * FIX pós-REWORK 4: a área acumulava tudo numa página só. Agora há abas que
  * respondem, de primeira, ao que a pessoa quer:
@@ -170,7 +170,7 @@ function ComoVoceVai({ vida, agir, irPara }: { vida: Vida; agir: (a: Acao) => bo
         </ul>
       )}
       {d.escolhido && <BotaoAcao vida={vida} acao={{ tipo: 'deslocamento', modo: 'auto' }} agir={agir} variante="discreto">Voltar a ir do jeito mais rápido</BotaoAcao>}
-      {!d.veiculoId && d.modo !== 'a_pe' && irPara && <div className="trajeto__loja"><p className="nota">Um carro, uma moto ou uma bicicleta mudam isso.</p><button type="button" className="botao botao--discreto" onClick={() => irPara('compras')}>Ver as lojas, em Vida · Compras</button></div>}
+      {!d.veiculoId && d.modo !== 'a_pe' && irPara && <div className="trajeto__loja"><p className="nota">Um carro, uma moto ou uma bicicleta mudam isso.</p><button type="button" className="botao botao--discreto" onClick={() => irPara('compras')}>Ver as lojas, em Dinheiro e lugares · Compras</button></div>}
     </section>
   );
 }
@@ -293,7 +293,7 @@ export function Tempo({ vida, agir, irPara, aba: abaDeFora, irAba, abrirPessoa }
   const aba = abaDeFora ?? abaLocal;
   const trocar = (a: SecaoTempo) => { setAbaLocal(a); irAba?.(a); };
   const i = idade(vida);
-  if (i < 3) return <div className="tempo"><Folio kicker={<><span className="folio__area">Minha Semana</span></>} titulo="O tempo é de quem cuida de você." /></div>;
+  if (i < 3) return <div className="tempo"><Folio kicker={<><span className="folio__area">Semana</span></>} titulo="O tempo é de quem cuida de você." /></div>;
   const av = avaliarRotina(vida);
   const custo = economiaLocal(vida.moradia.municipioId).custo;
   const ativas = vida.rotinas.map(r => ({ r, m: modeloRotina(r.id) })).filter((x): x is { r: Vida['rotinas'][number]; m: ModeloRotina } => !!x.m);
@@ -303,7 +303,7 @@ export function Tempo({ vida, agir, irPara, aba: abaDeFora, irAba, abrirPessoa }
   return (
     <div className={`tempo tempo--${aba}`}>
       {/* REWORK 10 · UX-13: a cabeça da área — a situação da semana em três fatos, o que aconteceu há pouco e o próximo passo. */}
-      <CabecaDaArea area="Minha Semana" kicker={SECOES_TEMPO.find(x => x.id === aba)!.rotulo.toLowerCase()} titulo={tituloDaRotina(av)}
+      <CabecaDaArea area="Semana" kicker={SECOES_TEMPO.find(x => x.id === aba)!.rotulo.toLowerCase()} titulo={tituloDaRotina(av)}
         fatos={[
           { rotulo: 'A semana', valor: av.exigencia.palavra, tom: av.exigencia.faixa === 'alem' || av.exigencia.faixa === 'sobrecarregada' ? 'ruim' : undefined },
           ...(i >= 10 ? [{ rotulo: 'A cabeça', valor: `${av.cabeca.nivel}${av.cabeca.tendencia === 'subindo' ? ' (subindo)' : ''}`, tom: av.cabeca.nivel === 'alto' || av.cabeca.nivel === 'no limite' ? 'ruim' as const : undefined }] : []),
@@ -314,7 +314,7 @@ export function Tempo({ vida, agir, irPara, aba: abaDeFora, irAba, abrirPessoa }
         proximo={av.horarios.conflitos ? { texto: 'Há compromisso batendo com compromisso: a agenda mostra as saídas.', rotulo: 'Ver a agenda', ir: () => { trocar('semana'); document.getElementById('titulo-semana')?.scrollIntoView?.({ block: 'start' }); } }
           : av.exigencia.faixa === 'alem' || av.exigencia.faixa === 'sobrecarregada' ? { texto: 'A semana passa do que se aguenta: diminuir ou largar algo devolve o fôlego.', rotulo: 'O que você pratica', ir: () => { trocar('semana'); document.getElementById('titulo-praticas')?.scrollIntoView?.({ block: 'start' }); } }
           : !ativas.length && i >= 6 ? { texto: 'Nada fixo na semana: dá para começar algo.', rotulo: 'Ver hobbies', ir: () => trocar('atividades') } : undefined} />
-      <nav className="subnav" aria-label="Seções de Minha Semana">
+      <nav className="subnav" aria-label="Seções da Semana">
         <ul role="tablist" className="subnav__lista" onKeyDown={navegarAbas}>
           {abas.map(x => (
             <li key={x.id} role="presentation">

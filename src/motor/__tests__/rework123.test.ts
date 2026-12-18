@@ -386,7 +386,7 @@ describe('B · o contratante ocasional não vira do meio', () => {
     expect(n.caminhos.contratante!.servicos[0].descoberto).toBeDefined();
     expect(n.justica?.processo?.categoria).toBe('violencia');
   });
-  it('Vida → Compras só tem mercados legais; o mercado por fora é do Submundo (e de quem foi apresentado)', () => {
+  it('Dinheiro e lugares → Compras só tem mercados legais; o mercado por fora é do Submundo (e de quem foi apresentado)', () => {
     let v = adulto(30, { semente: 63, municipioId: 'sao-paulo-sp' });
     expect(mercadosLegais(v).every(m => m !== 'por_fora')).toBe(true);
     expect(mercadosClandestinos(v)).toHaveLength(0);

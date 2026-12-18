@@ -388,7 +388,7 @@ export function porqueSemViagens55(v: Vida): string {
   if (v.justica?.prisao) return 'Viajar fica para depois da pena. O calendário aqui é outro.';
   if (idade(v) < 18) return 'Viajar por conta própria é a partir dos 18. Até lá, viaja-se com a família, quando ela decide ir.';
   const menor = Math.min(...EXPERIENCIAS.map(x => x.aparece));
-  return `A viagem mais simples cabe com ${dinheiroCurto(menor)} guardados. Hoje você tem ${dinheiroCurto(Math.max(0, disponivel(v)))}. Os passeios da cidade, que custam menos, estão em Minha Semana.`;
+  return `A viagem mais simples cabe com ${dinheiroCurto(menor)} guardados. Hoje você tem ${dinheiroCurto(Math.max(0, disponivel(v)))}. Os passeios da cidade, que custam menos, estão na Semana.`;
 }
 
 export function disponibilidadeExperiencia(v: Vida, id: TipoExperiencia, escolha?: string, luaDeMel?: boolean): Veredito {

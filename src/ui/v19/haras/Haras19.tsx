@@ -1,5 +1,5 @@
 /**
- * VIDA 19 · O haras que cria — os cavalos de corrida com a linhagem, e as decisões de reprodução (dentro de Vida · Campo).
+ * VIDA 19 · O haras que cria — os cavalos de corrida com a linhagem, e as decisões de reprodução (dentro de Dinheiro e lugares · Campo).
  */
 import { useState } from 'react';
 import type { Vida } from '../../../motor/tipos';
@@ -49,7 +49,7 @@ export function Haras19({ vida, agir, p }: { vida: Vida; agir: (a: Acao) => bool
       {g && cavalos.some(c => c.sexo === 'femea') && (
         <p className="nota">Com {g.rotulo.split(' (')[0]}, o potro de uma égua média tende a velocidade {potencial19(g, { velocidade: 55, fundo: 55 }).velocidade} e fundo {potencial19(g, { velocidade: 55, fundo: 55 }).fundo} — a genética puxa, o acaso decide. Gestação de onze meses; a égua prenhe não corre.</p>
       )}
-      <p className="nota">Correm no turfe: Vida · Apostas · Turfe → inscrever um cavalo da casa.</p>
+      <p className="nota">Correm no turfe: Dinheiro e lugares · Apostas · Turfe → inscrever um cavalo da casa.</p>
     </div>
   );
 }
