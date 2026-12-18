@@ -118,4 +118,8 @@ Do plano:
 
 ## 9. Publicação
 
-PUBLICACAO_AQUI
+Uma publicação só, em 18/12/2026, com o commit `07acec02` enviado a `main`, `claude/fix-pos-rework3-playtest` (o ramo que o site acompanha) e `claude/vida58`. Os três envios foram avanço simples sobre a 57 publicada.
+
+O site (https://vida-game.pages.dev/) foi conferido pelo conteúdo, cerca de seis minutos depois do envio: os arquivos listados no `sw.js` trazem os textos novos da 58 ("Ligar o modo rápido?", o título das notas da versão, "Nascer e substituir", "Dinheiro e lugares"). Não abri o site publicado num navegador nem joguei nele: a conferência foi a busca dos textos nos arquivos servidos.
+
+Este trecho do relatório entrou num commit só de documento, depois da publicação.
