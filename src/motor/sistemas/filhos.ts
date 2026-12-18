@@ -46,7 +46,7 @@ function geracaoNoLugar(_v: Vida, p: Pessoa): number {
   return p.tradicao && paisDaCidade(natal) !== p.tradicao ? 2 : 1;
 }
 import { liquido, salarioLocal } from './renda';
-import { rendaPerCapita } from './domicilio';
+import { pcDaCasa58 } from './posse58';
 import { sortearNome } from '../dados/nomes';
 import { cidadesDoPais, municipio, paisDaCidade } from '../dados/lugares';
 import { converterEntrePaises } from '../mundo/moeda';
@@ -252,8 +252,9 @@ function relacaoComNeto(v: Vida, r: Rng, n: Pessoa, vin: Vinculo, i: number): vo
 
 /* -------------------------------------------------------------- Trajetória */
 
+// VIDA 58: a casa é lida pela renda E pelo patrimônio (`posse58`); antes, o milionário de renda baixa era "vulnerável".
 function classeDaCasa(v: Vida): string {
-  const pc = rendaPerCapita(v);
+  const pc = pcDaCasa58(v);
   return pc > 6000 ? 'alta' : pc > 3000 ? 'media' : pc > 1600 ? 'media_baixa' : pc > 800 ? 'trabalhadora' : 'vulneravel';
 }
 
@@ -314,12 +315,25 @@ function trajetoria(v: Vida, r: Rng, f: Pessoa, vin: Vinculo, i: number, cota: C
   }
   if (f.estudo) { if (!f.renda) f.ocupacao = e2(f); return; }
 
+  // VIDA 58: a conversa do futuro está aberta; enquanto não se resolve (até um ano), o filho espera.
+  const tConversa = v.fatos[`fil58_conversa_${k}`];
+  if (tConversa !== undefined && v.fatos[`fil58_futuro_${k}`] === undefined && !vida.parouDeEstudar && !f.formacao) {
+    if (v.t - tConversa < 12) return;
+    v.fatos[`fil58_futuro_${k}`] = v.t;
+    vida.parouDeEstudar = true;
+    comunicar(v, f, cota, { texto: `${f.nome} não quis fazer faculdade: foi trabalhar.`, tipo: 'estudo', relevancia: 'cotidiano' });
+    return;
+  }
+
   // Depois do médio: o caminho é da pessoa.
   if (i >= 17 && i <= 20 && vida.escolaridade === 'medio' && !f.formacao && !vida.parouDeEstudar && v.fatos[`fil_quer_${k}`] === undefined) {
-    const pc = doJogador && moraJunto(vin) ? rendaPerCapita(v) : 1500;
+    const pc = doJogador && moraJunto(vin) ? pcDaCasa58(v) : 1500;
     const conversou = v.fatos[`fil_conversou_${k}`] !== undefined ? 0.12 : 0;
     const quer = r.chance(clamp((pc > 2600 ? 0.72 : pc > 1200 ? 0.55 : 0.42) + vida.aptidao * 0.25 + conversou + ((vin.presenca ?? 30) - 40) / 400, 0.15, 0.92));
     v.fatos[`fil_quer_${k}`] = quer ? 1 : 0;
+    // VIDA 58: o filho do jogador que não quer faculdade leva isso para a mesa (`fil58_futuro`): você oferece pagar, dar
+    // o capital de um começo, ou respeita. Sem resposta em um ano, a vida segue como seguia (mais abaixo).
+    if (!quer && doJogador && (moraJunto(vin) || mesmaCidade(v, f))) { v.fatos[`fil58_conversa_${k}`] = v.t; return; }
     if (!quer) {
       if (r.chance(0.3 + Math.max(0, vida.aptidao) * 0.3)) {
         const cursoT = nomeCurso(r.pick(TECNICOS_NPC));
@@ -339,7 +353,7 @@ function trajetoria(v: Vida, r: Rng, f: Pessoa, vin: Vinculo, i: number, cota: C
     }
   }
   if (i >= 17 && i <= 21 && v.fatos[`fil_quer_${k}`] === 1 && !f.formacao && v.fatos[`fil_vest_privada_${k}`] === undefined && !f.estudo) {
-    const pc = doJogador && moraJunto(vin) ? rendaPerCapita(v) : 1500;
+    const pc = doJogador && moraJunto(vin) ? pcDaCasa58(v) : 1500;
     // VIDA 54: o talento cultivado na infância (o desenho, os números, os bichos) vira o curso — quase sempre.
     const doTalento = v.fatos[`fil_curso_talento_${k}`];
     const idx = doTalento !== undefined && hash(k + 'talento') < 0.75 ? doTalento : Math.floor(hash(k + 'curso') * CURSOS_NPC.length);

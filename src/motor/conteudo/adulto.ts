@@ -1,5 +1,6 @@
 /** Vida adulta (18–59). */
 
+import { faixaDaCasa58 } from '../sistemas/posse58';
 import { dinheiro as moeda, dinheiroCurto as moedaCurta } from '../texto';
 import { familiaDaTrilha } from '../dados/carreiras';
 import { pagar as pagarGuardado } from '../sistemas/dinheiro';
@@ -337,7 +338,7 @@ export const ADULTO: Conteudo[] = [
   {
     id: 'adu_filho_doente', tipo: 'acontecimento', idade: [18, 75], tema: 'filhos', repetir: 4,
     papeis: { filho: P.filhoEmCasa(0, 10) },
-    narrar: c => ({ texto: c.v.financas.planoDeSaude ? `${c.p.filho.nome} teve pneumonia e passou três dias internad${gp(c, 'filho', 'o', 'a')}. O plano cobriu o hospital.` : `${c.p.filho.nome} teve pneumonia. Foram duas noites no corredor do hospital público até sair o leito.`, relevancia: 'biografia', tom: 'ruim', efeito: () => estresse(c, 10) })
+    narrar: c => ({ texto: c.v.financas.planoDeSaude ? `${c.p.filho.nome} teve pneumonia e passou três dias internad${gp(c, 'filho', 'o', 'a')}. O plano cobriu o hospital.` : faixaDaCasa58(c.v) >= 2 ? `${c.p.filho.nome} teve pneumonia e passou três dias internad${gp(c, 'filho', 'o', 'a')} num hospital particular. Sem plano, a conta veio inteira, e a casa pagou.` : `${c.p.filho.nome} teve pneumonia. Foram duas noites no corredor do hospital público até sair o leito.`, relevancia: 'biografia', tom: 'ruim', efeito: () => estresse(c, 10) })
   },
   {
     id: 'adu_filho_briga_escola', tipo: 'decisao', idade: [25, 70], tema: 'filhos', repetir: 4,
