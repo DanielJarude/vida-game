@@ -1,7 +1,7 @@
 # VIDA 57 · a estrada, a Copa, o nome, a família que envelhece e a vida em quinze minutos: relatório da entrega
 
 - **Base:** a versão 56 publicada.
-- **Onde:** ramo `claude/vida57`. Nada foi commitado nem publicado: uma publicação só, ao fim, quando o dono do jogo pedir.
+- **Onde:** ramo `claude/vida57`. Uma publicação só, ao fim, como o dono do jogo pediu (seção 9).
 - **Plano:** `docs/VIDA57-PLANO.md`. **Fontes:** `docs/VIDA57-FONTES.md`.
 - **Vidas de teste:** `docs/vida57-qa/` (jogador, caminhoneiro, velhice, egresso, vida rápida do desafio até o fim, e o link dela). **Capturas:** `docs/vida57-capturas/` (mesa de 1366 px e celular de 390 px).
 
@@ -136,4 +136,6 @@ As 31 linhas que estavam marcadas para conferência foram revistas em 18/12/2026
 
 ## 9. Publicação
 
-Não feita. Falta o dono do jogo pedir o commit e a publicação; depois dela, a conferência do site pelo conteúdo (as notas da versão 57, o desafio na tela inicial e um link de vida aberto no endereço publicado).
+- **Commit** `364c0f96`, enviado em 18/12/2026 para `main`, `claude/vida57` e `claude/fix-pos-rework3-playtest` (o ramo que o site acompanha; o envio só para `main` não atualiza o site).
+- **Site** (https://vida-game.pages.dev/), conferido pelo conteúdo num navegador de 390 px: o desafio da semana aparece na tela inicial; o link da vida de teste abriu a vida certa, com os 24 pontos da fita, e "Jogar a minha vida" levou à tela inicial; nenhum erro de página; o texto das notas da versão 57 está no arquivo de notas publicado.
+- **Não conferido no site:** a janela de novidades abrindo sozinha para quem já jogava (no navegador de teste, sem vida salva, ela não apareceu na tela inicial) e uma vida jogada no modo rápido do começo ao fim.
