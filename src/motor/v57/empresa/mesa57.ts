@@ -11,6 +11,7 @@
  *
  * Como `v53/mesa/mesa53b`, este arquivo acrescenta os assuntos a `MODELOS43` ao ser carregado (`extrasCarregar57`).
  */
+import { lancar } from '../../sistemas/extrato';
 import '../../v53/mesa/mesa53b';
 import type { Rng } from '../../rng';
 import { MODELOS43, VERBOS_MESA43, type Ctx, type Dados, type Modelo43, type Resposta43 } from '../../v43/mesa43';
@@ -43,6 +44,8 @@ function aplicar(c: Ctx, d: Dados, s: Saida57): string {
     const n = caixa(c, d, ef.bolso);
     caixa(c, d, -ef.bolso);
     c.v.financas.conta += n;
+    // VIDA 58 · fase 3: o que sai do caixa da empresa para o bolso do dono tem linha no extrato.
+    lancar(c.v, 'Da empresa para o seu bolso', n >= 0 ? 'renda' : 'despesa', n);
   }
   return texto;
 }

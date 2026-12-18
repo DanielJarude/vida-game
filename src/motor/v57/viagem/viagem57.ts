@@ -23,6 +23,7 @@ import { companhiasDeViagem } from '../../sistemas/experiencias';
 import { registrarViagem } from '../../sistemas/passaporte';
 import { categoriaDoVeiculo, veiculoUtil, veiculos } from '../../sistemas/veiculos';
 import { registrarExtra38 } from '../../sistemas/extras38';
+import { lancar } from '../../sistemas/extrato';
 import { DESTINOS57, EM_CASA57, FECHADOS57, VISTO57, type Destino57 } from '../../dados57/destinos57';
 import { diesel57, modeloPesado57 } from '../../dados57/pesados57';
 import { pesados57, temCat57 } from '../estrada/estrada57';
@@ -192,7 +193,7 @@ export function fazerViagem57(v: Vida, o: OpViagem57): string {
   const x = estado(v);
   if (o.acao === 'visto') {
     const k = VISTO57[o.pais];
-    pagar(v, k.custo);
+    pagar(v, k.custo); lancar(v, 'Taxa de visto', 'despesa', -Math.round(k.custo));
     if (!rngDe(v.id, 'visto57', o.pais, v.t).chance(chanceDoVisto57(v))) { v.fatos[`visto57_negado_${o.pais}`] = v.t; return 'O visto foi negado, sem explicação, como sempre. A taxa não volta. Dá para pedir de novo em seis meses.'; }
     x.vistos[o.pais] = v.t + k.anos * 12;
     return `Visto concedido: vale por ${k.anos} ${k.anos === 1 ? 'ano' : 'anos'}.`;
@@ -201,7 +202,8 @@ export function fazerViagem57(v: Vida, o: OpViagem57): string {
   const com = o.motivo === 'trabalho' ? [] : quem(v, o.com);
   const c = contaDaViagem57(v, d, o.dias, o.motivo, o.meio, o.com)!;
   const r = rngDe(v.id, 'viagem57', d.id, v.t, x.feitas);
-  pagar(v, c.total);
+  // VIDA 58 · fase 3: a viagem tem linha própria no extrato do ano.
+  pagar(v, c.total); lancar(v, `Viagem: ${d.nome}`, 'despesa', -Math.round(c.total));
   const novos = registrarViagem(v, { destino: d.nome, paises: [d.pais], via: 'viagens', dias: c.diasFora });
   x.ultima[o.motivo] = v.t; x.feitas++;
   const voltou = !!x.voltar[d.id];

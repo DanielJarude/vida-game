@@ -19,6 +19,7 @@ import { paisDaVida } from '../../mundo/vida';
 import { ocupacaoOuNula } from '../../dados/ocupacoes';
 import { pagar, parcelaPrice, vereditoDePagar, PESADOS_DO_PATRIMONIO } from '../../sistemas/dinheiro';
 import { registrarExtra38 } from '../../sistemas/extras38';
+import { lancar } from '../../sistemas/extrato';
 import { registrarGanchoDoAno39 } from '../../sistemas/ganchosDoAno39';
 import { ESPERAS58 } from '../../sistemas/ganchos58';
 import { CARGAS57, CATEGORIA57, LICENCA57, PESADOS57, REGRAS_BR57, ROTAS57, SERVICOS57, diesel57, modeloPesado57, type Carroceria57, type Cat57, type ModeloPesado57 } from '../../dados57/pesados57';
@@ -166,6 +167,11 @@ function acharFrete(v: Vida, id: string): { p: Pesado57; f: Frete57 } | undefine
 
 /* ------------------------------------------------------------------ os casos */
 
+// VIDA 58 · fase 3: todo dinheiro da estrada tem nome no extrato do ano (antes, o frete, o conserto e a venda do
+// caminhão mexiam na conta sem linha: a conta "saltava" e o fechamento do ano não sabia dizer por quê).
+const sai58 = (v: Vida, valor: number, rotulo: string) => { const n = Math.round(valor); if (n <= 0) return; pagar(v, n); lancar(v, rotulo, 'despesa', -n); };
+const entra58 = (v: Vida, valor: number, rotulo: string, tipo: 'renda' | 'acontecimento' | 'escolha' = 'renda') => { const n = Math.round(valor); if (!n) return; if (n < 0) { sai58(v, -n, rotulo); return; } v.financas.conta += n; lancar(v, rotulo, tipo, n); };
+
 const ctxDoCaso = (v: Vida, f?: Frete57, p?: Pesado57): CtxCaso57 => {
   const m = p ? modeloPesado57(p.modelo) : undefined;
   return { ano: anoDe(v.t), br: br(v), bruto: f?.bruto ?? 0, salario: v.trabalho.atual?.salario ?? 0, revisao: m?.revisao ?? 3000, pneus: m?.pneus ?? 12000, carga: f?.carga, uso: m?.uso };
@@ -182,7 +188,7 @@ export const casoAberto57 = (v: Vida): { caso: CasoEstrada57; ctx: CtxCaso57 } |
 /** Fecha o frete: paga o que sobra (com o ajuste do caso), gasta o veículo, anota a rota. */
 function fecharFrete(v: Vida, x: Estrada57, p: Pesado57 | undefined, f: Frete57, ajuste: number): number {
   const paga = Math.round(f.bruto * (1 + ajuste)) - f.diesel - f.pedagio - f.comida - f.deixa;
-  v.financas.conta += paga;
+  entra58(v, paga, `${p && modeloPesado57(p.modelo).uso !== 'carga' ? 'Viagem' : 'Frete'}: ${nomeDaCarga57(f.carga).toLowerCase()}, ${nomeDaRota57(f.rota)}`);
   x.parcial.fretes++; x.parcial.km += f.km; x.parcial.liquido += paga;
   x.rotas.push({ carga: f.carga, rota: f.rota, ok: ajuste > -0.99 });
   if (p) gastar(v, p, f.km);
@@ -250,7 +256,7 @@ export function fazerEstrada57(v: Vida, o: OpEstrada57): string {
   const x = estado(v), ano = anoDe(v.t);
   if (o.acao === 'tirar') {
     const k = CATEGORIA57[o.cat];
-    pagar(v, custoDaCat57(v, o.cat));
+    sai58(v, custoDaCat57(v, o.cat), `Habilitação: ${k.nome}`);
     const r = rngDe(v.id, 'cat57', o.cat, v.t, x.n++);
     if (!r.chance(chanceDaCat57(v))) return `Reprovou na prova prática da ${k.nome}: a baliza com o veículo grande não perdoa. A taxa foi paga; dá para tentar de novo.`;
     v.trabalho.licencas.push(LICENCA57[o.cat]);
@@ -262,9 +268,9 @@ export function fazerEstrada57(v: Vida, o: OpEstrada57): string {
     const m = modeloPesado57(o.modelo), of = ofertaDeCompra57(v, o.modelo, o.idade);
     const p: Pesado57 = { id: `pes${v.t}_${x.n++}`, modelo: o.modelo, anoFab: ano - o.idade, tCompra: v.t, km: of.km, pneus: of.pneus, motor: of.motor, kmRevisao: of.km, tRevisao: v.t };
     if (o.financiar) {
-      pagar(v, of.entrada);
+      sai58(v, of.entrada, `Entrada d${m.artigo} ${m.nome}`);
       v.financas.dividas.push({ id: `fin_${p.id}`, tipo: 'emprestimo', saldo: of.preco - of.entrada, jurosMes: 0.014, parcela: of.parcela, descricao: `o financiamento d${m.artigo} ${m.nome}`, tInicio: v.t, prazo: 48 });
-    } else pagar(v, of.preco);
+    } else sai58(v, of.preco, `Compra d${m.artigo} ${m.nome}`);
     x.veiculos.push(p);
     escrever(v, { texto: `Comprou ${m.artigo === 'a' ? 'uma' : 'um'} ${m.nome}${o.idade ? ` de ${o.idade} anos de uso` : ' zero quilômetro'}, para trabalhar.`, relevancia: 'biografia', tema: 'trabalho', tom: 'bom' });
     return `${m.artigo === 'a' ? 'A' : 'O'} ${m.nome} é su${m.artigo === 'a' ? 'a' : 'o'}${o.financiar ? `: ${fmt(of.entrada)} de entrada e 48 parcelas de ${fmt(of.parcela)}` : `, por ${fmt(of.preco)}`}.${temCat57(v, m.cat) ? '' : ` Para dirigir, falta a ${CATEGORIA57[m.cat].nome}.`}`;
@@ -274,7 +280,7 @@ export function fazerEstrada57(v: Vida, o: OpEstrada57): string {
     const f = x.caso!.frete, p = f ? x.veiculos.find(q => q.id === f.veiculoId) : undefined;
     let ajuste = 0;
     const mao: Mao57 = {
-      dinheiro: d => { if (d >= 0) v.financas.conta += Math.round(d); else pagar(v, -d); x.parcial.liquido += Math.round(d); },
+      dinheiro: d => { entra58(v, d, `Na estrada: ${k.caso.t.toLowerCase()}`, 'acontecimento'); x.parcial.liquido += Math.round(d); },
       frete: fr => { ajuste += fr; },
       estresse: d => { v.mente.estresse = clamp(v.mente.estresse + d); },
       feliz: d => { v.mente.felicidade = clamp(v.mente.felicidade + d); },
@@ -299,7 +305,7 @@ export function fazerEstrada57(v: Vida, o: OpEstrada57): string {
     if (r.chance(chanceDeQuebra57(v, p, f.meses))) {
       // A quebra custa o frete: nada entra, metade do diesel e da comida já foi gasta, e o veículo fica parado.
       const gasto = R10((f.diesel + f.comida) * 0.5);
-      pagar(v, gasto);
+      sai58(v, gasto, 'Frete perdido na quebra (diesel e comida)');
       gastar(v, p, f.km * 0.5);
       p.motor = clamp(p.motor - 12);
       p.quebrado = { custo: R10(m.revisao * (1.5 + (100 - p.motor) / 40)) };
@@ -321,16 +327,16 @@ export function fazerEstrada57(v: Vida, o: OpEstrada57): string {
   const O = m.artigo === 'a' ? 'A' : 'O';
   if (o.acao === 'vender') {
     const valor = valorDoPesado57(v, p);
-    v.financas.conta += valor;
+    entra58(v, valor, `Venda d${m.artigo} ${m.nome}`, 'escolha');
     x.veiculos = x.veiculos.filter(q => q !== p);
     return `Vendeu ${m.artigo} ${m.nome} por ${fmt(valor)}.${v.financas.dividas.some(d => d.id === `fin_${p.id}`) ? ' O financiamento continua em seu nome até quitar.' : ''}`;
   }
-  if (o.acao === 'consertar') { pagar(v, p.quebrado!.custo); p.quebrado = undefined; p.motor = clamp(p.motor + 8); return `${O} ${m.nome} voltou a rodar.`; }
-  if (o.acao === 'revisar') { pagar(v, custoDaRevisao57(v, p)); p.kmRevisao = p.km; p.tRevisao = v.t; p.motor = clamp(p.motor + 6); return `Revisão feita: óleo, filtros, freios e o que mais estava no limite. A próxima vence em 40 mil quilômetros ou em 14 meses.`; }
-  if (o.acao === 'pneus') { pagar(v, m.pneus); p.pneus = 100; return `Jogo de pneus novo n${m.artigo} ${m.nome}.`; }
+  if (o.acao === 'consertar') { sai58(v, p.quebrado!.custo, `Conserto d${m.artigo} ${m.nome}`); p.quebrado = undefined; p.motor = clamp(p.motor + 8); return `${O} ${m.nome} voltou a rodar.`; }
+  if (o.acao === 'revisar') { sai58(v, custoDaRevisao57(v, p), `Revisão d${m.artigo} ${m.nome}`); p.kmRevisao = p.km; p.tRevisao = v.t; p.motor = clamp(p.motor + 6); return `Revisão feita: óleo, filtros, freios e o que mais estava no limite. A próxima vence em 40 mil quilômetros ou em 14 meses.`; }
+  if (o.acao === 'pneus') { sai58(v, m.pneus, `Pneus d${m.artigo} ${m.nome}`); p.pneus = 100; return `Jogo de pneus novo n${m.artigo} ${m.nome}.`; }
   // A transportadora (ou a empresa de ônibus) aberta com o veículo: ele entra como capital, pelo que vale.
   const valor = valorDoPesado57(v, p);
-  v.financas.conta += valor;
+  entra58(v, valor, `${O} ${m.nome}, como capital do negócio`, 'escolha');
   x.veiculos = x.veiculos.filter(q => q !== p);
   return `${O} ${m.nome} entrou como capital, por ${fmt(valor)}: o dinheiro está na conta para abrir ${m.uso === 'carga' ? 'a transportadora' : 'a empresa de ônibus'} em Negócio próprio.`;
 }
@@ -349,7 +355,7 @@ function anoDaEstrada57(v: Vida, r: Rng): void {
     if (x.livro.length > 40) x.livro.shift();
     x.ano = ano; x.meses = 0; x.rotas = []; x.parcial = { fretes: 0, km: 0, liquido: 0, quebras: 0 };
     // O licenciamento e o seguro obrigatório de cada veículo: dois por cento do que ele vale, uma vez por ano.
-    for (const p of x.veiculos) pagar(v, R10(valorDoPesado57(v, p) * 0.02));
+    for (const p of x.veiculos) sai58(v, R10(valorDoPesado57(v, p) * 0.02), `Licenciamento e seguro d${modeloPesado57(p.modelo).artigo} ${modeloPesado57(p.modelo).nome}`);
   }
   // O caso do ano de quem dirige o veículo dos outros.
   if (empregado && !x.caso && r.chance(0.5)) {
