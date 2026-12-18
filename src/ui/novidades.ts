@@ -44,9 +44,14 @@ export const NOTAS: NotaDeVersao[] = [
       'Dos 15 aos 34 anos, o risco de morrer no trânsito ou pela violência passou a pesar o que a pessoa faz (a moto, a bebida, o crime, os meses seguidos na estrada). Sem comportamento de risco, ele cai um pouco; com ele, sobe bastante. O jogo avisa antes.',
       'A criação de uma vida diz qual vida será substituída, no próprio botão de nascer, e tem um voltar ao lado.',
       'A tela final tem saída antes de encerrar a história.',
-      'A viagem mostra os dias no destino e os dias de caminho, e a viagem a trabalho diz que o transporte é pago pela firma.'
+      'A viagem mostra os dias no destino e os dias de caminho, e a viagem a trabalho diz que o transporte é pago pela firma.',
+      'O modo rápido pergunta antes de ligar: o botão mora ao lado de "Viver mais um ano", e um toque sem querer não anda mais a vida.',
+      'A vaga de motorista de ônibus pede a categoria D da habilitação, e diz onde ela se tira.',
+      'Quem viveu de frete por conta própria conhece a estrada: abrir uma transportadora deixou de contar como entrar num ramo desconhecido.'
     ],
     correcoes: [
+      'O trajeto falava em "ônibus e metrô" em Goiânia, Curitiba e outras capitais brasileiras sem metrô.',
+      'A ficha de quem esperava o primeiro filho dizia "Não tem filhos".',
       '"Você namora" aparecia para quem era casado há décadas: o texto agora lê o estado da relação.',
       'A cidade dizia "subiu para a terceira divisão" quando o clube caía da primeira para a segunda.',
       'O apelido da torcida combina com a posição: atacante não vira mais "Muralha".',

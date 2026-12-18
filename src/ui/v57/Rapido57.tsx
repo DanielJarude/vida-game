@@ -76,6 +76,8 @@ export function ResumoDoTrecho57({ parada }: { parada: Parada57 }) {
 
 /** Os botões do modo, dentro da barra de "Viver mais um ano" (que fica sempre à vista). */
 export function BarraRapida57({ r, ocupado, idade }: { r: Rapido57; /** Há decisão ou resultado aberto: o modo espera. */ ocupado: boolean; idade: number }) {
+  // VIDA 58 · item 25: o modo rápido mora colado em "Viver mais um ano"; o primeiro toque pergunta antes de andar.
+  const [pede, setPede] = useState(false);
   if (r.fase === 'andando') return (
     <div className="rapido57 rapido57--andando" data-rapido57="andando" aria-live="polite">
       <span className="rapido57__andando">Andando sozinho… {idade} anos</span>
@@ -92,9 +94,18 @@ export function BarraRapida57({ r, ocupado, idade }: { r: Rapido57; /** Há deci
       {ocupado && <p className="nota">Responda à decisão para seguir.</p>}
     </div>
   );
+  if (pede) return (
+    <div className="rapido57 rapido57--parado" data-rapido57="confirmar" role="group" aria-label="Ligar o modo rápido?">
+      <p className="rapido57__motivo"><strong>Ligar o modo rápido?</strong> O jogo anda sozinho, ano a ano, até a próxima decisão que pesa. O que é pequeno se resolve pelo caminho mais comum.</p>
+      <div className="rapido57__acoes">
+        <button type="button" className="botao botao--principal rapido57__botao" onClick={() => { setPede(false); r.andar(); }} disabled={ocupado}>Ligar</button>
+        <button type="button" className="botao botao--secundario rapido57__botao" onClick={() => setPede(false)}>Agora não</button>
+      </div>
+    </div>
+  );
   return (
     <div className="rapido57" data-rapido57="desligado">
-      <button type="button" className="rapido57__ligar" onClick={r.andar} disabled={ocupado} title="O jogo anda sozinho até a próxima decisão que pesa. O que é pequeno se resolve pelo caminho mais comum.">Modo rápido: até a próxima decisão que pesa</button>
+      <button type="button" className="rapido57__ligar" onClick={() => setPede(true)} disabled={ocupado} title="O jogo anda sozinho até a próxima decisão que pesa. O que é pequeno se resolve pelo caminho mais comum.">Modo rápido: até a próxima decisão que pesa</button>
     </div>
   );
 }

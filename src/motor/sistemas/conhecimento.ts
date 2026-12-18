@@ -177,7 +177,7 @@ export function fraseDoSaber(v: Vida, p: Pessoa, s: Saber): string {
       const f = filhosDe(v, p);
       const filhos = p.vivo ? f.vivos : f.todos;
       if (!p.vivo) return filhos ? `Teve ${extenso(filhos)} ${filhos === 1 ? 'filho' : 'filhos'}.` : 'Não teve filhos.';
-      return `${filhos ? `Tem ${extenso(filhos)} ${filhos === 1 ? 'filho' : 'filhos'}` : 'Não tem filhos'}${par && p.parceiroId && v.pessoas[p.parceiroId]?.vivo ? `; vive com ${par}` : ''}.`;
+      return `${filhos ? `Tem ${extenso(filhos)} ${filhos === 1 ? 'filho' : 'filhos'}` : p.gestacao ? 'Espera o primeiro filho' : 'Não tem filhos'}${par && p.parceiroId && v.pessoas[p.parceiroId]?.vivo ? `; vive com ${par}` : ''}.`;
     }
     case 'curiosa': return p.vivo ? 'Tem uma lista enorme de lugares para conhecer e de coisas para aprender.' : 'Tinha sempre uma lista de lugares para conhecer e de coisas para aprender.';
     case 'rotina': return p.vivo ? 'Gosta das coisas do jeito de sempre: o mesmo café, o mesmo caminho.' : 'Gostava das coisas do jeito de sempre: o mesmo café, o mesmo caminho.';

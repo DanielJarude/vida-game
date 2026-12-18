@@ -37,7 +37,16 @@ describe('VIDA 57 · o modo rápido na tela', () => {
     // Os botões do modo moram na barra de "Viver mais um ano" (a que fica sempre à vista).
     expect(barra().closest('.avancar')).not.toBeNull();
     expect(container.querySelector('.avancar .avancar__botao')).not.toBeNull();
+    // VIDA 58 · item 25: o primeiro toque pergunta; "Agora não" desfaz sem andar; "Ligar" anda.
     fireEvent.click(barra().querySelector('button')!);
+    expect(barra().getAttribute('data-rapido57')).toBe('confirmar');
+    expect(barra().textContent).toContain('Ligar o modo rápido?');
+    expect([...barra().querySelectorAll('button')].map(x => x.textContent)).toEqual(['Ligar', 'Agora não']);
+    fireEvent.click([...barra().querySelectorAll('button')].find(x => x.textContent === 'Agora não')!);
+    expect(barra().getAttribute('data-rapido57')).toBe('desligado');
+    expect(ultima).toBe(v0);
+    fireEvent.click(barra().querySelector('button')!);
+    fireEvent.click([...barra().querySelectorAll('button')].find(x => x.textContent === 'Ligar')!);
     await waitFor(() => expect(barra().getAttribute('data-rapido57')).toBe('parado'), { timeout: 240000, interval: 50 });
     expect(ultima.t).toBeGreaterThan(v0.t);
     expect(ultima.rapido57!.anos).toBeGreaterThan(0);
@@ -66,6 +75,7 @@ describe('VIDA 57 · o modo rápido na tela', () => {
     const { container } = render(<Banco inicio={v0} />);
     const barra = () => container.querySelector('[data-rapido57]')!;
     fireEvent.click(barra().querySelector('button')!);
+    fireEvent.click([...barra().querySelectorAll('button')].find(x => x.textContent === 'Ligar')!);
     expect(barra().getAttribute('data-rapido57')).toBe('andando');
     expect(barra().textContent).toContain('Andando sozinho');
     fireEvent.click(barra().querySelector('button')!);

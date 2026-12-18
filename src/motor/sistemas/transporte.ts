@@ -24,6 +24,7 @@
  * cidade pequena, meia hora.
  */
 
+import { trilhoAindaNaoAbriu, trilhoDaCidade } from '../eras/base/cidades';
 import type { Veiculo, Vida } from '../tipos';
 import { idade } from '../nucleo';
 import { municipio, economiaLocal, type PerfilUrbano } from '../dados/lugares';
@@ -162,7 +163,7 @@ export function deslocamento(v: Vida): Deslocamento | undefined {
       ? (veiculoParadoOuSemCarteira(v) ?? (perfil === 'metropole' ? 'Na metrópole, o transporte público é o jeito de quem não tem condução.' : 'Sem condução própria, o jeito é o transporte público.'))
       : o.modo === 'a_pe' ? 'A cidade cabe a pé.' : `É o jeito mais rápido que você tem.`;
   const nome = o.nomeVeiculo ? ` (${o.nomeVeiculo})` : '';
-  const rotulo = o.modo === 'publico' ? `Trajeto de ônibus${perfil === 'metropole' || perfil === 'metropolitana' ? ' e metrô' : ''}` : o.modo === 'a_pe' ? 'Trajeto a pé' : `Trajeto ${NOME_MODO[o.modo]}${nome}`;
+  const rotulo = o.modo === 'publico' ? `Trajeto de ônibus${trilho58(v.moradia.municipioId, perfil)}` : o.modo === 'a_pe' ? 'Trajeto a pé' : `Trajeto ${NOME_MODO[o.modo]}${nome}`;
   return { ...o, destino: para, rotulo, motivo, opcoes, escolhido: !!preferida };
 }
 
@@ -185,4 +186,18 @@ export function tempoEmPalavras(min: number): string {
   if (min < 75) return 'uma hora por dia';
   if (min < 100) return 'uma hora e meia por dia';
   return 'quase duas horas por dia';
+}
+
+/**
+ * VIDA 58 · item 50: o trajeto só fala em metrô onde há metrô. No Brasil, a lista é a de `eras/base/cidades` (as oito
+ * capitais com trilho, com a data em que abriu); a cidade da região metropolitana usa o trilho da metrópole. Goiânia,
+ * Curitiba, Manaus e Belém não têm. Fora do Brasil vale a regra de antes (a metrópole tem), que é abstração do jogo.
+ */
+export function trilho58(municipioId: string, perfil: PerfilUrbano): string {
+  if (perfil !== 'metropole' && perfil !== 'metropolitana') return '';
+  const m = municipio(municipioId);
+  if (m.pais && m.pais !== 'BR') return ' e metrô';
+  const x = trilhoDaCidade(m.metropole ?? municipioId) ?? trilhoDaCidade(municipioId);
+  if (!x || trilhoAindaNaoAbriu(x.cidade) !== undefined) return '';
+  return /trem/.test(x.nome) ? ' e trem' : ' e metrô';
 }

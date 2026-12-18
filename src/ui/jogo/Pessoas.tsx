@@ -479,7 +479,7 @@ function EmMemoria({ vida, p, agir }: { vida: Vida; p: Pessoa; agir: (a: Acao) =
 
 const DESCOBERTA = (m: Marco) => m.tipo === 'descoberta';
 /** As frases de `fraseDoSaber` no presente (as que a ficha de quem morreu diz no passado). */
-const PRESENTE_DO_SABER = /^(Tem \S+ filhos?|Não tem filhos|Trabalha como|Está aposentad|Estuda\.|Tem uma lista enorme|Gosta das coisas|Conhece meio mundo|É de pouca gente|Carrega mais preocupação|Tem curso superior)/;
+const PRESENTE_DO_SABER = /^(Tem \S+ filhos?|Não tem filhos|Espera o primeiro filho|Trabalha como|Está aposentad|Estuda\.|Tem uma lista enorme|Gosta das coisas|Conhece meio mundo|É de pouca gente|Carrega mais preocupação|Tem curso superior)/;
 const RITUAL = (m: Marco) => m.tipo === 'ritual';
 
 /** O laço em palavras (REWORK 7): afeto, confiança e atrito — os números do vínculo, lidos, nunca mostrados. */

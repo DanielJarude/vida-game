@@ -17,6 +17,7 @@
  * mudar de cargo. Não existe escada infinita.
  */
 
+import { categoriaDaVaga58 } from './ganchos58';
 import { CORPO57, FICHA57 } from './ganchos57';
 import { nomeDaFarda403 } from '../dados/fardaNomes403';
 import { ocupacaoAindaNaoExiste } from '../eras/base/profissoes';
@@ -81,7 +82,10 @@ export function experienciaNaTrilha(v: Vida, trilha: string): number {
   const x = v.trabalho.experiencia;
   // A estrada afim conta pela metade — e só até certo ponto: vinte anos de rua não fazem ninguém gerente de loja.
   const afins = (AFINS[trilha] ?? []).reduce((s, t) => s + (x[t] ?? 0), 0);
-  return (x[trilha] ?? 0) + Math.min(48, Math.round(afins * 0.5));
+  // VIDA 58 · item 42: quem vive de frete por conta própria conhece a estrada (antes, a caminhoneira autônoma abria a
+  // transportadora "sem conhecer o ramo": só o emprego contava). Cada frete feito vale dois meses, até doze por ano.
+  const autonomo = trilha === 'estrada' && v.estrada57 ? v.estrada57.livro.reduce((s, a) => s + Math.min(12, a.fretes * 2), 0) + Math.min(12, v.estrada57.parcial.fretes * 2) : 0;
+  return (x[trilha] ?? 0) + autonomo + Math.min(48, Math.round(afins * 0.5));
 }
 
 const MILITARES = new Set(['exercito_praca', 'exercito_sargento', 'exercito_oficial', 'pm', 'pm_oficial', 'bombeiro']);
@@ -241,6 +245,8 @@ export function elegibilidade(v: Vida, oc: Ocupacao, via: ViaDeEntrada = 'curric
     return bloqueio('requisito', `Exige registro profissional (${nomeDoRegistro(v, oc.licenca)}).`);
   }
   if (oc.licenca === 'cnh' && !t.licencas.includes('cnh')) return bloqueio('requisito', 'Exige carteira de motorista.');
+  // VIDA 58 · item 35: a vaga de motorista de ônibus pede a categoria D, e o portão diz isso.
+  { const cat = categoriaDaVaga58(v, oc.id); if (cat && !cat.tem) return bloqueio('requisito', `Exige a ${cat.nome} da habilitação: tira-se em Carreira › Trabalho › A estrada.`); }
   if (oc.veiculo) {
     const bens = v.financas.bens.filter(b => b.tipo === 'veiculo' && veiculoUtil(b));
     const temCarro = bens.some(b => categoriaDoVeiculo(b) === 'carro');
@@ -312,6 +318,7 @@ export function requisitosDaVaga(v: Vida, oc: Ocupacao): { texto: string; ok: bo
   { const titulo = faltaTituloPara(v, oc); if (titulo) out.push({ texto: titulo.replace(/\.$/, ''), ok: false }); }
   if (oc.licenca && oc.licenca !== 'cnh') out.push({ texto: `Registro profissional (${nomeDoRegistro(v, oc.licenca)})`, ok: v.trabalho.licencas.includes(oc.licenca) });
   if (oc.licenca === 'cnh') out.push({ texto: 'Carteira de motorista', ok: v.trabalho.licencas.includes('cnh') });
+  { const cat = categoriaDaVaga58(v, oc.id); if (cat) out.push({ texto: `Habilitação: ${cat.nome}`, ok: cat.tem }); }
   if (oc.veiculo) {
     const bens = v.financas.bens.filter(b => b.tipo === 'veiculo' && veiculoUtil(b));
     const tem = (c: string) => bens.some(b => categoriaDoVeiculo(b) === c);

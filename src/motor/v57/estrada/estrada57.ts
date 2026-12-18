@@ -21,7 +21,7 @@ import { pagar, parcelaPrice, vereditoDePagar, PESADOS_DO_PATRIMONIO } from '../
 import { registrarExtra38 } from '../../sistemas/extras38';
 import { lancar } from '../../sistemas/extrato';
 import { registrarGanchoDoAno39 } from '../../sistemas/ganchosDoAno39';
-import { ESPERAS58 } from '../../sistemas/ganchos58';
+import { CATEGORIA_DA_VAGA58, ESPERAS58 } from '../../sistemas/ganchos58';
 import { CARGAS57, CATEGORIA57, LICENCA57, PESADOS57, REGRAS_BR57, ROTAS57, SERVICOS57, diesel57, modeloPesado57, type Carroceria57, type Cat57, type ModeloPesado57 } from '../../dados57/pesados57';
 import type { OpEstrada57 } from '../ops57';
 import { CASOS_ESTRADA57, type CasoEstrada57, type CtxCaso57, type Mao57 } from './casosEstrada57';
@@ -371,5 +371,7 @@ PESADOS_DO_PATRIMONIO.de = v => pesados57(v).map(p => { const m = modeloPesado57
 registrarExtra38(['estrada57'], dispEstrada57 as never, fazerEstrada57 as never);
 registrarGanchoDoAno39(anoDaEstrada57);
 ESPERAS58.push(v => { const k = casoAberto57(v); return k ? { id: `estrada:${k.caso.id}:${estrada57De(v)?.ano ?? ''}`, titulo: k.caso.t, onde: 'Carreira › Trabalho › A estrada' } : undefined; });
+// VIDA 58 · item 35: a vaga de motorista de ônibus pede a categoria D (quem tem a E também serve).
+CATEGORIA_DA_VAGA58.push((v, id) => id === 'motorista_onibus' ? { nome: CATEGORIA57.D.nome, tem: temCat57(v, 'D') || temCat57(v, 'E') } : undefined);
 
 export { PESADOS57 };

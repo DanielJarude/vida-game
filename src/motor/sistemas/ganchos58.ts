@@ -17,3 +17,6 @@ export interface Espera58 {
 export const ESPERAS58: ((v: Vida) => Espera58 | undefined)[] = [];
 /** Tudo o que espera resposta agora. */
 export const esperas58 = (v: Vida): Espera58[] => ESPERAS58.map(f => f(v)).filter((x): x is Espera58 => !!x);
+/** VIDA 58 · item 35: a categoria da habilitação que uma vaga pede, e se a pessoa a tem (preenchido por `v57/estrada`). */
+export const CATEGORIA_DA_VAGA58: ((v: Vida, ocupacaoId: string) => { nome: string; tem: boolean } | undefined)[] = [];
+export const categoriaDaVaga58 = (v: Vida, ocupacaoId: string): { nome: string; tem: boolean } | undefined => { for (const f of CATEGORIA_DA_VAGA58) { const x = f(v, ocupacaoId); if (x) return x; } return undefined; };
