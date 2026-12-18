@@ -133,6 +133,10 @@ export function Fim({ vida, c }: { vida: Vida; c: ControleVida }) {
           </div>
         ))}
       </section>
+      {/* VIDA 58: a tela final tem saída desde o começo (antes, só depois de encerrar a história). */}
+      {!vida.morte?.encerrada && <div className="fim__acoes" data-saida58>
+        <button type="button" className="botao botao--secundario" onClick={() => c.setTela('inicio')}>← Voltar ao início (esta vida fica guardada)</button>
+      </div>}
       {vida.morte?.encerrada && <div className="fim__acoes">
         <button type="button" className="botao botao--principal" onClick={() => { c.recomecar(); c.setTela('criacao'); }}>Viver outra vida</button>
         <button type="button" className="botao botao--secundario" onClick={() => { c.recomecar(); }}>Voltar ao início</button>

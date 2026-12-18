@@ -14,6 +14,7 @@
  * "Agora" (desktop) diz o que pede atenção, sem repetir as áreas.
  */
 
+import { useLugares58 } from '../v58/historico58';
 import { BarraRapida57, ResumoDoTrecho57, useRapido57 } from '../v57/Rapido57';
 import { Portoes57 } from '../v57/Portoes57';
 import { PendenciasDoCasal57 } from '../v57/Casal57';
@@ -160,7 +161,8 @@ export function Jogo({ c }: { c: ControleVida }) {
     // Em Caminhos, um destino que pede um lado (a formação, o trabalho) leva a ele; o resto começa no alto.
     const lado = foco.current && area === 'caminhos' ? document.querySelector(`.caminhos__painel--ativo [data-lado="${foco.current}"]`) : null;
     if (lado && lado.previousElementSibling) lado.scrollIntoView?.({ block: 'start' }); else window.scrollTo?.({ top: 0 });
-  }, [area, secao, abaTempo, parte, divisao, parteHistoria, parteVoce, partePessoas]);
+  // VIDA 58: abrir uma pessoa e voltar ao início de uma área também começam no alto.
+  }, [area, secao, abaTempo, parte, divisao, parteHistoria, parteVoce, partePessoas, pessoaAberta, inicio.vida, inicio.pessoas, inicio.voce]);
   // REWORK 6: depois de viver um ano, a tela vai para a Linha da Vida e mostra O ANO QUE PASSOU — sem jogar o jogador
   // no começo da página nem obrigá-lo a reler a biografia. Se o alto da página já cabe na janela junto com o ano, fica
   // no alto (vê-se também como você está); se não cabe (celular), desce direto até o ano.
@@ -180,6 +182,16 @@ export function Jogo({ c }: { c: ControleVida }) {
     });
     return () => { if (id) cancelAnimationFrame?.(id); };
   }, [c.marcaAno, livre]);
+
+  // VIDA 58 · fase 14: cada lugar do jogo é uma entrada do histórico, com endereço; o voltar do navegador anda aqui
+  // dentro, e o que está aberto por cima (o menu, o celular, o convite) fecha no primeiro voltar.
+  const retrato58 = { lugar, secao, abaTempo, divisao, partes, explorar, inicio, pessoaAberta, parteHistoria, parteVoce, partePessoas };
+  const endereco58 = [area, area === 'vida' && !inicio.vida ? secao : area === 'tempo' ? abaTempo : area === 'caminhos' ? (divisao === 'inicio' ? '' : `${divisao}${divisao === 'estudos' || divisao === 'trabalho' ? `/${parte}` : ''}`) : area === 'voce' && !inicio.voce ? parteVoce : area === 'linha' ? parteHistoria : area === 'pessoas' ? (pessoaAberta ? 'pessoa' : inicio.pessoas ? '' : partePessoas) : ''].filter(Boolean).join('/');
+  useLugares58(retrato58, endereco58, r => {
+    setLugar(r.lugar); setSecao(r.secao); setAbaTempo(r.abaTempo); setDivisao(r.divisao); setPartes(r.partes); setExplorar(r.explorar); setInicio(r.inicio);
+    setParteHistoria(r.parteHistoria); setParteVoce(r.parteVoce); setPartePessoas(r.partePessoas);
+    setPessoaAberta(r.pessoaAberta); c.focarPessoa(r.pessoaAberta);
+  }, menu ? 'menu' : celular ? 'celular' : convite ? 'convite' : '', () => { setMenu(false); setCelular(null); setConvite(null); });
 
   // VIDA 57 · fase 19: o modo rápido (o estado mora aqui: enquanto anda, as folhas de decisão e de resultado não abrem).
   const rapido57 = useRapido57(c);

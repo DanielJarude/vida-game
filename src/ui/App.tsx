@@ -1,3 +1,4 @@
+import { useTelas58 } from './v58/historico58';
 import { useEffect, useState } from 'react';
 import { deveMostrarNovidades, marcarNovidadesVistas } from './novidadesVersao';
 import { Novidades } from './janelaDeNovidades';
@@ -33,6 +34,8 @@ export function App() {
 function AppDoJogo() {
   const c = useVida();
   useEffect(() => { void precarregar(); }, []);
+  // VIDA 58 · fase 14: as telas no histórico do navegador (voltar da criação ou do jogo cai no início, não fora do site).
+  useTelas58(c.tela, c.setTela as (t: never) => void, t => t !== 'jogo' || !!c.vida);
   const [novidades, setNovidades] = useState(deveMostrarNovidades);
   // Nunca por cima de uma decisão, de um resultado ou da criação: espera a vida ficar livre.
   const ocupado = c.tela === 'criacao' || (c.tela === 'jogo' && (!!c.vida?.momento || !!c.resultado));
