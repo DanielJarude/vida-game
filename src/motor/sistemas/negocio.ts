@@ -32,6 +32,7 @@
  * tela fala em palavras.
  */
 
+import { MEDIDOR57, NOME_DO_NEGOCIO57 } from '../dados57/ramos57';
 import { textoLocal } from '../mundo/locais';
 import type { Rng } from '../rng';
 import { anoDe } from '../tempo';
@@ -45,7 +46,7 @@ import { habilidade } from './frentes';
 import { marcar } from './marcas';
 import { contratar, encerrarEmprego, experienciaNaTrilha, nomeOcupacao } from './trabalho';
 import { bloqueio, type Veredito } from '../plausibilidade';
-import { comprometimento, disponivel, limiteDeCredito, pagar, parcelaPrice, vereditoDePagar } from './dinheiro';
+import { comprometimento, disponivel, limiteDeCredito, pagar, parcelaPrice, vereditoDePagar, VALOR_DO_NEGOCIO } from './dinheiro';
 import { totalAplicado } from './investimentos';
 import { juroDeFinanciamento } from './economia';
 import { criarPessoa, vincular } from '../pessoas';
@@ -103,6 +104,7 @@ function emprestimoPossivel(v: Vida, falta: number): boolean {
 export function podeAbrirNegocio(v: Vida, id: string): Veredito {
   const t = tipoNegocio(id);
   if (!t) return bloqueio('impossivel', 'Negócio desconhecido.');
+  if (t.desde && anoDe(v.t) < t.desde) return bloqueio('impossivel', `Esse ramo ainda não existe por aqui (só a partir de ${t.desde}).`);
   if (idade(v) < 18) return bloqueio('ilegal', 'Abrir empresa exige maioridade.');
   if (v.caminhos.negocio && v.caminhos.negocio.estado !== 'fechado') return bloqueio('incompativel', 'Você já tem um negócio aberto.');
   if (v.trabalho.atual?.ocupacaoId === t.ocupacaoId) return bloqueio('incompativel', 'É o que você já faz.');
@@ -198,7 +200,7 @@ export function abrirNegocio(v: Vida, r: Rng, id: string, opcoes: OpcoesAbertura
 function nomeDoNegocio(v: Vida, t: TipoNegocio): string {
   const nome = v.eu.nome;
   const sob = v.eu.sobrenome;
-  return ({ salao: `Salão ${nome}`, oficina: `Auto Mecânica ${nome}`, lanchonete: `Lanchonete da ${v.eu.genero === 'feminino' ? nome : 'Esquina'}`, comercio: `Empório ${nome}`, loja_online: `Loja ${nome} (on-line)`, empreiteira: `${sob} Construções`, marcenaria: `Marcenaria ${nome}`, estudio: `Estúdio ${nome}`, produtora: `${sob} Filmes`, consultoria_ti: `${sob} Tecnologia`, escritorio_contabil: `${sob} Contabilidade`, consultorio_psicologia: `Consultório de ${nome} ${sob}`, clinica_fisio: `Clínica ${sob} de Fisioterapia`, clinica_vet: `Clínica Veterinária ${nome}` } as Record<string, string>)[t.id] ?? `${t.nome} de ${nome}`;
+  return ({ salao: `Salão ${nome}`, oficina: `Auto Mecânica ${nome}`, lanchonete: `Lanchonete da ${v.eu.genero === 'feminino' ? nome : 'Esquina'}`, comercio: `Empório ${nome}`, loja_online: `Loja ${nome} (on-line)`, empreiteira: `${sob} Construções`, marcenaria: `Marcenaria ${nome}`, estudio: `Estúdio ${nome}`, produtora: `${sob} Filmes`, consultoria_ti: `${sob} Tecnologia`, escritorio_contabil: `${sob} Contabilidade`, consultorio_psicologia: `Consultório de ${nome} ${sob}`, clinica_fisio: `Clínica ${sob} de Fisioterapia`, clinica_vet: `Clínica Veterinária ${nome}` } as Record<string, string>)[t.id] ?? NOME_DO_NEGOCIO57[t.id]?.(nome, sob) ?? `${t.nome} de ${nome}`;
 }
 
 /* ------------------------------------------------------- Dedicação */
@@ -857,6 +859,9 @@ export function indicadorDoRamo53(v: Vida, n: Negocio): { rotulo: string; valor:
     clinica_fisio: () => ({ rotulo: 'As sessões', valor: `${q(c * 1.5)} por semana` }),
     clinica_vet: () => ({ rotulo: 'Os atendimentos', valor: `${q(c * 3)} no mês` })
   };
-  const x = (porTipo[n.tipo] ?? (() => ({ rotulo: 'O movimento', valor: `${q(c)} clientes de sempre` })))();
+  const x = (porTipo[n.tipo] ?? (MEDIDOR57[n.tipo] ? () => MEDIDOR57[n.tipo](c, cheio) : undefined) ?? (() => ({ rotulo: 'O movimento', valor: `${q(c)} clientes de sempre` })))();
   return { ...x, leitura };
 }
+
+// VIDA 57: o balanço lê daqui o valor da sua parte (este módulo importa `dinheiro`, não o contrário).
+VALOR_DO_NEGOCIO.de = valorDoNegocio;

@@ -45,6 +45,8 @@ export interface OpcoesCriacao {
   classe?: Classe;
   /** VIDA 56: nascer numa família com fortuna (a classe vira 'alta'; a reserva da casa é a fortuna). */
   fortuna?: 'milionaria' | 'bilionaria';
+  /** VIDA 57 · fase 18: a vida nasce do desafio da semana (fica marcada: a semana e o objetivo). */
+  desafio57?: { semana: string; objetivo: string };
   /** Só relevante para pessoas não binárias; nos demais casos deriva do gênero. */
   podeGestar?: boolean;
   visual?: Visual;
@@ -493,6 +495,7 @@ export function criarVida(o: OpcoesCriacao): Vida {
   // -------------------------------------------------------- Nascimento
   escreverNascimento(v, r, { mae, pai, arranjo, irmaos: irmaosCriados, avos: avosCriados, classe });
 
+  if (o.desafio57) v.desafio57 = { semana: o.desafio57.semana, objetivo: o.desafio57.objetivo };
   v.rng = r.estado();
   return v;
 }

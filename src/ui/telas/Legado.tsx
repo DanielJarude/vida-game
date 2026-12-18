@@ -36,7 +36,7 @@ export function PartilhaDoLegado({ vida, c }: { vida: Vida; c: ControleVida }) {
   const mudar = (novo: DecisoesDeHeranca) => c.decidirHeranca(novo);
   const fracaoDe = (id: string) => d.disponivel?.find(x => x.pessoaId === id)?.fracao ?? 0;
   const setFracao = (id: string, f: number) => mudar({ ...d, disponivel: [...(d.disponivel ?? []).filter(x => x.pessoaId !== id), ...(f > 0 ? [{ pessoaId: id, fracao: f }] : [])] });
-  const bensDecidiveis = p.inventario.filter(x => x.tipo === 'imovel' || x.tipo === 'veiculo' || x.tipo === 'negocio' || x.tipo === 'empresa');
+  const bensDecidiveis = p.inventario.filter(x => x.tipo === 'imovel' || x.tipo === 'veiculo' || x.tipo === 'negocio' || x.tipo === 'empresa' || x.tipo === 'clube');
   const atribuido = (id: string) => p.quinhoes.find(q => q.bens.some(b => b.id === id))?.pessoaId ?? '';
 
   if (p.bruto <= 0 && p.dividas <= 0) return <p className="legado__nota">Não deixou bens a partilhar.</p>;
@@ -48,6 +48,8 @@ export function PartilhaDoLegado({ vida, c }: { vida: Vida; c: ControleVida }) {
         {p.meacao > 0 && <div><dt>Meação ({nome(p.quinhoes.find(q => q.meacao > 0)!.pessoaId)})</dt><dd>− {fmt(p.meacao)}</dd></div>}
         {p.custos > 0 && <div><dt>{capital(p.regra.rotuloCusto)}</dt><dd>− {fmt(p.custos)}</dd></div>}
         <div className="legado__conta-total"><dt>Herança</dt><dd>{fmt(p.heranca)}</dd></div>
+        {/* VIDA 57: o número que a tela final e o cartão dizem ("deixou"): a herança, mais a meação. */}
+        {(p.meacao > 0 || p.custos > 0) && <div><dt>Ficou para quem fica{p.meacao > 0 ? ' (herança + meação)' : ''}</dt><dd>{fmt(p.bruto - p.dividasPagas - p.custos)}</dd></div>}
       </dl>
       {p.naoCoberto > 0 && <p className="legado__nota">As dívidas passavam do que havia: {fmt(p.naoCoberto)} se extinguiram com o espólio. Ninguém herda dívida.</p>}
       {p.legitima > 0 && (

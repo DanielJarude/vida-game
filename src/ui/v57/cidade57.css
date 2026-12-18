@@ -1,0 +1,17 @@
+/* VIDA 57 · fase 15: a sua rua. */
+.cid57 { margin: 12px 0; display: grid; gap: 8px; }
+.cid57 h4, .cid57 h5, .cid57 p { margin: 0; }
+.cid57__rua { width: 100%; max-width: 460px; height: auto; }
+.cid57__chao { stroke: currentColor; stroke-width: 1.5; opacity: 0.5; }
+.cid57__casa { fill: color-mix(in srgb, var(--acento, #a8641a) 22%, transparent); stroke: var(--acento, #a8641a); stroke-width: 1.2; }
+.cid57__porta { fill: var(--acento, #a8641a); }
+.cid57__predio { fill: color-mix(in srgb, #5a6fa8 22%, transparent); stroke: #5a6fa8; stroke-width: 1.2; }
+.cid57__predio--fechado { fill: transparent; stroke-dasharray: 3 3; opacity: 0.7; }
+.cid57__toldo { fill: #b5483a; }
+.cid57__toldo--fechado { fill: transparent; stroke: #b5483a; stroke-dasharray: 2 2; }
+.cid57__obra { fill: color-mix(in srgb, #4f8a4b 22%, transparent); stroke: #4f8a4b; stroke-width: 1.2; }
+.cid57__seta { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cid57__seta--sobe { stroke: #3f7d3b; }
+.cid57__seta--desce { stroke: #b5483a; }
+.cid57__rotulo { font-size: 8px; fill: currentColor; }
+.cid57__porque ul, .cid57__lista { margin: 0; padding-left: 18px; font-size: 0.88rem; }

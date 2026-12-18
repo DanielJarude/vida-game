@@ -6,6 +6,7 @@
  * para mostrar o motivo de um bloqueio; o motor revalida na execução.
  */
 
+import { CORPO57 } from './sistemas/ganchos57';
 import { disponibilidadeEquipe32, executarEquipe32 } from './v32/equipes/equipe32';
 import { epocaNoCredito } from './eras/base/sociedade4';
 import { disponibilidade24, executar24, type Op24 } from './v24/acao/acao24';
@@ -1763,6 +1764,8 @@ function executarNaTransacao(v: Vida, r: Rng, a: Acao): Saida {
       return ok('Padrão de vida ajustado.');
     case 'plano_saude':
       v.financas.planoDeSaude = a.ativo;
+      // VIDA 57 · fase 11: a doença que já tinha nome espera a carência (antes, o plano tratava tudo no dia da assinatura).
+      if (a.ativo && CORPO57.aoContratarPlano) return ok(CORPO57.aoContratarPlano(v));
       if (a.ativo) for (const c of v.corpo.condicoes) if (c.cronica) c.tratando = true;
       if (a.ativo) return ok('Plano de saúde contratado.');
       {

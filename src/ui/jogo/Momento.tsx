@@ -3,6 +3,7 @@
  * resultado aparece no mesmo lugar antes de a vida seguir.
  */
 
+import type { ReactNode } from 'react';
 import type { Desfecho13, Vida } from '../../motor/tipos';
 import type { Acao } from '../../motor/acoes';
 import { Folha } from '../comum';
@@ -13,7 +14,7 @@ import { dinheiroCurto, TEMA_ROTULO } from '../apresentar';
 import '../acoes13.css';
 
 
-export function Momento({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
+export function Momento({ vida, agir, antes }: { vida: Vida; agir: (a: Acao) => boolean; /** VIDA 57 · modo rápido: o resumo do trecho, antes da decisão. */ antes?: ReactNode }) {
   const m = vida.momento!;
   const pessoas = Object.values(m.papeis).map(id => vida.pessoas[id]).filter(Boolean);
   // REWORK 11.5 · EVT-01: o ano pode ter mais de uma decisão — quem decide sabe que há outra esperando (conferida de novo
@@ -22,6 +23,7 @@ export function Momento({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean
   return (
     <Folha rotulo={m.titulo} fechavel={false} papel>
       <div className="momento">
+        {antes}
         <p className="momento__tema">{/^comp_/.test(m.situacaoId) ? 'Duas coisas que não cabem juntas' : /^pol_/.test(m.situacaoId) ? 'Vida pública' : /^neg/.test(m.situacaoId) ? 'O negócio' : /^esp_/.test(m.situacaoId) ? 'Esporte' : /^mil_/.test(m.situacaoId) ? 'A farda' : /^pet_/.test(m.situacaoId) ? 'Os bichos' : TEMA_ROTULO[m.tema] ?? ''}</p>
         <h2 className="momento__titulo">{m.titulo}</h2>
         {pessoas.length > 0 && (

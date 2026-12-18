@@ -1,0 +1,14 @@
+/* VIDA 57 · fase 16: o salão da comunidade. */
+.fe57 { margin: 12px 0; display: grid; gap: 8px; }
+.fe57 h4, .fe57 h5, .fe57 p { margin: 0; }
+.fe57__salao { width: 100%; max-width: 380px; height: auto; }
+.fe57__frente { fill: var(--acento, #a8641a); opacity: 0.6; }
+.fe57__banco { fill: transparent; stroke: var(--linha, #d8d2c4); stroke-width: 1; }
+.fe57__banco--meu { fill: var(--acento, #a8641a); stroke: var(--acento, #a8641a); }
+.fe57__banco--fora { stroke: var(--acento, #a8641a); stroke-dasharray: 3 3; }
+.fe57__gente, .fe57__ajudas { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 0.88rem; }
+.fe57__gente li { display: flex; gap: 8px; align-items: baseline; }
+.fe57__gente span { opacity: 0.75; }
+.fe57__caso, .fe57__promessa { border: 1px solid var(--linha, #d8d2c4); border-radius: 8px; padding: 8px 10px; display: grid; gap: 6px; }
+.fe57__caso { border-color: var(--acento, #a8641a); }
+.fe57__botoes { display: grid; gap: 6px; }

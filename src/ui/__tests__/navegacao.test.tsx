@@ -144,7 +144,11 @@ describe('"eu quero fazer X — onde começo?" (o mapa de intenções, com cliqu
     religiao: /Esporte, arte, universidade/, colecao: /Nada seu ainda|Para usar|Pertences|Patrimônio/, plano_saude: /A família/, processar: /A família/,
     pedir_aumento: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/, trancar: /Formação/,
     bico: /Hobbies|Explorar outras atividades|bico/i, passear: /Hobbies|Explorar outras atividades|passeio/i, carta: /Com quem|Sair e ver gente/, trajeto: /A agenda da semana/,
-    mobiliar: /O que há em casa|Quem mora com você|Quem paga a casa/, cavalo: /Campo|Carregando/, gostos: /Gostos e cultura/, objetivo: /Objetivos/
+    mobiliar: /O que há em casa|Quem mora com você|Quem paga a casa/, cavalo: /Campo|Carregando/, gostos: /Gostos e cultura/, objetivo: /Objetivos/,
+    // VIDA 57 · fase 3: os sistemas que a busca não achava.
+    agencia: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/, aposentadoria: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/, sindicato: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/, reitoria: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/, hospital_direcao: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/,
+    astronauta: /Procurar trabalho|Vagas|vagas/, fama: /No mundo|Fama|fama/, comprar: /Compras|Lojas|Concessionária|Loja/, garagem: /Garagem|Nada seu ainda|Patrimônio/, patrimonio: /A família|O dinheiro/,
+    carnaval: /Hobbies|Explorar outras atividades/, justica: /Concursos|Carreiras públicas/, cidade: /Mudar de cidade/, cartao: /Biografia|Hoje/, salvar: /Hoje/
   };
   it('cada intenção leva a um lugar que mostra o que promete (adulta de 30)', () => {
     const v = vida(30, x => { adulta(x); x.moradia = { tipo: 'aluguel', municipioId: x.moradia.municipioId, modeloId: 'apto_1q', aluguel: 1300, padrao: 3, tInicio: x.t }; for (const vin of Object.values(x.vinculos)) vin.convivio = vin.convivio.filter(c => c !== 'casa'); });

@@ -6,6 +6,7 @@
  * existe porque um bebê nasceu.
  */
 
+import { CORPO57 } from '../sistemas/ganchos57';
 import { opcoesDoAborto15 } from '../v15/saude/aborto15';
 import { marcoAfetivo } from '../sistemas/convivio';
 import { perfilDaVida } from '../mundo/vida';
@@ -465,7 +466,8 @@ export const SISTEMICOS: Conteudo[] = [
         resolver: c => {
         const cond = c.v.corpo.condicoes.find(x => x.cronica && !x.tratando && x.diagnosticada !== false)!;
         const rede = redeDeSaude(c.v);
-        const espera = Math.round((cond.id === 'cancer' ? 4 : 10) * rede.fatorEspera);
+        // VIDA 57 · fase 11: a mesma espera que a tela diz em meses (e o dobro para quem o instituto não atende).
+        const espera = CORPO57.fila?.(c.v, cond.id).meses ?? Math.round((cond.id === 'cancer' ? 4 : 10) * rede.fatorEspera);
         return { texto: 'Você saiu do posto com um papel de encaminhamento e uma estimativa vaga.', memoria: `Entrou na fila ${rede.do} para tratar ${cond.nome}.`, relevancia: 'cotidiano', efeito: () => c.v.processos.push({ tipo: 'tratamento', id: `trat${c.v.seq++}`, condicaoId: cond.id, tFim: c.v.t + espera, rede: 'sus' }) };
       } },
       { id: 'particular', texto: 'Pagar particular', disponivel: c => custa(c, 6000 * redeDeSaude(c.v).fatorParticular, 'Não há dinheiro para pagar particular.'),

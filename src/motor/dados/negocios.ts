@@ -20,6 +20,7 @@
  */
 
 import type { Dominio, EstrategiaNegocio } from '../tipos';
+import { NEGOCIOS57 } from '../dados57/ramos57';
 
 export type PresencaNegocio = 'rua' | 'online' | 'atendimento' | 'obra';
 
@@ -48,6 +49,8 @@ export interface TipoNegocio {
   acoes: string[];
   /** Quem compra, no singular ("freguês", "cliente", "paciente", "tutor"). */
   cliente: string;
+  /** VIDA 57: o ano em que o ramo passa a existir (ausente: sempre existiu). */
+  desde?: number;
 }
 
 export const NEGOCIOS: readonly TipoNegocio[] = [
@@ -84,7 +87,9 @@ export const NEGOCIOS: readonly TipoNegocio[] = [
   { id: 'clinica_fisio', nome: 'uma clínica de fisioterapia', ocupacaoId: 'fisio_clinica', capital: 45000, trilhas: ['fisioterapia'], meses: 48, licenca: 'crefito', funcoes: [['fisioterapeuta', 'fisioterapeuta'], ['recepcionista', 'recepcionista']], folha: 2.2,
     presenca: 'atendimento', estrategias: ['bairro', 'qualidade', 'escala'], acoes: ['estrutura', 'especializar', 'agenda_online'], cliente: 'paciente' },
   { id: 'clinica_vet', nome: 'uma clínica veterinária', ocupacaoId: 'veterinario_clinica', capital: 60000, trilhas: ['veterinaria'], meses: 48, licenca: 'crmv', funcoes: [['auxiliar veterinário', 'auxiliar veterinária'], ['recepcionista', 'recepcionista'], ['veterinário', 'veterinária']], folha: 1.9,
-    presenca: 'atendimento', estrategias: ['bairro', 'qualidade', 'preco', 'escala'], acoes: ['estrutura', 'especializar', 'agenda_online'], cliente: 'tutor' }
+    presenca: 'atendimento', estrategias: ['bairro', 'qualidade', 'preco', 'escala'], acoes: ['estrutura', 'especializar', 'agenda_online'], cliente: 'tutor' },
+  // VIDA 57 · fase 5: os doze ramos novos (`dados57/ramos57`), no fim: a ordem dos antigos não muda.
+  ...NEGOCIOS57
 ];
 
 export const tipoNegocio = (id: string) => NEGOCIOS.find(n => n.id === id);

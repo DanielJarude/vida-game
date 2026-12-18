@@ -1,0 +1,18 @@
+/* VIDA 57 · fase 12: a relação longa. */
+.casal57 { margin: 12px 0; display: grid; gap: 10px; }
+.casal57 h4, .casal57 h5, .casal57 p { margin: 0; }
+.casal57__trilha { width: 100%; max-width: 420px; height: auto; }
+.casal57__linha { stroke: var(--acento, #a8641a); stroke-width: 3; stroke-linecap: round; }
+.casal57__linha[data-quebrada57='1'] { stroke: #a33a2c; stroke-dasharray: 5 7; }
+.casal57__ponto { fill: var(--acento, #a8641a); }
+[data-hoje57='1'] .casal57__ponto { stroke: currentColor; stroke-width: 2; }
+.casal57[data-fase57='crise'] [data-hoje57='1'] .casal57__ponto { fill: #a33a2c; }
+.casal57__ano { font-size: 10px; fill: currentColor; opacity: 0.75; }
+.casal57__fases { margin: 0; padding-left: 18px; font-size: 0.88rem; }
+.casal57__fases small { opacity: 0.7; }
+.casal57__caso, .casal57__combinado { border: 1px solid var(--linha, #d8d2c4); border-radius: 8px; padding: 8px 10px; display: grid; gap: 6px; }
+.casal57__caso--crise, .casal57__combinado[data-pesa57='par'] { border-color: #a33a2c; }
+.casal57__aviso { color: #a33a2c; font-weight: 700; font-size: 0.88rem; }
+.casal57__bom { font-weight: 700; font-size: 0.9rem; }
+.casal57__rotulo { font-size: 0.9rem; }
+.casal57__botoes { display: grid; gap: 6px; }

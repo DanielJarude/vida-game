@@ -536,7 +536,9 @@ function Ficha({ vida }: { vida: Vida }) {
           <ol className="cc404-linha-do-tempo">
             {linhas.map((f, k) => <li key={k} className={f.grave ? 'cc404-linha-do-tempo--grave' : undefined}><span className="cc404-data">{anoDe(f.t)}</span><span>{f.carreira ? <span className="cc404-ficha__carreira"><DesenhoDaCarreira id={f.carreira} tamanho={16} /></span> : null} {f.texto}</span></li>)}
           </ol>
-        ) : <p className="nota">Nada ainda.</p>}
+        ) : <p className="nota">{vida.justica?.antecedentes.length ? 'Nada feito por dentro do meio.' : 'Nada ainda.'}</p>}
+        {/* VIDA 57: quem tem condenação não lê "nada" aqui: a ficha da Justiça mora ao lado. */}
+        {!!vida.justica?.antecedentes.length && <p className="nota" data-ficha57-aponta>A sua ficha na Justiça ({vida.justica.antecedentes.length === 1 ? 'uma condenação' : `${vida.justica.antecedentes.length} condenações`}), a condicional, o que ela fecha e a reabilitação estão em <strong>Justiça</strong>, aqui no Submundo.</p>}
       </section>
       <section className="cc404-bloco" aria-label="O histórico do meio">
         <Historico vida={vida} />

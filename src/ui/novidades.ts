@@ -26,6 +26,42 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '57',
+    data: '2026-12-18',
+    titulo: 'A estrada, a Copa, o nome, a família que envelhece e a vida em quinze minutos',
+    novidades: [
+      'Modo rápido: no fim de qualquer página, junto de "Viver mais um ano". O jogo anda sozinho até a próxima decisão que pesa, resolve o que é pequeno pelo caminho mais comum e, a cada parada, conta o trecho em três linhas. Dá para parar e sair quando quiser; a vida é a mesma.',
+      'O link da vida: na tela final, um endereço leva o resumo da vida e a fita dentro dele. Quem abre vê a vida, só para ler. Não há servidor nem conta.',
+      'O desafio da semana, na tela inicial: todo mundo nasce igual (a mesma pessoa, a mesma cidade, o mesmo ano, a mesma família), com um objetivo. O resultado vai no link.',
+      'Caminhão e ônibus: oito veículos de trabalho na garagem, com a habilitação certa. O autônomo escolhe o frete vendo a conta antes (diesel, pedágio, pneu, parcela, o que sobra); a revisão atrasada quebra na estrada.',
+      'Empresas: doze ramos novos (transportadora, empresa de ônibus, padaria, mercado, farmácia, posto, bar, pet shop, autoescola, agência de viagens, revenda de veículos, confecção), e a mesa do dono agora muda com o porte e com o ramo. O pequeno não recebe mais o caso da S.A.',
+      'Viagens: quase 150 destinos novos, no Brasil e nos seis continentes, com motivo (férias, trabalho, evento, família, romaria), o meio de transporte da época e os destinos fechados com o motivo e a data em que reabrem.',
+      'A Copa e as Olimpíadas jogo a jogo: o ciclo de quatro anos, a pré-lista com os concorrentes da sua posição, cada partida com decisão antes, os pênaltis, a prova olímpica em etapas e a volta para casa.',
+      'Escolher o clube: "Quero jogar em..." mostra o interesse provável de cada clube antes de pedir, e a resposta vem com proposta ou com o motivo em número.',
+      'O nome e os patrocínios: quatro camadas (bairro, cidade, país, mundo) e contratos com marca, valor, prazo, o que pedem e as cláusulas. Renova quem entregou.',
+      'Saúde com histórico: o prontuário guarda o que você teve, e o que ficou do corpo pesa em emprego, esporte e plano de saúde.',
+      'A relação longa: o casal combina o dinheiro, atravessa crises e, se acabar, divide os bens e a guarda.',
+      'O filho adulto pede (dinheiro, voltar para casa, emprego, cuidar do neto), lembra do que você respondeu e pode cuidar de você na velhice. O testamento no cartório decide a parte de que a lei deixa dispor.',
+      'A velhice tem rotina: oito ocupações para os dias, os netos crescendo, os sinais do fim.',
+      'A cidade muda: o bairro valoriza ou desvaloriza com o que acontece nele, e a cidade lembra do que você fez lá.',
+      'Fé: o seu lugar na comunidade, a gente de lá que aparece no aperto, a promessa com prazo.',
+      'Crime com consequência longa: a condicional com regras, a tornozeleira na época em que existe, a ficha que fecha portas até a reabilitação e quem dá uma chance depois.'
+    ],
+    melhorias: [
+      'O dinheiro tem uma conta só: Vida › Dinheiro, Patrimônio, a tela final, a partilha e o cartão mostram o mesmo número, e o que é da empresa ou da família aparece ao lado, com etiqueta.',
+      'Todo portão fechado diz o que falta, com número: quanto você tem, quanto precisa e onde se resolve; ou a data em que abre; ou por que não existe aqui.',
+      'A busca do Menu acha por sinônimo e por nome popular, e diz se o lugar está aberto, fechado ou cedo demais.',
+      'A renda de imagem passou a ser a soma dos contratos assinados.',
+      'A tela final marca a vida jogada no modo rápido e a vida montada.'
+    ],
+    correcoes: [
+      'As empresas de portes diferentes não recebem mais as mesmas situações em "A mesa".',
+      'O negócio aberto em Caminhos aparece em Patrimônio › Minhas empresas.',
+      'A aba de viagens do celular não fica mais vazia: sem dinheiro ou sem idade, diz o que falta.',
+      'A ficha criminal deixa de fechar para sempre as portas que pedem idoneidade: a reabilitação as reabre.'
+    ]
+  },
+  {
     versao: '56',
     data: '2026-12-17',
     titulo: 'O berço, três vidas guardadas e as profissões mais fundas',

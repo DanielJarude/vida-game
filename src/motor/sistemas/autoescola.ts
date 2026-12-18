@@ -172,6 +172,7 @@ function provaPratica(v: Vida, r: Rng, p: ProcessoCnh): { passou: boolean; texto
   if (r.chance(chance)) {
     v.processos = v.processos.filter(x => x.id !== p.id);
     v.trabalho.licencas.push('cnh');
+    v.fatos['cnh57_t'] = v.t; // VIDA 57 · fase 6: as categorias C, D e E pedem tempo de carteira.
     const primeira = p.tentativas === 0 && !p.tentativasPratica;
     const t = tirou(v);
     const texto = primeira ? `Na prática, o examinador anotou pouco: passou de primeira e ${t}.` : `Na prática, desta vez a baliza entrou. ${t.charAt(0).toUpperCase()}${t.slice(1)}.`;

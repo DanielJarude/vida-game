@@ -17,7 +17,9 @@ import { encerrarEmprego } from '../../sistemas/trabalho';
 import { marcar } from '../../sistemas/marcas';
 
 const VIRA: Record<string, TipoEmpresa> = {
-  lanchonete: 'restaurante', comercio: 'loja', loja_online: 'loja', estudio: 'estudio', consultorio_psicologia: 'clinica', consultorio_odonto: 'clinica', clinica_fisio: 'clinica'
+  lanchonete: 'restaurante', comercio: 'loja', loja_online: 'loja', estudio: 'estudio', consultorio_psicologia: 'clinica', consultorio_odonto: 'clinica', clinica_fisio: 'clinica',
+  // VIDA 57: os ramos novos que têm empresa equivalente no patrimônio.
+  padaria: 'restaurante', bar: 'restaurante', mercado: 'loja', farmacia: 'loja', pet_shop: 'loja', revenda_veiculos: 'loja'
 };
 export type OpPonte55 = { o: 'ponte55'; acao: 'virar_empresa' };
 

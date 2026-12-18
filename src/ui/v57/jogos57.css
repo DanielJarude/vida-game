@@ -1,0 +1,36 @@
+/* VIDA 57 · fase 8: a Copa e os Jogos. */
+.jogos57 { margin: 12px 0; display: grid; gap: 10px; }
+.jogos57 h4, .jogos57 h5 { margin: 0; }
+.jogos57__ciclo { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.jogos57__ciclo li { border: 1px solid var(--linha, #d8d2c4); border-radius: 8px; padding: 6px 8px; display: grid; gap: 2px; font-size: 0.82rem; min-width: 0; overflow-wrap: anywhere; }
+.jogos57__ano--grande { border-color: var(--acento, #a8641a) !important; background: color-mix(in srgb, var(--acento, #a8641a) 10%, transparent); }
+.jogos57__ano--agora b::after { content: ' · agora'; font-weight: 400; opacity: 0.7; }
+.jogos57__camisa { display: flex; align-items: center; gap: 8px; margin: 0; }
+.jogos57__camisa svg { fill: var(--acento, #a8641a); stroke: currentColor; stroke-width: 1; flex: none; }
+.jogos57__medalhas { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.jogos57__medalhas li { border: 1px solid var(--acento, #a8641a); border-radius: 999px; padding: 2px 10px; font-size: 0.82rem; }
+.jogos57__lista ol { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 2px; }
+.jogos57__lista li { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; padding: 4px 8px; border-radius: 6px; align-items: baseline; }
+.jogos57__lista li small { opacity: 0.7; }
+.jogos57__dentro { background: color-mix(in srgb, var(--acento, #a8641a) 9%, transparent); }
+.jogos57__voce { font-weight: 700; outline: 1px solid currentColor; }
+.jogos57__nota { font-size: 0.82rem; opacity: 0.8; margin: 4px 0 0; }
+.jogos57__chave { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 4px; }
+.jogos57__fase { border-left: 4px solid var(--linha, #d8d2c4); padding: 3px 8px; display: grid; }
+.jogos57__fase small { opacity: 0.85; }
+.jogos57__fase--ok { border-left-color: #3d7a46; }
+.jogos57__fase--caiu { border-left-color: #a33a2c; }
+.jogos57__fase--agora { border-left-color: var(--acento, #a8641a); background: color-mix(in srgb, var(--acento, #a8641a) 9%, transparent); }
+.jogos57__fase--depois { opacity: 0.6; }
+.jogos57__escolhas { display: grid; gap: 6px; }
+.jogos57__rua { margin: 0; }
+.jogos57__rua svg { width: 100%; max-width: 360px; height: auto; display: block; }
+.jogos57__chao { fill: #9a9488; }
+.jogos57__casa { fill: #e7d9b8; stroke: #5b5346; }
+.jogos57__telhado { fill: #a4553a; stroke: #5b5346; }
+.jogos57__muro { fill: #d9d4c8; stroke: #5b5346; }
+.jogos57__bandeiras path { stroke: #5b5346; fill: #d8a326; }
+.jogos57__bandeiras path:nth-child(odd) { fill: #2f7d4f; }
+.jogos57__picho path { stroke: #1d1d1d; stroke-width: 2.4; stroke-linecap: round; }
+.jogos57__rua figcaption { font-size: 0.86rem; margin-top: 4px; }
+@media (max-width: 480px) { .jogos57__ciclo { grid-template-columns: repeat(2, minmax(0, 1fr)); } .jogos57__lista li { grid-template-columns: 1fr auto; } .jogos57__lista li small { grid-column: 1 / -1; } }

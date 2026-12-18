@@ -211,6 +211,14 @@ export function useVida() {
     else sound.playAgeUp();
   }, [vida, aplicar, avisar, motor]);
 
+  /** VIDA 57 · fase 19: um passo do modo rápido (resolve uma decisão pequena ou vive um ano); devolve a vida nova e por que parou. */
+  const passoRapido57 = useCallback((anosNoTrecho: number) => {
+    if (!vida || !motor) return null;
+    const r = motor.passoRapido57(vida, anosNoTrecho);
+    if (r.vida !== vida) { setResultado(null); setAviso(null); aplicar(r.vida); if (r.vida.morte) sound.playDeath(); }
+    return r;
+  }, [vida, aplicar, motor]);
+
   const agir = useCallback((a: Acao): boolean => {
     if (!vida || !motor) return false;
     // O título do resultado é o do processo, sem a etapa ("Entrevista: vendedora", não "· 3 de 3").
@@ -351,7 +359,7 @@ export function useVida() {
       setAviso(x => (x?.pessoaId && x.pessoaId !== id ? null : x));
       setResultado(x => (x?.pessoaId && x.pessoaId !== id ? null : x));
     },
-    marcaAno, som, setSom, nascer, continuar, avancar, agir, recomecar, avisar, exportar, previaImportacao, importar, decidirHeranca, continuarComo, encerrar
+    marcaAno, som, setSom, nascer, continuar, avancar, passoRapido57, agir, recomecar, avisar, exportar, previaImportacao, importar, decidirHeranca, continuarComo, encerrar
   };
 }
 

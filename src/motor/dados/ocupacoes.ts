@@ -145,6 +145,7 @@ const FORA_DO_BR403 = ['ZA', 'NG', 'AO', 'KE', 'MA', 'CR', 'DO', 'US', 'CA', 'MX
 const o = (x: O) => x;
 
 /** A comissão técnica de cada modalidade fora do futebol: [modalidade, "de basquete", salário do auxiliar, do técnico]. */
+import { DONOS57 } from '../dados57/ramos57';
 import { OCUPACOES26 } from '../v26/dados/ocupacoes26';
 
 const COMISSOES: [Dominio, string, number, number][] = [
@@ -538,7 +539,9 @@ export const OCUPACOES: readonly Ocupacao[] = [
   o({ id: 'defensor_senior', foraDe: ['BR'], defesaPublica: true, nome: ['defensor público sênior', 'defensora pública sênior'], trilha: 'defensoria', setor: 'juridico', nivel: 4, salario: 12500, contrato: 'servidor', carga: 'integral', idadeMin: 28, entrada: 'oportunidade', oferta: 0, estresse: 5, promocao: 'antiguidade', anosNoPosto: 10 }),
   o({ id: 'defensor_chefe', foraDe: ['BR'], defesaPublica: true, nome: ['defensor público-chefe', 'defensora pública-chefe'], trilha: 'defensoria', setor: 'juridico', nivel: 5, salario: 19000, contrato: 'servidor', carga: 'integral', idadeMin: 38, entrada: 'oportunidade', experiencia: 144, oferta: 0, estresse: 4, promocao: 'antiguidade' }),
   // VIDA 54 · o empresário de atletas (`v54/empresario/empresario54`): abre-se a agência (ação), não se candidata.
-  o({ id: 'empresario_atletas', nome: ['empresário de atletas', 'empresária de atletas'], trilha: 'agente_esportivo', setor: 'esporte', nivel: 4, salario: 1500, contrato: 'autonomo', carga: 'integral', idadeMin: 21, entrada: 'oportunidade', oferta: 0, estresse: 4, fundamento: 'Agente de atletas: a licença da FIFA (1991–2015 e desde outubro de 2023) ou o registro de intermediário (2015–2023).' })
+  o({ id: 'empresario_atletas', nome: ['empresário de atletas', 'empresária de atletas'], trilha: 'agente_esportivo', setor: 'esporte', nivel: 4, salario: 1500, contrato: 'autonomo', carga: 'integral', idadeMin: 21, entrada: 'oportunidade', oferta: 0, estresse: 4, fundamento: 'Agente de atletas: a licença da FIFA (1991–2015 e desde outubro de 2023) ou o registro de intermediário (2015–2023).' }),
+  // VIDA 57 · fase 5: os donos dos doze ramos novos (`dados57/ramos57`): abre-se o negócio, não se candidata.
+  ...DONOS57.map(d => o({ id: d.id, nome: d.nome, trilha: d.trilha, setor: d.setor, nivel: 4, salario: d.salario, contrato: 'autonomo', carga: 'integral', idadeMin: 21, experiencia: 24, entrada: 'negocio', oferta: 0, estresse: 4, jornada: 'longa', promocao: 'clientela' } as O))
 ];
 
 const POR_ID = new Map(OCUPACOES.map(x => [x.id, x]));

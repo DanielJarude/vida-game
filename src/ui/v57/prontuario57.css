@@ -1,0 +1,20 @@
+/* VIDA 57 · fase 11: o histórico de saúde. */
+.pront57 { margin: 12px 0; display: grid; gap: 10px; }
+.pront57 h4, .pront57 h5, .pront57 p { margin: 0; }
+.pront57__topo { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; }
+.pront57__corpo { width: 64px; height: 118px; }
+.pront57__linha { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; opacity: 0.7; }
+.pront57__marca { fill: #a33a2c; opacity: 0.85; }
+.pront57__sequela { font-size: 0.9rem; }
+.pront57__aviso { color: #a33a2c; font-weight: 700; font-size: 0.88rem; }
+.pront57__bloco ul, .pront57__ficha { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; }
+.pront57__bloco li, .pront57__caso { border: 1px solid var(--linha, #d8d2c4); border-radius: 8px; padding: 8px 10px; display: grid; gap: 4px; font-size: 0.9rem; }
+.pront57__bloco li[data-estado57='parado'], .pront57__bloco li[data-estado57='carencia'] { border-color: #a33a2c; }
+.pront57__oque { display: block; opacity: 0.8; font-size: 0.84rem; }
+.pront57__etapas { display: flex; gap: 4px; }
+.pront57__etapas i { width: 22px; height: 5px; border-radius: 3px; background: var(--linha, #d8d2c4); }
+.pront57__etapas i[data-feita57='1'] { background: var(--acento, #a8641a); }
+.pront57__data { font-size: 0.74rem; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.05em; }
+.pront57__tipo { font-weight: 700; font-size: 0.8rem; }
+.pront57__botoes { display: grid; gap: 6px; }
+.pront57__mais { justify-self: start; background: none; border: 0; padding: 4px 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; font-size: 0.86rem; }

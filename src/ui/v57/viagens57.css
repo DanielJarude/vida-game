@@ -1,0 +1,21 @@
+/* VIDA 57 · fase 7: a aba de viagens novas (por região; nunca vazia). */
+.viagens57 { display: grid; gap: 8px; margin: 14px 0; }
+.viagens57__titulo { margin: 0; font-weight: 700; }
+.viagens57__regioes { display: flex; flex-wrap: wrap; gap: 6px; }
+.viagens57__regiao { border: 1px solid var(--fio, #8886); background: none; border-radius: 999px; padding: 6px 12px; min-height: 40px; cursor: pointer; color: inherit; font: inherit; }
+.viagens57__regiao--ativa { background: var(--acao, #3a7); color: #fff; border-color: transparent; }
+.viagens57__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.viagens57__destino { border: 1px solid var(--fio, #8884); border-radius: 8px; }
+.viagens57__destino--fechado { opacity: 0.8; }
+.viagens57__cabeca { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; text-align: left; background: none; border: 0; padding: 10px; min-height: 48px; cursor: pointer; color: inherit; font: inherit; }
+.viagens57__cabeca:disabled { cursor: default; }
+.viagens57__nome { font-weight: 600; }
+.viagens57__nome small { font-weight: 400; color: var(--acao, #3a7); }
+.viagens57__onde { grid-column: 1; font-size: 0.85rem; color: var(--tinta-2, #666); }
+.viagens57__preco { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 0.85rem; white-space: nowrap; }
+.viagens57__aviso { margin: 0; padding: 0 10px 10px; font-size: 0.88rem; color: var(--alerta, #a60); }
+.viagens57__corpo { padding: 0 10px 10px; display: grid; gap: 8px; }
+.viagens57__grupo { display: grid; gap: 4px; }
+.viagens57__grupo label { display: block; min-height: 32px; }
+.viagens57__grupo small { color: var(--tinta-2, #666); }
+@media (max-width: 420px) { .viagens57__cabeca { grid-template-columns: 1fr; } .viagens57__preco { grid-column: 1; grid-row: auto; } }

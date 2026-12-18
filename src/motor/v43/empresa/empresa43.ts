@@ -86,6 +86,12 @@ export function emp43De(v: Vida, chave: string, ano = anoTemporada42(v)): Emp43 
 
 /* ------------------------------------------------------------------ os marcos */
 
+/**
+ * VIDA 57 · fase 5: o verbo do ramo nos marcos do ano (o restaurante troca o cardápio; a loja faz a compra da estação).
+ * Preenchido por `v57/empresa/marcos57` ao carregar; vazio, os marcos falam como antes.
+ */
+export const RAMO_NOS_MARCOS43: { titulo?: (a: Alvo43, tipo: string) => string | undefined; intro?: (a: Alvo43, tipo: string, ano: number, br: boolean) => string | undefined } = {};
+
 const comida = (a: Alvo43) => /lanchonete|restaurante|padaria|bar|cozinha|doce|bolo|pizza|marmita|food|buffet|sorvete|açaí|cafe|café|hotel|pousada/i.test(`${a.n?.tipo ?? a.e?.tipo ?? ''} ${a.nome}`);
 
 export function marcosDoAno43(v: Vida, a: Alvo43, x: Emp43, ano: number): Marco43[] {
@@ -100,11 +106,11 @@ export function marcosDoAno43(v: Vida, a: Alvo43, x: Emp43, ano: number): Marco4
   const ops = ['op_cliente', 'op_ponto', 'op_feira', ...(ano >= 2012 ? ['op_app'] : [])];
   const p = (id: string, mes: number, tipo: string, titulo: string, peso: 1 | 2 | 3): Marco43 => ({ id: `${a.chave}_${ano}_${id}`, mes, tipo, titulo, peso });
   return [
-    p('plano', 2, 'plano', 'O plano do ano', 1),
+    p('plano', 2, 'plano', RAMO_NOS_MARCOS43.titulo?.(a, 'plano') ?? 'O plano do ano', 1),
     p('gente', 4, gente, gente === 'gente_primeiro' ? 'Dar conta sozinho?' : gente === 'gente_aumento' ? 'O pedido de aumento' : gente === 'gente_proposta' ? 'A proposta do concorrente' : 'O erro com o cliente', 2),
     p('fiscal', 6, fiscal, fiscal === 'fiscal_sanitaria' ? 'A vigilância sanitária' : fiscal === 'fiscal_trabalho' ? 'O fiscal do trabalho' : 'A Receita bate à porta', 1),
     p('op', 8, vagas53(v, `emp53_op_${a.chave}`, ops, id, ano, 1, 3)[0], 'A oportunidade', 2),
-    p('alta', 11, 'alta', ano >= 2010 && paisDaVida(v) === 'BR' ? 'A Black Friday e o Natal' : 'O fim de ano', 3)
+    p('alta', 11, 'alta', RAMO_NOS_MARCOS43.titulo?.(a, 'alta') ?? (ano >= 2010 && paisDaVida(v) === 'BR' ? 'A Black Friday e o Natal' : 'O fim de ano'), 3)
   ];
 }
 
@@ -115,6 +121,8 @@ export interface EscolhaMarco43 { id: string; rotulo: string; sobre: string; med
 export function introDoMarco43(v: Vida, a: Alvo43, x: Emp43, m: Marco43): string {
   const b = bracoDireito43(v, a, x)?.nome ?? 'alguém da equipe';
   const ano = x.ano;
+  const doRamo = RAMO_NOS_MARCOS43.intro?.(a, m.tipo, ano, paisDaVida(v) === 'BR');
+  if (doRamo) return doRamo;
   switch (m.tipo) {
     case 'plano': return `Começo de ano em ${a.nome}: onde pôr o pouco que sobra?`;
     case 'gente_primeiro': return `${a.n && contaDeContratar55(v, a.n).sobra < 0 ? `${a.nome} já cansa uma pessoa só, mas ainda não paga um salário` : `${a.nome} cresceu além do que uma pessoa dá conta`}: você abre, atende, fecha e faz as contas de madrugada.${a.n ? ` Contratar tem preço: ${contaDeContratar55(v, a.n).texto.replace(/^Com/, 'com')}` : ''}`;

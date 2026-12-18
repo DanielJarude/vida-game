@@ -47,6 +47,7 @@ import { flex, dinheiro as fmt, listaNatural, rotuloParentesco } from '../texto'
 import { regrasDoPais, nomeDoDestino, type RegrasDeSucessao } from '../dados/sucessao';
 import { construidoJunto, uniaoConta } from './partilha';
 import { valorDoNegocio } from './negocio';
+import { clubesDoPatrimonio57, pesadosDoPatrimonio57 } from './dinheiro';
 import { derivarPredisposicoes } from './predisposicao';
 import { caminhosVazios } from './marcas';
 import { bairroDeOrigem } from './origem';
@@ -78,7 +79,7 @@ export { paisDaVida };
 
 /** REWORK 12.4: `peca` — a peça de coleção marcada como de família (passa em espécie; sem dono escolhido, vai a leilão). */
 /** VIDA 40: `empresa` — a parte numa empresa (passa em espécie para quem foi escolhido; sem ninguém, é vendida). */
-export type TipoItem = 'dinheiro' | 'aplicacao' | 'imovel' | 'veiculo' | 'negocio' | 'peca' | 'empresa';
+export type TipoItem = 'dinheiro' | 'aplicacao' | 'imovel' | 'veiculo' | 'negocio' | 'peca' | 'empresa' | 'clube';
 
 export interface ItemDoInventario {
   /** `conta`, o id da aplicação, o id do bem, ou `negocio`. */
@@ -117,6 +118,13 @@ export function inventario(v: Vida): ItemDoInventario[] {
     const valor = Math.round(Math.max(0, e.avaliacao ?? 0) * e.parte);
     if (valor > 0) itens.push({ id: `empresa:${e.id}`, tipo: 'empresa', nome: `${Math.round(e.parte * 100) === 100 ? '' : `${Math.round(e.parte * 100)}% de `}${e.nome}`, valor });
   }
+  // VIDA 57: o clube de que se é dono, os times de quadra e a organização de e-sports contavam no patrimônio em vida e não
+  // entravam aqui: quem continuava a história ficava com tudo, por fora da partilha, e quem encerrava via o valor sumir.
+  // Entram pelo mesmo valor do balanço e passam inteiros a UM herdeiro (o testamento escolhe; sem escolha, o filho mais
+  // velho em cuja parte couber) — ou são vendidos no inventário.
+  for (const c of clubesDoPatrimonio57(v)) itens.push({ id: c.id, tipo: 'clube', nome: c.nome, valor: Math.round(c.valor) });
+  // VIDA 57 · fase 6: o veículo de trabalho é vendido no inventário, pelo mesmo valor que tinha no patrimônio em vida.
+  for (const p of pesadosDoPatrimonio57(v)) itens.push({ id: `pesado:${p.id}`, tipo: 'aplicacao', nome: `${p.nome} (vendido no inventário)`, valor: Math.round(p.valor) });
   return itens;
 }
 
@@ -311,6 +319,13 @@ export function partilhar(v: Vida, d: DecisoesDeHeranca = {}): Partilha {
       atribuicoes[item.id] = quem.pessoaId;
       usado.set(quem.pessoaId, (usado.get(quem.pessoaId) ?? 0) + item.valor);
     }
+    // VIDA 57: o clube, o time e a organização, do mesmo jeito (inteiros: não se herda meio clube).
+    for (const item of inv.filter(x => x.tipo === 'clube')) {
+      const quem = ordem.find(x => x.papel !== 'conjuge' && x.valor - (usado.get(x.pessoaId) ?? 0) >= item.valor) ?? ordem.find(x => x.valor - (usado.get(x.pessoaId) ?? 0) >= item.valor);
+      if (!quem) continue;
+      atribuicoes[item.id] = quem.pessoaId;
+      usado.set(quem.pessoaId, (usado.get(quem.pessoaId) ?? 0) + item.valor);
+    }
   }
   // VIDA 40: a empresa com sucessor escolhido em vida vai para ele (se ele recebe parte da herança e o testamento não
   // disse outra coisa).
@@ -329,6 +344,8 @@ export function partilhar(v: Vida, d: DecisoesDeHeranca = {}): Partilha {
       if (livre <= 0) continue;
       if (item.valor > livre) { x.bens.push({ ...item, valor: livre, fracao: livre / item.valor }); continue; }
     }
+    // VIDA 57: o clube só passa inteiro; se não cabe na parte de quem o receberia, é vendido no inventário.
+    if (item.tipo === 'clube' && item.valor > x.valor - x.bens.reduce((t, b) => t + b.valor, 0)) { if (d.bens?.[bemId]) erros.push(`${item.nome} vale mais do que a parte de ${v.pessoas[pessoaId]?.nome ?? 'alguém'} (${fmt(x.valor)}).`); continue; }
     x.bens.push(item);
   }
   for (const x of lista) {
@@ -337,7 +354,7 @@ export function partilhar(v: Vida, d: DecisoesDeHeranca = {}): Partilha {
     x.dinheiro = x.valor - emBens;
   }
   const atribuidos = new Set(lista.flatMap(x => x.bens.map(b => b.id)));
-  const vendidos = inv.filter(x => (x.tipo === 'imovel' || x.tipo === 'veiculo' || x.tipo === 'negocio' || x.tipo === 'peca' || x.tipo === 'empresa') && !atribuidos.has(x.id));
+  const vendidos = inv.filter(x => (x.tipo === 'imovel' || x.tipo === 'veiculo' || x.tipo === 'negocio' || x.tipo === 'peca' || x.tipo === 'empresa' || x.tipo === 'clube') && !atribuidos.has(x.id));
   // As dívidas são pagas antes de tudo: se o dinheiro do que não foi atribuído não basta, os bens atribuídos não podem sair inteiros.
   const caixaLivre = inv.filter(x => !atribuidos.has(x.id)).reduce((s, x) => s + x.valor, 0)
     + lista.flatMap(q => q.bens).filter(b => b.fracao !== undefined).reduce((t, b) => t + b.valor / b.fracao! - b.valor, 0);
@@ -850,6 +867,12 @@ export function continuarComo(vida: Vida, herdeiroId: string): { vida: Vida; err
     if (empresasDela.length) v.financas.empresas = empresasDela;
     if (h.posses?.negocio) v.caminhos = { ...caminhosVazios(), negocio: h.posses.negocio };
     else v.caminhos = caminhosVazios();
+    // VIDA 57: o clube, os times e a organização só continuam com quem os recebeu na partilha (antes, ficavam sempre com
+    // quem continuava, sem entrar na conta). A presidência eleita não se herda.
+    const ficou = new Set((quinhaoDela?.bens ?? []).filter(b => b.tipo === 'clube').map(b => b.id));
+    if (v.clube20 && !ficou.has('clube20')) v.clube20 = undefined;
+    if (v.equipes32?.length) v.equipes32 = v.equipes32.filter(e => ficou.has(`equipe:${e.id}`));
+    if (v.orgEsports31 && !ficou.has('org31')) v.orgEsports31 = undefined;
     const negocioHerdado = quinhaoDela?.bens.some(b => b.tipo === 'negocio') && vida.caminhos.negocio;
     if (negocioHerdado) v.caminhos.negocio = { ...structuredClone(vida.caminhos.negocio!), passivo: true, socioId: vida.caminhos.negocio!.socioId && v.pessoas[vida.caminhos.negocio!.socioId] ? vida.caminhos.negocio!.socioId : undefined, equipe: (vida.caminhos.negocio!.equipe ?? []).filter(f => !!v.pessoas[f.pessoaId]) };
     v.fatos = {};
@@ -932,6 +955,8 @@ export function continuarComo(vida: Vida, herdeiroId: string): { vida: Vida; err
     v.morte = undefined;
     const linhagem: Linhagem = { geracoes: [...(vida.linhagem?.geracoes ?? []), geracao] };
     v.linhagem = linhagem;
+    // VIDA 57: quem continua uma vida montada no modo dev herda a marca (o que recebeu veio de uma largada posta à mão).
+    v.dev57 = vida.dev57 ? { largada: 'herdou', idade: Math.floor((tMorte - v.eu.tNasc) / 12), t: tMorte, postos: [`a herança de ${nomeMorto}, de uma vida montada`] } : undefined;
 
     // 10. A Linha da Vida dela: a vida que já viveu (o que a ficha registrava), a morte de quem a criou, a herança.
     v.t = tMorte;

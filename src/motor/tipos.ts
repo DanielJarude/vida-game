@@ -4277,6 +4277,36 @@ export interface Vida {
   /** VIDA 54: a agência de atletas (a carteira, as negociações, a mesa) — `v54/empresario/empresario54`. */
   emp54?: import('./v54/empresario/empresario54').Emp54;
   /** VIDA 56: a reitoria (os cargos de direção do professor da universidade pública) — `v56/reitoria/reitoria56`. */
+  /** VIDA 57 · fase 4: a vida montada no modo dev (a largada, a idade e o mês em que o jogo de verdade começou, e o que foi posto à mão). */
+  dev57?: { largada: string; idade: number; t: number; postos: string[] };
+  /** VIDA 57 · fase 6: os veículos de trabalho, os fretes do ano e o caso da estrada à espera (`v57/estrada/estrada57`). */
+  estrada57?: import('./v57/estrada/estrada57').Estrada57;
+  /** VIDA 57 · fase 7: as viagens novas (a última de cada motivo, a vontade de voltar, os vistos). */
+  viagem57?: import('./v57/viagem/viagem57').Viagem57;
+  /** VIDA 57 · fase 8: a Copa ou os Jogos em andamento, jogados fase a fase, e a volta para casa (`v57/selecao/jogos57`). */
+  jogos57?: import('./v57/selecao/jogos57').Jogos57;
+  /** VIDA 57 · fase 9: os clubes a que se pediu para ir e o que cada um respondeu (`v57/esporte/alvo57`). */
+  alvo57?: import('./v57/esporte/alvo57').Alvo57;
+  /** VIDA 57 · fase 10: os contratos de patrocínio, as ofertas, a manchete do ano e o caso da fama (`v57/fama/contratos57`). */
+  contratos57?: import('./v57/fama/contratos57').Contratos57;
+  /** VIDA 57 · fase 11: a carência do plano, as sequelas e o caso de saúde por decidir (`v57/saude/prontuario57`). */
+  saude57?: import('./v57/saude/prontuario57').Saude57;
+  /** VIDA 57 · fase 12: o combinado da casa, a crise, os casos do casal e a guarda por decidir (`v57/casal/casal57`). */
+  casal57?: import('./v57/casal/casal57').Casal57;
+  /** VIDA 57 · fases 13 e 14: o que cada filho lembra, o pedido em aberto, quem cuida de você e o testamento (`v57/familia/familia57`). */
+  familia57?: import('./v57/familia/familia57').Familia57;
+  /** VIDA 57 · fase 14: a rotina do aposentado, o neto com nome, os sinais (`v57/velhice/velhice57`). */
+  velhice57?: import('./v57/velhice/velhice57').Velhice57;
+  /** VIDA 57 · fase 15: o bairro que muda, o que você fez na cidade, o que ela lembra, a volta (`v57/cidade/cidade57`). */
+  cidade57?: import('./v57/cidade/cidade57').Cidade57;
+  /** VIDA 57 · fase 16: a comunidade de fé, a promessa, a ajuda e a cobrança (`v57/fe/fe57`). */
+  fe57?: import('./v57/fe/fe57').Fe57;
+  /** VIDA 57 · fase 17: a condicional, as chances de trabalho de quem tem ficha (`v57/crime/ficha57`). */
+  crime57?: import('./v57/crime/ficha57').Crime57;
+  /** VIDA 57 · fase 18: a vida nasceu do desafio da semana (a semana e o objetivo): `v57/link/desafio57`. */
+  desafio57?: { semana: string; objetivo: string };
+  /** VIDA 57 · fase 19: a vida andou no modo rápido (quantos anos e quantas paradas): `v57/rapido/rapido57`. */
+  rapido57?: { anos: number; paradas: number; /** A última idade em que o modo parou só pela idade. */ paradaAos?: number };
   /** VIDA 56 · fase 8: as situações do berço (a casa de origem). */
   berco56?: import('./v56/familia/berco56').EstadoBerco56;
   reit56?: import('./v56/reitoria/reitoria56').Reit56;

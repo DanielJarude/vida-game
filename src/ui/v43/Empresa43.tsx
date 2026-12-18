@@ -3,6 +3,7 @@
  * gente com nome (o braço direito, o contador, o fornecedor, o gerente do banco), a escada (do MEI à grande empresa) e
  * as regras da época, a mesa daquela empresa e os anos.
  */
+import { Fachada57 } from '../v57/Fachada57';
 import { useState } from 'react';
 import type { Vida } from '../../motor/tipos';
 import { BotaoAcao, Subnav } from '../comum';
@@ -85,6 +86,8 @@ export function Empresa43({ vida, agir, chave }: { vida: Vida; agir: Agir; chave
   return (
     <section className="emp43" aria-labelledby={`${pre}-titulo`}>
       <h3 id={`${pre}-titulo`} className="subtitulo">O ano da empresa · {x.nome}</h3>
+      {/* VIDA 57 · fase 5: a fachada (o porte, a equipe, o assunto à espera, o aperto). */}
+      <Fachada57 vida={vida} alvo={a} abertos={abertos} />
       <Subnav rotulo={`Partes do ano de ${x.nome}`} prefixo={pre} itens={itens} atual={parte} aoMudar={setParte} />
       <div id={`${pre}-painel`} role="tabpanel" aria-labelledby={`${pre}-aba-${parte}`}>
         {parte === 'ano' && <Ano vida={vida} agir={agir} x={x} />}

@@ -3,10 +3,11 @@ import { deveMostrarNovidades, marcarNovidadesVistas } from './novidadesVersao';
 import { Novidades } from './janelaDeNovidades';
 import { useVida } from './useVida';
 import { Inicio } from './telas/Inicio';
-import { sobDemanda } from './util/sobDemanda';
+import { acompanhar, sobDemanda } from './util/sobDemanda';
 import { carregarMotor } from './motor';
 import { LimiteDeErro } from './LimiteDeErro';
 import { AvisoAtualizacao } from './pwa/AvisoAtualizacao';
+import { PortaDoLink57 } from './v57/VidaLida57';
 
 // O jogo, a criação e as vidas passadas chegam sob demanda (pacotes à parte): a primeira tela é só a inicial.
 const Criacao = sobDemanda(() => import('./telas/Criacao').then(m => m.Criacao));
@@ -19,10 +20,17 @@ import { FiguraSobDemanda } from './avatar/figuraSobDemanda';
 export function precarregar(): Promise<unknown> {
   // 12.4.1: a figura de corpo inteiro (Você · Aparência, as lojas de roupa) também, para não piscar "Carregando…".
   // HOTFIX 11.5.1: a busca e os segmentos de Compras (pacotes à parte), para a aba abrir sem "Carregando…".
-  return Promise.all([carregarMotor(), Criacao.precarregar(), Jogo.precarregar(), Vidas.precarregar(), FiguraSobDemanda.precarregar(), import('./jogo/Compras').then(m => m.precarregarCompras()), import('./jogo/Estudos').then(m => m.precarregarEstudos129()), import('./v31/trajetoriaSobDemanda').then(m => m.Trajetoria31.precarregar())]);
+  // VIDA 57: a parte Fama de Você (com o nome e os contratos), para abrir sem "Carregando…".
+  return acompanhar(Promise.all([import('./jogo/Fama13'), import('./v57/Nome57'), carregarMotor(), Criacao.precarregar(), Jogo.precarregar(), Vidas.precarregar(), FiguraSobDemanda.precarregar(), import('./jogo/Compras').then(m => m.precarregarCompras()), import('./jogo/Estudos').then(m => m.precarregarEstudos129()), import('./v31/trajetoriaSobDemanda').then(m => m.Trajetoria31.precarregar())]));
 }
 
 export function App() {
+  // VIDA 57 · fase 18: o endereço trouxe uma vida para ler (o link de alguém): ela abre no lugar do jogo, só para leitura,
+  // e o jogo (o motor, a vida salva) só é buscado quando a pessoa pede para jogar a dela.
+  return <PortaDoLink57><AppDoJogo /></PortaDoLink57>;
+}
+
+function AppDoJogo() {
   const c = useVida();
   useEffect(() => { void precarregar(); }, []);
   const [novidades, setNovidades] = useState(deveMostrarNovidades);

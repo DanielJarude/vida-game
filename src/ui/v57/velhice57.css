@@ -1,0 +1,17 @@
+/* VIDA 57 · fase 14: os dias do aposentado. */
+.vel57 { margin: 12px 0; display: grid; gap: 8px; }
+.vel57 h4, .vel57 h5, .vel57 p { margin: 0; }
+.vel57__semana { width: 100%; max-width: 420px; height: auto; }
+.vel57__dia { fill: transparent; stroke: var(--linha, #d8d2c4); stroke-width: 1; stroke-dasharray: 3 3; }
+.vel57__dia:not(.vel57__dia--livre) { stroke-dasharray: none; stroke: var(--acento, #a8641a); fill: color-mix(in srgb, var(--acento, #a8641a) 18%, transparent); }
+.vel57__dia--neto { fill: color-mix(in srgb, #c9762b 30%, transparent); }
+.vel57__dia--horta, .vel57__dia--clube { fill: color-mix(in srgb, #4f8a4b 28%, transparent); stroke: #4f8a4b; }
+.vel57__dia--igreja, .vel57__dia--voluntariado { fill: color-mix(in srgb, #5a6fa8 26%, transparent); stroke: #5a6fa8; }
+.vel57__marca { font-size: 8px; fill: currentColor; }
+.vel57__nome { font-size: 8px; fill: currentColor; opacity: 0.7; }
+.vel57__pede { font-weight: 600; }
+.vel57__botoes { display: grid; gap: 6px; }
+.vel57__dinheiro ul, .vel57__sinais { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 0.88rem; }
+.vel57__dinheiro li { display: flex; justify-content: space-between; gap: 12px; }
+.vel57__sinais li { border-left: 3px solid var(--linha, #d8d2c4); padding-left: 8px; font-family: Georgia, 'Times New Roman', serif; font-style: italic; }
+.vel57__sinais span { display: block; font-style: normal; font-size: 0.72rem; opacity: 0.7; }

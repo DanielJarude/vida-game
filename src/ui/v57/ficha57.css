@@ -1,0 +1,16 @@
+/* VIDA 57 · fase 17: a pena, a condicional e a ficha. */
+.ficha57 { margin: 12px 0; display: grid; gap: 8px; }
+.ficha57 h4, .ficha57 h5, .ficha57 p { margin: 0; }
+.ficha57__regua { width: 100%; max-width: 460px; height: auto; }
+.ficha57__trilho { fill: color-mix(in srgb, currentColor 14%, transparent); }
+.ficha57__feito--pena { fill: #7a7f8a; }
+.ficha57__feito--condicional { fill: var(--acento, #a8641a); }
+.ficha57__hoje { fill: var(--fundo, #fff); stroke: currentColor; stroke-width: 2; }
+.ficha57__ano { font-size: 8px; fill: currentColor; }
+.ficha57__regras, .ficha57__portoes { margin: 0; padding-left: 18px; font-size: 0.88rem; }
+.ficha57__caso { border: 1px solid var(--acento, #a8641a); border-radius: 8px; padding: 8px 10px; display: grid; gap: 6px; }
+.ficha57__botoes { display: grid; gap: 6px; }
+.ficha57__folha { width: 100%; border-collapse: collapse; font-size: 0.84rem; font-family: 'Courier New', Courier, monospace; }
+.ficha57__folha th, .ficha57__folha td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--linha, #d8d2c4); vertical-align: top; }
+.ficha57__folha tr[data-pesa57='0'] td { opacity: 0.65; }
+@media (max-width: 480px) { .ficha57__folha { font-size: 0.76rem; } .ficha57__folha th:nth-child(3), .ficha57__folha td:nth-child(3) { display: none; } }

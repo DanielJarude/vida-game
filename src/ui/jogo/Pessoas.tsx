@@ -13,6 +13,8 @@
  * do mais relevante para o menos.
  */
 
+import { FilhoAdulto57, PendenciasDaFamilia57, Testamento57 } from '../v57/Familia57';
+import { Casal57, PendenciasDoCasal57 } from '../v57/Casal57';
 import { sobDemanda } from '../util/sobDemanda';
 const Encontros = sobDemanda(() => import('./Encontros').then(m => m.Encontros));
 // VIDA 44: a criação dos filhos (o modelo Criação), sob demanda.
@@ -143,6 +145,11 @@ export function Pessoas({ vida, agir, aberta, abrir, parte: parteDeFora, irParte
       <div className={`pessoas__circulo${parte === 'circulo' ? '' : ' pessoas__circulo--oculto'}`}>
       {/* VIDA 17: a constelação — você no meio, cada pessoa no anel da proximidade, a cor do laço. */}
       {parte === 'circulo' && <ConstelacaoDePessoas vida={vida} abrir={id => abrir(id)} />}
+      {/* VIDA 57 · fase 12: o que a relação espera de você (a crise, o caso, a guarda). */}
+      <PendenciasDoCasal57 vida={vida} agir={agir} />
+      {/* VIDA 57 · fases 13 e 14: o pedido do filho, a conversa da herança, e o testamento. */}
+      <PendenciasDaFamilia57 vida={vida} agir={agir} />
+      {parte === 'circulo' && <Testamento57 vida={vida} agir={agir} />}
       {sinais.length > 0 && (
         <section className="atencao" aria-label="Pedem atenção">
           <h2 className="atencao__titulo">Pedem atenção</h2>
@@ -652,6 +659,10 @@ function FichaPessoa({ vida, p, vin, agir, aoFechar }: { vida: Vida; p: Pessoa; 
             </div>
           )}
           {ultima && <p className="ficha__ultima"><span className="ficha__ano">{anoDe(ultima.t)}</span> {ultima.texto}</p>}
+          {/* VIDA 57 · fase 12: a relação longa (as fases, o combinado da casa, a crise, o caso). */}
+          {p.vivo && papel === 'parceiro' && <Casal57 vida={vida} agir={agir} />}
+          {/* VIDA 57 · fase 13: o filho adulto (o que faz, onde mora, com quem vive, o que lembra de você). */}
+          {p.vivo && vin.parentesco === 'filho' && <FilhoAdulto57 vida={vida} p={p} />}
           {p.vivo && papel === 'parceiro' && <PlanejarCasamento vida={vida} p={p} vin={vin} agir={agir} />}
           {p.vivo && papel === 'parceiro' && vin.romance?.estagio === 'casamento' && <LuaDeMel vida={vida} agir={agir} />}
           {esperando && gest && <p className="ficha__nota">Um bebê a caminho — o parto é previsto para {MESES[mesDe(gest.tParto)]} de {anoDe(gest.tParto)}.</p>}

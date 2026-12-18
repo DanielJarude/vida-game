@@ -46,6 +46,7 @@ import { custoDaExperiencia, escolhasDaExperiencia, experienciasPossiveis, nomeD
 import { EscolherViagem } from './Viagem';
 import { sobDemanda as sobDemandaV14 } from '../util/sobDemanda';
 const Viagens14 = sobDemandaV14(() => import('../v14/viagens/Viagens14').then(m => m.Viagens14));
+const Viagens57 = sobDemandaV14(() => import('../v57/Viagens57').then(m => m.Viagens57));
 const Programas14 = sobDemandaV14(() => import('../v14/conquistas/Programas14').then(m => m.Programas14));
 import { RedesSociais } from './Redes';
 import { SECOES_TEMPO, type SecaoTempo } from '../navegacao';
@@ -244,6 +245,8 @@ export function Experiencias({ vida, agir }: { vida: Vida; agir: (a: Acao) => bo
         })}
       </ul>
       {/* VIDA 14: negócios, cultura, eventos, lugares conhecidos e luxo (sob demanda, `ui/v14/viagens`). */}
+      {/* VIDA 57 · fase 7: os lugares novos, por região (a aba nunca fica vazia). */}
+      <Viagens57 vida={vida} agir={agir} />
       <Viagens14 vida={vida} agir={agir} />
       <Programas14 vida={vida} agir={agir} />
     </section>

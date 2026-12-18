@@ -22,6 +22,7 @@ import { marcarVisto53, sortear53 } from '../v53/vistos53';
 import { capitalDaUnidade, conversao, empresasAtivas, gastar } from '../sistemas/empresas';
 import type { Empresa, Negocio } from '../tipos';
 import { RAMOS53_MAIS } from './acontecimentos53Ramos';
+import { RAMOS57_MAIS } from './acontecimentos57Ramos';
 
 const neg = (c: Ctx): Negocio | undefined => { const n = c.v.caminhos.negocio; return n && n.estado !== 'fechado' ? n : undefined; };
 function movimento(c: Ctx, d: number): void {
@@ -262,6 +263,8 @@ const RAMOS53: Record<string, SitRamo53[]> = {
 
 // Os cinco a mais de cada ramo (`acontecimentos53Ramos`).
 for (const [k, xs] of Object.entries(RAMOS53_MAIS)) RAMOS53[k] = [...(RAMOS53[k] ?? []), ...xs];
+// VIDA 57 · fase 5: os oito de cada um dos doze ramos novos (`acontecimentos57Ramos`).
+for (const [k, xs] of Object.entries(RAMOS57_MAIS)) RAMOS53[k] = [...(RAMOS53[k] ?? []), ...xs];
 
 /** O assunto do ramo no ano (o mesmo enquanto o ano não vira: o sorteio é do ano, e só marca na resposta). */
 export function assuntoDoRamo53(c: Ctx): SitRamo53 | undefined {

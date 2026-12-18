@@ -198,6 +198,15 @@ export default defineConfig({
           if (/[\\/]src[\\/]motor[\\/]v56[\\/]legado56\.ts/.test(id)) return 'motor-carreira';
           if (/[\\/]src[\\/]motor[\\/]v56[\\/]rumos56\.ts/.test(id)) return 'motor26-carreira';
           if (/[\\/]src[\\/]motor[\\/](v56[\\/]|sistemas[\\/]extrasCarregar56\.ts)/.test(id)) return 'motor-extras56';
+          // VIDA 57: o mesmo molde da 56. Os dados (`dados57/`) são folhas que o pacote-base lê (os ramos de negócio): pacote
+          // próprio, abaixo de todos. O link da vida e o desafio são folhas que a tela inicial abre antes do motor. O modo
+          // rápido vai com quem o chama (a fachada, o ano e as ações). O resto de `v57/` só é importado pelo
+          // `extrasCarregar57` e pelas telas. Sem estas regras o empacotador espalhava os módulos da 57 pelos pacotes do
+          // motor e o jogo não abria ("Cannot access ... before initialization").
+          if (/[\\/]src[\\/]motor[\\/]dados57[\\/]/.test(id)) return 'dados57';
+          if (/[\\/]src[\\/]motor[\\/]v57[\\/]link[\\/](codigo57|desafio57)\.ts/.test(id)) return 'link57';
+          if (/[\\/]src[\\/]motor[\\/]v57[\\/]rapido[\\/]/.test(id)) return 'motor-conteudo';
+          if (/[\\/]src[\\/]motor[\\/](v57[\\/]|sistemas[\\/]extrasCarregar57\.ts)/.test(id)) return 'motor-extras57';
           if (/[\\/]src[\\/]motor[\\/]dados20[\\/]/.test(id)) return 'dados20';
           // VIDA 21: a mesma regra (motor/v21/<frente> → motor21-<frente>; os catálogos e as falas em dados21-<frente>).
           const v21 = /[\\/]src[\\/]motor[\\/]v21[\\/]([a-z0-9]+)[\\/]/.exec(id);

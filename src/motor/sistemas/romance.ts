@@ -23,6 +23,7 @@
  * descoberto (a reação do jogador é decisão dele; a da outra pessoa, dela).
  */
 
+import { CASAL57 } from './ganchos57';
 import { riscoDoRastro, tem } from './jeito';
 import { registroCivilDe } from '../mundo/locais';
 import { comecarVidaEmComum, separarVidaMaterial } from './partilha';
@@ -273,6 +274,8 @@ export function processarRomance(v: Vida, r: Rng): void {
     // Namoro em diante: a outra pessoa pode terminar — de vez, ou na zona morna.
     const morno = rom.envolvimento < 45 && r.chance(rom.estagio === 'namoro' ? 0.3 : 0.2);
     if (rom.envolvimento < 18 || vin.tensao >= 85 || morno) {
+      // VIDA 57 · fase 12: numa vida em comum, a outra pessoa avisa antes (a crise, com um ano); só depois vai embora.
+      if (CASAL57.antesDeTerminar?.(v, p, vin)) continue;
       terminar(v, p, vin, 'ela');
     }
   }

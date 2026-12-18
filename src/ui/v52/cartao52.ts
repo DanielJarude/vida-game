@@ -13,7 +13,8 @@ import { idade } from '../../motor/nucleo';
 import { anoDe } from '../../motor/tempo';
 import { nomeLugar } from '../../motor/dados/lugares';
 import { patrimonio } from '../../motor/sistemas/dinheiro';
-import { herancaDoFim } from '../../motor/sistemas/sucessao';
+import { fim57 } from '../../motor/v57/dinheiro/contas57';
+import { marcaDev57 } from '../../motor/v57/dev/marca57';
 import { trajetoriasDaVida } from '../../motor/sistemas/legado';
 import { oficioDaVida55 } from '../../motor/v55/legado/legado55';
 import { tracosMarcantes } from '../../motor/personalidade';
@@ -39,6 +40,8 @@ export interface DadosDoCartao52 {
   lembrado: string;
   /** Os números grandes do cartão (rótulo, valor). */
   numeros: [string, string][];
+  /** VIDA 57: a vida montada no modo dev diz isso no rodapé do cartão. */
+  montada?: string;
 }
 
 const cortar = (t: string, n: number) => (t.length <= n ? t : `${t.slice(0, n - 1).replace(/[\s,;.—-]+\S*$/, '')}…`);
@@ -49,7 +52,8 @@ export function dadosDoCartao52(v: Vida): DadosDoCartao52 {
   // O ofício da vida (os anos de emprego, o mandato, o crime): a mesma conta da tela do fim.
   const principal = oficioDaVida55(v, trajetoriasDaVida(v));
   const bruto = patrimonio(v);
-  const liq = bruto < -1000 ? bruto : herancaDoFim(v).liquido;
+  // VIDA 57: o mesmo número da tela final e da partilha (o que as pessoas receberam).
+  const liq = bruto < -1000 ? bruto : fim57(v).deixou;
   const dinheiro = liq > 1000 ? `Deixou ${dinheiroCurto(liq)}` : liq < -1000 ? `Morreu devendo ${dinheiroCurto(-liq)}` : 'Não deixou bens';
   const vinc = Object.values(v.vinculos);
   const nFilhos = vinc.filter(x => x.parentesco === 'filho').length;
@@ -62,6 +66,7 @@ export function dadosDoCartao52(v: Vida): DadosDoCartao52 {
     anos: `${anoDe(v.eu.tNasc)} — ${anoDe(v.morte?.t ?? v.t)}`,
     idade: i,
     geracao: v.linhagem?.geracoes.length ? v.linhagem.geracoes.length + 1 : undefined,
+    ...(marcaDev57(v) ? { montada: marcaDev57(v) } : {}),
     vida: `${flex(g, 'Nascido', 'Nascida', 'Nascide')} em ${nomeLugar(v.eu.municipioNatal)}. Morreu aos ${i} anos${causa}, em ${nomeLugar(v.moradia.municipioId)}.`,
     profissao: principal ? principal.charAt(0).toUpperCase() + principal.slice(1) : undefined,
     dinheiro, dinheiroValor: liq,
@@ -156,7 +161,7 @@ export function desenharCartao52(ctx: CanvasRenderingContext2D, d: DadosDoCartao
   // Os traços e o rodapé
   ctx.textAlign = 'center';
   if (d.tracos.length) { ctx.fillStyle = SUAVE; ctx.font = `italic 400 27px ${SERIFA}`; ctx.fillText(`${d.lembrado} como ${d.tracos.join(', ').replace(/, ([^,]*)$/, ' e $1')}.`, cx, H - 128); }
-  ctx.fillStyle = SUAVE; ctx.font = `500 21px ${SANS}`; ctx.fillText('Uma vida vivida no VIDA', cx, H - 72);
+  ctx.fillStyle = SUAVE; ctx.font = `500 21px ${SANS}`; ctx.fillText(d.montada ? 'Uma vida montada no VIDA (modo dev)' : 'Uma vida vivida no VIDA', cx, H - 72);
 }
 
 /** Copia o SVG do retrato (com as cores calculadas) para uma imagem que o canvas desenha. */

@@ -1,0 +1,12 @@
+/* VIDA 57 · fase 4: o painel do modo dev (só com ?dev=1). */
+.dev57 { border: 1px dashed var(--fio, #8884); border-radius: 12px; padding: 12px; margin: 12px 0; display: grid; gap: 10px; text-align: left; }
+.dev57__titulo { font-size: 1rem; margin: 0; }
+.dev57__largadas { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+.dev57__largada { display: grid; gap: 2px; text-align: left; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--fio, #8884); background: transparent; color: inherit; font: inherit; cursor: pointer; min-height: 44px; }
+.dev57__largada span, .dev57__largada em { font-size: 0.82rem; opacity: 0.85; font-style: normal; }
+.dev57__largada--sel { border-color: var(--acao, #3a7); box-shadow: 0 0 0 2px var(--acao, #3a7) inset; }
+.dev57__campos { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+.dev57__campos label { display: grid; gap: 2px; font-size: 0.82rem; }
+.dev57__campos input, .dev57__campos select { font: inherit; padding: 6px 8px; min-height: 40px; border-radius: 8px; border: 1px solid var(--fio, #8884); background: transparent; color: inherit; width: 100%; box-sizing: border-box; }
+.dev57__erro { color: var(--alerta, #c33); }
+.dev57__lista { margin: 0; padding-left: 18px; font-size: 0.85rem; }

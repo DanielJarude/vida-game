@@ -1,0 +1,22 @@
+/* VIDA 57 · fase 10: o nome e os contratos. */
+.nome57 { margin: 12px 0; display: grid; gap: 10px; }
+.nome57 h4, .nome57 h5, .nome57 p { margin: 0; }
+.nome57__topo { display: grid; grid-template-columns: 110px 1fr; gap: 12px; align-items: center; }
+.nome57__mapa { width: 110px; height: 110px; }
+.nome57__anel { fill: none; stroke: var(--linha, #d8d2c4); stroke-width: 7; opacity: 0.55; }
+.nome57__anel--aceso { stroke: var(--acento, #a8641a); opacity: 1; }
+.nome57__voce { fill: currentColor; }
+.nome57__faltas { margin: 2px 0 0; padding-left: 18px; font-size: 0.86rem; }
+.nome57__faltas small { opacity: 0.75; }
+.nome57__banca { border: 2px solid currentColor; padding: 6px 10px; font-weight: 700; font-family: Georgia, 'Times New Roman', serif; }
+.nome57__banca span { display: block; font-size: 0.7rem; font-weight: 400; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.7; }
+.nome57__viradas { margin: 0; padding-left: 18px; font-size: 0.88rem; }
+.nome57__contratos ul, .nome57__ofertas ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; }
+.nome57__contrato, .nome57__oferta, .nome57__caso { border: 1px solid var(--linha, #d8d2c4); border-radius: 8px; padding: 8px 10px; display: grid; gap: 6px; }
+.nome57__contrato[data-aviso57='1'] { border-color: #a33a2c; }
+.nome57__aviso { color: #a33a2c; font-weight: 700; font-size: 0.88rem; }
+.nome57__botoes { display: grid; gap: 6px; }
+.nome57__camisa { width: 120px; height: 96px; display: block; }
+.nome57__pano { fill: color-mix(in srgb, var(--acento, #a8641a) 16%, transparent); stroke: currentColor; stroke-width: 1.4; }
+.nome57__marca { font-size: 9px; font-weight: 700; fill: currentColor; }
+@media (max-width: 480px) { .nome57__topo { grid-template-columns: 84px 1fr; } .nome57__mapa { width: 84px; height: 84px; } }

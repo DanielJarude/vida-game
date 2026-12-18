@@ -1,0 +1,14 @@
+/* VIDA 57 · fase 5: a fachada da empresa (desenho que muda com o porte, a equipe, a mesa e o aperto). */
+.fachada57 { margin: 8px 0 12px; display: grid; gap: 4px; justify-items: center; }
+.fachada57 svg { width: min(100%, 320px); height: auto; color: var(--tinta, #333); }
+.fachada57__chao { stroke: currentColor; stroke-width: 1.5; opacity: 0.5; }
+.fachada57__parede { fill: var(--veu-2, #8882); stroke: currentColor; stroke-width: 1.5; }
+.fachada57__janela, .fachada57__vitrine { fill: var(--acao, #3a7); opacity: 0.28; stroke: currentColor; stroke-width: 0.8; }
+.fachada57__porta { fill: var(--fio, #8886); stroke: currentColor; stroke-width: 1; }
+.fachada57__letreiro { fill: var(--acao, #3a7); opacity: 0.8; }
+.fachada57__pessoa { fill: currentColor; opacity: 0.85; }
+.fachada57__envelope rect { fill: var(--alerta, #c80); stroke: currentColor; stroke-width: 0.8; }
+.fachada57__envelope path { fill: none; stroke: currentColor; stroke-width: 0.9; }
+.fachada57__faixa rect { fill: var(--alerta, #c80); }
+.fachada57__faixa text { font: 600 6px/1 system-ui, sans-serif; fill: #fff; letter-spacing: 0.4px; }
+.fachada57__legenda { font-size: 0.85rem; color: var(--tinta-2, #666); text-align: center; }

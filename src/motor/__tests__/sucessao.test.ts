@@ -274,6 +274,9 @@ describe('G12 · negócio da família', () => {
     expect(p0.vendidos.some(x => x.id === 'negocio')).toBe(true);
     // Para dar o negócio a ela, a parte disponível vai toda para ela (o negócio entra no quinhão dela).
     (v.financas.bens.find(x => x.id === 'icasa') as Imovel).valor = 150000;
+    // VIDA 57: o valor do negócio passou a contar no patrimônio em vida (a mesma conta do inventário), e por isso também na
+    // meação do cônjuge. Para o negócio continuar cabendo na parte dela, o cenário tem mais dinheiro em conta.
+    v.financas.conta += 200000;
     const v2 = decidirHeranca(v, { disponivel: [{ pessoaId: b, fracao: 1 }], bens: { negocio: b } });
     const p = partilhar(v2, v2.morte!.decisoes);
     expect(p.erros).toEqual([]);

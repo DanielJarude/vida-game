@@ -1,0 +1,46 @@
+/**
+ * VIDA 57 · o que falta, dito com número: os portões que esta vida tem à frente (`motor/v57/portoes`). Um formato só para
+ * a convocação, o cargo, o edital: o que se pede, quanto se tem, quanto se precisa e como se resolve. Não é botão: é
+ * leitura (a ação fica na tela de cada coisa, dita em "onde").
+ */
+import type { Vida } from '../../motor/tipos';
+import { portoes57 } from '../../motor/v57/portoes/registro57';
+import { NOME_ESTADO57, type Portao57 } from '../../motor/v57/portoes/portao57';
+import './portoes57.css';
+
+export function Portao57Linha({ p }: { p: Portao57 }) {
+  return (
+    <li className={`portao57 portao57--${p.estado}`} data-portao57={p.id}>
+      <div className="portao57__cabeca"><strong>{p.nome}</strong><span className="portao57__selo">{NOME_ESTADO57[p.estado]}</span></div>
+      {p.estado === 'espera' && p.quando && <p className="portao57__nota">Os requisitos estão cumpridos. Abre {p.quando}.</p>}
+      {p.estado === 'nao_existe' && p.motivo && <p className="portao57__nota">{p.motivo}</p>}
+      {p.faltas.length > 0 && (
+        <ul className="portao57__faltas">
+          {p.faltas.map((f, k) => {
+            const num = typeof f.tem === 'number' && typeof f.precisa === 'number' && f.precisa > 0;
+            return (
+              <li key={k}>
+                <span>{f.o}{f.tem !== undefined && f.precisa !== undefined ? <>: <b>{f.tem}</b> de <b>{f.precisa}</b></> : null}</span>
+                {num && <span className="portao57__barra" aria-hidden><i style={{ width: `${Math.max(4, Math.min(100, Math.round((f.tem as number) / (f.precisa as number) * 100)))}%` }} /></span>}
+                {f.como && <small>{f.como.charAt(0).toUpperCase() + f.como.slice(1)}.</small>}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <p className="portao57__onde">Onde: {p.onde}</p>
+    </li>
+  );
+}
+
+/** Os portões fechados desta vida (todos, ou só os de uma área). Nada a mostrar: nada na tela. */
+export function Portoes57({ vida, area, titulo = 'O que falta', limite }: { vida: Vida; area?: string; titulo?: string; limite?: number }) {
+  const lista = portoes57(vida).filter(p => p.estado !== 'aberto' && (!area || p.area === area)).slice(0, limite ?? 99);
+  if (!lista.length) return null;
+  return (
+    <section className="portoes57" aria-label={titulo}>
+      <h3 className="portoes57__titulo">{titulo}</h3>
+      <ul className="portoes57__lista">{lista.map(p => <Portao57Linha key={p.id} p={p} />)}</ul>
+    </section>
+  );
+}

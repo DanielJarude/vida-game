@@ -13,6 +13,7 @@
  *
  * As contas são as de sempre (`sistemas/concurso`): nada aqui muda chance, edital ou preparo — só o que se vê e onde.
  */
+import { Portoes57 } from '../v57/Portoes57';
 import { salarioAnunciado55 } from '../../motor/sistemas/trabalho';
 import { useState } from 'react';
 import type { Acao } from '../../motor/acoes';
@@ -129,6 +130,7 @@ function Editais({ vida, agir, irParte }: { vida: Vida; agir: (a: Acao) => boole
       <div className="conc404-filtros" role="group" aria-label="Esfera">
         {(['todas', 'municipal', 'estadual', 'federal'] as Esfera[]).map(e => <button key={e} type="button" className={`loja404-chip${f.esfera === e ? ' loja404-chip--ativo' : ''}`} aria-pressed={f.esfera === e} onClick={() => mudar({ esfera: e })}>{e === 'todas' ? 'Todas as esferas' : cap(e)}</button>)}
       </div>
+      <Portoes57 vida={vida} area="Concurso" titulo="Os editais da sua área de estudo" />
       {!lista.length && <p className="vazio">{cabem.length ? 'Nenhum edital aberto com esses filtros.' : 'Nenhum edital aberto que caiba no seu perfil este ano. Os concursos abrem em anos diferentes.'}</p>}
       <ul className="conc404-editais">{lista.map(({ oc }) => <Edital key={oc.id} vida={vida} agir={agir} oc={oc} />)}</ul>
       {foraF.length > 0 && (

@@ -38,6 +38,7 @@ import { rotuloDe } from '../../apresentar';
 import type { Aba, Lugar } from '../../navegacao';
 import './celular15.css';
 import { MapaDaCidade } from '../../v17/mapa/MapaDaCidade';
+import { Cidade57 } from '../../v57/Cidade57';
 import { temAcesso } from '../../../motor/eras/base/contexto';
 import { GUARDAR_O_APARELHO, meioDaVida, NOME_DO_APARELHO, nomeDaRedeNaEpoca } from '../../eras/epoca';
 import { CelularDeTeclas, Envelope, TelefoneDeDisco } from '../../eras/Aparelhos';
@@ -479,6 +480,8 @@ function Mapas({ vida, sair }: { vida: Vida; sair: (a: Aba) => void }) {
     <div className="cel__secoes">
       {/* VIDA 17: o mapa ilustrado da cidade onde você mora (no lugar do desenho genérico). */}
       <MapaDaCidade vida={vida} />
+      {/* VIDA 57 · fase 15: o que é seu na cidade (a rua, o motivo do valor do imóvel, o que a cidade lembra, a volta). */}
+      <Cidade57 vida={vida} />
       <section>
         <h3 className="cel__h">Onde está a sua gente</h3>
         <ul className="cel__linhas">{lista.map(([id, ps]) => (

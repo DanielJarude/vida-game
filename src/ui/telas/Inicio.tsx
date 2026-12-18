@@ -1,7 +1,12 @@
+import { lazy, Suspense } from 'react';
+import { Desafio57 } from '../v57/Desafio57';
 import { BaixarApp } from './BaixarApp';
+import { modoDev57 } from '../v57/modoDev57';
 import type { ControleVida } from '../useVida';
 import { ImportarVida } from './ImportarVida';
 import { SeletorTema } from '../SeletorTema';
+
+const Dev57 = lazy(() => import('../v57/Dev57'));
 
 /** A primeira tela abre sem o motor (que chega num pacote à parte): até ele chegar, os botões esperam. */
 export function Inicio({ c }: { c: ControleVida }) {
@@ -46,10 +51,14 @@ export function Inicio({ c }: { c: ControleVida }) {
               </div>
             )}
             <button type="button" className={`botao ${c.salva ? 'botao--secundario' : 'botao--principal'}`} onClick={() => c.setTela('criacao')}>Nascer de novo</button>
+            {/* VIDA 57 · fase 18: o desafio da semana (todo mundo nasce igual, com um objetivo). */}
+            <Desafio57 substitui={c.salva && !c.salva.morta ? c.salva.nome : undefined} nascer={d => c.nascer({ nome: d.nome, sobrenome: d.sobrenome, genero: d.genero, municipioId: d.municipioId, classe: d.classe, ano: d.ano, semente: d.semente, desafio57: { semana: d.semana, objetivo: d.objetivo } })} />
             {c.salva && !c.salva.morta && <p className="nota" data-substitui56>Nascer de novo na Vida {c.espaco} substitui {c.salva.nome}. {c.espacos.some((x, k) => !x && k !== c.espaco - 1) ? 'Para guardar as duas, escolha antes um espaço vazio.' : 'Os três espaços estão ocupados.'}</p>}
             {est.vidasJogadas > 0 && <button type="button" className="botao botao--discreto" onClick={() => c.setTela('vidas')}>Vidas passadas ({est.vidasJogadas})</button>}
             <ImportarVida c={c} />
           </div>}
+          {/* VIDA 57 · fase 4: o modo dev, só com ?dev=1 no endereço. */}
+          {modoDev57() && <Suspense fallback={null}><Dev57 c={c} /></Suspense>}
           {c.avisoSave && <p className="nota inicio__aviso" role="status">{c.avisoSave} <button type="button" className="botao botao--discreto" onClick={() => c.setAvisoSave(null)}>Entendi</button></p>}
         </div>
         <SeletorTema compacto />

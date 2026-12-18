@@ -18,6 +18,7 @@
  * para pedir teste todo mês) e requisitos ditos antes.
  */
 
+import { CORPO57 } from './ganchos57';
 import type { Rng } from '../rng';
 import { clamp, rngDe } from '../rng';
 import type { Dominio, FocoConcurso, Vida } from '../tipos';
@@ -74,6 +75,9 @@ export function modalidadeSeria(v: Vida): Dominio | undefined {
 
 function podePedirTeste(v: Vida, valor?: string): Veredito {
   const i = idade(v);
+  // VIDA 57 · fase 11: a sequela de lesão reprova no exame médico do clube.
+  const sequela57 = CORPO57.noEsporte?.(v);
+  if (sequela57) return bloqueio('requisito', sequela57);
   const d = (valor && MODALIDADES.includes(valor as Dominio) ? valor : modalidadeSeria(v)) as Dominio | undefined;
   if (!d) return bloqueio('requisito', 'Um teste num clube pede treino a sério: a modalidade na semana, em ritmo de treino (Tempo livre).');
   const rot = v.rotinas.find(r => r.id === d);

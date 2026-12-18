@@ -18,6 +18,7 @@ import { BotaoAcao, Dado, Escolha, Linha, Valor } from '../comum';
 import { dinheiroCheio, dinheiroCurto, leituraDaSeguranca, leituraDoExtrato, leituraDoMes, type LeituraDoExtrato } from '../leituraMaterial';
 import { intencaoProfissional } from '../../motor/sistemas/intencao';
 import { contasPorFora } from '../../motor/sistemas/porFora';
+import { Contas57 } from '../v57/Contas57';
 
 const TONS = ['t1', 't2', 't3', 't4', 't5', 't6'];
 
@@ -95,13 +96,15 @@ export function ODinheiro({ vida, agir, irParaCasa }: { vida: Vida; agir: (a: Ac
         <Dado rotulo="Deve">{b.obrigacoes > 0 ? dinheiroCurto(b.obrigacoes) : 'nada'}{atrasadas ? <small> · {atrasadas} em atraso</small> : null}</Dado>
         <Dado rotulo="Patrimônio">{dinheiroCurto(b.liquido)}<small> tudo o que é seu, com imóveis e bens, menos as dívidas{t ? ` · ${t.seta} ${t.palavra}` : ''}</small></Dado>
       </dl>
+      {/* VIDA 57: a conta única, aberta em linhas (o mesmo número de "Patrimônio"). */}
+      <Contas57 vida={vida} />
       {aplicado > 0 && <p className="nota">{rendeuTexto(vida)}</p>}
       {/* REWORK 12.25 · FIN-12.25-01: o que entra (e sai) por fora não é salário — aparece aqui pelo ano, e no extrato numa linha própria. */}
       {porFora !== 0 && <p className="nota">Por fora, no último ano: {porFora > 0 ? 'entraram' : 'saíram'} {dinheiroCurto(Math.abs(porFora))} (operações, encomendas, negócios, a parte da organização, os custos e as perdas). Não é renda do mês: varia de um ano para outro. O detalhe está na conta do ano, abaixo, e em Caminhos · Submundo.</p>}
       {avulso > 0 && <p className="nota">No último ano entraram também {dinheiroCurto(avulso)} que não são renda do mês (cachês, obras, prêmios, acontecimentos). Estão na conta do ano, uma a uma.</p>}
       {/* A mesma leitura que Trabalho e Você usam (`intencao`): o patrimônio que paga a vida e o que a pessoa quer fazer com o tempo. */}
       {intencao.intencao !== 'nao_se_aplica' && (intencao.livre || intencao.intencao === 'sem_procurar') && <p className="nota">{intencao.texto}</p>}
-      {negocio && (negocio.caixa ?? 0) >= 1000 && <p className="nota">No caixa de {negocio.nome}: {dinheiroCurto(negocio.caixa ?? 0)} — do negócio; vira seu quando você tira (em Caminhos).</p>}
+      {negocio && (negocio.caixa ?? 0) >= 1000 && <p className="nota">No caixa de {negocio.nome}: {dinheiroCurto(negocio.caixa ?? 0)} — conta no seu patrimônio, mas só vira dinheiro de gastar quando você tira (em Caminhos).</p>}
       {parcelas.length > 0 && <p className="nota">Compromissos de todo mês: {parcelas.length === 1 ? parcelas[0].descricao.toLowerCase() : `${parcelas.length} parcelas`}, {dinheiroCurto(parcelas.reduce((s, d) => s + d.parcela, 0))} por mês.</p>}
       {(m.orcamento.renda > 0 || m.orcamento.despesa > 0) && (
         <div className="balanca" role="group" aria-label="Quanto entra e quanto sai por mês">

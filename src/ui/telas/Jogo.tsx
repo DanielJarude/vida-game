@@ -14,6 +14,8 @@
  * "Agora" (desktop) diz o que pede atenção, sem repetir as áreas.
  */
 
+import { BarraRapida57, ResumoDoTrecho57, useRapido57 } from '../v57/Rapido57';
+import { Portoes57 } from '../v57/Portoes57';
 import { LimiteDeErro } from '../LimiteDeErro';
 import type { Acao } from '../../motor/acoes';
 import { SeusAtalhos, UltimosAvisos } from '../jogo/Atalhos';
@@ -176,6 +178,8 @@ export function Jogo({ c }: { c: ControleVida }) {
     return () => { if (id) cancelAnimationFrame?.(id); };
   }, [c.marcaAno, livre]);
 
+  // VIDA 57 · fase 19: o modo rápido (o estado mora aqui: enquanto anda, as folhas de decisão e de resultado não abrem).
+  const rapido57 = useRapido57(c);
   if (vida.morte) return <Fim vida={vida} c={c} />;
   const i = idade(vida);
   // A tela fala na moeda do país onde a vida está (o motor faz o mesmo ao processar a vida).
@@ -230,8 +234,10 @@ export function Jogo({ c }: { c: ControleVida }) {
           </LimiteDeErro>
           {/* FIX pós-playtest humano: "Viver mais um ano" é "terminei o que queria fazer neste ano" — mora no FIM da
               página, depois de tudo o que dá para ver e fazer nela; nunca por cima do conteúdo. */}
-          <div className="avancar">
-            <button type="button" className="avancar__botao" onClick={c.avancar} disabled={!!vida.momento || !!vida.desfecho13}>
+          <div className="avancar avancar--rapido57">
+            {/* VIDA 57 · fase 19: o modo rápido (anda sozinho até a decisão que pesa), junto do botão que fica sempre à vista. */}
+            <BarraRapida57 r={rapido57} ocupado={!!vida.momento || !!vida.desfecho13 || !!c.resultado} idade={i} />
+            <button type="button" className="avancar__botao" onClick={c.avancar} disabled={!!vida.momento || !!vida.desfecho13 || rapido57.fase === 'andando'}>
               <span className="avancar__rotulo">Viver mais um ano</span>
               <span className="avancar__idade">{i} → {i + 1}</span>
             </button>
@@ -249,9 +255,9 @@ export function Jogo({ c }: { c: ControleVida }) {
       </nav>
 
       {/* VIDA 13 · Ações: o resultado da escolha vem antes da próxima decisão (uma de cada vez; está salvo na vida). */}
-      {vida.desfecho13 && <Resultado titulo={vida.desfecho13.titulo} texto={vida.desfecho13.texto} vida={vida} pessoaId={vida.desfecho13.pessoaId} mudancas={vida.desfecho13.mudancas} desfecho={vida.desfecho13} aoFechar={() => c.agir({ tipo: 'desfecho13', oque: 'seguir' })} aoEncerrar={() => c.agir({ tipo: 'desfecho13', oque: 'encerrar' })} />}
-      {vida.momento && !vida.desfecho13 && <Momento vida={vida} agir={c.agir} />}
-      {!vida.momento && !vida.desfecho13 && c.resultado && <Resultado titulo={c.resultado.titulo} texto={c.resultado.texto} aoFechar={c.fecharResultado} vida={vida} pessoaId={c.resultado.pessoaId} mudancas={c.resultado.mudancas} desfecho={c.resultado.desfecho} />}
+      {rapido57.fase !== 'andando' && vida.desfecho13 && <Resultado titulo={vida.desfecho13.titulo} texto={vida.desfecho13.texto} vida={vida} pessoaId={vida.desfecho13.pessoaId} mudancas={vida.desfecho13.mudancas} desfecho={vida.desfecho13} aoFechar={() => c.agir({ tipo: 'desfecho13', oque: 'seguir' })} aoEncerrar={() => c.agir({ tipo: 'desfecho13', oque: 'encerrar' })} />}
+      {rapido57.fase !== 'andando' && vida.momento && !vida.desfecho13 && <Momento vida={vida} agir={c.agir} antes={rapido57.fase === 'parado' && rapido57.parada ? <ResumoDoTrecho57 parada={rapido57.parada} /> : undefined} />}
+      {rapido57.fase !== 'andando' && !vida.momento && !vida.desfecho13 && c.resultado && <Resultado titulo={c.resultado.titulo} texto={c.resultado.texto} aoFechar={c.fecharResultado} vida={vida} pessoaId={c.resultado.pessoaId} mudancas={c.resultado.mudancas} desfecho={c.resultado.desfecho} />}
       {celular && temCelular15(vida) && <Suspense fallback={null}><Celular vida={vida} agir={c.agir} aoFechar={fecharCelular} irPara={ir} irLugar={irLugar} abrirPessoa={id => abrirPessoa(id)} abrirConvite={setConvite} appInicial={celular} /></Suspense>}
       {menu && <Menu c={c} aoFechar={fecharMenu} ir={l => { irLugar(l); setMenu(false); }} />}
       {convite && !vida.momento && <DetalheDaOportunidade vida={vida} id={convite} agir={c.agir} aoFechar={() => setConvite(null)} abrirPessoa={abrirPessoa} />}
@@ -427,6 +433,8 @@ function Agora({ vida, area, irPara, abrirPessoa, abrirConvite, agir }: { vida: 
           </ul>
         </>
       )}
+      {/* VIDA 57: os portões fechados desta vida, com o que falta em número (a convocação, o cargo, a sede). */}
+      <Portoes57 vida={vida} limite={3} />
       {/* VIDA 31: os assuntos do clube esperando o presidente (a torcida, o técnico, os jogadores). */}
       {(vida.clube20?.mesa31?.length ?? 0) > 0 && (
         <button type="button" className="agora-dinheiro agora-clube" onClick={() => { pedirPartePatrimonio('empresas'); pedirAbaEmpresas('esporte'); irPara('pertences'); }}>

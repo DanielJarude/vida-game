@@ -166,6 +166,28 @@ const CONVOCACAO_FUT = 76;
 const TITULAR_FUT = 84;
 
 /** O ano visto pela seleção: radar, convocação (ou corte), jogos, torneio, capitania. */
+/**
+ * VIDA 57 · a régua da convocação, para a tela dizer o que falta: o olhar da comissão sobre você hoje e as três linhas
+ * (lista de observados, convocação, titular), já com a concorrência do país. É a conta de `processarSelecao`, sem o acaso.
+ */
+export function reguaDaSelecao57(v: Vida, e: CarreiraEsportiva): { olhar: number; radar: number; convocacao: number; titular: number; seguido: boolean } | undefined {
+  const t = e.temporadas?.[e.temporadas.length - 1];
+  if (e.fase !== 'profissional' || !t) return undefined;
+  const ajuste = concorrenciaNoPais(paisEsportivo(v), e.modalidade) - concorrenciaNoPais('BR', e.modalidade);
+  const [radar, convocacao, titular] = (e.modalidade === 'futebol' ? [RADAR_FUT, CONVOCACAO_FUT, TITULAR_FUT] : LIMIARES[perfilDe(e.modalidade).estrutura]).map(x => x + ajuste);
+  const sel = e.selecao;
+  const seguido = !!sel && sel.tUltima !== undefined && v.t - sel.tUltima <= 15;
+  const fase = t.nota < 6.2 ? -4 : t.nota < 6.5 ? -1.5 : 0;
+  return { olhar: Math.round(olharDaSelecao(v, e, t) + (seguido ? 3 + fase : fase)), radar, convocacao, titular, seguido };
+}
+
+/**
+ * VIDA 57 · fase 8: o torneio JOGADO. Em ano de Copa do Mundo ou de Jogos Olímpicos, `v57/selecao/jogos57` abre o
+ * torneio para ser jogado fase a fase (e o resultado jogado é o que entra aqui, no mesmo registro). `pular`: o torneio
+ * do calendário genérico deste ano não é resolvido na conta de sempre (foi aberto, ou não existiu naquele ano).
+ */
+export const TORNEIO_JOGADO57: { aoConvocar?: (v: Vida, e: CarreiraEsportiva, ano: number, titular: boolean, margem: number) => { pular: boolean } | undefined } = {};
+
 export function processarSelecao(v: Vida, r: Rng, e: CarreiraEsportiva, t: Temporada): void {
   const x = olharDaSelecao(v, e, t) + r.normal() * 3;
   const s = e.selecao;
@@ -241,7 +263,8 @@ export function processarSelecao(v: Vida, r: Rng, e: CarreiraEsportiva, t: Tempo
     registrarConquista(v, { tipo: 'selecao', modalidade: e.modalidade, ano: t.ano, competicao: 'seleção', texto: e.modalidade === 'futebol' ? 'Estreia pela seleção' : `Estreia ${nac.naSelecao.replace(/^na /, 'pela ')}` });
   }
   // O torneio do ano (no universo do jogo): cada modalidade tem o seu calendário.
-  const torneio = torneioDoAno(e.modalidade, t.ano, paisEsportivo(v));
+  const jogado57 = TORNEIO_JOGADO57.aoConvocar?.(v, e, t.ano, titular, x - CONVOCACAO);
+  const torneio = jogado57?.pular ? undefined : torneioDoAno(e.modalidade, t.ano, paisEsportivo(v));
   if (torneio) { if (individual && e.modalidade !== 'tenis') disputarProva(v, r, e, sel, t.ano, torneio, x - CONVOCACAO); else disputarTorneio(v, r, e, sel, t.ano, torneio, titular); }
   // A braçadeira: para quem é titular há tempo, com muitos jogos e a idade de liderar.
   if (!individual && !sel.capitao && titular && sel.jogos >= 30 && idade(v) >= 26 && (e.reputacao ?? 0) >= 70 && r.chance(0.25)) {

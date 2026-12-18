@@ -7,6 +7,7 @@
  * que dá para fazer — e o porquê, quando ainda não dá).
  */
 
+import { Cidade57 } from '../v57/Cidade57';
 import { Equipamentos40 } from '../v40/Equipamentos40';
 import { FichaDoImovel22 } from '../v22/casa/FichaDoImovel22';
 import { Compras } from './Compras';
@@ -109,6 +110,8 @@ export function VidaConcreta({ vida, agir, secao, irSecao, abrirPessoa }: Props)
         {/* REWORK 12: o Patrimônio em partes — resumo (ativos, dívidas, liquidez), imóveis, garagem, coleção, empresas, objetos. */}
         {secao === 'pertences' && <Patrimonio vida={vida} agir={agir} abrir={setLugar} parte={partePat} irParte={setPartePat} />}
         {secao === 'cidade' && <Cidade vida={vida} agir={agir} irCompras={() => irSecao('compras')} abrir={setLugar} />}
+        {/* VIDA 57 · fase 15: o que é seu na cidade (a rua, o motivo do valor do imóvel, o que a cidade lembra, a volta). */}
+        {secao === 'cidade' && <Cidade57 vida={vida} />}
         {/* REWORK 9: as viagens são experiência material (destino, custo, com quem) — saíram de Tempo livre. */}
         {secao === 'viagens' && <Experiencias vida={vida} agir={agir} />}
         {secao === 'campo' && <Campo18 vida={vida} agir={agir} />}

@@ -1,0 +1,20 @@
+/* VIDA 57 · fase 19: o modo rápido. Mora na barra de "Viver mais um ano": os botões ficam sempre à vista; o resumo do
+   trecho tem altura limitada e rola por dentro, para não empurrar os botões para fora em 390 px. */
+.avancar--rapido57 { flex-direction: column; align-items: center; gap: 6px; }
+.rapido57 { pointer-events: auto; width: min(420px, 100%); display: grid; gap: 6px; }
+/* Um botão de verdade, com fundo: a barra fica por cima do conteúdo, e texto solto ali não se lê. */
+.rapido57__ligar { justify-self: center; background: var(--carta, #fff); border: 1px solid var(--fio-forte, #b9b2a2); border-radius: 999px; padding: 6px 14px; min-height: 36px; font: inherit; font-size: 0.84rem; color: inherit; cursor: pointer; text-align: center; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12); }
+.rapido57__ligar:disabled { opacity: 0.5; cursor: default; }
+.rapido57--andando { grid-template-columns: 1fr auto; align-items: center; background: var(--carta, #fff); border: 1px solid var(--fio, #d8d2c4); border-radius: 12px; padding: 6px 8px 6px 14px; }
+.rapido57--parado { background: var(--carta, #fff); border: 1px solid var(--fio, #d8d2c4); border-radius: 12px; padding: 10px 12px; }
+.rapido57__acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+.rapido57__botao { min-height: 40px; flex: 1 1 auto; }
+.rapido57__resumo { display: grid; gap: 4px; max-height: 34vh; overflow-y: auto; text-align: left; }
+.rapido57__resumo p { margin: 0; }
+.rapido57__olho { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.75; }
+.rapido57__trecho { width: 100%; max-width: 240px; height: auto; }
+.rapido57__linha { stroke: currentColor; stroke-width: 1.5; opacity: 0.35; }
+.rapido57__ponto { fill: currentColor; opacity: 0.55; }
+.rapido57__ponto--agora { fill: var(--acao, #a8641a); opacity: 1; }
+.rapido57__linhas { margin: 0; padding-left: 1.1em; display: grid; gap: 3px; font-size: 0.9rem; }
+.momento .rapido57__resumo { max-height: none; border-left: 3px solid var(--acao, #a8641a); padding-left: 10px; }

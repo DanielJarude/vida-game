@@ -22,6 +22,7 @@
  * Valores em reais de hoje (ver `economia`).
  */
 
+import { CASAL57 } from './ganchos57';
 import { textoLocal } from '../mundo/locais';
 import { converterEntrePaises } from '../mundo/moeda';
 import { paisDaPessoa, paisDaVida } from '../mundo/vida';
@@ -266,7 +267,12 @@ export function orcamento(v: Vida, estiloForcado?: EstiloDeVida): Orcamento {
 
   // Morando junto sem casar: as contas da casa se dividem pela renda.
   const par = parceiro(v);
-  if (par && arranjo === 'juntos') {
+  // VIDA 57 · fase 12: o combinado do casal (meio a meio, proporcional, um só) vale no lugar da conta de sempre.
+  const comum57 = par && (arranjo === 'juntos' || arranjo === 'casados') ? saidas.filter(l => ['moradia', 'casa', 'filhos', 'animais'].includes(l.grupo)).reduce((s, l) => s - l.valor, 0) : 0;
+  const combinado57 = par && (arranjo === 'juntos' || arranjo === 'casados') ? CASAL57.parteDoPar?.(v, par.p, comum57, propria) : undefined;
+  if (par && combinado57) {
+    if (combinado57.valor >= 1) entradas.push({ rotulo: combinado57.rotulo, valor: combinado57.valor, grupo: 'renda', de: 'parceria' });
+  } else if (par && arranjo === 'juntos') {
     const compartilhadas = saidas.filter(l => ['moradia', 'casa', 'filhos', 'animais'].includes(l.grupo)).reduce((s, l) => s - l.valor, 0);
     const rp = Math.max(0, par.p.renda);
     const re = Math.max(1, propria);
@@ -428,24 +434,46 @@ export interface Balanco {
   liquido: number;
 }
 
+/** VIDA 57: quanto pagariam pela sua parte do negócio (`negocio.valorDoNegocio` se inscreve aqui: ele importa este módulo). */
+export const VALOR_DO_NEGOCIO: { de?: (v: Vida, n: NonNullable<Vida['caminhos']['negocio']>) => number } = {};
+
+/**
+ * VIDA 57: o clube de que se é dono (VIDA 20), os times de quadra (VIDA 32) e a organização de e-sports (VIDA 31) — a
+ * avaliação e o caixa, menos a dívida. Uma lista só, para o balanço, o inventário e a tela.
+ */
+/**
+ * VIDA 57 · fase 6: os veículos de trabalho (o caminhão, a van, o ônibus de `v57/estrada/estrada57`) contam no patrimônio
+ * pelo valor por que se vendem. Preenchido por aquele módulo ao carregar; vazio, não há nenhum.
+ */
+export const PESADOS_DO_PATRIMONIO: { de?: (v: Vida) => { id: string; nome: string; valor: number }[] } = {};
+export const pesadosDoPatrimonio57 = (v: Vida) => PESADOS_DO_PATRIMONIO.de?.(v) ?? [];
+
+export function clubesDoPatrimonio57(v: Vida): { id: string; nome: string; valor: number }[] {
+  const out: { id: string; nome: string; valor: number }[] = [];
+  const c = v.clube20;
+  if (c && c.modo41 !== 'presidente') { const valor = Math.max(0, c.valor + c.caixa - c.divida); if (valor > 0) out.push({ id: 'clube20', nome: c.nome, valor }); }
+  for (const e of v.equipes32 ?? []) { const valor = Math.max(0, e.valor + e.caixa - e.divida); if (valor > 0) out.push({ id: `equipe:${e.id}`, nome: e.nome, valor }); }
+  const o = v.orgEsports31;
+  if (o) { const valor = Math.max(0, (o.valor ?? 0) + (o.caixa ?? 0) - (o.divida ?? 0)); if (valor > 0) out.push({ id: 'org31', nome: o.nome, valor }); }
+  return out;
+}
+
 export function balanco(v: Vida): Balanco {
   const f = v.financas;
   const conta = Math.round(f.conta);
   const aplicacoes = Math.round(totalAplicado(v));
   const imoveis = f.bens.filter(b => b.tipo === 'imovel').reduce((s, b) => s + b.valor, 0);
-  const veiculos = f.bens.filter(b => b.tipo === 'veiculo').reduce((s, b) => s + b.valor, 0);
+  const veiculos = f.bens.filter(b => b.tipo === 'veiculo').reduce((s, b) => s + b.valor, 0) + pesadosDoPatrimonio57(v).reduce((s, p) => s + p.valor, 0);
   const financiamentos = f.dividas.filter(d => d.tipo === 'financiamento_imovel' || d.tipo === 'financiamento_veiculo').reduce((s, d) => s + d.saldo, 0);
   const emprestimos = f.dividas.filter(d => d.tipo === 'emprestimo' || d.tipo === 'acordo' || d.tipo === 'fies').reduce((s, d) => s + d.saldo, 0);
   const cartao = f.dividas.filter(d => d.tipo === 'cartao').reduce((s, d) => s + d.saldo, 0);
   const atrasado = f.dividas.reduce((s, d) => s + (d.atraso ?? 0) * d.parcela, 0) + (v.moradia.atraso ?? 0) * v.moradia.aluguel;
   const n = v.caminhos?.negocio;
-  const negocio = n && n.estado !== 'fechado' ? Math.max(0, Math.round(n.caixa ?? 0)) : 0;
+  // VIDA 57: o negócio vale o caixa mais o que pagariam pela sua parte — a mesma conta do inventário (antes, em vida só
+  // o caixa contava, e o patrimônio "crescia" no dia da morte).
+  const negocio = n && n.estado !== 'fechado' ? Math.max(0, Math.round(n.caixa ?? 0)) + (VALOR_DO_NEGOCIO.de?.(v, n) ?? 0) : 0;
   const colecao = Math.round((f.colecao ?? []).reduce((s, c) => s + c.valor, 0));
-  // VIDA 20: o clube de que é dono entra como empresa (a avaliação e o caixa dele menos as dívidas dele).
-  const clube = (v.clube20 && v.clube20.modo41 !== 'presidente' ? Math.max(0, v.clube20.valor + v.clube20.caixa - v.clube20.divida) : 0) + (v.equipes32 ?? []).reduce((s, e) => s + Math.max(0, e.valor + e.caixa - e.divida), 0);
-  // VIDA 32: a organização de e-sports, do mesmo jeito.
-  const org = v.orgEsports31 ? Math.max(0, (v.orgEsports31.valor ?? 0) + (v.orgEsports31.caixa ?? 0) - (v.orgEsports31.divida ?? 0)) : 0;
-  const empresas = Math.round((f.empresas ?? []).reduce((s, e) => s + (e.estado === 'encerrada' ? 0 : Math.max(0, e.avaliacao ?? 0) * e.parte), 0) + clube + org);
+  const empresas = Math.round((f.empresas ?? []).reduce((s, e) => s + (e.estado === 'encerrada' ? 0 : Math.max(0, e.avaliacao ?? 0) * e.parte), 0) + clubesDoPatrimonio57(v).reduce((s, c) => s + c.valor, 0));
   const ativos = Math.max(0, conta) + aplicacoes + imoveis + veiculos + negocio + colecao + empresas;
   const obrigacoes = Math.round(financiamentos + emprestimos + cartao + (v.moradia.atraso ?? 0) * v.moradia.aluguel + Math.max(0, -conta));
   return { conta, aplicacoes, imoveis, veiculos, negocio, colecao, empresas, ativos, financiamentos, emprestimos, cartao, atrasado: Math.round(atrasado), obrigacoes, liquido: Math.round(ativos - obrigacoes) };

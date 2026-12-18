@@ -10,6 +10,7 @@
 import type { Vida } from '../../motor/tipos';
 import type { Acao } from '../../motor/acoes';
 import { BotaoAcao } from '../comum';
+import { Ficha57 } from '../v57/Ficha57';
 import { leituraDaMargem } from '../../motor/sistemas/margem';
 import { leituraDoProcesso, perfilDaVida } from '../../motor/sistemas/tribunal';
 import { situacaoNaJustica } from '../../motor/sistemas/justica';
@@ -110,6 +111,8 @@ export function FichaDeAntecedentes({ vida, agir }: { vida: Vida; agir: (a: Acao
       </ul>
       <BotaoAcao vida={vida} acao={{ tipo: 'margem', oque: 'reabilitacao' }} agir={agir} variante="secundario" ocultarImpossivel>Pedir a reabilitação</BotaoAcao>
       <p className="nota">A reabilitação, aqui, pode ser pedida {perfil.reabilitacaoAnos} anos depois do fim da pena, sem nada novo.</p>
+      {/* VIDA 57 · fase 17: a pena em números, a condicional, o que a ficha fecha e até quando, quem dá uma chance. */}
+      <Ficha57 vida={vida} agir={agir} semFolha />
     </div>
   );
 }

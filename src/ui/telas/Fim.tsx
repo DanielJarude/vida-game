@@ -1,5 +1,6 @@
 /** O fim: um obituário e a vida inteira para ler. */
 
+import { Compartilhar57 } from '../v57/Compartilhar57';
 import { LegadoDaAjuda } from '../v38/LegadoDaAjuda'; // VIDA 38: o que a pessoa fez pela cidade
 import { entrarNaVida } from '../../motor/mundo/vida';
 import type { Vida } from '../../motor/tipos';
@@ -20,8 +21,11 @@ import { trajetoriasDaVida } from '../../motor/sistemas/legado';
 import { oficioDaVida55 } from '../../motor/v55/legado/legado55';
 import { comoEstava55 } from '../../motor/v55/legado/fim55';
 import { filhosDaVida55, herancaDoFim, oQueFicou } from '../../motor/sistemas/sucessao';
+import { fim57 } from '../../motor/v57/dinheiro/contas57';
 import { ContinuarFamilia, PartilhaDoLegado } from './Legado';
 import { useState } from 'react';
+import { marcaDev57 } from '../../motor/v57/dev/marca57';
+import { emNumeros57 } from '../../motor/v57/fim/ficou57';
 import { sobDemanda } from '../util/sobDemanda';
 
 /** VIDA 12.5: a Retrospectiva (o álbum da vida) também no fim, sob demanda. */
@@ -58,6 +62,9 @@ export function Fim({ vida, c }: { vida: Vida; c: ControleVida }) {
         <p className="fim__causa">{flex(g, 'Nascido', 'Nascida', 'Nascide')} em {nomeLugar(vida.eu.municipioNatal)}. Morreu aos {i} anos, {vida.morte?.causa}, em {nomeLugar(vida.moradia.municipioId)}.</p>
       </header>
       <CartaoDaVida52 vida={vida} />
+      {/* VIDA 57 · fase 18: o link desta vida (o resumo vai dentro do endereço). */}
+      {vida.rapido57 && vida.rapido57.anos > 0 && <p className="nota" data-rapida57={vida.rapido57.anos}>Vida jogada no modo rápido: {vida.rapido57.anos} {vida.rapido57.anos === 1 ? 'ano andou sozinho' : 'anos andaram sozinhos'}, com {vida.rapido57.paradas} {vida.rapido57.paradas === 1 ? 'parada' : 'paradas'} para decidir.</p>}
+      <Compartilhar57 vida={vida} />
       <section className="fim__marcas" aria-labelledby="fim-marcas">
         <h2 id="fim-marcas">O que marcou esta vida</h2>
         <ul>{retrospectiva(vida).map((t, k) => <li key={k}>{t}</li>)}</ul>
@@ -92,6 +99,9 @@ export function Fim({ vida, c }: { vida: Vida; c: ControleVida }) {
           {situacaoAfetiva(vida) && <li>Ao fim, {situacaoAfetiva(vida)}.</li>}
           {cidades.size > 0 && <li>Mudou de cidade {cidades.size === 1 ? 'uma vez' : `${cidades.size} vezes`}.</li>}
           <li>{textoDaHeranca(vida)}</li>
+          {/* VIDA 57 · fechamento: o que os sistemas novos deixaram nesta vida (a estrada, as viagens, o testamento, a velhice, a fé, a cidade). */}
+          {emNumeros57(vida).map((t, k) => <li key={`n57-${k}`} data-novo57>{t}</li>)}
+          {marcaDev57(vida) && <li data-dev57>{marcaDev57(vida)}</li>}
           {tracos.length > 0 && <li>Quem conviveu {flex(g, 'lembra dele', 'lembra dela', 'lembra delu')} como {tracos.join(', ').replace(/, ([^,]*)$/, ' e $1')}.</li>}
         </ul>
         {perto.length > 0 && (
@@ -135,9 +145,14 @@ export function Fim({ vida, c }: { vida: Vida; c: ControleVida }) {
 /** O que ficou, em palavras (ATT 4 aprofunda a apresentação). */
 function textoDaHeranca(vida: Vida): string {
   const h = herancaDoFim(vida);
-  const liq = h.liquido;
-  if (liq <= 1000) return patrimonio(vida) < -1000 ? 'As dívidas foram pagas com o que havia; não sobrou herança.' : 'Não deixou bens.';
-  const nomes = h.partes.filter(p => p.valor > 0).map(p => `${vida.pessoas[p.pessoaId]?.nome ?? 'alguém'}${p.meacao ? ' (a metade do que construíram juntos, e mais uma parte)' : ''}`);
-  const unicos = [...new Set(nomes)];
-  return `Deixou ${dinheiroCurto(liq)}${h.bens.length ? ` — ${h.bens.slice(0, 3).join(', ')}` : ''}${unicos.length ? `, para ${unicos.slice(0, 4).join(', ').replace(/, ([^,]*)$/, ' e $1')}` : ''}.`;
+  // VIDA 57: "deixou" é o que as pessoas receberam (o mesmo número da partilha, logo abaixo) — antes, era o que havia
+  // antes do imposto e das custas, e os nomes vinham de uma lista à parte.
+  const f = fim57(vida);
+  const liq = f.deixou;
+  if (liq <= 1000) return patrimonio(vida) < -1000 || f.naoCoberto > 0 ? 'As dívidas foram pagas com o que havia; não sobrou herança.' : 'Não deixou bens.';
+  const meeiro = new Set(h.partes.filter(p => p.meacao).map(p => p.pessoaId));
+  const unicos = f.paraQuem.map(p => `${vida.pessoas[p.pessoaId]?.nome ?? 'alguém'}${meeiro.has(p.pessoaId) ? ' (a metade do que construíram juntos, e mais uma parte)' : ''}`);
+  const bens = [...new Set(h.partes.flatMap(p => p.bens ?? []))];
+  const custos = f.custos > 0 ? ` Havia ${dinheiroCurto(f.havia)}${f.dividasPagas > 0 ? `; ${dinheiroCurto(f.dividasPagas)} pagaram as dívidas` : ''}; ${dinheiroCurto(f.custos)} foram do imposto e das custas.` : '';
+  return `Deixou ${dinheiroCurto(liq)}${bens.length ? ` — ${bens.slice(0, 3).join(', ')}` : ''}${unicos.length ? `, para ${unicos.slice(0, 4).join(', ').replace(/, ([^,]*)$/, ' e $1')}` : f.doacao ? `, para ${f.doacao.destino}` : ''}.${custos}`;
 }

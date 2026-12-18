@@ -237,6 +237,17 @@ export function processarNotoriedade(v: Vida, _r?: Rng): void {
  * própria (`dinheiro.entradasProprias`).
  */
 export function rendaDeImagem(v: Vida): number {
+  // VIDA 57 · fase 10: com os contratos de patrocínio (`v57/fama/contratos57`), a renda de imagem é a SOMA dos
+  // contratos em vigor (uma fonte só). Sem eles (a vida que ainda não passou pela primeira virada), a conta de antes.
+  return IMAGEM_POR_CONTRATO57.de?.(v) ?? potencialDeImagem(v);
+}
+/** VIDA 57: de onde a renda de imagem passa a vir (preenchido por `v57/fama/contratos57`, que não é importado aqui). */
+export const IMAGEM_POR_CONTRATO57: { de?: (v: Vida) => number | undefined } = {};
+/**
+ * O POTENCIAL de imagem por mês: quanto as marcas pagariam, somadas, por este nome hoje (a conta que antes era a renda
+ * inteira). É a régua das ofertas de contrato.
+ */
+export function potencialDeImagem(v: Vida): number {
   const x = v.notoriedade?.valor ?? 0;
   if (x < 35) return 0;
   // A imagem que as marcas compram é a da ORIGEM do nome (o ex-jogador ainda vende chuteira; o político, não — o mandato fecha essa porta).

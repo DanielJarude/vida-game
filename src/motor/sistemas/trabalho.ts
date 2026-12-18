@@ -17,6 +17,7 @@
  * mudar de cargo. Não existe escada infinita.
  */
 
+import { CORPO57, FICHA57 } from './ganchos57';
 import { nomeDaFarda403 } from '../dados/fardaNomes403';
 import { ocupacaoAindaNaoExiste } from '../eras/base/profissoes';
 import { epocaNaVaga, epocaNoSalario } from '../eras/base/sociedade4';
@@ -167,6 +168,9 @@ export function elegibilidade(v: Vida, oc: Ocupacao, via: ViaDeEntrada = 'curric
   // VIDA 56: o cargo é de outro país, ou de outra família jurídica.
   if (!existeNoPais(oc, paisDaVida(v))) return bloqueio('impossivel', 'Este cargo não existe no país onde você mora.');
   if (oc.surge && ano < oc.surge) return bloqueio('impossivel', 'Ainda não existe.');
+  // VIDA 57 · fase 11: a sequela que fecha a vaga (a coluna e o serviço pesado, a articulação e a farda, a voz e o palco).
+  const sequela57 = via !== 'promocao' ? CORPO57.naVaga?.(v, oc) : undefined;
+  if (sequela57) return bloqueio('requisito', sequela57);
   // ERAS HISTÓRICAS: a profissão que só surgiu depois (motorista de aplicativo antes de 2014, cientista de dados antes de 2012...).
   const desde = ocupacaoAindaNaoExiste(v, oc.id);
   if (desde !== undefined) return bloqueio('impossivel', `Essa profissão ainda não existe (surge por volta de ${desde}).`);
@@ -187,7 +191,8 @@ export function elegibilidade(v: Vida, oc: Ocupacao, via: ViaDeEntrada = 'curric
   if (t.aposentadoria && oc.concurso && i >= 60) return bloqueio('incompativel', 'Depois de aposentado e dos 60, os editais que valem a pena já não cabem na vida.');
   if (t.aposentadoria && eMilitar(oc)) return bloqueio('incompativel', 'Carreira militar não recebe quem já se aposentou.');
   if (v.justica?.prisao && v.justica.prisao.regime === 'fechado') return bloqueio('impossivel', 'Cumprindo pena em regime fechado, o trabalho possível é o da unidade.');
-  if (oc.idoneidade && via !== 'promocao' && antecedenteAdulto(v)) return bloqueio('requisito', 'A investigação social pede ficha limpa: os antecedentes fecham esta porta.');
+  // VIDA 57 · fase 17: a reabilitação reabre a porta (antes, um antecedente fechava para sempre), e o motivo diz a data.
+  if (oc.idoneidade && via !== 'promocao' && (FICHA57.ativa ? FICHA57.ativa(v) : antecedenteAdulto(v))) { const ano = FICHA57.reabre?.(v); return bloqueio('requisito', `A investigação social pede ficha limpa: os antecedentes fecham esta porta${ano ? ` até a reabilitação, que pode ser pedida a partir de ${ano}` : ''}.`); }
   // VIDA 56: o cargo é de outro país (ou de outra família jurídica); a nomeação do juiz anglo-saxão pede anos de prática.
   if (oc.praticaJuridica && via !== 'promocao' && atividadeJuridicaDe(v) < oc.praticaJuridica) return bloqueio('requisito', `A nomeação pede ${anosTxt(oc.praticaJuridica)} de prática jurídica depois de formado; você tem ${anosTxt(atividadeJuridicaDe(v))}.`);
   // VIDA 54: a Defensoria só existe no estado depois de criada; o juiz e o promotor pedem três anos de atividade jurídica (EC 45/2004).
@@ -318,7 +323,7 @@ export function requisitosDaVaga(v: Vida, oc: Ocupacao): { texto: string; ok: bo
     out.push({ texto: `${cap(anosTxt(oc.experiencia))} de experiência na área (você tem ${anosTxt(exp)})`, ok: exp >= oc.experiencia });
   }
   if (oc.forma) out.push({ texto: 'Teste físico e inspeção de saúde', ok: v.corpo.forma >= oc.forma && v.corpo.saude >= 55 && !v.corpo.condicoes.some(c => c.cronica && c.gravidade >= 2) });
-  if (oc.idoneidade) out.push({ texto: 'Ficha limpa (investigação social)', ok: !antecedenteAdulto(v) });
+  if (oc.idoneidade) out.push({ texto: 'Ficha limpa (investigação social)', ok: !(FICHA57.ativa ? FICHA57.ativa(v) : antecedenteAdulto(v)) });
   return out;
 }
 

@@ -8,6 +8,7 @@
  * Silêncio é permitido: nem todo ano precisa de uma história.
  */
 
+import { TESTAMENTO57 } from './sistemas/ganchos57';
 import { porqueDaMorte55 } from './v55/saude/corpo55';
 import { processarEquipes32 } from './v32/equipes/equipe32';
 import { iniciativaDasDimensoes, processarRelacoes28 } from './sistemas/relacoes28';
@@ -414,7 +415,9 @@ function viverAno(v: Vida, r: Rng): void {
 
   const causa = morreEsteAno(v, r);
   if (causa) {
-    v.morte = { t: v.t, causa, heranca: registroDaPartilha(v, partilhar(v)) };
+    // VIDA 57 · fase 14: quem escreveu testamento em vida tem a partilha aberta com o que ele diz (a tela final cumpre).
+    const testamento57 = TESTAMENTO57.de?.(v);
+    v.morte = { t: v.t, causa, heranca: registroDaPartilha(v, partilhar(v, testamento57)), ...(testamento57 ? { decisoes: testamento57 } : {}) };
     const porque55 = porqueDaMorte55(v, causa);
     // VIDA 55: o que estava datado para depois não aconteceu para quem morreu antes.
     v.biografia = v.biografia.filter(e => e.t <= v.t);

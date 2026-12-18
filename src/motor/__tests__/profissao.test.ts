@@ -341,7 +341,8 @@ describe('negócio: gestão, não renda passiva', () => {
     const n = v.caminhos.negocio!;
     expect(n.resultadoAno!).toBeGreaterThan(0);
     expect(n.caixa!).toBeGreaterThan(0);
-    expect(balanco(v).negocio).toBe(n.caixa);
+    // VIDA 57: o negócio conta no patrimônio pelo caixa MAIS o que pagariam pela sua parte (a mesma conta do inventário).
+    expect(balanco(v).negocio).toBe(n.caixa! + valorDoNegocio(v, n));
     const conta = v.financas.conta;
     if (tenta(v, P('retirar'))) {
       v = executar(v, P('retirar')).vida;

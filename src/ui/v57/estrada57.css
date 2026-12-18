@@ -1,0 +1,42 @@
+/* VIDA 57 · fase 6: a estrada (o pátio, as rotas do ano, a conta do frete). */
+.estrada57 { display: grid; gap: 10px; margin: 14px 0; }
+.estrada57__fig { margin: 0; display: grid; gap: 4px; }
+.estrada57__fig svg { width: 100%; max-width: 560px; height: auto; color: var(--tinta, #333); }
+.estrada57__fig figcaption { font-size: 0.85rem; color: var(--tinta-2, #666); }
+.estrada57__pista { fill: #6f6f6f; }
+.estrada57__faixa { stroke: #f1e9b8; stroke-width: 1; stroke-dasharray: 8 6; }
+.estrada57__acostamento { fill: #a9a08f; }
+.estrada57__casa { fill: var(--acao, #3a7); }
+.estrada57__rota path { fill: none; stroke: var(--acao, #3a7); stroke-width: 1.4; }
+.estrada57__rota circle { fill: var(--acao, #3a7); }
+.estrada57__rota--falhou path { stroke: var(--alerta, #c80); stroke-dasharray: 3 3; }
+.estrada57__lataria { fill: #c9d3da; stroke: currentColor; stroke-width: 1; }
+.estrada57__cabine { fill: #b5483a; stroke: currentColor; stroke-width: 1; }
+.estrada57__chassi { fill: #555; }
+.estrada57__vidro { fill: #dff1fb; stroke: currentColor; stroke-width: 0.5; }
+.estrada57__porta { fill: #8fa3af; stroke: currentColor; stroke-width: 0.5; }
+.estrada57__roda { fill: #222; stroke: #999; stroke-width: 1; }
+.estrada57__luz { fill: #ffb300; stroke: #7a5200; stroke-width: 0.6; }
+.estrada57__triangulo { fill: none; stroke: #c62828; stroke-width: 1.6; }
+.estrada57__veiculo--parado .estrada57__lataria, .estrada57__veiculo--parado .estrada57__cabine { opacity: 0.75; }
+.estrada57__cartao { border: 1px solid var(--fio, #8884); border-radius: 8px; padding: 10px; display: grid; gap: 8px; }
+.estrada57__cartao header span, .estrada57__estado { font-size: 0.88rem; color: var(--tinta-2, #666); }
+.estrada57__sub { margin: 4px 0 0; font-size: 0.95rem; }
+.estrada57__fretes { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.estrada57__fretes li { border-top: 1px dashed var(--fio, #8884); padding-top: 8px; display: grid; gap: 6px; }
+.estrada57__conta { border-collapse: collapse; font-size: 0.88rem; width: 100%; max-width: 420px; }
+.estrada57__conta th { text-align: left; font-weight: 400; padding: 1px 8px 1px 0; }
+.estrada57__conta td { text-align: right; white-space: nowrap; }
+.estrada57__sobra th, .estrada57__sobra td { font-weight: 700; border-top: 1px solid var(--fio, #8886); }
+.estrada57__cats { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.estrada57__falta { display: block; color: var(--tinta-2, #666); }
+.estrada57__abrir { justify-self: start; background: none; border: 1px solid var(--fio, #8886); border-radius: 6px; padding: 8px 12px; min-height: 44px; cursor: pointer; color: inherit; font: inherit; }
+.estrada57__modelos { display: flex; flex-wrap: wrap; gap: 6px; }
+.estrada57__modelo { border: 1px solid var(--fio, #8886); background: none; border-radius: 999px; padding: 6px 12px; min-height: 40px; cursor: pointer; color: inherit; font: inherit; }
+.estrada57__modelo--atual { background: var(--acao, #3a7); color: #fff; border-color: transparent; }
+.estrada57__ofertas { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.estrada57__oferta { border: 1px solid var(--fio, #8884); border-radius: 8px; padding: 8px; display: grid; gap: 6px; align-content: start; }
+.estrada57__oferta small { color: var(--tinta-2, #666); }
+.estrada57__caso { border: 2px solid var(--alerta, #c80); border-radius: 8px; padding: 10px; display: grid; gap: 6px; }
+.estrada57__caso h5 { margin: 0; font-size: 1rem; }
+.estrada57__livro ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.88rem; }

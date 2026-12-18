@@ -14,3 +14,5 @@ export { nomeLugar, paisDaCidade } from './dados/lugares';
 export { descricaoEmprego } from './sistemas/trabalho';
 export { anoDe } from './tempo';
 export { continuarComo, decidirHeranca, encerrarHistoria } from './sistemas/sucessao';
+// VIDA 57 · fase 19: o modo rápido (o mesmo motor, andando sozinho até a decisão que pesa).
+export { passoRapido57, resumoDoTrecho57, motivoEmPalavras57, TRECHO57 } from './v57/rapido/rapido57';

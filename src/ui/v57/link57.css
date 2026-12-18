@@ -1,0 +1,27 @@
+/* VIDA 57 · fase 18: a vida lida pelo link, o link na tela final e o desafio da semana. */
+.lida57 { max-width: 720px; margin: 0 auto; padding: 20px 16px 40px; display: grid; gap: 18px; }
+.lida57 h1, .lida57 h2, .lida57 p { margin: 0; }
+.lida57__cabeca { display: grid; gap: 6px; }
+.lida57__olho { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.7; }
+.lida57__datas { font-family: Georgia, 'Times New Roman', serif; font-size: 1.1rem; }
+.lida57__marcas { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 0.88rem; }
+.lida57__marcas li { border-left: 3px solid var(--acento, #a8641a); padding-left: 8px; }
+.lida57__numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.lida57__numeros div { border: 1px solid var(--linha, #d8d2c4); border-radius: 8px; padding: 8px 10px; display: grid; gap: 2px; min-width: 0; }
+.lida57__numeros span { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.7; }
+.lida57__numeros strong { overflow-wrap: anywhere; }
+.lida57__trajetorias { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.lida57__trajetorias span { opacity: 0.7; font-size: 0.86rem; }
+.lida57__fita { width: 100%; height: auto; margin-top: 6px; }
+.lida57__linha { stroke: currentColor; stroke-width: 2; opacity: 0.4; }
+.lida57__ponto { fill: var(--acento, #a8641a); }
+.lida57__ano { font-size: 9px; fill: currentColor; opacity: 0.8; }
+.lida57__lista { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; font-size: 0.92rem; }
+.lida57__lista li { display: grid; grid-template-columns: 3.2em 1fr; gap: 8px; overflow-wrap: anywhere; }
+.lida57__lista span { font-variant-numeric: tabular-nums; opacity: 0.7; }
+.lida57__pe { display: grid; gap: 8px; justify-items: start; }
+.comp57, .des57 { margin: 14px 0; display: grid; gap: 8px; }
+.comp57 h2, .comp57 p, .des57 h3, .des57 p { margin: 0; }
+.comp57__url { width: 100%; box-sizing: border-box; font-family: 'Courier New', Courier, monospace; font-size: 0.8rem; padding: 6px 8px; border: 1px solid var(--linha, #d8d2c4); border-radius: 6px; background: transparent; color: inherit; }
+.comp57__linha { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.des57 { border: 1px solid var(--linha, #d8d2c4); border-radius: 8px; padding: 10px 12px; justify-items: start; text-align: left; }

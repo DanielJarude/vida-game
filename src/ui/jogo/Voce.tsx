@@ -11,6 +11,9 @@
  * vêm das causas: sobrecarga pede tirar algo da semana; luto pede gente perto.
  */
 
+import { Prontuario57 } from '../v57/Prontuario57';
+import { Velhice57 } from '../v57/Velhice57';
+import { Fe57 } from '../v57/Fe57';
 import { SaudeMental27 } from '../v27/SaudeMental27';
 import { FormasDeReconhecimento } from '../v21/carreiras/FormasDeReconhecimento';
 import { sobDemanda } from '../util/sobDemanda';
@@ -22,7 +25,10 @@ const Crise54 = sobDemanda(() => import('../v54/Crise54').then(m => m.Crise54));
 import { TratamentoEmCurso } from './Alcance';
 import { leituraDaFama13 } from '../../motor/sistemas/reconhecimento13';
 // VIDA 30: o painel da Fama vem sob demanda (só quem tem nome o vê; o pacote do Jogo está no limite).
-const Fama13 = lazy(() => import('./Fama13').then(m => ({ default: m.Fama13 })));
+// VIDA 57: o nome e os contratos chegam junto com a Fama, num carregamento só (a parte aparece inteira, de uma vez).
+const Fama13 = lazy(() => Promise.all([import('./Fama13'), import('../v57/Nome57')]).then(([f, n]) => ({
+  default: (p: { vida: Vida; agir: (a: Acao) => boolean }) => <><n.Nome57 {...p} /><f.Fama13 {...p} /></>
+})));
 import { redeDeSaude } from '../../motor/sistemas/saude';
 import { QuemNoMundo } from './Mundo';
 import { leituraDoNome } from '../../motor/sistemas/notoriedade';
@@ -129,7 +135,11 @@ export function Voce({ vida, agir, irPara, abrirPessoa, parte: parteDeFora, irPa
       <div className={fora('resumo')}>
       <FichaDeAtributos vida={vida} agir={agir} irPara={irPara} abrirPessoa={abrirPessoa} />
       {parte === 'resumo' && i >= 55 && <Velhice44 vida={vida} agir={agir} />}
+      {/* VIDA 57 · fase 14: os dias do aposentado (a rotina, o neto com nome, de onde vem o dinheiro, os sinais). */}
+      {parte === 'resumo' && i >= 60 && <Velhice57 vida={vida} agir={agir} />}
       {parte === 'resumo' && i >= 6 && <Crenca14 vida={vida} agir={agir} />}
+      {/* VIDA 57 · fase 16: a comunidade de fé (o seu lugar, a gente de lá, a promessa, a cobrança). */}
+      {parte === 'resumo' && i >= 12 && <Fe57 vida={vida} agir={agir} />}
       {leituras.length > 0 && (
         <div id="voce-agora" className={`estados estados--${leituras.length}`}>
           {leituras.map(l => <Estado key={l.d} l={l} vida={vida} agir={agir} irPara={irPara} abrirPessoa={abrirPessoa} />)}
@@ -208,6 +218,8 @@ export function Voce({ vida, agir, irPara, abrirPessoa, parte: parteDeFora, irPa
           )}
         </div>
       )}
+      {/* VIDA 57 · fase 11: o histórico (a ficha com data, o tratamento em etapas, o plano, a sequela, o caso por decidir). */}
+      <Prontuario57 vida={vida} agir={agir} />
       {/* Com sinais, o atendimento mora junto deles (acima); sem sinais, é a entrada de sempre. */}
       {sinais.length === 0 && <AtendimentoMedico vida={vida} agir={agir} sinais={0} />}
 

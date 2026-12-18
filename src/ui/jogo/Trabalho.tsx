@@ -51,6 +51,10 @@ const Empresario54 = sobDemandaCampeonato(() => import('../v54/Empresario54').th
 const Reitoria56 = sobDemandaCampeonato(() => import('../v56/Reitoria56').then(m => m.Reitoria56));
 // VIDA 56: o sindicato (a porta da empresa, as alas, a campanha salarial em etapas) e a porta de entrada dele.
 const Sindicato56 = sobDemandaCampeonato(() => import('../v56/Sindicato56').then(m => m.Sindicato56));
+const Estrada57 = sobDemandaCampeonato(() => import('../v57/Estrada57').then(m => m.Estrada57));
+const Jogos57 = sobDemandaCampeonato(() => import('../v57/Jogos57').then(m => m.Jogos57));
+const Alvo57 = sobDemandaCampeonato(() => import('../v57/Alvo57').then(m => m.Alvo57));
+const Portoes57 = sobDemandaCampeonato(() => import('../v57/Portoes57').then(m => m.Portoes57));
 // VIDA 56: a direção do hospital (a fachada que muda, a escada, as obras e os casos).
 const Hospital56 = sobDemandaCampeonato(() => import('../v56/Hospital56').then(m => m.Hospital56));
 // VIDA 53 · Fase 6: a obra de cada carreira artística (a dança, a escrita, a orquestra, o produtor, as visuais, o cinema).
@@ -283,6 +287,9 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
           : (modo === 'autonomo' || modo === 'informal' || modo === 'plataforma' || modo === 'artista') && <PainelFreguesia vida={vida} />}
         {(modo === 'rural' || modo === 'pesca') && <PainelCampo vida={vida} />}
         {(modo === 'atleta' || espSemClube) && <PainelAtleta vida={vida} />}
+        {(modo === 'atleta' || espSemClube) && <Portoes57 vida={vida} area="Esporte" titulo="O que falta para a seleção" />}
+        {(modo === 'atleta' || espSemClube) && vida.caminhos.esporte && <Jogos57 vida={vida} agir={agir} carreira={vida.caminhos.esporte} />}
+        {(modo === 'atleta' || espSemClube) && vida.caminhos.esporte?.fase === 'profissional' && <Alvo57 vida={vida} agir={agir} />}
         {(modo === 'atleta' || espSemClube) && vida.caminhos.esporte?.modalidade === 'futsal' && <Futsal14 vida={vida} agir={agir} />}
         {/* VIDA 25: a ficha do atleta (os atributos agrupados, o antes e o agora, a evolução) — em toda modalidade. */}
         {(modo === 'atleta' || espSemClube) && vida.caminhos.esporte && <FichaDoEsporte25 vida={vida} e={vida.caminhos.esporte} />}
@@ -298,6 +305,8 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {vida.trabalho.atual?.ocupacaoId === 'professor_univ' && <Reitoria56 vida={vida} agir={agir} />}
         {vida.trabalho.atual && ['medico', 'medico_hospital', 'cirurgiao', 'enfermeiro', 'enfermeiro_chefe'].includes(vida.trabalho.atual.ocupacaoId) && <Hospital56 vida={vida} agir={agir} />}
         {vida.trabalho.atual && ['clt', 'servidor'].includes(vida.trabalho.atual.contrato) && <Sindicato56 vida={vida} agir={agir} />}
+        {/* VIDA 57 · fase 6: a estrada (o caminhão e o ônibus como ferramenta de trabalho). */}
+        <Estrada57 vida={vida} agir={agir} sempre={vida.trabalho.licencas.includes('cnh')} />
         {vida.trabalho.atual?.ocupacaoId === 'jogador_esports' && <Esporte42 vida={vida} agir={agir} />}
         {modo === 'base' && !div && <PainelBase vida={vida} />}
         {modo === 'base' && div && <p className="ligacao-caminho"><span>A base, os treinos e a peneira estão em Outros caminhos.</span> <button type="button" className="link" onClick={() => irPara('outros_caminhos')}>Ir para Outros caminhos →</button></p>}

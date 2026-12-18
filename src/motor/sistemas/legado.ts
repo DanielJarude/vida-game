@@ -24,6 +24,7 @@
  * mais que um congresso), não pela ordem em que aconteceu.
  */
 
+import { FICHA57 } from './ganchos57';
 import { textoDoPremio } from './producoes';
 import type { CarreiraEsportiva, ConquistaEsportiva, Dominio, Emprego, RegistroDeSituacao, Vida } from '../tipos';
 import { ehElite } from '../dados/clubes';
@@ -595,7 +596,9 @@ export function trajetoriasDaVida(v: Vida): TrajetoriaDaVida[] {
     ...trajetoriasDeEmprego(v),
     trajetoriaPolitica(v),
     ...trajetorias55(v),
-    ...trajetorias56(v)
+    ...trajetorias56(v),
+    // VIDA 57 · fase 17: a ficha de quem foi condenado, com ou sem carreira no crime.
+    FICHA57.trajetoria?.(v) as TrajetoriaDaVida | undefined
   ];
   return out.filter((x): x is TrajetoriaDaVida => !!x).sort((a, b) => a.de - b.de || b.peso - a.peso);
 }
