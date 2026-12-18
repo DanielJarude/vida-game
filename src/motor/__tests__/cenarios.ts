@@ -44,7 +44,7 @@ export function comFilho(v: Vida, i: number, o: { casa?: boolean; outroId?: stri
   const p = pessoaNova(v, i, o.genero ?? 'masculino', { sobrenome: v.eu.sobrenome, genitores: ['eu', ...(o.outroId ? [o.outroId] : [])] });
   const vin = vincular(v, p, { parentesco: 'filho', origem: 'familia', proximidade: 70, convivio: o.casa ?? i < 18 ? ['casa'] : [] });
   vin.tInicio = p.tNasc;
-  if (i >= 4 && i < 18) p.ocupacao = 'estudante';
+  if (i >= 4 && i < 18) p.ocupacao = i >= 6 ? 'estudante' : 'na pré-escola';
   garantirVida(p);
   return { p, vin };
 }

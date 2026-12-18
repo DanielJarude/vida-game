@@ -439,7 +439,7 @@ export function sucessores(v: Vida): Sucessor[] {
       pode: true,
       ...(i < 18 && !tutor ? { acolhimento: `${flex(p.genero, 'Ele', 'Ela', 'Elu')} ainda é menor de idade. Como não há um adulto da família que possa assumir a guarda, ela será decidida pela Justiça. Você continua acompanhando a vida ${flex(p.genero, 'dele', 'dela', 'delu')}.` } : {}),
       onde: `${mesmaCasa ? 'morava com você' : 'mora'} em ${nomeLugar(p.municipioId)}`,
-      ocupacao: i < 18 ? (i >= 4 ? 'estudante' : 'criança') : p.ocupacao ? `${p.ocupacao}${p.formacao ? ` · ${p.formacao}` : ''}` : (p.formacao ?? 'sem ocupação'),
+      ocupacao: i < 18 ? (i >= 6 ? 'estudante' : i >= 4 ? 'na pré-escola' : 'criança') : p.ocupacao ? `${p.ocupacao}${p.formacao ? ` · ${p.formacao}` : ''}` : (p.formacao ?? 'sem ocupação'),
       familia,
       dinheiro: i < 18 ? 'depende da família' : p.renda > 0 ? `renda de ${fmt(p.renda)} por mês${guardado > 1000 ? `, ${fmt(guardado)} guardados` : ''}` : guardado > 1000 ? `sem renda; ${fmt(guardado)} guardados` : 'sem renda',
       traco: tracoDe(p),

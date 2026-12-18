@@ -207,7 +207,7 @@ function relacaoParental(v: Vida, r: Rng, f: Pessoa, vin: Vinculo, i: number): v
   if (i < 18) vin.presenca = clamp(Math.round(pres * 0.7 + ded * 7 + (casa ? 8 : 0) + rotina));
   else vin.presenca = clamp(Math.round(pres * 0.92 + ded * 4 + rotina / 2));
   const presenca = vin.presenca;
-  if (i >= 4 && i < 18 && !f.vida?.parouDeEstudar) f.ocupacao = 'estudante';
+  if (i < 18) f.ocupacao = ocupacaoDaCrianca58(i, !!f.vida?.parouDeEstudar, f.ocupacao);
 
   if (i >= 18) familiaLiga55(v, vin);
   const contatoRecente = v.t - vin.tUltimoContato < 24 || casa;
@@ -247,7 +247,18 @@ function relacaoComNeto(v: Vida, r: Rng, n: Pessoa, vin: Vinculo, i: number): vo
   const contato = v.t - vin.tUltimoContato < 24;
   const alvo = 28 + vin.presenca * 0.45 + (perto ? 12 : 0) + (contato ? 8 : 0) - vin.tensao * 0.2;
   vin.proximidade = clamp(Math.round(vin.proximidade + (alvo - vin.proximidade) * 0.2 + r.normal() * 1.2));
-  if (i >= 4 && i < 18 && !n.vida?.parouDeEstudar) n.ocupacao = 'estudante';
+  // VIDA 58 · fase 1: a escola começa aos 6, no mesmo ano do "primeiro dia de aula" (antes, a ficha dizia "estudante"
+  // aos 4 e a história dizia "começou na escola" aos 6). Dos 4 aos 5 é a pré-escola; quem parou de estudar deixa de constar como estudante.
+  if (i < 18) n.ocupacao = ocupacaoDaCrianca58(i, !!n.vida?.parouDeEstudar, n.ocupacao);
+}
+
+/**
+ * VIDA 58 · fase 1: o que a ficha de uma criança diz que ela faz, numa regra só (filhos, netos, irmãos, a partilha):
+ * dos 4 aos 5, a pré-escola; dos 6 aos 17, estudante; quem largou a escola deixa de constar como estudante.
+ */
+export function ocupacaoDaCrianca58(i: number, parou: boolean, atual?: string): string | undefined {
+  if (parou) return atual === 'estudante' || atual === 'na pré-escola' ? undefined : atual;
+  return i >= 6 ? 'estudante' : i >= 4 ? 'na pré-escola' : undefined;
 }
 
 /* -------------------------------------------------------------- Trajetória */

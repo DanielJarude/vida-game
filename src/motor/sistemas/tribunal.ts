@@ -143,6 +143,9 @@ export function chanceDeAbsolvicao(v: Vida): number {
   // REWORK 12.3 · C3: o rigor de quem julga mexe pouco (±5 pontos). C1: a influência comprada soma por fora do teto dos
   // autos, com o seu próprio teto (85%): nem a corrupção garante absolvição — o processo tem provas, e o juiz, limites.
   const autos = clamp((p.defesa === 'particular' ? 0.3 : 0.18) + (55 - provas) / 160 + Math.max(0, 40 - provas) / 80 - (p.assumiu ? 0.2 : 0) - (p.cooperou ? 0.25 : 0) + ajusteDoJuiz(ator(v, p.juizId)), 0.02, 0.7) * (reincidente(v) ? 0.5 : 1);
+  // VIDA 58 · fase 8: quem assumiu o que fez não sai absolvido (antes, assumir só tirava 20 pontos, e a confissão
+  // terminava em absolvição). Fica o resto de dúvida de qualquer processo (5%); o que a confissão compra é a pena menor.
+  if (p.assumiu) return Math.min(0.05, autos);
   return p.influencia ? Math.min(0.85, autos + p.influencia) : autos;
 }
 
@@ -336,7 +339,7 @@ export function assumir(v: Vida): string {
   if (par) par.vin.confianca = clamp(par.vin.confianca + 4);
   marcarFato(v, 'assumiu_no_processo');
   abalar(v, 'assumir', -2, -6);
-  return 'Você assumiu o que fez. A absolvição ficou mais longe; a pena, se vier, menor — e a cabeça, mais leve.';
+  return 'Você assumiu o que fez. A absolvição ficou quase fora de alcance; a pena vem menor — e a cabeça, mais leve.';
 }
 
 /** Cooperar com a investigação: a pena cai muito; quem foi entregue não esquece. */

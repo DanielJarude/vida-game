@@ -301,7 +301,7 @@ export function processarFamiliaDeOrigem(v: Vida, r: Rng): void {
   // Irmãos crescem e saem de casa
   for (const irmao of irmaos(v)) {
     const ii = idadePessoa(v, irmao);
-    if (ii < 18) { irmao.ocupacao = ii >= 4 ? 'estudante' : undefined; continue; }
+    if (ii < 18) { irmao.ocupacao = ii >= 6 ? 'estudante' : ii >= 4 ? 'na pré-escola' : undefined; continue; }
     if (irmao.ocupacao === 'estudante' && ii >= 18) {
       // REWORK 9.7 · NPC-02: o cargo pelo que estudou (`empregarAdulto`); antes, um da lista da classe sem olhar a escola.
       if (!empregarAdulto(v, irmao, ii)) {

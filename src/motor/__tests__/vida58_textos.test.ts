@@ -11,6 +11,8 @@ import type { Posicao, Vida } from '../tipos';
 import { apelidoDeTeste58 } from '../v42/esporte/torcida42';
 import { netosEmPalavras58, netosQueFicaram58, retrospectiva } from '../sistemas/retrospectiva';
 import { destinosDaVida57, meios57 } from '../v57/viagem/viagem57';
+import { ocupacaoDaCrianca58, processarDescendentes } from '../sistemas/filhos';
+import { criarRng } from '../rng';
 
 const com = (v: Vida, fn: (x: Vida) => void) => transacao(v, fn).vida;
 
@@ -75,5 +77,27 @@ describe('VIDA 58 · o transporte da viagem', () => {
     let vistos = 0;
     for (const d of destinosDaVida57(v)) for (const m of meios57(v, d)) { expect(m.transporte, `${d.id} · ${m.meio}`).toBeGreaterThan(0); vistos++; }
     expect(vistos).toBeGreaterThan(100);
+  });
+});
+
+describe('VIDA 58 · a escola do filho, num marco só', () => {
+  it('pré-escola dos 4 aos 5, estudante dos 6 aos 17; quem largou não consta como estudante', () => {
+    expect(ocupacaoDaCrianca58(3, false)).toBeUndefined();
+    expect(ocupacaoDaCrianca58(4, false)).toBe('na pré-escola');
+    expect(ocupacaoDaCrianca58(5, false)).toBe('na pré-escola');
+    expect(ocupacaoDaCrianca58(6, false)).toBe('estudante');
+    expect(ocupacaoDaCrianca58(17, false)).toBe('estudante');
+    expect(ocupacaoDaCrianca58(17, true, 'estudante')).toBeUndefined();
+    expect(ocupacaoDaCrianca58(17, true, 'atendente')).toBe('atendente');
+  });
+
+  it('o filho de 4 anos passa um ano e continua na pré-escola; aos 6, vira estudante', () => {
+    const v = com(adulto(35, { semente: 5815 }), x => { comFilho(x, 4, { casa: true }); });
+    const id = Object.values(v.vinculos).filter(x => x.parentesco === 'filho').map(x => x.pessoaId).find(p => v.pessoas[p].ocupacao === 'na pré-escola')!;
+    expect(id).toBeTruthy();
+    const depois = com(v, x => { processarDescendentes(x, criarRng(3)); });
+    expect(depois.pessoas[id].ocupacao).toBe('na pré-escola');
+    const aos6 = com(v, x => { x.pessoas[id].tNasc -= 24; processarDescendentes(x, criarRng(3)); });
+    expect(aos6.pessoas[id].ocupacao).toBe('estudante');
   });
 });

@@ -14,6 +14,7 @@ import { criarRng } from '../rng';
 import { processarDescendentes } from '../sistemas/filhos';
 import { faixaDaCasa58, pcDaCasa58, posseDaCasa58 } from '../sistemas/posse58';
 import { rendaPerCapita } from '../sistemas/domicilio';
+import { pesa57 } from '../v57/rapido/rapido57';
 import type { Vida } from '../tipos';
 
 const RICA = 60_000_000;
@@ -227,5 +228,24 @@ describe('VIDA 58 · o padrão de vida e o hospital', () => {
     const comum = casa(40, 300); comum.financas.bens = [];
     comFilho(comum, 5, { casa: true });
     if (faixaDaCasa58(comum) < 2) expect(a.narrar(preparar(a, comum, criarRng(1))!)!.texto).toMatch(/corredor do hospital público/);
+  });
+});
+
+describe('VIDA 58 · o modo rápido respeita a família', () => {
+  it('as conversas novas (o futuro do filho, o trabalho do cônjuge, o padrão da casa) e a faculdade do filho pesam: o modo rápido para nelas', () => {
+    const v = casa(50, RICA);
+    const f = comAdolescente(v);
+    v.fatos[`fil_quer_${f.p.id}`] = 0; v.fatos[`fil58_conversa_${f.p.id}`] = v.t;
+    expect(pesa57(abrir('fil58_futuro', v))).toBe(true);
+
+    const c = casa(50, RICA); const par = comParceiro(c); par.p.renda = 3000;
+    expect(pesa57(abrir('par58_trabalho', c))).toBe(true);
+
+    const p = casa(50, RICA); p.financas.estilo = 'modesto';
+    expect(pesa57(abrir('casa58_padrao', p))).toBe(true);
+
+    const fac = casa(50, RICA); const g = comAdolescente(fac);
+    fac.fatos[`fil_vest_privada_${g.p.id}`] = fac.t; fac.fatos[`fil_curso_${g.p.id}`] = 0;
+    expect(pesa57(abrir('fil_faculdade', fac))).toBe(true);
   });
 });

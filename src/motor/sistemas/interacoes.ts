@@ -235,7 +235,7 @@ export const INTERACOES: Interacao[] = [
     }
   },
   {
-    id: 'escola', quando: c => humano(c) && c.papel === 'filho' && c.ip >= 5 && c.ip <= 16 && c.p.ocupacao === 'estudante' && pertoOuEmCasa(c),
+    id: 'escola', quando: c => humano(c) && c.papel === 'filho' && c.ip >= 5 && c.ip <= 16 && (c.p.ocupacao === 'estudante' || c.p.ocupacao === 'na pré-escola') && pertoOuEmCasa(c),
     rotulo: () => 'Ir à reunião da escola',
     executar: (c, r) => {
       const n = habito(c, 'escola');
