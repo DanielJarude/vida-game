@@ -27,6 +27,7 @@ import { estruturaEsportiva } from '../dados/mercado';
 import { anoDe, idadeEm } from '../tempo';
 import { predisposicao } from './predisposicao';
 import { vantagemDeEstatura } from './modalidades';
+import { roteiroDaSeletiva60 } from './roteiroSeletiva60';
 
 export type Aspecto = 'tecnica' | 'fisico' | 'leitura' | 'nervos';
 
@@ -40,26 +41,27 @@ const futebol = (d: Dominio) => d === 'futebol';
 export const ETAPAS_PENEIRA: EtapaPeneira[] = [
   {
     id: 'comeco',
+    // VIDA 60: cada esporte tem a sua cena (`roteiroSeletiva60`); o futebol segue com a de sempre.
     texto: (d, lugar) => (futebol(d)
       ? `${lugar}, oito da manhã. Duzentos garotos de colete, três treinadores de prancheta. Primeiro, fundamentos: passe, domínio, finalização.`
-      : `${lugar}, sete da manhã. Dezenas de atletas, cronômetro na mão dos técnicos. Primeiro, a bateria de testes técnicos.`),
+      : roteiroDaSeletiva60(d)?.comeco(lugar) ?? `${lugar}, sete da manhã. Dezenas de atletas, os técnicos com a prancheta na mão. Primeiro, a bateria de testes técnicos.`),
     opcoes: [
-      { id: 'simples', texto: d => (futebol(d) ? 'Fazer o simples bem feito, sem inventar' : 'Executar com calma, sem pressa'), ajuste: a => (a.h >= 62 ? 0.25 : 0.4) },
-      { id: 'arriscar', texto: d => (futebol(d) ? 'Arriscar a jogada difícil para aparecer' : 'Forçar o ritmo para marcar um tempo bom'), ajuste: a => (a.h >= 70 ? 0.7 : a.h >= 62 ? 0 : -0.6) },
-      { id: 'intensidade', texto: () => 'Correr em todas, mostrar vontade', ajuste: a => (a.forma >= 60 ? 0.5 : -0.25) },
+      { id: 'simples', texto: d => (futebol(d) ? 'Fazer o simples bem feito, sem inventar' : roteiroDaSeletiva60(d)?.opcoesComeco.simples ?? 'Executar com calma, sem pressa'), ajuste: a => (a.h >= 62 ? 0.25 : 0.4) },
+      { id: 'arriscar', texto: d => (futebol(d) ? 'Arriscar a jogada difícil para aparecer' : roteiroDaSeletiva60(d)?.opcoesComeco.arriscar ?? 'Forçar o ritmo para marcar um bom resultado'), ajuste: a => (a.h >= 70 ? 0.7 : a.h >= 62 ? 0 : -0.6) },
+      { id: 'intensidade', texto: d => (futebol(d) ? 'Correr em todas, mostrar vontade' : roteiroDaSeletiva60(d)?.opcoesComeco.intensidade ?? 'Dar tudo em todas as provas, mostrar vontade'), ajuste: a => (a.forma >= 60 ? 0.5 : -0.25) },
       // Ter alguém de casa na arquibancada acalma quem está nervoso.
-      { id: 'familia', texto: () => 'Olhar para a arquibancada, onde alguém de casa veio junto, e jogar tranquilo', ajuste: a => (a.nervos < 0 ? 0.35 : 0.1) }
+      { id: 'familia', texto: d => (futebol(d) ? 'Olhar para a arquibancada, onde alguém de casa veio junto, e jogar tranquilo' : roteiroDaSeletiva60(d)?.opcoesComeco.familia ?? 'Olhar para a arquibancada, onde alguém de casa veio junto, e ficar tranquilo'), ajuste: a => (a.nervos < 0 ? 0.35 : 0.1) }
     ]
   },
   {
     id: 'final',
     texto: d => (futebol(d)
       ? 'Jogo-treino, últimos vinte minutos. As pernas pesam; os treinadores começam a anotar nomes.'
-      : 'A prova final. O corpo já sente o dia inteiro; os técnicos se aproximam da pista.'),
+      : roteiroDaSeletiva60(d)?.fim ?? 'A prova final. O corpo já sente o dia inteiro; os técnicos se aproximam para anotar.'),
     opcoes: [
-      { id: 'poupar', texto: () => 'Guardar fôlego para o fim', ajuste: a => (a.forma < 55 ? 0.45 : -0.2) },
-      { id: 'chamar', texto: d => (futebol(d) ? 'Pedir a bola e chamar o jogo' : 'Dar tudo na última volta'), ajuste: a => (a.h >= 68 && a.nervos >= -0.1 ? 0.6 : a.h < 60 ? -0.4 : 0.05) },
-      { id: 'coletivo', texto: d => (futebol(d) ? 'Jogar para o time: tocar, se movimentar, marcar' : 'Seguir a estratégia combinada com o treinador'), ajuste: a => (a.leitura >= 0.2 ? 0.5 : 0.2) }
+      { id: 'poupar', texto: d => (futebol(d) ? 'Guardar fôlego para o fim' : roteiroDaSeletiva60(d)?.opcoesFim.poupar ?? 'Guardar fôlego para o fim'), ajuste: a => (a.forma < 55 ? 0.45 : -0.2) },
+      { id: 'chamar', texto: d => (futebol(d) ? 'Pedir a bola e chamar o jogo' : roteiroDaSeletiva60(d)?.opcoesFim.chamar ?? 'Dar tudo no final'), ajuste: a => (a.h >= 68 && a.nervos >= -0.1 ? 0.6 : a.h < 60 ? -0.4 : 0.05) },
+      { id: 'coletivo', texto: d => (futebol(d) ? 'Jogar para o time: tocar, se movimentar, marcar' : roteiroDaSeletiva60(d)?.opcoesFim.coletivo ?? 'Seguir a estratégia combinada com o treinador'), ajuste: a => (a.leitura >= 0.2 ? 0.5 : 0.2) }
     ]
   }
 ];
@@ -138,16 +140,16 @@ export function avaliarPeneira(v: Vida, r: Rng, d: Dominio, municipioId: string,
 }
 
 const ELOGIO: Record<Aspecto, (d: Dominio) => string> = {
-  tecnica: d => (futebol(d) ? 'do seu domínio de bola' : 'da sua técnica'),
-  fisico: () => 'do seu fôlego',
-  leitura: d => (futebol(d) ? 'da sua leitura de jogo' : 'de como você lê a prova'),
-  nervos: () => 'da sua calma'
+  tecnica: d => (futebol(d) ? 'do seu domínio de bola' : roteiroDaSeletiva60(d)?.elogio.tecnica ?? 'da sua técnica'),
+  fisico: d => (futebol(d) ? 'do seu fôlego' : roteiroDaSeletiva60(d)?.elogio.fisico ?? 'do seu fôlego'),
+  leitura: d => (futebol(d) ? 'da sua leitura de jogo' : roteiroDaSeletiva60(d)?.elogio.leitura ?? 'de como você lê a prova'),
+  nervos: d => (futebol(d) ? 'da sua calma' : roteiroDaSeletiva60(d)?.elogio.nervos ?? 'da sua calma')
 };
 const CRITICA: Record<Aspecto, (d: Dominio) => string> = {
-  tecnica: d => (futebol(d) ? 'a técnica ainda não está no nível da base' : 'a técnica ainda não está no nível da equipe'),
-  fisico: () => 'você perdeu intensidade no fim do teste',
-  leitura: d => (futebol(d) ? 'faltou experiência de jogo competitivo' : 'faltou experiência de competição'),
-  nervos: () => 'o nervosismo apareceu nas primeiras bolas'
+  tecnica: d => (futebol(d) ? 'a técnica ainda não está no nível da base' : roteiroDaSeletiva60(d)?.critica.tecnica ?? 'a técnica ainda não está no nível da equipe'),
+  fisico: d => (futebol(d) ? 'você perdeu intensidade no fim do teste' : roteiroDaSeletiva60(d)?.critica.fisico ?? 'você perdeu intensidade no fim do teste'),
+  leitura: d => (futebol(d) ? 'faltou experiência de jogo competitivo' : roteiroDaSeletiva60(d)?.critica.leitura ?? 'faltou experiência de competição'),
+  nervos: d => (futebol(d) ? 'o nervosismo apareceu nas primeiras bolas' : roteiroDaSeletiva60(d)?.critica.nervos ?? 'o nervosismo apareceu no começo')
 };
 
 /* ---------------------------------------------------- A técnica, em palavras */

@@ -29,6 +29,7 @@ import { criarPessoa, vincular } from '../pessoas';
 import { machucarNaBriga } from './lesoes';
 import { divisaoDoClube, fecharTemporadasAte, tabelaDaUltimaTemporada, temporadaCorrente } from './ligas';
 import { PRIMEIRA_ORGANIZADA40, TORCIDAS_REAIS40, nomeGenerico40, type TorcidaReal40 } from '../dados40/torcidas40';
+import { contarBriga60, linhaDaBriga60 } from './briga60';
 
 import { CARGOS40 } from '../dados40/cargosTorcida40';
 export { CARGOS40 };
@@ -238,15 +239,23 @@ function novoAmigo(v: Vida, t: Torcida40, chave: string): string | undefined {
   return p.nome;
 }
 
-/** A confusão na saída: machuca, prende, afasta — e dá nome lá dentro. */
+/**
+ * A confusão na saída: machuca, prende, afasta — e dá nome lá dentro. VIDA 60: contada como cena (`briga60`): como começou,
+ * quantos eram, quem saiu por cima e por quê (sem rival conhecido, o outro lado é "um grupo de torcedores").
+ */
 export function confusaoNaTorcida40(v: Vida, t: Torcida40, intensa: boolean): string {
   const r = rngDe(v.id, 'torcida40:confusao', v.t, t.jogos + t.caravanas);
   t.brigas++;
-  t.reputacao = clamp(t.reputacao + 3);
   v.mente.estresse = clamp(v.mente.estresse + 5);
+  const { briga, cena } = contarBriga60({
+    tipo: intensa ? 'posto' : 'saida', socios: t.gestao?.socios ?? 800, porteDeles: 1, radicais: 40, odio: 40,
+    preparo: clamp(0.4 + (v.fatos['torcida404:reuniao_pm'] === anoCal(v) ? 0.08 : 0), 0, 1), escolta: false,
+    policia: intensa ? 0.15 : 0.75, ano: anoCal(v), presente: true, r
+  });
+  t.reputacao = clamp(t.reputacao + (briga.vencedor === 'nos' ? 4 : briga.vencedor === 'ninguem' ? 2 : 1));
   const lesao = machucarNaBriga(v, r, intensa ? 2 : 1);
   const detido = r.chance(intensa ? 0.18 : 0.08);
-  const partes = [intensa ? 'Na volta, a caravana cruzou com a torcida rival no posto de estrada.' : 'Na saída, a confusão começou do nada, como sempre começa.'];
+  const partes = [...cena];
   if (lesao) partes.push('Você voltou com as marcas da briga no corpo.');
   if (detido) {
     t.banidoAte = v.t + 12;
@@ -254,6 +263,7 @@ export function confusaoNaTorcida40(v: Vida, t: Torcida40, intensa: boolean): st
     escrever(v, { texto: `Detido numa briga de torcida, ${t.nome}. Um ano longe dos estádios.`, relevancia: 'biografia', tema: 'escolha', tom: 'ruim' });
     nota(t, 'Detido numa briga; afastado do estádio por um ano.', v.t);
   }
+  nota(t, linhaDaBriga60({ ...briga, ano: anoCal(v), texto: '' }), v.t);
   return partes.join(' ');
 }
 

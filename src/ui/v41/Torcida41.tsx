@@ -10,8 +10,9 @@ import { anoDe } from '../../motor/tempo';
 import { oClube } from '../../motor/dados/clubes';
 import { dinheiro } from '../../motor/texto';
 import type { Torcida40 } from '../../motor/sistemas/torcida40';
+import { linhaDaBriga60, NOME_DO_COMECO60 } from '../../motor/sistemas/briga60';
 import {
-  ETAPAS_CARAVANA41, MODOS41, NOMES_CAMPANHA41, anoDeEleicao41, apoioDasAlas41, grupoBanido41, incidenteDaEtapa51, jogosDoAno41, opcoesDaEtapa51, precoAdvogado41, precoPromessa41, regimeTorcida41, t41De,
+  ETAPAS_CARAVANA41, MODOS41, NOMES_CAMPANHA41, OFENSIVAS60, precoOfensiva60, anoDeEleicao41, apoioDasAlas41, grupoBanido41, incidenteDaEtapa51, jogosDoAno41, opcoesDaEtapa51, precoAdvogado41, precoPromessa41, regimeTorcida41, t41De,
   type Ala41, type ModoJogo41, type OpTorcida41, type T41
 } from '../../motor/v41/torcida/torcida41';
 import './vida41.css';
@@ -179,6 +180,12 @@ export function AlasERivais41({ vida, agir, t }: { vida: Vida; agir: Agir; t: To
       </section>
       <section aria-labelledby="tor41-rivais">
         <h4 id="tor41-rivais">Os rivais</h4>
+        {t.cargo >= 3 && (
+          <div className="tor60__escolta">
+            <p className="nota"><strong>{OFENSIVAS60.escolta.nome}</strong> · {dinheiro(precoOfensiva60(vida, 'escolta'))}. {OFENSIVAS60.escolta.sobre} {OFENSIVAS60.escolta.risco}</p>
+            <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'torcida41', acao: 'ofensiva', modo: 'escolta' })} variante="discreto">Reforçar a escolta</BotaoAcao>
+          </div>
+        )}
         {!x.rivais.length && <p className="nota">Este clube não tem rival catalogado na cidade nem no estado.</p>}
         <ul className="tor41__rivais">
           {x.rivais.map(rv => (
@@ -191,6 +198,32 @@ export function AlasERivais41({ vida, agir, t }: { vida: Vida; agir: Agir; t: To
                   <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'torcida41', acao: 'rival', clube: rv.clube, modo: 'pacto' })} variante="discreto">Propor pacto de paz</BotaoAcao>
                   <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'torcida41', acao: 'rival', clube: rv.clube, modo: 'faixa' })} variante="discreto">Faixa provocando</BotaoAcao>
                 </div>
+              )}
+              {t.cargo >= 3 && (
+                <details className="tor60__ofensiva" data-ofensiva60={rv.clube}>
+                  <summary>A diretoria contra a {rv.grupo}</summary>
+                  {(['recado', 'marcar', 'emboscada'] as const).map(m => {
+                    const o = OFENSIVAS60[m];
+                    const alcanca = t.cargo >= o.cargo;
+                    return (
+                      <div key={m} className="tor60__acao">
+                        <strong>{o.nome}</strong> <span className="nota">· {alcanca ? `${dinheiro(precoOfensiva60(vida, m))} · pede rivalidade de ${o.minOdio}` : o.cargo === 4 ? 'da vice-presidência em diante' : 'da diretoria'}</span>
+                        <p className="nota">{o.sobre}</p>
+                        <p className="nota tor60__risco">{o.risco}</p>
+                        {alcanca && (
+                          <div className="grupo-acoes grupo-acoes--linha">
+                            {m === 'recado'
+                              ? <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'torcida41', acao: 'ofensiva', modo: m, clube: rv.clube })} variante="discreto">Mandar o recado</BotaoAcao>
+                              : <>
+                                <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'torcida41', acao: 'ofensiva', modo: m, clube: rv.clube, presenca: 'ir' })} variante="discreto">{m === 'marcar' ? 'Marcar e ir junto' : 'Armar e ir junto'}</BotaoAcao>
+                                <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'torcida41', acao: 'ofensiva', modo: m, clube: rv.clube, presenca: 'mandar' })} variante="discreto">{m === 'marcar' ? 'Marcar e ficar longe' : 'Mandar fazer, sem ir'}</BotaoAcao>
+                              </>}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </details>
               )}
             </li>
           ))}
@@ -218,6 +251,22 @@ export function Marcas41({ vida, agir, t }: { vida: Vida; agir: Agir; t: Torcida
         {(afastado || grupoBanido41(vida, x)) && <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'torcida41', acao: 'advogado' })}>Recorrer com advogado · {dinheiro(precoAdvogado41(vida))}</BotaoAcao>}
         {t.cargo === 5 && reg.civil && x.cadastro === undefined && <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'torcida41', acao: 'cadastrar' })}>Cadastrar os integrantes (a lei pede)</BotaoAcao>}
         {x.cadastro !== undefined && <p className="nota">Integrantes cadastrados desde {x.cadastro}.</p>}
+      </section>
+      <section aria-labelledby="tor60-brigas" data-brigas60={(x.brigas60 ?? []).length}>
+        <h4 id="tor60-brigas">As brigas</h4>
+        {!(x.brigas60 ?? []).length ? <p className="nota">Nenhuma briga contada até agora.</p> : (
+          <ul className="tor60__brigas">
+            {(x.brigas60 ?? []).slice().reverse().map((b, k) => (
+              <li key={k} className={`tor60__briga tor60__briga--${b.vencedor}`}>
+                <details>
+                  <summary><span>{b.ano}</span> <b>{cap(NOME_DO_COMECO60[b.tipo])}</b>{b.contra ? ` · ${b.contra}` : ''} · {b.vencedor === 'nos' ? 'a torcida levou a melhor' : b.vencedor === 'eles' ? 'a torcida levou a pior' : 'sem vencedor'}</summary>
+                  <p className="nota">{linhaDaBriga60(b)} Eram {b.nossos} de vocês e {b.deles} do outro lado.</p>
+                  <p>{b.texto}</p>
+                </details>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
       <section aria-labelledby="tor41-marcas">
         <h4 id="tor41-marcas">O que ficou</h4>

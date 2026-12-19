@@ -27,7 +27,8 @@ import { machucarNaBriga } from '../../sistemas/lesoes';
 import { abrirProcesso } from '../../sistemas/justica';
 import { sortearNome, sortearSobrenome } from '../../dados/nomes';
 import { nomeGenerico40 } from '../../dados40/torcidas40';
-import { GANCHOS_TORCIDA41, gruposDoClube40, marcarTorcida54, torcidaAtiva40, type Torcida40 } from '../../sistemas/torcida40';
+import { GANCHOS_TORCIDA41, dadosDoGrupo40, gruposDoClube40, marcarTorcida54, torcidaAtiva40, type Torcida40 } from '../../sistemas/torcida40';
+import { contarBriga60, linhaDaBriga60, NOME_DO_COMECO60, type Briga60, type ComoComecou60, type Vencedor60 } from '../../sistemas/briga60';
 import { divisaoDoClube, tabelaDaUltimaTemporada } from '../../sistemas/ligas';
 import { registrarExtra38 } from '../../sistemas/extras38';
 import { registrarGanchoDoAno39 } from '../../sistemas/ganchosDoAno39';
@@ -85,6 +86,8 @@ export interface T41 {
   base?: number;
   /** VIDA 51: as situações do ano e a memória delas. */
   s51?: S51;
+  /** VIDA 60: as brigas contadas (como começou, quem saiu por cima, por quê), as últimas trinta. */
+  brigas60?: Briga60[];
 }
 
 export type OpTorcida41 =
@@ -95,6 +98,8 @@ export type OpTorcida41 =
   | { o: 'torcida41'; acao: 'rival'; clube: string; modo: 'pacto' | 'faixa' }
   | { o: 'torcida41'; acao: 'campanha'; modo: 'alas' | 'debate' | 'promessa' | 'radicais' }
   | { o: 'torcida41'; acao: 'advogado' }
+  /** VIDA 60: a diretoria contra o rival: a escolta, o recado, o confronto marcado, a emboscada (e ir junto ou mandar). */
+  | { o: 'torcida41'; acao: 'ofensiva'; modo: ModoOfensiva60; clube?: string; presenca?: 'ir' | 'mandar' }
   | { o: 'torcida41'; acao: 'cadastrar' };
 
 /* ------------------------------------------------------------------ o regime da lei, por época */
@@ -322,31 +327,59 @@ const afastado = (v: Vida, t: Torcida40) => t.banidoAte !== undefined && v.t < t
 /**
  * A briga e o que fica dela. `intensa`: a emboscada na estrada, o confronto marcado. A lei da época decide o que vem:
  * o afastamento individual, o processo criminal, a indenização (desde 2010) e a torcida inteira banida.
+ *
+ * VIDA 60: a briga é uma CENA (`sistemas/briga60`): como começou (a saída, a arquibancada, o posto, a emboscada deles, a
+ * emboscada nossa, o confronto marcado), quantos eram, quem saiu por cima e por quê, os feridos dos dois lados. O que vem
+ * da lei continua aqui. A ação planejada (a emboscada nossa, o confronto marcado) pesa mais na Justiça: quem arma responde.
  */
-export function brigar41(v: Vida, t: Torcida40, rival: Rival41 | undefined, intensa: boolean, organizador: boolean): string {
+export interface OpcoesBriga60 { tipo?: ComoComecou60; /** Você estava lá (a diretoria pode mandar sem ir). */ presente?: boolean; /** O preparo de quem armou (0..1). */ preparo?: number }
+const PORTE_DO_GRUPO60 = { grande: 1.35, media: 1, pequena: 0.65 } as const;
+const POLICIA_POR_TIPO60: Record<ComoComecou60, number> = { saida: 0.75, arquibancada: 0.8, posto: 0.15, emboscada_deles: 0.1, emboscada_nossa: 0.1, marcada: 0.1 };
+const ULTIMO60: Record<ComoComecou60, Record<Vencedor60, string>> = {
+  saida: { nos: 'a confusão na saída que vocês dominaram', eles: 'a confusão na saída em que vocês correram', ninguem: 'a confusão na saída que a polícia separou' },
+  arquibancada: { nos: 'a briga na arquibancada em que vocês levaram a melhor', eles: 'a briga na arquibancada em que vocês apanharam', ninguem: 'a briga na arquibancada que a polícia separou' },
+  posto: { nos: 'o encontro no posto, em que vocês dominaram', eles: 'o encontro no posto, em que vocês apanharam', ninguem: 'o encontro no posto que a polícia separou' },
+  emboscada_deles: { nos: 'a emboscada deles na estrada, que vocês reverteram', eles: 'a emboscada deles na estrada, em que vocês apanharam', ninguem: 'a emboscada deles na estrada, que a polícia interrompeu' },
+  emboscada_nossa: { nos: 'a emboscada que vocês armaram e que deu certo', eles: 'a emboscada que vocês armaram e que deu errado', ninguem: 'a emboscada que vocês armaram e que a polícia interrompeu' },
+  marcada: { nos: 'o confronto marcado em que vocês levaram a melhor', eles: 'o confronto marcado em que vocês apanharam', ninguem: 'o confronto marcado que a polícia dispersou' }
+};
+export function brigar41(v: Vida, t: Torcida40, rival: Rival41 | undefined, intensa: boolean, organizador: boolean, extra: OpcoesBriga60 = {}): string {
   const x = t41De(v, t);
   const ano = anoV(v);
   const r = rngDe(v.id, 'torcida41_briga', v.t, t.brigas, rival?.clube ?? '');
   const reg = regimeTorcida41(ano, t.pais);
   t.brigas++;
-  v.mente.estresse = clamp(v.mente.estresse + (intensa ? 10 : 6));
-  const partes: string[] = [];
-  const ganhou = r.chance(0.5 + (x.alas.find(a => a.id === 'radicais')?.apoio ?? 40) / 400);
+  const tipo = extra.tipo ?? (intensa ? 'posto' : 'saida');
+  const presente = extra.presente !== false;
+  const planejada = tipo === 'emboscada_nossa' || tipo === 'marcada';
+  v.mente.estresse = clamp(v.mente.estresse + Math.round((intensa ? 10 : 6) * (presente ? 1 : 0.4)));
+  const radicais = x.alas.find(a => a.id === 'radicais')?.apoio ?? 40;
+  const escolta = v.fatos['torcida60:escolta'] === ano;
+  const porte = rival ? PORTE_DO_GRUPO60[dadosDoGrupo40(rival.clube, rival.grupo)?.porte ?? 'media'] : 1;
+  const { briga, cena } = contarBriga60({
+    tipo, contra: rival?.grupo, socios: t.gestao?.socios ?? 800, porteDeles: porte, radicais, odio: rival?.odio ?? 40,
+    preparo: clamp(0.4 + (extra.preparo ?? 0) + (escolta ? 0.2 : 0) + (v.fatos['torcida404:reuniao_pm'] === ano ? 0.08 : 0), 0, 1),
+    escolta, policia: POLICIA_POR_TIPO60[tipo] * (ano < 1990 ? 0.6 : 1), ano, presente, r
+  });
+  const ganhou = briga.vencedor === 'nos';
+  const partes: string[] = [...cena];
   if (rival) {
     rival.odio = clamp(rival.odio + (intensa ? 15 : 8));
-    if (ganhou) rival.vencidas++; else rival.perdidas++;
-    rival.ultimo = { ano, texto: intensa ? (ganhou ? 'a emboscada em que vocês levaram a melhor' : 'a emboscada em que vocês apanharam') : (ganhou ? 'a confusão na saída que vocês dominaram' : 'a confusão na saída em que vocês correram') };
+    if (briga.vencedor === 'nos') rival.vencidas++; else if (briga.vencedor === 'eles') rival.perdidas++;
+    rival.ultimo = { ano, texto: ULTIMO60[tipo][briga.vencedor] };
     delete rival.pactoAte;
-    partes.push(intensa ? `A caravana cruzou com a ${rival.grupo}.` : `Na saída, a ${rival.grupo} estava esperando.`);
-  } else partes.push(intensa ? 'Na estrada, a confusão foi grande.' : 'Na saída, a confusão começou do nada.');
+  }
+  // O que a briga deixa para o ano: quem perdeu pede troco; quem ganhou espera a resposta (`torcida51`: o troco, a emboscada deles).
+  const flags = s51De(x).flags;
+  if (briga.vencedor === 'eles') flags['perdeu_briga'] = ano; else if (briga.vencedor === 'nos') flags['ganhou_briga'] = ano;
   // Os radicais gostam de quem não corre; a velha guarda, não.
-  for (const a of x.alas) if (a.id === 'radicais') a.apoio = clamp(a.apoio + (ganhou ? 6 : 2)); else if (a.id === 'velha') a.apoio = clamp(a.apoio - 4);
-  t.reputacao = clamp(t.reputacao + (ganhou ? 4 : 1));
-  // O corpo.
-  const lesao = machucarNaBriga(v, r, intensa ? 2 : 1);
+  for (const a of x.alas) if (a.id === 'radicais') a.apoio = clamp(a.apoio + (ganhou ? 6 : briga.vencedor === 'ninguem' ? 3 : 1)); else if (a.id === 'velha') a.apoio = clamp(a.apoio - (planejada ? 7 : 4));
+  t.reputacao = clamp(t.reputacao + (ganhou ? 4 : briga.vencedor === 'ninguem' ? 2 : 1));
+  // O corpo (só de quem estava lá).
+  const lesao = presente ? machucarNaBriga(v, r, intensa ? 2 : 1) : undefined;
   if (lesao) { partes.push('Você voltou com as marcas no corpo.'); x.marcas.push({ tipo: 'lesao', ano, texto: `Machucado numa briga${rival ? ` com a ${rival.grupo}` : ''}.` }); }
-  // A polícia.
-  const detido = r.chance((intensa ? 0.25 : 0.12) + (organizador ? 0.06 : 0));
+  // A polícia (de quem estava lá: quem mandou de longe responde depois, se alguém falar).
+  const detido = presente && r.chance((intensa ? 0.25 : 0.12) + (organizador ? 0.06 : 0) + (planejada ? 0.1 : 0));
   if (detido) {
     const anos = reg.id === 'nenhum' ? 0 : reg.id === 'estatuto' ? 1 : r.int(1, 3);
     if (anos) {
@@ -355,15 +388,15 @@ export function brigar41(v: Vida, t: Torcida40, rival: Rival41 | undefined, inte
       partes.push(`A polícia levou você; o juiz afastou você dos estádios por ${anos} ano${anos > 1 ? 's' : ''}.`);
     } else { x.marcas.push({ tipo: 'detido', ano, texto: 'Uma noite na delegacia depois de uma briga de torcida.' }); partes.push('Você passou a noite na delegacia.'); }
     // O processo criminal (adulto; o mais grave vira processo de verdade, com juiz, promotor e sentença).
-    if (idade(v) >= 18 && r.chance(intensa ? 0.5 : 0.2) && !v.justica?.processo && !v.justica?.prisao) {
+    if (idade(v) >= 18 && r.chance(planejada ? 0.7 : intensa ? 0.5 : 0.2) && !v.justica?.processo && !v.justica?.prisao) {
       abrirProcesso(v, r, 'violencia');
-      x.marcas.push({ tipo: 'processo', ano, texto: 'Processo criminal por lesão corporal numa briga de torcida.' });
-      partes.push('O Ministério Público ofereceu denúncia: agora é processo.');
+      x.marcas.push({ tipo: 'processo', ano, texto: planejada ? 'Processo criminal por uma briga de torcida planejada.' : 'Processo criminal por lesão corporal numa briga de torcida.' });
+      partes.push(planejada ? 'O Ministério Público ofereceu denúncia: a briga era planejada, e quem planeja responde por mais.' : 'O Ministério Público ofereceu denúncia: agora é processo.');
     }
     escrever(v, { texto: `Detido numa briga de torcida, ${t.nome}.${anos ? ` ${anos} ano${anos > 1 ? 's' : ''} longe dos estádios.` : ''}`, relevancia: 'biografia', tema: 'escolha', tom: 'ruim' });
   }
   // A responsabilidade civil da organizada (desde 2010): o dano é pago pela torcida — e por quem organizou.
-  if (reg.civil && r.chance(intensa ? 0.6 : 0.3)) {
+  if (reg.civil && r.chance(planejada ? 0.8 : intensa ? 0.6 : 0.3)) {
     const valor = arred((intensa ? 40000 : 12000) * custo(v) * (0.6 + r.next()));
     if (t.gestao) t.gestao.caixa -= valor;
     if (organizador) { const parte = arred(valor * 0.3); pagar(v, parte); partes.push(`A Justiça mandou a torcida indenizar os feridos e o que foi quebrado; como organizador, você pagou ${dinheiro(parte)} da sua parte.`); }
@@ -371,7 +404,7 @@ export function brigar41(v: Vida, t: Torcida40, rival: Rival41 | undefined, inte
     x.marcas.push({ tipo: 'indenizacao', ano, valor, texto: `A torcida condenada a indenizar os danos de uma briga (${reg.nome}).` });
   }
   // A torcida inteira banida (só nas brigas graves, com a lei de 2010 em diante; o cadastro em dia ajuda na defesa).
-  if (reg.banGrupo && intensa && r.chance(x.cadastro ? 0.12 : 0.22)) {
+  if (reg.banGrupo && intensa && r.chance((x.cadastro ? 0.12 : 0.22) + (planejada ? 0.1 : 0))) {
     const anos = r.int(1, reg.banGrupo);
     x.grupoBanidoAte = Math.max(x.grupoBanidoAte ?? 0, ano + anos - 1);
     x.marcas.push({ tipo: 'grupo_banido', ano, ate: ano + anos - 1, texto: `A ${t.nome} impedida de ir aos estádios por ${anos} ano${anos > 1 ? 's' : ''}, com todos os membros (${reg.nome}).` });
@@ -380,7 +413,11 @@ export function brigar41(v: Vida, t: Torcida40, rival: Rival41 | undefined, inte
     escrever(v, { texto: `A ${t.nome} foi banida dos estádios por ${anos} ano${anos > 1 ? 's' : ''} depois de uma briga.`, relevancia: 'biografia', tema: 'escolha', tom: 'ruim' });
   }
   if (x.marcas.length > 40) x.marcas.splice(0, x.marcas.length - 40);
-  nota(t, rival ? `Briga com a ${rival.grupo}${ganhou ? '' : ' (vocês levaram a pior)'}.` : 'Briga na saída do jogo.', v.t);
+  // A cena fica guardada: a torcida lembra quem começou, quem levou a melhor e por quê.
+  (x.brigas60 ??= []).push({ ...briga, ano, clube: rival?.clube, texto: partes.join(' ') });
+  if (x.brigas60.length > 30) x.brigas60.splice(0, x.brigas60.length - 30);
+  nota(t, linhaDaBriga60({ ...briga, ano, texto: '' }), v.t);
+  if (intensa || planejada) escrever(v, { texto: `${NOME_DO_COMECO60[tipo].replace(/^./, c => c.toUpperCase())}${rival ? `, com a ${rival.grupo}` : ''}: ${ganhou ? 'a torcida levou a melhor' : briga.vencedor === 'eles' ? 'a torcida levou a pior' : 'a polícia separou os dois lados'}.`, relevancia: 'biografia', tema: 'escolha', tom: ganhou ? 'neutro' : 'ruim' });
   return partes.join(' ');
 }
 
@@ -425,6 +462,30 @@ export const ETAPAS_CARAVANA41: EtapaCaravana41[] = [
     { id: 'encarar', nome: 'Ficar e encarar quem aparecer', risco: 0.12, festa: 1 }
   ] }
 ];
+
+/* ------------------------------------------------------------------ VIDA 60 · a diretoria contra o rival */
+
+export type ModoOfensiva60 = 'escolta' | 'recado' | 'marcar' | 'emboscada';
+/**
+ * O que a diretoria pode fazer contra a torcida rival, dito antes (Manual §9): quem pode, o que custa, o que muda e o que
+ * pode dar errado. Preço-base em reais de São Paulo (o custo local multiplica). A emboscada e o confronto marcado são da
+ * vice-presidência em diante: o diretor reforça a escolta e manda o recado; quem arma a briga é quem responde por ela.
+ */
+export const OFENSIVAS60: Record<ModoOfensiva60, { nome: string; cargo: number; preco: number; minOdio: number; sobre: string; risco: string }> = {
+  escolta: { nome: 'Reforçar a escolta da caravana', cargo: 3, preco: 2500, minOdio: 0, sobre: 'Os veteranos vão junto e a polícia é avisada do trajeto. Neste ano, o risco de briga na estrada cai e, se a rival armar uma emboscada, a caravana não está desprevenida.', risco: 'Não mexe no ódio. A velha guarda gosta; os radicais acham fraqueza.' },
+  recado: { nome: 'Mandar um recado à rival', cargo: 3, preco: 800, minOdio: 30, sobre: 'Um grupo pequeno vai de madrugada ao bairro da rival, picha o muro e some. O ódio sobe e os radicais gostam.', risco: 'Em três de dez vezes alguém vê e vira confusão, com o seu grupo em desvantagem.' },
+  marcar: { nome: 'Marcar o confronto', cargo: 4, preco: 3000, minOdio: 55, sobre: 'Dia, hora e lugar combinados com a rival, longe da polícia. Os dois lados levam muita gente: leva a melhor quem levar mais e chegar mais preparado.', risco: 'Quem organiza responde mais na Justiça (denúncia, indenização, a torcida banida). Dá para ir junto ou mandar.' },
+  emboscada: { nome: 'Armar uma emboscada', cargo: 4, preco: 6000, minOdio: 60, sobre: 'Seguir o ônibus da rival e fechá-lo num trecho sem câmera. A surpresa dá uma vantagem grande, o ódio dispara e a rival vai querer o troco.', risco: 'A Justiça trata como briga planejada: a denúncia é mais provável e uma delação pode derrubar a diretoria. Dá para ir junto ou mandar.' }
+};
+export const precoOfensiva60 = (v: Vida, modo: ModoOfensiva60) => arred(OFENSIVAS60[modo].preco * custo(v));
+
+/** O tipo da briga que vem do jogo: a caravana pode cair numa emboscada deles; a saída, na confusão de sempre. */
+function tipoNatural60(v: Vida, j: Jogo41, rv: Rival41 | undefined, caravana: boolean, modo: ModoJogo41): ComoComecou60 {
+  const r = rngDe(v.id, 'torcida60:tipo', j.id);
+  if (caravana) return rv && rv.odio >= 50 && r.chance(v.fatos['torcida60:escolta'] === anoV(v) ? 0.25 : 0.45) ? 'emboscada_deles' : 'posto';
+  if (modo === 'provocar') return r.chance(0.5) ? 'arquibancada' : 'saida';
+  return r.chance(0.3) ? 'arquibancada' : 'saida';
+}
 
 /* ------------------------------------------------------------------ disponibilidade */
 
@@ -487,6 +548,22 @@ export function disponibilidadeTorcida41(v: Vida, op: OpTorcida41): Veredito {
       if (v.fatos[`torcida41:rival_${op.clube}`] === ano) return bloqueio('incompativel', 'Este ano já se mexeu com esse rival.');
       if (op.modo === 'pacto' && (rv.pactoAte ?? -1) >= ano) return bloqueio('incompativel', 'O pacto está em vigor.');
       return PERMITIDO;
+    }
+    case 'ofensiva': {
+      const o = OFENSIVAS60[op.modo];
+      if (!o) return bloqueio('impossivel', 'Essa ação não existe.');
+      if (t.cargo < o.cargo) return bloqueio('requisito', op.modo === 'escolta' || op.modo === 'recado' ? 'Isso é coisa da diretoria (do diretor em diante).' : 'Armar a briga é decisão da vice-presidência e da presidência: o diretor só reforça a escolta e manda o recado.');
+      if (idade(v) < 18) return bloqueio('requisito', 'Só maior de idade responde por isso.');
+      if (op.modo === 'escolta') {
+        if (v.fatos['torcida60:escolta'] === ano) return bloqueio('incompativel', 'A escolta deste ano já está combinada.');
+        return vereditoDePagar(v, precoOfensiva60(v, op.modo), 'A escolta (a sua parte) custa');
+      }
+      const rv = x.rivais.find(y => y.clube === op.clube);
+      if (!rv) return bloqueio('impossivel', 'Escolha a rival.');
+      if ((rv.pactoAte ?? -1) >= ano) return bloqueio('incompativel', `Há pacto de paz em vigor com a ${rv.grupo}: quebrar o pacto é outra decisão (o recado, a briga marcada e a emboscada não valem durante ele).`);
+      if (rv.odio < o.minOdio) return bloqueio('requisito', `O ódio entre as duas torcidas ainda não chegou lá (a ação pede ${o.minOdio}, está em ${Math.round(rv.odio)}).`);
+      if (v.fatos[`torcida60:ofensiva_${op.clube}`] === ano) return bloqueio('incompativel', `Este ano já se mexeu pesado com a ${rv.grupo}.`);
+      return vereditoDePagar(v, precoOfensiva60(v, op.modo), 'Custa');
     }
     case 'campanha': {
       if (t.cargo !== 4) return bloqueio('requisito', 'A campanha é de quem disputa a presidência (a vice).');
@@ -603,6 +680,42 @@ export function fazerTorcida41(v: Vida, op: OpTorcida41): string {
       marcarTorcida54(t, 'faixa_rival', v.t, rv.grupo);
       return `A faixa provocando a ${rv.grupo} rodou a cidade inteira. Os radicais estão do seu lado; o próximo clássico vai ser quente.`;
     }
+    case 'ofensiva': {
+      const preco = precoOfensiva60(v, op.modo);
+      pagar(v, preco);
+      if (op.modo === 'escolta') {
+        v.fatos['torcida60:escolta'] = ano;
+        t.reputacao = clamp(t.reputacao + 1);
+        for (const a of x.alas) if (a.id === 'velha') a.apoio = clamp(a.apoio + 3); else if (a.id === 'radicais') a.apoio = clamp(a.apoio - 2);
+        nota(t, 'Escolta reforçada para as caravanas do ano.', v.t);
+        return 'Os veteranos foram escalados para ir em todas as caravanas do ano, e a polícia ganhou o trajeto por escrito. A velha guarda gostou; um radical resmungou que a torcida virou excursão.';
+      }
+      const rv = x.rivais.find(y => y.clube === op.clube)!;
+      v.fatos[`torcida60:ofensiva_${op.clube}`] = ano;
+      const presente = op.presenca !== 'mandar';
+      const r = rngDe(v.id, 'torcida60:ofensiva', op.modo, op.clube ?? '', ano);
+      if (op.modo === 'recado') {
+        if (!r.chance(0.3)) {
+          rv.odio = clamp(rv.odio + 10);
+          for (const a of x.alas) if (a.id === 'radicais') a.apoio = clamp(a.apoio + 5);
+          t.reputacao = clamp(t.reputacao + 2);
+          rv.ultimo = { ano, texto: 'o muro pichado por vocês' };
+          marcarTorcida54(t, 'faixa_rival', v.t, rv.grupo);
+          nota(t, `Recado pichado no bairro da ${rv.grupo}.`, v.t);
+          return `De madrugada, um grupo pequeno foi ao bairro da ${rv.grupo}, pichou o muro da frente da sede e sumiu antes do dia clarear. A foto circulou na manhã seguinte; os radicais gostaram.`;
+        }
+        const txt = brigar41(v, t, rv, false, true, { tipo: 'emboscada_deles', presente: true, preparo: 0 });
+        return `O grupo pequeno foi ao bairro da ${rv.grupo} pichar o muro e foi visto por quem vigiava. ${txt}`;
+      }
+      v.fatos['torcida60:planejou'] = ano;
+      if (!presente) v.fatos['torcida60:mandou'] = ano;
+      const abre = op.modo === 'marcar'
+        ? `Você combinou o dia, a hora e o lugar com a ${rv.grupo}, longe da polícia${presente ? ', e foi junto' : ', e ficou longe, esperando o telefone tocar'}.`
+        : `Você armou a emboscada com três da diretoria: o carro de apoio, o trecho sem câmera, a hora em que o ônibus da ${rv.grupo} passaria${presente ? '. Foi junto' : '. Ficou longe, para não ter o nome no meio'}.`;
+      const txt = brigar41(v, t, rv, true, true, { tipo: op.modo === 'marcar' ? 'marcada' : 'emboscada_nossa', presente, preparo: op.modo === 'marcar' ? 0.1 : 0.3 });
+      if (op.modo === 'emboscada') rv.odio = clamp(rv.odio + 10);
+      return `${abre} ${txt}`;
+    }
     case 'campanha': {
       const e = x.eleicao?.ano === ano ? x.eleicao : (x.eleicao = { ano, rival: nomeNpc(v, t, `chapa_${ano}`), pontos: 0, feitos: [] });
       e.feitos.push(op.modo);
@@ -660,7 +773,8 @@ function jogar(v: Vida, t: Torcida40, x: T41, j: Jogo41, modo: ModoJogo41, carav
   const rv = x.rivais.find(y => y.clube === j.adversario);
   const pacto = rv && (rv.pactoAte ?? -1) >= ano;
   const regDe2010 = regimeTorcida41(ano, t.pais).civil;
-  let risco = 0.04 + (j.classico ? 0.07 : 0) + (rv ? rv.odio / 600 : 0) + (modo === 'provocar' ? 0.12 : 0) + (caravana ? 0.06 : 0) + riscoExtra
+  const escoltado = caravana && v.fatos['torcida60:escolta'] === ano;
+  let risco = 0.04 + (j.classico ? 0.07 : 0) - (escoltado ? 0.05 : 0) + (rv ? rv.odio / 600 : 0) + (modo === 'provocar' ? 0.12 : 0) + (caravana ? 0.06 : 0) + riscoExtra
     - (pacto ? 0.07 : 0) - (x.cadastro && regDe2010 ? 0.02 : 0) - (v.fatos['torcida404:reuniao_pm'] === ano ? 0.03 : 0);
   risco = clamp(risco, 0.01, 0.6);
   const venceu = gp > gc, perdeu = gp < gc;
@@ -695,7 +809,7 @@ function jogar(v: Vida, t: Torcida40, x: T41, j: Jogo41, modo: ModoJogo41, carav
   t.reputacao = clamp(t.reputacao + rep);
   // A briga.
   let briga = false;
-  if (r.chance(risco)) { briga = true; partes.push(brigar41(v, t, j.classico ? rv : undefined, caravana || modo === 'provocar', organiza)); }
+  if (r.chance(risco)) { briga = true; partes.push(brigar41(v, t, j.classico ? rv : undefined, caravana || modo === 'provocar', organiza, { tipo: tipoNatural60(v, j, j.classico ? rv : undefined, caravana, modo) })); }
   else if (caravana && organiza) { t.reputacao = clamp(t.reputacao + 3); partes.push('A caravana voltou inteira: ninguém preso, ninguém machucado. Quem organizou ganhou nome.'); }
   if (j.classico && rv && !briga) rv.ultimo = { ano, texto: venceu ? `a vitória por ${sp} no clássico` : perdeu ? `a derrota por ${sp} no clássico` : `o empate em ${sp} no clássico` };
   j.feito.texto = partes.join(' ');

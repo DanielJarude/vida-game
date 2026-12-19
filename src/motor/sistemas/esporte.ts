@@ -66,6 +66,7 @@ import { processarSelecao } from './selecao';
 import { premiosDoMundo } from './premiosDoFutebol';
 import { nomePor } from './notoriedade';
 import { daPorta, individualComEquipe, perfilDe, portaAmadora, semVinculo } from './perfisEsportivos';
+import { roteiroDaSeletiva60 } from './roteiroSeletiva60';
 import { categoriaDeLuta, formatarMarca, funcaoVolei, jogarLutas, jogarProvas, jogarTemporadaVolei, NOME_FUNCAO_VOLEI, numeroDaFuncao, podiosDe, provaDe, type FuncaoVolei } from './provas';
 import { BASE_FUTSAL, CONTRATO_FUTSAL, divisaoFutsal, funcaoFutsalPorSorteio, JOGOS_FUTSAL, PRODUCAO_FUTSAL, type FuncaoFutsal } from '../dados14/esportes/futsal';
 
@@ -1066,7 +1067,7 @@ export function processarEsporte(v: Vida, r: Rng, presenca: Record<string, numbe
         if (porta) novaOportunidade(v, {
           tipo: mod.d === 'futebol' ? 'peneira' : 'seletiva', dominio: mod.d, municipioId: lugar, meses: 12, chave: `peneira_${mod.d}`, clube,
           titulo: mod.d === 'futebol' ? `Peneira ${noClube(clube)}` : mod.d === 'tenis' ? `Testes ${noClube(clube)}` : `Seletiva ${noClube(clube)}`,
-          texto: especifico ?? `${v.rotinas.some(x => x.id === 'time_escola') && !v.rotinas.some(x => x.id === 'futebol' && (x.nivel ?? 1) >= 2) ? 'O professor de educação física, nos jogos escolares,' : mod.nivel >= 2 ? 'O treinador' : 'Um conhecido que entende de esporte'} viu você ${mod.d === 'futebol' ? 'jogar' : 'competir'} e indicou para ${mod.d === 'futebol' ? 'a peneira' : 'a seletiva'} ${doClube(clube)}${longe ? `, em ${municipio(lugar).nome}` : ''}. ${mod.d === 'futebol' ? 'Centenas de garotos' : 'Dezenas de atletas'}, poucas vagas.`
+          texto: especifico ?? `${v.rotinas.some(x => x.id === 'time_escola') && !v.rotinas.some(x => x.id === 'futebol' && (x.nivel ?? 1) >= 2) ? 'O professor de educação física, nos jogos escolares,' : mod.nivel >= 2 ? 'O treinador' : 'Um conhecido que entende de esporte'} ${mod.d === 'futebol' ? 'viu você jogar' : roteiroDaSeletiva60(mod.d)?.viu ?? 'viu você competir'} e indicou para ${mod.d === 'futebol' ? 'a peneira' : 'a seletiva'} ${doClube(clube)}${longe ? `, em ${municipio(lugar).nome}` : ''}. ${mod.d === 'futebol' ? 'Centenas de garotos, poucas vagas' : roteiroDaSeletiva60(mod.d)?.concorrencia ?? 'Dezenas de atletas, poucas vagas'}.`
         });
       }
     }

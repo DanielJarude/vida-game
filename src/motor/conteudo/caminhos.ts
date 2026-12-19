@@ -29,6 +29,7 @@ import { dinheiro as fmt } from '../texto';
 import { TRILHAS_ARTISTICAS } from '../sistemas/paralelas';
 import { conflitoDoContrato, contaDoContrato, descricaoDoContrato, podePausar as podePausarAV, resolverConflitoAV } from '../sistemas/audiovisual';
 import { avaliarPeneira, ETAPAS_PENEIRA, falaDoTreinador, lerTecnica } from '../sistemas/peneira';
+import { roteiroDaSeletiva60 } from '../sistemas/roteiroSeletiva60';
 import { registrarDevolutiva } from '../sistemas/devolutivas';
 import { abalar } from '../sistemas/abalo';
 import { MODS, MODS_ARTE, municipioIndice, municipioPorIndice, novaOportunidade } from '../sistemas/oportunidades';
@@ -103,6 +104,7 @@ export const CAMINHOS: Conteudo[] = [
       const lugar = pr?.lugar ?? municipio(lugarPeneira(c)).nome;
       const junto = pr?.via === 'familia' && pr.atual > 0 && P.genitor(c.v)[0] ? ` ${P.genitor(c.v)[0].nome} continua na arquibancada.` : '';
       // O teste de adulto não é a peneira de garotos: é uma semana com o elenco, e quem observa é a comissão do time de cima.
+      if (pr?.via === 'amador' && roteiroDaSeletiva60(mod(c))) { const ad = roteiroDaSeletiva60(mod(c))!.adulto; return `${cap(lugar)}, ${pr.atual === 0 ? ad.comeco.charAt(0).toLowerCase() + ad.comeco.slice(1) : ad.fim.charAt(0).toLowerCase() + ad.fim.slice(1)}`; }
       if (pr?.via === 'amador') return pr.atual === 0 ? `${cap(lugar)}, primeiro treino com o elenco adulto. Os atletas do clube olham de lado: mais um que veio do amador. ${mod(c) === 'futebol' ? 'Rondo, passe, finalização.' : 'Aquecimento, séries, o técnico de olho.'}` : mod(c) === 'futebol' ? 'Jogo-treino contra os reservas, no último dia. A comissão técnica anota de pé, na beira do campo.' : `Último dia: ${palavrasDoEsporte(mod(c)).individual ? 'uma tomada de tempo valendo' : 'um coletivo contra os reservas'}. A comissão técnica anota de pé, na beira ${palavrasDoEsporte(mod(c)).deOnde}.`;
       return etapa.texto(mod(c), lugar) + junto;
     },
@@ -522,9 +524,9 @@ function peneira(c: Ctx, ajuste: number) {
     c.v.fatos['convite_base'] = c.v.t;
     const texto = `Passou na ${d === 'futebol' ? 'peneira' : 'seletiva'}.`;
     marcar(c.v, 'oportunidade', texto, 3, { dominio: d });
-    return { texto: 'No fim do dia, chamaram seu nome. Poucos nomes foram chamados.', memoria: `${texto} Chamaram poucos nomes; o seu foi um deles.`, relevancia: 'marco' as const, tom: 'bom' as const, abrir: { id: 'esp_base' } };
+    return { texto: roteiroDaSeletiva60(d)?.lista.passou ?? 'No fim do dia, chamaram seu nome. Poucos nomes foram chamados.', memoria: `${texto} Chamaram poucos nomes; o seu foi um deles.`, relevancia: 'marco' as const, tom: 'bom' as const, abrir: { id: 'esp_base' } };
   }
-  return { texto: 'Chamaram outros nomes. Na volta, o ônibus pareceu mais comprido.', memoria: `Não passou na ${d === 'futebol' ? 'peneira' : 'seletiva'} do clube.`, relevancia: 'biografia' as const, tom: 'ruim' as const };
+  return { texto: roteiroDaSeletiva60(d)?.lista.naoPassou ? `${roteiroDaSeletiva60(d)!.lista.naoPassou} ${roteiroDaSeletiva60(d)!.lista.volta}` : 'Chamaram outros nomes. Na volta, o ônibus pareceu mais comprido.', memoria: `Não passou na ${d === 'futebol' ? 'peneira' : 'seletiva'} do clube.`, relevancia: 'biografia' as const, tom: 'ruim' as const };
 }
 
 /** Uma etapa da peneira em andamento; no fim, o resultado com a fala do treinador. */
@@ -570,7 +572,7 @@ function etapaDaPeneira(c: Ctx, k: number): Resultado {
     const texto = `Passou na ${nome} ${doLugar}.`;
     marcar(c.v, 'oportunidade', texto, 3, { dominio: d });
     // O convite vem na hora: passar é ser chamado — a resposta (ir ou ficar) é do jogador, e a tela não volta a mostrar "chegar a uma base".
-    return { texto: `No fim do dia, chamaram seu nome. Poucos nomes foram chamados. ${fala}`, memoria: `${texto} Chamaram poucos nomes; o seu foi um deles.`, relevancia: 'marco', tom: 'bom', abrir: { id: 'esp_base' } };
+    return { texto: `${roteiroDaSeletiva60(d)?.lista.passou ?? 'No fim do dia, chamaram seu nome. Poucos nomes foram chamados.'} ${fala}`, memoria: `${texto} ${roteiroDaSeletiva60(d) ? 'Poucos ficaram; você foi um deles.' : 'Chamaram poucos nomes; o seu foi um deles.'}`, relevancia: 'marco', tom: 'bom', abrir: { id: 'esp_base' } };
   }
   const tentativas = c.v.fatos[`peneiras_${d}`] ?? 1;
   marcar(c.v, 'fracasso', `Não passou na ${nome} ${doLugar} (${NOME_MOD[d] ?? d}). ${fala}`, 2, { dominio: d });
@@ -581,7 +583,7 @@ function etapaDaPeneira(c: Ctx, k: number): Resultado {
     ? tentativas < 3 ? ' Pediram para você voltar no ano que vem.' : ''
     : res.falta === 'idade' ? '' : res.falta === 'tecnica' ? ' Um programa de fundamentos com treinador (dura um ano) trabalha exatamente a técnica — e a próxima peneira vê.' : ' Ainda dá para treinar e tentar outra.';
   return {
-    texto: `Chamaram outros nomes. ${fala}${caminho}${comparacao}${depois}`,
+    texto: `${roteiroDaSeletiva60(d)?.lista.naoPassou ?? 'Chamaram outros nomes.'} ${fala}${caminho}${comparacao}${depois}`,
     memoria: `Não passou na ${nome} ${doLugar}. ${fala}`,
     relevancia: 'biografia', tom: 'ruim'
   };

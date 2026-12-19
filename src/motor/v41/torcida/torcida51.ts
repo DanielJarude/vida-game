@@ -321,6 +321,53 @@ export const SITUACOES51: Situacao51[] = [
       { id: 'sumir', nome: 'Sumir dos jogos por uns meses', faz: c => { tirarFlag(c, 'foi_emboscada'); ala(c, 'radicais', -4); estresse(c, -2); return 'Três meses longe do estádio. Quando voltou, o assunto tinha esfriado.'; } },
       { id: 'encarar', nome: 'Responder com pichação maior', faz: c => { tirarFlag(c, 'foi_emboscada'); odio(c, 10); ala(c, 'radicais', 5); estresse(c, 5); return 'Muro por muro, a guerra de pichação tomou a cidade. A prefeitura multou as duas torcidas.'; } }
     ] },
+  /* ---------------------------------------------------------------- VIDA 60 · a briga e o que vem dela */
+  { id: 't60_aviso', titulo: 'O aviso de um amigo na rival', espera: 6, peso: 3, cargo: 1,
+    quando: c => !!c.rv && c.rv.odio >= 55 && !c.pacto && (temFlag(c, 'ganhou_briga', 0, 1) || c.rv.odio >= 70),
+    texto: c => `Um amigo de infância que torce para o outro lado mandou mensagem, com medo de ser visto: a ${rival(c)} anda falando em esperar a próxima caravana numa curva da estrada.`,
+    ignorar: c => { flag(c, 'avisado_sem_resposta'); return 'O aviso ficou sem resposta. Na estrada, ninguém estava preparado para o que o amigo contou.'; },
+    opcoes: [
+      { id: 'escolta', nome: 'Reforçar a escolta das caravanas do ano', cargo: 3, preco: c => preco(c, 2500), faz: c => { pagar(c.v, preco(c, 2500)); c.v.fatos['torcida60:escolta'] = c.ano; ala(c, 'velha', 3); return 'Os veteranos foram escalados para todas as caravanas, e a polícia recebeu o trajeto por escrito. Se a rival esperar numa curva, não vai ser surpresa.'; } },
+      { id: 'rota', nome: 'Mudar o trajeto e a hora de saída, sem avisar quase ninguém', faz: c => { c.v.fatos['torcida60:escolta'] = c.ano; estresse(c, 2); return 'A caravana saiu duas horas antes, por uma estrada pior. Chegou cansada, mas inteira; só quem organizou sabia do caminho.'; } },
+      { id: 'policia', nome: 'Passar o aviso à polícia', faz: c => { ala(c, 'radicais', -6); ala(c, 'velha', 3); diretoria(c, 4); flag(c, 'avisou_policia'); return 'A polícia rodoviária passou a escoltar a caravana até a divisa do estado. Os radicais acharam que você tinha entregado o amigo; o amigo sumiu das mensagens.'; } },
+      { id: 'ignorar', nome: 'Não dar importância: conversa de torcida', faz: c => { flag(c, 'avisado_sem_resposta'); return 'Você guardou a mensagem sem responder. A caravana do jogo seguinte saiu como sempre.'; } }
+    ] },
+  { id: 't60_revanche', titulo: 'A torcida pede o troco', espera: 6, peso: 5,
+    quando: c => !!c.rv && temFlag(c, 'perdeu_briga', 0, 1) && !c.pacto,
+    texto: c => `Na quadra, o assunto da semana é só um: ${c.rv?.ultimo?.texto ?? 'a última briga com a ' + rival(c)}. ${c.rv && c.rv.perdidas > c.rv.vencidas ? 'Faz tempo que a torcida só apanha deles.' : 'Os radicais dizem que a conta não está fechada.'}`,
+    ignorar: c => { ala(c, 'radicais', -6); tirarFlag(c, 'perdeu_briga'); return 'Ninguém respondeu aos radicais. Eles resolveram o assunto por conta própria, e a diretoria soube pelo jornal.'; },
+    opcoes: [
+      { id: 'armar', nome: 'Armar a resposta: uma emboscada na volta do clássico', cargo: 4, preco: c => preco(c, 6000), faz: c => { pagar(c.v, preco(c, 6000)); tirarFlag(c, 'perdeu_briga'); c.v.fatos['torcida60:planejou'] = c.ano; const txt = brigar41(c.v, c.t, c.rv, true, true, { tipo: 'emboscada_nossa', preparo: 0.3 }); odio(c, 8); return `A resposta foi combinada no fundo da sede. ${txt}`; } },
+      { id: 'cobrar', nome: 'Cobrar a resposta dos radicais, sem entrar em briga', faz: c => { tirarFlag(c, 'perdeu_briga'); ala(c, 'radicais', 4); ala(c, 'velha', -3); odio(c, 6); return 'A torcida respondeu como sabe: faixas, cantos e muro pichado. Os radicais ficaram satisfeitos pela metade.'; } },
+      { id: 'deixar', nome: 'Deixar para lá: uma briga perdida não se conserta com outra', faz: c => { tirarFlag(c, 'perdeu_briga'); ala(c, 'velha', 6); ala(c, 'radicais', -7); odio(c, -4); return 'A velha guarda aprovou. Os radicais ficaram de cara fechada por meses.'; } },
+      { id: 'paz', nome: 'Propor um pacto de paz', cargo: 3, faz: (c, r) => { tirarFlag(c, 'perdeu_briga'); if (c.rv && r.chance(0.5)) { c.rv.pactoAte = c.ano + 1; odio(c, -10); ala(c, 'radicais', -6); return `A ${rival(c)} aceitou o pacto por um ano, depois de duas reuniões no Ministério Público.`; } ala(c, 'radicais', -4); return `A ${rival(c)} recusou: acha que está ganhando.`; } }
+    ] },
+  { id: 't60_delatado', titulo: 'Alguém falou', espera: 6, peso: 5, cargo: 3,
+    quando: c => c.t.cargo >= 3 && (c.v.fatos['torcida60:planejou'] === c.ano - 1 || c.v.fatos['torcida60:planejou'] === c.ano) && !!c.rv,
+    texto: c => `Um ex-integrante, que você tirou da diretoria, procurou o Ministério Público e contou quem armou a briga com a ${rival(c)}.${c.v.fatos['torcida60:mandou'] !== undefined ? ' Seu nome estava na lista, mesmo você não tendo ido.' : ''}`,
+    ignorar: c => { flag(c, 'delatado_sem_defesa'); c.x.marcas.push({ tipo: 'processo', ano: c.ano, texto: 'Denunciado como mandante de uma briga de torcida planejada.' }); return 'Sem defesa montada, a denúncia foi aceita como estava.'; },
+    opcoes: [
+      { id: 'advogado', nome: 'Pagar um bom advogado', preco: c => preco(c, 5000), faz: (c, r) => { pagar(c.v, preco(c, 5000)); if (r.chance(0.65)) { rep(c, -1); return 'O advogado mostrou que a delação não tinha provas: nenhuma mensagem, nenhuma testemunha além do ex-integrante. O processo foi arquivado.'; } processo(c, r); marca(c, 'processo', 'Processo por uma briga de torcida planejada.'); return 'O advogado não conseguiu derrubar a delação inteira: virou processo.'; } },
+      { id: 'negar', nome: 'Negar tudo e esperar', faz: (c, r) => { if (r.chance(0.4)) return 'Sem provas, a denúncia não foi adiante. O ex-integrante virou tema de música de arquibancada.'; processo(c, r); marca(c, 'processo', 'Denunciado como mandante de uma briga de torcida.'); estresse(c, 6); return 'A negativa não bastou: o Ministério Público tinha mais do que a delação. Virou processo.'; } },
+      { id: 'assumir', nome: 'Assumir a responsabilidade para poupar a torcida', faz: (c, r) => { processo(c, r); marca(c, 'processo', 'Assumiu a responsabilidade por uma briga de torcida planejada.'); ala(c, 'velha', 5); ala(c, 'radicais', 6); rep(c, 3); estresse(c, 5); return 'Você assumiu o que fez. A torcida inteira ficou de fora da denúncia, e os mais velhos disseram que era assim que se fazia.'; } }
+    ] },
+  { id: 't60_infiltrado', titulo: 'O rapaz novo na bateria', espera: 8, peso: 3, cargo: 2,
+    quando: c => !!c.rv && c.rv.odio >= 50 && !c.pacto && c.t.cargo >= 2,
+    texto: c => `Um rapaz que entrou há dois meses na bateria foi visto numa foto ao lado de gente da ${rival(c)}. Ele sabe os horários e os trajetos de todas as caravanas.`,
+    opcoes: [
+      { id: 'expulsar', nome: 'Expulsar na frente de todo mundo', faz: c => { rep(c, 3); ala(c, 'radicais', 4); ala(c, 'bateria', -4); odio(c, 6); return 'A expulsão foi na quadra, com a bateria parada. Foi um espetáculo triste; a rival soube no mesmo dia.'; } },
+      { id: 'ardil', nome: 'Deixar ele "descobrir" um horário e um trajeto falsos', faz: (c, r) => { if (r.chance(0.6)) { rep(c, 4); ala(c, 'radicais', 3); return 'A rival esperou a caravana na curva errada, a noite inteira. No dia seguinte, a torcida só falava disso.'; } return 'Ele desconfiou do horário falso e não repassou nada. Nada mudou, mas você ficou de olho nele.'; } },
+      { id: 'conversar', nome: 'Chamar para uma conversa sem plateia', faz: (c, r) => { if (r.chance(0.5)) { ala(c, 'bateria', 3); return 'Ele chorou: era irmão de alguém da outra torcida e tinha sido pressionado. Você o afastou da bateria sem expor.'; } return 'Ele negou tudo, e a conversa só serviu para avisá-lo de que estavam de olho.'; } }
+    ] },
+  { id: 't60_feridos', titulo: 'Os feridos da briga', espera: 6, peso: 4,
+    quando: c => (temFlag(c, 'perdeu_briga', 0, 1) || temFlag(c, 'ganhou_briga', 0, 1)) && (c.x.brigas60 ?? []).slice(-1).some(b => b.feridosNossos >= 2 && b.ano === c.ano),
+    texto: c => { const b = (c.x.brigas60 ?? []).slice(-1)[0]; return `${b?.feridosNossos ?? 'Alguns'} da torcida ficaram feridos na briga ${b && b.vencedor === 'eles' ? 'em que a torcida apanhou' : 'da semana'}. Um deles trabalha de diarista e não vai receber os dias parados.`; },
+    ignorar: c => { ala(c, 'pista', -4); ala(c, 'bairro', -3); return 'Ninguém organizou nada. Os feridos voltaram a pé para o trabalho e lembraram quem apareceu.'; },
+    opcoes: [
+      { id: 'vaquinha', nome: 'Organizar uma vaquinha para os dias parados', preco: c => preco(c, 1000), faz: c => { pagar(c.v, preco(c, 1000)); ala(c, 'pista', 4); ala(c, 'bairro', 4); rep(c, 2); return 'A vaquinha cobriu os dias parados dos feridos. A foto da entrega na casa deles correu o grupo da torcida.'; } },
+      { id: 'visitar', nome: 'Visitar um por um', faz: c => { ala(c, 'bairro', 3); ala(c, 'pista', 2); feliz(c, -1); return 'Cada visita levou uma hora e ninguém quis falar da briga. Quem foi visitado não esqueceu.'; } },
+      { id: 'esquecer', nome: 'Deixar com o plano de saúde de cada um', faz: c => { ala(c, 'pista', -3); return 'Quem não tinha plano esperou na fila do posto de saúde.'; } }
+    ] },
   { id: 'pacto_testado', titulo: 'O pacto posto à prova', peso: 4, espera: 3,
     quando: c => c.pacto,
     texto: c => `Em pleno pacto de paz, uma faixa da ${rival(c)} ofendeu a memória de um fundador da sua torcida.`,

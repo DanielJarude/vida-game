@@ -116,3 +116,16 @@
 .pol41__efeito { display: block; font-weight: 400; font-size: 0.8em; opacity: 0.8; margin-top: 0.15rem; }
 .pol41__alas { list-style: none; padding: 0; margin: 0.4rem 0; display: grid; gap: 0.3rem; }
 .pol41__alas em { font-style: normal; font-weight: 600; }
+
+/* VIDA 60 · a diretoria contra o rival e as brigas contadas */
+.tor60__ofensiva { margin-top: .5rem; border-top: 1px dashed var(--linha, #ccc); padding-top: .4rem; }
+.tor60__ofensiva > summary { cursor: pointer; font-weight: 600; }
+.tor60__acao { margin: .6rem 0; }
+.tor60__acao p { margin: .15rem 0; }
+.tor60__risco { color: var(--ruim, #a33); }
+.tor60__escolta { margin-bottom: .75rem; }
+.tor60__brigas { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+.tor60__briga { border-left: 3px solid var(--linha, #ccc); padding-left: .6rem; }
+.tor60__briga--nos { border-left-color: var(--bom, #2a7); }
+.tor60__briga--eles { border-left-color: var(--ruim, #a33); }
+.tor60__briga summary { cursor: pointer; }
