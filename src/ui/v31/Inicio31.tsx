@@ -31,7 +31,10 @@ export function Inicio31({ area, classe, kicker, titulo, lede, cena, agora, pass
 }) {
   const [busca, setBusca] = useState('');
   const termo = busca.trim().toLowerCase();
-  const achados = destinos.filter(d => !termo || `${d.rotulo} ${d.oque} ${d.estado ?? ''}`.toLowerCase().includes(termo));
+  // VIDA 61: o que já está em "Agora" não repete em "Explorar" (cada destino numa tela só); a busca continua varrendo tudo.
+  const jaEmAgora = new Set(agora.filter(c => c.ir).map(c => c.id));
+  const repetidos = termo ? [] : destinos.filter(d => jaEmAgora.has(d.id));
+  const achados = destinos.filter(d => (termo ? `${d.rotulo} ${d.oque} ${d.estado ?? ''}`.toLowerCase().includes(termo) : !jaEmAgora.has(d.id)));
   const idb = classe;
   return (
     <div className={`traj31 inicio31 ${classe}`}>
@@ -102,6 +105,7 @@ export function Inicio31({ area, classe, kicker, titulo, lede, cena, agora, pass
           ))}
           {!achados.length && <li className="nota">Nada com “{busca}” aqui. A busca do Menu (Onde fica cada coisa) procura em todo o jogo.</li>}
         </ul>
+        {repetidos.length > 0 && <p className="nota inicio31__ja-em-agora">{repetidos.map(x => x.rotulo).join(', ')} {repetidos.length === 1 ? 'está' : 'estão'} em “Agora”, acima.</p>}
       </section>
       {depois}
     </div>

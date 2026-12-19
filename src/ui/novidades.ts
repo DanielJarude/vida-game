@@ -26,6 +26,22 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '61',
+    data: '2026-12-20',
+    titulo: 'A aposentadoria tem travessia, o círculo de Pessoas não se sobrepõe e as telas repetem menos',
+    novidades: [
+      'Depois de se aposentar, a primeira rotina vazia vira conversa: ajudar numa associação, cuidar dos netos, fazer a viagem que ficou para depois, aceitar um trabalho por hora ou ficar em casa. Cada saída diz o que muda no ânimo, no estresse, no corpo e no dinheiro.',
+      'Um ou dois anos depois, se o benefício ficou bem abaixo do último salário e a conta aperta, vem a conversa do mês que não fecha: cortar gastos, voltar a trabalhar meio período, pedir ajuda aos filhos ou aguentar.'
+    ],
+    melhorias: [
+      'No círculo de Pessoas, quem ficava por cima de outra pessoa (ou de você, no centro) é afastado, e todos ficam dentro do quadro.',
+      'Em Dinheiro e lugares e nos outros inícios de área, o que já está em "Agora" não se repete em "Explorar", e a tela diz onde foi parar.',
+      'Na Retrospectiva, saiu a fileira de botões das fases, que repetia a faixa da vida e os títulos logo abaixo.',
+      'O Círculo, em Pessoas, mostra um selo com quantas pessoas pedem atenção.'
+    ],
+    correcoes: []
+  },
+  {
     versao: '60',
     data: '2026-12-19',
     titulo: 'Cada seletiva é do seu esporte, a briga da torcida tem história, e a diretoria pode armar o troco',

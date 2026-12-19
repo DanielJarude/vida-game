@@ -135,4 +135,4 @@ Dos 19 **em parte**:
 
 ## 9. Publicação
 
-PUBLICACAO_AQUI
+Publicada em um commit só (`2fff7cfe`) em `main`, `claude/fix-pos-rework3-playtest` e `claude/vida59`. O site passou a servir o pacote novo (conferido pelo conteúdo: o pacote `motor-extras59` no `sw.js` e os textos "Atalhos para o jogo" e "entrou em crise"). Defeito achado depois, na 60: as ações `crise59`, `familia59` e `onibus59` não tinham rota no despacho e a tela delas não abria; corrigido na 60.

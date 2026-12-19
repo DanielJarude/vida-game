@@ -75,11 +75,7 @@ export function Retrospectiva({ vida, abrirPessoa }: { vida: Vida; abrirPessoa?:
         </label>
       </div>
 
-      {fases.length > 1 && (
-        <nav className="retro__fases" aria-label="Fases da vida">
-          {fases.map(f => <button key={f.nome} type="button" className="botao botao--discreto" onClick={() => irParaFase(f.nome)}>{f.nome}</button>)}
-        </nav>
-      )}
+      {/* VIDA 61: a fileira de botões das fases saiu — a faixa da vida, acima, já leva a cada fase, e os títulos das fases estão logo abaixo. */}
 
       {!visiveis.length && (
         <p className="nota retro__vazio">{memorias.length ? 'Nenhuma memória registrada nesta categoria — ainda.' : 'Esta vida ainda não tem memórias registradas.'}</p>

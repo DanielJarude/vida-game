@@ -31,6 +31,35 @@ function lacoDe(p: Pessoa, vin: Vinculo): Laco {
   return 'outros';
 }
 
+/**
+ * VIDA 61: afasta quem ficou por cima de outro (o retrato e o nome ocupam ~46 × 40 no desenho) e de quem está no centro (você).
+ * Determinístico (sem sorteio): a mesma vida desenha sempre o mesmo círculo. Todos ficam dentro do quadro.
+ */
+export function afastarPontos61<T extends { x: number; y: number }>(pontos: T[], W: number, H: number, centro: { x: number; y: number }): T[] {
+  const LX = 46, LY = 40;
+  const p = pontos.map(x => ({ ...x }));
+  const dentro = (q: T) => { q.x = Math.min(W - 24, Math.max(24, q.x)); q.y = Math.min(H - 30, Math.max(18, q.y)); };
+  p.forEach(dentro);
+  for (let it = 0; it < 60; it++) {
+    let mexeu = false;
+    for (let i = 0; i < p.length; i++) {
+      // o centro (você) não se mexe: só quem está perto dele sai
+      const cdx = p[i].x - centro.x, cdy = p[i].y - centro.y, cox = LX - Math.abs(cdx), coy = LY - Math.abs(cdy);
+      if (cox > 0 && coy > 0) { if (cox < coy) p[i].x += (cdx >= 0 ? 1 : -1) * (cox + 1); else p[i].y += (cdy >= 0 ? 1 : -1) * (coy + 1); dentro(p[i]); mexeu = true; }
+      for (let j = i + 1; j < p.length; j++) {
+        const dx = p[j].x - p[i].x, dy = p[j].y - p[i].y, ox = LX - Math.abs(dx), oy = LY - Math.abs(dy);
+        if (ox <= 0 || oy <= 0) continue;
+        mexeu = true;
+        // sai pelo lado em que a sobreposição é menor; empate: os de índice maior vão para fora, de forma estável
+        if (ox < oy) { const d = (dx === 0 ? 1 : Math.sign(dx)) * (ox / 2 + 0.5); p[i].x -= d; p[j].x += d; } else { const d = (dy === 0 ? 1 : Math.sign(dy)) * (oy / 2 + 0.5); p[i].y -= d; p[j].y += d; }
+        dentro(p[i]); dentro(p[j]);
+      }
+    }
+    if (!mexeu) break;
+  }
+  return p;
+}
+
 export function ConstelacaoDePessoas({ vida, abrir }: { vida: Vida; abrir: (id: string) => void }) {
   const W = 360, H = 230, cx = W / 2, cy = H / 2;
   const pontos = useMemo(() => {
@@ -53,7 +82,7 @@ export function ConstelacaoDePessoas({ vida, abrir }: { vida: Vida; abrir: (id: 
       });
       inicio += setor;
     });
-    return out;
+    return afastarPontos61(out, W, H, { x: cx, y: cy });
   }, [vida]);
   if (!pontos.length) return null;
   const lacos = [...new Set(pontos.map(x => x.laco))];

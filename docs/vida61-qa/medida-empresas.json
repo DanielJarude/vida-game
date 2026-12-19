@@ -1,0 +1,258 @@
+{
+ "vidasPorRamo": 40,
+ "linhas": [
+  {
+   "ramo": "salao",
+   "abriu": 40,
+   "fechouNoAno1": 0,
+   "emCriseNoAno1": 0,
+   "fechadoAteAno5": 1,
+   "vivasNoAno5": 39,
+   "caixaMedioAno1": 10473
+  },
+  {
+   "ramo": "oficina",
+   "abriu": 40,
+   "fechouNoAno1": 0,
+   "emCriseNoAno1": 0,
+   "fechadoAteAno5": 0,
+   "vivasNoAno5": 40,
+   "caixaMedioAno1": 11000
+  },
+  {
+   "ramo": "lanchonete",
+   "abriu": 40,
+   "fechouNoAno1": 0,
+   "emCriseNoAno1": 0,
+   "fechadoAteAno5": 1,
+   "vivasNoAno5": 39,
+   "caixaMedioAno1": 9487
+  },
+  {
+   "ramo": "comercio",
+   "abriu": 40,
+   "fechouNoAno1": 0,
+   "emCriseNoAno1": 0,
+   "fechadoAteAno5": 0,
+   "vivasNoAno5": 40,
+   "caixaMedioAno1": 9590
+  },
+  {
+   "ramo": "loja_online",
+   "abriu": 40,
+   "fechouNoAno1": 0,
+   "emCriseNoAno1": 0,
+   "fechadoAteAno5": 0,
+   "vivasNoAno5": 40,
+   "caixaMedioAno1": 7733
+  },
+  {
+   "ramo": "empreiteira",
+   "abriu": 40,
+   "fechouNoAno1": 0,
+   "emCriseNoAno1": 0,
+   "fechadoAteAno5": 0,
+   "vivasNoAno5": 40,
+   "caixaMedioAno1": 12697
+  },
+  {
+   "ramo": "marcenaria",
+   "abriu": 40,
+   "fechouNoAno1": 0,
+   "emCriseNoAno1": 0,
+   "fechadoAteAno5": 1,
+   "vivasNoAno5": 39,
+   "caixaMedioAno1": 10952
+  },
+  {
+   "ramo": "estudio",
+   "abriu": 40,
+   "fechouNoAno1": 0,
+   "emCriseNoAno1": 0,
+   "fechadoAteAno5": 0,
+   "vivasNoAno5": 40,
+   "caixaMedioAno1": 11310
+  },
+  {
+   "ramo": "produtora",
+   "abriu": 40,
+   "fechouNoAno1": 0,
+   "emCriseNoAno1": 0,
+   "fechadoAteAno5": 0,
+   "vivasNoAno5": 40,
+   "caixaMedioAno1": 11279
+  },
+  {
+   "ramo": "consultoria_ti",
+   "abriu": 40,
+   "fechouNoAno1": 0,
+   "emCriseNoAno1": 0,
+   "fechadoAteAno5": 1,
+   "vivasNoAno5": 39,
+   "caixaMedioAno1": 28652
+  },
+  {
+   "ramo": "escritorio_contabil",
+   "abriu": 40,
+   "fechouNoAno1": 0,
+   "emCriseNoAno1": 0,
+   "fechadoAteAno5": 0,
+   "vivasNoAno5": 40,
+   "caixaMedioAno1": 19300
+  },
+  {
+   "ramo": "consultorio_psicologia",
+   "abriu": 40,
+   "fechouNoAno1": 0,
+   "emCriseNoAno1": 0,
+   "fechadoAteAno5": 1,
+   "vivasNoAno5": 39,
+   "caixaMedioAno1": 14854
+  },
+  {
+   "ramo": "consultorio_odonto",
+   "abriu": 40,
+   "fechouNoAno1": 0,
+   "emCriseNoAno1": 0,
+   "fechadoAteAno5": 0,
+   "vivasNoAno5": 40,
+   "caixaMedioAno1": 28019
+  },
+  {
+   "ramo": "escritorio_advocacia",
+   "abriu": 40,
+   "fechouNoAno1": 0,
+   "emCriseNoAno1": 0,
+   "fechadoAteAno5": 1,
+   "vivasNoAno5": 39,
+   "caixaMedioAno1": 41586
+  },
+  {
+   "ramo": "clinica_fisio",
+   "abriu": 40,
+   "fechouNoAno1": 0,
+   "emCriseNoAno1": 0,
+   "fechadoAteAno5": 1,
+   "vivasNoAno5": 39,
+   "caixaMedioAno1": 16018
+  },
+  {
+   "ramo": "clinica_vet",
+   "abriu": 40,
+   "fechouNoAno1": 0,
+   "emCriseNoAno1": 0,
+   "fechadoAteAno5": 0,
+   "vivasNoAno5": 40,
+   "caixaMedioAno1": 16814
+  },
+  {
+   "ramo": "transportadora",
+   "abriu": 40,
+   "fechouNoAno1": 0,
+   "emCriseNoAno1": 0,
+   "fechadoAteAno5": 0,
+   "vivasNoAno5": 40,
+   "caixaMedioAno1": 16888
+  },
+  {
+   "ramo": "empresa_onibus",
+   "abriu": 40,
+   "fechouNoAno1": 0,
+   "emCriseNoAno1": 0,
+   "fechadoAteAno5": 0,
+   "vivasNoAno5": 40,
+   "caixaMedioAno1": 18568
+  },
+  {
+   "ramo": "padaria",
+   "abriu": 40,
+   "fechouNoAno1": 0,
+   "emCriseNoAno1": 0,
+   "fechadoAteAno5": 0,
+   "vivasNoAno5": 40,
+   "caixaMedioAno1": 13121
+  },
+  {
+   "ramo": "mercado",
+   "abriu": 40,
+   "fechouNoAno1": 0,
+   "emCriseNoAno1": 0,
+   "fechadoAteAno5": 0,
+   "vivasNoAno5": 40,
+   "caixaMedioAno1": 12777
+  },
+  {
+   "ramo": "farmacia",
+   "abriu": 40,
+   "fechouNoAno1": 0,
+   "emCriseNoAno1": 0,
+   "fechadoAteAno5": 0,
+   "vivasNoAno5": 40,
+   "caixaMedioAno1": 14967
+  },
+  {
+   "ramo": "posto",
+   "abriu": 40,
+   "fechouNoAno1": 0,
+   "emCriseNoAno1": 0,
+   "fechadoAteAno5": 1,
+   "vivasNoAno5": 39,
+   "caixaMedioAno1": 20396
+  },
+  {
+   "ramo": "bar",
+   "abriu": 40,
+   "fechouNoAno1": 0,
+   "emCriseNoAno1": 0,
+   "fechadoAteAno5": 1,
+   "vivasNoAno5": 39,
+   "caixaMedioAno1": 10357
+  },
+  {
+   "ramo": "pet_shop",
+   "abriu": 40,
+   "fechouNoAno1": 0,
+   "emCriseNoAno1": 0,
+   "fechadoAteAno5": 0,
+   "vivasNoAno5": 40,
+   "caixaMedioAno1": 9540
+  },
+  {
+   "ramo": "autoescola",
+   "abriu": 40,
+   "fechouNoAno1": 0,
+   "emCriseNoAno1": 0,
+   "fechadoAteAno5": 0,
+   "vivasNoAno5": 40,
+   "caixaMedioAno1": 14178
+  },
+  {
+   "ramo": "agencia_viagens",
+   "abriu": 40,
+   "fechouNoAno1": 0,
+   "emCriseNoAno1": 0,
+   "fechadoAteAno5": 0,
+   "vivasNoAno5": 40,
+   "caixaMedioAno1": 10957
+  },
+  {
+   "ramo": "revenda_veiculos",
+   "abriu": 40,
+   "fechouNoAno1": 0,
+   "emCriseNoAno1": 0,
+   "fechadoAteAno5": 0,
+   "vivasNoAno5": 40,
+   "caixaMedioAno1": 16824
+  },
+  {
+   "ramo": "confeccao",
+   "abriu": 40,
+   "fechouNoAno1": 0,
+   "emCriseNoAno1": 0,
+   "fechadoAteAno5": 1,
+   "vivasNoAno5": 39,
+   "caixaMedioAno1": 9321
+  }
+ ],
+ "problemas": []
+}

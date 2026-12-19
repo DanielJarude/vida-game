@@ -1,0 +1,77 @@
+{
+ "ramo": "salao",
+ "vidas": [
+  {
+   "vida": 0,
+   "anosVivos": 15,
+   "fechou": false,
+   "conta": 1770
+  },
+  {
+   "vida": 1,
+   "anosVivos": 15,
+   "fechou": false,
+   "conta": 10642
+  },
+  {
+   "vida": 2,
+   "anosVivos": 15,
+   "fechou": false,
+   "conta": 80335
+  },
+  {
+   "vida": 3,
+   "anosVivos": 5,
+   "fechou": true,
+   "conta": 0
+  },
+  {
+   "vida": 4,
+   "anosVivos": 15,
+   "fechou": false,
+   "conta": 0
+  },
+  {
+   "vida": 5,
+   "anosVivos": 6,
+   "fechou": true,
+   "conta": 0
+  },
+  {
+   "vida": 6,
+   "anosVivos": 15,
+   "fechou": false,
+   "conta": 24856
+  },
+  {
+   "vida": 7,
+   "anosVivos": 15,
+   "fechou": false,
+   "conta": 92393
+  },
+  {
+   "vida": 8,
+   "anosVivos": 5,
+   "fechou": true,
+   "conta": 0
+  },
+  {
+   "vida": 9,
+   "anosVivos": 1,
+   "fechou": true,
+   "conta": 74180
+  },
+  {
+   "vida": 10,
+   "anosVivos": 15,
+   "fechou": false,
+   "conta": 224785
+  },
+  {
+   "vida": 11,
+   "anosVivos": 15,
+   "fechou": false,
+   "conta": 69217
+  }
+ ]
+}

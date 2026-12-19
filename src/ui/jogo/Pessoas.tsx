@@ -139,7 +139,7 @@ export function Pessoas({ vida, agir, aberta, abrir, parte: parteDeFora, irParte
         ]}
         recente={recenteDe(vida, TEMAS_PESSOAS)}
         proximo={primeiro ? undefined : i >= 15 && !par && !vida.justica?.prisao ? { texto: 'Ninguém pedindo nada. Dá para procurar alguém, se quiser.', rotulo: 'Conhecer alguém', ir: () => document.getElementById('conhecer-alguem')?.scrollIntoView?.({ block: 'start' }) } : undefined} />
-      <Subnav rotulo="Partes de Pessoas" prefixo="pessoas" itens={PARTES_PESSOAS} atual={parte} aoMudar={irA} />
+      <Subnav rotulo="Partes de Pessoas" prefixo="pessoas" itens={PARTES_PESSOAS.map(x => (x.id === 'circulo' && sinais.length ? { ...x, conta: sinais.length } : x))} atual={parte} aoMudar={irA} />
       {parte === 'deles' && <AVidaDeles vida={vida} abrir={abrir} />}
       {parte === 'nossa' && <NossaHistoria vida={vida} abrir={abrir} />}
       <div className={`pessoas__circulo${parte === 'circulo' ? '' : ' pessoas__circulo--oculto'}`}>

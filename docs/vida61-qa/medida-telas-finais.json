@@ -1,0 +1,157 @@
+{
+ "vidas": 30,
+ "abertas": 30,
+ "problemas": [],
+ "resumo": [
+  {
+   "vida": 0,
+   "idade": 78,
+   "caracteres": 11925
+  },
+  {
+   "vida": 1,
+   "idade": 68,
+   "caracteres": 11805
+  },
+  {
+   "vida": 2,
+   "idade": 83,
+   "caracteres": 14961
+  },
+  {
+   "vida": 3,
+   "idade": 72,
+   "caracteres": 13168
+  },
+  {
+   "vida": 4,
+   "idade": 76,
+   "caracteres": 15419
+  },
+  {
+   "vida": 5,
+   "idade": 78,
+   "caracteres": 15882
+  },
+  {
+   "vida": 6,
+   "idade": 61,
+   "caracteres": 17035
+  },
+  {
+   "vida": 7,
+   "idade": 70,
+   "caracteres": 15541
+  },
+  {
+   "vida": 8,
+   "idade": 83,
+   "caracteres": 15494
+  },
+  {
+   "vida": 9,
+   "idade": 71,
+   "caracteres": 12498
+  },
+  {
+   "vida": 10,
+   "idade": 78,
+   "caracteres": 18616
+  },
+  {
+   "vida": 11,
+   "idade": 23,
+   "caracteres": 5905
+  },
+  {
+   "vida": 12,
+   "idade": 72,
+   "caracteres": 14925
+  },
+  {
+   "vida": 13,
+   "idade": 82,
+   "caracteres": 12210
+  },
+  {
+   "vida": 14,
+   "idade": 68,
+   "caracteres": 11553
+  },
+  {
+   "vida": 15,
+   "idade": 77,
+   "caracteres": 13635
+  },
+  {
+   "vida": 16,
+   "idade": 68,
+   "caracteres": 12352
+  },
+  {
+   "vida": 17,
+   "idade": 18,
+   "caracteres": 5585
+  },
+  {
+   "vida": 18,
+   "idade": 67,
+   "caracteres": 10763
+  },
+  {
+   "vida": 19,
+   "idade": 70,
+   "caracteres": 12612
+  },
+  {
+   "vida": 20,
+   "idade": 63,
+   "caracteres": 15817
+  },
+  {
+   "vida": 21,
+   "idade": 74,
+   "caracteres": 14122
+  },
+  {
+   "vida": 22,
+   "idade": 72,
+   "caracteres": 18927
+  },
+  {
+   "vida": 23,
+   "idade": 67,
+   "caracteres": 15701
+  },
+  {
+   "vida": 24,
+   "idade": 67,
+   "caracteres": 14356
+  },
+  {
+   "vida": 25,
+   "idade": 74,
+   "caracteres": 11146
+  },
+  {
+   "vida": 26,
+   "idade": 74,
+   "caracteres": 13503
+  },
+  {
+   "vida": 27,
+   "idade": 70,
+   "caracteres": 12215
+  },
+  {
+   "vida": 28,
+   "idade": 79,
+   "caracteres": 15527
+  },
+  {
+   "vida": 29,
+   "idade": 78,
+   "caracteres": 13803
+  }
+ ]
+}
