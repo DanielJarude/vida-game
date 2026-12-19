@@ -66,4 +66,4 @@ Observação: a primeira rodada das capturas mostrou a crise quebrada na tela; f
 
 ## 10. Publicação
 
-PUBLICACAO_AQUI
+Commit local na branch `claude/vida60`. **Não publicado**: nada foi enviado ao GitHub nem ao site nesta rodada; o site continua na VIDA 59, com o defeito da seção 3.
