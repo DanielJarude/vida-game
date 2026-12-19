@@ -25,7 +25,8 @@ export type Motivo57 = 'decisao' | 'idade' | 'trecho' | 'morte' | 'aviso' | 'esp
 
 /** Esta decisão pesa (o modo rápido para nela)? */
 export function pesa57(m: Momento): boolean {
-  return TEMAS_QUE_PESAM57.includes(m.tema) && !ROTINA57.test(m.situacaoId);
+  // VIDA 59: a conversa dos parentes (tema família) compromete dez anos de orçamento: também para.
+  return (TEMAS_QUE_PESAM57.includes(m.tema) && !ROTINA57.test(m.situacaoId)) || /^fam59_/.test(m.situacaoId);
 }
 
 /** O caminho mais comum de uma decisão pequena: a primeira opção livre que não pede resgate. */

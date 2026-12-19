@@ -219,6 +219,8 @@ export interface LeituraMes {
   dependente: boolean;
   /** Na casa da família: como é o dinheiro de lá (não é seu). */
   casa?: { texto: string; folga: 'apertada' | 'justa' | 'confortavel' | 'folgada' };
+  /** VIDA 59: a média mensal dos fretes do ano (fora da conta do mês: entra quando o frete fecha). */
+  fretes?: number;
 }
 
 export function leituraDoMes(v: Vida): LeituraMes {
@@ -259,7 +261,7 @@ export function leituraDoMes(v: Vida): LeituraMes {
         : 'Ninguém da casa tem renda agora. O dinheiro é o que a família consegue.'
     };
   }
-  return { orcamento: o, entradas, saidas, sobra: o.sobra, frase, dependente, casa };
+  return { orcamento: o, entradas, saidas, sobra: o.sobra, frase, dependente, casa, ...(fretes58 > 0 ? { fretes: fretes58 } : {}) };
 }
 
 /* ------------------------------------------------------- O ano, real por real */

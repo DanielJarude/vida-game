@@ -9,6 +9,7 @@
  */
 
 import type { Vida } from '../../motor/tipos';
+import { ContasDaFamilia59 } from '../v59/Familia59';
 import type { Acao } from '../../motor/acoes';
 import { idade } from '../../motor/nucleo';
 import { balanco, rendaPropriaMensal } from '../../motor/sistemas/dinheiro';
@@ -128,6 +129,8 @@ export function ODinheiro({ vida, agir, irParaCasa }: { vida: Vida; agir: (a: Ac
           </p>
           <ul className="legenda">
             {m.entradas.map((e, k) => <li key={e.origem}><span className={`legenda__cor mes-barra__parte--entra-${k}`} aria-hidden />{e.origem}<span className="legenda__valor">+ {dinheiroCurto(e.valor)}</span></li>)}
+            {/* VIDA 59: o trabalho de quem vive de frete aparece com o nome dele (antes, "Seu trabalho" lia R$ 0). */}
+            {m.fretes ? <li data-fretes59><span className="legenda__cor" aria-hidden />Seu trabalho na estrada (média dos fretes do ano; entra quando o frete fecha)<span className="legenda__valor">+ {dinheiroCurto(m.fretes)}</span></li> : null}
             {principais.map((s, k) => <li key={s.grupo}><span className={`legenda__cor mes-barra__parte--${TONS[k]}`} aria-hidden />{s.rotulo}<span className="legenda__valor">− {dinheiroCurto(s.valor)}</span></li>)}
             {outrasValor > 0 && <li><span className="legenda__cor mes-barra__parte--t6" aria-hidden />{outras.map(o => o.rotulo.toLowerCase()).join(', ').replace(/^./, c => c.toUpperCase())}<span className="legenda__valor">− {dinheiroCurto(outrasValor)}</span></li>}
           </ul>
@@ -138,6 +141,7 @@ export function ODinheiro({ vida, agir, irParaCasa }: { vida: Vida; agir: (a: Ac
           </details>
         </div>
       )}
+      <ContasDaFamilia59 vida={vida} agir={agir} />
       {extrato && <ContaDoAno x={extrato} />}
       {m.casa && <p className="nota">{m.casa.texto}</p>}
       {i >= 18 && (

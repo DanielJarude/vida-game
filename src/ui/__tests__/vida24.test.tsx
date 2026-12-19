@@ -97,10 +97,11 @@ describe('VIDA 24 · pelos', () => {
 });
 
 describe('VIDA 24 · corpo de nascença', () => {
-  it('três jeitos; escolher mostra as tendências e devolve a constituição escolhida', () => {
+  it('três jeitos; escolher mostra as tendências e devolve a constituição escolhida', async () => {
     let e: EscolhaDoCorpo = { modo: 'heranca' };
     const { container, rerender } = render(<CorpoDeNascenca escolha={e} aoMudar={x => { e = x; }} genero="feminino" visual={base({ corpo23: '222222222222' })} />);
-    expect(container.querySelectorAll('.corpo-nascenca__fig > svg').length).toBe(4);
+    // VIDA 59: a figura chega sob demanda; o teste espera por ela (antes, contava com um teste anterior tê-la carregado).
+    await waitFor(() => expect(container.querySelectorAll('.corpo-nascenca__fig > svg').length).toBe(4));
     fireEvent.click(within(container).getByRole('radio', { name: 'Escolher' }));
     expect(e.modo).toBe('escolher');
     rerender(<CorpoDeNascenca escolha={e} aoMudar={x => { e = x; }} genero="feminino" visual={base({ corpo23: '222222222222' })} />);

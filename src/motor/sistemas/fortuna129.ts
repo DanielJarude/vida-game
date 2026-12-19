@@ -15,6 +15,7 @@ import { escrever, idade, marcarFato, temFato } from '../nucleo';
 import { anoDe } from '../tempo';
 import { dinheiro as fmt } from '../texto';
 import { economiaLocal } from '../dados/lugares';
+import { emMoedaLocal, fatorDoPais, paisCorrente } from '../mundo/moeda';
 import { balanco, condicaoEconomica, COBRIR_ROMBO, obrigacoesAtrasadas, orcamento, pagar, parcelaPrice, rendaPropriaMensal } from './dinheiro';
 import { liquidez } from './investimentos';
 import { medir } from './extrato';
@@ -276,6 +277,18 @@ function resolverPendentes(v: Vida): void {
   if (!v.financas.pendentes129?.length) delete v.financas.pendentes129;
 }
 
+/**
+ * VIDA 59: o patamar tem nome de número ("os primeiros cem milhões"), então vale o número que a tela mostra, na moeda de
+ * onde se mora. Antes a conta era na unidade interna vezes o custo da cidade: em Dortmund, o marco de cem milhões saía
+ * com € 28 milhões na tela. Em vida histórica (moeda de época, com inflação), fica a regra antiga, que é de poder de compra.
+ */
+function limiar59(x: number, k: number): number {
+  const local = fatorDoPais(paisCorrente());
+  const deEpoca = Math.abs(emMoedaLocal(1) - local) > 1e-9;
+  return deEpoca ? x * k : x / local;
+}
+export const limiarDoPatamar59 = limiar59;
+
 const PATAMARES: [number, string][] = [[1e9, 'o primeiro bilhão'], [1e8, 'os primeiros cem milhões'], [1e7, 'os primeiros dez milhões'], [1e6, 'o primeiro milhão']];
 
 /**
@@ -292,7 +305,7 @@ export function processarFortuna129(v: Vida): void {
   if (b.liquido > pico) v.fatos['pico_patrimonio_129'] = b.liquido;
   for (const [x, nome] of PATAMARES) {
     const chave = `patamar_${x}`;
-    if (b.liquido >= x * k && !temFato(v, chave)) {
+    if (b.liquido >= limiar59(x, k) && !temFato(v, chave)) {
       for (const [y] of PATAMARES) if (y <= x && !temFato(v, `patamar_${y}`)) marcarFato(v, `patamar_${y}`);
       escrever(v, { texto: `Chegou a ${nome} de patrimônio${x >= 1e8 ? ': os problemas agora são de outro tamanho' : ''}.`, relevancia: x >= 1e7 ? 'marco' : 'biografia', tema: 'dinheiro', tom: 'bom' });
       break;

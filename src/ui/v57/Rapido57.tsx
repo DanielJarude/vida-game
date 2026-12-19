@@ -105,7 +105,7 @@ export function BarraRapida57({ r, ocupado, idade }: { r: Rapido57; /** Há deci
   );
   return (
     <div className="rapido57" data-rapido57="desligado">
-      <button type="button" className="rapido57__ligar" onClick={() => setPede(true)} disabled={ocupado} title="O jogo anda sozinho até a próxima decisão que pesa. O que é pequeno se resolve pelo caminho mais comum.">Modo rápido: até a próxima decisão que pesa</button>
+      <button type="button" className="rapido57__ligar" onClick={() => setPede(true)} disabled={ocupado} title="O jogo anda sozinho até a próxima decisão que pesa. O que é pequeno se resolve pelo caminho mais comum." aria-label="Modo rápido: até a próxima decisão que pesa"><span className="rapido57__curto">Modo rápido</span><span className="rapido57__longo">: até a próxima decisão que pesa</span></button>
     </div>
   );
 }

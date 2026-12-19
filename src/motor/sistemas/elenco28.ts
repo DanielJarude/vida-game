@@ -87,7 +87,10 @@ function novoAtleta(v: Vida, r: Rng, e: CarreiraEsportiva, papel: string, regua:
   const pais = paisDaCidade(e.municipioId);
   const i = r.int(faixa[0], faixa[1]);
   const genero: Genero = v.eu.genero === 'feminino' ? 'feminino' : 'masculino';
-  const nome = `${sortearNome(r, genero, anoDe(v.t) - i, pais)} ${sortearSobrenome(r, pais)}`;
+  // VIDA 59: ninguém do elenco tem o nome de quem joga (havia outro "Guilherme Machado", goleiro, no mesmo time).
+  const eu = `${v.eu.nome} ${v.eu.sobrenome}`;
+  let nome = `${sortearNome(r, genero, anoDe(v.t) - i, pais)} ${sortearSobrenome(r, pais)}`;
+  for (let n = 0; n < 6 && nome === eu; n++) nome = `${sortearNome(r, genero, anoDe(v.t) - i, pais)} ${sortearSobrenome(r, pais)}`;
   const nivel = Math.round(clamp(regua + r.normal() * 5 + (estrela ? 8 : 0) - (i <= 20 ? 6 : 0), 30, 97));
   const potencial = Math.round(clamp(nivel + (i <= 22 ? r.int(2, 12) : i <= 26 ? r.int(0, 4) : 0), nivel, 98));
   const regras = REGRAS_DO_MERCADO[e.modalidade]!;

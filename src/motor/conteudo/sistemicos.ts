@@ -416,12 +416,14 @@ export const SISTEMICOS: Conteudo[] = [
   /* ============================================================ TRABALHO */
   {
     id: 'trab_aposentar', tipo: 'decisao', idade: [60, 90], tema: 'trabalho', prioritario: true,
-    quando: c => podeAposentar(c.v).grau === 'permitido' && !!c.v.trabalho.atual,
+    // VIDA 59: a carta chega quando o requisito fecha, com ou sem emprego (antes, só para quem estava empregado: quem
+    // vivia por conta ou estava parado nunca via a aposentadoria chegar).
+    quando: c => podeAposentar(c.v).grau === 'permitido',
     titulo: c => `A carta ${previdencia(c.v).do}`,
     texto: c => `${previdencia(c.v).O} confirmou: você já pode se aposentar. Seguir trabalhando é possível — ${c.v.trabalho.atual ? 'o trabalho continua lá' : 'se houver trabalho'}.`,
     opcoes: [
-      { id: 'aposentar', texto: 'Aposentar', resolver: c => ({ texto: 'Na última sexta-feira, teve bolo na firma e discurso curto.', memoria: null, efeito: () => aposentar(c.v) }) },
-      { id: 'seguir', texto: 'Continuar trabalhando mais um tempo', comportamento: { disciplina: 1 }, resolver: () => ({ texto: 'Você pediu o benefício para depois. Segunda-feira, trabalho como sempre.', memoria: null }) }
+      { id: 'aposentar', texto: 'Aposentar', consequencia: () => 'O benefício começa a cair todo mês; o emprego, se houver, acaba. A rotina de quem se aposenta abre em Semana.', resolver: c => ({ texto: c.v.trabalho.atual ? 'Na última sexta-feira, teve bolo na firma e discurso curto.' : 'Você levou os papéis, esperou a senha e saiu com o benefício concedido.', memoria: null, efeito: () => aposentar(c.v) }) },
+      { id: 'seguir', texto: c => (c.v.trabalho.atual ? 'Continuar trabalhando mais um tempo' : 'Deixar o pedido para depois'), consequencia: () => 'Nada muda agora. A carta volta no ano que vem.', comportamento: { disciplina: 1 }, resolver: c => ({ texto: c.v.trabalho.atual ? 'Você pediu o benefício para depois. Segunda-feira, trabalho como sempre.' : 'Você guardou a carta na gaveta. O pedido fica para depois.', memoria: null }) }
     ]
   },
 

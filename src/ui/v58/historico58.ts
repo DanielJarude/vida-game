@@ -8,8 +8,8 @@
  *   · dentro do jogo, cada lugar (a área, a seção, a pessoa aberta) é uma entrada, com endereço (`useLugares58`);
  *   · o que abre por cima (o menu, o celular, o convite) fecha no primeiro voltar.
  *
- * O endereço mora depois do `#/` (o link de uma vida para ler usa `#vida=` e não é tocado). Recarregar a página abre
- * o jogo como sempre abriu: o endereço serve ao voltar e a quem olha onde está, não guarda a vida.
+ * O endereço mora depois do `#/` (o link de uma vida para ler usa `#vida=` e não é tocado). VIDA 59: recarregar a
+ * página dentro do jogo reabre a vida salva e o lugar (`telaNaCarga59`, `lugarNaCarga59`); o endereço não guarda a vida.
  */
 import { useEffect, useRef } from 'react';
 
@@ -20,6 +20,16 @@ const url = (endereco?: string) => (endereco === undefined || temLink() ? undefi
 const gravar = (como: 'push' | 'replace', s: Estado58, endereco?: string) => {
   try { if (como === 'push') history.pushState(s, '', url(endereco)); else history.replaceState(s, '', url(endereco)); } catch { /* o histórico é um conforto: sem ele, o jogo segue */ }
 };
+
+/**
+ * VIDA 59: o que o histórico guardava quando a página carregou (o navegador mantém o estado da entrada ao recarregar).
+ * Lido uma vez, antes de qualquer gravação: recarregar dentro do jogo reabre a vida e o lugar em que se estava.
+ */
+const NA_CARGA: Estado58 = estado();
+export const telaNaCarga59 = (): string | undefined => NA_CARGA.tela58;
+let lugarPendente: unknown = NA_CARGA.tela58 === 'jogo' ? NA_CARGA.lugar58 : undefined;
+/** O lugar de antes de recarregar (entregue uma vez só). */
+export function lugarNaCarga59<T>(): T | undefined { const l = lugarPendente; lugarPendente = undefined; return l && typeof l === 'object' ? l as T : undefined; }
 
 /** As telas do jogo no histórico. `pode` diz se dá para voltar a uma tela (o jogo, só com uma vida aberta). */
 export function useTelas58(tela: string, setTela: (t: never) => void, pode: (t: string) => boolean): void {

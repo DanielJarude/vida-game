@@ -167,7 +167,9 @@ describe('VIDA 57 · o dinheiro e os sinais', () => {
       expect(sim.v.financas.conta).toBe(200 + valor);
       expect(sim.v.biografia.some(e => /passou a mandar R\$.* por mês, sem você pedir\./.test(e.texto))).toBe(true);
       expect(dinheiroDaVelhice57(sim.v).fontes.some(q => /^Ajuda de /.test(q.nome))).toBe(true);
-      expect(aperto(true).v.velhice57?.ajuda).toBeUndefined();
+      // VIDA 59: a vida de base pode ter outro filho próximo que ajuda; o que o teste afirma é que o filho a quem se negou não manda.
+      const negado = aperto(true);
+      expect(negado.v.velhice57?.ajuda?.filho).not.toBe(negado.f);
     }
   });
 

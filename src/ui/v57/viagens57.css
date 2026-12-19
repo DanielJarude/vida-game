@@ -19,3 +19,7 @@
 .viagens57__grupo label { display: block; min-height: 32px; }
 .viagens57__grupo small { color: var(--tinta-2, #666); }
 @media (max-width: 420px) { .viagens57__cabeca { grid-template-columns: 1fr; } .viagens57__preco { grid-column: 1; grid-row: auto; } }
+/* VIDA 59: o motivo, antes de tudo. */
+.viagens57__motivo { grid-auto-flow: column; grid-auto-columns: max-content; gap: 4px 14px; overflow-x: auto; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--fio, #8884); }
+.viagens57__rotulo { font-weight: 700; }
+@media (max-width: 560px) { .viagens57__motivo { grid-auto-flow: row; } }

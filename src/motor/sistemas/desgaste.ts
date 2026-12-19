@@ -25,7 +25,9 @@ export const contatoReal = (v: Vida, vin: Vinculo, meses: number) => v.t - vin.t
  * mas quem é próximo não vira "sem contato" só porque o jogador não abriu a ficha naquele ano.
  */
 export function familiaLiga55(v: Vida, vin: Vinculo): void {
-  if (vin.proximidade >= 55 && vin.tensao < 40 && !vin.ruptura && vin.distancia === undefined && v.t - vin.tUltimoContato >= 12) vin.tUltimoContato = v.t - 6;
+  // VIDA 59: o limite desce de 55 para 45. Com 55, o filho que esfriava devagar (74 → 53 em onze anos, sem briga e sem
+  // o jogador fazer nada) parava de ligar ao cruzar a linha e virava "sem contato" dois anos depois.
+  if (vin.proximidade >= 45 && vin.tensao < 40 && !vin.ruptura && vin.distancia === undefined && v.t - vin.tUltimoContato >= 12) vin.tUltimoContato = v.t - 6;
 }
 
 /** O quanto a proximidade muda num ano sem convivência (negativo: esfria). */

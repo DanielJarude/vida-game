@@ -42,7 +42,17 @@ function doCrime(v: Vida): TrajetoriaDaVida[] {
     juntas.set(id, j ? { degrau: Math.max(j.degrau, degrau), trabalhos: j.trabalhos + trabalhos, de: Math.min(j.de, de), ate: ate === undefined || j.ate === undefined ? undefined : Math.max(j.ate, ate) } : { degrau, trabalhos, de, ate });
   };
   for (const x of v.passado55?.crime ?? []) somar(x.id, x.degrau, x.trabalhos, x.desde, x.ate);
-  for (const x of Object.values(c.carreiras)) if (x) somar(x.id, x.degrau, x.trabalhos, anoDe(x.desde));
+  // VIDA 59 · item 49: a carreira que nunca foi largada em papel, mas parou de fato, acaba no último ano em que deixou
+  // marca na ficha (antes, corria até a morte: "38 anos no crime" de quem fez dois trabalhos aos 20). Vale quando há
+  // três anos ou mais sem nada na ficha; sem marca nenhuma, fica como era.
+  for (const x of Object.values(c.carreiras)) if (x) {
+    const de = anoDe(x.desde);
+    // A última marca: a ficha desta carreira ou o último dinheiro que o crime rendeu (o trabalho sem ocorrência também conta).
+    const marcas = [...c.ficha.filter(f => f.carreira === x.id), ...(c.ganhos55 ?? [])];
+    const ultimo = marcas.reduce((m, f) => Math.max(m, anoDe(f.t)), de);
+    // Sem marca nenhuma não há como saber quando parou: fica como era (até o fim).
+    somar(x.id, x.degrau, x.trabalhos, de, marcas.length && fimDaVida(v) - ultimo >= 3 ? Math.max(de + 1, ultimo) : undefined);
+  }
   return [...juntas].flatMap(([id, x]) => {
     const k = carreira40(id as never);
     if (!k) return [];

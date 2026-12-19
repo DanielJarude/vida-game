@@ -17,6 +17,7 @@ import { nomeCargo } from './politica';
 import { papelDe } from './vinculos';
 import { nomeOcupacaoId } from './trabalho';
 import { legadoEmFrases } from './legado';
+import { anosCompletos59 } from './anos59';
 
 interface Frase { peso: number; texto: string }
 
@@ -45,7 +46,7 @@ export function retrospectiva(v: Vida): string[] {
       const inicios = deles.filter(e => e.t > corte && !/a sair\b|saindo/.test(e.texto) && (e.evento?.tipo === 'namoro' || e.evento?.tipo === 'uniao' || e.evento?.tipo === 'casamento' || /^Começou a namorar|^Começaram a namorar/.test(e.texto))).map(e => e.t);
       const chegouANamorar = inicios.length > 0 || x.historia.some(h => h.tipo === 'casamento' || h.tipo === 'casa');
       const ini = inicios.length ? Math.min(...inicios) : x.romance!.tInicio ?? x.tInicio;
-      return { x, p, dur: chegouANamorar ? Math.max(0, Math.round((fimR - ini) / 12)) : 0, ini, fimR };
+      return { x, p, dur: chegouANamorar ? anosCompletos59(ini, fimR) : 0, ini, fimR };
     })
     .filter(r => r.dur >= 3)
     .sort((a, b) => b.dur - a.dur);
@@ -78,7 +79,7 @@ export function retrospectiva(v: Vida): string[] {
   const negocio = v.caminhos.negocio;
   const abertura = v.caminhos.marcas.find(m => m.tipo === 'negocio_aberto');
   if (negocio && abertura) {
-    const durou = Math.round(((negocio.tFim ?? fim) - negocio.tInicio) / 12);
+    const durou = anosCompletos59(negocio.tInicio, negocio.tFim ?? fim);
     if (durou >= 3) out.push({ peso: 60 + durou, texto: negocio.estado === 'fechado' ? `Teve ${negocio.nome} por ${anos(durou)}.` : `Tocou ${negocio.nome} por ${anos(durou)}${(negocio.unidades ?? 1) > 1 ? `, com ${negocio.unidades} frentes` : ''}.` });
   }
 

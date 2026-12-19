@@ -15,6 +15,7 @@
  */
 
 import { familiaLiga55 } from './desgaste';
+import { oficioNoLugar59 } from './oficioNoLugar59';
 import { fatorDoSuperior } from '../eras/base/sociedade';
 import { bolsaDaEpoca } from '../eras/base/profissoes';
 import { doPrograma, educacaoDaVida, oPrograma } from '../mundo/vida';
@@ -74,6 +75,16 @@ const areaDoCurso = (nome?: string): AreaFormacao | undefined => cursoPorNome(no
 const nivelDoCurso = (nome?: string) => cursoPorNome(nome)?.nivel;
 
 /** A ocupação de entrada que uma formação abre (a mesma regra do jogador: área e nível, sem estrada exigida). */
+/** VIDA 59: quem se formou (a faculdade paga pela casa) passa ao cargo de entrada da formação, com nome e renda juntos. */
+export function empregarNaFormacao59(p: Pessoa, cursoNome: string): Ocupacao | undefined {
+  const oc = entradaDaFormacao(cursoNome);
+  if (!oc) return undefined;
+  p.ocupacaoId = oc.id;
+  p.ocupacao = nomeOc(p, oc);
+  p.renda = Math.max(p.renda, liquido(salarioLocal(oc, p.municipioId), oc.contrato, paisDaCidade(p.municipioId)));
+  return oc;
+}
+
 export function entradaDaFormacao(cursoNome?: string): Ocupacao | undefined {
   const c = cursoPorNome(cursoNome);
   if (!c) return undefined;
@@ -367,7 +378,9 @@ function trajetoria(v: Vida, r: Rng, f: Pessoa, vin: Vinculo, i: number, cota: C
     const pc = doJogador && moraJunto(vin) ? pcDaCasa58(v) : 1500;
     // VIDA 54: o talento cultivado na infância (o desenho, os números, os bichos) vira o curso — quase sempre.
     const doTalento = v.fatos[`fil_curso_talento_${k}`];
-    const idx = doTalento !== undefined && hash(k + 'talento') < 0.75 ? doTalento : Math.floor(hash(k + 'curso') * CURSOS_NPC.length);
+    // VIDA 59: o curso combinado na conversa de casa (`fil59_curso`) vale antes do talento e do sorteio.
+    const combinado = v.fatos[`fil59_curso_${k}`];
+    const idx = combinado !== undefined && combinado >= 0 && combinado < CURSOS_NPC.length ? combinado : doTalento !== undefined && hash(k + 'talento') < 0.75 ? doTalento : Math.floor(hash(k + 'curso') * CURSOS_NPC.length);
     const curso = nomeCurso(CURSOS_NPC[idx]);
     const escolaPrivada = doJogador && temFato(v, 'filhos_escola_privada') ? 0.22 : 0;
     // ERAS v3: numa vida histórica, a universidade estava ao alcance de poucos (`eras/base/sociedade.fatorDoSuperior`).
@@ -495,7 +508,7 @@ function trabalho(v: Vida, r: Rng, f: Pessoa, _vin: Vinculo, i: number, cota: Co
     if (!escolhida) {
       const base = ocupacoesDaClasse(vida.escolaridade === 'fundamental' ? 'vulneravel' : vida.escolaridade === 'medio' || vida.escolaridade === 'tecnico' ? 'trabalhadora' : 'media_baixa', paisDaCidade(f.municipioId)).map(id => ocupacao(id));
       const lista = base.filter(o => acessivel(f, o, i) && o.nivel <= 2);
-      escolhida = lista.length ? r.pick(lista) : ocupacao('atendente');
+      escolhida = lista.length ? oficioNoLugar59(r.pick(lista), f.municipioId) : ocupacao('atendente');
     }
     const antes = f.aperto?.tipo === 'desemprego' && !f.aperto.resolvido;
     const primeiro = !vida.tCargo && !vida.trajetoria.some(t => t.tipo === 'trabalho' || t.tipo === 'promocao' || t.tipo === 'desemprego');
@@ -582,7 +595,7 @@ export function ocupacaoDeAdulto(p: Pessoa, escolaridade: string, i: number): Oc
   }
   const opcoes = [...vistos.values()];
   if (!opcoes.length) return undefined;
-  return rngDe(p.id, 'ocupacao-adulto').weighted(opcoes, x => x.w)!.o;
+  return oficioNoLugar59(rngDe(p.id, 'ocupacao-adulto').weighted(opcoes, x => x.w)!.o, p.municipioId);
 }
 
 /**

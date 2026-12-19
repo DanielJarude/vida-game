@@ -5,6 +5,7 @@
  * empresário, mas tem o perfil, vê a porta: abrir a agência.
  */
 import type { Acao } from '../../motor/acoes';
+import { Aporte59 } from '../v59/Familia59';
 import type { Vida } from '../../motor/tipos';
 import { BotaoAcao } from '../comum';
 import { anoDe } from '../../motor/tempo';
@@ -152,6 +153,7 @@ export function Empresario54({ vida, agir }: { vida: Vida; agir: Agir }) {
       <h4>A carteira: chegar gente nova</h4>
       <div className="emp54-botoes">
         <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'empresario54', acao: 'captar' })}>Rodar a base e a várzea atrás de um garoto</BotaoAcao>
+        <Aporte59 vida={vida} agir={agir} />
         <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'agente56', acao: 'captarF' })} ocultarImpossivel>Rodar o futebol feminino atrás de uma atleta</BotaoAcao>
         <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'empresario54', acao: 'prova' })} ocultarImpossivel ocultarBloqueado>Fazer a prova da FIFA</BotaoAcao>
         <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'empresario54', acao: 'registrar' })} ocultarBloqueado>Registrar-se como intermediário</BotaoAcao>

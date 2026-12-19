@@ -130,6 +130,8 @@ describe('na tela', () => {
   }
   it('Aparência e estilo: "Tipo de cabelo" com os cinco tipos, o natural marcado, a prévia antes e a mudança depois', () => {
     render(<Ligado v0={vida(28, 'cacheado')} />);
+    // VIDA 59: Aparência abre em Corpo; o cabelo mora em "Cabelo e rosto".
+    fireEvent.click(screen.getByRole('tab', { name: 'Cabelo e rosto' }));
     const sel = screen.getByRole('combobox', { name: 'Tipo de cabelo' }) as HTMLSelectElement;
     const opcoes = [...sel.options].map(o => o.textContent);
     expect(opcoes).toEqual(['Liso', 'Ondulado', 'Encaracolado', 'Cacheado (natural)', 'Crespo']);

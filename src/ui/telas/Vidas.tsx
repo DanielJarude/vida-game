@@ -8,6 +8,9 @@ export function Vidas({ c }: { c: ControleVida }) {
     <div className="vidas">
       <h1>Vidas passadas</h1>
       <p className="nota">{e.vidasJogadas} {e.vidasJogadas === 1 ? 'vida' : 'vidas'} · {e.totalAnosVividos} anos vividos · a mais longa chegou aos {e.maiorIdade}.</p>
+      {/* VIDA 59: a lista é um registro, e diz isso (os nomes pareciam abrir alguma coisa e não abriam). */}
+      <button type="button" className="botao botao--secundario" onClick={() => c.setTela('inicio')}>← Início</button>
+      {e.historico.length > 0 && <p className="nota" data-registro59>Um registro: de cada vida encerrada fica guardado só este resumo. A história inteira e o álbum existem enquanto a vida está aberta, e no link de "Compartilhar" da tela final.</p>}
       <ul className="vidas__lista">
         {e.historico.map(v => (
           <li key={v.id + v.ano}>

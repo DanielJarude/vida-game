@@ -331,7 +331,10 @@ export interface Prontuario57 {
 /** O prontuário: tudo o que a saúde registrou, com data, e o que está em curso hoje. Só leitura. */
 export function prontuario57(v: Vida): Prontuario57 {
   const x = v.saude57;
-  const registros = v.biografia.filter(e => e.tema === 'saude').map(e => ({ t: e.t, ano: anoDe(e.t), idade: e.idade, tipo: classeDoRegistro57(e.texto), texto: e.texto })).sort((a, b) => b.t - a.t);
+  // VIDA 59: o prontuário é da saúde. Uma entrada marcada com o tema e que só fala de trabalho ("vive de bicos")
+  // não é registro médico: sem palavra de saúde no texto, fica na biografia e fora daqui.
+  const eDeSaude = (texto: string) => classeDoRegistro57(texto) !== 'registro' || !/\b(bicos?|emprego|sal[áa]rio|demitid[oa]|aluguel)\b/i.test(texto) || /sa[úu]de|doen|\bdor|hospital|m[ée]dic|exame|cirurg|tratament|les[ãa]o|press[ãa]o|diagn|rem[ée]dio|interna/i.test(texto);
+  const registros = v.biografia.filter(e => e.tema === 'saude' && eDeSaude(e.texto)).map(e => ({ t: e.t, ano: anoDe(e.t), idade: e.idade, tipo: classeDoRegistro57(e.texto), texto: e.texto })).sort((a, b) => b.t - a.t);
   const emUso: EmUso57[] = v.corpo.condicoes.filter(c => c.cronica && c.diagnosticada !== false).map(c => {
     const fila = v.processos.find(p => p.tipo === 'tratamento' && p.condicaoId === c.id);
     const naCarencia = !!x?.carencia?.includes(c.id) && v.financas.planoDeSaude;

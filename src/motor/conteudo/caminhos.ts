@@ -145,7 +145,8 @@ export const CAMINHOS: Conteudo[] = [
           return { texto: analisarEntrada(c.v, novo).length ? 'Você disse que sim. Agora falta o resto da vida caber.' : `A mochila ficou pesada de ${EQUIPO15[mod(c)] ?? 'treino'} e caderno. O sonho, agora, tem horário.`, memoria: null, efeito: () => { propor(c.v, c.r, novo); } };
         } },
       { id: 'ficar', texto: c => (c.v.educacao.matricula && !c.v.educacao.matricula.trancado ? 'Ficar: a faculdade e a vida daqui vêm primeiro' : c.v.trabalho.atual ? 'Ficar: o trabalho e a vida daqui vêm primeiro' : 'Ficar: a escola e a vida daqui vêm primeiro'),
-        resolver: c => { delete c.v.fatos['convite_base']; const o = c.v.educacao.matricula && !c.v.educacao.matricula.trancado ? 'da faculdade' : c.v.trabalho.atual ? 'do trabalho' : 'da escola'; return { texto: `Você agradeceu. ${mod(c) === 'futebol' ? 'A bola' : 'O esporte'} continuou nos fins de semana.`, memoria: `Recusou o convite ${mod(c) === 'futebol' ? 'da base' : 'da equipe'} ${doClube(clubeDaBase(c))} para ficar perto de casa e ${o}.`, relevancia: 'marco' }; } }
+        // VIDA 59: o clube é lido ANTES de apagar o convite (o nome sai do convite; apagado, sorteava outro clube da cidade).
+        resolver: c => { const clube = clubeDaBase(c); delete c.v.fatos['convite_base']; const o = c.v.educacao.matricula && !c.v.educacao.matricula.trancado ? 'da faculdade' : c.v.trabalho.atual ? 'do trabalho' : 'da escola'; return { texto: `Você agradeceu. ${mod(c) === 'futebol' ? 'A bola' : 'O esporte'} continuou nos fins de semana.`, memoria: `Recusou o convite ${mod(c) === 'futebol' ? 'da base' : 'da equipe'} ${doClube(clube)} para ficar perto de casa e ${o}.`, relevancia: 'marco' }; } }
     ]
   },
   {

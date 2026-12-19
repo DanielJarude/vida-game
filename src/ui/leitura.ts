@@ -16,6 +16,7 @@ import { gestacaoEmCurso } from '../motor/sistemas/familia';
 import { circuloDe, ehDescendente, estadoCivil, filhosEmComum, importancia, papelDe, parceriaAtual, vinculoReal, type Papel } from '../motor/sistemas/vinculos';
 import { pesoDoLuto } from '../motor/sistemas/luto';
 import { lutoDe } from '../motor/sistemas/rede';
+import { anosJuntos59 } from '../motor/sistemas/anos59';
 import { ehAmizade, estadoDaRelacao, porqueDaRelacao } from '../motor/sistemas/lacos';
 
 export type Par = { p: Pessoa; vin: Vinculo };
@@ -131,7 +132,7 @@ export function quemE(v: Vida, p: Pessoa, vin: Vinculo): string {
   }
   if (papel === 'parceiro' || papel === 'saindo' || papel === 'caso') {
     const rom = vin.romance!;
-    const juntos = Math.max(0, Math.floor((v.t - (rom.tInicio ?? vin.tInicio)) / 12));
+    const juntos = anosJuntos59(v, vin);
     const onde = descricaoOrigem(v, vin);
     const conheceram = vin.origem !== 'romance' ? `Vocês se conheceram ${onde === 'por aí' ? 'em' : `${onde}, em`} ${anoDe(vin.tInicio)}. ` : '';
     const casamento = vin.historia.find(h => h.tipo === 'casamento');

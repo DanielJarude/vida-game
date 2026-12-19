@@ -67,7 +67,12 @@ export function Catalogo({ itens, rotulo, tipos, vazio, porGrupo = 4, dicaBusca,
 
   const filtrados = useMemo(() => filtrarComCorrecao55(itens.filter(x => (todos || x.possivel) && (!tipo || x.tipo === tipo)), termo, textoDoItem, x => !termo || normal(textoDoItem(x)).includes(termo)), [itens, todos, tipo, termo]);
   // "Para você, agora": só o que dá para tentar, pela relevância para esta vida (não pela ordem do catálogo).
-  const porOrdem = (a: ItemCatalogo, b: ItemCatalogo) => (b.ordem ?? 0) - (a.ordem ?? 0);
+  // VIDA 59: com palavra na busca, o que tem a palavra no NOME vem antes do que só a tem na área ou no texto extra
+  // ("caminhão" trazia a transportadora e o curso antes do caminhoneiro).
+  const noNome = (x: ItemCatalogo) => (termo && normal(x.titulo).includes(termo) ? 1 : 0);
+  const porOrdem = (a: ItemCatalogo, b: ItemCatalogo) => noNome(b) - noNome(a) || (b.ordem ?? 0) - (a.ordem ?? 0);
+  // VIDA 59: o filtro "ao alcance" que zera a busca avisa quantos resultados ficaram de fora.
+  const foraDoFiltro = !todos && termo ? filtrarComCorrecao55(itens.filter(x => !x.possivel && (!tipo || x.tipo === tipo)), termo, textoDoItem, x => normal(textoDoItem(x)).includes(termo)).length : 0;
   const destaques = filtrados.filter(x => x.destaque && x.possivel).sort(porOrdem).slice(0, 5);
   const resto = filtrados.filter(x => !destaques.includes(x));
   const porNome = useMemo(() => {
@@ -75,7 +80,8 @@ export function Catalogo({ itens, rotulo, tipos, vazio, porGrupo = 4, dicaBusca,
     for (const x of resto) { const l = m.get(x.grupo) ?? []; l.push(x); m.set(x.grupo, l); }
     for (const l of m.values()) l.sort(porOrdem);
     const og = (g: string) => Math.min(...(m.get(g) ?? []).map(x => x.ordemGrupo ?? 99));
-    return [...m.entries()].sort((a, b) => og(a[0]) - og(b[0]) || a[0].localeCompare(b[0], 'pt-BR'));
+    const gn = (g: string) => ((m.get(g) ?? []).some(x => noNome(x)) ? 0 : 1);
+    return [...m.entries()].sort((a, b) => gn(a[0]) - gn(b[0]) || og(a[0]) - og(b[0]) || a[0].localeCompare(b[0], 'pt-BR'));
   }, [resto]);
   const alcance = itens.filter(x => x.possivel).length;
   const alternar = (set: Set<string>, id: string, f: (s: Set<string>) => void) => { const n = new Set(set); if (n.has(id)) n.delete(id); else n.add(id); f(n); };
@@ -119,7 +125,8 @@ export function Catalogo({ itens, rotulo, tipos, vazio, porGrupo = 4, dicaBusca,
         </div>
         <p className="catalogo__conta" aria-live="polite">{filtrados.length} {filtrados.length === 1 ? 'caminho' : 'caminhos'}{todos ? `, ${filtrados.filter(x => x.possivel).length} ao seu alcance` : ''}{termo ? ` para "${busca.trim()}"` : ''}.</p>
       </div>
-      {filtrados.length === 0 && <p className="vazio">{vazio ?? 'Nada com esse filtro.'} {!todos && itens.length > alcance ? <button type="button" className="link" onClick={() => setTodos(true)}>Ver também o que está fora de alcance</button> : null}</p>}
+      {foraDoFiltro > 0 && <p className="catalogo__fora59" data-fora59={foraDoFiltro}>{filtrados.length === 0 ? 'Nada ao seu alcance' : 'Além disso,'} {filtrados.length === 0 ? `para "${busca.trim()}", mas há ${foraDoFiltro} fora de alcance agora.` : `há ${foraDoFiltro} fora de alcance agora.`} <button type="button" className="link" onClick={() => setTodos(true)}>Mostrar, com o que falta</button></p>}
+      {filtrados.length === 0 && foraDoFiltro === 0 && <p className="vazio">{vazio ?? 'Nada com esse filtro.'} {!todos && itens.length > alcance ? <button type="button" className="link" onClick={() => setTodos(true)}>Ver também o que está fora de alcance</button> : null}</p>}
       {destaques.length > 0 && (
         <div className="cat-grupo cat-grupo--destaque">
           <h4 className="cat-grupo__titulo">Para você, agora</h4>

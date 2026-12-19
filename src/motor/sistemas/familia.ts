@@ -11,6 +11,7 @@
  */
 
 import { ocupacaoExisteAgora } from '../eras/base/profissoes';
+import { oficioNoLugar59 } from './oficioNoLugar59';
 import { paisCorrente } from '../mundo/moeda';
 import { sobrenomeDeQuemNasce } from '../dados/nomes';
 import { anosNoPais, nacionalidadesDaPessoa, nacionalidadesDaVida, nacionalidadesDoBebe } from '../mundo/vida';
@@ -230,7 +231,7 @@ export function processarFamiliaDeOrigem(v: Vida, r: Rng): void {
     } else if (p.renda === 0 && p.ocupacao?.startsWith('desempregad') && r.chance(0.55)) {
       // Recoloca-se na mesma área, quase sempre; às vezes num degrau abaixo.
       const mesmaArea = ocAtual ? OCUPACOES.filter(o => o.trilha === ocAtual.trilha && Math.abs(o.nivel - ocAtual.nivel) <= 1 && !o.concurso && o.contrato !== 'estagio' && o.contrato !== 'aprendiz' && o.contrato !== 'militar') : [];
-      const oc = mesmaArea.length && r.chance(0.8) ? (r.chance(0.6) && !ocAtual!.concurso && ocAtual!.contrato !== 'militar' && ocAtual!.contrato !== 'servidor' ? ocAtual! : r.pick(mesmaArea)) : ocupacao(r.pick(ocupacoesDaClasse(v.origem.classe, paisDaCidade(p.municipioId))));
+      const oc = mesmaArea.length && r.chance(0.8) ? (r.chance(0.6) && !ocAtual!.concurso && ocAtual!.contrato !== 'militar' && ocAtual!.contrato !== 'servidor' ? ocAtual! : r.pick(mesmaArea)) : oficioNoLugar59(ocupacao(r.pick(ocupacoesDaClasse(v.origem.classe, paisDaCidade(p.municipioId)))), p.municipioId);
       if (oc.idadeMin <= ip && ocupacaoExisteAgora(oc.id)) {
         p.ocupacaoId = oc.id;
         p.ocupacao = p.genero === 'feminino' ? oc.nome[1] : oc.nome[0];
@@ -305,7 +306,7 @@ export function processarFamiliaDeOrigem(v: Vida, r: Rng): void {
     if (irmao.ocupacao === 'estudante' && ii >= 18) {
       // REWORK 9.7 · NPC-02: o cargo pelo que estudou (`empregarAdulto`); antes, um da lista da classe sem olhar a escola.
       if (!empregarAdulto(v, irmao, ii)) {
-        const oc = ocupacao(r.pick(ocupacoesDaClasse(v.origem.classe, paisDaCidade(irmao.municipioId))));
+        const oc = oficioNoLugar59(ocupacao(r.pick(ocupacoesDaClasse(v.origem.classe, paisDaCidade(irmao.municipioId)))), irmao.municipioId);
         if (oc.idadeMin <= ii && !oc.escolaridade && !oc.concurso) { irmao.ocupacaoId = oc.id; irmao.ocupacao = irmao.genero === 'feminino' ? oc.nome[1] : oc.nome[0]; irmao.renda = liquido(salarioLocal(oc, irmao.municipioId), oc.contrato, paisDaCidade(irmao.municipioId)); }
       }
     }

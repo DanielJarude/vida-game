@@ -7,6 +7,7 @@
  */
 
 import { CORPO57 } from './sistemas/ganchos57';
+import { socioPreferido59 } from './sistemas/familiaDaCasa59';
 import { disponibilidadeEquipe32, executarEquipe32 } from './v32/equipes/equipe32';
 import { epocaNoCredito } from './eras/base/sociedade4';
 import { disponibilidade24, executar24, type Op24 } from './v24/acao/acao24';
@@ -1386,7 +1387,9 @@ function executarNaTransacao(v: Vida, r: Rng, a: Acao): Saida {
       const d = conteudoPorId('neg_abrir');
       if (d && d.tipo === 'decisao') {
         const socio = vinculosVivos(v).filter(x => !x.p.especie && x.p.renda >= 2500 && idadePessoa(v, x.p) >= 21 && !x.vin.romance && (x.vin.estagio === 'amigo_proximo' || x.vin.estagio === 'amigo' || x.vin.parentesco === 'irmao')).sort((p, q) => q.vin.confianca - p.vin.confianca)[0];
-        abrirDecisao(v, d, contexto(v, r, socio ? { amigo: socio.p } : {}));
+        // VIDA 59: quem você disse que chamaria (a parceria, um filho adulto, um parente) vem antes do amigo sorteado.
+        const escolhido = socioPreferido59(v);
+        abrirDecisao(v, d, contexto(v, r, escolhido ? { amigo: escolhido } : socio ? { amigo: socio.p } : {}));
         return {};
       }
       const n = abrirNegocio(v, r, a.negocio);

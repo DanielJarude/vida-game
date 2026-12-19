@@ -377,7 +377,8 @@ const CHAVE_CATEGORIA = 'vida.aparencia.categoria';
 let categoriaNaMemoria: Categoria | undefined;
 function lerCategoria(): Categoria {
   try { const x = sessionStorage.getItem(CHAVE_CATEGORIA) as Categoria | null; if (x && CATEGORIAS.some(c => c.id === x)) return x; } catch { /* sem armazenamento: fica na memória */ }
-  return categoriaNaMemoria ?? 'cabelo';
+  // VIDA 59: a primeira categoria é a de entrada (antes abria na quarta, "Cabelo e rosto").
+  return categoriaNaMemoria ?? 'corpo';
 }
 function guardarCategoria(c: Categoria): void {
   categoriaNaMemoria = c;

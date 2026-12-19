@@ -70,7 +70,8 @@ type Parte = 'nova' | 'projetos' | 'minhas';
 export function EstudioDeTatuagem({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
   const i = idade(vida);
   const minhas = tatuagensDe(vida);
-  const [parte, setParte] = useState<Parte>('nova');
+  // VIDA 59: quem já tem tatuagem entra por "As suas" (antes, pela lista de 533 desenhos).
+  const [parte, setParte] = useState<Parte>(minhas.length ? 'minhas' : 'nova');
   const [cobrindo, setCobrindo] = useState<string | null>(null);
   const [vendo, setVendo] = useState<string | null>(null);
   if (i < 16 && !minhas.length) return null;

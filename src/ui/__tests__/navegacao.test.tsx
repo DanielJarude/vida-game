@@ -239,6 +239,8 @@ describe('Você: aparência e estilo (prévia, escolha, ação)', () => {
     render(<main><Voce vida={v} agir={a => { acoes.push(a); return true; }} irPara={() => {}} abrirPessoa={() => {}} /></main>);
     expect(screen.getByRole('heading', { name: 'Aparência e estilo' })).toBeTruthy();
     // VIDA 40: o corte se escolhe vendo (a galeria com o próprio rosto em cada corte).
+    // VIDA 59: Aparência abre na primeira categoria (Corpo); o corte mora em "Cabelo e rosto".
+    fireEvent.click(screen.getByRole('tab', { name: 'Cabelo e rosto' }));
     const grupo = screen.getByRole('radiogroup', { name: 'Corte' });
     const opcao = within(grupo).getAllByRole('radio').find(o => o.getAttribute('aria-checked') !== 'true')!;
     const outro = CORTES.find(c => c.nome === opcao.getAttribute('aria-label'))!.id;

@@ -33,6 +33,7 @@
  */
 
 import { MEDIDOR57, NOME_DO_NEGOCIO57 } from '../dados57/ramos57';
+import { CRISE59 } from './ganchos59';
 import { textoLocal } from '../mundo/locais';
 import type { Rng } from '../rng';
 import { anoDe } from '../tempo';
@@ -452,6 +453,8 @@ export function processarNegocio(v: Vida, r?: Rng): boolean {
     if (par && falta > n.capital * 0.4) par.vin.tensao = Math.min(100, par.vin.tensao + 6);
     // Quem já não cobre o prejuízo nem com o que tem (conta e aplicações) não escolhe mais: fornecedor e banco fecham a porta.
     if (v.financas.conta + totalAplicado(v) < -Math.max(8000, n.capital * 0.8)) {
+      // VIDA 59: na primeira vez, a crise abre com saídas (crédito, enxugar, sócio) e espera o dono até a virada seguinte.
+      if (CRISE59.abrir?.(v, n, falta)) { n.anosNoVermelho += 1; n.estado = 'apertado'; return false; }
       fecharNegocio(v, 'as dívidas do negócio passaram do que dava para cobrir: fornecedores e banco fecharam a porta');
       if (v.trabalho.atual?.ocupacaoId === n.ocupacaoId) encerrarEmprego(v, 'fechou o negócio');
       return false;

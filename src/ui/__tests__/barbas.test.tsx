@@ -89,6 +89,8 @@ describe('os tipos novos no jogo', () => {
     render(<Ligado v0={vida(25)} />);
     // VIDA 40: a barba se escolhe vendo (uma galeria de opções com o próprio rosto), não numa lista de nomes.
     const nome = (id: string) => BARBAS.find(b => b.id === id)!.nome;
+    // VIDA 59: Aparência abre em Corpo; a barba mora em "Cabelo e rosto".
+    fireEvent.click(screen.getByRole('tab', { name: 'Cabelo e rosto' }));
     const grupo = screen.getByRole('radiogroup', { name: 'Barba' });
     expect(within(grupo).getAllByRole('radio').map(o => o.getAttribute('aria-label'))).toEqual(BARBAS.map(b => b.nome));
     fireEvent.click(within(grupo).getByRole('radio', { name: nome('bigodao') }));

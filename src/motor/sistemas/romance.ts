@@ -43,6 +43,7 @@ import { semOcupacao } from './trabalho';
 import { registrarFase } from './relacoes';
 import { mesesProcurando } from './intencao';
 import { semCaixa } from './dinheiro';
+import { anosJuntos59 } from './anos59';
 
 const ESTAGIOS_ATIVOS: EstagioRomance[] = ['saindo', 'namoro', 'morando_junto', 'casamento'];
 
@@ -344,7 +345,7 @@ function crise(v: Vida, r: Rng, p: Pessoa, vin: Vinculo, pequenos: number): void
 export function terminar(v: Vida, p: Pessoa, vin: Vinculo, quem: 'jogador' | 'ela', motivo?: 'traicao'): void {
   const rom = vin.romance;
   if (!rom) return;
-  const anos = Math.max(1, Math.round((v.t - (rom.tInicio ?? vin.tInicio)) / 12));
+  const anos = Math.max(1, anosJuntos59(v, vin));
   const era = rom.estagio;
   const moravam = era === 'morando_junto' || era === 'casamento';
   const emComum = filhosEmComum(v, p.id).filter(f => f.vivo);

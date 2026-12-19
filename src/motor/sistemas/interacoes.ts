@@ -49,6 +49,7 @@ import { fimDoCaso, GRUPOS_126, INTERACOES_126, jeitoNaInteracao, recusaPelaMemo
 import { GRUPOS_DO_CONVIVIO, INTERACOES_DE_CONVIVIO, marcoAfetivo, naoQuerCasar, recusaAfetiva, vereditoDeTempo, vereditoDoPedido } from './convivio';
 import { cenaDaDescoberta, fraseDoSaber, pendentes, revelar } from './conhecimento';
 import { estadoDaRelacao } from './lacos';
+import { anosJuntos59 } from './anos59';
 import { aAgradecer, agradecer, companhiaAgradecivel, conversar as textoDaConversa, demonstrarCarinho, passarTempo, rotuloAgradecer } from './conversas';
 
 
@@ -1531,8 +1532,7 @@ function primeiroEncontro(c: CtxI, r: Rng): Saida {
 
 /** 5, 10, 15... anos juntos neste ano (0 se não é ano redondo). */
 function aniversarioRedondo(c: CtxI): number {
-  const ini = c.vin.romance?.tInicio ?? c.vin.tInicio;
-  const anos = Math.floor((c.v.t - ini) / 12);
+  const anos = anosJuntos59(c.v, c.vin);
   return anos >= 5 && anos % 5 === 0 ? anos : 0;
 }
 

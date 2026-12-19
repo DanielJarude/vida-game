@@ -16,6 +16,7 @@ import {
   casoAberto57, chanceDaCat57, chanceDeQuebra57, custoDaCat57, custoDaRevisao57, estrada57De, faltasDaCat57, fretesDoAno57, idadeDoPesado57, nomeDaCarga57, nomeDaRota57,
   ofertaDeCompra57, pesados57, pneuDoFrete57, revisaoVencida57, sobraDoFrete57, temCat57, valorDoPesado57, type Pesado57
 } from '../../motor/v57/estrada/estrada57';
+import { Onibus59 } from '../v59/Onibus59';
 import './estrada57.css';
 
 type Agir = (a: Acao) => boolean;
@@ -151,14 +152,14 @@ function Cartao({ vida, agir, p }: { vida: Vida; agir: Agir; p: Pesado57 }) {
         <BotaoAcao vida={vida} agir={agir} acao={P({ acao: 'consertar', id: p.id })}>Pagar o conserto<small className="mesa42__efeito">{dinheiro(p.quebrado.custo)}. Sem isso, não roda.</small></BotaoAcao>
       ) : (
         <>
-          <h5 className="estrada57__sub">Os fretes de {x.ano} ({12 - x.meses} meses livres)</h5>
+          <h5 className="estrada57__sub">{m.uso === 'carga' ? 'Os fretes' : 'Os serviços'} de {x.ano} ({12 - x.meses} meses livres)</h5>
           <ul className="estrada57__fretes">
             {fretesDoAno57(vida, p).map(f => (
               <li key={f.id} data-frete57={f.rota}>
                 <b>{cap(nomeDaCarga57(f.carga))}</b>, {nomeDaRota57(f.rota)}: {f.meses} meses, {f.km.toLocaleString('pt-BR')} km.
                 <table className="estrada57__conta">
                   <tbody>
-                    <tr><th scope="row">O frete paga</th><td>{dinheiro(f.bruto)}</td></tr>
+                    <tr><th scope="row">{m.uso === 'carga' ? 'O frete paga' : 'O serviço paga'}</th><td>{dinheiro(f.bruto)}</td></tr>
                     <tr><th scope="row">Diesel</th><td>− {dinheiro(f.diesel)}</td></tr>
                     <tr><th scope="row">Pedágio</th><td>{f.pedagio ? `− ${dinheiro(f.pedagio)}` : m.uso === 'carga' ? 'pago por quem embarca a carga' : '—'}</td></tr>
                     <tr><th scope="row">Comida e pernoite</th><td>− {dinheiro(f.comida)}</td></tr>
@@ -167,7 +168,7 @@ function Cartao({ vida, agir, p }: { vida: Vida; agir: Agir; p: Pesado57 }) {
                   </tbody>
                 </table>
                 <BotaoAcao vida={vida} agir={agir} acao={P({ acao: 'frete', id: f.id })}>
-                  Pegar este frete<small className="mesa42__efeito">Gasta {pneuDoFrete57(m, f.km)} pontos de pneu. Quebra no caminho: {emDez(chanceDeQuebra57(vida, p, f.meses))}{vencida ? ' (a revisão está vencida)' : ''}; quebrando, o frete não é pago.</small>
+                  {m.uso === 'carga' ? 'Pegar este frete' : 'Pegar este serviço'}<small className="mesa42__efeito">Gasta {pneuDoFrete57(m, f.km)} pontos de pneu. Quebra no caminho: {emDez(chanceDeQuebra57(vida, p, f.meses))}{vencida ? ' (a revisão está vencida)' : ''}; quebrando, {m.uso === 'carga' ? 'o frete' : 'o serviço'} não é pago.</small>
                 </BotaoAcao>
               </li>
             ))}
@@ -221,6 +222,8 @@ export function Estrada57({ vida, agir, sempre }: { vida: Vida; agir: Agir; semp
       <h3 id="estrada57-titulo" className="subtitulo">A estrada</h3>
       <Patio vida={vida} />
       <Caso vida={vida} agir={agir} />
+      {/* VIDA 59: quem dirige ônibus de empresa tem o seu ano (a linha, a escala, o livro). */}
+      <Onibus59 vida={vida} agir={agir} />
       {pesados57(vida).map(p => <Cartao key={p.id} vida={vida} agir={agir} p={p} />)}
       <h4 className="estrada57__sub">A habilitação</h4>
       <Habilitacao vida={vida} agir={agir} />

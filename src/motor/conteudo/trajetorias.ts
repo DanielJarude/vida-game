@@ -9,6 +9,9 @@
  */
 
 import type { Conteudo, Ctx, Resultado } from './base';
+import { faixaDaCasa58 } from '../sistemas/posse58';
+import { abrirConta59, PRECO_DA_CONTA59 } from '../sistemas/familiaDaCasa59';
+import { dinheiro as moeda59 } from '../texto';
 import type { CategoriaIlicita, Especialidade, Pessoa, Vida } from '../tipos';
 import * as P from './papeis';
 import { estresse, fato, feliz, prox, tensao, custa, local } from './efeitos';
@@ -184,17 +187,21 @@ export const TRAJETORIAS: Conteudo[] = [
     texto: c => {
       const par = parceiro(c.v);
       const avo = P.avoPerto(c.v)[0] ?? P.genitor(c.v).find(g => g.municipioId === c.v.moradia.municipioId);
-      return `${c.p.filho.nome} ainda acorda de três em três horas, e a licença está acabando. ${avo ? `${avo.nome} se ofereceu para ajudar alguns dias.` : 'Creche, só com vaga — e a lista é grande.'} ${par ? `${par.p.nome} também está pensando no que fazer.` : 'A decisão é sua, e só sua.'}`;
+      return `${c.p.filho.nome} ainda acorda de três em três horas, e a licença está acabando. ${avo ? `${avo.nome} se ofereceu para ajudar alguns dias.` : faixaDaCasa58(c.v) >= 2 ? 'Creche particular ou babá, a casa pode pagar.' : 'Creche, só com vaga — e a lista é grande.'} ${par ? `${par.p.nome} também está pensando no que fazer.` : 'A decisão é sua, e só sua.'}`;
     },
     opcoes: [
       { id: 'voltar', texto: 'Voltar ao trabalho, com creche ou ajuda da família',
         resolver: c => ({ texto: 'A primeira semana foi a mais longa do ano. Depois, virou rotina.', memoria: null, efeito: () => fato(c, `cuidado_decidido_${c.p.filho.id}`) }) },
+      // VIDA 59: a casa que tem contrata babá (a conta entra no mês, com nome, até os 5 anos).
+      { id: 'baba59', texto: c => `Voltar ao trabalho, com babá (${moeda59(local(c, PRECO_DA_CONTA59.baba))} por mês)`, disponivel: c => (faixaDaCasa58(c.v) >= 2 ? custa(c, local(c, PRECO_DA_CONTA59.baba) * 6, 'O salário da babá não cabe na conta.') : false),
+        consequencia: c => `${moeda59(local(c, PRECO_DA_CONTA59.baba))} entram no orçamento todo mês, até ${c.p.filho.nome} fazer 5 anos (dá para encerrar em Dinheiro). Você segue no trabalho, e o seu estresse cai 3.`,
+        resolver: c => ({ texto: `A babá chegou numa segunda-feira. Na sexta, ${c.p.filho.nome} já estendia os braços para ela.`, memoria: `Contratou uma babá para ${c.p.filho.nome}.`, efeito: () => { fato(c, `cuidado_decidido_${c.p.filho.id}`); abrirConta59(c.v, { tipo: 'baba', pessoa: c.p.filho.id, mes: PRECO_DA_CONTA59.baba, ate: c.p.filho.tNasc + 60 }); c.v.mente.estresse = Math.max(0, c.v.mente.estresse - 3); } }) },
       { id: 'reduzir', texto: 'Reduzir a jornada por uns anos', comportamento: { familia: 1 }, disponivel: c => podeReduzir(c.v),
-        resolver: c => ({ texto: 'Menos dinheiro, mais tardes em casa.', memoria: null, efeito: () => { fato(c, `cuidado_decidido_${c.p.filho.id}`); iniciarPausa(c.v, 'filhos', 'parcial', c.p.filho.id); } }) },
+        resolver: c => ({ texto: faixaDaCasa58(c.v) >= 3 ? 'O salário encolheu, e a casa nem sentiu. As tardes ficaram.' : 'Menos dinheiro, mais tardes em casa.', memoria: null, efeito: () => { fato(c, `cuidado_decidido_${c.p.filho.id}`); iniciarPausa(c.v, 'filhos', 'parcial', c.p.filho.id); } }) },
       { id: 'parar', texto: 'Parar de trabalhar enquanto é pequeno', comportamento: { familia: 1 }, disponivel: c => (c.v.trabalho.atual?.contrato === 'militar' ? 'Sair da carreira militar por isso seria perder a carreira.' : true),
         resolver: c => ({ texto: 'Você entregou o crachá. Em casa, o trabalho era outro e não tinha hora para acabar.', memoria: null, efeito: () => { fato(c, `cuidado_decidido_${c.p.filho.id}`); iniciarPausa(c.v, 'filhos', 'total', c.p.filho.id); } }) },
       { id: 'parceria', texto: c => `Combinar que ${parceiro(c.v)?.p.nome ?? 'a parceria'} reduz a jornada`, disponivel: c => ((parceiro(c.v)?.p.renda ?? 0) > 0 && parceiro(c.v)!.vin.convivio.includes('casa') ? true : false), comportamento: { familia: 1 },
-        resolver: c => ({ texto: `${parceiro(c.v)!.p.nome} passou as tardes em casa. O dinheiro encolheu do outro lado.`, memoria: `Combinou com ${parceiro(c.v)!.p.nome} que ${parceiro(c.v)!.p.genero === 'feminino' ? 'ela' : 'ele'} reduziria a jornada para cuidar de ${c.p.filho.nome}.`, efeito: () => { fato(c, `cuidado_decidido_${c.p.filho.id}`); const par = parceiro(c.v)!; par.p.renda = Math.round(par.p.renda * 0.6); c.v.fatos[`parceria_cuidou_${par.p.id}`] = c.v.t; prox(c, 'filho', 4); } }) }
+        resolver: c => ({ texto: faixaDaCasa58(c.v) >= 3 ? `${parceiro(c.v)!.p.nome} passou as tardes em casa. Na conta da casa, a diferença nem apareceu.` : `${parceiro(c.v)!.p.nome} passou as tardes em casa. O dinheiro encolheu do outro lado.`, memoria: `Combinou com ${parceiro(c.v)!.p.nome} que ${parceiro(c.v)!.p.genero === 'feminino' ? 'ela' : 'ele'} reduziria a jornada para cuidar de ${c.p.filho.nome}.`, efeito: () => { fato(c, `cuidado_decidido_${c.p.filho.id}`); const par = parceiro(c.v)!; par.p.renda = Math.round(par.p.renda * 0.6); c.v.fatos[`parceria_cuidou_${par.p.id}`] = c.v.t; prox(c, 'filho', 4); } }) }
     ]
   },
   {

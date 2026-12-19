@@ -93,6 +93,9 @@ function mudarComOTrabalho(c: Ctx, destino: string, juntos: boolean, motivo: str
 
 const EMPRESAS_GRANDES = /rede|banco|supermercado|departamento|distribui|montadora|transportadora|atacadista|varejista|consultoria|software|startup|hospital particular|indústria/;
 
+/** VIDA 59: o sócio proposto vive na sua casa como parceria (o dinheiro dele é o da casa). */
+const daCasa59 = (c: Ctx) => !!c.p.amigo && !!c.v.vinculos[c.p.amigo.id]?.romance && !!c.v.vinculos[c.p.amigo.id]?.convivio.includes('casa');
+
 export const PROFISSAO: Conteudo[] = [
   /* ================================================== Quem tem chefia */
   {
@@ -250,11 +253,13 @@ export const PROFISSAO: Conteudo[] = [
         disponivel: c => motivoModo(c, 'emprestimo'),
         resolver: c => abrirCom(c, 'emprestimo') },
       { id: 'socio', texto: c => (c.p.amigo ? `Chamar ${c.p.amigo.nome} para sócio` : 'Chamar alguém para sócio'), comportamento: { sociabilidade: 1 },
-        disponivel: c => { if (!c.p.amigo) return false; const t = NEGOCIOS[c.v.fatos['abrir_tipo'] ?? 0]; if (t.licenca) return false; return custa(c, custoLocal(c.v, t) * 0.5, 'Nem a sua metade você tem.'); },
+        disponivel: c => { if (!c.p.amigo) return false; const t = NEGOCIOS[c.v.fatos['abrir_tipo'] ?? 0]; if (t.licenca) return false; return daCasa59(c) ? custa(c, custoLocal(c.v, t), 'A casa não tem o capital inteiro.') : custa(c, custoLocal(c.v, t) * 0.5, 'Nem a sua metade você tem.'); },
+        // VIDA 59: o sócio que é da sua casa não traz dinheiro de fora (a conta é a mesma): o capital inteiro sai dela.
+        consequencia: c => (c.p.amigo ? (daCasa59(c) ? `${c.p.amigo.nome} decide. Topando, o capital inteiro sai da conta da casa e a sociedade é meio a meio.` : `${c.p.amigo.nome} decide. Topando, entra com metade do capital e fica com metade do negócio.`) : undefined),
         resolver: c => {
           const topa = c.r.chance(0.55 + (c.v.vinculos[c.p.amigo.id]?.confianca ?? 40) / 250);
           if (!topa) return { texto: `${c.p.amigo.nome} ouviu tudo, pediu uma semana e disse que não: não é momento.`, memoria: null };
-          return { texto: `${c.p.amigo.nome} topou. Um aperto de mão, um contador, um contrato social.`, memoria: null, efeito: () => { const t = NEGOCIOS[c.v.fatos['abrir_tipo'] ?? 0]; c.v.financas.conta += Math.round(custoLocal(c.v, t) * 0.5); lembrarCom(c.v, c.p.amigo.id, `Combinaram abrir ${t.nome} juntos.`, 'trabalho', 3); propor(c.v, c.r, { tipo: 'negocio', negocioId: t.id, modo: 'socio', socioId: c.p.amigo.id }); } };
+          return { texto: `${c.p.amigo.nome} topou. Um aperto de mão, um contador, um contrato social.`, memoria: null, efeito: () => { const t = NEGOCIOS[c.v.fatos['abrir_tipo'] ?? 0]; if (!daCasa59(c)) c.v.financas.conta += Math.round(custoLocal(c.v, t) * 0.5); lembrarCom(c.v, c.p.amigo.id, `Combinaram abrir ${t.nome} juntos.`, 'trabalho', 3); propor(c.v, c.r, { tipo: 'negocio', negocioId: t.id, modo: 'socio', socioId: c.p.amigo.id }); } };
         } },
       { id: 'desistir', texto: 'Deixar a ideia para depois', resolver: () => ({ texto: 'A planilha ficou salva numa pasta do computador.', memoria: null }) }
     ]

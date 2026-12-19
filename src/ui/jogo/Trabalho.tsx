@@ -16,6 +16,8 @@
  */
 
 import { faltaParaAposentar55, salarioAnunciado55, salarioCheio55 } from '../../motor/sistemas/trabalho';
+import { Gerente59, SocioPreferido59 } from '../v59/Familia59';
+import { Crise59 } from '../v59/Crise59';
 import { faltaParaDirigir55, faltaParaOEspaco55, type Falta55 } from '../../motor/v55/rumos/portas55';
 import { Espiao40 } from '../v40/Espiao40';
 import { Farda403 } from '../v40/Farda403';
@@ -266,6 +268,8 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {/* REWORK 10 · ECO-03: o seguro-desemprego vem em parcelas — quantas faltam, de quanto, e o que as encerra. */}
         {vida.trabalho.seguroDesemprego && <p className="nota-grande">Seguro-desemprego: faltam {vida.trabalho.seguroDesemprego.restantes} de {vida.trabalho.seguroDesemprego.total} parcelas de {fmtDinheiro(vida.trabalho.seguroDesemprego.parcela)}, uma por mês. Um emprego formal encerra as que faltarem; um bico, não.</p>}
         {modo === 'negocio' && <PainelNegocio vida={vida} />}
+        {modo === 'negocio' && negocioAberto(vida) && <Crise59 vida={vida} agir={agir} />}
+        {modo === 'negocio' && negocioAberto(vida) && <Gerente59 vida={vida} agir={agir} />}
         {modo === 'negocio' && negocioAberto(vida) && <Empresa43 vida={vida} agir={agir} chave={`neg:${negocioAberto(vida)!.tInicio}`} />}
         {modo === 'negocio' && negocioAberto(vida) && <Renomear vida={vida} agir={agir} alvo="negocio" atual={negocioAberto(vida)!.nome} rotulo={`Dar outro nome a ${negocioAberto(vida)!.nome}`} />}
         {modo === 'artista' && vida.caminhos.arte?.ativo && <Renomear vida={vida} agir={agir} alvo="grupo" atual={vida.caminhos.arte.nome} rotulo={`Dar outro nome a ${vida.caminhos.arte.nome}`} />}
@@ -1149,7 +1153,7 @@ export function estadoDaVaga(vida: Vida, oc: Ocupacao, aviso?: string): { estado
   return { estado: 'pode', texto: conta ? 'Pode começar quando quiser.' : d.grau === 'improvavel' ? 'Pode se candidatar, com pouca chance.' : 'Pode se candidatar.' };
 }
 
-const ROTULO_ESTADO_VAGA: Record<EstadoDaVaga, string> = { pode: 'Aberta para você', conflito: 'Aberta, com conflito', nao_atende: 'Não atende aos requisitos', enviada: 'Candidatura enviada', andamento: 'Seleção em andamento', contratado: 'Contratado', recusado: 'Recusado' };
+const ROTULO_ESTADO_VAGA: Record<EstadoDaVaga, string> = { pode: 'Aberta para você', conflito: 'Aberta, com conflito', nao_atende: 'Não atende aos requisitos', enviada: 'Candidatura enviada', andamento: 'Seleção em andamento', contratado: 'A vaga é sua', recusado: 'Recusado' };
 
 /**
  * O ANÚNCIO de uma vaga (REWORK 9.6 · UX-08): um documento, lido de cima para baixo — o cargo, quem contrata, onde, a
@@ -1339,6 +1343,7 @@ function Negocios({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
   const e = vida.trabalho.atual;
   return (
     <div className="explorar-bloco">
+      <SocioPreferido59 vida={vida} agir={agir} />
       <p className="dica">Abrir é um processo: com o dinheiro guardado, pequeno e em casa, com empréstimo ou com um sócio. {e ? `Abrir não é pedir demissão: dá para tocar nas horas vagas e manter o trabalho de ${nomeOcupacao(vida, ocupacao(e.ocupacaoId))} — ou largar e se dedicar. A escolha vem na hora.` : 'O negócio tem caixa próprio; crescer custa.'}</p>
       <ul className="lista-vagas">
         {lista.map(n => {

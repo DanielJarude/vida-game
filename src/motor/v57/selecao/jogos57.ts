@@ -286,7 +286,9 @@ function encerrar(v: Vida, t: Torneio57, k: number, antes: string, medalha?: 'ou
     if (medalha) sel.medalhas = (sel.medalhas ?? 0) + 1;
     e.reputacao = clamp((e.reputacao ?? 30) + (k === 5 ? 4 : bom ? 2 : 0));
   }
-  escrever(v, { texto, relevancia: bom || t.tipo === 'copa' ? 'marco' : 'biografia', tema: 'trabalho', tom: bom ? 'bom' : k >= 3 ? undefined : 'ruim' });
+  // VIDA 59: o torneio resolvido depois (na virada, ou quando a convocação seguinte chega) entra na história no ano em
+  // que foi disputado. Antes, a Copa de 2046 aparecia na linha de 2047 ou 2048.
+  escrever(v, { texto, relevancia: bom || t.tipo === 'copa' ? 'marco' : 'biografia', tema: 'trabalho', tom: bom ? 'bom' : k >= 3 ? undefined : 'ruim', ...(anoDe(v.t) !== t.ano ? { t: t.tAberto } : {}) });
   const id = t.tipo === 'copa' ? torneioDeSelecoes(t.pais, t.ano) ?? idDaSelecao('mundial') : undefined;
   registrarConquista(v, { tipo: 'selecao', modalidade: t.modalidade, ano: t.ano, competicao: t.nome, ...(id ? { competicaoId: id } : {}), papel: t.titular || !t.equipe ? 'protagonista' : 'elenco', texto: medalha ? `Medalha de ${medalha} — ${t.nome.replace(/^os /, '')}` : k === 5 ? `${flex(g, 'Campeão', 'Campeã', 'Campeão')} ${t.nome.replace(/^a /, 'da ').replace(/^os /, 'dos ')}` : `${cap(t.nome)}: ${t.equipe ? `a seleção ${campanha}` : campanha}` });
   if (bom) marcar(v, 'conquista', texto, 3, { dominio: t.modalidade });

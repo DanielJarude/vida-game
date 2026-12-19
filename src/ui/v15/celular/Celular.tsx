@@ -607,6 +607,9 @@ function Relogio() {
   return <span>{String(h.getHours()).padStart(2, '0')}:{String(h.getMinutes()).padStart(2, '0')}</span>;
 }
 
+/** VIDA 59: os aplicativos que só repetiam um lugar do jogo (viraram atalho na tela inicial do aparelho). */
+const DO_JOGO59: readonly string[] = ['agenda', 'mapas', 'banco', 'fama'];
+
 export default function Celular({ vida, agir, aoFechar, irPara, irLugar, abrirPessoa, abrirConvite, appInicial }: Props) {
   // VIDA 20: o atalho antigo para "Rede" abre o app da rede em que a pessoa tem conta (ou o Instagram).
   const [app, setApp] = useState<App15>(appInicial === 'rede' ? (REDES20.find(r => contaAtiva(vida, r)) ?? 'instagram') : appInicial ?? 'inicio');
@@ -691,7 +694,7 @@ export default function Celular({ vida, agir, aoFechar, irPara, irLugar, abrirPe
               </ul>
             )}
             <ul className="cel__apps" aria-label="Aplicativos">
-              {apps.map(a => (
+              {apps.filter(a => !DO_JOGO59.includes(a.id)).map(a => (
                 <li key={a.id}>
                   <button type="button" className={`cel__app-icone cel__app-icone--${a.id}`} onClick={() => abrirApp(a.id)} aria-label={`${ehRede20(a.id) ? nomeDaRedeNaEpoca(vida, a.id, NOME_REDE20[a.id]) : nomes[a.id]}${a.conta ? `, ${a.conta} novidades` : ''}`}>
                     <span className="cel__tile" style={ehRede20(a.id) ? { background: COR_REDE20[a.id], color: '#fff' } : undefined}><Icone d={ehRede20(a.id) ? GLIFO20[a.id] : ICONES[a.id]} />{a.conta ? <span className="cel__badge">{a.conta > 9 ? '9+' : a.conta}</span> : null}</span>
@@ -699,6 +702,14 @@ export default function Celular({ vida, agir, aoFechar, irPara, irLugar, abrirPe
                   </button>
                 </li>
               ))}
+            </ul>
+            {/* VIDA 59: o que o aparelho repetia do jogo com outro nome (Agenda, Mapas, Banco, Fama) virou atalho, com o
+                nome que o lugar tem no jogo. O aparelho fica com o que é dele: mensagens, redes, jornal e correio. */}
+            <ul className="cel__atalhos59" aria-label="Atalhos para o jogo">
+              {apps.some(a => a.id === 'agenda') && <li><button type="button" className="cel__atalho59" onClick={() => sair('semana')}>Semana</button></li>}
+              {apps.some(a => a.id === 'mapas') && <li><button type="button" className="cel__atalho59" onClick={() => sair('cidade')}>Cidade</button></li>}
+              {apps.some(a => a.id === 'banco') && <li><button type="button" className="cel__atalho59" onClick={() => sair('dinheiro')}>Dinheiro</button></li>}
+              {apps.some(a => a.id === 'fama') && <li><button type="button" className="cel__atalho59" onClick={() => { aoFechar(); irLugar({ area: 'voce', voce: 'fama' }); }}>Fama</button></li>}
             </ul>
           </div>
         ) : ehRede20(atual) ? (

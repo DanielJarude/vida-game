@@ -68,6 +68,10 @@ const BAIRROS_PEQUENA: [string, number][] = [['no centro', 1.08], ['perto da pra
 const ESTADOS: [EstadoImovel, number, string][] = [['novo', 1.1, 'nunca habitado'], ['bom', 1, 'bem conservado'], ['reforma', 0.8, 'precisa de reforma']];
 const DETALHES = ['sol da manhã', 'vaga na garagem', 'perto de escola', 'rua tranquila', 'perto do comércio', 'vista aberta', 'área de serviço grande', 'andar alto', 'sem elevador', 'barulho da avenida'];
 
+/** VIDA 59: casa não tem andar nem elevador (o detalhe era sorteado sem ler o tipo: "casa, andar alto"). A troca é depois do sorteio. */
+const SO_DE_PREDIO59: Record<string, string> = { 'andar alto': 'quintal nos fundos', 'sem elevador': 'portão baixo, direto para a rua' };
+export const detalheDoTipo59 = (modeloId: string, detalhe: string): string => (/^casa|^mansao$|^sitio$/.test(modeloId) ? SO_DE_PREDIO59[detalhe] ?? detalhe : detalhe);
+
 /**
  * REWORK 12: onde cada tipo aparece. O alto padrão e a cobertura, nos bairros disputados; a mansão, no bairro
  * nobre, no condomínio — ou longe, onde o terreno é grande e barato; a casa simples, nas bordas. O resto, em
@@ -149,7 +153,7 @@ export function ofertasDeImoveis(v: Vida, modo: 'aluguel' | 'venda', municipioId
       const aceitaPet = m.casa ? true : m.id === 'republica' ? r.chance(0.3) : r.chance(m.id === 'kitnet' ? 0.4 : 0.7);
       out.push({
         id: `im-${modo}-${ano}-${k++}`, modo, modeloId: m.id, bairro, estado, preco, aluguel: aluguelFinal, aceitaPet, quartos: m.quartos, indiceBairro: ib, ...(mob.nivel !== 'vazio' ? { mobilia: mob.nivel, estiloMobilia: mob.estilo } : {}),
-        detalhe: m.id === 'republica' ? r.pick(['quatro moradores', 'três moradores, um gato', 'casa de estudantes']) : `${textoEstado}, ${r.pick(DETALHES)}`
+        detalhe: m.id === 'republica' ? r.pick(['quatro moradores', 'três moradores, um gato', 'casa de estudantes']) : `${textoEstado}, ${detalheDoTipo59(m.id, r.pick(DETALHES))}`
       });
     }
   }

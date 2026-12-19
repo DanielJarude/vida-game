@@ -135,7 +135,7 @@ export function FitaDaVida({ vida }: { vida: Vida }) {
   return (
     <figure className="fita17" aria-label="A fita da vida">
       <div className="fita17__trilho">
-        {FASES.map(f => { const ini = de; const fim = Math.min(i, f.ate + 1); de = f.ate + 1; return fim > ini ? <span key={f.nome} className="fita17__fase" style={{ left: pct(ini), width: `calc(${pct(fim)} - ${pct(ini)})` }}><span>{f.nome}</span></span> : null; })}
+        {FASES.map(f => { const ini = de; const fim = Math.min(i, f.ate + 1); de = f.ate + 1; return fim > ini ? <span key={f.nome} className="fita17__fase" title={f.nome} style={{ left: pct(ini), width: `calc(${pct(fim)} - ${pct(ini)})` }}><span>{f.nome}</span></span> : null; })}
         {marcos.map(e => <span key={e.id} className="fita17__marco" style={{ left: pct(e.idade), background: COR_TEMA[e.tema] ?? '#8a8478' }} title={`${e.idade} anos (${anoDe(e.t)}): ${e.texto}`} tabIndex={0} aria-label={`${e.idade} anos: ${e.texto}`} />)}
         <span className="fita17__hoje" style={{ left: '100%' }} />
       </div>

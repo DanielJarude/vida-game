@@ -286,6 +286,7 @@ export function custoMensalDoLar(modeloId: string | undefined, lar: LarPersonali
 }
 
 /** O preço de trocar um aspecto de um cômodo (material e mão de obra, na cidade). */
+export const PADRAO_DA_OBRA59: Record<string, number> = { alto_padrao: 1.8, cobertura: 2.5, mansao: 4 };
 export function precoDoAcabamento(modeloId: string | undefined, cm: ComodoDaCasa, a: AspectoDoComodo, id: string, custoLocal: number): number {
   const o = opcaoDeAcabamento(a, id);
   if (!o) return 0;
@@ -293,7 +294,9 @@ export function precoDoAcabamento(modeloId: string | undefined, cm: ComodoDaCasa
   // Parede: a área das paredes (~2,6× o piso de um cômodo comum); rodapé e moldura: o contorno (~1,3× por metro).
   const m2 = a === 'parede' ? area * 2.6 : a === 'rodape' ? area * 1.3 : area;
   const base = o.porM2 ? o.preco * m2 + (a === 'piso' ? 40 * m2 : 0) : o.preco;
-  return Math.round(base * custoLocal / 10) * 10;
+  // VIDA 59: na casa de alto padrão, o mesmo acabamento é de outra linha e de outra mão de obra (a cozinha da mansão
+  // saía por 3 mil). Abstração do jogo: 1,8× no alto padrão, 2,5× na cobertura, 4× na mansão.
+  return Math.round(base * custoLocal * (PADRAO_DA_OBRA59[modeloId ?? ''] ?? 1) / 10) * 10;
 }
 
 export const ASPECTOS: AspectoDoComodo[] = ['piso', 'parede', 'luz'];

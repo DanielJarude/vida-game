@@ -83,8 +83,12 @@ const CENARIO: Partial<Record<Setor, string>> = {
   tecnologia: 'Uma chamada de vídeo com duas pessoas — uma de câmera desligada.',
   criativo: 'Um estúdio com o portfólio de alguém espalhado na mesa.',
   comunicacao: 'Uma redação barulhenta, telefone tocando ao fundo.',
-  educacao: 'A sala da coordenação da escola, com desenhos de criança na parede.'
+  educacao: 'A sala da coordenação da escola, com desenhos de criança na parede.',
+  // VIDA 59: a vaga da estrada e do volante não é entrevista de escritório.
+  transporte: 'O pátio da garagem, entre os veículos parados. A conversa é em pé, ao lado da cabine.'
 };
+/** VIDA 59: o que quem contrata olha primeiro, quando não é o currículo. */
+const OLHA: Partial<Record<Setor, string>> = { transporte: 'confere a sua habilitação e pergunta dos anos de volante' };
 
 function textoDaPergunta(c: Ctx): string {
   const pr = c.v.caminhos.processo;
@@ -102,7 +106,7 @@ function textoDaPergunta(c: Ctx): string {
     const cenario = (oc && CENARIO[oc.setor]) ?? 'Sala pequena, ar-condicionado forte.';
     const primeiro = ctx?.primeiro ? ' — quase em branco —' : '';
     const porta = pr.via === 'indicacao' ? ' Alguém de dentro indicou você; isso abre a conversa, não fecha a vaga.' : pr.via === 'estagio' ? ' É a vaga que o curso divulgou.' : '';
-    return `${cenario} ${quem} folheia seu currículo${primeiro}.${porta} ${pergunta}`;
+    return `${cenario} ${quem} ${(oc && OLHA[oc.setor]) ?? `folheia seu currículo${primeiro}`}.${porta} ${pergunta}`;
   }
   const anterior = pr.etapas[pr.atual - 1];
   return `${reacao(c.r, anterior?.nota ?? 0)} ${pergunta}`;

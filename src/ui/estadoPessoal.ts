@@ -116,6 +116,9 @@ export function momentoAtual(v: Vida): string {
   if (tendencia(v, 'humor') === 'piorando' && hum.pesando[0]) return v.mente.felicidade >= 62 ? `Anda bem, mas ${hum.pesando[0].texto} começa a pesar.` : `O humor vem caindo${causa(hum.pesando[0])}.`;
   // Saúde ainda boa que desce não é "cobrança": é o começo de pedir cuidado.
   if (tendencia(v, 'saude') === 'piorando' && sau.pesando[0]) return v.corpo.saude >= 75 ? `A saúde segue boa, mas começa a pedir cuidado${causa(sau.pesando[0])}.` : `A saúde vem pesando${causa(sau.pesando[0])}.`;
+  // VIDA 59: o Resumo não diz "um bom momento" com uma doença de nome e sem tratamento (a Saúde dizia o contrário).
+  const semTratar = v.corpo.condicoes.find(c => !c.tratando && c.diagnosticada !== false && c.gravidade >= 2);
+  if (semTratar) return `Com ${semTratar.nome.toLowerCase()}, sem tratamento.`;
   if (v.mente.felicidade >= 70 && v.mente.estresse < 40) return `Um bom momento${causa(hum.ajudando[0])}.`;
   if (tendencia(v, 'humor') === 'melhorando' && hum.ajudando[0]) return `As coisas vêm melhorando${causa(hum.ajudando[0])}.`;
   const bom = hum.ajudando[0];

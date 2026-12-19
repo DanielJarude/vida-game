@@ -36,7 +36,11 @@ describe('VIDA 15 · o celular na tela', () => {
     render(<Palco inicial={v} />);
     const apps = screen.getByRole('list', { name: 'Aplicativos' });
     // VIDA 20: o "Rede" virou um app por rede (Instagram, TikTok, YouTube, X, Facebook) — pedido do complemento de escopo.
-    for (const n of ['Mensagens', 'Namoro', 'Instagram', 'TikTok', 'YouTube', 'X', 'Facebook', 'Notícias', 'Agenda', 'Mapas', 'Banco', 'E-mail']) expect(within(apps).getByRole('button', { name: new RegExp(`^${n}`) })).toBeTruthy();
+    for (const n of ['Mensagens', 'Namoro', 'Instagram', 'TikTok', 'YouTube', 'X', 'Facebook', 'Notícias', 'E-mail']) expect(within(apps).getByRole('button', { name: new RegExp(`^${n}`) })).toBeTruthy();
+    // VIDA 59: Agenda, Mapas e Banco deixaram de ser aplicativos: são atalhos, com o nome que o lugar tem no jogo.
+    for (const n of ['Agenda', 'Mapas', 'Banco']) expect(within(apps).queryByRole('button', { name: new RegExp(`^${n}`) })).toBeNull();
+    const atalhos = screen.getByRole('list', { name: 'Atalhos para o jogo' });
+    for (const n of ['Semana', 'Cidade', 'Dinheiro']) expect(within(atalhos).getByRole('button', { name: n })).toBeTruthy();
     expect(screen.getByRole('list', { name: 'Notificações' })).toBeTruthy();
     fireEvent.click(within(apps).getByRole('button', { name: /^Mensagens/ }));
     const conversas = await screen.findByRole('list', { name: 'Conversas' });

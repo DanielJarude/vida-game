@@ -18,6 +18,7 @@
  * Quem nunca entrou vê só a porta. Nada aqui ensina coisa alguma: são escolhas e consequências, em palavras.
  */
 import { useState } from 'react';
+import { fichaVisivel57 } from '../../motor/v57/crime/ficha57';
 import type { Vida } from '../../motor/tipos';
 import type { Acao } from '../../motor/acoes';
 import { BotaoAcao, type ItemDeSubnav } from '../comum';
@@ -723,6 +724,7 @@ export function Historico({ vida }: { vida: Vida }) {
   const e = vida.caminhos.envolvimento;
   const RUMO: Record<string, string> = { parar: 'parou', mudar: 'mudou de cidade', moita: 'ficou na moita', seguir: 'seguiu no ritmo', fundo: 'foi mais fundo', sair_aos_poucos: 'decidiu sair aos poucos' };
   const diario = (e?.diario ?? []).slice().reverse();
+  const ficha59 = fichaVisivel57(vida).slice().reverse();
   const casos = (e?.casos ?? []).filter(c => c.escolha !== undefined).slice().reverse();
   const TIPO: Record<string, string> = { confronto: 'Guerra', operacao: 'Operação', perseguicao: 'Perseguição', contestacao: 'Comando contestado', traicao: 'Traição', suspeita: 'Boato', oportunidade: 'Oportunidade', conjuge: 'Em casa', raro: 'Inesperado', recomeco: 'Recomeço' };
   return (
@@ -745,7 +747,14 @@ export function Historico({ vida }: { vida: Vida }) {
           <ol className="sub-diario">{diario.map((d, k) => <li key={k} className={d.tom ? `sub-diario--${d.tom}` : undefined}><span className="margem__ano">{anoDe(d.t)}</span> {d.texto}</li>)}</ol>
         </section>
       )}
-      {!diario.length && !e?.rumo?.length && !casos.length && <p className="svivo-nota">Ainda não há história.</p>}
+      {/* VIDA 59: o histórico lista o que consta na ficha (antes dizia "ainda não há história" para quem tinha condenação). */}
+      {ficha59.length > 0 && (
+        <section className="svivo-bloco" aria-labelledby="titulo-svivo-ficha" data-ficha59={ficha59.length}>
+          <h3 id="titulo-svivo-ficha" className="svivo-bloco__titulo">O que consta na ficha</h3>
+          <ol className="sub-diario">{ficha59.map((l, k) => <li key={k} className={l.pesa ? 'sub-diario--ruim' : undefined}><span className="margem__ano">{l.ano}</span> <strong>{cap(l.crime)}:</strong> {l.desfecho}{l.pena ? `, ${l.pena}` : ''}. {l.situacao}</li>)}</ol>
+        </section>
+      )}
+      {!diario.length && !e?.rumo?.length && !casos.length && !ficha59.length && <p className="svivo-nota">Ainda não há história.</p>}
     </>
   );
 }

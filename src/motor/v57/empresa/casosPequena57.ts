@@ -3,8 +3,13 @@
  * contador; o dinheiro da firma e o da casa se misturam; o banco só empresta no nome da pessoa.
  * Dinheiro em % do faturamento do ano; o efeito de cada resposta está escrito nela.
  */
-import { O, type Caso57 } from './caso57';
+import { O, type Caso57, type K57 } from './caso57';
 
+/** VIDA 59: o que sustenta a firma, em cada ramo (para o caso da quebra). */
+export const OQUE_QUEBRA59: Partial<Record<K57['familia'], string>> = {
+  transporte: 'O veículo', comida: 'O forno', loja: 'A câmara fria', saude: 'O aparelho', servico: 'O equipamento', oficina: 'O elevador da oficina', obra: 'A betoneira',
+  online: 'O servidor', industria: 'A máquina', hospedagem: 'A caldeira', veiculos: 'O guincho', combustivel: 'A bomba', campo: 'O trator', cultura: 'A mesa de som', financa: 'O sistema'
+};
 export const CASOS_PEQUENA57: Caso57[] = [
   { id: 'p57_credito', faixa: ['p'], t: 'Dinheiro para girar',
     x: k => k.ano >= 2012 ? `A maquininha de cartão de ${k.nome} oferece adiantar as vendas do mês: o dinheiro cai amanhã, com desconto. O banco, para uma firma deste tamanho, só empresta no seu nome.` : k.ano >= 1970 ? `Falta dinheiro para repor a mercadoria de ${k.nome}. O banco pede avalista e garantia; a saída do pequeno é descontar os cheques pré-datados dos clientes ou pedir prazo ao fornecedor.` : `Falta dinheiro para repor a mercadoria de ${k.nome}. Banco não empresta a firma pequena: há o prestamista da praça, a juro alto, e o fornecedor, a prazo curto.`,
@@ -62,11 +67,12 @@ export const CASOS_PEQUENA57: Caso57[] = [
       O('ir', 'Ir trabalhar doente', 'Não perde a semana. Metade de chance de piorar e ficar duas semanas fora (4%).', 'Você foi, à base de remédio. Deu para passar.', {}, [0.5, 'Você foi trabalhar e piorou. Foram duas semanas de porta fechada.', { caixa: -4 }]),
       O('alguem', 'Pagar alguém de confiança para abrir', 'Custa 1% do faturamento; o atendimento não é o seu.', 'Alguém de confiança abriu por você. Vendeu menos, e a porta não fechou.', { caixa: -1 })
     ] },
-  { id: 'p57_maquina', faixa: ['p'], t: 'A máquina que sustenta a firma quebrou',
-    x: k => `O equipamento de que ${k.nome} depende parou. O técnico deu dois preços: o conserto, sem garantia, e a troca por um novo.`,
+  // VIDA 59: o que quebra tem o nome do ramo (a transportadora recebia "a máquina quebrou").
+  { id: 'p57_maquina', faixa: ['p'], t: 'Quebrou o que sustenta a firma',
+    x: k => `${OQUE_QUEBRA59[k.familia] ?? 'O equipamento'} de que ${k.nome} depende parou. ${k.familia === 'transporte' || k.familia === 'veiculos' ? 'A oficina' : 'O técnico'} deu dois preços: o conserto, sem garantia, e a troca por um novo.`,
     o: [
-      O('consertar', 'Consertar', 'Custa 1% do faturamento. Uma chance em três de quebrar de novo no mesmo ano (aí são 5%).', 'O conserto segurou.', { caixa: -1 }, [0.33, 'O conserto durou quatro meses. Você pagou o conserto e depois a máquina nova.', { caixa: -5, mov: -2 }]),
-      O('trocar', 'Comprar um novo', 'Custa 4% do faturamento. O serviço melhora.', 'A máquina nova faz em metade do tempo. O cliente notou.', { caixa: -4, rep: 2, mov: 2 }),
+      O('consertar', 'Consertar', 'Custa 1% do faturamento. Uma chance em três de quebrar de novo no mesmo ano (aí são 5%).', 'O conserto segurou.', { caixa: -1 }, [0.33, 'O conserto durou quatro meses. Você pagou o conserto e depois a troca.', { caixa: -5, mov: -2 }]),
+      O('trocar', 'Comprar um novo', 'Custa 4% do faturamento. O serviço melhora.', 'O novo faz o mesmo serviço em metade do tempo. O cliente notou.', { caixa: -4, rep: 2, mov: 2 }),
       O('usado', 'Comprar um usado', 'Custa 2% do faturamento. Sem garantia nem melhora.', 'O usado veio de uma firma que fechou. Funciona.', { caixa: -2 })
     ] },
   { id: 'p57_conta', faixa: ['p'], t: 'A conta da casa e a da firma',

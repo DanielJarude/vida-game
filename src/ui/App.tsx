@@ -1,5 +1,5 @@
-import { useTelas58 } from './v58/historico58';
-import { useEffect, useState } from 'react';
+import { telaNaCarga59, useTelas58 } from './v58/historico58';
+import { useEffect, useRef, useState } from 'react';
 import { deveMostrarNovidades, marcarNovidadesVistas } from './novidadesVersao';
 import { Novidades } from './janelaDeNovidades';
 import { useVida } from './useVida';
@@ -36,6 +36,14 @@ function AppDoJogo() {
   useEffect(() => { void precarregar(); }, []);
   // VIDA 58 · fase 14: as telas no histórico do navegador (voltar da criação ou do jogo cai no início, não fora do site).
   useTelas58(c.tela, c.setTela as (t: never) => void, t => t !== 'jogo' || !!c.vida);
+  // VIDA 59: recarregar a página dentro do jogo reabre a vida (antes, caía sempre na tela inicial).
+  const retomou = useRef(false);
+  useEffect(() => {
+    if (retomou.current || !c.pronto) return;
+    retomou.current = true;
+    if (telaNaCarga59() === 'jogo' && c.salva && c.tela === 'inicio') c.continuar();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [c.pronto]);
   const [novidades, setNovidades] = useState(deveMostrarNovidades);
   // Nunca por cima de uma decisão, de um resultado ou da criação: espera a vida ficar livre.
   const ocupado = c.tela === 'criacao' || (c.tela === 'jogo' && (!!c.vida?.momento || !!c.resultado));

@@ -32,6 +32,7 @@ import { registrarExtra38 } from '../../sistemas/extras38';
 import { registrarGanchoDoAno39 } from '../../sistemas/ganchosDoAno39';
 import { ESPERAS58 } from '../../sistemas/ganchos58';
 import type { OpCasal57 } from '../ops57';
+import { anosJuntos59 } from '../../sistemas/anos59';
 
 /* ------------------------------------------------------------------ estado */
 
@@ -219,7 +220,7 @@ const mexe = (c: Ctx, d: { env?: number; ten?: number; conf?: number; est?: numb
 };
 const sd = (id: string, texto: string, efeito: string, aplicar: (c: Ctx) => string, custo?: number): SaidaDoCaso => ({ id, texto, efeito, aplicar, ...(custo ? { custo } : {}) });
 const filhoMenorEmCasa = (v: Vida) => vinculosVivos(v).some(q => q.vin.parentesco === 'filho' && q.vin.convivio.includes('casa') && idadePessoa(v, q.p) < 16);
-const anosDeCasa = (c: Omit<Ctx, 'r'>) => (c.v.t - (c.vin.romance!.tInicio ?? c.vin.tInicio)) / 12;
+const anosDeCasa = (c: Omit<Ctx, 'r'>) => anosJuntos59(c.v, c.vin);
 
 export const CASOS_DO_CASAL57: CasoDef[] = [
   { id: 'ciume_colega', titulo: 'Ciúme de alguém do seu trabalho', quando: c => !!c.v.trabalho.atual,
@@ -321,7 +322,7 @@ export const CASOS_DO_CASAL57: CasoDef[] = [
       sd('reclamar', 'Reclamar', `${c.p.nome} não deixa de ir: tensão +10.`, k => { mexe(k, { ten: 10 }); return `${k.p.nome} continuou indo, agora sem contar como foi.`; })
     ] },
   { id: 'bodas', titulo: 'Vinte anos', quando: c => anosDeCasa(c) >= 20,
-    texto: (p, v) => `Você e ${p.nome} completam ${Math.floor((v.t - (v.vinculos[p.id].romance!.tInicio ?? v.vinculos[p.id].tInicio)) / 12)} anos juntos. ${ele(p).charAt(0).toUpperCase() + ele(p).slice(1)} perguntou, meio de lado, se vocês vão fazer alguma coisa.`,
+    texto: (p, v) => `Você e ${p.nome} completam ${anosJuntos59(v, v.vinculos[p.id])} anos juntos. ${ele(p).charAt(0).toUpperCase() + ele(p).slice(1)} perguntou, meio de lado, se vocês vão fazer alguma coisa.`,
     saidas: () => [
       sd('festa', 'Fazer uma festa e renovar os votos', 'Envolvimento +10, a sua felicidade +4.', c => { gasto(c.v, 'Festa de bodas', 8000); mexe(c, { env: 10, fel: 4 }); lembrarCom(c.v, c.p.id, 'Renovaram os votos, com festa.', 'romance', 3); return 'A família inteira, os amigos de antes, a música do primeiro baile.'; }, 8000),
       sd('jantar', 'Um jantar a dois', 'Envolvimento +5.', c => { gasto(c.v, 'Jantar de bodas', 500); mexe(c, { env: 5 }); return 'O mesmo restaurante do começo. O garçom era outro.'; }, 500),

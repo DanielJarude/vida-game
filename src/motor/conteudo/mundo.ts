@@ -308,7 +308,8 @@ export const MUNDO: Conteudo[] = [
   },
   {
     id: 'jov_aviao', tipo: 'acontecimento', idade: [16, 90], tema: 'lazer',
-    quando: c => c.v.financas.conta > 3000 || ['media', 'alta'].includes(c.v.origem.classe),
+    // VIDA 59: só para quem nunca voou (nem pelas viagens da 57, nem numa viagem para fora do país).
+    quando: c => (c.v.financas.conta > 3000 || ['media', 'alta'].includes(c.v.origem.classe)) && c.v.fatos['voou59'] === undefined && !(c.v.viagens14?.registro ?? []).some(x => x.internacional),
     narrar: c => ({ texto: `A primeira viagem de avião foi para ${c.r.pick(primeirosVoos(c.v))}. Você não tirou o rosto da janela.`, relevancia: 'biografia', tom: 'bom' })
   },
   {

@@ -12,6 +12,7 @@
  */
 
 import { Prontuario57 } from '../v57/Prontuario57';
+import { convites22 } from '../../motor/v22/fama/agenda22';
 import { Velhice57 } from '../v57/Velhice57';
 import { Fe57 } from '../v57/Fe57';
 import { SaudeMental27 } from '../v27/SaudeMental27';
@@ -98,25 +99,29 @@ export function Voce({ vida, agir, irPara, abrirPessoa, parte: parteDeFora, irPa
   return (
     <div className="voce">
       {/* VIDA 16.1: o perfil numa peça só — a capa, o retrato, a ficha da identidade e os números da vida social. */}
-      <section className="perfil161" aria-label="O seu perfil">
-      <div className="perfil161__capa" aria-hidden />
+      {/* VIDA 59 · fase 16: o perfil inteiro só no Resumo; nas outras partes, uma faixa curta (antes, o cabeçalho
+          gigante se repetia em toda parte e empurrava o conteúdo para baixo da dobra). */}
+      <section className={`perfil161${parte === 'resumo' ? '' : ' perfil161--compacto59'}`} aria-label="O seu perfil" data-compacto59={parte === 'resumo' ? undefined : 'sim'}>
+      {parte === 'resumo' && <div className="perfil161__capa" aria-hidden />}
       <section className="voce-rosto" aria-label="Como você está">
-        <RetratoDoJogador17 vida={vida} visual={vida.eu.visual} genero={vida.eu.genero} idade={i} semente={vida.eu.semente ?? "eu"} tamanho={132} rotulo={`${vida.eu.nome} aos ${i}`} expressao={expressaoDe(vida)} />
+        <RetratoDoJogador17 vida={vida} visual={vida.eu.visual} genero={vida.eu.genero} idade={i} semente={vida.eu.semente ?? "eu"} tamanho={parte === 'resumo' ? 132 : 48} rotulo={`${vida.eu.nome} aos ${i}`} expressao={expressaoDe(vida)} />
         <div className="voce-rosto__texto">
           <p className="folio__kicker"><span className="folio__area">Eu</span> · {i} {i === 1 ? 'ano' : 'anos'} · {faseDaVida(i)}</p>
           <h1 className="voce-rosto__momento">{momentoAtual(vida)}</h1>
           <p className="voce-rosto__linha">{ocupacaoAtual(vida)} · {ondeMora(vida)}</p>
+          {parte === 'resumo' && <>
           {afeto && <p className="voce-rosto__linha">{afeto}{luto ? ` · ${luto}` : ''}</p>}
           {leituraDoNome(vida) && <p className="voce-rosto__linha">Para o público: {leituraDoNome(vida)!.frase}</p>}
           {/* VIDA 13 · Fama: uma leitura só da imagem — a do núcleo (`reconhecimento13`), a mesma da parte Fama. */}
           {fama.imagem && <p className="voce-rosto__linha">Imagem pública: {fama.imagem.palavra} — {fama.imagem.texto.charAt(0).toLowerCase() + fama.imagem.texto.slice(1)}</p>}
-          {fama.relevante && fama.nivel >= 1 && parte !== 'fama' && <button type="button" className="fama13-atalho" onClick={() => irA('fama')}>A sua fama: o que traz, o que cobra, o que fazer com ela →</button>}
+          {fama.relevante && fama.nivel >= 1 && <button type="button" className="fama13-atalho" onClick={() => irA('fama')}>A sua fama: o que traz, o que cobra, o que fazer com ela →</button>}
+          </>}
         </div>
       </section>
 
-      <Identidade161 vida={vida} />
+      {parte === 'resumo' && <Identidade161 vida={vida} />}
       {/* VIDA 15: o perfil — os números da vida social e os atalhos (cada um leva à tela que cuida dele). */}
-      <Perfil15 vida={vida} irPara={irPara} irParte={irA} />
+      {parte === 'resumo' && <Perfil15 vida={vida} irPara={irPara} irParte={irA} />}
       </section>
 
       <Subnav rotulo="Partes do retrato" prefixo="voce" atual={parte} aoMudar={irA} classe="subnav--voce" itens={[
@@ -126,7 +131,7 @@ export function Voce({ vida, agir, irPara, abrirPessoa, parte: parteDeFora, irPa
         { id: 'aparencia', rotulo: 'Aparência', oque: 'O corpo, o rosto, o cabelo, a roupa, os acessórios' },
         ...(i >= 8 ? [{ id: 'gostos' as ParteVoce, rotulo: 'Gostos e cultura', oque: 'O que você ouve e gosta; shows, exposições, obras' }] : []),
         ...(i >= 12 ? [{ id: 'objetivos' as ParteVoce, rotulo: 'Objetivos', oque: 'As metas que você escolheu, o quanto falta e o reconhecimento que veio' }] : []),
-        ...(fama.relevante ? [{ id: 'fama' as ParteVoce, rotulo: 'Fama', oque: 'O nome público: por que conhecem você, a imagem, o que a fama traz e cobra' }] : []),
+        ...(fama.relevante ? [{ id: 'fama' as ParteVoce, rotulo: 'Fama', oque: 'O nome público: por que conhecem você, a imagem, o que a fama traz e cobra', conta: convites22(vida).length } /* VIDA 59: o selo dos convites à espera, como o da Saúde */] : []),
         { id: 'mundo', rotulo: 'No mundo', oque: fama.relevante ? 'Os lugares, o que construiu, a família' : 'O nome público, os lugares, o que construiu, a família' }
       ]} />
 
@@ -239,7 +244,8 @@ export function Voce({ vida, agir, irPara, abrirPessoa, parte: parteDeFora, irPa
       <div className={fora('mundo')}>
       {fama.relevante && <button type="button" className="fama13-atalho" onClick={() => irA('fama')}>O seu nome público mora em Fama →</button>}
       {/* VIDA 21: as formas de reconhecimento (fama, prestígio, onde você vive, redes, imagem). */}
-      <FormasDeReconhecimento vida={vida} />
+      {/* VIDA 59: para quem tem fama, o reconhecimento mora em Fama (aqui era a terceira vez na mesma área). */}
+      {!fama.relevante && <FormasDeReconhecimento vida={vida} />}
       <div id="voce-mundo"><QuemNoMundo vida={vida} agir={agir} /></div>
       {parte === 'mundo' && <Mundo14 vida={vida} agir={agir} />}
       {i >= 14 && <OQueConstruiu vida={vida} />}
@@ -258,7 +264,9 @@ export function Voce({ vida, agir, irPara, abrirPessoa, parte: parteDeFora, irPa
 function AtendimentoMedico({ vida, agir, sinais }: { vida: Vida; agir: Props['agir']; sinais: number }) {
   const i = idade(vida);
   const rede = redeDeSaude(vida);
-  const semTratar = vida.corpo.condicoes.some(c => c.cronica && !c.tratando && c.diagnosticada !== false);
+  // VIDA 59: qualquer condição com nome e sem tratamento pede atenção, não só a crônica (a tela dizia "dengue, sem
+  // tratamento" no título e "nada pedindo atenção agora" no fim).
+  const semTratar = vida.corpo.condicoes.some(c => !c.tratando && c.diagnosticada !== false);
   const pede = sinais > 0 || semTratar;
   const rotulo = i < 14 ? (pede ? 'Contar em casa e pedir para ir ao médico' : 'Pedir aos responsáveis uma consulta') : i < 18 ? (pede ? 'Contar em casa e ir ao médico ver o que é' : 'Ir ao médico (com a família)') : sinais > 0 ? 'Ir ao médico ver o que é' : semTratar ? 'Procurar atendimento médico e tratar' : 'Fazer um check-up';
   return (

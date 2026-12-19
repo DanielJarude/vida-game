@@ -1,0 +1,84 @@
+/* VIDA 59 · o ano do motorista de ônibus (o painel da linha). */
+.onibus59 { display: grid; gap: 8px; margin: 10px 0; }
+.onibus59__fig { margin: 0; display: grid; gap: 4px; }
+.onibus59__fig svg { width: 100%; max-width: 560px; height: auto; color: var(--tinta, #333); border-radius: 8px; }
+.onibus59__fig figcaption { font-size: 0.85rem; color: var(--tinta-2, #666); }
+.onibus59__ceu--dia { fill: #cfe8f7; }
+.onibus59__ceu--dobra { fill: #f3d9b0; }
+.onibus59__ceu--noite { fill: #27304a; }
+.onibus59__sol { fill: #ffcf4d; }
+.onibus59__lua { fill: #e9ecf5; }
+.onibus59__itinerario { fill: none; stroke: #6f6f6f; stroke-width: 6; stroke-linecap: round; }
+.onibus59__itinerario--corredor { stroke: #b5483a; }
+.onibus59__ponto { fill: #fff; stroke: #333; stroke-width: 1.2; }
+.onibus59__lataria { fill: #c9d3da; stroke: currentColor; stroke-width: 1; }
+.onibus59__janela { fill: #dff1fb; stroke: currentColor; stroke-width: 0.5; }
+.onibus59__janela--cheia { fill: #5b6b78; }
+.onibus59__roda { fill: #222; stroke: #999; stroke-width: 1; }
+/* VIDA 59 · a crise do negócio. */
+.crise59 { border: 1px solid var(--alerta, #c80); border-radius: 8px; padding: 10px 12px; display: grid; gap: 8px; margin: 10px 0; }
+.crise59 h4 { margin: 0; }
+.crise59 p { margin: 0; }
+.crise59__socio { display: grid; gap: 6px; }
+/* VIDA 59 · as contas da família, o sócio e o gerente. */
+.contas59, .gerente59 { display: grid; gap: 8px; margin: 12px 0; }
+.contas59 h4, .gerente59 h4 { margin: 0; }
+.contas59__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.contas59__lista li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.socio59 { margin: 8px 0; }
+.catalogo__fora59 { margin: 6px 0; }
+/* VIDA 59 · a barra de avançar numa linha só: "Viver mais um ano" e, ao lado, "Modo rápido" (antes, duas fileiras
+   empilhadas por cima do conteúdo). Com o modo rápido andando ou parado, o painel dele volta a ocupar a largura. */
+.avancar.avancar--rapido57 { flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 8px; }
+.avancar--rapido57 > .avancar__botao { order: 1; flex: 1 1 auto; min-width: 0; }
+.avancar--rapido57 > .rapido57[data-rapido57="desligado"] { order: 2; width: auto; flex: 0 0 auto; }
+.avancar--rapido57 .rapido57__longo { display: none; }
+.avancar--rapido57 .rapido57__ligar { min-height: 44px; white-space: nowrap; }
+.avancar.avancar--rapido57:has(.rapido57:not([data-rapido57="desligado"])) { flex-direction: column; }
+@media (min-width: 761px) {
+  .avancar.avancar--rapido57 { justify-content: flex-end; }
+  .avancar--rapido57 > .avancar__botao { flex: 0 0 auto; }
+}
+/* VIDA 59 · o botão do Menu com nome à vista. */
+.marca.marca--menu59 { display: inline-flex; align-items: center; gap: 6px; font-family: inherit; font-size: 0.92rem; letter-spacing: 0.02em; }
+.marca.marca--menu59::after { display: none; }
+/* VIDA 59 · os atalhos do aparelho para o jogo. */
+.cel__atalhos59 { list-style: none; margin: 10px 0 0; padding: 10px 12px 0; display: flex; flex-wrap: wrap; gap: 6px; border-top: 1px solid rgba(128, 128, 128, 0.3); }
+.cel__atalhos59::before { content: 'No jogo'; flex-basis: 100%; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.7; }
+.cel__atalho59 { min-height: 36px; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(128, 128, 128, 0.45); background: transparent; color: inherit; font: inherit; font-size: 0.85rem; }
+/* VIDA 59 · fase 16: o cabeçalho curto das partes do Eu. */
+.perfil161--compacto59 { padding: 8px 12px; min-height: 0; }
+.perfil161--compacto59 .voce-rosto { display: flex; align-items: center; gap: 10px; padding: 0; margin: 0; min-height: 0; }
+.perfil161--compacto59 .voce-rosto__momento { font-size: 1.05rem; margin: 0; line-height: 1.2; }
+.perfil161--compacto59 .voce-rosto__linha, .perfil161--compacto59 .folio__kicker { margin: 0; font-size: 0.82rem; }
+/* VIDA 59 · o cartão de "O que falta" que leva ao lugar. */
+.portao57__ir59 { justify-self: start; background: none; border: 0; padding: 4px 0; min-height: 36px; font: inherit; font-size: 0.86rem; color: var(--acao, #a8641a); text-decoration: underline; cursor: pointer; }
+/* VIDA 59 · fase 16: a fileira que rola de lado mostra que rola (antes, a barra de rolagem ficava escondida e o que
+   estava fora da tela não se adivinhava): a barra fina aparece, e a borda direita esmaece enquanto há mais para ver. */
+.subnav, .compras__segmentos, .compras-segmento__categorias, .abas-locais__lista, .ficha__partes, .namoro__abas, .jornal15__editorias, .viagens57__motivo, #root .nav34__trilho, .redes__plataformas, .plataformas20 {
+  scrollbar-width: thin; scrollbar-color: var(--fio-forte, #b9b2a2) transparent;
+}
+.subnav::-webkit-scrollbar, .compras__segmentos::-webkit-scrollbar, .compras-segmento__categorias::-webkit-scrollbar, .abas-locais__lista::-webkit-scrollbar, .ficha__partes::-webkit-scrollbar { display: block; height: 3px; }
+.subnav::-webkit-scrollbar-thumb, .compras__segmentos::-webkit-scrollbar-thumb, .compras-segmento__categorias::-webkit-scrollbar-thumb, .abas-locais__lista::-webkit-scrollbar-thumb, .ficha__partes::-webkit-scrollbar-thumb { background: var(--fio-forte, #b9b2a2); border-radius: 2px; }
+@supports (animation-timeline: scroll()) {
+  @media (max-width: 760px) {
+    .subnav, .compras__segmentos, .compras-segmento__categorias, .abas-locais__lista, .ficha__partes {
+      animation: fimDaFileira59 linear both; animation-timeline: scroll(self inline);
+      -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - var(--esmaece59, 28px)), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - var(--esmaece59, 28px)), transparent);
+    }
+  }
+}
+@property --esmaece59 { syntax: '<length>'; inherits: false; initial-value: 28px; }
+@keyframes fimDaFileira59 { 0%, 92% { --esmaece59: 28px; } 100% { --esmaece59: 0px; } }
+/* VIDA 59 · fase 16: o nome da fase na fita da vida só aparece quando cabe inteiro (antes: "B…", "A lescênci…"). */
+.fita17__fase { container-type: inline-size; }
+@container (max-width: 84px) { .fita17__fase span { display: none; } }
+/* VIDA 59 · fase 16: a inicial respeita o tema escuro (a metade da marca era um degradê claro em qualquer tema) e, na
+   mesa, dá mais largura à coluna que tem o que fazer. */
+:root[data-tema='escuro'] #root .inicio31__marca-bloco {
+  background: radial-gradient(120% 90% at 0% 0%, color-mix(in oklab, var(--p-linha) 42%, black) 0, transparent 60%), linear-gradient(140deg, color-mix(in oklab, var(--p-linha) 36%, black), color-mix(in oklab, var(--p-pessoas) 32%, black) 55%, color-mix(in oklab, var(--p-voce) 32%, black));
+}
+@media (min-width: 900px) {
+  #root .inicio31 { grid-template-columns: minmax(0, 0.8fr) minmax(480px, 1.2fr); }
+  #root .inicio31__painel .inicio__miolo { max-width: 560px; }
+}

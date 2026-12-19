@@ -19,6 +19,7 @@
 import type { Dominio, Frente, Oportunidade, Pessoa, Rotina, Vida, Vinculo, CoisaTida } from '../motor/tipos';
 import { modeloRotina, nivelDa, nivelModelo, custoDaRotina, type ModeloRotina } from '../motor/sistemas/rotinas';
 import { modeloFrente, MATERIAS } from '../motor/dados/frentes';
+import { anoDe } from '../motor/tempo';
 import { anosDePratica, estagioDaFrente, leituraDaFrente } from '../motor/sistemas/frentes';
 import { BEM_ESTAR } from '../motor/sistemas/estado';
 import { estimuloCognitivo, estimuloFisico, nivelPessoal } from '../motor/sistemas/pessoa';
@@ -67,6 +68,8 @@ export interface LeituraPratica {
   idadeDesde: number;
   /** Anos seguidos na semana (desde a última vez que começou). */
   anosNaSemana: number;
+  /** VIDA 59: o ano em que entrou na semana (a tela diz "desde", para não brigar com os anos de prática). */
+  desdeAno: number;
   /** Custo mensal, já na moeda e no custo de vida de onde se mora (0 = de graça). */
   custoMes: number;
   renda: number;
@@ -187,7 +190,7 @@ export function leituraDaPratica(v: Vida, r: Rotina, daFormacao = false): Leitur
     id: r.id, nome: m.nome, categoria: m.categoria, nivel: n,
     niveis: m.niveis.map((x, k) => ({ n: (k + 1) as 1 | 2 | 3, rotulo: x.rotulo, dose: dose(x.tempo), custo: custoDaRotina(v, r.id, k + 1) * custoLocal })),
     rotuloNivel: nm.rotulo, dose: dose(nm.tempo), desde: r.tInicio, idadeDesde: idadeEm(v, r.tInicio),
-    anosNaSemana: Math.floor((v.t - r.tInicio) / 12), custoMes: custoDaRotina(v, r.id, n) * custoLocal, renda,
+    anosNaSemana: Math.floor((v.t - r.tInicio) / 12), desdeAno: anoDe(r.tInicio), custoMes: custoDaRotina(v, r.id, n) * custoLocal, renda,
     principal, relacionadas, pessoal, efeitos, arco: estadoDoArco(r.id, viv), pessoas, coisas, ajudaria, historia: historia.slice(0, 10), portas, daFormacao
   };
 }

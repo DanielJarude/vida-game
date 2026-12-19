@@ -8,6 +8,7 @@
  */
 
 import { CURSOS } from './dados/cursos';
+import { oficioNoLugar59 } from './sistemas/oficioNoLugar59';
 import { derivarPredisposicoes } from './sistemas/pessoa';
 import { predisposicoesDosAtributos, type Atributo } from './sistemas/predisposicao';
 import { bairroDeOrigem, FORTUNA_INICIAL56, reservaInicial } from './sistemas/origem';
@@ -182,7 +183,7 @@ function empregarPai(v: Vida, r: Rng, p: Pessoa, classe: Classe, municipioId: st
     p.renda = 0;
     return;
   }
-  const oc = r.pick(possiveis);
+  const oc = oficioNoLugar59(r.pick(possiveis), municipioId);
   const bruto = salarioLocal(oc, municipioId, 0.85 + r.next() * 0.3);
   p.ocupacao = p.genero === 'feminino' ? oc.nome[1] : oc.nome[0];
   p.ocupacaoId = oc.id;

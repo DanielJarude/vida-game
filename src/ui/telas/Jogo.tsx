@@ -14,12 +14,13 @@
  * "Agora" (desktop) diz o que pede atenção, sem repetir as áreas.
  */
 
-import { useLugares58 } from '../v58/historico58';
+import { lugarNaCarga59, useLugares58 } from '../v58/historico58';
 import { BarraRapida57, ResumoDoTrecho57, useRapido57 } from '../v57/Rapido57';
-import { Portoes57 } from '../v57/Portoes57';
+import { abaDoOnde59, Portoes57 } from '../v57/Portoes57';
 import { PendenciasDoCasal57 } from '../v57/Casal57';
 import { PendenciasDaFamilia57 } from '../v57/Familia57';
 import { esperas58 } from '../../motor/sistemas/ganchos58';
+import { Crise59 } from '../v59/Crise59';
 import { LimiteDeErro } from '../LimiteDeErro';
 import type { Acao } from '../../motor/acoes';
 import { SeusAtalhos, UltimosAvisos } from '../jogo/Atalhos';
@@ -151,7 +152,7 @@ export function Jogo({ c }: { c: ControleVida }) {
   const irArea = (a: Area) => {
     if (a === 'caminhos' && area === 'caminhos') irLugar({ area: 'caminhos', divisao: 'inicio' });
     else if ((a === 'vida' || a === 'pessoas' || a === 'voce') && areaDaBarra(area) === a) { voltarAoInicio(a); if (a === 'pessoas') focar(null); ir(a); }
-    else ir(a);
+    else { if (a === 'linha' && area !== 'linha') setParteHistoria('agora'); ir(a); } // VIDA 59: voltar ao Hoje abre o Agora, não a última subaba
   };
   const focar = (id: string | null) => { setPessoaAberta(id); c.focarPessoa(id); };
   const abrirPessoa = (id: string | null) => { focar(id); if (id) ir('pessoas'); };
@@ -187,6 +188,15 @@ export function Jogo({ c }: { c: ControleVida }) {
   // dentro, e o que está aberto por cima (o menu, o celular, o convite) fecha no primeiro voltar.
   const retrato58 = { lugar, secao, abaTempo, divisao, partes, explorar, inicio, pessoaAberta, parteHistoria, parteVoce, partePessoas };
   const endereco58 = [area, area === 'vida' && !inicio.vida ? secao : area === 'tempo' ? abaTempo : area === 'caminhos' ? (divisao === 'inicio' ? '' : `${divisao}${divisao === 'estudos' || divisao === 'trabalho' ? `/${parte}` : ''}`) : area === 'voce' && !inicio.voce ? parteVoce : area === 'linha' ? parteHistoria : area === 'pessoas' ? (pessoaAberta ? 'pessoa' : inicio.pessoas ? '' : partePessoas) : ''].filter(Boolean).join('/');
+  // VIDA 59: depois de recarregar a página, o lugar em que se estava reabre (uma vez, na montagem).
+  useEffect(() => {
+    const r = lugarNaCarga59<typeof retrato58>();
+    if (!r || r.lugar === undefined || r.secao === undefined || r.partes === undefined || r.inicio === undefined) return;
+    setLugar(r.lugar); setSecao(r.secao); setAbaTempo(r.abaTempo); setDivisao(r.divisao); setPartes(r.partes); setExplorar(r.explorar); setInicio(r.inicio);
+    setParteHistoria(r.parteHistoria); setParteVoce(r.parteVoce); setPartePessoas(r.partePessoas);
+    if (r.pessoaAberta && c.vida?.pessoas[r.pessoaAberta]) { setPessoaAberta(r.pessoaAberta); c.focarPessoa(r.pessoaAberta); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useLugares58(retrato58, endereco58, r => {
     setLugar(r.lugar); setSecao(r.secao); setAbaTempo(r.abaTempo); setDivisao(r.divisao); setPartes(r.partes); setExplorar(r.explorar); setInicio(r.inicio);
     setParteHistoria(r.parteHistoria); setParteVoce(r.parteVoce); setPartePessoas(r.partePessoas);
@@ -207,7 +217,8 @@ export function Jogo({ c }: { c: ControleVida }) {
     <div className="jogo" data-clima={climaDe(vida)} {...(decadaVisual(vida) ? { 'data-era': decadaVisual(vida) } : {})}>
       <PrimeiraEntrada vida={vida} />
       <header className="cabecalho">
-        <button type="button" className="marca" onClick={() => setMenu(true)} aria-label="Menu">VIDA</button>
+        {/* VIDA 59: o Menu é o mapa do jogo e ficava atrás do logotipo, sem nome à vista. */}
+        <button type="button" className="marca marca--menu59" onClick={() => setMenu(true)} aria-label="Menu"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg><span>Menu</span></button>
         <nav className="abas" aria-label="Áreas">
           {AREAS_DA_BARRA.map(a => (
             <button key={a.id} type="button" className={`aba aba--${a.id}${areaDaBarra(area) === a.id ? ' aba--ativa' : ''}`} aria-label={a.rotulo} aria-current={areaDaBarra(area) === a.id ? 'page' : undefined} onClick={() => irArea(a.id)}>
@@ -400,6 +411,8 @@ function Agora({ vida, area, irPara, abrirPessoa, abrirConvite, agir }: { vida: 
       {/* VIDA 58: o que espera resposta fora da folha de decisão responde-se aqui mesmo (antes, só em Pessoas, e o Hoje
           não avisava): o pedido do filho, a conversa da herança, a crise e o caso do casal, a guarda. */}
       {agir && area !== 'pessoas' && <div className="esperas58" data-esperas58={esperas58(vida).length}><PendenciasDoCasal57 vida={vida} agir={agir} /><PendenciasDaFamilia57 vida={vida} agir={agir} /></div>}
+      {/* VIDA 59: a crise do negócio responde-se aqui mesmo. */}
+      {agir && <Crise59 vida={vida} agir={agir} />}
       {esperas58(vida).filter(e => e.id.startsWith('estrada:')).map(e => (
         <button key={e.id} type="button" className="agora-dinheiro agora-espera58" data-espera58={e.id} onClick={() => irPara('trabalho')}>
           <span className="agora-dinheiro__rotulo">A estrada espera</span>
@@ -458,7 +471,7 @@ function Agora({ vida, area, irPara, abrirPessoa, abrirConvite, agir }: { vida: 
         </>
       )}
       {/* VIDA 57: os portões fechados desta vida, com o que falta em número (a convocação, o cargo, a sede). */}
-      <Portoes57 vida={vida} limite={3} />
+      <Portoes57 vida={vida} limite={3} ir={onde => irPara(abaDoOnde59(onde))} />
       {/* VIDA 31: os assuntos do clube esperando o presidente (a torcida, o técnico, os jogadores). */}
       {(vida.clube20?.mesa31?.length ?? 0) > 0 && (
         <button type="button" className="agora-dinheiro agora-clube" onClick={() => { pedirPartePatrimonio('empresas'); pedirAbaEmpresas('esporte'); irPara('pertences'); }}>

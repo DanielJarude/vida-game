@@ -26,6 +26,41 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '59',
+    data: '2026-12-19',
+    titulo: 'A firma em crise tem saídas, a família da casa rica decide junto e as telas ficam mais curtas',
+    novidades: [
+      'O negócio que ia fechar de uma vez entra em crise antes: pedir crédito, vender parte do equipamento, pôr um sócio (alguém da família, se você quiser) ou fechar. Cada saída diz o que muda. Sem resposta em um ano, fecha.',
+      'O ano do motorista de ônibus: você escolhe a linha (bairro, centro, corredor) e a escala (dia, noite, dobra). O painel mostra a lotação e a pontualidade, e o adicional noturno e as dobras entram no extrato.',
+      'A escola do filho (pública, particular ou bilíngue), a babá, o intercâmbio, o curso que você sugere (ele aceita, negocia ou recusa) e o primeiro consultório ou escritório do filho formado, dado ou emprestado.',
+      'A faculdade de quem vive com você, paga pela casa: quatro anos no orçamento, formatura e profissão nova.',
+      'Os parentes e o genro em aperto numa casa rica: mesada, ajuda de uma vez ou nada. As contas da família aparecem em Dinheiro, com nome, até quando, e o botão de encerrar.',
+      'Alguém da família na gerência do seu negócio, e a escolha de quem você chama de sócio ao abrir um.',
+      'Capital próprio na agência de atletas: o nome no mercado sobe e atletas já firmados assinam com você.'
+    ],
+    melhorias: [
+      'Recarregar a página dentro do jogo reabre a vida e o lugar em que você estava.',
+      'O Menu tem nome à vista. O celular ficou com o que é dele (mensagens, redes, jornal, correio); Agenda, Mapas, Banco e Fama viraram atalhos com o nome que o lugar tem no jogo.',
+      '"Viver mais um ano" e "Modo rápido" ocupam uma linha só.',
+      'Em Eu, o perfil inteiro aparece só no Resumo; nas outras partes, uma faixa curta. Quem tem fama deixou de ver os mesmos números em "No mundo".',
+      'Aparência abre em Corpo, Redes abre no Perfil, Tatuagens abre em "As suas" e voltar ao Hoje abre o Agora.',
+      'Os cartões de "O que falta" levam ao lugar que citam. As fileiras que rolam de lado mostram que rolam. A fita da vida só escreve o nome da fase quando ele cabe.',
+      'A viagem começa pelo motivo. A busca de carreiras põe primeiro o que tem a palavra no nome e avisa quando o filtro "ao alcance" esconde resultados.',
+      'A carta da aposentadoria chega também a quem está sem emprego ou vive por conta.',
+      'O anel caro e a reforma da casa de alto padrão custam na escala da casa. A inicial respeita o tema escuro e usa melhor a largura na mesa.'
+    ],
+    correcoes: [
+      '"Há N anos" conta anos completos em todas as telas (namoro, casamento, bodas, negócio).',
+      'O clube da base ficava registrado errado (Corinthians como Palmeiras). O resultado do torneio saía com a data do ano seguinte.',
+      'Parentes deixaram de sair pescadores em cidade sem rio nem mar. Casa não tem mais "andar alto".',
+      'O patamar da fortuna usa o mesmo número que a tela mostra, na moeda do país.',
+      'A ficha criminal aparece no histórico do submundo. A carreira do crime que parou de fato acaba, na tela final, no ano em que parou.',
+      'A Saúde não diz mais "nada pedindo atenção" com uma doença sem tratamento, e o Resumo deixou de dizer o contrário da Saúde.',
+      'O caso "a máquina quebrou" fala do que o ramo tem (o veículo, o forno, o trator).',
+      'A primeira viagem de avião não se repete para quem já voou, e a tela final conta todas as viagens.'
+    ]
+  },
+  {
     versao: '58',
     data: '2026-12-18',
     titulo: 'A família enxerga a casa, o voltar anda dentro do jogo e o modo rápido espera a sua resposta',

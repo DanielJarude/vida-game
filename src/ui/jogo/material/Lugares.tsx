@@ -327,8 +327,8 @@ function Imobiliaria({ vida, agir, modo }: { vida: Vida; agir: (a: Acao) => bool
           <h3 className="subtitulo">Para você, agora</h3>
           <ul className="ofertas">{para.map(x => <li key={x.item.id}><CartaoImovel o={x.item} motivo={x.motivo} abrir={() => setAberta(x.item.id)} vida={vida} /></li>)}</ul>
         </>
-      ) : <p className="nota">{modo === 'venda' ? faltaParaComprar(vida, resto) : 'Nada que caiba no orçamento agora.'}</p>}
-      {resto.length > 0 && <h3 className="subtitulo">{para.length ? 'Outras ofertas' : 'À venda na cidade'}, da mais barata à mais cara</h3>}
+      ) : <p className="nota" data-sem-oferta59>{modo === 'venda' ? faltaParaComprar(vida, resto) : resto.some(o => renda > 0 && o.aluguel <= renda * 0.35) ? 'O preço cabe, mas nenhuma oferta de agora serve à casa (o número de quartos, os animais). Veja as que há na cidade, abaixo.' : 'Nada que caiba no orçamento agora.'}</p>}
+      {resto.length > 0 && <h3 className="subtitulo">{para.length ? 'Outras ofertas' : modo === 'aluguel' ? 'Para alugar na cidade' : 'À venda na cidade'}, da mais barata à mais cara</h3>}
       <ul className="ofertas ofertas--resto">{[...resto].sort((a, b) => (modo === 'aluguel' ? a.aluguel - b.aluguel : a.preco - b.preco)).slice(0, verTudo ? resto.length : 6).map(o => <li key={o.id}><CartaoImovel o={o} abrir={() => setAberta(o.id)} vida={vida} /></li>)}</ul>
       {resto.length > 6 && <button type="button" className="botao botao--discreto" aria-expanded={verTudo} onClick={() => setVerTudo(x => !x)}>{verTudo ? 'Mostrar menos' : `Ver todas as ${resto.length}`}</button>}
     </>

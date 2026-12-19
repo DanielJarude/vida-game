@@ -30,9 +30,9 @@ export function resumoDasViagens57(vida: Vida): { regioes: Regiao57[]; abertos: 
   return { regioes, abertos: ds.length - fechados, fechados, porta: portaDaViagem57(vida) };
 }
 
-function Destino({ vida, agir, d }: { vida: Vida; agir: Agir; d: Destino57 }) {
+function Destino({ vida, agir, d, motivo }: { vida: Vida; agir: Agir; d: Destino57; motivo: Motivo57 }) {
+  // VIDA 59: o motivo é escolhido antes, no alto da tela (era um botão dentro de cada destino).
   const motivos = motivosDoDestino57(vida, d);
-  const [motivo, setMotivo] = useState<Motivo57>(motivos[0]);
   const [com, setCom] = useState('so');
   const m = motivos.includes(motivo) ? motivo : motivos[0];
   const companhias = companhiasDeViagem(vida);
@@ -49,11 +49,6 @@ function Destino({ vida, agir, d }: { vida: Vida; agir: Agir; d: Destino57 }) {
           <BotaoAcao vida={vida} agir={agir} acao={P({ acao: 'visto', pais: d.pais })}>
             Pedir o visto ({nomeDoPais57(d.pais)})<small className="mesa42__efeito">A taxa é de {dinheiro(VISTO57[d.pais].custo)} e não volta. Pedidos como o seu são aceitos {emDez(chanceDoVisto57(vida))}. Vale por {VISTO57[d.pais].anos} anos.</small>
           </BotaoAcao>
-        </div>
-      )}
-      {motivos.length > 1 && (
-        <div className="viagens57__grupo" role="radiogroup" aria-label="O motivo da viagem">
-          {motivos.map(x => <label key={x}><input type="radio" name={`motivo-${d.id}`} checked={m === x} onChange={() => setMotivo(x)} /> {NOME_MOTIVO57[x]}</label>)}
         </div>
       )}
       {m === 'trabalho' ? <p className="nota">A trabalho, vai só você: a firma paga o transporte e mais da metade da hospedagem.</p> : companhias.length > 1 && (
@@ -83,30 +78,54 @@ function Destino({ vida, agir, d }: { vida: Vida; agir: Agir; d: Destino57 }) {
   );
 }
 
+/** VIDA 59: os motivos que esta vida tem agora (só os que algum destino aceita), na ordem de sempre. */
+export function motivosDaVida59(vida: Vida): Motivo57[] {
+  const tem = new Set(destinosDaVida57(vida).flatMap(d => motivosDoDestino57(vida, d)));
+  return (['ferias', 'trabalho', 'evento', 'familia', 'romaria'] as Motivo57[]).filter(x => tem.has(x));
+}
+const NOTA_DO_MOTIVO59: Record<Motivo57, string> = {
+  ferias: 'Férias: você paga tudo e escolhe com quem vai.',
+  trabalho: 'A trabalho: vai só você, e a firma paga o transporte e mais da metade da hospedagem.',
+  evento: 'Festa ou evento: só os lugares que têm festa, na data dela.',
+  familia: 'Visitar a família: os parentes que moram longe.',
+  romaria: 'Romaria: os lugares de fé.'
+};
+
 export function Viagens57({ vida, agir }: { vida: Vida; agir: Agir }) {
   const r = resumoDasViagens57(vida);
   const [regiao, setRegiao] = useState<Regiao57 | null>(null);
   const [aberto, setAberto] = useState<string | null>(null);
+  const [motivo, setMotivo] = useState<Motivo57>('ferias');
   if (r.porta) return (
     <section className="viagens57" data-viagens57="porta" aria-label="Para onde ir">
       <p className="viagens57__titulo">Para onde ir</p>
       <p className="nota">{r.porta}</p>
     </section>
   );
-  const ds = destinosDaVida57(vida);
-  const atual = regiao && r.regioes.includes(regiao) ? regiao : r.regioes.find(x => x !== 'familia') ?? r.regioes[0];
+  const todos = destinosDaVida57(vida);
+  // VIDA 59 · o motivo primeiro: ele decide que lugares aparecem, quem vai junto e quem paga o transporte.
+  const motivos = motivosDaVida59(vida);
+  const m = motivos.includes(motivo) ? motivo : motivos[0];
+  const ds = todos.filter(d => motivosDoDestino57(vida, d).includes(m));
+  const regioes = r.regioes.filter(x => ds.some(d => d.regiao === x));
+  const atual = regiao && regioes.includes(regiao) ? regiao : regioes.find(x => x !== 'familia') ?? regioes[0];
   const lista = ds.filter(d => d.regiao === atual);
   return (
     <section className="viagens57" data-viagens57="aberta" data-abertos57={r.abertos} data-fechados57={r.fechados} aria-label="Para onde ir">
       <p className="viagens57__titulo">Para onde ir</p>
       <p className="nota">{r.abertos} lugares à escolha neste ano{r.fechados ? `; ${r.fechados} fechados agora, com o motivo dito em cada um` : ''}.</p>
+      <div className="viagens57__grupo viagens57__motivo" role="radiogroup" aria-label="O motivo da viagem" data-motivo59={m}>
+        <span className="viagens57__rotulo">Primeiro, o motivo:</span>
+        {motivos.map(x => <label key={x}><input type="radio" name="motivo59" checked={m === x} onChange={() => { setMotivo(x); setAberto(null); }} /> {NOME_MOTIVO57[x]}</label>)}
+      </div>
+      <p className="nota" data-motivo-nota59>{NOTA_DO_MOTIVO59[m]} {ds.length} {ds.length === 1 ? 'lugar serve' : 'lugares servem'} a este motivo.</p>
       <div className="viagens57__regioes" role="tablist" aria-label="Regiões">
-        {r.regioes.map(x => <button key={x} type="button" role="tab" aria-selected={atual === x} className={`viagens57__regiao${atual === x ? ' viagens57__regiao--ativa' : ''}`} onClick={() => { setRegiao(x); setAberto(null); }}>{NOME_REGIAO57[x]}</button>)}
+        {regioes.map(x => <button key={x} type="button" role="tab" aria-selected={atual === x} className={`viagens57__regiao${atual === x ? ' viagens57__regiao--ativa' : ''}`} onClick={() => { setRegiao(x); setAberto(null); }}>{NOME_REGIAO57[x]}</button>)}
       </div>
       <ul className="viagens57__lista">
         {lista.map(d => {
           const f = fechado57(vida, d);
-          const barato = Math.min(...meios57(vida, d).map(o => o.transporte)) + (contaDaViagem57(vida, d, d.dias[0], 'ferias', meios57(vida, d)[0].meio)?.hospedagem ?? 0);
+          const barato = Math.min(...meios57(vida, d).map(o => o.transporte)) + (contaDaViagem57(vida, d, d.dias[0], m, meios57(vida, d)[0].meio)?.hospedagem ?? 0);
           return (
             <li key={d.id} className={`viagens57__destino${f ? ' viagens57__destino--fechado' : ''}`} data-destino57={d.id} data-fechado57={f ? 1 : 0}>
               <button type="button" className="viagens57__cabeca" aria-expanded={aberto === d.id} disabled={!!f} onClick={() => setAberto(a => (a === d.id ? null : d.id))}>
@@ -115,7 +134,7 @@ export function Viagens57({ vida, agir }: { vida: Vida; agir: Agir }) {
                 {!f && <span className="viagens57__preco">a partir de {dinheiro(barato)}</span>}
               </button>
               {f && <p className="viagens57__aviso">Fechado: {f.motivo}. {f.reabre ? `Reabre em ${f.reabre}.` : 'Sem data para reabrir.'}</p>}
-              {!f && aberto === d.id && <Destino vida={vida} agir={agir} d={d} />}
+              {!f && aberto === d.id && <Destino vida={vida} agir={agir} d={d} motivo={m} />}
             </li>
           );
         })}

@@ -7,6 +7,7 @@
  * save v12 com saves v11 reais.
  */
 
+import '../sistemas/extrasCarregar59';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -298,7 +299,13 @@ describe('negócio: gestão, não renda passiva', () => {
     v.trabalho.experiencia['alimentacao'] = 60;
     v.financas.conta = 60000;
     v = transacao(v, (x, r) => { abrirNegocio(x, r, 'lanchonete', { modo: 'guardado' }); }).vida;
-    v = transacao(v, (x, r) => { x.financas.conta = -30000; const n = x.caminhos.negocio!; n.caixa = 0; n.clientela = 2; x.trabalho.atual!.clientela = 2; processarNegocio(x, r); }).vida;
+    const afundar = (w: typeof v) => transacao(w, (x, r) => { x.financas.conta = -30000; const n = x.caminhos.negocio!; n.caixa = 0; n.clientela = 2; x.trabalho.atual!.clientela = 2; processarNegocio(x, r); }).vida;
+    // VIDA 59: na primeira vez, o negócio entra em crise e espera o dono (crédito, enxugar, sócio ou fechar).
+    v = afundar(v);
+    expect(negocioAtivo(v)).toBeTruthy();
+    expect(v.biografia.some(e => /entrou em crise/.test(e.texto))).toBe(true);
+    // Na segunda, em menos de cinco anos, fecha como sempre fechou.
+    v = afundar(v);
     expect(negocioAtivo(v)).toBeFalsy();
     expect(v.biografia.some(e => /fornecedores e banco fecharam a porta/.test(e.texto))).toBe(true);
   });

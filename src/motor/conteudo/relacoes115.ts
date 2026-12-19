@@ -5,6 +5,7 @@
  * a mesma conta do pedido (`interacoes.responderAoPedido`): o envolvimento, a tensão, quem não quer casar.
  */
 import type { Conteudo, Ctx } from './base';
+import { escalaDaCasa58 } from '../sistemas/posse58';
 import type { Pessoa, Vida } from '../tipos';
 import { disponivel, pagar } from '../sistemas/dinheiro';
 import { responderAoPedido } from '../sistemas/interacoes';
@@ -21,7 +22,8 @@ const lugarDe = (c: Ctx) => LUGARES[(c.v.fatos['pedido_lugar'] ?? 0) - 1];
 const etapa = (c: Ctx) => (c.v.fatos['pedido_lugar'] === undefined ? 0 : 1);
 const quem = (c: Ctx) => c.p.pessoa;
 const ANEL = { simples: 1500, classico: 6000, caro: 25000 } as const;
-const preco = (c: Ctx, a: keyof typeof ANEL) => local(c, ANEL[a]);
+// VIDA 59: o anel "caro" é caro para a casa que compra (com 26 milhões na conta, custava 7 mil).
+const preco = (c: Ctx, a: keyof typeof ANEL) => local(c, Math.round(ANEL[a] * (a === 'caro' ? escalaDaCasa58(c.v) : 1)));
 
 /** O quanto o lugar combina com quem recebe o pedido (e a frase que ela diria depois). */
 function combinaLugar(p: Pessoa, lugar: typeof LUGARES[number]): number {

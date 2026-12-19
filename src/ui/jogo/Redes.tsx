@@ -352,7 +352,7 @@ const TELAS_DO_APP: { id: TelaDoApp; rotulo: string }[] = [{ id: 'perfil', rotul
 function Plataforma({ vida, agir, id, abrirPessoa }: { vida: Vida; agir: (a: Acao) => boolean; id: PlataformaId; abrirPessoa?: (id: string) => void }) {
   const [promover, setPromover] = useState(false);
   // REWORK 9 · UX-02: dentro do app, quatro telas curtas (como num aparelho de verdade) em vez de uma tira comprida.
-  const [telaApp, setTelaApp] = useState<TelaDoApp>('publicar');
+  const [telaApp, setTelaApp] = useState<TelaDoApp>('perfil'); // VIDA 59: entra pelo perfil (antes, por Publicar)
   const pl = PLATAFORMAS[id];
   const l = leituraDaConta(vida, id);
   const estilo = { ['--cor-plataforma' as string]: pl.cor };

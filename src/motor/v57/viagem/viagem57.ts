@@ -206,6 +206,8 @@ export function fazerViagem57(v: Vida, o: OpViagem57): string {
   pagar(v, c.total); lancar(v, `Viagem: ${d.nome}`, 'despesa', -Math.round(c.total));
   const novos = registrarViagem(v, { destino: d.nome, paises: [d.pais], via: 'viagens', dias: c.diasFora });
   x.ultima[o.motivo] = v.t; x.feitas++;
+  // VIDA 59: quem já voou não tem depois "a primeira viagem de avião" (`conteudo/mundo`, `jov_aviao`).
+  if (o.meio === 'aviao' && v.fatos['voou59'] === undefined) v.fatos['voou59'] = v.t;
   const voltou = !!x.voltar[d.id];
   const efeitos: string[] = [];
   const fator = Math.min(1.5, 0.5 + o.dias / 10);

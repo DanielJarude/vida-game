@@ -4303,6 +4303,9 @@ export interface Vida {
   fe57?: import('./v57/fe/fe57').Fe57;
   /** VIDA 57 · fase 17: a condicional, as chances de trabalho de quem tem ficha (`v57/crime/ficha57`). */
   crime57?: import('./v57/crime/ficha57').Crime57;
+  /** VIDA 59: o ano do motorista de ônibus (a linha, a escala, o livro dos anos): `v59/onibus59`. */
+  onibus59?: import('./v59/onibus59').Onibus59;
+  familia59?: import('./sistemas/familiaDaCasa59').Familia59;
   /** VIDA 57 · fase 18: a vida nasceu do desafio da semana (a semana e o objetivo): `v57/link/desafio57`. */
   desafio57?: { semana: string; objetivo: string };
   /** VIDA 57 · fase 19: a vida andou no modo rápido (quantos anos e quantas paradas): `v57/rapido/rapido57`. */

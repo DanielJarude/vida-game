@@ -394,7 +394,7 @@ describe('cuidado não remunerado', () => {
 
   it('a decisão depois da licença existe, e a parceria pode ser quem reduz', () => {
     const d = conteudoPorId('cui_bebe')!;
-    expect(d.tipo === 'decisao' && d.opcoes.map(o => o.id)).toEqual(['voltar', 'reduzir', 'parar', 'parceria']);
+    expect(d.tipo === 'decisao' && d.opcoes.map(o => o.id)).toEqual(['voltar', 'baba59', 'reduzir', 'parar', 'parceria']); // VIDA 59: a babá, para a casa que pode
   });
 });
 
