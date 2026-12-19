@@ -13,6 +13,8 @@ const REG = new Map<string, { disp: Disp; fazer: Fazer }>();
 export function registrarExtra38(ops: string[], disp: Disp, fazer: Fazer): void {
   for (const o of ops) REG.set(o, { disp, fazer });
 }
+/** Os nomes das operações registradas (para o teste que confere que todas têm rota no despacho). */
+export const opsRegistradas38 = (): string[] => [...REG.keys()];
 export function dispExtra38(v: Vida, op: { o: string }): Veredito {
   const r = REG.get(op.o);
   return r ? r.disp(v, op) : bloqueio('impossivel', 'Isso ainda não está disponível.');

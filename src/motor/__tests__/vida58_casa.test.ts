@@ -98,7 +98,7 @@ describe('VIDA 58 · o filho que não quer faculdade', () => {
       expect(preparar(conteudoPorId('fil58_futuro')!, v, criarRng(1))).not.toBeNull();
     }
     expect(conversas).toBeGreaterThan(3);
-  });
+  }, 180000); // cria 60 vidas: com a máquina carregada passa dos 20 s do padrão (a 59 mediu 46 s)
 
   function naConversa(conta = RICA) {
     const v = casa(50, conta);
@@ -124,7 +124,7 @@ describe('VIDA 58 · o filho que não quer faculdade', () => {
     }
     expect(aceitou).toBeGreaterThan(0);
     expect(recusou).toBeGreaterThan(0);
-  });
+  }, 120000);
 
   it('o capital de um começo sai da conta, na escala da casa, e só existe para quem tem folga', () => {
     const { v, f } = naConversa();

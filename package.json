@@ -10,6 +10,7 @@
     "build:itch": "npm run build && node scripts/itch/empacotar.mjs",
     "package:itch": "npm run build:itch",
     "smoke:itch": "node scripts/itch/smoke.mjs",
+    "smoke:pacote": "node scripts/playtest/fumaca60.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit"

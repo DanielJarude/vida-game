@@ -1,0 +1,22 @@
+{
+ "vidas": 30,
+ "morreram": 30,
+ "idadeMedia": 71.6,
+ "mediana": 72,
+ "ate4": 0,
+ "de5a39": 0,
+ "de40a64": 5,
+ "de65a84": 23,
+ "de85": 2,
+ "paradasPorVida": 32.4,
+ "maxParadas": 83,
+ "msPorVida": 1939.1,
+ "paradasPorMotivo": {
+  "idade": 117,
+  "decisao": 653,
+  "trecho": 8,
+  "morte": 30,
+  "espera": 163
+ },
+ "semFim": []
+}

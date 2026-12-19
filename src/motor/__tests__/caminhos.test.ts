@@ -238,7 +238,7 @@ describe('esporte', () => {
     expect(profissionais).toBeLessThanOrEqual(tentaram * 0.4);
     for (const t of tardios) expect(t).toBeGreaterThanOrEqual(80);
     expect(dispensadosComRota).toBe(dispensados);
-  }, 300000);
+  }, 600000); // 120 vidas inteiras: ~90 s sozinho; com a suíte toda em paralelo chegou a 308 s
 });
 
 /* =================================================================== Arte */

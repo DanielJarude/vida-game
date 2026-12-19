@@ -26,6 +26,25 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '60',
+    data: '2026-12-19',
+    titulo: 'Cada seletiva é do seu esporte, a briga da torcida tem história, e a diretoria pode armar o troco',
+    novidades: [
+      'A seletiva de vôlei, natação, luta, atletismo, basquete, tênis e futsal fala do seu esporte: o lugar (ginásio, piscina, tatame, pista), as provas, a conversa do treinador e o resultado. Antes o texto era o do futebol com o nome trocado.',
+      'A briga da torcida virou cena: como começou (saída do jogo, arquibancada, posto de estrada, emboscada deles, emboscada nossa, confronto marcado), quantos eram de cada lado, quem levou a melhor, quantos saíram feridos, se a polícia chegou e se alguém filmou. Fica guardada em "A lei e as marcas › As brigas".',
+      'A diretoria (cargo de diretor para cima) ganha ações contra uma rival: reforçar a escolta da caravana, mandar um recado e, de vice-presidente em diante, marcar o confronto ou armar a emboscada, indo junto ou mandando sem ir. Cada ação diz o preço, o risco e o que pode dar errado.',
+      'Cinco situações novas na torcida: o aviso de um amigo na rival, a revanche de quem perdeu, o delatado depois de um ataque planejado, o infiltrado e os feridos que precisam de ajuda.'
+    ],
+    melhorias: [
+      'A rival mostra quantas brigas vocês venceram e perderam, e lembra da última.',
+      'A confusão avulsa da torcida passou a usar a mesma cena da briga, com o nome da rival.'
+    ],
+    correcoes: [
+      'O painel da crise do negócio, a conversa da família da casa rica e o ano do motorista de ônibus não abriam na tela: a operação estava registrada e sem rota. Agora abrem, e um teste confere que toda operação registrada tem rota.',
+      'Os testes mais lentos da casa ganharam tempo próprio, e o pacote publicado passa por uma verificação que abre o jogo de verdade (a mesma que teria pegado a tela em branco da 59).'
+    ]
+  },
+  {
     versao: '59',
     data: '2026-12-19',
     titulo: 'A firma em crise tem saídas, a família da casa rica decide junto e as telas ficam mais curtas',

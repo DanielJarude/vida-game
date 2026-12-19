@@ -192,7 +192,7 @@ export function AlasERivais41({ vida, agir, t }: { vida: Vida; agir: Agir; t: To
             <li key={rv.clube} className="tor41__rival">
               <strong>{rv.grupo}</strong> <span className="nota">({rv.clube})</span>
               <span className="tor41__odio" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={rv.odio} aria-label={`Rivalidade com a ${rv.grupo}`}><i style={{ width: `${rv.odio}%` }} /></span>
-              <span className="nota">{rv.vencidas + rv.perdidas ? `Brigas: ${rv.vencidas} levadas, ${rv.perdidas} perdidas. ` : ''}{rv.ultimo ? `Lembram ${rv.ultimo.texto} (${rv.ultimo.ano}). ` : ''}{rv.pactoAte !== undefined && rv.pactoAte >= ano ? `Pacto de paz até ${rv.pactoAte}.` : ''}</span>
+              <span className="nota">{rv.vencidas + rv.perdidas ? `Brigas: ${rv.vencidas} ${rv.vencidas === 1 ? 'vencida' : 'vencidas'}, ${rv.perdidas} ${rv.perdidas === 1 ? 'perdida' : 'perdidas'}. ` : ''}{rv.ultimo ? `Lembram ${rv.ultimo.texto} (${rv.ultimo.ano}). ` : ''}{rv.pactoAte !== undefined && rv.pactoAte >= ano ? `Pacto de paz até ${rv.pactoAte}.` : ''}</span>
               {t.cargo >= 3 && (
                 <div className="grupo-acoes grupo-acoes--linha">
                   <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'torcida41', acao: 'rival', clube: rv.clube, modo: 'pacto' })} variante="discreto">Propor pacto de paz</BotaoAcao>
