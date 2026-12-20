@@ -87,8 +87,10 @@ describe('Casa e dinheiro (Dinheiro e lugares · Casa: moradia; Dinheiro e lugar
       esperado = balanco(v).liquido;
     });
     abrirPatrimonio();
-    const linha = screen.getByText(/Descontado o que deve/);
-    expect(linha.textContent).toContain(dinheiroCheio(esperado));
+    // VIDA 63: no Patrimônio o líquido aparece uma vez só (em "O patrimônio, por partes"), e é o do motor (tem − deve).
+    const linha = screen.getByText('Patrimônio líquido');
+    expect(linha.parentElement!.textContent).toContain(dinheiroCheio(esperado));
+    expect(screen.queryByText(/Descontado o que deve/)).toBeNull();
     // Financiamento aparece como obrigação presa ao bem, não como "dívida" vermelha genérica.
     expect(screen.getByText(/obrigação presa a um bem/)).toBeTruthy();
     // VIDA 53: o veículo mora na vitrine da garagem (carregada sob demanda), com o financiamento numa linha.

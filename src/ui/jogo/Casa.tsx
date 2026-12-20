@@ -143,9 +143,10 @@ export function OQueTem({ vida, agir, abrir, semBens }: Props & { abrir: (l: Qua
             </div>
           </div>
           {b.financiamentos > 0 && <p className="nota">Financiamento é obrigação presa a um bem: enquanto paga, a parte que já é sua cresce.</p>}
-          <p className="balanco__liquido">Descontado o que deve: <strong>{dinheiroCheio(b.liquido)}</strong> <span className="nota">(patrimônio líquido)</span></p>
-          {hist.length >= 3 && <Evolucao valores={hist} rotulo={`Patrimônio líquido ao longo dos últimos ${hist.length} anos: de ${dinheiroCurto(hist[0])} para ${dinheiroCurto(hist[hist.length - 1])}.`} />}
-          <p className="nota">{seg.texto}</p>
+          {/* No Patrimônio (semBens) o líquido, a evolução ano a ano e a frase de segurança já estão no Resumo, acima: não se repetem. */}
+          {!semBens && <p className="balanco__liquido">Descontado o que deve: <strong>{dinheiroCheio(b.liquido)}</strong> <span className="nota">(patrimônio líquido)</span></p>}
+          {!semBens && hist.length >= 3 && <Evolucao valores={hist} rotulo={`Patrimônio líquido ao longo dos últimos ${hist.length} anos: de ${dinheiroCurto(hist[0])} para ${dinheiroCurto(hist[hist.length - 1])}.`} />}
+          {!semBens && <p className="nota">{seg.texto}</p>}
         </>
       )}
 

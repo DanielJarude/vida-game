@@ -91,8 +91,8 @@ export const ACONTECIMENTOS_61_NEGOCIO: Conteudo[] = [
     texto: c => `Um cliente antigo, que mudou para o interior, escreveu: quer abrir uma unidade com o nome de ${negocioAberto(c.v)!.nome} e o seu jeito de fazer, e paga pelo direito de usar a marca. Dá trabalho de ensinar, e a qualidade lá fora passa a ser sua responsabilidade.`,
     opcoes: [
       { id: 'aceitar', texto: 'Aceitar e vender o direito de usar a marca',
-        consequencia: c => `Entram ${moeda(local(c, 12000))} no caixa do negócio, uma vez. O estresse sobe 4 (treinar, fiscalizar) e a fama sobe 3 enquanto a unidade for bem. O negócio daqui continua como está.`,
-        resolver: c => ({ texto: 'O contrato foi assinado com o manual do jeito de fazer em anexo. A primeira semana foi na outra cidade, ensinando como se atende, como se fecha o caixa e como se fala com o cliente.', memoria: 'Vendeu o direito de usar o nome do negócio para uma unidade em outra cidade.', efeito: () => { c.v.fatos['neg61_franquia'] = 1; const n = negocioAberto(c.v); if (n) { n.caixa = (n.caixa ?? 0) + local(c, 12000); n.reputacao = Math.min(100, (n.reputacao ?? 40) + 3); } estresse(c, 4); } }) },
+        consequencia: c => `Entram ${moeda(local(c, 12000))} no caixa do negócio agora. O estresse sobe 4 (treinar, fiscalizar) e a fama sobe 3. Depois, uma vez por ano, a unidade manda royalties de uns ${moeda(local(c, 3000))} para o caixa (em um ano fraco, vem a metade), enquanto você tiver o negócio.`,
+        resolver: c => ({ texto: 'O contrato foi assinado com o manual do jeito de fazer em anexo. A primeira semana foi na outra cidade, ensinando como se atende, como se fecha o caixa e como se fala com o cliente.', memoria: 'Vendeu o direito de usar o nome do negócio para uma unidade em outra cidade.', efeito: () => { c.v.fatos['neg61_franquia'] = 1; c.v.fatos['neg61_franquia_t'] = c.v.t; const n = negocioAberto(c.v); if (n) { n.caixa = (n.caixa ?? 0) + local(c, 12000); n.reputacao = Math.min(100, (n.reputacao ?? 40) + 3); } estresse(c, 4); } }) },
       { id: 'piloto', texto: c => `Abrir você mesmo uma segunda unidade lá, como teste (${moeda(local(c, 8000))})`,
         disponivel: c => custa(c, local(c, 8000), 'Não há dinheiro para a unidade-teste.'),
         consequencia: c => `${moeda(local(c, 8000))} saem da conta. O ânimo sobe 3 (negócio crescendo) e o estresse, 5 (duas frentes). Se a freguesia nova gostar, a fama sobe; se não, nada além do que foi gasto.`,
@@ -101,6 +101,19 @@ export const ACONTECIMENTOS_61_NEGOCIO: Conteudo[] = [
         consequencia: () => 'Nada entra nem sai. O ânimo sobe 2: a decisão foi tomada com calma, e o negócio daqui segue como estava.',
         resolver: c => ({ texto: 'Você respondeu com carinho e sem pressa. O cliente entendeu, e abriu outro com um nome diferente.', memoria: null, efeito: () => { c.v.fatos['neg61_franquia'] = 3; feliz(c, 2); } }) }
     ]
+  },
+  {
+    id: 'neg61_royalties', tipo: 'acontecimento', idade: [22, 95], tema: 'dinheiro', repetir: 1, prioritario: true,
+    // só em agosto: a condição não pode ser verdadeira todo mês (cada mês verdadeiro custa uma avaliação do patrimônio)
+    quando: c => c.v.fatos['neg61_franquia'] === 1 && !!negocioAberto(c.v) && c.v.t - (c.v.fatos['neg61_franquia_t'] ?? c.v.t) >= 12 && c.v.t % 12 === 7,
+    narrar: c => {
+      const forte = c.r.chance(0.75); const valor = Math.round(local(c, 3000) * (forte ? 1 : 0.5));
+      return {
+        texto: forte ? `A unidade de fora fechou o ano bem e mandou os royalties: ${moeda(valor)} no caixa do negócio.` : `A unidade de fora teve um ano fraco, e os royalties vieram pela metade: ${moeda(valor)} no caixa do negócio.`,
+        tom: forte ? 'bom' : 'neutro', relevancia: 'cotidiano',
+        efeito: () => { const n = negocioAberto(c.v); if (n) n.caixa = (n.caixa ?? 0) + valor; }
+      };
+    }
   },
   {
     id: 'neg61_proposta', tipo: 'decisao', idade: [30, 90], tema: 'dinheiro', prioritario: true, repetir: 0,

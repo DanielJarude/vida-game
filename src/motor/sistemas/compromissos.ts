@@ -577,9 +577,9 @@ function textoDaRecusa(v: Vida, novo: NovoCompromisso, curto: string): string {
   const fica = cursoEmAndamento(v) ? `para não largar ${nomeDoCurso(cursoEmAndamento(v)!.cursoId)}` : v.trabalho.atual ? `para ficar como ${nomeEmprego(v)}` : 'para seguir o caminho que já tinha';
   if (novo.tipo === 'base') return `Recusou ${curto} ${fica}.`;
   if (novo.tipo === 'contrato_esporte') return `Recusou o contrato profissional ${fica}.`;
-  if (novo.tipo === 'emprego' && novo.via === 'concurso') return `Aprovado no concurso, não tomou posse: ${curto.replace(/^a posse como /, '')} ficou para outra pessoa.`.replace('Aprovado', v.eu.genero === 'feminino' ? 'Aprovada' : 'Aprovado');
+  if (novo.tipo === 'emprego' && novo.via === 'concurso') return `Aprovado no concurso, não tomou posse: ${curto.replace(/^a posse como /, '')} ficou para outra pessoa.`.replace('Aprovado', flex(ge(v), 'Aprovado', 'Aprovada', 'Aprovade'));
   if (novo.tipo === 'negocio') return `Desistiu de abrir ${curto}, por ora.`;
-  if (novo.tipo === 'curso') return novo.destrancar ? `Deixou ${curto} trancad${curso(novo.cursoId).nivel === 'superior' ? 'a' : 'o'} ${fica}.` : `${v.eu.genero === 'feminino' ? 'Aprovada' : 'Aprovado'} em ${curso(novo.cursoId).nome}, não fez a matrícula ${fica}.`;
+  if (novo.tipo === 'curso') return novo.destrancar ? `Deixou ${curto} trancad${curso(novo.cursoId).nivel === 'superior' ? 'a' : 'o'} ${fica}.` : `${flex(ge(v), 'Aprovado', 'Aprovada', 'Aprovade')} em ${curso(novo.cursoId).nome}, não fez a matrícula ${fica}.`;
   return `Recusou ${curto} ${fica}.`;
 }
 

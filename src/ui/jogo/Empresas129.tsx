@@ -497,19 +497,20 @@ export function FundarOuAdquirir129({ vida, agir }: { vida: Vida; agir: Agir }) 
 
 /* ================================================================ O raio-x financeiro (resumo) */
 
-export function RaioX129({ vida }: { vida: Vida }) {
+/** `semTotais`: o Resumo do Patrimônio já mostra conta, bruto, dívidas, líquido e o mobilizável; aqui ficam só os números que ele não mostra. */
+export function RaioX129({ vida, semTotais }: { vida: Vida; semTotais?: boolean }) {
   const x = indicadores(vida);
   return (
     <div className="e129-raiox">
       <p className="rotulo-pequeno">Raio-x · {NOME_ESCALA[x.escala]}</p>
       <p className="e129-raiox__frase">{x.frase}</p>
       <dl className="e129-kpis">
-        <div className="e129-kpi"><dt>Dinheiro na conta</dt><dd>{sinal(x.conta)}</dd></div>
+        {!semTotais && <div className="e129-kpi"><dt>Dinheiro na conta</dt><dd>{sinal(x.conta)}</dd></div>}
         <div className="e129-kpi"><dt>À mão em dias</dt><dd>{dinheiroCurto(x.liquidezImediata)}</dd></div>
-        <div className="e129-kpi"><dt>Mobilizável em semanas</dt><dd>{dinheiroCurto(x.liquidez)}</dd></div>
-        <div className="e129-kpi"><dt>Patrimônio bruto</dt><dd>{dinheiroCurto(x.bruto)}</dd></div>
-        <div className="e129-kpi e129-kpi--ruim"><dt>Dívidas e obrigações</dt><dd>{x.dividas ? `− ${dinheiroCurto(x.dividas)}` : 'nenhuma'}</dd></div>
-        <div className="e129-kpi"><dt>Patrimônio líquido</dt><dd>{sinal(x.liquido)}</dd></div>
+        {!semTotais && <div className="e129-kpi"><dt>Mobilizável em semanas</dt><dd>{dinheiroCurto(x.liquidez)}</dd></div>}
+        {!semTotais && <div className="e129-kpi"><dt>Patrimônio bruto</dt><dd>{dinheiroCurto(x.bruto)}</dd></div>}
+        {!semTotais && <div className="e129-kpi e129-kpi--ruim"><dt>Dívidas e obrigações</dt><dd>{x.dividas ? `− ${dinheiroCurto(x.dividas)}` : 'nenhuma'}</dd></div>}
+        {!semTotais && <div className="e129-kpi"><dt>Patrimônio líquido</dt><dd>{sinal(x.liquido)}</dd></div>}
         <div className="e129-kpi"><dt>Renda recorrente</dt><dd>{dinheiroCurto(x.rendaAno)}/ano</dd></div>
         {x.fluxo && <div className={`e129-kpi${x.fluxo.saldo < 0 ? ' e129-kpi--ruim' : ' e129-kpi--bom'}`}><dt>Fluxo de caixa ({x.fluxo.ano})</dt><dd>{sinal(x.fluxo.saldo)}</dd></div>}
       </dl>

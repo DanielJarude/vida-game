@@ -175,6 +175,10 @@ export function Pessoas({ vida, agir, aberta, abrir, parte: parteDeFora, irParte
           {filtros.map(f => <button key={f} type="button" className="chip" aria-pressed={filtroAtual === f} onClick={() => setFiltro(f)}>{ROTULO_FILTRO[f]}{f !== 'todos' && <span className="chip__conta">{contagem(f)}</span>}</button>)}
         </div>
       )}
+      {/* VIDA 63: os filtros atravessam os grupos, então a soma deles passa do total; a tela diz por quê. */}
+      {filtros.length > 2 && filtros.filter(f => f !== 'todos').reduce((n, f) => n + contagem(f), 0) > todos.length && (
+        <p className="nota album__aviso">Uma pessoa pode estar em mais de um filtro (alguém da família que está em conflito, por exemplo); por isso as contagens somam mais que o seu círculo.</p>
+      )}
 
       {filtroAtual !== 'todos' && (
         <section className="album album--filtro" aria-label={`Álbum: ${ROTULO_FILTRO[filtroAtual]}`}>

@@ -11,6 +11,7 @@
     "package:itch": "npm run build:itch",
     "smoke:itch": "node scripts/itch/smoke.mjs",
     "smoke:pacote": "node scripts/playtest/fumaca60.mjs",
+    "auditoria:ux": "node scripts/playtest/auditoriaUx63.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit"

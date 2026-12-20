@@ -24,10 +24,12 @@ interface BotaoAcaoProps {
   ocultarBloqueado?: boolean;
   /** REWORK 9: o aviso "pode, mas custa" já foi dito uma vez para o grupo (não repetir embaixo de cada botão). */
   semAviso?: boolean;
+  /** VIDA 63: não repete embaixo do botão o motivo do bloqueio (a lista já o disse uma vez, acima). O botão continua apagado. */
+  semMotivo?: boolean;
 }
 
 /** Botão ligado ao motor: pergunta a disponibilidade e explica o bloqueio. */
-export function BotaoAcao({ vida, acao, agir, children, variante = 'secundario', mostrarChance, aoAgir, ocultarImpossivel, ocultarBloqueado, semAviso }: BotaoAcaoProps) {
+export function BotaoAcao({ vida, acao, agir, children, variante = 'secundario', mostrarChance, aoAgir, ocultarImpossivel, ocultarBloqueado, semAviso, semMotivo }: BotaoAcaoProps) {
   // VIDA 13 · Ações: o retorno do clique (um instante de "feito", dito também ao leitor de tela) e o motivo ligado ao botão.
   const [feito, marcarFeito] = useFeito13();
   const idMotivo = useId();
@@ -43,12 +45,12 @@ export function BotaoAcao({ vida, acao, agir, children, variante = 'secundario',
   const podeResgatar = comResgate ? podeTentar(disponibilidade(vida, comResgate)) : false;
   return (
     <div className={`acao acao--${variante}${pode ? '' : ' acao--bloqueada'}${feito ? ' acao--feita' : ''}`}>
-      <button type="button" className={`botao botao--${variante}`} disabled={!pode} aria-describedby={!pode && d.motivo ? idMotivo : undefined} onClick={() => { if (agir(acao)) { marcarFeito(); aoAgir?.(); } }}>
+      <button type="button" className={`botao botao--${variante}`} disabled={!pode} aria-describedby={!pode && d.motivo && !semMotivo ? idMotivo : undefined} onClick={() => { if (agir(acao)) { marcarFeito(); aoAgir?.(); } }}>
         <span>{children}</span>
         {chance && <span className="botao__chance">{chance}</span>}
       </button>
       {feito && <span className="acao__feito" role="status"><span aria-hidden>✓ </span>Feito</span>}
-      {!pode && d.motivo && <p className="acao__motivo" id={idMotivo}><Cadeado13 />{d.motivo}</p>}
+      {!pode && d.motivo && !semMotivo && <p className="acao__motivo" id={idMotivo}><Cadeado13 />{d.motivo}</p>}
       {comResgate && podeResgatar && <button type="button" className="botao botao--discreto acao__resgate" onClick={() => { if (agir(comResgate)) aoAgir?.(); }}>Tirar {dinheiroCurto(d.resgate!.valor)} das aplicações e pagar</button>}
       {pode && aviso && !semAviso && <p className="acao__aviso">{aviso}</p>}
     </div>

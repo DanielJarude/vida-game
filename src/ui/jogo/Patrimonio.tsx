@@ -117,7 +117,7 @@ function PainelDoPatrimonio({ vida }: { vida: Vida }) {
         <div className="pat-numeros__item pat-numeros__item--deve"><dt>Dívidas</dt><dd>{p.dividas > 0 ? `− ${dinheiroCurto(p.dividas)}` : 'nenhuma'}</dd></div>
         <div className="pat-numeros__item pat-numeros__item--liquido"><dt>Patrimônio líquido</dt><dd>{dinheiroCheio(p.liquido)}</dd></div>
       </dl>
-      <RaioX129 vida={vida} />
+      <RaioX129 vida={vida} semTotais />
       <div className="pat-liquidez">
         <p className="rotulo-pequeno">Ter não é poder pagar agora</p>
         <p><strong>{dinheiroCurto(p.liquidez)}</strong> dá para usar em semanas (conta, reserva, renda fixa). {p.frase}</p>

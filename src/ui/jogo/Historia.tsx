@@ -73,6 +73,11 @@ export function Historia({ vida, marca, parte, irParte, irPara, abrirPessoa, ano
       </header>
       {subnav}
       <div role="tabpanel" id="historia-painel" aria-labelledby={`historia-aba-${parte}`}>
+        {/* VIDA 63: as duas partes leem as mesmas memórias de jeitos diferentes; cada uma diz o seu papel e leva à outra. */}
+        <p className="nota historia__papel">
+          {parte === 'biografia' ? 'A vida contada ano a ano, com tudo o que foi registrado. ' : 'A vida em fotos e por assunto: só o que marcou, por fase. '}
+          <button type="button" className="link" onClick={() => irParte(parte === 'biografia' ? 'retrospectiva' : 'biografia')}>{parte === 'biografia' ? 'Ver em álbum (Retrospectiva) →' : 'Ver ano a ano (Biografia) →'}</button>
+        </p>
         {parte === 'biografia' && <LinhaDaVida vida={vida} marca={marca} abrirPessoa={abrirPessoa} />}
         {parte === 'retrospectiva' && <Retrospectiva vida={vida} abrirPessoa={abrirPessoa} />}
       </div>

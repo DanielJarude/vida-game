@@ -26,6 +26,25 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '63',
+    data: '2026-12-21',
+    titulo: 'Menos números repetidos, a torcida com política e briga entre alas, e royalties da franquia',
+    novidades: [
+      'Torcida organizada: as alas podem se pegar por dentro (a prestação de contas da caravana vira briga na sede: reunir as duas, ficar com os radicais ou com a velha guarda); em ano de eleição, um vereador pede a torcida no comício (aceitar, aceitar por escrito ou recusar), e no ano seguinte ele cobra o favor.',
+      'Negócios: quem aceitou a franquia passa a receber royalties da unidade de fora, uma vez por ano (a metade, num ano fraco), enquanto tiver o negócio.'
+    ],
+    melhorias: [
+      'Patrimônio: o resumo mostra cada número uma vez (antes, o dinheiro disponível, o bruto, as dívidas e o líquido apareciam em até quatro blocos).',
+      'História: a Biografia e a Retrospectiva dizem o que cada uma é (ano a ano, ou em álbum) e levam uma à outra.',
+      'Pessoas: quando os filtros somam mais que o círculo, a tela explica que uma pessoa pode estar em mais de um.',
+      'Cartas e presentes: quando falta dinheiro para todos os presentes, o motivo aparece uma vez, e não oito.',
+      'Dinheiro: a conta do mês não mostra mais uma origem de renda zerada.'
+    ],
+    correcoes: [
+      '"Aprovado" nas mensagens de recusa de concurso, de matrícula e de avaliação de clube agora concorda com o gênero de quem joga, inclusive em tratamento neutro.'
+    ]
+  },
+  {
     versao: '62',
     data: '2026-12-21',
     titulo: 'A época pesa de verdade na vida, a seletiva tem posição, a torcida vira alvo e a casa rica tem netos',

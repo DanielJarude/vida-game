@@ -1,6 +1,8 @@
 /** VIDA 38 · bloco 3 — o dia a dia: passeios, torcida e bico (na aba de atividades); cartas e presentes (na aba de gente). */
 import type { Acao } from '../../motor/acoes';
 import { BotaoAcao } from '../comum';
+import { disponibilidade } from '../../motor/acoes';
+import { podeTentar } from '../../motor/plausibilidade';
 import type { Vida } from '../../motor/tipos';
 import { idade } from '../../motor/nucleo';
 import { Torcida40 } from '../v40/Torcida40';
@@ -44,16 +46,20 @@ export function PasseiosETorcida({ vida, agir }: Props) {
 export function CartasEPresentes({ vida, agir }: Props) {
   const pessoas = Object.keys(vida.vinculos).filter(id => vida.pessoas[id] && !vida.vinculos[id].convivio?.includes('casa')).slice(0, 8);
   if (!pessoas.length) return null;
+  // VIDA 63: se o presente está barrado pelo mesmo motivo para todos (falta de dinheiro), o motivo é dito uma vez, acima da lista.
+  const ds = pessoas.map(id => disponibilidade(vida, P({ o: 'presente', pessoaId: id })));
+  const motivoComum = ds.length > 1 && !podeTentar(ds[0]) && ds[0].motivo && ds.every(d => !podeTentar(d) && d.motivo === ds[0].motivo) ? ds[0].motivo : undefined;
   return (
     <section className="cotidiano38" aria-labelledby="titulo-cartas38">
       <h2 id="titulo-cartas38" className="secao-fio">Cartas e presentes</h2>
       <p className="nota">Para quem está longe. Uma carta por ano para cada pessoa; o presente custa e aproxima mais.</p>
+      {motivoComum && <p className="nota">Os presentes estão apagados por um motivo só: {motivoComum}</p>}
       <ul className="cotidiano38__lista">
         {pessoas.map(id => (
           <li key={id} className="grupo-acoes grupo-acoes--linha">
             <span>{vida.pessoas[id].nome}</span>
             <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'carta', pessoaId: id })} variante="secundario">Escrever</BotaoAcao>
-            <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'presente', pessoaId: id })} variante="secundario">Mandar um presente</BotaoAcao>
+            <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'presente', pessoaId: id })} variante="secundario" semMotivo={!!motivoComum}>Mandar um presente</BotaoAcao>
           </li>
         ))}
       </ul>

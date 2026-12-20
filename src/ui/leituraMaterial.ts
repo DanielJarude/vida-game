@@ -230,7 +230,7 @@ export function leituraDoMes(v: Vida): LeituraMes {
     const k = ROTULO_ORIGEM[l.de ?? 'eu'];
     porOrigem.set(k, [...(porOrigem.get(k) ?? []), l]);
   }
-  const entradas = [...porOrigem.entries()].map(([origem, linhas]) => ({ origem, linhas, valor: linhas.reduce((s, l) => s + l.valor, 0) })).sort((a, b) => b.valor - a.valor);
+  const entradas = [...porOrigem.entries()].map(([origem, linhas]) => ({ origem, linhas, valor: linhas.reduce((s, l) => s + l.valor, 0) })).filter(e => e.valor > 0).sort((a, b) => b.valor - a.valor); // VIDA 63: origem sem valor não vira linha ("Seu trabalho + R$ 0")
   const porGrupo = new Map<LinhaRazao['grupo'], LinhaRazao[]>();
   for (const l of o.saidas) porGrupo.set(l.grupo, [...(porGrupo.get(l.grupo) ?? []), l]);
   const saidas = [...porGrupo.entries()].map(([grupo, linhas]) => ({ grupo, rotulo: ROTULO_GRUPO[grupo], linhas, valor: -linhas.reduce((s, l) => s + l.valor, 0) })).sort((a, b) => b.valor - a.valor);

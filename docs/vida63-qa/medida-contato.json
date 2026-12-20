@@ -1,0 +1,31 @@
+{
+ "vidas": 96,
+ "leituras": 1554,
+ "linhas": [
+  {
+   "faixa": "<45",
+   "laços": 59,
+   "comContato": 22,
+   "tensos": 0,
+   "pctDoTotal": 4,
+   "pctComContato": 37
+  },
+  {
+   "faixa": "45-54",
+   "laços": 104,
+   "comContato": 104,
+   "tensos": 0,
+   "pctDoTotal": 7,
+   "pctComContato": 100
+  },
+  {
+   "faixa": ">=55",
+   "laços": 1391,
+   "comContato": 1391,
+   "tensos": 0,
+   "pctDoTotal": 90,
+   "pctComContato": 100
+  }
+ ],
+ "problemas": []
+}

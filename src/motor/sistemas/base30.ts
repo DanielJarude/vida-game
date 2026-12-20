@@ -24,7 +24,7 @@ import { escrever, idade, lembrarCom, pais, temFato, marcarFato } from '../nucle
 import { clubePorNome, clubesDaCidade, clubesDoPais, doClube, noClube, oClube, type Clube } from '../dados/clubes';
 import { municipio, paisDaCidade, grandesCentros } from '../dados/lugares';
 import { salarioMinimoDoPais } from '../mundo/economia';
-import { dinheiro, listaNatural } from '../texto';
+import { dinheiro, flex, ge, listaNatural } from '../texto';
 import { lancar } from './extrato';
 import { aEquipe, bolsaDaBase, categoriaDaBase, nomeDeClube, ocupacaoDaModalidade } from './esporte';
 import { capitalDoEstado } from './escola';
@@ -256,7 +256,7 @@ export function aceitarBase30(v: Vida, r: Rng, opId: string): { texto: string; t
     }
   }
   transferirNaBase30(v, e, p);
-  return { texto: p.via === 'avaliacao' ? 'Aprovado na avaliação: o registro muda de clube.' : 'O registro muda de clube: a próxima temporada é lá.', tom: 'bom' };
+  return { texto: p.via === 'avaliacao' ? `${flex(ge(v), 'Aprovado', 'Aprovada', 'Aprovade')} na avaliação: o registro muda de clube.` : 'O registro muda de clube: a próxima temporada é lá.', tom: 'bom' };
 }
 
 /** A transferência em si: o registro, o clube, a cidade, a categoria — e a História. */
