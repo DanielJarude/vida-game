@@ -28,6 +28,9 @@ export function mortalidadeNoAno(pais: string, ano: number): { adulto: number; c
   return { adulto: ponto(m.adulto, ano), crianca: ponto(m.crianca, ano), e0: ponto(m.e0, ano) };
 }
 
+/** A fração do risco extra de morrer antes dos cinco anos que o protagonista corre (as outras crianças correm o risco inteiro). */
+export const RISCO_INFANTIL_DO_PROTAGONISTA = 0.25;
+
 /** Os fatores para a vida histórica em processamento. */
 export function fatoresDeMortalidade(protagonista: boolean, idade: number): { adulto: number; crianca: number } {
   const t = mesHistoricoCorrente();
@@ -41,9 +44,13 @@ export function fatoresDeMortalidade(protagonista: boolean, idade: number): { ad
   const saude = instituidoAqui('saude', t);
   const adulto = saude ? 1 + (m.adulto - 1) * 0.75 : m.adulto;
   const crianca = saude ? m.crianca * 0.4 : m.crianca;
+  // VIDA 61 (decisão do dono do jogo): o protagonista deixou de ser blindado da época. Antes, o risco adulto dele valia
+  // metade do excesso da época e a criança não corria risco nenhum: medido, quem nascia em 1920 vivia quase o mesmo que
+  // quem nascia em 2000. Agora o adulto tem o risco da época inteiro (igual ao de todo mundo) e a criança de até 4 anos
+  // corre um quarto do risco extra da época (a vida que acaba aos 2 anos existe, mas é a exceção, não a regra).
   return {
-    adulto: protagonista ? 1 + (adulto - 1) / 2 : adulto,
-    crianca: protagonista || idade > 4 ? 0 : crianca
+    adulto,
+    crianca: idade > 4 ? 0 : protagonista ? crianca * RISCO_INFANTIL_DO_PROTAGONISTA : crianca
   };
 }
 

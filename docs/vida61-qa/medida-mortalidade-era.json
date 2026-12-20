@@ -1,0 +1,115 @@
+{
+ "vidas": 108,
+ "porCoorte": 12,
+ "linhas": [
+  {
+   "coorte": 1920,
+   "vidas": 12,
+   "idadeMedia": 65.3,
+   "e0DoJogo": 32,
+   "abaixoDe5": 0,
+   "abaixoDe5pct": 0,
+   "de5a39": 0,
+   "de40a64": 5,
+   "de65a84": 6,
+   "de85": 1
+  },
+  {
+   "coorte": 1930,
+   "vidas": 12,
+   "idadeMedia": 68.4,
+   "e0DoJogo": 34,
+   "abaixoDe5": 0,
+   "abaixoDe5pct": 0,
+   "de5a39": 0,
+   "de40a64": 3,
+   "de65a84": 9,
+   "de85": 0
+  },
+  {
+   "coorte": 1940,
+   "vidas": 12,
+   "idadeMedia": 64.6,
+   "e0DoJogo": 37,
+   "abaixoDe5": 0,
+   "abaixoDe5pct": 0,
+   "de5a39": 1,
+   "de40a64": 3,
+   "de65a84": 8,
+   "de85": 0
+  },
+  {
+   "coorte": 1950,
+   "vidas": 12,
+   "idadeMedia": 69.3,
+   "e0DoJogo": 48.5,
+   "abaixoDe5": 0,
+   "abaixoDe5pct": 0,
+   "de5a39": 0,
+   "de40a64": 2,
+   "de65a84": 10,
+   "de85": 0
+  },
+  {
+   "coorte": 1960,
+   "vidas": 12,
+   "idadeMedia": 65.8,
+   "e0DoJogo": 53.2,
+   "abaixoDe5": 0,
+   "abaixoDe5pct": 0,
+   "de5a39": 1,
+   "de40a64": 4,
+   "de65a84": 7,
+   "de85": 0
+  },
+  {
+   "coorte": 1970,
+   "vidas": 12,
+   "idadeMedia": 66.3,
+   "e0DoJogo": 57.3,
+   "abaixoDe5": 0,
+   "abaixoDe5pct": 0,
+   "de5a39": 0,
+   "de40a64": 5,
+   "de65a84": 7,
+   "de85": 0
+  },
+  {
+   "coorte": 1980,
+   "vidas": 12,
+   "idadeMedia": 61.3,
+   "e0DoJogo": 61.8,
+   "abaixoDe5": 1,
+   "abaixoDe5pct": 8,
+   "de5a39": 0,
+   "de40a64": 3,
+   "de65a84": 8,
+   "de85": 0
+  },
+  {
+   "coorte": 1990,
+   "vidas": 12,
+   "idadeMedia": 72.1,
+   "e0DoJogo": 65.9,
+   "abaixoDe5": 0,
+   "abaixoDe5pct": 0,
+   "de5a39": 0,
+   "de40a64": 2,
+   "de65a84": 10,
+   "de85": 0
+  },
+  {
+   "coorte": 2000,
+   "vidas": 12,
+   "idadeMedia": 75.9,
+   "e0DoJogo": 69.6,
+   "abaixoDe5": 0,
+   "abaixoDe5pct": 0,
+   "de5a39": 0,
+   "de40a64": 0,
+   "de65a84": 12,
+   "de85": 0
+  }
+ ],
+ "problemas": []
+}

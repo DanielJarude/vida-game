@@ -254,14 +254,16 @@ describe('sociedade, leis e guerras', () => {
 });
 
 describe('mortalidade da época', () => {
-  it('vida contemporânea: nenhum fator; vida de 1910: mais risco, e o protagonista criança fica de fora do risco extra', () => {
+  it('vida contemporânea: nenhum fator; vida de 1910: mais risco; o protagonista tem o risco adulto inteiro e, criança, um quarto do risco extra', () => {
     definirMesHistorico(null);
     expect(fatoresDeMortalidade(true, 30)).toEqual({ adulto: 1, crianca: 0 });
     definirMesHistorico(tDe(1910, 5), 'BR');
     expect(fatoresDeMortalidade(false, 2).crianca).toBeGreaterThan(0.03);
-    expect(fatoresDeMortalidade(true, 2).crianca).toBe(0);
+    expect(fatoresDeMortalidade(true, 2).crianca).toBeCloseTo(fatoresDeMortalidade(false, 2).crianca * 0.25, 10);
+    expect(fatoresDeMortalidade(true, 2).crianca).toBeGreaterThan(0);
+    expect(fatoresDeMortalidade(true, 6).crianca).toBe(0);
     expect(fatoresDeMortalidade(true, 40).adulto).toBeGreaterThan(1);
-    expect(fatoresDeMortalidade(true, 40).adulto).toBeLessThan(fatoresDeMortalidade(false, 40).adulto);
+    expect(fatoresDeMortalidade(true, 40).adulto).toBe(fatoresDeMortalidade(false, 40).adulto);
     definirMesHistorico(null);
     expect(mortalidadeNoAno('JP', 1950)!.e0).toBeLessThan(mortalidadeNoAno('JP', 2000)!.e0);
   });

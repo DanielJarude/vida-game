@@ -125,3 +125,63 @@ const ROTEIROS: Partial<Record<Dominio, RoteiroDaSeletiva>> = {
 
 /** O roteiro do esporte, ou `undefined` no futebol (que tem o texto de sempre). */
 export const roteiroDaSeletiva60 = (d: Dominio): RoteiroDaSeletiva | undefined => ROTEIROS[d];
+
+/* ------------------------------------------------------------------ VIDA 61 · a posição ou a prova de cada um */
+
+/**
+ * VIDA 61: dentro de cada esporte, a seletiva muda conforme a posição, a prova ou a categoria com que a pessoa foi chamada
+ * (o levantador não é testado como o líbero; o nadador de 50 metros não faz a bateria do de 400). Cada vida sorteia uma,
+ * sempre a mesma para a mesma chave (a vida e a seletiva), e a cena do começo e a do fim falam dela. Abstração do jogo.
+ */
+export interface VariacaoDaSeletiva61 { id: string; rotulo: string; comeco: string; fim: string }
+
+const VARIANTES61: Partial<Record<Dominio, VariacaoDaSeletiva61[]>> = {
+  volei: [
+    { id: 'levantador', rotulo: 'levantador', comeco: 'Você foi chamado como levantador: o técnico quer ver a sua distribuição e a velocidade da bola na mão do atacante.', fim: 'No jogo-treino, a bola passa pela sua mão em quase toda jogada, e o técnico anota a cada levantamento.' },
+    { id: 'ponteiro', rotulo: 'ponteiro', comeco: 'Você foi chamado como ponteiro: recepção de saque e ataque pela entrada de rede são o que os técnicos olham primeiro.', fim: 'No jogo-treino, a bola vem para você quando o set aperta, e o ataque não pode falhar.' },
+    { id: 'central', rotulo: 'central', comeco: 'Você foi chamado como central: o tempo de ataque, o bloqueio e a velocidade do deslocamento na rede entram na planilha deles.', fim: 'No jogo-treino, a rede é sua: bloquear o ponteiro de lá e chegar a tempo na bola rápida.' },
+    { id: 'libero', rotulo: 'líbero', comeco: 'Você foi chamado como líbero: defesa, recepção e leitura do ataque adversário são o teste inteiro, sem direito a atacar.', fim: 'No jogo-treino, cada bola na quadra do fundo é sua, e o técnico conta as que você não deixou cair.' }
+  ],
+  natacao: [
+    { id: 'velocidade', rotulo: 'prova de velocidade', comeco: 'Você foi inscrito nas provas de velocidade: o 50 livre e o 50 de costas decidem, e um centésimo muda a ordem da lista.', fim: 'Na última bateria, o 50 livre: largada, virada curta e nada de respirar no fim.' },
+    { id: 'tecnica', rotulo: 'costas e peito', comeco: 'Você foi inscrito nas provas de técnica: costas e peito, onde o treinador olha o braço, a pernada e a virada tanto quanto o tempo.', fim: 'Na última bateria, o 100 de peito: o treinador acompanha a sua pernada da borda, descalço, com a prancheta molhada.' },
+    { id: 'borboleta', rotulo: 'borboleta', comeco: 'Você foi inscrito no borboleta: ombro e ondulação são a prova inteira, e a resistência aparece cedo.', fim: 'Na última bateria, o 100 borboleta: os últimos 25 metros mostram quem tinha fôlego de verdade.' },
+    { id: 'fundo', rotulo: 'prova de fundo', comeco: 'Você foi inscrito nas provas de fundo: 400 e 800 livre, onde o ritmo constante vale mais que a largada.', fim: 'Na última bateria, os 800 livre: dezesseis piscinas contadas pelo juiz da raia, no mesmo ritmo.' }
+  ],
+  lutas: [
+    { id: 'leve', rotulo: 'categoria leve', comeco: 'Você pesou na categoria leve: velocidade, esquiva e fôlego contam mais que força, e o adversário costuma ser mais rápido que você.', fim: 'No último combate de teste, o ritmo não cai: o técnico quer ver se você ainda se mexe no terceiro round.' },
+    { id: 'medio', rotulo: 'categoria média', comeco: 'Você pesou na categoria média: a que mais tem gente na seletiva, e por isso a mais disputada.', fim: 'No último combate de teste, o técnico escolhe um adversário do seu peso que já ganhou duas e quer ver o que você faz.' },
+    { id: 'pesado', rotulo: 'categoria pesada', comeco: 'Você pesou na categoria pesada: poucos na lista, golpes que contam e o teste de resistência pesa mais que nos outros.', fim: 'No último combate de teste, o desafio é não se desgastar nos primeiros minutos: o técnico olha a sua respiração.' },
+    { id: 'base', rotulo: 'categoria de base', comeco: 'Você entrou pela categoria de base: o técnico avalia o que você pode ser daqui a dois anos mais do que o que você é hoje.', fim: 'No último combate de teste, o técnico não conta pontos: ele observa como você aprende a cada troca.' }
+  ],
+  atletismo: [
+    { id: 'velocidade', rotulo: 'velocidade', comeco: 'Você foi inscrito na velocidade: 100 e 200 metros, e a largada e a reação ao tiro são o primeiro corte.', fim: 'Na última prova, o 200 metros: a curva decide, e os técnicos ficam na reta final com cronômetro e trena.' },
+    { id: 'saltos', rotulo: 'saltos', comeco: 'Você foi inscrito nos saltos: distância e altura, com a passada de aproximação medida e remarcada duas vezes.', fim: 'Na última prova, as três tentativas do salto em distância: o técnico anota a aproximação de cada uma.' },
+    { id: 'meiofundo', rotulo: 'meio-fundo', comeco: 'Você foi inscrito no meio-fundo: 800 e 1.500 metros, onde a estratégia da prova pesa tanto quanto o fôlego.', fim: 'Na última prova, os 1.500 metros: o ritmo da primeira volta e a decisão do último giro dizem tudo.' },
+    { id: 'arremesso', rotulo: 'arremessos', comeco: 'Você foi inscrito nos arremessos: peso e dardo, onde a técnica de giro e o apoio valem mais que a força bruta.', fim: 'Na última prova, as tentativas do peso: o técnico mede, remede e anota o apoio dos pés em cada uma.' }
+  ],
+  basquete: [
+    { id: 'armador', rotulo: 'armador', comeco: 'Você foi chamado como armador: condução de bola, passe e leitura da defesa são o teste inteiro.', fim: 'No jogo-treino, a bola começa em você e o técnico conta as assistências, mais que os pontos.' },
+    { id: 'ala', rotulo: 'ala', comeco: 'Você foi chamado como ala: arremesso, velocidade na transição e defesa no perímetro entram na planilha.', fim: 'No jogo-treino, a bola vem em transição e o técnico quer ver você decidir rápido, sem forçar.' },
+    { id: 'pivo', rotulo: 'pivô', comeco: 'Você foi chamado como pivô: rebote, posicionamento no garrafão e proteção de aro são o que os olhos procuram.', fim: 'No jogo-treino, o garrafão é seu: cada rebote ofensivo e cada toco entram na conta do técnico.' }
+  ],
+  tenis: [
+    { id: 'saibro', rotulo: 'jogo de fundo', comeco: 'Você joga de fundo de quadra: paciência, trocas longas e fôlego são o que mais contam no saibro da seletiva.', fim: 'No último set de teste, o ponto longo: quem erra primeiro perde, e o técnico espera para ver quem é.' },
+    { id: 'rapida', rotulo: 'jogo agressivo', comeco: 'Você joga de ataque: saque forte, primeira bola agressiva e ida à rede, em quadra rápida.', fim: 'No último set de teste, cada game de saque é uma pequena prova de nervos, e o técnico conta os aces e as duplas-faltas.' },
+    { id: 'completo', rotulo: 'jogo completo', comeco: 'Você joga sem um ponto forte e nem um fraco: o técnico quer ver se o seu jogo se adapta ao que o adversário faz.', fim: 'No último set de teste, o adversário muda de tática no meio e o técnico anota como você reage.' }
+  ],
+  futsal: [
+    { id: 'fixo', rotulo: 'fixo', comeco: 'Você foi chamado como fixo: marcação, saída de bola e leitura de jogo na defesa são o que contam.', fim: 'No jogo-treino, a saída de bola passa por você, e o técnico conta o que você não deixou passar.' },
+    { id: 'ala', rotulo: 'ala', comeco: 'Você foi chamado como ala: velocidade, drible curto e a descida pelos lados da quadra pequena.', fim: 'No jogo-treino, a bola corre pelos lados e o técnico quer ver o último passe, mais que o gol.' },
+    { id: 'pivo', rotulo: 'pivô', comeco: 'Você foi chamado como pivô: segurar a bola de costas e finalizar sob marcação são o teste inteiro.', fim: 'No jogo-treino, a bola chega de costas para o gol, e o técnico conta o que você faz com ela.' },
+    { id: 'goleiro', rotulo: 'goleiro', comeco: 'Você foi chamado como goleiro: reflexo, saída do gol e jogo com os pés, que no futsal vale como um jogador a mais.', fim: 'No jogo-treino, os chutes de perto e a reposição com a mão: o técnico olha cada saída de bola sua.' }
+  ]
+};
+
+const hash61 = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+
+/** A posição ou a prova desta vida nesta seletiva (futebol: nenhuma). Sempre a mesma para a mesma chave. */
+export function variacaoDaSeletiva61(d: Dominio, chave: string): VariacaoDaSeletiva61 | undefined {
+  const l = VARIANTES61[d];
+  return l ? l[hash61(`${d}:${chave}`) % l.length] : undefined;
+}

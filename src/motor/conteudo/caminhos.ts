@@ -29,7 +29,7 @@ import { dinheiro as fmt } from '../texto';
 import { TRILHAS_ARTISTICAS } from '../sistemas/paralelas';
 import { conflitoDoContrato, contaDoContrato, descricaoDoContrato, podePausar as podePausarAV, resolverConflitoAV } from '../sistemas/audiovisual';
 import { avaliarPeneira, ETAPAS_PENEIRA, falaDoTreinador, lerTecnica } from '../sistemas/peneira';
-import { roteiroDaSeletiva60 } from '../sistemas/roteiroSeletiva60';
+import { roteiroDaSeletiva60, variacaoDaSeletiva61 } from '../sistemas/roteiroSeletiva60';
 import { registrarDevolutiva } from '../sistemas/devolutivas';
 import { abalar } from '../sistemas/abalo';
 import { MODS, MODS_ARTE, municipioIndice, municipioPorIndice, novaOportunidade } from '../sistemas/oportunidades';
@@ -106,7 +106,10 @@ export const CAMINHOS: Conteudo[] = [
       // O teste de adulto não é a peneira de garotos: é uma semana com o elenco, e quem observa é a comissão do time de cima.
       if (pr?.via === 'amador' && roteiroDaSeletiva60(mod(c))) { const ad = roteiroDaSeletiva60(mod(c))!.adulto; return `${cap(lugar)}, ${pr.atual === 0 ? ad.comeco.charAt(0).toLowerCase() + ad.comeco.slice(1) : ad.fim.charAt(0).toLowerCase() + ad.fim.slice(1)}`; }
       if (pr?.via === 'amador') return pr.atual === 0 ? `${cap(lugar)}, primeiro treino com o elenco adulto. Os atletas do clube olham de lado: mais um que veio do amador. ${mod(c) === 'futebol' ? 'Rondo, passe, finalização.' : 'Aquecimento, séries, o técnico de olho.'}` : mod(c) === 'futebol' ? 'Jogo-treino contra os reservas, no último dia. A comissão técnica anota de pé, na beira do campo.' : `Último dia: ${palavrasDoEsporte(mod(c)).individual ? 'uma tomada de tempo valendo' : 'um coletivo contra os reservas'}. A comissão técnica anota de pé, na beira ${palavrasDoEsporte(mod(c)).deOnde}.`;
-      return etapa.texto(mod(c), lugar) + junto;
+      // VIDA 61: a posição ou a prova com que você foi chamado (o texto da cena fala dela; o futebol segue sem).
+      const vr = pr?.via !== 'amador' ? variacaoDaSeletiva61(mod(c), `${c.v.id}:${Math.floor(c.v.t / 12)}`) : undefined;
+      const daVariacao = vr ? ` ${pr!.atual === 0 ? vr.comeco : vr.fim}` : '';
+      return etapa.texto(mod(c), lugar) + daVariacao + junto;
     },
     opcoes: [
       ...[0, 1, 2, 3].map(k => ({
@@ -557,7 +560,8 @@ function etapaDaPeneira(c: Ctx, k: number): Resultado {
   const tec = lerTecnica(c.v, d);
   const comparacao = tec.desde && !res.passou ? ` ${tec.desde}` : '';
   const caminho = !res.passou && (res.falta === 'tecnica' || res.fraco === 'tecnica') ? ` A técnica está "${tec.palavra}".` : '';
-  registrarDevolutiva(c.v, { tipo: 'peneira', titulo: `A ${nome} ${doLugar}`, texto: `${fala}${caminho}${comparacao}`, passou: res.passou, perto: res.perto, falta: res.passou ? undefined : res.falta, dominio: d, nivel: tec.nivel });
+  const vr61 = pr.via !== 'amador' ? variacaoDaSeletiva61(d, `${c.v.id}:${Math.floor(c.v.t / 12)}`) : undefined;
+  registrarDevolutiva(c.v, { tipo: 'peneira', titulo: `A ${nome} ${doLugar}${vr61 ? ` · ${vr61.rotulo}` : ''}`, texto: `${fala}${caminho}${comparacao}`, passou: res.passou, perto: res.perto, falta: res.passou ? undefined : res.falta, dominio: d, nivel: tec.nivel });
   if (res.passou && amador) {
     // A rota amadora: não há base para ir — o clube pequeno oferece o contrato do time de cima.
     entrarPeloAmador(c.v, d, lugar, pr.lugar ?? nomeDeClube(lugar, `${c.v.id}:amador`, d));

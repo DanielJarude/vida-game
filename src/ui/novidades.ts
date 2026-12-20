@@ -26,6 +26,24 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '62',
+    data: '2026-12-21',
+    titulo: 'A época pesa de verdade na vida, a seletiva tem posição, a torcida vira alvo e a casa rica tem netos',
+    novidades: [
+      'Seletivas: dentro de cada esporte, a cena depende da posição ou da prova com que você foi chamado (levantador ou líbero no vôlei, 50 livre ou 800 no nado, categoria de peso na luta, corrida ou salto no atletismo, armador ou pivô no basquete).',
+      'Torcida organizada: quando a emboscada é contra a sua caravana, a diretoria escolhe como responder (boletim e policiamento, escolta nova, ou devolver de surpresa); quem é da vice-presidência pode aproveitar um descuido da rival, indo junto ou mandando o grupo. Se houver processo, vem o inquérito, com advogado, acordo ou decisão do juiz.',
+      'Negócios: o negócio firme e bem falado recebe pedido de franquia em outra cidade (vender a marca, abrir uma unidade-teste ou recusar) e, com anos de casa, uma proposta de compra (vender, negociar ou ficar). Nenhuma das duas coloca o negócio em risco.',
+      'Casa rica: o neto entra na rotina, com a escola particular (paga inteira, pela metade ou deixada com os pais) e as férias de julho (viagem só dos dois, em casa ou recusar).',
+      'Saúde: a cirurgia indicada pelo médico (agora, na fila da rede pública ou adiada) e o reajuste do plano de saúde aos cinquenta (pagar, negociar ou cancelar).'
+    ],
+    melhorias: [
+      'Nas vidas de época, o protagonista deixou de ficar protegido: quem nasce em 1920 corre o risco da sua época, adulto e criança (um quarto do risco extra até os 4 anos), e a vida de quem nasce em 2000 segue como antes.'
+    ],
+    correcoes: [
+      'A medição da versão 61 sobre a idade em que as vidas terminam estava sem a época ligada e dizia que todas as coortes viviam o mesmo; com a época ligada, a diferença aparece e agora é a regra do jogo.'
+    ]
+  },
+  {
     versao: '61',
     data: '2026-12-20',
     titulo: 'A aposentadoria tem travessia, o círculo de Pessoas não se sobrepõe e as telas repetem menos',
