@@ -83,9 +83,13 @@ function mensagemViva(v: Vida, m: Msg15): boolean {
   return !!p && p.vivo && !!v.vinculos[m.de];
 }
 
-/** Quantas novidades o aparelho mostra (mensagens não lidas + chamados das pessoas). */
+/**
+ * Quantas novidades o aparelho mostra: as mensagens que ainda esperam resposta (e têm o que responder) e os chamados das
+ * pessoas. VIDA 64: abrir a lista de mensagens não derruba o número (antes, "ler" zerava o selo sem ninguém responder:
+ * o cabeçalho dizia 3, abria-se a lista e ele caía para 1); só responder tira a mensagem da conta.
+ */
 export function naoLidas15(v: Vida): number {
-  const msgs = (v.celular15?.msgs ?? []).filter(m => !m.lida && !m.resposta && mensagemViva(v, m)).length;
+  const msgs = (v.celular15?.msgs ?? []).filter(m => !m.resposta && mensagemViva(v, m) && opcoesDaMsg15(v, m).length > 0).length;
   const chamados = vinculosVivos(v).filter(x => x.vin.chamado).length;
   return msgs + chamados;
 }

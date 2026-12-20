@@ -17,6 +17,7 @@ import { palavraDesempenho } from '../apresentar';
 import { DIVISOES_CAMINHOS, type Aba, type DivisaoCaminhos, type ParteCaminhos } from '../navegacao';
 import { areaDaPorta } from '../jogo/Estudos';
 import { cap, divisaoDaOcupacao, estadoDaDivisao, faseDosCaminhos, ordemDasDivisoes, proximoNosCaminhos, situacaoAtual } from '../jogo/CaminhosDaVida';
+import { mesaDaCarreira64 } from '../v64/fila64';
 
 /**
  * VIDA 31 · MINHA TRAJETÓRIA — a página inicial de Carreira. Uma tela só responde: onde estou (o que ocupa a vida, cada
@@ -49,6 +50,9 @@ export default function Trajetoria31({ vida, agir, irDivisao, irPara, abrirConvi
   const total = degrau ? degrau.requisitos.length : 0;
   // O que dá para fazer a seguir: o próximo passo do motor primeiro; depois as portas de sempre, pela idade.
   const passos: { id: string; rotulo: string; nota?: string; ir: () => void }[] = [];
+  // VIDA 64: a mesa da carreira (negociações, casos, assuntos do ofício) é o primeiro passo de quem tem uma: antes ficava duas telas abaixo.
+  const mesa = mesaDaCarreira64(vida);
+  if (mesa.n) passos.push({ id: 'mesa', rotulo: mesa.frases.join(' · '), nota: mesa.prejuizo ? 'a agência fechou o último ano no vermelho' : 'em Trabalho', ir: () => irDivisao('trabalho', 'agora') });
   if (prox) passos.push({ id: 'proximo', rotulo: prox.texto, nota: `em ${DIVISOES_CAMINHOS.find(y => y.id === prox.divisao)!.rotulo}`, ir: () => irDivisao(prox.divisao, prox.parte) });
   if (i >= 14) passos.push({ id: 'vagas', rotulo: vida.trabalho.atual ? 'Ver outras vagas' : 'Procurar trabalho', nota: 'vagas, candidaturas, entrevistas', ir: () => irPara('vagas') });
   if (i >= 14) passos.push({ id: 'cursos', rotulo: 'Cursos e faculdade', nota: 'técnico, graduação, pós, bolsas', ir: () => irPara('cursos') });
@@ -101,16 +105,25 @@ export default function Trajetoria31({ vida, agir, irDivisao, irPara, abrirConvi
 
       {passos.length > 0 && (
         <section className="traj31__bloco" aria-labelledby="traj31-passos">
-          <h2 id="traj31-passos" className="traj31__titulo">Próximos passos</h2>
+          <h2 id="traj31-passos" className="traj31__titulo">Próximo passo</h2>
           <ul className="traj31__passos">
-            {passos.map((x, k) => (
-              <li key={x.id}>
-                <button type="button" className={`traj31__passo${k === 0 && x.id === 'proximo' ? ' traj31__passo--destaque' : ''}`} data-passo={x.id} onClick={x.ir}>
-                  <span className="traj31__passo-rotulo">{x.rotulo}</span>{x.nota && <span className="traj31__passo-nota">{x.nota}</span>}
-                </button>
-              </li>
-            ))}
+            <li>
+              <button type="button" className="traj31__passo traj31__passo--destaque" data-passo={passos[0].id} onClick={passos[0].ir}>
+                <span className="traj31__passo-rotulo">{passos[0].rotulo}</span>{passos[0].nota && <span className="traj31__passo-nota">{passos[0].nota}</span>}
+              </button>
+            </li>
           </ul>
+          {/* VIDA 64: vagas, cursos, concursos, negócio e carreira são os mesmos para todo mundo: ficam em "Outros caminhos". */}
+          {passos.length > 1 && (
+            <details className="inicio31__mais">
+              <summary className="inicio31__mais-resumo">Outros caminhos <span className="traj31__conta">{passos.length - 1}</span></summary>
+              <ul className="traj31__passos">
+                {passos.slice(1).map(x => (
+                  <li key={x.id}><button type="button" className="traj31__passo" data-passo={x.id} onClick={x.ir}><span className="traj31__passo-rotulo">{x.rotulo}</span>{x.nota && <span className="traj31__passo-nota">{x.nota}</span>}</button></li>
+                ))}
+              </ul>
+            </details>
+          )}
         </section>
       )}
 

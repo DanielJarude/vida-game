@@ -34,6 +34,7 @@ import { lancar } from '../../sistemas/extrato';
 import { avaliarClube, montarClube20 } from '../../v20/clubes/clubes20';
 import { criarPessoa, vincular } from '../../pessoas';
 import { registrarExtra38 } from '../../sistemas/extras38';
+import { pesoDoVotoNasContas64, relatorioDoClube64 } from '../../v64/contasDoClube64';
 import { registrarGanchoDoAno39 } from '../../sistemas/ganchosDoAno39';
 
 export const CARGOS_SOCIO41 = ['sócio', 'conselheiro', 'diretor', 'vice-presidente', 'presidente'] as const;
@@ -252,9 +253,11 @@ export function fazerSocio41(v: Vida, op: OpSocio41): string {
     case 'votar_aprovar': case 'votar_reprovar': {
       const aprova = op.acao === 'votar_aprovar';
       const coerente = (aprova && s.grupo === 'situacao') || (!aprova && s.grupo === 'oposicao');
-      sobe(coerente ? 2 : -1);
+      // VIDA 64: o voto é pesado contra as contas que o conselheiro tem diante dos olhos (receita, resultado, dívida).
+      const peso = pesoDoVotoNasContas64(relatorioDoClube64(v, s.clube, s.pais), aprova);
+      sobe((coerente ? 2 : -1) + peso.delta);
       if (!aprova) s.situacao = clamp(s.situacao - 2);
-      texto = aprova ? `Você votou pela aprovação das contas de ${pres}.${s.grupo === 'oposicao' ? ' A oposição estranhou.' : ''}` : `Você votou contra as contas de ${pres} e disse por quê no microfone.${s.grupo === 'situacao' ? ' Na situação, ficou o silêncio.' : ''}`;
+      texto = aprova ? `Você votou pela aprovação das contas de ${pres}.${s.grupo === 'oposicao' ? ' A oposição estranhou.' : ''}` : `Você votou contra as contas de ${pres} e disse por quê no microfone.${s.grupo === 'situacao' ? ' Na situação, ficou o silêncio.' : ''}${peso.frase}`;
       break;
     }
     case 'discurso': { const ok = r.chance(0.45 + s.prestigio / 250); sobe(ok ? 5 : 1); texto = ok ? 'O seu discurso no conselho virou assunto: aplausos dos dois lados — e jornalista pedindo entrevista.' : 'Você falou no conselho. Metade estava no celular.'; break; }

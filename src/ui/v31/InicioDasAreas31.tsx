@@ -8,8 +8,7 @@ import type { Vida } from '../../motor/tipos';
 import type { Acao } from '../../motor/acoes';
 import { idade } from '../../motor/nucleo';
 import { nomeLugar } from '../../motor/dados/lugares';
-import { balanco, seguranca, rendaPropriaMensal } from '../../motor/sistemas/dinheiro';
-import { independencia } from '../../motor/sistemas/independencia';
+import { balanco, orcamento, seguranca, rendaPropriaMensal } from '../../motor/sistemas/dinheiro';
 import { sinaisDoCorpo } from '../../motor/sistemas/saude';
 import { agendaDaSemana } from '../../motor/sistemas/agenda';
 import { temCelular15 } from '../../motor/v15/celular/celular15';
@@ -70,9 +69,11 @@ export function VidaInicio31({ vida, agir, irSecao }: { vida: Vida; agir: (a: Ac
   const liquido = i >= 12 ? balanco(vida).liquido : 0;
   const cidade = nomeLugar(vida.moradia.municipioId);
   const emCasaDosPais = vida.moradia.tipo === 'pais' || vida.moradia.tipo === 'parente';
+  const orc = orcamento(vida);
   const agora: CartaoAgora31[] = [
+    // VIDA 64: Dinheiro e lugares abre no dinheiro: o saldo e o que entra e sai no mês, antes da casa (e a casa deixa de se repetir no título).
+    ...(i >= 8 ? [{ id: 'dinheiro', rotulo: 'Dinheiro', titulo: i >= 16 ? `${dinheiroCurto(Math.round(vida.financas.conta))} na conta` : seg.palavra, detalhe: i >= 16 ? `entra ${dinheiroCurto(orc.renda)} · sai ${dinheiroCurto(orc.despesa)} por mês · ${seg.palavra.toLowerCase()}` : undefined, icone: ICONE31.dinheiro, ir: () => irSecao('dinheiro'), tom: aperta ? 'ruim' as const : undefined }] : []),
     { id: 'casa', rotulo: 'Casa', titulo: cap(ondeMora(vida)), detalhe: emCasa(vida).pessoas.length ? `com ${emCasa(vida).pessoas.map(p => p.nome).filter(Boolean).slice(0, 3).join(', ')}` : 'sozinho(a)', icone: ICONE31.casa, ir: () => irSecao('casa') },
-    ...(i >= 8 ? [{ id: 'dinheiro', rotulo: 'Dinheiro', titulo: seg.palavra, detalhe: i >= 16 ? `quem paga a casa: ${independencia(vida).palavra.toLowerCase()}` : undefined, icone: ICONE31.dinheiro, ir: () => irSecao('dinheiro'), tom: aperta ? 'ruim' as const : undefined }] : []),
     ...(i >= 12 ? [{ id: 'pertences', rotulo: 'O que é seu', titulo: dinheiroCurto(liquido), detalhe: 'imóveis, veículos, aplicações e objetos', icone: ICONE31.pertences, ir: () => irSecao('pertences'), tom: liquido < 0 ? 'ruim' as const : undefined }] : []),
     ...((vida.justica14?.casos.length ?? 0) > 0 ? [{ id: 'justica', rotulo: 'Na Justiça', titulo: `${vida.justica14!.casos.length} ${vida.justica14!.casos.length === 1 ? 'processo aberto' : 'processos abertos'}`, detalhe: 'o advogado, o acordo, a sentença — em Dinheiro', icone: ICONE31.nossa, ir: () => irSecao('dinheiro'), tom: 'alerta' as const }] : []),
     { id: 'cidade', rotulo: 'Cidade', titulo: cidade, detalhe: 'o custo de viver aqui, o trajeto, mudar', icone: ICONE31.cidade, ir: () => irSecao('cidade') }
@@ -85,10 +86,11 @@ export function VidaInicio31({ vida, agir, irSecao }: { vida: Vida; agir: (a: Ac
   if (i >= 12) passos.push({ id: 'viagem', rotulo: 'Planejar uma viagem', nota: 'destino, duração, com quem', ir: () => irSecao('viagens') });
   if (i >= 16) passos.push({ id: 'cidade', rotulo: 'Mudar de cidade ou de país', nota: 'o que muda na vida', ir: () => irSecao('cidade') });
   const estado: Partial<Record<SecaoVida, string>> = { casa: cap(ondeMora(vida)), dinheiro: i >= 8 ? seg.palavra : 'é dos adultos da casa', pertences: i >= 12 ? dinheiroCurto(liquido) : undefined, cidade };
-  const destinos: Destino31[] = SECOES_VIDA.map(s => ({ id: s.id, rotulo: s.rotulo, oque: s.oque, estado: estado[s.id], icone: ICONE31[s.id], ir: () => irSecao(s.id) }));
+  // VIDA 64: a aba de Apostas só existe para maiores de idade (antes, o bebê via a aba de apostas em Dinheiro).
+  const destinos: Destino31[] = SECOES_VIDA.filter(s => s.id !== 'apostas' || i >= 18).map(s => ({ id: s.id, rotulo: s.rotulo, oque: s.oque, estado: estado[s.id], icone: ICONE31[s.id], ir: () => irSecao(s.id) }));
   return (
     <>
-      <Inicio31 area="Dinheiro e lugares" classe="inicio31--vida" kicker="onde e como você vive" titulo={`${cap(ondeMora(vida))}, em ${cidade}`}
+      <Inicio31 area="Dinheiro e lugares" classe="inicio31--vida" kicker="onde e como você vive" titulo={i >= 16 ? `${seg.palavra}: ${dinheiroCurto(Math.round(vida.financas.conta))} na conta` : `${cap(ondeMora(vida))}, em ${cidade}`}
         cena={<Lar vida={vida} agir={agir} abrir={setLugar} />}
         agora={agora} passos={passos} destinos={destinos} tituloExplorar="Explorar a vida" buscaDica="Procurar: aluguel, carro, loja, viagem, fazenda…"
         abas={SECOES_VIDA.map(s => ({ id: s.id, rotulo: s.rotulo, ir: () => irSecao(s.id) }))} rotuloAbas="Seções de Vida" />
@@ -130,7 +132,7 @@ export function PessoasInicio31({ vida, abrir, irParte, irPara }: { vida: Vida; 
   if (i >= 15 && !vida.justica?.prisao) passos.push({ id: 'conhecer', rotulo: 'Conhecer alguém', nota: 'pelos amigos, saindo, ou pelo aplicativo', ir: () => { irParte('circulo'); requestAnimationFrame?.(() => document.getElementById('conhecer-alguem')?.scrollIntoView?.({ block: 'start' })); } });
   if (i >= 18 && temCelular15(vida) && !vida.justica?.prisao) passos.push({ id: 'namoro', rotulo: 'Abrir o aplicativo de namoro', nota: 'perfis com fotos, matches e conversas', ir: () => window.dispatchEvent(new CustomEvent('vida:celular', { detail: 'namoro' })) });
   if (i >= 6) passos.push({ id: 'amizades', rotulo: 'Fazer amizades', nota: 'onde dá para conhecer gente', ir: () => irParte('circulo') });
-  if (i >= 8) passos.push({ id: 'sair', rotulo: 'Receber gente e sair junto', nota: 'programas, noite, família', ir: () => irPara('gente') });
+  if (i >= 8) passos.push({ id: 'sair', rotulo: 'Receber gente e sair junto', nota: 'programas, noite, família', ir: () => irPara('gente'), destaque: vida.mente.felicidade < 35 });
   return (
     <Inicio31 area="Pessoas" classe="inicio31--pessoas" kicker="minhas pessoas" titulo={casa.pessoas.length ? `Perto: ${casa.pessoas.map(p => p.nome).filter(Boolean).slice(0, 2).join(' e ')}` : 'Quem está na sua vida'}
       cena={<ConstelacaoDePessoas vida={vida} abrir={abrir} />}
@@ -170,8 +172,9 @@ export function EuInicio31({ vida, irParte, irPara }: { vida: Vida; irParte: (p:
   const passos: Passo31[] = [];
   if (sinais.length || condicoes.some(c => !c.tratando)) passos.push({ id: 'medico', rotulo: 'Cuidar da saúde', nota: 'o prontuário e o médico', ir: () => irParte('saude'), destaque: true });
   if (vida.mente.estresse >= 60) passos.push({ id: 'estresse', rotulo: 'Aliviar a cabeça', nota: 'o que pesa e o que ajuda, na semana', ir: () => irPara('semana'), destaque: !passos.length });
-  passos.push({ id: 'visual', rotulo: 'Mudar o visual', nota: 'cabelo, roupa, tatuagem, piercing', ir: () => irParte('aparencia') });
-  if (i >= 4) passos.push({ id: 'corpo', rotulo: 'Cuidar do corpo', nota: 'esporte, academia, corrida, descanso', ir: () => irPara('corpo') });
+  // VIDA 64: o bebê não escolhe o visual, e tatuagem e piercing só entram na lista com a idade (16: a tatuagem; 14: o piercing).
+  if (i >= 4) passos.push({ id: 'visual', rotulo: 'Mudar o visual', nota: i >= 16 ? 'cabelo, roupa, tatuagem, piercing' : i >= 14 ? 'cabelo, roupa, piercing' : 'cabelo e roupa', ir: () => irParte('aparencia') });
+  if (i >= 4) passos.push({ id: 'corpo', rotulo: 'Cuidar do corpo', nota: 'esporte, academia, corrida, descanso', ir: () => irPara('corpo'), destaque: !passos.some(x => x.destaque) && vida.corpo.forma < 50 });
   if (i >= 6) passos.push({ id: 'hobby', rotulo: 'Começar um hobby', nota: 'arte, música, leitura, jogos, ofícios', ir: () => irPara('atividades') });
   if (i >= 12) passos.push({ id: 'meta', rotulo: 'Escolher um objetivo', nota: 'metas de vida, com o progresso medido', ir: () => irParte('objetivos') });
   // VIDA 46: as travessias da vida (a faculdade; a velhice) — o momento do ano que espera a sua escolha.

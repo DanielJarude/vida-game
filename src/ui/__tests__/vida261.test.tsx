@@ -15,7 +15,7 @@ import { ocupacao } from '../../motor/dados/ocupacoes';
 import { criarRng } from '../../motor/rng';
 import { trajetorias26 } from '../../motor/v26/carreira/trajetorias26';
 import { LISTA_JOGOS25 } from '../../motor/v25/esports/jogos25';
-import { buscarIntencoes, GRUPO_DA_INTENCAO, GRUPOS_DE_INTENCAO, grupoDaIntencao, MAPA_DE_INTENCOES, resolverDestino, type Aba, type Lugar } from '../navegacao';
+import { AREAS, areaDaIntencao, buscarIntencoes, GRUPO_DA_INTENCAO, GRUPOS_DE_INTENCAO, grupoDaIntencao, MAPA_DE_INTENCOES, resolverDestino, type Aba, type Lugar } from '../navegacao';
 import { buscarTrajetorias } from '../v26/central/buscaDeTrajetorias';
 import { Central26 } from '../v26/central/Central26';
 import { Explorador26 } from '../v26/guia/Guia26';
@@ -26,6 +26,9 @@ function aos(idade: number, s = 2611): Vida { const v = nova({ semente: s, gener
 const ids = (q: string) => buscarIntencoes(q).map(x => x.id);
 
 describe('VIDA 26.1 · as áreas da central', () => {
+  it('VIDA 64: toda ação cai numa das seis áreas das abas', () => {
+    for (const x of MAPA_DE_INTENCOES) expect(AREAS.some(a => a.id === areaDaIntencao(x)), x.id).toBe(true);
+  });
   it('toda intenção tem uma área (declarada), toda área tem intenções, nenhum id se repete', () => {
     for (const x of MAPA_DE_INTENCOES) expect(GRUPO_DA_INTENCAO[x.id], x.id).toBeTruthy();
     for (const g of GRUPOS_DE_INTENCAO) expect(MAPA_DE_INTENCOES.some(x => grupoDaIntencao(x) === g.id), g.id).toBe(true);
@@ -62,8 +65,11 @@ describe('VIDA 26.1 · a central na tela', () => {
   it('áreas primeiro; a área mostra as suas ações; voltar; a ação abre o lugar real', () => {
     let foi: Lugar | undefined;
     const r = render(<Central26 vida={aos(30)} ir={l => { foi = l; }} />);
-    expect(r.container.querySelectorAll('[data-grupo]').length).toBe(GRUPOS_DE_INTENCAO.length);
-    fireEvent.click(r.container.querySelector('[data-grupo="esporte"]')!);
+    // VIDA 64: o Menu lista as mesmas seis áreas das abas, e as ações caem na área do lugar para onde levam.
+    expect(r.container.querySelectorAll('[data-grupo]').length).toBe(AREAS.length);
+    expect([...r.container.querySelectorAll('[data-grupo]')].map(e => e.getAttribute('data-grupo'))).toEqual(AREAS.map(a => a.id));
+    expect(r.container.querySelector('.c26-area__n')).toBeNull();
+    fireEvent.click(r.container.querySelector('[data-grupo="caminhos"]')!);
     expect(r.container.querySelector('[data-intencao="esports"]')).toBeTruthy();
     expect(r.container.querySelector('[data-intencao="namoro"]')).toBeNull();
     fireEvent.click(r.container.querySelector('[data-intencao="kart"]')!);
@@ -75,7 +81,7 @@ describe('VIDA 26.1 · a central na tela', () => {
     const r = render(<Central26 vida={aos(15)} ir={() => {}} />);
     fireEvent.change(within(r.container).getByRole('searchbox'), { target: { value: 'futebol' } });
     expect(r.container.querySelector('[data-intencao="futebol"]')).toBeTruthy();
-    expect(within(r.container).getByRole('region', { name: 'Esportes e competição' })).toBeTruthy();
+    expect(within(r.container).getByRole('region', { name: 'Carreira' })).toBeTruthy();
     fireEvent.click(r.container.querySelector('[data-trajeto-busca="futebol"]')!);
     expect(within(r.container).getByRole('tab', { name: 'Caminhos de carreira', selected: true })).toBeTruthy();
     const det = await r.findByText('Futebol', { selector: '.g26-trajeto__nome' });

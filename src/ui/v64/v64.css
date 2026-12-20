@@ -1,0 +1,38 @@
+/* VIDA 64 · a fila única do Agora e o Horizonte: os mesmos cartões, tokens e botões do Hoje. */
+.fila64 { margin: var(--space-4) 0; }
+.fila64__lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.fila64__cartao { border-radius: var(--radius-lg); background: var(--veu-1); padding: 0; }
+.fila64__cartao--alerta { box-shadow: inset 3px 0 0 var(--tom-rumo, currentColor); }
+.fila64__cartao--ruim { box-shadow: inset 3px 0 0 var(--tom-pessoas, currentColor); }
+.fila64__botao { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); width: 100%; min-height: 44px; padding: var(--space-3) var(--space-4); text-align: left; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; border-radius: var(--radius-lg); }
+.fila64__texto { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3) var(--space-4) var(--space-2); }
+.fila64__cartao > .botao { margin: 0 var(--space-4) var(--space-3); }
+.fila64__resposta { padding: 0 var(--space-4) var(--space-3); }
+.fila64__area { font-family: var(--font-sans); font-size: var(--type-meta); letter-spacing: var(--tracking-meta); text-transform: uppercase; color: var(--text-muted); font-weight: 600; flex-basis: 100%; }
+.fila64__titulo { font-weight: 600; }
+.fila64__detalhe, .fila64__prazo { color: var(--text-muted); font-size: var(--type-meta); flex-basis: 100%; }
+.fila64__seta { margin-left: auto; }
+.fila64__conta { font-size: var(--type-meta); color: var(--text-muted); font-weight: 500; }
+.horizonte64 { margin: var(--space-4) 0; }
+.horizonte64__lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.horizonte64__acoes { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.ano64 { margin: var(--space-4) 0; }
+/* O selo numérico da aba Carreira (as decisões da mesa), no mesmo desenho do ponto da aba Hoje. */
+.aba__selo64 { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 4px; border-radius: 9px; background: var(--tom-rumo, currentColor); color: var(--surface, #fff); font-size: 11px; font-weight: 700; line-height: 1; }
+.barra__item { position: relative; }
+.barra__item .aba__selo64 { position: absolute; top: 2px; right: calc(50% - 22px); margin: 0; }
+.inicio31__mais { margin-top: var(--space-2); }
+.inicio31__mais-resumo { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: var(--space-2); color: var(--text-muted); }
+/* A legenda do grupo de Acessibilidade ficava sobre a borda do quadro e saía cortada: vira título comum do grupo. */
+.acessibilidade { border: 1px solid var(--fio, rgba(128, 128, 128, 0.35)); border-radius: var(--radius-lg); padding: var(--space-3) var(--space-4); min-width: 0; }
+.acessibilidade > legend { float: left; width: 100%; padding: 0; margin: 0 0 var(--space-2); overflow-wrap: anywhere; }
+.acessibilidade > legend + * { clear: both; }
+/* O clube por dentro (conselheiro e torcedor): as contas, o campeonato, as copas. */
+.clube64 { margin: var(--space-4) 0; }
+.clube64__veredicto { margin: var(--space-2) 0; padding: var(--space-2) var(--space-3); border-left: 3px solid var(--fio, rgba(128,128,128,.5)); }
+.clube64__veredicto--saudavel { border-left-color: var(--bom); }
+.clube64__veredicto--apertada { border-left-color: var(--aviso, #b8860b); }
+.clube64__veredicto--ruim { border-left-color: var(--ruim); }
+.clube64__linhas { list-style: none; margin: var(--space-2) 0; padding: 0; display: grid; gap: var(--space-1); }
+.clube64__linhas li { display: flex; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.clube64__ruim strong { color: var(--ruim); }

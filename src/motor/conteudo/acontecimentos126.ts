@@ -47,7 +47,7 @@ export const ACONTECIMENTOS_126: Conteudo[] = [
     id: 'v126_reuniao_familia', manual: true, tipo: 'decisao', idade: [12, 85], tema: 'familia', peso: 1.5, repetir: 8,
     quando: c => vivos(c.v, 'tio', 'primo', 'avo').length >= 3,
     titulo: 'A família inteira',
-    texto: c => `${vivos(c.v, 'avo').length ? 'Os avós fazem anos de casados' : 'Um tio resolveu juntar todo mundo'}: um fim de semana com ${vivos(c.v, 'tio', 'primo', 'avo').slice(0, 3).map(p => p.nome).join(', ')} e mais uma multidão de primos.`,
+    texto: c => `${vivos(c.v, 'avo').length >= 2 ? 'Os avós fazem anos de casados' : vivos(c.v, 'avo').length ? 'Um avô ou uma avó quer a família reunida' : 'Um tio resolveu juntar todo mundo'}: um fim de semana com ${vivos(c.v, 'tio', 'primo', 'avo').slice(0, 3).map(p => p.nome).join(', ')} e mais uma multidão de primos.`,
     opcoes: [
       { id: 'ir', texto: 'Ir, e ficar até o fim', comportamento: { sociabilidade: 1 },
         resolver: c => ({ texto: 'Churrasco, foto com todo mundo apertado, a história da família contada pela décima vez — e pela primeira vez você prestou atenção.', relevancia: 'biografia', tom: 'bom', efeito: () => { feliz(c, 4); for (const p of vivos(c.v, 'tio', 'primo', 'avo')) { const vin = c.v.vinculos[p.id]; if (vin) { vin.proximidade = clamp(vin.proximidade + 4); vin.tUltimoContato = c.v.t; } } } }) },

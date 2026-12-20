@@ -1289,8 +1289,9 @@ export function faltaParaAposentar55(v: Vida): string | undefined {
   const deIdade = Math.max(0, prev.idade[k] - i), deConta = Math.max(0, Math.ceil(prev.anos[k] - t.contribuicao / 12));
   if (!deIdade && !deConta) return 'Você já pode se aposentar.';
   const anos = (n: number) => `${n} ${n === 1 ? 'ano' : 'anos'}`;
-  const partes = [deIdade ? `${anos(deIdade)} de idade (é aos ${prev.idade[k]})` : 'a idade já chegou', deConta ? `${anos(deConta)} de contribuição (são ${prev.anos[k]})` : 'a contribuição já basta'];
-  return `Para se aposentar: ${deIdade && deConta ? 'faltam ' : ''}${partes.join(' e ')}. ${deConta ? `Contribuindo sem parar a partir de agora, aos ${i + Math.max(deIdade, deConta)}.` : `Aos ${i + deIdade}.`}`;
+  // VIDA 64: "20 anos de idade (é aos 62)" lia como se a pessoa tivesse 20 anos; agora diz o que falta para cada mínimo.
+  const partes = [deIdade ? `faltam ${anos(deIdade)} para a idade mínima (${prev.idade[k]} anos)` : 'a idade mínima já chegou', deConta ? `faltam ${anos(deConta)} de contribuição (são ${prev.anos[k]})` : 'a contribuição já basta'];
+  return `Para se aposentar: ${partes.join('; ')}. ${deConta ? `Contribuindo sem parar a partir de agora, aos ${i + Math.max(deIdade, deConta)}.` : `Aos ${i + deIdade}.`}`;
 }
 
 export function valorAposentadoria(v: Vida): number {

@@ -381,6 +381,14 @@ function atualizarForma(liga: LigaDoPais, antes: Record<string, Nivel>, pos: Map
   }
 }
 
+/** VIDA 64: grava as vagas continentais da temporada (acumula; mantém as últimas 30). */
+function guardarVagas64(liga: LigaDoPais, ano: number, clubes: string[]): void {
+  const m = (liga.vagas ??= {});
+  m[ano] = [...new Set([...(m[ano] ?? []), ...clubes])];
+  const anos = Object.keys(m).map(Number).sort((a, b) => a - b);
+  for (const a of anos.slice(0, Math.max(0, anos.length - 30))) delete m[a];
+}
+
 /** As trocas de divisão de uma temporada jogada (acesso e rebaixamento pelas regras do país). */
 function aplicarTrocas(_v: Vida, _pais: string, liga: LigaDoPais, ano: number, nomes: string[], pos: Map<string, number>, campeoes: Partial<Record<Nivel, string>>, regras: ReturnType<typeof regrasDeAcesso>, fixo?: Fixo): void {
   const regionais = nomes.filter(c => liga.div[c] === 1).map(c => ({ c, x: pos.get(c)! }));
@@ -407,6 +415,7 @@ function aplicarTrocas(_v: Vida, _pais: string, liga: LigaDoPais, ano: number, n
   // REWORK 11 · ESP-11.3: as vagas da copa continental do ano seguinte saem desta tabela (a elite, pela colocação).
   const classificados = nomes.filter(c => antes[c] === 4 && (pos.get(c) ?? 99) <= vagasContinentais(_pais));
   liga.ultima = { ano, campeoes, subiram, cairam, classificados };
+  guardarVagas64(liga, ano, classificados);
 }
 
 /**
@@ -432,6 +441,7 @@ export function fecharTemporadaDaLiga(v: Vida, pais: string, ano: number, clube:
     }
     const u = liga.ultima;
     if (u?.ano === ano && antes === 4 && colocacao <= vagasContinentais(pais) && !(u.classificados ??= []).includes(clube)) u.classificados.push(clube);
+    if (antes === 4 && colocacao <= vagasContinentais(pais)) guardarVagas64(liga, ano, [clube]);
     // A tabela já jogada passa a ter o clube da vida onde ele terminou: a temporada da divisão é rejogada do mesmo começo,
     // com a força que o leva a essa colocação (VIDA 19: as partidas dos outros clubes entre si não mudam).
     const tab = u?.ano === ano && antes >= 2 ? u.tabelas?.[antes as 2 | 3 | 4] : undefined;

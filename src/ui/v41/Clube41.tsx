@@ -17,6 +17,8 @@ import {
   type AcaoSocio41, type OpSocio41
 } from '../../motor/v41/clube/socio41';
 import { Hemiciclo41 } from './Hemiciclo41';
+import { sobDemanda } from '../util/sobDemanda';
+const ClubePorDentro64 = sobDemanda(() => import('../v64/ClubePorDentro64').then(m => m.ClubePorDentro64));
 import './vida41.css';
 
 type Agir = (a: Acao) => boolean;
@@ -196,6 +198,8 @@ export function Socio41({ vida, agir }: { vida: Vida; agir: Agir }) {
         <span>Eleição <b>{eleicao ? `neste ano (${ano})` : proximaEleicao41(s, ano)}</b></span>
         {s.campanha?.ano === ano && <span>Campanha <b>{s.campanha.cargo === 'conselho' ? 'ao conselho' : s.campanha.cargo === 'vice' ? 'de vice' : 'à presidência'} · {s.campanha.pontos} pontos</b></span>}
       </p>
+      {/* VIDA 64: o conselheiro vota as contas com as contas diante dos olhos (e o campeonato, para entender o ano). */}
+      <ClubePorDentro64 vida={vida} clube={s.clube} pais={s.pais} comContas />
       <Hemiciclo41 rotulo="O conselho deliberativo" bancadas={bancadas} />
       {s.convite && s.convite.ano === ano && (
         <div className="socio41__convite" role="status">

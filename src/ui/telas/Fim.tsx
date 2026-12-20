@@ -62,6 +62,12 @@ export function Fim({ vida, c }: { vida: Vida; c: ControleVida }) {
       <CartaoDaVida52 vida={vida} />
       {/* VIDA 57 · fase 18: o link desta vida (o resumo vai dentro do endereço). */}
       {vida.rapido57 && vida.rapido57.anos > 0 && <p className="nota" data-rapida57={vida.rapido57.anos}>Vida jogada no modo rápido: {vida.rapido57.anos} {vida.rapido57.anos === 1 ? 'ano andou sozinho' : 'anos andaram sozinhos'}, com {vida.rapido57.paradas} {vida.rapido57.paradas === 1 ? 'parada' : 'paradas'} para decidir.</p>}
+      {vida.rapido57?.auto && vida.rapido57.auto.length > 0 && (
+        <details className="nota" data-rapida57-auto={vida.rapido57.auto.length}>
+          <summary>O modo rápido resolveu {vida.rapido57.auto.length === 1 ? 'uma decisão pequena' : `${vida.rapido57.auto.length} decisões pequenas`} sozinho</summary>
+          <ul>{vida.rapido57.auto.map((a, k) => <li key={k}>{a.titulo}: {a.escolha}</li>)}</ul>
+        </details>
+      )}
       <Compartilhar57 vida={vida} />
       <section className="fim__marcas" aria-labelledby="fim-marcas">
         <h2 id="fim-marcas">O que marcou esta vida</h2>

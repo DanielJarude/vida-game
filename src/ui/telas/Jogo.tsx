@@ -16,13 +16,9 @@
 
 import { lugarNaCarga59, useLugares58 } from '../v58/historico58';
 import { BarraRapida57, ResumoDoTrecho57, useRapido57 } from '../v57/Rapido57';
-import { abaDoOnde59, Portoes57 } from '../v57/Portoes57';
-import { PendenciasDoCasal57 } from '../v57/Casal57';
-import { PendenciasDaFamilia57 } from '../v57/Familia57';
-import { esperas58 } from '../../motor/sistemas/ganchos58';
-import { Crise59 } from '../v59/Crise59';
 import { LimiteDeErro } from '../LimiteDeErro';
 import type { Acao } from '../../motor/acoes';
+import { abrirCategoriaDaAparencia } from '../v64/destinos64';
 import { SeusAtalhos, UltimosAvisos } from '../jogo/Atalhos';
 import { noticiasDoAno, type Noticia } from '../../motor/sistemas/mundoVivo';
 import { BaixarApp } from './BaixarApp';
@@ -32,7 +28,8 @@ import { habilitacaoDaVida } from '../../motor/sistemas/autoescola';
 import { LembreteCnh25 } from '../v25/cnh/LembreteCnh25';
 import { redeDeSaude } from '../../motor/sistemas/saude';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { naoLidas15, temCelular15 } from '../../motor/v15/celular/celular15';
+import { temCelular15 } from '../../motor/v15/celular/celular15';
+import { selosDoCelular64 } from '../v64/seloCelular64';
 import type { App15 } from '../v15/celular/Celular';
 import '../v15/jogo15.css';
 import '../v17/jogo17.css';
@@ -45,26 +42,27 @@ import { entrarNaVida } from '../../motor/mundo/vida';
 import { decadaVisual, ICONE_DO_APARELHO, meioDaVida, NOME_DO_APARELHO, nomeDoPaisNaEpoca, simboloDaEpoca } from '../eras/epoca';
 import { definirDecadaDaFigura } from '../eras/modaDaDecada';
 import '../eras/eras.css';
-import { seguranca } from '../../motor/sistemas/dinheiro';
 import { PrimeiraEntrada } from '../v38/PrimeiraEntrada'; // VIDA 38: tutorial da primeira entrada (pode pular)
 import { Glossario } from '../v38/glossario'; // VIDA 38: glossário no menu
 import { PreferenciasDeAcesso } from '../v38/PreferenciasDeAcesso';
 import { aplicarPreferencias, lerPreferencias } from '../v38/acessibilidade'; // VIDA 38: texto maior, contraste, sem animações
-import { leituraDaSeguranca } from '../leituraMaterial';
 import { Retrato } from '../avatar/Retrato';
 import { Historia, type ParteHistoria } from '../jogo/Historia';
 import { memoriasDaVida } from '../../motor/sistemas/albumDaVida';
 import { IconeDaMemoria } from '../jogo/IconeDaMemoria';
 import { Momento, Resultado } from '../jogo/Momento';
 import { Pessoas, type PartePessoas } from '../jogo/Pessoas';
-import { areaDaPorta } from '../jogo/Estudos';
 import { Voce, type ParteVoce } from '../jogo/Voce';
 import { PaginaCaminhos } from '../jogo/CaminhosDaVida';
 import { VidaConcreta } from '../jogo/VidaConcreta';
 import { expressaoDe, sinalDeSaude, sinalPessoal } from '../estadoPessoal';
 import { Fim } from './Fim';
 import { conquistasDoAno, fechamentoDoAno, rotinaDoAno } from '../../motor/sistemas/fechamento';
-import { emCasa, sinaisSociais } from '../leitura';
+import { emCasa } from '../leitura';
+import '../v64/v64.css';
+import { mesaDaCarreira64, quantosPedem64 } from '../v64/fila64';
+import { FilaAgora64 } from '../v64/FilaAgora64';
+import { Horizonte64 } from '../v64/Horizonte64';
 import { doClube } from '../../motor/dados/clubes';
 import { AREAS_DA_BARRA, areaDaBarra, resolverDestino, type Aba, type Area, type DivisaoCaminhos, type Lugar, type ParteCaminhos, type SecaoTempo, type SecaoVida } from '../navegacao';
 
@@ -136,6 +134,9 @@ export function Jogo({ c }: { c: ControleVida }) {
     // REWORK 10.6: o "explorar" (a faculdade, as bolsas, as vagas) vale para o destino que o pediu; trocar de parte o limpa.
     if (l.area === 'caminhos' || l.explorar) setExplorar(l.explorar);
     if (l.voce) setParteVoce(l.voce);
+    // VIDA 64: o destino que pede uma categoria da Aparência (Tatuagens) ou um app do celular abre nele.
+    if (l.aparencia) abrirCategoriaDaAparencia(l.aparencia);
+    if (l.celular) setCelular(l.celular as App15);
     if (l.historia) setParteHistoria(l.historia);
     // HOTFIX 11.5.1: o destino que pede um segmento de Compras (Veículos, Serviços) abre nele.
     if (l.segmento) guardarCompras({ segmento: l.segmento, texto: '', deFora: true });
@@ -222,11 +223,11 @@ export function Jogo({ c }: { c: ControleVida }) {
         <nav className="abas" aria-label="Áreas">
           {AREAS_DA_BARRA.map(a => (
             <button key={a.id} type="button" className={`aba aba--${a.id}${areaDaBarra(area) === a.id ? ' aba--ativa' : ''}`} aria-label={a.rotulo} aria-current={areaDaBarra(area) === a.id ? 'page' : undefined} onClick={() => irArea(a.id)}>
-              <Icone d={a.icone} /><span>{a.rotulo}</span>{a.id === 'linha' && area !== 'linha' && pedeAtencao(vida) ? <span className="aba__ponto" aria-label="algo pede atenção" /> : null}
+              <Icone d={a.icone} /><span>{a.rotulo}</span>{a.id === 'linha' && area !== 'linha' && pedeAtencao(vida) ? <span className="aba__ponto" aria-label="algo pede atenção" /> : null}{a.id === 'caminhos' && mesaDaCarreira64(vida).n > 0 ? <span className="aba__selo64" aria-label={`${mesaDaCarreira64(vida).n} esperando você`}>{mesaDaCarreira64(vida).n}</span> : null}
             </button>
           ))}
         </nav>
-        {temCelular15(vida) && (() => { const n = vida.justica?.prisao ? 0 : naoLidas15(vida); return (
+        {temCelular15(vida) && (() => { const n = selosDoCelular64(vida).total; return (
           <button type="button" className="cabecalho__celular" onClick={() => setCelular('inicio')} aria-label={`${NOME_DO_APARELHO[meioDaVida(vida)]}${n ? `: ${n} ${n === 1 ? 'novidade' : 'novidades'}` : ''}`}>
             <Icone d={vida.era ? ICONE_DO_APARELHO[meioDaVida(vida)] : ICONE_CELULAR} />{n ? <span className="cabecalho__celular-badge">{n > 9 ? '9+' : n}</span> : null}
           </button>
@@ -245,6 +246,8 @@ export function Jogo({ c }: { c: ControleVida }) {
           <LimiteDeErro chave={`${area}:${secao}:${divisao}:${parteVoce}:${partePessoas}:${pessoaAberta ?? ''}:${vida.t}`}>
           {area === 'linha' && <Historia vida={vida} marca={c.marcaAno} parte={parteHistoria} irParte={setParteHistoria} irPara={ir} abrirPessoa={abrirPessoa}
             anoQuePassou={c.marcaAno > 0 ? <AnoQuePassou vida={vida} desde={c.marcaAno} abrirPessoa={abrirPessoa} /> : undefined}
+            fila={<FilaAgora64 vida={vida} agir={c.agir} irPara={d => ir(d as Aba)} abrirPessoa={abrirPessoa} abrirConvite={setConvite} abrirCelular={() => setCelular('inicio')} />}
+            horizonte={<Horizonte64 vida={vida} agir={c.agir} irPara={d => ir(d as Aba)} />}
             pedeVoce={<Agora vida={vida} area={area} irPara={ir} abrirPessoa={abrirPessoa} abrirConvite={setConvite} agir={c.agir} />} />}
           {area === 'voce' && inicio.voce && <EuInicio31 vida={vida} irParte={p => { setParteVoce(p); sairDoInicio('voce'); }} irPara={ir} />}
           {area === 'voce' && !inicio.voce && <Voltar31 rotulo="Eu" ir={() => { voltarAoInicio('voce'); ir('voce'); }} />}
@@ -275,7 +278,7 @@ export function Jogo({ c }: { c: ControleVida }) {
       <nav className={`barra barra--${AREAS_DA_BARRA.length}`} aria-label="Áreas">
         {AREAS_DA_BARRA.map(a => (
           <button key={a.id} type="button" className={`barra__item barra__item--${a.id}${areaDaBarra(area) === a.id ? ' barra__item--ativo' : ''}`} aria-current={areaDaBarra(area) === a.id ? 'page' : undefined} onClick={() => irArea(a.id)}>
-            <Icone d={a.icone} /><span>{a.curto}</span>{a.id === 'linha' && area !== 'linha' && pedeAtencao(vida) ? <span className="aba__ponto" aria-hidden /> : null}
+            <Icone d={a.icone} /><span>{a.curto}</span>{a.id === 'linha' && area !== 'linha' && pedeAtencao(vida) ? <span className="aba__ponto" aria-hidden /> : null}{a.id === 'caminhos' && mesaDaCarreira64(vida).n > 0 ? <span className="aba__selo64" aria-hidden>{mesaDaCarreira64(vida).n}</span> : null}
           </button>
         ))}
       </nav>
@@ -390,35 +393,20 @@ export function FechamentoDoAno({ vida }: { vida: Vida }) {
  * com você, quem precisa de você, as portas abertas (levando para a área
  * certa), o que está em andamento; o dinheiro só quando aperta.
  */
-function Agora({ vida, area, irPara, abrirPessoa, abrirConvite, agir }: { vida: Vida; area: Area; irPara: (a: Aba) => void; abrirPessoa: (id: string) => void; abrirConvite?: (id: string) => void; agir?: (a: Acao) => boolean }) {
+function Agora({ vida, area, irPara, abrirPessoa, agir }: { vida: Vida; area: Area; irPara: (a: Aba) => void; abrirPessoa: (id: string) => void; abrirConvite?: (id: string) => void; agir?: (a: Acao) => boolean }) {
+  // VIDA 64: o que pede o jogador (a espera, a porta, o dinheiro, a mesa, o conflito, a gente) mora na fila única "Agora"
+  // (`v64/fila64`); este painel guarda o resto: os atalhos, quem mora com você, o que está em andamento.
   const casa = emCasa(vida);
   const pessoal = sinalPessoal(vida);
-  // Só o urgente atravessa as áreas; a vida social normal mora em Pessoas (FIX pós-REWORK 2).
-  const sinais = area === 'pessoas' ? [] : sinaisSociais(vida, 12).filter(x => x.escopo === 'global').slice(0, 2);
   const i = idade(vida);
-  const seg = seguranca(vida);
-  const aperta = i >= 18 && (seg.nivel === 'no_vermelho' || seg.nivel === 'apertado');
   const processos = vida.processos.filter(p => p.tipo !== 'gestacao');
   const andamento: string[] = processos.map(p => (p.tipo === 'cnh' ? `Tirando ${habilitacaoDaVida(vida).a}` : p.tipo === 'adocao' ? 'Processo de adoção' : p.tipo === 'tratamento' ? `Na fila de tratamento ${redeDeSaude(vida).do}` : 'Mudança marcada'));
   if (vida.trabalho.candidaturas.length) andamento.push('Esperando o resultado do concurso');
   if (vida.trabalho.atual?.formacaoAte) andamento.push(`Curso de formação até ${anoDe(vida.trabalho.atual.formacaoAte)}`);
   if (vida.caminhos.esporte?.fase === 'base') andamento.push(`Na base ${doClube(vida.caminhos.esporte.clube)}`);
   if (vida.caminhos.politica?.campanha) andamento.push(`Em campanha até ${MESES[mesDe(vida.caminhos.politica.campanha.tEleicao)]} de ${anoDe(vida.caminhos.politica.campanha.tEleicao)}`);
-  const portas = oportunidadesAbertas(vida);
   return (
-    <div className="painel-agora">
-      {agir && <SeusAtalhos vida={vida} agir={agir} />}
-      {/* VIDA 58: o que espera resposta fora da folha de decisão responde-se aqui mesmo (antes, só em Pessoas, e o Hoje
-          não avisava): o pedido do filho, a conversa da herança, a crise e o caso do casal, a guarda. */}
-      {agir && area !== 'pessoas' && <div className="esperas58" data-esperas58={esperas58(vida).length}><PendenciasDoCasal57 vida={vida} agir={agir} /><PendenciasDaFamilia57 vida={vida} agir={agir} /></div>}
-      {/* VIDA 59: a crise do negócio responde-se aqui mesmo. */}
-      {agir && <Crise59 vida={vida} agir={agir} />}
-      {esperas58(vida).filter(e => e.id.startsWith('estrada:')).map(e => (
-        <button key={e.id} type="button" className="agora-dinheiro agora-espera58" data-espera58={e.id} onClick={() => irPara('trabalho')}>
-          <span className="agora-dinheiro__rotulo">A estrada espera</span>
-          <strong>{e.titulo}</strong>
-        </button>
-      ))}
+    <div className="painel-agora painel-agora--casa64">
       {/* VIDA 25: a carteira de motorista, lembrada quando há motivo (idade, veículo sem carteira) — uma vez por motivo. */}
       {agir && <LembreteCnh25 vida={vida} agir={agir} />}
       {pessoal && area !== 'voce' && (
@@ -440,51 +428,6 @@ function Agora({ vida, area, irPara, abrirPessoa, abrirConvite, agir }: { vida: 
           ))}
         </ul>
       ) : <p className="agora-nota">{casa.texto}</p>}
-      {sinais.length > 0 && (
-        <>
-          <h2 className="painel-agora__titulo painel-agora__titulo--pessoas">Pede atenção</h2>
-          <ul className="agora-sinais">
-            {sinais.map((x, k) => (
-              <li key={k}>
-                {x.pessoaId && vida.pessoas[x.pessoaId] ? <button type="button" className="agora-sinal" onClick={() => abrirPessoa(x.pessoaId!)}>{x.texto}</button> : <span className="agora-sinal">{x.texto}</span>}
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      {/* REWORK 10.6 · AGE-01: dois compromissos no mesmo horário pedem atenção (e a agenda diz as saídas). */}
-      {conflitoObrigatorio(vida) && area !== 'tempo' && (
-        <button type="button" className="agora-dinheiro agora-conflito" onClick={() => irPara('semana')}>
-          <span className="agora-dinheiro__rotulo">A semana</span>
-          <strong>Conflito de horário</strong>
-        </button>
-      )}
-      {(portas.length > 0 || (vida.educacao.aprovacao && vida.educacao.aprovacao.tAte > vida.t)) && (
-        <>
-          <h2 className="painel-agora__titulo painel-agora__titulo--rumo">Portas abertas</h2>
-          <ul className="agora-sinais">
-            {/* REWORK 10.6 · UX-23: o toque abre ESTE convite (quem chamou, o prazo, o que muda, as respostas) — antes, ia para
-                uma aba genérica, e o convite de estudo (o projeto do professor) nem aparecia lá. */}
-            {portas.map(o => <li key={o.id}><button type="button" className="agora-sinal agora-sinal--porta" data-porta={o.id} onClick={() => (abrirConvite ? abrirConvite(o.id) : irPara(areaDaPorta(o) === 'estudos' ? 'cursos' : areaDaPorta(o) === 'tempo' ? 'outros_caminhos' : 'vagas'))}>{o.titulo}<span className="agora-sinal__prazo"> · até {anoDe(o.tFim)}</span></button></li>)}
-            {vida.educacao.aprovacao && vida.educacao.aprovacao.tAte > vida.t && <li><button type="button" className="agora-sinal agora-sinal--porta" onClick={() => irPara('cursos')}>Vaga aprovada: confirmar a matrícula<span className="agora-sinal__prazo"> · até {anoDe(vida.educacao.aprovacao.tAte)}</span></button></li>}
-          </ul>
-        </>
-      )}
-      {/* VIDA 57: os portões fechados desta vida, com o que falta em número (a convocação, o cargo, a sede). */}
-      <Portoes57 vida={vida} limite={3} ir={onde => irPara(abaDoOnde59(onde))} />
-      {/* VIDA 31: os assuntos do clube esperando o presidente (a torcida, o técnico, os jogadores). */}
-      {(vida.clube20?.mesa31?.length ?? 0) > 0 && (
-        <button type="button" className="agora-dinheiro agora-clube" onClick={() => { pedirPartePatrimonio('empresas'); pedirAbaEmpresas('esporte'); irPara('pertences'); }}>
-          <span className="agora-dinheiro__rotulo">O clube</span>
-          <strong>{vida.clube20!.mesa31!.length} {vida.clube20!.mesa31!.length === 1 ? 'assunto na mesa' : 'assuntos na mesa'}</strong>
-        </button>
-      )}
-      {aperta && (
-        <button type="button" className="agora-dinheiro" onClick={() => irPara('dinheiro')}>
-          <span className="agora-dinheiro__rotulo">O dinheiro</span>
-          <strong>{leituraDaSeguranca(vida).palavra}</strong>
-        </button>
-      )}
       {andamento.length > 0 && (
         <>
           <h2 className="painel-agora__titulo">Em andamento</h2>
@@ -509,6 +452,8 @@ function Menu({ c, aoFechar, ir }: { c: ControleVida; aoFechar: () => void; ir: 
     // VIDA 26.1: a central "Onde fica cada coisa" vem primeiro (é o que mais se procura no Menu), numa folha ampla.
     <Folha titulo="VIDA" rotulo="Menu" aoFechar={aoFechar} largura="ampla">
         <Central26 vida={c.vida ?? undefined} ir={ir} />
+        {/* VIDA 64: os atalhos guardados com a estrela moram no Menu (antes, um quarto sistema de navegação no Hoje). */}
+        {c.vida && <SeusAtalhos vida={c.vida} agir={c.agir} />}
         <div className="menu menu--jogo">
           <h2 className="subtitulo">O jogo</h2>
           <SeletorTema />
@@ -539,17 +484,13 @@ import { Central26 } from '../v26/central/Central26';
 import { EuInicio31, PessoasInicio31, VidaInicio31 } from '../v31/InicioDasAreas31';
 import { Voltar31 } from '../v31/Inicio31';
 import { pedirAbaEmpresas, pedirPartePatrimonio } from '../v31/destinoPatrimonio';
-import { oportunidadesAbertas } from '../../motor/sistemas/mercados';
 import { DetalheDaOportunidade } from '../jogo/Alcance';
 import { guardarCompras } from '../jogo/memoriaDeCompras';
 import { EVENTO_IR_PIERCINGS } from '../v14/aparencia/irAosPiercings';
-import { agendaDaSemana } from '../../motor/sistemas/agenda';
 
-/** Um conflito entre compromissos obrigatórios (o trabalho em cima da aula), não uma atividade que perde uma vez. */
-const conflitoObrigatorio = (v: Vida) => !!(v.educacao.basica || v.educacao.matricula) && !!v.trabalho.atual && agendaDaSemana(v).conflitos.some(c => c.tipo === 'sobreposicao' && (c.perde === 'escola' || c.perde === 'curso') && (c.ocupa ?? '').startsWith('trabalho'));
 export { ImportarVida };
 
 /** Há algo no Hoje pedindo você (uma porta com prazo, um conflito na semana, alguém precisando)? O ponto na barra. */
 function pedeAtencao(v: Vida): boolean {
-  return esperas58(v).length > 0 || oportunidadesAbertas(v).length > 0 || conflitoObrigatorio(v) || sinaisSociais(v, 12).some(x => x.escopo === 'global');
+  return quantosPedem64(v) > 0;
 }

@@ -42,6 +42,7 @@ import { antesDaAcao13, disponibilidadeDesfecho13, montarDesfecho13, seguirDesfe
 import { recolherDesfecho13 } from './sistemas/anotar13';
 import { abrirDecisao, abrirProximaDaFila, candidatos, conteudoPorId, liberarOpcaoPaga, preparar, resolverDecisao } from './conteudo/motor';
 import { modeloRotina, nivelModelo, podeComecarRotina } from './sistemas/rotinas';
+import { dispHorizonte64, fazerHorizonte64, type OpHorizonte64 } from './v64/horizonte64';
 import { fazerEnem, largarEscola, opcoesDeCurso, podeFazerEnem, tentarIngresso, voltarAEstudar, type OpcaoCurso, novaMatricula, fecharNoHistorico, nomeDaMatricula } from './sistemas/escola';
 import { anoDe } from './tempo';
 import { eDasForcas, aposentar, elegibilidade, encerrarEmprego, nomeOcupacao, podeAposentar, porContaPropria } from './sistemas/trabalho';
@@ -189,6 +190,8 @@ export type Acao =
   | { tipo: 'abrir_negocio'; negocio: string }
   | { tipo: 'postura'; valor: Vida['educacao']['postura'] }
   | { tipo: 'enem' }
+  /** VIDA 64: seguir, deixar de lado ou recolocar uma meta do Horizonte do Hoje. */
+  | { tipo: 'horizonte64'; id: string; op: OpHorizonte64; nome?: string }
   | { tipo: 'matricular'; indice: number; /** REWORK 10.6 · C2: 'candidatar' só concorre — aprovada, a vaga espera a confirmação. */ etapa?: 'candidatar' }
   /** REWORK 10.6 · C2: confirmar (ou recusar) a matrícula da vaga conquistada. */
   | { tipo: 'confirmar_matricula'; recusar?: boolean }
@@ -561,6 +564,7 @@ export function disponibilidade(v: Vida, a: Acao): Veredito {
     case 'perseguir': return disponibilidadePerseguir(v, a);
     case 'postura': return v.educacao.basica || v.educacao.matricula ? disponibilidadeDaPostura(v, a.valor) : bloqueio('impossivel', 'Você não está estudando.');
     case 'enem': return podeFazerEnem(v);
+    case 'horizonte64': return dispHorizonte64(v, a.id, a.op);
     case 'objetivo_estudo': return podeDefinirObjetivo(v, a.cursoId);
     case 'conhecer_alguem': return disponibilidadeBusca(v, a.contexto);
     case 'fazer_amizade': return disponibilidadeAmizade(v, a.contexto);
@@ -1421,6 +1425,7 @@ function executarNaTransacao(v: Vida, r: Rng, a: Acao): Saida {
       return { resultado: `${educacaoDaVida(v).fez(nota)}${dev ? ` ${dev.texto}` : ''}`, titulo: dev ? educacaoDaVida(v).O : undefined };
     }
     case 'objetivo_estudo': return ok(definirObjetivo(v, a.cursoId));
+    case 'horizonte64': return ok(fazerHorizonte64(v, a.id, a.op, a.nome));
     case 'conhecer_alguem': {
       const out = buscarAlguem(v, r, a.contexto);
       return { resultado: out.resultado, titulo: out.titulo ?? 'Conhecer alguém', pessoaId: out.pessoaId };

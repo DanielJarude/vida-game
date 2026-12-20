@@ -513,6 +513,8 @@ type Disp = (v: Vida, a: Acao) => Veredito;
 export function acoesDoTrabalho(v: Vida, disp: Disp): { agora: AcaoProfissional[]; mais: AcaoProfissional[]; saidas: AcaoProfissional[] } {
   const lista: AcaoProfissional[] = idade(v) >= 16 ? acoesPoliticas(v, disp) : [];
   const add = (x: AcaoProfissional) => {
+    // VIDA 64: o mesmo caminho nunca aparece duas vezes (o MEI vinha em dois botões).
+    if (lista.some(y => y.id === x.id)) return;
     if (x.acao) {
       const d = disp(v, x.acao);
       // Conhecida mas sem dinheiro agora: a intenção fica à vista, bloqueada, com o porquê (e mais abaixo na lista).

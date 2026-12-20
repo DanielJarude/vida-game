@@ -58,6 +58,10 @@ export interface Lugar {
   voce?: 'resumo' | 'saude' | 'habilidades' | 'aparencia' | 'gostos' | 'objetivos' | 'fama' | 'mundo';
   /** REWORK 10: na História, a parte (o Agora ou a Biografia). */
   historia?: 'agora' | 'biografia';
+  /** VIDA 64: em Eu · Aparência, a categoria que abre (tatuagens, cabelo…): a busca por "tatuagem" cai na aba Tatuagens. */
+  aparencia?: string;
+  /** VIDA 64: abre o celular neste app (a busca por "zap" ou "mensagem" cai nas Mensagens). */
+  celular?: string;
   /** HOTFIX 11.5.1: em Dinheiro e lugares · Compras, o segmento (Veículos, Serviços…). */
   segmento?: string;
   /** VIDA 53: em Dinheiro e lugares · Patrimônio, a parte (Empresas, Garagem…) e, em Empresas, a aba — antes, o destino abria o resumo. */
@@ -176,6 +180,8 @@ export const SECOES_VIDA: { id: SecaoVida; rotulo: string; oque: string }[] = [
 const PARTE_VOCE: Record<NonNullable<Lugar['voce']>, string> = { resumo: 'Resumo', saude: 'Saúde', habilidades: 'Habilidades', aparencia: 'Aparência', gostos: 'Gostos e cultura', objetivos: 'Objetivos', fama: 'Fama', mundo: 'No mundo' };
 export const rotuloDoLugar = (l: Lugar) => {
   const a = AREAS.find(x => x.id === l.area)!.rotulo;
+  if (l.celular) return `Celular · ${l.celular === 'mensagens' ? 'Mensagens' : l.celular}`;
+  if (l.aparencia && l.voce) return `${a} · ${PARTE_VOCE[l.voce]} · ${l.aparencia === 'tatuagens' ? 'Tatuagens' : l.aparencia}`;
   // REWORK 10.5 · UX-20: o destino diz a parte (antes, "Você" — e o jogador caía no Resumo procurando o médico).
   if (l.voce) return `${a} · ${PARTE_VOCE[l.voce]}`;
   if (l.historia) return `${a} · ${l.historia === 'agora' ? 'Agora' : 'Biografia'}`;
@@ -247,9 +253,27 @@ export const GRUPO_DA_INTENCAO: Record<string, GrupoDeIntencao> = {
   // VIDA 52 · auditoria dos menus (antes da publicação): o que o jogo faz e o mapa ainda não dizia onde.
   cnh: 'dinheiro', pet: 'casa', adotar_crianca: 'pessoas', religiao: 'publica', colecao: 'dinheiro', investir: 'dinheiro', plano_saude: 'corpo',
   processar: 'publica', pedir_aumento: 'trabalho', trancar: 'estudos', bico: 'trabalho', passear: 'lazer', carta: 'pessoas', trajeto: 'semana',
-  mobiliar: 'casa', cavalo: 'esporte', gostos: 'lazer', objetivo: 'historia'
+  mobiliar: 'casa', cavalo: 'esporte', gostos: 'lazer', objetivo: 'historia',
+  // VIDA 64
+  mensagens: 'pessoas', enem: 'estudos', material_escolar: 'dinheiro'
 };
 export const grupoDaIntencao = (x: Intencao): GrupoDeIntencao => GRUPO_DA_INTENCAO[x.id] ?? 'historia';
+
+/**
+ * VIDA 64 · UMA TAXONOMIA SÓ. O Menu agrupava as ações em onze áreas próprias, que não eram as seis abas do topo: o jogador
+ * aprendia dois mapas. Agora o Menu lista as mesmas seis áreas das abas (Hoje, Eu, Pessoas, Carreira, Semana, Dinheiro e
+ * lugares), e cada ação cai na área do lugar para onde leva (`x.lugar.area`). Os onze grupos continuam exportados (a busca e
+ * os testes de cobertura os usam), mas a tela não os mostra.
+ */
+export const OQUE_DA_AREA: Record<Area, string> = {
+  linha: 'O ano, o que pede você agora, a biografia, as conquistas, os convites com prazo',
+  voce: 'Corpo, cabeça, saúde, habilidades, aparência, gostos, objetivos, fama',
+  pessoas: 'Família, amizades, namoro, casamento, filhos, quem se foi',
+  caminhos: 'Escola, faculdade, cursos, emprego, negócio, esportes, arte, concursos, política',
+  tempo: 'A agenda, hobbies, esporte e corpo, sair, redes sociais',
+  vida: 'Casa, dinheiro, compras, patrimônio, cidade, viagens, campo'
+};
+export const areaDaIntencao = (x: Intencao): Area => x.lugar.area;
 
 export const MAPA_DE_INTENCOES: Intencao[] = [
   { id: 'estudar', quero: 'Estudar, ver a escola, a faculdade', lugar: { area: 'caminhos', divisao: 'estudos', parte: 'agora' }, la: 'a escola ou o curso, as atividades de lá (os cursos possíveis estão em Cursos)' },
@@ -301,13 +325,17 @@ export const MAPA_DE_INTENCOES: Intencao[] = [
   { id: 'condicionamento', quero: 'Melhorar o condicionamento', lugar: { area: 'tempo', aba: 'corpo' }, la: 'academia, corrida, um esporte (Você mostra como o corpo está)', chaves: 'dieta emagrecer peso musculacao correr' },
   { id: 'praticas', quero: 'Ver o que eu pratico e como venho evoluindo', lugar: { area: 'tempo', aba: 'semana' }, la: '"O que você pratica": um toque abre a história de cada atividade' },
   { id: 'carreira', quero: 'Ver a minha carreira', lugar: { area: 'caminhos', divisao: 'trabalho', parte: 'historico' }, la: 'a situação em Agora; "Por onde você passou" em Currículo' },
-  { id: 'quanto_ganho', quero: 'Saber quanto ganho e quanto gasto', lugar: { area: 'vida', secao: 'dinheiro' }, la: 'o mês: o que entra, o que sai, o que sobra' },
+  { id: 'quanto_ganho', quero: 'Saber quanto ganho e quanto gasto', lugar: { area: 'vida', secao: 'dinheiro' }, la: 'o mês: o que entra, o que sai, o que sobra', chaves: 'grana pix gasto gastar salario contas boleto' },
   { id: 'em_casa', quero: 'Ver o que tenho em casa', lugar: { area: 'vida', secao: 'casa' }, la: '"O que há em casa" (usar e vender, em Patrimônio)' },
   { id: 'historico_escolar', quero: 'Ver o meu histórico escolar', lugar: { area: 'caminhos', divisao: 'estudos', parte: 'historico' }, la: 'a formação que já é sua e a história de cada escola' },
   { id: 'familia_aconteceu', quero: 'Saber o que aconteceu com a minha família', lugar: { area: 'pessoas' }, la: '"Pedem atenção", a ficha de cada um — e "Enquanto isso", depois de cada ano' },
   // REWORK 7.5 — as intenções do playtest das interfaces do cotidiano.
   { id: 'agenda', quero: 'Consultar a minha semana, a agenda', lugar: { area: 'tempo', aba: 'semana' }, la: 'a agenda: cada compromisso no seu horário, os conflitos, o tempo livre' },
   { id: 'dedicacao', quero: 'Diminuir (ou aumentar) a dedicação a uma atividade', lugar: { area: 'tempo', aba: 'semana' }, la: 'na agenda, "Mais leve" e "Mais a sério" — ou na ficha da prática' },
+  // VIDA 64: as mensagens têm destino próprio (antes, "zap" caía em beleza, cuidado e juiz).
+  { id: 'mensagens', quero: 'Ver e responder as mensagens', lugar: { area: 'pessoas', celular: 'mensagens' }, la: 'o celular, no app Mensagens: quem escreveu e espera resposta', chaves: 'zap zapzap whatsapp whats wpp mensagem mensagens recado conversa conversar sms torpedo responder', tipo: 'fazer' },
+  { id: 'enem', quero: 'Fazer o ENEM (ou o exame do país), a prova do ano', lugar: { area: 'caminhos', divisao: 'estudos', parte: 'agora', foco: 'formacao' }, la: 'Carreira · Estudos: a prova do ano, com a nota e o cursinho (o aviso também vem no Hoje, em Agora)', chaves: 'enem prova exame vestibular cursinho nota sisu gaokao sat ebau', tipo: 'fazer' },
+  { id: 'material_escolar', quero: 'Lista de material, brinquedo e coisas de criança', lugar: { area: 'vida', secao: 'compras' }, la: 'Compras: o que a criança pede aos responsáveis (a lista de material da escola, o brinquedo, a mesada)', chaves: 'material lista de material escolar caderno mochila brinquedo brinquedos boneca bola mesada', tipo: 'fazer' },
   { id: 'celular', quero: 'Abrir o celular, o Instagram, publicar um vídeo', lugar: { area: 'tempo', aba: 'redes' }, la: 'o celular: um app por rede, a tela inicial com o que chegou' },
   { id: 'homenagear', quero: 'Homenagear alguém que morreu, ir ao velório, visitar o túmulo', lugar: { area: 'pessoas' }, la: '"Em memória" (ou "Quem se foi"): a ficha da pessoa, "Lembrar de…"' },
   { id: 'agradecer', quero: 'Agradecer a alguém por uma ajuda', lugar: { area: 'pessoas' }, la: 'a ficha da pessoa, "Conversar": só aparece pelo que ela fez de verdade' },
@@ -356,7 +384,7 @@ export const MAPA_DE_INTENCOES: Intencao[] = [
   { id: 'faculdade_viva', quero: 'Viver a faculdade: provas, estágio, TCC, república', lugar: { area: 'caminhos', divisao: 'estudos', parte: 'agora' }, la: '"A faculdade": o semestre, as provas, o estágio, o TCC, a formatura', chaves: 'faculdade semestre prova estagio tcc republica formatura calouro' },
   { id: 'velhice', quero: 'Envelhecer bem: a aposentadoria, os netos, a saúde', lugar: { area: 'voce', voce: 'resumo' }, la: 'Você · Resumo: "A velhice" (a partir dos 55) — o tempo, o corpo, os netos, o que se deixa', chaves: 'velhice idoso aposentadoria netos envelhecer terceira idade inss previdencia aposentar heranca testamento inventario herdeiro legado' },
   { id: 'vicios', quero: 'Parar de fumar, beber menos, largar um vício', lugar: { area: 'tempo', aba: 'corpo' }, la: 'Semana · Corpo e mente: os vícios — o que pesa, tentar parar, a recaída', chaves: 'vicio fumar cigarro beber alcool parar largar dependencia bebida droga drogas maconha cocaina alcoolismo' },
-  { id: 'tatuagem', quero: 'Fazer uma tatuagem, pôr piercing ou joias', lugar: { area: 'voce', voce: 'aparencia' }, la: 'Você · Aparência: tatuagens (projetos e estúdios), piercings, joias', chaves: 'tatuagem tattoo piercing brinco joia anel corrente' },
+  { id: 'tatuagem', quero: 'Fazer uma tatuagem, pôr piercing ou joias', lugar: { area: 'voce', voce: 'aparencia', aparencia: 'tatuagens' }, la: 'Você · Aparência: tatuagens (projetos e estúdios), piercings, joias', chaves: 'tatuagem tatuagens tatuar tattoo tatoo piercing brinco joia anel corrente' },
   { id: 'clube_tiro', quero: 'Clube de tiro, caça, arma legal', lugar: { area: 'tempo', aba: 'atividades' }, la: 'Semana · Hobbies: o clube de tiro e a caça (as armas legais, em Dinheiro e lugares · Compras)', chaves: 'tiro arma caca clube de tiro cr atirador pistola espingarda' },
   { id: 'ajudar_cidade', quero: 'Ajudar a cidade: voluntariado, doação, causa', lugar: { area: 'tempo', aba: 'gente' }, la: 'Semana · Sair e ver gente: "Ajudar a cidade" (a partir dos 16)', chaves: 'voluntario voluntariado doar doacao caridade causa comunidade' },
   // VIDA 52 · auditoria dos menus: o que já existia em alguma tela e não tinha entrada.
@@ -386,7 +414,7 @@ export const MAPA_DE_INTENCOES: Intencao[] = [
   // VIDA 57 · fase 6: a estrada (o caminhão e o ônibus como ferramenta de trabalho).
   { id: 'estrada', quero: 'Trabalhar com caminhão, van ou ônibus próprio', lugar: { area: 'caminhos', divisao: 'trabalho', parte: 'agora' }, la: 'Carreira · Trabalho · A estrada: o veículo de trabalho, a habilitação C, D e E, o frete com a conta antes, a revisão', chaves: 'estrada caminhao caminhoneiro carreta truck toco frete carga onibus van micro-onibus fretamento transporte escolar excursao categoria c d e habilitacao de caminhao pedagio diesel tacografo boleia', tipo: 'fazer' },
   { id: 'patrimonio', quero: 'Ver tudo o que é meu e quanto vale', lugar: { area: 'vida', secao: 'dinheiro' }, la: 'Dinheiro e lugares · Dinheiro: "De onde vem o patrimônio" — cada parte, as dívidas e o que anda ao lado sem ser seu', chaves: 'patrimonio quanto tenho bens fortuna riqueza divida dividas imovel imoveis heranca', tipo: 'ver' },
-  { id: 'aposentadoria', quero: 'Me aposentar: quanto falta', lugar: { area: 'caminhos', divisao: 'trabalho', parte: 'agora' }, la: 'Carreira · Trabalho: quanto falta de idade e de contribuição, e o pedido quando chegar a hora', chaves: 'aposentar aposentadoria inss previdencia contribuicao tempo de servico reserva', tipo: 'acompanhar' },
+  { id: 'aposentadoria', quero: 'Me aposentar: quanto falta', lugar: { area: 'caminhos', divisao: 'trabalho', parte: 'historico' }, la: 'Carreira · Trabalho · Minha carreira, em "Por onde você passou": quanto falta de idade e de contribuição, e o pedido quando chegar a hora', chaves: 'aposentar aposentadoria aposentado aposentar-se pensao inss previdencia contribuicao tempo de servico reserva', tipo: 'acompanhar' },
   { id: 'astronauta', quero: 'Ser astronauta, entrar no programa espacial', lugar: { area: 'caminhos', divisao: 'trabalho', parte: 'oportunidades' }, la: 'Carreira · Trabalho · Procurar trabalho: "Astronauta" — a seleção (país com programa espacial, idade, a Força Aérea ou o diploma certo); o que falta aparece no painel "O que falta"', chaves: 'astronauta espaco espacial nasa foguete missao cosmonauta' },
   { id: 'carnaval', quero: 'Sair na escola de samba, o carnaval', lugar: { area: 'tempo', aba: 'atividades' }, la: 'Semana · Hobbies: "A escola de samba" — a ala, a bateria, o enredo, o desfile, a apuração (o convite vem do bairro, a partir dos 16)', chaves: 'samba escola de samba carnaval desfile bateria ala enredo passista porta bandeira mestre sala sambodromo' },
   { id: 'sindicato', quero: 'Entrar no sindicato, fazer greve, a campanha salarial', lugar: { area: 'caminhos', divisao: 'trabalho', parte: 'agora' }, la: 'Carreira · Trabalho: "O sindicato" (para quem tem carteira assinada ou é servidor) — filiar-se, a chapa, a campanha, a greve', chaves: 'sindicato greve sindicalista filiar assembleia campanha salarial dissidio delegado sindical' },

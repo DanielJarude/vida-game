@@ -35,12 +35,16 @@ export const PARTES_HISTORIA: { id: ParteHistoria; rotulo: string; oque: string 
 /** Quantos anos o "Agora" mostra da Linha da Vida. */
 export const ANOS_NO_AGORA = 3;
 
-export function Historia({ vida, marca, parte, irParte, irPara, abrirPessoa, anoQuePassou, pedeVoce }: {
+export function Historia({ vida, marca, parte, irParte, irPara, abrirPessoa, anoQuePassou, pedeVoce, fila, horizonte }: {
   vida: Vida; marca: number; parte: ParteHistoria; irParte: (p: ParteHistoria) => void; irPara: (a: Aba) => void; abrirPessoa: (id: string) => void;
   /** O fechamento do ano que acabou de passar (o Jogo monta). */
   anoQuePassou?: ReactNode;
   /** No celular, o painel "Agora" (o que pede atenção, as portas, o que está em andamento) dentro da página. */
   pedeVoce?: ReactNode;
+  /** VIDA 64: a fila única "Agora" (no máximo três itens ranqueados entre todas as áreas). */
+  fila?: ReactNode;
+  /** VIDA 64: o Horizonte (só as metas que o jogador escolheu seguir). */
+  horizonte?: ReactNode;
 }) {
   const i = idade(vida);
   const subnav = <Subnav rotulo="Partes da História" prefixo="historia" itens={PARTES_HISTORIA} atual={parte} aoMudar={irParte} classe="subnav--historia" />;
@@ -54,9 +58,11 @@ export function Historia({ vida, marca, parte, irParte, irPara, abrirPessoa, ano
         <FitaDaVida vida={vida} />
         {subnav}
       </div>
-      {pedeVoce && <section className="pede-voce hoje31__lado" aria-label="O que pede você"><h2 className="secao__titulo">O que pede você</h2>{pedeVoce}</section>}
+      {/* VIDA 64: o Hoje em três tempos, cada um rotulado: Agora (decidir, no máximo três), O ano que passou e Horizonte (só o escolhido). */}
+      {(fila || pedeVoce) && <section className="pede-voce hoje31__lado" aria-label="O que pede você">{fila}{pedeVoce}</section>}
       <div role="tabpanel" id="historia-painel" aria-labelledby={`historia-aba-${parte}`} className="hoje31__corpo">
-        {anoQuePassou}
+        {anoQuePassou && <section className="ano64" aria-label="O ano que passou"><h2 className="secao__titulo">O ano que passou</h2>{anoQuePassou}</section>}
+        {horizonte}
         <h2 className="secao__titulo historia__recente">Os últimos anos</h2>
         <LinhaDaVida vida={vida} marca={marca} abrirPessoa={abrirPessoa} compacta={{ anos: ANOS_NO_AGORA, aoVerTudo: () => irParte('biografia') }} />
       </div>

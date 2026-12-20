@@ -874,7 +874,7 @@ export function processarRotinas(v: Vida, r: Rng, presenca: Record<string, numbe
   const cursinho = v.rotinas.find(x => x.id === 'cursinho');
   if (cursinho && v.t - cursinho.tInicio >= 24 && !v.educacao.enem.some(x => x.t >= v.t - 24)) {
     v.rotinas = v.rotinas.filter(x => x !== cursinho);
-    escrever(v, { texto: 'O cursinho ficou para trás: sem prova à vista, a preparação perdeu o sentido.', relevancia: 'cotidiano', tema: 'estudo' });
+    escrever(v, { texto: `O cursinho ficou para trás: dois anos sem prestar ${educacaoDaVida(v).o}, a preparação perdeu o sentido. Dá para recomeçar quando a prova voltar a ser o plano.`, relevancia: 'cotidiano', tema: 'estudo' });
   }
   if (!v.rotinas.some(x => x.id === 'cursinho')) esfriarPreparo(v);
   if (!v.rotinas.some(x => x.id === 'estudar_concurso')) delete v.fatos['estudando_concurso'];

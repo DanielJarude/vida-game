@@ -4,6 +4,8 @@ import type { Acao } from '../../motor/acoes';
 import type { Vida } from '../../motor/tipos';
 import { idade } from '../../motor/nucleo';
 import { BotaoAcao, Subnav } from '../comum';
+import { sobDemanda } from '../util/sobDemanda';
+const ClubePorDentro64 = sobDemanda(() => import('../v64/ClubePorDentro64').then(m => m.ClubePorDentro64));
 import { AlasERivais41, Arquibancada41, Campanha41, Jogos41, Marcas41 } from '../v41/Torcida41';
 import { legendaArquibancada54, MarcasArquibancada54, Sede54 } from '../v54/Torcida54';
 import { Ano51 } from '../v41/Torcida51';
@@ -27,7 +29,7 @@ export function Torcida40({ vida, agir }: Props) {
   const t = torcidaAtiva40(vida);
   const opcoes = t ? [] : opcoesDeTorcida40(vida);
   const [clube, setClube] = useState<string>('');
-  const [parte, setParte] = useState<'ano' | 'jogos' | 'cargo' | 'alas' | 'marcas' | 'sede'>('ano');
+  const [parte, setParte] = useState<'ano' | 'jogos' | 'cargo' | 'alas' | 'marcas' | 'sede' | 'campeonato'>('ano');
   if (idade(vida) < 14) return null;
   if (!t) {
     if (!opcoes.length) return null;
@@ -85,11 +87,13 @@ export function Torcida40({ vida, agir }: Props) {
         { id: 'cargo', rotulo: `O que é de ${CARGOS40[t.cargo]}` },
         { id: 'alas', rotulo: 'Alas e rivais' },
         { id: 'marcas', rotulo: 'A lei e as marcas', conta: x41.marcas.filter(m => m.ano === anoDe(vida.t)).length },
+        { id: 'campeonato', rotulo: 'O campeonato', oque: 'A tabela, os títulos e a vaga continental do seu time' },
         { id: 'sede', rotulo: 'A sede' }
       ]} />
       <div id="torcida41-painel" role="tabpanel" aria-labelledby={`torcida41-aba-${parte}`}>
       {parte === 'ano' && <Ano51 vida={vida} agir={agir} t={t} />}
       {parte === 'jogos' && <Jogos41 vida={vida} agir={agir} t={t} />}
+      {parte === 'campeonato' && <ClubePorDentro64 vida={vida} clube={t.clube} pais={t.pais} comContas={false} />}
       {parte === 'alas' && <AlasERivais41 vida={vida} agir={agir} t={t} />}
       {parte === 'marcas' && <Marcas41 vida={vida} agir={agir} t={t} />}
       {parte === 'cargo' && t.cargo < 3 && (

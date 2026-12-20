@@ -21,6 +21,29 @@ function indice(): Map<string, Conteudo> {
 }
 export const conteudoPorId = (id: string) => indice().get(id);
 
+/**
+ * VIDA 64 · A RECUSA APOSENTA O TEMA. Quem disse "não" a uma proposta duas vezes não a recebe de novo (a candidatura
+ * recusada em 2040 voltava em 2042); na segunda vez, o texto reconhece que já foi recusada. O que é perda, morte ou saúde
+ * nunca é aposentado: não é proposta, é a vida acontecendo.
+ */
+const TEMAS_SEM_RECUSA64: readonly string[] = ['morte', 'perda', 'saude', 'nascimento'];
+const RECUSA64 = /^(recusar|recuso|n[aã]o\b|dizer n[aã]o|declinar|dispensar|negar|ignorar|deixar (para l[aá]|passar|como est[aá]|de lado|quieto)|adiar|desistir|agora n[aã]o|passar essa|fingir que n[aã]o)/i;
+export const recusasDe64 = (v: Vida, id: string): number => v.fatos[`rec64:${id}`] ?? 0;
+export const ehRecusa64 = (opcaoId: string, texto: string): boolean => /^(nao|recusar|recusa|ignorar|deixar|adiar|declinar|dispensar|negar|desistir|passar|agora_nao)(_|$)/.test(opcaoId) || RECUSA64.test(texto.trim());
+const DE_ROTINA64 = /^(car_situacao|eco|soc_parceiro_distante|mat_pet|pet_|par_tarefas|adu_vizinho)/;
+const aposentadoPelaRecusa64 = (v: Vida, c: Conteudo): boolean => c.tipo === 'decisao' && !TEMAS_SEM_RECUSA64.includes(c.tema) && !DE_ROTINA64.test(c.id) && !DECISOES_DE_CONTRATO.has(c.id) && recusasDe64(v, c.id) >= 2;
+
+/**
+ * VIDA 64 · O ASSUNTO QUE VOLTA RECONHECE O CICLO: a recusa de antes ("você já disse não") e a vez anterior da mesma situação
+ * com gente envolvida (o ex que volta, a traição que se repete, o pedido de sempre): o texto diz que não é a primeira vez.
+ */
+function memoriaDoCiclo64(v: Vida, d: Conteudo, ctx: Ctx): string {
+  if (recusasDe64(v, d.id) > 0) return ' Você já disse não a isso antes; o assunto voltou.';
+  if (d.tipo !== 'decisao' || d.repetir === undefined || !Object.keys(ctx.p).length || TEMAS_SEM_RECUSA64.includes(d.tema) || DE_ROTINA64.test(d.id)) return '';
+  const antes = v.ocorrencias.filter(o => o.id === d.id && o.t < v.t - 11);
+  return antes.length ? ` Não é a primeira vez: a última foi em ${Math.floor(antes[antes.length - 1].t / 12)}.` : '';
+}
+
 function ultimaOcorrencia(v: Vida, id: string): number | undefined {
   let ult: number | undefined;
   for (const o of v.ocorrencias) if (o.id === id) ult = o.t;
@@ -32,6 +55,7 @@ export function preparar(c: Conteudo, v: Vida, r: Rng): Ctx | null {
   const i = idade(v);
   if (i < c.idade[0] || i > c.idade[1]) return null;
   if (!noEscopo(c.escopo, lugarDe(v.moradia.municipioId))) return null;
+  if (aposentadoPelaRecusa64(v, c)) return null;
   const ult = ultimaOcorrencia(v, c.id);
   if (ult !== undefined) {
     if (c.repetir === undefined) return null;
@@ -163,7 +187,7 @@ export function abrirDecisao(v: Vida, d: Decisao, ctx: Ctx): Momento {
     situacaoId: d.id,
     t: v.t,
     titulo: txt(d.titulo, ctx),
-    texto: d.texto(ctx),
+    texto: `${d.texto(ctx)}${memoriaDoCiclo64(v, d, ctx)}`,
     tema: d.tema,
     papeis: Object.fromEntries(Object.entries(ctx.p).map(([k, p]) => [k, p.id])),
     opcoes,
@@ -209,6 +233,7 @@ export function resolverDecisao(v: Vida, r: Rng, opcaoId: string, segurarFila = 
   // REWORK 11 · CAR-11.9: a decisão de contrato (renovar, a proposta) entra nos momentos da carreira em que foi tomada.
   const trDoContrato = DECISOES_DE_CONTRATO.has(d.id) ? trajetoriaDeSituacao(v) : undefined;
   const res = opcao.resolver(ctx);
+  if (ehRecusa64(opcao.id, aberta.texto) && !TEMAS_SEM_RECUSA64.includes(d.tema)) v.fatos[`rec64:${d.id}`] = recusasDe64(v, d.id) + 1;
   if (res.efeito) nomear(v, m.titulo.replace(/ · .*$/, ''), 'escolha', () => res.efeito!(ctx));
   if (trDoContrato) registrarDecisaoDeCarreira(v, trDoContrato, d.id, aberta.texto, res.memoria ?? res.texto, res.tom);
   if (opcao.comportamento && !d.biografica) aplicarPersonalidade(v, `${d.id}:${opcao.id}`, opcao.comportamento);
@@ -305,6 +330,7 @@ export function prepararCom(c: Conteudo, v: Vida, r: Rng, papeis: Record<string,
   const i = idade(v);
   if (v.morte || i < c.idade[0] || i > c.idade[1]) return null;
   if (!noEscopo(c.escopo, lugarDe(v.moradia.municipioId))) return null;
+  if (aposentadoPelaRecusa64(v, c)) return null;
   const ult = ultimaOcorrencia(v, c.id);
   if (ult !== undefined && (c.repetir === undefined || v.t - ult < c.repetir * 12)) return null;
   const p: Record<string, Pessoa> = {};

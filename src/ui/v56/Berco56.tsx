@@ -121,7 +121,7 @@ export function Berco56({ vida, agir }: { vida: Vida; agir: Agir }) {
               </li>
             ))}
           </ul>
-          <p className="nota">Muda no desenho: o envelope sai da porta quando você responde. O que a resposta muda (dinheiro, escola, a relação com a casa) vale a partir de agora.</p>
+          <p className="nota">Quando você responde, o envelope sai da porta da casa. O que a resposta muda (dinheiro, escola, a relação com a casa) vale daqui em diante.</p>
         </div>
       )}
       {livro.length > 0 && (

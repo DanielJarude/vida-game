@@ -48,6 +48,6 @@ describe('VIDA 55 · a guerra', () => {
   it('a aposentadoria diz as duas contas e a idade em que elas se encontram', () => {
     const v = nova({ semente: 5, municipioId: 'recife-pe' });
     v.t += 12 * 40; v.trabalho.atual = undefined; v.trabalho.contribuicao = 24;
-    expect(faltaParaAposentar55(v)).toMatch(/de idade .* de contribuição .* aos \d+\./);
+    expect(faltaParaAposentar55(v)).toMatch(/para a idade mínima .* de contribuição .* aos \d+\./);
   });
 });

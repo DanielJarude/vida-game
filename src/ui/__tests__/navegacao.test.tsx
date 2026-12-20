@@ -147,7 +147,7 @@ describe('"eu quero fazer X — onde começo?" (o mapa de intenções, com cliqu
     bico: /Hobbies|Explorar outras atividades|bico/i, passear: /Hobbies|Explorar outras atividades|passeio/i, carta: /Com quem|Sair e ver gente/, trajeto: /A agenda da semana/,
     mobiliar: /O que há em casa|Quem mora com você|Quem paga a casa/, cavalo: /Campo|Carregando/, gostos: /Gostos e cultura/, objetivo: /Objetivos/,
     // VIDA 57 · fase 3: os sistemas que a busca não achava.
-    agencia: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/, aposentadoria: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/, sindicato: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/, reitoria: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/, hospital_direcao: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/,
+    agencia: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/, aposentadoria: /Por onde você passou|Para se aposentar/, sindicato: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/, reitoria: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/, hospital_direcao: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/,
     astronauta: /Procurar trabalho|Vagas|vagas/, fama: /No mundo|Fama|fama/, comprar: /Compras|Lojas|Concessionária|Loja/, garagem: /Garagem|Nada seu ainda|Patrimônio/, patrimonio: /A família|O dinheiro/,
     carnaval: /Hobbies|Explorar outras atividades/, justica: /Concursos|Carreiras públicas/, cidade: /Mudar de cidade/, cartao: /Biografia|Hoje/, salvar: /Hoje/
   };
@@ -166,7 +166,7 @@ describe('"eu quero fazer X — onde começo?" (o mapa de intenções, com cliqu
     const menu = screen.getByRole('dialog', { name: 'Menu' });
     expect(within(menu).getByText('Onde fica cada coisa')).toBeTruthy();
     // VIDA 26.1: a central mostra as ÁREAS primeiro; a ação mora na área dela (e a busca atravessa todas).
-    fireEvent.click(within(menu).getByRole('button', { name: /Dinheiro, compras e patrimônio/ }));
+    fireEvent.click(within(menu).getByRole('button', { name: /Dinheiro e lugares/ }));
     fireEvent.click(within(menu).getByRole('button', { name: /Comprar carro, moto ou bicicleta/ }));
     expect(screen.queryByRole('dialog', { name: 'Menu' })).toBeNull();
     expect(screen.getByRole('tab', { name: 'Compras', selected: true })).toBeTruthy();

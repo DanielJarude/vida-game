@@ -26,6 +26,31 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '64',
+    data: '2026-12-22',
+    titulo: 'O que pede você agora, o ENEM com data, o clube por dentro e a vaga continental certa',
+    novidades: [
+      'Hoje: uma fila "Agora" com no máximo três coisas (o que pede resposta, o que vence, o que está no vermelho), em ordem, e o resto atrás de "Mais". "O ano que passou" e "Horizonte" ficam separados; no Horizonte só aparecem as metas que você escolheu seguir.',
+      'ENEM: a prova tem data (novembro) e entra na fila para quem se prepara; o ano em que ela passa sem você prestar fica registrado.',
+      'Conselheiro: o clube por dentro, com as contas (receita, despesa, resultado, dívida), o campeonato e as copas. O voto nas contas agora pesa contra os números: aprovar contas boas ou reprovar contas no vermelho rende prestígio; o contrário custa.',
+      'Torcedor: aba "O campeonato" na torcida, com a tabela, os campeões de cada ano e a situação do time na copa continental.',
+      'Recusar uma proposta duas vezes a aposenta; e quando um assunto volta, o texto lembra que já foi tratado.'
+    ],
+    melhorias: [
+      'Carreira abre na mesa de decisões e Dinheiro abre no saldo e no que entra e sai por mês; as outras opções ficam em "Outros caminhos" e "Mais nesta área".',
+      'O Menu usa as seis áreas das abas, sem contagem de ações; a busca entende zap, pix, grana, material, ENEM, tatuagem e aposentadoria e leva ao lugar certo.',
+      'O celular tem um selo só, que soma o que as abas mostram, e não repete as abas do jogo.',
+      'O modo rápido para diante de sociedade, política, dívida e pedido de família, e a tela final lista o que ele resolveu sozinho.',
+      'A situação do berço (a lista de material, a luz cortada) agora aparece na fila "Agora", com as saídas.'
+    ],
+    correcoes: [
+      'Copa continental: o campeão da copa nacional e o campeão continental do ano anterior agora jogam a continental (antes, só valia a colocação na tabela), e a vaga ganha na tabela não se perde mais quando outra carreira fecha a temporada do país.',
+      'Celular: o bebê não tem mais todos os aplicativos sociais (a partir dos 13 anos, e 18 para o conteúdo adulto); o Namoro avisa antes de abrir quando há algo em jogo, em vez de punir só por abrir.',
+      'Apostas e Aparência não aparecem para quem ainda não pode; o texto da aposentadoria diz o que falta ("faltam 20 anos para a idade mínima"), o MEI não aparece duas vezes, o título de Acessibilidade não sai cortado, e o texto de bastidor "Muda no desenho…" foi reescrito.',
+      'A primeira palavra registrada agora bate com a que foi dita (vó e vô incluídos); o telhado só é orçamento de quem é dono da casa.'
+    ]
+  },
+  {
     versao: '63',
     data: '2026-12-21',
     titulo: 'Menos números repetidos, a torcida com política e briga entre alas, e royalties da franquia',

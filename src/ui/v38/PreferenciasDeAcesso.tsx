@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import '../v64/v64.css';
 import { lerPreferencias, guardarPreferencias, type Preferencias } from './acessibilidade';
 import './acessibilidade.css';
 

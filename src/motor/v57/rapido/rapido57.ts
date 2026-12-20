@@ -26,7 +26,18 @@ export type Motivo57 = 'decisao' | 'idade' | 'trecho' | 'morte' | 'aviso' | 'esp
 /** Esta decisão pesa (o modo rápido para nela)? */
 export function pesa57(m: Momento): boolean {
   // VIDA 59: a conversa dos parentes (tema família) compromete dez anos de orçamento: também para.
-  return (TEMAS_QUE_PESAM57.includes(m.tema) && !ROTINA57.test(m.situacaoId)) || /^fam59_/.test(m.situacaoId);
+  // VIDA 64: o que compromete dinheiro, o negócio ou o mandato para em qualquer tema (a sociedade com o amigo, a candidatura).
+  return (TEMAS_QUE_PESAM57.includes(m.tema) && !ROTINA57.test(m.situacaoId)) || /^fam59_/.test(m.situacaoId) || comprometeMuito64(m);
+}
+
+/** As situações que são política, sociedade, dívida ou pedido de família, pelo código da situação. */
+export const SITUACAO_QUE_COMPROMETE64 = /^(pol_|neg\d*_|socio|divida|emprest|pedido|fiador|heran)/;
+/** O que a escolha de sempre promete, dito antes de escolher: sociedade, candidatura, dívida, ou dinheiro grande saindo. */
+export const TEXTO_QUE_COMPROMETE64 = /(s[óo]ci[oa]|sociedade|candidat|concorrer|elei[çc][ãa]o|campanha|empr[ée]stimo|financi|d[ií]vida|fiador|avalista|investir|aplicar tudo|emprestar)|R\$\s?\d{1,3}(\.\d{3})+/i;
+export function comprometeMuito64(m: Momento): boolean {
+  if (SITUACAO_QUE_COMPROMETE64.test(m.situacaoId)) return true;
+  const o = m.opcoes.find(x => x.id === caminhoComum57(m));
+  return !!o && TEXTO_QUE_COMPROMETE64.test(`${o.texto} ${o.detalhe ?? ''}`);
 }
 
 /** O caminho mais comum de uma decisão pequena: a primeira opção livre que não pede resgate. */
@@ -52,6 +63,10 @@ export function passoRapido57(v: Vida, anosNoTrecho = 0, trecho = TRECHO57): { v
     const r = executar(v, { tipo: 'decidir', opcaoId: id });
     // A resposta não entrou (a regra do jogo recusou): a decisão fica para o jogador.
     if (r.vida === v) return { vida: marcar(v, 0, 1), parou: 'decisao' };
+    // VIDA 64: o que o modo resolveu sozinho fica registrado, com a escolha (a vida diz o que foi do modo rápido).
+    const escolha = v.momento.opcoes.find(o => o.id === id)?.texto ?? '';
+    const titulo = v.momento.titulo;
+    r.vida = transacao(r.vida, x => { const m = x.rapido57 ?? { anos: 0, paradas: 0 }; x.rapido57 = { ...m, auto: [...(m.auto ?? []), { t: v.t, titulo, escolha }].slice(-40) }; }).vida;
     if (idadeDeParar(r.vida)) return { vida: pararPelaIdade(r.vida), parou: 'idade' };
     return { vida: r.vida };
   }

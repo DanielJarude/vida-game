@@ -3225,6 +3225,8 @@ export interface LigaDoPais {
    * Até 30 temporadas.
    */
   historico?: { ano: number; liga?: string; copa?: string; cont?: string; fora?: string[] }[];
+  /** VIDA 64: quem tem vaga na copa continental de cada ano (a chave é a temporada que deu a vaga). A `ultima` guarda só a última temporada fechada; quando outra carreira a fechava antes, a vaga se perdia. */
+  vagas?: Record<number, string[]>;
   /**
    * REWORK 11.5 · ESP-01: a FORMA de cada clube (−0,8..0,8, em degraus de força): o que as últimas temporadas deixaram
    * (a boa fase que se sustenta um tempo, a má que pesa). Nasce dos resultados, nunca do nome. Ausente: 0.
@@ -4309,7 +4311,7 @@ export interface Vida {
   /** VIDA 57 · fase 18: a vida nasceu do desafio da semana (a semana e o objetivo): `v57/link/desafio57`. */
   desafio57?: { semana: string; objetivo: string };
   /** VIDA 57 · fase 19: a vida andou no modo rápido (quantos anos e quantas paradas): `v57/rapido/rapido57`. */
-  rapido57?: { anos: number; paradas: number; /** A última idade em que o modo parou só pela idade. */ paradaAos?: number; /** VIDA 58: as esperas em que o modo já parou (para parar uma vez em cada). */ esperas?: string[] };
+  rapido57?: { anos: number; paradas: number; /** A última idade em que o modo parou só pela idade. */ paradaAos?: number; /** VIDA 58: as esperas em que o modo já parou (para parar uma vez em cada). */ esperas?: string[]; /** VIDA 64: o que o modo rápido resolveu sozinho (a decisão pequena e a escolha), para a vida dizer o que foi dela e o que foi do modo. */ auto?: { t: number; titulo: string; escolha: string }[] };
   /** VIDA 56 · fase 8: as situações do berço (a casa de origem). */
   berco56?: import('./v56/familia/berco56').EstadoBerco56;
   reit56?: import('./v56/reitoria/reitoria56').Reit56;

@@ -25,7 +25,7 @@ import { municipio, nomeLugar } from '../../../motor/dados/lugares';
 import { rotulosDoChamado } from '../../../motor/sistemas/iniciativas';
 import { extratoAberto } from '../../../motor/sistemas/extrato';
 import { leituraDaFama13 } from '../../../motor/sistemas/reconhecimento13';
-import { matches15, naoLidas15, nivelDaFama15, opcoesDaMsg15, rotuloArea, rotuloDoLugar15, disponibilidadeNamoro15 } from '../../../motor/v15/celular/celular15';
+import { matches15, nivelDaFama15, opcoesDaMsg15, rotuloArea, rotuloDoLugar15, disponibilidadeNamoro15 } from '../../../motor/v15/celular/celular15';
 import { jornal15, ROTULO_EDITORIA15, type Editoria15 } from '../../../motor/v15/celular/noticias15';
 import type { Msg15, PerfilApp15 } from '../../../motor/dados15/celular/tipos';
 import { etiquetasDoEfeito39, FALA_DA_RESPOSTA39, ROTULO_DO_TOM39, TOM_DA_RESPOSTA39 } from './falasDaResposta39';
@@ -39,6 +39,7 @@ import type { Aba, Lugar } from '../../navegacao';
 import './celular15.css';
 import { MapaDaCidade } from '../../v17/mapa/MapaDaCidade';
 import { Cidade57 } from '../../v57/Cidade57';
+import { idadeMinimaDaRede64, selosDoCelular64 } from '../../v64/seloCelular64';
 import { temAcesso } from '../../../motor/eras/base/contexto';
 import { GUARDAR_O_APARELHO, meioDaVida, NOME_DO_APARELHO, nomeDaRedeNaEpoca } from '../../eras/epoca';
 import { CelularDeTeclas, Envelope, TelefoneDeDisco } from '../../eras/Aparelhos';
@@ -315,11 +316,27 @@ function Namoro({ vida, agir, abrirPessoa }: { vida: Vida; agir: Props['agir']; 
   const deck = vida.celular15?.deck;
   const doAno = deck?.ano === anoDe(vida.t);
   const pedido = useRef(false);
+  // VIDA 64: abrir o aplicativo não pune. Quem tem algo em jogo (casada, saindo com alguém) vê o aviso antes, e o app só
+  // abre (e deixa rastro) se a pessoa confirmar: antes, bastava abrir para "descobrirem" e a felicidade cair.
+  const [confirmado, setConfirmado] = useState(false);
+  const arriscado = d.grau === 'irregular' && !doAno && !confirmado;
   useEffect(() => {
-    if (pedido.current || doAno || !podeTentar(d)) return;
+    if (pedido.current || doAno || !podeTentar(d) || arriscado) return;
     pedido.current = true;
     agir({ tipo: 'celular15', oque: { op: 'namoro_abrir' } });
-  }, [agir, d, doAno]);
+  }, [agir, d, doAno, arriscado]);
+  if (arriscado) {
+    return (
+      <div className="namoro namoro--aviso64" data-namoro-aviso64>
+        <span className="namoro__logo">faísca</span>
+        <p>{d.motivo}</p>
+        <p className="nota">Só abrir o aplicativo já pode deixar rastro. Nada é feito antes de você decidir.</p>
+        <div className="cel__respostas">
+          <button type="button" className="botao botao--perigo" onClick={() => setConfirmado(true)}>Abrir mesmo assim</button>
+        </div>
+      </div>
+    );
+  }
   if (d.grau === 'impossivel' || d.grau === 'requisito' || d.grau === 'incompativel') {
     return (
       <div className="namoro namoro--fechado">
@@ -628,9 +645,11 @@ export default function Celular({ vida, agir, aoFechar, irPara, irLugar, abrirPe
   const fama = leituraDaFama13(vida);
   const temFama = fama.valor >= 10 || nivelDaFama15(vida) >= 1;
   const adulto = idade(vida) >= 18;
-  const n = naoLidas15(vida);
-  const matchesAbertos = matches15(vida).filter(x => x.etapa === 'match').length;
-  const opsNovas = vida.caminhos.oportunidades.filter(o => o.tFim >= vida.t && o.tInicio >= vida.t - 12).length;
+  // VIDA 64: o selo de cada ícone e o do cabeçalho leem da mesma conta (`v64/seloCelular64`).
+  const selos = selosDoCelular64(vida);
+  const n = selos.mensagens;
+  const matchesAbertos = selos.namoro;
+  const opsNovas = selos.email;
   // ERAS HISTÓRICAS: o aparelho da época (o telefone de casa, o celular de teclas, o smartphone) e só os "aplicativos" que
   // existem para a pessoa no ano. Vida contemporânea: o smartphone de sempre, com tudo.
   const meio = vida.era ? meioDaVida(vida) : 'smartphone';
@@ -643,8 +662,8 @@ export default function Celular({ vida, agir, aoFechar, irPara, irLugar, abrirPe
     agenda: meio === 'fixo' || meio === 'cartas' ? 'Caderneta' : NOMES.agenda
   };
   // As redes (VIDA 20): as quatro grandes e o Facebook sempre; a Twitch e o OnlyFans, para quem tem conta lá.
-  const redes = tem('redes_modernas') ? REDES20.filter(r => (r !== 'twitch' && r !== 'onlyfans') || !!contaAtiva(vida, r)) : [];
-  const novidadesDa = (r: PlataformaId) => { const c = contaAtiva(vida, r); return c ? c.publicacoes.filter(x => !x.apagada && vida.t - x.t <= 12 && (x.viral || x.polemica || (x.pessoas?.length ?? 0) > 0)).length : 0; };
+  const redes = tem('redes_modernas') ? REDES20.filter(r => idade(vida) >= idadeMinimaDaRede64(r) && ((r !== 'twitch' && r !== 'onlyfans') || !!contaAtiva(vida, r))) : [];
+  const novidadesDa = (r: PlataformaId) => selos.redes[r] ?? 0;
   const apps: { id: Exclude<App15, 'inicio'>; conta?: number }[] = [
     { id: 'mensagens', conta: n }, ...(adulto && smart && tem('app_namoro') ? [{ id: 'namoro' as const, conta: matchesAbertos }] : []), ...redes.map(r => ({ id: r, conta: novidadesDa(r) })), { id: 'noticias' },
     { id: 'agenda' }, ...(smart ? [{ id: 'mapas' as const }] : []), ...(smart && tem('banco_app') ? [{ id: 'banco' as const }] : []), ...(tem('email') ? [{ id: 'email' as const, conta: opsNovas }] : []), ...(temFama && smart ? [{ id: 'fama' as const }] : [])
@@ -702,14 +721,6 @@ export default function Celular({ vida, agir, aoFechar, irPara, irLugar, abrirPe
                   </button>
                 </li>
               ))}
-            </ul>
-            {/* VIDA 59: o que o aparelho repetia do jogo com outro nome (Agenda, Mapas, Banco, Fama) virou atalho, com o
-                nome que o lugar tem no jogo. O aparelho fica com o que é dele: mensagens, redes, jornal e correio. */}
-            <ul className="cel__atalhos59" aria-label="Atalhos para o jogo">
-              {apps.some(a => a.id === 'agenda') && <li><button type="button" className="cel__atalho59" onClick={() => sair('semana')}>Semana</button></li>}
-              {apps.some(a => a.id === 'mapas') && <li><button type="button" className="cel__atalho59" onClick={() => sair('cidade')}>Cidade</button></li>}
-              {apps.some(a => a.id === 'banco') && <li><button type="button" className="cel__atalho59" onClick={() => sair('dinheiro')}>Dinheiro</button></li>}
-              {apps.some(a => a.id === 'fama') && <li><button type="button" className="cel__atalho59" onClick={() => { aoFechar(); irLugar({ area: 'voce', voce: 'fama' }); }}>Fama</button></li>}
             </ul>
           </div>
         ) : ehRede20(atual) ? (

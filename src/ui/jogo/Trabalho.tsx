@@ -138,6 +138,7 @@ import { areaProfissional } from '../../motor/dados/areasProfissionais';
 import { vagaDaOrganizacao } from '../../motor/sistemas/organizacoes';
 import { vagasAcima } from '../../motor/sistemas/relevancia';
 import { trajetoriaDeAreas } from '../../motor/sistemas/areasDoOficio';
+import { mesaDaCarreira64 } from '../v64/fila64';
 
 interface Props { vida: Vida; agir: (a: Acao) => boolean; irPara: (a: Aba) => void }
 
@@ -239,9 +240,18 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
 
       {/* REWORK 10.6 · C3: as ações principais do trabalho, logo no alto (procurar ou mudar, as candidaturas, a carreira,
           as outras possibilidades) — antes, "procurar emprego" exigia saber que a procura morava na terceira aba. */}
-      {parte === 'agora' && div && !preso && modo !== 'crianca' && <AcoesPrincipaisDoTrabalho vida={vida} irPara={irPara} />}
+      {/* VIDA 64: com a mesa esperando, mudar de trabalho, candidaturas e outras possibilidades descem para "Outros caminhos". */}
+      {parte === 'agora' && div && !preso && modo !== 'crianca' && (mesaDaCarreira64(vida).n > 0
+        ? <details className="inicio31__mais"><summary className="inicio31__mais-resumo">Outros caminhos</summary><AcoesPrincipaisDoTrabalho vida={vida} irPara={irPara} /></details>
+        : <AcoesPrincipaisDoTrabalho vida={vida} irPara={irPara} />)}
       {em('agora') && <section className="camada camada--agora" aria-labelledby="camada-agora">
         <h2 id="camada-agora" className="camada__titulo">A sua situação agora</h2>
+        {/* VIDA 64: a MESA do ofício (os assuntos do ano, as negociações, os casos) vem primeiro: antes, ficava depois de dez painéis, e a decisão real, duas rolagens abaixo. */}
+        {(modo === 'atleta' || espSemClube) && <Esporte42 vida={vida} agir={agir} />}
+        {(modo === 'artista' || !!vida.caminhos.arte?.ativo || !!vida.trabalho.paralela) && <Arte42 vida={vida} agir={agir} />}
+        {modo === 'tecnico' && <Tecnico43 vida={vida} agir={agir} />}
+        {idade(vida) >= 21 && <Empresario54 vida={vida} agir={agir} />}
+        {vida.trabalho.atual?.ocupacaoId === 'jogador_esports' && <Esporte42 vida={vida} agir={agir} />}
         <VagasDeCarreira vida={vida} />
         {/* VIDA 40: quem é do serviço de inteligência tem as missões do espião. */}
         <Espiao40 vida={vida} agir={agir} />
@@ -278,12 +288,9 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {modo === 'artista' && e && ocupacaoOuNula(e.ocupacaoId)?.trilha === 'cena' && <ClaqueteDoAtor vida={vida} />}
         {modo === 'artista' && e && ['musica', 'orquestra'].includes(ocupacaoOuNula(e.ocupacaoId)?.trilha ?? '') && <PalcoDoMusico vida={vida} />}
         {(modo === 'atleta' || espSemClube) && <CampoDoAtleta vida={vida} />}
-        {(modo === 'atleta' || espSemClube) && <Esporte42 vida={vida} agir={agir} />}
-        {(modo === 'artista' || !!vida.caminhos.arte?.ativo || !!vida.trabalho.paralela) && <Arte42 vida={vida} agir={agir} />}
         {e && PERFIL_DA_OC53[e.ocupacaoId] && <Obra53 vida={vida} agir={agir} />}
         {e?.ocupacaoId === 'astronauta' && <Astro53 vida={vida} agir={agir} />}
         {modo === 'tecnico' && <PranchetaDoTecnico vida={vida} agir={agir} acoes={[...acoes.agora, ...acoes.mais].filter(x => x.id.startsWith('banco_')) as AcaoProfissional[]} ir={ir} />}
-        {modo === 'tecnico' && <Tecnico43 vida={vida} agir={agir} />}
         {modo === 'tecnico' && vida.caminhos.tecnico?.passagens.some(x => x.selecao && x.ate === undefined) && <Selecao53 vida={vida} agir={agir} />}
         {pol && modo === 'politica' && !div && <PlenarioDoPolitico vida={vida} agir={agir} />}
         {pol && modo === 'politica' && !div && <Campanha43 vida={vida} agir={agir} />}
@@ -305,13 +312,11 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {/* VIDA 25: o jogador profissional de e-sports vê a carreira inteira aqui também. */}
         {vida.trabalho.atual?.ocupacaoId === 'jogador_esports' && <Esports25 vida={vida} agir={agir} />}
         {/^(juiz|promotor|desembargador|procurador_justica|defensor)/.test(vida.trabalho.atual?.ocupacaoId ?? '') && <Justica54 vida={vida} agir={agir} />}
-        {idade(vida) >= 21 && <Empresario54 vida={vida} agir={agir} />}
         {vida.trabalho.atual?.ocupacaoId === 'professor_univ' && <Reitoria56 vida={vida} agir={agir} />}
         {vida.trabalho.atual && ['medico', 'medico_hospital', 'cirurgiao', 'enfermeiro', 'enfermeiro_chefe'].includes(vida.trabalho.atual.ocupacaoId) && <Hospital56 vida={vida} agir={agir} />}
         {vida.trabalho.atual && ['clt', 'servidor'].includes(vida.trabalho.atual.contrato) && <Sindicato56 vida={vida} agir={agir} />}
         {/* VIDA 57 · fase 6: a estrada (o caminhão e o ônibus como ferramenta de trabalho). */}
         <Estrada57 vida={vida} agir={agir} sempre={vida.trabalho.licencas.includes('cnh')} />
-        {vida.trabalho.atual?.ocupacaoId === 'jogador_esports' && <Esporte42 vida={vida} agir={agir} />}
         {modo === 'base' && !div && <PainelBase vida={vida} />}
         {modo === 'base' && div && <p className="ligacao-caminho"><span>A base, os treinos e a peneira estão em Esporte, arte e fé.</span> <button type="button" className="link" onClick={() => irPara('outros_caminhos')}>Ir para Esporte, arte e fé →</button></p>}
         {modo === 'militar' && <PainelFarda vida={vida} />}

@@ -206,10 +206,27 @@ export function copaNacional(v: Vida, pais: string, ano: number, clube: string, 
   return jogarCampanha(r, idDaCopa(pais), forca, clubesNaCopa(v, pais, clube), false, () => ({ nome: 'um time das divisões de baixo', forca: 1 + r.next() }), fixosDe50(v, idDaCopa(pais), ano, clube));
 }
 
-/** O clube foi à copa continental deste ano? (Terminou nas vagas da elite na temporada anterior.) */
+/**
+ * Por que o clube está (ou não) na copa continental deste ano — VIDA 64. As vagas são as do mundo real: as primeiras
+ * colocações da elite, o CAMPEÃO DA COPA NACIONAL (a Copa do Brasil dá vaga na Libertadores) e o CAMPEÃO CONTINENTAL do ano
+ * anterior (o atual campeão joga de novo). Antes valia só a colocação, e só se a tabela do ano anterior fosse a última que o
+ * país tinha fechado: o campeão da copa ficava de fora, e quem tinha a temporada fechada por outra carreira (o dono, o
+ * técnico) perdia a vaga que ganhou na tabela.
+ */
+export function vagaContinental64(v: Vida, pais: string, ano: number, clube: string): { vaga: boolean; por?: 'liga' | 'copa' | 'continental' | 'tabela' } {
+  const liga = ligaDe(v, pais);
+  const u = liga.ultima;
+  const h = liga.historico?.find(y => y.ano === ano - 1);
+  if (h?.cont === clube) return { vaga: true, por: 'continental' };
+  if (h?.copa === clube) return { vaga: true, por: 'copa' };
+  if (h?.liga === clube || (u?.ano === ano - 1 && u.campeoes[4] === clube)) return { vaga: true, por: 'liga' };
+  if ((liga.vagas?.[ano - 1] ?? []).includes(clube) || (u?.ano === ano - 1 && (u.classificados ?? []).includes(clube))) return { vaga: true, por: 'tabela' };
+  return { vaga: false };
+}
+
+/** O clube foi à copa continental deste ano? */
 export function classificadoParaContinental(v: Vida, pais: string, ano: number, clube: string): boolean {
-  const u = ligaDe(v, pais).ultima;
-  return !!u && u.ano === ano - 1 && (u.classificados ?? []).includes(clube);
+  return vagaContinental64(v, pais, ano, clube).vaga;
 }
 
 /** Os adversários continentais: os clubes fortes dos outros países da mesma confederação (o catálogo carregado). */

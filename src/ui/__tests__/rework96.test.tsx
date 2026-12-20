@@ -114,7 +114,7 @@ describe('Fase A · UX-09/10 — Caminhos: uma página inicial e quatro divisõe
     // VIDA 31: a página inicial é a Minha Trajetória — o Explorar lista as cinco divisões e os Caminhos de carreira.
     expect(document.querySelectorAll('.entrada-caminho')).toHaveLength(6);
     expect(document.querySelector('.entrada-caminho--submundo')).toBeTruthy();
-    expect(screen.getByRole('region', { name: 'Próximos passos' }).textContent).toMatch(/Procurar trabalho/);
+    expect(screen.getByRole('region', { name: 'Próximo passo' }).textContent).toMatch(/Procurar trabalho/);
     expect(document.querySelector('.vaga-resumo')).toBeNull();
     expect(document.querySelector('.boletim')).toBeNull();
   });

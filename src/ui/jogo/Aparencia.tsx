@@ -45,6 +45,7 @@ import { CAMPOS_13 } from '../../motor/sistemas/aparencia13';
 import { BLUSHES_13, CORES_DE_BATOM_13, CORES_DE_SOMBRA_13, DELINEADOS_13, MECHAS_13 } from '../../motor/dados/aparencia13';
 import '../aparencia13.css';
 import { nomeDaMarca } from '../../motor/sistemas/lojas';
+import { CHAVE_CATEGORIA_APARENCIA64 } from '../v64/destinos64';
 import { composicoesNaFigura, tatuagensNaFigura } from '../../motor/sistemas/tatuagens';
 import type { Aba } from '../navegacao';
 
@@ -57,7 +58,8 @@ export function AparenciaEEstilo({ vida, agir, irPara }: Props) {
   const [vista, setVista] = useState<'frente' | 'costas'>('frente');
   const [cat, setCatEstado] = useState<Categoria>(lerCategoria);
   const setCat = (c: Categoria) => { setCatEstado(c); guardarCategoria(c); };
-  if (i < 3) return null;
+  // VIDA 64: o bebê não abria nada (a tela ficava em branco): agora diz por quê.
+  if (i < 3) return <p className="nota" data-aparencia-bebe64>Quem veste, penteia e cuida de você agora é a sua família. A aparência vira escolha sua mais tarde.</p>;
   const fase = faseDeAutonomia(i);
   const previa: Visual = { ...vis, ...m, ...(m.barba === 'nenhuma' ? { barba: undefined } : {}) };
   // VIDA 40: "igual ao cabelo" tira a cor própria da barba (só na prévia, até confirmar).
@@ -373,7 +375,7 @@ const CATEGORIAS: { id: Categoria; nome: string }[] = [
   { id: 'corpo', nome: 'Corpo' }, { id: 'pele', nome: 'Pele e marcas' }, { id: 'pelos', nome: 'Pelos' }, { id: 'cabelo', nome: 'Cabelo e rosto' },
   { id: 'roupas', nome: 'Roupas' }, { id: 'acessorios', nome: 'Acessórios e joias' }, { id: 'joias', nome: 'Piercings' }, { id: 'tatuagens', nome: 'Tatuagens' }
 ];
-const CHAVE_CATEGORIA = 'vida.aparencia.categoria';
+const CHAVE_CATEGORIA = CHAVE_CATEGORIA_APARENCIA64;
 let categoriaNaMemoria: Categoria | undefined;
 function lerCategoria(): Categoria {
   try { const x = sessionStorage.getItem(CHAVE_CATEGORIA) as Categoria | null; if (x && CATEGORIAS.some(c => c.id === x)) return x; } catch { /* sem armazenamento: fica na memória */ }

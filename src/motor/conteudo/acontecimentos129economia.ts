@@ -114,7 +114,8 @@ export const ACONTECIMENTOS_129_ECONOMIA: Conteudo[] = [
     id: 'eco129_med_imprevisto', manual: true, tipo: 'decisao', idade: [22, 90], tema: 'dinheiro', repetir: 5,
     quando: c => em(c, 'media', 'alta') && sozinho(c),
     titulo: 'O imprevisto grande',
-    texto: c => `${['O motor do carro', 'Um tratamento dentário que não dá para adiar', 'O telhado, depois da chuva'][rr(c, 'eco129_impr_q').int(0, 2)]}: o orçamento veio em ${fmt(imprevisto(c))}.`,
+    // VIDA 64: o telhado é de quem é dono da casa (quem mora de aluguel ou de favor não paga o telhado do outro).
+    texto: c => { const dono = c.v.moradia.tipo === 'propria'; const q = ['O motor do carro', 'Um tratamento dentário que não dá para adiar', 'O telhado, depois da chuva'].slice(0, dono ? 3 : 2); return `${q[rr(c, 'eco129_impr_q').int(0, q.length - 1)]}: o orçamento veio em ${fmt(imprevisto(c))}.`; },
     opcoes: [
       { id: 'vista', texto: 'Pagar à vista', disponivel: c => custa(c, imprevisto(c)),
         resolver: c => ({ texto: 'Pagou à vista. A reserva encolheu; a dívida não veio.', memoria: null, efeito: () => { perda(c, imprevisto(c), 'o imprevisto grande'); } }) },
