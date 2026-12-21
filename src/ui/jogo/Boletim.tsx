@@ -53,6 +53,9 @@ export function Boletim({ vida }: { vida: Vida }) {
   const escala = escalaDeNotas(vida);
   const fmt = (n10: number) => { const x = notaNaEscala(vida, n10); return escala.casas ? num(x).replace(/^(\d+)$/, '$1,0') : String(x); };
   const abaixo = (n10: number) => notaNaEscala(vida, n10) < escala.aprovacao;
+  // VIDA 65: a média do ano é a média das notas que estão na tabela (antes mostrava o desempenho geral, que não batia com as matérias).
+  const notasDasMaterias = materias.map(d => b.notas?.[d as keyof NonNullable<typeof b.notas>]).filter((x): x is number => typeof x === 'number');
+  const mediaDoAno = notasDasMaterias.length ? Math.round(notasDasMaterias.reduce((s, x) => s + x, 0) / notasDasMaterias.length * 10) / 10 : notaDoDesempenho(nota.agora ?? 0);
   return (
     <section className={`boletim papel${ano < 2000 ? ' papel--antigo' : ''}`} aria-labelledby={idTitulo} data-rede={b.rede} data-epoca={ano < 2000 ? 'antiga' : 'atual'}>
       <header className="boletim__cabeca">
@@ -106,7 +109,7 @@ export function Boletim({ vida }: { vida: Vida }) {
         {nota.agora !== undefined && (
           <div data-nota="escola" data-agora={nota.agora}>
             <dt>Média do ano</dt>
-            <dd><strong className={`manuscrito boletim__nota${abaixo(notaDoDesempenho(nota.agora)) ? ' manuscrito--vermelho' : ''}`}>{fmt(notaDoDesempenho(nota.agora))}</strong> de {escala.max} · {palavraDesempenho(nota.agora)}{dNota !== undefined && <span className={`boletim__delta boletim__delta--${dNota >= 3 ? 'subiu' : dNota <= -3 ? 'caiu' : 'parou'}`}> ({dNota >= 3 ? 'subiu' : dNota <= -3 ? 'caiu' : 'quase igual'} no ano: era {fmt(notaDoDesempenho(nota.antes!))})</span>}</dd>
+            <dd><strong className={`manuscrito boletim__nota${abaixo(mediaDoAno) ? ' manuscrito--vermelho' : ''}`}>{fmt(mediaDoAno)}</strong> de {escala.max} · {palavraDesempenho(nota.agora)}{dNota !== undefined && <span className={`boletim__delta boletim__delta--${dNota >= 3 ? 'subiu' : dNota <= -3 ? 'caiu' : 'parou'}`}> ({dNota >= 3 ? 'subiu' : dNota <= -3 ? 'caiu' : 'quase igual'} no ano: era {fmt(notaDoDesempenho(nota.antes!))})</span>}</dd>
           </div>
         )}
         <div data-frequencia={Math.round(freq * 100)}>

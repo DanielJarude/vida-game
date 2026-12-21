@@ -37,7 +37,7 @@ export function provaDoAno64(v: Vida): ProvaDoAno64 | undefined {
   if (ed.aberto || ed.exame.prova === false || idade(v) < 15) return undefined;
   const e = v.educacao;
   if (e.matricula || ['superior', 'pos', 'mestrado', 'doutorado'].includes(e.escolaridade)) return undefined;
-  const terminando = e.escolaridade === 'medio' || e.escolaridade === 'tecnico' || (e.basica?.etapa === 'medio' && e.basica.serie >= 3);
+  const terminando = ((e.escolaridade === 'medio' || e.escolaridade === 'tecnico') && idade(v) <= 20) || (e.basica?.etapa === 'medio' && e.basica.serie >= 3);
   const rumo = !!objetivoCurso(v) || fazCursinho(v) || terminando;
   if (!rumo) return undefined;
   const ano = anoDe(v.t);

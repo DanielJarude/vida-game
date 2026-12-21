@@ -7,7 +7,8 @@
  * impulso é um interruptor ao lado), e a gestão (selo, monetizar, campanha, comprar público, apagar) é o mesmo painel
  * da tela de Redes (`GestaoDaConta`). Seguidores, alcance, viral, renda e consequências vêm do motor, como sempre.
  */
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { selosDoCelular64 } from '../../v64/seloCelular64';
 import type { PlataformaId, Vida } from '../../../motor/tipos';
 import type { Acao } from '../../../motor/acoes';
 import { idade } from '../../../motor/nucleo';
@@ -57,6 +58,9 @@ export function AppSocial20({ vida, agir, id, abrirPessoa, abrirConversa, voltar
   const nav = NAV[id];
   const avisos = notificacoes(vida).filter(a => a.app === id);
   const menor = idade(vida) < pl.idadeMin;
+  // VIDA 65: abrir a rede marca as novidades como vistas (antes o selo ficava aceso para sempre, sem o que fazer).
+  const novas = selosDoCelular64(vida).redes[id] ?? 0;
+  useEffect(() => { if (novas > 0) agir({ tipo: 'celular15', oque: { op: 'rede_vista', rede: id } }); }, [novas, id]); // eslint-disable-line react-hooks/exhaustive-deps
   let corpo: ReactNode;
   if (menor) corpo = <p className="app20__vazio">O {pl.nome} é a partir dos {pl.idadeMin} anos.</p>;
   else if (tela === 'inicio') corpo = <>

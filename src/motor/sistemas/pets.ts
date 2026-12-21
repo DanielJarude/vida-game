@@ -190,7 +190,7 @@ export function processarPets(v: Vida, _r: Rng): void {
       continue;
     }
     const velho = Math.max(0, ip - (info.vidaMax - Math.max(2, Math.round(info.vidaMax * 0.4))));
-    const chance = 0.05 + velho * 0.07 - (info.tVeterinario !== undefined && v.t - info.tVeterinario <= 12 ? 0.03 : 0);
+    const chance = 0.05 + velho * 0.07 - (info.tVeterinario !== undefined && v.t - info.tVeterinario <= 12 ? 0.03 : 0) - (v.fatos[`pet65:vacina:${p.id}`] !== undefined && v.t - v.fatos[`pet65:vacina:${p.id}`] <= 14 ? 0.03 : 0);
     if (r.chance(Math.min(0.6, chance))) {
       const lista = (DOENCAS_GRUPO[animal(p.especie).grupo] ?? DOENCAS).filter(x => (velho >= 3 ? true : x.gravidade < 3));
       const x = r.weighted(lista, y => (y.gravidade === 3 ? velho * 0.5 : y.gravidade === 2 ? 1 : 1.5))!;

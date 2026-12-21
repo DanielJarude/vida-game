@@ -168,6 +168,7 @@ import { disponibilidadeAposta18, executarAposta18, type OqueAposta18 } from './
 import { funcaoDe17, podeTrocar17, posicionar17, vagaPara17 } from './v14/moveis/funcoes17';
 // VIDA 17: as cirurgias do corpo entram no catálogo da clínica (registro) — e o repouso depois delas.
 import { emRepouso17 } from './v17/saude/cirurgias17';
+import { DEFS_PET65, dispPet65, fazerPet65, type OpPet65 } from './v65/pets65';
 
 /** Id de uma interação do catálogo (`sistemas/interacoes`). O que existe depende da pessoa e do momento. */
 export type InteracaoPessoa = string;
@@ -300,6 +301,8 @@ export type Acao =
   | { tipo: 'instalacao_comprar'; instalacao: string }
   /** REWORK 12.2: alguém pago para cuidar do bicho no dia a dia (viagem, semana puxada). */
   | { tipo: 'pet_cuidador'; petId: string; ligar: boolean }
+  /** VIDA 65: o dia a dia com o bicho (passear, brincar, banho, vacina, foto, parque, hotel). */
+  | { tipo: 'pet65'; petId: string; op: OpPet65 }
   /** REWORK 12.2: entregar o seu animal ao seu zoológico (o mesmo bicho, com a história). */
   | { tipo: 'pet_ao_zoo'; petId: string; empresaId: string }
   /** REWORK 12.2: num mercado de procedência duvidosa: investigar, comprar ou denunciar. */
@@ -792,6 +795,7 @@ export function disponibilidade(v: Vida, a: Acao): Veredito {
     case 'exotico_comprar': return deOk(disponibilidadeComprarExotico(v, a.ofertaId));
     case 'instalacao_comprar': return deOk(disponibilidadeInstalacao(v, a.instalacao));
     case 'pet_cuidador': return deOk(disponibilidadeCuidador(v, a.petId, a.ligar));
+    case 'pet65': return dispPet65(v, a.petId, a.op);
     case 'pet_ao_zoo': return deOk(disponibilidadePetAoZoo(v, a.petId, a.empresaId));
     case 'paralelo': {
       const d = disponibilidadeParalelo(v, a.ofertaId, a.oque);
@@ -1215,7 +1219,7 @@ function linhaDoExtrato(a: Acao): [string, TipoMovimento] {
     case 'colecao_comprar': case 'colecao_vender': case 'colecao_ceder': return ['Coleção: compra e venda de peças', 'escolha'];
     case 'empresa_abrir': case 'empresa': case 'participacao': case 'setor': case 'obra': case 'empresa_delegar': case 'empresa129': case 'fundar129': case 'adquirir129': return ['Empresas: capital, aportes e vendas', 'escolha'];
     case 'colecao_servico': case 'colecao_proposta': case 'paralelo': return ['Coleção: compra e venda de peças', 'escolha'];
-    case 'exotico_comprar': case 'instalacao_comprar': case 'pet_cuidador': case 'pet_ao_zoo': case 'animal_por_fora': return ['Os bichos: compras e cuidados', 'escolha'];
+    case 'exotico_comprar': case 'instalacao_comprar': case 'pet_cuidador': case 'pet65': case 'pet_ao_zoo': case 'animal_por_fora': return ['Os bichos: compras e cuidados', 'escolha'];
     // REWORK 12.25 · FIN-12.25-01: o que é do caminho tem linha própria (antes, a ação do Submundo caía em "Compras, viagens").
     case 'clandestino': case 'submundo': case 'espolio21': case 'espolio21_lote': return ['Por fora: outros movimentos do caminho', 'por_fora'];
     case 'crime': return a.acao.area === 'justica' ? ['Justiça: advogados, fianças e custas', 'despesa'] : a.acao.area === 'corrupcao' ? ['Por fora: dinheiro posto para influenciar a Justiça', 'por_fora'] : ['Por fora: outros movimentos do caminho', 'por_fora'];
@@ -1564,6 +1568,7 @@ function executarNaTransacao(v: Vida, r: Rng, a: Acao): Saida {
     case 'exotico_comprar': { const pet = comprarExotico(v, r, a.ofertaId); return { resultado: `${pet.nome} chegou em casa, com os documentos em ordem.`, titulo: 'Um bicho em casa', pessoaId: pet.id }; }
     case 'instalacao_comprar': return ok(comprarInstalacao(v, a.instalacao), 'bom');
     case 'pet_cuidador': return ok(definirCuidador(v, a.petId, a.ligar));
+    case 'pet65': return { resultado: fazerPet65(v, a.petId, a.op), titulo: DEFS_PET65[a.op].rotulo, pessoaId: a.petId };
     case 'pet_ao_zoo': return { resultado: petAoZoo(v, a.petId, a.empresaId), titulo: 'Para o zoológico', pessoaId: a.petId };
     case 'paralelo': { const x = executarParalelo(v, a.ofertaId, a.oque); return ok(x.texto, x.tom ?? 'neutro'); }
     case 'animal_por_fora': { const x = executarAnimalPorFora(v, a.oque, a.empresaId); return ok(x.texto, x.tom ?? 'neutro'); }

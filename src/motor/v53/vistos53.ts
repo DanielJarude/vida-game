@@ -63,7 +63,8 @@ export function pesoDaNovidade53(v: Vida, pool: string, id: string): number {
   const n = vezesVisto53(v, pool, id);
   const nestaVida = n === 0 ? 1 : n === 1 ? 0.45 : n === 2 ? 0.25 : 0.12;
   const outras = v.memoriaContagem52?.[chave53(pool, id)] ?? (v.memoriaDeVidas?.includes(chave53(pool, id)) ? 1 : 0);
-  return nestaVida * (outras === 0 ? 1 : outras === 1 ? 0.55 : 0.35);
+  // VIDA 65: entre vidas pesa de verdade (era 0,55/0,35): quem joga três vidas parecidas não vê o mesmo assunto três vezes.
+  return nestaVida * (outras === 0 ? 1 : outras === 1 ? 0.3 : outras === 2 ? 0.12 : 0.05);
 }
 
 /**
@@ -118,7 +119,7 @@ export function sortearVarios53<T>(
 }
 
 /** Para a memória entre vidas: os `pool:id` que esta vida viu, os mais recentes primeiro. */
-export function vistosEntreVidas53(v: Vida, limite = 80): string[] {
+export function vistosEntreVidas53(v: Vida, limite = 220): string[] {
   const xs: { k: string; ano: number }[] = [];
   for (const [pool, m] of Object.entries(v.vistos53 ?? {})) if (!pool.startsWith('_')) for (const [id, r] of Object.entries(m)) xs.push({ k: chave53(pool, id), ano: r[0] });
   return xs.sort((a, b) => b.ano - a.ano).slice(0, limite).map(x => x.k);

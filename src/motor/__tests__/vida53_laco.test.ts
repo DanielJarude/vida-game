@@ -43,7 +43,7 @@ describe('VIDA 53 · o laço que você move', () => {
     for (const t of ['par', 'mae', 'pai', 'irmao', 'amigo', 'filho'] as TipoLaco44[]) {
       const n = VONTADES44.filter(m => m.para.includes(t)).length;
       expect(n, t).toBeGreaterThanOrEqual(13);
-      expect(n, t).toBeLessThanOrEqual(22);
+      expect(n, t).toBeLessThanOrEqual(70); // VIDA 65: o catálogo cresceu (mais pedidos por tipo, e a criação).
     }
     expect(new Set(VONTADES44.map(m => m.tipo)).size).toBe(VONTADES44.length);
   });

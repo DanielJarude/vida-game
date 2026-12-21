@@ -36,6 +36,8 @@ import { criarPessoa, vincular } from '../../pessoas';
 import { registrarExtra38 } from '../../sistemas/extras38';
 import { pesoDoVotoNasContas64, relatorioDoClube64 } from '../../v64/contasDoClube64';
 import { registrarGanchoDoAno39 } from '../../sistemas/ganchosDoAno39';
+import { ehAcaoPresidencia65, fazerPresidencia65, ACOES_PRESIDENCIA65, type AcaoPresidencia65 } from '../../v65/presidencia65';
+import { CARGO_DA_ACAO65, ehAcaoDiretoria65, fazerDiretoria65, type AcaoDiretoria65 } from '../../v65/diretoria65';
 
 export const CARGOS_SOCIO41 = ['sócio', 'conselheiro', 'diretor', 'vice-presidente', 'presidente'] as const;
 export type Pasta41 = 'futebol' | 'financas' | 'patrimonio' | 'marketing' | 'social';
@@ -85,7 +87,8 @@ export type AcaoSocio41 =
   | 'votar_aprovar' | 'votar_reprovar' | 'discurso' | 'investigar' | 'aceitar_convite' | 'recusar_convite' | 'candidatar_presidente'
   | 'pasta' | 'enfrentar' | 'deixar_pasta' | 'candidatar_vice'
   | 'substituir' | 'sucessao'
-  | 'recompor' | 'saf_externo' | 'saf_voce' | 'renunciar' | 'sair';
+  | 'recompor' | 'saf_externo' | 'saf_voce' | 'renunciar' | 'sair'
+  | AcaoDiretoria65 | AcaoPresidencia65;
 
 export type OpSocio41 = { o: 'socio41'; acao: AcaoSocio41 } | { o: 'socio41'; acao: 'associar'; clube: string; pais: string };
 
@@ -125,7 +128,10 @@ const ACAO_CARGO: Partial<Record<AcaoSocio41, number[]>> = {
   votar_aprovar: [1], votar_reprovar: [1], discurso: [1, 2, 3], investigar: [1], aceitar_convite: [1], recusar_convite: [1], candidatar_presidente: [1, 2, 3, 4],
   pasta: [2], enfrentar: [2], deixar_pasta: [2], candidatar_vice: [1, 2],
   substituir: [3], sucessao: [3],
-  recompor: [4], saf_externo: [4], saf_voce: [4], renunciar: [4]
+  recompor: [4], saf_externo: [4], saf_voce: [4], renunciar: [4],
+  // VIDA 65: as rotinas do presidente (cargo 4), do diretor (cargo 2) e do vice (cargo 3).
+  ...(Object.fromEntries(ACOES_PRESIDENCIA65.map(k => [k, [4]])) as Partial<Record<AcaoSocio41, number[]>>),
+  ...(Object.fromEntries(Object.entries(CARGO_DA_ACAO65).map(([k, c]) => [k, [c]])) as Partial<Record<AcaoSocio41, number[]>>)
 };
 
 export function disponibilidadeSocio41(v: Vida, op: OpSocio41): Veredito {
@@ -217,6 +223,25 @@ export function fazerSocio41(v: Vida, op: OpSocio41): string {
   const pres = s.presidente.nome;
   const clube = doClube(s.clube);
   let texto = '';
+  if (ehAcaoPresidencia65(op.acao) && v.clube20) {
+    const c = v.clube20;
+    const ef = fazerPresidencia65(v, c, op.acao, r);
+    sobe(ef.prestigio);
+    if (ef.situacao) s.situacao = clamp(s.situacao + ef.situacao);
+    if (ef.torcida) c.torcida = clamp(c.torcida + ef.torcida);
+    if (ef.reputacao) c.reputacao = clamp(c.reputacao + ef.reputacao);
+    if (ef.caixa) c.caixa += ef.caixa;
+    nota(s, v.t, ef.texto);
+    return ef.texto;
+  }
+  if (ehAcaoDiretoria65(op.acao)) {
+    const ef = fazerDiretoria65(v, s, op.acao, r);
+    sobe(ef.prestigio);
+    if (ef.situacao) s.situacao = clamp(s.situacao + ef.situacao);
+    if (ef.marco) escrever(v, { texto: ef.texto, relevancia: 'biografia', tema: 'trabalho', tom: 'bom' });
+    nota(s, v.t, ef.texto);
+    return ef.texto;
+  }
   switch (op.acao) {
     case 'sede': sobe(4 + r.int(0, 3)); texto = r.pick([`Na assembleia ${clube}, você pediu a palavra e falou do que os sócios reclamam no corredor. Saiu com mais gente cumprimentando.`, `Sábado na sede ${clube}: o churrasco dos sócios antigos, as histórias de eleições passadas, um conselheiro que guardou o seu nome.`, 'Você foi a todas as assembleias do ano. Na quarta reunião, já sabiam quem você era.']); break;
     case 'social': {

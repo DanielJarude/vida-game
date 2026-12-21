@@ -13,6 +13,7 @@
  * do mais relevante para o menos.
  */
 
+import { DEFS_PET65, opsDoPet65 } from '../../motor/v65/pets65';
 import { FilhoAdulto57, PendenciasDaFamilia57, Testamento57 } from '../v57/Familia57';
 import { Casal57, PendenciasDoCasal57 } from '../v57/Casal57';
 import { sobDemanda } from '../util/sobDemanda';
@@ -827,6 +828,8 @@ function FichaPet({ vida, agir, p }: { vida: Vida; agir: (a: Acao) => boolean; p
         {!emCasa && <BotaoAcao vida={vida} acao={{ tipo: 'levar_pet', petId: p.id }} agir={agir} variante="discreto" ocultarBloqueado>Trazer para a sua casa</BotaoAcao>}
         {/* REWORK 12.2: quem viaja ou trabalha muito paga alguém para cuidar; quem tem um zoológico pode entregar o bicho à instituição. */}
         {emCasa && info.tutor === 'eu' && <BotaoAcao vida={vida} acao={{ tipo: 'pet_cuidador', petId: p.id, ligar: !info.cuidador }} agir={agir} variante="discreto" ocultarBloqueado>{info.cuidador ? 'Dispensar o cuidador' : 'Pagar alguém para cuidar no dia a dia'}</BotaoAcao>}
+        {/* VIDA 65: o dia a dia com o bicho (cada ação tem espera própria; só aparece o que dá para fazer agora). */}
+        {emCasa && info.tutor === 'eu' && info.fugiu === undefined && opsDoPet65(p).map(o => <BotaoAcao key={o} vida={vida} acao={{ tipo: 'pet65', petId: p.id, op: o }} agir={agir} variante="discreto" ocultarBloqueado>{DEFS_PET65[o].rotulo}</BotaoAcao>)}
         {emCasa && zoologicosParaOPet(vida, p).map(({ e }) => <BotaoAcao key={e.id} vida={vida} acao={{ tipo: 'pet_ao_zoo', petId: p.id, empresaId: e.id }} agir={agir} variante="discreto">{`Entregar ao ${e.nome}`}</BotaoAcao>)}
       </div>
     </div>

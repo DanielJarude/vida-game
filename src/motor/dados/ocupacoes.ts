@@ -169,7 +169,7 @@ export const OCUPACOES: readonly Ocupacao[] = [
   o({ id: 'presidente', nome: ['presidente da República', 'presidenta da República'], trilha: 'politica', setor: 'publico', nivel: 5, salario: 46400, contrato: 'eletivo', carga: 'integral', idadeMin: 35, entrada: 'eleicao', oferta: 0, estresse: 5, jornada: 'longa', fundamento: 'CF, art. 14, §3º, VI, a (35 anos).' }),
   // ---------------------------------------------------------- Informal e rua
   o({ id: 'ambulante', nome: ['vendedor ambulante', 'vendedora ambulante'], trilha: 'informal', setor: 'comercio', nivel: 1, salario: 1300, contrato: 'informal', carga: 'parcial', idadeMin: 16, oferta: 0, estresse: 3 }),
-  o({ id: 'diarista', nome: ['diarista', 'diarista'], trilha: 'cuidado', setor: 'cuidado', nivel: 1, salario: 2000, contrato: 'autonomo', carga: 'integral', idadeMin: 18, oferta: 0, estresse: 3, promocao: 'clientela' }),
+  o({ id: 'diarista', nome: ['diarista', 'diarista'], trilha: 'domestico', setor: 'cuidado', nivel: 1, salario: 2000, contrato: 'autonomo', carga: 'integral', idadeMin: 18, oferta: 0, estresse: 3, promocao: 'clientela' }),
   o({ id: 'entregador_app', nome: ['entregador de aplicativo', 'entregadora de aplicativo'], trilha: 'transporte', setor: 'transporte', nivel: 1, salario: 2100, contrato: 'autonomo', carga: 'integral', idadeMin: 18, veiculo: 'moto_ou_bike', oferta: 1, estresse: 3, risco: true }),
   o({ id: 'motorista_app', nome: ['motorista de aplicativo', 'motorista de aplicativo'], trilha: 'transporte', setor: 'transporte', nivel: 1, salario: 3300, contrato: 'autonomo', carga: 'integral', idadeMin: 21, licenca: 'cnh', veiculo: 'carro', oferta: 1, estresse: 3 }),
 

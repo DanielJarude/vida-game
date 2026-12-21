@@ -26,6 +26,30 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '65',
+    data: '2026-12-23',
+    titulo: 'Presidência com painel, diretoria com o que fazer, bichos, renovação que se negocia e o laço sem repetir',
+    novidades: [
+      'Presidente do clube: painel com caixa, dívida, receita, despesa e resultado do último ano, a torcida (com a tendência desde que você assumiu), o conselho e o prestígio; e dez rotinas por ano — organizada, ingresso popular, balanço aberto, sócio-torcedor, patrocínio, obra, coletiva, corte de custos, oposição e homenagem a um ídolo. Título, queda e déficit agora pesam na torcida e no conselho.',
+      'Diretor e vice: oito rotinas cada um (projeto, orçamento, equipe, crise, parceria; representar o clube, reunião, camarote, federação...).',
+      'Renovação de contrato no esporte: dá para pedir mais, pedir prazo, exigir cláusula ou usar uma proposta de fora para negociar; o resultado depende da sua última temporada e do mercado.',
+      'Animais de estimação: passear, brincar, ensinar truque, banho, vacina, castrar, microchip, foto, parque e hotelzinho.',
+      'O laço: filhos pequenos e adolescentes têm situações próprias, mais de 40 vontades novas (namoro, casamento, pais, irmãos, amigos) e dez ações de cuidado; a memória entre vidas agora vale por tipo de situação, então vidas parecidas não repetem a mesma.',
+      'Vida de jogador: 21 situações novas na mesa e 7 ações novas com a torcida.',
+      'Caminhões e ônibus passam a aparecer em Compras › Ir e vir.'
+    ],
+    melhorias: [
+      'Boletim: a média do ano agora é a média das matérias que estão na tabela.',
+      'Passaporte explica por que não há carimbo em viagem pelo país; a criação explica o que mudou ao trocar de país (nome e cidade); a aba Roupas vazia diz de onde vêm as peças.',
+      'Quem já é jovem aprendiz não recebe a vaga de aprendiz de novo; diarista deixou de contar "5.000 turnos de cuidado".'
+    ],
+    correcoes: [
+      'O Hoje deixou de oferecer astronauta e ENEM para quem não faz sentido (jogador de futebol de 30 anos).',
+      'O selo do Instagram some depois que você abre a rede.',
+      'Gol e assistência "mais bonitos" não aparecem mais em jogo 0 a 0 ou sem gol do seu time.'
+    ]
+  },
+  {
     versao: '64',
     data: '2026-12-22',
     titulo: 'O que pede você agora, o ENEM com data, o clube por dentro e a vaga continental certa',

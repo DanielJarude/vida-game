@@ -55,15 +55,21 @@ export function Criacao({ c }: { c: ControleVida }) {
   const [nomeEscrito, setNomeEscrito] = useState(false);
   // O jogador já mexeu em algo? (o sorteio inicial só se refaz, quando o mundo inteiro chega, se ninguém tocou nele)
   const tocado = useRef(false);
+  // VIDA 65: ao trocar de país, o nome e a cidade mudam junto; o jogo diz o que mudou (antes, mudava sem explicação).
+  const [avisoPais, setAvisoPais] = useState('');
   const mudarCidade = (id: string) => {
     tocado.current = true;
     const antes = municipio(cidade).pais;
     setCidade(id);
     const m = municipio(id);
-    if (m.pais !== antes && !nomeEscrito) {
-      const r = aleatorio();
-      setNome(sortearNome(r, genero, anoNasc, m.pais, m.uf));
-      setSobrenome(sortearSobrenome(r, m.pais, m.uf));
+    if (m.pais !== antes) {
+      let novoNome = '';
+      if (!nomeEscrito) {
+        const r = aleatorio();
+        const n = sortearNome(r, genero, anoNasc, m.pais, m.uf), s = sortearSobrenome(r, m.pais, m.uf);
+        setNome(n); setSobrenome(s); novoNome = `${n} ${s}`;
+      }
+      setAvisoPais(`Você trocou de país: a cidade ficou em ${m.nome}, a maior do país${novoNome ? ` e o nome virou ${novoNome}, comum por lá` : ''}. Mude nos campos se preferir.`);
     }
   };
   // ERAS HISTÓRICAS: quando e onde se nasce. "Hoje" é o VIDA de sempre (2026, o mundo todo); ERAS v3: um país com época e
@@ -242,6 +248,7 @@ export function Criacao({ c }: { c: ControleVida }) {
             <legend className="campo__rotulo">Onde você nasce</legend>
             <LugarDeNascimento cidade={cidade} aoMudar={mudarCidade} soBrasil={historica} />
           </fieldset>
+          {avisoPais && <p className="nota" role="status" data-aviso-pais>{avisoPais}</p>}
           <p className="nota">{notaDoLugar(cidade, historica ? anoNasc : undefined)}</p>
           <fieldset className="campo">
             <legend className="campo__rotulo">Família em que você nasce</legend>

@@ -247,6 +247,8 @@ const PARTES: { id: string; nome: string; lugares: string[] }[] = [
 const PARTES_DE_ACESSORIO = new Set(['cabeca', 'rosto', 'bolsa', 'pulso', 'pulseira', 'anel', 'alianca', 'joia', 'orelha', 'tornozelo']);
 export function OQueVeste({ vida, agir, so }: { vida: Vida; agir: (a: Acao) => boolean; so?: 'acessorios' | 'roupas' }) {
   const itens = itensDaPessoa(vida);
+  // VIDA 65: a aba Roupas não fica em branco (era o achado da lista de bugs): sem peças suas, ela diz de onde elas vêm.
+  if (!itens.length && so === 'roupas') return <div className="aparencia__itens"><h3 className="subtitulo">O que você está usando</h3><p className="nota">Seu guarda-roupa ainda não tem peças suas: o que você veste hoje é da família. Roupa própria vem de presente ou da loja, em Dinheiro e lugares › Compras.</p></div>;
   if (!itens.length && so !== 'acessorios') return null;
   const daParte = (l: string[]) => itens.filter(x => { const it = itemEstilo(x.itemId); return !!it && lugaresDoItem(it).some(y => l.includes(y)) && (it.lugar === 'casaco') === l.includes('casaco'); });
   const partes = PARTES.filter(p => !so || (so === 'acessorios') === PARTES_DE_ACESSORIO.has(p.id)).map(p => ({ ...p, itens: daParte(p.lugares) }))

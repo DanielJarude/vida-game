@@ -145,6 +145,7 @@ function vitrines(v: Vida): { grupo: string; id: string; lugares: Vitrine[] }[] 
     }] },
     { grupo: 'Ir e vir', id: 'veiculos', lugares: [
       { id: 'concessionaria', nome: 'Concessionária', oque: 'Carros zero, de todas as marcas da cidade', idadeMin: 18, porque: 'Carro é a partir dos 18, com carteira.', vitrine: conc.desenho, preco: conc.preco ? `a partir de ${dinheiroCurto(conc.preco)}` : undefined, seu: veiculosSeus.length ? `Na garagem: ${veiculosSeus.length === 1 ? veiculosSeus[0].nome : `${veiculosSeus.length} veículos`}` : undefined },
+      { id: 'pesados' as QualLugar, nome: 'Caminhões e ônibus', oque: 'Caminhão toco, truck, carreta, van e ônibus: ferramenta de trabalho', idadeMin: 18, porque: 'A partir dos 18; a categoria C, D ou E é para dirigir.', vitrine: undefined },
       { id: 'usados', nome: 'Carros usados', oque: 'Anúncios deste ano, cada um com a sua história', idadeMin: 18, porque: 'Carro é a partir dos 18, com carteira.', vitrine: usad.desenho, preco: usad.preco ? `a partir de ${dinheiroCurto(usad.preco)}` : undefined },
       { id: 'motos', nome: 'Motos e bicicletas', oque: 'Novas e usadas; bicicleta é de qualquer idade', idadeMin: 8, porque: 'Com essa idade, a bicicleta vem da família.', vitrine: motos.desenho, preco: motos.preco ? `a partir de ${dinheiroCurto(motos.preco)}` : undefined },
       ...(nautica ? [{ id: 'nautica' as QualLugar, nome: 'Loja náutica', oque: 'Moto aquática, lancha, veleiro', idadeMin: 18, porque: 'A partir dos 18.', vitrine: vitrineDeVeiculos(v, 'nautica').desenho }] : []),

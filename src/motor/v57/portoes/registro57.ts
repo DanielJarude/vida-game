@@ -106,7 +106,7 @@ const espaco: Leitor = v => {
   // Só para quem pode querer: a idade da seleção e algum estudo ou farda (o portão não aparece para todo mundo).
   if (i < 16 || i > IDADE_ESPACO55[1]) return [];
   const itens = faltaParaOEspaco55(v);
-  if (itens.filter(x2 => x2.ok).length < 2) return [];
+  if (itens.filter(x2 => x2.ok).length < 3) return []; // país e idade certos não bastam: falta ser piloto militar ou cientista diplomado (v65)
   return [deItens57('astro:entrar', 'Seleção de astronautas', 'Trabalho › Procurar trabalho › Astronauta', itens, 'Espaço')];
 };
 

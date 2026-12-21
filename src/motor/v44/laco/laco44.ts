@@ -40,7 +40,8 @@ export function tipoDoLaco44(v: Vida, p: Pessoa): TipoLaco44 | undefined {
   if (vin.parentesco === 'mae') return 'mae';
   if (vin.parentesco === 'pai') return 'pai';
   if (vin.parentesco === 'irmao' || vin.parentesco === 'meio_irmao') return idadePessoa(v, p) >= 14 ? 'irmao' : undefined;
-  if ((vin.parentesco === 'filho' || vin.parentesco === 'enteado') && idadePessoa(v, p) >= 18) return 'filho';
+  // VIDA 65: a criação também é laço — o filho (ou enteado) entra na aba a partir dos 6 anos, com situações da idade dele.
+  if ((vin.parentesco === 'filho' || vin.parentesco === 'enteado') && idadePessoa(v, p) >= 6) return 'filho';
   if (melhorAmigoId(v) === p.id) return 'amigo';
   return undefined;
 }
@@ -60,7 +61,10 @@ export function comLaco44(v: Vida): { p: Pessoa; vin: Vinculo; tipo: TipoLaco44 
   return out.sort((a, b) => ordem.indexOf(a.tipo) - ordem.indexOf(b.tipo));
 }
 
-export const NOME_LACO44: Record<TipoLaco44, string> = { par: 'o par', mae: 'a mãe', pai: 'o pai', irmao: 'o irmão', amigo: 'o melhor amigo', filho: 'o filho adulto' };
+/** VIDA 65: o filho que ainda é criança ou adolescente (as situações dele são as da criação; id começa com `k65_`). */
+export const menorNoLaco65 = (v: Vida, p: Pessoa) => idadePessoa(v, p) < 18;
+
+export const NOME_LACO44: Record<TipoLaco44, string> = { par: 'o par', mae: 'a mãe', pai: 'o pai', irmao: 'o irmão', amigo: 'o melhor amigo', filho: 'o filho' };
 
 /* ------------------------------------------------------------------ as fases */
 
@@ -359,8 +363,8 @@ export function laco44De(v: Vida, p: Pessoa): Laco44 | undefined {
     if (!l.vontade) {
       const r = rngDe(v.id, 'laco44', p.id, ano);
       // VIDA 53: o mesmo pedido não volta antes de seis anos (era dois a oito); o que já veio pesa menos.
-      const cabe = VONTADES44.filter(m => m.para.includes(tipo) && (l!.vistos[m.tipo] ?? -99) <= ano - Math.max(ESPERA_MIN53, m.volta ?? 4) && (!m.unica || l!.vistos[m.tipo] === undefined) && (!m.quando || m.quando(v, p, vin)));
-      const m = cabe.length && r.chance(tipo === 'par' ? 0.6 : 0.35) ? sortear53(v, `laco44_${p.id}`, cabe, m => m.tipo, r, ano, { peso: m => m.peso?.(v, p, vin) ?? 1, regra: { espera: 0 } }) : undefined;
+      const cabe = VONTADES44.filter(m => m.para.includes(tipo) && (tipo !== 'filho' || menorNoLaco65(v, p) === m.tipo.startsWith('k65_')) && (l!.vistos[m.tipo] ?? -99) <= ano - Math.max(ESPERA_MIN53, m.volta ?? 4) && (!m.unica || l!.vistos[m.tipo] === undefined) && (!m.quando || m.quando(v, p, vin)));
+      const m = cabe.length && r.chance(tipo === 'par' ? 0.6 : 0.35) ? sortear53(v, `laco44_${tipo}`, cabe, m => m.tipo, r, ano, { peso: m => m.peso?.(v, p, vin) ?? 1, regra: { espera: 0 } }) : undefined;
       if (m) {
         l.vontade = { id: `${p.id}_${m.tipo}_${ano}`, tipo: m.tipo, ano, titulo: m.titulo(p) };
         l.vistos[m.tipo] = ano;

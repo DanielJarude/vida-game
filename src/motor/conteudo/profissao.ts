@@ -386,6 +386,38 @@ export const PROFISSAO: Conteudo[] = [
       { id: 'renovar', texto: 'Renovar', disponivel: c => (clubeQuerRenovar(c.v, c.v.caminhos.esporte!) ? true : false),
         consequencia: c => { const es = c.v.caminhos.esporte!; return `Salário do novo contrato: ${fmt(salarioDaRenovacao(c.v, es))} por mês (bruto), ${prazoDeContrato(es, es.espaco === 'titular' ? 36 : 24) / 12 === 1 ? 'um ano' : es.espaco === 'titular' ? 'três anos' : 'dois anos'}.`; },
         resolver: c => ({ texto: mercadoEsportivo(c.v.caminhos.esporte!.modalidade).assinatura, memoria: null, efeito: () => { const es = c.v.caminhos.esporte!; assinarContrato(c.v, es, es.espaco === 'titular' ? 36 : 24, 1, true); } }) },
+      // VIDA 65: a renovação virou negociação. Antes só havia "renovar pelo que o clube oferece" ou "testar o mercado".
+      { id: 'pedir_mais', texto: 'Renovar, mas pedir mais', disponivel: c => clubeQuerRenovar(c.v, c.v.caminhos.esporte!), comportamento: { coragem: 1 },
+        consequencia: c => { const es = c.v.caminhos.esporte!; return `Pode sair até ${fmt(salarioDaRenovacao(c.v, es, 1.3))} por mês — ou o clube segura o valor de antes. A chance depende do seu valor de mercado e da última temporada (${Math.round(chanceDePedirMais65(c.v, es) * 100)}%).`; },
+        resolver: c => {
+          const es = c.v.caminhos.esporte!;
+          const deu = c.r.chance(chanceDePedirMais65(c.v, es));
+          const fator = deu ? c.r.pick([1.15, 1.25, 1.3]) : c.r.pick([0.95, 1, 1]);
+          const m = mercadoEsportivo(es.modalidade);
+          return {
+            texto: deu ? `Você sentou com a diretoria e mostrou os números. ${m.O} cedeu: salário ${Math.round((fator - 1) * 100)}% maior.` : `A diretoria ouviu, agradeceu e não cedeu. Você assinou pelo valor que estava na mesa${fator < 1 ? ', um pouco abaixo' : ''}.`,
+            memoria: null, tom: deu ? 'bom' : 'neutro',
+            efeito: () => assinarContrato(c.v, es, es.espaco === 'titular' ? 36 : 24, fator, true)
+          };
+        } },
+      { id: 'pedir_prazo', texto: 'Renovar por um ano só (para testar o mercado de novo)', disponivel: c => clubeQuerRenovar(c.v, c.v.caminhos.esporte!),
+        consequencia: c => `Contrato curto: ${fmt(salarioDaRenovacao(c.v, c.v.caminhos.esporte!, 1.05))} por mês, de olho na próxima janela.`,
+        resolver: c => ({ texto: `Você pediu um contrato curto. ${mercadoEsportivo(c.v.caminhos.esporte!.modalidade).O} concordou: mais flexibilidade, menos estabilidade.`, memoria: null, efeito: () => assinarContrato(c.v, c.v.caminhos.esporte!, 12, 1.05, true) }) },
+      { id: 'clausula', texto: 'Renovar com cláusula: se virar titular, o salário sobe', disponivel: c => { const es = c.v.caminhos.esporte!; return clubeQuerRenovar(c.v, es) && es.espaco !== 'titular'; },
+        consequencia: c => `Começa em ${fmt(salarioDaRenovacao(c.v, c.v.caminhos.esporte!))} e passa a ${fmt(Math.round(salarioDaRenovacao(c.v, c.v.caminhos.esporte!, 1.35) / 100) * 100)} se você ganhar a posição.`,
+        resolver: c => ({
+          texto: 'Você pediu a cláusula e o clube aceitou: se a posição for sua, o salário acompanha.', memoria: null, tom: 'bom',
+          efeito: () => { const es = c.v.caminhos.esporte!; assinarContrato(c.v, es, 24, 1, true); es.clausulaTitular = Math.round(salarioDaRenovacao(c.v, es, 1.35) / 100) * 100; }
+        }) },
+      { id: 'usar_proposta', texto: 'Usar a proposta que você tem na mão para renovar melhor', disponivel: c => clubeQuerRenovar(c.v, c.v.caminhos.esporte!) && !!propostaNaMesa(c.v), comportamento: { coragem: 1 },
+        consequencia: () => 'O clube pode cobrir a oferta — ou entender que você já saiu.',
+        resolver: c => {
+          const es = c.v.caminhos.esporte!;
+          const deu = c.r.chance(clamp(chanceDePedirMais65(c.v, es) + 0.2, 0.2, 0.85));
+          return deu
+            ? { texto: 'Você mostrou a proposta de fora e o clube cobriu: contrato maior e mais longo.', memoria: null, tom: 'bom', efeito: () => { es.proposta = undefined; assinarContrato(c.v, es, es.espaco === 'titular' ? 36 : 24, 1.35, true); } }
+            : { texto: 'O clube disse que "se quer sair, a porta está aberta" e renovou só pelo mínimo, sem conversa.', memoria: null, tom: 'ruim', efeito: () => assinarContrato(c.v, es, 12, 0.9, true) };
+        } },
       { id: 'descer', texto: c => { const p = propostaNaMesa(c.v)!; return c.v.caminhos.esporte?.modalidade === 'futebol' ? `Aceitar a proposta ${doClube(p.clube)} (${divisaoDe('futebol', p.nivel, paisDaCidade(p.municipioId))})` : `Aceitar a proposta de uma equipe ${p.nivel === 1 ? 'regional' : 'de nível menor'}`; },
         disponivel: c => { const es = c.v.caminhos.esporte!; const p = propostaNaMesa(c.v); return p && p.nivel < es.nivel ? true : false; },
         consequencia: c => consequenciaDaProposta(c, propostaNaMesa(c.v)!),
@@ -776,3 +808,9 @@ function textoDaEstrategia(c: Ctx, id: EstrategiaNegocio): string {
 }
 
 void ocupacaoOuNula; void analisarEntrada; void precoDaParteDoSocio; void comprarParteDoSocio;
+
+/** VIDA 65: a chance de o clube ceder ao pedir mais na renovação: valor de mercado e a nota da última temporada. */
+function chanceDePedirMais65(v: Vida, es: NonNullable<Vida['caminhos']['esporte']>): number {
+  const nota = es.temporadas?.[es.temporadas.length - 1]?.nota ?? 6;
+  return clamp((valorDeMercado(v, es) - 28) / 70 + (nota - 6.5) * 0.06, 0.12, 0.78);
+}

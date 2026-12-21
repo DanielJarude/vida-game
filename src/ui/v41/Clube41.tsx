@@ -3,6 +3,8 @@
  * vários anos, a dívida renegociada, o julgamento), o calendário da temporada (os assuntos da mesa em cada fase) e o
  * caminho do sócio (do quadro social à presidência, com o conselho desenhado).
  */
+import { ACOES_PRESIDENCIA65, ROTULO_PRESIDENCIA65, SOBRE_PRESIDENCIA65, leituraDaPresidencia65 } from '../../motor/v65/presidencia65';
+import { CARGO_DA_ACAO65, ROTULO_DIRETORIA65, type AcaoDiretoria65 } from '../../motor/v65/diretoria65';
 import { useMemo, useState } from 'react';
 import type { Vida } from '../../motor/tipos';
 import type { Acao } from '../../motor/acoes';
@@ -182,6 +184,9 @@ export function Socio41({ vida, agir }: { vida: Vida; agir: Agir }) {
   if (s.cargo === 2) { add('pasta', `Trabalhar a pasta (${PASTAS41[s.pasta ?? 'social'].faz})`); add('enfrentar', 'Bater de frente com o presidente'); add('deixar_pasta', 'Entregar a pasta'); }
   if (s.cargo === 1 || s.cargo === 2) add('candidatar_vice', 'Ser vice na chapa da situação');
   if (s.cargo === 3) { add('substituir', 'Substituir o presidente'); add('sucessao', 'Preparar a sucessão'); }
+  // VIDA 65: o que o diretor e o vice fazem no resto do ano.
+  for (const [k, c] of Object.entries(CARGO_DA_ACAO65)) if (c === s.cargo) add(k as AcaoSocio41, ROTULO_DIRETORIA65[k as AcaoDiretoria65]);
+  if (s.cargo === 4) for (const k of ACOES_PRESIDENCIA65) add(k, ROTULO_PRESIDENCIA65[k]);
   if (s.cargo >= 1) add('candidatar_presidente', s.cargo === 4 ? 'Candidatar-se à reeleição' : 'Lançar chapa à presidência');
   if (s.campanha?.ano === ano) { add('campanha_visitar', 'Campanha: visitar os sócios'); add('campanha_debate', 'Campanha: debate'); add('campanha_alianca', 'Campanha: aliança com um grupo menor'); }
   if (s.cargo === 4) { add('recompor', 'Dar cargos à oposição para acalmar o conselho'); add('renunciar', 'Renunciar à presidência'); }
@@ -208,6 +213,7 @@ export function Socio41({ vida, agir }: { vida: Vida; agir: Agir }) {
           <div className="grupo-acoes"><BotaoAcao vida={vida} agir={agir} acao={S('aceitar_convite')}>Aceitar</BotaoAcao><BotaoAcao vida={vida} agir={agir} acao={S('recusar_convite')} variante="discreto">Recusar</BotaoAcao></div>
         </div>
       )}
+      {s.cargo === 4 && vida.clube20 && <PainelPresidencia65 vida={vida} inicio={s.mandato?.inicio} />}
       <div className="socio41__grupo">
         <h4>O que fazer neste ano ({nomeDoCargo41(s)})</h4>
         <div className="grupo-acoes grupo-acoes--linha">{acoes.map(([a, rot]) => <BotaoAcao key={a} vida={vida} agir={agir} acao={S(a)} variante="secundario">{rot}</BotaoAcao>)}</div>
@@ -230,6 +236,37 @@ export function Socio41({ vida, agir }: { vida: Vida; agir: Agir }) {
           <ul className="socio41__hist">{s.historico.slice(0, 15).map((h, k) => <li key={k}><span>{anoDe(h.t)}</span>{h.texto}</li>)}</ul>
         </details>
       )}
+    </section>
+  );
+}
+
+/** VIDA 65: o painel de quem preside: contas, torcida, conselho e o que cada rotina faz. */
+function PainelPresidencia65({ vida, inicio }: { vida: Vida; inicio?: number }) {
+  const c = vida.clube20!;
+  const s = vida.socio41!;
+  const l = leituraDaPresidencia65(vida, c, inicio);
+  const m = (n: number) => dinheiroCurto(n);
+  const sel = l.verdadeiro === 'saudavel' ? 'contas em ordem' : l.verdadeiro === 'apertado' ? 'contas apertadas' : 'contas no vermelho';
+  return (
+    <section className="socio41__grupo" aria-label="O painel da presidência" data-presidencia65>
+      <h4>O painel da presidência</h4>
+      <ul className="lista-simples">
+        <li><b>Caixa</b> {m(l.caixa)} · <b>Dívida</b> {m(l.divida)} <span className="nota">({sel})</span></li>
+        {l.receita !== undefined && <li><b>Último ano</b> receita {m(l.receita)}, despesa {m(l.despesa ?? 0)}, resultado {m(l.resultado ?? 0)}</li>}
+        <li><b>Torcida</b> {l.palavraTorcida} ({Math.round(l.torcida)}/100){l.tendencia !== undefined ? `, ${l.tendencia === 0 ? 'igual a quando você assumiu' : l.tendencia > 0 ? `+${l.tendencia} desde que você assumiu` : `${l.tendencia} desde que você assumiu`}` : ''}</li>
+        <li><b>Conselho</b> a sua base tem {Math.round(s.situacao)}/100 · <b>Prestígio</b> {Math.round(s.prestigio)}/100 · <b>Reputação do clube</b> {Math.round(l.reputacao)}/100</li>
+      </ul>
+      {l.linhas.length > 0 && (
+        <details>
+          <summary>De onde veio e para onde foi o dinheiro</summary>
+          <ul className="lista-simples">{l.linhas.map((x, k) => <li key={k}>{x.entrada ? 'Entrou' : 'Saiu'}: {x.rotulo} · {m(x.valor)}</li>)}</ul>
+        </details>
+      )}
+      {l.frasesDoAno.length > 0 && <p className="nota">{l.frasesDoAno.join(' ')}</p>}
+      <details>
+        <summary>O que cada rotina faz</summary>
+        <ul className="lista-simples">{ACOES_PRESIDENCIA65.map(k => <li key={k}><b>{ROTULO_PRESIDENCIA65[k]}</b>: {SOBRE_PRESIDENCIA65[k]}</li>)}</ul>
+      </details>
     </section>
   );
 }

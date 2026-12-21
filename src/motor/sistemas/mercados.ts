@@ -79,6 +79,8 @@ export function oportunidadeCoerente(v: Vida, o: Pick<Oportunidade, 'tipo'> & Pa
   // VIDA 30 · §8: a "proposta de concorrente" genérica (sem contratante) que um save antigo trouxe para o técnico principal
   // não é porta: o técnico recebe propostas de clube com nome, na carreira de técnico.
   if (o.tipo === 'proposta' && o.ocupacaoId === 'tecnico_futebol' && !o.empregador) return 'O comando técnico recebe proposta de clube com nome (na carreira de técnico), não recado genérico.';
+  // VIDA 65: quem já é jovem aprendiz (ou já está no mesmo cargo) não recebe a vaga de aprendiz de novo.
+  if (o.tipo === 'aprendiz' && v.trabalho.atual && (v.trabalho.atual.contrato === 'aprendiz' || v.trabalho.atual.ocupacaoId === o.ocupacaoId)) return 'Você já trabalha como aprendiz: a vaga não se repete.';
   const m = mercadoDoTrabalho(v);
   if (o.tipo === 'proposta') return m === 'emprego' ? true : motivoDoMercado(m);
   if (m && MERCADOS_PROPRIOS.includes(m)) return motivoDoMercado(m);

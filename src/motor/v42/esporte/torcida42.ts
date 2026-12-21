@@ -13,6 +13,7 @@ import { somarAoNome } from '../../sistemas/notoriedade';
 import { oClube } from '../../dados/clubes';
 import type { Esp42, Feito42, Jogo42, TorcidaDoAtleta42 } from '../tipos42';
 import { ano42, anoTemporada42, marca42, mudar } from '../comum42';
+import { rodizio53 } from '../../v53/vistos53';
 
 export type StatusTorcida42 = 'idolo' | 'querido' | 'respeitado' | 'cobrado' | 'vaiado';
 
@@ -140,7 +141,9 @@ export const apelidoDeTeste58 = (v: Vida, k: number) => apelido42(v, k);
 /* ------------------------------------------------------------------ as ações com a torcida */
 
 export type AcaoTorcida42 = 'comemorar' | 'escudo' | 'responder' | 'organizada' | 'desculpas' | 'autografos'
-  | 'apresentacao' | 'historia' | 'renovacao' | 'projeto' | 'conversa_ct' | 'calar' | 'reencontro';
+  | 'apresentacao' | 'historia' | 'renovacao' | 'projeto' | 'conversa_ct' | 'calar' | 'reencontro'
+  // VIDA 65: mais jeitos de falar com quem canta por você.
+  | 'treino_aberto' | 'video_fas' | 'camisa_sorteio' | 'visita_escola' | 'hino' | 'bastidores' | 'carta_aberta';
 
 export const ROTULO_TORCIDA42: Record<AcaoTorcida42, string> = {
   comemorar: 'Correr para a torcida na comemoração',
@@ -155,7 +158,14 @@ export const ROTULO_TORCIDA42: Record<AcaoTorcida42, string> = {
   projeto: 'Levar a sua fama a um projeto social do bairro',
   conversa_ct: 'Chamar a organizada para uma conversa no CT',
   calar: 'Sair das redes e responder em campo',
-  reencontro: 'Agradecer à torcida que te recebeu de volta'
+  reencontro: 'Agradecer à torcida que te recebeu de volta',
+  treino_aberto: 'Abrir um treino para a torcida',
+  video_fas: 'Responder vídeos de fãs, um por um',
+  camisa_sorteio: 'Sortear camisas usadas em jogo entre os sócios',
+  visita_escola: 'Visitar uma escola do bairro do clube',
+  hino: 'Cantar o hino junto com a arquibancada',
+  bastidores: 'Mostrar os bastidores do dia nas redes',
+  carta_aberta: 'Escrever uma carta aberta à torcida'
 };
 
 export const SOBRE_TORCIDA42: Record<AcaoTorcida42, string> = {
@@ -171,7 +181,14 @@ export const SOBRE_TORCIDA42: Record<AcaoTorcida42, string> = {
   projeto: 'Pouco efeito no placar, muito no bairro: a torcida comum não esquece.',
   conversa_ct: 'O contestado que encara a organizada pode virar o jogo — ou ouvir o que não quer.',
   calar: 'Sem redes, sem entrevista: a pressão baixa devagar, e só um bom jogo vira a chave.',
-  reencontro: 'A torcida que te recebeu de volta quer ouvir que você voltou por ela.'
+  reencontro: 'A torcida que te recebeu de volta quer ouvir que você voltou por ela.',
+  treino_aberto: 'Os torcedores veem o dia a dia de perto — e o treino ruim também aparece.',
+  video_fas: 'Pouco tempo, muito carinho: os fãs lembram da resposta por anos.',
+  camisa_sorteio: 'Um presente que a torcida de verdade valoriza (e que você não vai ter de volta).',
+  visita_escola: 'As crianças levam o clube para casa — e os pais também.',
+  hino: 'Entrar no ritmo da arquibancada. Funciona quando o time está bem.',
+  bastidores: 'Dá intimidade; um deslize vira polêmica.',
+  carta_aberta: 'Explica uma fase ruim sem desculpa. Pode acalmar — ou esticar o assunto.'
 };
 
 /** VIDA 53 · 5.2: a fase com a torcida de agora — o menu muda com ela. */
@@ -191,16 +208,16 @@ export function acoesDaTorcida42(x: Esp42, ano?: number): AcaoTorcida42[] {
   const f = faseDaTorcida42(x, ano);
   if (x.familia === 'coletivo') {
     switch (f) {
-      case 'recem': return ['apresentacao', 'historia', 'comemorar', 'autografos'];
-      case 'voltou': return ['reencontro', 'comemorar', 'escudo', 'autografos'];
-      case 'idolo': return ['renovacao', 'projeto', 'comemorar', 'escudo', 'organizada', 'autografos'];
-      case 'contestado': return ['conversa_ct', 'calar', 'desculpas', 'responder'];
-      default: return ['comemorar', 'escudo', 'organizada', 'autografos', 'responder'];
+      case 'recem': return ['apresentacao', 'historia', 'comemorar', 'autografos', 'hino', 'visita_escola'];
+      case 'voltou': return ['reencontro', 'comemorar', 'escudo', 'autografos', 'carta_aberta'];
+      case 'idolo': return ['renovacao', 'projeto', 'comemorar', 'escudo', 'organizada', 'autografos', 'treino_aberto', 'camisa_sorteio', 'video_fas', 'visita_escola'];
+      case 'contestado': return ['conversa_ct', 'calar', 'desculpas', 'responder', 'carta_aberta', 'treino_aberto'];
+      default: return ['comemorar', 'escudo', 'organizada', 'autografos', 'responder', 'hino', 'video_fas', 'bastidores', 'visita_escola'];
     }
   }
-  if (f === 'contestado') return ['calar', 'desculpas', 'responder'];
-  if (f === 'idolo') return ['projeto', 'comemorar', 'autografos'];
-  return ['comemorar', 'autografos', 'responder'];
+  if (f === 'contestado') return ['calar', 'desculpas', 'responder', 'carta_aberta', 'video_fas'];
+  if (f === 'idolo') return ['projeto', 'comemorar', 'autografos', 'video_fas', 'bastidores', 'visita_escola'];
+  return ['comemorar', 'autografos', 'responder', 'video_fas', 'bastidores'];
 }
 
 export function fazerTorcida42(v: Vida, x: Esp42, acao: AcaoTorcida42): string {
@@ -239,6 +256,56 @@ export function fazerTorcida42(v: Vida, x: Esp42, acao: AcaoTorcida42): string {
       break;
     }
     case 'calar': x.torcida = mudar(x.torcida, r.int(1, 4)); v.mente.estresse = clamp(v.mente.estresse - 3); texto = 'Você saiu das redes e cortou as entrevistas. O barulho baixou — agora falta o jogo.'; break;
+    case 'treino_aberto': {
+      const ruim = r.chance(0.22);
+      x.torcida = mudar(x.torcida, ruim ? -2 : r.int(3, 6));
+      texto = ruim ? 'Você abriu o treino e errou três passes seguidos na frente de quinhentas pessoas. Alguém gravou.' : rodizio53(v, 'torcida65_aberto', [
+        'Cinco mil torcedores nas grades do CT: a bateria tocou do início ao fim e o técnico pediu mais ritmo no segundo tempo.',
+        'Você terminou o treino e foi à grade. Uma criança entregou um desenho do seu gol.',
+        'O treino aberto lotou a arquibancada. Uma faixa dizia: "aqui é a nossa casa".']);
+      break;
+    }
+    case 'video_fas':
+      x.torcida = mudar(x.torcida, r.int(2, 5)); v.mente.felicidade = clamp(v.mente.felicidade + 1);
+      texto = rodizio53(v, 'torcida65_video', [
+        'Você gravou vinte vídeos curtos para fãs. Um deles chorou na resposta e o clube repostou.',
+        'Uma tarde respondendo vídeos de torcedores: o aniversário de uma avó, o pedido de casamento de um casal, uma criança que não quer ir à escola.',
+        'Você respondeu um por um. O perfil do clube dobrou o engajamento no mês.']);
+      break;
+    case 'camisa_sorteio':
+      x.torcida = mudar(x.torcida, r.int(4, 7)); somarAoNome(v, 'esporte', 0.4);
+      texto = rodizio53(v, 'torcida65_sorteio', [
+        'Você sorteou a camisa do último jogo entre os sócios. Uma senhora de 72 anos ganhou e foi à TV.',
+        'O sorteio da camisa autografada parou as redes do clube por um dia. O vencedor era filho de um antigo roupeiro.',
+        'Você mandou três camisas para sorteio. A torcida pediu mais — e a diretoria concordou.']);
+      break;
+    case 'visita_escola':
+      x.torcida = mudar(x.torcida, r.int(2, 5)); v.mente.felicidade = clamp(v.mente.felicidade + 2);
+      texto = rodizio53(v, 'torcida65_escola', [
+        'Numa escola do bairro, as crianças fizeram um coro com o seu nome. Você aprendeu uma música nova.',
+        'Você jogou uma pelada com uma turma do quinto ano. Perdeu, de propósito (um pouco).',
+        'Uma professora disse que um menino calado falou pela primeira vez no dia em que você apareceu.']);
+      break;
+    case 'hino': {
+      const bem = x.moral >= 50;
+      x.torcida = mudar(x.torcida, bem ? r.int(3, 6) : r.int(0, 2));
+      texto = bem ? 'Na entrada, você cantou o hino de peito aberto. A arquibancada respondeu mais alto do que o sistema de som.' : 'Você cantou o hino sem muita voz: o time vinha mal e a torcida sentiu.';
+      break;
+    }
+    case 'bastidores': {
+      const ok = r.chance(0.75);
+      x.torcida = mudar(x.torcida, ok ? r.int(2, 4) : -3);
+      texto = ok ? rodizio53(v, 'torcida65_basti', [
+        'Você mostrou o dia: o café, o fisioterapeuta, o ônibus. A torcida adorou a parte da música desafinada.',
+        'Um vídeo do vestiário, sem tática, só brincadeira. O clube pediu para repostar.']) : 'Uma câmera pegou um colega xingando o árbitro. O vídeo foi parar nos jornais e você foi cobrado.';
+      break;
+    }
+    case 'carta_aberta': {
+      const ok = r.chance(0.6);
+      x.torcida = mudar(x.torcida, ok ? r.int(4, 8) : -2);
+      texto = ok ? 'A carta foi simples: "estou errando, estou trabalhando, e entendo a cobrança". Muitos torcedores compartilharam.' : 'A carta foi lida como desculpa e virou meme. A torcida pediu resultado em campo.';
+      break;
+    }
     case 'reencontro': x.torcida = mudar(x.torcida, r.int(5, 9)); texto = 'Na primeira entrada em campo, você foi até a arquibancada e bateu no peito. A torcida respondeu com a sua música antiga.'; break;
   }
   sincronizar42(x);

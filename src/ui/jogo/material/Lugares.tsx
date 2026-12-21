@@ -20,6 +20,7 @@ import { daMoedaLocal, emMoedaLocal, moedaDoPais, simboloDaMoeda } from '../../.
 import { textoLocal } from '../../../motor/mundo/locais';
 import { habilitacaoDaVida } from '../../../motor/sistemas/autoescola';
 import { useId, useState } from 'react';
+const Estrada57 = sobDemanda(() => import('../../v57/Estrada57').then(m => m.Estrada57));
 import type { Produto, Vida } from '../../../motor/tipos';
 import { condicoesImovel, condicoesVeiculo, condicoesEmprestimo, disponibilidade, type Acao } from '../../../motor/acoes';
 import { idade, idadePessoa, vinculosVivos } from '../../../motor/nucleo';
@@ -62,14 +63,14 @@ import { MERCADOS_PARALELOS, type MercadoParalelo } from '../../../motor/sistema
 import { custosAntesDeComprarImovel, custosAntesDeComprarVeiculo } from '../../leituraPatrimonio';
 import { dinheiroCheio, dinheiroCurto, formaDoModelo } from '../../leituraMaterial';
 
-export type QualLugar = `loja:${string}` | 'alugar' | 'comprar' | 'concessionaria' | 'usados' | 'motos' | 'nautica' | 'aeroclube' | 'colecionador' | 'oficina' | 'banco' | 'abrigo' | 'pets' | 'estilo' | 'clinica' | LojaDeCoisas | LojaDeColecao | 'exoticos' | MercadoParalelo;
+export type QualLugar = `loja:${string}` | 'pesados' | 'alugar' | 'comprar' | 'concessionaria' | 'usados' | 'motos' | 'nautica' | 'aeroclube' | 'colecionador' | 'oficina' | 'banco' | 'abrigo' | 'pets' | 'estilo' | 'clinica' | LojaDeCoisas | LojaDeColecao | 'exoticos' | MercadoParalelo;
 /** As lojas das coisas da vida (`dados/coisas`). */
 export const LOJAS_DE_COISAS: LojaDeCoisas[] = ['eletronicos', 'casa', 'instrumentos', 'esportes', 'livraria'];
 
 interface Props { vida: Vida; agir: (a: Acao) => boolean; qual: QualLugar; aoFechar: () => void; trocar: (l: QualLugar) => void; /** REWORK 12.2: o atalho depois de uma compra que vira patrimônio. */ verNoPatrimonio?: (p: PartePatrimonio) => void }
 
 const TITULO: Record<Exclude<QualLugar, `loja:${string}`>, string> = {
-  alugar: 'Imobiliária', comprar: 'Imobiliária', concessionaria: 'Concessionária', usados: 'Carros usados', motos: 'Motos e bicicletas', nautica: 'Loja náutica', aeroclube: 'Aeroclube e hangar', oficina: 'Oficina', banco: 'Banco', abrigo: 'Abrigo de animais', pets: 'Loja e criadouro de animais', estilo: 'Ótica, roupas e acessórios', clinica: 'Clínica de cirurgia plástica',
+  pesados: 'Caminhões e ônibus', alugar: 'Imobiliária', comprar: 'Imobiliária', concessionaria: 'Concessionária', usados: 'Carros usados', motos: 'Motos e bicicletas', nautica: 'Loja náutica', aeroclube: 'Aeroclube e hangar', oficina: 'Oficina', banco: 'Banco', abrigo: 'Abrigo de animais', pets: 'Loja e criadouro de animais', estilo: 'Ótica, roupas e acessórios', clinica: 'Clínica de cirurgia plástica',
   colecionador: 'Garagem de colecionador', exoticos: 'Animais exóticos',
   ...Object.fromEntries(Object.entries(MERCADOS_PARALELOS).map(([k, x]) => [k, x.nome])) as Record<MercadoParalelo, string>,
   ...NOME_LOJA,
@@ -95,6 +96,7 @@ export function Lugar({ vida, agir, qual, aoFechar, trocar, verNoPatrimonio }: P
           </>
         )}
         {(qual === 'concessionaria' || qual === 'usados' || qual === 'motos' || qual === 'nautica' || qual === 'aeroclube' || qual === 'colecionador') && <Veiculos vida={vida} agir={agirEFechar} lugar={qual} />}
+        {qual === 'pesados' && <Estrada57 vida={vida} agir={agir} sempre />}
         {comprou && verNoPatrimonio && <p className="lugar-comprou" role="status">Comprado — já está no seu patrimônio. <button type="button" className="link" onClick={() => verNoPatrimonio(comprou)}>Ver no patrimônio →</button></p>}
         {qual in LOJAS_DE_COLECAO && <LojaDeColecaoDaCidade vida={vida} agir={agirEVer('colecao')} loja={qual as LojaDeColecao} />}
         {qual === 'exoticos' && <LojaDeExoticos vida={vida} agir={agirEFechar} />}

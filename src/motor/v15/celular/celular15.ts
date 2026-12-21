@@ -425,7 +425,7 @@ export function depoisDaAcao15(v: Vida, a: { tipo: string; [k: string]: unknown 
   const c = celularDe(v);
   if (c.ano !== anoDe(v.t)) return;
   const q = a.tipo === 'celular15' ? a.oque as { op?: string; escolha?: string; id?: string } : undefined;
-  if (q && ['ler', 'passar', 'curtir', 'namoro_abrir', 'namoro_mais', 'curtir_post', 'desfazer'].includes(q.op ?? '')) return;
+  if (q && ['ler', 'rede_vista', 'passar', 'curtir', 'namoro_abrir', 'namoro_mais', 'curtir_post', 'desfazer'].includes(q.op ?? '')) return;
   // VIDA 19: mexer na rede dos outros (curtir, comentar, conversar sobre um post) é como rolar o feed — não move o ano.
   if (a.tipo === 'conectada19') return;
   c.acoesNoAno = (c.acoesNoAno ?? 0) + 1;
@@ -910,6 +910,8 @@ function perfisFamosos30(v: Vida, n: number, f: FiltrosNamoro30): PerfilApp15[] 
 
 export type OqueCelular15 =
   | { op: 'ler' }
+  /** VIDA 65: abrir o app de uma rede marca as novidades como vistas (o selo do ícone zera). */
+  | { op: 'rede_vista'; rede: string }
   | { op: 'responder'; id: string; escolha: string }
   | { op: 'namoro_abrir' }
   | { op: 'namoro_mais' }
@@ -930,7 +932,7 @@ export function disponibilidadeCelular15(v: Vida, q: OqueCelular15): Veredito {
   if (preso17(v)) return bloqueio('impossivel', MOTIVO_PRESO17);
   if (!temCelular15(v)) return bloqueio('impossivel', 'Ainda sem celular.');
   switch (q.op) {
-    case 'ler': return PERMITIDO;
+    case 'ler': case 'rede_vista': return PERMITIDO;
     case 'responder': {
       const m = v.celular15?.msgs.find(x => x.id === q.id);
       if (!m) return bloqueio('impossivel', 'Essa mensagem não está mais aqui.');
@@ -973,6 +975,7 @@ export function executarCelular15(v: Vida, r: Rng, q: OqueCelular15): SaidaCelul
   const c = celularDe(v);
   switch (q.op) {
     case 'ler': for (const m of c.msgs) m.lida = true; return { texto: '' };
+    case 'rede_vista': v.fatos[`rede_vista64:${q.rede}`] = v.t; return { texto: '' };
     case 'responder': return responderMsg15(v, r, c.msgs.find(x => x.id === q.id)!, q.escolha);
     case 'ligacao_unidade': return ligarDaUnidade17(v, r, q.pid);
     case 'namoro_abrir': {

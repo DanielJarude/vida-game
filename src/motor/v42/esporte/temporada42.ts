@@ -499,7 +499,7 @@ function resolver(v: Vida, x: Esp42, a: NonNullable<ReturnType<typeof atletaAtiv
     const resultado: Feito42['resultado'] = u < p * (1 - empata) ? 'v' : u < p * (1 - empata) + empata ? 'e' : 'd';
     const placar = placarColetivo(e.modalidade, resultado, r);
     const adv = futebol ? oClube(j.adversario) : j.adversario;
-    const seu = lanceColetivo(v, e, nota, r, reserva);
+    const seu = lanceColetivo(v, e, nota, r, reserva, Number(placar.split('–')[0]) || 0);
     const tr = resultado === 'v' ? 'vitória' : resultado === 'e' ? 'empate' : 'derrota';
     const texto = `${j.titulo}: ${tr} por ${placar} sobre ${adv}${resultado === 'd' ? ' (contra você)' : ''}. ${expulso ? 'Você foi expulso — e o time pagou.' : reserva ? `Saiu do banco${nota >= 7.5 ? ' e mudou o jogo' : ''}. ${seu}` : seu}`.replace(' sobre ', resultado === 'd' ? ' para ' : resultado === 'e' ? ' com ' : ' sobre ');
     return { ...base, resultado, placar, texto: texto.trim() };
@@ -550,20 +550,28 @@ function placarColetivo(d: Dominio, res: Feito42['resultado'], r: Rng): string {
   return res === 'v' ? `${g + r.int(1, 2)}–${g}` : res === 'e' ? `${g}–${g}` : `${g}–${g + r.int(1, 2)}`;
 }
 
-function lanceColetivo(_v: Vida, e: CarreiraEsportiva, nota: number, r: Rng, reserva: boolean): string {
+/** `gols`: quantos o SEU time fez. O lance não pode falar de gol que não houve (0 a 0 com "o gol mais bonito" era o erro). */
+export function lanceColetivo(_v: Vida, e: CarreiraEsportiva, nota: number, r: Rng, reserva: boolean, gols = 1): string {
   const pos = e.posicao;
   const sorte = r.next();
   if (e.modalidade === 'futebol') {
     if (pos === 'goleiro') return nota >= 8 ? 'Você fechou o gol: duas defesas que a torcida vai lembrar.' : nota <= 4.5 ? 'Uma bola que você devia ter pegado entrou.' : 'Seguro, sem sustos.';
     const ataque = pos === 'atacante' || pos === 'ponta' || pos === 'meia';
-    if (nota >= 8.2 && ataque && sorte < 0.75) return r.chance(0.5) ? 'Você fez o gol do jogo.' : 'Gol e assistência: a noite foi sua.';
-    if (nota >= 7.5) return ataque ? 'Você deu a assistência do gol mais bonito.' : 'Você anulou o melhor jogador deles.';
+    if (nota >= 8.2 && ataque && sorte < 0.75) {
+      if (gols === 0) return r.pick(['Criou as melhores chances do time, mas a bola não quis entrar.', 'Bateu no travessão e parou no goleiro: a noite não deu o gol.', 'Foi o mais perigoso em campo; faltou só a bola entrar.']);
+      if (gols === 1) return r.pick(['Você fez o gol do jogo.', 'Foi seu o único gol da partida.']);
+      return r.pick(['Você fez o gol do jogo.', 'Gol e assistência: a noite foi sua.', 'Dois lances seus decidiram o jogo.']);
+    }
+    if (nota >= 7.5) {
+      if (!ataque) return r.pick(['Você anulou o melhor jogador deles.', 'Desarmou, cobriu e não deixou o ataque deles respirar.']);
+      return gols === 0 ? r.pick(['Você arrancou, caiu pela ponta e levou perigo o jogo todo, sem sorte na finalização.', 'Lutou por cada bola; o gol não saiu.']) : r.pick(['Você deu a assistência de um dos gols.', 'Foi sua a jogada que abriu o placar.', 'Você puxou o contra-ataque que terminou em gol.']);
+    }
     if (nota <= 4.5) return ataque ? 'Perdeu um gol feito, na cara do goleiro.' : 'Errou o lance que virou o gol deles.';
     return reserva ? 'Correu, ajudou, pouco tempo para mais.' : 'Uma atuação correta.';
   }
   if (e.modalidade === 'basquete') return nota >= 8.2 ? `${r.int(24, 38)} pontos e a cesta da vitória nos segundos finais.` : nota >= 7 ? `${r.int(14, 22)} pontos, sólido nos dois lados.` : nota <= 4.5 ? 'Uma noite fria: pouco acerto, muitos erros.' : `${r.int(6, 13)} pontos.`;
   if (e.modalidade === 'volei') return nota >= 8.2 ? 'Você foi o maior pontuador e fechou o último set.' : nota >= 7 ? 'Bloqueios e ataques que seguraram o time.' : nota <= 4.5 ? 'O passe não entrou e o adversário mirou em você.' : 'Regular.';
-  return nota >= 8 ? 'Você decidiu: dois gols, um deles no último minuto.' : nota <= 4.5 ? 'Um erro na saída de bola que virou gol deles.' : 'Uma atuação correta.';
+  return nota >= 8 ? (gols >= 2 ? 'Você decidiu: dois gols, um deles no último minuto.' : gols === 1 ? 'Você decidiu: o gol saiu dos seus pés.' : 'Você carregou o time, mas a bola não entrou.') : nota <= 4.5 ? 'Um erro na saída de bola que virou gol deles.' : 'Uma atuação correta.';
 }
 
 function consequencias(v: Vida, x: Esp42, a: NonNullable<ReturnType<typeof atletaAtivo42>>, j: Jogo42, op: Escolha42, f: Feito42, r: Rng): void {

@@ -17,7 +17,7 @@ import { flex } from '../../texto';
 import { moraJunto } from '../../sistemas/vinculos';
 import { anoTemporada42, mudar } from '../../v42/comum42';
 import { sm44 } from '../../v44/criacao/criacao44';
-import { comLaco44, faseDoLaco44, laco44De, tipoDoLaco44 } from '../../v44/laco/laco44';
+import { comLaco44, faseDoLaco44, laco44De, menorNoLaco65, tipoDoLaco44 } from '../../v44/laco/laco44';
 import type { Laco44, TipoLaco44 } from '../../v44/tipos44';
 import { bloqueio, PERMITIDO, type Veredito } from '../../plausibilidade';
 import { registrarExtra38 } from '../../sistemas/extras38';
@@ -154,7 +154,7 @@ export function acoesDoLaco53(v: Vida, p: Pessoa): AcaoLaco53[] {
   const vin = v.vinculos[p.id];
   if (!tipo || !vin) return [];
   const f = faseDoLaco44(v, p, vin, tipo).id;
-  const xs = ACOES_LACO53[`${tipo === 'par' ? 'par' : 'outro'}:${f}`] ?? [];
+  const xs = tipo === 'filho' && menorNoLaco65(v, p) ? ACOES_LACO53['filho:menor'] ?? [] : ACOES_LACO53[`${tipo === 'par' ? 'par' : 'outro'}:${f}`] ?? [];
   return xs.filter(a => !a.quando || a.quando(v, p, vin, tipo));
 }
 export const chanceDaAcaoLaco53 = (vin: Vinculo, a: AcaoLaco53) => (a.chance === undefined ? 1 : clamp(a.chance + (vin.confianca - 50) / 200 - vin.tensao / 300, 0.1, 0.95));
@@ -293,11 +293,11 @@ export function escolherAssunto53(v: Vida, p: Pessoa, l: Laco44, ano: number) {
   const volta = (l.abertos53 ?? []).find(x => ano - x.ano >= 1);
   if (volta) { l.assunto53 = { id: volta.id, ano, voltou: true }; l.abertos53 = (l.abertos53 ?? []).filter(x => x !== volta); return; }
   // Um assunto por ano com cada pessoa: o que já foi respondido (ou adiado) neste ano não abre a porta para outro.
-  if (Object.values(v.vistos53?.[`laco53_${p.id}`] ?? {}).some(x => x[0] === ano)) return;
+  if (Object.values(v.vistos53?.[`laco53_${l.tipo}`] ?? {}).some(x => x[0] === ano)) return;
   const r = rngDe(v.id, 'laco53_assunto', p.id, ano);
   if (!r.chance(l.tipo === 'par' ? 0.35 : 0.2)) return;
-  const cands = ASSUNTOS53.filter(a => a.para.includes(l.tipo) && (!a.quando || a.quando(v, p, vin)));
-  const a = sortear53(v, `laco53_${p.id}`, cands, a => a.id, r, ano, { regra: { unica: true } });
+  const cands = ASSUNTOS53.filter(a => a.para.includes(l.tipo) && (l.tipo !== 'filho' || menorNoLaco65(v, p) === a.id.startsWith('k65_')) && (!a.quando || a.quando(v, p, vin)));
+  const a = sortear53(v, `laco53_${l.tipo}`, cands, a => a.id, r, ano, { regra: { unica: true } });
   if (a) l.assunto53 = { id: a.id, ano };
 }
 
@@ -363,7 +363,7 @@ export function fazerLaco53(v: Vida, op: OpLaco53): string {
   if (c) v.financas.conta -= c;
   aplicar(vin, s.ef, k);
   s.efeito?.(v, p);
-  marcarVisto53(v, `laco53_${p.id}`, as.id, ano);
+  marcarVisto53(v, `laco53_${l.tipo}`, as.id, ano);
   if (s.adiar) (l.abertos53 ??= []).push({ id: as.id, ano });
   else if (s.ef.tensao && s.ef.tensao >= 8) { l.album.push({ ano, texto: `${as.titulo}: ${s.fim}`, ferida: true }); lembrarCom(v, p.id, `${as.titulo}: ${s.fim}`, 'conflito', 2); }
   else lembrarCom(v, p.id, `${as.titulo}: ${s.fim}`, 'antigo', 1);

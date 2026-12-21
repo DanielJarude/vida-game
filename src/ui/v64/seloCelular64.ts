@@ -31,7 +31,8 @@ export function selosDoCelular64(v: Vida): SelosDoCelular64 {
       if (idade(v) < idadeMinimaDaRede64(r)) continue;
       if ((r === 'twitch' || r === 'onlyfans') && !contaAtiva(v, r)) continue;
       const c = contaAtiva(v, r);
-      redes[r] = c ? c.publicacoes.filter(x => !x.apagada && v.t - x.t <= 12 && (x.viral || x.polemica || (x.pessoas?.length ?? 0) > 0)).length : 0;
+      const vista = v.fatos[`rede_vista64:${r}`] ?? -1;
+      redes[r] = c ? c.publicacoes.filter(x => !x.apagada && x.t > vista && v.t - x.t <= 12 && (x.viral || x.polemica || (x.pessoas?.length ?? 0) > 0)).length : 0;
     }
   }
   const soRedes = Object.values(redes).reduce((s, n) => s + (n ?? 0), 0);

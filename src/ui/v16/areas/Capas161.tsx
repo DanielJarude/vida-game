@@ -88,7 +88,7 @@ export function Passaporte161({ vida }: { vida: Vida }) {
         <p className="passaporte161__conta"><strong>{l.viagens}</strong> {l.viagens === 1 ? 'viagem registrada' : 'viagens registradas'} ({l.internacionais} para fora, {l.nacionais} pelo país) · <strong>{l.paises.length}</strong> {l.paises.length === 1 ? 'país fora' : 'países fora'}</p>
         {l.paises.length > 0
           ? <ul className="passaporte161__carimbos" aria-label="Países visitados">{l.paises.slice(0, 16).map((p, k) => <li key={p.iso} className={`passaporte161__carimbo passaporte161__carimbo--${k % 4}`}>{nomeDoPais14(p.iso)}{p.vezes > 1 ? <span className="passaporte161__vezes"> ×{p.vezes}</span> : null}</li>)}</ul>
-          : <p className="passaporte161__vazio">Nenhum carimbo ainda. A primeira viagem começa logo abaixo.</p>}
+          : <p className="passaporte161__vazio">{l.viagens > 0 ? `Sem carimbo: ${l.viagens === 1 ? 'a sua viagem foi pelo país' : `as suas ${l.viagens} viagens foram pelo país`}, e viagem de dentro não passa pela imigração. Estão no registro, abaixo.` : 'Nenhum carimbo ainda. A primeira viagem começa logo abaixo.'}</p>}
         {l.ultimas.length > 0 && (
           <details className="passaporte161__registro">
             <summary>As últimas viagens</summary>
