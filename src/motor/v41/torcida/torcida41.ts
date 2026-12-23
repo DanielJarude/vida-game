@@ -14,6 +14,7 @@
  *
  * As leis e os anos estão em docs/VIDA41-PESQUISA.md. Sorteios derivados (`rngDe`): nada consome o acaso principal.
  */
+import { ALVOS_TORCIDA66, type AlvoTorcida66 } from '../../v66/esporte/alvosTorcida66';
 import type { Vida } from '../../tipos';
 import { clamp, rngDe, type Rng } from '../../rng';
 import { escrever, idade } from '../../nucleo';
@@ -99,7 +100,7 @@ export type OpTorcida41 =
   | { o: 'torcida41'; acao: 'campanha'; modo: 'alas' | 'debate' | 'promessa' | 'radicais' }
   | { o: 'torcida41'; acao: 'advogado' }
   /** VIDA 60: a diretoria contra o rival: a escolta, o recado, o confronto marcado, a emboscada (e ir junto ou mandar). */
-  | { o: 'torcida41'; acao: 'ofensiva'; modo: ModoOfensiva60; clube?: string; presenca?: 'ir' | 'mandar' }
+  | { o: 'torcida41'; acao: 'ofensiva'; modo: ModoOfensiva60; clube?: string; presenca?: 'ir' | 'mandar'; /** VIDA 66: contra o que vai a emboscada (sem dizer, a caravana). */ alvo?: AlvoTorcida66 }
   | { o: 'torcida41'; acao: 'cadastrar' };
 
 /* ------------------------------------------------------------------ o regime da lei, por época */
@@ -561,6 +562,7 @@ export function disponibilidadeTorcida41(v: Vida, op: OpTorcida41): Veredito {
       const rv = x.rivais.find(y => y.clube === op.clube);
       if (!rv) return bloqueio('impossivel', 'Escolha a rival.');
       if ((rv.pactoAte ?? -1) >= ano) return bloqueio('incompativel', `Há pacto de paz em vigor com a ${rv.grupo}: quebrar o pacto é outra decisão (o recado, a briga marcada e a emboscada não valem durante ele).`);
+      if (op.alvo !== undefined && (op.modo !== 'emboscada' || !ALVOS_TORCIDA66[op.alvo])) return bloqueio('impossivel', 'Esse alvo não existe.');
       if (rv.odio < o.minOdio) return bloqueio('requisito', `O ódio entre as duas torcidas ainda não chegou lá (a ação pede ${o.minOdio}, está em ${Math.round(rv.odio)}).`);
       if (v.fatos[`torcida60:ofensiva_${op.clube}`] === ano) return bloqueio('incompativel', `Este ano já se mexeu pesado com a ${rv.grupo}.`);
       return vereditoDePagar(v, precoOfensiva60(v, op.modo), 'Custa');
@@ -711,10 +713,24 @@ export function fazerTorcida41(v: Vida, op: OpTorcida41): string {
       if (!presente) v.fatos['torcida60:mandou'] = ano;
       const abre = op.modo === 'marcar'
         ? `Você combinou o dia, a hora e o lugar com a ${rv.grupo}, longe da polícia${presente ? ', e foi junto' : ', e ficou longe, esperando o telefone tocar'}.`
-        : `Você armou a emboscada com três da diretoria: o carro de apoio, o trecho sem câmera, a hora em que o ônibus da ${rv.grupo} passaria${presente ? '. Foi junto' : '. Ficou longe, para não ter o nome no meio'}.`;
-      const txt = brigar41(v, t, rv, true, true, { tipo: op.modo === 'marcar' ? 'marcada' : 'emboscada_nossa', presente, preparo: op.modo === 'marcar' ? 0.1 : 0.3 });
-      if (op.modo === 'emboscada') rv.odio = clamp(rv.odio + 10);
-      return `${abre} ${txt}`;
+        : (op.alvo ?? 'caravana') !== 'caravana'
+          ? `Você decidiu com três da diretoria que o alvo seria ${op.alvo === 'material' ? `o material da ${rv.grupo}: as faixas e a bateria` : `quem manda na ${rv.grupo}`}${presente ? '. Foi junto' : '. Ficou longe, para não ter o nome no meio'}.`
+          : `Você armou a emboscada com três da diretoria: o carro de apoio, o trecho sem câmera, a hora em que o ônibus da ${rv.grupo} passaria${presente ? '. Foi junto' : '. Ficou longe, para não ter o nome no meio'}.`;
+      const alvo = ALVOS_TORCIDA66[op.alvo ?? 'caravana'];
+      const txt = brigar41(v, t, rv, op.modo === 'marcar' || alvo.intensa, true, { tipo: op.modo === 'marcar' ? 'marcada' : 'emboscada_nossa', presente, preparo: op.modo === 'marcar' ? 0.1 : alvo.preparo });
+      if (op.modo !== 'emboscada') return `${abre} ${txt}`;
+      rv.odio = clamp(rv.odio + alvo.odio);
+      // VIDA 66: cada alvo volta de um jeito nos anos seguintes (`torcida51`).
+      const venceu = x.brigas60?.[x.brigas60.length - 1]?.vencedor === 'nos', qual = op.alvo ?? 'caravana';
+      let depois = '';
+      if (qual !== 'material' || venceu) s51De(x).flags[`alvo66_${qual}`] = ano;
+      if (qual === 'material') { if (venceu) { marcarTorcida54(t, 'faixa_rival', v.t, rv.grupo); depois = ` As faixas da ${rv.grupo} foram parar no fundo da sua sede.`; } else depois = ' As faixas ficaram com os donos.'; }
+      if (alvo.processo && r.chance(alvo.processo) && idade(v) >= 18 && !v.justica?.processo && !v.justica?.prisao) {
+        abrirProcesso(v, r, 'violencia');
+        x.marcas.push({ tipo: 'processo', ano, texto: `Processo criminal: ação planejada contra a diretoria da ${rv.grupo}.` });
+        depois += ' Um deles reconheceu gente da sua diretoria e deu os nomes: virou processo.';
+      }
+      return `${abre} ${txt}${depois}`;
     }
     case 'campanha': {
       const e = x.eleicao?.ano === ano ? x.eleicao : (x.eleicao = { ano, rival: nomeNpc(v, t, `chapa_${ano}`), pontos: 0, feitos: [] });

@@ -2,8 +2,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { carregarMundo } from '../mundo/carregar';
 import { nova, viver } from './ajuda';
-import { ocupacao } from '../dados/ocupacoes';
-import { contratar, salarioAnunciado55 } from '../sistemas/trabalho';
+import { ocupacao, OCUPACOES } from '../dados/ocupacoes';
+import { conformeOClube66, contratar, salarioAnunciado55 } from '../sistemas/trabalho';
 import { conciliar, rotuloDoAcontecido55 } from '../sistemas/extrato';
 import { suaParte55 } from '../v40/crime/crime40';
 import { seguranca } from '../sistemas/dinheiro';
@@ -26,6 +26,14 @@ describe('o salário anunciado é o contratado', () => {
       expect(Math.abs(e.salario - dito) / dito).toBeLessThanOrEqual(0.12);
     }
   });
+});
+
+it('VIDA 66: o contrato paga o que o anúncio disse, cargo por cargo (na comissão de clube, nunca menos)', () => {
+  const v = ate(nova({ semente: 7, municipioId: 'sao-paulo-sp' }), 22);
+  for (const oc of OCUPACOES.filter((x, i) => i % 6 === 0 || conformeOClube66(x)).filter(x => x.promocao !== 'clientela' && !x.concurso)) {
+    const dito = salarioAnunciado55(v, oc), e = contratar(structuredClone(v), rngDe('s66', oc.id), oc);
+    if (conformeOClube66(oc)) expect(e.salario, oc.id).toBeGreaterThanOrEqual(dito); else expect(e.salario, oc.id).toBe(dito);
+  }
 });
 
 it('o trabalho do crime: a parte de quem faz diminui com a equipe e com o cuidado', () => {

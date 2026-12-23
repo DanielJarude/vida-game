@@ -4,13 +4,14 @@
  * bicho adoeceu) — nunca é um "imposto aleatório".
  */
 
+import { emAnos } from '../texto';
 import { unidadeDeConta } from './local';
 import type { Conteudo, Ctx, Resultado } from './base';
 import type { Veiculo } from '../tipos';
 import { vinculosVivos, idadePessoa, lembrarCom, tirarBem } from '../nucleo';
 import { dinheiro as fmt, flex } from '../texto';
 import { estresse, custa } from './efeitos';
-import { podeRenegociarFinanciamento, renegociarFinanciamento } from '../sistemas/obrigacoes';
+import { dividaSemVeiculo, podeRenegociarFinanciamento, renegociarFinanciamento } from '../sistemas/obrigacoes';
 import { pagar } from '../sistemas/dinheiro';
 import { gv, valorDeVenda, textoVeiculo } from '../sistemas/veiculos';
 import { valorDeVendaImovel } from '../sistemas/imoveis';
@@ -84,9 +85,9 @@ export const MATERIAL: Conteudo[] = [
         tirarBem(c.v.financas, b.id);
         // VIDA 12.5: a venda quita o que der do financiamento; o que sobrar da dívida continua (antes, a conta ficava
         // negativa sem aviso quando o financiamento passava do valor do carro).
-        if (d && d.saldo > venda) c.v.financas.dividas = c.v.financas.dividas.map(x => (x === d ? { ...x, saldo: x.saldo - venda, bemId: undefined, descricao: `${x.descricao} (o carro foi vendido)` } : x));
+        if (d && d.saldo > venda) { d.saldo -= venda; dividaSemVeiculo(c.v, b.id, 'o veículo foi vendido'); }
         else { c.v.financas.dividas = c.v.financas.dividas.filter(x => x.bemId !== b.id); c.v.financas.conta += venda - (d?.saldo ?? 0); }
-        return { texto: `Vendeu para um mecânico por ${fmt(Math.max(0, valorDeVenda(b)))}.`, memoria: `Vendeu ${textoVeiculo(b)} ${gv(b, 'quebrado', 'quebrada')}, depois de ${Math.max(1, Math.round((c.v.t - b.tCompra) / 12))} anos.`, relevancia: 'cotidiano' };
+        return { texto: `Vendeu para um mecânico por ${fmt(Math.max(0, valorDeVenda(b)))}.`, memoria: `Vendeu ${textoVeiculo(b)} ${gv(b, 'quebrado', 'quebrada')}, depois de ${emAnos(Math.max(1, Math.round((c.v.t - b.tCompra) / 12)))}.`, relevancia: 'cotidiano' };
       }) },
       { id: 'parar', texto: 'Deixar parado por enquanto', resolver: com(carroParado, (_c, b) => { b.parado = true; return { texto: 'Ficou na garagem. Sem conserto, sem condução — e sem gastar com ele, por ora.', memoria: null }; }) }
     ]

@@ -235,7 +235,7 @@ describe('3. Tênis: individual, caro, de prêmio — sem clube nem salário', (
     expect(v.financas.conta).toBe(conta);
     expect(custosDoTrabalho(v).find(l => /Circuito/.test(l.rotulo))?.valor).toBe(Math.round(t.custos! / 12));
     expect(v.trabalho.atual!.salario).toBe(Math.round(t.premio! / 12 / 10) * 10);
-    expect(linhaDaTemporada(v, t)).toMatch(/torneios · .* vitórias/);
+    expect(linhaDaTemporada(v, t)).toMatch(/torneios · .* vitórias?\b/);
     expect(v.biografia.some(b => /Prêmios de .* custaram/.test(b.texto))).toBe(true);
   });
 

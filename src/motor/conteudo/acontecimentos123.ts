@@ -8,6 +8,7 @@
  * Os da vida comum são `manual` e têm sorteio próprio (`motor.vidaComumDoAno`, um gerador derivado): entram na vida sem
  * mudar a sequência do sorteio principal do ano (as vidas de antes continuam as mesmas até um deles acontecer).
  */
+import { dinheiro as moeda } from '../texto';
 import { leituraDoExame55 } from '../v55/saude/corpo55';
 import { variante52, type Conteudo, type Ctx } from './base';
 import type { Pessoa, Vida } from '../tipos';
@@ -47,7 +48,7 @@ export const ACONTECIMENTOS_123: Conteudo[] = [
         resolver: c => { const ouviu = c.r.chance(0.5); return { texto: ouviu ? `O RH ouviu as duas partes. ${c.p.quem.nome} recebeu uma orientação formal, e o tom mudou.` : `O RH anotou e prometeu acompanhar. ${c.p.quem.nome} soube quem reclamou.`, memoria: ouviu ? `Levou ao RH o conflito com ${c.p.quem.nome}.` : null, efeito: () => { tensao(c, 'quem', ouviu ? -15 : 20); emp(c).clima = clamp((emp(c).clima ?? 50) + (ouviu ? 5 : -12)); delete emp(c).equipe!.conflito; } }; } },
       { id: 'transferencia', texto: 'Pedir transferência de setor', disponivel: c => (grande(c) ? true : 'Não há outro setor para onde ir.'),
         resolver: c => ({ texto: 'A transferência saiu em dois meses. Outra mesa, outra chefia, a mesma empresa.', memoria: `Pediu transferência para longe de ${c.p.quem.nome}.`, efeito: () => { const eq = emp(c).equipe!; eq.colegas = eq.colegas.filter(x => x !== c.p.quem.id); if (eq.rivalId === c.p.quem.id) delete eq.rivalId; if (eq.chefeId === c.p.quem.id) delete eq.chefeId; c.v.vinculos[c.p.quem.id].convivio = c.v.vinculos[c.p.quem.id].convivio.filter(x => x !== 'trabalho'); delete eq.conflito; estresse(c, -4); } }) },
-      { id: 'sindicato', texto: 'Procurar o sindicato ou um advogado trabalhista', consequencia: c => `Uma consulta: uns ${local(c, 600)}.`, disponivel: c => custa(c, local(c, 600)),
+      { id: 'sindicato', texto: 'Procurar o sindicato ou um advogado trabalhista', consequencia: c => `Uma consulta: uns ${moeda(local(c, 600))}.`, disponivel: c => custa(c, local(c, 600)),
         resolver: c => ({ texto: 'Saiu de lá sabendo o que é direito seu e o que não é. A conversa seguinte foi de outro tamanho.', memoria: null, efeito: () => { dinheiro(c, -local(c, 600)); tensao(c, 'quem', -8); emp(c).clima = clamp((emp(c).clima ?? 50) + 4); delete emp(c).equipe!.conflito; } }) },
       { id: 'sair', texto: 'Pedir demissão', comportamento: { independencia: 1 },
         resolver: c => ({ texto: `Você entregou a carta. ${c.p.quem.nome} disse que entendia. Ninguém acreditou.`, memoria: `Pediu demissão por causa do conflito com ${c.p.quem.nome}.`, relevancia: 'biografia', efeito: () => { encerrarEmprego(c.v, 'pedido de demissão'); estresse(c, -6); } }) },
@@ -73,7 +74,7 @@ export const ACONTECIMENTOS_123: Conteudo[] = [
     quando: c => !c.v.trabalho.atual,
     marco: { chave: 'primeiro_dinheiro_proprio' },
     titulo: 'Um dinheiro só seu',
-    texto: c => `${P.tioOuPrimo(c.v)[0]?.nome ?? 'Um vizinho'} precisa de ajuda nos fins de semana: uns ${local(c, 300)} por mês.`,
+    texto: c => `${P.tioOuPrimo(c.v)[0]?.nome ?? 'Um vizinho'} precisa de ajuda nos fins de semana: uns ${moeda(local(c, 300))} por mês.`,
     opcoes: [
       { id: 'aceitar', texto: 'Aceitar', comportamento: { disciplina: 1 }, resolver: c => ({ texto: 'O primeiro dinheiro que não veio de casa. Você contou três vezes — e a maior parte foi embora em lanche, cinema e um tênis.', memoria: 'Ganhou o primeiro dinheiro próprio, ajudando nos fins de semana.', relevancia: 'biografia', tom: 'bom', efeito: () => { dinheiro(c, local(c, 400)); feliz(c, 4); estresse(c, 3); } }) },
       { id: 'estudar', texto: 'Recusar: o fim de semana é do estudo', resolver: c => ({ texto: 'Você recusou. Os sábados ficaram com os livros.', memoria: null, efeito: () => { cognicao(c, 1); } }) },
@@ -102,7 +103,7 @@ export const ACONTECIMENTOS_123: Conteudo[] = [
     texto: c => `Uma queda na cozinha, nada grave. Mas ${c.p.quem.nome}, com ${idadePessoa(c.v, c.p.quem)} anos, não deveria mais morar sozinh${gp(c, 'quem', 'o', 'a')}. ${P.irmao(c.v).length ? `${P.irmao(c.v)[0].nome} já disse que não pode.` : 'Não há irmãos para dividir.'}`,
     opcoes: [
       { id: 'trazer', texto: 'Trazer para morar com você', comportamento: { familia: 2 }, resolver: c => ({ texto: 'O quarto de hóspedes virou quarto de verdade. A rotina da casa mudou inteira.', memoria: `Levou ${c.p.quem.nome} para morar junto, na velhice.`, relevancia: 'biografia', efeito: () => { const vin = c.v.vinculos[c.p.quem.id]; if (!vin.convivio.includes('casa')) vin.convivio.push('casa'); prox(c, 'quem', 12); estresse(c, 8); const par = P.parceiro(c.v)[0]; if (par) tensao({ ...c, p: { ...c.p, par } }, 'par', 8); } }) },
-      { id: 'cuidadora', texto: c => `Pagar uma cuidadora (uns ${local(c, 2200)} por mês)`, disponivel: c => custa(c, local(c, 2200 * 12)), resolver: c => ({ texto: 'Uma cuidadora de manhã e à tarde. Você liga todos os dias às oito.', memoria: null, efeito: () => { dinheiro(c, -local(c, 2200 * 12)); prox(c, 'quem', 5); c.p.quem.saude = clamp((c.p.quem.saude ?? 50) + 6); } }) },
+      { id: 'cuidadora', texto: c => `Pagar uma cuidadora (uns ${moeda(local(c, 2200))} por mês)`, disponivel: c => custa(c, local(c, 2200 * 12)), resolver: c => ({ texto: 'Uma cuidadora de manhã e à tarde. Você liga todos os dias às oito.', memoria: null, efeito: () => { dinheiro(c, -local(c, 2200 * 12)); prox(c, 'quem', 5); c.p.quem.saude = clamp((c.p.quem.saude ?? 50) + 6); } }) },
       { id: 'visitar', texto: 'Visitar mais, e torcer', resolver: c => ({ texto: 'Três vezes por semana, depois do trabalho. É pouco, e você sabe.', memoria: null, efeito: () => { estresse(c, 5); prox(c, 'quem', 3); } }) }
     ]
   },
@@ -150,7 +151,7 @@ export const ACONTECIMENTOS_123: Conteudo[] = [
     opcoes: [
       { id: 'conversar', texto: 'Bater na porta e conversar', comportamento: { empatia: 1 }, resolver: c => { const deu = c.r.chance(0.6); return { texto: deu ? 'Ele pediu desculpas, mudou o horário e mandou o pedreiro olhar a rachadura.' : 'Ele disse que a obra é dele e o horário também.', memoria: null, efeito: () => { estresse(c, deu ? -2 : 5); } }; } },
       { id: 'condominio', texto: 'Levar à associação de moradores (ou ao condomínio)', resolver: c => ({ texto: 'A reunião foi longa e cheia de gente que nunca aparecia. A obra passou a ter regra.', memoria: null, efeito: () => { estresse(c, -1); c.v.fatos['participa_comunidade'] = c.v.t; } }) },
-      { id: 'reparo', texto: c => `Consertar a parede você mesmo (uns ${local(c, 900)})`, disponivel: c => custa(c, local(c, 900)), resolver: c => ({ texto: 'Parede consertada, nenhuma conversa. O barulho continuou.', memoria: null, efeito: () => { dinheiro(c, -local(c, 900)); } }) }
+      { id: 'reparo', texto: c => `Consertar a parede você mesmo (uns ${moeda(local(c, 900))})`, disponivel: c => custa(c, local(c, 900)), resolver: c => ({ texto: 'Parede consertada, nenhuma conversa. O barulho continuou.', memoria: null, efeito: () => { dinheiro(c, -local(c, 900)); } }) }
     ]
   },
   {
@@ -167,14 +168,14 @@ export const ACONTECIMENTOS_123: Conteudo[] = [
     texto: () => 'Uma voz educada, do "banco", diz que houve uma compra suspeita e pede para confirmar uns dados.',
     opcoes: [
       { id: 'desligar', texto: 'Desligar e ligar no número do cartão', comportamento: { disciplina: 1 }, resolver: () => ({ texto: 'O banco não sabia de ligação nenhuma. Era golpe.', memoria: null }) },
-      { id: 'confirmar', texto: 'Confirmar os dados', comportamento: { impulsividade: 1 }, resolver: c => ({ texto: `Duas horas depois, ${local(c, 1500)} tinham saído da conta. O banco devolveu metade, depois de um mês.`, memoria: 'Caiu num golpe por telefone.', tom: 'ruim', efeito: () => { dinheiro(c, -local(c, 750)); estresse(c, 8); } }) }
+      { id: 'confirmar', texto: 'Confirmar os dados', comportamento: { impulsividade: 1 }, resolver: c => ({ texto: `Duas horas depois, ${moeda(local(c, 1500))} tinham saído da conta. O banco devolveu metade, depois de um mês.`, memoria: 'Caiu num golpe por telefone.', tom: 'ruim', efeito: () => { dinheiro(c, -local(c, 750)); estresse(c, 8); } }) }
     ]
   },
   {
     id: 'din123_emprestimo_amigo', manual: true, tipo: 'decisao', idade: [20, 85], tema: 'dinheiro', repetir: 5, peso: 2,
     papeis: { amigo: P.fixo(P.amigoProximo) },
     titulo: c => `${c.p.amigo.nome} pediu dinheiro emprestado`,
-    texto: c => `${c.p.amigo.nome} está apertad${gp(c, 'amigo', 'o', 'a')}: precisa de ${local(c, 3000)} até o fim do mês. Promete devolver em seis.`,
+    texto: c => `${c.p.amigo.nome} está apertad${gp(c, 'amigo', 'o', 'a')}: precisa de ${moeda(local(c, 3000))} até o fim do mês. Promete devolver em seis.`,
     opcoes: [
       { id: 'emprestar', texto: 'Emprestar', disponivel: c => custa(c, local(c, 3000)), comportamento: { generosidade: 1 }, resolver: c => ({ texto: `${c.p.amigo.nome} agradeceu com os olhos marejados.`, memoria: null, lembrar: ['amigo', `Você emprestou dinheiro num aperto (${anoDe(c.v.t)}).`, 'apoio'], efeito: () => { dinheiro(c, -local(c, 3000)); prox(c, 'amigo', 8); c.v.fatos[`emprestou_${c.p.amigo.id}`] = c.v.t; } }) },
       { id: 'parte', texto: 'Emprestar uma parte', disponivel: c => custa(c, local(c, 1000)), resolver: c => ({ texto: 'Não era o que precisava, mas ajudou.', memoria: null, lembrar: ['amigo', 'Você ajudou com uma parte do dinheiro, num aperto.', 'apoio'], efeito: () => { dinheiro(c, -local(c, 1000)); prox(c, 'amigo', 3); } }) },

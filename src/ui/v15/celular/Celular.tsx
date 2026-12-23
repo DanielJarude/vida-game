@@ -8,7 +8,7 @@
  *   Agenda      os programas aceitos, os aniversários de quem importa; a semana mora na Semana
  *   Mapas       onde você está e onde está a sua gente; a cidade e as viagens
  *   Banco       o saldo, o aplicado, as dívidas, o extrato do ano
- *   E-mail      as portas abertas (oportunidades) e as propostas
+ *   E-mail      as portas abertas (oportunidades) e as propostas, lidas e respondidas ali (`v66/telas/Email66`)
  *   Fama        o nome público num relance (o painel completo continua em Você · Fama)
  */
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -32,16 +32,19 @@ import { etiquetasDoEfeito39, FALA_DA_RESPOSTA39, ROTULO_DO_TOM39, TOM_DA_RESPOS
 import { contatosAutorizados17, ligacoesRestantes17, limiteDeLigacoes17, MOTIVO_PRESO17 } from '../../../motor/v17/prisao/telefone17';
 import { contatos16, historico16, horaDaMsg16, ROTULO_INTENCAO16, type IntencaoMsg16 } from '../../../motor/v16/celular/mensagens16';
 import { Retrato } from '../../avatar/Retrato';
+import { RetratoDoJogador17 } from '../../avatar/RetratoDoJogador17'; // VIDA 66: a tatuagem do rosto aparece em todo retrato do jogador
 import { BotaoAcao } from '../../comum';
 import { dinheiroCurto } from '../../apresentar';
 import { rotuloDe } from '../../apresentar';
 import type { Aba, Lugar } from '../../navegacao';
 import './celular15.css';
+import { Email66 } from '../../v66/telas/Email66';
+import { RespostasDaMensagem66, RespostasDoChamado66 } from '../../v66/telas/Respostas66';
 import { MapaDaCidade } from '../../v17/mapa/MapaDaCidade';
 import { Cidade57 } from '../../v57/Cidade57';
 import { idadeMinimaDaRede64, selosDoCelular64 } from '../../v64/seloCelular64';
 import { temAcesso } from '../../../motor/eras/base/contexto';
-import { GUARDAR_O_APARELHO, meioDaVida, NOME_DO_APARELHO, nomeDaRedeNaEpoca } from '../../eras/epoca';
+import { GUARDAR_O_APARELHO, meioDaVida, NOME_DO_APARELHO, nomeDaRedeNaEpoca, redeExiste66 } from '../../eras/epoca';
 import { CelularDeTeclas, Envelope, TelefoneDeDisco } from '../../eras/Aparelhos';
 // VIDA 20: cada rede é um app próprio (o feed delas, publicar em um toque, o perfil, a conta) — `v20/redes/AppSocial20`.
 const AppSocial20 = lazy(() => import('../../v20/redes/AppSocial20'));
@@ -60,7 +63,6 @@ interface Props {
   irPara: (a: Aba) => void;
   irLugar: (l: Lugar) => void;
   abrirPessoa: (id: string) => void;
-  abrirConvite?: (id: string) => void;
   appInicial?: App15;
 }
 
@@ -127,6 +129,11 @@ function fiosDe(v: Vida): Fio[] {
   return [...fios.values()].sort((a, b) => Number(b.aberta) - Number(a.aberta) || b.t - a.t);
 }
 
+/** VIDA 66: a conversa parada há mais de dois anos (e sem nada esperando) sai da frente; continua guardada, a um toque. */
+export const conversaAntiga66 = (v: Vida, f: Pick<Fio, 't' | 'aberta' | 'naoLida'>): boolean => !f.aberta && !f.naoLida && anoDe(v.t) - anoDe(f.t) > 2;
+/** VIDA 66: quantos balões a conversa abre (os mais novos); o resto fica em "Ver as mais antigas". */
+const BALOES66 = 8;
+
 const semAspas = (t: string) => t.replace(/^"|"$/g, '');
 const previa = (f: Fio) => {
   const u = f.itens[f.itens.length - 1];
@@ -148,14 +155,16 @@ function Mensagens({ vida, agir, abrirPessoa, inicial }: { vida: Vida; agir: Pro
   }, [agir, vida.celular15]);
   const [nova, setNova] = useState(false);
   const [filtro, setFiltro] = useState<'todas' | 'nao_lidas' | 'esperando'>('todas');
+  const [antigas, setAntigas] = useState(false);
   const f = aberto ? fios.find(x => x.chave === aberto) : undefined;
   if (nova) return <NovaMensagem vida={vida} agir={agir} voltar={() => setNova(false)} abrirConversa={pid => { setNova(false); setAberto(pid); }} />;
-  if (f) return <Conversa vida={vida} agir={agir} fio={f} voltar={() => setAberto(null)} abrirPessoa={abrirPessoa} />;
+  if (f) return <Conversa key={f.chave} vida={vida} agir={agir} fio={f} voltar={() => setAberto(null)} abrirPessoa={abrirPessoa} />;
   const escrever = <button type="button" className="botao botao--principal cel__escrever" onClick={() => setNova(true)}>Nova mensagem</button>;
   if (!fios.length) return <>{escrever}<p className="cel__vazio">Nenhuma mensagem por enquanto. A vida também tem dias quietos.</p></>;
   const naoLidas = fios.filter(x => x.naoLida).length;
   const esperando = fios.filter(x => x.aberta).length;
-  const visiveis = fios.filter(x => filtro === 'todas' || (filtro === 'nao_lidas' ? x.naoLida : x.aberta));
+  const paradas = filtro === 'todas' ? fios.filter(x => conversaAntiga66(vida, x)).length : 0;
+  const visiveis = fios.filter(x => (filtro === 'todas' ? antigas || !conversaAntiga66(vida, x) : filtro === 'nao_lidas' ? x.naoLida : x.aberta));
   return (
     <>
     <div className="cel__msg-topo">
@@ -166,7 +175,7 @@ function Mensagens({ vida, agir, abrirPessoa, inicial }: { vida: Vida; agir: Pro
         <button type="button" className="chip" aria-pressed={filtro === 'esperando'} onClick={() => setFiltro('esperando')}>Esperando você{esperando ? <span className="chip__conta">{esperando}</span> : null}</button>
       </div>
     </div>
-    {!visiveis.length && <p className="cel__vazio">Nada aqui.</p>}
+    {!visiveis.length && <p className="cel__vazio">{filtro === 'todas' ? 'Nenhuma conversa nos últimos dois anos.' : filtro === 'nao_lidas' ? 'Tudo lido.' : 'Ninguém esperando resposta sua.'}</p>}
     <ul className="cel__lista" aria-label="Conversas">
       {visiveis.map(x => (
         <li key={x.chave}>
@@ -184,6 +193,7 @@ function Mensagens({ vida, agir, abrirPessoa, inicial }: { vida: Vida; agir: Pro
         </li>
       ))}
     </ul>
+    {paradas > 0 && <button type="button" className="botao botao--discreto cel__antigas" aria-expanded={antigas} onClick={() => setAntigas(!antigas)}>{antigas ? 'Esconder as conversas antigas' : `Ver ${paradas === 1 ? 'a conversa antiga' : `as ${paradas} conversas antigas`}`}</button>}
     </>
   );
 }
@@ -231,6 +241,11 @@ function Conversa({ vida, agir, fio, voltar, abrirPessoa }: { vida: Vida; agir: 
   const fim = useRef<HTMLDivElement>(null);
   useEffect(() => { fim.current?.scrollIntoView?.({ block: 'end' }); }, [fio.itens.length]);
   const vin = fio.pid ? vida.vinculos[fio.pid] : undefined;
+  const [tudo, setTudo] = useState(false);
+  // O que ainda espera resposta nunca fica escondido.
+  const corte = tudo ? 0 : Math.max(0, fio.itens.length - BALOES66);
+  const itens = fio.itens.filter((it, k) => k >= corte || it.tipo === 'chamado' || (!it.arquivada && !it.m.resposta));
+  const escondidos = fio.itens.length - itens.length;
   return (
     <div className="cel__conversa">
       <div className="cel__conversa-topo">
@@ -240,13 +255,11 @@ function Conversa({ vida, agir, fio, voltar, abrirPessoa }: { vida: Vida; agir: 
         {fio.pid && <button type="button" className="cel__link" onClick={() => abrirPessoa(fio.pid!)}>Perfil</button>}
       </div>
       <div className="cel__baloes">
-        {fio.itens.map((it, k) => it.tipo === 'chamado' ? (
+        {escondidos > 0 && <button type="button" className="botao botao--discreto cel__antigas" onClick={() => setTudo(true)}>{escondidos === 1 ? 'Ver a mensagem mais antiga' : `Ver as ${escondidos} mais antigas`}</button>}
+        {itens.map((it, k) => it.tipo === 'chamado' ? (
           <div key={`c${k}`} className="cel__grupo">
             <p className="cel__balao cel__balao--dela">{it.texto}</p>
-            <div className="cel__respostas" role="group" aria-label="Responder">
-              <BotaoAcao vida={vida} acao={{ tipo: 'pessoa', pessoaId: fio.pid!, interacao: 'chamado_sim' }} agir={agir} variante="principal">{it.sim}</BotaoAcao>
-              <BotaoAcao vida={vida} acao={{ tipo: 'pessoa', pessoaId: fio.pid!, interacao: 'chamado_nao' }} agir={agir} variante="discreto">{it.nao}</BotaoAcao>
-            </div>
+            <RespostasDoChamado66 vida={vida} pid={fio.pid!} sim={it.sim} nao={it.nao} agir={agir} />
           </div>
         ) : it.m.tipo === 'escrita' ? (
           <div key={it.m.id} className="cel__grupo">
@@ -274,16 +287,7 @@ function Conversa({ vida, agir, fio, voltar, abrirPessoa }: { vida: Vida; agir: 
                 <p className="cel__narra">{it.m.resposta.texto}</p>
               </>
             ) : it.arquivada ? <p className="cel__narra">Ficou sem resposta.</p> : (
-              <div className="cel__respostas" role="group" aria-label="Responder">
-                {opcoesDaMsg15(vida, it.m).map(o => (
-                  <button key={o.op} type="button" className={`botao botao--${o.op === 'aceitar' || o.op === 'ir' || o.op === 'ligar' || o.op === 'marcar' || o.op === 'conversar' || o.op === 'atender' || o.op === 'confirmar' ? 'principal' : 'discreto'}`}
-                    disabled={!podeTentar(o.veredito)} title={o.veredito.motivo}
-                    onClick={() => agir({ tipo: 'celular15', oque: { op: 'responder', id: it.m.id, escolha: o.op } })}>
-                    {o.rotulo}{o.veredito.grau === 'irregular' ? ' ⚠' : ''}
-                  </button>
-                ))}
-                {opcoesDaMsg15(vida, it.m).some(o => o.veredito.motivo && o.veredito.grau !== 'permitido') && <p className="cel__aviso">{opcoesDaMsg15(vida, it.m).find(o => o.veredito.motivo && o.veredito.grau !== 'permitido')!.veredito.motivo}</p>}
-              </div>
+              <RespostasDaMensagem66 vida={vida} m={it.m} agir={agir} />
             )}
           </div>
         ))}
@@ -413,7 +417,7 @@ function Namoro({ vida, agir, abrirPessoa }: { vida: Vida; agir: Props['agir']; 
         <div className="namoro__match" role="dialog" aria-label="É um match">
           <p className="namoro__match-titulo">É um match!</p>
           <div className="namoro__match-fotos">
-            <Retrato visual={vida.eu.visual} genero={vida.eu.genero} idade={idade(vida)} semente={vida.eu.semente ?? 'eu'} tamanho={96} rotulo={vida.eu.nome} />
+            <RetratoDoJogador17 vida={vida} visual={vida.eu.visual} genero={vida.eu.genero} idade={idade(vida)} semente={vida.eu.semente ?? 'eu'} tamanho={96} rotulo={vida.eu.nome} />
             <Retrato visual={novoMatch.visual} genero={novoMatch.genero} idade={idadePessoa(vida, novoMatch)} semente={novoMatch.id} tamanho={96} rotulo={novoMatch.nome} especie={novoMatch.especie} />
           </div>
           <p>Você e {novoMatch.nome} curtiram um ao outro.</p>
@@ -545,26 +549,6 @@ function Banco({ vida, sair }: { vida: Vida; sair: (a: Aba) => void }) {
   );
 }
 
-function Email({ vida, abrir, irMensagens }: { vida: Vida; abrir?: (id: string) => void; irMensagens: () => void }) {
-  const ops = vida.caminhos.oportunidades.filter(o => o.tFim >= vida.t).sort((a, b) => b.tInicio - a.tInicio);
-  const propostas = (vida.celular15?.msgs ?? []).filter(m => m.tipo === 'proposta' || m.tipo === 'evento');
-  if (!ops.length && !propostas.length) return <p className="cel__vazio">Caixa de entrada vazia. Só promoção e boleto — já apagados.</p>;
-  return (
-    <ul className="cel__lista email15">
-      {ops.map(o => (
-        <li key={o.id}><button type="button" className="email15__item" onClick={() => abrir?.(o.id)}>
-          <strong>{o.titulo}</strong><span>{o.texto}</span><span className="cel__quando">até {MESES[mesDe(o.tFim)].slice(0, 3)} {anoDe(o.tFim)}</span>
-        </button></li>
-      ))}
-      {propostas.map(m => (
-        <li key={m.id}><button type="button" className="email15__item" onClick={irMensagens}>
-          <strong>{m.tipo === 'evento' ? `Convite: ${m.remetente}` : `Proposta de ${m.de ? vida.pessoas[m.de]?.nome : m.remetente}`}</strong><span>{m.texto.replace(/^"|"$/g, '')}</span><span className="cel__quando">{m.resposta ? `Você: ${opcaoRotulo(vida, m)}` : 'responder em Mensagens'}</span>
-        </button></li>
-      ))}
-    </ul>
-  );
-}
-
 function Fama({ vida, irFama }: { vida: Vida; irFama: () => void }) {
   const l = leituraDaFama13(vida);
   const famosos = vinculosVivos(vida).filter(x => x.p.celebridade15);
@@ -627,7 +611,7 @@ function Relogio() {
 /** VIDA 59: os aplicativos que só repetiam um lugar do jogo (viraram atalho na tela inicial do aparelho). */
 const DO_JOGO59: readonly string[] = ['agenda', 'mapas', 'banco', 'fama'];
 
-export default function Celular({ vida, agir, aoFechar, irPara, irLugar, abrirPessoa, abrirConvite, appInicial }: Props) {
+export default function Celular({ vida, agir, aoFechar, irPara, irLugar, abrirPessoa, appInicial }: Props) {
   // VIDA 20: o atalho antigo para "Rede" abre o app da rede em que a pessoa tem conta (ou o Instagram).
   const [app, setApp] = useState<App15>(appInicial === 'rede' ? (REDES20.find(r => contaAtiva(vida, r)) ?? 'instagram') : appInicial ?? 'inicio');
   const [fioInicial, setFioInicial] = useState<string | null>(null);
@@ -662,7 +646,7 @@ export default function Celular({ vida, agir, aoFechar, irPara, irLugar, abrirPe
     agenda: meio === 'fixo' || meio === 'cartas' ? 'Caderneta' : NOMES.agenda
   };
   // As redes (VIDA 20): as quatro grandes e o Facebook sempre; a Twitch e o OnlyFans, para quem tem conta lá.
-  const redes = tem('redes_modernas') ? REDES20.filter(r => idade(vida) >= idadeMinimaDaRede64(r) && ((r !== 'twitch' && r !== 'onlyfans') || !!contaAtiva(vida, r))) : [];
+  const redes = tem('redes_modernas') ? REDES20.filter(r => redeExiste66(vida, r) && idade(vida) >= idadeMinimaDaRede64(r) && ((r !== 'twitch' && r !== 'onlyfans') || !!contaAtiva(vida, r))) : [];
   const novidadesDa = (r: PlataformaId) => selos.redes[r] ?? 0;
   const apps: { id: Exclude<App15, 'inicio'>; conta?: number }[] = [
     { id: 'mensagens', conta: n }, ...(adulto && smart && tem('app_namoro') ? [{ id: 'namoro' as const, conta: matchesAbertos }] : []), ...redes.map(r => ({ id: r, conta: novidadesDa(r) })), { id: 'noticias' },
@@ -679,7 +663,7 @@ export default function Celular({ vida, agir, aoFechar, irPara, irLugar, abrirPe
   else if (atual === 'agenda') conteudo = <Agenda vida={vida} sair={sair} />;
   else if (atual === 'mapas') conteudo = <Mapas vida={vida} sair={sair} />;
   else if (atual === 'banco') conteudo = <Banco vida={vida} sair={sair} />;
-  else if (atual === 'email') conteudo = <Email vida={vida} abrir={id => { aoFechar(); abrirConvite?.(id); }} irMensagens={() => abrirApp('mensagens')} />;
+  else if (atual === 'email') conteudo = <Email66 vida={vida} agir={agir} irMensagens={fio => abrirApp('mensagens', fio)} abrirPessoa={pessoa} falaDe={m => opcaoRotulo(vida, m)} />;
   else if (atual === 'fama') conteudo = <Fama vida={vida} irFama={() => { aoFechar(); irLugar({ area: 'voce', voce: 'fama' }); }} />;
   return (
     <div className="cel" onClick={e => { if (e.target === e.currentTarget) aoFechar(); }}>

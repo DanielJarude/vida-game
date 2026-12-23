@@ -90,6 +90,9 @@ export function tecnologia(v: Vida, id: string, ano = anoDe(v.t)): Acesso {
   return a;
 }
 
+/** VIDA 66: já existe celular no bolso de alguém? (as frases do dia a dia citavam celular em 1965). Fora das eras, sempre. */
+export const celularNaEpoca = (v: Vida): boolean => tecnologia(v, 'celular') === 'comum';
+
 /**
  * ERAS v3: as datas da tecnologia no país da época — o pacote do país (`chega`, `popular`, `massa`, `fim`) ou, no Brasil,
  * as da v1. Uma tecnologia sem data no pacote não chega ao país pelo calendário brasileiro: usa o lançamento mundial com

@@ -23,6 +23,7 @@
  * descoberto (a reação do jogador é decisão dele; a da outra pessoa, dela).
  */
 
+import { emAnos } from '../texto';
 import { CASAL57 } from './ganchos57';
 import { riscoDoRastro, tem } from './jeito';
 import { registroCivilDe } from '../mundo/locais';
@@ -359,7 +360,7 @@ export function terminar(v: Vida, p: Pessoa, vin: Vinculo, quem: 'jogador' | 'el
   if (era === 'casamento') {
     texto = quem === 'jogador'
       ? `Pediu o divórcio. ${anos} anos com ${p.nome} terminaram n${registroCivilDe(v).slice(1)}.`
-      : motivo === 'traicao' ? `${p.nome} pediu o divórcio depois de descobrir a traição. Eram ${anos} anos juntos.` : `${p.nome} pediu o divórcio depois de ${anos} anos juntos.`;
+      : motivo === 'traicao' ? `${p.nome} pediu o divórcio depois de descobrir a traição. Eram ${emAnos(anos)} juntos.` : `${p.nome} pediu o divórcio depois de ${emAnos(anos)} juntos.`;
   } else if (moravam) {
     texto = quem === 'jogador' ? `Decidiu se separar de ${p.nome}. Cada um foi para um lado.` : motivo === 'traicao' ? `${p.nome} fez as malas no mesmo dia em que soube.` : `${p.nome} fez as malas e foi embora.`;
   } else {

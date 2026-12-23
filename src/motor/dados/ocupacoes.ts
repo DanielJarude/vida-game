@@ -37,6 +37,7 @@ import { perfilPenal } from '../mundo/justicaPorPais';
 import { paisDoCatalogo } from '../mundo/registro';
 import type { Contrato, Dominio, Escolaridade, NivelCurso } from '../tipos';
 import type { AreaFormacao } from './cursos';
+import { OCUPACOES_66 } from '../v66/dados/ocupacoes66';
 import type { EspecialidadeMedica } from './especialidades';
 
 export type Setor =
@@ -44,7 +45,9 @@ export type Setor =
   | 'construcao' | 'manutencao' | 'agro' | 'saude' | 'educacao' | 'tecnologia' | 'criativo'
   | 'comunicacao' | 'esporte' | 'seguranca' | 'publico' | 'financas' | 'juridico' | 'administrativo' | 'engenharia';
 
-export type Licenca = 'crm' | 'oab' | 'crea' | 'coren' | 'crp' | 'cnh' | 'cro' | 'crefito' | 'crf' | 'crmv' | 'creci' | 'crc';
+export type Licenca = 'crm' | 'oab' | 'crea' | 'coren' | 'crp' | 'cnh' | 'cro' | 'crefito' | 'crf' | 'crmv' | 'creci' | 'crc'
+  // VIDA 66: o serviço social, a biologia e as licenças de voo (as mesmas de `sistemas/habilitacoes`).
+  | 'cress' | 'crbio' | 'piloto' | 'multimotor';
 
 export interface Ocupacao {
   id: string;
@@ -453,6 +456,7 @@ export const OCUPACOES: readonly Ocupacao[] = [
     o({ id: `tecnico_${m}`, nome: [`técnico ${de}`, `técnica ${de}`], trilha: 'treino', modalidade: m, setor: 'esporte', nivel: 5, salario: tec, contrato: 'clt', carga: 'integral', idadeMin: 30, experiencia: 36, entrada: 'oportunidade', oferta: 1, estresse: 5, jornada: 'fora', fundamento: 'O comando da equipe: acima do auxiliar técnico da mesma modalidade.' })
   ]),
   ...OCUPACOES26,
+  ...OCUPACOES_66,
   o({ id: 'arbitro', nome: ['árbitro de futebol', 'árbitra de futebol'], trilha: 'arbitragem', setor: 'esporte', nivel: 2, salario: 1800, contrato: 'autonomo', carga: 'parcial', idadeMin: 18, area: ['arbitragem'], nivelCurso: 'livre', escolaridade: 'medio', forma: 55, oferta: 1, estresse: 4 }),
   // VIDA 53: a escada da arbitragem (antes, um degrau só): o quadro da federação estadual, o nacional e o escudo FIFA. Paga
   // por jogo apitado — quanto mais alto o quadro, maior a taxa e mais jogos grandes.
@@ -591,7 +595,8 @@ export const AFINS: Record<string, string[]> = {
   atendimento: ['administrativo', 'comercio'], reciclagem: ['informal'], hidraulica: ['construcao', 'manutencao'], marcenaria: ['construcao', 'manutencao'],
   reparos: ['manutencao', 'ti'], costura: ['artesanato', 'industria'], vigilancia: ['guarda', 'predial', 'exercito_praca'], penal: ['guarda', 'vigilancia'],
   pm_oficial: ['pm'], exercito_sargento: ['exercito_praca'], exercito_oficial: ['exercito_sargento'], pesquisa: ['academia'], academia: ['pesquisa', 'educacao', 'docencia_superior'], docencia_superior: ['academia', 'educacao'],
-  estrada: ['logistica', 'transporte'], transporte: ['estrada']
+  estrada: ['logistica', 'transporte'], transporte: ['estrada'],
+  bar: ['alimentacao'], eventos: ['comunicacao', 'administrativo'], bombeiro_civil: ['vigilancia', 'bombeiro'], dublagem: ['cena'], servico_social: ['cuidado', 'saude_publica'], turismo: ['atendimento', 'idiomas'], biologia: ['pesquisa', 'agro']
 };
 
 export const ROTULO_TRILHA: Record<string, string> = {
@@ -612,7 +617,8 @@ export const ROTULO_TRILHA: Record<string, string> = {
   policia_civil: 'Polícia Civil', financas: 'finanças', publico: 'serviço público', judiciario: 'Judiciário', fiscal: 'fiscalização', magistratura: 'magistratura', ministerio_publico: 'Ministério Público', defensoria: 'Defensoria Pública', agente_esportivo: 'agenciamento de atletas',
   domestico: 'trabalho doméstico', limpeza: 'limpeza', predial: 'portaria e zeladoria', posto: 'posto de combustível', atendimento: 'atendimento',
   reciclagem: 'reciclagem', hidraulica: 'hidráulica', marcenaria: 'marcenaria', reparos: 'conserto de aparelhos', costura: 'costura', pesca: 'pesca',
-  pesquisa: 'pesquisa', penal: 'polícia penal', pericia: 'perícia criminal', federal: 'polícia federal de estrada', pm_oficial: 'oficialato da PM'
+  pesquisa: 'pesquisa', penal: 'polícia penal', pericia: 'perícia criminal', federal: 'polícia federal de estrada', pm_oficial: 'oficialato da PM',
+  aviacao_cabine: 'aviação (cabine)', aviacao_voo: 'aviação (pilotos)', trilhos: 'metrô e trem', turismo: 'turismo', eventos: 'eventos', bar: 'bar', bombeiro_civil: 'brigada de incêndio', dublagem: 'dublagem', servico_social: 'serviço social', biologia: 'biologia'
 };
 
 export const ROTULO_SETOR: Record<Setor, string> = {

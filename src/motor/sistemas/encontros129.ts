@@ -13,6 +13,8 @@
  *
  * Sorteios derivados (`rngDe`): receber gente não mexe no acaso do resto da vida.
  */
+import { celularNaEpoca } from '../eras/base/contexto';
+import { semCelular66 } from './microcenas';
 import type { Pessoa, Vida } from '../tipos';
 import { clamp, rngDe } from '../rng';
 import { escrever, idade, idadePessoa, lembrarCom } from '../nucleo';
@@ -171,7 +173,8 @@ export function fazerEncontro(v: Vida, tipo: string, convidados: string[], jeito
     escrever(v, { texto: `${cap(m.nome)}${grande ? ` para ${ids.length} pessoas` : ''}: ${gente.slice(0, 4).map(p => p.nome).join(', ')}${gente.length > 4 ? ' e mais gente' : ''}.`, relevancia: grande ? 'biografia' : 'cotidiano', tema: 'social', escolha: true, pessoas: gente.slice(0, 6).map(p => p.id) } as never);
   }
   const nome = gente.length === 1 ? gente[0].nome : gente[Math.floor(r.next() * gente.length)]?.nome ?? '';
-  const texto = m.textos[Math.floor(r.next() * m.textos.length)].replace(/\{nome\}/g, nome);
+  const dito = m.textos[Math.floor(r.next() * m.textos.length)].replace(/\{nome\}/g, nome);
+  const texto = celularNaEpoca(v) ? dito : semCelular66(dito);
   const quem = gente.length <= 3 ? ` Com ${gente.map(p => p.nome).join(', ').replace(/, ([^,]*)$/, ' e $1')}.` : ` ${gente.length} convidados.`;
   const onde = lugar.onde && m.emCasa ? ` (${lugar.onde})` : '';
   return `${texto}${quem}${onde} ${rachar ? 'Cada um pagou o seu' : 'Gasto'}: ${fmt(total)}.${notas.length ? ' ' + notas.join(' ') : ''}`;

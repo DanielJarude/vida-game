@@ -717,6 +717,11 @@ export interface Condicao {
   /** REWORK 10.6 · P4: quando o tratamento de agora começou (para medir a adesão de quem parar). */
   tTratamento?: number;
   /**
+   * VIDA 66: o tratamento longo vivido em etapas (`conteudo/acontecimentos66Saude`): o trabalho, quem vai junto, o meio do
+   * caminho, a reavaliação. `ajuda` soma na chance anual de remissão (`sistemas/saude`).
+   */
+  jornada66?: { ajuda: number; trabalho?: 'parou' | 'meio' | 'seguiu'; quem?: string; sozinho?: boolean; meio?: string; aval?: number; rotina?: string };
+  /**
    * Uma lesão (do esporte, do trabalho, de um tombo): aguda, com prazo de
    * recuperação que depende do CUIDADO escolhido. Enquanto dura, pesa na
    * saúde, no condicionamento, no treino e na disponibilidade (`sistemas/lesoes`).
@@ -1229,6 +1234,8 @@ export interface Divida {
    * o saldo de quando o teto passou a ser acompanhado (saves anteriores).
    */
   principal?: number;
+  /** VIDA 66: o acordo escolhido (curto ou longo). Quebrado, o que foi perdoado volta. Ausente: o acordo de antes. */
+  acordo66?: import('./v66/dinheiro/regras66').Acordo66;
 }
 
 /** Um episódio na vida de um bem (a compra, o conserto, a mudança). Só o que importa. */
@@ -1293,6 +1300,10 @@ export interface Veiculo {
   papel?: 'colecao';
   /** REWORK 12.4: guardado na garagem de outra propriedade sua (o id do imóvel). */
   garagem?: string;
+  /** VIDA 66: o seguro escolhido. Ausente: a regra de sempre (o carro com o seguro comum; a moto, sem). */
+  seguro66?: import('./v66/dinheiro/regras66').Seguro66;
+  /** VIDA 66: anunciado para alugar por temporada (o acerto vem na virada do ano). */
+  temporada66?: import('./v66/dinheiro/regras66').Temporada66;
 }
 
 export interface Imovel {
@@ -1329,6 +1340,10 @@ export interface Imovel {
   indiceBairro?: number;
   /** REWORK 12.4: a casa como foi deixada (cômodos, acabamentos). Ausente = como veio. */
   lar?: LarPersonalizado;
+  /** VIDA 66: o contrato com quem você escolheu. Ausente: o aluguel de sempre (o mercado, sem contrato à vista). */
+  inquilino66?: import('./v66/dinheiro/regras66').Inquilino66;
+  /** VIDA 66: ficou vazio neste mês, depois de um contrato escolhido. */
+  vago66?: number;
   /** VIDA 18: a propriedade rural (área, solo, água, lavoura, rebanho, estruturas) — `motor/v18/rural`. Ausente: imóvel urbano. */
   rural?: import('./v18/rural/fazenda18').PropriedadeRural18;
 }
@@ -2427,6 +2442,8 @@ export interface CarreiraEsportiva {
   proposta?: PropostaDeClube;
   /** A cláusula do contrato assinado: o salário que passa a valer se ganhar a posição (dito na proposta, cumprido aqui). */
   clausulaTitular?: number;
+  /** VIDA 66: a cláusula de saída do contrato de agora (com que clube, em que divisão, desde quando). */
+  saida66?: { clube: string; nivel: number; t: number };
   /** A representação nacional (a seleção, a equipe do país, o índice): o radar, as convocações, os jogos — o mundo observa a carreira (`selecao`). */
   selecao?: TrajetoriaNaSelecao;
   /** Por onde se chegou ao profissional: a base (o caminho comum) ou o campeonato amador (a rota tardia). */
@@ -2548,6 +2565,8 @@ export interface PropostaDeClube {
   luvas?: number;
   /** De onde veio (ATT Mundo: 'exterior' é o clube de outro país que buscou quem brilha na elite): o mercado reagiu à temporada, o empresário buscou (maior, menor), o clube quis liberar, a volta de quem estava sem clube. */
   origem: 'mercado' | 'maior' | 'menor' | 'liberacao' | 'sem_clube' | 'emprestimo' | 'compra' | 'exterior';
+  /** VIDA 66: o contrato traz cláusula de saída (um clube de divisão maior leva sem pagar taxa). */
+  saida66?: boolean;
 }
 
 /** A trajetória na seleção nacional: só existe depois que o radar ligou. */
@@ -3107,6 +3126,9 @@ export interface Negocio {
   fieis?: number;
   /** VIDA 12.6 — quando abriu um concorrente perto (o movimento sente; a boa fama segura). */
   concorrente?: number;
+  /** VIDA 66: a rede de franquias e o concorrente com nome (`v66/dinheiro`). */
+  franquia66?: import('./v66/dinheiro/regras66').Franquia66;
+  rival66?: import('./v66/dinheiro/regras66').Rival66;
 }
 
 export type EstrategiaNegocio = 'bairro' | 'qualidade' | 'preco' | 'online' | 'escala' | 'marca';
@@ -4065,6 +4087,9 @@ export interface Ocorrencia {
   id: string;
   t: number;
   idade: number;
+  /** VIDA 66: com quem foi e o que se escolheu (o assunto que volta lembra da pessoa e da resposta). Só nas decisões que se repetem. */
+  quem?: string[];
+  escolha?: string;
 }
 
 /**
@@ -4289,6 +4314,10 @@ export interface Vida {
   jogos57?: import('./v57/selecao/jogos57').Jogos57;
   /** VIDA 57 · fase 9: os clubes a que se pediu para ir e o que cada um respondeu (`v57/esporte/alvo57`). */
   alvo57?: import('./v57/esporte/alvo57').Alvo57;
+  /** VIDA 66: o ano sem clube, o empréstimo com meta e a braçadeira (`v66/esporte`). */
+  esp66?: import('./v66/esporte/tipos66').Esp66;
+  /** VIDA 66: o plano de promoção combinado com a chefia (`v66/trabalho/plano66`). */
+  plano66?: import('./v66/trabalho/tiposPlano66').Plano66;
   /** VIDA 57 · fase 10: os contratos de patrocínio, as ofertas, a manchete do ano e o caso da fama (`v57/fama/contratos57`). */
   contratos57?: import('./v57/fama/contratos57').Contratos57;
   /** VIDA 57 · fase 11: a carência do plano, as sequelas e o caso de saúde por decidir (`v57/saude/prontuario57`). */

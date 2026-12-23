@@ -27,7 +27,7 @@ import { ocupacao, ocupacaoOuNula } from '../dados/ocupacoes';
 import { municipio, paisDaCidade } from '../dados/lugares';
 import { cidadesDaVida, deEscritorio } from './local';
 import { perfilDaVida } from '../mundo/vida';
-import { degrausAcima, elegibilidade, encerrarEmprego, horizonte, nomeOcupacao, podeAposentar, aposentar, tetoSalarial } from '../sistemas/trabalho';
+import { degrausAcima, proximoDegrau, elegibilidade, encerrarEmprego, horizonte, nomeOcupacao, podeAposentar, aposentar, tetoSalarial } from '../sistemas/trabalho';
 import { ambienteDoNegocio, comprarParteDoSocio, contaDeContratar55, contratarFuncionario, demitirFuncionario, donoIntegral, estrategiaDe, fecharNegocio, modosDeAbrir, mudarEstrategia, negocioAtivo, NEGOCIOS, parteDoSocio, precoDaParteDoSocio, presencaDe, salarioDaFuncao, tipoDoNegocio, valorDoNegocio, venderNegocio, custoLocal, tamanhoDaEquipe } from '../sistemas/negocio';
 import { rotuloEstrategia } from '../dados/negocios';
 import { analisarEntrada, propor } from '../sistemas/compromissos';
@@ -45,7 +45,7 @@ import { habilidade } from '../sistemas/frentes';
 import { arrendamentoMensal } from '../sistemas/rural';
 import { MUNIC_POR_INDICE } from '../sistemas/militar';
 import { anoDe } from '../tempo';
-import { dinheiro as fmt, listaNatural } from '../texto';
+import { dinheiro as fmt, flex, ge, listaNatural } from '../texto';
 import { mercadoEsportivo, perfilDe, semVinculo } from '../sistemas/perfisEsportivos';
 import { criarPessoa, vincular } from '../pessoas';
 import { experienciaNaTrilha } from '../sistemas/trabalho';
@@ -119,6 +119,15 @@ export const PROFISSAO: Conteudo[] = [
         } },
       { id: 'responsabilidade', texto: 'Pedir mais responsabilidade agora, antes do cargo', comportamento: { disciplina: 1 },
         resolver: c => ({ texto: 'Passaram para você um pedaço do trabalho de quem está acima. Mais cobrança, mais visibilidade.', memoria: 'Pediu mais responsabilidade no trabalho.', relevancia: 'cotidiano', efeito: () => { const e = emprego(c); e.desempenho = clamp(e.desempenho + 6); mexerNoClima(c.v, 5); estresse(c, 5); c.v.fatos['promocao_pedida'] = c.v.t; } }) },
+      // VIDA 66: a promessa com prazo. A meta se escolhe no cartão "O plano com a chefia", em Trabalho (`v66/trabalho/plano66`).
+      { id: 'plano', texto: 'Propor um plano: uma meta, um prazo e a vaga no fim', comportamento: { disciplina: 1 },
+        disponivel: c => { const e = emprego(c); return e.desempenho < 50 ? 'Com o desempenho de hoje, a chefia não assume compromisso.' : proximoDegrau(c.v, e, ocupacao(e.ocupacaoId)) ? true : 'O próximo cargo ainda pede requisito que plano nenhum dispensa.'; },
+        consequencia: () => 'Você escolhe a meta em Trabalho. Em um ano a chefia confere: cumprir abre a vaga ou traz aumento; falhar custa clima.',
+        resolver: c => {
+          const e = emprego(c), alvo = proximoDegrau(c.v, e, ocupacao(e.ocupacaoId))!, quem = chefiaAtual(c.v)?.nome ?? 'a chefia';
+          return { texto: `A proposta pegou bem. O plano está em Trabalho, no cartão "O plano com a chefia": falta você dizer qual é a meta.`, memoria: null, tom: 'bom',
+            efeito: () => { mexerNoClima(c.v, 1); c.v.plano66 = { tEmprego: e.tInicio, de: e.ocupacaoId, alvo: alvo.id, chefia: quem, t: c.v.t, prazo: c.v.t + 12, estado: 'escolher', antes: { desempenho: Math.round(e.desempenho), clima: Math.round(climaDe(e)) } }; } };
+        } },
       { id: 'falta', texto: 'Perguntar, com franqueza, o que falta',
         resolver: c => {
           const e = emprego(c);
@@ -549,7 +558,7 @@ export const PROFISSAO: Conteudo[] = [
   {
     id: 'mil_movimentacao', tipo: 'decisao', idade: [18, 62], tema: 'lugar', manual: true, repetir: 0,
     titulo: 'Pedir movimentação',
-    texto: c => { const d = MUNIC_POR_INDICE(c.v.fatos['mil_pedido_alvo'] ?? -1); return `O pedido vai para o setor de pessoal, com o motivo por escrito. ${d ? `A unidade mais perto de quem importa fica em ${municipio(d).nome}.` : ''} Pedido não é ordem: pode sair, pode não sair.`; },
+    texto: c => { const d = MUNIC_POR_INDICE(c.v.fatos['mil_pedido_alvo'] ?? -1); return `O pedido vai para o setor de pessoal, com o motivo por escrito.${d ? ` A unidade mais perto de quem importa fica em ${municipio(d).nome}.` : ''} Pedido não é ordem: pode sair, pode não sair.`; },
     opcoes: [
       { id: 'pedir', texto: c => { const d = MUNIC_POR_INDICE(c.v.fatos['mil_pedido_alvo'] ?? -1); return d ? `Pedir ${municipio(d).nome}` : 'Pedir'; }, comportamento: { familia: 1 },
         resolver: c => ({ texto: 'O pedido foi protocolado. Agora, é esperar o boletim.', memoria: null, efeito: () => { c.v.fatos['mil_pedido_destino'] = c.v.fatos['mil_pedido_alvo']; } }) },
@@ -653,7 +662,7 @@ function aceitarProposta(c: Ctx, p: PropostaDeClube, juntos = true): void {
   const dono = es.clube;
   const daOrigem = es.emprestimo?.clube;
   transferirPara(c.v, es, p, true);
-  const texto = p.origem === 'emprestimo' ? `Emprestado ${aoClube(p.clube)} por ${p.meses >= 12 ? 'um ano' : `${p.meses} meses`}; o contrato continua ${doClube(dono)}.`
+  const texto = p.origem === 'emprestimo' ? `${flex(ge(c.v), 'Emprestado', 'Emprestada', 'Emprestade')} ${aoClube(p.clube)} por ${p.meses >= 12 ? 'um ano' : `${p.meses} meses`}; o contrato continua ${doClube(dono)}.`
     : p.origem === 'compra' ? `Ficou de vez ${noClube(p.clube)}${daOrigem ? `, que comprou o contrato ${doClube(daOrigem)}` : ''}.`
       : p.origem === 'liberacao' ? `Sem espaço no time, foi jogar ${noClube(p.clube)}.` : paisDaCidade(p.municipioId) !== paisDaVida(c.v) ? `Transferiu-se para ${oClube(p.clube)}, ${noPais(paisDaCidade(p.municipioId))}${paisDaCidade(p.municipioId) === paisNatal(c.v) ? ' — de volta ao futebol de casa' : ''}.` : subiu ? `Transferiu-se para ${oClube(p.clube)}.` : `Mudou de clube: ${oClube(p.clube)}.`;
   // A biografia diz o nome da equipe nova em toda modalidade de clube (antes, só no futebol).

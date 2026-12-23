@@ -63,7 +63,9 @@ const DO_PRODUTO: Record<string, Ambiente22[]> = {
   // Lavanderia e serviço
   maquina_lavar: ['lavanderia'], aspirador_robo: ['lavanderia'], ar_condicionado: ['lavanderia', 'quarto'],
   // Garagem e oficina
-  ferramentas: ['garagem'], bancada_ferramentas: ['garagem'], armario_garagem: ['garagem'], carregador_ev: ['garagem'], lavadora_pressao: ['garagem', 'lavanderia']
+  ferramentas: ['garagem'], bancada_ferramentas: ['garagem'], armario_garagem: ['garagem'], carregador_ev: ['garagem'], lavadora_pressao: ['garagem', 'lavanderia'],
+  // VIDA 66
+  aquario: ['sala', 'decoracao'], rede: ['externa', 'sala'], horta: ['externa', 'cozinha'], batedeira: ['cozinha'], maquina_costura: ['lavanderia', 'escritorio']
 };
 
 /** Os ambientes de um produto da casa (vazio: não é da loja da casa). */

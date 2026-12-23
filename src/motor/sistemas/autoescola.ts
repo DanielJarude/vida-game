@@ -137,7 +137,8 @@ export function responderPerguntaCnh(v: Vida, r: Rng, k: number): { continua: tr
     return { continua: false, texto, tom: 'ruim' };
   }
   p.teoricaOk = true;
-  const teorica = `Prova teórica: ${total} acertos de ${TOTAL_DA_PROVA} — aprovad${v.eu.genero === 'feminino' ? 'a' : 'o'}.`;
+  // VIDA 66: a aprovação também diz a conta inteira (antes, "5 acertos de 5" para quem tinha visto três perguntas).
+  const teorica = `Prova teórica de ${TOTAL_DA_PROVA} questões: você acertou ${prova.acertos} das ${PERGUNTAS_DO_JOGADOR} que respondeu; das outras ${TOTAL_DA_PROVA - PERGUNTAS_DO_JOGADOR}, que saem do estudo da apostila, ${doPreparo}. Total: ${total} — aprovad${v.eu.genero === 'feminino' ? 'a' : 'o'}.`;
   if (esperarIdade(v, p)) {
     const h = habilitacaoDaVida(v);
     const aprendiz = h.regra.aprendiz;

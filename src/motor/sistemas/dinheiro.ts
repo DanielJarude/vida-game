@@ -441,6 +441,9 @@ export const VALOR_DO_NEGOCIO: { de?: (v: Vida, n: NonNullable<Vida['caminhos'][
  * VIDA 57: o clube de que se é dono (VIDA 20), os times de quadra (VIDA 32) e a organização de e-sports (VIDA 31) — a
  * avaliação e o caixa, menos a dívida. Uma lista só, para o balanço, o inventário e a tela.
  */
+/** VIDA 66: a reserva em tempo que se entende (antes, "uns 2406 meses"). */
+const tempoDeReserva66 = (meses: number): string => meses < 24 ? `uns ${Math.floor(meses)} meses` : meses < 360 ? `uns ${Math.floor(meses / 12)} anos` : 'décadas';
+
 /**
  * VIDA 57 · fase 6: os veículos de trabalho (o caminhão, a van, o ônibus de `v57/estrada/estrada57`) contam no patrimônio
  * pelo valor por que se vendem. Preenchido por aquele módulo ao carregar; vazio, não há nenhum.
@@ -535,13 +538,13 @@ export function seguranca(v: Vida): Seguranca {
   const peso = parcelas / renda;
   if (o.sobra < 0) {
     if (meses < 3) return { nivel: 'apertado', meses, texto: 'O mês não fecha: falta todo mês, e quase nada guardado para cobrir.' };
-    return { nivel: 'no_limite', meses, texto: `Sai mais do que entra; o guardado cobre a diferença por um tempo (uns ${Math.floor(meses)} meses de despesa).` };
+    return { nivel: 'no_limite', meses, texto: `Sai mais do que entra; o guardado cobre a diferença por um tempo (${tempoDeReserva66(meses)} de despesa).` };
   }
   if (peso >= 0.45) return { nivel: 'no_limite', meses, texto: `As parcelas levam ${Math.round(peso * 100)}% da renda: o mês fecha, mas sem folga para imprevisto.` };
-  if (margem >= 0.15) return { nivel: 'equilibrado', meses, texto: meses < 3 ? `Sobra uns ${Math.round(margem * 100)}% da renda todo mês; a reserva ainda é pequena, mas cresce.` : `Uma reserva de uns ${Math.floor(meses)} meses, e sobra dinheiro todo mês.` };
+  if (margem >= 0.15) return { nivel: 'equilibrado', meses, texto: meses < 3 ? `Sobra uns ${Math.round(margem * 100)}% da renda todo mês; a reserva ainda é pequena, mas cresce.` : `Uma reserva de ${tempoDeReserva66(meses)}, e sobra dinheiro todo mês.` };
   if (meses < 1) return { nivel: 'no_limite', meses, texto: 'Fecha o mês, mas qualquer imprevisto vira dívida.' };
   if (meses < 3) return { nivel: 'no_limite', meses, texto: `Sobra pouco no mês, e a reserva seguraria ${Math.round(meses * 4) >= 8 ? `uns ${Math.round(meses)} meses` : 'pouco mais de um mês'} sem renda.` };
-  return { nivel: 'equilibrado', meses, texto: `Uma reserva de uns ${Math.floor(meses)} meses. Dá para atravessar um imprevisto.` };
+  return { nivel: 'equilibrado', meses, texto: `Uma reserva de ${tempoDeReserva66(meses)}. ${meses >= 360 ? 'Dá para viver dela.' : 'Dá para atravessar um imprevisto.'}` };
 }
 
 /* ======================================================= 12.7 · A condição econômica de verdade */
@@ -647,12 +650,28 @@ export function processarDinheiro(v: Vida, r: Rng, ec?: AnoEconomico): void {
   const renda = o.renda - rendaDasAplicacoes(v);
   let despesa = o.despesa;
   const linhas = [...o.entradas.filter(l => l.rotulo !== 'Dividendos e aluguéis de fundos'), ...o.saidas];
+  // VIDA 66: no último ano de uma dívida, só saem da conta as parcelas que ainda existem (antes saíam doze: quem devia
+  // R$ 3 mil em parcelas de mil pagava R$ 12 mil).
+  let parcelasQueNaoHa = 0;
+  const ajustadas = new Set<LinhaRazao>();
+  for (const d of f.dividas) {
+    if (d.parcela <= 0 || d.saldo <= 0) continue;
+    const doMes = Math.round(Math.min(d.parcela, d.saldo));
+    const l = linhas.find(x => x.grupo === 'dividas' && !ajustadas.has(x) && x.rotulo === d.descricao && x.valor === -doMes);
+    if (!l) continue;
+    const certo = Math.min(doMes, Math.round(d.saldo * Math.pow(1 + d.jurosMes, 12) / 12));
+    const nova = { ...l, valor: -certo };
+    linhas[linhas.indexOf(l)] = nova;
+    ajustadas.add(nova);
+    parcelasQueNaoHa += doMes - certo;
+  }
+  despesa -= parcelasQueNaoHa;
 
   // Ninguém gasta o que não tem: quando o ano não fecha e o guardado não
   // segura, o supérfluo é cortado antes de virar dívida.
   const guardado = Math.max(0, f.conta) + totalAplicado(v);
   if ((despesa - renda) * 12 > guardado && f.estilo !== 'apertado' && o.arranjo !== 'familia') {
-    const minimo = orcamento(v, 'apertado').despesa;
+    const minimo = orcamento(v, 'apertado').despesa - parcelasQueNaoHa;
     const corte = Math.round(Math.min(Math.max(0, despesa - minimo), despesa - renda));
     if (corte > 0) {
       despesa -= corte;
@@ -804,7 +823,7 @@ function pagarAtrasos(v: Vida): number {
   const itens: { valor: number; quitar: () => void }[] = [];
   if ((v.moradia.atraso ?? 0) > 0) itens.push({ valor: v.moradia.atraso! * v.moradia.aluguel, quitar: () => { v.moradia.atraso = 0; v.moradia.atrasoDesde = undefined; } });
   // O saldo da dívida já inclui as parcelas que ficaram para trás: pagar o atraso abate dele.
-  for (const d of f.dividas) if ((d.atraso ?? 0) > 0) { const valor = Math.round(d.atraso! * d.parcela); itens.push({ valor, quitar: () => { d.atraso = 0; d.atrasoDesde = undefined; d.saldo = Math.max(0, d.saldo - valor); } }); }
+  for (const d of f.dividas) if ((d.atraso ?? 0) > 0) { const valor = Math.min(d.saldo, Math.round(d.atraso! * d.parcela)); itens.push({ valor, quitar: () => { d.atraso = 0; d.atrasoDesde = undefined; d.saldo = Math.max(0, d.saldo - valor); } }); }
   let pago = 0;
   for (const it of itens.sort((a, b) => a.valor - b.valor)) {
     if (f.conta < it.valor) continue;
@@ -895,6 +914,7 @@ function cobrirRombo(v: Vida, r: Rng): void {
     abalar(v, 'as contas atrasadas', -3, 8);
     lancar(v, 'Parcelas e aluguel que ficaram em atraso (viram dívida)', 'divida', falta);
   } else {
+    v.fatos['conta_sem_pagar66'] = v.t; // a conta que pode voltar com multa (`eco129_pob_conta_velha`)
     lancar(v, nomeSujo(v) ? 'Contas que ficaram sem pagar (viraram nome sujo)' : 'Contas que ficaram sem pagar (foram para o cadastro de devedores)', 'divida', falta);
     negativar(v, nomeSujo(v) ? 'Contas de luz, água e telefone atrasadas viraram nome sujo. Crédito, agora, só depois de acertar.' : 'Contas de luz, água e telefone atrasadas foram para o cadastro de devedores. Crédito, agora, só depois de acertar.');
     abalar(v, 'as contas atrasadas', 0, 6);

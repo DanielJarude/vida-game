@@ -7,6 +7,7 @@ import { criarRng } from '../rng';
 import { abrirDecisao, conteudoPorId, preparar } from '../conteudo/motor';
 import { MODS, municipioIndice } from '../sistemas/oportunidades';
 import { variacaoDaSeletiva61 } from '../sistemas/roteiroSeletiva60';
+import { concordarVoce, ge } from '../texto';
 import type { Decisao } from '../conteudo/base';
 import type { Dominio } from '../tipos';
 
@@ -14,6 +15,7 @@ const ESPORTES: Dominio[] = ['volei', 'natacao', 'lutas', 'atletismo', 'basquete
 
 function cena(d: Dominio, semente: number, etapa: 0 | 1) {
   let texto = ''; let vr: ReturnType<typeof variacaoDaSeletiva61>;
+  // VIDA 66: a cena fala no gênero da vida ("você foi chamada como levantadora").
   transacao(adulto(15, { semente, municipioId: 'sao-paulo-sp' }), x => {
     x.momento = null; x.ocorrencias = [];
     x.fatos['peneira_mod'] = MODS.indexOf(d); x.fatos['peneira_lugar'] = municipioIndice(x.moradia.municipioId);
@@ -21,6 +23,7 @@ function cena(d: Dominio, semente: number, etapa: 0 | 1) {
     const dec = conteudoPorId('esp_peneira') as Decisao; const ctx = preparar(dec, x, criarRng(3)); expect(ctx).not.toBeNull(); abrirDecisao(x, dec, ctx!);
     texto = (x.momento as unknown as { texto: string }).texto;
     vr = variacaoDaSeletiva61(d, `${x.id}:${Math.floor(x.t / 12)}`);
+    if (vr) vr = { ...vr, comeco: concordarVoce(ge(x), vr.comeco), fim: concordarVoce(ge(x), vr.fim) };
   });
   return { texto, vr: vr! };
 }

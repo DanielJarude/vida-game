@@ -28,7 +28,7 @@ describe('VIDA 61 · a torcida', () => {
     const c = contexto51(v, t);
     expect(sit('t61_alvo').quando(c)).toBe(true);
     expect(sit('t61_alvo').texto(c)).toMatch(/Esperaram a caravana|emboscada/i);
-    expect(sit('t61_alvo').opcoes.map(o => o.id)).toEqual(['registrar', 'escolta', 'surpresa']);
+    expect(sit('t61_alvo').opcoes.map(o => o.id)).toEqual(['registrar', 'escolta', 'surpresa', 'tregua']);
     const caixa = v.financas.conta;
     const msg = sit('t61_alvo').opcoes[1].faz(c, rngDe(v.id, 't', 1));
     expect(v.fatos['torcida60:escolta']).toBe(2016); expect(v.financas.conta).toBeLessThan(caixa); expect(msg).toMatch(/escalados|rota/i);

@@ -133,7 +133,7 @@ export function abrirClandestino(v: Vida, tipo: TipoClandestino): string {
   e.exposicao = clamp(e.exposicao + 6);
   anotar(v, `Abriu ${n.nome} (${m.nome.toLowerCase()}).`);
   escrever(v, { texto: `Abriu um negócio por fora: ${n.nome}. Mais dinheiro possível — e mais gente sabendo.`, relevancia: 'biografia', tema: 'trabalho', escolha: true });
-  return `${cap(n.nome)} começou. ${socio ? `${v.pessoas[socio.id].nome} fica com 30% e com uma parte do risco.` : ''} O rival do ramo já sabe.`;
+  return `${cap(n.nome)} começou.${socio ? ` ${v.pessoas[socio.id].nome} fica com 30% e com uma parte do risco.` : ''} O rival do ramo já sabe.`;
 }
 
 /* ---------------------------------------------------------------- o ano */

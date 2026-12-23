@@ -11,6 +11,7 @@
  * pessoa por ano; a mesma coisa duas vezes, não.
  */
 
+import { DA_AGUA_66 } from '../v66/dados/coisas66';
 import type { Pessoa, Vida } from '../tipos';
 import { PERMITIDO, bloqueio, type Veredito } from '../plausibilidade';
 import { clamp, rngDe } from '../rng';
@@ -53,7 +54,7 @@ export function presentesPara(v: Vida, pessoaId: string): { coisa: Coisa; preco:
   if (!p || !p.vivo || p.especie) return [];
   const ip = idadePessoa(v, p);
   return COISAS
-    .filter(c => !c.daCasa && (c.idadeMin ?? 6) <= Math.max(ip, 6) && ip >= 3 && !(c.id === 'prancha' && !pertoDaAgua(p.municipioId)) && c.preco <= 9000)
+    .filter(c => !c.daCasa && (c.idadeMin ?? 6) <= Math.max(ip, 6) && ip >= 3 && !((c.id === 'prancha' || DA_AGUA_66[c.id]) && !pertoDaAgua(p.municipioId)) && c.preco <= 9000)
     .map(c => {
       const preco = precoDaCoisa(v, c.id);
       return { coisa: c, preco, gosto: gostoDe(v, p, c), veredito: disponibilidadePresentear(v, pessoaId, c.id) };
@@ -72,10 +73,11 @@ export function ocasioesDoPresente(v: Vida, pessoaId: string): { id: OcasiaoDoPr
   if (!p || !vin || !p.vivo) return [];
   const out: { id: OcasiaoDoPresente; nome: string; bonus: number }[] = [];
   const faz = idadePessoa(v, p) + 1;
-  out.push({ id: 'aniversario', nome: `aniversário (${faz} anos)`, bonus: 2 });
+  out.push({ id: 'aniversario', nome: `aniversário (${faz} ${faz === 1 ? 'ano' : 'anos'})`, bonus: 2 });
   out.push({ id: 'fim_de_ano', nome: paisCorrente() === 'BR' ? 'Natal' : 'fim de ano', bonus: 1 });
   const ro = vin.romance;
-  if (ro?.estagio === 'casamento') { const n = Math.max(1, Math.floor((v.t - ro.tEstagio) / 12)); out.push({ id: 'bodas', nome: `aniversário de casamento (${n} ${n === 1 ? 'ano' : 'anos'})`, bonus: 3 }); }
+  if (ro?.estagio === 'casamento' && v.t - ro.tEstagio >= 12) { const n = Math.floor((v.t - ro.tEstagio) / 12); // VIDA 66: no ano do casamento ainda não há bodas
+    out.push({ id: 'bodas', nome: `aniversário de casamento (${n} ${n === 1 ? 'ano' : 'anos'})`, bonus: 3 }); }
   if (ro && (ro.estagio === 'namoro' || ro.estagio === 'morando_junto' || ro.estagio === 'casamento') && !ro.secreto) out.push({ id: 'namorados', nome: paisCorrente() === 'BR' ? 'Dia dos Namorados' : 'Dia de São Valentim', bonus: 2 });
   if (vin.parentesco === 'mae') out.push({ id: 'dia_maes', nome: 'Dia das Mães', bonus: 2 });
   if (vin.parentesco === 'pai') out.push({ id: 'dia_pais', nome: 'Dia dos Pais', bonus: 2 });

@@ -29,32 +29,34 @@ export function grupoInicial42(v: Vida, a: Atleta42, casa: string): Pessoa42[] {
   const s = (k: string) => `${casa}_${k}_${Math.floor(v.t / 12)}`;
   const g = generoDe(v);
   const i = idade(v);
+  // VIDA 66: no time feminino, a capitã, a veterana, a jovem da base (antes: "Ana, o capitão").
+  const f = (m: string, x: string) => (g === 'feminino' ? x : m);
   if (a.familia === 'coletivo') return [
     pessoa42(v, s('tecnico'), 'o técnico', 52, 'masculino', 'exigente'),
-    pessoa42(v, s('capitao'), 'o capitão', Math.max(i + 4, 29), g, 'líder'),
-    pessoa42(v, s('veterano'), 'o veterano', 34, g, 'conselheiro'),
-    pessoa42(v, s('craque'), 'o craque do time', 26, g, 'vaidoso'),
-    pessoa42(v, s('jovem'), 'o jovem da base', 18, g, 'tímido'),
-    pessoa42(v, s('concorrente'), 'o concorrente de posição', Math.max(19, i - 2), g, 'ambicioso')
+    pessoa42(v, s('capitao'), f('o capitão', 'a capitã'), Math.max(i + 4, 29), g, 'líder'),
+    pessoa42(v, s('veterano'), f('o veterano', 'a veterana'), 34, g, f('conselheiro', 'conselheira')),
+    pessoa42(v, s('craque'), f('o craque do time', 'a craque do time'), 26, g, f('vaidoso', 'vaidosa')),
+    pessoa42(v, s('jovem'), f('o jovem da base', 'a jovem da base'), 18, g, f('tímido', 'tímida')),
+    pessoa42(v, s('concorrente'), f('o concorrente de posição', 'a concorrente de posição'), Math.max(19, i - 2), g, f('ambicioso', 'ambiciosa'))
   ];
   if (a.familia === 'circuito') return [
-    pessoa42(v, s('tecnico'), 'o técnico', 48, undefined, 'metódico'),
-    pessoa42(v, s('preparador'), 'o preparador físico', 40, undefined, 'exigente'),
+    pessoa42(v, s('tecnico'), 'o técnico', 48, 'masculino', 'metódico'),
+    pessoa42(v, s('preparador'), 'o preparador físico', 40, 'masculino', 'exigente'),
     pessoa42(v, s('fisio'), 'a fisioterapeuta', 36, 'feminino', 'cuidadosa'),
-    pessoa42(v, s('psico'), 'o psicólogo do esporte', 45, undefined, 'calmo')
+    pessoa42(v, s('psico'), 'o psicólogo do esporte', 45, 'masculino', 'calmo')
   ];
   if (a.familia === 'luta') return [
     pessoa42(v, s('tecnico'), 'o técnico (o córner)', 46, 'masculino', 'duro'),
-    pessoa42(v, s('parceiro'), 'o parceiro de treino', Math.max(20, i), g, 'leal'),
-    pessoa42(v, s('empresario'), 'o empresário', 50, undefined, 'esperto'),
+    pessoa42(v, s('parceiro'), f('o parceiro de treino', 'a parceira de treino'), Math.max(20, i), g, 'leal'),
+    pessoa42(v, s('empresario'), 'o empresário', 50, 'masculino', 'esperto'),
     pessoa42(v, s('nutri'), 'a nutricionista (o corte de peso)', 34, 'feminino', 'rigorosa')
   ];
   return [
-    pessoa42(v, s('coach'), 'o coach', 31, undefined, 'analítico'),
-    pessoa42(v, s('igl'), 'o capitão das calls', 23, undefined, 'mandão'),
-    pessoa42(v, s('estrela'), 'a estrela da line', 21, undefined, 'vaidoso'),
-    pessoa42(v, s('suporte'), 'o companheiro de dupla', 22, undefined, 'leal'),
-    pessoa42(v, s('analista'), 'o analista', 27, undefined, 'quieto')
+    pessoa42(v, s('coach'), 'o coach', 31, 'masculino', 'analítico'),
+    pessoa42(v, s('igl'), 'o capitão das calls', 23, 'masculino', 'mandão'),
+    pessoa42(v, s('estrela'), 'a estrela da line', 21, 'masculino', 'vaidoso'),
+    pessoa42(v, s('suporte'), 'o companheiro de dupla', 22, 'masculino', 'leal'),
+    pessoa42(v, s('analista'), 'o analista', 27, 'masculino', 'quieto')
   ];
 }
 
@@ -75,7 +77,7 @@ export function textoDaAcaoDeGrupo42(x: Esp42, acao: AcaoGrupo42, alvo?: string)
     case 'aproximar': return p ? `Chegar junto de ${p.nome} (${p.papel})` : 'Chegar junto de alguém';
     case 'cobrar': return x.familia === 'coletivo' ? 'Cobrar o grupo no vestiário' : x.familia === 'esports' ? 'Cobrar a line depois da derrota' : 'Cobrar mais da equipe';
     case 'conversar_tecnico': return x.familia === 'esports' ? 'Uma conversa franca com o coach' : 'Uma conversa franca com o técnico';
-    case 'defender_jovem': return 'Defender o jovem da base que errou';
+    case 'defender_jovem': return /^a /.test(x.grupo.find(q => /jovem/.test(q.papel) && q.saiu === undefined)?.papel ?? '') ? 'Defender a jovem da base que errou' : 'Defender o jovem da base que errou';
     case 'pico': return 'Escolher o pico da temporada';
     case 'corte': return 'Decidir o corte de peso da temporada';
     case 'treino_extra': return 'Treino extra, sozinho, depois do treino';
@@ -92,7 +94,7 @@ export function fazerGrupo42(v: Vida, x: Esp42, acao: AcaoGrupo42, alvo?: string
   switch (acao) {
     case 'aproximar': {
       if (!p) return 'Não há com quem.';
-      const ganho = p.traco === 'vaidoso' || p.traco === 'mandão' ? r.int(4, 9) : r.int(7, 14);
+      const ganho = p.traco === 'vaidoso' || p.traco === 'vaidosa' || p.traco === 'mandão' ? r.int(4, 9) : r.int(7, 14);
       p.relacao = mudar(p.relacao, ganho);
       x.moral = mudar(x.moral, 2);
       if (/técnico|coach/.test(p.papel)) x.confianca = mudar(x.confianca, 3);
@@ -102,7 +104,7 @@ export function fazerGrupo42(v: Vida, x: Esp42, acao: AcaoGrupo42, alvo?: string
     case 'cobrar': {
       const peso = x.moral >= 55 ? 1 : -1;
       x.moral = mudar(x.moral, peso * r.int(3, 7));
-      for (const q of vivos42(x.grupo)) if (!/técnico|coach/.test(q.papel)) q.relacao = mudar(q.relacao, peso > 0 ? (q.traco === 'vaidoso' ? -3 : 2) : -4);
+      for (const q of vivos42(x.grupo)) if (!/técnico|coach/.test(q.papel)) q.relacao = mudar(q.relacao, peso > 0 ? (q.traco === 'vaidoso' || q.traco === 'vaidosa' ? -3 : 2) : -4);
       return peso > 0 ? 'Você falou alto no vestiário. O grupo ouviu: quem tem lugar pode cobrar.' : 'Você cobrou o grupo — e ouviu de volta: "quem é você para cobrar?". Ficou o clima.';
     }
     case 'conversar_tecnico': {
@@ -116,7 +118,7 @@ export function fazerGrupo42(v: Vida, x: Esp42, acao: AcaoGrupo42, alvo?: string
       const j = vivos42(x.grupo).find(q => /jovem/.test(q.papel));
       if (j) j.relacao = mudar(j.relacao, 15);
       x.moral = mudar(x.moral, 4);
-      return `Você saiu em defesa de ${j?.nome ?? 'o garoto'} na frente de todos. O vestiário reparou; ele não vai esquecer.`;
+      return `Você saiu em defesa de ${j?.nome ?? 'o garoto'} na frente de todos. O vestiário reparou; ${/^a /.test(j?.papel ?? '') ? 'ela' : 'ele'} não vai esquecer.`;
     }
     case 'pico': {
       const j = x.jogos.find(y => y.id === alvo);
@@ -235,7 +237,7 @@ export function anoDoGrupo42(v: Vida, x: Esp42, a: Atleta42, ano: number): void 
   const tec = vivos42(x.grupo).find(p => /técnico|coach/.test(p.papel));
   if (tec && (ruim ? r.chance(0.45) : r.chance(0.12))) {
     tec.saiu = v.t;
-    const novo = pessoa42(v, `tecnico_${ano}_${x.clube}`, tec.papel, 50, tec.papel.includes('técnico') ? 'masculino' : undefined, r.pick(['exigente', 'paizão', 'estrategista']));
+    const novo = pessoa42(v, `tecnico_${ano}_${x.clube}`, tec.papel, 50, 'masculino', r.pick(['exigente', 'paizão', 'estrategista']));
     novo.relacao = 45;
     x.grupo.push(novo);
     x.confianca = 50;
@@ -244,10 +246,10 @@ export function anoDoGrupo42(v: Vida, x: Esp42, a: Atleta42, ano: number): void 
     x.livro.push({ ano, linhas: [], resumo: t });
   }
   if (a.familia === 'coletivo') {
-    const vet = vivos42(x.grupo).find(p => p.papel === 'o veterano');
-    if (vet && r.chance(0.2)) { vet.saiu = v.t; x.livro.push({ ano, linhas: [], resumo: `${vet.nome}, o veterano, pendurou as chuteiras. ${vet.relacao >= 60 ? 'Deixou um conselho para você.' : ''}`.trim() }); }
+    const vet = vivos42(x.grupo).find(p => /veteran/.test(p.papel));
+    if (vet && r.chance(0.2)) { vet.saiu = v.t; x.livro.push({ ano, linhas: [], resumo: `${vet.nome}, ${vet.papel}, pendurou as chuteiras. ${vet.relacao >= 60 ? 'Deixou um conselho para você.' : ''}`.trim() }); }
     const jov = vivos42(x.grupo).find(p => /jovem/.test(p.papel));
-    if (jov && jov.relacao >= 70 && r.chance(0.3)) { jov.papel = 'o jovem que virou titular'; marca42(v, `${jov.nome}, o garoto que você defendeu, virou titular — e diz que aprendeu com você.`); }
+    if (jov && jov.relacao >= 70 && r.chance(0.3)) { const ela = /^a /.test(jov.papel); jov.papel = `${ela ? 'a' : 'o'} jovem que virou titular`; marca42(v, `${jov.nome}, ${ela ? 'a garota' : 'o garoto'} que você defendeu, virou titular — e diz que aprendeu com você.`); }
   }
   // O rival de geração cresce (ou cai) também.
   if (x.rival) {
@@ -255,12 +257,11 @@ export function anoDoGrupo42(v: Vida, x: Esp42, a: Atleta42, ano: number): void 
     x.rival.forca = Math.round(clamp(x.rival.forca + (hab - x.rival.forca) * 0.2 + r.normal() * 2));
   }
   if (x.cartel) x.cartel.ranking = Math.max(1, Math.min(99, x.cartel.ranking + (x.cartel.cinturao ? 0 : 1)));
-  if (x.familia === 'luta' && a.e && x.cartel) x.cartel.promotora = x.cartel.cinturao ? x.cartel.promotora : promotoraDoNivel(v, a.e.nivel);
+  if (x.familia === 'luta' && a.e && x.cartel) x.cartel.promotora = x.cartel.cinturao ? x.cartel.promotora : promotoraDoNivel(a.e.nivel);
 }
 
-function promotoraDoNivel(v: Vida, nivel: number): string {
-  const br = paisDaCidade(v.caminhos.esporte?.municipioId ?? v.moradia.municipioId) === 'BR';
-  return ['', br ? 'uma promotora regional' : 'a regional promotion', br ? 'uma promotora nacional' : 'a national promotion', 'a maior promotora do país', 'a maior organização do mundo'][nivel] ?? 'uma promotora';
+function promotoraDoNivel(nivel: number): string {
+  return ['', 'uma promotora regional', 'uma promotora nacional', 'a maior promotora do país', 'a maior organização do mundo'][nivel] ?? 'uma promotora';
 }
 
 export const nomeDoEsporte42 = (v: Vida, a: Atleta42) => (a.e ? nomeDaModalidade(v, a.e.modalidade) : 'e-sports');

@@ -18,6 +18,7 @@
  * acontece uma vez por pessoa, numa janela curta.
  */
 
+import { emAnos } from '../texto';
 import { dinheiro as moeda } from '../texto';
 import type { Conteudo, Ctx } from './base';
 import type { Dominio, Imovel, Pessoa, Vida, Vinculo } from '../tipos';
@@ -441,7 +442,7 @@ export const BIOGRAFIA: Conteudo[] = [
       const ex = exDoFilho(c.v, f);
       const netos = netosPequenos(c.v, f);
       const desde = c.v.fatos[`namoro_${f.id}`];
-      const quanto = desde !== undefined ? ` depois de ${Math.max(1, anosDesde(c.v, desde))} anos juntos` : '';
+      const quanto = desde !== undefined ? ` depois de ${emAnos(Math.max(1, anosDesde(c.v, desde)))} juntos` : '';
       const criancas = netos.length ? ` ${netos.length === 1 ? `${netos[0].nome}, ${flex(netos[0].genero, 'o neto', 'a neta', 'e nete')}, tem ${idadePessoa(c.v, netos[0])} anos` : `Os netos, ${listaNatural(netos.map(n => n.nome))}, têm ${listaNatural(netos.map(n => String(idadePessoa(c.v, n))))} anos`} e agora ${netos.length === 1 ? 'divide' : 'dividem'} a semana entre duas casas.` : '';
       return `${f.nome} e ${ex?.nome ?? 'a parceria de tantos anos'} se separaram${quanto}.${criancas} ${moraJunto(c.v.vinculos[f.id]) ? '' : `${f.nome} está num lugar provisório${f.renda === 0 ? ', e sem trabalho' : ''}.`}`;
     },
@@ -934,7 +935,7 @@ export const BIOGRAFIA: Conteudo[] = [
     texto: c => {
       const x = c.p.irmao;
       const uniao = c.v.fatos[`irmao_uniao_${x.id}`];
-      return `${x.nome} se separou${uniao !== undefined ? ` depois de ${Math.max(1, anosDesde(c.v, uniao))} anos` : ''}. ${x.municipioId !== c.v.moradia.municipioId ? `Está em ${cidadeDe(x.municipioId)}, ` : 'Está '}num apartamento emprestado${x.renda === 0 ? ', e sem trabalho' : ''}.`;
+      return `${x.nome} se separou${uniao !== undefined ? ` depois de ${emAnos(Math.max(1, anosDesde(c.v, uniao)))}` : ''}. ${x.municipioId !== c.v.moradia.municipioId ? `Está em ${cidadeDe(x.municipioId)}, ` : 'Está '}num apartamento emprestado${x.renda === 0 ? ', e sem trabalho' : ''}.`;
     },
     opcoes: [
       {
@@ -1273,7 +1274,7 @@ export const BIOGRAFIA: Conteudo[] = [
           const f = c.p.filho;
           return {
             texto: `Você entregou as chaves numa segunda-feira. Na terça, passou lá "só para ver". ${f.nome} fingiu não notar.`,
-            memoria: `Passou ${n.nome} para ${f.nome}, depois de ${anosDesde(c.v, n.tInicio)} anos.`, relevancia: 'marco',
+            memoria: `Passou ${n.nome} para ${f.nome}, depois de ${emAnos(anosDesde(c.v, n.tInicio))}.`, relevancia: 'marco',
             efeito: () => {
               const retirada = retiradaMensal(c.v, n);
               for (const x of n.equipe ?? []) { const vin = c.v.vinculos[x.pessoaId]; if (vin) { vin.ambiente = undefined; vin.convivio = vin.convivio.filter(k => k !== 'trabalho'); } }
@@ -1321,7 +1322,7 @@ export const BIOGRAFIA: Conteudo[] = [
       const estreia = c.v.caminhos.marcas.find(m => m.dominio === x.d && (m.tipo === 'destaque' || m.tipo === 'conquista' || m.tipo === 'estreia'));
       // REWORK 11 · EVT-11.7: a quem viveu disso (o ex-profissional, o campeão), a cena diz a carreira — não "era dos bons por aí".
       const pro = passadoProfissional(c.v, x.d);
-      return `Faz ${x.anos} anos que você não para para ${VERBO[x.d] ?? 'praticar'}. ${pro ?? (x.auge >= 60 ? 'Houve um tempo em que você era dos bons por aí' : 'Você chegou a fazer isso bem')}${!pro && estreia ? ` — ${minusc(estreia.texto).replace(/\.$/, '')}` : ''}. ${ocasiaoDeRetomar(c.v)}`;
+      return `Faz ${x.anos} anos que você não separa um tempo para ${VERBO[x.d] ?? 'praticar'}. ${pro ?? (x.auge >= 60 ? 'Houve um tempo em que você era dos bons por aí' : 'Você chegou a fazer isso bem')}${!pro && estreia ? ` — ${minusc(estreia.texto).replace(/\.$/, '')}` : ''}. ${ocasiaoDeRetomar(c.v)}`;
     },
     opcoes: [
       {

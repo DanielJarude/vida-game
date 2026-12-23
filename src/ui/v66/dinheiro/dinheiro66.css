@@ -1,0 +1,30 @@
+/* VIDA 66 · dinheiro e bens: cartões de escolha com a conta dita antes. */
+.din66 { display: grid; gap: 10px; margin: 12px 0; min-width: 0; }
+.din66 h4, .din66 h5 { margin: 0; }
+.din66 h4 { font-size: 1rem; }
+.din66 h5 { font-size: 0.95rem; }
+.din66 p { margin: 0; }
+.din66__nota { font-size: 0.88rem; color: var(--tinta-2, #595959); }
+.din66__cartoes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px; }
+.din66__cartao { border: 1px solid var(--fio, #8884); border-radius: 8px; padding: 10px; display: grid; gap: 8px; align-content: start; min-width: 0; overflow-wrap: anywhere; }
+.din66__cartao--atual { border-color: var(--acao, #3a7); border-width: 2px; }
+.din66__cartao--alerta, .din66__alerta { border: 2px solid var(--alerta, #c80); }
+.din66__alerta { border-radius: 8px; padding: 10px; display: grid; gap: 8px; }
+.din66__conta { margin: 0; display: grid; gap: 2px; font-size: 0.9rem; }
+.din66__conta > div { display: flex; justify-content: space-between; gap: 10px; }
+.din66__conta dt { color: var(--tinta-2, #595959); }
+.din66__conta dd { margin: 0; text-align: right; white-space: nowrap; }
+.din66__conta .din66__soma { border-top: 1px solid var(--fio, #8886); padding-top: 3px; font-weight: 700; }
+.din66 .botao, .din66 button, .din66 summary { min-height: 44px; }
+.din66 .mesa42__efeito { display: block; }
+.din66 .botao { justify-content: flex-start; text-align: left; }
+.din66 summary { display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.din66 summary::before { content: '▸'; margin-right: 8px; }
+.din66 details[open] > summary::before, details.din66[open] > summary::before { content: '▾'; }
+.din66__escolhas { display: grid; gap: 8px; }
+.din66__historia { margin: 6px 0 0; padding-left: 18px; font-size: 0.88rem; }
+.din66__barra { display: block; height: 8px; border-radius: 4px; background: var(--fio, #8884); overflow: hidden; }
+.din66__barra > span { display: block; height: 100%; background: var(--acao, #3a7); }
+.din66__barra > .din66__nivel--bom { background: var(--bom, #2b7a2b); }
+.din66__barra > .din66__nivel--medio { background: var(--alerta, #8a5a00); }
+.din66__barra > .din66__nivel--ruim { background: var(--ruim, #b3261e); }

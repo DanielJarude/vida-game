@@ -74,17 +74,19 @@ const CATEGORIA_DA_TRILHA: Record<string, string> = {
   construcao: 'construcao', marcenaria: 'construcao', hidraulica: 'construcao', eletrica: 'construcao', reparos: 'construcao', predial: 'construcao', manutencao: 'construcao',
   enfermagem: 'saude', medicina: 'saude', radiologia: 'saude', saude_publica: 'saude', fisioterapia: 'saude', nutricao: 'saude', farmacia: 'saude', odontologia: 'saude', psicologia: 'saude',
   publico: 'servidores', judiciario: 'servidores', fiscal: 'servidores', agro: 'rurais', campo: 'rurais', alimentacao: 'hoteis', confeitaria: 'hoteis',
-  limpeza: 'asseio', vigilancia: 'vigilantes', ti: 'dados', dados: 'dados', comunicacao: 'jornalistas', administrativo: 'escritorios', contabil: 'escritorios'
+  limpeza: 'asseio', vigilancia: 'vigilantes', ti: 'dados', dados: 'dados', comunicacao: 'jornalistas', administrativo: 'escritorios', contabil: 'escritorios',
+  aviacao_cabine: 'aeronautas', aviacao_voo: 'aeronautas', trilhos: 'metroviarios', bar: 'hoteis'
 };
 export const NOME_CATEGORIA56: Record<string, string> = {
   metalurgicos: 'Sindicato dos Metalúrgicos', texteis: 'Sindicato dos Trabalhadores Têxteis', comerciarios: 'Sindicato dos Comerciários', bancarios: 'Sindicato dos Bancários',
   professores: 'Sindicato dos Professores', rodoviarios: 'Sindicato dos Rodoviários', construcao: 'Sindicato dos Trabalhadores da Construção Civil', saude: 'Sindicato dos Trabalhadores da Saúde',
   servidores: 'Sindicato dos Servidores Públicos', rurais: 'Sindicato dos Trabalhadores Rurais', hoteis: 'Sindicato dos Trabalhadores em Hotéis, Bares e Restaurantes',
   asseio: 'Sindicato dos Trabalhadores em Asseio e Conservação', vigilantes: 'Sindicato dos Vigilantes', dados: 'Sindicato dos Trabalhadores em Processamento de Dados',
-  jornalistas: 'Sindicato dos Jornalistas', escritorios: 'Sindicato dos Empregados em Escritórios', geral: 'Sindicato dos Trabalhadores'
+  jornalistas: 'Sindicato dos Jornalistas', escritorios: 'Sindicato dos Empregados em Escritórios', geral: 'Sindicato dos Trabalhadores',
+  aeronautas: 'Sindicato dos Aeronautas', metroviarios: 'Sindicato dos Metroviários e Ferroviários'
 };
 /** As categorias dos serviços essenciais (o aviso de greve é de 72 horas; antes de 1989, a greve era proibida por decreto). */
-const ESSENCIAL = new Set(['saude', 'rodoviarios', 'servidores', 'vigilantes']);
+const ESSENCIAL = new Set(['saude', 'rodoviarios', 'servidores', 'vigilantes', 'aeronautas', 'metroviarios']);
 
 /** A categoria do emprego de agora, ou o motivo de não haver sindicato para ele. */
 export function categoriaDe56(v: Vida): { categoria?: string; motivo?: string } {
@@ -297,7 +299,7 @@ export const CASOS_SIND56: CasoS56[] = [
       op('cuidado', 'Deixar, e cuidar do que se diz', 'A assembleia fica menor por dentro.', c => { base(c, -3); return 'As assembleias passaram a decidir pouco. O que importava era combinado no ponto de ônibus.'; })
     ] },
   { id: 's_depoimento', de: 'diretor', peso: 0, titulo: 'A intimação',
-    texto: () => 'Você foi chamado a "prestar esclarecimentos". Seis horas numa sala, as mesmas perguntas: quem escreve o boletim, quem fala nas assembleias, quem paga.',
+    texto: c => `Você foi ${flex(ge(c.v), 'chamado', 'chamada', 'chamade')}` + ' a "prestar esclarecimentos". Seis horas numa sala, as mesmas perguntas: quem escreve o boletim, quem fala nas assembleias, quem paga.',
     opcoes: [
       op('nada', 'Não dar nome nenhum', 'Eles podem segurar você mais tempo.', c => { alma(c, 6); abalar(c.v, 'o interrogatório', -6, 12); base(c, 6); if (c.r.chance(0.3)) { abalar(c.v, 'os dias preso', -10, 10); return 'Você ficou nove dias. Saiu sem ter dito um nome. A fábrica inteira soube.'; } return 'Soltaram você à noite. Você foi a pé para casa, olhando para trás.'; }),
       op('pouco', 'Dar os nomes que eles já têm', 'Nada que não soubessem. Você acha.', c => { alma(c, -8); return 'Você falou de quem já estava no boletim. Um deles foi chamado na semana seguinte.'; })
@@ -672,13 +674,13 @@ export function dispSindicato56(v: Vida, o: OpSindicato56): Veredito {
       if (x.chapa) return bloqueio('incompativel', 'Você já está numa chapa para a eleição deste ano.');
       if (o.escolha !== 'situacao' && o.escolha !== 'oposicao') return bloqueio('impossivel', 'A chapa é da situação ou da oposição.');
       const falta = faltaParaSind56(v, x, a);
-      if (falta.length) return bloqueio('requisito', `Falta ${falta.join('; ')}.`);
+      if (falta.length) return bloqueio('requisito', `Falta: ${falta.join('; ')}.`);
       const al = ala(x, o.escolha);
       return al.apoio < (a === 'presidente' ? 60 : 50) ? bloqueio('requisito', `${NOME_ALA56[al.id]} ainda não ${a === 'presidente' ? 'aceita você na cabeça da chapa' : 'abre vaga para você na chapa'}: falta apoio de ${al.lider}.`) : PERMITIDO;
     }
     if (ORDEM_SIND56.indexOf(a) <= ORDEM_SIND56.indexOf(x.cargo)) return bloqueio('incompativel', 'Você já passou desse degrau.');
     const falta = faltaParaSind56(v, x, a);
-    return falta.length ? bloqueio('requisito', `Falta ${falta.join('; ')}.`) : PERMITIDO;
+    return falta.length ? bloqueio('requisito', `Falta: ${falta.join('; ')}.`) : PERMITIDO;
   }
   if (o.acao === 'campanha') {
     if (!dirigente56(x)) return bloqueio('requisito', 'A campanha salarial é conduzida pela diretoria do sindicato.');

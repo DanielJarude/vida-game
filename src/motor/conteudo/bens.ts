@@ -8,6 +8,7 @@ import { textoLocal } from '../mundo/locais';
 import { dinheiro as moeda } from '../texto';
 import { local } from './efeitos';
 import type { Conteudo, Ctx } from './base';
+import type { Veiculo } from '../tipos';
 import type { Especie, Pessoa, Vida } from '../tipos';
 import { clamp } from '../rng';
 import { idade, tirarBem, vinculosVivos } from '../nucleo';
@@ -16,15 +17,19 @@ import { adotarPet, podeTerPet } from '../sistemas/pets';
 import { nomeDePet } from '../sistemas/mercado';
 import { dinheiro as fmt } from '../texto';
 import { categoriaDoVeiculo, textoVeiculo } from '../sistemas/veiculos';
+import { cobreRoubo66, PAGA_NO_ROUBO66 } from '../v66/dinheiro/regras66';
+import { dividaSemVeiculo } from '../sistemas/obrigacoes';
 
 const seusBichos = (v: Vida): Pessoa[] => vinculosVivos(v).filter(x => x.p.especie && x.vin.convivio.includes('casa') && x.p.pet?.tutor === 'eu').map(x => x.p);
 const ofertaDoAno = (c: Ctx) => OFERTAS_ILEGAIS[Math.floor(c.v.t / 12 + c.v.id.length) % OFERTAS_ILEGAIS.length];
 /** O bem some; o financiamento, não: a parcela continua (sem o bem). */
 function semBem(v: Vida, id: string): void {
   tirarBem(v.financas, id);
-  v.financas.dividas = v.financas.dividas.map(d => (d.bemId === id ? { ...d, bemId: undefined, descricao: `${d.descricao} (roubada)` } : d));
+  dividaSemVeiculo(v, id, 'roubada');
 }
-const motos = (v: Vida) => v.financas.bens.filter(b => b.tipo === 'veiculo' && categoriaDoVeiculo(b) === 'moto' && !b.parado);
+/** O que o seguro paga pela moto levada: 90% com o seguro escolhido (VIDA 66); 80%, na regra de sempre. */
+const pagaDaMoto = (b: Veiculo | undefined) => b ? Math.round(b.valor * (cobreRoubo66(b) ? PAGA_NO_ROUBO66 : 0.8) / 100) * 100 : 0;
+const motos = (v: Vida) => v.financas.bens.filter((b): b is Veiculo => b.tipo === 'veiculo' && categoriaDoVeiculo(b) === 'moto' && !b.parado);
 
 export const BENS: Conteudo[] = [
   {
@@ -66,9 +71,9 @@ export const BENS: Conteudo[] = [
     texto: c => `Você desceu de manhã e ${textoVeiculo(motos(c.v)[0] as never)} não estava mais na porta. O cadeado cortado ficou no chão.`,
     opcoes: [
       { id: 'bo', texto: 'Registrar o boletim e procurar', resolver: c => { const achou = c.r.chance(0.3); const b = motos(c.v)[0]; return { texto: achou ? 'Três semanas depois, a polícia ligou: acharam a moto num terreno, sem o banco e sem o retrovisor.' : 'O boletim ficou registrado. A moto, nunca mais.', memoria: achou ? null : 'Teve a moto roubada da porta de casa.', relevancia: 'cotidiano', tom: 'ruim', efeito: () => { if (!b) return; if (achou) { b.estado = clamp(b.estado - 20); (b.historia ??= []).push({ t: c.v.t, texto: 'Roubada e recuperada, sem o banco e o retrovisor.' }); } else { semBem(c.v, b.id); } } }; } },
-      { id: 'seguro', texto: 'Acionar o seguro', disponivel: c => ((motos(c.v)[0]?.valor ?? 0) > 12000 ? true : 'A moto era barata demais para ter seguro.'),
-        consequencia: c => `O seguro paga uns ${fmt(Math.round((motos(c.v)[0]?.valor ?? 0) * 0.8 / 100) * 100)}; a franquia fica com você.`,
-        resolver: c => { const b = motos(c.v)[0]; const valor = Math.round((b?.valor ?? 0) * 0.8 / 100) * 100; return { texto: `Um mês de papelada depois, o seguro pagou ${fmt(valor)}.`, memoria: 'Teve a moto roubada; o seguro cobriu parte.', relevancia: 'cotidiano', efeito: () => { if (!b) return; c.v.financas.conta += valor; semBem(c.v, b.id); } }; } }
+      { id: 'seguro', texto: 'Acionar o seguro', disponivel: c => { const k = motos(c.v)[0] && cobreRoubo66(motos(c.v)[0]); return k === true ? true : k === false ? 'Você tinha escolhido ficar sem seguro.' : (motos(c.v)[0]?.valor ?? 0) > 12000 ? true : 'A moto era barata demais para ter seguro.'; },
+        consequencia: c => `O seguro paga uns ${fmt(pagaDaMoto(motos(c.v)[0]))}; a franquia fica com você.`,
+        resolver: c => { const b = motos(c.v)[0]; const valor = pagaDaMoto(b); return { texto: `Um mês de papelada depois, o seguro pagou ${fmt(valor)}.`, memoria: 'Teve a moto roubada; o seguro cobriu parte.', relevancia: 'cotidiano', efeito: () => { if (!b) return; c.v.financas.conta += valor; semBem(c.v, b.id); } }; } }
     ]
   }
 ];

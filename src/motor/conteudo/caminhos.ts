@@ -22,14 +22,16 @@ import { estresse, fato, feliz, custa, local } from './efeitos';
 import { escrever, idade, lembrarCom, marcarFato, parceiro, temFato, idadePessoa } from '../nucleo';
 import { portaAmadora } from '../sistemas/perfisEsportivos';
 import { semVocabularioCorporativo } from '../sistemas/oficioDoTecnico';
-import { arquivarCarreiraEsportiva, conviteDaBase, encerrarCarreira, entrarPeloAmador, etapaNaBase, fazerPeneira, IDADE_CONVITE, NOME_MOD, nomeDeClube } from '../sistemas/esporte';
+import { arquivarCarreiraEsportiva, conviteDaBase, encerrarCarreira, entrarPeloAmador, etapaNaBase, fazerPeneira, IDADE_CONVITE, NOME_MOD, nomeDeClube, nomePosicao, posicaoSugerida } from '../sistemas/esporte';
 /** "do futebol", "do vôlei", "da natação", "das lutas". */
 const deModalidade = (d: string) => ({ natacao: 'da natação', lutas: 'das lutas' } as Record<string, string>)[d] ?? `do ${NOME_MOD[d as keyof typeof NOME_MOD] ?? d}`;
 import { dinheiro as fmt } from '../texto';
 import { TRILHAS_ARTISTICAS } from '../sistemas/paralelas';
 import { conflitoDoContrato, contaDoContrato, descricaoDoContrato, podePausar as podePausarAV, resolverConflitoAV } from '../sistemas/audiovisual';
 import { avaliarPeneira, ETAPAS_PENEIRA, falaDoTreinador, lerTecnica } from '../sistemas/peneira';
+import type { Vida } from '../tipos';
 import { roteiroDaSeletiva60, variacaoDaSeletiva61 } from '../sistemas/roteiroSeletiva60';
+import { aberturaDoFutebol66, avisoDaSituacao66, FUTEBOL66, naoPassouNoFutebol66, pesoDaSituacao66, situacaoDaSeletiva66 } from '../v66/esporte/seletiva66';
 import { registrarDevolutiva } from '../sistemas/devolutivas';
 import { abalar } from '../sistemas/abalo';
 import { MODS, MODS_ARTE, municipioIndice, municipioPorIndice, novaOportunidade } from '../sistemas/oportunidades';
@@ -40,8 +42,8 @@ import { curso } from '../dados/cursos';
 import { capitalDoEstado } from '../sistemas/escola';
 import { analisarEntrada, contratacaoDoEvento, propor } from '../sistemas/compromissos';
 import { temEmpresa, temOrgao } from '../sistemas/situacaoProfissional';
-import { listaNatural } from '../texto';
-import { doClube, oClube } from '../dados/clubes';
+import { concordarVoce, ge, listaNatural } from '../texto';
+import { doClube, noClube, oClube } from '../dados/clubes';
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 import { perderEmpregoGuardado, restaurarEmpregoGuardado } from '../sistemas/militar';
@@ -88,6 +90,13 @@ function autonomoPossivel(c: Ctx) {
     .sort((a, b) => b.salario - a.salario)[0];
 }
 
+/** VIDA 66: a proposta chegou a quem já jogou por um clube e estava sem contrato. */
+const voltaDeEspera66 = (v: Vida): boolean => { const e = v.caminhos.esporte; return e?.fase === 'profissional' && e.modalidade !== 'tenis' && !v.trabalho.atual && !!e.proposta; };
+function textoDaVolta66(v: Vida): string {
+  const p = v.caminhos.esporte!.proposta!;
+  return `${cap(noClube(p.clube))}, uma mesa e um contrato de ${p.meses >= 24 ? `${p.meses / 12} anos` : 'um ano'}: ${fmt(p.salario)} por mês, ${p.espaco === 'titular' ? 'para jogar' : 'para brigar por vaga'}.${p.saida66 ? ' A cláusula de saída está escrita: com uma boa temporada, um clube de cima leva você sem taxa.' : ''} Depois da espera, o papel pesa diferente.`;
+}
+
 export const CAMINHOS: Conteudo[] = [
   /* ============================================================= ESPORTE */
   {
@@ -108,13 +117,20 @@ export const CAMINHOS: Conteudo[] = [
       if (pr?.via === 'amador') return pr.atual === 0 ? `${cap(lugar)}, primeiro treino com o elenco adulto. Os atletas do clube olham de lado: mais um que veio do amador. ${mod(c) === 'futebol' ? 'Rondo, passe, finalização.' : 'Aquecimento, séries, o técnico de olho.'}` : mod(c) === 'futebol' ? 'Jogo-treino contra os reservas, no último dia. A comissão técnica anota de pé, na beira do campo.' : `Último dia: ${palavrasDoEsporte(mod(c)).individual ? 'uma tomada de tempo valendo' : 'um coletivo contra os reservas'}. A comissão técnica anota de pé, na beira ${palavrasDoEsporte(mod(c)).deOnde}.`;
       // VIDA 61: a posição ou a prova com que você foi chamado (o texto da cena fala dela; o futebol segue sem).
       const vr = pr?.via !== 'amador' ? variacaoDaSeletiva61(mod(c), `${c.v.id}:${Math.floor(c.v.t / 12)}`) : undefined;
-      const daVariacao = vr ? ` ${pr!.atual === 0 ? vr.comeco : vr.fim}` : '';
-      return etapa.texto(mod(c), lugar) + daVariacao + junto;
+      const daVariacao = vr ? ` ${concordarVoce(ge(c.v), pr!.atual === 0 ? vr.comeco : vr.fim)}` : '';
+      // VIDA 66: a posição no futebol, a abertura de quem já tentou e a situação do dia (`v66/esporte/seletiva66`).
+      const n = c.v.fatos[`peneiras_${mod(c)}`] ?? 0;
+      const fut = mod(c) === 'futebol' ? FUTEBOL66[posicaoSugerida(c.v)] : undefined;
+      const daPosicao = fut ? ` ${concordarVoce(ge(c.v), pr!.atual === 0 ? fut.comeco : fut.fim)}` : '';
+      const st = situacaoDaSeletiva66(mod(c), c.v.id, n, etapa.id);
+      const abre = fut && pr!.atual === 0 ? aberturaDoFutebol66(n, lugar) : undefined;
+      return (abre ?? etapa.texto(mod(c), lugar)) + daVariacao + daPosicao + (st ? ` ${st.texto}` : '') + junto;
     },
     opcoes: [
       ...[0, 1, 2, 3].map(k => ({
         id: `p${k}`,
         texto: (c: Ctx) => { const pr = c.v.caminhos.processo; return pr?.tipo === 'peneira' ? ETAPAS_PENEIRA[pr.atual]?.opcoes[k]?.texto(mod(c)) ?? '—' : '—'; },
+        consequencia: (c: Ctx) => { const pr = c.v.caminhos.processo, et = pr?.tipo === 'peneira' && pr.via !== 'amador' ? ETAPAS_PENEIRA[pr.atual] : undefined; return et?.opcoes[k] ? avisoDaSituacao66(situacaoDaSeletiva66(mod(c), c.v.id, c.v.fatos[`peneiras_${mod(c)}`] ?? 0, et.id), et.opcoes[k].id) : undefined; },
         disponivel: (c: Ctx) => {
           const pr = c.v.caminhos.processo;
           const op = pr?.tipo === 'peneira' ? ETAPAS_PENEIRA[pr.atual]?.opcoes[k] : undefined;
@@ -157,11 +173,15 @@ export const CAMINHOS: Conteudo[] = [
   {
     id: 'esp_contrato', tipo: 'decisao', idade: [16, 31], tema: 'trabalho', manual: true, repetir: 0,
     titulo: c => (c.v.caminhos.esporte?.modalidade === 'tenis' ? 'Virar profissional' : 'O contrato'),
-    texto: c => c.v.caminhos.esporte?.modalidade === 'tenis' ? `Não há papel para assinar: é decidir jogar o circuito como profissional. Sem salário — o que entra é prêmio, e o treinador, as viagens e o hotel passam a ser seus. ${c.v.educacao.basica ? 'A escola ainda não acabou.' : c.v.educacao.matricula ? 'A faculdade teria de esperar.' : ''}` : `Um papel de três páginas: salário, prazo, multa. ${c.v.educacao.basica ? 'A escola ainda não acabou.' : c.v.educacao.matricula ? 'A faculdade teria de esperar.' : ''} Quase ninguém que começou com você chegou até aqui.`,
+    // VIDA 66: quem já teve clube e volta de uma espera não ouve de novo a história do primeiro contrato, e pode recusar sem parar.
+    texto: c => voltaDeEspera66(c.v) ? textoDaVolta66(c.v) : c.v.caminhos.esporte?.modalidade === 'tenis' ? `Não há papel para assinar: é decidir jogar o circuito como profissional. Sem salário — o que entra é prêmio, e o treinador, as viagens e o hotel passam a ser seus. ${c.v.educacao.basica ? 'A escola ainda não acabou.' : c.v.educacao.matricula ? 'A faculdade teria de esperar.' : ''}` : `Um papel de três páginas: salário, prazo, multa.${c.v.educacao.basica ? ' A escola ainda não acabou.' : c.v.educacao.matricula ? ' A faculdade teria de esperar.' : ''} Quase ninguém que começou com você chegou até aqui.`,
     opcoes: [
       { id: 'assinar', texto: 'Assinar', consequencia: c => (analisarEntrada(c.v, { tipo: 'contrato_esporte', nivel: c.v.fatos['contrato_nivel'] ?? 1 }).length ? 'O contrato é de tempo integral: não cabe com o que você já faz, e a próxima pergunta é essa.' : 'Treino e jogo em tempo integral, salário de atleta.'),
         resolver: c => ({ texto: 'A caneta falhou na primeira tentativa. Na segunda, foi.', memoria: null, efeito: () => { propor(c.v, c.r, { tipo: 'contrato_esporte', nivel: c.v.fatos['contrato_nivel'] ?? 1 }); } }) },
-      { id: 'estudar', texto: 'Recusar e seguir outro caminho',
+      { id: 'esperar', texto: 'Recusar esta e esperar outra', disponivel: c => voltaDeEspera66(c.v),
+        consequencia: () => 'A proposta sai da mesa. A carreira continua, sem clube e com o prazo correndo.',
+        resolver: c => ({ texto: 'Você agradeceu e disse que não era essa. O telefone voltou a ficar quieto.', memoria: null, efeito: () => { const e = c.v.caminhos.esporte; if (e) e.proposta = undefined; } }) },
+      { id: 'estudar', texto: c => (voltaDeEspera66(c.v) ? 'Recusar e encerrar a carreira de atleta' : 'Recusar e seguir outro caminho'),
         resolver: c => ({ texto: 'Você disse não ao que quase todo mundo diria sim.', memoria: 'Recusou um contrato profissional para seguir outro caminho.', relevancia: 'marco', efeito: () => { const e = c.v.caminhos.esporte; if (e) encerrarCarreira(c.v, e, 'escolha'); } }) }
     ]
   },
@@ -205,7 +225,7 @@ export const CAMINHOS: Conteudo[] = [
     id: 'esp_dispensa', tipo: 'decisao', idade: [13, 23], tema: 'lazer', prioritario: true, prioridade: 3, repetir: 3,
     quando: c => c.v.caminhos.esporte?.fase === 'encerrada' && c.v.caminhos.esporte.motivoFim === 'dispensa' && c.v.caminhos.esporte.tFim === c.v.t,
     titulo: 'Depois da dispensa',
-    texto: c => `${cap(oClube(c.v.caminhos.esporte!.clube))} mandou embora ${c.v.fatos['peneiras_' + c.v.caminhos.esporte!.modalidade] && c.v.fatos['peneiras_' + c.v.caminhos.esporte!.modalidade]! > 1 ? 'de novo' : ''} metade da categoria. Você estava na metade. Os colegas de escola não entendem direito o que acabou.`,
+    texto: c => `${cap(oClube(c.v.caminhos.esporte!.clube))} mandou embora metade da categoria. Você estava na metade.${c.v.educacao.basica ? ' Os colegas de escola não entendem direito o que acabou.' : ''}`,
     opcoes: [
       { id: 'tentar', texto: 'Treinar mais e tentar outro clube', comportamento: { disciplina: 1 },
         disponivel: c => ((c.v.fatos['peneiras_' + c.v.caminhos.esporte!.modalidade] ?? 0) < 3 && idade(c.v) <= 18 ? true : 'Já não há idade para outra base: o caminho, agora, é jogar bem no amador e pedir um teste num time adulto.'),
@@ -490,7 +510,7 @@ export const CAMINHOS: Conteudo[] = [
     id: 'apo_segunda_feira', tipo: 'decisao', idade: [50, 90], tema: 'trabalho', prioritario: true, prioridade: 2,
     quando: c => !!c.v.trabalho.aposentadoria && c.v.t - c.v.trabalho.aposentadoria.t <= 12 && c.v.t > c.v.trabalho.aposentadoria.t && !temFato(c.v, 'bpc'),
     titulo: 'A primeira segunda-feira',
-    texto: c => `O despertador tocou por costume e você não tinha para onde ir. ${c.v.trabalho.historico.length ? `Foram muitos anos de ${ROTULO_TRILHA[ocupacao(c.v.trabalho.historico[c.v.trabalho.historico.length - 1].ocupacaoId).trilha] ?? 'trabalho'}.` : ''} O dia inteiro pela frente.`,
+    texto: c => `O despertador tocou por costume e você não tinha para onde ir.${c.v.trabalho.historico.length ? ` Foram muitos anos de ${ROTULO_TRILHA[ocupacao(c.v.trabalho.historico[c.v.trabalho.historico.length - 1].ocupacaoId).trilha] ?? 'trabalho'}.` : ''} O dia inteiro pela frente.`,
     opcoes: [
       { id: 'antiga', texto: c => { const d = frenteAntiga(c); return d ? `Voltar a ${VERBOS[d] ?? 'fazer o que fazia'}` : 'Voltar a uma coisa antiga'; }, disponivel: c => (frenteAntiga(c) ? true : false),
         resolver: c => { const d = frenteAntiga(c); if (!d) return { texto: 'Quando você foi atrás, o cenário já era outro. Ficou para depois.', memoria: null }; return { texto: 'As mãos lembraram antes da cabeça.', memoria: `Aposentado, voltou a ${VERBOS[d] ?? 'praticar'}.`.replace('Aposentado', c.g('Aposentado', 'Aposentada', 'Aposentade')), efeito: () => { if (!c.v.rotinas.some(r => r.id === d)) c.v.rotinas.push({ id: d, tInicio: c.v.t, nivel: 1 }); marcar(c.v, 'retomada', `Voltou a ${VERBOS[d] ?? 'praticar'} depois de aposentar.`, 2, { dominio: d as never }); } }; } },
@@ -538,6 +558,7 @@ function etapaDaPeneira(c: Ctx, k: number): Resultado {
   if (!pr || pr.tipo !== 'peneira') return { texto: 'O teste já tinha acabado.', memoria: null };
   const etapa = ETAPAS_PENEIRA[pr.atual];
   pr.etapas[pr.atual] = { id: etapa.id, resposta: etapa.opcoes[k].id };
+  if (pr.via !== 'amador') { const m = pr.dominio ?? mod(c); pr.bonus += pesoDaSituacao66(situacaoDaSeletiva66(m, c.v.id, c.v.fatos[`peneiras_${m}`] ?? 0, etapa.id), etapa.opcoes[k].id); }
   if (etapa.opcoes[k].id === 'familia') pr.via = 'familia';
   pr.atual += 1;
   if (pr.atual < ETAPAS_PENEIRA.length) return { texto: '', memoria: null, reabrir: true };
@@ -561,7 +582,7 @@ function etapaDaPeneira(c: Ctx, k: number): Resultado {
   const comparacao = tec.desde && !res.passou ? ` ${tec.desde}` : '';
   const caminho = !res.passou && (res.falta === 'tecnica' || res.fraco === 'tecnica') ? ` A técnica está "${tec.palavra}".` : '';
   const vr61 = pr.via !== 'amador' ? variacaoDaSeletiva61(d, `${c.v.id}:${Math.floor(c.v.t / 12)}`) : undefined;
-  registrarDevolutiva(c.v, { tipo: 'peneira', titulo: `A ${nome} ${doLugar}${vr61 ? ` · ${vr61.rotulo}` : ''}`, texto: `${fala}${caminho}${comparacao}`, passou: res.passou, perto: res.perto, falta: res.passou ? undefined : res.falta, dominio: d, nivel: tec.nivel });
+  registrarDevolutiva(c.v, { tipo: 'peneira', titulo: `A ${nome} ${doLugar}${vr61 ? ` · ${vr61.rotulo}` : d === 'futebol' && !amador ? ` · ${nomePosicao(c.v, posicaoSugerida(c.v))}` : ''}`, texto: `${fala}${caminho}${comparacao}`, passou: res.passou, perto: res.perto, falta: res.passou ? undefined : res.falta, dominio: d, nivel: tec.nivel });
   if (res.passou && amador) {
     // A rota amadora: não há base para ir — o clube pequeno oferece o contrato do time de cima.
     entrarPeloAmador(c.v, d, lugar, pr.lugar ?? nomeDeClube(lugar, `${c.v.id}:amador`, d));
@@ -587,7 +608,7 @@ function etapaDaPeneira(c: Ctx, k: number): Resultado {
     ? tentativas < 3 ? ' Pediram para você voltar no ano que vem.' : ''
     : res.falta === 'idade' ? '' : res.falta === 'tecnica' ? ' Um programa de fundamentos com treinador (dura um ano) trabalha exatamente a técnica — e a próxima peneira vê.' : ' Ainda dá para treinar e tentar outra.';
   return {
-    texto: `${roteiroDaSeletiva60(d)?.lista.naoPassou ?? 'Chamaram outros nomes.'} ${fala}${caminho}${comparacao}${depois}`,
+    texto: `${roteiroDaSeletiva60(d)?.lista.naoPassou ?? naoPassouNoFutebol66(tentativas - 1) ?? 'Chamaram outros nomes.'} ${fala}${caminho}${comparacao}${depois}`,
     memoria: `Não passou na ${nome} ${doLugar}. ${fala}`,
     relevancia: 'biografia', tom: 'ruim'
   };

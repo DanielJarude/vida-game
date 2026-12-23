@@ -125,11 +125,15 @@ interface Props {
    * a biblioteca dos desenhos): recebe a geometria viva do rosto, a pele, o contorno do rosto e um id único.
    */
   camadaDoRosto?: (g: { cx: number; cy: number; w: number; hh: number; olhoY: number; esp: number; queixo: number }, pele: string, rosto: string, uid: string) => ReactElement | null;
+  /** VIDA 66: as tatuagens do pescoço (a mesma ideia): por cima da pele do pescoço, por baixo da gola, da joia e do rosto. */
+  camadaDoPescoco?: (g: GeoDoPescoco, pele: string, pescoco: string, uid: string) => ReactElement | null;
 }
+
+export interface GeoDoPescoco { cx: number; queixo: number; w: number }
 
 export type Expressao = 'bem' | 'neutro' | 'cansado' | 'abatido' | 'tenso' | 'doente';
 
-export const Retrato = memo(function Retrato({ visual, genero, idade, semente = '', tamanho = 64, rotulo, especie, falecido, expressao = 'neutro', porte, soCabeca, camadaDoRosto }: Props) {
+export const Retrato = memo(function Retrato({ visual, genero, idade, semente = '', tamanho = 64, rotulo, especie, falecido, expressao = 'neutro', porte, soCabeca, camadaDoRosto, camadaDoPescoco }: Props) {
   const uid = useId().replace(/:/g, '');
   if (especie) return <RetratoPet especie={especie} tamanho={tamanho} rotulo={rotulo} semente={semente} porte={porte} />;
   const v: Visual = visual ?? { pele: 'p3', cabelo: 'curto', corCabelo: 'castanho', olhos: 'castanho' };
@@ -271,6 +275,7 @@ export const Retrato = memo(function Retrato({ visual, genero, idade, semente = 
       {pescocoW > 0 && (
         <path d={`M ${cx - pescocoW / 2} ${queixo - 6} L ${cx - pescocoW / 2} ${corpoTopo + 5} Q ${cx} ${corpoTopo + 9} ${cx + pescocoW / 2} ${corpoTopo + 5} L ${cx + pescocoW / 2} ${queixo - 6} Z`} fill={sombra} />
       )}
+      {camadaDoPescoco && adultoOuAdol && camadaDoPescoco({ cx, queixo, w: pescocoW }, sombra, `M ${cx - pescocoW / 2} ${queixo - 6} L ${cx - pescocoW / 2} ${corpoTopo + 5} Q ${cx} ${corpoTopo + 9} ${cx + pescocoW / 2} ${corpoTopo + 5} L ${cx + pescocoW / 2} ${queixo - 6} Z`, uid)}
       {f !== 'bebe' && !sup && (
         <path d={fem ? `M ${cx - pescocoW * 0.9} ${corpoTopo + 4} Q ${cx} ${corpoTopo + 14} ${cx + pescocoW * 0.9} ${corpoTopo + 4}` : `M ${cx - pescocoW * 0.75} ${corpoTopo + 3.5} L ${cx} ${corpoTopo + 10} L ${cx + pescocoW * 0.75} ${corpoTopo + 3.5}`}
           fill="none" stroke={misturar(roupa, '#000000', 0.25)} strokeWidth={1.4} strokeLinejoin="round" />

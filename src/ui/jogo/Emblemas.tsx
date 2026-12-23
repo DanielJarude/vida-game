@@ -64,6 +64,9 @@ const P: Record<string, string> = {
   grade: 'M4 3h16v18H4zM8 3v18M12 3v18M16 3v18M4 12h16',
   lupa: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L21 21',
   poltrona: 'M5 11V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4M3 12a2 2 0 0 1 4 0v3h10v-3a2 2 0 0 1 4 0v5H3zM5 17v3M19 17v3',
+  aviao: 'M2 14l9-3V5a1.5 1.5 0 0 1 3 0v6l8 3v2l-8-1.500v4l2.500 1.500v1.500L12.500 20.500 8.500 21.500V20l2.500-1.500v-4L2 16z',
+  trem: 'M6 3h12a2 2 0 0 1 2 2v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2zM4 11h16M12 3v8M8 14.500h.01M16 14.500h.01M8 18l-2 3M16 18l2 3',
+  mapa: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14',
   berco: 'M4 8v12M20 8v12M4 13h16M4 18h16M8 13v5M12 13v5M16 13v5M8 8a4 4 0 0 1 8 0'
 };
 
@@ -88,7 +91,7 @@ const DO_OFICIO: Record<string, keyof typeof P> = {
   politica: 'bandeira', varejo: 'carrinho', escritorio: 'pasta', transporte: 'caminhao', cozinha: 'panela', beleza: 'tesoura', oficio: 'capacete',
   industria: 'engrenagem', tecnologia: 'codigo', saude: 'estetoscopio', cuidado: 'coracao', predial: 'predio', docencia: 'quadro', academia: 'atomo',
   direito: 'balanca', engenharia: 'capacete', publico: 'predio', seguranca: 'escudo', militar: 'estrela', rural: 'folha', criacao: 'pincel', palco: 'microfone',
-  esporte: 'apito', informal: 'moeda',
+  esporte: 'apito', informal: 'moeda', aviacao: 'aviao', trilhos: 'trem', viagens: 'mapa', social: 'maos', natureza: 'folha',
   negocio: 'moeda', preso: 'grade', procurando: 'lupa', sem_procurar: 'semana', aposentado: 'poltrona', pausa: 'berco', crianca: 'estudo', estudante: 'estudo', atleta: 'bola', base: 'bola', artista: 'nota', plataforma: 'moto', pesca: 'onda'
 };
 export const desenhoDoOficio = (chave: string): string => P[DO_OFICIO[chave] ?? 'pasta'];

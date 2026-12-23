@@ -1,0 +1,17 @@
+/* VIDA 66 · os cartões novos do esporte e do trabalho: o placar de três leituras e a volta da última escolha. */
+.esp66 { display: grid; gap: 8px; margin: 12px 0; min-width: 0; }
+.esp66__placar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 0; }
+.esp66__placar > div { border: 1px solid var(--fio); border-radius: 12px; padding: 8px 12px; min-width: 0; }
+.esp66__placar dt { font-size: var(--type-caption); color: var(--tinta-2); }
+.esp66__placar dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.esp66__placar small { display: block; font-size: var(--type-caption); color: var(--tinta-2); }
+.esp66__barra { display: block; height: 6px; margin-top: 6px; border-radius: 3px; background: var(--bg-inset); overflow: hidden; }
+.esp66__barra i { display: block; height: 100%; background: var(--tom); }
+.esp66__volta { margin: 0; padding: 8px 12px; border-left: 3px solid var(--tom); background: var(--bg-inset); border-radius: 0 8px 8px 0; }
+#root .esp66 .botao, .esp66 .botao { min-height: 44px; }
+.esp66__passos { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.esp66__passos li { display: grid; grid-template-columns: 20px 1fr; gap: 6px; }
+.esp66__alvos { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.esp66__alvos legend { font-weight: 600; padding: 0; }
+.esp66__alvos label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.esp66 .mesa42__opcoes .botao { justify-content: flex-start; text-align: left; }

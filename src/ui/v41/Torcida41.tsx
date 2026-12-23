@@ -5,6 +5,7 @@
 import type { ReactNode } from 'react';
 import type { Acao } from '../../motor/acoes';
 import type { Vida } from '../../motor/tipos';
+import { AlvoDaEmboscada66 } from '../v66/esporte/AlvoTorcida66';
 import { BotaoAcao } from '../comum';
 import { anoDe } from '../../motor/tempo';
 import { oClube } from '../../motor/dados/clubes';
@@ -214,6 +215,7 @@ export function AlasERivais41({ vida, agir, t }: { vida: Vida; agir: Agir; t: To
                           <div className="grupo-acoes grupo-acoes--linha">
                             {m === 'recado'
                               ? <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'torcida41', acao: 'ofensiva', modo: m, clube: rv.clube })} variante="discreto">Mandar o recado</BotaoAcao>
+                              : m === 'emboscada' ? <AlvoDaEmboscada66 vida={vida} agir={agir} clube={rv.clube} />
                               : <>
                                 <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'torcida41', acao: 'ofensiva', modo: m, clube: rv.clube, presenca: 'ir' })} variante="discreto">{m === 'marcar' ? 'Marcar e ir junto' : 'Armar e ir junto'}</BotaoAcao>
                                 <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'torcida41', acao: 'ofensiva', modo: m, clube: rv.clube, presenca: 'mandar' })} variante="discreto">{m === 'marcar' ? 'Marcar e ficar longe' : 'Mandar fazer, sem ir'}</BotaoAcao>

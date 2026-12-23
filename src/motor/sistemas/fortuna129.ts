@@ -307,7 +307,7 @@ export function processarFortuna129(v: Vida): void {
     const chave = `patamar_${x}`;
     if (b.liquido >= limiar59(x, k) && !temFato(v, chave)) {
       for (const [y] of PATAMARES) if (y <= x && !temFato(v, `patamar_${y}`)) marcarFato(v, `patamar_${y}`);
-      escrever(v, { texto: `Chegou a ${nome} de patrimônio${x >= 1e8 ? ': os problemas agora são de outro tamanho' : ''}.`, relevancia: x >= 1e7 ? 'marco' : 'biografia', tema: 'dinheiro', tom: 'bom' });
+      escrever(v, { texto: `Chegou a${nome} de patrimônio${x >= 1e8 ? ': os problemas agora são de outro tamanho' : ''}.`, relevancia: x >= 1e7 ? 'marco' : 'biografia', tema: 'dinheiro', tom: 'bom' });
       break;
     }
   }

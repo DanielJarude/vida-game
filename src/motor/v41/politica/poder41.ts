@@ -13,6 +13,7 @@
  *
  * Fontes: docs/VIDA41-PESQUISA.md. Sorteios derivados (`rngDe`).
  */
+import { emAnos } from '../../texto';
 import { flex, ge } from '../../texto';
 import type { CargoEletivo, Genero, Vida } from '../../tipos';
 import { clamp, rngDe } from '../../rng';
@@ -108,16 +109,18 @@ export function podeSerIndicadoStf41(v: Vida): Veredito {
   if (i < 35 || i > max) return bloqueio('requisito', `A indicação é de quem tem de 35 a ${max + 1} anos incompletos (CF, art. 101${ano(v) >= 2023 ? ', com a EC 122/2022' : ''}).`);
   return PERMITIDO;
 }
-const CASOS41 = [
-  { id: 'liberdade', titulo: 'Liberdade de expressão e redes', texto: 'Até onde vai a responsabilidade das plataformas pelo que os usuários publicam?' },
+/** `desde`: o assunto só chega à corte quando existe (a plataforma, o SUS, o aplicativo). VIDA 66. */
+const CASOS41: readonly { id: string; titulo: string; texto: string; desde?: number }[] = [
+  { id: 'imprensa', titulo: 'A censura e o jornal', texto: 'Um juiz proibiu um jornal de publicar uma reportagem. A proibição pode ficar?' },
+  { id: 'liberdade', desde: 2010, titulo: 'Liberdade de expressão e redes', texto: 'Até onde vai a responsabilidade das plataformas pelo que os usuários publicam?' },
   { id: 'tributo', titulo: 'Um tributo contestado', texto: 'Uma cobrança federal bilionária: constitucional ou não?' },
   { id: 'prisao', titulo: 'A prisão depois da segunda instância', texto: 'Pode-se prender antes do fim de todos os recursos?' },
-  { id: 'saude', titulo: 'O remédio que o SUS não dá', texto: 'O Estado é obrigado a fornecer um remédio de alto custo fora da lista?' },
+  { id: 'saude', desde: 1990, titulo: 'O remédio que o SUS não dá', texto: 'O Estado é obrigado a fornecer um remédio de alto custo fora da lista?' },
   { id: 'eleitoral', titulo: 'Uma regra eleitoral nova', texto: 'Uma lei mudou a regra das eleições a menos de um ano do pleito.' },
   { id: 'federativo', titulo: 'Estado contra a União', texto: 'Um estado cobra da União uma compensação por perda de arrecadação.' },
-  { id: 'ambiente', titulo: 'Desmatamento e a omissão', texto: 'O governo foi omisso na proteção da floresta?' },
-  { id: 'trabalho', titulo: 'O trabalho por aplicativo', texto: 'O motorista de aplicativo é empregado?' }
-] as const;
+  { id: 'ambiente', desde: 1988, titulo: 'Desmatamento e a omissão', texto: 'O governo foi omisso na proteção da floresta?' },
+  { id: 'trabalho', desde: 2016, titulo: 'O trabalho por aplicativo', texto: 'O motorista de aplicativo é empregado?' }
+];
 
 /* ------------------------------------------------------------------ as ações */
 
@@ -371,7 +374,7 @@ function votarMesa(v: Vida): string {
 function aposentarStf(v: Vida, motivo: string): string {
   const s = v.pol41!.stf!;
   s.aposentado = ano(v);
-  const t = `Aposentou-se do Supremo Tribunal Federal ${motivo}, depois de ${ano(v) - anoDe(s.desde)} anos e ${s.votos.length} votos registrados.`;
+  const t = `Aposentou-se do Supremo Tribunal Federal ${motivo}, depois de ${emAnos(ano(v) - anoDe(s.desde))} e ${s.votos.length} votos registrados.`;
   escrever(v, { texto: t, relevancia: 'marco', tema: 'trabalho' });
   marca41(v, t, 'neutro');
   return t;
@@ -392,7 +395,7 @@ export function anoDoPoder41(v: Vida): void {
     const anos = a - anoDe(s.desde);
     if (!s.presidencia && anos >= 8 + (r.int(0, 4)) && s.aposentaEm - a >= 2) { s.presidencia = { inicio: a, fim: a + 1 }; escrever(v, { texto: 'Pela antiguidade, chegou a sua vez: presidente do Supremo Tribunal Federal por dois anos.', relevancia: 'marco', tema: 'trabalho', tom: 'bom' }); marca41(v, 'Presidente do STF.', 'bom'); s.prestigio = clamp(s.prestigio + 10); }
     // VIDA 53: o caso do ano não repete antes de seis anos (era um sorteio sem memória).
-    const c = sortear53(v, 'stf41', CASOS41, c => c.id, r, a) ?? r.pick(CASOS41);
+    const c = sortear53(v, 'stf41', CASOS41.filter(c => a >= (c.desde ?? 0)), c => c.id, r, a) ?? r.pick(CASOS41.filter(c => a >= (c.desde ?? 0)));
     s.caso = { ano: a, id: c.id, titulo: c.titulo, texto: c.texto };
     return;
   }

@@ -9,6 +9,7 @@
  * gente por perto, sedentarismo pede movimento — em vez de um cardápio fixo.
  */
 
+import { celularNaEpoca } from '../eras/base/contexto';
 import { textoVeiculo, veiculoNaOficina } from './veiculos';
 import type { Rng } from '../rng';
 import { clamp } from '../rng';
@@ -86,8 +87,8 @@ function descansar(v: Vida, r: Rng): SaidaCuidado {
   v.financas.conta -= custo;
   const pesos = fatoresCabeca(v).filter(f => f.efeito >= 6).sort((a, b) => b.efeito - a.efeito);
   abalar(v, 'os dias de descanso', 3, -10);
-  const lugar = r.pick(e ? ['Uns dias de férias sem despertador.', 'Uma semana longe do trabalho, de celular desligado.', 'Dias de folga, praia ou sofá — tanto faz: longe da rotina.'] : ['Uns dias sem compromisso nenhum.', 'Uma semana dormindo cedo e acordando sem pressa.']);
-  const resto = pesos.length ? ` Voltou mais leve — mas ${pesos[0].texto} continua lá.` : ' Voltou mais leve.';
+  const lugar = r.pick(e ? ['Uns dias de férias sem despertador.', celularNaEpoca(v) ? 'Uma semana longe do trabalho, de celular desligado.' : 'Uma semana longe do trabalho, sem ninguém saber onde achar você.', 'Dias de folga, praia ou sofá — tanto faz: longe da rotina.'] : ['Uns dias sem compromisso nenhum.', 'Uma semana dormindo cedo e acordando sem pressa.']);
+  const resto = pesos.length ? ` Voltou mais leve — mas ${pesos[0].texto} ${/^(as|os|compromissos) /.test(pesos[0].texto) ? 'continuam' : 'continua'} lá.` : ' Voltou mais leve.';
   escrever(v, { texto: e ? 'Tirou uns dias de descanso.' : 'Parou uns dias para descansar.', relevancia: 'tecnico', tema: 'saude', escolha: true });
   return { resultado: lugar + resto };
 }

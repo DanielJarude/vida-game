@@ -95,6 +95,9 @@ export interface PerfilApp15 {
 /** VIDA 30: os filtros do aplicativo de namoro (quem aparece). */
 export interface FiltrosNamoro30 { idadeMin: number; idadeMax: number; km: number; busca: 'qualquer' | 'relacionamento' | 'casual'; interesse?: string; famosos?: boolean }
 
+/** VIDA 66: um convite respondido (a porta some da vida; a carta fica no E-mail, com o que você disse e no que deu). */
+export interface EmailRespondido66 { id: string; titulo: string; texto: string; t: number; aceito: boolean; deu?: string }
+
 export interface Celular15 {
   /** O ano (calendário) das mensagens novas. */
   ano: number;
@@ -118,6 +121,8 @@ export interface Celular15 {
   arquivo16?: Msg15[];
   /** VIDA 17: os fios de conversa que podem voltar (a promessa, o apoio, o favor, a mágoa, a paquera; no máximo 40). */
   fios17?: import('../../v17/celular/mensagens17').Fio17[];
+  /** VIDA 66: os convites já respondidos, para a caixa "Respondidos" do E-mail (no máximo 40). */
+  emails66?: EmailRespondido66[];
   /** VIDA 30 · §2.1: as chaves curtas do que já foi dito nesta vida (a memória que evita a mesma frase; no máximo 240). */
   ditos30?: string[];
 }

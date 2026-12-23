@@ -7,6 +7,8 @@ import type { Vida } from '../../motor/tipos';
 import type { Acao } from '../../motor/acoes';
 import { alternarAtalho, atalhosDe, avisosDe, ehAtalho, EVENTO_ATALHOS } from '../atalhos';
 import { BotaoAcao, Folha } from '../comum';
+import type { Lugar } from '../navegacao';
+import { ondeAinda66, type Onde66 } from '../v66/telas/ondeFoi66';
 
 function useAtalhos(vidaId: string) {
   const [, setN] = useState(0);
@@ -18,7 +20,7 @@ export function Estrela({ vida, acao, rotulo }: { vida: Vida; acao: Acao; rotulo
   useAtalhos(vida.id);
   const marcado = ehAtalho(vida.id, acao);
   return (
-    <button type="button" className={`estrela-atalho${marcado ? ' estrela-atalho--marcada' : ''}`} aria-pressed={marcado} aria-label={marcado ? 'Tirar dos atalhos' : 'Guardar nos atalhos'} title={`${marcado ? 'Tirar dos atalhos' : 'Guardar nos atalhos'}: ${rotulo}`}
+    <button type="button" className={`estrela-atalho${marcado ? ' estrela-atalho--marcada' : ''}`} aria-pressed={marcado} aria-label={`${marcado ? 'Tirar dos atalhos' : 'Guardar nos atalhos'}: ${rotulo}`} title={`${marcado ? 'Tirar dos atalhos' : 'Guardar nos atalhos'}: ${rotulo}`}
       onClick={() => alternarAtalho(vida.id, acao, rotulo)}>{marcado ? '★' : '☆'}</button>
   );
 }
@@ -41,16 +43,24 @@ export function SeusAtalhos({ vida, agir }: { vida: Vida; agir: (a: Acao) => boo
   );
 }
 
-export function UltimosAvisos({ vida, aoFechar }: { vida: Vida; aoFechar: () => void }) {
+export function UltimosAvisos({ vida, aoFechar, ir, abrirPessoa }: { vida: Vida; aoFechar: () => void; ir?: (l: Lugar) => void; abrirPessoa?: (id: string) => void }) {
   const xs = avisosDe(vida.id);
   return (
     <Folha titulo="Últimos avisos" rotulo="Últimos avisos" aoFechar={aoFechar}>
       {xs.length ? (
         <ol className="ultimos-avisos">
-          {xs.map((a, k) => <li key={k}><span className="ultimos-avisos__quando">{a.ano} · {a.idade} anos</span>{a.titulo ? <strong> {a.titulo}.</strong> : null} {a.texto}</li>)}
+          {xs.map((a, k) => <li key={k}><span className="ultimos-avisos__quando">{a.ano} · {a.idade} anos</span>{a.titulo ? <strong> {a.titulo}.</strong> : null} {a.texto}<VerOnde66 vida={vida} onde={a.onde} ir={ir} abrirPessoa={abrirPessoa} /></li>)}
         </ol>
       ) : <p className="nota">Nenhum aviso guardado ainda neste aparelho.</p>}
-      <p className="nota">Guardados só neste navegador. A história inteira continua em História · Linha da Vida.</p>
+      <p className="nota">Guardados só neste navegador. A história inteira continua em Hoje · Biografia.</p>
     </Folha>
   );
+}
+
+/** VIDA 66: leva ao lugar de onde o aviso veio; sem destino certo (ou se ele deixou de existir), nenhum botão. */
+function VerOnde66({ vida, onde, ir, abrirPessoa }: { vida: Vida; onde?: Onde66; ir?: (l: Lugar) => void; abrirPessoa?: (id: string) => void }) {
+  const d = ondeAinda66(vida, onde);
+  const abrir = d?.lugar && ir ? () => ir(d.lugar!) : d?.pessoaId && abrirPessoa ? () => abrirPessoa(d.pessoaId!) : undefined;
+  if (!d || !abrir) return null;
+  return <div><button type="button" className="botao botao--discreto avisos66__ir" onClick={abrir}>Ver onde foi: {d.rotulo}</button></div>;
 }

@@ -9,6 +9,7 @@
 import type { Vida } from '../../tipos';
 import { clamp, rngDe } from '../../rng';
 import { escrever } from '../../nucleo';
+import { flex, ge } from '../../texto';
 import { somarAoNome } from '../../sistemas/notoriedade';
 import { oClube } from '../../dados/clubes';
 import type { Esp42, Feito42, Jogo42, TorcidaDoAtleta42 } from '../tipos42';
@@ -22,6 +23,8 @@ export function statusDaTorcida42(rel: number): StatusTorcida42 {
 }
 
 export const NOME_STATUS42: Record<StatusTorcida42, string> = { idolo: 'ídolo', querido: 'querido', respeitado: 'respeitado', cobrado: 'cobrado', vaiado: 'vaiado' };
+/** VIDA 66: as mesmas palavras, na concordância da vida ('ídolo' é uma palavra só para todos). */
+export const nomeDoStatus42 = (v: Vida, st: StatusTorcida42): string => (st === 'idolo' ? 'ídolo' : flex(ge(v), NOME_STATUS42[st], NOME_STATUS42[st].replace(/o$/, 'a')));
 
 export const SOBRE_STATUS42: Record<StatusTorcida42, string> = {
   idolo: 'A arquibancada canta o seu nome. O que você pedir, ela apoia — e a diretoria sabe disso.',
@@ -61,7 +64,7 @@ export function trocarDeTorcida42(v: Vida, x: Esp42, de: string | undefined, par
     t.relacao = x.torcida;
     // Beijou o escudo e saiu em menos de dois anos: a torcida não perdoa.
     const beijo = v.fatos['torcida42_escudo'];
-    if (beijo !== undefined && v.t - beijo <= 24) { t.relacao = Math.round(clamp(t.relacao - 30)); t.ultimo = { ano: ano42(v), texto: 'beijou o escudo e saiu' }; delete v.fatos['torcida42_escudo']; escrever(v, { texto: `Você tinha beijado o escudo d${artigo(kDe)} ${kDe} — e saiu. A torcida de lá não esqueceu: virou traidor.`, relevancia: 'biografia', tema: 'trabalho', tom: 'ruim' }); }
+    if (beijo !== undefined && v.t - beijo <= 24) { t.relacao = Math.round(clamp(t.relacao - 30)); t.ultimo = { ano: ano42(v), texto: 'beijou o escudo e saiu' }; delete v.fatos['torcida42_escudo']; escrever(v, { texto: `Você tinha beijado o escudo d${artigo(kDe)} ${kDe} — e saiu. A torcida de lá não esqueceu: virou ${flex(ge(v), 'traidor', 'traidora')}.`, relevancia: 'biografia', tema: 'trabalho', tom: 'ruim' }); }
   }
   const kPara = x.familia === 'coletivo' ? para : x.familia === 'esports' ? `org:${para}` : 'publico';
   const nova = ts[kPara];
@@ -175,11 +178,11 @@ export const SOBRE_TORCIDA42: Record<AcaoTorcida42, string> = {
   organizada: 'A organizada vira aliada; a imprensa e parte da torcida comum torcem o nariz.',
   desculpas: 'Depois de um jogo ruim ou de uma polêmica, baixa a temperatura.',
   autografos: 'Devagar, mas de verdade: a torcida comum, as crianças, os vídeos nas redes.',
-  apresentacao: 'O recém-chegado que vai até a arquibancada começa com crédito. Se jogar mal, a foto volta.',
+  apresentacao: 'Quem acaba de chegar e vai até a arquibancada começa com crédito. Se jogar mal, a foto volta.',
   historia: 'Citar o ídolo antigo e o título de 30 anos atrás: a torcida sente que você entendeu onde está.',
   renovacao: 'O ídolo pede, a torcida pressiona, a diretoria escuta. Se não renovar, a torcida cobra a diretoria — e você.',
   projeto: 'Pouco efeito no placar, muito no bairro: a torcida comum não esquece.',
-  conversa_ct: 'O contestado que encara a organizada pode virar o jogo — ou ouvir o que não quer.',
+  conversa_ct: 'Quem é contestado e encara a organizada pode virar o jogo — ou ouvir o que não quer.',
   calar: 'Sem redes, sem entrevista: a pressão baixa devagar, e só um bom jogo vira a chave.',
   reencontro: 'A torcida que te recebeu de volta quer ouvir que você voltou por ela.',
   treino_aberto: 'Os torcedores veem o dia a dia de perto — e o treino ruim também aparece.',
@@ -203,6 +206,8 @@ export function faseDaTorcida42(x: Esp42, ano?: number): FaseTorcida42 {
   return 'normal';
 }
 export const NOME_FASE_TORCIDA42: Record<FaseTorcida42, string> = { recem: 'Recém-chegado', voltou: 'O que voltou', idolo: 'Ídolo da casa', contestado: 'Contestado', normal: 'Do elenco' };
+export const nomeDaFaseTorcida42 = (v: Vida, f: FaseTorcida42): string => flex(ge(v), NOME_FASE_TORCIDA42[f], f === 'recem' ? 'Recém-chegada' : f === 'voltou' ? 'A que voltou' : f === 'contestado' ? 'Contestada' : NOME_FASE_TORCIDA42[f], NOME_FASE_TORCIDA42[f]);
+export const rotuloDaTorcida42 = (v: Vida, a: AcaoTorcida42): string => (a === 'apresentacao' ? flex(ge(v), ROTULO_TORCIDA42[a], 'Pedir para ser apresentada no meio da torcida', 'Pedir uma apresentação no meio da torcida') : ROTULO_TORCIDA42[a]);
 
 export function acoesDaTorcida42(x: Esp42, ano?: number): AcaoTorcida42[] {
   const f = faseDaTorcida42(x, ano);
@@ -234,7 +239,7 @@ export function fazerTorcida42(v: Vida, x: Esp42, acao: AcaoTorcida42): string {
       const ok = st !== 'vaiado' && r.chance(0.35);
       x.torcida = mudar(x.torcida, ok ? 6 : -9);
       x.confianca = mudar(x.confianca, ok ? 0 : -3);
-      texto = ok ? 'Você mandou a torcida ficar quieta — e depois resolveu o jogo. Virou personalidade.' : 'O gesto para a arquibancada virou capa: "jogador desafia a torcida". A diretoria pediu calma.';
+      texto = ok ? 'Você mandou a torcida ficar quieta — e depois resolveu o jogo. Virou personalidade.' : 'O gesto para a arquibancada virou capa: "' + flex(ge(v), 'jogador', 'jogadora') + ' desafia a torcida". A diretoria pediu calma.';
       break;
     }
     case 'organizada': x.torcida = mudar(x.torcida, r.int(4, 8)); somarAoNome(v, 'esporte', 0.5); texto = 'Você passou na sede da organizada: foto com a bateria, camisa autografada na parede. Parte da imprensa criticou.'; break;
@@ -297,7 +302,7 @@ export function fazerTorcida42(v: Vida, x: Esp42, acao: AcaoTorcida42): string {
       x.torcida = mudar(x.torcida, ok ? r.int(2, 4) : -3);
       texto = ok ? rodizio53(v, 'torcida65_basti', [
         'Você mostrou o dia: o café, o fisioterapeuta, o ônibus. A torcida adorou a parte da música desafinada.',
-        'Um vídeo do vestiário, sem tática, só brincadeira. O clube pediu para repostar.']) : 'Uma câmera pegou um colega xingando o árbitro. O vídeo foi parar nos jornais e você foi cobrado.';
+        'Um vídeo do vestiário, sem tática, só brincadeira. O clube pediu para repostar.']) : 'Uma câmera pegou um colega xingando o árbitro. O vídeo foi parar nos jornais e ' + flex(ge(v), 'você foi cobrado.', 'você foi cobrada.', 'você foi cobrade.');
       break;
     }
     case 'carta_aberta': {

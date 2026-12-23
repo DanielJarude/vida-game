@@ -17,6 +17,7 @@
  */
 import { clamp, type Rng } from '../../rng';
 import { escrever, idadePessoa, pais } from '../../nucleo';
+import { concordarVoce, ge } from '../../texto';
 import { economiaLocal } from '../../dados/lugares';
 import { oClube } from '../../dados/clubes';
 import { pagar } from '../../sistemas/dinheiro';
@@ -283,7 +284,7 @@ export const SITUACOES53_TORCIDA: Situacao51[] = [
     texto: c => `${Cap(rival(c))} marcou o acerto de contas: o próximo clássico, na saída. Os dois lados vão armados de pau e pedra.`,
     ignorar: c => { tirar(c, 'rixa53_2'); estresse(c, 4); return 'Você não apareceu no acerto de contas. Soube depois: dois foram para o hospital.'; },
     opcoes: [
-      { id: 'ir', nome: 'Ir', sobre: 'Não se volta atrás nessa hora — mas se pode voltar sem dente.', faz: (c, r) => { tirar(c, 'rixa53_2'); ala(c, 'radicais', 8); c.t.brigas += 1; const p = processo(c, r); marca(c, 'processo', 'O acerto de contas com o rival.'); saude(c, -6); return `Foi feio. A polícia chegou no meio.${p ? ' Você foi identificado e vai responder a processo.' : ' Você saiu antes de chegar a viatura.'}`; } },
+      { id: 'ir', nome: 'Ir', sobre: 'Não se volta atrás nessa hora — mas se pode voltar sem dente.', faz: (c, r) => { tirar(c, 'rixa53_2'); ala(c, 'radicais', 8); c.t.brigas += 1; const p = processo(c, r); marca(c, 'processo', 'O acerto de contas com o rival.'); saude(c, -6); return `Foi feio. A polícia chegou no meio.${p ? ` ${concordarVoce(ge(c.v), 'Você foi identificado')} e vai responder a processo.` : ' Você saiu antes de chegar a viatura.'}`; } },
       { id: 'nao', nome: 'Avisar que está fora', sobre: 'Os radicais não perdoam. Sua família agradece.', faz: c => { tirar(c, 'rixa53_2'); ala(c, 'radicais', -10); ala(c, 'velha', 3); feliz(c, 2); return 'Você disse que estava fora. Teve gente que parou de te cumprimentar.'; } },
       { id: 'denunciar', nome: 'Avisar a polícia anonimamente', sobre: 'Ninguém pode saber que foi você.', faz: (c, r) => { tirar(c, 'rixa53_2'); odio(c, -5); if (r.chance(0.2)) { ala(c, 'radicais', -15); rep(c, -8); return 'A polícia apareceu antes. Alguém descobriu que foi você. Na torcida, isso tem nome.'; } return 'A polícia cercou a saída do estádio. O acerto de contas não aconteceu. Ninguém sabe por quê.'; } }
     ] },

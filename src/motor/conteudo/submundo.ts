@@ -242,7 +242,7 @@ export const SUBMUNDO: Conteudo[] = ([
     papeis: { contato: daCena('sub_cobranca') },
     quando: c => deHoje(c, 'sub_cobranca') && ativo(c) && (env(c).fichas?.[quem(c).id]?.quebradas ?? 0) > 0,
     titulo: c => `${quem(c).nome} veio cobrar`,
-    texto: c => { const f = env(c).fichas![quem(c).id]; return `${quem(c).nome} não esqueceu: ${f.quebradas === 1 ? 'uma promessa' : `${f.quebradas} promessas`} que você não cumpriu. ${f.organizacao ? `E quem está com ele, também não.` : ''} A conversa é curta.`; },
+    texto: c => { const f = env(c).fichas![quem(c).id]; return `${quem(c).nome} não esqueceu: ${f.quebradas === 1 ? 'uma promessa' : `${f.quebradas} promessas`} que você não cumpriu.${f.organizacao ? ` E quem está com ele, também não.` : ''} A conversa é curta.`; },
     opcoes: [
       { id: 'acertar', texto: c => `Acertar o que devia (uns ${fmt(valorDaOperacao(c.v, env(c).fichas![quem(c).id].especialidade, 1))})`, disponivel: c => (disponivel(c.v) >= valorDaOperacao(c.v, env(c).fichas![quem(c).id].especialidade, 1) ? true : 'O que você tem não cobre.'),
         resolver: c => ({ texto: 'Você pagou o que devia e pediu desculpas do jeito que se pede ali. A confiança voltou um pouco.', memoria: null, efeito: () => { pagarPorFora(c.v, 'custos', valorDaOperacao(c.v, env(c).fichas![quem(c).id].especialidade, 1)); const f = env(c).fichas![quem(c).id]; f.quebradas = Math.max(0, f.quebradas - 1); promessa(c.v, quem(c).id, true); anotar(c.v, `Acertou o que devia a ${quem(c).nome}.`, 'bom'); } }) },

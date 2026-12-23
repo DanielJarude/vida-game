@@ -43,7 +43,7 @@ import { eventoDoConvite30, garantirRede30, idadeDaFigura30, ligarFigura30, mold
 import { podeReceber17, receber17, type Prioridade17 } from '../../sistemas/cotaDeMensagens';
 import { aindaEmRomance } from '../../sistemas/estadoConjugal';
 import { disponibilidadeLigacao17, ligarDaUnidade17, MOTIVO_PRESO17, preso17 } from '../../v17/prisao/telefone17';
-import type { AreaCelebridade15, Celular15, FiltrosNamoro30, Lugar15, Molde15, Msg15, PerfilApp15, TipoMsg15 } from '../../dados15/celular/tipos';
+import type { AreaCelebridade15, Celular15, EmailRespondido66, FiltrosNamoro30, Lugar15, Molde15, Msg15, PerfilApp15, TipoMsg15 } from '../../dados15/celular/tipos';
 import { convite21, falaDaResposta21, marcas21, saudade21 } from '../../v21/celular/conversas21';
 import { noticia21, noticiaDeApoio } from '../../dados21/celular/falas21';
 
@@ -75,6 +75,14 @@ export function celularDe(v: Vida): Celular15 {
 export function pendentes15(v: Vida): Msg15[] {
   return (v.celular15?.msgs ?? []).filter(m => !m.resposta && mensagemViva(v, m));
 }
+
+/** VIDA 66: a resposta a um convite fica guardada no E-mail (só para quem já tem um; antes dele, a carta não vira e-mail). */
+export function guardarEmail66(v: Vida, o: { id: string; titulo: string; texto: string }, aceito: boolean, deu?: string): void {
+  if (!temCelular15(v) || (v.era && !temAcesso(v, 'email'))) return;
+  const c = celularDe(v);
+  c.emails66 = [...(c.emails66 ?? []).filter(x => x.id !== o.id), { id: o.id, titulo: o.titulo, texto: o.texto, t: v.t, aceito, ...(deu ? { deu } : {}) }].slice(-40);
+}
+export const emailsRespondidos66 = (v: Vida): EmailRespondido66[] => v.celular15?.emails66 ?? [];
 
 /** Uma mensagem de alguém que morreu (ou saiu da vida) não espera mais resposta. */
 function mensagemViva(v: Vida, m: Msg15): boolean {
@@ -1082,6 +1090,7 @@ export function normalizarCelular15(v: Vida): void {
   if (!c) return;
   if (!Array.isArray(c.msgs)) c.msgs = [];
   if (c.deck && !Array.isArray(c.deck.perfis)) c.deck = undefined;
+  if (c.emails66 && !Array.isArray(c.emails66)) delete c.emails66;
 }
 
 export type { Celular15, Msg15, PerfilApp15 };

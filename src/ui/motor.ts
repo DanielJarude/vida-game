@@ -26,7 +26,7 @@ export function carregarMotor(): Promise<Motor> {
   // nele ao carregar. Tudo de uma vez, um extra podia ser avaliado com um módulo do motor ainda pela metade.
   return (promessa ??= Promise.all([import('../motor/fachada'), import('../motor/save'), import('../motor/mundo/carregar').then(m => m.carregarMundo())])
     .then(async ([f, s, falhas]) => {
-      await Promise.all([import('../motor/sistemas/extrasCarregar38'), import('../motor/sistemas/extrasCarregar39'), import('../motor/sistemas/extrasCarregar40'), import('../motor/sistemas/extrasCarregar41'), import('../motor/sistemas/extrasCarregar42'), import('../motor/sistemas/extrasCarregar43'), import('../motor/sistemas/extrasCarregar44'), import('../motor/sistemas/extrasCarregar53'), import('../motor/sistemas/extrasCarregar54'), import('../motor/sistemas/extrasCarregar56'), import('../motor/sistemas/extrasCarregar57'), import('../motor/sistemas/extrasCarregar59'), import('../motor/sistemas/extrasCarregar64')]);
+      await Promise.all([import('../motor/sistemas/extrasCarregar38'), import('../motor/sistemas/extrasCarregar39'), import('../motor/sistemas/extrasCarregar40'), import('../motor/sistemas/extrasCarregar41'), import('../motor/sistemas/extrasCarregar42'), import('../motor/sistemas/extrasCarregar43'), import('../motor/sistemas/extrasCarregar44'), import('../motor/sistemas/extrasCarregar53'), import('../motor/sistemas/extrasCarregar54'), import('../motor/sistemas/extrasCarregar56'), import('../motor/sistemas/extrasCarregar57'), import('../motor/sistemas/extrasCarregar59'), import('../motor/sistemas/extrasCarregar64'), import('../motor/sistemas/extrasCarregar66')]);
       regioesQueFaltam = falhas;
       return (cache = { ...f, interpretar: s.interpretar });
     }));

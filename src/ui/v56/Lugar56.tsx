@@ -11,6 +11,8 @@ import type { Vida } from '../../motor/tipos';
 import type { Oficio48 } from '../../motor/v44/tipos44';
 import { conta48 } from '../../motor/v44/oficio/oficio48';
 import { FAMILIAS56, MARCAS56, marcasVivas56 } from '../../motor/v56/oficio/oficio56';
+import { CENA66, Cenario66, Objeto66 } from '../v66/Cenas66';
+import { FAMILIAS66 } from '../../motor/v66/oficio66';
 import './vida56.css';
 
 export interface Lugar56Props { familia: string; feitos: number; clima: number; estresse: number; marcas: string[]; conta: boolean }
@@ -38,12 +40,13 @@ function Objeto({ d }: { d: string }) {
     case 'garoto': return <g><circle cx="300" cy="88" r="5" fill="#8d6e63" /><rect x="295" y="93" width="10" height="13" rx="3" fill="#fdd835" /><circle cx="316" cy="80" r="6" fill="#5d4037" /><rect x="310" y="86" width="12" height="20" rx="3" fill="#1565c0" /></g>;
     case 'trofeu': return <g><rect x="296" y="52" width="40" height="3" fill="#8d6e63" /><path d="M309 52 h14 v-4 h-4 v-5 q9 -2 8 -14 h-22 q-1 12 8 14 v5 h-4 Z" fill="#c9a227" stroke="#8a6d1b" /></g>;
     case 'racha': return <g><path d="M290 60 V108" stroke="#c62828" strokeWidth="2" strokeDasharray="4 3" />{[0, 1, 2].map(k => <circle key={`a${k}`} cx={272 - k * 9} cy={100} r="4" fill="#1565c0" />)}{[0, 1, 2].map(k => <circle key={`b${k}`} cx={302 + k * 9} cy={100} r="4" fill="#ef6c00" />)}</g>;
-    default: return null;
+    default: return <Objeto66 d={d} />;
   }
 }
 
 /** O cenário de cada família (o que há na sala, sem depender do estado). */
 function Cenario({ f }: { f: string }) {
+  if (FAMILIAS66.includes(f)) return <Cenario66 f={f} />;
   if (f === 'consultorio') return <g><rect x="60" y="86" width="70" height="8" rx="3" fill="#b3e5fc" stroke="#0277bd" /><path d="M66 94 v14 M124 94 v14" stroke="#0277bd" strokeWidth="2" /><rect x="60" y="80" width="16" height="6" rx="3" fill="#fff" stroke="#0277bd" /></g>;
   if (f === 'prancheta') return <g><path d="M56 104 L80 70 H140 L128 104 Z" fill="#fff" stroke="#455a64" /><path d="M84 76 h46 M80 84 h44 M76 92 h44" stroke="#90a4ae" /><path d="M60 108 v-4 M126 108 v-4" stroke="#455a64" strokeWidth="2" /></g>;
   if (f === 'reparticao') return <g><rect x="52" y="84" width="96" height="6" fill="#8d6e63" /><rect x="52" y="90" width="96" height="18" fill="#a1887f" /><rect x="60" y="64" width="80" height="20" fill="#e0f2f1" stroke="#00695c" opacity="0.7" /><text x="100" y="62" textAnchor="middle" fontSize="6" fill="#00695c">ATENDIMENTO</text></g>;
@@ -62,7 +65,7 @@ export function Lugar56({ familia, feitos, clima, estresse, marcas, conta }: Lug
     pilha === 0 ? 'a mesa limpa' : pilha === 1 ? 'algumas pendências na mesa' : pilha === 2 ? 'uma pilha de pendências' : 'pendências até o alto',
     ...marcas.map(m => MARCAS56[m]?.legenda ?? '')
   ].filter(Boolean);
-  const rotulo = `${CENA[familia] ?? 'o lugar de trabalho'}: ${partes.join('; ')}`;
+  const rotulo = `${CENA[familia] ?? CENA66[familia] ?? 'o lugar de trabalho'}: ${partes.join('; ')}`;
   return (
     <figure className="v56-fig v56-fig--larga">
       <svg viewBox="0 0 360 150" role="img" aria-label={rotulo} data-lugar56={familia} data-quadros56={quadros} data-pilha56={pilha} data-chefia56={conta ? '' : humor} data-marcas56={marcas.join(' ')}>
@@ -94,6 +97,6 @@ export function Lugar56({ familia, feitos, clima, estresse, marcas, conta }: Lug
 /** O lugar do emprego de agora (só para as famílias que a 56 desenhou). */
 export function LugarDoOficio56({ vida, o }: { vida: Vida; o: Oficio48 }) {
   const e = vida.trabalho.atual;
-  if (!e || !FAMILIAS56.includes(o.familia)) return null;
+  if (!e || !(FAMILIAS56.includes(o.familia) || FAMILIAS66.includes(o.familia))) return null;
   return <Lugar56 familia={o.familia} feitos={e.feitos ?? 0} clima={e.clima ?? 50} estresse={vida.mente.estresse} marcas={marcasVivas56(vida, o)} conta={conta48(vida)} />;
 }

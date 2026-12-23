@@ -10,6 +10,7 @@
  * - RAROS, por regra (não por sorte solta): conhecer um ídolo (só quem pratica música há anos, numa cidade grande); achar
  *   uma carta antiga de um pai ou mãe que morreu (anos depois da morte); socorrer alguém na rua (quem tem coragem).
  */
+import { dinheiro as moeda } from '../texto';
 import type { Conteudo, Ctx } from './base';
 import type { Pessoa, Vida } from '../tipos';
 import { dinheiro, estresse, feliz, local, prox, tensao } from './efeitos';
@@ -61,7 +62,7 @@ export const ACONTECIMENTOS_126: Conteudo[] = [
     titulo: c => `Os 80 anos de ${c.p.pai.nome}`,
     texto: c => `${c.p.pai.nome} faz 80 anos. ${ele(c.p.pai).replace(/^./, x => x.toUpperCase())} disse que não quer festa — mas comentou duas vezes que ninguém lembra mais de ninguém.`,
     opcoes: [
-      { id: 'festa', texto: c => `Organizar uma festa surpresa (uns ${local(c, 1500)})`, disponivel: c => (c.v.financas.conta >= local(c, 1500) ? true : 'Agora não dá para bancar.'),
+      { id: 'festa', texto: c => `Organizar uma festa surpresa (uns ${moeda(local(c, 1500))})`, disponivel: c => (c.v.financas.conta >= local(c, 1500) ? true : 'Agora não dá para bancar.'),
         resolver: c => ({ texto: `A família inteira, os amigos antigos, o bolo com as velas que ${c.p.pai.nome} não conseguiu apagar de uma vez. Chorou no parabéns.`, relevancia: 'marco', tom: 'bom', lembrar: ['pai', 'A festa surpresa dos 80 anos.', 'ritual'], efeito: () => { dinheiro(c, -local(c, 1500)); prox(c, 'pai', 8); feliz(c, 6); } }) },
       { id: 'almoco', texto: 'Um almoço só da família', resolver: c => ({ texto: `Almoço em casa, a comida preferida de ${c.p.pai.nome}, os netos em volta. Simples, do jeito que ${ele(c.p.pai)} gosta.`, relevancia: 'biografia', tom: 'bom', lembrar: ['pai', 'O almoço dos 80 anos.', 'ritual'], efeito: () => { prox(c, 'pai', 5); feliz(c, 3); } }) },
       { id: 'ligar', texto: 'Ligar e mandar um presente', resolver: c => ({ texto: `${c.p.pai.nome} agradeceu pelo telefone. A voz dizia outra coisa.`, memoria: null, efeito: () => { prox(c, 'pai', -2); } }) }

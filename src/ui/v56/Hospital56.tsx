@@ -77,13 +77,11 @@ export function Hospital56({ vida, agir }: { vida: Vida; agir: Agir }) {
   const ano = anoDe(vida.t);
   const x = hosp56De(vida);
   if (!x) {
-    const falta = faltaParaHosp56(vida, 'chefe');
     return (
       <section className="v56 hosp56" aria-label="A direção do hospital">
         <h3>A direção do hospital</h3>
         <p className="v56-nota">Quem trabalha dentro do hospital pode passar a responder por ele: a chefia {ramo === 'enfermagem' ? 'de enfermagem' : 'de um serviço'} é o primeiro degrau. O emprego continua; o cargo soma uma gratificação ao salário.</p>
         <div className="v56-acoes"><BotaoAcao vida={vida} agir={agir} acao={P({ o: 'hospital56', acao: 'entrar' })}>Aceitar a chefia {ramo === 'enfermagem' ? 'de enfermagem' : 'do serviço'}</BotaoAcao></div>
-        {falta.length > 0 && <p className="v56-nota">Falta: {falta.join('; ')}.</p>}
       </section>
     );
   }

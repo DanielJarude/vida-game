@@ -104,8 +104,8 @@ describe('a ficha da pessoa: o que FAZER com ela vem primeiro, por tipo', () => 
     render(<Ligado v0={v} tela={(vv, agir) => <Pessoas vida={vv} agir={agir} aberta={parId} abrir={() => {}} />} />);
     const ficha = screen.getByRole('dialog');
     expect(within(ficha).getByText('Conviver')).toBeTruthy();
-    expect(within(ficha).getByRole('button', { name: /jantar com reserva/ })).toBeTruthy();
-    expect(within(ficha).getByRole('button', { name: /Cozinhar com/ })).toBeTruthy();
+    expect(within(ficha).getByRole('button', { name: /^(?!Guardar nos atalhos).*jantar com reserva/ })).toBeTruthy();
+    expect(within(ficha).getByRole('button', { name: /^(?!Guardar nos atalhos).*Cozinhar com/ })).toBeTruthy();
     expect(within(ficha).getByText('Decisões importantes')).toBeTruthy();
   });
 });

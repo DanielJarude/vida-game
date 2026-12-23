@@ -8,11 +8,13 @@
  * fazer; a visita precisa de alguém por perto. O resultado lê quem mora junto (o par, os filhos, os pais) e o momento
  * (o trabalho puxado, a casa cheia de coisas). Sorteios derivados: nada aqui mexe na sequência das vidas.
  */
+import { celularNaEpoca } from '../eras/base/contexto';
 import type { Vida } from '../tipos';
 import { escrever, idade, lembrarCom, parceiro, filhos, vinculosVivos } from '../nucleo';
 import { clamp, rngDe, type Rng } from '../rng';
 import { bloqueio, PERMITIDO, type Veredito } from '../plausibilidade';
 import { pagar, vereditoDePagar } from './dinheiro';
+import { dinheiro } from '../texto';
 import { economiaLocal } from '../dados/lugares';
 import { moraComFamiliaDeOrigem } from './domicilio';
 import { mesmaCidade } from './vinculos';
@@ -43,7 +45,7 @@ export function rotuloFazerEmCasa(v: Vida, op: FazerEmCasa): string {
     case 'descansar': return 'Um fim de semana sem fazer nada';
     case 'serie': return 'Maratonar uma série';
     case 'plantas': return 'Cuidar das plantas';
-    case 'consertar': return hab(v, 'manual') >= 45 ? 'Consertar o que quebrou' : `Chamar alguém para consertar o que quebrou (${preco(v, 180)})`;
+    case 'consertar': return hab(v, 'manual') >= 45 ? 'Consertar o que quebrou' : `Chamar alguém para consertar o que quebrou (${dinheiro(preco(v, 180))})`;
     case 'visita': { const q = visitaPossivel(v); return q ? `Receber ${q.p.nome} para um café` : 'Receber alguém em casa'; }
     case 'cozinhar_semana': return 'Cozinhar a comida da semana';
   }
@@ -89,7 +91,7 @@ export function fazerEmCasa(v: Vida, op: FazerEmCasa): string {
       const puxado = v.trabalho.atual?.ritmo === 'puxado';
       const tocou = puxado && r.next() < 0.5;
       v.mente.estresse = clamp(v.mente.estresse - (tocou ? 2 : v.mente.estresse > 40 ? 6 : 3));
-      texto = tocou ? 'Era para ser um fim de semana sem fazer nada. O celular do trabalho tocou no sábado de manhã.' : juntos ? `Um fim de semana de pijama, com ${juntos.p.nome}, sem plano nenhum. Fazia falta.` : 'Dormiu até tarde, cozinhou devagar, não saiu de casa. Fazia falta.';
+      texto = tocou ? 'Era para ser um fim de semana sem fazer nada. ' + (celularNaEpoca(v) ? 'O celular do trabalho tocou no sábado de manhã.' : 'Bateram na porta no sábado de manhã: era do trabalho.') : juntos ? `Um fim de semana de pijama, com ${juntos.p.nome}, sem plano nenhum. Fazia falta.` : 'Dormiu até tarde, cozinhou devagar, não saiu de casa. Fazia falta.';
       break;
     }
     case 'serie': {

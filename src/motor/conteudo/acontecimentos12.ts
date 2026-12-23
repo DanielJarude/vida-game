@@ -62,10 +62,11 @@ export const ACONTECIMENTOS_12: Conteudo[] = [
           const custo = Math.round(b.alugadoPor! * 2);
           c.v.financas.conta -= custo + b.alugadoPor! * 3;
           b.calote = undefined;
+          if (b.inquilino66) { b.inquilino66 = undefined; b.alugadoPor = undefined; b.vago66 = c.v.t; }
           b.estado = clamp(b.estado - 8);
           (b.historia ??= []).push({ t: c.v.t, texto: 'Despejo do inquilino que não pagava.' });
           c.v.mente.estresse = clamp(c.v.mente.estresse + 4);
-          return { texto: `Meses de cartório e audiência. O imóvel voltou — com as paredes marcadas e ${fmt(custo)} de advogado e custas. Outro inquilino vem depois da pintura.`, memoria: `Despejou o inquilino que não pagava ${b.nome.startsWith('casa') ? 'a casa' : 'o apartamento'}.`, relevancia: 'biografia', tom: 'ruim' };
+          return { texto: `Meses de cartório e audiência. O imóvel voltou — com as paredes marcadas e ${fmt(custo)} de advogado e custas. ${b.alugadoPor ? 'Outro inquilino vem depois da pintura.' : 'Depois da pintura, é escolher outro inquilino.'}`, memoria: `Despejou o inquilino que não pagava ${b.nome.startsWith('casa') ? 'a casa' : 'o apartamento'}.`, relevancia: 'biografia', tom: 'ruim' };
         }
       },
       {
@@ -74,7 +75,7 @@ export const ACONTECIMENTOS_12: Conteudo[] = [
         resolver: c => {
           const b = imovelComCalote(c.v)!;
           b.calote = (b.calote ?? 1) + 3;
-          if (b.calote >= 7) { b.calote = undefined; b.alugadoPor = undefined; b.estado = clamp(b.estado - 12); return { texto: 'Esperou demais: o inquilino foi embora de madrugada, devendo tudo. O imóvel ficou vazio — e precisando de reforma.', memoria: 'Levou um calote do inquilino.', relevancia: 'biografia', tom: 'ruim' }; }
+          if (b.calote >= 7) { b.calote = undefined; if (b.inquilino66) { b.inquilino66 = undefined; b.vago66 = c.v.t; } b.alugadoPor = undefined; b.estado = clamp(b.estado - 12); return { texto: 'Esperou demais: o inquilino foi embora de madrugada, devendo tudo. O imóvel ficou vazio — e precisando de reforma.', memoria: 'Levou um calote do inquilino.', relevancia: 'biografia', tom: 'ruim' }; }
           return { texto: 'Mais uns meses de promessa. O aluguel não entra; o imposto, sim.', memoria: null };
         }
       }

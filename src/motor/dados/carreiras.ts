@@ -82,7 +82,7 @@ export const FAMILIAS: readonly FamiliaCarreira[] = [
   F({ id: 'transporte', nome: 'transporte e logística', trilhas: ['logistica', 'estrada', 'transporte'], progressao: 'plataforma', entrada: 'carteira de motorista, veículo e, às vezes, só um aplicativo',
     degraus: ['entregas', 'rota fixa', 'estrada', 'coordenação'], renda: 'variavel', desgaste: { corpo: 0.4, longe: 0.4, cabeca: 0.3 },
     custoAutonomo: { valor: 420, rotulo: 'Combustível e desgaste do veículo de trabalho' }, automacao: { desde: 2058, ate: 2090, intensidade: 0.5 }, saidas: ['logistica', 'comercio', 'vigilancia'] }),
-  F({ id: 'cozinha', nome: 'cozinha', trilhas: ['alimentacao', 'confeitaria'], progressao: 'oficio', entrada: 'começar ajudando, curso de cozinha ou encomendas para conhecidos',
+  F({ id: 'cozinha', nome: 'cozinha', trilhas: ['alimentacao', 'confeitaria', 'bar'], progressao: 'oficio', entrada: 'começar ajudando, curso de cozinha ou encomendas para conhecidos',
     degraus: ['ajudante', 'cozinheiro de linha', 'chefia de cozinha', 'o próprio negócio'], renda: 'estavel', desgaste: { corpo: 0.45, noite: 0.4 }, sentido: ['cozinha'],
     custoAutonomo: { valor: 180, rotulo: 'Ingredientes e gás das encomendas' }, saidas: ['comercio', 'educacao'] }),
   F({ id: 'beleza', nome: 'beleza', trilhas: ['beleza'], progressao: 'clientela', entrada: 'curso curto ou mão boa, e os primeiros clientes',
@@ -104,7 +104,7 @@ export const FAMILIAS: readonly FamiliaCarreira[] = [
   F({ id: 'cuidado', nome: 'cuidado e trabalho doméstico', trilhas: ['cuidado', 'domestico', 'limpeza'], progressao: 'cuidado', entrada: 'indicação de família para família, confiança',
     degraus: ['primeiras casas', 'famílias que indicam', 'contrato fixo ou agenda cheia'], renda: 'estavel', desgaste: { corpo: 0.45, cabeca: 0.35 }, sentido: ['comunidade'],
     expansao: { desde: 2034, intensidade: 0.3 }, saidas: ['enfermagem', 'alimentacao', 'predial'] }),
-  F({ id: 'predial', nome: 'portaria, zeladoria e vigilância', trilhas: ['predial', 'vigilancia'], progressao: 'empresa', entrada: 'curso de vigilante, indicação, currículo',
+  F({ id: 'predial', nome: 'portaria, zeladoria e vigilância', trilhas: ['predial', 'vigilancia', 'bombeiro_civil'], progressao: 'empresa', entrada: 'curso de vigilante, indicação, currículo',
     degraus: ['posto', 'turno fixo', 'supervisão'], renda: 'estavel', desgaste: { noite: 0.5 }, automacao: { desde: 2045, ate: 2075, intensidade: 0.3 }, saidas: ['limpeza', 'manutencao', 'guarda'] }),
   F({ id: 'docencia', nome: 'ensino', trilhas: ['educacao', 'idiomas', 'ensino_tecnico', 'ensino_musica', 'ensino_danca'], progressao: 'docente',
     entrada: 'licenciatura, concurso ou processo seletivo; no ensino livre, saber e ter alunos', degraus: ['primeiras turmas', 'sala de aula por anos', 'titulação (pós, mestrado)', 'coordenação ou direção, se quiser'],
@@ -133,7 +133,7 @@ export const FAMILIAS: readonly FamiliaCarreira[] = [
   F({ id: 'criacao', nome: 'imagem, texto e internet', trilhas: ['design', 'ilustracao', 'imagem', 'conteudo', 'literatura', 'comunicacao'], progressao: 'arte',
     entrada: 'portfólio, freelas, público — o diploma ajuda em agência', degraus: ['freelas e trabalhos pequenos', 'clientes que voltam', 'nome conhecido na área'], renda: 'projeto', desgaste: { cabeca: 0.4 },
     sentido: ['desenho', 'fotografia', 'escrita'], custoAutonomo: { valor: 150, rotulo: 'Equipamento e programas' }, automacao: { desde: 2034, ate: 2070, intensidade: 0.3 }, saidas: ['educacao', 'comercio', 'administrativo'] }),
-  F({ id: 'palco', nome: 'música, cena e dança', trilhas: ['musica', 'orquestra', 'cena', 'danca'], progressao: 'arte',
+  F({ id: 'palco', nome: 'música, cena e dança', trilhas: ['musica', 'orquestra', 'cena', 'danca', 'dublagem'], progressao: 'arte',
     entrada: 'anos de prática, grupo, audição, convite — quase nunca currículo', degraus: ['tocar e atuar por gosto', 'cachês pequenos', 'temporadas e agenda', 'reconhecimento (que vem e vai)'], renda: 'projeto',
     desgaste: { noite: 0.5, cabeca: 0.3 }, sentido: ['musica', 'teatro', 'danca'], saidas: ['ensino_musica', 'ensino_danca', 'educacao', 'comercio'] }),
   F({ id: 'esporte', nome: 'esporte', trilhas: ['atleta', 'treino', 'arbitragem', 'educacao_fisica', 'automobilismo', 'esports', 'midia_esportiva', 'analise_esportiva', 'gestao_esportiva', 'agente_esportivo', 'comissao_esports', 'midia_esports', 'pilotagem'], progressao: 'esporte',
@@ -141,7 +141,20 @@ export const FAMILIAS: readonly FamiliaCarreira[] = [
     sentido: ['futebol', 'volei', 'natacao', 'atletismo', 'lutas', 'basquete', 'tenis'], saidas: ['treino', 'educacao_fisica', 'midia_esportiva', 'analise_esportiva', 'comercio', 'vigilancia'] }),
   F({ id: 'informal', nome: 'rua, feira e bicos', trilhas: ['informal', 'reciclagem'], progressao: 'informal', entrada: 'começar amanhã: mercadoria, ponto, gente conhecida',
     degraus: ['ponto incerto', 'freguesia', 'banca fixa', 'formalizar o negócio ou abrir um comércio'], renda: 'variavel', desgaste: { corpo: 0.45, cabeca: 0.35 }, sentido: ['vendas'],
-    custoAutonomo: { valor: 90, rotulo: 'Mercadoria que encalha e transporte' }, saidas: ['comercio', 'limpeza', 'alimentacao'] })
+    custoAutonomo: { valor: 90, rotulo: 'Mercadoria que encalha e transporte' }, saidas: ['comercio', 'limpeza', 'alimentacao'] }),
+  // VIDA 66: as famílias das carreiras novas (as que não cabem numa que já existia).
+  F({ id: 'aviacao', nome: 'aviação', trilhas: ['aviacao_cabine', 'aviacao_voo'], progressao: 'empresa', entrada: 'curso de comissário, ou o aeroclube: licença, horas de voo e seleção da companhia',
+    degraus: ['curso e licença', 'primeiros voos', 'horas acumuladas', 'comando ou chefia de cabine'], renda: 'estavel', desgaste: { noite: 0.4, longe: 0.6, cabeca: 0.3 }, sentido: ['idiomas'], saidas: ['turismo', 'idiomas', 'administrativo'] }),
+  F({ id: 'trilhos', nome: 'metrô e trem', trilhas: ['trilhos'], progressao: 'empresa', entrada: 'seleção da companhia e curso dado por ela',
+    degraus: ['estação', 'condução', 'controle de tráfego', 'supervisão'], renda: 'estavel', desgaste: { noite: 0.45, cabeca: 0.35 }, automacao: { desde: 2042, ate: 2075, intensidade: 0.35 }, saidas: ['logistica', 'estrada', 'administrativo'] }),
+  F({ id: 'viagens', nome: 'turismo e eventos', trilhas: ['turismo', 'eventos'], progressao: 'clientela', entrada: 'curso técnico, os primeiros grupos, a produtora que precisa de gente no sábado',
+    degraus: ['os primeiros grupos', 'clientes que indicam', 'produções maiores', 'a própria agência'], renda: 'sazonal', desgaste: { corpo: 0.3, cabeca: 0.35, noite: 0.3, longe: 0.3 }, sentido: ['idiomas', 'lideranca'],
+    custoAutonomo: { valor: 190, rotulo: 'Cadastro, transporte e material dos grupos' }, saidas: ['comercio', 'idiomas', 'administrativo'] }),
+  F({ id: 'social', nome: 'serviço social', trilhas: ['servico_social'], progressao: 'saude', entrada: 'graduação, estágio e registro no conselho',
+    degraus: ['estágio', 'atendimento', 'casos complexos', 'coordenação de projetos'], renda: 'estavel', desgaste: { cabeca: 0.6 }, sentido: ['comunidade', 'humanas'], anuidade: 50, saidas: ['educacao', 'publico', 'cuidado'] }),
+  F({ id: 'natureza', nome: 'biologia e meio ambiente', trilhas: ['biologia'], progressao: 'empresa', entrada: 'graduação, estágio de campo e registro no conselho',
+    degraus: ['coleta', 'laudos com o próprio nome', 'coordenação de estudos', 'gerência ambiental'], renda: 'projeto', desgaste: { corpo: 0.25, longe: 0.4 }, sentido: ['ciencias'], anuidade: 45,
+    expansao: { desde: 2030, intensidade: 0.15 }, saidas: ['educacao', 'pesquisa', 'publico'] })
 ];
 
 const POR_TRILHA = new Map<string, FamiliaCarreira>();

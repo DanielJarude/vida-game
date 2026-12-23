@@ -11,7 +11,7 @@ import type { Acao } from '../../../motor/acoes';
 import { idade } from '../../../motor/nucleo';
 import { coisa } from '../../../motor/dados/coisas';
 import { estabelecimento, marca as marcaPorId, NOME_CATEGORIA, NOME_FAIXA, type CategoriaDeProduto } from '../../../motor/dados/lojas';
-import { buscarLojas, buscarNasLojas, FAIXAS_DE_PRECO, indiceDeCompras, SEGMENTOS, type OrdemDeCompras, type ProdutoNasLojas, type SegmentoDeCompras } from '../../../motor/sistemas/lojas';
+import { buscarLojas, buscarNasLojas, daMesmaMarca, FAIXAS_DE_PRECO, indiceDeCompras, SEGMENTOS, type OrdemDeCompras, type ProdutoNasLojas, type SegmentoDeCompras } from '../../../motor/sistemas/lojas';
 import { temCoisa } from '../../../motor/sistemas/coisas';
 import { temItem } from '../../../motor/sistemas/estilo';
 import { variantesDaCoisa } from '../../../motor/dados/pertences';
@@ -40,7 +40,7 @@ export function BuscaDeCompras({ vida, agir, abrir, estado, mudar }: Props) {
     [indice, ativo, estado.texto, estado.categoria, estado.marca, estado.faixa, estado.ordem, seg?.id]);
   const lojas = estado.texto.trim() ? buscarLojas(vida, estado.texto) : [];
   const categorias = (seg ? seg.categorias : SEGMENTOS.flatMap(s => s.categorias)).filter(c => indice.some(x => x.categoria === c));
-  const marcas = useMemo(() => [...new Set(indice.filter(x => !estado.categoria || x.categoria === estado.categoria).filter(x => !seg || seg.categorias.includes(x.categoria)).flatMap(x => x.marcas))].map(id => marcaPorId(id)!).filter(Boolean).sort((a, b) => a.nome.localeCompare(b.nome)), [indice, estado.categoria, seg]);
+  const marcas = useMemo(() => [...new Set(indice.filter(x => !estado.categoria || x.categoria === estado.categoria).filter(x => !seg || seg.categorias.includes(x.categoria)).flatMap(x => x.marcas))].map(id => marcaPorId(id)!).filter(Boolean).sort((a, b) => a.nome.localeCompare(b.nome)).filter((m, k, l) => m.nome !== l[k - 1]?.nome), [indice, estado.categoria, seg]);
   const muda = (x: Partial<EstadoDeCompras>) => { setQuantos(POR_PAGINA); mudar(x); };
   const nLojas = new Set(resultados.flatMap(r => r.lojas)).size;
   return (
@@ -59,7 +59,7 @@ export function BuscaDeCompras({ vida, agir, abrir, estado, mudar }: Props) {
           </select>
         </label>
         <label className="campo campo--compacto"><span className="campo__rotulo">Marca</span>
-          <select value={estado.marca} onChange={e => muda({ marca: e.target.value })}>
+          <select value={marcas.find(m => daMesmaMarca(m.id, estado.marca))?.id ?? estado.marca} onChange={e => muda({ marca: e.target.value })}>
             <option value="">Todas</option>
             {marcas.map(m => <option key={m.id} value={m.id}>{m.nome}</option>)}
           </select>
@@ -96,7 +96,7 @@ export function BuscaDeCompras({ vida, agir, abrir, estado, mudar }: Props) {
 
 /** Um produto encontrado: o melhor preço, onde, e — aberto — todas as ofertas para comparar e comprar. */
 function Resultado({ vida, agir, abrir, r, marcaFiltro, faixa }: { vida: Vida; agir: (a: Acao) => boolean; abrir: (l: QualLugar) => void; r: ProdutoNasLojas & { melhor: ProdutoNasLojas['ofertas'][number] }; marcaFiltro: string; faixa?: { min?: number; max?: number } }) {
-  const ofertas = r.ofertas.filter(o => (!marcaFiltro || o.marca === marcaFiltro) && (faixa?.min === undefined || o.preco >= faixa.min) && (faixa?.max === undefined || o.preco <= faixa.max));
+  const ofertas = r.ofertas.filter(o => (!marcaFiltro || daMesmaMarca(o.marca, marcaFiltro)) && (faixa?.min === undefined || o.preco >= faixa.min) && (faixa?.max === undefined || o.preco <= faixa.max));
   const [escolha, setEscolha] = useState(`${r.melhor.loja}|${r.melhor.marca ?? ''}`);
   const o = ofertas.find(x => `${x.loja}|${x.marca ?? ''}` === escolha) ?? r.melhor;
   const p = r.produto;

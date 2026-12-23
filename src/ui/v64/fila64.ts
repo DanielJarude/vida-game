@@ -11,7 +11,9 @@ import { anoDe, MESES, mesDe } from '../../motor/tempo';
 import { esperas58 } from '../../motor/sistemas/ganchos58';
 import { oportunidadesAbertas } from '../../motor/sistemas/mercados';
 import { seguranca } from '../../motor/sistemas/dinheiro';
+import { meioDaVida, NOME_DO_APARELHO } from '../eras/epoca';
 import { selosDoCelular64 } from './seloCelular64';
+import { esperando66, type Esperando66 } from '../v66/telas/esperando66';
 import { agendaDaSemana } from '../../motor/sistemas/agenda';
 import { sinaisSociais } from '../leitura';
 import { provaDoAno64 } from '../../motor/v64/enem64';
@@ -26,7 +28,9 @@ export type DestinoFila64 =
   | { tipo: 'acao'; acao: Acao; rotulo: string }
   | { tipo: 'celular' }
   /** O que já se responde ali mesmo, com os botões de sempre (a crise do negócio, o caso do casal, o pedido do filho). */
-  | { tipo: 'inline'; qual: 'crise' | 'casal' | 'familia' | 'berco' };
+  | { tipo: 'inline'; qual: 'crise' | 'casal' | 'familia' | 'berco' }
+  /** VIDA 66: a mensagem de alguém, com a frase e os botões de resposta. */
+  | { tipo: 'mensagem'; x: Esperando66 };
 
 export interface ItemFila64 {
   id: string;
@@ -81,7 +85,7 @@ export function filaAgora64(v: Vida): ItemFila64[] {
     out.push({
       id: e.id, area: e.onde.split(' › ')[0], titulo: e.titulo, peso: qual === 'crise' ? 96 : 92, tom: 'alerta',
       prazo: qual === 'crise' ? `até o fim de ${anoDe(v.t) + 1}` : qual === 'berco' ? `até o fim de ${anoDe(v.t)}` : undefined,
-      destino: qual ? { tipo: 'inline', qual } : { tipo: 'ir', aba: e.id.startsWith('estrada') ? 'trabalho' : 'pessoas' }
+      destino: qual ? { tipo: 'inline', qual } : { tipo: 'ir', aba: /^(estrada|rival66|unidade66|pedido66)/.test(e.id) ? 'trabalho' : /^(contrato66|vago66)/.test(e.id) ? 'pertences' : 'pessoas' }
     });
   }
 
@@ -135,16 +139,29 @@ export function filaAgora64(v: Vida): ItemFila64[] {
   if (conflitoObrigatorio(v)) out.push({ id: 'conflito', area: 'Semana', titulo: 'Dois compromissos no mesmo horário', detalhe: 'A escola e o trabalho brigam pela mesma hora: a agenda diz as saídas.', peso: 65, destino: { tipo: 'ir', aba: 'semana' } });
 
   // Gente que pede (só o urgente atravessa as áreas; o resto mora em Pessoas).
+  // VIDA 66: quem escreveu (ou chamou) e espera resposta é respondido aqui mesmo.
+  const novas = selosDoCelular64(v).total;
+  const conversas = v.justica?.prisao ? [] : esperando66(v);
+  let aqui = 0;
   for (const s of sinaisSociais(v, 12).filter(x => x.escopo === 'global').slice(0, 2)) {
-    out.push({ id: `sinal:${s.pessoaId ?? s.texto.slice(0, 24)}`, area: 'Pessoas', titulo: s.texto, peso: 58 + Math.min(10, Math.round(s.peso / 20)), destino: s.pessoaId && v.pessoas[s.pessoaId] ? { tipo: 'pessoa', id: s.pessoaId } : { tipo: 'ir', aba: 'pessoas' } });
+    const chamou = s.noCelular ? conversas.find(x => x.chamado && x.chave === s.pessoaId) : undefined;
+    if (chamou && novas > 0) aqui++;
+    out.push({ id: `sinal:${s.pessoaId ?? s.texto.slice(0, 24)}`, area: 'Pessoas', titulo: s.texto, peso: 58 + Math.min(10, Math.round(s.peso / 20)), destino: chamou ? { tipo: 'mensagem', x: chamou } : s.pessoaId && v.pessoas[s.pessoaId] ? { tipo: 'pessoa', id: s.pessoaId } : { tipo: 'ir', aba: 'pessoas' } });
   }
 
   // A felicidade no chão pede gente ou semana, antes de qualquer meta.
   if (i >= 8 && v.mente.felicidade < 32) out.push({ id: 'felicidade', area: 'Eu', titulo: 'A cabeça está no limite', detalhe: 'Gente, descanso ou uma atividade de que você gosta mudam isto mais que qualquer meta.', peso: 60, tom: 'ruim', destino: { tipo: 'ir', aba: 'gente' } });
 
   // O celular: só as novidades que ainda esperam resposta (o mesmo número do selo).
-  const novas = selosDoCelular64(v).total;
-  if (novas > 0) out.push({ id: 'celular', area: 'Celular', titulo: `${novas} ${novas === 1 ? 'novidade espera' : 'novidades esperam'} resposta`, peso: 40, destino: { tipo: 'celular' } });
+  const aparelho = meioDaVida(v);
+  const proxima = novas > 0 ? conversas.find(x => !out.some(o => o.destino.tipo === 'mensagem' && o.destino.x === x)) : undefined;
+  if (proxima) {
+    aqui++;
+    const aoAcaso = proxima.m && (proxima.m.tipo === 'encontro' || (proxima.m.tipo === 'fa' && proxima.m.onde));
+    out.push({ id: 'mensagem', area: NOME_DO_APARELHO[aparelho], titulo: `${proxima.nome} ${aoAcaso ? 'cruzou com você' : aparelho === 'fixo' ? 'deixou um recado' : 'escreveu para você'}`, peso: 41, destino: { tipo: 'mensagem', x: proxima } });
+  }
+  const resto = novas - aqui;
+  if (resto > 0) out.push({ id: 'celular', area: NOME_DO_APARELHO[aparelho], titulo: `${aqui ? 'Mais ' : ''}${resto} ${resto === 1 ? 'novidade espera' : 'novidades esperam'} resposta`, peso: 40, destino: { tipo: 'celular' } });
 
   // Sem repetir: uma pessoa ou id aparece uma vez.
   const vistos = new Set<string>();

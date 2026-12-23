@@ -24,6 +24,7 @@ import { arranjoDaCasa, balanco } from '../../motor/sistemas/dinheiro';
 import { moraComFamiliaDeOrigem } from '../../motor/sistemas/domicilio';
 import { produto, PALAVRA_RISCO } from '../../motor/dados/investimentos';
 import { resultado } from '../../motor/sistemas/investimentos';
+import { Acordo66, Inquilino66, Seguro66, Temporada66 } from '../v66/dinheiro/Bens66';
 import { BotaoAcao, Secao } from '../comum';
 import { CenaDaCasa, DesenhoVeiculo, Evolucao, Icone, ladoDeForaDe, MiniaturaDaCasa } from './material/Desenhos';
 import { donoDoLar } from '../../motor/sistemas/lar';
@@ -180,7 +181,9 @@ export function OQueTem({ vida, agir, abrir, semBens }: Props & { abrir: (l: Qua
               </li>
             ))}
           </ul>
-          <BotaoAcao vida={vida} acao={{ tipo: 'renegociar' }} agir={agir} ocultarImpossivel>Renegociar as dívidas caras</BotaoAcao>
+          {/* VIDA 66: três caminhos, com o total de cada um. O botão antigo fica só para o nome sujo sem dívida cara. */}
+          <Acordo66 vida={vida} agir={agir} />
+          {f.negativado && !outras.some(d => d.tipo === 'cartao' && d.saldo > 0) && <BotaoAcao vida={vida} acao={{ tipo: 'renegociar' }} agir={agir} ocultarBloqueado>Fechar um acordo para limpar o nome</BotaoAcao>}
         </div>
       )}
       {f.negativado && <p className="nota nota--ruim"><span aria-hidden>! </span>O nome está sujo: nada de crédito nem financiamento até acertar (ou até a dívida velha caducar).</p>}
@@ -195,6 +198,7 @@ export function OQueTem({ vida, agir, abrir, semBens }: Props & { abrir: (l: Qua
 export function Objeto({ vida, agir, b, compacto }: Props & { b: LeituraBem; compacto?: boolean }) {
   const [valor, setValor] = useState(0);
   const f = b.financiamento;
+  const bem = vida.financas.bens.find(x => x.id === b.id);
   return (
     <article className={`objeto objeto--${b.tipo}${compacto ? ' objeto--compacto' : ''}`}>
       {!compacto && <><div className="objeto__cabeca">
@@ -225,9 +229,11 @@ export function Objeto({ vida, agir, b, compacto }: Props & { b: LeituraBem; com
       )}
       {/* REWORK 10 · UX-13: o que se faz com o bem (usar, revisar, alugar, renegociar, vender) fica a um toque — o
           inventário se lê como inventário (o objeto, o estado, quanto vale), não como uma parede de botões. */}
-      <details className="objeto__fazer" open={compacto}>
+      <details className="objeto__fazer" open={compacto || (bem?.tipo === 'imovel' && !!(bem.inquilino66?.vencido || bem.vago66))}>
       <summary className="objeto__fazer-titulo">{b.tipo === 'imovel' ? 'O que fazer com o imóvel' : `O que fazer com ${b.titulo.split(' ')[0]}`}</summary>
       {b.tipo === 'veiculo' && <UsosDoVeiculo vida={vida} agir={agir} bemId={b.id} />}
+      {bem?.tipo === 'veiculo' && <><Seguro66 vida={vida} agir={agir} b={bem} /><Temporada66 vida={vida} agir={agir} b={bem} /></>}
+      {bem?.tipo === 'imovel' && <Inquilino66 vida={vida} agir={agir} b={bem} />}
       <div className="grupo-acoes grupo-acoes--linha objeto__acoes">
         {b.tipo === 'veiculo' && <BotaoAcao vida={vida} acao={{ tipo: 'veiculo', bemId: b.id, oque: 'revisao' }} agir={agir} variante="discreto" ocultarBloqueado>Fazer a revisão</BotaoAcao>}
         {b.tipo === 'veiculo' && <BotaoAcao vida={vida} acao={{ tipo: 'veiculo', bemId: b.id, oque: 'usar' }} agir={agir} variante="discreto" ocultarBloqueado>Voltar a usar</BotaoAcao>}
@@ -235,7 +241,7 @@ export function Objeto({ vida, agir, b, compacto }: Props & { b: LeituraBem; com
         {b.tipo === 'veiculo' && <BotaoAcao vida={vida} acao={{ tipo: 'veiculo', bemId: b.id, oque: 'restaurar' }} agir={agir} variante="discreto" ocultarBloqueado>Restaurar</BotaoAcao>}
         {b.tipo === 'veiculo' && <BotaoAcao vida={vida} acao={{ tipo: 'veiculo', bemId: b.id, oque: 'trazer' }} agir={agir} variante="discreto" ocultarBloqueado>Trazer para cá</BotaoAcao>}
         {b.tipo === 'imovel' && <BotaoAcao vida={vida} acao={{ tipo: 'imovel', bemId: b.id, oque: 'morar' }} agir={agir} variante="discreto" ocultarBloqueado>Morar aqui</BotaoAcao>}
-        {b.tipo === 'imovel' && <BotaoAcao vida={vida} acao={{ tipo: 'imovel', bemId: b.id, oque: 'alugar' }} agir={agir} variante="discreto" ocultarBloqueado>Alugar para alguém</BotaoAcao>}
+        {b.tipo === 'imovel' && <BotaoAcao vida={vida} acao={{ tipo: 'imovel', bemId: b.id, oque: 'alugar' }} agir={agir} variante="discreto" ocultarBloqueado>Alugar sem escolher (preço de mercado)</BotaoAcao>}
         {b.tipo === 'imovel' && <BotaoAcao vida={vida} acao={{ tipo: 'imovel', bemId: b.id, oque: 'retomar' }} agir={agir} variante="discreto" ocultarBloqueado>Pedir o imóvel de volta</BotaoAcao>}
         {f && <BotaoAcao vida={vida} acao={{ tipo: 'renegociar_financiamento', dividaId: f.dividaId }} agir={agir} variante="discreto" ocultarBloqueado>Renegociar a parcela</BotaoAcao>}
         <BotaoAcao vida={vida} acao={{ tipo: 'vender_bem', bemId: b.id }} agir={agir} variante="discreto">Vender</BotaoAcao>

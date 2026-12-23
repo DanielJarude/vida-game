@@ -46,8 +46,8 @@ export const EXTRAS_TECNICOS_129: Record<string, string[]> = {
   gestao: ['tec_recursos_humanos', 'tec_comercio', 'tec_marketing'],
   saude: [],
   agro: ['tec_agronegocio', 'tec_zootecnia'],
-  hotelaria: ['tec_cozinha'],
-  criativa: ['tec_jogos_digitais', 'tec_marketing'],
+  hotelaria: ['tec_cozinha', 'tec_guia_turismo', 'tec_eventos'],
+  criativa: ['tec_jogos_digitais', 'tec_marketing', 'tec_teatro'],
   construcao: ['tec_agrimensura', 'tec_refrigeracao'],
   politecnica: ['tec_energia_renovavel', 'tec_informatica_internet', 'tec_agronegocio', 'tec_eletromecanica']
 };

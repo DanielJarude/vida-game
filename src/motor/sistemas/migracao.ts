@@ -41,7 +41,7 @@ import { rendaRelativa } from '../mundo/economia';
 import { anosParaNaturalizar, regraDeCidadania } from '../mundo/cidadania';
 import { bloqueio, type Veredito } from '../plausibilidade';
 import { mudarAgora, registrarMigrador } from './processos';
-import { categoriaDoVeiculo } from './veiculos';
+import { categoriaDoVeiculo, gv } from './veiculos';
 import { extratoAberto, lancar } from './extrato';
 import { temEscolaridade, trocarDeSistemaEscolar } from './escola';
 import { ocupacao } from '../dados/ocupacoes';
@@ -221,7 +221,7 @@ export function migrar(v: Vida, r: Rng, destinoId: string, motivo: MotivoMigraca
     if (!b.local) b.local = origemId;
     b.parado = true;
     if (f.veiculoPrincipal === b.id) f.veiculoPrincipal = undefined;
-    (b.historia ??= []).push({ t: v.t, texto: `Ficou guardad${categoriaDoVeiculo(b) === 'carro' || categoriaDoVeiculo(b) === 'aeronave' ? 'o' : 'a'} em ${municipio(origemId).nome} na mudança de país.` });
+    (b.historia ??= []).push({ t: v.t, texto: `Ficou ${gv(b, 'guardado', 'guardada')} em ${municipio(origemId).nome} na mudança de país.` });
   }
   // 1b. O que é da casa (móveis, eletrodomésticos) fica: vendido pelo valor de usado. O resto vai na mala.
   coisasNaMudancaDePais(v);
@@ -367,10 +367,22 @@ export function redenominar(v: Vida, k: number): void {
   const x = (n: number) => Math.round(n * k * 100) / 100;
   f.conta = x(f.conta);
   for (const a of f.investimentos) { a.valor = x(a.valor); a.aportado = x(a.aportado); }
-  for (const d of f.dividas) { d.saldo = x(d.saldo); d.parcela = x(d.parcela); }
-  for (const b of f.bens) { b.valor = x(b.valor); if (b.precoPago !== undefined) b.precoPago = x(b.precoPago); }
+  for (const d of f.dividas) { d.saldo = x(d.saldo); d.parcela = x(d.parcela); if (d.principal !== undefined) d.principal = x(d.principal); if (d.acordo66) { d.acordo66.perdoado = x(d.acordo66.perdoado); d.acordo66.total = x(d.acordo66.total); } }
+  // VIDA 66: o que está para voltar (o investimento à espera, o empréstimo a um amigo) foi pago na moeda de antes.
+  for (const p of f.pendentes129 ?? []) p.valor = x(p.valor);
+  // VIDA 66: o que ficava na moeda de antes: o aluguel (o que se deve e o que se recebe), o orçamento do conserto, e o
+  // negócio inteiro (só o caixa era convertido).
+  v.moradia.aluguel = x(v.moradia.aluguel);
+  for (const b of f.bens) { b.valor = x(b.valor); if (b.precoPago !== undefined) b.precoPago = x(b.precoPago); if (b.problema) b.problema.custo = x(b.problema.custo); if (b.tipo === 'imovel' && b.alugadoPor) b.alugadoPor = x(b.alugadoPor); if (b.tipo === 'imovel' && b.inquilino66) { b.inquilino66.bruto = x(b.inquilino66.bruto); b.inquilino66.renda = x(b.inquilino66.renda); } }
+  for (const p of v.estrada57?.veiculos ?? []) if (p.quebrado) p.quebrado.custo = x(p.quebrado.custo);
   const n = v.caminhos.negocio;
-  if (n?.caixa !== undefined) n.caixa = x(n.caixa);
+  if (n) {
+    n.capital = x(n.capital);
+    for (const c of ['caixa', 'acumulado', 'resultadoAno', 'faturamentoAno', 'lucroAno', 'retiradaAno', 'devolvidoAno'] as const) if (n[c] !== undefined) n[c] = x(n[c]!);
+    if (n.historico) n.historico = n.historico.map(x);
+    for (const q of n.equipe ?? []) q.salario = x(q.salario);
+    if (n.franquia66) { n.franquia66.total = x(n.franquia66.total); for (const u of n.franquia66.unidades) if (u.ultimo !== undefined) u.ultimo = x(u.ultimo); }
+  }
   // REWORK 12: a coleção e as empresas também são dinheiro da pessoa (o valor estimado das peças; o caixa, as
   // instalações, o investido e a avaliação das empresas, contados na unidade de onde a vida está).
   for (const c of f.colecao ?? []) { c.valor = x(c.valor); c.precoPago = x(c.precoPago); }
@@ -378,6 +390,7 @@ export function redenominar(v: Vida, k: number): void {
     e.caixa = x(e.caixa); e.ativos = x(e.ativos); e.investido = x(e.investido);
     if (e.avaliacao !== undefined) e.avaliacao = x(e.avaliacao);
     if (e.retido !== undefined) e.retido = x(e.retido);
+    if (e.corp) e.corp.divida = x(e.corp.divida);
     if (e.acervo) e.acervo.valor = x(e.acervo.valor);
     if (e.historico) e.historico = e.historico.map(x);
   }

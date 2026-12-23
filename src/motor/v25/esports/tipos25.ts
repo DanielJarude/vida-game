@@ -52,6 +52,8 @@ export interface Proposta25 {
   titular: boolean;
   /** A cidade da gaming house/escritório (mudar é parte do sim). */
   municipioId?: string;
+  /** VIDA 66: a contraproposta já feita (uma por proposta) e o que a equipe respondeu. */
+  contra66?: { pediu: 'salario' | 'prazo' | 'vaga'; resposta: 'sim' | 'manteve' };
 }
 
 export interface Equipe25 { nome: string; nivel: number; forca: number; desde: number; contratoAte?: number; salario: number; titular: boolean; municipioId?: string }

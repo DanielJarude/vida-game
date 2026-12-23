@@ -520,7 +520,7 @@ export function dispHospital56(v: Vida, o: OpHospital56): Veredito {
   if (o.acao === 'entrar') {
     if (x) return bloqueio('incompativel', 'Você já tem cargo na direção.');
     const falta = faltaParaHosp56(v, 'chefe');
-    return falta.length ? bloqueio('requisito', `Falta ${falta.join('; ')}.`) : PERMITIDO;
+    return falta.length ? bloqueio('requisito', `Falta: ${falta.join('; ')}.`) : PERMITIDO;
   }
   if (!x) return bloqueio('incompativel', 'Você não tem cargo na direção do hospital.');
   if (o.acao === 'renunciar') return PERMITIDO;
@@ -533,7 +533,7 @@ export function dispHospital56(v: Vida, o: OpHospital56): Veredito {
     if (!ORDEM_HOSP56.includes(a) || ORDEM_HOSP56.indexOf(a) <= ORDEM_HOSP56.indexOf(x.cargo)) return bloqueio('incompativel', 'Você já passou desse cargo.');
     if (a === 'clinico' && x.doAno.eleicao === ano) return bloqueio('incompativel', 'A eleição do corpo clínico deste ano já aconteceu.');
     const falta = faltaParaHosp56(v, a);
-    return falta.length ? bloqueio('requisito', `Falta ${falta.join('; ')}.`) : PERMITIDO;
+    return falta.length ? bloqueio('requisito', `Falta: ${falta.join('; ')}.`) : PERMITIDO;
   }
   if (o.acao === 'obra') {
     const ob = OBRAS_HOSP56.find(y => y.id === o.id);

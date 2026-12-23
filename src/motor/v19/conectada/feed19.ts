@@ -25,6 +25,7 @@ import { flex } from '../../texto';
 import { exposicaoDe19 } from '../npcs/vidas19';
 import { municipio } from '../../dados/lugares';
 import { anoDe } from '../../tempo';
+import { PLATAFORMAS_DESDE } from '../../eras/base/tecnologias';
 import { cotidianoDe30, materiasDoMeio30 } from '../../v30/redes/redes30';
 
 export type Formato19 = 'texto' | 'foto' | 'album' | 'video' | 'story';
@@ -264,9 +265,18 @@ export function feed19(v: Vida, o: { pid?: string; limite?: number } = {}): Post
     out.push(...cotidianoDe30(v, p, vin, janela));
   }
   const vistos = new Set<string>();
-  return out.sort((a, b) => b.t - a.t || (v.vinculos[b.pid]?.proximidade ?? 0) - (v.vinculos[a.pid]?.proximidade ?? 0) || (a.chave < b.chave ? -1 : 1))
+  return (v.era ? out.flatMap(x => naEpoca66(x)) : out).sort((a, b) => b.t - a.t || (v.vinculos[b.pid]?.proximidade ?? 0) - (v.vinculos[a.pid]?.proximidade ?? 0) || (a.chave < b.chave ? -1 : 1))
     .filter(x => { const k = `${x.tipo}|${x.t}|${x.origem}`; if (x.tipo === 'perda' && vistos.has(k)) return false; vistos.add(k); return true; })
     .slice(0, o.limite ?? 60);
+}
+
+/** VIDA 66 · na vida histórica, a publicação sai na rede e no formato que já existiam no mês dela (o story é de 2016). */
+function naEpoca66(x: Post19): Post19[] {
+  const ano = anoDe(x.t);
+  const plataforma = [x.plataforma, 'instagram' as const, 'facebook' as const, 'x' as const].find(r => ano >= PLATAFORMAS_DESDE[r]);
+  if (!plataforma) return [];
+  const novo = (x.formato === 'story' && x.t < 2016 * 12 + 7) || (x.formato === 'album' && x.t < 2017 * 12 + 1) || (x.formato === 'video' && plataforma === 'instagram' && x.t < 2013 * 12 + 5);
+  return [{ ...x, plataforma, ...(novo ? { formato: 'foto' as const } : {}) }];
 }
 
 /* ------------------------------------------------------------------ Em alta (com origem) */

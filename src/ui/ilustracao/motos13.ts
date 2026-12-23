@@ -51,6 +51,18 @@ export interface PerfilModerna {
 
 /** As de hoje (as nakeds, as esportivas, as trails e as big trails). */
 export const MOTOS_MODERNAS_13: Record<string, PerfilModerna> = {
+  // VIDA 66 · mais motos.
+  yamaha_crosser: { tipo: 'trail', motor: 'mono', quadro: 'tubular', farol: 'anguloso', escape: 'alto', rodas: 'liga', radiador: false, r: [22.5, 24], bico: true, mola: '#3f6fb8', faixa: '#c9c6c0' },
+  bajaj_dominar400: { tipo: 'naked', motor: 'mono', quadro: 'viga', quadroCor: '#3a3633', garfo: 'invertido', garfoCor: DOURADO, farol: 'anguloso', escape: 'duplo', radiador: true, abas: true, parabrisa: true, mola: '#26272a' },
+  triumph_speed400: { tipo: 'naked', motor: 'mono', quadro: 'tubular', garfo: 'invertido', garfoCor: DOURADO, farol: 'redondo', escape: 'duplo', radiador: true, abas: false, mola: '#26272a', faixa: '#ecebe6' },
+  honda_hornet750: { tipo: 'naked', motor: 'bi', quadro: 'trelica', quadroCor: '#3a3633', garfo: 'invertido', garfoCor: '#c8372d', farol: 'anguloso', escape: 'lateral', radiador: true, abas: true, mola: '#c8372d' },
+  kawasaki_versys650: { tipo: 'aventura', motor: 'bi', quadro: 'viga', quadroCor: '#55585d', garfo: 'invertido', garfoCor: '#3a3633', farol: 'duplo', escape: 'baixo', rodas: 'liga', radiador: true, r: [23, 23], parabrisa: true, mola: '#3d7a3a', faixa: '#26272a' },
+  honda_transalp: { tipo: 'aventura', motor: 'bi', quadro: 'tubular', farol: 'anguloso', escape: 'alto', rodas: 'raios', radiador: true, r: [23, 25], parabrisa: true, protetor: true, bagageiro: true, mola: '#c8372d', faixa: '#2747a8' },
+  suzuki_vstrom800: { tipo: 'aventura', motor: 'bi', quadro: 'tubular', garfo: 'invertido', garfoCor: DOURADO, farol: 'duplo', escape: 'lateral', rodas: 'raios', radiador: true, r: [23, 25], parabrisa: true, bico: true, protetor: true, mola: '#c9a23a' },
+  triumph_tiger900: { tipo: 'aventura', motor: 'tres', quadro: 'trelica', quadroCor: '#ecebe6', garfo: 'invertido', garfoCor: DOURADO, farol: 'duplo', escape: 'alto', rodas: 'raios', radiador: true, r: [23, 25.5], parabrisa: true, bico: true, malas: true, mola: '#c9a23a' },
+  ducati_monster: { tipo: 'naked', motor: 'v2', quadro: 'viga', quadroCor: '#3a3633', garfo: 'invertido', garfoCor: '#3a3633', farol: 'redondo', escape: 'lateral', radiador: true, abas: false, mola: '#c8372d' },
+  ducati_diavel: { tipo: 'naked', motor: 'v4', quadro: 'viga', quadroCor: '#3a3633', garfo: 'invertido', garfoCor: DOURADO, farol: 'rasgo', escape: 'duplo', radiador: true, abas: true, r: [26, 24], mola: '#c8372d' },
+  suzuki_hayabusa: { tipo: 'esportiva', motor: 'quatro', quadro: 'viga', garfo: 'invertido', garfoCor: DOURADO, farol: 'anguloso', escape: 'duplo', radiador: true, rodas: 'liga', raios: 7, mola: '#26272a', faixa: '#c9a23a' },
   // ERAS HISTÓRICAS: as motos da época (`motor/eras/base/veiculos`).
   ep_honda_twister: { tipo: 'naked', motor: 'mono', quadro: 'tubular', farol: 'redondo', escape: 'lateral', radiador: false, abas: false, mola: '#26272a', faixa: '#c8372d' },
   ep_honda_cb300r: { tipo: 'naked', motor: 'mono', quadro: 'tubular', farol: 'anguloso', escape: 'lateral', radiador: false, abas: true, mola: '#26272a', faixa: '#c9c6c0' },
@@ -97,6 +109,9 @@ export const MOTOS_RETRO_13: Record<string, PerfilClassica & { disco?: boolean; 
   ep_honda_cbx750: { motor: 'paralelo', guidao: 'reto', tanque: 'longo', banco: 'duplo', escape: 'dois', rodas: 'liga', motorCor: '#26272a', faixa: '#c8372d', r: 23, disco: true },
   ep_harley_fatboy_90: { motor: 'vtwin', cabeca: 'panela', guidao: 'puxado', tanque: 'harley', banco: 'duplo', escape: 'dois', motorCor: ALU, paralama: 'fundo', disco: true },
   ep_honda_cb450: { motor: 'paralelo', guidao: 'reto', tanque: 'longo', banco: 'duplo', escape: 'dois', rodas: 'liga', motorCor: ALU, faixa: '#c8372d', r: 22 },
+  // VIDA 66
+  royal_enfield_meteor: { motor: 'mono', guidao: 'puxado', tanque: 'gota', banco: 'duplo', escape: 'peixe', rodas: 'liga', motorCor: '#3a3633', paralama: 'fundo', faixa: '#c9a23a', r: 22 },
+  bmw_r18: { motor: 'vtwin', cabeca: 'panela', guidao: 'puxado', tanque: 'longo', banco: 'cafe', escape: 'peixe', rodas: 'raios', motorCor: CROMO, paralama: 'fundo', faixa: '#ecebe6', rigido: true },
   honda_cg160: { motor: 'mono', guidao: 'reto', tanque: 'gota', banco: 'duplo', escape: 'dois', rodas: 'liga', motorCor: '#8c8882', faixa: '#26272a', r: 22, bagageiro: true },
   yamaha_factor: { motor: 'mono', guidao: 'reto', tanque: 'longo', banco: 'duplo', escape: 'dois', rodas: 'liga', motorCor: '#3a3633', faixa: '#c9c6c0', r: 22 },
   haojue_dk150: { motor: 'mono', guidao: 'reto', tanque: 'gota', banco: 'duplo', escape: 'dois', rodas: 'raios', motorCor: ALU, r: 22 },

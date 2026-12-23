@@ -15,6 +15,7 @@
  * Só importa dados, o gerador derivado e tipos: o sorteio de cada ficha não mexe na sequência da vida.
  */
 
+import { celularNaEpoca } from '../eras/base/contexto';
 import { clamp, rngDe, type Rng } from '../rng';
 import type { ContratoAV, ItemCurriculo, Vida } from '../tipos';
 import { anoDe } from '../tempo';
@@ -42,7 +43,7 @@ export function titulosJaVistos(v: Vida): Set<string> {
  */
 export function tituloNovo(v: Vida, tipo: Tipo, salt: string): string {
   const r = rngDe(v.id, 'titulo', tipo, v.t, salt, v.caminhos.curriculo?.length ?? 0);
-  if (tipo === 'publicidade') return `Comercial de ${r.pick(PRODUTOS)}`;
+  if (tipo === 'publicidade') return `Comercial de ${r.pick(celularNaEpoca(v) ? PRODUTOS : PRODUTOS.filter(p => !/celular|digital/.test(p)))}`;
   const vistos = titulosJaVistos(v);
   const lista = (tipo === 'serie' || tipo === 'novela' || tipo === 'filme' || tipo === 'curta') ? TITULOS_TELA : TITULOS_PECA;
   const livres = lista.filter(t => !vistos.has(t));

@@ -200,6 +200,8 @@ export const normalizarBusca = (s: string) => s.normalize('NFD').replace(/[̀-ͯ
 
 /** VIDA 22: 'qualidade' — o segmento do produto com a marca (do melhor para o mais simples). */
 export type OrdemDeCompras = 'relevancia' | 'menor' | 'maior' | 'qualidade' | 'nome' | 'marca';
+/** VIDA 66: a mesma marca pode ter dois ids no catálogo (a de linha e a de entrada): para quem compra, é um nome só. */
+export const daMesmaMarca = (a?: string, b?: string): boolean => a === b || (!!a && !!b && !!marcaPorId(a) && marcaPorId(a)!.nome === marcaPorId(b)?.nome);
 export interface FiltroDeCompras { texto?: string; categoria?: CategoriaDeProduto | ''; marca?: string; precoMin?: number; precoMax?: number; ordem?: OrdemDeCompras; segmento?: SegmentoDeCompras | '' }
 /** As faixas de preço do filtro (no dinheiro da cidade: o limite é sobre o preço daqui). */
 export const FAIXAS_DE_PRECO: { id: string; rotulo: string; min?: number; max?: number }[] = [
@@ -236,7 +238,7 @@ function buscaExataNasLojas(indice: ProdutoNasLojas[], f: FiltroDeCompras): Acha
   for (const x of indice) {
     if (f.categoria && x.categoria !== f.categoria) continue;
     if (f.segmento && segmentoDaCategoria(x.categoria) !== f.segmento) continue;
-    const ofertas = x.ofertas.filter(o => (!f.marca || o.marca === f.marca) && (f.precoMin === undefined || o.preco >= f.precoMin) && (f.precoMax === undefined || o.preco <= f.precoMax));
+    const ofertas = x.ofertas.filter(o => (!f.marca || daMesmaMarca(o.marca, f.marca)) && (f.precoMin === undefined || o.preco >= f.precoMin) && (f.precoMax === undefined || o.preco <= f.precoMax));
     if (!ofertas.length) continue;
     let relevancia = 1;
     if (termos.length) {

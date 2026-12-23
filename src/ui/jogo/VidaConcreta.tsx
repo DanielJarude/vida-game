@@ -95,6 +95,8 @@ export function VidaConcreta({ vida, agir, secao, irSecao, abrirPessoa }: Props)
         {secao === 'dinheiro' && (
           <div className="casa">
             {i >= 8 ? <ODinheiro vida={vida} agir={agir} irParaCasa={() => irSecao('casa')} /> : <p className="nota">Dinheiro, por enquanto, é assunto dos adultos da casa. O seu é o do cofrinho.</p>}
+            {/* VIDA 66: quem está com o nome sujo procura a saída aqui; o acordo mora com as dívidas, no Patrimônio. */}
+            {i >= 18 && vida.financas.negativado && <p className="nota">Seu nome está sujo. <button type="button" className="link" onClick={() => { setPartePat('resumo'); irSecao('pertences'); }}>Ver os acordos da dívida →</button></p>}
             {i >= 6 && i < 16 && <DinheiroDaCrianca vida={vida} agir={agir} irCompras={() => irSecao('compras')} />}
             {/* VIDA 31: os processos na Justiça (o que está em jogo, o advogado, o acordo) moram com o dinheiro (antes, em Trabalho). */}
             {vida.justica14 && (vida.justica14.casos.length > 0 || (vida.justica14.fechados?.length ?? 0) > 0) && <Justica14 vida={vida} agir={agir} />}

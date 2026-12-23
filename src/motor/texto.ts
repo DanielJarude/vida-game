@@ -102,3 +102,18 @@ export function comPreposicao(p: 'de' | 'em' | 'por', s: string): string {
   const art = m[1];
   return `${p === 'de' ? 'd' : p === 'em' ? 'n' : 'pel'}${art} ${s.slice(m[0].length)}`;
 }
+
+/**
+ * VIDA 66: os textos prontos das mesas e da seletiva dizem "você foi chamado"; na vida de uma mulher (ou de quem usa o
+ * neutro), a concordância acompanha. Só mexe no particípio logo depois de "você foi/é/está/saiu…" e nas posições do jogo.
+ */
+export function concordarVoce(g: Genero, texto: string): string {
+  if (g === 'masculino') return texto;
+  const fim = g === 'feminino' ? 'a' : 'e';
+  return texto
+    .replace(/\b([Vv]ocê (?:foi|é|está|ficou|saiu|voltou|chegou|estava|entrou|seguiu|continua) )([a-zà-ú]+(?:ad|id)|inscrit|expuls|eleit)o(?![a-zà-ú])/g, (_m, a: string, b: string) => `${a}${b}${fim}`)
+    .replace(/\bcomo (o )?(levantador|armador|goleiro|zagueiro|ponteiro)(?![a-zà-ú])/g, (_m, art: string | undefined, p: string) => (g === 'feminino' ? `como ${art ? 'a ' : ''}${p.endsWith('r') ? `${p}a` : `${p.slice(0, -1)}a`}` : `como ${art ?? ''}${p}`));
+}
+
+/** VIDA 66: "1 ano", "7 anos" (e nunca "0 anos": menos de um ano conta como um). */
+export const emAnos = (n: number): string => { const x = Math.max(1, Math.round(n)); return `${x} ${x === 1 ? 'ano' : 'anos'}`; };

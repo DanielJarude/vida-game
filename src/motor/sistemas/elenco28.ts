@@ -214,14 +214,14 @@ export function janelaDoElenco(v: Vida, e: CarreiraEsportiva, ctx: ContextoDoEle
       if (serve && r.chance(0.75)) { a.contratoAte = v.t + r.int(regras.meses[0], regras.meses[1]); a.salario = Math.round(a.salario * clamp(1 + (a.nivel - ctx.regua) / 40, 0.85, 1.25) / 100) * 100; mover(a, 'renovou', `${a.nome} renovou o contrato.`); continue; }
       const para = destino(v, e, r, serve ? (r.chance(0.5) ? 'igual' : 'maior') : 'menor');
       saem.add(a.id);
-      mover(a, 'livre', `${a.nome} saiu de graça, no fim do contrato${serve ? `, para ${para.startsWith('um') ? para : oClube(para)} — proposta melhor` : `: ${para.startsWith('um') ? para : oClube(para)} ficou com ele`}.`);
+      mover(a, 'livre', `${a.nome} saiu de graça, no fim do contrato${serve ? `, para ${para.startsWith('um') ? para : oClube(para)} — proposta melhor` : `: ${para.startsWith('um') ? para : oClube(para)} ficou com ${a.genero === 'feminino' ? 'ela' : 'ele'}`}.`);
       continue;
     }
     // O jovem que não joga: emprestado para ganhar minutos (o contrato continua aqui).
     if (regras.emprestimo && i <= 21 && a.nivel < ctx.regua - 2 && r.chance(0.4)) {
       const para = destino(v, e, r, 'menor');
       a.emprestadoAte = v.t + 12; a.emprestadoPara = para;
-      mover(a, 'emprestado', `${a.nome}, ${i} anos, foi emprestado ${para.startsWith('um') ? `a ${para}` : `${oClube(para).startsWith('a ') ? 'à' : 'ao'} ${para}`} para jogar mais.`);
+      mover(a, 'emprestado', `${a.nome}, ${i} anos, foi ${a.genero === 'feminino' ? 'emprestada' : 'emprestado'} ${para.startsWith('um') ? `a ${para}` : `${oClube(para).startsWith('a ') ? 'à' : 'ao'} ${para}`} para jogar mais.`);
     }
   }
   el.atletas = el.atletas.filter(a => !saem.has(a.id));

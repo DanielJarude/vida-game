@@ -7,6 +7,7 @@
  * existiam para outro rumo. Anos tranquilos continuam permitidos.
  */
 
+import { emAnos } from '../texto';
 import { procuraComoSeNada } from '../sistemas/magoas';
 import { regrasDaVida } from '../mundo/regras';
 import { educacaoDaVida } from '../mundo/vida';
@@ -194,7 +195,7 @@ export const REWORK3: Conteudo[] = [
       const p = c.v.pessoas[x.pessoaId];
       const anos = Math.floor((c.v.t - x.formacao!.tFim!) / 12);
       const papel = x.formacao!.papel === 'orientador' ? flex(p.genero, 'seu orientador', 'sua orientadora', 'sue orientadore') : flex(p.genero, 'seu professor', 'sua professora', 'sue professore');
-      return { texto: `${p.nome}, que foi ${papel}, mandou mensagem depois de ${anos} anos: tinha visto seu nome por aí e quis saber como a vida tinha seguido.`, relevancia: 'cotidiano', tom: 'bom', efeito: () => { x.proximidade = clamp(x.proximidade + 6); x.tUltimoContato = c.v.t; lembrarCom(c.v, p.id, `Voltaram a se falar, ${anos} anos depois.`, 'reconciliacao', 1); } };
+      return { texto: `${p.nome}, que foi ${papel}, mandou mensagem depois de ${emAnos(anos)}: tinha visto seu nome por aí e quis saber como a vida tinha seguido.`, relevancia: 'cotidiano', tom: 'bom', efeito: () => { x.proximidade = clamp(x.proximidade + 6); x.tUltimoContato = c.v.t; lembrarCom(c.v, p.id, `Voltaram a se falar, ${emAnos(anos)} depois.`, 'reconciliacao', 1); } };
     }
   },
   {

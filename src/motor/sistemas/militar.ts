@@ -29,6 +29,8 @@
  * varia por Força e quadro); ver `dados/forcas.ts`.
  */
 
+import { acertarAluguelAtrasado } from './moradia';
+import { emAnos } from '../texto';
 import type { Rng } from '../rng';
 import { clamp, hashMisturado } from '../rng';
 import type { CarreiraMilitar, Emprego, Especialidade, Forca, Vida } from '../tipos';
@@ -226,7 +228,7 @@ export function processarMilitar(v: Vida, r: Rng, e: Emprego, oc: Ocupacao): voi
   if (m.quadro === 'temporario') {
     if (anosServico >= 8 || i > 30) {
       encerrarEmprego(v, 'baixa do serviço militar');
-      escrever(v, { texto: `Completou o tempo máximo de temporário: deu baixa ${SIGLA_DA[m.forca]} depois de ${Math.round(anosServico)} anos, sem estabilidade e com o certificado de reservista.`, relevancia: 'marco', tema: 'trabalho' });
+      escrever(v, { texto: `Completou o tempo máximo de temporário: deu baixa ${SIGLA_DA[m.forca]} depois de ${emAnos(Math.round(anosServico))}, sem estabilidade e com o certificado de reservista.`, relevancia: 'marco', tema: 'trabalho' });
       marcar(v, 'fim_carreira', `Baixa ${SIGLA_DA[m.forca]} (tempo máximo de temporário).`, 2, { trilha: oc.trilha });
       v.fatos['mil_baixa'] = v.t;
       return;
@@ -343,6 +345,7 @@ export function transferir(v: Vida, destino: string, comFamilia: boolean, funcio
 
 /** Imóvel funcional na guarnição nova (vila militar): cedido enquanto durar o vínculo. */
 export function morarEmImovelFuncional(v: Vida): void {
+  acertarAluguelAtrasado(v); // VIDA 66: a mudança para a vila não apaga o aluguel que se devia
   v.moradia = { tipo: 'cedida', funcional: true, municipioId: v.moradia.municipioId, aluguel: 280, padrao: 3, tInicio: v.t, bairro: 'na vila militar', aceitaPet: true };
   delete v.fatos['mil_funcional'];
 }
@@ -494,7 +497,7 @@ export function proximoPassoMilitar(v: Vida): ProximoPasso | undefined {
   const falta = Math.max(0, Math.ceil(x.anos - noPosto));
   const agora = nomeOcupacao(v, oc);
   const reqs: Requisito[] = [
-    { tipo: 'posto', ok: falta === 0, ano: falta ? ano + falta : undefined, texto: falta === 0 ? `${x.anos} anos como ${agora}: cumprido.` : `${x.anos} anos como ${agora} — você tem ${Math.floor(noPosto)}; completa em ${ano + falta}.` }
+    { tipo: 'posto', ok: falta === 0, ano: falta ? ano + falta : undefined, texto: falta === 0 ? `${emAnos(x.anos)} como ${agora}: cumprido.` : `${emAnos(x.anos)} como ${agora} — você tem ${Math.floor(noPosto)}; completa em ${ano + falta}.` }
   ];
   if (x.curso) {
     const nomeCurso = x.curso === 'altos_estudos' ? 'altos estudos' : 'aperfeiçoamento';

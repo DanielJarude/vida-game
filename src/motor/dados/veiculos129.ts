@@ -236,7 +236,9 @@ export const DETALHES_CARRO_129: PecaDeVeiculo[] = [
 /** A opção serve nesta forma de veículo (a roda de cravo é de SUV e picape; o aerofólio, de carro baixo)? */
 export const opcaoServe = (o: OpcaoDePeca | undefined, forma: FormaVeiculo): boolean => !(o as Opcao129 | undefined)?.formas || (o as Opcao129).formas!.includes(forma);
 /** A peça tem alguma opção (além do original) que sirva nesta forma? */
-export const pecaServe = (p: PecaDeVeiculo, forma: FormaVeiculo): boolean => p.opcoes.some(o => o.id !== 'original' && opcaoServe(o, forma));
+/** VIDA 66: nos tipos novos, só o que faz sentido (o patinete não tem selim nem câmbio; o motorhome não se rebaixa). */
+const SO_66: Partial<Record<FormaVeiculo, readonly string[]>> = { patinete: ['pintura'], quadriciclo: ['pintura', 'pneus', 'motor'], motorhome: ['pintura', 'interior', 'acessorios', 'pneus', 'freios'] };
+export const pecaServe = (p: PecaDeVeiculo, forma: FormaVeiculo): boolean => (!SO_66[forma] || SO_66[forma]!.includes(p.id)) && p.opcoes.some(o => o.id !== 'original' && opcaoServe(o, forma));
 
 /** Pintura que já declara o acabamento (o preto fosco de antes). */
 const ACABAMENTO_DA_COR: Record<string, AcabamentoPintura> = { preto_fosco: 'fosco' };

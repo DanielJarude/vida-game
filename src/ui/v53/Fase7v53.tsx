@@ -61,7 +61,7 @@ export function Carnaval53({ vida, agir }: { vida: Vida; agir: Agir }) {
   return (
     <section className="tec43" aria-labelledby="carnaval53-titulo">
       <h2 id="carnaval53-titulo" className="secao-fio">A {c.escola}</h2>
-      <p className="nota42">Você é {NOME_CARGO53[c.cargo](vida)}, desde {c.desde} na escola. A escola desfila em {NOME_GRUPO53(c)}.{ultimo ? ` O último carnaval: ${ultimo.texto}` : ''}{cacheDoCarnaval55(vida, c) ? ` O cachê do cargo: ${dinheiro(cacheDoCarnaval55(vida, c))} por carnaval.` : ''}</p>
+      <p className="nota42">Você é {NOME_CARGO53[c.cargo](vida)}, desde {c.desde} na escola. A escola desfila n{NOME_GRUPO53(c)}.{ultimo ? ` O último carnaval: ${ultimo.texto}` : ''}{cacheDoCarnaval55(vida, c) ? ` O cachê do cargo: ${dinheiro(cacheDoCarnaval55(vida, c))} por carnaval.` : ''}</p>
       {!!c.cargos?.length && <p className="nota42"><b>Na escola você já foi:</b> {[...new Set(c.cargos.map(x => NOME_CARGO53[x.cargo](vida)))].join(', ')}.</p>}
       {ultimo?.notas && (
         <details className="apuracao55">

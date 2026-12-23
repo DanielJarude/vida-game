@@ -15,6 +15,11 @@
  * os das ofertas do motor (`mercado`, `coisas`), os bloqueios os de `autonomia`.
  */
 
+import { anoDe } from '../../motor/tempo';
+import { menorPrecoDePesado66, pesadosAVenda66 } from '../v66/Pesados66';
+import { DesenhoPesado66 } from '../v66/DesenhoPesado66';
+import { pesados57 } from '../../motor/v57/estrada/estrada57';
+import { modeloPesado57 } from '../../motor/dados57/pesados57';
 import { LojaDeArmas40 } from '../v40/Arsenal40';
 import { PedidoDeCompra } from './Alcance';
 import { useEffect, useMemo, type ReactNode } from 'react';
@@ -131,6 +136,7 @@ function vitrines(v: Vida): { grupo: string; id: string; lugares: Vitrine[] }[] 
   const conc = vitrineDeVeiculos(v, 'concessionaria');
   const usad = vitrineDeVeiculos(v, 'usados');
   const motos = vitrineDeVeiculos(v, 'motos');
+  const precoPesado = menorPrecoDePesado66(v);
   const bichos = i >= 14 ? animaisDoAbrigo(v).slice(0, 2) : [];
   const nautica = lojaNaCidade(v.moradia.municipioId, 'nautica') && (din >= 60000 || temRaro(v, 'embarcacao'));
   const aero = lojaNaCidade(v.moradia.municipioId, 'aeroclube') && (din >= 350000 || temRaro(v, 'aeronave'));
@@ -145,7 +151,7 @@ function vitrines(v: Vida): { grupo: string; id: string; lugares: Vitrine[] }[] 
     }] },
     { grupo: 'Ir e vir', id: 'veiculos', lugares: [
       { id: 'concessionaria', nome: 'Concessionária', oque: 'Carros zero, de todas as marcas da cidade', idadeMin: 18, porque: 'Carro é a partir dos 18, com carteira.', vitrine: conc.desenho, preco: conc.preco ? `a partir de ${dinheiroCurto(conc.preco)}` : undefined, seu: veiculosSeus.length ? `Na garagem: ${veiculosSeus.length === 1 ? veiculosSeus[0].nome : `${veiculosSeus.length} veículos`}` : undefined },
-      { id: 'pesados' as QualLugar, nome: 'Caminhões e ônibus', oque: 'Caminhão toco, truck, carreta, van e ônibus: ferramenta de trabalho', idadeMin: 18, porque: 'A partir dos 18; a categoria C, D ou E é para dirigir.', vitrine: undefined },
+      { id: 'pesados' as QualLugar, nome: 'Caminhões e ônibus', oque: 'Caminhão, carreta, van e ônibus: para ter na garagem ou trabalhar', idadeMin: 18, porque: 'A partir dos 18; a categoria C, D ou E é só para dirigir.', vitrine: pesadosAVenda66(v).filter(m => ['toco', 'rodoviario', 'urbano'].includes(m.id)).slice(0, 2).map(m => <DesenhoPesado66 key={m.id} modelo={m.id} anoFab={anoDe(v.t)} largura={96} />), preco: precoPesado ? `a partir de ${dinheiroCurto(precoPesado)}` : undefined, seu: pesados57(v).length ? `Na garagem: ${pesados57(v).slice(0, 2).map(p => modeloPesado57(p.modelo).nome).join(', ')}${pesados57(v).length > 2 ? ` e mais ${pesados57(v).length - 2}` : ''}` : undefined },
       { id: 'usados', nome: 'Carros usados', oque: 'Anúncios deste ano, cada um com a sua história', idadeMin: 18, porque: 'Carro é a partir dos 18, com carteira.', vitrine: usad.desenho, preco: usad.preco ? `a partir de ${dinheiroCurto(usad.preco)}` : undefined },
       { id: 'motos', nome: 'Motos e bicicletas', oque: 'Novas e usadas; bicicleta é de qualquer idade', idadeMin: 8, porque: 'Com essa idade, a bicicleta vem da família.', vitrine: motos.desenho, preco: motos.preco ? `a partir de ${dinheiroCurto(motos.preco)}` : undefined },
       ...(nautica ? [{ id: 'nautica' as QualLugar, nome: 'Loja náutica', oque: 'Moto aquática, lancha, veleiro', idadeMin: 18, porque: 'A partir dos 18.', vitrine: vitrineDeVeiculos(v, 'nautica').desenho }] : []),

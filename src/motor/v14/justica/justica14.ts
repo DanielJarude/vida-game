@@ -16,6 +16,7 @@
  * Consequências: o dinheiro (da conta ou do caixa da empresa), a cabeça (processo aberto pesa), a reputação da empresa,
  * e na política a improbidade perdida torna inelegível por oito anos. Nada disso é do Submundo.
  */
+import { celularNaEpoca } from '../../eras/base/contexto';
 import type { Rng } from '../../rng';
 import { clamp, rngDe } from '../../rng';
 import type { Vida } from '../../tipos';
@@ -140,7 +141,7 @@ export function processarJustica14(v: Vida): void {
   }
   // O consumidor (juizado: sem advogado, rápido).
   if (!ja('consumidor') && r.chance(0.04)) {
-    novoCaso(v, { tipo: 'consumidor', polo: 'autor', contra: r.pick(['o banco', 'a operadora de celular', 'a loja que vendeu o aparelho com defeito', 'a companhia aérea']), valor: r100(r.int(1500, 9000) * custo), pendente: true, razao: 0.6 + r.next() * 0.25 });
+    novoCaso(v, { tipo: 'consumidor', polo: 'autor', contra: r.pick(['o banco', celularNaEpoca(v) ? 'a operadora de celular' : 'a companhia telefônica', 'a loja que vendeu o aparelho com defeito', 'a companhia aérea']), valor: r100(r.int(1500, 9000) * custo), pendente: true, razao: 0.6 + r.next() * 0.25 });
     escrever(v, { texto: 'Uma cobrança que não devia estar ali — e o atendimento não resolve. O juizado de pequenas causas resolve isso sem advogado.', relevancia: 'cotidiano', tema: 'dinheiro' });
   }
   // O carro: o acidente com prejuízo de outro; a multa.

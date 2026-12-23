@@ -26,6 +26,45 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '66',
+    data: '2026-12-26',
+    titulo: 'Novas carreiras, mais veículos e coisas para comprar, e a transferência que muda de camisa de verdade',
+    novidades: [
+      'Carreiras novas, cada uma com escada, casos próprios e cenário: cabine e comando de avião, trilhos, turismo, eventos, bar, bombeiro civil, dublagem, serviço social e biologia, com os cursos e as licenças que elas pedem.',
+      'Mais carros, motos, barcos e aviões, e tipos novos: motorhome, quadriciclo, patinete elétrico, barco de pesca e catamarã.',
+      'Quinze coisas novas para comprar e usar: telescópio, drone, impressora 3D, máquina de costura, batedeira, aquário, rede, horta, patins, skate, caiaque, prancha de remada, vara de pesca, ukulele e máquina de escrever.',
+      'Churrasqueira, forno de pizza, cafeteira, pebolim, pingue-pongue, fliperama, bilhar, sauna, banheira e outras coisas da casa agora têm o que fazer com elas.',
+      'Caminhões e ônibus têm loja com fachada própria e podem ser comprados só para a garagem, sem abrir empresa.',
+      'O tratamento do câncer virou uma travessia: o trabalho, quem vai junto às sessões, o meio do caminho, a reavaliação, o retorno e os cinco anos. Cada escolha muda a chance de remissão, dita antes. Pressão e diabetes ganharam a conversa do dia a dia.',
+      'A casa cheia: o almoço de domingo que vira costume, o dinheiro guardado que o neto abre aos dezoito, o neto que pede para morar com você e o primo que ficou sem.',
+      'Filhos, netos e parentes também seguem as carreiras novas.',
+      '"De novo?": quando a mesma pessoa volta com o mesmo assunto, o jogo lembra o ano e a sua resposta, e uma segunda recusa pesa mais.',
+      'Atleta sem clube: treinar por conta, fazer teste em clube de verdade ou descer de divisão com cláusula de saída. Recusar uma proposta não encerra mais a carreira.',
+      'Empréstimo com meta de jogos, capitania com as brigas do elenco e o salário atrasado, contraproposta nos e-sports e promoção com um plano combinado com a chefia.',
+      'Seletivas com situações novas a cada tentativa, e a emboscada da torcida com alvo e consequências próprias.',
+      'Dinheiro: seguro por veículo, escolha do inquilino com contrato, acordo da dívida (à vista, em 12 ou em 48 vezes) e barco ou motorhome alugado por temporada.',
+      'Negócios: caminhões e ônibus na frota da transportadora, rede de franquias para administrar e um concorrente com nome e memória.',
+      'Celular: E-mail com o que espera resposta e o que já foi respondido; Instagram em grade, TikTok um vídeo por vez, YouTube em lista e X em fio.',
+      'Tatuagem de pescoço aparece no retrato.'
+    ],
+    melhorias: [
+      'Abrir agência e viver da estrada não aparecem mais no meio de outra carreira.',
+      'O texto dos 18 anos, o celular e a internet nas conversas agora respeitam a época e o país da vida.',
+      'Dá para responder uma mensagem direto no Agora, sem abrir o celular.',
+      'Os últimos avisos têm o botão que leva a onde a coisa aconteceu.',
+      'No computador, Eu, Pessoas e Dinheiro usam a largura toda.'
+    ],
+    correcoes: [
+      'Depois de uma transferência, os jogos são pelo clube novo.',
+      'O salário do anúncio da vaga é o do contrato. Na comissão técnica do futebol, o anúncio diz o mínimo: o resto depende do clube.',
+      'Ser preso ou mudar para a vila militar não apaga mais o aluguel atrasado.',
+      'Alguns preços nas decisões apareciam sem a moeda (e sem a moeda da época).',
+      'No ano do casamento não se oferece mais presente de aniversário de casamento, e a despedida conta os anos certos.',
+      'Quem morria num serviço do crime continuava morando com você ou casado com você.',
+      'Textos com "1 anos", espaços sobrando e concordância errada.'
+    ]
+  },
+  {
     versao: '65',
     data: '2026-12-23',
     titulo: 'Presidência com painel, diretoria com o que fazer, bichos, renovação que se negocia e o laço sem repetir',

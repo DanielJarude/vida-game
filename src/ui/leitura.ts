@@ -127,7 +127,7 @@ export function quemE(v: Vida, p: Pessoa, vin: Vinculo): string {
     return conj ? `Casad${flex(p.genero, 'o', 'a', 'e')} com ${conj.nome} desde ${anoDe(vin.tInicio)}.` : `Entrou na família em ${anoDe(vin.tInicio)}.`;
   }
   if (papel === 'genitor' || papel === 'irmao' || papel === 'avo' || papel === 'parente' || papel === 'sogro') {
-    if (papel === 'irmao' && p.tNasc > v.eu.tNasc) return `Nasceu quando você tinha ${Math.floor((p.tNasc - v.eu.tNasc) / 12)} anos.`;
+    if (papel === 'irmao' && p.tNasc > v.eu.tNasc) { const eu = Math.floor((p.tNasc - v.eu.tNasc) / 12); return eu >= 1 ? `Nasceu quando você tinha ${anos(eu)}.` : 'Nasceu antes do seu primeiro aniversário.'; }
     return '';
   }
   if (papel === 'parceiro' || papel === 'saindo' || papel === 'caso') {
@@ -492,6 +492,8 @@ export function sinaisSociais(v: Vida, limite = MAX_SINAIS): Sinal[] {
 /** Quem mora com você, em palavras curtas. */
 export function emCasa(v: Vida): { texto: string; pessoas: Pessoa[] } {
   const junto = moraCom(v).filter(p => p.nome);
+  // VIDA 66: na república (ou dividindo o aluguel) não se mora sozinho, mesmo sem ninguém do seu círculo na casa.
+  if (junto.length === 0 && (v.moradia.tipo === 'republica' || (v.moradia.divide ?? 0) > 0)) return { texto: v.moradia.tipo === 'republica' ? 'Você divide a casa, numa república.' : 'Você divide a casa com um amigo.', pessoas: [] };
   if (junto.length === 0) return { texto: `Você mora sozinh${flex(v.eu.tratamento ?? v.eu.genero, 'o', 'a', 'e')}.`, pessoas: [] };
   const nomes = junto.map(p => p.nome);
   return { texto: nomes.length <= 4 ? listaNatural(nomes) : `${listaNatural(nomes.slice(0, 3))} e mais ${nomes.length - 3}`, pessoas: junto };

@@ -17,6 +17,7 @@
  * ano — nunca do sorteio principal (que mudaria o acaso de todo o resto).
  */
 
+import { DA_AGUA_66 } from '../v66/dados/coisas66';
 import { fatorDePrecoDaEpoca, motivoSemCoisa } from '../eras/base/coisas';
 import { precoDaCategoriaNaEpoca } from '../eras/base/economia';
 import type { CoisaTida, Vida } from '../tipos';
@@ -100,6 +101,7 @@ export function disponibilidadeComprarCoisa(v: Vida, id: string, marca?: string,
   // Os móveis e os eletrodomésticos da casa da família são da família (e decisão dos adultos dela).
   if (c.daCasa && moraComFamiliaDeOrigem(v)) return bloqueio('impossivel', 'Na casa da família, os móveis e os eletrodomésticos são decisão dos adultos da casa.');
   if (id === 'prancha' && !pertoDaAgua(v.moradia.municipioId)) return bloqueio('impossivel', 'Longe do mar, a prancha vira enfeite de parede.');
+  if (DA_AGUA_66[id] && !pertoDaAgua(v.moradia.municipioId)) return bloqueio('impossivel', DA_AGUA_66[id]);
   // REWORK 12.4: os discos se compram de lote em lote (a coleção cresce); o resto, um de cada.
   // VIDA 14: um de cada EM CASA — a peça do proprietário (aluguel mobiliado) e a sua guardada no depósito não contam.
   // VIDA 17: `outra` — a peça com função que tem vaga noutro cômodo (a 2ª cama de solteiro no 2º quarto) ou entra numa troca.

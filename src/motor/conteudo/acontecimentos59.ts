@@ -85,7 +85,7 @@ const firmar = (c: Ctx, valor: number) => {
 /* ------------------------------------------------------------------ o estudo de quem vive com você */
 
 const par = (c: Ctx) => c.p.pessoa;
-const cursoDoPar = (c: Ctx) => CURSOS_NPC[Math.abs([...par(c).id].reduce((s, ch) => (s * 31 + ch.charCodeAt(0)) | 0, 11)) % CURSOS_NPC.length] ?? 'administracao';
+const cursoDoPar = (c: Ctx) => CURSOS_NPC[Math.abs([...par(c).id].reduce((s, ch) => (s * 31 + ch.charCodeAt(0)) | 0, 11)) % 30] ?? 'administracao';
 const mensalidadeDoPar = (c: Ctx) => local(c, curso(cursoDoPar(c)).mensalidade);
 
 /* ------------------------------------------------------------------ os parentes */

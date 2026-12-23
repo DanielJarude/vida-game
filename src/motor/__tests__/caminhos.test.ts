@@ -516,7 +516,8 @@ describe('integração com a ATT 1 e save', () => {
     for (const c of CURSOS.filter(x => x.nivel === 'superior' || x.nivel === 'tecnico')) {
       const oc = entradaDaFormacao(c.nome);
       if (!oc) continue;
-      expect(oc.area?.includes(c.area)).toBe(true);
+      // VIDA 66: em eventos, a porta de entrada não pede formação; vale a trilha.
+      expect(oc.area?.includes(c.area) || oc.trilha === c.area).toBe(true);
       expect(oc.experiencia ?? 0).toBe(0);
     }
     // E, em vidas longas, nenhum descendente exerce profissão regulamentada sem a formação.

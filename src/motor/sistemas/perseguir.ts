@@ -79,7 +79,7 @@ function podePedirTeste(v: Vida, valor?: string): Veredito {
   const sequela57 = CORPO57.noEsporte?.(v);
   if (sequela57) return bloqueio('requisito', sequela57);
   const d = (valor && MODALIDADES.includes(valor as Dominio) ? valor : modalidadeSeria(v)) as Dominio | undefined;
-  if (!d) return bloqueio('requisito', 'Um teste num clube pede treino a sério: a modalidade na semana, em ritmo de treino (Tempo livre).');
+  if (!d) return bloqueio('requisito', 'Um teste num clube pede treino a sério: a modalidade na semana, em ritmo de treino (em Semana).');
   const rot = v.rotinas.find(r => r.id === d);
   if (!rot || (rot.nivel ?? 1) < 2) return bloqueio('requisito', `Treinar ${NOME_MOD[d]} a sério (ritmo de treino) vem antes de pedir um teste.`);
   // A etapa do caminho (fonte única): quem já foi chamado, ou já está num clube, não pede teste para entrar.
@@ -176,7 +176,7 @@ function podeMontarGrupo(v: Vida, valor?: string): Veredito {
   if (i < 13) return bloqueio('requisito', 'Um grupo de verdade começa a partir dos 13.');
   const lista = valor ? [valor as Dominio] : LINGUAGENS;
   const d = lista.find(x => v.rotinas.some(r => r.id === x));
-  if (!d || !LINGUAGENS.includes(d)) return bloqueio('requisito', 'Montar um grupo pede praticar música, teatro ou dança na semana (Tempo livre).');
+  if (!d || !LINGUAGENS.includes(d)) return bloqueio('requisito', 'Montar um grupo pede praticar música, teatro ou dança na semana (em Semana).');
   if (v.caminhos.arte?.ativo) return bloqueio('impossivel', `Você já tem ${v.caminhos.arte.nome}.`);
   if (habilidade(v, d) < (MINIMO_GRUPO[d] ?? 40)) return bloqueio('requisito', d === 'musica' ? 'Ainda falta tocar o bastante para segurar um ensaio com outras pessoas: mais prática primeiro.' : 'Ainda falta prática para segurar um ensaio com outras pessoas.');
   const ultima = v.caminhos.ultimas[`projeto_${d}`];

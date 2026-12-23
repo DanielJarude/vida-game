@@ -17,6 +17,7 @@
  *
  * Estado: `v.familia57` (opcional).
  */
+import { anotarPedido66, pedidoRecente66 } from './pedidos66';
 import type { DecisoesDeHeranca, Pessoa, Vida } from '../../tipos';
 import { clamp, rngDe } from '../../rng';
 import { escrever, filhos, idade, idadePessoa, lembrarCom, parceiro } from '../../nucleo';
@@ -386,13 +387,15 @@ export function viradaDaFamilia57(v: Vida): void {
   const f = [...candidatos].sort((a, b) => precisa(b) - precisa(a))[0];
   const naCasa = v.vinculos[f.id].convivio.includes('casa');
   const netoPequeno = netosDe(v, f).find(n => idadePessoa(v, n) < 8);
-  const opcoes: Pedido57[] = ['dinheiro'];
+  const opcoes: Pedido57[] = pedidoRecente66(v, f.id) || v.momento?.situacaoId === 'adu1241_filho_entrada' ? [] : ['dinheiro'];
   if (semTrabalho(f) && temNegocio(v)) opcoes.push('emprego');
   if (!naCasa && (semTrabalho(f) || !f.parceiroId) && idadePessoa(v, f) < 45) opcoes.push('voltar');
   if (netoPequeno && i < 80) opcoes.push('neto');
+  if (!opcoes.length) { x.proximo = ano + 1; return; }
   const ultimo = [...(x.memoria?.[f.id]?.atendidos ?? []), ...(x.memoria?.[f.id]?.negados ?? []), ...(x.memoria?.[f.id]?.semResposta ?? [])].sort((a, b) => b.ano - a.ano)[0]?.tipo;
   const livres = opcoes.filter(q => q !== ultimo);
   const tipo = r.pick(livres.length ? livres : opcoes);
+  if (tipo === 'dinheiro') anotarPedido66(v, f.id);
   x.caso = { tipo, filho: f.id, t: v.t, ...(tipo === 'dinheiro' ? { valor: valorDoPedido(v, f) } : {}), ...(tipo === 'neto' ? { neto: netoPequeno!.id } : {}) };
   x.proximo = ano + 3;
 }

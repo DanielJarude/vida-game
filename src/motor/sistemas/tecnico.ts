@@ -55,6 +55,9 @@ import { pesoDaLicenca, vestiarioDeExAtleta } from './oficioDoTecnico';
 import { rngDe } from '../rng';
 import { bloqueio, PERMITIDO, type Veredito } from '../plausibilidade';
 
+/** "1 vitória, 3 empates e 7 derrotas" (VIDA 66: o singular). */
+export const campanhaPorExtenso = (v: number, e: number, d: number): string => `${v} ${v === 1 ? 'vitória' : 'vitórias'}, ${e} ${e === 1 ? 'empate' : 'empates'} e ${d} ${d === 1 ? 'derrota' : 'derrotas'}`;
+
 export const OCUPACAO_TECNICO = 'tecnico_futebol';
 /**
  * VIDA 43 · o gancho da temporada vivida (os cinco jogos com plano e intervalo, em `motor-extras43`): o que eles somam
@@ -505,7 +508,7 @@ function jogarLiga(v: Vida, r: Rng, c: CarreiraDeTecnico, p: PassagemDeTecnico, 
   if (pos === 1) {
     const titulo = `${flex(g, 'Campeão', 'Campeã')} ${daComp(p.nivel, paisDaCidade(p.municipioId))}`;
     (t.titulos ??= []).push(titulo);
-    const texto = `${flex(g, 'Campeão', 'Campeã')} ${daComp(p.nivel, paisDaCidade(p.municipioId))} como ${flex(g, 'técnico', 'técnica')} ${doClube(p.clube)} (${t.ano}): ${t.v} vitórias, ${t.e} empates e ${t.d} derrotas no ano.`;
+    const texto = `${flex(g, 'Campeão', 'Campeã')} ${daComp(p.nivel, paisDaCidade(p.municipioId))} como ${flex(g, 'técnico', 'técnica')} ${doClube(p.clube)} (${t.ano}): ${campanhaPorExtenso(t.v, t.e, t.d)} no ano.`;
     escrever(v, { texto, relevancia: p.nivel >= 3 ? 'marco' : 'biografia', tema: 'trabalho', tom: 'bom' });
     marcar(v, 'conquista', texto, p.nivel >= 3 ? 3 : 2, { dominio: 'futebol', ocupacaoId: OCUPACAO_TECNICO });
     c.reputacao = clamp(c.reputacao + 3 + p.nivel * 1.5);
@@ -666,7 +669,7 @@ function demitir(v: Vida, p: PassagemDeTecnico, t: TemporadaDeTecnico | undefine
   fecharPassagem(v, p, 'demissao');
   c.reputacao = clamp(c.reputacao - 5);
   const g = ge(v);
-  const texto = `${flex(g, 'Demitido', 'Demitida')} ${doClube(p.clube)}${t?.parcial && pos ? ` com o time em ${pos}º lugar` : ''}: ${r.jogos} jogos, ${r.v} vitórias, ${r.e} empates e ${r.d} derrotas na passagem.`;
+  const texto = `${flex(g, 'Demitido', 'Demitida')} ${doClube(p.clube)}${t?.parcial && pos ? ` com o time em ${pos}º lugar` : ''}: ${r.jogos} ${r.jogos === 1 ? 'jogo' : 'jogos'}, ${campanhaPorExtenso(r.v, r.e, r.d)} na passagem.`;
   escrever(v, { texto, relevancia: 'biografia', tema: 'trabalho', tom: 'ruim' });
   marcar(v, 'demissao', texto, 2, { dominio: 'futebol', ocupacaoId: OCUPACAO_TECNICO });
   abalar(v, 'a demissão do comando técnico', -6, 6);
@@ -885,7 +888,7 @@ function jogarAnoDeSelecao(v: Vida, r: Rng, c: CarreiraDeTecnico, p: PassagemDeT
   // do Brasil e a de San Marino não têm a mesma chance. O trabalho do técnico soma por cima (em força de seleção).
   const id = torneioDeSelecoes(paisSel, ano);
   if (!id) {
-    GANCHOS_SELECAO53.fechou?.(v, ano, `O ano terminou com ${t.v} vitórias, ${t.e} empates e ${t.d} derrotas.`);
+    GANCHOS_SELECAO53.fechou?.(v, ano, `O ano terminou com ${campanhaPorExtenso(t.v, t.e, t.d)}.`);
     if (p.pressao >= 85 && r.chance(0.5)) demitir(v, p, t);
     return;
   }

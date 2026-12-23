@@ -34,6 +34,7 @@ import { regiaoRural } from '../../v18/rural/fazenda18';
 import { entrar as entrarNoIlicito } from '../../sistemas/ilicito';
 import { abrirProcesso, prender, soltar } from '../../sistemas/justica';
 import { machucarNaBriga } from '../../sistemas/lesoes';
+import { encerrarLacosDoMorto } from '../../sistemas/luto';
 import { movimentoPorFora, pagarPorFora } from '../../sistemas/porFora';
 import { NOME_ANTIGO40, nomeDeOrg40, type EstiloOrg40 } from '../../dados/crimeNomes40';
 import { sortearSobrenome } from '../../dados/nomes';
@@ -306,7 +307,7 @@ function migrar(v: Vida, c: Crime40): string {
 
 function alvoDe(v: Vida, k: Carreira40, tipo: string, r: Rng): Proposta40['alvo'] {
   if (tipo === 'conhecido') {
-    const quem = Object.values(v.vinculos).filter(x => !x.parentesco && v.pessoas[x.pessoaId]?.vivo !== false && !v.pessoas[x.pessoaId]?.especie && (v.pessoas[x.pessoaId] ? anoV(v) - anoDe(v.pessoas[x.pessoaId].tNasc) >= 18 : false));
+    const quem = Object.values(v.vinculos).filter(x => !x.parentesco && (!x.romance || x.romance.estagio === 'ex') && v.pessoas[x.pessoaId]?.vivo !== false && !v.pessoas[x.pessoaId]?.especie && (v.pessoas[x.pessoaId] ? anoV(v) - anoDe(v.pessoas[x.pessoaId].tNasc) >= 18 : false));
     if (quem.length) { const x = r.pick(quem); const p = v.pessoas[x.pessoaId]; return { nome: p.nome, id: p.id, quem: x.romance ? 'alguém com quem você já teve uma história' : 'alguém que você conhece', conhecido: true }; }
   }
   if (tipo === 'famoso') {
@@ -620,7 +621,7 @@ function consequenciaDoAlvo(v: Vida, c: Crime40, p: Proposta40, k: Carreira40, r
     v.fatos['crime40:pesadelos'] = v.t;
     if (p.alvo?.id && v.pessoas[p.alvo.id]) {
       const pe = v.pessoas[p.alvo.id];
-      pe.vivo = false; pe.tMorte = v.t; pe.causaMorte = 'assassinado';
+      pe.vivo = false; pe.tMorte = v.t; pe.causaMorte = 'assassinado'; encerrarLacosDoMorto(v, pe);
       out.push(`${pe.nome} não vai mais aparecer na sua vida. Você vai lembrar disso.`);
     } else out.push('O depois é o que fica: o noticiário, o silêncio, o sono que não vem.');
     if (p.alvo?.famoso) {
@@ -799,7 +800,7 @@ export function anoDoCrime40(v: Vida): void {
     if (!ativo) continue;
     const violenta = Object.values(c.carreiras).some(x => x && carreira40(x.id)?.violenta);
     if (r.chance(c.calor / 450)) { pa.estado = 'preso'; pa.quando = v.t; c.equipe = c.equipe.filter(x => x !== pa.id); escrever(v, { texto: `${pe.nome}, da sua equipe, foi preso numa operação. Agora é esperar para saber se fala.`, relevancia: 'biografia', tema: 'escolha', tom: 'ruim' }); anotar(c, v.t, `${pe.nome} foi preso numa operação.`, undefined, true); }
-    else if (violenta && r.chance(0.012)) { pe.vivo = false; pe.tMorte = v.t; pe.causaMorte = 'morto no crime'; pa.estado = 'morto'; pa.quando = v.t; c.equipe = c.equipe.filter(x => x !== pa.id); c.medo = clamp(c.medo + 12); escrever(v, { texto: `${pe.nome}, da sua equipe, morreu numa troca de tiros com rivais. O enterro foi de manhã cedo, com pouca gente.`, relevancia: 'biografia', tema: 'escolha', tom: 'ruim' }); anotar(c, v.t, `${pe.nome} morreu.`, undefined, true); }
+    else if (violenta && r.chance(0.012)) { pe.vivo = false; pe.tMorte = v.t; pe.causaMorte = 'morto no crime'; encerrarLacosDoMorto(v, pe); pa.estado = 'morto'; pa.quando = v.t; c.equipe = c.equipe.filter(x => x !== pa.id); c.medo = clamp(c.medo + 12); escrever(v, { texto: `${pe.nome}, da sua equipe, morreu numa troca de tiros com rivais. O enterro foi de manhã cedo, com pouca gente.`, relevancia: 'biografia', tema: 'escolha', tom: 'ruim' }); anotar(c, v.t, `${pe.nome} morreu.`, undefined, true); }
   }
   vazamentoDoAno55(v, c);
   // As dívidas: o prazo passa, a cobrança vem.

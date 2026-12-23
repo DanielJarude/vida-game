@@ -19,6 +19,7 @@
 export type LojaDeCoisas = 'eletronicos' | 'casa' | 'instrumentos' | 'esportes' | 'livraria';
 
 import { COISAS_DE_EXPOR } from './colecao128';
+import { COISAS_66 } from '../v66/dados/coisas66';
 import { mesHistoricoCorrente } from '../eras/base/moedas';
 import { coisaNoAno } from '../eras/base/coisas';
 
@@ -215,6 +216,7 @@ export const COISAS: readonly Coisa[] = [
   { id: 'mesa_executiva', nome: 'mesa executiva de madeira', artigo: 'a', loja: 'casa', preco: 14000, vida: 30, idadeMin: 18, nivel: 4, descricao: 'Tampo de nogueira, gaveta com chave, presença.', ajuda: { escrever: 0.06, freelas: 0.05 }, daCasa: true },
   { id: 'cadeira_ergonomica', nome: 'cadeira ergonômica', artigo: 'a', loja: 'casa', preco: 5200, vida: 12, idadeMin: 18, nivel: 3, descricao: 'Apoio lombar, braço regulável: oito horas sem dor nas costas.', ajuda: { programacao: 0.04, freelas: 0.04, escrever: 0.03 }, alivio: 0.5, daCasa: true },
   { id: 'monitores', nome: 'dois monitores e suporte articulado', artigo: 'os', loja: 'eletronicos', preco: 4800, vida: 8, idadeMin: 14, nivel: 3, descricao: 'Duas telas: o código numa, a documentação na outra.', ajuda: { programacao: 0.1, freelas: 0.08 }, daCasa: true },
+  ...COISAS_66,
   { id: 'impressora', nome: 'impressora multifuncional', artigo: 'a', loja: 'eletronicos', preco: 900, vida: 6, idadeMin: 14, nivel: 1, descricao: 'Imprime, copia, digitaliza — e trava no dia da entrega.', daCasa: true },
   { id: 'estante_escritorio', nome: 'estante de escritório', artigo: 'a', loja: 'casa', preco: 1600, vida: 20, idadeMin: 18, nivel: 2, descricao: 'Pastas, livros de consulta, o diploma emoldurado.', daCasa: true },
   // VIDA 12.8 — os móveis de expor a coleção (`dados/colecao128`).
@@ -233,6 +235,6 @@ export const NOME_LOJA: Record<LojaDeCoisas, string> = {
   eletronicos: 'Loja de eletrônicos', casa: 'Móveis e eletrodomésticos', instrumentos: 'Loja de instrumentos musicais', esportes: 'Artigos esportivos', livraria: 'Livraria e papelaria'
 };
 export const O_QUE_A_LOJA_VENDE: Record<LojaDeCoisas, string> = {
-  eletronicos: 'Celular, notebook, videogame, TV, câmera', casa: 'Máquina de lavar, ar-condicionado, sofá, colchão', instrumentos: 'Violão, cavaquinho, sanfona, teclado, guitarra, piano, home studio, discos',
-  esportes: 'Kit de academia, esteira, chuteira, raquete, camping', livraria: 'Livros, apostilas, material de arte, jogos'
+  eletronicos: 'Celular, notebook, videogame, TV, câmera, telescópio, drone', casa: 'Máquina de lavar, ar-condicionado, sofá, colchão, rede, aquário, horta', instrumentos: 'Violão, cavaquinho, sanfona, teclado, guitarra, piano, home studio, discos',
+  esportes: 'Academia em casa, chuteira, raquete, skate, caiaque, pesca, camping', livraria: 'Livros, apostilas, material de arte, jogos'
 };

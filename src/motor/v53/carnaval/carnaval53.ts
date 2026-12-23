@@ -106,7 +106,7 @@ export const CICLO53: EtapaCarnaval53[] = [
     { id: 'todos', rotulo: 'Ir a todos os ensaios, de domingo a domingo', sobre: 'A escola chega afiada; o corpo chega no limite.', forca: 5, quesitos: { Harmonia: 0.15, Evolução: 0.15 }, texto: 'Você não faltou a nenhum. A ala aprendeu a andar junto.' },
     { id: 'alguns', rotulo: 'Ir aos principais', sobre: 'O equilíbrio.', forca: 2, quesitos: { Evolução: 0.05 }, texto: 'Os ensaios principais, sem faltar.' }
   ] },
-  { titulo: 'O desfile', texto: (v, c) => `A noite do desfile de ${NOME_GRUPO53(c)}. Você entra como ${NOME_CARGO53[c.cargo](v)}. ${PASSARELA(c).charAt(0).toUpperCase()}${PASSARELA(c).slice(1)}. A escola está na concentração.${fantasia55(v, c) ? ` A sua fantasia custa ${fmt(fantasia55(v, c))}.` : ''}`, saidas: [
+  { titulo: 'O desfile', texto: (v, c) => `A noite do desfile d${NOME_GRUPO53(c)}. Você entra como ${NOME_CARGO53[c.cargo](v)}. ${PASSARELA(c).charAt(0).toUpperCase()}${PASSARELA(c).slice(1)}. A escola está na concentração.${fantasia55(v, c) ? ` A sua fantasia custa ${fmt(fantasia55(v, c))}.` : ''}`, saidas: [
     { id: 'ousar', rotulo: 'Ousar na avenida', sobre: 'A paradinha da bateria, o giro do casal, a ala que dança fora do script: o público delira, o júri pode punir.', forca: 8, risco: 12, quesitos: { Bateria: 0.15, 'Mestre-sala e porta-bandeira': 0.15, 'Comissão de frente': 0.1 }, texto: 'Você ousou. A arquibancada levantou.' },
     { id: 'correto', rotulo: 'Desfilar no tempo e no script', sobre: 'Sem estouro de tempo, sem buraco.', forca: 4, quesitos: { Harmonia: 0.1, Evolução: 0.1 }, texto: 'Sessenta e oito minutos: no tempo, sem buraco.' },
     { id: 'emocao', rotulo: 'Cantar o samba com a alma', sobre: 'Harmonia é a escola cantando.', forca: 5, quesitos: { Harmonia: 0.2, 'Samba-enredo': 0.1 }, texto: 'A escola inteira cantou. Você não lembra de ter respirado.' }
@@ -218,7 +218,7 @@ function apurar(v: Vida, c: Carnaval53, r: Rng): string {
   if (caiu) c.grupo++;
   const melhor = QUESITOS53[notas.indexOf(Math.max(...notas))];
   const pior = QUESITOS53[notas.indexOf(Math.min(...notas))];
-  const texto = colocacao === 1 ? (subiu ? `Campeã de ${de}: a ${c.escola} sobe para ${NOME_GRUPO53(c)}! ${total} pontos.` : `CAMPEÃ! A ${c.escola} ganhou o carnaval com ${total} pontos. A quadra virou a madrugada.`)
+  const texto = colocacao === 1 ? (subiu ? `Campeã d${de}: a ${c.escola} sobe para ${NOME_GRUPO53(c)}! ${total} pontos.` : `CAMPEÃ! A ${c.escola} ganhou o carnaval com ${total} pontos. A quadra virou a madrugada.`)
     : caiu ? `Última colocada: a ${c.escola} cai para ${NOME_GRUPO53(c)}. ${total} pontos; a nota de ${pior} pesou.`
     : `A ${c.escola} ficou em ${colocacao}º lugar, com ${total} pontos. O melhor quesito: ${melhor}; o pior: ${pior}.`;
   c.historico.push({ notas, ano: a, grupo: subiu ? c.grupo + 1 : caiu ? c.grupo - 1 : c.grupo, colocacao, nota: total, texto, ...(subiu ? { subiu } : {}), ...(caiu ? { caiu } : {}) });

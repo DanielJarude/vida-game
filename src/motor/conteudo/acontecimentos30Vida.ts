@@ -21,6 +21,7 @@
  * Sorteio derivado próprio (`vidaDe30DoAno`): as vidas de antes continuam iguais até uma destas cenas acontecer. Decisão
  * só num ano sem nenhuma. A memória entra com o peso do que foi (o trivial não vira memória permanente).
  */
+import { dinheiro as moeda } from '../texto';
 import type { Conteudo, Ctx } from './base';
 import type { Pessoa, Vida } from '../tipos';
 import type { Rng } from '../rng';
@@ -273,7 +274,7 @@ export const ACONTECIMENTOS_30_VIDA: Conteudo[] = [
     papeis: { vizinho: P.qualquer(P.tioOuPrimo, P.avo) },
     quando: c => !c.v.trabalho.atual && c.v.fatos['dinheiro30'] === undefined,
     titulo: 'O primeiro dinheiro',
-    texto: c => `${c.p.vizinho.nome} ofereceu um dinheiro para você ajudar nas férias (${local(c, 400)}) — arrumar o depósito, entregar encomendas, cuidar da loja de manhã.`,
+    texto: c => `${c.p.vizinho.nome} ofereceu um dinheiro para você ajudar nas férias (${moeda(local(c, 400))}) — arrumar o depósito, entregar encomendas, cuidar da loja de manhã.`,
     opcoes: [
       { id: 'aceitar', texto: 'Aceitar e guardar tudo', comportamento: { disciplina: 1 }, resolver: c => ({ texto: 'Três semanas de trabalho e o primeiro dinheiro seu, contado nota por nota.', memoria: 'Ganhou o primeiro dinheiro trabalhando nas férias.', relevancia: 'biografia', tom: 'bom', lembrar: ['vizinho', 'Deu o primeiro trabalho de férias.', 'apoio'], efeito: () => { c.v.fatos['dinheiro30'] = c.v.t; dinheiro(c, local(c, 400)); feliz(c, 4); } }) },
       { id: 'gastar', texto: 'Aceitar e gastar no que sempre quis', comportamento: { impulsividade: 1 }, resolver: c => ({ texto: 'O dinheiro durou uma tarde — e o tênis, três anos.', memoria: 'Comprou com o primeiro dinheiro uma coisa que queria muito.', relevancia: 'biografia', tom: 'bom', efeito: () => { c.v.fatos['dinheiro30'] = c.v.t; feliz(c, 6); } }) },
@@ -308,7 +309,7 @@ export const ACONTECIMENTOS_30_VIDA: Conteudo[] = [
     id: 'jov30_viagem', manual: true, tipo: 'decisao', idade: [18, 32], tema: 'amizade', peso: 3,
     papeis: { amigo: P.amigoProximo },
     titulo: c => `A viagem com ${c.p.amigo.nome}`,
-    texto: c => `${c.p.amigo.nome} propôs: uma semana de estrada, carro emprestado, sem roteiro. Fica em uns ${local(c, 1500)} para cada.`,
+    texto: c => `${c.p.amigo.nome} propôs: uma semana de estrada, carro emprestado, sem roteiro. Fica em uns ${moeda(local(c, 1500))} para cada.`,
     opcoes: [
       { id: 'ir', texto: 'Ir', disponivel: c => (c.v.financas.conta >= local(c, 1500) ? true : 'Não há esse dinheiro agora.'), comportamento: { coragem: 1, sociabilidade: 1 },
         resolver: c => { const perrengue = c.r.chance(0.35); return { texto: perrengue ? 'O carro quebrou no segundo dia, numa cidade de mil habitantes. Foi a melhor parte da viagem — mas só depois.' : 'Estrada, mar, uma cidade que nenhum dos dois conhecia. Voltaram queimados e com histórias para dez anos.', memoria: `Uma viagem de estrada com ${c.p.amigo.nome}.`, relevancia: 'biografia', tom: 'bom', lembrar: ['amigo', perrengue ? 'A viagem em que o carro quebrou.' : 'A viagem de estrada, sem roteiro.', 'ritual'], efeito: () => { dinheiro(c, -local(c, 1500)); prox(c, 'amigo', 8); feliz(c, 7); estresse(c, -6); } }; } },

@@ -12,7 +12,7 @@ import {
   CILIOS_14, DESENHOS_DE_SOBRANCELHA, ESTILOS_DE_RISCO, LADOS_DO_RISCO, PINTAS_14, POSICOES_DO_RISCO, type RiscosNaSobrancelha
 } from '../../../motor/dados14/aparencia/rosto14';
 import type { MudancaRosto14 } from '../../../motor/v14/aparencia/rosto14';
-import { Retrato } from '../../avatar/Retrato';
+import { RetratoDoJogador17 } from '../../avatar/RetratoDoJogador17'; // VIDA 66: a tatuagem do rosto aparece em todo retrato do jogador
 import { Figura } from '../../avatar/Figura';
 import { focoDoRosto } from '../../avatar/identidade13';
 import { corpoDaFigura } from '../../../motor/sistemas/silhueta';
@@ -57,7 +57,7 @@ export function RostoDetalhes({ vida, agir }: { vida: Vida; agir: (a: Acao) => b
       <p className="nota">Riscos na sobrancelha, o desenho dela, a pinta, os cílios. A prévia muda na hora; nada muda até confirmar.</p>
       <div className="a14-rosto__corpo">
         <div className="a14-rosto__previa">
-          <Retrato visual={previa} genero={vida.eu.genero} idade={i} semente={vida.eu.semente ?? 'eu'} tamanho={132} rotulo={mudou ? 'O rosto como ficaria' : 'O seu rosto hoje'} />
+          <RetratoDoJogador17 vida={vida} visual={previa} genero={vida.eu.genero} idade={i} semente={vida.eu.semente ?? 'eu'} tamanho={132} rotulo={mudou ? 'O rosto como ficaria' : 'O seu rosto hoje'} />
           <Figura visual={(() => { const v = { ...previa }; delete v.chapeu; delete v.modeloChapeu; return v; })()} genero={vida.eu.genero} idade={i} semente={vida.eu.semente ?? 'eu'} corpo={corpoDaFigura(vida)}
             pecas={[]} largura={132} foco={focoDoRosto('sobrancelha', i)} rotulo="A sobrancelha de perto" />
           <span className="nota">{mudou ? 'Como ficaria' : 'Hoje'} · o rosto e a sobrancelha de perto</span>

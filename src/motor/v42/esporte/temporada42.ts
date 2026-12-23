@@ -14,14 +14,15 @@ import type { CarreiraEsportiva, Dominio, Vida } from '../../tipos';
 import type { Esports25, Temporada25 } from '../../v25/esports/tipos25';
 import { clamp, rngDe, type Rng } from '../../rng';
 import { escrever, idade } from '../../nucleo';
+import { flex, ge } from '../../texto';
 import { habilidade } from '../../sistemas/frentes';
 import { marcar } from '../../sistemas/marcas';
 import { lesaoAtiva, lesionar } from '../../sistemas/lesoes';
 import { somarAoNome } from '../../sistemas/notoriedade';
-import { GANCHOS_ESPORTE42, barraDaDivisao, nomeDaModalidade, nomeDeClube } from '../../sistemas/esporte';
+import { GANCHOS_ESPORTE42, barraDaDivisao, nomeDaModalidade, nomeDeClube, ultimoClubeDe } from '../../sistemas/esporte';
 import { clubesNaDivisao, colocacaoNaTabela, forcaNaLiga, ligaDe, vagasContinentais, VAGAS_POR_DIVISAO } from '../../sistemas/ligas';
-import { chaveCopa50, classificadoParaContinental, comFixos50, confederacaoDe, copaContinental, copaNacional, copasDeQuadra, idContinental, idDaCopa, idMundialDeClubes, mundialDeClubes, nomeDaCompeticao, type Fixos50 } from '../../sistemas/competicoes';
-import { clubePorNome, clubesDoPais, doClube, oClube } from '../../dados/clubes';
+import { chaveCopa50, classificadoParaContinental, comFixos50, confederacaoDe, copaContinental, copaNacional, copasDeQuadra, idContinental, idDaCopa, idMundialDeClubes, mundialDeClubes, daCompeticaoId, nomeDaCompeticao, type Fixos50 } from '../../sistemas/competicoes';
+import { clubePorNome, clubesDoPais, doClube, oClube, peloClube } from '../../dados/clubes';
 import { paisDaCidade } from '../../dados/lugares';
 import { ESTILOS26 } from '../../v26/esporte/estilos26';
 import { GANCHOS_ESPORTS42, ativa25, equipesDoCenario29, forcaDoNivel, nivelDeJogo25 } from '../../v25/esports/esports25';
@@ -39,7 +40,8 @@ export const FAMILIA_DA_MODALIDADE42: Partial<Record<Dominio, Familia42>> = { fu
 /** O atleta profissional (com contrato ou competindo) desta vida — a carreira esportiva ou a de e-sports. */
 export function atletaAtivo42(v: Vida): { familia: Familia42; e?: CarreiraEsportiva; es?: Esports25 } | undefined {
   const e = v.caminhos.esporte;
-  if (e && e.fase === 'profissional' && e.suspensoAte === undefined && FAMILIA_DA_MODALIDADE42[e.modalidade]) return { familia: FAMILIA_DA_MODALIDADE42[e.modalidade]!, e };
+  // VIDA 66: sem clube (o contrato acabou e ninguém renovou), não há jogo, vestiário nem torcida até assinar de novo.
+  if (e && e.fase === 'profissional' && e.suspensoAte === undefined && !ultimoClubeDe(e) && FAMILIA_DA_MODALIDADE42[e.modalidade]) return { familia: FAMILIA_DA_MODALIDADE42[e.modalidade]!, e };
   const es = v.esports25;
   if (ativa25(es) && (es.fase === 'profissional' || es.fase === 'competitivo')) return { familia: 'esports', es };
   return undefined;
@@ -69,15 +71,21 @@ export function esp42De(v: Vida, ano = anoTemporada42(v)): Esp42 | undefined {
     // jogou nenhuma, as copas passam a ser as do clube novo.
     const jogouCopa = !!x.copas50?.[ano] && x.jogos.some(j => j.copa && j.feito && j.ano === ano);
     if (x.ano === ano) x.jogos = x.jogos.filter(j => !j.copa || j.feito);
+    refazerCalendario66(v, x, a, x.clube, casa, ano);
     x.clube = casa;
     if (x.ano === ano && !jogouCopa && a.familia === 'coletivo' && a.e) prepararCopas50(v, x, a.e, paisDaCidade(a.e.municipioId), ano);
     x.grupo = grupoInicial42(v, a, casa);
     x.confianca = 50; x.moral = 45;
   }
-  if (a.familia === 'luta' && !x.cartel) x.cartel = { v: 0, d: 0, e: 0, nocautes: 0, finalizacoes: 0, promotora: promotora42(v, a.e!.nivel), ranking: 60 - a.e!.nivel * 10 };
+  // VIDA 66: o save que já trazia o calendário do clube anterior (a troca era deste ano) se conserta na primeira leitura.
+  else if (x.ano === ano && x.calendarioDe === undefined) {
+    if (x.livro.some(l => !l.linhas.length && l.ano >= ano - 1 && l.resumo.startsWith('Saiu '))) refazerCalendario66(v, x, a, undefined, casa, ano);
+    x.calendarioDe = casa;
+  }
+  if (a.familia === 'luta' && !x.cartel) x.cartel = { v: 0, d: 0, e: 0, nocautes: 0, finalizacoes: 0, promotora: promotora42(a.e!.nivel), ranking: 60 - a.e!.nivel * 10 };
   if (a.familia === 'circuito' && x.ranking === undefined) x.ranking = rankingInicial(a.e!);
   if (!x.rival && a.familia !== 'coletivo') x.rival = rivalInicial(v, a);
-  if (x.ano !== ano) { x.ano = ano; x.jogos = calendario42(v, a, ano); x.pico = undefined; if (a.familia === 'coletivo' && a.e) prepararCopas50(v, x, a.e, paisDaCidade(a.e.municipioId), ano); }
+  if (x.ano !== ano) { x.ano = ano; x.jogos = calendario42(v, a, ano); x.calendarioDe = casa; x.pico = undefined; if (a.familia === 'coletivo' && a.e) prepararCopas50(v, x, a.e, paisDaCidade(a.e.municipioId), ano); }
   // VIDA 50: a vaga continental que dependia da tabela que ainda não tinha fechado.
   else if (a.e && x.copas50?.[ano] && x.copas50[ano].continental === undefined) {
     const pais = paisDaCidade(a.e.municipioId);
@@ -87,6 +95,31 @@ export function esp42De(v: Vida, ano = anoTemporada42(v)): Esp42 | undefined {
   return x;
 }
 
+/**
+ * VIDA 66 · A TROCA DE CLUBE NO CALENDÁRIO. A mesa do atleta lê a temporada nova assim que o ano fecha, antes de a
+ * proposta ser respondida: o calendário nascia com o clube antigo e, depois do sim, só as copas eram refeitas — o ano
+ * inteiro se jogava com a divisão, o clássico e os adversários de antes. Agora o que já foi jogado fica (marcado com o
+ * clube por quem foi) e cada jogo que falta passa a ser o do clube novo. No circuito e na luta, quem compete é a
+ * pessoa: o calendário não muda com a academia.
+ */
+function refazerCalendario66(v: Vida, x: Esp42, a: NonNullable<ReturnType<typeof atletaAtivo42>>, de: string | undefined, para: string, ano: number): void {
+  if (x.ano !== ano || (a.familia !== 'coletivo' && a.familia !== 'esports')) return;
+  if (de && de !== para) {
+    for (const j of x.jogos) if (j.feito) j.clube ??= de;
+    x.notas50 = x.notas50?.filter(n => n.ano !== ano);
+  }
+  const ficam = x.jogos.filter(j => j.feito || j.copa);
+  const jogados = new Set(ficam.map(j => j.id));
+  // E-sports: a final é de quem passou da semifinal com a equipe de agora.
+  const semi = ficam.some(j => j.tipo === 'playoff');
+  const novos = calendario42(v, a, ano).filter(j => !jogados.has(j.id) && !(semi && j.tipo === 'final' && a.familia === 'esports'));
+  x.jogos = [...ficam, ...novos].sort((p, q) => p.mes - q.mes);
+  x.calendarioDe = para;
+}
+
+/** O jogo foi pelo clube de agora? (O que se jogou por outro não mexe na tabela deste.) */
+const deAgora66 = (x: Esp42, j: Jogo42) => j.clube === undefined || j.clube === x.clube;
+
 const rankingInicial = (e: CarreiraEsportiva) => [0, 420, 180, 70, 25][e.nivel];
 
 function rivalInicial(v: Vida, a: NonNullable<ReturnType<typeof atletaAtivo42>>): Esp42['rival'] {
@@ -94,17 +127,16 @@ function rivalInicial(v: Vida, a: NonNullable<ReturnType<typeof atletaAtivo42>>)
   return { nome: nome42(v, `rival_${a.familia}`, Math.max(18, idade(v) - 1), (v.eu as { genero?: string }).genero === 'feminino' ? 'feminino' : 'masculino'), forca: Math.round(clamp(hab + 2)), desde: v.t, vencidas: 0, perdidas: 0 };
 }
 
-export function promotora42(v: Vida, nivel: number): string {
-  const br = paisDaCidade(v.caminhos.esporte?.municipioId ?? v.moradia.municipioId) === 'BR';
-  return ['', br ? 'uma promotora regional' : 'a regional promotion', br ? 'uma promotora nacional' : 'a national promotion', 'a maior promotora do país', 'a maior organização do mundo'][nivel] ?? 'uma promotora';
+export function promotora42(nivel: number): string {
+  return ['', 'uma promotora regional', 'uma promotora nacional', 'a maior promotora do país', 'a maior organização do mundo'][nivel] ?? 'uma promotora';
 }
 
 /* ------------------------------------------------------------------ o calendário */
 
 const anoOlimpico = (a: number) => (a % 4 === 0 && ![1916, 1940, 1944, 2020].includes(a)) || a === 2021;
 const anoPan = (a: number) => a >= 1951 && (a - 1951) % 4 === 0;
-const mundialNatacao = (a: number) => [1973, 1975, 1978, 1982, 1986, 1991, 1994, 1998].includes(a) || (a >= 2001 && (a % 2 === 1 || a === 2024));
-const mundialAtletismo = (a: number) => a === 1983 || a === 1987 || (a >= 1991 && a % 2 === 1);
+const mundialNatacao = (a: number) => [1973, 1975, 1978, 1982, 1986, 1991, 1994, 1998].includes(a) || (a >= 2001 && (a % 2 === 1 || a === 2022 || a === 2024));
+const mundialAtletismo = (a: number) => a === 1983 || a === 1987 || a === 2022 || (a >= 1991 && a % 2 === 1);
 
 /** As cidades do país onde há clube (para os adversários das quadras, que não têm catálogo). */
 function cidadesDoPais(pais: string): string[] { return [...new Set(clubesDoPais(pais).map(c => c.cidade))]; }
@@ -171,15 +203,20 @@ export function calendario42(v: Vida, a: NonNullable<ReturnType<typeof atletaAti
     const br = paisDaCidade(e.municipioId) === 'BR';
     const d = e.modalidade;
     const out: Jogo42[] = [];
-    const adv = (k: number) => nome42(v, `adv42_${ano}_${k}`, 24);
+    // VIDA 66: o adversário é do mesmo naipe (antes, o nome saía ao acaso: a tenista enfrentava "Paulo"), e o torneio tem o
+    // nome da época e do circuito dela (WTA) ou dele (ATP).
+    const fem = v.eu.genero === 'feminino';
+    const adv = (k: number) => nome42(v, `adv42_${ano}_${k}`, 24, fem ? 'feminino' : 'masculino');
+    const t500 = fem ? (ano >= 2021 ? 'um WTA 500' : ano >= 2009 ? 'um WTA Premier' : 'um torneio grande do circuito') : ano >= 2009 ? 'um ATP 500' : 'um torneio grande do circuito';
+    const t1000 = fem ? (ano >= 2021 ? 'um WTA 1000' : ano >= 2009 ? 'um WTA Premier' : 'um torneio grande do circuito') : ano >= 2009 ? 'um Masters 1000' : ano >= 1990 ? 'um Masters' : 'um torneio grande do circuito';
     const rivalNome = c42De(v).esp?.rival?.nome;
     if (d === 'tenis') {
       const niv = [
         [],
         ['um torneio Future no interior', 'um Future fora do país', 'o primeiro Challenger do ano', 'o torneio da sua cidade', 'o Future que fecha a temporada'],
         ['um Challenger', 'o qualifying de um Grand Slam', 'um Challenger em saibro', 'um torneio do circuito principal (convite)', 'o Challenger que fecha o ano'],
-        ['um torneio do circuito principal', ano >= 1990 ? 'um ATP 500' : 'um torneio grande do circuito', 'Roland Garros', 'Wimbledon', 'o US Open'],
-        ['o Australian Open', ano >= 1990 ? 'um Masters 1000' : 'um torneio grande do circuito', 'Roland Garros', anoOlimpico(ano) && ano >= 1988 ? 'os Jogos Olímpicos' : 'Wimbledon', 'o US Open']
+        ['um torneio do circuito principal', t500, 'Roland Garros', 'Wimbledon', 'o US Open'],
+        ['o Australian Open', t1000, 'Roland Garros', anoOlimpico(ano) && ano >= 1988 ? 'os Jogos Olímpicos' : 'Wimbledon', 'o US Open']
       ][e.nivel];
       niv.forEach((t, k) => out.push(J(k, [1, 3, 5, 7, 9][k], /Jogos/.test(t) ? 'olimpiada' : /Slam|Roland|Wimbledon|Open/.test(t) ? 'slam' : 'torneio', t.charAt(0).toUpperCase() + t.slice(1), k === 3 && rivalNome ? rivalNome : adv(k), (/Jogos|Wimbledon|Roland|Open$/.test(t) ? 3 : k === 4 ? 2 : 1) as 1 | 2 | 3, k === 3 && !!rivalNome)));
       return out;
@@ -265,11 +302,12 @@ function fixos50(v: Vida, id: string, ano: number, clube: string): Fixos50 {
 function jogoDeCopa50(id: string, ano: number, k: number, caminho: string[], comGrupos: boolean): Jogo42 {
   const adv = caminho[comGrupos ? k - 1 : k] ?? 'um adversário';
   const nome = nomeDaCompeticao(id);
+  const da = daCompeticaoId(id);
   const mes = (id.startsWith('cont:') ? MES50.cont : MES50.copa)[k];
   return {
     id: `j42_${ano}_c${id.replace(/[^a-z0-9]/gi, '')}_${k}`, ano, mes, tipo: k === 4 ? 'copa_final' : 'copa', peso: k === 4 ? 3 : 2,
     titulo: `${nome}: ${FASE50[k]}, contra ${doAdv50(adv)}`, adversario: adv, casa: k % 2 === 0,
-    copa: { id, k: String(k), caminho }, emJogo: k === 4 ? `A final da ${nome}: vencer é o título; perder é o vice.` : `Vencer: ${PROXIMA50[k]} da ${nome}. Perder: fora da ${nome}.`
+    copa: { id, k: String(k), caminho }, emJogo: k === 4 ? `A final ${da}: vencer é o título; perder é o vice.` : `Vencer: ${PROXIMA50[k]} ${da}. Perder: fora ${da}.`
   };
 }
 
@@ -344,8 +382,8 @@ function registrarCopa50(v: Vida, x: Esp42, j: Jogo42, f: Feito42): void {
   const res: 'v' | 'd' = f.resultado === 'v' ? 'v' : f.resultado === 'd' ? 'd' : rngDe(v.id, 'pen50', j.id).chance(clamp(0.5 + (f.nota - 6) * 0.04, 0.35, 0.65)) ? 'v' : 'd';
   if (f.resultado === 'e') { f.penaltis = res; f.texto += res === 'v' ? ' Nos pênaltis, deu vocês.' : ' Nos pênaltis, deu eles.'; }
   fixos50(v, j.copa.id, j.ano, x.clube ?? "")[j.copa.k] = res;
-  const nome = nomeDaCompeticao(j.copa.id);
-  if (res === 'd') { if (!f.simulado) escrever(v, { texto: j.copa.k === '4' || j.copa.k === 'm:final' ? `Vice da ${nome} de ${j.ano}.` : `Fora da ${nome} de ${j.ano}, ${j.copa.k === '3' ? 'na semifinal' : 'nas quartas'}.`, relevancia: 'cotidiano', tema: 'trabalho' }); return; }
+  const da = daCompeticaoId(j.copa.id);
+  if (res === 'd') { if (!f.simulado) escrever(v, { texto: j.copa.k === '4' || j.copa.k === 'm:final' ? `Vice ${da} de ${j.ano}.` : `Fora ${da} de ${j.ano}, ${j.copa.k === '3' ? 'na semifinal' : 'nas quartas'}.`, relevancia: 'cotidiano', tema: 'trabalho' }); return; }
   if (j.copa.k === 'm:final') return;
   const k = Number(j.copa.k);
   if (k < 4) { x.jogos.push(jogoDeCopa50(j.copa.id, j.ano, k + 1, j.copa.caminho ?? [], j.copa.id.startsWith('cont:') && !/:(basquete|volei)$/.test(j.copa.id))); x.jogos.sort((a, b) => a.mes - b.mes); return; }
@@ -363,13 +401,13 @@ function registrarCopa50(v: Vida, x: Esp42, j: Jogo42, f: Feito42): void {
   const cam = comFixos50(TUDO50, () => mundialDeClubes(v, pais, j.ano, e.clube, 0));
   const adv = cam?.final?.adversario ?? 'o campeão do outro continente';
   const nm = nomeDaCompeticao(idM);
-  x.jogos.push({ id: `j42_${j.ano}_mundial`, ano: j.ano, mes: 12, tipo: 'copa_final', peso: 3, titulo: `${nm}: a final, contra ${doAdv50(adv)}`, adversario: adv, copa: { id: idM, k: 'm:final' }, emJogo: `A final do ${nm}: vencer é ser campeão do mundo.` });
+  x.jogos.push({ id: `j42_${j.ano}_mundial`, ano: j.ano, mes: 12, tipo: 'copa_final', peso: 3, titulo: `${nm}: a final, contra ${doAdv50(adv)}`, adversario: adv, copa: { id: idM, k: 'm:final' }, emJogo: `A final ${daCompeticaoId(idM)}: vencer é ser campeão do mundo.` });
 }
 
 /** Os jogos de liga jogados, em degraus de força: o que soma na tabela do ano (o jogo que decide pesa mais). */
 export function pesoDaLiga50(x: Esp42, ano: number): number {
   let s = 0;
-  for (const j of x.jogos) if (j.ano === ano && j.liga && j.feito) s += j.feito.resultado === 'v' ? j.liga : j.feito.resultado === 'e' ? j.liga * 0.1 : -j.liga * 0.8;
+  for (const j of x.jogos) if (j.ano === ano && j.liga && j.feito && deAgora66(x, j)) s += j.feito.resultado === 'v' ? j.liga : j.feito.resultado === 'e' ? j.liga * 0.1 : -j.liga * 0.8;
   return Math.round(s * 100) / 100;
 }
 
@@ -501,7 +539,7 @@ function resolver(v: Vida, x: Esp42, a: NonNullable<ReturnType<typeof atletaAtiv
     const adv = futebol ? oClube(j.adversario) : j.adversario;
     const seu = lanceColetivo(v, e, nota, r, reserva, Number(placar.split('–')[0]) || 0);
     const tr = resultado === 'v' ? 'vitória' : resultado === 'e' ? 'empate' : 'derrota';
-    const texto = `${j.titulo}: ${tr} por ${placar} sobre ${adv}${resultado === 'd' ? ' (contra você)' : ''}. ${expulso ? 'Você foi expulso — e o time pagou.' : reserva ? `Saiu do banco${nota >= 7.5 ? ' e mudou o jogo' : ''}. ${seu}` : seu}`.replace(' sobre ', resultado === 'd' ? ' para ' : resultado === 'e' ? ' com ' : ' sobre ');
+    const texto = `${j.titulo}: ${tr} por ${placar} sobre ${adv}${resultado === 'd' ? ' (contra você)' : ''}. ${expulso ? `Você foi ${flex(ge(v), 'expulso', 'expulsa', 'expulse')} — e o time pagou.` : reserva ? `Saiu do banco${nota >= 7.5 ? ' e mudou o jogo' : ''}. ${seu}` : seu}`.replace(' sobre ', resultado === 'd' ? ' para ' : resultado === 'e' ? ' com ' : ' sobre ');
     return { ...base, resultado, placar, texto: texto.trim() };
   }
   if (a.familia === 'circuito') {
@@ -512,8 +550,8 @@ function resolver(v: Vida, x: Esp42, a: NonNullable<ReturnType<typeof atletaAtiv
     const col = Math.round(clamp(5 - q * 1.6 + r.normal() * 1.1, 1, 16));
     const medalha = (col <= 3 ? col : undefined) as Feito42['medalha'];
     const resultado: Feito42['resultado'] = col === 1 ? 'v' : col <= 3 ? 'e' : 'd';
-    const placar = tenis ? (col === 1 ? 'campeão' : col === 2 ? 'vice' : col <= 4 ? 'semifinal' : col <= 8 ? 'quartas de final' : col <= 12 ? 'segunda rodada' : 'estreia') : (col === 1 ? 'ouro' : col === 2 ? 'prata' : col === 3 ? 'bronze' : `${col}º lugar`);
-    const texto = tenis ? `${j.titulo}: ${col === 1 ? 'campeão — o troféu é seu' : col === 2 ? 'vice, perdendo a final' : `parou ${placar === 'estreia' ? 'na estreia' : `na ${placar}`}`}${j.rival ? `, num jogo contra ${x.rival?.nome}` : ''}.` : `${j.titulo}: ${medalha ? `${placar}${medalha === 1 ? ', no lugar mais alto do pódio' : ''}` : `chegou em ${placar}`}${nota >= 8.6 ? ', com a melhor marca da vida' : ''}.`;
+    const placar = tenis ? (col === 1 ? 'título' : col === 2 ? 'vice' : col <= 4 ? 'semifinal' : col <= 8 ? 'quartas de final' : col <= 12 ? 'segunda rodada' : 'estreia') : (col === 1 ? 'ouro' : col === 2 ? 'prata' : col === 3 ? 'bronze' : `${col}º lugar`);
+    const texto = tenis ? `${j.titulo}: ${col === 1 ? `${flex(ge(v), 'campeão', 'campeã')} — o troféu é seu` : col === 2 ? 'vice, perdendo a final' : `parou ${placar === 'quartas de final' ? 'nas' : 'na'} ${placar}`}${j.rival ? `, num jogo contra ${x.rival?.nome}` : ''}.` : `${j.titulo}: ${medalha ? `${placar}${medalha === 1 ? ', no lugar mais alto do pódio' : ''}` : `chegou em ${placar}`}${nota >= 8.6 ? ', com a melhor marca da vida' : ''}.`;
     return { ...base, resultado, placar, texto, col, ...(medalha ? { medalha } : {}) };
   }
   if (a.familia === 'luta') {
@@ -551,14 +589,15 @@ function placarColetivo(d: Dominio, res: Feito42['resultado'], r: Rng): string {
 }
 
 /** `gols`: quantos o SEU time fez. O lance não pode falar de gol que não houve (0 a 0 com "o gol mais bonito" era o erro). */
-export function lanceColetivo(_v: Vida, e: CarreiraEsportiva, nota: number, r: Rng, reserva: boolean, gols = 1): string {
+export function lanceColetivo(v: Vida, e: CarreiraEsportiva, nota: number, r: Rng, reserva: boolean, gols = 1): string {
   const pos = e.posicao;
+  const g = v.eu ? ge(v) : 'masculino';
   const sorte = r.next();
   if (e.modalidade === 'futebol') {
-    if (pos === 'goleiro') return nota >= 8 ? 'Você fechou o gol: duas defesas que a torcida vai lembrar.' : nota <= 4.5 ? 'Uma bola que você devia ter pegado entrou.' : 'Seguro, sem sustos.';
+    if (pos === 'goleiro') return nota >= 8 ? 'Você fechou o gol: duas defesas que a torcida vai lembrar.' : nota <= 4.5 ? 'Uma bola que você devia ter pegado entrou.' : flex(g, 'Seguro, sem sustos.', 'Segura, sem sustos.');
     const ataque = pos === 'atacante' || pos === 'ponta' || pos === 'meia';
     if (nota >= 8.2 && ataque && sorte < 0.75) {
-      if (gols === 0) return r.pick(['Criou as melhores chances do time, mas a bola não quis entrar.', 'Bateu no travessão e parou no goleiro: a noite não deu o gol.', 'Foi o mais perigoso em campo; faltou só a bola entrar.']);
+      if (gols === 0) return r.pick(['Criou as melhores chances do time, mas a bola não quis entrar.', 'Bateu no travessão e parou no goleiro: a noite não deu o gol.', `Foi ${flex(g, 'o mais perigoso', 'a mais perigosa')} em campo; faltou só a bola entrar.`]);
       if (gols === 1) return r.pick(['Você fez o gol do jogo.', 'Foi seu o único gol da partida.']);
       return r.pick(['Você fez o gol do jogo.', 'Gol e assistência: a noite foi sua.', 'Dois lances seus decidiram o jogo.']);
     }
@@ -569,8 +608,8 @@ export function lanceColetivo(_v: Vida, e: CarreiraEsportiva, nota: number, r: R
     if (nota <= 4.5) return ataque ? 'Perdeu um gol feito, na cara do goleiro.' : 'Errou o lance que virou o gol deles.';
     return reserva ? 'Correu, ajudou, pouco tempo para mais.' : 'Uma atuação correta.';
   }
-  if (e.modalidade === 'basquete') return nota >= 8.2 ? `${r.int(24, 38)} pontos e a cesta da vitória nos segundos finais.` : nota >= 7 ? `${r.int(14, 22)} pontos, sólido nos dois lados.` : nota <= 4.5 ? 'Uma noite fria: pouco acerto, muitos erros.' : `${r.int(6, 13)} pontos.`;
-  if (e.modalidade === 'volei') return nota >= 8.2 ? 'Você foi o maior pontuador e fechou o último set.' : nota >= 7 ? 'Bloqueios e ataques que seguraram o time.' : nota <= 4.5 ? 'O passe não entrou e o adversário mirou em você.' : 'Regular.';
+  if (e.modalidade === 'basquete') return nota >= 8.2 ? `${r.int(24, 38)} pontos e a cesta da vitória nos segundos finais.` : nota >= 7 ? `${r.int(14, 22)} pontos, ${flex(g, 'sólido', 'sólida')} nos dois lados.` : nota <= 4.5 ? 'Uma noite fria: pouco acerto, muitos erros.' : `${r.int(6, 13)} pontos.`;
+  if (e.modalidade === 'volei') return nota >= 8.2 ? `Você foi ${flex(g, 'o maior pontuador', 'a maior pontuadora')} e fechou o último set.` : nota >= 7 ? 'Bloqueios e ataques que seguraram o time.' : nota <= 4.5 ? 'O passe não entrou e o adversário mirou em você.' : 'Regular.';
   return nota >= 8 ? (gols >= 2 ? 'Você decidiu: dois gols, um deles no último minuto.' : gols === 1 ? 'Você decidiu: o gol saiu dos seus pés.' : 'Você carregou o time, mas a bola não entrou.') : nota <= 4.5 ? 'Um erro na saída de bola que virou gol deles.' : 'Uma atuação correta.';
 }
 
@@ -595,7 +634,7 @@ function consequencias(v: Vida, x: Esp42, a: NonNullable<ReturnType<typeof atlet
   // O corpo.
   if (op.lesao > 0) {
     const risco = 0.025 * op.lesao * (a.familia === 'luta' ? 1.6 : 1) * (idade(v) >= 30 ? 1.3 : 1);
-    if (r.chance(risco)) { lesionar(v, r, op.id === 'sacrificio' && r.chance(0.5) ? 2 : 1, 'profissional'); f.lesao = true; f.texto += ' Saiu machucado.'; }
+    if (r.chance(risco)) { lesionar(v, r, op.id === 'sacrificio' && r.chance(0.5) ? 2 : 1, 'profissional'); f.lesao = true; f.texto += ` Saiu ${flex(ge(v), 'machucado', 'machucada', 'machucade')}.`; }
   }
   // O rival de geração (circuito, luta): a contagem do confronto.
   if (j.rival && x.rival) {
@@ -658,7 +697,7 @@ export function fecharLivro42(v: Vida, ano: number): Livro42 | undefined {
   const vit = js.filter(j => j.feito!.resultado === 'v').length;
   const soma = somaDosMarcantes42(x, ano);
   const nome = v.caminhos.esporte ? nomeDaModalidade(v, v.caminhos.esporte.modalidade) : 'e-sports';
-  const l: Livro42 = { ano, soma, linhas: js.map(j => ({ titulo: j.titulo, resultado: `${j.feito!.placar}${j.feito!.simulado ? ' (sem você decidir)' : ''}`, nota: j.feito!.nota })), resumo: `${vit} ${vit === 1 ? 'vitória' : 'vitórias'} nos ${js.length} eventos marcantes do ano no ${nome}; ${soma > 0.15 ? `eles levantaram a temporada (+${soma.toFixed(1)} na nota)` : soma < -0.15 ? `eles pesaram contra (${soma.toFixed(1)} na nota)` : 'eles não mudaram a temporada'}.` };
+  const l: Livro42 = { ano, soma, linhas: js.map(j => ({ titulo: deAgora66(x, j) ? j.titulo : `${j.titulo} (${x.familia === 'coletivo' ? peloClube(j.clube!) : `pela ${j.clube}`})`,resultado: `${j.feito!.placar}${j.feito!.simulado ? ' (sem você decidir)' : ''}`, nota: j.feito!.nota })), resumo: `${vit} ${vit === 1 ? 'vitória' : 'vitórias'} nos ${js.length} eventos marcantes do ano no ${nome}; ${soma > 0.15 ? `eles levantaram a temporada (+${soma.toFixed(1)} na nota)` : soma < -0.15 ? `eles pesaram contra (${soma.toFixed(1)} na nota)` : 'eles não mudaram a temporada'}.` };
   x.livro.push(l);
   if (x.livro.length > 25) x.livro.splice(0, x.livro.length - 25);
   return l;
@@ -688,7 +727,8 @@ GANCHOS_ESPORTE42.liga = (v: Vida) => {
 // VIDA 50: os torneios, as provas e as lutas jogados como momento entram na temporada como foram.
 // VIDA 50: sem tabela de clubes (basquete, vôlei, futsal), o jogo que decide põe a colocação no lugar que ele disse.
 GANCHOS_ESPORTE42.faixa = (v: Vida, e: CarreiraEsportiva) => {
-  const j = v.c42?.esp?.jogos.find(y => y.ano === anoQueFecha42(v) && y.meta50 && y.feito);
+  const x = v.c42?.esp;
+  const j = x?.jogos.find(y => y.ano === anoQueFecha42(v) && y.meta50 && y.feito && deAgora66(x, y));
   if (!j || e.modalidade === 'futebol') return undefined;
   const ganhou = j.feito!.resultado === 'v';
   const n = 20;
@@ -715,7 +755,7 @@ GANCHOS_ESPORTS42.ajustar = (v: Vida, _e: Esports25, t: Temporada25) => {
   const x = v.c42?.esp;
   const ano = t.ano;
   if (!x || x.familia !== 'esports') return;
-  const jogo = (tipo: string) => x.jogos.find(j => j.ano === ano && j.tipo === tipo && j.feito);
+  const jogo = (tipo: string) => x.jogos.find(j => j.ano === ano && j.tipo === tipo && j.feito && deAgora66(x, j));
   const liga = t.competicoes.find(c => c.tipo === 'liga');
   const semi = jogo('playoff'), fin = jogo('final'), mun = jogo('mundial'), promo = jogo('promocao');
   if (liga) {

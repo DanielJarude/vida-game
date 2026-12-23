@@ -10,6 +10,7 @@
 import { cantos, circulo, clarear, elipse, escurecer, lembrar, luminancia, membro, num as f, ret, suave, type Amostra, type Peca } from './nucleo';
 import { OBJETOS_DA_CASA } from './objetosDaCasa';
 import { FIXOS_DA_CENA } from './fixosDaCena';
+import { OBJETOS_66 } from './objetos66';
 import { decadaDaFigura } from '../eras/modaDaDecada';
 
 const CHAO = 110;
@@ -700,6 +701,8 @@ export const OBJETOS: Record<string, (cor: string, variante?: number) => Amostra
   cavalete, torno_ceramica: tornoCeramica,
   // VIDA 12.7 — a casa inteira (objetosDaCasa.ts)
   ...OBJETOS_DA_CASA,
+  // VIDA 66
+  ...OBJETOS_66,
   // VIDA 12.8 — o que vem com o cômodo e as peças de coleção à vista (fixosDaCena.ts)
   ...FIXOS_DA_CENA
 };

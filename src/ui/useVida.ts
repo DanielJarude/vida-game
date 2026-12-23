@@ -12,6 +12,7 @@
  */
 
 import { guardarAviso } from './atalhos';
+import { ondeFoi66 } from './v66/telas/ondeFoi66';
 import { idade } from '../motor/nucleo';
 import { anoDe } from '../motor/tempo';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -242,7 +243,7 @@ export function useVida() {
     const comDeltas = (t: string) => (deltas.length ? `${t} (${deltas.map(d => d.texto).join('; ')})` : t);
     // VIDA 12.6: o que aconteceu fica nos "Últimos avisos" (neste navegador).
     const textoDoAviso = r.resultado ?? r.aviso?.texto;
-    if (textoDoAviso) guardarAviso(r.vida.id, { texto: textoDoAviso, titulo: r.titulo, ano: anoDe(r.vida.t), idade: idade(r.vida) });
+    if (textoDoAviso) { const onde = ondeFoi66(vida, a, r.pessoaId); guardarAviso(r.vida.id, { texto: textoDoAviso, titulo: r.titulo, ano: anoDe(r.vida.t), idade: idade(r.vida), ...(onde ? { onde } : {}) }); }
     // VIDA 13 · Ações: o resultado que mora na vida (a decisão uma de cada vez, a ação que abriu uma decisão) aparece pela
     // vida — já salvo; recarregar mostra o mesmo, e a próxima decisão espera atrás dele.
     if (r.vida.desfecho13 && r.vida.desfecho13 !== vida.desfecho13) { setResultado(null); sound.playClick(); return true; }

@@ -17,8 +17,8 @@ import type { Divida, Vida } from '../tipos';
 import { escrever, idade, lembrarCom, tirarBem, vinculosVivos } from '../nucleo';
 import { dinheiro as fmt } from '../texto';
 import { abalar } from './abalo';
-import { voltarParaCasaDosPais } from './moradia';
-import { mesesRestantes, parcelaPrice, rendaPropriaMensal } from './dinheiro';
+import { acertarAluguelAtrasado, voltarParaCasaDosPais } from './moradia';
+import { balanco, mesesRestantes, orcamento, parcelaPrice, rendaPropriaMensal } from './dinheiro';
 import { textoVeiculo, valorDeVenda } from './veiculos';
 import { valorDeVendaImovel } from './imoveis';
 import { modeloMoradia } from '../dados/bens';
@@ -48,6 +48,8 @@ export function processarObrigacoes(v: Vida): void {
     const atraso = d.atraso ?? 0;
     if (d.tipo === 'financiamento_veiculo' && atraso >= 5 && ha(d.atrasoDesde, 12)) buscaEApreensao(v, d);
     else if (d.tipo === 'financiamento_imovel' && atraso >= 12 && ha(d.atrasoDesde, 24)) retomada(v, d);
+    // VIDA 66: o acordo escolhido se quebra com três parcelas (era dito antes de assinar).
+    else if (d.tipo === 'acordo' && d.acordo66 && atraso >= 3) acordoQuebrado66(v, d);
     else if ((d.tipo === 'emprestimo' || d.tipo === 'acordo' || d.tipo === 'fies') && atraso >= 6 && ha(d.atrasoDesde, 12)) emCobranca(v, d);
   }
 }
@@ -72,13 +74,34 @@ function emCobranca(v: Vida, d: Divida): void {
   }
 }
 
+/** VIDA 66: três parcelas sem pagar e o acordo acaba: a parte do desconto que faltava honrar volta, e o nome suja de novo. */
+function acordoQuebrado66(v: Vida, d: Divida): void {
+  const a = d.acordo66!;
+  const volta = Math.round(a.perdoado * Math.min(1, Math.max(0, d.saldo / Math.max(1, d.parcela * (d.prazo ?? 12)))));
+  d.saldo = Math.round(d.saldo + volta);
+  d.principal = d.saldo;
+  d.tipo = 'cartao'; d.parcela = 0; d.atraso = 0; d.atrasoDesde = undefined; d.jurosMes = 0.01; d.acordo66 = undefined;
+  d.descricao = 'Em cobrança: o acordo que não se pagou';
+  v.financas.negativado = true;
+  v.fatos['negativado_desde'] = v.t;
+  v.fatos['ja_foi_negativado'] ??= v.t;
+  v.fatos['negativacoes'] = (v.fatos['negativacoes'] ?? 0) + 1;
+  const n = (v.fatos['acordo66_quebrado'] = (v.fatos['acordo66_quebrado'] ?? 0) + 1);
+  escrever(v, { texto: `${n === 1 ? 'O acordo da dívida se quebrou: três parcelas ficaram sem pagar' : 'Mais um acordo quebrado por falta de parcela'}. ${volta > 0 ? `O desconto caiu (${fmt(volta)} voltaram para a conta) e o` : 'O'} nome está sujo de novo.`, relevancia: n === 1 ? 'biografia' : 'cotidiano', tema: 'dinheiro', tom: 'ruim' });
+}
+
+/**
+ * VIDA 66: o veículo financiado se foi (roubado, vendido por menos): a dívida continua como empréstimo comum. Se ficasse
+ * como financiamento, com atraso o banco iria "buscar" um veículo que não existe.
+ */
+export function dividaSemVeiculo(v: Vida, bemId: string, nota: string): void {
+  for (const d of v.financas.dividas) if (d.bemId === bemId) { d.bemId = undefined; d.tipo = 'emprestimo'; d.descricao = `${d.descricao} (${nota})`; }
+}
+
 function despejo(v: Vida): void {
   const m = v.moradia;
-  const devido = Math.round((m.atraso ?? 0) * m.aluguel);
   // A dívida do aluguel não some: vira cobrança.
-  if (devido > 0) v.financas.dividas.push({ id: `d${v.seq++}`, tipo: 'emprestimo', saldo: devido, jurosMes: 0.01, parcela: Math.max(150, Math.round(devido / 24)), descricao: 'Acordo do aluguel atrasado', tInicio: v.t, prazo: 24 });
-  m.atraso = 0;
-  m.atrasoDesde = undefined;
+  acertarAluguelAtrasado(v);
   if (voltarParaCasaDosPais(v)) {
     const n = (v.fatos['despejos'] ?? 0) + 1;
     v.fatos['despejos'] = n;
@@ -87,9 +110,11 @@ function despejo(v: Vida): void {
     // VIDA 55: quem já abriu a casa uma vez não é o endereço de todo despejo, e quem foi par não vira sofá.
     const amigo = vinculosVivos(v).find(x => !x.vin.parentesco && x.vin.romance?.estagio !== 'ex' && v.fatos[`sofa55_${x.p.id}`] === undefined && (x.vin.estagio === 'amigo_proximo' || x.vin.estagio === 'amigo') && x.p.municipioId === m.municipioId);
     v.moradia = { tipo: 'cedida', municipioId: m.municipioId, aluguel: 0, padrao: 1, tInicio: v.t };
+    const n = (v.fatos['despejos'] ?? 0) + 1;
+    v.fatos['despejos'] = n;
     escrever(v, {
-      texto: amigo ? `Despejo. ${amigo.p.nome} ofereceu o sofá da sala "por uns dias", que viraram meses.` : 'Despejo. Sem ter para onde ir, foi dormir de favor num quartinho nos fundos da casa de um conhecido.',
-      relevancia: 'marco', tema: 'casa', tom: 'ruim', pessoas: amigo ? [amigo.p.id] : []
+      texto: amigo ? `Despejo. ${amigo.p.nome} ofereceu o sofá da sala "por uns dias", que viraram meses.` : n === 1 ? 'Despejo. Sem ter para onde ir, foi dormir de favor num quartinho nos fundos da casa de um conhecido.' : 'De novo o oficial de justiça na porta. Desta vez, quem abriu um quarto foi gente da igreja do bairro.',
+      relevancia: n === 1 ? 'marco' : 'biografia', tema: 'casa', tom: 'ruim', pessoas: amigo ? [amigo.p.id] : []
     });
     if (amigo) v.fatos[`sofa55_${amigo.p.id}`] = v.t;
     if (amigo) lembrarCom(v, amigo.p.id, 'Abriu a casa quando você foi despejado.', 'apoio', 3);
@@ -120,12 +145,21 @@ function casaSemFamilia(v: Vida): void {
   escrever(v, { texto: 'Sem os pais, a casa da família não se sustentava sozinha. Você ficou num lugar simples, pagando aluguel.', relevancia: 'cotidiano', tema: 'casa' });
 }
 
-function fimDoFavor(v: Vida, motivo = 'O favor tinha prazo. Depois de três anos de favor, voltou a pagar aluguel'): void {
+function fimDoFavor(v: Vida, motivo?: string): void {
   if (voltarParaCasaDosPais(v)) return;
   const barata = ofertasDeImoveis(v, 'aluguel').filter(o => o.modeloId !== 'republica' || idade(v) < 35).sort((a, b) => a.aluguel - b.aluguel)[0];
   const m = modeloMoradia(barata?.modeloId ?? 'casa_simples');
-  v.moradia = { tipo: m.id === 'republica' ? 'republica' : 'aluguel', municipioId: v.moradia.municipioId, modeloId: m.id, aluguel: barata?.aluguel ?? aluguelDe(v, m, v.moradia.municipioId), padrao: m.padrao, tInicio: v.t, aceitaPet: barata?.aceitaPet ?? true, bairro: barata?.bairro };
-  escrever(v, { texto: `${motivo}: ${m.id === 'republica' ? 'um quarto numa república' : `${m.nome.startsWith('casa') || m.nome.startsWith('kitnet') ? 'uma' : 'um'} ${m.nome}`}${barata?.bairro ? ` ${barata.bairro}` : ''}.`, relevancia: 'cotidiano', tema: 'casa' });
+  // VIDA 66: o favor só vira aluguel quando há com que pagar. Antes, quem não tinha renda ia para um aluguel impossível e
+  // era despejado de novo, de três em três anos, até o fim da vida.
+  const aluguelNovo = barata?.aluguel ?? aluguelDe(v, m, v.moradia.municipioId);
+  if (!motivo && aluguelNovo > orcamento(v).renda * 0.6 && balanco(v).conta + balanco(v).aplicacoes < aluguelNovo * 24) {
+    if (v.fatos['favor_ficou66'] === undefined) escrever(v, { texto: 'O favor tinha prazo, mas o aluguel mais barato da cidade não cabia no que entra. Quem abriu a casa deixou ficar.', relevancia: 'cotidiano', tema: 'casa' });
+    v.fatos['favor_ficou66'] = v.t;
+    v.moradia.tInicio = v.t;
+    return;
+  }
+  v.moradia = { tipo: m.id === 'republica' ? 'republica' : 'aluguel', municipioId: v.moradia.municipioId, modeloId: m.id, aluguel: aluguelNovo, padrao: m.padrao, tInicio: v.t, aceitaPet: barata?.aceitaPet ?? true, bairro: barata?.bairro };
+  escrever(v, { texto: `${motivo ?? 'O favor tinha prazo. Depois de três anos de favor, voltou a pagar aluguel'}: ${m.id === 'republica' ? 'um quarto numa república' : `${m.nome.startsWith('casa') || m.nome.startsWith('kitnet') ? 'uma' : 'um'} ${m.nome}`}${barata?.bairro ? ` ${barata.bairro}` : ''}.`, relevancia: 'cotidiano', tema: 'casa' });
 }
 
 function buscaEApreensao(v: Vida, d: Divida): void {

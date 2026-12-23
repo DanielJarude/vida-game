@@ -480,7 +480,7 @@ const DEFENSOR: Caso54[] = [
       op('regularizar', 'Pedir a autorização de residência', 'A lei de migração de 2017 ajuda.', c => { feito(c); alma(c, 4); return 'Saiu a residência e a carteira de trabalho. Ele já trabalha numa padaria.'; }),
       op('refugio', 'Pedir refúgio', 'Mais proteção; mais demora.', c => { feito(c); return 'O pedido de refúgio deu um protocolo que vale como documento enquanto espera.'; })
     ] },
-  { id: 'd_certidao', quem: ['defensor'], titulo: 'Quem não existe no papel',
+  { id: 'd_certidao', quem: ['defensor'], desde: 1990, titulo: 'Quem não existe no papel',
     texto: c => `${c.nome}, 52 anos, nunca teve certidão de nascimento. Não tem CPF, não tem SUS, não tem nada.`,
     opcoes: [
       op('registro', 'Pedir o registro tardio', 'A vida inteira para provar que existe.', c => { feito(c); alma(c, 8); return 'Seis meses de testemunhas e batistério. Ele chorou com a certidão na mão.'; })

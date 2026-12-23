@@ -4,9 +4,11 @@
  * aconteceu ao agir, com o ano. Tudo protegido: sem armazenamento (aba privada, bloqueio), simplesmente não guarda.
  */
 import type { Acao } from '../motor/acoes';
+import type { Onde66 } from './v66/telas/ondeFoi66';
 
 export interface Atalho { acao: Acao; rotulo: string }
-export interface AvisoGuardado { texto: string; titulo?: string; ano: number; idade: number }
+/** `onde` (VIDA 66): de que lugar do jogo veio; os avisos antigos não têm. */
+export interface AvisoGuardado { texto: string; titulo?: string; ano: number; idade: number; onde?: Onde66 }
 
 const LIMITE_ATALHOS = 8, LIMITE_AVISOS = 40;
 const EVENTO = 'vida-atalhos';

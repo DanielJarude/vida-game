@@ -50,7 +50,12 @@ function irDoPasso(irPara: (a: Aba) => void) {
 
 export function VidaPublica({ vida, agir, irPara }: { vida: Vida; agir: (a: Acao) => boolean; irPara: (a: Aba) => void }) {
   const i = idade(vida);
-  const ir = irDoPasso(irPara);
+  // VIDA 66: "Ver os concursos" já dentro de Vida pública sobe até os editais (antes, o botão não fazia nada).
+  const irDaqui = (d: Aba) => {
+    const editais = d === 'concursos' ? document.getElementById('titulo-editais') : null;
+    if (editais) editais.scrollIntoView?.({ block: 'start' }); else irPara(d);
+  };
+  const ir = irDoPasso(irDaqui);
   const modo = modoDoTrabalho(vida);
   const pol = naPolitica(vida) || modo === 'politica' ? leituraPolitica(vida) : undefined;
   const acoes = useMemo(() => {
@@ -89,7 +94,7 @@ export function VidaPublica({ vida, agir, irPara }: { vida: Vida; agir: (a: Acao
         </section>
       )}
       <Devolutivas vida={vida} tipos={['concurso']} />
-      {i >= 16 && !preso && <OutrosCaminhos vida={vida} agir={agir} irPara={irPara} ir={ir} ids={['publico', 'forcas', 'seguranca', 'politica']} titulo="Carreiras públicas e política: como cada uma começa" />}
+      {i >= 16 && !preso && <OutrosCaminhos vida={vida} agir={agir} irPara={irDaqui} ir={ir} ids={['publico', 'forcas', 'seguranca', 'politica']} titulo="Carreiras públicas e política: como cada uma começa" />}
       {i < 16 && <p className="vazio">Concursos e política começam mais tarde: a maioria dos editais pede 18 anos; filiar-se a um partido, 16.</p>}
       {preso && <p className="vazio">Cumprindo pena, a vida pública espera: editais e candidaturas pedem a liberdade (e, muitas vezes, a ficha limpa).</p>}
     </div>

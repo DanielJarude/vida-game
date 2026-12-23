@@ -11,6 +11,7 @@
  * aparelho) ajuda a prática do que se faz nele; o cômodo vazio é só metro quadrado.
  */
 
+import { COMODO_66, GRANDES_66 } from '../v66/dados/coisas66';
 import type { AspectoDoComodo } from '../tipos';
 
 export type TipoComodo =
@@ -309,9 +310,11 @@ Object.assign(COMODO_DA_COISA, {
   vitrine_colecao: ['sala', 'escritorio', 'biblioteca'], expositor_relogios: ['quarto', 'escritorio'], estante_trofeus: ['sala', 'escritorio', 'jogos'], adega_parede: ['adega', 'sala', 'cozinha'],
   mesa_executiva: ['escritorio', 'sala'], cadeira_ergonomica: ['escritorio', 'quarto'], monitores: ['escritorio', 'quarto'], impressora: ['escritorio', 'quarto'], estante_escritorio: ['escritorio', 'sala']
 } satisfies Record<string, TipoComodo[]>);
+// VIDA 66
+Object.assign(COMODO_DA_COISA, COMODO_66 as Record<string, TipoComodo[]>);
 
 /** Coisas grandes (pesam numa mudança, no frete entre casas, no depósito); as pequenas vão na mala. */
-export const COISAS_GRANDES = new Set(['vitrine_colecao', 'estante_trofeus', 'adega_parede', 'sofa_retratil', 'sofa_couro', 'sofa_designer', 'poltrona_designer', 'estante_sala', 'aparador', 'tv_oled', 'geladeira', 'geladeira_inox', 'freezer', 'adega', 'fogao', 'cooktop_forno', 'fogao_profissional', 'ilha_cozinha', 'cama_box', 'cama_king', 'colchao_hotel', 'guarda_roupa', 'comoda', 'cama_solteiro', 'sofa_cama', 'beliche', 'espreguicadeira_teca', 'sofa_externo', 'mesa_externa', 'bilhar_profissional', 'pebolim', 'pingue_pongue', 'mesa_jogos', 'fliperama', 'poltronas_cinema', 'bicicleta_ergometrica', 'remo_seco', 'bancada_ferramentas', 'armario_garagem', 'mesa_executiva', 'penteadeira', 'tv', 'sofa', 'mesa_jantar', 'maquina_lavar', 'lava_loucas', 'colchao', 'esteira', 'piano', 'bateria', 'mesa_sinuca', 'estacao_musculacao', 'torno_ceramica', 'escrivaninha', 'ar_condicionado', 'cozinha_equipada', 'poltrona', 'projetor', 'som_hifi']);
+export const COISAS_GRANDES = new Set([...GRANDES_66, 'vitrine_colecao', 'estante_trofeus', 'adega_parede', 'sofa_retratil', 'sofa_couro', 'sofa_designer', 'poltrona_designer', 'estante_sala', 'aparador', 'tv_oled', 'geladeira', 'geladeira_inox', 'freezer', 'adega', 'fogao', 'cooktop_forno', 'fogao_profissional', 'ilha_cozinha', 'cama_box', 'cama_king', 'colchao_hotel', 'guarda_roupa', 'comoda', 'cama_solteiro', 'sofa_cama', 'beliche', 'espreguicadeira_teca', 'sofa_externo', 'mesa_externa', 'bilhar_profissional', 'pebolim', 'pingue_pongue', 'mesa_jogos', 'fliperama', 'poltronas_cinema', 'bicicleta_ergometrica', 'remo_seco', 'bancada_ferramentas', 'armario_garagem', 'mesa_executiva', 'penteadeira', 'tv', 'sofa', 'mesa_jantar', 'maquina_lavar', 'lava_loucas', 'colchao', 'esteira', 'piano', 'bateria', 'mesa_sinuca', 'estacao_musculacao', 'torno_ceramica', 'escrivaninha', 'ar_condicionado', 'cozinha_equipada', 'poltrona', 'projetor', 'som_hifi']);
 
 /** O depósito alugado (self storage), por mês, na cidade de custo 1,0: o boxe pequeno e o espaço por coisa grande. */
 export const DEPOSITO = { base: 180, porGrande: 45 };

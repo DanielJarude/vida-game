@@ -89,7 +89,8 @@ export function previdenciaDaVida(v: Vida) {
 const REGISTROS: Record<string, [sigla: string, universal: string]> = {
   crm: ['CRM', 'registro de médico'], coren: ['COREN', 'registro de enfermagem'], crc: ['CRC', 'registro de contador'], crea: ['CREA', 'registro de engenheiro'],
   creci: ['CRECI', 'licença de corretor de imóveis'], crefito: ['CREFITO', 'registro de fisioterapeuta'], crf: ['CRF', 'registro de farmacêutico'],
-  crmv: ['CRMV', 'registro de veterinário'], cro: ['CRO', 'registro de dentista'], crp: ['CRP', 'registro de psicólogo'], oab: ['OAB', 'habilitação para advogar']
+  crmv: ['CRMV', 'registro de veterinário'], cro: ['CRO', 'registro de dentista'], crp: ['CRP', 'registro de psicólogo'], oab: ['OAB', 'habilitação para advogar'],
+  cress: ['CRESS', 'registro de assistente social'], crbio: ['CRBio', 'registro de biólogo']
 };
 /** O nome de um registro profissional aqui: "CRM" no Brasil; "registro de médico" no resto (sem inventar a sigla de outro país). */
 export function nomeDoRegistro(v: Vida, licenca: string): string {

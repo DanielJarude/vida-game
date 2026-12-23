@@ -16,12 +16,14 @@ const AGUA = 110;
 const BRANCO = '#efece5', PRETO = '#2b2826', CINZA = '#8d8983';
 const agua = (x0: number, _x1: number): Peca => ({ tipo: 'linha', d: `M${x0} ${AGUA + 6}q8 -3 16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0`, larg: 1.4, cor: '#6f93ad', marca: 'agua' });
 
-export interface PerfilBarco { cabine?: boolean; longo?: boolean }
+export interface PerfilBarco { cabine?: boolean; longo?: boolean; /** VIDA 66 */ baixo?: boolean; targa?: boolean; leme?: boolean; tresConveses?: boolean }
 export const MODELOS_BARCO: Record<string, PerfilBarco> = {
   seadoo_spark: {}, yamaha_vx: { longo: true },
   focker_242: {}, schaefer_303: { cabine: true, longo: true },
   delta_26: {}, fast_310: { cabine: true, longo: true },
-  azimut_60: {}, schaefer_v66: { longo: true }
+  azimut_60: {}, schaefer_v66: { longo: true },
+  // VIDA 66
+  kawasaki_ultra310: { longo: true, baixo: true }, focker_272: { cabine: true }, nx_290: { longo: true, targa: true }, oceanis_40: { cabine: true, longo: true, leme: true }, ferretti_720: { longo: true, tresConveses: true }
 };
 
 export function barco(forma: 'jetski' | 'lancha' | 'veleiro' | 'iate', cor: string, versaoId?: string): Amostra {
@@ -76,6 +78,12 @@ export function barco(forma: 'jetski' | 'lancha' | 'veleiro' | 'iate', cor: stri
       agua(4, 236)
     );
   }
+  // VIDA 66: o que é de cada modelo novo (o encosto e o difusor da moto aquática de alto desempenho, o arco da lancha de
+  // proa aberta, a capota e a roda de leme do veleiro de cruzeiro, o terceiro convés do iate).
+  if (m.baixo) pecas.push({ tipo: 'massa', d: suave([[50, AGUA - 27], [54, AGUA - 40], [68, AGUA - 38], [70, AGUA - 27]], true, 0.35), cor: PRETO, marca: 'encosto' }, { tipo: 'massa', d: cantos([[150, AGUA - 20, 1], [186, AGUA - 24, 2], [180, AGUA - 14, 2], [150, AGUA - 12, 1]]), cor: PRETO, semVolume: true, marca: 'faixa-lateral' });
+  if (m.targa) pecas.push({ tipo: 'metal', d: cantos([[92, AGUA - 23, 1], [100, AGUA - 54, 4], [146, AGUA - 54, 4], [140, AGUA - 23, 1], [134, AGUA - 23, 1], [138, AGUA - 48, 3], [105, AGUA - 48, 3], [98, AGUA - 23, 1]]), cor: '#d8d5cd', marca: 'targa' });
+  if (m.leme) pecas.push({ tipo: 'massa', d: suave([[54, AGUA - 14], [56, AGUA - 34], [82, AGUA - 34], [88, AGUA - 24], [86, AGUA - 14]], true, 0.3), cor: '#2f4a6b', marca: 'capota' }, { tipo: 'linha', d: circulo(46, AGUA - 22, 6), larg: 1.4, marca: 'roda-de-leme' });
+  if (m.tresConveses) pecas.push({ tipo: 'massa', d: cantos([[84, AGUA - 70, 2], [138, AGUA - 70, 2], [144, AGUA - 82, 5], [90, AGUA - 83, 4]]), cor: BRANCO, marca: 'terceiro-conves' }, { tipo: 'vidro', d: cantos([[20, AGUA - 24, 1], [150, AGUA - 25, 1], [148, AGUA - 18, 1], [20, AGUA - 17, 1]]), marca: 'janelas-do-casco' });
   return { vb: [240, 132], pecas };
 }
 
@@ -96,11 +104,13 @@ const tremPequeno = (x: number, y: number): Peca[] => [
  * asa embaixo, o P1 em cima; o Baron, o nariz comprido; o Seneca, a cabine com uma janela a mais; o Phenom e o Citation,
  * quantas janelinhas). Pouco — mas é o avião que a pessoa comprou.
  */
-export interface PerfilAviao { asaBaixa?: boolean; narizLongo?: boolean; janelaExtra?: boolean; janelas?: number }
+export interface PerfilAviao { asaBaixa?: boolean; narizLongo?: boolean; janelaExtra?: boolean; janelas?: number; /** VIDA 66 */ limpo?: boolean; winglet?: boolean; motorNaAsa?: boolean; oval?: boolean }
 export const MODELOS_AVIAO: Record<string, PerfilAviao> = {
   inpaer_excel: { asaBaixa: true }, paradise_p1: {},
   piper_seneca: { janelaExtra: true }, beech_baron: { narizLongo: true },
-  embraer_phenom100: { janelas: 4 }, cessna_citation_m2: { janelas: 6 }
+  embraer_phenom100: { janelas: 4 }, cessna_citation_m2: { janelas: 6 },
+  // VIDA 66
+  cirrus_sr22: { janelaExtra: true, limpo: true }, diamond_da62: { narizLongo: true, janelaExtra: true }, embraer_phenom300: { janelas: 7, winglet: true }, hondajet: { janelas: 5, motorNaAsa: true }, gulfstream_g650: { janelas: 9, winglet: true, oval: true }
 };
 
 export function aviao(forma: 'ultraleve' | 'monomotor' | 'asa_baixa' | 'bimotor' | 'jato' | 'helicoptero', cor: string, versaoId?: string): Amostra {
@@ -110,8 +120,8 @@ export function aviao(forma: 'ultraleve' | 'monomotor' | 'asa_baixa' | 'bimotor'
   if (forma === 'helicoptero') {
     // REWORK 12.4 — o helicóptero: a cabine em bolha, o cone de cauda fino com o rotor pequeno, o rotor grande em cima,
     // os esquis no chão (a turbina, no de cinco lugares, faz a cabine mais longa).
-    const longo = versaoId === 'bell_505';
-    const xc = longo ? 150 : 156;
+    const longo = versaoId === 'bell_505' || versaoId === 'airbus_h125';
+    const xc = versaoId === 'airbus_h125' ? 144 : longo ? 150 : 156;
     pecas.push(
       { tipo: 'massa', d: suave([[xc - 50, 60], [xc - 10, 44], [xc + 30, 50], [xc + 44, 72], [xc + 30, 90], [xc - 46, 90]], true, 0.45), cor, marca: 'cabine' },
       { tipo: 'vidro', d: suave([[xc + 4, 50], [xc + 30, 54], [xc + 40, 72], [xc + 10, 74]], true, 0.4), marca: 'parabrisa' },
@@ -129,10 +139,13 @@ export function aviao(forma: 'ultraleve' | 'monomotor' | 'asa_baixa' | 'bimotor'
       { tipo: 'massa', d: suave([[20, 74], [40, 62], [180, 60], [222, 70], [228, 78], [200, 86], [40, 86], [22, 80]], true, 0.38), cor: fus, marca: 'fuselagem' },
       { tipo: 'massa', d: cantos([[24, 62, 2], [36, 24, 2], [46, 24, 2], [50, 64, 2]]), cor: fus, marca: 'cauda' },
       { tipo: 'massa', d: ret(22, 20, 36, 6, 3), cor: fus, marca: 'cauda-t' },
-      { tipo: 'massa', d: suave([[44, 56], [76, 50], [84, 60], [50, 64]], true, 0.4), cor: '#d8d4cb', marca: 'motor' },
+      m.motorNaAsa
+        ? { tipo: 'massa', d: suave([[92, 60], [122, 52], [134, 60], [98, 68]], true, 0.4), cor: '#d8d4cb', marca: 'motor' }
+        : { tipo: 'massa', d: suave([[44, 56], [76, 50], [84, 60], [50, 64]], true, 0.4), cor: '#d8d4cb', marca: 'motor' },
+      ...(m.winglet ? [{ tipo: 'massa' as const, d: cantos([[90, 78, 1], [98, 78, 1], [100, 95, 1], [92, 95, 1]]), cor, marca: 'winglet' }] : []),
       { tipo: 'massa', d: cantos([[96, 82, 2], [150, 80, 2], [120, 96, 2], [92, 94, 2]]), cor: fus, marca: 'asa' },
       { tipo: 'massa', d: ret(60, 72, 150, 3, 1.5), cor, semVolume: true, marca: 'faixa' },
-      ...Array.from({ length: m.janelas ?? 6 }, (_, k) => ({ tipo: 'vidro' as const, d: circulo(92 + k * (96 / (m.janelas ?? 6)), 68, 3.2), marca: 'janela' })),
+      ...Array.from({ length: m.janelas ?? 6 }, (_, k) => ({ tipo: 'vidro' as const, d: m.oval ? elipse(92 + k * (96 / (m.janelas ?? 6)), 68, 4, 2.8) : circulo(92 + k * (96 / (m.janelas ?? 6)), 68, 3.2), marca: 'janela' })),
       { tipo: 'vidro', d: suave([[200, 66], [214, 64], [220, 70], [206, 72]], true, 0.4), marca: 'cabine' },
       ...tremPequeno(186, 86), ...tremPequeno(110, 92)
     );
@@ -151,6 +164,7 @@ export function aviao(forma: 'ultraleve' | 'monomotor' | 'asa_baixa' | 'bimotor'
       { tipo: 'massa', d: cantos(baixa ? [[106, yAsa, 3], [178, yAsa - 3, 3], [182, yAsa + 3, 3], [104, yAsa + 8, 3]] : [[100, yAsa, 3], [192, yAsa - 2, 3], [192, yAsa + 7, 2], [100, yAsa + 7, 2]]), cor, marca: 'asa', attrs: { 'data-y': String(yAsa) } },
       { tipo: 'massa', d: ret(70, 74, 120, 3, 1.5), cor, semVolume: true, marca: 'faixa' }
     );
+    if (m.limpo) pecas.push({ tipo: 'massa', d: suave([[74, 84], [80, 80], [92, 82], [88, 96], [74, 98]], true, 0.4), cor: fus, marca: 'polaina' });
     if (m.janelaExtra) pecas.push({ tipo: 'vidro', d: suave([[126, 62], [142, 60], [144, 68], [126, 69]], true, 0.4), marca: 'janela' });
     if (!baixa) pecas.push({ tipo: 'linha', d: `M${forma === 'ultraleve' ? 130 : 140} ${yAsa + 6}L${forma === 'ultraleve' ? 150 : 162} 82`, larg: 1.6, marca: 'escora' });
     if (forma === 'bimotor') {

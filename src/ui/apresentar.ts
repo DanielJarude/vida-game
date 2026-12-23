@@ -195,6 +195,7 @@ export function ondeMora(v: Vida): string {
   }
   const base = m.tipo === 'propria' ? 'em casa própria' : m.tipo === 'republica' ? 'numa república' : m.tipo === 'cedida' ? 'de favor' : 'de aluguel';
   if (!nomes.length && m.tipo === 'republica') return 'mora numa república, dividindo a casa';
+  if (!nomes.length && (m.divide ?? 0) > 0) return `mora ${base}, dividindo com um amigo`;
   return nomes.length ? `mora ${base} com ${listaNatural(nomes)}` : `mora sozinh${flex(v.eu.tratamento ?? v.eu.genero, 'o', 'a', 'e')}, ${base}`;
 }
 

@@ -78,7 +78,7 @@ describe('Pessoas: quem a pessoa é na sua vida — não "muito próximo"', () =
     rerender(<Pessoas vida={v} agir={() => true} aberta={amigaId} abrir={() => {}} />);
     expect(screen.getAllByText(/ex-amiga/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/dinheiro emprestado/).length).toBeGreaterThan(0);
-    expect(screen.getByRole('button', { name: /fazer as pazes com Marina/i })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /fazer as pazes com Marina/i }));
+    expect(screen.getByRole('button', { name: /^(?!Guardar nos atalhos).*fazer as pazes com Marina/i })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /^(?!Guardar nos atalhos).*fazer as pazes com Marina/i }));
   });
 });

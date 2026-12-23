@@ -18,12 +18,12 @@ import { conteudosPossiveis, custoDePromover, leituraDaConta, seguidoresConhecid
 import { seguidoresEmPalavras } from '../../../motor/sistemas/redesBase';
 import { BotaoAcao } from '../../comum';
 import { dinheiroCurto } from '../../apresentar';
-import { Retrato } from '../../avatar/Retrato';
+import { RetratoDoJogador17 } from '../../avatar/RetratoDoJogador17'; // VIDA 66: a tatuagem do rosto aparece em todo retrato do jogador
 import { BalancoDoPublico, GestaoDaConta, Glifo, notificacoes, perfilDaRede, TemaDesenho, crescimentoNoAno } from '../../jogo/Redes';
 import { EmAlta19, FeedDaPlataforma19 } from '../../v19/conectada/Feed19';
 import { nomeDaRedeNaEpoca } from '../../eras/epoca';
 import './appSocial20.css';
-import MeusPosts30 from '../../v30/redes/MeusPosts30';
+import { MeuMiolo66, MioloDaRede66 } from '../../v66/telas/MioloDaRede66';
 
 type Tela = 'inicio' | 'alta' | 'criar' | 'avisos' | 'perfil';
 interface Props { vida: Vida; agir: (a: Acao) => boolean; id: PlataformaId; abrirPessoa: (id: string) => void; abrirConversa: (id: string) => void; voltar?: () => void }
@@ -65,8 +65,8 @@ export function AppSocial20({ vida, agir, id, abrirPessoa, abrirConversa, voltar
   if (menor) corpo = <p className="app20__vazio">O {pl.nome} é a partir dos {pl.idadeMin} anos.</p>;
   else if (tela === 'inicio') corpo = <>
     {!l && <CriarConta vida={vida} agir={agir} id={id} />}
-    {l && id !== 'onlyfans' && <button type="button" className="app20__compor" onClick={() => setTela('criar')}><Retrato visual={vida.eu.visual} genero={vida.eu.genero} idade={idade(vida)} semente={vida.eu.semente ?? 'eu'} tamanho={32} rotulo="" /><span>{CRIAR[id]}</span></button>}
-    {id === 'onlyfans' ? (l ? <MinhasPublicacoes vida={vida} agir={agir} id={id} /> : null) : <FeedDaPlataforma19 vida={vida} agir={agir} abrirPessoa={abrirPessoa} abrirConversa={abrirConversa} plataforma={id} vazio={VAZIO[id]} />}
+    {l && id !== 'onlyfans' && <button type="button" className="app20__compor" onClick={() => setTela('criar')}><RetratoDoJogador17 vida={vida} visual={vida.eu.visual} genero={vida.eu.genero} idade={idade(vida)} semente={vida.eu.semente ?? 'eu'} tamanho={32} rotulo="" /><span>{CRIAR[id]}</span></button>}
+    {id === 'onlyfans' || (id === 'youtube' && l?.conta.publicacoes.some(x => !x.apagada)) ? (l ? <MinhasPublicacoes vida={vida} agir={agir} id={id} /> : null) : <FeedDaPlataforma19 vida={vida} agir={agir} abrirPessoa={abrirPessoa} abrirConversa={abrirConversa} plataforma={id} vazio={VAZIO[id]} miolo={(posts, cartao) => <MioloDaRede66 vida={vida} id={id} posts={posts} cartao={cartao} />} />}
   </>;
   else if (tela === 'alta') corpo = <EmAlta19 vida={vida} />;
   else if (tela === 'criar') corpo = l ? <Compor vida={vida} agir={agir} id={id} aoPublicar={() => setTela('perfil')} /> : <CriarConta vida={vida} agir={agir} id={id} />;
@@ -140,7 +140,7 @@ function MinhasPublicacoes({ vida, agir, id }: { vida: Vida; agir: Props['agir']
   const l = leituraDaConta(vida, id);
   const ultimas = l ? l.conta.publicacoes.filter(x => !x.apagada).slice(-9).reverse() : [];
   // VIDA 30: o que você publicou, como post de verdade (a legenda, a prévia do vídeo ou da live, curtidas e comentários).
-  return ultimas.length ? <MeusPosts30 vida={vida} agir={agir} id={id} arroba={l!.conta.arroba} lista={ultimas} /> : <p className="app20__vazio">Nada publicado ainda — o botão de criar fica no alto.</p>;
+  return ultimas.length ? <MeuMiolo66 vida={vida} agir={agir} id={id} arroba={l!.conta.arroba} lista={ultimas} /> : <p className="app20__vazio">Nada publicado ainda — o botão de criar fica no alto.</p>;
 }
 
 function PerfilDaConta({ vida, agir, id, abrirPessoa }: { vida: Vida; agir: Props['agir']; id: PlataformaId; abrirPessoa: (id: string) => void }) {
@@ -153,7 +153,7 @@ function PerfilDaConta({ vida, agir, id, abrirPessoa }: { vida: Vida; agir: Prop
   return (
     <div className="app20__perfil">
       <div className="app20__perfil-cabeca">
-        <Retrato visual={vida.eu.visual} genero={vida.eu.genero} idade={idade(vida)} semente={vida.eu.semente ?? 'eu'} tamanho={64} rotulo={`@${c.arroba}`} />
+        <RetratoDoJogador17 vida={vida} visual={vida.eu.visual} genero={vida.eu.genero} idade={idade(vida)} semente={vida.eu.semente ?? 'eu'} tamanho={64} rotulo={`@${c.arroba}`} />
         <div>
           <strong className="app20__arroba">@{c.arroba}{l.verificacao && /verificad|selo/.test(l.verificacao) ? <span className="selo-verificado" title={l.verificacao}> ✓</span> : null}</strong>
           <p className="app20__nota">{perfilDaRede(id, c)}</p>

@@ -86,7 +86,8 @@ const GRANDE_AREA: Record<AreaFormacao, string> = {
   computacao: 'tecnologia', exatas: 'ciências e matemática',
   educacao: 'educação e letras', letras: 'educação e letras',
   design: 'artes e comunicação', comunicacao: 'artes e comunicação', musica_formacao: 'artes e comunicação', artes_cenicas: 'artes e comunicação',
-  agro: 'campo', gastronomia: 'cozinha e beleza', beleza: 'cozinha e beleza', qualquer: 'outras áreas'
+  agro: 'campo', aviacao: 'viagem e eventos', turismo: 'viagem e eventos', eventos: 'viagem e eventos', bombeiro_civil: 'ofícios', servico_social: 'direito e humanas', biologia: 'ciências e matemática',
+  gastronomia: 'cozinha e beleza', beleza: 'cozinha e beleza', qualquer: 'outras áreas'
 };
 
 const PORTAS_DE_TRABALHO = new Set(['vaga', 'indicacao', 'aprendiz', 'estagio', 'temporario', 'proposta', 'reinsercao', 'funcao', 'atualizacao']);

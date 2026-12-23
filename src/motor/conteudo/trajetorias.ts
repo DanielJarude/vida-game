@@ -66,7 +66,7 @@ const CENA: Record<CategoriaIlicita, (c: Ctx) => string> = {
     return `${e ? `No trabalho, ${naCasa(e.empregador)},` : 'No negócio,'} apareceu um jeito de fazer dinheiro sumir sem que ninguém perceba tão cedo. ${quem(c) ? `${quem(c)!.nome} insinuou que já faz isso há anos.` : 'Ninguém ofereceu: a brecha está ali, e você viu.'} As contas de casa estão ${c.v.financas.negativado ? 'atrasadas' : 'apertadas'}.`;
   },
   // REWORK 10 · CRI-01: a corrupção — quem tem uma assinatura que vale dinheiro.
-  corrupcao: c => `${quem(c)?.nome ?? 'Alguém de fora'} quer que um papel ande mais depressa — ou que um número feche de outro jeito. Em troca, um envelope todo mês. ${c.v.trabalho.atual ? 'No seu cargo, a sua assinatura vale isso.' : ''} Ninguém fala a palavra; todo mundo sabe o nome que ela tem.`
+  corrupcao: c => `${quem(c)?.nome ?? 'Alguém de fora'} quer que um papel ande mais depressa — ou que um número feche de outro jeito. Em troca, um envelope todo mês.${c.v.trabalho.atual ? ' No seu cargo, a sua assinatura vale isso.' : ''} Ninguém fala a palavra; todo mundo sabe o nome que ela tem.`
 };
 
 function aceitar(c: Ctx, cat: CategoriaIlicita): Resultado {
@@ -256,7 +256,7 @@ export const TRAJETORIAS: Conteudo[] = [
     id: 'mil_curso', tipo: 'decisao', idade: [22, 60], tema: 'trabalho', prioritario: true, prioridade: 2, repetir: 2,
     quando: c => deHoje(c, 'mil_curso_oferta') && !!c.v.caminhos.militar,
     titulo: 'O curso de carreira',
-    texto: c => `Abriu a turma do curso ${c.v.trabalho.atual?.ocupacaoId === 'major' ? 'de altos estudos' : 'de aperfeiçoamento'}. Um ano puxado, estudo de noite e prova no fim — e, sem ele, a promoção ${c.v.trabalho.atual ? `a partir de ${nomeOcupacao(c.v, ocupacao(c.v.trabalho.atual.ocupacaoId))}` : ''} não vem. ${filhos(c.v).some(f => idadePessoa(c.v, f) < 6) ? 'Em casa, uma criança pequena.' : ''}`,
+    texto: c => `Abriu a turma do curso ${c.v.trabalho.atual?.ocupacaoId === 'major' ? 'de altos estudos' : 'de aperfeiçoamento'}. Um ano puxado, estudo de noite e prova no fim — e, sem ele, a promoção${c.v.trabalho.atual ? ` a partir de ${nomeOcupacao(c.v, ocupacao(c.v.trabalho.atual.ocupacaoId))}` : ''} não vem. ${filhos(c.v).some(f => idadePessoa(c.v, f) < 6) ? 'Em casa, uma criança pequena.' : ''}`,
     opcoes: [
       { id: 'fazer', texto: 'Fazer o curso', comportamento: { disciplina: 1 },
         resolver: c => ({ texto: 'Um ano de apostila, simulado e pouca noite de sono. Aprovado.'.replace('Aprovado', c.g('Aprovado', 'Aprovada', 'Aprovade')), memoria: null, efeito: () => { fazerCurso(c.v); estresse(c, 8); } }) },
@@ -271,7 +271,7 @@ export const TRAJETORIAS: Conteudo[] = [
       const destino = municipio(MUNIC_POR_INDICE(c.v.fatos['mil_destino']!)!);
       const par = parceiro(c.v);
       const casa = filhos(c.v).filter(f => c.v.vinculos[f.id]?.convivio.includes('casa') && idadePessoa(c.v, f) < 18);
-      return `Saiu no boletim: transferência para ${destino.nome}, ${destino.uf}. ${par ? `${par.p.nome} ${par.p.renda > 0 ? 'teria de deixar o trabalho' : 'teria de recomeçar a vida'} lá.` : ''} ${casa.length ? `${casa.length === 1 ? casa[0].nome : 'As crianças'} mudaria${casa.length === 1 ? '' : 'm'} de escola no meio do ano.` : ''} Há imóvel funcional, às vezes — com fila.`;
+      return `Saiu no boletim: transferência para ${destino.nome}, ${destino.uf}. ${par ? `${par.p.nome} ${par.p.renda > 0 ? 'teria de deixar o trabalho' : 'teria de recomeçar a vida'} lá.` : ''} ${casa.length ? `${casa.length === 1 ? casa[0].nome : 'As crianças'} mudaria${casa.length === 1 ? '' : 'm'} de escola no meio do ano.` : ''} Há imóvel funcional, às vezes — com fila.`.replace(/ {2,}/g, ' ');
     },
     opcoes: [
       { id: 'familia', texto: c => (parceiro(c.v) || filhos(c.v).some(f => c.v.vinculos[f.id]?.convivio.includes('casa')) ? 'Ir com a família' : 'Ir'),

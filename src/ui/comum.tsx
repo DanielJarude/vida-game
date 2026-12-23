@@ -92,6 +92,8 @@ export function Secao({ titulo, children, recolhivel, aberta: abertaInicial = tr
 
 /** Folha modal: prende o foco, fecha com Esc (quando permitido). */
 let abertas = 0;
+/** VIDA 66: as folhas abertas, da de baixo para a de cima. O Esc e o Tab são só da de cima (antes, um Esc no resultado da compra fechava também a loja). */
+const pilhaDeFolhas: symbol[] = [];
 
 export function Folha({ titulo, rotulo, children, aoFechar, fechavel = true, largura = 'media', papel }: { titulo?: ReactNode; rotulo: string; children: ReactNode; aoFechar?: () => void; fechavel?: boolean; largura?: 'media' | 'larga' | 'ampla'; papel?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -104,7 +106,10 @@ export function Folha({ titulo, rotulo, children, aoFechar, fechavel = true, lar
     const anterior = document.activeElement as HTMLElement | null;
     const primeiro = ref.current?.querySelector<HTMLElement>('button:not([disabled]), [href], input, select');
     primeiro?.focus({ preventScroll: true });
+    const eu = Symbol(rotulo);
+    pilhaDeFolhas.push(eu);
     const tecla = (e: KeyboardEvent) => {
+      if (pilhaDeFolhas[pilhaDeFolhas.length - 1] !== eu) return;
       if (e.key === 'Escape' && fechavel) fechar.current?.();
       if (e.key === 'Tab' && ref.current) {
         const foco = [...ref.current.querySelectorAll<HTMLElement>('button:not([disabled]), [href], input, select, textarea')];
@@ -120,6 +125,7 @@ export function Folha({ titulo, rotulo, children, aoFechar, fechavel = true, lar
     document.body.classList.add('com-folha');
     return () => {
       document.removeEventListener('keydown', tecla);
+      pilhaDeFolhas.splice(pilhaDeFolhas.indexOf(eu), 1);
       if (--abertas <= 0) { abertas = 0; document.body.classList.remove('com-folha'); }
       anterior?.focus?.({ preventScroll: true });
     };
@@ -423,7 +429,7 @@ export function CabecaDaArea({ area, kicker, titulo, fatos, recente, proximo, re
       </div>
       {((recente && !compacto) || proximo) && (
         <div className="cabeca-area__rodape">
-          {recente && !compacto && <p className="cabeca-area__recente"><span className="cabeca-area__rotulo">Há pouco</span><span className="cabeca-area__quando">{recente.quando}</span> {recente.texto}</p>}
+          {recente && !compacto && <p className="cabeca-area__recente"><span className="cabeca-area__rotulo">O mais recente</span>{' '}<span className="cabeca-area__quando">{recente.quando}</span> {recente.texto}</p>}
           {proximo && (
             <p className="cabeca-area__proximo">
               <span className="cabeca-area__rotulo">Próximo passo</span>

@@ -101,7 +101,10 @@ export function porqueDoValor14(v: Vida, e: Empresa): string {
  * Saves antigos: a avaliação ATUAL das empresas ativas (o que entra no patrimônio e o preço de venda) passa a seguir a conta
  * nova. O histórico (o valor de cada ano já registrado, o que se pagou, o que se recebeu) não muda.
  */
-export function normalizarVida14Empresas(v: Vida): void {
+export function normalizarVida14Empresas(v: Vida): void { reavaliarEmpresas14(v); }
+
+/** VIDA 66: também depois de cada ação e no fim do ano (antes, o aporte saía da conta e só aparecia no valor da empresa na virada, ou ao recarregar). */
+export function reavaliarEmpresas14(v: Vida): void {
   for (const e of v.financas?.empresas ?? []) {
     if (e.estado === 'encerrada' || !(e.historico ?? []).length) continue;
     try { if (ehGrande(e) && e.corp) avaliarGrande(v, e); else avaliar(v, e); } catch { /* sem o mundo carregado: fica o valor gravado até o próximo ano */ }

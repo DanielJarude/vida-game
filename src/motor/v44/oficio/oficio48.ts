@@ -18,7 +18,7 @@
 import type { Emprego, Vida } from '../../tipos';
 import { clamp, rngDe } from '../../rng';
 import { escrever, idade } from '../../nucleo';
-import { flex } from '../../texto';
+import { concordarVoce, flex, ge } from '../../texto';
 import { ocupacaoOuNula } from '../../dados/ocupacoes';
 import { degrausAcima, nomeOcupacaoId } from '../../sistemas/trabalho';
 import { anoTemporada42, mudar, nome42 } from '../../v42/comum42';
@@ -36,13 +36,16 @@ export const FAMILIA_DA_TRILHA: Record<string, string> = {
   limpeza: 'casa', domestico: 'casa', cuidado: 'casa',
   industria: 'fabrica', tecnico_industrial: 'fabrica', costura: 'fabrica', seguranca_trabalho: 'fabrica',
   administrativo: 'escritorio', financas: 'escritorio',
-  beleza: 'salao', vigilancia: 'portaria', agro: 'campo', campo: 'campo', pesca: 'campo', informal: 'rua', reciclagem: 'rua'
+  beleza: 'salao', vigilancia: 'portaria', agro: 'campo', campo: 'campo', pesca: 'campo', informal: 'rua', reciclagem: 'rua',
+  // VIDA 66: as carreiras novas (os casos em `v66/oficio66`)
+  aviacao_cabine: 'voo', aviacao_voo: 'voo', trilhos: 'trilhos', turismo: 'turismo', eventos: 'eventos', bar: 'bar', bombeiro_civil: 'brigada', dublagem: 'estudio', servico_social: 'assistencia', biologia: 'campo_bio'
 };
 /** VIDA 53 · Fase 8: a família por ocupação (vence a da trilha): o técnico principal dos outros esportes. */
 export const FAMILIA_DA_OCUPACAO48: Record<string, string> = {};
 export const NOME_FAMILIA48: Record<string, string> = {
   balcao: 'O balcão', cozinha: 'A cozinha', estrada: 'A estrada', obra: 'A obra', casa: 'A casa dos outros', fabrica: 'A fábrica',
-  escritorio: 'O escritório', salao: 'O salão', portaria: 'A portaria', campo: 'O campo', rua: 'A rua'
+  escritorio: 'O escritório', salao: 'O salão', portaria: 'A portaria', campo: 'O campo', rua: 'A rua',
+  voo: 'O voo', trilhos: 'Os trilhos', turismo: 'O roteiro', eventos: 'A produção', bar: 'O bar', brigada: 'A brigada', estudio: 'O estúdio', assistencia: 'O atendimento', campo_bio: 'A pesquisa de campo'
 };
 
 const porConta = (e: Emprego) => e.contrato === 'autonomo' || ocupacaoOuNula(e.ocupacaoId)?.contrato === 'autonomo';
@@ -350,10 +353,10 @@ export function responder48(v: Vida, id: string, resposta: string, simulado = fa
   const marcar56 = (m?: Marca56) => { if (!m || simulado) return; const a = ano(v); (o.marcas ??= {})[m.id] = a + m.anos; (o.marcasDesde ??= {})[m.id] = a; };
   marcar56(e.marca);
   let extra = '';
-  if (e.risco && rngDe(v.id, 'ofi48_risco', id, e.id).chance(e.risco.chance)) { aplicar48(v, o, e.risco); marcar56(e.risco.marca); extra = ` ${e.risco.texto}`; }
+  if (e.risco && rngDe(v.id, 'ofi48_risco', id, e.id).chance(e.risco.chance)) { aplicar48(v, o, e.risco); marcar56(e.risco.marca); extra = ` ${concordarVoce(ge(v), e.risco.texto)}`; }
   const texto = `${e.rotulo}. ${e.sobre}${extra}`;
   c.feito = { escolha: e.id, texto, ...(simulado ? { simulado: true } : {}) };
-  if (extra && !simulado) escrever(v, { texto: `${c.titulo}: ${e.risco!.texto}`, relevancia: 'cotidiano', tema: 'trabalho', tom: 'ruim', chave: `ofi48_${id}` });
+  if (extra && !simulado) escrever(v, { texto: `${c.titulo}: ${concordarVoce(ge(v), e.risco!.texto)}`, relevancia: 'cotidiano', tema: 'trabalho', tom: 'ruim', chave: `ofi48_${id}` });
   return texto;
 }
 

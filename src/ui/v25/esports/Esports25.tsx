@@ -15,6 +15,7 @@ import { GRUPO25, JOGOS25, NOME_ATRIBUTO25, NOME_GRUPO25, SOBRE_ATRIBUTO25, type
 import { pesosDaFuncao } from '../../../motor/v25/esports/esports25';
 import { anoDe } from '../../../motor/tempo';
 import { municipio } from '../../../motor/dados/lugares';
+import { Contraproposta66 } from '../../v66/esporte/Contraproposta66';
 import { BotaoAcao } from '../../comum';
 import { Estacao56 } from '../../v56/Desenhos56';
 import { dinheiroCurto } from '../../apresentar';
@@ -113,6 +114,7 @@ export function Esports25({ vida, agir }: { vida: Vida; agir: (a: Acao) => boole
             <BotaoAcao vida={vida} agir={agir} acao={A({ op: 'aceitar' })} variante="principal">Aceitar</BotaoAcao>
             <BotaoAcao vida={vida} agir={agir} acao={A({ op: 'recusar' })}>Recusar</BotaoAcao>
           </div>
+          <Contraproposta66 vida={vida} agir={agir} />
         </div>
       )}
       {!encerrada && (

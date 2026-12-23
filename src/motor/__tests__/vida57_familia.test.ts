@@ -20,9 +20,18 @@ const com = (v: Vida, fn: (x: Vida) => void) => transacao(v, fn).vida;
 const P = (op: Record<string, unknown>): Acao => ({ tipo: 'personalizar', op: { o: 'familia57', ...op } } as unknown as Acao);
 const virar = (v: Vida, anos = 1) => { let x = v; for (let k = 0; k < anos; k++) x = com(x, y => { y.t += 12; viradaDaFamilia57(y); }); return x; };
 /** Uma vida de `i` anos com dois filhos adultos fora de casa (o primeiro sem trabalho) e `conta` em dinheiro. */
+// VIDA 66: a mesma vida serve a vários casos; vive-se uma vez e copia-se (viver 300 vezes a mesma levava mais de 40 minutos).
+const vividas = new Map<string, { v: Vida; a: string; b: string }>();
 function familia(semente: number, i = 60, conta = 400000): { v: Vida; a: string; b: string } {
+  const k = `${semente}:${i}:${conta}`;
+  if (!vividas.has(k)) vividas.set(k, viverFamilia(semente, i, conta));
+  return structuredClone(vividas.get(k)!);
+}
+function viverFamilia(semente: number, i: number, conta: number): { v: Vida; a: string; b: string } {
   let a = '', b = '';
-  const v = com(adulto(i, { semente }), x => {
+  // Chegar vivo aos 84 ou 88 é raro (nenhuma em 120 vidas chegou aos 88): vive até os 70 e recua o nascimento.
+  const v = com(adulto(Math.min(i, 70), { semente }), x => {
+    if (i > 70) x.eu.tNasc -= (i - 70) * 12;
     x.financas.conta = conta; x.financas.negativado = false; x.momento = null; x.familia57 = undefined;
     for (const id of Object.keys(x.vinculos)) if (x.vinculos[id].parentesco === 'filho' || x.vinculos[id].romance) { delete x.vinculos[id]; }
     const fa = comFilho(x, 32, { casa: false }); const fb = comFilho(x, 29, { casa: false, genero: 'feminino' });

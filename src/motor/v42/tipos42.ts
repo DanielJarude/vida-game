@@ -56,6 +56,8 @@ export interface Jogo42 {
   emJogo?: string;
   /** VIDA 50: o jogo que decide o ano na liga — pelo quê (título, acesso, contra a queda...). */
   meta50?: 'titulo' | 'continental' | 'acesso' | 'rebaixamento' | 'meio';
+  /** VIDA 66: por qual clube (ou equipe) foi jogado, quando não é o de agora: na transferência, o que já foi fica com o antigo. */
+  clube?: string;
   feito?: Feito42;
 }
 
@@ -110,6 +112,8 @@ export interface Esp42 {
   /** O ano do calendário corrente (gerado na primeira leitura do ano). */
   ano: number;
   jogos: Jogo42[];
+  /** VIDA 66: de que clube (ou equipe) é o calendário acima. Diferente do de agora: os jogos que faltam são refeitos. */
+  calendarioDe?: string;
   /** Circuito: o evento-alvo da temporada (o pico da preparação). */
   pico?: string;
   /** Luta: o corte de peso da temporada. */

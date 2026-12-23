@@ -396,6 +396,8 @@ export function dispEmpresario54(v: Vida, op: OpEmpresario54): Veredito {
     if (empresario54De(v)) return bloqueio('incompativel', 'A agência já está aberta.');
     const p = perfil54(v);
     if (p) return bloqueio('requisito', p);
+    // VIDA 66: quem ainda joga não é agente: primeiro encerra a carreira.
+    if (v.caminhos.esporte && v.caminhos.esporte.fase !== 'encerrada') return bloqueio('requisito', 'Quem ainda joga não pode ser agente: primeiro, encerrar a carreira de atleta.');
     return vereditoDePagar(v, precoAbrir(v), 'Abrir custa');
   }
   const x = empresario54De(v);

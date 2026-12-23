@@ -59,7 +59,7 @@ export function PainelDaEpoca({ vida }: { vida: Vida }) {
       </div>
       <dl className="painel-epoca__grade">
         {pres && dentro && <div className="painel-epoca__dado"><dt>Presidência</dt><dd>{pres.nome}<small>{pres.nota ?? `desde ${pres.desde[0]}`}</small></dd></div>}
-        <div className="painel-epoca__dado"><dt>Moeda</dt><dd>{dentro ? `${p.nome.charAt(0).toUpperCase()}${p.nome.slice(1)} (${p.simbolo})` : 'Real (R$)'}<small>{dentro ? (p.troca ? `desde ${p.dataOficial}: ${p.troca}` : `a moeda de ${p.dataOficial}`) : 'valores em reais de hoje'}</small></dd></div>
+        <div className="painel-epoca__dado"><dt>Moeda</dt><dd>{dentro ? `${p.nome.charAt(0).toUpperCase()}${p.nome.slice(1)} (${p.simbolo})` : 'Real (R$)'}<small>{dentro ? (p.troca ? `desde ${p.dataOficial}: ${p.troca}` : `a moeda ${/^o /.test(p.dataOficial) ? `d${p.dataOficial}` : `de ${p.dataOficial}`}`) : 'valores em reais de hoje'}</small></dd></div>
         {sm !== undefined && dentro && <div className="painel-epoca__dado"><dt>Salário mínimo</dt><dd>{nominal(sm, t)}<small>vigente no mês (Ipeadata/MTE)</small></dd></div>}
         {ipca !== undefined && <div className="painel-epoca__dado"><dt>Inflação de {ano - 1}</dt><dd>{pct(ipca)}<small>{ano - 1 >= 1980 ? 'IPCA, IBGE' : ano - 1 >= 1944 ? 'IGP-DI, FGV' : 'deflator do PIB, IBGE'}</small></dd></div>}
         {pib !== undefined && <div className="painel-epoca__dado"><dt>Economia em {ano - 1}</dt><dd>{pib >= 0 ? '+' : '−'}{Math.abs(pib).toLocaleString('pt-BR')}%<small>PIB, IBGE</small></dd></div>}
@@ -101,7 +101,7 @@ export function PainelDaEpoca({ vida }: { vida: Vida }) {
       })()}
       {dentro && t >= 1966 * 12 && <p className="painel-epoca__nota">Partidos em atividade: {partidosNoMes(t).length}{t < 1980 * 12 ? ' (só a Arena e o MDB: o bipartidarismo)' : ''}.</p>}
       <h3>Como você fala com as pessoas</h3>
-      <p className="painel-epoca__nota">{MEIO[meioDeComunicacao(vida)]}.</p>
+      <p className="painel-epoca__nota">{meioDeComunicacao(vida) === 'fixo' && anoDe(vida.t) < 1972 ? 'Telefone fixo e carta' : MEIO[meioDeComunicacao(vida)]}.</p>
       <h3>A tecnologia na sua vida</h3>
       <ul className="painel-epoca__tec">
         {VITRINE.map(id => TECNOLOGIAS_BR.find(x => x.id === id)!).filter(x => x.brasil <= ano && (x.fim === undefined || ano < x.fim)).map(x => {

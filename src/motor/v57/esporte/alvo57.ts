@@ -25,6 +25,7 @@ import { nacionalidadesDaVida } from '../../mundo/vida';
 import { nomeDoPais } from '../../mundo/registro';
 import { OCUPACOES_DE_ATLETA, equipeDaModalidade, prazoDeContrato, propostaNaMesa, salarioDoContrato, taxaDeTransferencia, valorDeMercado } from '../../sistemas/esporte';
 import { abrirDecisao, conteudoPorId, preparar } from '../../conteudo/motor';
+import { registrarClubes66 } from '../../v66/esporte/tipos66';
 import { registrarExtra38 } from '../../sistemas/extras38';
 import type { OpAlvo57 } from '../ops57';
 
@@ -66,8 +67,8 @@ export function portaDoAlvo57(v: Vida): string | undefined {
   if (!e || e.fase !== 'profissional') return 'Só para atleta profissional.';
   if (perfilDe(e.modalidade).estrutura !== 'clube') return 'Nesta modalidade não há clube para escolher: a carreira é no circuito.';
   if (!v.trabalho.atual || !OCUPACOES_DE_ATLETA.includes(v.trabalho.atual.ocupacaoId)) return 'Sem clube, quem procura é o empresário (em "O que fazer agora").';
-  if (e.emprestimo) return 'Emprestado, o contrato é do clube de origem: a escolha volta quando o empréstimo acabar.';
-  if (e.suspensoAte !== undefined && v.t < e.suspensoAte) return 'Suspenso, nenhum clube negocia.';
+  if (e.emprestimo) return 'Durante o empréstimo, o contrato é do clube de origem: a escolha volta quando o empréstimo acabar.';
+  if (e.suspensoAte !== undefined && v.t < e.suspensoAte) return 'Com a suspensão, nenhum clube negocia.';
   return undefined;
 }
 
@@ -203,3 +204,4 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 export const ondeFica57 = (c: ClubeAlvo57, aqui: string) => `${municipio(c.municipioId).nome}${c.pais !== aqui ? `, ${nomeDoPais(c.pais)}` : ''}`;
 
 registrarExtra38(['alvo57'], dispAlvo57 as never, fazerAlvo57 as never);
+registrarClubes66(clubesAlvo57);

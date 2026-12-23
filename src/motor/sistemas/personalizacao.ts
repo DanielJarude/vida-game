@@ -46,6 +46,12 @@ import type { Ops54 } from '../v54/ops54';
 import type { Ops56 } from '../v56/ops56';
 import type { Ops57 } from '../v57/ops57';
 import type { Ops59 } from '../v59/ops59';
+import type { OpDinheiro66 } from '../v66/dinheiro/regras66';
+import type { OpSemClube66 } from '../v66/esporte/semClube66';
+import type { OpEmprestimo66 } from '../v66/esporte/emprestimo66';
+import type { OpCapitao66 } from '../v66/esporte/capitao66';
+import type { OpContra66 } from '../v66/esporte/contraproposta66';
+import type { OpPlano66 } from '../v66/trabalho/plano66';
 import type { Ops55 } from '../v55/ops55';
 import { variantesDaCoisa } from '../dados/pertences';
 import { itemEstilo, estiloDominante, nomeDoEstilo } from '../dados/estilo';
@@ -117,6 +123,7 @@ export type OpPersonalizar =
   | Ops55 // VIDA 55: viver da arte, os lançamentos, o negócio que vira empresa
   | Ops54 // VIDA 54: a sede da torcida, a Justiça, o empresário de atletas
   | Ops57 // VIDA 57: a estrada
+  | OpDinheiro66 | OpSemClube66 | OpEmprestimo66 | OpCapitao66 | OpContra66 | OpPlano66
   | Ops59 // VIDA 60: as ações da 59 (crise, família, ônibus), que estavam sem tipo e sem rota
   | Ops56 // VIDA 56: a reitoria, o sindicato, a direção do hospital
   | Ops43 // VIDA 43: técnico, campanha e empresa a fundo (os jogos com plano e intervalo, as datas, os marcos, a mesa)
@@ -382,7 +389,7 @@ export function disponibilidadePersonalizar(v: Vida, op: OpPersonalizar): Veredi
     case 'usar_comodo': return disponibilidadeUsarComodo(v, op.comodo, op.uso, op.pessoaId);
     case 'ajudar_dinheiro': case 'voluntariar': return dispExtra38(v, op);
     case 'passear': case 'carta': case 'presente': case 'torcida': case 'bico': return dispExtra38(v, op);
-    case 'arte55': case 'ponte55': case 'vicio': case 'torcida40': case 'empresa_sucessor40': case 'campo40': case 'crime40': case 'equip40': case 'armas40': case 'espiao40': case 'farda403': case 'torcida404': case 'clube41': case 'socio41': case 'torcida41': case 'torcida51': case 'partido41': case 'poder41': case 'mandato41': case 'esporte42': case 'arte42': case 'mesa42': case 'tecnico43': case 'campanha43': case 'empresa43': case 'mesa43': case 'criacao44': case 'laco44': case 'trav44': case 'ofi48': case 'garagem53': case 'sel53': case 'pasta53': case 'partido53': case 'laco53': case 'obra53': case 'bicho53': case 'carnaval53': case 'astro53': case 'torcida54': case 'justica54': case 'empresario54': case 'reitoria56': case 'sindicato56': case 'hospital56': case 'agente56': case 'berco56': case 'estrada57': case 'viagem57': case 'jogos57': case 'alvo57': case 'contratos57': case 'saude57': case 'casal57': case 'familia57': case 'velhice57': case 'fe57': case 'crime57': case 'crise59': case 'familia59': case 'onibus59': return dispExtra38(v, op);
+    case 'semclube66': case 'emprestimo66': case 'capitao66': case 'contra66': case 'plano66': case 'dinheiro66': case 'arte55': case 'ponte55': case 'vicio': case 'torcida40': case 'empresa_sucessor40': case 'campo40': case 'crime40': case 'equip40': case 'armas40': case 'espiao40': case 'farda403': case 'torcida404': case 'clube41': case 'socio41': case 'torcida41': case 'torcida51': case 'partido41': case 'poder41': case 'mandato41': case 'esporte42': case 'arte42': case 'mesa42': case 'tecnico43': case 'campanha43': case 'empresa43': case 'mesa43': case 'criacao44': case 'laco44': case 'trav44': case 'ofi48': case 'garagem53': case 'sel53': case 'pasta53': case 'partido53': case 'laco53': case 'obra53': case 'bicho53': case 'carnaval53': case 'astro53': case 'torcida54': case 'justica54': case 'empresario54': case 'reitoria56': case 'sindicato56': case 'hospital56': case 'agente56': case 'berco56': case 'estrada57': case 'viagem57': case 'jogos57': case 'alvo57': case 'contratos57': case 'saude57': case 'casal57': case 'familia57': case 'velhice57': case 'fe57': case 'crime57': case 'crise59': case 'familia59': case 'onibus59': return dispExtra38(v, op);
     case 'reforma_externa': return disponibilidadeReformaExterna(v, op.mudancas);
   }
 }
@@ -637,7 +644,7 @@ export function personalizar(v: Vida, op: OpPersonalizar): string {
     case 'usar_comodo': return usarComodo(v, op.comodo, op.uso, op.pessoaId);
     case 'ajudar_dinheiro': case 'voluntariar': return fazerExtra38(v, op);
     case 'passear': case 'carta': case 'presente': case 'torcida': case 'bico': return fazerExtra38(v, op);
-    case 'arte55': case 'ponte55': case 'vicio': case 'torcida40': case 'empresa_sucessor40': case 'campo40': case 'crime40': case 'equip40': case 'armas40': case 'espiao40': case 'farda403': case 'torcida404': case 'clube41': case 'socio41': case 'torcida41': case 'torcida51': case 'partido41': case 'poder41': case 'mandato41': case 'esporte42': case 'arte42': case 'mesa42': case 'tecnico43': case 'campanha43': case 'empresa43': case 'mesa43': case 'criacao44': case 'laco44': case 'trav44': case 'ofi48': case 'garagem53': case 'sel53': case 'pasta53': case 'partido53': case 'laco53': case 'obra53': case 'bicho53': case 'carnaval53': case 'astro53': case 'torcida54': case 'justica54': case 'empresario54': case 'reitoria56': case 'sindicato56': case 'hospital56': case 'agente56': case 'berco56': case 'estrada57': case 'viagem57': case 'jogos57': case 'alvo57': case 'contratos57': case 'saude57': case 'casal57': case 'familia57': case 'velhice57': case 'fe57': case 'crime57': case 'crise59': case 'familia59': case 'onibus59': return fazerExtra38(v, op);
+    case 'semclube66': case 'emprestimo66': case 'capitao66': case 'contra66': case 'plano66': case 'dinheiro66': case 'arte55': case 'ponte55': case 'vicio': case 'torcida40': case 'empresa_sucessor40': case 'campo40': case 'crime40': case 'equip40': case 'armas40': case 'espiao40': case 'farda403': case 'torcida404': case 'clube41': case 'socio41': case 'torcida41': case 'torcida51': case 'partido41': case 'poder41': case 'mandato41': case 'esporte42': case 'arte42': case 'mesa42': case 'tecnico43': case 'campanha43': case 'empresa43': case 'mesa43': case 'criacao44': case 'laco44': case 'trav44': case 'ofi48': case 'garagem53': case 'sel53': case 'pasta53': case 'partido53': case 'laco53': case 'obra53': case 'bicho53': case 'carnaval53': case 'astro53': case 'torcida54': case 'justica54': case 'empresario54': case 'reitoria56': case 'sindicato56': case 'hospital56': case 'agente56': case 'berco56': case 'estrada57': case 'viagem57': case 'jogos57': case 'alvo57': case 'contratos57': case 'saude57': case 'casal57': case 'familia57': case 'velhice57': case 'fe57': case 'crime57': case 'crise59': case 'familia59': case 'onibus59': return fazerExtra38(v, op);
     case 'reforma_externa': return fazerReformaExterna(v, op.mudancas);
   }
 }

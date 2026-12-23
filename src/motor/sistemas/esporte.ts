@@ -448,7 +448,9 @@ export function criarProposta(v: Vida, e: CarreiraEsportiva, nivelPedido: 1 | 2 
   };
   // REWORK 5: a transferência tem DOIS dinheiros — o que um clube paga ao outro (a taxa) e o que você ganha (luvas).
   const comContrato = e.contratoAte !== undefined && e.contratoAte > v.t;
-  if (['mercado', 'maior', 'menor', 'exterior', 'compra'].includes(origem) && comContrato && (futebol || perfilDe(e.modalidade).estrutura === 'clube')) {
+  // VIDA 66: com cláusula de saída, o clube de divisão maior leva sem taxa, e uma parte do que economiza vira luvas suas.
+  if (e.saida66 && e.saida66.clube === e.clube && nivel > e.nivel && (origem === 'mercado' || origem === 'maior')) p.luvas = Math.round(p.salarioTitular * 2 / 100) * 100;
+  else if (['mercado', 'maior', 'menor', 'exterior', 'compra'].includes(origem) && comContrato && (futebol || perfilDe(e.modalidade).estrutura === 'clube')) {
     p.taxa = taxaDeTransferencia(v, e, p);
     p.luvas = Math.round(p.taxa * 0.06 / 100) * 100;
   } else if (origem === 'sem_clube' || origem === 'mercado') p.luvas = Math.round(p.salarioTitular * 1.5 / 100) * 100;
@@ -486,6 +488,8 @@ export function transferirPara(v: Vida, e: CarreiraEsportiva, p: PropostaDeClube
   e.contratoAte = v.t + p.meses;
   e.proposta = undefined;
   e.emprestimo = undefined;
+  // VIDA 66: a cláusula de saída combinada com o clube menor (`v66/esporte/semClube66`) vale enquanto durar este contrato.
+  e.saida66 = p.saida66 ? { clube: p.clube, nivel: e.nivel, t: v.t } : undefined;
   e.clausulaTitular = p.espaco === 'reserva' && p.salarioTitular > p.salario ? p.salarioTitular : undefined;
   // As luvas são suas; a taxa é do clube que vendeu (fica na história da carreira, não na sua conta).
   // REWORK 11 · ESP-11.5: as luvas estão na moeda do clube que contrata. Quem muda de país recebe DEPOIS da mudança
@@ -549,7 +553,7 @@ export function emprestar(v: Vida, e: CarreiraEsportiva, p: PropostaDeClube): vo
   e.municipioId = p.municipioId;
   e.proposta = undefined;
   const emp = v.trabalho.atual;
-  if (emp && OCUPACOES_DE_ATLETA.includes(emp.ocupacaoId)) emp.empregador = `${oClube(p.clube)} (emprestado ${peloClube(e.emprestimo.clube)})`;
+  if (emp && OCUPACOES_DE_ATLETA.includes(emp.ocupacaoId)) emp.empregador = `${oClube(p.clube)} (${flex(ge(v), 'emprestado', 'emprestada', 'emprestade')} ${peloClube(e.emprestimo.clube)})`;
 }
 
 /** Fim do empréstimo: de volta ao clube detentor (o contrato era dele o tempo todo). Devolve o texto. */
@@ -972,7 +976,7 @@ export function linhaDaTemporada(_v: Vida, t: Temporada, modalidade?: Dominio): 
   // REWORK 11 · ESP-11.5: a liga é a do país do clube NAQUELA temporada (antes, a do país de hoje: "2051 Cruzeiro: Primera División").
   const pais = paisDaTemporada(_v, t, d);
   if (t.pontos !== undefined) return `${cap(divisaoDe('basquete', t.nivel, pais))} · ${t.colocacao}º lugar · ${t.partidas} ${t.partidas === 1 ? 'jogo' : 'jogos'} · ${String(t.pontos).replace('.', ',')} pontos, ${String(t.rebotes ?? 0).replace('.', ',')} rebotes e ${String(t.assistencias).replace('.', ',')} assistências por jogo${t.mesesFora >= 2 ? ` · ${t.mesesFora} meses fora por lesão` : ''}`;
-  if (t.vitorias !== undefined) return `${cap(CIRCUITO_TENIS[t.nivel])} · ${t.partidas} torneios · ${t.vitorias} vitórias e ${t.derrotas ?? 0} derrotas${melhorSuperficie29(t)}${t.titulos ? ` · ${t.titulos} ${t.titulos === 1 ? 'título' : 'títulos'}` : ''}${(t.finais ?? 0) > (t.titulos ?? 0) ? ` · ${(t.finais ?? 0) - (t.titulos ?? 0)} ${(t.finais ?? 0) - (t.titulos ?? 0) === 1 ? 'final perdida' : 'finais perdidas'}` : ''}${t.ranking ? ` · ranking ${t.ranking}º` : ''}${t.premio !== undefined ? ` · prêmios de ${dinheiro(t.premio)}, custos de ${dinheiro(t.custos ?? 0)}` : ''}${t.mesesFora >= 2 ? ` · ${t.mesesFora} meses fora por lesão` : ''}`;
+  if (t.vitorias !== undefined) return `${cap(CIRCUITO_TENIS[t.nivel])} · ${t.partidas} ${t.partidas === 1 ? 'torneio' : 'torneios'} · ${t.vitorias} ${t.vitorias === 1 ? 'vitória' : 'vitórias'} e ${t.derrotas ?? 0} ${t.derrotas === 1 ? 'derrota' : 'derrotas'}${melhorSuperficie29(t)}${t.titulos ? ` · ${t.titulos} ${t.titulos === 1 ? 'título' : 'títulos'}` : ''}${(t.finais ?? 0) > (t.titulos ?? 0) ? ` · ${(t.finais ?? 0) - (t.titulos ?? 0)} ${(t.finais ?? 0) - (t.titulos ?? 0) === 1 ? 'final perdida' : 'finais perdidas'}` : ''}${t.ranking ? ` · ranking ${t.ranking}º` : ''}${t.premio !== undefined ? ` · prêmios de ${dinheiro(t.premio)}, custos de ${dinheiro(t.custos ?? 0)}` : ''}${t.mesesFora >= 2 ? ` · ${t.mesesFora} meses fora por lesão` : ''}`;
   const fora = t.mesesFora >= 2 ? ` · ${t.mesesFora} meses fora por lesão` : '';
   if (!t.posicao && d === 'volei') return `${cap(divisaoDe('volei', t.nivel, pais))} · ${t.colocacao}º lugar · ${t.partidas} ${t.partidas === 1 ? 'jogo' : 'jogos'}, ${t.titular} como titular${t.volei && t.funcao ? ` · ${NOME_FUNCAO_VOLEI[t.funcao as FuncaoVolei] ?? t.funcao}: ${numeroDaFuncao(t)}` : ''}${fora}`;
   const nivelInd = cap(['', 'competições regionais', 'circuito nacional de acesso', 'circuito nacional', 'elite nacional'][t.nivel]);
@@ -992,7 +996,7 @@ export function linhaDaTemporada(_v: Vida, t: Temporada, modalidade?: Dominio): 
   else {
     if (t.gols || t.posicao === 'atacante' || t.posicao === 'ponta' || t.posicao === 'meia') partes.push(`${t.gols} ${t.gols === 1 ? 'gol' : 'gols'}`);
     if (t.assistencias || t.posicao === 'meia' || t.posicao === 'ponta') partes.push(`${t.assistencias} ${t.assistencias === 1 ? 'assistência' : 'assistências'}`);
-    if (desarmesDe(t) !== undefined) partes.push(`${desarmesDe(t)} desarmes`);
+    if (desarmesDe(t) !== undefined) partes.push(`${desarmesDe(t)} ${desarmesDe(t) === 1 ? 'desarme' : 'desarmes'}`);
   }
   // VIDA 40: os cartões e a suspensão que eles deram.
   if (t.amarelos || t.vermelhos) partes.push([t.amarelos ? `${t.amarelos} ${t.amarelos === 1 ? 'amarelo' : 'amarelos'}` : '', t.vermelhos ? `${t.vermelhos} ${t.vermelhos === 1 ? 'vermelho' : 'vermelhos'}` : ''].filter(Boolean).join(' e ') + (t.suspensao ? ` (${t.suspensao} ${t.suspensao === 1 ? 'jogo' : 'jogos'} de suspensão)` : ''));
@@ -1450,6 +1454,7 @@ export function profissionalizar(v: Vida, r: Rng, nivel: number): void {
   // A volta de quem já era profissional (sem clube, ou depois da suspensão): é com o clube DA proposta, não o da base — e não é "o primeiro contrato".
   if (e.fase === 'profissional') {
     const p = propostaNaMesa(v);
+    delete v.fatos['esp_sem_clube'];
     const emp = contratar(v, r, oc, 'oportunidade');
     emp.empregador = e.modalidade === 'tenis' ? 'por conta própria (o circuito)' : oClube(p?.clube ?? e.clube);
     if (p) {
@@ -1458,7 +1463,7 @@ export function profissionalizar(v: Vida, r: Rng, nivel: number): void {
       if (p.municipioId !== v.moradia.municipioId) { emp.municipioId = p.municipioId; mudarAgora(v, p.municipioId, `para jogar ${noClube(p.clube)}`); }
       creditarLuvas(v, p);
     }
-    else { e.nivel = e.modalidade === 'futebol' ? divisaoDoClube(v, e.clube, paisDaCidade(e.municipioId)) : Math.max(1, Math.min(4, nivel)) as 1 | 2 | 3 | 4; e.espaco = 'reserva'; assinarContrato(v, e, 12); }
+    else { e.ultimoClube = undefined; e.nivel = e.modalidade === 'futebol' ? divisaoDoClube(v, e.clube, paisDaCidade(e.municipioId)) : Math.max(1, Math.min(4, nivel)) as 1 | 2 | 3 | 4; e.espaco = 'reserva'; assinarContrato(v, e, 12); }
     const texto = e.modalidade === 'futebol' ? `Voltou a jogar: assinou com ${oClube(e.clube)}, aos ${idade(v)}.` : `Voltou a competir, aos ${idade(v)}.`;
     escrever(v, { texto, relevancia: 'biografia', tema: 'trabalho', tom: 'bom', escolha: true });
     return;
@@ -1528,15 +1533,15 @@ function anoProfissional(v: Vida, r: Rng, e: CarreiraEsportiva): void {
       const desde = v.fatos['esp_sem_clube'];
       const oferta = nivelQueOMercadoOferece(v, e);
       if (oferta >= 1 && v.t - desde <= 24) {
-        delete v.fatos['esp_sem_clube'];
+        // VIDA 66: a data de "sem clube" só se apaga ao assinar (`profissionalizar`): deixar a proposta passar não é encerrar a carreira.
         e.proposta = undefined;
         const nivel = Math.min(4, oferta) as 1 | 2 | 3 | 4;
         const p = criarProposta(v, e, nivel, 'sem_clube');
         const quem = p && e.modalidade === 'futebol' ? `${oClube(p.clube)}, de ${municipio(p.municipioId).nome},` : oferta < e.nivel ? 'um clube de divisão menor' : 'um clube';
-        novaOportunidade(v, { tipo: 'convite', ocupacaoId: ocupacaoDaModalidade(e.modalidade), dominio: e.modalidade, meses: 12, chave: 'volta_clube', titulo: 'Um clube ligou', texto: `Depois de meses treinando por conta, ${quem} fez proposta${p ? ` (${divisaoDe(e.modalidade, p.nivel, paisDaCidade(p.municipioId))})` : ''}. Salário ${oferta < e.nivel ? 'menor' : 'parecido'}, contrato curto.`, bonus: nivel });
+        portaDoClube66(v, e, { texto: `Depois de meses treinando por conta, ${quem} fez proposta${p ? ` (${divisaoDe(e.modalidade, p.nivel, paisDaCidade(p.municipioId))})` : ''}. Salário ${oferta < e.nivel ? 'menor' : 'parecido'}, contrato curto.`, bonus: nivel });
         return;
       }
-      if (v.t - desde >= 12) { delete v.fatos['esp_sem_clube']; encerrarCarreira(v, e, 'sem_contrato'); }
+      if (v.t >= prazoSemClube66(v)) { delete v.fatos['esp_sem_clube']; encerrarCarreira(v, e, 'sem_contrato'); }
       return;
     }
     // REWORK 11 · sem clube (A1 item 4): outro trabalho no lugar do contrato é o fim da carreira — com biografia, marca e
@@ -1595,7 +1600,9 @@ function anoProfissional(v: Vida, r: Rng, e: CarreiraEsportiva): void {
     const naMesa = propostaNaMesa(v);
     if (v.t >= e.emprestimo.ate) {
       if (naMesa?.origem === 'compra') { voltarDoEmprestimo(v, e); return; }
-      if (t.nota >= 6.8 && nivelQueOMercadoOferece(v, e) >= e.nivel && r.chance(0.4) && criarProposta(v, e, e.nivel, 'compra')) { v.fatos['esp_proposta_hoje'] = v.t; return; }
+      // VIDA 66: quem pediu para ficar (`v66/esporte/emprestimo66`) põe o clube para negociar antes: a nota pedida cai e a chance sobe.
+      const quer = v.esp66?.emprestimo?.clube === e.clube && v.esp66.emprestimo.pedido?.o === 'ficar';
+      if (t.nota >= (quer ? 6.5 : 6.8) && nivelQueOMercadoOferece(v, e) >= e.nivel && r.chance(quer ? 0.75 : 0.4) && criarProposta(v, e, e.nivel, 'compra')) { v.fatos['esp_proposta_hoje'] = v.t; return; }
       voltarDoEmprestimo(v, e);
     }
     return;
@@ -1680,7 +1687,7 @@ function anoDeCircuito(v: Vida, r: Rng, e: CarreiraEsportiva, t: Temporada): voi
   // fora do orçamento: a tela dizia "sobram R$ 14 mil por mês" e o fechamento tirava das aplicações sem dizer por quê.)
   emp.salario = Math.round(premio / 12 / 10) * 10;
   const liquido = premio - custos;
-  const texto = `O ano ${e.nivel === 1 ? 'nos' : 'no'} ${CIRCUITO_TENIS[e.nivel]}: ${t.vitorias} vitórias${t.titulos ? `, ${t.titulos} ${t.titulos === 1 ? 'título' : 'títulos'}` : ''}, ranking ${t.ranking}º. Prêmios de ${dinheiro(premio)}; treinador e viagens custaram ${dinheiro(custos)} — ${liquido >= 0 ? `sobraram ${dinheiro(liquido)}` : `faltaram ${dinheiro(-liquido)}`}.`;
+  const texto = `O ano ${e.nivel === 1 ? 'nos' : 'no'} ${CIRCUITO_TENIS[e.nivel]}: ${t.vitorias} ${t.vitorias === 1 ? 'vitória' : 'vitórias'}${t.titulos ? `, ${t.titulos} ${t.titulos === 1 ? 'título' : 'títulos'}` : ''}, ranking ${t.ranking}º. Prêmios de ${dinheiro(premio)}; treinador e viagens custaram ${dinheiro(custos)} — ${liquido >= 0 ? `sobraram ${dinheiro(liquido)}` : `faltaram ${dinheiro(-liquido)}`}.`;
   escrever(v, { texto, relevancia: t.titulos ? 'biografia' : 'cotidiano', tema: 'trabalho', tom: liquido >= 0 ? 'bom' : t.titulos ? undefined : 'ruim' });
   registrarCircuito(v, e, t);
   // O ranking decide onde se joga: subir (a porta do circuito maior) ou descer (os pontos do ano não sustentaram).
@@ -1773,6 +1780,25 @@ export function clubeAtual(v: Vida, e: CarreiraEsportiva): string | undefined {
   return e.clube;
 }
 
+/** VIDA 66: até quando dá para esperar sem clube. Um ano; quem mantém a forma treinando por conta (55+) ganha mais um. */
+export function prazoSemClube66(v: Vida): number {
+  const desde = v.fatos['esp_sem_clube'] ?? v.t;
+  const s = v.esp66?.semClube;
+  return desde + (s && s.desde === desde && s.forma >= 55 ? 24 : 12);
+}
+/** VIDA 66: a chance de o empresário voltar com uma proposta: o mercado e, para quem treinou por conta, a forma. */
+export function chanceDeProcurar66(v: Vida, e: CarreiraEsportiva): number {
+  const s = v.esp66?.semClube;
+  const forma = s && s.desde === v.fatos['esp_sem_clube'] ? (s.forma - 60) / 200 : 0;
+  return clamp((valorDeMercado(v, e) - 15) / 55 + forma, 0.1, 0.85);
+}
+/** VIDA 66: a porta da proposta de quem está sem clube. A proposta nova troca a porta velha (antes, a velha barrava a nova, que ficava sem resposta possível). */
+export function portaDoClube66(v: Vida, e: CarreiraEsportiva, o: { texto: string; bonus?: number }): void {
+  const oc = ocupacaoDaModalidade(e.modalidade);
+  v.caminhos.oportunidades = v.caminhos.oportunidades.filter(x => !(x.tipo === 'convite' && x.ocupacaoId === oc));
+  novaOportunidade(v, { tipo: 'convite', ocupacaoId: oc, dominio: e.modalidade, meses: 12, chave: 'volta_clube', titulo: 'Um clube ligou', ...o });
+}
+
 /**
  * Procurar clube sem clube (a ação do atleta): o empresário liga. Se o mercado ainda quer (pela última temporada e
  * pelo nome), vem uma proposta concreta — de divisão igual ou menor — e a decisão da porta (`volta_clube`); se não,
@@ -1781,14 +1807,13 @@ export function clubeAtual(v: Vida, e: CarreiraEsportiva): string | undefined {
 export function procurarClube(v: Vida, r: Rng): { texto: string; proposta?: PropostaDeClube } {
   const e = v.caminhos.esporte!;
   const oferta = nivelQueOMercadoOferece(v, e);
-  const chance = clamp((valorDeMercado(v, e) - 15) / 55, 0.1, 0.85);
+  const chance = chanceDeProcurar66(v, e);
   if (oferta < 1 || !r.chance(chance)) return { texto: oferta < 1 ? 'O empresário ligou para meia dúzia de clubes. Ninguém quis: a última temporada e a idade pesaram.' : 'Duas sondagens, nenhuma proposta. O empresário pediu mais um tempo.' };
   e.proposta = undefined;
   const nivel = Math.max(1, Math.min(4, oferta, e.nivel)) as 1 | 2 | 3 | 4;
   const p = criarProposta(v, e, nivel, 'sem_clube');
   if (!p) return { texto: 'Uma sondagem, sem número. Ficou para depois.' };
-  delete v.fatos['esp_sem_clube'];
-  novaOportunidade(v, { tipo: 'convite', ocupacaoId: ocupacaoDaModalidade(e.modalidade), dominio: e.modalidade, meses: 12, chave: 'volta_clube', titulo: 'Um clube ligou', texto: `${e.modalidade === 'futebol' ? `${cap(oClube(p.clube))}, de ${municipio(p.municipioId).nome},` : 'Uma equipe'} fez proposta (${divisaoDe(e.modalidade, p.nivel, paisDaCidade(p.municipioId))}). Contrato curto, salário de quem volta.`, bonus: nivel });
+  portaDoClube66(v, e, { texto: `${e.modalidade === 'futebol' ? `${cap(oClube(p.clube))}, de ${municipio(p.municipioId).nome},` : 'Uma equipe'} fez proposta (${divisaoDe(e.modalidade, p.nivel, paisDaCidade(p.municipioId))}). Contrato curto, salário de quem volta.`, bonus: nivel });
   return { texto: `O telefone tocou: ${e.modalidade === 'futebol' ? oClube(p.clube) : 'uma equipe'} quer você. A proposta está nas suas portas.`, proposta: p };
 }
 

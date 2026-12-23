@@ -56,7 +56,7 @@
 .plataforma { --cor-plataforma: var(--accent); display: grid; grid-template-columns: 34px 1fr; grid-template-areas: 'glifo nome' 'glifo estado'; align-items: center; gap: 0 var(--space-2); width: 100%; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); text-align: left; background: var(--surface); border: 1px solid var(--rule); min-height: 56px; }
 .plataforma:hover { background: var(--surface-hover); }
 .plataforma--aberta { border-color: var(--cor-plataforma); box-shadow: inset 0 0 0 1px var(--cor-plataforma); background: color-mix(in oklab, var(--cor-plataforma) 12%, var(--bg-raised)); }
-.plataforma--fora { opacity: 0.6; }
+.plataforma--fora .plataforma__glifo { opacity: 0.6; }
 .plataforma__glifo { grid-area: glifo; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: #fff8ee; background: var(--cor-plataforma); }
 .plataforma__nome { grid-area: nome; font-weight: 600; color: var(--text-primary); }
 .plataforma__estado { grid-area: estado; font-size: var(--type-caption); color: var(--text-muted); }

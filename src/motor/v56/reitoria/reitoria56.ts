@@ -627,7 +627,7 @@ export function dispReitoria56(v: Vida, o: OpReitoria56): Veredito {
     if (x.cand) return bloqueio('incompativel', `Você já é ${flex(ge(v), 'candidato', 'candidata')} a ${nomeCargo56(v, x.cand.a)} este ano.`);
     if (a !== 'reitor' && ORDEM_CARGO56.indexOf(a) <= ORDEM_CARGO56.indexOf(x.cargo)) return bloqueio('incompativel', 'Você já passou desse degrau.');
     const falta = faltaPara56(v, x, a);
-    return falta.length ? bloqueio('requisito', `Falta ${falta.join('; ')}.`) : PERMITIDO;
+    return falta.length ? bloqueio('requisito', `Falta: ${falta.join('; ')}.`) : PERMITIDO;
   }
   if (o.acao === 'campanha') {
     if (!x.cand) return bloqueio('incompativel', 'Não há campanha: você não se candidatou a nada.');

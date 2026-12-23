@@ -41,7 +41,22 @@ function memoriaDoCiclo64(v: Vida, d: Conteudo, ctx: Ctx): string {
   if (recusasDe64(v, d.id) > 0) return ' Você já disse não a isso antes; o assunto voltou.';
   if (d.tipo !== 'decisao' || d.repetir === undefined || !Object.keys(ctx.p).length || TEMAS_SEM_RECUSA64.includes(d.tema) || DE_ROTINA64.test(d.id)) return '';
   const antes = v.ocorrencias.filter(o => o.id === d.id && o.t < v.t - 11);
+  // VIDA 66: "DE NOVO?" POR PESSOA — se já foi com ela, a frase diz o ano e o que você respondeu; se foi com outra, diz com quem.
+  const daqui = Object.values(ctx.p)[0];
+  const com = [...antes].reverse().find(o => o.quem?.includes(daqui.id)), outra = antes[antes.length - 1];
+  if (com) return deNovo66(v, daqui, com);
+  const quem = outra?.quem?.map(id => v.pessoas[id]).find(p => p?.nome && p.id !== daqui.id);
+  if (quem) return ` Já aconteceu antes, com ${quem.nome}, em ${Math.floor(outra.t / 12)}.`;
   return antes.length ? ` Não é a primeira vez: a última foi em ${Math.floor(antes[antes.length - 1].t / 12)}.` : '';
+}
+
+/** VIDA 66: o assunto que volta com a mesma pessoa (três jeitos de dizer, fixos por pessoa e ano). */
+function deNovo66(v: Vida, p: Pessoa, o: { t: number; escolha?: string }): string {
+  const a = Math.floor(o.t / 12), e = o.escolha?.replace(/\s*\([^)]*\)\s*$/, '');
+  const frases = e
+    ? [` De novo com ${p.nome}: em ${a}, a sua resposta foi “${e}”.`, ` Você e ${p.nome} já passaram por isso em ${a}. Daquela vez, a escolha foi “${e}”.`, ` ${p.nome} não esqueceu de ${a}, nem do que você decidiu: “${e}”.`]
+    : [` De novo com ${p.nome}: a última vez foi em ${a}.`, ` Você e ${p.nome} já passaram por isso em ${a}.`, ` ${p.nome} não esqueceu de ${a}.`];
+  return frases[Math.floor(rngDe(v.id, 'denovo66', p.id, v.t).next() * frases.length)];
 }
 
 function ultimaOcorrencia(v: Vida, id: string): number | undefined {
@@ -134,7 +149,9 @@ export function sortear(v: Vida, r: Rng, filtro: (c: Conteudo) => boolean): { c:
 }
 
 function registrarOcorrencia(v: Vida, id: string, ctx?: Ctx): void {
-  v.ocorrencias.push({ id, t: v.t, idade: idade(v) });
+  const c66 = conteudoPorId(id);
+  const quem66 = ctx && c66?.tipo === 'decisao' && c66.repetir !== undefined ? Object.values(ctx.p).filter(p => v.pessoas[p.id]).map(p => p.id) : [];
+  v.ocorrencias.push({ id, t: v.t, idade: idade(v), ...(quem66.length ? { quem: quem66 } : {}) });
   // REWORK 12.3 · F1: o marco de uma vez só fica na pessoa no instante em que aparece (a decisão aberta já é o marco).
   const m = conteudoPorId(id)?.marco;
   if (m && ctx) { const quem = m.papel ? ctx.p[m.papel]?.id : 'eu'; if (quem) registrarMarco(v, quem, m.chave); }
@@ -187,7 +204,7 @@ export function abrirDecisao(v: Vida, d: Decisao, ctx: Ctx): Momento {
     situacaoId: d.id,
     t: v.t,
     titulo: txt(d.titulo, ctx),
-    texto: `${d.texto(ctx)}${memoriaDoCiclo64(v, d, ctx)}`,
+    texto: `${d.texto(ctx).replace(/ {2,}/g, ' ').trimEnd()}${memoriaDoCiclo64(v, d, ctx)}`, // VIDA 66: o trecho opcional vazio deixava espaço sobrando
     tema: d.tema,
     papeis: Object.fromEntries(Object.entries(ctx.p).map(([k, p]) => [k, p.id])),
     opcoes,
@@ -233,6 +250,8 @@ export function resolverDecisao(v: Vida, r: Rng, opcaoId: string, segurarFila = 
   // REWORK 11 · CAR-11.9: a decisão de contrato (renovar, a proposta) entra nos momentos da carreira em que foi tomada.
   const trDoContrato = DECISOES_DE_CONTRATO.has(d.id) ? trajetoriaDeSituacao(v) : undefined;
   const res = opcao.resolver(ctx);
+  const oc66 = d.repetir !== undefined ? [...v.ocorrencias].reverse().find(o => o.id === d.id && o.t === m.t) : undefined;
+  if (oc66?.quem) oc66.escolha = aberta.texto.slice(0, 90);
   if (ehRecusa64(opcao.id, aberta.texto) && !TEMAS_SEM_RECUSA64.includes(d.tema)) v.fatos[`rec64:${d.id}`] = recusasDe64(v, d.id) + 1;
   if (res.efeito) nomear(v, m.titulo.replace(/ · .*$/, ''), 'escolha', () => res.efeito!(ctx));
   if (trDoContrato) registrarDecisaoDeCarreira(v, trDoContrato, d.id, aberta.texto, res.memoria ?? res.texto, res.tom);

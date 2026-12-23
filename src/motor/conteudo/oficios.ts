@@ -145,7 +145,7 @@ export const OFICIOS_CONTEUDO: Conteudo[] = [
     id: 'ofi_conta_propria', tipo: 'decisao', idade: [25, 65], tema: 'trabalho', prioritario: true, prioridade: 1, repetir: 6,
     quando: c => c.r.chance(0.25) && (() => { const e = c.v.trabalho.atual; const o = oficioDe(e); if (!e || !o?.contaPropria || e.contrato !== 'clt' || !vivo(c)) return false; const alvo = ocupacaoOuNula(o.contaPropria); return !!alvo && anosNaTrilha(c) >= 4 && ((e.feitos ?? 0) >= 1 || anosNaTrilha(c) >= 7) && podeTentar(elegibilidade(c.v, alvo)); })(),
     titulo: 'Por conta própria',
-    texto: c => `Dois clientes antigos disseram que iriam com você se você atendesse por conta. ${(emprego(c).feitos ?? 0) >= 2 ? 'O seu nome já circula.' : ''} Sair é trocar o salário pela agenda: o que entra depende de quem vem.`,
+    texto: c => `Dois clientes antigos disseram que iriam com você se você atendesse por conta.${(emprego(c).feitos ?? 0) >= 2 ? ' O seu nome já circula.' : ''} Sair é trocar o salário pela agenda: o que entra depende de quem vem.`,
     opcoes: [
       { id: 'sair', texto: 'Sair e atender por conta', comportamento: { coragem: 1, independencia: 1 },
         consequencia: () => 'Sem salário fixo, sem chefe, sem empresa: você é o seu trabalho. A freguesia começa pequena.',

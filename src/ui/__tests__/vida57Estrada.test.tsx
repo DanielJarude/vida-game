@@ -30,7 +30,7 @@ describe('VIDA 57 · a estrada na tela', () => {
     expect(container.querySelector('[data-patio57]')!.getAttribute('data-veiculos57')).toBe('0');
     expect(container.querySelectorAll('[data-cat57]').length).toBe(3);
     expect(container.querySelector('[data-cat57="E"]')!.textContent).toMatch(/Falta:.*categoria C/);
-    fireEvent.click(getByText('Comprar um veículo de trabalho'));
+    fireEvent.click(getByText('Comprar um caminhão, uma van ou um ônibus'));
     expect(container.textContent).toMatch(/Zero quilômetro/);
     expect(container.textContent).toMatch(/de entrada e 48 parcelas de/);
   });

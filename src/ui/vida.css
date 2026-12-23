@@ -391,7 +391,7 @@ button.agora-sinal:hover { color: var(--text-primary); }
 .pessoa__prox { grid-row: 1 / span 2; grid-column: 3; font-size: var(--type-caption); color: var(--text-secondary); text-align: right; }
 .pessoa__prox--tensa { color: var(--danger); }
 .pessoa__prox--tensa::before { content: '! '; font-weight: 700; }
-.pessoa--falecida { opacity: 0.65; }
+.pessoa--falecida .retrato { opacity: 0.65; }
 
 .nucleo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-5); }
 .nucleo--1 { grid-template-columns: 1fr; }

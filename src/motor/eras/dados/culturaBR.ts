@@ -81,11 +81,11 @@ export const LEMBRANCAS_CULTURAIS: readonly LembrancaCultural[] = [
 ];
 
 /** O que a pessoa viveu ao ganhar uma tecnologia (uma vez por vida). Texto factual sobre o objeto, sem marca. */
-export const CHEGADAS: readonly { tec: string; idade: number; texto: string; tema: 'casa' | 'lazer' | 'amizade' | 'dinheiro'; depois?: { ano: number; texto: string } }[] = [
+export const CHEGADAS: readonly { tec: string; idade: number; texto: string; tema: 'casa' | 'lazer' | 'amizade' | 'dinheiro'; depois?: { ano: number; texto: string }; /** VIDA 66: o texto fora do Brasil (a tarifa da madrugada era daqui). */ fora?: { texto: string } }[] = [
   { tec: 'telefone_fixo', idade: 4, tema: 'casa', texto: 'Instalaram a linha de telefone em casa. O aparelho ficou num lugar de honra, e a conta passou a ser conferida no fim do mês.' },
   { tec: 'videocassete', idade: 4, tema: 'lazer', texto: 'Chegou o videocassete. Filme de locadora no fim de semana e programa gravado da TV, se ninguém esquecesse de programar.' },
   { tec: 'computador', idade: 6, tema: 'casa', texto: 'Chegou o primeiro computador em casa, com monitor de tubo e uma capa de plástico para o pó. Todo mundo queria a vez.', depois: { ano: 2008, texto: 'Chegou o primeiro computador em casa, de tela fina, comprado em parcelas. Todo mundo queria a vez.' } },
-  { tec: 'internet', idade: 8, tema: 'casa', texto: 'A internet chegou em casa, discada: só depois da meia-noite saía mais barato, e enquanto alguém navegava, o telefone ficava ocupado.' },
+  { tec: 'internet', idade: 8, tema: 'casa', fora: { texto: 'A internet chegou em casa, discada: um chiado comprido para entrar, e enquanto alguém navegava, o telefone ficava ocupado.' }, texto: 'A internet chegou em casa, discada: só depois da meia-noite saía mais barato, e enquanto alguém navegava, o telefone ficava ocupado.' },
   { tec: 'celular', idade: 12, tema: 'amizade', texto: 'O primeiro celular: tela pequena, antena, bateria que durava dias. Ligar era caro, então se mandava recado curto.', depois: { ano: 2003, texto: 'O primeiro celular, pré-pago: tela colorida pequena, teclas que faziam barulho, crédito que acabava no meio da ligação.' } },
   { tec: 'banda_larga', idade: 10, tema: 'casa', texto: 'A internet passou a ficar ligada o tempo todo, sem ocupar o telefone. O computador da sala virou disputa.' },
   { tec: 'smartphone', idade: 11, tema: 'amizade', texto: 'O primeiro smartphone: a internet, a câmera e os amigos no mesmo aparelho, no bolso.' },

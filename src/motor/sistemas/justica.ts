@@ -19,6 +19,7 @@
  * continuam abertas (trabalhar por conta, estudar, um programa de egressos).
  */
 
+import { acertarAluguelAtrasado } from './moradia';
 import { textoLocal } from '../mundo/locais';
 import type { Rng } from '../rng';
 import { clamp, hashMisturado } from '../rng';
@@ -245,6 +246,7 @@ export function prender(v: Vida, tFim: number, regime: 'fechado' | 'semiaberto',
   // A casa: quem morava sozinho de aluguel perde o contrato; as coisas ficam com a família.
   const junto = vinculosVivos(v).filter(x => x.vin.convivio.includes('casa') && !x.p.especie);
   if ((v.moradia.tipo === 'aluguel' || v.moradia.tipo === 'republica') && junto.length === 0) {
+    acertarAluguelAtrasado(v); // VIDA 66: a prisão não apaga o aluguel que se devia
     v.moradia = { tipo: 'cedida', municipioId: v.moradia.municipioId, aluguel: 0, padrao: 1, tInicio: v.t };
   }
   for (const x of junto) x.vin.convivio = x.vin.convivio.filter(c => c !== 'casa');
@@ -273,6 +275,7 @@ export function soltar(v: Vida, motivo: string): void {
   if (par && par.p.municipioId === v.moradia.municipioId && v.moradia.tipo !== 'cedida') {
     if (!par.vin.convivio.includes('casa')) par.vin.convivio.push('casa');
   } else {
+    acertarAluguelAtrasado(v);
     const genitor = pais(v).find(p => p.municipioId === v.moradia.municipioId);
     if (genitor) {
       v.moradia = { tipo: 'pais', municipioId: v.moradia.municipioId, aluguel: 0, padrao: Math.max(1, v.moradia.padrao), tInicio: v.t, aceitaPet: true };

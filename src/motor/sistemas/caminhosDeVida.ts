@@ -282,7 +282,7 @@ export function caminhosPossiveis(v: Vida, disp: Disp): CaminhoPossivel[] {
     out.push({
       id: 'esporte', titulo: 'Esporte',
       como: 'Treino a sério desde cedo → um teste num clube (peneira ou seletiva) → a base → o contrato. Quase ninguém chega; quem se prepara ainda jogando tem para onde ir.',
-      agora: etapa === 'convidado' || etapa === 'decidindo' ? 'Você passou na peneira: o clube chamou.' : dentro ? 'Você está num clube.' : i > fim && d && MODALIDADES_AMADORAS.includes(d) && i <= IDADE_AMADOR[1] ? `A janela das bases já passou (vai até uns ${fim} anos), mas o amador continua sendo porta: um teste no time adulto de um clube pequeno, para quem joga no nível do estadual (até uns ${IDADE_AMADOR[1]}).` : i > fim ? `A janela das bases já passou (vai até uns ${fim} anos). O esporte segue como treino, arbitragem, preparação física, escolinha.` : d ? `Você treina ${NOME_MOD[d]}: a técnica está "${lerTecnica(v, d).palavra}".` : 'Começa escolhendo uma modalidade e treinando a sério (Tempo livre).',
+      agora: etapa === 'convidado' || etapa === 'decidindo' ? 'Você passou na peneira: o clube chamou.' : dentro ? 'Você está num clube.' : i > fim && d && MODALIDADES_AMADORAS.includes(d) && i <= IDADE_AMADOR[1] ? `A janela das bases já passou (vai até uns ${fim} anos), mas o amador continua sendo porta: um teste no time adulto de um clube pequeno, para quem joga no nível do estadual (até uns ${IDADE_AMADOR[1]}).` : i > fim ? `A janela das bases já passou (vai até uns ${fim} anos). O esporte segue como treino, arbitragem, preparação física, escolinha.` : d ? `Você treina ${NOME_MOD[d]}: a técnica está "${lerTecnica(v, d).palavra}".` : 'Começa escolhendo uma modalidade e treinando a sério (em Semana · Hobbies).',
       estado: dentro ? 'aqui' : pode(pedir) ? 'pronto' : i > fim && !(d && MODALIDADES_AMADORAS.includes(d) && i <= IDADE_AMADOR[1]) ? 'fora' : 'preparar',
       passo: etapa === 'convidado' ? { rotulo: 'Responder ao convite do clube', acao: P('responder_convite') } : dentro ? undefined : pode(pedir) ? { rotulo: i > fim ? 'Pedir um teste num time adulto' : 'Pedir um teste num clube', acao: pedir } : i <= fim || (d && MODALIDADES_AMADORAS.includes(d) && i <= IDADE_AMADOR[1]) ? { rotulo: d ? 'Treinar mais' : 'Começar a treinar', ir: 'tempo', porque: disp(v, pedir).motivo } : undefined
     });
@@ -295,7 +295,7 @@ export function caminhosPossiveis(v: Vida, disp: Disp): CaminhoPossivel[] {
     out.push({
       id: 'arte', titulo: 'Arte',
       como: 'Praticar → tocar ou atuar com outras pessoas (uma banda, um grupo) → público que cresce devagar → editais de cultura e convites. Quase sempre começa ao lado de outro trabalho.',
-      agora: dentro ? 'Você vive disso.' : v.caminhos.arte?.ativo ? `Você está em ${v.caminhos.arte.nome}.` : a ? `Você pratica ${NOME_ARTE[a]}.` : 'Começa praticando música, teatro ou dança (Tempo livre).',
+      agora: dentro ? 'Você vive disso.' : v.caminhos.arte?.ativo ? `Você está em ${v.caminhos.arte.nome}.` : a ? `Você pratica ${NOME_ARTE[a]}.` : 'Começa praticando música, teatro ou dança (em Semana · Hobbies).',
       estado: dentro || v.caminhos.arte?.ativo ? 'aqui' : pode(montar) ? 'pronto' : 'preparar',
       passo: dentro || v.caminhos.arte?.ativo ? undefined : pode(montar) ? { rotulo: a === 'musica' ? 'Montar uma banda' : 'Montar um grupo', acao: montar } : { rotulo: a ? 'Praticar mais' : 'Começar a praticar', ir: 'tempo', porque: disp(v, montar).motivo }
     });

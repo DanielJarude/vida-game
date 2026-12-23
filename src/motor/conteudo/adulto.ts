@@ -1,10 +1,12 @@
 /** Vida adulta (18–59). */
 
+import { celularNaEpoca } from '../eras/base/contexto';
 import { faixaDaCasa58 } from '../sistemas/posse58';
 import { dinheiro as moeda, dinheiroCurto as moedaCurta } from '../texto';
 import { familiaDaTrilha } from '../dados/carreiras';
 import { pagar as pagarGuardado } from '../sistemas/dinheiro';
 import type { Conteudo, Ctx } from './base';
+import type { Veiculo } from '../tipos';
 import * as P from './papeis';
 import { dinheiro, envolvimento, estresse, fato, feliz, gp, prox, saude, tensao, custa, local } from './efeitos';
 import { idadePessoa, temFato, marcarFato, lembrarCom } from '../nucleo';
@@ -26,6 +28,13 @@ import { comChefia } from '../sistemas/ritmo';
 import { noTrabalho } from '../sistemas/ambiente';
 import { ehCompetidor } from '../sistemas/mercados';
 import { categoriaDoVeiculo, textoVeiculo } from '../sistemas/veiculos';
+import { contaDaBatida66 } from '../v66/dinheiro/regras66';
+
+/** VIDA 66: a batida paga pela regra do seguro escolhido; sem escolha, a de sempre (o carro custa a franquia comum; a moto, só o tombo). */
+const batido66 = (c: Ctx, moto: boolean) => c.v.financas.bens.filter((b): b is Veiculo => b.tipo === 'veiculo' && categoriaDoVeiculo(b) === (moto ? 'moto' : 'carro') && !b.parado).sort((a, b) => Number(b.id === c.v.financas.veiculoPrincipal) - Number(a.id === c.v.financas.veiculoPrincipal))[0];
+const batida66 = (c: Ctx, moto: boolean) => { const b = batido66(c, moto); return b?.seguro66 ? { s: b.seguro66, ...contaDaBatida66(b.valor, local(c, 1800), b.seguro66) } : undefined; };
+const contaBatida66 = (c: Ctx, moto: boolean) => batida66(c, moto)?.seu ?? (moto ? 0 : local(c, 1800));
+const ditoDaBatida66 = (c: Ctx, moto: boolean) => { const k = batida66(c, moto); return !k ? '' : k.s === 'completo' ? ` O conserto era de ${moeda(k.conserto)}; com o seguro completo, você pagou ${moeda(k.seu)}.` : ` ${k.s === 'roubo' ? 'O seguro era só contra roubo' : 'Não havia seguro'}: os ${moeda(k.conserto)} do conserto saíram do seu bolso.`; };
 
 // Emprego comum: o atleta (contrato especial, Lei Pelé) tem as próprias situações — clube, contrato, banco.
 /** "Uma fábrica foi vendida", "um escritório foi vendido": pelo artigo do empregador. */
@@ -125,7 +134,7 @@ export const ADULTO: Conteudo[] = [
         resolver: c => {
           const n = donoIntegral(c.v);
           if (n) return { texto: 'Você passou a chave do dia a dia. O alívio veio antes do medo.', memoria: `No limite do esgotamento, largou o dia a dia de ${n.nome}.`, relevancia: 'marco', efeito: () => { encerrarEmprego(c.v, 'esgotamento'); estresse(c, -35); } };
-          if (porConta(c)) return { texto: 'Você desmarcou tudo e desligou o celular. O alívio veio antes do medo.', memoria: 'Parou de trabalhar, no limite do esgotamento.', relevancia: 'marco', efeito: () => { encerrarEmprego(c.v, 'parou por esgotamento'); estresse(c, -35); } };
+          if (porConta(c)) return { texto: `Você desmarcou tudo e ${celularNaEpoca(c.v) ? 'desligou o celular' : 'não atendeu mais ninguém'}. O alívio veio antes do medo.`, memoria: 'Parou de trabalhar, no limite do esgotamento.', relevancia: 'marco', efeito: () => { encerrarEmprego(c.v, 'parou por esgotamento'); estresse(c, -35); } };
           return { texto: 'Você entregou a carta na segunda de manhã. O alívio veio antes do medo.', memoria: 'Pediu demissão, no limite do esgotamento.', relevancia: 'marco', efeito: () => { encerrarEmprego(c.v, 'pediu demissão'); estresse(c, -35); } };
         } }
     ]
@@ -228,10 +237,10 @@ export const ADULTO: Conteudo[] = [
       const moto = c.v.financas.bens.some(b => b.tipo === 'veiculo' && categoriaDoVeiculo(b) === 'moto');
       return {
         texto: moto
-          ? c.vezes === 0 ? `Um carro fechou a moto num cruzamento. Foram dois meses de gesso na perna e fisioterapia ${redeDeSaude(c.v).pelo}.` : 'Outro tombo de moto, outra vez no asfalto. Desta vez foi o braço.'
-          : c.vezes === 0 ? 'Um motorista avançou o sinal e bateu na lateral do carro. Ninguém se machucou; o conserto levou três semanas.' : 'Levou uma batida na traseira parado no semáforo. Mais três semanas sem carro.',
+          ? c.vezes === 0 ? `Um carro fechou a moto num cruzamento. Foram dois meses de gesso na perna e fisioterapia ${redeDeSaude(c.v).pelo}.${ditoDaBatida66(c, moto)}` : `Outro tombo de moto, outra vez no asfalto. Desta vez foi o braço.${ditoDaBatida66(c, moto)}`
+          : c.vezes === 0 ? 'Um motorista avançou o sinal e bateu na lateral do carro. Ninguém se machucou; o conserto levou três semanas.' + ditoDaBatida66(c, moto) : 'Levou uma batida na traseira parado no semáforo. Mais três semanas sem carro.' + ditoDaBatida66(c, moto),
         relevancia: c.vezes === 0 || moto ? 'biografia' : 'cotidiano', tom: 'ruim',
-        efeito: () => { if (moto) { saude(c, -8); estresse(c, 8); } else dinheiro(c, -local(c, 1800)); }
+        efeito: () => { if (moto) { saude(c, -8); estresse(c, 8); } const seu = contaBatida66(c, moto); if (seu) dinheiro(c, -seu); }
       };
     }
   },
@@ -410,8 +419,8 @@ export const ADULTO: Conteudo[] = [
     titulo: 'Férias',
     texto: c => `Pela primeira vez em muito tempo, sobraram uns dias de folga${P.parceiro(c.v)[0] ? ` junto com ${P.parceiro(c.v)[0].nome}` : ''} e algum dinheiro na conta.`,
     opcoes: [
-      { id: 'praia', texto: c => (!mora(c).regiao ? 'Uma semana numa praia' : mora(c).regiao === 'Nordeste' ? 'Uma semana numa praia do interior do estado' : 'Uma semana no Nordeste'), resolver: c => ({ texto: mora(c).regiao ? 'Sol, água de coco e nenhum e-mail.' : 'Sol, mar e nenhum e-mail.', memoria: !mora(c).regiao || mora(c).regiao === 'Nordeste' ? 'Tirou uma semana de férias numa praia tranquila.' : 'Tirou férias no Nordeste.', efeito: () => { dinheiro(c, -local(c, 3500)); feliz(c, 8); estresse(c, -15); for (const par of P.parceiro(c.v)) { const rom = c.v.vinculos[par.id].romance; if (rom) rom.envolvimento += 6; } } }) },
-      { id: 'familia', texto: 'Visitar a família', resolver: c => ({ texto: 'Dias de comida caseira e conversa na varanda.', memoria: null, efeito: () => { dinheiro(c, -local(c, 800)); estresse(c, -8); for (const p of P.genitor(c.v)) { const vin = c.v.vinculos[p.id]; vin.proximidade += 6; vin.tUltimoContato = c.v.t; } } }) },
+      { id: 'praia', texto: c => (!mora(c).regiao ? 'Uma semana numa praia' : mora(c).regiao === 'Nordeste' ? 'Uma semana numa praia do interior do estado' : 'Uma semana no Nordeste'), resolver: c => ({ texto: mora(c).regiao ? 'Sol, água de coco e nenhum e-mail.' : 'Sol, mar e nenhum e-mail.', memoria: !mora(c).regiao || mora(c).regiao === 'Nordeste' ? 'Tirou uma semana de férias numa praia tranquila.' : 'Tirou férias no Nordeste.', efeito: () => { dinheiro(c, -local(c, 3500)); feliz(c, 8); estresse(c, -15); for (const par of P.parceiro(c.v)) { const rom = c.v.vinculos[par.id].romance; if (rom) rom.envolvimento = Math.min(100, rom.envolvimento + 6); } } }) },
+      { id: 'familia', texto: 'Visitar a família', resolver: c => ({ texto: 'Dias de comida caseira e conversa na varanda.', memoria: null, efeito: () => { dinheiro(c, -local(c, 800)); estresse(c, -8); for (const p of P.genitor(c.v)) { const vin = c.v.vinculos[p.id]; vin.proximidade = Math.min(100, vin.proximidade + 6); vin.tUltimoContato = c.v.t; } } }) },
       { id: 'guardar', texto: 'Ficar em casa e guardar o dinheiro', comportamento: { disciplina: 1 }, resolver: c => ({ texto: 'Você maratonou séries e dormiu até tarde.', memoria: null, efeito: () => estresse(c, -4) }) }
     ]
   },

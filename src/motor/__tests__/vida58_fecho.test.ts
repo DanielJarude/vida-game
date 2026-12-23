@@ -37,7 +37,7 @@ describe('VIDA 58 · a vaga de ônibus pede a categoria D', () => {
     expect(req!.ok).toBe(false);
     const e = elegibilidade(v, oc) as unknown as { motivo?: string; texto?: string };
     expect(JSON.stringify(e)).toMatch(/categoria D/);
-    expect(JSON.stringify(e)).toMatch(/A estrada/);
+    expect(JSON.stringify(e)).toMatch(/Compras › Caminhões e ônibus/); // VIDA 66: a loja própria
   });
   it('com a D, o requisito aparece cumprido e a recusa por categoria some', () => {
     const v = com(base(), x => { x.trabalho.licencas.push(LICENCA57.D); });

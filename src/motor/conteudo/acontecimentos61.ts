@@ -105,7 +105,7 @@ export const ACONTECIMENTOS_61_NEGOCIO: Conteudo[] = [
   {
     id: 'neg61_royalties', tipo: 'acontecimento', idade: [22, 95], tema: 'dinheiro', repetir: 1, prioritario: true,
     // só em agosto: a condição não pode ser verdadeira todo mês (cada mês verdadeiro custa uma avaliação do patrimônio)
-    quando: c => c.v.fatos['neg61_franquia'] === 1 && !!negocioAberto(c.v) && c.v.t - (c.v.fatos['neg61_franquia_t'] ?? c.v.t) >= 12 && c.v.t % 12 === 7,
+    quando: c => c.v.fatos['neg61_franquia'] === 1 && !!negocioAberto(c.v) && !negocioAberto(c.v)!.franquia66 && c.v.t - (c.v.fatos['neg61_franquia_t'] ?? c.v.t) >= 12 && c.v.t % 12 === 7,
     narrar: c => {
       const forte = c.r.chance(0.75); const valor = Math.round(local(c, 3000) * (forte ? 1 : 0.5));
       return {

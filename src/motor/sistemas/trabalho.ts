@@ -17,6 +17,8 @@
  * mudar de cargo. Não existe escada infinita.
  */
 
+import { emAnos } from '../texto';
+import { modeloVeiculo } from '../dados/bens';
 import { categoriaDaVaga58 } from './ganchos58';
 import { CORPO57, FICHA57 } from './ganchos57';
 import { nomeDaFarda403 } from '../dados/fardaNomes403';
@@ -112,6 +114,10 @@ const EMPREGADORES: Record<string, string[]> = {
   orquestra: ['a orquestra sinfônica'], cena: ['uma companhia de teatro'], danca: ['uma companhia de dança'], atleta: ['o clube'], treino: ['uma escolinha do bairro', 'um clube'], arbitragem: ['a federação'],
   vigilancia: ['uma empresa de segurança'], exercito_praca: ['o Exército'], exercito_sargento: ['o Exército'], exercito_oficial: ['o Exército'], pm: ['a Polícia Militar'], policia: ['a polícia'], bombeiro: ['o Corpo de Bombeiros'],
   guarda: ['a prefeitura'], policia_civil: ['a Polícia Civil'], financas: ['um banco', 'uma corretora'], publico: ['a prefeitura'], judiciario: ['o Tribunal Regional'], fiscal: ['a Receita'],
+  // VIDA 66: as carreiras novas.
+  aviacao_cabine: ['uma companhia aérea', 'uma empresa aérea regional'], aviacao_voo: ['o aeroclube', 'uma companhia aérea', 'uma empresa aérea regional'], trilhos: ['a companhia do metrô', 'a companhia de trens'],
+  turismo: ['por conta própria'], eventos: ['uma produtora de eventos', 'um centro de convenções', 'uma casa de festas'], bar: ['um bar do centro', 'um bar de hotel', 'uma casa noturna'],
+  bombeiro_civil: ['um shopping', 'uma fábrica', 'uma empresa de brigadas'], dublagem: ['por conta própria'], servico_social: ['um hospital', 'uma organização social', 'uma empresa'], biologia: ['uma consultoria ambiental', 'um jardim botânico', 'uma concessionária de energia'],
   // VIDA 54: a Justiça e a agência de atletas.
   magistratura: ['o Tribunal de Justiça'], ministerio_publico: ['o Ministério Público'], defensoria: ['a Defensoria Pública'], agente_esportivo: ['a própria agência']
 };
@@ -241,14 +247,18 @@ export function elegibilidade(v: Vida, oc: Ocupacao, via: ViaDeEntrada = 'curric
     return bloqueio('requisito', MOTIVO_HABILIDADE[oc.habilidade.dominio] ?? 'Ainda não sabe fazer isso bem o bastante.');
   }
   { const titulo = faltaTituloPara(v, oc); if (titulo) return bloqueio('requisito', titulo); }
+  // VIDA 66: a vaga de voo pede a licença do aeroclube (não é registro de conselho), e o portão diz onde ela se tira.
+  if ((oc.licenca === 'piloto' || oc.licenca === 'multimotor') && !t.licencas.includes(oc.licenca)) {
+    return bloqueio('requisito', oc.licenca === 'multimotor' && t.licencas.includes('piloto') ? 'Falta a habilitação de multimotor: tira-se no aeroclube, em Compras.' : `Exige licença de piloto${oc.licenca === 'multimotor' ? ' e habilitação de multimotor' : ''}: tira-se no aeroclube, em Compras.`);
+  }
   if (oc.licenca && oc.licenca !== 'cnh' && !t.licencas.includes(oc.licenca)) {
     return bloqueio('requisito', `Exige registro profissional (${nomeDoRegistro(v, oc.licenca)}).`);
   }
   if (oc.licenca === 'cnh' && !t.licencas.includes('cnh')) return bloqueio('requisito', 'Exige carteira de motorista.');
   // VIDA 58 · item 35: a vaga de motorista de ônibus pede a categoria D, e o portão diz isso.
-  { const cat = categoriaDaVaga58(v, oc.id); if (cat && !cat.tem) return bloqueio('requisito', `Exige a ${cat.nome} da habilitação: tira-se em Carreira › Trabalho › A estrada.`); }
+  { const cat = categoriaDaVaga58(v, oc.id); if (cat && !cat.tem) return bloqueio('requisito', `Exige a ${cat.nome} da habilitação: tira-se em Compras › Caminhões e ônibus.`); }
   if (oc.veiculo) {
-    const bens = v.financas.bens.filter(b => b.tipo === 'veiculo' && veiculoUtil(b));
+    const bens = v.financas.bens.filter(b => b.tipo === 'veiculo' && veiculoUtil(b) && !modeloVeiculo(b.modeloId).foraDaRua);
     const temCarro = bens.some(b => categoriaDoVeiculo(b) === 'carro');
     const temMoto = bens.some(b => categoriaDoVeiculo(b) === 'moto');
     const temBike = bens.some(b => categoriaDoVeiculo(b) === 'bicicleta');
@@ -437,7 +447,19 @@ export const porContaPropria = (oc: Ocupacao) => (oc.contrato === 'autonomo' || 
 const outroLugar = (lista: string[], anterior?: string) => { const x = lista.filter(e => e !== anterior); return x.length ? x : lista; };
 
 /** VIDA 55: o salário do anúncio — o do lugar e da época, o mesmo do contrato (que varia até 10% para cada lado). Antes, a tela mostrava o número bruto da tabela. */
-export const salarioAnunciado55 = (v: Vida, oc: Ocupacao): number => oc.promocao === 'clientela' ? rendaDeClientela(v, oc, clientelaInicial(v, oc)) : salarioCheio55(v, oc);
+export const salarioAnunciado55 = (v: Vida, oc: Ocupacao): number => oc.promocao === 'clientela' ? rendaDeClientela(v, oc, clientelaInicial(v, oc)) : conformeOClube66(oc) ? Math.round(salarioDaVaga66(v, oc) * 0.6 / 10) * 10 : salarioDaVaga66(v, oc);
+/** VIDA 66: na comissão técnica do futebol, quem paga é o clube que contratar: o anúncio diz só o piso. */
+export const conformeOClube66 = (oc: Ocupacao): boolean => !!PARTE_DA_COMISSAO[oc.id] && (oc.modalidade ?? 'futebol') === 'futebol';
+/**
+ * VIDA 66 — O SALÁRIO DO ANÚNCIO É O DO CONTRATO: a mesma vaga, no mesmo ano, tem um valor só (até 10% acima ou abaixo da
+ * referência, com a área da pessoa). Antes, o anúncio dava a referência e a contratação sorteava outro número.
+ */
+const salarioDaVaga66 = (v: Vida, oc: Ocupacao): number => {
+  const variacao = 0.9 + rngDe(v.id, 'vaga66', oc.id, anoDe(v.t)).next() * 0.2;
+  const base = Math.round(salarioLocal(oc, v.moradia.municipioId, variacao) * fatorRendaMedica(v, oc) * epocaNoSalario(v, oc).fator / 10) * 10;
+  const area = areaParaTrilha(v, oc.trilha);
+  return area ? Math.round(base * (areaProfissional(area)?.salario ?? 1) / 10) * 10 : base;
+};
 /** O que o ofício paga com a agenda cheia (por conta) ou a faixa do cargo (empregado). */
 export const salarioCheio55 = (v: Vida, oc: Ocupacao): number => Math.round(salarioLocal(oc, v.moradia.municipioId) * fatorRendaMedica(v, oc) * epocaNoSalario(v, oc).fator / 10) * 10;
 
@@ -455,13 +477,14 @@ export function contratar(v: Vida, r: Rng, oc: Ocupacao, via = 'curriculo'): Emp
     marcar(v, 'retorno', `Voltou ao trabalho pago depois de ${anos} ${anos === 1 ? 'ano' : 'anos'} cuidando.`, 3, { ocupacaoId: oc.id });
   }
   const clientela = oc.promocao === 'clientela' ? clientelaInicial(v, oc) : undefined;
+  const daVaga = salarioDaVaga66(v, oc);
   if (eDasForcas(oc)) aoEntrarNasForcas(v, r, oc);
   const e: Emprego = {
     ocupacaoId: oc.id,
     empregador: eDasForcas(oc) && v.caminhos.militar ? NOME_FORCA[v.caminhos.militar.forca] : oc.concurso ? orgaoDoConcurso(oc) : r.pick(outroLugar(oc.modalidade && oc.trilha === 'treino' && oc.nivel >= 4 ? ['um clube', 'uma equipe profissional'] : empregadoresPrivados(oc.trilha, oc.contrato === 'autonomo' || oc.contrato === 'informal'), anterior)),
     contrato: oc.contrato,
     // ERAS v4: a diferença de salário que a lei da época permitia (a "taxa feminina", antes das leis de salário igual).
-    salario: clientela !== undefined ? rendaDeClientela(v, oc, clientela) : Math.round(salarioLocal(oc, v.moradia.municipioId, 0.9 + r.next() * 0.2) * fatorRendaMedica(v, oc) * epocaNoSalario(v, oc).fator / 10) * 10,
+    salario: clientela !== undefined ? rendaDeClientela(v, oc, clientela) : (r.next(), daVaga), // o sorteio antigo é gasto, para o resto do acaso não mudar
     tInicio: v.t,
     tPosto: v.t,
     desempenho: 60,
@@ -481,7 +504,7 @@ export function contratar(v: Vida, r: Rng, oc: Ocupacao, via = 'curriculo'): Emp
       guardarOrganizacao(v, org);
       e.orgId = org.id;
       e.empregador = comArtigo(org.nome);
-      if (antes) escrever(v, { texto: `Voltou a trabalhar ${naOrganizacao(org.nome)}, ${Math.max(1, Math.round((v.t - antes.tFim) / 12))} anos depois de sair.`, relevancia: 'biografia', tema: 'trabalho' });
+      if (antes) escrever(v, { texto: `Voltou a trabalhar ${naOrganizacao(org.nome)}, ${emAnos(Math.max(1, Math.round((v.t - antes.tFim) / 12)))} depois de sair.`, relevancia: 'biografia', tema: 'trabalho' });
     }
   }
   // REWORK 11 · ESP-11.7: a comissão técnica de clube é de um clube concreto (nome, cidade, divisão) — não "um clube".
@@ -503,7 +526,6 @@ export function contratar(v: Vida, r: Rng, oc: Ocupacao, via = 'curriculo'): Emp
   const area = areaParaTrilha(v, oc.trilha);
   if (area) {
     e.especialidade = area;
-    if (clientela === undefined) e.salario = Math.round(e.salario * (areaProfissional(area)?.salario ?? 1) / 10) * 10;
   }
   // Médico: a área é a do título (a residência), não uma escolha do emprego; a faixa de renda vem junto.
   const areaMed = areaMedica(v, oc);
@@ -647,7 +669,8 @@ const PRATICA_DO_TRABALHO: Record<string, Partial<Record<Dominio, number>>> = {
   ti: { programacao: 0.8 }, dados: { programacao: 0.5, exatas: 0.4 }, design: { desenho: 0.8 }, ilustracao: { desenho: 0.9 }, imagem: { fotografia: 0.9 },
   comunicacao: { escrita: 0.8 }, literatura: { escrita: 0.9 }, conteudo: { fotografia: 0.5, escrita: 0.3 }, musica: { musica: 0.9 }, orquestra: { musica: 1 },
   cena: { teatro: 1 }, danca: { danca: 1 }, idiomas: { idiomas: 0.5 }, direito: { linguagens: 0.3 }, contabil: { exatas: 0.3 }, financas: { exatas: 0.3 },
-  treino: { futebol: 0.3 }, educacao: { lideranca: 0.2 }
+  treino: { futebol: 0.3 }, educacao: { lideranca: 0.2 },
+  aviacao_cabine: { idiomas: 0.5 }, aviacao_voo: { idiomas: 0.3, exatas: 0.2 }, turismo: { idiomas: 0.6, humanas: 0.3 }, eventos: { lideranca: 0.4 }, bar: { vendas: 0.3 }, dublagem: { teatro: 0.9 }, servico_social: { humanas: 0.4 }, biologia: { ciencias: 0.6 }
 };
 
 /* ---------------------------------------------------------- Ano de trabalho */
@@ -1081,7 +1104,7 @@ export function subirDeCargo(v: Vida, e: Emprego, oc: Ocupacao, proximo: Ocupaca
   e.salario = Math.max(Math.round(salarioAntigo * 1.1 / 10) * 10, Math.round(salarioLocal(proximo, e.municipioId) * faixa / 10) * 10);
   e.tPosto = v.t;
   const texto = oc.promocao === 'antiguidade'
-    ? `${flex(ge(v), 'Promovido', 'Promovida')} a ${nomeOcupacao(v, proximo)}, depois de ${Math.round(anosNoPosto)} anos como ${anterior}.`
+    ? `${flex(ge(v), 'Promovido', 'Promovida')} a ${nomeOcupacao(v, proximo)}, depois de ${emAnos(Math.round(anosNoPosto))} como ${anterior}.`
     : `${flex(ge(v), 'Promovido', 'Promovida')} de ${anterior} a ${nomeOcupacao(v, proximo)}${/^por /.test(e.empregador) ? '' : ` ${em(e.empregador)}`}.`;
   // Promoção é conquista: entra como marco da vida, com o degrau nomeado (nunca uma troca silenciosa de título).
   escrever(v, { texto, relevancia: 'marco', tema: 'trabalho', tom: 'bom', fato: { tipo: 'm_promocao', dados: { para: nomeOcupacao(v, proximo), nivel: proximo.nivel } } });
@@ -1201,7 +1224,7 @@ export function proximoPasso(v: Vida): ProximoPasso | undefined {
   if (como !== 'clientela') {
     const falta = Math.max(0, Math.ceil(minimo - noPosto));
     const agora = nomeOcupacao(v, oc);
-    reqs.push({ tipo: 'posto', ok: falta === 0, ano: falta ? ano + falta : undefined, texto: falta === 0 ? `${minimo} anos como ${agora}: cumprido.` : `${minimo} anos como ${agora} — você tem ${Math.floor(noPosto)}; completa em ${ano + falta}.` });
+    reqs.push({ tipo: 'posto', ok: falta === 0, ano: falta ? ano + falta : undefined, texto: falta === 0 ? `${emAnos(minimo)} como ${agora}: cumprido.` : `${emAnos(minimo)} como ${agora} — você tem ${Math.floor(noPosto)}; completa em ${ano + falta}.` });
   }
   // Formação, escolaridade, registro.
   if (x.escolaridade && !temEscolaridade(v, x.escolaridade)) reqs.push({ tipo: 'formacao', ok: false, texto: `Pede ${rotuloEscolaridade(v, x.escolaridade)}.` });

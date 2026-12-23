@@ -19,6 +19,7 @@
  *
  * O sorteio da cena é derivado (`rngDe`): não consome o acaso do resto da vida.
  */
+import { celularNaEpoca } from '../eras/base/contexto';
 import { clamp, rngDe, type Rng } from '../rng';
 import type { Pessoa, Vida, Vinculo } from '../tipos';
 import type { CtxI } from './interacoes';
@@ -112,7 +113,22 @@ function origemSabida(c: CtxI): string | undefined {
  * Viver a cena: escolhe o tipo (pelo contexto, sem repetir o último com a mesma pessoa), aplica a consequência
  * (em cima do efeito-base do programa, que o chamador já aplicou), escreve o texto e decide o que vira memória.
  */
+/**
+ * VIDA 66: as cenas foram escritas com o celular de hoje no bolso; onde ele ainda não existe, a mesma cena se conta sem ele
+ * (o sorteio não muda, só a palavra).
+ */
+export const semCelular66 = (t: string): string => t
+  .replace('passou a sessão no celular', 'passou a sessão cochichando')
+  .replace('ninguém olhou o celular', 'ninguém olhou o relógio')
+  .replace('virou o fundo de tela de', 'foi parar na carteira de')
+  .replace(/\bo celular\b/g, 'a carteira');
+
 export function viverCena(c: CtxI, foi: ComoFoi, prog: ProgramaDeCena, n: number): CenaVivida {
+  const x = cenaVivida(c, foi, prog, n);
+  return celularNaEpoca(c.v) ? x : { ...x, texto: semCelular66(x.texto) };
+}
+
+function cenaVivida(c: CtxI, foi: ComoFoi, prog: ProgramaDeCena, n: number): CenaVivida {
   const r = rngDe(c.v.id, 'cena', c.p.id, c.v.t, prog.id, n, ultimas(c.vin).join(','));
   const nome = c.p.nome;
   const crianca = !!prog.infantil && c.ip <= 11;
@@ -174,7 +190,7 @@ export function viverCena(c: CtxI, foi: ComoFoi, prog: ProgramaDeCena, n: number
   const discordiasLivres = (prog.discordia ?? []).map((_x, k) => k).filter(k => !discordiasUsadas.has(k));
   const qualDiscordia = tipo === 'discordaram' ? (discordiasLivres.length ? r.pick(discordiasLivres) : r.int(0, (prog.discordia?.length ?? 1) - 1)) : 0;
   // REWORK 11.5: o mico também não repete o mesmo (com mais anos jogados, o mesmo tropeço voltava palavra por palavra).
-  const micos = crianca ? [] : [...(prog.mico ?? []).map(x => x.replace(/\{nome\}/g, nome)), `Você tropeçou ${prog.onde.replace(/^n(o|a)/, (_m, a) => `n${a}`)} na frente de todo mundo. ${nome} riu até chorar — e prometeu não contar a ninguém (contou).`, `O celular de alguém tocou na hora errada. Era o seu.`];
+  const micos = crianca ? [] : [...(prog.mico ?? []).map(x => x.replace(/\{nome\}/g, nome)), `Você tropeçou ${prog.onde.replace(/^n(o|a)/, (_m, a) => `n${a}`)} na frente de todo mundo. ${nome} riu até chorar — e prometeu não contar a ninguém (contou).`, celularNaEpoca(c.v) ? 'O celular de alguém tocou na hora errada. Era o seu.' : 'Alguém espirrou na hora errada. Foi você.'];
   const micosUsados = new Set(marcas(c.vin).filter(x => x.startsWith('mico.')).map(x => Number(x.split('.')[1])));
   const micosLivres = micos.map((_x, k) => k).filter(k => !micosUsados.has(k));
   const qualMico = tipo === 'mico' && !crianca ? (micosLivres.length ? micosLivres[r.int(0, micosLivres.length - 1)] : r.int(0, micos.length - 1)) : 0;

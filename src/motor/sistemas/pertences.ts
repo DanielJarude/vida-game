@@ -75,7 +75,7 @@ export function disponibilidadeUsarCoisa(v: Vida, coisaTidaId: string, usoId: st
   if (v.justica?.prisao) return bloqueio('incompativel', 'Na prisão, não.');
   if (t.estado < 8) return bloqueio('impossivel', 'Está no fim: não funciona mais direito.');
   if (u.idadeMin && idade(v) < u.idadeMin) return bloqueio('impossivel', `A partir dos ${u.idadeMin} anos.`);
-  if (u.mar && !pertoDaAgua(v.moradia.municipioId)) return bloqueio('impossivel', 'Longe do mar.');
+  if (u.mar && !pertoDaAgua(v.moradia.municipioId)) return bloqueio('impossivel', 'Longe da água.');
   const f = v.fatos[chaveDoUso(t, usoId)];
   if (f !== undefined && Math.floor(f / 12) === ano(v)) return bloqueio('incompativel', 'Você já fez isso neste ano.');
   if (u.com) {

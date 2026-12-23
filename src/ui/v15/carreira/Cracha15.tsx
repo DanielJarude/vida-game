@@ -88,13 +88,13 @@ function lerCracha(v: Vida): Cracha | undefined {
   const medico = /médic/i.test(nome);
   return {
     tipo: medico ? 'medico' : 'emprego', selo: medico ? 'Medicina' : em.contrato === 'autonomo' ? 'Por conta própria' : 'Crachá', titulo: nome.charAt(0).toUpperCase() + nome.slice(1),
-    sub: [em.clube ?? em.empregador, medico && esp ? ESPEC[esp] : undefined].filter(Boolean).join(' · '),
+    sub: [em.clube ?? em.empregador?.replace(/^(o|a) /, ''), medico && esp ? ESPEC[esp] : undefined].filter(Boolean).join(' · '),
     dados: [
       { r: 'Desde', v: `${anoDe(em.tInicio)}${anos ? ` (${anos} ${anos === 1 ? 'ano' : 'anos'})` : ''}` },
       { r: 'Salário', v: `${dinheiroCurto(em.salario)}/mês` },
       { r: 'Desempenho', v: em.desempenho >= 75 ? 'excelente' : em.desempenho >= 55 ? 'bom' : em.desempenho >= 35 ? 'regular' : 'em risco' }
     ],
-    lista: v.trabalho.historico.length ? { titulo: 'Antes', itens: v.trabalho.historico.slice(-3).reverse().map(h => { const o = ocupacaoOuNula(h.ocupacaoId); return `${anoDe(h.tInicio)}–${anoDe(h.tFim)} · ${o ? (o.nome[fem] ?? o.nome[0]) : 'trabalho'}, ${h.empregador}`; }) } : undefined
+    lista: v.trabalho.historico.length ? { titulo: 'Antes', itens: v.trabalho.historico.slice(-3).reverse().map(h => { const o = ocupacaoOuNula(h.ocupacaoId); return `${anoDe(h.tInicio)}–${anoDe(h.tFim)} · ${o ? (o.nome[fem] ?? o.nome[0]) : 'trabalho'}, ${h.empregador?.replace(/^(o|a) /, '')}`; }) } : undefined
   };
 }
 

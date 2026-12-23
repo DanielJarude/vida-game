@@ -13,6 +13,7 @@
  */
 
 import type { VersaoVeiculo } from '../../dados/bens';
+import { DESDE_66 } from '../../dados/veiculos66';
 import { VERSOES_DA_EPOCA_MUNDO } from './veiculosMundo';
 import { ladoHistoricoCorrente, mesHistoricoCorrente } from './moedas';
 
@@ -113,7 +114,8 @@ export const ATUAIS_DESDE: Readonly<Record<string, number>> = {
   jeep_wrangler: 2018, lr_defender: 2020, ram_1500_bighorn: 2020, ram_1500_laramie: 2020, ram_2500: 2018, silverado: 2023, ranger_raptor: 2024,
   hilux_grs: 2023, f150_raptor: 2024, rimac_nevera: 2022, pagani_utopia: 2023, koenigsegg_jesko: 2022, am_valkyrie: 2022, bugatti_chiron_ss: 2021,
   rali_r5: 2015, stock_car: 2020, porsche_gt3r: 2019, f1_monoposto: 2022,
-  vela_2: 2018, caloi_evibe: 2016, sense_impulse: 2019, rad_city: 2018, gazelle_ultimate: 2018
+  vela_2: 2018, caloi_evibe: 2016, sense_impulse: 2019, rad_city: 2018, gazelle_ultimate: 2018,
+  ...DESDE_66
 };
 
 const COBERTAS = new Set(['carro_compacto', 'carro_sedan', 'carro_suv', 'moto_pequena', 'moto_media']);

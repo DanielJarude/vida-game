@@ -17,10 +17,17 @@ import './central26.css';
 
 const Explorador = lazy(() => import('../guia/Guia26').then(m => ({ default: m.Explorador26 })));
 
+/** VIDA 66: o que mora no próprio Menu não troca de tela: desce até "O jogo" e leva o foco. */
+function descerAoJogo() {
+  const alvo = document.querySelector<HTMLElement>('.menu--jogo');
+  alvo?.scrollIntoView?.({ block: 'start' });
+  alvo?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+}
+
 function Acao({ x, ir }: { x: Intencao; ir: (l: Lugar) => void }) {
   return (
     <li>
-      <button type="button" className="onde-fica__item c26-acao" data-intencao={x.id} onClick={() => ir(x.lugar)}>
+      <button type="button" className="onde-fica__item c26-acao" data-intencao={x.id} onClick={() => (x.lugar.menu ? descerAoJogo() : ir(x.lugar))}>
         <span className="onde-fica__quero c26-acao__quero">{x.quero}</span>
         <span className="c26-acao__la">{x.la.charAt(0).toUpperCase() + x.la.slice(1)}</span>
         <span className="onde-fica__onde c26-acao__onde">{rotuloDoLugar(x.lugar)} <span aria-hidden>→</span></span>
@@ -38,7 +45,8 @@ export function Central26({ vida, ir }: { vida?: Vida; ir: (l: Lugar) => void })
   const q = busca.trim();
   const acoes = q ? buscarIntencoes(q) : [];
   const caminhos = q ? buscarTrajetorias(trajetos, q).slice(0, 5) : [];
-  const porGrupo = AREAS.map(g => ({ g, xs: acoes.filter(x => areaDaIntencao(x) === g.id) })).filter(y => y.xs.length);
+  // VIDA 66: a área do melhor resultado vem primeiro (na ordem fixa das áreas, "caminhão" abria com as vagas de emprego antes da loja).
+  const porGrupo = AREAS.map(g => ({ g, xs: acoes.filter(x => areaDaIntencao(x) === g.id) })).filter(y => y.xs.length).sort((a, b) => acoes.indexOf(a.xs[0]) - acoes.indexOf(b.xs[0]));
   const abrirCaminho = (id?: string) => { setFoco(id); setAba('caminhos'); setBusca(''); };
   return (
     <section className="onde-fica c26" aria-labelledby="onde-fica-titulo" data-central>

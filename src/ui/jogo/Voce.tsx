@@ -11,6 +11,8 @@
  * vêm das causas: sobrecarga pede tirar algo da semana; luto pede gente perto.
  */
 
+// VIDA 66: o React vem antes do primeiro lazy(): no servidor de desenvolvimento o import não sobe, e o jogo ficava em "Carregando…".
+import { lazy, Suspense, useState } from 'react';
 import { Prontuario57 } from '../v57/Prontuario57';
 import { convites22 } from '../../motor/v22/fama/agenda22';
 import { Velhice57 } from '../v57/Velhice57';
@@ -43,7 +45,6 @@ import { ResumoDaRotina } from './Rotina';
 import { evolucaoDaFrente } from '../../motor/sistemas/progressao';
 import { MATERIAS } from '../../motor/dados/frentes';
 import { BotaoAcao, Subnav, Vazio } from '../comum';
-import { lazy, Suspense, useState } from 'react';
 import { frentesDaVida } from '../../motor/sistemas/frentes';
 import { faseDaVida, ocupacaoAtual, ondeMora } from '../apresentar';
 import { lutoVisivel, situacaoAfetiva } from '../leitura';

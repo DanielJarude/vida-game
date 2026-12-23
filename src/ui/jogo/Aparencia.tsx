@@ -41,6 +41,7 @@ import { NOME_DO_CORPO, tipoDeCorpo, corpoDaFigura } from '../../motor/sistemas/
 import { lugaresDoItem } from '../../motor/dados/estilo';
 import { BotaoAcao, Escolha } from '../comum';
 import { Retrato } from '../avatar/Retrato';
+import { RetratoDoJogador17 } from '../avatar/RetratoDoJogador17'; // VIDA 66: a tatuagem do rosto aparece em todo retrato do jogador
 import { CAMPOS_13 } from '../../motor/sistemas/aparencia13';
 import { BLUSHES_13, CORES_DE_BATOM_13, CORES_DE_SOMBRA_13, DELINEADOS_13, MECHAS_13 } from '../../motor/dados/aparencia13';
 import '../aparencia13.css';
@@ -134,8 +135,8 @@ export function AparenciaEEstilo({ vida, agir, irPara }: Props) {
           <div className="aparencia__previa aparencia13__previa">
             <div className="aparencia13__quadros">
               <figure className="aparencia13__rosto">
-                <Retrato visual={previa} genero={vida.eu.genero} idade={i} semente={vida.eu.semente ?? 'eu'} tamanho={132} rotulo={mudou ? 'O rosto como ficaria' : 'O seu rosto hoje'} />
-                {mudou && <span className="aparencia13__antes"><Retrato visual={vis} genero={vida.eu.genero} idade={i} semente={vida.eu.semente ?? 'eu'} tamanho={52} rotulo="Antes" /><span className="nota">antes</span></span>}
+                <RetratoDoJogador17 vida={vida} visual={previa} genero={vida.eu.genero} idade={i} semente={vida.eu.semente ?? 'eu'} tamanho={132} rotulo={mudou ? 'O rosto como ficaria' : 'O seu rosto hoje'} />
+                {mudou && <span className="aparencia13__antes"><RetratoDoJogador17 vida={vida} visual={vis} genero={vida.eu.genero} idade={i} semente={vida.eu.semente ?? 'eu'} tamanho={52} rotulo="Antes" /><span className="nota">antes</span></span>}
               </figure>
               {/* 12.4.1: o corpo inteiro (o tipo de corpo vem do condicionamento, dos hábitos e do que se pratica). */}
               <Figura visual={previa} genero={vida.eu.genero} idade={i} semente={vida.eu.semente ?? 'eu'} corpo={corpoDaFigura(vida)} pecas={itens.filter(x => x.usando)} tatuagens={tatuagensNaFigura(vida)} composicoes={composicoesNaFigura(vida)} largura={LARGURA_DE_REFERENCIA} vista={vista} rotulo={`${mudou ? 'Como ficaria' : 'Como você está'}${vista === 'costas' ? ' (de costas)' : ''}`} />

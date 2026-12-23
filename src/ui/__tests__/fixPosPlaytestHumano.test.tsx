@@ -103,7 +103,7 @@ describe('Pessoas: a ficha entende quem é a pessoa', () => {
     expect(gavetas.filter(g => g.open).length).toBe(0);
     const romance = gavetas.find(g => /^Romance/.test(g.querySelector('summary')!.textContent ?? ''))!;
     expect(romance).toBeTruthy();
-    expect(within(romance).getByRole('button', { name: /Demonstrar interesse/ })).toBeTruthy();
+    expect(within(romance).getByRole('button', { name: /^Demonstrar interesse/ })).toBeTruthy();
     // E cada ação aparece uma vez só (o "agora" não se repete numa gaveta).
     const rotulos = [...ficha.querySelectorAll('.ficha__acoes button.botao')].map(b => b.textContent);
     expect(new Set(rotulos).size).toBe(rotulos.length);

@@ -96,7 +96,7 @@ describe('interface', () => {
     fireEvent.click(mae);
     const ficha = screen.getByRole('dialog');
     // A ação nasce da relação: criança de 6 anos com a mãe "passa a tarde com" ela.
-    expect(within(ficha).getByRole('button', { name: /Passar a tarde com/ })).toBeTruthy();
+    expect(within(ficha).getByRole('button', { name: /^Passar a tarde com/ })).toBeTruthy();
     // criança não ajuda com dinheiro: o botão nem aparece
     expect(within(ficha).queryByRole('button', { name: /dinheiro/i })).toBeNull();
   });
@@ -171,7 +171,7 @@ describe('interface', () => {
     fireEvent.click(cartoes[0]);
     expect(within(screen.getByRole('dialog')).getByText(/casados há 3 anos/)).toBeTruthy();
     expect(within(screen.getByRole('dialog')).getByText('O que viveram juntos')).toBeTruthy();
-    expect(within(screen.getByRole('dialog')).getByRole('button', { name: /Conversar sobre ter um filho/ })).toBeTruthy();
+    expect(within(screen.getByRole('dialog')).getByRole('button', { name: /^Conversar sobre ter um filho/ })).toBeTruthy();
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Fechar' }));
     fireEvent.click(screen.getByRole('main').querySelectorAll('.cartao-pessoa')[1]);
     const ficha = within(screen.getByRole('dialog'));
@@ -293,8 +293,8 @@ describe('interface', () => {
     fireEvent.click(screen.getAllByRole('button', { name: /^Pessoas$/ })[0]);
     fireEvent.click(within(screen.getByRole('main')).getAllByText('Bruno')[0].closest('button')!);
     const ficha = within(screen.getByRole('dialog'));
-    expect(ficha.getByRole('button', { name: /Dizer a Bruno o que sente/ })).toBeTruthy();
-    fireEvent.click(ficha.getByRole('button', { name: /Dizer a Bruno o que sente/ }));
+    expect(ficha.getByRole('button', { name: /^Dizer a Bruno o que sente/ })).toBeTruthy();
+    fireEvent.click(ficha.getByRole('button', { name: /^Dizer a Bruno o que sente/ }));
     // A resposta abre numa folha com o rosto de quem respondeu, não num aviso que some.
     expect(screen.getByRole('dialog', { name: /Resultado: Bruno/ })).toBeTruthy();
   });

@@ -24,6 +24,8 @@ const PRETO = '#2b2826', PRATA = '#b8b4ad', CROMO = '#d9d6d0', BORRACHA = '#3a36
 export interface PerfilMoto { farol?: 'redondo' | 'anguloso' | 'duplo';
   /** VIDA 12.9: a scooter grande (encosto, para-brisa alto), a Vespa (a carroceria redonda), a naked robusta (as abas do
    *  tanque), o escape duplo, a custom de rodas fechadas, a custom baixa, as asas da esportiva. */
+  /** VIDA 66: a scooter aventureira (o bico, o pneu de cravo, a grade atrás). */
+  trilheira?: boolean;
   maxi?: boolean; vespa?: boolean; robusta?: boolean; escapeDuplo?: boolean; custom?: boolean; baixa?: boolean; asas?: boolean; aro?: 'liga' | 'raios' | 'cravos'; carenagem?: boolean; grande?: boolean; parabrisa?: boolean; bau?: boolean;
   /** A moto de trabalho com o bagageiro atrás (a CG da entrega); a naked com o escapamento curto sob o motor (a MT-03). */
   bagageiro?: boolean; escapeCurto?: boolean;
@@ -31,6 +33,8 @@ export interface PerfilMoto { farol?: 'redondo' | 'anguloso' | 'duplo';
    *  redondo no avental, a Super Cub de escudo claro, o ciclomotor de pedal. */
   antiga?: 'vespa50' | 'lambreta' | 'schwalbe' | 'supercub' | 'ciclomotor' }
 export const MODELOS_MOTO: Record<string, PerfilMoto> = {
+  // VIDA 66 (os quadriciclos têm o desenho em `tipos66`).
+  honda_adv160: { trilheira: true }, yamaha_xmax: { maxi: true, bau: true }, honda_fourtrax: {}, canam_outlander: { grande: true },
   // VIDA 36 · a ampliação do catálogo (motos de estrada, naked, scooter, custom e turismo).
   honda_cb650r: { farol: 'redondo', grande: true, robusta: true },
   kawasaki_ninja650: { farol: 'duplo', carenagem: true, grande: true },
@@ -120,12 +124,17 @@ function scooter(cor: string, m: PerfilMoto = {}): Peca[] {
   const extra: Peca[] = m.antiga === 'schwalbe' ? [
     { tipo: 'massa', d: circulo(176, 40, 6), cor, marca: 'farol-no-avental' },
     { tipo: 'metal', d: ret(40, 54, 26, 3.4, 1), cor: PRETO, marca: 'bagageiro' }
+  ] : m.trilheira ? [
+    { tipo: 'massa', d: cantos([[168, 62, 2], [208, 72, 3], [204, 79, 3], [170, 74, 2]]), cor: '#3a3733', marca: 'bico' },
+    { tipo: 'metal', d: ret(34, 50, 26, 3.4, 1) + ret(38, 52, 3, 10, 1), cor: PRETO, marca: 'bagageiro' },
+    { tipo: 'linha', d: 'M150 36l10 -6', larg: 3, cor: PRETO, marca: 'protetor-de-mao' }
   ] : m.maxi ? [
+    ...(m.bau ? [{ tipo: 'massa' as const, d: cantos([[24, 30, 5], [56, 30, 5], [58, 50, 3], [26, 50, 3]]), cor: '#3a3733', marca: 'bau' }] : []),
     { tipo: 'massa', d: suave([[40, 50], [50, 40], [58, 42], [56, 54]], true, 0.4), cor: COURO, marca: 'encosto' },
     { tipo: 'vidro', d: suave([[170, 34], [176, 4], [188, 6], [182, 34]], true, 0.4), claro: true, marca: 'parabrisa-alto' }
   ] : [];
   return [...extra,
-    roda(eT, r), roda(eD, r),
+    ...(m.trilheira ? [roda(eT, r, 'cravos'), roda(eD, r, 'cravos')] : [roda(eT, r), roda(eD, r)]),
     { tipo: 'metal', d: membro([[166, 46], [eD, CHAO - r]], [5, 4.5]), cor: PRATA, marca: 'garfo' },
     // A carroceria que esconde o motor (a traseira larga), o assoalho plano, o avental da frente, o para-brisa.
     { tipo: 'massa', d: suave([[44, 64], [70, 56], [104, 60], [112, 84], [100, 104], [56, 104], [40, 88]], true, 0.4), cor, marca: 'carroceria' },

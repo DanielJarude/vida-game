@@ -181,9 +181,14 @@ export default defineConfig({
           // Ficam de fora o que a camada de baixo importa (a memória, as vagas, os medidores, a fama, as crises, os tipos e o
           // partido, que os acontecimentos da política usam).
           if (/[\\/]src[\\/]motor[\\/](sistemas[\\/]extrasCarregar53\.ts|v53[\\/](garagem53|registroOficios53|tecnico[\\/]selecao53|politica[\\/](pastas53|partido53)|laco[\\/](laco53|vontades53)|torcida[\\/]torcida53|mesa[\\/]mesa53b?|oficio[\\/]oficio53b?|velhice[\\/]velhice53|arte[\\/]obra53|bicho[\\/]bicho53|carnaval[\\/]carnaval53|espaco[\\/]astronauta53)\.ts)/.test(id)) return 'motor-extras53';
+          // VIDA 66: o rumo (agência, estrada) fica com quem ele chama; os pedidos do filho são uma folha. Em qualquer outro
+          // pacote, fechavam o ciclo com `motor-dados` e o site abria em branco.
+          if (/[\\/]src[\\/]motor[\\/]v66[\\/](esporte[\\/](seletiva66|alvosTorcida66|tipos66)|trabalho[\\/]tiposPlano66)\.ts/.test(id)) return 'motor-catalogos';
+          if (/[\\/]src[\\/]motor[\\/]sistemas[\\/]extrasCarregar66\.ts/.test(id) || /[\\/]src[\\/]motor[\\/]v66[\\/](rumo66\.ts|esporte[\\/]|trabalho[\\/]|dinheiro[\\/](?!regras66))/.test(id)) return 'motor-extras57';
+          if (/[\\/]src[\\/]motor[\\/]v57[\\/]familia[\\/]pedidos66\.ts/.test(id)) return 'motor-catalogos';
           // VIDA 65: o conteúdo novo do laço, da mesa do atleta e do ENEM/esperas só é importado pelo `extrasCarregar64` e pelas telas;
           // no pacote base ele puxava o laço (v44/v53) para baixo e fechava o ciclo motor-patrimonio → motor → motor-extras44.
-          if (/[\\/]src[\\/]motor[\\/](sistemas[\\/]extrasCarregar64\.ts|v64[\\/](enem64|esperas64)\.ts|v65[\\/](vontades65|acoesLaco65|mesa65)\.ts)/.test(id)) return 'motor-extras53';
+          if (/[\\/]src[\\/]motor[\\/](sistemas[\\/]extrasCarregar64\.ts|v66[\\/]oficio66\.ts|v64[\\/](enem64|esperas64)\.ts|v65[\\/](vontades65|acoesLaco65|mesa65)\.ts)/.test(id)) return 'motor-extras53';
           // VIDA 54: o mesmo molde — tudo o que mora em `v54/` só é importado pelo `extrasCarregar54` e pelas telas.
           // VIDA 55: o que só o `extrasCarregar53` e as telas importam fica em cima, com os da 53; os dados puros do crime e da
           // torcida descem para os dados (a tela final e os caminhos leem); o resto fica junto de quem o chama. Sem isto, o
@@ -305,7 +310,7 @@ export default defineConfig({
           if (/[\\/]src[\\/]motor[\\/]sistemas[\\/](cotaDeMensagens|estadoConjugal)\.ts/.test(id)) return 'motor-casa';
           if (/[\\/]src[\\/]motor[\\/]dados[\\/](casa128|perfisDeMarca|colecao128|animais128|categoriasDaCasa|tatuagens|tatuagens129|tatuagens13|tatuagens13c[A-D]|tatuagens13cTipos|veiculos129|veiculos21|veiculos36|tons36|motosClassicas1291|piercings129|piercings13|aparencia13|instituicoes129|cursos129|encontros129|empresas129|produtos13|nomes13|presidencia129|hobbies129|municipios1291|colegioEleitoral129)\.ts/.test(id)) return 'motor-casa';
           // ERAS v4: os catálogos puros (folhas: nada importado em tempo de execução) num pacote só deles, embaixo de tudo.
-          if (/[\\/]src[\\/]motor[\\/]dados[\\/]/.test(id) && ehFolhaPura(id, getModuleInfo)) return 'motor-catalogos';
+          if (/[\\/]src[\\/]motor[\\/](dados|v66[\\/]dados)[\\/]/.test(id) && ehFolhaPura(id, getModuleInfo)) return 'motor-catalogos';
           if (/[\\/]src[\\/]motor[\\/]dados[\\/]/.test(id)) return 'motor-dados';
           // Pacote pré-América do Sul: a CAMADA DE BASE — os sistemas-folha que só importam os catálogos e uns aos outros
           // (núcleo, texto, tempo, mercado, origem, rede, notoriedade, economia...) — vai com os catálogos, embaixo de

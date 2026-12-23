@@ -47,6 +47,7 @@ import { Glossario } from '../v38/glossario'; // VIDA 38: glossário no menu
 import { PreferenciasDeAcesso } from '../v38/PreferenciasDeAcesso';
 import { aplicarPreferencias, lerPreferencias } from '../v38/acessibilidade'; // VIDA 38: texto maior, contraste, sem animações
 import { Retrato } from '../avatar/Retrato';
+import { RetratoDoJogador17 } from '../avatar/RetratoDoJogador17'; // VIDA 66: a tatuagem do rosto aparece em todo retrato do jogador
 import { Historia, type ParteHistoria } from '../jogo/Historia';
 import { memoriasDaVida } from '../../motor/sistemas/albumDaVida';
 import { IconeDaMemoria } from '../jogo/IconeDaMemoria';
@@ -233,7 +234,7 @@ export function Jogo({ c }: { c: ControleVida }) {
           </button>
         ); })()}
         <button type="button" className="cabecalho__eu" onClick={() => ir('voce')} aria-label={`${vida.eu.nome}, ${i} anos: ver como você está`}>
-          <Retrato visual={vida.eu.visual} genero={vida.eu.genero} idade={i} semente={vida.eu.semente ?? "eu"} tamanho={36} rotulo={vida.eu.nome} expressao={expressaoDe(vida)} />
+          <RetratoDoJogador17 vida={vida} visual={vida.eu.visual} genero={vida.eu.genero} idade={i} semente={vida.eu.semente ?? "eu"} tamanho={36} rotulo={vida.eu.nome} expressao={expressaoDe(vida)} />
           <span className="cabecalho__eu-texto">
             <strong>{vida.eu.nome}, {i} {i === 1 ? 'ano' : 'anos'}</strong>
             <span>{anoDe(vida.t)}{simboloDaEpoca(vida) ? <> <span className="selo-era" title="A moeda do país neste mês">{simboloDaEpoca(vida)}</span></> : null} · {nomeLugar(m.id)}{nomeDoPaisNaEpoca(vida) ? <> · <span className="selo-era" title="O país dividido">{nomeDoPaisNaEpoca(vida)}</span></> : null}</span>
@@ -287,8 +288,8 @@ export function Jogo({ c }: { c: ControleVida }) {
       {rapido57.fase !== 'andando' && vida.desfecho13 && <Resultado titulo={vida.desfecho13.titulo} texto={vida.desfecho13.texto} vida={vida} pessoaId={vida.desfecho13.pessoaId} mudancas={vida.desfecho13.mudancas} desfecho={vida.desfecho13} aoFechar={() => c.agir({ tipo: 'desfecho13', oque: 'seguir' })} aoEncerrar={() => c.agir({ tipo: 'desfecho13', oque: 'encerrar' })} />}
       {rapido57.fase !== 'andando' && vida.momento && !vida.desfecho13 && <Momento vida={vida} agir={c.agir} antes={rapido57.fase === 'parado' && rapido57.parada ? <ResumoDoTrecho57 parada={rapido57.parada} /> : undefined} />}
       {rapido57.fase !== 'andando' && !vida.momento && !vida.desfecho13 && c.resultado && <Resultado titulo={c.resultado.titulo} texto={c.resultado.texto} aoFechar={c.fecharResultado} vida={vida} pessoaId={c.resultado.pessoaId} mudancas={c.resultado.mudancas} desfecho={c.resultado.desfecho} />}
-      {celular && temCelular15(vida) && <Suspense fallback={null}><Celular vida={vida} agir={c.agir} aoFechar={fecharCelular} irPara={ir} irLugar={irLugar} abrirPessoa={id => abrirPessoa(id)} abrirConvite={setConvite} appInicial={celular} /></Suspense>}
-      {menu && <Menu c={c} aoFechar={fecharMenu} ir={l => { irLugar(l); setMenu(false); }} />}
+      {celular && temCelular15(vida) && <Suspense fallback={null}><Celular vida={vida} agir={c.agir} aoFechar={fecharCelular} irPara={ir} irLugar={irLugar} abrirPessoa={id => abrirPessoa(id)} appInicial={celular} /></Suspense>}
+      {menu && <Menu c={c} aoFechar={fecharMenu} ir={l => { irLugar(l); setMenu(false); }} abrirPessoa={id => { abrirPessoa(id); setMenu(false); }} />}
       {convite && !vida.momento && <DetalheDaOportunidade vida={vida} id={convite} agir={c.agir} aoFechar={() => setConvite(null)} abrirPessoa={abrirPessoa} />}
     </div>
   );
@@ -411,7 +412,7 @@ function Agora({ vida, area, irPara, abrirPessoa, agir }: { vida: Vida; area: Ar
       {agir && <LembreteCnh25 vida={vida} agir={agir} />}
       {pessoal && area !== 'voce' && (
         <button type="button" className="agora-voce" onClick={() => irPara(sinalDeSaude(vida) ? 'prontuario' : 'voce')}>
-          <Retrato visual={vida.eu.visual} genero={vida.eu.genero} idade={i} semente={vida.eu.semente ?? "eu"} tamanho={34} rotulo="Você" expressao={expressaoDe(vida)} />
+          <RetratoDoJogador17 vida={vida} visual={vida.eu.visual} genero={vida.eu.genero} idade={i} semente={vida.eu.semente ?? "eu"} tamanho={34} rotulo="Você" expressao={expressaoDe(vida)} />
           <span>{pessoal}</span>
         </button>
       )}
@@ -440,13 +441,13 @@ function Agora({ vida, area, irPara, abrirPessoa, agir }: { vida: Vida; area: Ar
   );
 }
 
-function Menu({ c, aoFechar, ir }: { c: ControleVida; aoFechar: () => void; ir: (l: Lugar) => void }) {
+function Menu({ c, aoFechar, ir, abrirPessoa }: { c: ControleVida; aoFechar: () => void; ir: (l: Lugar) => void; abrirPessoa: (id: string) => void }) {
   const [notas, setNotas] = useState(false);
   const [avisos, setAvisos] = useState(false);
   const [glossario, setGlossario] = useState(false);
   if (glossario) return <Glossario aoFechar={() => setGlossario(false)} />;
   if (notas) return <Novidades aoFechar={() => setNotas(false)} historico />;
-  if (avisos && c.vida) return <UltimosAvisos vida={c.vida} aoFechar={() => setAvisos(false)} />;
+  if (avisos && c.vida) return <UltimosAvisos vida={c.vida} aoFechar={() => setAvisos(false)} ir={ir} abrirPessoa={abrirPessoa} />;
   return (
     // REWORK 6.5: a folha comum (prende o foco, fecha com Esc, devolve o foco a quem abriu) — antes, uma cópia sem teclado.
     // VIDA 26.1: a central "Onde fica cada coisa" vem primeiro (é o que mais se procura no Menu), numa folha ampla.

@@ -10,6 +10,7 @@
  * gesta. Adoção é um processo de anos.
  */
 
+import { emAnos } from '../texto';
 import { ocupacaoExisteAgora } from '../eras/base/profissoes';
 import { oficioNoLugar59 } from './oficioNoLugar59';
 import { paisCorrente } from '../mundo/moeda';
@@ -108,7 +109,7 @@ function heranca(v: Vida, r: Rng, falecido: Pessoa): void {
  * simplificada da partilha. Nada se perde: o que é dos irmãos vai para as
  * posses deles.
  */
-function herancaReal(v: Vida, falecido: Pessoa, conjuge?: Pessoa): void {
+export function herancaReal(v: Vida, falecido: Pessoa, conjuge?: Pessoa): void {
   const pos = falecido.posses ?? { dinheiro: 0, bens: [], historia: [] };
   let dinheiro = pos.dinheiro;
   if (v.origem.reservaDe === falecido.id) { dinheiro += v.origem.reserva ?? 0; v.origem.reserva = 0; v.origem.reservaDe = undefined; }
@@ -119,14 +120,16 @@ function herancaReal(v: Vida, falecido: Pessoa, conjuge?: Pessoa): void {
   const valorBens = bens.reduce((s, b) => s + b.valor, 0);
   const total = dinheiro + valorBens;
   if (total <= 0) return;
-  const parte = Math.round(total / cabecas);
+  // VIDA 66: com cônjuge, os bens ficam com quem já mora neles e os outros recebem em dinheiro: no máximo, o que há. Antes,
+  // a conta do cônjuge ficava negativa quando a casa valia mais que a parte dele (e os filhos recebiam um dinheiro que não existia).
+  const parte = conjuge ? Math.min(Math.round(total / cabecas), Math.floor(Math.max(0, dinheiro) / (cabecas - 1))) : Math.round(total / cabecas);
   // A casa fica com quem já mora nela (o cônjuge); sem cônjuge e com um herdeiro só, com você; senão, é vendida e o dinheiro repartido.
   let minha = parte;
   if (conjuge) {
     const pc = conjuge.posses ?? (conjuge.posses = { dinheiro: 0, bens: [], historia: [] });
     pc.bens.push(...bens);
-    pc.dinheiro += parte - valorBens;
-    pc.historia.push({ t: v.t, texto: `Herança de ${falecido.nome}`, valor: parte });
+    pc.dinheiro += dinheiro - parte * (cabecas - 1);
+    pc.historia.push({ t: v.t, texto: `Herança de ${falecido.nome}`, valor: total - parte * (cabecas - 1) });
   } else if (cabecas === 1) {
     for (const b of bens) v.financas.bens.push({ ...b, id: `${b.tipo === 'imovel' ? 'i' : 'b'}${v.seq++}`, dono: 'eu', ...(b.tipo === 'imovel' ? { herdado: true } : {}), historia: [...(b.historia ?? []), { t: v.t, texto: `Herdado de ${falecido.nome}.` }] });
     v.financas.conta += dinheiro;
@@ -161,7 +164,9 @@ function herancaReal(v: Vida, falecido: Pessoa, conjuge?: Pessoa): void {
   }
   // O arredondamento por cabeça: o que sobra fica com quem já recebeu a casa (ou na sua conta).
   v.fatos['herdado_total'] = (v.fatos['herdado_total'] ?? 0) + minha;
-  escrever(v, { texto: `O inventário de ${falecido.nome} terminou meses depois: ${cabecas === 1 && !conjuge && bens.length ? `${bens.map(b => b.nome).join(' e ')} e ${fmt(dinheiro)} ficaram para você` : `${fmt(parte)} de herança${cabecas > 1 ? `, a mesma parte que coube a cada ${conjuge && !irmaosVivos.length ? 'herdeiro' : 'irmão'}` : ''}`}.`, relevancia: 'biografia', tema: 'dinheiro', pessoas: [falecido.id] });
+  const semDinheiro = conjuge && parte < Math.round(total / cabecas);
+  if (semDinheiro) escrever(v, { texto: `O inventário de ${falecido.nome} terminou meses depois: ${parte > 0 ? `${fmt(parte)} de herança para você; ` : ''}a casa e o que havia nela ficaram com ${conjuge.nome}.`, relevancia: 'biografia', tema: 'dinheiro', pessoas: [falecido.id] });
+  else escrever(v, { texto: `O inventário de ${falecido.nome} terminou meses depois: ${cabecas === 1 && !conjuge && bens.length ? `${bens.map(b => b.nome).join(' e ')} e ${fmt(dinheiro)} ficaram para você` : `${fmt(parte)} de herança${cabecas > 1 ? `, a mesma parte que coube a cada ${conjuge && !irmaosVivos.length ? 'herdeiro' : 'irmão'}` : ''}`}.`, relevancia: 'biografia', tema: 'dinheiro', pessoas: [falecido.id] });
 }
 
 /** Quem tinha patrimônio e não é da sua casa de origem (um irmão, um filho seu) deixa o que tinha para os herdeiros dele. */
@@ -274,8 +279,8 @@ export function processarFamiliaDeOrigem(v: Vida, r: Rng): void {
         : `Seus pais se separaram depois de décadas juntos.`,
       relevancia: 'marco', tema: 'familia', tom: 'ruim', pessoas: [p1.id, p2.id], evento: { tipo: 'ruptura', peso: i < 18 ? 55 : 30 }
     });
-    lembrarCom(v, p1.id, i < 18 ? `Seus pais se separaram quando você tinha ${i} anos.` : 'Seus pais se separaram.', 'conflito', 2);
-    lembrarCom(v, p2.id, i < 18 ? `Seus pais se separaram quando você tinha ${i} anos.` : 'Seus pais se separaram.', 'conflito', 2);
+    lembrarCom(v, p1.id, i < 18 ? `Seus pais se separaram quando você tinha ${i < 1 ? 'meses de vida' : emAnos(i)}.` : 'Seus pais se separaram.', 'conflito', 2);
+    lembrarCom(v, p2.id, i < 18 ? `Seus pais se separaram quando você tinha ${i < 1 ? 'meses de vida' : emAnos(i)}.` : 'Seus pais se separaram.', 'conflito', 2);
     if (i < 18) abalar(v, 'a separação dos pais', -10, 12);
   }
 
@@ -294,7 +299,7 @@ export function processarFamiliaDeOrigem(v: Vida, r: Rng): void {
       bebe.municipioNatal = maeCasa.municipioId;
       const nac = nacionalidadesDoBebe(maeCasa.municipioId, [nacionalidadesDaPessoa(maeCasa), ...(outro ? [nacionalidadesDaPessoa(outro)] : [])], anosNoPais(v));
       if (nac) bebe.nacionalidades = nac;
-      lembrarCom(v, bebe.id, `Nasceu quando você tinha ${i} anos.`, 'inicio', 2);
+      lembrarCom(v, bebe.id, `Nasceu quando você tinha ${i < 1 ? 'meses de vida' : emAnos(i)}.`, 'inicio', 2);
       escrever(v, { texto: `Nasceu ${flex(g, 'seu irmão', 'sua irmã')}, ${bebe.nome}.`, relevancia: 'marco', tema: 'familia', tom: 'bom', pessoas: [bebe.id] });
     }
   }

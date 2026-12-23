@@ -270,7 +270,15 @@ export function respostasDaVontade44(v: Vida, p: Pessoa, w: Vontade44): Resposta
   const m = VONTADES44.find(x => x.tipo === w.tipo);
   return m && vin ? m.respostas(v, p, vin) : [];
 }
-export const introDaVontade44 = (v: Vida, p: Pessoa, w: Vontade44) => VONTADES44.find(x => x.tipo === w.tipo)?.intro(v, p) ?? '';
+/** VIDA 66 · "DE NOVO?" POR PESSOA: o mesmo pedido, da mesma pessoa, já respondido antes (a resposta guardada em `vontades`). */
+export const respondidaAntes66 = (l: Laco44 | undefined, w: Vontade44): Vontade44 | undefined => [...(l?.vontades ?? [])].reverse().find(x => x.tipo === w.tipo && x.id !== w.id && x.feito);
+function lembrancaDaVontade66(v: Vida, p: Pessoa, w: Vontade44): string {
+  const a = respondidaAntes66(v.vp44?.laco?.[p.id], w);
+  if (!a) return '';
+  if (a.feito!.resposta === 'silencio') return ` Em ${a.ano}, ${p.nome} trouxe o mesmo assunto e você não respondeu. Outra recusa pesa mais.`;
+  return a.feito!.sim ? ` Não é a primeira vez: em ${a.ano}, você disse sim, e ${p.nome} lembra disso.` : ` ${p.nome} já tinha pedido isso em ${a.ano}, e você disse não. Uma segunda recusa pesa mais.`;
+}
+export const introDaVontade44 = (v: Vida, p: Pessoa, w: Vontade44) => `${VONTADES44.find(x => x.tipo === w.tipo)?.intro(v, p) ?? ''}${lembrancaDaVontade66(v, p, w)}`;
 
 /* ------------------------------------------------------------------ as datas */
 
@@ -396,6 +404,9 @@ export function responderVontade44(v: Vida, pessoaId: string, resposta: string, 
   const rs = respostasDaVontade44(v, p, w);
   const e = rs.find(x => x.id === resposta);
   let texto: string;
+  // VIDA 66: a segunda recusa do mesmo pedido pesa mais, como a tela avisa.
+  const antes66 = respondidaAntes66(l, w);
+  if (antes66 && !antes66.feito!.sim && !e?.sim) vin.tensao = mudar(vin.tensao, 4);
   if (!e) {
     // O silêncio: a vontade ficou sem resposta por dois anos. Também é resposta.
     vin.tensao = mudar(vin.tensao, 8);

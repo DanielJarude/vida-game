@@ -6,9 +6,11 @@
  *
  * O que não se respondeu até o fim da temporada se resolve sozinho, pela última resposta (a de deixar para lá).
  */
+import { celularNaEpoca } from '../eras/base/contexto';
 import type { Vida } from '../tipos';
 import { clamp, rngDe, type Rng } from '../rng';
 import { escrever, idade } from '../nucleo';
+import { concordarVoce, flex, ge } from '../texto';
 import { bloqueio, PERMITIDO, type Veredito } from '../plausibilidade';
 import { registrarExtra38 } from '../sistemas/extras38';
 import { registrarGanchoDoAno39 } from '../sistemas/ganchosDoAno39';
@@ -173,7 +175,7 @@ const ESPORTE: Modelo42[] = [
       opcoes: [
         op('desculpas', 'Pedir desculpas', 'Passa logo.', c => { tor(c, -1); grupo(c, 2, /técnico|coach/); return 'Desculpas públicas. Em uma semana ninguém lembrava.'; }),
         op('vida', 'Dizer que é vida pessoal', 'Parte apoia, parte não.', (c, _d, r) => { tor(c, r.chance(0.5) ? -5 : 1); return 'Você disse que a sua folga é sua. Dividiu opiniões.'; }),
-        op('nada', 'Não falar nada', 'A multa vem do clube.', c => { const n = din(c.v, -escala(c.v, 2000)); grupo(c, -4, /técnico|coach|capitão/); return `O clube multou (${R(-n)}).`; })
+        op('nada', 'Não falar nada', 'A multa vem do clube.', c => { const n = din(c.v, -escala(c.v, 2000)); grupo(c, -4, /técnico|coach|capitã/); return `O clube multou (${R(-n)}).`; })
       ]
     })
   },
@@ -213,7 +215,8 @@ const ESPORTE: Modelo42[] = [
     })
   },
   {
-    id: 'salario_atrasado', area: 'esporte', quando: c => c.fam === 'coletivo' && c.nivel <= 3,
+    // VIDA 66: quem usa a braçadeira cobra pelo caminho do capitão (`v66/esporte/capitao66`), com o dinheiro de verdade.
+    id: 'salario_atrasado', area: 'esporte', quando: c => c.fam === 'coletivo' && c.nivel <= 3 && !c.v.caminhos.esporte?.capitao,
     montar: () => ({
       titulo: 'Três meses sem salário', texto: 'O clube atrasou de novo. O elenco quer fazer greve no próximo treino.',
       opcoes: [
@@ -357,7 +360,7 @@ const ARTE: Modelo42[] = [
       opcoes: [
         op('metafora', 'Reescrever em metáfora', 'Passa; quem entende, entende.', c => { bonus(c, 'critica', 0.04); fas(c, 3); return 'Você reescreveu. O censor não entendeu; o público, sim.'; }),
         op('cortar', 'Cortar o trecho', 'Sai mutilado.', c => { bonus(c, 'critica', -0.03); return 'O trecho caiu.'; }),
-        op('enfrentar', 'Manter e apresentar assim mesmo', 'Coragem — e risco real.', (c, _d, r) => { somarAoNome(c.v, 'arte', 2); if (r.chance(0.45)) { c.v.mente.estresse = clamp(c.v.mente.estresse + 20); escrever(c.v, { texto: 'Você foi levado para "prestar esclarecimentos". Voltou para casa dois dias depois.', relevancia: 'marco', tema: 'trabalho', tom: 'ruim' }); return 'Vieram buscar você para "prestar esclarecimentos".'; } marca42(c.v, 'Você enfrentou a censura — e o trabalho saiu inteiro.'); return 'Saiu inteiro. Virou símbolo.'; })
+        op('enfrentar', 'Manter e apresentar assim mesmo', 'Coragem — e risco real.', (c, _d, r) => { somarAoNome(c.v, 'arte', 2); if (r.chance(0.45)) { c.v.mente.estresse = clamp(c.v.mente.estresse + 20); escrever(c.v, { texto: concordarVoce(ge(c.v), 'Você foi levado para "prestar esclarecimentos".') + ' Voltou para casa dois dias depois.', relevancia: 'marco', tema: 'trabalho', tom: 'ruim' }); return 'Vieram buscar você para "prestar esclarecimentos".'; } marca42(c.v, 'Você enfrentou a censura — e o trabalho saiu inteiro.'); return 'Saiu inteiro. Virou símbolo.'; })
       ]
     })
   },
@@ -435,7 +438,7 @@ const ARTE: Modelo42[] = [
   },
   {
     id: 'comercial', area: 'arte', quando: c => publicoDe42(c.v) >= 35,
-    dados: (c, r) => ({ marca: r.pick(['um banco', 'uma cerveja', 'uma operadora de celular', 'uma marca de cosméticos', 'uma rede de supermercados']), valor: escala(c.v, 12000) }),
+    dados: (c, r) => ({ marca: r.pick(['um banco', 'uma cerveja', celularNaEpoca(c.v) ? 'uma operadora de celular' : 'uma companhia telefônica', 'uma marca de cosméticos', 'uma rede de supermercados']), valor: escala(c.v, 12000) }),
     montar: (_c, d) => ({
       titulo: 'Uma campanha publicitária', texto: `${String(d.marca).charAt(0).toUpperCase()}${String(d.marca).slice(1)} oferece ${R(+d.valor)} pela sua imagem numa campanha nacional.`,
       opcoes: [
@@ -449,7 +452,7 @@ const ARTE: Modelo42[] = [
     montar: () => ({
       titulo: 'O convite do reality show', texto: 'Um reality show de confinamento quer você no elenco de famosos.',
       opcoes: [
-        op('entrar', 'Entrar', 'O país inteiro vai conhecer você — como você é de verdade.', (c, _d, r) => { const bom = r.chance(0.5); somarAoNome(c.v, 'arte', bom ? 5 : 3); fas(c, bom ? 15 : -8); estresse(c, 15); marca42(c.v, bom ? 'O reality show: você saiu amado pelo país.' : 'O reality show: você saiu cancelado.'); return bom ? 'Você saiu do reality amado pelo país.' : 'Você saiu do reality como o vilão da edição.'; }),
+        op('entrar', 'Entrar', 'O país inteiro vai conhecer você — como você é de verdade.', (c, _d, r) => { const bom = r.chance(0.5); somarAoNome(c.v, 'arte', bom ? 5 : 3); fas(c, bom ? 15 : -8); estresse(c, 15); marca42(c.v, concordarVoce(ge(c.v), bom ? 'O reality show: você saiu amado pelo país.' : 'O reality show: você saiu cancelado.')); return bom ? `Você saiu do reality ${flex(ge(c.v), 'amado', 'amada', 'amade')} pelo país.` : 'Você saiu do reality como ' + flex(ge(c.v), 'o vilão', 'a vilã') + ' da edição.'; }),
         op('recusar', 'Recusar', 'A carreira segue o seu ritmo.', () => 'Você recusou.')
       ]
     })
@@ -627,6 +630,7 @@ export function responderMesa42(v: Vida, id: string, resposta: string, sozinho =
     // O mundo mudou e o assunto perdeu o sentido (a carreira, o grupo): ele sai da mesa sem efeito.
     texto = 'O assunto perdeu o sentido e ficou para trás.';
   }
+  texto = concordarVoce(ge(v), texto);
   cc.mesa = cc.mesa.filter(x => x.id !== id);
   const livro = (s.area === 'esporte' ? c.esp : c.art)?.livro;
   livro?.push({ ano: s.ano, linhas: [], resumo: `${s.titulo}: ${sozinho ? '(sem resposta) ' : ''}${texto}` });

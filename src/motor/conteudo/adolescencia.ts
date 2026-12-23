@@ -1,5 +1,6 @@
 /** Adolescência (12–17). */
 
+import { celularNaEpoca } from '../eras/base/contexto';
 import { machucarNaBriga } from '../sistemas/lesoes';
 import { dinheiro as moeda } from '../texto';
 import { variante52d, type Conteudo } from './base';
@@ -101,8 +102,8 @@ export const ADOLESCENCIA: Conteudo[] = [
     quando: c => ['metropole', 'metropolitana', 'capital'].includes(municipio(c.v.moradia.municipioId).perfil),
     narrar: c => ({
       texto: c.vezes > 0
-        ? c.r.pick(['Mais um celular levado na rua. Você passou a andar com um aparelho velho só para isso.', deslocamento(c.v)?.modo === 'carro' ? 'Outro assalto, dessa vez no sinal fechado, com o vidro aberto.' : deslocamento(c.v)?.modo === 'moto' ? 'Outro assalto, dessa vez parado no sinal, em cima da moto.' : 'Outro assalto, dessa vez dentro do ônibus.', 'Levaram sua carteira num arrastão perto do terminal.'])
-        : c.idade < 18 ? 'Foi assaltad' + c.g('o', 'a', 'e') + ' no ponto de ônibus voltando da escola. Levaram o celular.' : 'Levaram seu celular num assalto rápido, à luz do dia, numa esquina movimentada.',
+        ? c.r.pick([celularNaEpoca(c.v) ? 'Mais um celular levado na rua. Você passou a andar com um aparelho velho só para isso.' : 'Mais um relógio levado na rua. Você passou a sair de pulso limpo.', deslocamento(c.v)?.modo === 'carro' ? 'Outro assalto, dessa vez no sinal fechado, com o vidro aberto.' : deslocamento(c.v)?.modo === 'moto' ? 'Outro assalto, dessa vez parado no sinal, em cima da moto.' : 'Outro assalto, dessa vez dentro do ônibus.', 'Levaram sua carteira num arrastão perto do terminal.'])
+        : c.idade < 18 ? 'Foi assaltad' + c.g('o', 'a', 'e') + ' no ponto de ônibus voltando da escola. Levaram ' + (celularNaEpoca(c.v) ? 'o celular.' : 'o relógio e o dinheiro da passagem.') : 'Levaram ' + (celularNaEpoca(c.v) ? 'seu celular' : 'sua carteira') + ' num assalto rápido, à luz do dia, numa esquina movimentada.',
       relevancia: 'biografia', tom: 'ruim',
       efeito: () => { estresse(c, 8); if (c.idade >= 18) dinheiro(c, -local(c, 1500)); }
     })

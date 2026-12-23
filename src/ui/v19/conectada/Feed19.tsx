@@ -49,7 +49,7 @@ function Rosto({ vida, p, tamanho }: { vida: Vida; p?: Pessoa; tamanho: number }
 }
 
 /** A mídia da publicação: o retrato de quem postou num cenário do acontecimento (ilustrado, como o resto do VIDA). */
-function Midia({ vida, post }: { vida: Vida; post: Post19 }) {
+export function Midia19({ vida, post }: { vida: Vida; post: Post19 }) {
   if (post.formato === 'texto') return null;
   const p = vida.pessoas[post.pid];
   const par = p?.parceiroId ? vida.pessoas[p.parceiroId] : undefined;
@@ -90,7 +90,7 @@ function Cartao({ vida, post, agir, abrirPerfil, abrirConversa }: { vida: Vida; 
           <span>{vin ? rotuloDe(vida, p, vin) : ''} · {quando19(vida, post.t)} · {nomeDaRedeNaEpoca(vida, post.plataforma, NOME_REDE[post.plataforma])}{post.publico === 'amigos' ? ' · só amigos' : ''}</span>
         </span>
       </button>
-      <Midia vida={vida} post={post} />
+      <Midia19 vida={vida} post={post} />
       {post.titulo && <p className="post19__titulo">{post.titulo}</p>}
       <p className="post19__legenda">{post.legenda}</p>
       {post.origem && <p className="post19__origem">{post.origem}</p>}
@@ -169,11 +169,12 @@ function Perfil({ vida, pid, agir, abrirPessoa, abrirConversa, abrirPerfil, volt
  * VIDA 20 — o feed de UMA rede (dentro do app dela, no celular): as mesmas publicações da VIDA Conectada (as pessoas da
  * sua vida), só as que foram para esta rede, com os mesmos cartões (curtir, comentar, compartilhar, mensagem, perfil).
  */
-export function FeedDaPlataforma19({ vida, agir, abrirPessoa, abrirConversa, plataforma, vazio }: Props & { plataforma: Post19['plataforma']; vazio: string }) {
+export function FeedDaPlataforma19({ vida, agir, abrirPessoa, abrirConversa, plataforma, vazio, miolo }: Props & { plataforma: Post19['plataforma']; vazio: string; /** VIDA 66: a forma da rede (a grade, um por vez, o fio). */ miolo?: (posts: Post19[], cartao: (x: Post19) => ReactNode) => ReactNode }) {
   const [perfil, setPerfil] = useState<string | null>(null);
   const abrirPerfil = (id: string) => { if (vida.vinculos[id]) setPerfil(id); };
   if (perfil) return <Perfil vida={vida} pid={perfil} agir={agir} abrirPessoa={abrirPessoa} abrirConversa={abrirConversa} abrirPerfil={abrirPerfil} voltar={() => setPerfil(null)} />;
   const posts = feed19(vida).filter(x => x.plataforma === plataforma);
+  if (posts.length && miolo) return <>{miolo(posts, x => <Cartao key={x.chave} vida={vida} post={x} agir={agir} abrirPerfil={abrirPerfil} abrirConversa={abrirConversa} />)}</>;
   return posts.length
     ? <ol className="feed19__lista" data-plataforma={plataforma}>{posts.map(x => <Cartao key={x.chave} vida={vida} post={x} agir={agir} abrirPerfil={abrirPerfil} abrirConversa={abrirConversa} />)}</ol>
     : <p className="cel__vazio">{vazio}</p>;

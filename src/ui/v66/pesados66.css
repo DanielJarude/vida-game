@@ -1,0 +1,14 @@
+/* VIDA 66: os caminhões e os ônibus na loja e na garagem. */
+.pesados66 { display: grid; gap: 12px; }
+.pesados66 svg { max-width: 100%; height: auto; }
+.pesados66__tipos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: 8px; }
+.pesados66__tipo { width: 100%; height: 100%; display: grid; gap: 2px; justify-items: center; align-content: end; text-align: center; padding: 8px 6px; border: 1px solid var(--fio, #8886); border-radius: 8px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.pesados66__tipo small { color: var(--tinta-2, #666); }
+.pesados66__tipo--atual { border-color: var(--acao, #3a7); box-shadow: inset 0 0 0 1px var(--acao, #3a7); }
+.pesados66__ficha { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.pesados66__ficha > div { flex: 1 1 240px; }
+.pesados66__ficha h4, .pesados66--garagem h4 { margin: 0; }
+.pesados66__ficha p, .pesados66--garagem p { margin: 4px 0; }
+.pesados66--garagem ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.pesados66--garagem li { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; border-top: 1px solid var(--fio, #8884); padding-top: 12px; }
+.pesados66--garagem li > div { flex: 1 1 260px; }

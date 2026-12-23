@@ -485,7 +485,7 @@ export type OqueProfissao =
 export type AcaoProfissaoCmd = { tipo: 'profissao'; oque: OqueProfissao; valor?: string; pessoaId?: string };
 
 /** Para onde a tela leva quando a ação não é um comando, mas um lugar. */
-export type DestinoTrabalho = 'explorar' | 'estudos' | 'tempo' | 'casa' | 'pessoas' | 'atividades' | 'gente' | 'corpo'; // VIDA 53: as abas da Semana
+export type DestinoTrabalho = 'explorar' | 'concursos' | 'estudos' | 'tempo' | 'casa' | 'pessoas' | 'atividades' | 'gente' | 'corpo'; // VIDA 53: as abas da Semana
 
 export interface AcaoProfissional {
   id: string;
@@ -579,7 +579,7 @@ export function acoesDoTrabalho(v: Vida, disp: Disp): { agora: AcaoProfissional[
     // Quem tem como viver do que juntou pode escolher parar de procurar (a cabeça deixa de contar a procura).
     if (podeTentar(disp(v, { tipo: 'intencao_trabalho', quer: 'nao_procurar' } as Acao))) add({ id: 'parar_procurar', rotulo: seg.nivel === 'folgado' ? 'Parar de procurar: viver do que juntou' : 'Parar de procurar por um tempo', porque: seg.nivel === 'folgado' ? 'O patrimônio paga a vida; trabalhar vira escolha.' : 'O guardado segura um tempo — e depois volta a apertar.', acao: { tipo: 'intencao_trabalho', quer: 'nao_procurar' } as Acao, peso: seg.nivel === 'folgado' ? 4 : 1 });
     add({ id: 'vagas', rotulo: 'Ver as vagas que cabem em você', porque: anos >= 1 ? 'Cada ano parado pesa mais.' : undefined, ir: 'explorar', peso: 9 });
-    if (editaisAbertos(v).some(oc => podeTentar(elegibilidade(v, oc)))) add({ id: 'concursos', rotulo: 'Ver os concursos com edital aberto', ir: 'explorar', peso: 5 });
+    if (editaisAbertos(v).some(oc => podeTentar(elegibilidade(v, oc)))) add({ id: 'concursos', rotulo: 'Ver os concursos com edital aberto', ir: 'concursos', peso: 5 });
     if (i >= 18 && !v.rotinas.some(r => r.id === 'bico')) add({ id: 'bico', rotulo: 'Fazer bicos enquanto procura', porque: aperto ? 'As contas não esperam.' : undefined, ir: 'atividades', peso: aperto ? 7 : 3 });
     if (i >= 17 && !v.educacao.matricula) add({ id: 'estudar', rotulo: 'Voltar a estudar para abrir outras portas', ir: 'estudos', peso: anos >= 2 ? 5 : 2 });
     if (i >= 18) add({ id: 'negocio', rotulo: 'Pensar num negócio próprio', ir: 'explorar', peso: 1 });

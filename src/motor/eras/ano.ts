@@ -221,13 +221,17 @@ function chegadas(v: Vida): void {
   for (const c of CHEGADAS) {
     if (i < c.idade || visto(v, `tec:${c.tec}`)) continue;
     if (tecnologia(v, c.tec) === 'indisponivel') continue;
+    // VIDA 66: fora do Brasil, a internet "em casa" se conta quando deixa de ser raridade (em Londres, saía já em 1992).
+    const fora = !!c.fora && paisDaEpoca(v) !== 'BR';
+    // O celular do texto (o recado curto) também não é o aparelho de carro dos anos 1980.
+    if ((fora || c.tec === 'celular') && tecnologia(v, c.tec) === 'rara') continue;
     marcar(v, `tec:${c.tec}`);
     // Quem nasceu com a coisa já em casa não "ganhou" a coisa: só conta a chegada que a pessoa viu.
     if (anoDe(v.eu.tNasc) + c.idade > anoDe(v.t) - 1 && tecnologia(v, c.tec, anoDe(v.eu.tNasc) + 1) !== 'indisponivel') continue;
     // A internet que já chega rápida não foi discada: as duas chegadas viram uma só.
     if (c.tec === 'internet' && tecnologia(v, 'banda_larga') !== 'indisponivel') { marcar(v, 'tec:banda_larga'); escrever(v, { texto: 'A internet chegou em casa já rápida, ligada o tempo todo, sem ocupar o telefone. O computador da sala virou disputa.', relevancia: 'cotidiano', tema: 'casa', tom: 'bom', fato: { tipo: 'era', dados: { categoria: 'tecnologia', evento: 'internet' } } }); continue; }
     const depois = c.depois && anoDe(v.t) >= c.depois.ano ? c.depois.texto : undefined;
-    escrever(v, { texto: depois ?? c.texto, relevancia: c.tec === 'smartphone' || c.tec === 'computador' || c.tec === 'celular' ? 'biografia' : 'cotidiano', tema: c.tema, tom: 'bom', fato: { tipo: 'era', dados: { categoria: 'tecnologia', evento: c.tec } } });
+    escrever(v, { texto: depois ?? (fora ? c.fora!.texto : c.texto), relevancia: c.tec === 'smartphone' || c.tec === 'computador' || c.tec === 'celular' ? 'biografia' : 'cotidiano', tema: c.tema, tom: 'bom', fato: { tipo: 'era', dados: { categoria: 'tecnologia', evento: c.tec } } });
   }
 }
 
@@ -302,11 +306,21 @@ function partidoMuda(v: Vida, tFim: number): void {
  * voto (16 facultativo desde 1988; 18 obrigatório), a habilitação e o trabalho já vinham antes. O jogo trata os 18 como a
  * idade adulta (simplificação documentada); a Linha da Vida conta a regra do tempo.
  */
+/**
+ * VIDA 66: o que os 18 anos davam em cada época. Antes, uma frase só dizia "já dava para votar" até em 1923 — quando o voto era
+ * aos 21 e só dos homens alfabetizados (a própria regra do jogo, `regrasBR.br_voto_feminino`) — e no Estado Novo, sem eleição.
+ */
+const dezoitoNaEpoca = (ano: number): string => ano < 1934
+  ? 'Dezoito anos. Pela lei da época, faltavam três para a maioridade civil: assinar contrato ou casar sem a autorização dos pais, só aos 21.'
+  : ano >= 1937 && ano < 1945
+    ? 'Dezoito anos, num país sem eleições: o título de eleitor ficaria para depois. E, pela lei da época, a maioridade civil era aos 21 — assinar contrato ou casar sem a autorização dos pais, só então.'
+    : 'Dezoito anos: já dava para votar, tirar carteira de motorista e responder pelos próprios atos. Mas, pela lei da época, a maioridade civil era aos 21 — assinar contrato ou casar sem a autorização dos pais, só depois.';
+
 function maioridade(v: Vida): void {
   const i = idade(v), ano = anoDe(v.t);
   if (i === 18 && ano < 2003 && !visto(v, 'lei:maioridade18')) {
     marcar(v, 'lei:maioridade18');
-    escrever(v, { texto: 'Dezoito anos: já dava para votar, tirar carteira de motorista e responder pelos próprios atos. Mas, pela lei da época, a maioridade civil era aos 21 — assinar contrato ou casar sem a autorização dos pais, só depois.', relevancia: 'cotidiano', tema: 'escolha', fato: { tipo: 'era', dados: { categoria: 'direitos', evento: 'maioridade18' } } });
+    escrever(v, { texto: dezoitoNaEpoca(ano), relevancia: 'cotidiano', tema: 'escolha', fato: { tipo: 'era', dados: { categoria: 'direitos', evento: 'maioridade18' } } });
   }
   if (i === 21 && ano <= 2003 && ano >= 1900 && !visto(v, 'lei:maioridade21')) {
     marcar(v, 'lei:maioridade21');

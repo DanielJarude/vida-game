@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Vida } from '../../motor/tipos';
 import { idade } from '../../motor/nucleo';
-import { Retrato } from '../avatar/Retrato';
+import { RetratoDoJogador17 } from '../avatar/RetratoDoJogador17'; // VIDA 66: a tatuagem do rosto aparece em todo retrato do jogador
 import { compartilhar52, dadosDoCartao52, imagemDoCartao52 } from './cartao52';
 import './cartao52.css';
 
@@ -34,7 +34,7 @@ export function CartaoDaVida52({ vida }: { vida: Vida }) {
       <h2 id="cartao52-titulo">Compartilhar esta vida</h2>
       <p className="nota">Um cartão com a vida de {vida.eu.nome}: os anos, a profissão, o dinheiro que deixou, a família e o que marcou. A imagem é feita aqui, no aparelho.</p>
       <div className="cartao52__rosto" ref={rosto} aria-hidden>
-        <Retrato visual={vida.eu.visual} genero={vida.eu.genero} idade={idade(vida)} semente={vida.eu.semente ?? 'eu'} tamanho={240} rotulo="" />
+        <RetratoDoJogador17 vida={vida} visual={vida.eu.visual} genero={vida.eu.genero} idade={idade(vida)} semente={vida.eu.semente ?? 'eu'} tamanho={240} rotulo="" />
       </div>
       {!img ? (
         <button type="button" className="botao botao--principal" onClick={criar} disabled={estado === 'criando'} data-cartao52-criar>

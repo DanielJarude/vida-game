@@ -99,7 +99,7 @@ export function situacaoAtual(v: Vida): Ocupacao[] {
   const sp = situacaoProfissional(v);
   if (e) {
     const oc = ocupacaoOuNula(e.ocupacaoId);
-    out.push({ id: 'trabalho', lado: 'trabalho', rotulo: oc ? nomeOcupacao(v, oc) : 'Trabalhando', detalhe: [e.empregador, `desde ${anoDe(e.tInicio)}`].filter(Boolean).join(' · ') });
+    out.push({ id: 'trabalho', lado: 'trabalho', rotulo: oc ? nomeOcupacao(v, oc) : 'Trabalhando', detalhe: [e.empregador?.replace(/^(o|a) /, ''), `desde ${anoDe(e.tInicio)}`].filter(Boolean).join(' · ') });
   } else if (sp.semVinculo) out.push({ id: 'trabalho', lado: 'trabalho', rotulo: sp.rotulo, detalhe: sp.detalhe });
   const p = v.trabalho.paralela;
   if (p) { const oc = ocupacaoOuNula(p.ocupacaoId); out.push({ id: 'paralela', lado: 'trabalho', rotulo: oc ? nomeOcupacao(v, oc) : 'Um segundo trabalho', detalhe: 'em paralelo' }); }

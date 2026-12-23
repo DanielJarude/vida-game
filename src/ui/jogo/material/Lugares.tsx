@@ -20,7 +20,7 @@ import { daMoedaLocal, emMoedaLocal, moedaDoPais, simboloDaMoeda } from '../../.
 import { textoLocal } from '../../../motor/mundo/locais';
 import { habilitacaoDaVida } from '../../../motor/sistemas/autoescola';
 import { useId, useState } from 'react';
-const Estrada57 = sobDemanda(() => import('../../v57/Estrada57').then(m => m.Estrada57));
+const LojaDePesados66 = sobDemanda(() => import('../../v66/Pesados66').then(m => m.LojaDePesados66));
 import type { Produto, Vida } from '../../../motor/tipos';
 import { condicoesImovel, condicoesVeiculo, condicoesEmprestimo, disponibilidade, type Acao } from '../../../motor/acoes';
 import { idade, idadePessoa, vinculosVivos } from '../../../motor/nucleo';
@@ -96,7 +96,7 @@ export function Lugar({ vida, agir, qual, aoFechar, trocar, verNoPatrimonio }: P
           </>
         )}
         {(qual === 'concessionaria' || qual === 'usados' || qual === 'motos' || qual === 'nautica' || qual === 'aeroclube' || qual === 'colecionador') && <Veiculos vida={vida} agir={agirEFechar} lugar={qual} />}
-        {qual === 'pesados' && <Estrada57 vida={vida} agir={agir} sempre />}
+        {qual === 'pesados' && <LojaDePesados66 vida={vida} agir={agir} comHabilitacao />}
         {comprou && verNoPatrimonio && <p className="lugar-comprou" role="status">Comprado — já está no seu patrimônio. <button type="button" className="link" onClick={() => verNoPatrimonio(comprou)}>Ver no patrimônio →</button></p>}
         {qual in LOJAS_DE_COLECAO && <LojaDeColecaoDaCidade vida={vida} agir={agirEVer('colecao')} loja={qual as LojaDeColecao} />}
         {qual === 'exoticos' && <LojaDeExoticos vida={vida} agir={agirEFechar} />}

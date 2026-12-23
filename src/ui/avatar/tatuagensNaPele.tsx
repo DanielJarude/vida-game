@@ -299,3 +299,45 @@ export function MapaDoCorpo({ g, costas, escolhida, aoEscolher, ocupadas, rosto 
   }
   return <g className="figura__mapa">{out}</g>;
 }
+
+/* ------------------------------------------------------------------ VIDA 66 · o pescoço no retrato */
+
+/**
+ * As tatuagens do pescoço no retrato: a parte que se vê fica entre o queixo e a gola, e o desenho é recortado pelo próprio
+ * pescoço. O tamanho, o ajuste, a tinta, o desbote e o laser são os mesmos do corpo (`retanguloNaRegiao`, `tintaNaPele`).
+ */
+export function TatuagensDoPescoco({ lista, g, pele, pescoco, uid }: { lista: TatuagemParaFigura[]; g: { cx: number; queixo: number; w: number }; pele: string; pescoco: string; uid: string }): ReactNode {
+  const clip = `${uid}-pescoco66`;
+  const R = REGIOES.pescoco;
+  return (
+    <g className="retrato__tatuagens">
+      <defs><clipPath id={clip}><path d={pescoco} /></clipPath></defs>
+      <g clipPath={`url(#${clip})`}>
+        {lista.map(t => {
+          const d = desenhoDeTatuagem(t.desenho);
+          if (!d) return null;
+          // De frente: o lado esquerdo da pessoa fica à direita de quem olha.
+          const s: 1 | -1 = t.lado === 'e' ? 1 : -1;
+          const r = retanguloNaRegiao(d, t.regiao, t.tamanho, t.ajuste) ?? { cx: 0, cy: 0, w: R.w, h: R.h };
+          const kx = (g.w * 0.5) / R.w, ky = 7.4 / R.h;
+          const [nw, nh] = caixaNativa(d);
+          const lado0 = MEDIDA[t.tamanho] * t.ajuste.escala * ky;
+          const p = d.proporcao ?? 1;
+          const w = d.faixa ? g.w * 0.52 : p >= 1 ? lado0 : lado0 * p;
+          const h = d.faixa ? Math.max(1.6, lado0 / p) : p >= 1 ? lado0 / p : lado0;
+          // O desenho grande encosta no lado do pescoço sem perder a ponta no recorte.
+          const x = g.cx + s * Math.min(g.w * 0.25 + r.cx * kx, Math.max(0, g.w / 2 - w * 0.5)), y = g.queixo + 3.4 + r.cy * ky;
+          const { tinta, cor } = tintaNaPele(t, pele);
+          const op = t.sombra ? 0.07 : (0.93 - Math.min(0.15, t.anos * 0.0035)) * (1 - 0.85 * t.clareou);
+          const espelho = (t.ajuste.espelhar ? -1 : 1) * (s < 0 ? -1 : 1);
+          return (
+            <g key={t.id} opacity={op} data-tatuagem={t.desenho} data-regiao={t.regiao} data-lado={t.lado}
+              transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${((t.ajuste.rot || 0) * s).toFixed(1)}) scale(${((w / nw) * espelho).toFixed(4)} ${(h / nh).toFixed(4)}) translate(${(-nw / 2).toFixed(2)} ${(-nh / 2).toFixed(2)})`}>
+              <DesenhoDaTatuagem id={t.desenho} tinta={tinta} cor={cor} traco={1.4} texto={t.texto} espelhado={espelho < 0} />
+            </g>
+          );
+        })}
+      </g>
+    </g>
+  );
+}

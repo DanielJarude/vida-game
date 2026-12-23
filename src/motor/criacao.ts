@@ -33,7 +33,7 @@ import { estiloPara } from './sistemas/identidade';
 import { nacionalidadesAoNascer } from './mundo/cidadania';
 import { rendaNoPais } from './mundo/economia';
 import { NOMES_PET_CACHORRO, NOMES_PET_GATO } from './dados/nomes';
-import { flex, listaNatural, artigo } from './texto';
+import { emAnos, flex, listaNatural, artigo } from './texto';
 import { corpo23Valido, sortearCorpo23 } from './v23/corpo/corpo23';
 import { estaturaAdulta } from './sistemas/modalidades';
 import type { ModoDoCorpo24 } from './v24/corpo/corpo24';
@@ -534,7 +534,7 @@ function escreverNascimento(
   const detalhes: string[] = [];
   if (c.irmaos.length === 1) {
     const i = c.irmaos[0];
-    detalhes.push(`${flex(i.genero, 'O irmão', 'A irmã')} ${i.nome}, de ${Math.floor((v.t - i.tNasc) / 12)} anos, ganhou companhia`);
+    detalhes.push(`${flex(i.genero, 'O irmão', 'A irmã')} ${i.nome}, ${v.t - i.tNasc < 12 ? 'ainda bebê' : `de ${emAnos(Math.floor((v.t - i.tNasc) / 12))}`}, ganhou companhia`);
   } else if (c.irmaos.length > 1) {
     detalhes.push(`A casa já tinha ${listaNatural(c.irmaos.map(i => i.nome))}`);
   }

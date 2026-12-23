@@ -34,6 +34,7 @@
 
 import { MEDIDOR57, NOME_DO_NEGOCIO57 } from '../dados57/ramos57';
 import { CRISE59 } from './ganchos59';
+import { GANCHOS66 } from '../v66/dinheiro/regras66';
 import { textoLocal } from '../mundo/locais';
 import type { Rng } from '../rng';
 import { anoDe } from '../tempo';
@@ -333,15 +334,17 @@ export function contaDoAno(v: Vida, n: Negocio, dono = donoIntegral(v) === n && 
   const fixo = (n.capital / (n.emCasa ? 0.4 : 1) * 0.12 + ponto) * escala(n, ESCALA_CUSTO) * est.custo * casa.custo * mel.custo;
   const folha = (n.equipe ?? []).reduce((s, f) => s + f.salario * 13.33 * 1.3, 0);
   const bruta = MARGEM_BRUTA[presencaDe(n)] ?? 0.5;
-  const faturamento = margem / bruta;
-  const lucro = margem - fixo - folha;
+  // VIDA 66: a frota (o caminhão e o ônibus na empresa): o que rodou entra, o que gastou sai; o motorista já está na folha.
+  const frota = GANCHOS66.frota?.(v, n) ?? { faturamento: 0, custo: 0 };
+  const faturamento = margem / bruta + frota.faturamento;
+  const lucro = margem - fixo - folha + frota.faturamento - frota.custo;
   const socio = lucro * parteDoSocio(n);
   const suaParte = lucro - socio;
   // Nas horas vagas (ou afastado, nas mãos da equipe) não há retirada fixa: o que é seu fica no caixa, e tirar é decisão.
   const retirada = dono ? Math.max(0, suaParte * PARTE_RETIRADA) : 0;
   const r100 = (x: number) => Math.round(x / 100) * 100;
   return {
-    faturamento: r100(faturamento), insumos: r100(faturamento - margem), margem: Math.round(margem), fixo: Math.round(fixo), folha: Math.round(folha),
+    faturamento: r100(faturamento), insumos: r100(faturamento - frota.faturamento - margem + frota.custo), margem: Math.round(margem), fixo: Math.round(fixo), folha: Math.round(folha),
     lucro: r100(lucro), socio: r100(socio), suaParte: r100(suaParte), retirada: r100(retirada), resultado: r100(suaParte - retirada)
   };
 }
@@ -553,7 +556,7 @@ function anoDaEquipe(v: Vida, r: Rng, n: Negocio): void {
 }
 
 /** O nome do negócio é feminino? ("a Lanchonete da Esquina", "a Souza Construções"; "o Salão Ana", "o Estúdio Rui"). */
-export const negocioFeminino = (nome: string) => /^(Lanchonete|Loja|Marcenaria|Clínica|Auto)/.test(nome) || / (Tecnologia|Contabilidade|Construções)$/.test(nome);
+export const negocioFeminino = (nome: string) => /^(Lanchonete|Loja|Marcenaria|Clínica|Auto|Padaria|Farmácia|Viação|Transportes|Confecções)/.test(nome) || / (Tecnologia|Contabilidade|Construções|Filmes|Viagens|Veículos)$/.test(nome);
 /** Concorda um particípio com o nome do negócio: fem('Lanchonete X', 'aberto') → 'aberta'. */
 export const fem = (nome: string, masc: string) => (negocioFeminino(nome) ? masc.replace(/o$/, 'a') : masc);
 export const em = (nome: string) => `n${negocioFeminino(nome) ? 'a' : 'o'} ${nome}`;
@@ -570,13 +573,13 @@ export function contaDeContratar55(v: Vida, n: Negocio): { custo: number; lucro:
 }
 
 /** Uma pessoa nova entra para trabalhar no negócio (e na sua vida). */
-export function contratarFuncionario(v: Vida, r: Rng, perfil: 'indicacao' | 'experiente' | 'jovem', indicadoPor?: string): Funcionario | undefined {
+export function contratarFuncionario(v: Vida, r: Rng, perfil: 'indicacao' | 'experiente' | 'jovem', indicadoPor?: string, /** VIDA 66: a vaga certa (a posição em `funcoes`); sem isso, uma ao acaso. */ vaga?: number): Funcionario | undefined {
   const n = negocioAberto(v);
   const t = n && tipoDoNegocio(n);
   if (!n || !t) return undefined;
   const idadeP = perfil === 'jovem' ? r.int(18, 22) : perfil === 'experiente' ? r.int(30, 52) : r.int(20, 45);
   const p = criarPessoa(v, r, { idade: idadeP, municipioId: v.moradia.municipioId });
-  const [m, fem] = r.pick(t.funcoes);
+  const [m, fem] = vaga !== undefined ? t.funcoes[vaga] : r.pick(t.funcoes);
   const funcao = p.genero === 'feminino' ? fem : m;
   const salario = Math.round(salarioDaFuncao(v, t) * (perfil === 'experiente' ? 1.35 : perfil === 'jovem' ? 0.85 : 1) / 10) * 10;
   p.ocupacao = funcao;
@@ -634,10 +637,13 @@ export const custoDeAmpliar = (v: Vida, n: Negocio) => Math.round(custoLocal(v, 
 export const custoDeUnidade = (v: Vida, n: Negocio) => Math.round(custoLocal(v, tipoDoNegocio(n)!) * 1.1 / 1000) * 1000;
 export const cabeNoCaixaEBolso = (v: Vida, n: Negocio, valor: number) => (n.caixa ?? 0) + disponivel(v) >= valor;
 
+const custoDeSairDeCasa = (v: Vida, n: Negocio) => Math.round(custoLocal(v, tipoDoNegocio(n)!) * 0.6 / 100) * 100;
 export function podeAmpliar(v: Vida): Veredito {
   const n = negocioAberto(v);
   if (!n) return bloqueio('impossivel', 'Não há negócio.');
-  if (n.emCasa) return (n.clientela >= 45 ? { grau: 'permitido' } : bloqueio('requisito', `Primeiro, ${presencaDe(n) === 'online' ? 'os pedidos precisam pedir mais espaço do que a casa tem' : 'a freguesia de casa precisa pedir mais espaço'}.`)) as Veredito;
+  // VIDA 66: sair de casa também custa (antes, a ação abria sem dinheiro e a conta ficava negativa).
+  const daCasa = n.emCasa ? custoDeSairDeCasa(v, n) : 0;
+  if (n.emCasa) return (n.clientela >= 45 ? (cabeNoCaixaEBolso(v, n, daCasa) ? { grau: 'permitido' } : { ...bloqueio('requisito', `Sair de casa custa uns ${fmt(daCasa)} (entre o caixa e o seu bolso, não há).`), dinheiro: true }) : bloqueio('requisito', `Primeiro, ${presencaDe(n) === 'online' ? 'os pedidos precisam pedir mais espaço do que a casa tem' : 'a freguesia de casa precisa pedir mais espaço'}.`)) as Veredito;
   if ((n.porte ?? 1) >= 3) return bloqueio('impossivel', 'Já é do maior tamanho que um negócio assim costuma ter.');
   if (n.clientela < 60) return bloqueio('requisito', 'Com o movimento ainda pela metade, crescer só aumenta a conta.');
   const custo = custoDeAmpliar(v, n);
@@ -651,7 +657,7 @@ export function ampliar(v: Vida): void {
   const p = presencaDe(n);
   if (n.emCasa) {
     // Sair de casa: um ponto (ou uma sala, ou um galpão pequeno).
-    const custo = Math.round(custoLocal(v, tipoDoNegocio(n)!) * 0.6 / 100) * 100;
+    const custo = custoDeSairDeCasa(v, n);
     pagarPeloCaixa(v, n, custo);
     n.capital += custo;
     n.emCasa = undefined;

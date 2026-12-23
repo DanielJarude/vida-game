@@ -34,6 +34,7 @@ import { ultimaDevolutiva } from '../../motor/sistemas/devolutivas';
 import { economiaLocal } from '../../motor/dados/lugares';
 import { deslocamento, NOME_MODO, semTrajeto, tempoEmPalavras } from '../../motor/sistemas/transporte';
 import { idade } from '../../motor/nucleo';
+import { antesDasRedes66, meioDaVida } from '../eras/epoca';
 import { listaNatural } from '../../motor/texto';
 import { podeTentar } from '../../motor/plausibilidade';
 import { BotaoAcao, CabecaDaArea, Folio, navegarAbas, Secao, Vazio } from '../comum';
@@ -298,7 +299,7 @@ export function Tempo({ vida, agir, irPara, aba: abaDeFora, irAba, abrirPessoa }
   const custo = economiaLocal(vida.moradia.municipioId).custo;
   const ativas = vida.rotinas.map(r => ({ r, m: modeloRotina(r.id) })).filter((x): x is { r: Vida['rotinas'][number]; m: ModeloRotina } => !!x.m);
   const frentes = frentesDaVida(vida);
-  const abas = SECOES_TEMPO.filter(x => x.id !== 'redes' || i >= 10);
+  const abas = SECOES_TEMPO.filter(x => x.id !== 'redes' || (i >= 10 && !antesDasRedes66(vida)) || aba === 'redes');
   const ir = (a: Aba) => (irPara ? irPara(a) : DE_TEMPO.has(a) ? trocar(a as SecaoTempo) : undefined);
   return (
     <div className={`tempo tempo--${aba}`}>
@@ -367,7 +368,8 @@ export function Tempo({ vida, agir, irPara, aba: abaDeFora, irAba, abrirPessoa }
             )}
           </>
         )}
-        {aba === 'redes' && (
+        {aba === 'redes' && antesDasRedes66(vida) && <p className="nota">Redes sociais ainda não existem: as notícias e os recados chegam por {meioDaVida(vida) === 'cartas' ? 'carta, visita e jornal' : 'telefone, carta e jornal'}. <button type="button" className="botao botao--discreto" onClick={() => window.dispatchEvent(new CustomEvent('vida:celular', { detail: 'inicio' }))}>{meioDaVida(vida) === 'cartas' ? 'Abrir as cartas' : 'Abrir o telefone'}</button></p>}
+        {aba === 'redes' && !antesDasRedes66(vida) && (
           <>
             {/* VIDA 15: o celular é um aparelho próprio (mensagens, namoro, notícias, banco…); aqui ficam as redes sociais. */}
             <p className="nota">As mensagens, o namoro, as notícias e o banco estão no celular. <button type="button" className="botao botao--discreto" onClick={() => window.dispatchEvent(new CustomEvent('vida:celular', { detail: 'rede' }))}>Abrir o celular</button></p>

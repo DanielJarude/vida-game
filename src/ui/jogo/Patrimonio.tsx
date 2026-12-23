@@ -54,6 +54,8 @@ const GaragemVisual = sobDemanda(() => import('./Garagem129').then(m => m.Garage
 /** VIDA 12.9: a gestão ativa, o fundar/comprar das grandes e o raio-x financeiro (pacote à parte). */
 // VIDA 43: o ano da empresa (os marcos, a gente, a escada) para quem manda nela.
 const Empresa43 = sobDemanda(() => import('../v43/Empresa43').then(m => m.Empresa43));
+// VIDA 66: os caminhões e os ônibus na garagem.
+const GaragemDePesados66 = sobDemanda(() => import('../v66/Pesados66').then(m => m.GaragemDePesados66));
 const PainelDaEmpresa129 = sobDemanda(() => import('./Empresas129').then(m => m.PainelDaEmpresa129));
 const FundarOuAdquirir129 = sobDemanda(() => import('./Empresas129').then(m => m.FundarOuAdquirir129));
 // VIDA 34: o esporte do dono numa central (os times em cartões; o clube, os times de quadra, a org de e-sports e a
@@ -61,6 +63,7 @@ const FundarOuAdquirir129 = sobDemanda(() => import('./Empresas129').then(m => m
 const CentralEsporte34 = sobDemanda(() => import('../v34/esporte/CentralEsporte34').then(m => m.default));
 const RaioX129 = sobDemanda(() => import('./Empresas129').then(m => m.RaioX129));
 
+import { pesados57 } from '../../motor/v57/estrada/estrada57';
 export type PartePatrimonio = 'resumo' | 'imoveis' | 'garagem' | 'colecao' | 'empresas' | 'objetos';
 
 interface Props { vida: Vida; agir: (a: Acao) => boolean; abrir: (l: QualLugar) => void }
@@ -78,7 +81,7 @@ export function Patrimonio({ vida, agir, abrir, parte: parteDeFora, irParte }: P
   const itens: ItemDeSubnav<PartePatrimonio>[] = [
     { id: 'resumo', rotulo: 'Resumo', oque: 'O que tem, o que deve, o que dá para usar agora' },
     { id: 'imoveis', rotulo: 'Imóveis', conta: f.bens.filter(b => b.tipo === 'imovel').length },
-    { id: 'garagem', rotulo: 'Garagem', conta: f.bens.filter(b => b.tipo === 'veiculo').length },
+    { id: 'garagem', rotulo: 'Garagem', conta: f.bens.filter(b => b.tipo === 'veiculo').length + pesados57(vida).length },
     { id: 'colecao', rotulo: 'Coleção', conta: colecao(vida).length },
     { id: 'empresas', rotulo: 'Empresas', conta: empresasAtivas(vida).length },
     { id: 'objetos', rotulo: 'Objetos', conta: (f.coisas ?? []).length + (vida.eu.estilo?.itens.length ?? 0) }
@@ -237,11 +240,13 @@ function Garagem({ vida, agir, abrir }: Props) {
   return (
     <Secao titulo="Garagem">
       {/* VIDA 18: o showroom vazio — as vagas pintadas no chão, esperando (e as lojas logo abaixo). */}
-      {!lista.length && <div className="gar161-vazia">
+      {!lista.length && !pesados57(vida).length && <div className="gar161-vazia">
         <svg viewBox="0 0 240 70" width="240" height="70" aria-hidden className="gar18__vazia-svg"><path d="M10 62 H230" stroke="rgba(255,255,255,.25)" strokeWidth="2" />{[0, 1, 2].map(k => <g key={k}><path d={`M${30 + k * 66} 62 L${42 + k * 66} 30 M${90 + k * 66} 62 L${78 + k * 66} 30`} stroke="rgba(255,255,255,.35)" strokeWidth="2" /><text x={60 + k * 66} y="54" textAnchor="middle" fill="rgba(255,255,255,.35)" fontSize="10" fontFamily="sans-serif">{k + 1}</text></g>)}<ellipse cx="120" cy="12" rx="80" ry="6" fill="rgba(255,240,200,.18)" /></svg>
         <p>A garagem está vazia.<span>Carro dá mobilidade — e imposto, seguro, combustível e oficina. As lojas da cidade estão logo abaixo.</span></p>
       </div>}
       {lista.length > 0 && <GaragemVisual vida={vida} agir={agir} />}
+      {/* VIDA 66: o caminhão e o ônibus também são da garagem (antes, só apareciam em Trabalho). */}
+      {pesados57(vida).length > 0 && <GaragemDePesados66 vida={vida} agir={agir} />}
       {lista.filter(b => guardadoLonge(vida, b)).map(b => {
         const t = custoDeTrazer(vida, b);
         return (
@@ -257,6 +262,7 @@ function Garagem({ vida, agir, abrir }: Props) {
       {idade(vida) >= 16 && lojas.length > 0 && (
         <div className="pat-lojas" aria-label="Lojas de veículos da cidade">
           {lojas.map(l => <button key={l} type="button" className="botao botao--discreto" onClick={() => abrir(l)}>{nomeLoja[l]}</button>)}
+          {idade(vida) >= 18 && <button type="button" className="botao botao--discreto" onClick={() => abrir('pesados')}>Caminhões e ônibus</button>}
         </div>
       )}
     </Secao>

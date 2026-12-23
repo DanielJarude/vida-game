@@ -24,6 +24,9 @@ import { moraComFamiliaDeOrigem } from '../sistemas/domicilio';
 import type { Vida } from '../tipos';
 import { cidadesDaVida, temFesta } from './local';
 
+/** O carro ou a moto que dorme na rua: na cidade, com placa, fora da garagem de outro imóvel e sem bloqueio da Justiça. */
+const veiculoNaRua = (v: Vida) => v.financas.bens.find((b): b is Veiculo => b.tipo === 'veiculo' && ['carro', 'moto'].includes(categoriaDoVeiculo(b)) && !guardadoLonge(v, b) && !b.garagem && !b.bloqueio && !modeloVeiculo(b.modeloId).foraDaRua && !modeloVeiculo(b.modeloId).pista);
+
 /** Para onde foi o primeiro voo: escolhido à mão (o Brasil) ou as cidades grandes do país onde se mora. */
 const VOOS: Record<string, string[]> = { BR: ['visitar um parente em São Paulo', 'um casamento em Recife', 'uma entrevista de emprego em Brasília', 'as férias em Salvador', 'um congresso em Porto Alegre'] };
 function primeirosVoos(v: Vida): string[] {
@@ -39,7 +42,10 @@ import { criarPessoa, vincular } from '../pessoas';
 import { anoDe } from '../tempo';
 import { curso } from '../dados/cursos';
 import { em } from '../sistemas/escola';
-import { categoriaDoVeiculo, textoVeiculo } from '../sistemas/veiculos';
+import { categoriaDoVeiculo, guardadoLonge, gv, textoVeiculo } from '../sistemas/veiculos';
+import { cobreRoubo66, PAGA_NO_ROUBO66 } from '../v66/dinheiro/regras66';
+import { dividaSemVeiculo } from '../sistemas/obrigacoes';
+import { modeloVeiculo } from '../dados/bens';
 import { checkupDoEvento } from '../sistemas/corpo';
 
 
@@ -328,16 +334,26 @@ export const MUNDO: Conteudo[] = [
     })
   },
   {
+    // VIDA 66: só o que fica na rua, na cidade onde se mora (antes, levavam até o iate "estacionada na rua").
     id: 'adu_carro_roubado', tipo: 'acontecimento', idade: [18, 90], tema: 'lugar', repetir: 15,
-    quando: c => c.v.financas.bens.some(b => b.tipo === 'veiculo' && categoriaDoVeiculo(b) !== 'bicicleta') && ['metropole', 'metropolitana'].includes(municipio(c.v.moradia.municipioId).perfil),
+    quando: c => !!veiculoNaRua(c.v) && ['metropole', 'metropolitana'].includes(municipio(c.v.moradia.municipioId).perfil),
     peso: 0.5,
     narrar: c => {
-      const vei = c.v.financas.bens.find(b => b.tipo === 'veiculo' && categoriaDoVeiculo(b) !== 'bicicleta')!;
-      const seguro = categoriaDoVeiculo(vei) === 'carro';
+      const vei = veiculoNaRua(c.v)!;
+      const escolhido = cobreRoubo66(vei), seguro = escolhido ?? categoriaDoVeiculo(vei) === 'carro';
       return {
-        texto: seguro ? `Roubaram ${textoVeiculo(vei as Veiculo)} na porta de casa, de madrugada. O seguro pagou, depois de três meses de papelada.` : `Levaram ${textoVeiculo(vei as Veiculo)} estacionada na rua. Moto sem seguro: prejuízo inteiro.`,
+        texto: seguro ? `Roubaram ${textoVeiculo(vei)} na porta de casa, de madrugada. ${c.v.financas.dividas.some(d => d.bemId === vei.id && d.saldo > 0) ? 'O seguro pagou primeiro o financiamento' : 'O seguro pagou'}, depois de três meses de papelada.` : `Levaram ${textoVeiculo(vei)} ${gv(vei, 'estacionado', 'estacionada')} na rua. ${escolhido === false ? 'Sem seguro, como você tinha escolhido' : 'Moto sem seguro'}: prejuízo inteiro.`,
         relevancia: 'biografia', tom: 'ruim',
-        efeito: () => { tirarBem(c.v.financas, vei.id); if (seguro) dinheiro(c, Math.round(vei.valor * 0.9)); estresse(c, 8); c.v.financas.dividas = c.v.financas.dividas.filter(d => d.bemId !== vei.id || !seguro); }
+        efeito: () => {
+          tirarBem(c.v.financas, vei.id);
+          // O seguro quita o que falta do financiamento e só o resto é de quem perdeu o carro (antes, pagava os dois).
+          let indenizacao = seguro ? Math.round(vei.valor * PAGA_NO_ROUBO66) : 0;
+          for (const d of c.v.financas.dividas) if (d.bemId === vei.id) { const quita = Math.min(d.saldo, indenizacao); d.saldo -= quita; indenizacao -= quita; }
+          c.v.financas.dividas = c.v.financas.dividas.filter(d => d.bemId !== vei.id || d.saldo > 0);
+          dividaSemVeiculo(c.v, vei.id, gv(vei, 'roubado', 'roubada'));
+          if (indenizacao > 0) dinheiro(c, indenizacao);
+          estresse(c, 8);
+        }
       };
     }
   },

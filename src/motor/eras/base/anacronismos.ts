@@ -13,7 +13,7 @@ import type { Vida } from '../../tipos';
 const anoDe = (t: number) => Math.floor(t / 12);
 import { tecnologia, paisDaEpoca, datasNoPais } from './contexto';
 
-interface Regra { quando: (v: Vida, ano: number) => boolean; trocas: [RegExp, string][] }
+interface Regra { quando: (v: Vida, ano: number) => boolean; trocas: [RegExp, string][]; menos?: RegExp }
 
 const sem = (id: string) => (v: Vida) => tecnologia(v, id) === 'indisponivel';
 const antes = (ano: number) => (_v: Vida, a: number) => a < ano;
@@ -31,7 +31,10 @@ const REGRAS: Regra[] = [
   { quando: antesNoBrasil(1998), trocas: [[/\bo ENEM\b/g, 'o vestibular'], [/\bO ENEM\b/g, 'O vestibular'], [/\bENEM\b/g, 'vestibular']] },
   { quando: antesNoBrasil(1955), trocas: [[/no cadastro de devedores/g, 'no caderno dos maus pagadores'], [/do cadastro de devedores/g, 'do caderno dos maus pagadores'], [/para o cadastro de devedores/g, 'para o caderno dos maus pagadores'], [/o cadastro de devedores/g, 'o caderno dos maus pagadores']] },
   { quando: antesNoBrasil(1956), trocas: [[/A fatura do cartão/g, 'A conta no armazém'], [/a fatura do cartão/g, 'a conta no armazém']] },
-  { quando: sem('celular'), trocas: [
+  // VIDA 66: enquanto o celular é raridade, o do dia a dia (o da mesa, o do castigo) também é o telefone; a frase sobre TER um
+  // (o primeiro, o comprado, o tijolão de quem pode) fica como está.
+  { quando: v => tecnologia(v, 'celular') !== 'comum', menos: /primeiro celular|telefones? celular|celular (simples|bom|novo|de topo)|compr\S+ [^.]*celular|ganh\S+ [^.]*celular/i, trocas: [
+    [/os celulares/g, 'os telefones'], [/celulares/g, 'telefones'],
     [/pelo celular/g, 'por telefone'], [/Pelo celular/g, 'Por telefone'], [/no celular/g, 'no telefone'], [/No celular/g, 'No telefone'],
     [/do celular/g, 'do telefone'], [/o celular/g, 'o telefone'], [/O celular/g, 'O telefone'], [/um celular/g, 'um telefone'], [/celular/g, 'telefone']
   ] },
@@ -94,7 +97,7 @@ export function textoDaEpoca(v: Vida, texto: string): string {
   if (ano >= 2026) return texto;
   let s = texto;
   for (const r of REGRAS) {
-    if (!r.quando(v, ano)) continue;
+    if (!r.quando(v, ano) || r.menos?.test(s)) continue;
     for (const [de, para] of r.trocas) s = s.replace(de, para);
   }
   return s;

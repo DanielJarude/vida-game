@@ -86,7 +86,7 @@ const nomeDe = (p?: Pessoa) => p?.nome ?? 'alguém próximo';
 function comecarTerapia(v: Vida): string {
   if (emTerapia(v)) return '';
   v.rotinas.push({ id: 'terapia', tInicio: v.t, nivel: 1 });
-  return 'A terapia entrou na semana (Tempo livre · Terapia).';
+  return 'A terapia entrou na semana (Corpo e mente · Terapia).';
 }
 function irAoPsiquiatra(v: Vida, viaCaps = false): string {
   const c = v.mente.crise27;

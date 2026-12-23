@@ -14,14 +14,14 @@ export const CATEGORIAS_DA_CASA = [
 export type CategoriaDaCasa = (typeof CATEGORIAS_DA_CASA)[number]['id'];
 
 const LISTA: Record<Exclude<CategoriaDaCasa, 'eletro'>, string[]> = {
-  sala: ['sofa', 'sofa_retratil', 'sofa_couro', 'sofa_designer', 'sofa_cama', 'poltrona', 'poltrona_designer', 'mesa_centro', 'mesa_centro_marmore', 'mesa_lateral', 'estante_sala', 'aparador', 'lareira', 'vitrine_colecao', 'estante_trofeus', 'mesa_jogos', 'poltronas_cinema'],
+  sala: ['sofa', 'sofa_retratil', 'sofa_couro', 'sofa_designer', 'sofa_cama', 'poltrona', 'poltrona_designer', 'mesa_centro', 'mesa_centro_marmore', 'mesa_lateral', 'estante_sala', 'aparador', 'lareira', 'vitrine_colecao', 'estante_trofeus', 'mesa_jogos', 'poltronas_cinema', 'aquario'],
   quarto: ['colchao', 'roupa_de_cama', 'cama_box', 'cama_king', 'colchao_hotel', 'cama_solteiro', 'beliche', 'guarda_roupa', 'closet', 'penteadeira', 'criado_mudo', 'espelho_chao', 'comoda', 'expositor_relogios'],
   cozinha: ['mesa_jantar', 'louca_talheres', 'ilha_cozinha', 'armarios_planejados'],
   escritorio: ['escrivaninha', 'mesa_executiva', 'cadeira_ergonomica', 'estante_escritorio'],
   banheiro: ['banheira', 'banheira_pedra', 'ducha', 'gabinete', 'bancada_marmore', 'espelho_led', 'toalhas', 'sauna'],
   iluminacao: ['luz_jardim', 'luz_piscina'],
   decoracao: ['quadros', 'objetos_decor', 'plantas', 'mudas_flores', 'vasos_grandes', 'tapete', 'tapete_persa'],
-  externa: ['espreguicadeira', 'espreguicadeira_teca', 'guarda_sol', 'ombrelone', 'mesa_externa', 'sofa_externo', 'boias', 'aquecedor_piscina', 'capa_piscina', 'cascata', 'kit_piscina', 'churrasqueira', 'espaco_gourmet', 'forno_pizza', 'pergolado', 'gazebo', 'fonte', 'escultura_jardim', 'playground', 'cama_elastica'],
+  externa: ['espreguicadeira', 'espreguicadeira_teca', 'guarda_sol', 'ombrelone', 'mesa_externa', 'sofa_externo', 'boias', 'aquecedor_piscina', 'capa_piscina', 'cascata', 'kit_piscina', 'churrasqueira', 'espaco_gourmet', 'forno_pizza', 'pergolado', 'gazebo', 'fonte', 'escultura_jardim', 'playground', 'cama_elastica', 'rede', 'horta'],
   garagem: ['ferramentas', 'bancada_ferramentas', 'armario_garagem', 'organizadores']
 };
 const DA_COISA = new Map<string, CategoriaDaCasa>(Object.entries(LISTA).flatMap(([c, ids]) => ids.map(id => [id, c as CategoriaDaCasa] as const)));

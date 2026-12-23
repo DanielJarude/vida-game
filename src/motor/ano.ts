@@ -106,6 +106,7 @@ import { processarExoticos } from './sistemas/exoticos';
 import { processarParalelos } from './sistemas/paralelos';
 import { processarClandestinos } from './sistemas/clandestinos';
 import { processarEmpresas } from './sistemas/empresas';
+import { reavaliarEmpresas14 } from './v14/empresas/empresas14';
 import { processarFortuna129, vidaEconomicaDoAno129 } from './sistemas/fortuna129';
 import { mundoReage13 } from './sistemas/reconhecimento13';
 import { processarPets } from './sistemas/pets';
@@ -387,6 +388,7 @@ function viverAno(v: Vida, r: Rng): void {
   processarApostas18(v); // VIDA 18: a conferência dos bilhetes, as apostas de temporada, o prêmio grande (depois dos anos pesados)
   processarEcos(v);
   fixarEstatura(v);
+  reavaliarEmpresas14(v); // VIDA 66: o que mexeu no caixa das empresas depois do ano delas entra no valor
   processarDinheiro(v, r, ec);
   processarObrigacoes(v);
   // VIDA 12.9: os patamares da fortuna, a queda, a insolvência e a volta por cima (silencioso quase sempre).

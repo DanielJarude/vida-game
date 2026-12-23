@@ -13,6 +13,7 @@
 
 import { moradiaRegional40, serveAqui40 } from '../dados/moradias40';
 import { versoesDoAno } from '../eras/base/veiculos';
+import { DESDE_66 } from '../dados/veiculos66';
 import { ACRESCIMO_DO_ALUGUEL, mobiliaDaOfertaPura14, type EstiloDeMovel, type NivelDeMobilia } from '../dados14/moveis/catalogo';
 import { paisCorrente } from '../mundo/moeda';
 import { textoLocal } from '../mundo/locais';
@@ -311,7 +312,9 @@ export function ofertasDeVeiculos(v: Vida, lugar: OfertaVeiculo['lugar']): Ofert
   let k = 0;
   const novo = (x: VersaoVeiculo) => out.push({ id: `ve-${lugar}-${ano}-${k++}`, lugar, modeloId: x.classe, versaoId: x.id, usado: false, anoFabricacao: ano, preco: precoNovoNoPais(x, v.moradia.municipioId), estado: 100, cor: '', corNome: '' });
   const usado = (m: ModeloVeiculo) => {
-    const x = r.weighted(daClasse(m.id), y => y.pesoUsado)!;
+    // VIDA 66: nenhum usado mais velho que o próprio modelo (o ano de lançamento dos que chegaram na v66).
+    const pool = daClasse(m.id).filter(y => (DESDE_66[y.id] ?? 0) <= ano - 2);
+    const x = r.weighted(pool.length ? pool : daClasse(m.id), y => y.pesoUsado)!;
     if (!x) return; // ERAS HISTÓRICAS: a classe pode não ter versão no ano (a bicicleta elétrica em 1985)
     if (m.segmento === 'classico') {
       const [historico, base] = r.pick(m.categoria === 'moto' ? HISTORICOS_MOTO_CLASSICA : HISTORICOS_CLASSICO);
@@ -321,7 +324,8 @@ export function ofertasDeVeiculos(v: Vida, lugar: OfertaVeiculo['lugar']): Ofert
       out.push({ id: `ve-${lugar}-${ano}-${k++}`, lugar, modeloId: m.id, versaoId: x.id, usado: true, anoFabricacao: x.ano ?? ano - 40, preco, estado, historico, cor: '', corNome: '' });
       return;
     }
-    const anos = m.categoria === 'bicicleta' ? r.int(1, 5) : m.raro ? r.int(3, 20) : m.segmento ? r.int(1, 8) : r.int(2, 14);
+    const sorteados = m.categoria === 'bicicleta' ? r.int(1, 5) : m.raro ? r.int(3, 20) : m.segmento ? r.int(1, 8) : r.int(2, 14);
+    const anos = Math.max(1, Math.min(sorteados, ano - (DESDE_66[x.id] ?? 0)));
     // VIDA 55: carro de aplicativo só existe desde 2014 (antes, quem rodava muito era o táxi).
     const sorteado = r.pick(HISTORICOS);
     const [historico, de, dp] = sorteado[0] === 'rodou em aplicativo' && ano < 2015 ? ['foi táxi, muito rodado', sorteado[1], sorteado[2]] as const : sorteado;

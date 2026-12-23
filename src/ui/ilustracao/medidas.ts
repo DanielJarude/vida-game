@@ -212,6 +212,22 @@ export const MEDIDAS: Record<string, Medida> = {
   chuteira_bola: chao(0.36, 0.26, 0.24, ['canto', 'frente']),
   raquete: parede(0.3, 0.7, 1.2),
   prancha: chao(0.55, 0.12, 2.0, ['canto', 'lado']),
+  // ---------------------------------------------------------- VIDA 66
+  telescopio: chao(0.8, 0.8, 1.4, ['canto', 'lado', 'frente']),
+  drone_camera: sobre(0.4, 0.35, 0.18),
+  impressora_3d: sobre(0.45, 0.45, 0.5),
+  maquina_costura: sobre(0.5, 0.25, 0.35),
+  batedeira: sobre(0.35, 0.25, 0.38),
+  aquario: chao(1.0, 0.45, 1.25, ['lado', 'fundo'], { gira: 'caixa' }),
+  rede: chao(2.6, 1.0, 1.7, ['centro', 'lado']),
+  horta: chao(1.2, 0.6, 0.9, ['lado', 'fundo']),
+  patins: chao(0.45, 0.3, 0.32, ['canto', 'frente']),
+  skate: chao(0.8, 0.22, 0.14, ['canto', 'frente']),
+  caiaque: chao(2.8, 0.7, 0.75, ['lado', 'fundo']),
+  prancha_sup: chao(0.8, 0.2, 2.2, ['canto', 'lado']),
+  vara_pesca: chao(0.7, 0.35, 1.5, ['canto', 'lado']),
+  ukulele: chao(0.25, 0.2, 0.62, ['canto', 'junto'], { de: ['violao', 'home_studio', 'teclado'] }),
+  maquina_escrever: sobre(0.4, 0.38, 0.28),
   camping: chao(2.1, 2.1, 1.3, ['centro', 'lado']),
   camping_guardado: chao(0.6, 0.4, 0.5, ['canto', 'lado']),
   // ---------------------------------------------------------- 12.8 · peças de coleção à vista
@@ -236,7 +252,7 @@ export const ALTURA_NO_DESENHO: Record<string, number | 'tudo'> = {
   fliperama: 'tudo', beliche: 'tudo', _box: 'tudo', _fogao: 'tudo', _fogao_lenha: 'tudo', _tina: 'tudo', _pia: 'tudo', ducha: 'tudo', churrasqueira: 'tudo',
   forno_pizza: 'tudo', cooktop_forno: 'tudo', penteadeira: 'tudo', lavadora_pressao: 'tudo', espelho_chao: 'tudo',
   _abajur: 'tudo', cavalete: 'tudo', saco_pancada: 'tudo', escultura_jardim: 'tudo', vasos_grandes: 'tudo', plantas: 'tudo',
-  prancha: 'tudo', cadeira_ergonomica: 'tudo', _vaso: 'tudo', criado_mudo: 64
+  prancha: 'tudo', prancha_sup: 'tudo', telescopio: 'tudo', aquario: 'tudo', cadeira_ergonomica: 'tudo', _vaso: 'tudo', criado_mudo: 64
 };
 /** A escala vertical (metros por unidade do desenho) de quem tem altura de catálogo; `undefined`: a mesma da largura. */
 export function escalaVertical(coisaId: string, h: number, caixa: { y0: number; y1: number }, sigma: number): number | undefined {

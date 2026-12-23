@@ -5,6 +5,7 @@
 import type { Vida } from '../../motor/tipos';
 import { anoDe } from '../../motor/tempo';
 import { meioDeComunicacao } from '../../motor/eras/base/contexto';
+import { PLATAFORMAS_DESDE } from '../../motor/eras/base/tecnologias';
 import { padraoEm } from '../../motor/eras/base/moedas';
 import { moedaNoMes, pacoteDaEra } from '../../motor/eras/base/pacote';
 import { ladoDaVida, paisDaVida } from '../../motor/mundo/vida';
@@ -25,6 +26,12 @@ export const ICONE_DO_APARELHO: Record<MeioDeComunicacao, string> = {
   celular: 'M9 1v4M8 5h8a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM9 8h6v4H9zM9 15h1M12 15h1M15 15h0M9 18h1M12 18h1',
   smartphone: 'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2'
 };
+
+/** VIDA 66: na vida histórica, antes da primeira rede social não há aba de redes (em 1916, "Redes sociais" e "o celular" apareciam na Semana). */
+export const antesDasRedes66 = (v: Vida): boolean => !!v.era && anoDe(v.t) < Math.min(...Object.values(PLATAFORMAS_DESDE));
+
+/** VIDA 66: a rede já existe no ano da vida (em 2012 o celular mostrava o TikTok, que só chega em 2018). */
+export const redeExiste66 = (v: Vida, rede: string): boolean => !v.era || anoDe(v.t) >= (PLATAFORMAS_DESDE[rede] ?? 0);
 
 export const meioDaVida = (v: Vida): MeioDeComunicacao => meioDeComunicacao(v);
 

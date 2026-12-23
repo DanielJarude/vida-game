@@ -75,6 +75,10 @@ export const INDICADORES21: Record<string, Indicador21[]> = {
   exercito_praca: [I('exercicios', 'exercícios de campo', { ano: 4, marcos: M1 })],
   exercito_sargento: [I('exercicios', 'exercícios de campo', { ano: 5, marcos: M1 }), I('instruidos', 'recrutas instruídos', { ano: 40, marcos: [100, 500, 1000] })],
   exercito_oficial: [I('missoes', 'missões comandadas', { ano: 3, marcos: M1 })],
+  // VIDA 66
+  aviacao_cabine: [I('voos', 'voos', { mes: 38, marcos: M3 })], aviacao_voo: [I('horas', 'horas de voo', { mes: 65, marcos: M3 })], trilhos: [I('viagens', 'viagens da linha', { mes: 130, marcos: M3 })],
+  turismo: [I('grupos', 'grupos guiados', { mes: 11, marcos: M2 })], eventos: [I('eventos', 'eventos produzidos', { mes: 3, marcos: M1 })], bar: [I('drinques', 'drinques servidos', { mes: 1400, marcos: [10000, 100000, 500000] })],
+  bombeiro_civil: [I('vistorias', 'vistorias', { mes: 28, marcos: M2 })], dublagem: [I('gravacoes', 'sessões de gravação', { mes: 14, marcos: M2 })], servico_social: [I('familias', 'famílias atendidas', { mes: 45, marcos: M3 })], biologia: [I('coletas', 'coletas de campo', { mes: 9, marcos: M2 })],
   vigilancia: [I('turnos', 'turnos de vigilância', { mes: 22, marcos: [1000, 5000] })],
   seguranca_trabalho: [I('inspecoes', 'inspeções de segurança', { mes: 20, marcos: M3 })],
   comunicacao: [I('materias', 'matérias e textos publicados', { mes: 18, marcos: M3 })],

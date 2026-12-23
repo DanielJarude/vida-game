@@ -31,6 +31,7 @@
 import { clamp, type Rng } from '../rng';
 import type { CarreiraEsportiva, Dominio, Temporada, Vida } from '../tipos';
 import { flex, ge, dinheiro } from '../texto';
+import { peloClube } from '../dados/clubes';
 import type { FuncaoBasquete } from './modalidades';
 import { formatarMarca, melhorMarca, naProva, NOME_FUNCAO_VOLEI, numeroDaFuncao, podiosDe, producaoVolei, type FuncaoVolei } from './provas';
 
@@ -219,7 +220,7 @@ export function historicoDaCarreira(e: CarreiraEsportiva): HistoricoEsportivo {
     else grupos.push({ clube: t.clube, de: t.ano, ate: t.ano, ts: [t], emprestado: t.emprestado });
   }
   const anos = (g: { de: number; ate: number }) => (g.de === g.ate ? String(g.de) : `${g.de}–${g.ate}`);
-  const nome = (g: { clube: string; emprestado?: string }) => `${g.clube}${g.emprestado ? ` (emprestado pelo ${g.emprestado})` : ''}`;
+  const nome = (g: { clube: string; emprestado?: string }) => `${g.clube}${g.emprestado ? ` (emprestado ${peloClube(g.emprestado)})` : ''}`;
   const soma = (xs: Temporada[], f: (t: Temporada) => number) => xs.reduce((a, t) => a + f(t), 0);
   if (e.modalidade === 'basquete') {
     return {

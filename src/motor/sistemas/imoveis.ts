@@ -17,7 +17,8 @@ import { converterEntrePaises } from '../mundo/moeda';
 import { paisDaCidade } from '../dados/lugares';
 import { paisDaVida } from '../mundo/vida';
 import type { AnoEconomico } from './economia';
-import { okDePagar, PATRIMONIO_NO_MES } from './dinheiro';
+import { okDePagar, pagar, PATRIMONIO_NO_MES } from './dinheiro';
+import { contrato66, GANCHOS66, multaDaRetomada66 } from '../v66/dinheiro/regras66';
 import type { Veredito } from '../plausibilidade';
 
 export const imoveis = (v: Vida) => v.financas.bens.filter((b): b is Imovel => b.tipo === 'imovel');
@@ -67,7 +68,8 @@ export function processarImoveis(v: Vida, r: Rng, ec?: AnoEconomico): void {
     for (const [limite, como] of [[30, 'está gasto'], [12, 'está caindo aos pedaços']] as const) if (estadoAntes >= limite && b.estado < limite)
       escrever(v, { texto: `${b.nome.charAt(0).toUpperCase()}${b.nome.slice(1)}: sem reforma há anos, o imóvel ${como}. Hoje vale ${fmt(b.valor)}; uma reforma segura o preço.`, relevancia: 'cotidiano', tema: 'dinheiro', tom: 'ruim' });
     // Aluguel de quem aluga para terceiros acompanha o mercado; às vezes o imóvel fica vazio.
-    if (b.alugadoPor) {
+    if (contrato66(b) && GANCHOS66.inquilino) GANCHOS66.inquilino(v, b, ec?.inflacao ?? 0.045);
+    else if (b.alugadoPor) {
       b.alugadoPor = aluguelLiquido(b, aluguelDeMercado(v, b));
       const propria = b.administracao === 'propria';
       // REWORK 12: quem administra sozinho acha inquilino mais devagar (vacância maior) e às vezes escolhe mal.
@@ -113,7 +115,8 @@ export function disponibilidadeImovel(v: Vida, b: Imovel | undefined, oque: Acao
       if (b.alugadoPor) return { ok: false, motivo: 'Já está alugado.' };
       return { ok: true };
     case 'retomar':
-      return b.alugadoPor ? { ok: true } : { ok: false, motivo: 'Não está alugado.' };
+      if (!b.alugadoPor) return { ok: false, motivo: 'Não está alugado.' };
+      return multaDaRetomada66(v, b) ? okDePagar(v, multaDaRetomada66(v, b), 'Dentro do contrato, pedir o imóvel custa') : { ok: true };
     case 'administrar':
       if (aqui) return { ok: false, motivo: 'Você mora aqui.' };
       return v.anoAtual.acoes.includes(`administrou:${b.id}`) ? { ok: false, motivo: 'Já mudou isso este ano.' } : { ok: true };
@@ -141,18 +144,24 @@ export function executarImovel(v: Vida, b: Imovel, oque: AcaoImovel): string {
       b.problema!.custo = Math.round(b.problema!.custo * 1.1 / 100) * 100;
       return `Fica para depois. ${b.problema!.texto.charAt(0).toUpperCase() + b.problema!.texto.slice(1)} continua lá — e o imóvel perde um pouco a cada ano assim.`;
     case 'alugar': {
+      b.inquilino66 = undefined;
+      b.vago66 = undefined;
       b.alugadoPor = aluguelLiquido(b, aluguelDeMercado(v, b));
       (b.historia ??= []).push({ t: v.t, texto: 'Alugado para terceiros.' });
       return `Alugado por ${fmt(b.alugadoPor)} por mês${(b.administracao ?? 'imobiliaria') === 'imobiliaria' ? ' (já descontada a imobiliária)' : ''}.`;
     }
-    case 'retomar':
+    case 'retomar': {
+      const multa = multaDaRetomada66(v, b);
+      if (multa) pagar(v, multa);
       b.alugadoPor = undefined;
+      b.inquilino66 = undefined;
       b.calote = undefined;
-      return 'O contrato do inquilino terminou. O imóvel está livre.';
+      return multa ? `Pediu o imóvel antes do fim do contrato e pagou ${fmt(multa)} pela mudança. O imóvel está livre.` : 'O contrato do inquilino terminou. O imóvel está livre.';
+    }
     case 'administrar': {
       const antes = b.administracao ?? 'imobiliaria';
       b.administracao = antes === 'imobiliaria' ? 'propria' : 'imobiliaria';
-      if (b.alugadoPor) b.alugadoPor = aluguelLiquido(b, aluguelDeMercado(v, b));
+      if (b.alugadoPor) b.alugadoPor = aluguelLiquido(b, contrato66(b)?.bruto ?? aluguelDeMercado(v, b));
       v.anoAtual.acoes.push(`administrou:${b.id}`);
       return b.administracao === 'propria'
         ? 'Sem imobiliária: o aluguel vem inteiro — e achar inquilino, cobrar e consertar passa a ser com você.'

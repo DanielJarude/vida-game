@@ -11,6 +11,7 @@
 
 import { efeitoDasMods } from '../dados/personalizacaoVeiculo';
 import { textoLocal } from '../mundo/locais';
+import { impostoDaTaxa66, premioDoSeguro66 } from '../v66/dinheiro/regras66';
 import type { Rng } from '../rng';
 import { clamp } from '../rng';
 import type { ProblemaBem, Veiculo, Vida } from '../tipos';
@@ -46,7 +47,9 @@ export const versaoDoVeiculo = (b: { versaoId?: string }) => versaoVeiculo(b.ver
 /** O nome para mostrar: marca e modelo da versão ("Fiat Mobi"); sem versão, o nome guardado. */
 export const nomeDoVeiculo = (b: { versaoId?: string; nome: string }) => { const x = versaoVeiculo(b.versaoId); return x ? nomeDaVersao(x) : b.nome; };
 /** O veículo é "a" (a moto, a Biz, a bicicleta) ou "o" (o carro, o Argo)? */
-export const vecFeminino = (b: { versaoId?: string; modeloId: string }) => { const x = versaoVeiculo(b.versaoId); if (x) return x.artigo === 'a'; const c = modeloVeiculo(b.modeloId).categoria; return c !== 'carro' && c !== 'aeronave' && b.modeloId !== 'veleiro'; };
+export const vecFeminino = (b: { versaoId?: string; modeloId: string }) => { const x = versaoVeiculo(b.versaoId); if (x) return x.artigo === 'a'; const c = modeloVeiculo(b.modeloId).categoria; return c !== 'carro' && c !== 'aeronave' && !MASCULINOS.has(b.modeloId); };
+/** Os que são "o" numa categoria de "a" (o iate, o quadriciclo, o patinete). */
+const MASCULINOS = new Set(['veleiro', 'iate', 'barco_pesca', 'catamara', 'quadriciclo', 'patinete']);
 /** "Fiat Argo vermelho", "Honda Biz preta", "Caloi Andes azul": o veículo desta vida, com a cor dele. */
 export const nomeComCor = (b: { id: string; versaoId?: string; modeloId: string; nome: string; cor?: string; corNome?: string }) => {
   const c = corDoVeiculo(b, modeloVeiculo(b.modeloId).categoria);
@@ -106,8 +109,12 @@ export function custosDeVeiculo(v: Vida, b: Veiculo, c: number, uso = 1): { rotu
     const idadeFator = 1 + Math.min(0.35, anosDoVeiculo(v, b) * 0.015);
     out.push({ rotulo: `${nome}: combustível e manutenção`, valor: usoMensalDoVeiculo(b) * c * idadeFator * (b.estado < 40 ? 1.3 : 1) * uso });
   }
-  const taxas = m.categoria === 'embarcacao' ? 'seguro e marina' : m.categoria === 'aeronave' ? 'seguro, hangar e inspeção' : `${textoLocal(v, 'impostoVeiculo')}${b.parado ? '' : ' e seguro'}`;
-  if (m.taxaAnual) out.push({ rotulo: `${nome}: ${taxas}`, valor: b.valor * (b.parado ? 0.035 : m.taxaAnual) / 12 });
+  const taxas = m.categoria === 'embarcacao' ? 'seguro e marina' : m.categoria === 'aeronave' ? 'seguro, hangar e inspeção' : m.foraDaRua ? 'seguro' : `${textoLocal(v, 'impostoVeiculo')}${b.parado ? '' : ' e seguro'}`;
+  if (m.taxaAnual && b.seguro66 !== undefined) {
+    // VIDA 66: com o seguro escolhido, o imposto e o seguro são duas linhas (e parado continua segurado: foi contratado).
+    out.push({ rotulo: `${nome}: ${textoLocal(v, 'impostoVeiculo')}`, valor: b.valor * impostoDaTaxa66(m.taxaAnual) / 12 });
+    if (b.seguro66 !== 'nenhum') out.push({ rotulo: `${nome}: seguro ${b.seguro66 === 'roubo' ? 'contra roubo' : 'completo'}`, valor: b.valor * premioDoSeguro66(m.categoria, m.taxaAnual, b.seguro66) / 12 });
+  } else if (m.taxaAnual) out.push({ rotulo: `${nome}: ${taxas}`, valor: b.valor * (b.parado ? Math.min(0.035, m.taxaAnual) : m.taxaAnual) / 12 });
   // O jato voa com tripulação própria: salário fixo enquanto não está parado (parado, a tripulação é dispensada).
   if (m.tripulacao && !b.parado) out.push({ rotulo: `${nome}: tripulação (dois pilotos)`, valor: m.tripulacao });
   return out;
@@ -155,7 +162,9 @@ function sortearProblema(v: Vida, r: Rng, b: Veiculo): ProblemaBem {
   const grave = b.estado < 40 || anosDoVeiculo(v, b) > 12;
   const p = r.weighted(lista, x => (x.gravidade === 3 ? (grave ? 1.2 : 0.35) : x.gravidade === 2 ? 1 : 1.4))!;
   const custo = Math.round(Math.min(r.int(p.custo[0], p.custo[1]) * m.fatorConserto * Math.sqrt(economiaLocal(v.moradia.municipioId).custo), precoNovoDoVeiculo(b) * 0.45) / 10) * 10;
-  return { id: `pb${v.seq++}`, texto: p.texto, custo, desde: v.t, gravidade: p.gravidade, adiado: 0 };
+  // VIDA 66: o patinete não tem corrente nem é bicicleta.
+  const texto = b.modeloId !== 'patinete' ? p.texto : p.texto.includes('bateria') ? 'a bateria do patinete' : 'pneus e freio';
+  return { id: `pb${v.seq++}`, texto, custo, desde: v.t, gravidade: p.gravidade, adiado: 0 };
 }
 
 /* ------------------------------------------------- VIDA 53 · a garagem como um todo */
@@ -272,7 +281,7 @@ export function textoVeiculo(b: Veiculo): string {
   const x = versaoVeiculo(b.versaoId);
   if (x) return `${x.artigo} ${nomeDaVersao(x)}`;
   const m = modeloVeiculo(b.modeloId);
-  return m.categoria === 'carro' || m.categoria === 'aeronave' || m.id === 'veleiro' ? `o ${m.nome}` : `a ${m.nome}`;
+  return m.categoria === 'carro' || m.categoria === 'aeronave' || MASCULINOS.has(m.id) ? `o ${m.nome}` : `a ${m.nome}`;
 }
 
 /** Concorda com o veículo: "o Onix ficou parado", "a Biz ficou parada". */
@@ -343,7 +352,7 @@ export function disponibilidadeVeiculo(v: Vida, b: Veiculo | undefined, oque: Ac
     case 'principal':
       if (v.financas.veiculoPrincipal === b.id) return { ok: false, motivo: 'Já é o principal.' };
       if (guardadoLonge(v, b)) return { ok: false, motivo: 'Está guardado longe.' };
-      if (['embarcacao', 'aeronave'].includes(modeloVeiculo(b.modeloId).categoria) || modeloVeiculo(b.modeloId).pista) return { ok: false, motivo: 'Não é veículo do dia a dia.' };
+      if (['embarcacao', 'aeronave'].includes(modeloVeiculo(b.modeloId).categoria) || modeloVeiculo(b.modeloId).pista || modeloVeiculo(b.modeloId).foraDaRua) return { ok: false, motivo: 'Não é veículo do dia a dia.' };
       return veiculos(v).filter(x => !['embarcacao', 'aeronave'].includes(modeloVeiculo(x.modeloId).categoria)).length > 1 ? { ok: true } : { ok: false, motivo: 'É o único.' };
     case 'restaurar':
       if (modeloVeiculo(b.modeloId).segmento !== 'classico') return { ok: false, motivo: 'Restauração é coisa de clássico.' };
@@ -378,12 +387,12 @@ export function executarVeiculo(v: Vida, b: Veiculo, oque: AcaoVeiculo): string 
       // REWORK 12.4: o histórico de manutenção (as revisões entram na história do veículo; só as últimas importam).
       (b.historia ??= []).push({ t: v.t, texto: `Revisão (${fmt(custo)}).` });
       if (b.historia.length > 30) b.historia.splice(0, b.historia.length - 30);
-      return `Revisão feita (${fmt(custo)}): óleo, filtros, a checagem de sempre. Menos chance de surpresa este ano.`;
+      return `Revisão feita (${fmt(custo)}): ${categoriaDoVeiculo(b) === 'bicicleta' ? 'pneus, freios, tudo no aperto certo' : 'óleo, filtros, a checagem de sempre'}. Menos chance de surpresa este ano.`;
     }
     case 'parar':
       b.parado = true;
       (b.historia ??= []).push({ t: v.t, texto: 'Ficou parado na garagem.' });
-      return `${cap(textoVeiculo(b))} ficou ${gv(b, 'parado', 'parada')}: sem combustível nem seguro, mas também sem condução.`;
+      return `${cap(textoVeiculo(b))} ficou ${gv(b, 'parado', 'parada')}: ${{ bicicleta: 'não gasta, e também não leva ninguém', embarcacao: 'sem combustível, mas o seguro e a marina continuam', aeronave: 'sem combustível, mas o seguro e o hangar continuam', carro: '', moto: '' }[categoriaDoVeiculo(b)] || 'sem combustível nem seguro, mas também sem condução'}.`;
     case 'usar':
       b.parado = false;
       return `${cap(textoVeiculo(b))} voltou a rodar.`;

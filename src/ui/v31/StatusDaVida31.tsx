@@ -17,7 +17,7 @@ export function barrasDaVida(v: Vida): Barra[] {
   const i = idade(v);
   const out: Barra[] = [
     { id: 'saude', rotulo: 'Saúde', valor: n(v.corpo.saude), texto: String(n(v.corpo.saude)), tom: tomDe(v.corpo.saude), ir: 'prontuario' },
-    { id: 'felicidade', rotulo: 'Felicidade', valor: n(v.mente.felicidade), texto: String(n(v.mente.felicidade)), tom: tomDe(v.mente.felicidade), ir: 'voce' },
+    { id: 'felicidade', rotulo: 'Felicidade', valor: n(v.mente.felicidade), texto: String(n(v.mente.felicidade)), tom: tomDe(v.mente.felicidade), ir: 'resumo_eu' },
     { id: 'estresse', rotulo: 'Estresse', valor: n(v.mente.estresse), texto: `${n(v.mente.estresse)}%`, tom: tomDe(v.mente.estresse, true), ir: 'semana' }
   ];
   if (i >= 4) out.push({ id: 'forma', rotulo: 'Forma', valor: n(v.corpo.forma), texto: String(n(v.corpo.forma)), tom: tomDe(v.corpo.forma), ir: 'corpo' });

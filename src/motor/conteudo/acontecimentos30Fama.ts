@@ -15,7 +15,7 @@ import { lembrarCom, parceiro } from '../nucleo';
 import { conhecerFigura30, faisca30, figura30, jeitoDaFigura30, nomeDaFigura30, oQueSabeDeVoce30, quemE30, viverCena30, type Cena30 } from '../v30/fama/rede30';
 import { origensDaFama13, receberDaFama13 } from '../sistemas/reconhecimento13';
 import { deixarFio17 } from '../v17/celular/mensagens17';
-import { flex } from '../texto';
+import { comPreposicao, flex } from '../texto';
 
 const cena = (c: Ctx): Cena30 | undefined => c.v.fama30?.cena;
 const viva = (id: string) => (c: Ctx) => cena(c)?.t === c.v.t && cena(c)?.tipo === id;
@@ -90,7 +90,7 @@ export const ACONTECIMENTOS_30_FAMA: Conteudo[] = [
         resolver: c => {
           const n = cena(c)!.nivel;
           return { texto: n <= 1 ? 'Você conversou, agradeceu, e saiu com o pão e a sensação boa de ser lembrad' + o(c) + ' na sua rua.' : n === 2 ? 'Foram umas dez fotos e uma conversa rápida. À noite, as fotos estavam nas redes, com legendas carinhosas.' : 'Meia hora de fotos. Na saída, o cansaço — e, no dia seguinte, os comentários: "gente como a gente".',
-            memoria: n >= 2 ? `Reconhecid${o(c)} em ${cena(c)!.onde}: tirou fotos com quem pediu.` : null, tom: 'bom',
+            memoria: n >= 2 ? `Reconhecid${o(c)} ${comPreposicao('em', cena(c)!.onde)}: tirou fotos com quem pediu.` : null, tom: 'bom',
             efeito: () => { c.v.fatos['vis_boa'] = c.v.t; estresse(c, n >= 3 ? 3 : 0); feliz(c, 2); priv(c, -n); viverCena30(c.v, 'fotos', n >= 2); } };
         } },
       { id: 'rapido', texto: 'Uma foto rápida e seguir', resolver: c => ({ texto: 'Uma foto, um "obrigad' + o(c) + '!", e você seguiu. Ninguém se ofendeu.', memoria: null, efeito: () => { priv(c, -1); viverCena30(c.v, 'rapido', false); } }) },
@@ -110,7 +110,7 @@ export const ACONTECIMENTOS_30_FAMA: Conteudo[] = [
     id: 'fama30_proposta', tipo: 'decisao', idade: [16, 120], tema: 'trabalho', manual: true, repetir: 0,
     quando: viva('proposta'),
     titulo: c => cap(cena(c)!.onde),
-    texto: c => { const q = quemPropoe(c); return `Em ${cena(c)!.onde}, depois das fotos de sempre, ${q.quem} se apresentou: tinha reconhecido você e queria propor ${q.oque}. Falou em cerca de ${q.valor.toLocaleString('pt-BR')} de cachê.`; },
+    texto: c => { const q = quemPropoe(c); return `${comPreposicao('em', cena(c)!.onde).replace(/^./, x => x.toUpperCase())}, depois das fotos de sempre, ${q.quem} se apresentou: tinha reconhecido você e queria propor ${q.oque}. Falou em cerca de ${q.valor.toLocaleString('pt-BR')} de cachê.`; },
     opcoes: [
       { id: 'aceitar', texto: 'Trocar contato e fechar', consequencia: () => 'Dinheiro e exposição; o nome passa a ser ligado à marca.',
         resolver: c => { const q = quemPropoe(c); return { texto: `Fecharam em uma semana. ${cap(q.oque)} saiu do jeito combinado.`, memoria: `Um encontro na rua virou trabalho: ${q.oque}.`, tom: 'bom', efeito: () => { receberDaFama13(c.v, q.valor, 'Proposta que surgiu num encontro'); estresse(c, 3); viverCena30(c.v, 'aceitou', true); } }; } },
@@ -122,7 +122,7 @@ export const ACONTECIMENTOS_30_FAMA: Conteudo[] = [
     id: 'fama30_paparazzi', tipo: 'decisao', idade: [16, 120], tema: 'lazer', manual: true, repetir: 0,
     quando: viva('paparazzi'),
     titulo: () => 'O fotógrafo na porta',
-    texto: c => { const par = parceiro(c.v); return `Na saída de ${cena(c)!.onde}, um fotógrafo estava esperando — sabia o horário${par ? `, e sabia que você estava com ${par.p.nome}` : ''}. O flash disparou antes de você chegar à calçada.`; },
+    texto: c => { const par = parceiro(c.v); return `Na saída ${comPreposicao('de', cena(c)!.onde)}, um fotógrafo estava esperando — sabia o horário${par ? `, e sabia que você estava com ${par.p.nome}` : ''}. O flash disparou antes de você chegar à calçada.`; },
     opcoes: [
       { id: 'posar', texto: 'Sorrir e deixar fotografar', resolver: c => ({ texto: 'A foto saiu no dia seguinte, bonita e sem assunto. Às vezes é o melhor que dá para fazer.', memoria: null, tom: 'neutro', efeito: () => { priv(c, -4); viverCena30(c.v, 'posou', true); } }) },
       { id: 'esconder', texto: 'Cobrir o rosto e entrar no carro', resolver: c => { const par = parceiro(c.v); return { texto: `A foto que saiu foi a da fuga, com a legenda "${c.v.eu.nome} foge dos fotógrafos"${par && !par.p.celebridade15 ? ` — e ${par.p.nome} odiou aparecer de canto` : ''}.`, memoria: null, tom: 'ruim', efeito: () => { estresse(c, 3); if (par && !par.p.celebridade15) { par.vin.tensao = clamp(par.vin.tensao + 4); lembrarCom(c.v, par.p.id, 'Saiu numa foto de paparazzi sem ter escolhido.', 'conflito'); } viverCena30(c.v, 'escondeu', true); } }; } },

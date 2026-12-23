@@ -10,7 +10,7 @@
 .apostas18__chip--ativo { background: var(--acao); border-color: var(--acao); color: var(--acao-sobre); }
 
 /* O cartaz da lotérica. */
-.apostas18__cartaz { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 12px 14px; border-radius: var(--radius-md); color: #fff; background: #209869; }
+.apostas18__cartaz { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 12px 14px; border-radius: var(--radius-md); color: #fff; background: #187a53; }
 .apostas18__cartaz--lotofacil { background: #930089; }
 .apostas18__cartaz--quina { background: #260085; }
 .apostas18__cartaz--lotomania { background: #c9520c; }

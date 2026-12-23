@@ -285,7 +285,7 @@ export function dispAgente56(v: Vida, o: OpAgente56): Veredito {
   if (o.acao === 'sede') {
     if (e.sede >= SEDES56.length - 1) return bloqueio('incompativel', 'A agência já é do maior tamanho.');
     const falta = faltaParaSede56(v, x);
-    if (falta.length) return bloqueio('requisito', `Falta ${falta.join('; ')}.`);
+    if (falta.length) return bloqueio('requisito', `Falta: ${falta.join('; ')}.`);
     return vereditoDePagar(v, base(v, SEDES56[e.sede + 1].abrir), 'A mudança custa');
   }
   if (o.acao === 'contratar') {

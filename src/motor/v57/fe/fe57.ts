@@ -218,7 +218,7 @@ export function fazerFe57(v: Vida, op: OpFe57): string {
     v.mente.felicidade = clamp(v.mente.felicidade + (atrasada ? 3 : 5));
     if (p.paga === 'servico') { x.serve = true; x.anosDeServico = (x.anosDeServico ?? 0) + 1; }
     if (p.paga === 'jornada') crencaDe(v).jornada = v.t;
-    const texto = `Pagou ${atrasada ? `, com ${ano - anoDe(p.prazo)} anos de atraso,` : ''} a promessa de ${anoDe(p.t)}: ${pagaEmPalavras57(v, p.paga, p.crenca)}.`.replace('Pagou ,', 'Pagou,');
+    const texto = `Pagou${atrasada ? `, com ${ano - anoDe(p.prazo)} ${ano - anoDe(p.prazo) === 1 ? 'ano' : 'anos'} de atraso,` : ''} a promessa de ${anoDe(p.t)}: ${pagaEmPalavras57(v, p.paga, p.crenca)}.`;
     escrever(v, { texto, relevancia: 'biografia', tema: 'escolha', tom: 'bom', escolha: true });
     return `${texto} Humor +${atrasada ? 3 : 5}.`;
   }

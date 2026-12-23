@@ -30,7 +30,7 @@ const k = (c: Ctx) => c.p.filho.id;
 const jaFoi = (c: Ctx) => c.v.fatos[`fil58_futuro_${k(c)}`] !== undefined;
 const fechar = (c: Ctx) => { c.v.fatos[`fil58_futuro_${k(c)}`] = c.v.t; };
 /** O curso que ele faria (o mesmo sorteio estável do sistema de família). */
-const idxDoCurso = (c: Ctx) => c.v.fatos[`fil_curso_${k(c)}`] ?? Math.abs([...k(c)].reduce((s, ch) => (s * 31 + ch.charCodeAt(0)) | 0, 7)) % CURSOS_NPC.length;
+const idxDoCurso = (c: Ctx) => c.v.fatos[`fil_curso_${k(c)}`] ?? Math.abs([...k(c)].reduce((s, ch) => (s * 31 + ch.charCodeAt(0)) | 0, 7)) % 30; // VIDA 66: os 30 cursos de antes (o número já mostrado numa vida aberta não muda)
 const nomeDoCurso = (c: Ctx) => curso(CURSOS_NPC[idxDoCurso(c)] ?? 'administracao').nome;
 const mensalidade = (c: Ctx) => Math.round(curso(CURSOS_NPC[idxDoCurso(c)] ?? 'administracao').mensalidade * economiaLocal(c.v.moradia.municipioId).custo / 10) * 10;
 /** O capital de um começo: escrito para uma casa comum, na escala da casa. */

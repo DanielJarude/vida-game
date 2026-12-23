@@ -7,6 +7,8 @@
 import type { Acao } from '../../motor/acoes';
 import { Aporte59 } from '../v59/Familia59';
 import type { Vida } from '../../motor/tipos';
+import { idade } from '../../motor/nucleo';
+import { portasDeOutroRumo66 } from '../../motor/v66/rumo66';
 import { BotaoAcao } from '../comum';
 import { anoDe } from '../../motor/tempo';
 import { dinheiro } from '../../motor/texto';
@@ -87,8 +89,9 @@ export function MesaNeg54({ n, a }: { n: Neg54; a: Atleta54 }) {
 
 const TIPO_NEG: Record<Neg54['tipo'], string> = { renovacao: 'Renovação', venda: 'Proposta de compra', fora: 'Proposta do exterior' };
 
-function Porta54({ vida, agir }: { vida: Vida; agir: Agir }) {
-  if (perfil54(vida)) return null;
+/** VIDA 66: a porta mora em Procurar trabalho · Negócio próprio (antes, aparecia no meio de qualquer carreira). */
+export function Porta54({ vida, agir }: { vida: Vida; agir: Agir }) {
+  if (idade(vida) < 21 || empresario54De(vida) || !portasDeOutroRumo66(vida) || perfil54(vida)) return null;
   return (
     <section className="emp54" aria-label="A agência de atletas">
       <h4>Abrir uma agência de atletas</h4>
@@ -100,7 +103,7 @@ function Porta54({ vida, agir }: { vida: Vida; agir: Agir }) {
 
 export function Empresario54({ vida, agir }: { vida: Vida; agir: Agir }) {
   const x: Emp54 | undefined = empresario54De(vida);
-  if (!x) return vida.trabalho.atual?.ocupacaoId === 'empresario_atletas' ? null : <Porta54 vida={vida} agir={agir} />;
+  if (!x) return null;
   const ano = anoDe(vida.t);
   const atl = ativos54(x);
   const reg = regime54(vida.t);

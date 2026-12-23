@@ -88,6 +88,7 @@ export function alugar(v: Vida, alvo: OfertaImovel | string, motivo?: string, si
   const entrada = custoDeEntrada(v, parte);
   if (!silencioso) v.financas.conta -= entrada;
   if (saiuDosPais) deixarCasaDaFamilia(v);
+  acertarAluguelAtrasado(v);
   v.moradia = {
     tipo: m.id === 'republica' ? 'republica' : 'aluguel',
     municipioId: v.moradia.municipioId,
@@ -112,6 +113,14 @@ export function alugar(v: Vida, alvo: OfertaImovel | string, motivo?: string, si
   }
 }
 
+/** VIDA 66: quem sai devendo aluguel leva a dívida (antes, bastava trocar de casa para o atraso sumir). */
+export function acertarAluguelAtrasado(v: Vida): void {
+  const m = v.moradia, devido = Math.round((m.atraso ?? 0) * m.aluguel);
+  if (devido > 0) v.financas.dividas.push({ id: `d${v.seq++}`, tipo: 'emprestimo', saldo: devido, jurosMes: 0.01, parcela: Math.max(150, Math.round(devido / 24)), descricao: 'Acordo do aluguel atrasado', tInicio: v.t, prazo: 24 });
+  m.atraso = 0;
+  m.atrasoDesde = undefined;
+}
+
 /** Volta para a casa dos pais (se ainda há casa dos pais para onde voltar). */
 export function voltarParaCasaDosPais(v: Vida): boolean {
   const pais = vinculosVivos(v).filter(x => x.vin.parentesco === 'mae' || x.vin.parentesco === 'pai');
@@ -119,6 +128,7 @@ export function voltarParaCasaDosPais(v: Vida): boolean {
   if (!casa) return false;
   for (const x of pais) if (x.p.municipioId === v.moradia.municipioId && (!x.p.parceiroId || pais.some(o => o.p.id === x.p.parceiroId))) x.vin.convivio.push('casa');
   for (const { p, vin } of vinculosVivos(v)) if (p.especie && p.municipioId === v.moradia.municipioId && p.pet?.tutor !== 'eu' && vin.proximidade > 0 && !vin.convivio.includes('casa') && p.pet?.origem === 'familia') vin.convivio.push('casa');
+  acertarAluguelAtrasado(v);
   v.moradia = { tipo: 'pais', municipioId: v.moradia.municipioId, aluguel: 0, padrao: Math.max(1, v.moradia.padrao - 1), tInicio: v.t, aceitaPet: true };
   const vezes = (v.fatos['voltas_para_os_pais'] ?? 0) + 1;
   v.fatos['voltas_para_os_pais'] = vezes;

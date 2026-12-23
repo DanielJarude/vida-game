@@ -9,6 +9,7 @@ import { Ilustracao, lembrar, valida, type Amostra } from './nucleo';
 import { carro, perfilDoCarro, FAMILIAS } from './carros';
 import { bicicleta, moto } from './duasRodas';
 import { aviao, barco } from './aguaEAr';
+import { barcoDePesca66, catamara66, comCasa66, patinete66, quadriciclo66 } from './tipos66';
 import { chaveDoVisual, visualDasMods, type VisualVeiculo } from '../../motor/dados/veiculos129';
 import { pecasDaCategoria } from '../../motor/dados/personalizacaoVeiculo';
 
@@ -19,6 +20,8 @@ const AVIOES = new Set(['ultraleve', 'monomotor', 'asa_baixa', 'bimotor', 'jato'
 
 /** A cor de quem não tem cor (um desenho sem anúncio): prata, a cor mais comum de carro. */
 const PRATA = '#a9adb2';
+/** A van do motorhome sai branca de fábrica; a cor escolhida vai na faixa. */
+const BRANCO_66 = '#efece5';
 
 const DESENHADOS = lembrar<Amostra>();
 /** O desgaste só muda o desenho por faixa (zero com brilho, usado, cansado): a faixa entra na chave, não o número. */
@@ -33,6 +36,12 @@ export function visualDoVeiculo(forma: FormaVeiculo, mods?: Readonly<Record<stri
 }
 function desenharVeiculo(forma: FormaVeiculo, cor?: string, versaoId?: string, semente?: string, estado?: number, visual?: VisualVeiculo): Amostra {
   const c = valida(cor, PRATA);
+  // VIDA 66: os tipos novos.
+  if (forma === 'motorhome') return comCasa66(carro(perfilDoCarro('suv_grande', versaoId ?? 'ducato_motorhome', versaoId ?? 'ducato_motorhome'), BRANCO_66, estado, visual), c, versaoId === 'sprinter_motorhome');
+  if (forma === 'quadriciclo') return quadriciclo66(c, versaoId);
+  if (forma === 'patinete') return patinete66(c, versaoId);
+  if (forma === 'barco_pesca') return barcoDePesca66(c, versaoId);
+  if (forma === 'catamara') return catamara66(c, versaoId);
   if (forma in FAMILIAS) return carro(perfilDoCarro(forma as keyof typeof FAMILIAS, versaoId, semente ?? versaoId), c, estado, visual);
   if (MOTOS.has(forma)) return moto(forma as Parameters<typeof moto>[0], c, versaoId, visual);
   if (BIKES.has(forma)) return bicicleta(forma as Parameters<typeof bicicleta>[0], c, versaoId);

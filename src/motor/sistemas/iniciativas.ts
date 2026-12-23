@@ -20,6 +20,7 @@
  * por ano, e a convivência continua mantendo quem está perto.
  */
 
+import { emAnos } from '../texto';
 import { procuraComoSeNada, registrarTentativa } from './magoas';
 import { rodizio53 } from '../v53/vistos53';
 import { registrarAjudaDada, responsaveis } from './origem';
@@ -377,7 +378,7 @@ function novaIniciativa(v: Vida, r: Rng): void {
     if (!procuraComoSeNada(v, vin) && !(vin.estagio === 'ex_amigo' && vin.ruptura)) continue;
     // O ex-amigo que reaparece anos depois da ruptura (uma mensagem, um "lembrei de você").
     if (vin.estagio === 'ex_amigo' && vin.ruptura && v.t - vin.ruptura.t >= 60 && v.fatos[`reaparecer_nao_${p.id}`] === undefined && eu >= 16) {
-      lista.push({ p, vin, tipo: 'reaparecer', peso: 0.5 + Math.max(0, p.temperamento.afabilidade) * 0.6, texto: `${p.nome} mandou mensagem depois de ${Math.round((v.t - vin.ruptura.t) / 12)} anos sem se falarem: "lembrei de você hoje".` });
+      lista.push({ p, vin, tipo: 'reaparecer', peso: 0.5 + Math.max(0, p.temperamento.afabilidade) * 0.6, texto: `${p.nome} mandou mensagem depois de ${emAnos(Math.round((v.t - vin.ruptura.t) / 12))} sem se falarem: "lembrei de você hoje".` });
       continue;
     }
     // O casal em cidades diferentes: alguém pergunta o que fazer com isso.

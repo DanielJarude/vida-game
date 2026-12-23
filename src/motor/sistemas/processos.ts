@@ -10,7 +10,7 @@ import { criarPessoa, vincular } from '../pessoas';
 import { municipio, nomeLugar, paisDaCidade } from '../dados/lugares';
 import { encerrarEmprego } from './trabalho';
 import { modeloMoradia } from '../dados/bens';
-import { aluguelDe, marcarSaidaDeCasa } from './moradia';
+import { acertarAluguelAtrasado, aluguelDe, marcarSaidaDeCasa } from './moradia';
 import { flex, ge, listaNatural } from '../texto';
 import { curso } from '../dados/cursos';
 import { nomeOcupacaoId } from './trabalho';
@@ -70,6 +70,7 @@ export function concluirMudanca(v: Vida, p: Extract<Processo, { tipo: 'mudanca' 
   v.processos = v.processos.filter(x => x.id !== p.id);
   const origem = v.moradia.municipioId;
   if (origem === p.destinoId) return;
+  acertarAluguelAtrasado(v);
   // Domicílio eleitoral: desde quando se vive na cidade (conta para candidatura).
   v.fatos['chegou_cidade'] = v.t;
   // A FAMÍLIA INTEIRA se muda (a criança vai porque a casa vai): continua morando com os seus, na cidade nova.
@@ -94,7 +95,6 @@ export function concluirMudanca(v: Vida, p: Extract<Processo, { tipo: 'mudanca' 
   } else if (v.moradia.tipo === 'aluguel' || v.moradia.tipo === 'republica') {
     const m = modeloMoradia(v.moradia.modeloId ?? 'kitnet');
     v.moradia.aluguel = aluguelDe(v, m, p.destinoId);
-    v.moradia.atraso = 0;
     v.moradia.bairro = undefined;
   }
   const juntos = moraCom(v);

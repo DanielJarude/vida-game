@@ -12,6 +12,7 @@ import { disponibilidadeEquipe32, executarEquipe32 } from './v32/equipes/equipe3
 import { epocaNoCredito } from './eras/base/sociedade4';
 import { disponibilidade24, executar24, type Op24 } from './v24/acao/acao24';
 import { comoAchouAVaga } from './eras/base/contexto';
+import { textoDaEpoca } from './eras/base/anacronismos';
 import { disponibilidadePersonalizar, normalizarLocais, personalizar, type OpPersonalizar } from './sistemas/personalizacao';
 import { disponibilidadeCrianca, executarCrianca, type OqueCrianca } from './sistemas/dinheiroDaCrianca';
 import { adultoPaga, aQuemPedir, dependeDosResponsaveis, disponibilidadePedidoDeCompra, executarPedidoDeCompra, respostaDoResponsavel } from './sistemas/pedidosDaCrianca';
@@ -59,7 +60,7 @@ import { contexto } from './conteudo/base';
 import { iniciarEntrevista } from './conteudo/desafios';
 import { ge } from './texto';
 import { OCUPACOES, ocupacao } from './dados/ocupacoes';
-import { aluguelDe, alugar, amigoParaDividir, marcarSaidaDeCasa, opcoesDeAluguel, vereditoAluguel, voltarParaCasaDosPais } from './sistemas/moradia';
+import { acertarAluguelAtrasado, aluguelDe, alugar, amigoParaDividir, marcarSaidaDeCasa, opcoesDeAluguel, vereditoAluguel, voltarParaCasaDosPais } from './sistemas/moradia';
 import { custoDeMudanca, iniciarAdocao, iniciarCnh, mudarAgora } from './sistemas/processos';
 import { modeloMoradia, modeloVeiculo, nomeDaVersao, versaoVeiculo, VEICULO_ANTIGO } from './dados/bens';
 import { economiaLocal, existeMunicipio, municipio, nomeLugar, paisDaCidade } from './dados/lugares';
@@ -68,7 +69,7 @@ import { deslocamento, NOME_MODO, semTrajeto, tempoEmPalavras, type Modo } from 
 import { arranjoDaCasa, comprometimento, disponivel, limiteDeCredito, mesesRestantes, pagar as pagarComGuardado, parcelaPrice, patrimonio, rendaPropriaMensal, saldoMensal, capacidade, tirarDasAplicacoes, vereditoDePagar } from './sistemas/dinheiro';
 import { conferir } from './sistemas/extrato';
 import { animalDoAbrigo, nomeImovel, ofertaDeImovel, ofertaDePet, ofertaDeVeiculo, ofertaPorModelo, ofertaVeiculoPorModelo } from './sistemas/mercado';
-import { disponibilidadeVeiculo, executarVeiculo, textoVeiculo, valorDeVenda, type AcaoVeiculo } from './sistemas/veiculos';
+import { disponibilidadeVeiculo, executarVeiculo, textoVeiculo, valorDeVenda, vecFeminino, type AcaoVeiculo } from './sistemas/veiculos';
 import { disponibilidadeImovel, executarImovel, valorDeVendaImovel, type AcaoImovel } from './sistemas/imoveis';
 import { disponibilidadeUsoCasa, disponibilidadeUsoVeiculo, executarUsoCasa, executarUsoVeiculo, rotuloUsoCasa, rotuloUsoVeiculo, type UsoCasa, type UsoVeiculo } from './sistemas/usos';
 import { aplicacao, aplicar, emTutela, resgatar } from './sistemas/investimentos';
@@ -130,6 +131,7 @@ import { disponibilidadeTecnico32, executarTecnico32, infoTecnico32, type OqueTe
 import { disponibilidadeAposta, executarAposta, type OpAposta } from './sistemas/apostas';
 import { bloqueioDaLiberdade, disponibilidadePrisao, executarPrisao, type OquePrisao } from './sistemas/prisao';
 import { comprarColecao, disponibilidadeComprarColecao, disponibilidadeVenderColecao, venderColecao, type ModoDeVenda } from './sistemas/colecao';
+import { reavaliarEmpresas14 } from './v14/empresas/empresas14';
 import { abrirEmpresa, cederAoMuseu, comprarParticipacao, decidirEmpresa, disponibilidadeEmpresa, empresa, ofertasDeParticipacao, planoDeAbertura, type DecisaoEmpresa } from './sistemas/empresas';
 import { adquirirEmpresa, decidirEmpresa129, disponibilidadeAquisicao, disponibilidadeEmpresa129, fundarEmpresa, planoDeFundacao, type OqueEmpresa129 } from './sistemas/empresas129';
 import { decidirObra, decidirSetor, disponibilidadeObra, disponibilidadeSetor, garantirSetor } from './sistemas/setores';
@@ -150,7 +152,7 @@ import { disponibilidadeDep14, executarDep14, type OqueDep14 } from './v14/crenc
 import { disponibilidadeCrenca14, executarCrenca14, type OpCrenca14 } from './v14/crencas/crencas';
 import { disponibilidadeJustica14, executarJustica14, type OqueJustica14 } from './v14/justica/justica14';
 import { disponibilidadeConquistas14, executarConquistas14, linhaDoExtrato14, type OqueConquistas14 } from './v14/conquistas/conquistas';
-import { depoisDaAcao15, disponibilidadeCelular15, executarCelular15, resolverEncontro27, textoDoEncontro27, type OqueCelular15 } from './v15/celular/celular15';
+import { depoisDaAcao15, disponibilidadeCelular15, executarCelular15, guardarEmail66, resolverEncontro27, textoDoEncontro27, type OqueCelular15 } from './v15/celular/celular15';
 import { disponibilidadeConectada19, executarConectada19, type OqueConectada19 } from './v19/conectada/conectada19';
 import { disponibilidadeHaras19, executarHaras19, type OqueHaras19 } from './v19/haras/haras19';
 import { disponibilidadeAgro19, executarAgro19, type OqueAgro19 } from './v19/agro/agro19';
@@ -1148,8 +1150,13 @@ export function executar(vida: Vida, a: Acao): Retorno {
     const umaPorVez = a.tipo === 'decidir' && !!a.umaPorVez;
     const emp = 'empresaId' in a && typeof a.empresaId === 'string' ? empresa(v, a.empresaId) : undefined;
     const retrato = antesDaAcao13(v, emp);
+    const porta66 = a.tipo === 'oportunidade' ? v.caminhos.oportunidades.find(x => x.id === a.id) : undefined;
     // REWORK 9 · PROG-01: o que a escolha fizer com uma frente é atribuído a ela (`acao:oficio`, `acao:formacao`…).
     const { valor: out, esperado, mudou } = recolherDesfecho13(() => praticandoPor(`acao:${a.tipo}`, () => executarNaTransacao(v, r, a)));
+    // VIDA 66: o resultado fala do jeito da época, como a decisão e a Linha da Vida (só elas passavam pela peneira).
+    if (v.era && out.resultado) out.resultado = textoDaEpoca(v, out.resultado);
+    // VIDA 66: o convite respondido fica no E-mail, em "Respondidos".
+    if (porta66 && a.tipo === 'oportunidade' && !v.caminhos.oportunidades.some(x => x.id === porta66.id)) guardarEmail66(v, porta66, a.aceitar, out.resultado ?? out.aviso?.texto);
     resultado = out.resultado;
     aviso = out.aviso;
     titulo = out.titulo;
@@ -1161,6 +1168,8 @@ export function executar(vida: Vida, a: Acao): Retorno {
     // caminho (o conflito resolvido em Carreira) — nunca se perde por isso. (A resolução normal já abre a próxima.)
     if (tinhaMomento && !v.momento && !umaPorVez) abrirProximaDaFila(v);
     conferir(v, ...linhaDoExtrato(a));
+    // VIDA 66: o aporte, a obra, a decisão da mesa: o valor das empresas acompanha na hora (antes, só na virada do ano).
+    reavaliarEmpresas14(v);
     // VIDA 15: o ano anda com o que você faz — chega mais gente; um lugar pode pôr alguém conhecido no caminho.
     depoisDaAcao15(v, a as unknown as { tipo: string; [k: string]: unknown });
     // VIDA 30 · §3: o convite aceito no celular vira o evento EM PESSOA (com uma figura do meio).
@@ -1204,7 +1213,7 @@ function linhaDoExtrato(a: Acao): [string, TipoMovimento] {
     case 'comprar_imovel': case 'vender_bem': case 'imovel': case 'comprar_veiculo': case 'veiculo': return ['Imóveis e veículos: compra, venda e reparo', 'escolha'];
     case 'migrar': return ['Mudança de país', 'escolha'];
     case 'comprar_coisa': case 'vender_coisa': return ['Coisas da casa e da vida: compra e venda', 'escolha'];
-    case 'personalizar': return a.op.o === 'cultural' || a.op.o === 'obra' || a.op.o === 'usar_comodo' ? ['Música, arte e programas culturais', 'escolha'] : a.op.o.startsWith('veiculo') ? ['Imóveis e veículos: compra, venda e reparo', 'escolha'] : ['A casa e os objetos: reformas, fretes e personalização', 'escolha'];
+    case 'personalizar': return a.op.o === 'dinheiro66' ? ['Acordos, seguros, aluguéis e negócio', 'escolha'] : a.op.o === 'cultural' || a.op.o === 'obra' || a.op.o === 'usar_comodo' ? ['Música, arte e programas culturais', 'escolha'] : a.op.o.startsWith('veiculo') ? ['Imóveis e veículos: compra, venda e reparo', 'escolha'] : ['A casa e os objetos: reformas, fretes e personalização', 'escolha'];
     case 'presentear': return ['Presentes', 'escolha'];
     case 'fama22': return ['Fama: convites, eventos e cachês', 'escolha'];
     case 'encontro': return ['Receber gente e sair junto', 'escolha'];
@@ -1661,8 +1670,8 @@ function executarNaTransacao(v: Vida, r: Rng, a: Acao): Saida {
       const nVeiculos = (v.fatos['veiculos_comprados'] ?? 0) + 1;
       v.fatos['veiculos_comprados'] = nVeiculos;
       // O tipo em palavras ("carro", "moto", "bicicleta elétrica") e o gênero dele; o nome é o da versão.
-      const tipo = m.categoria === 'bicicleta' || m.raro ? m.nome : m.categoria;
-      const fem = m.categoria !== 'carro' && m.categoria !== 'aeronave' && m.id !== 'veleiro';
+      const tipo = m.categoria === 'bicicleta' || m.raro || m.foraDaRua ? m.nome : m.categoria;
+      const fem = vecFeminino({ modeloId: m.id });
       const artigoNome = versao ? versao.artigo : fem ? 'a' : 'o';
       const primeiro = nVeiculos === 1 || !v.biografia.some(e => e.texto.includes(tipo));
       const verbo = anterior.length ? `Comprou também ${fem ? 'uma' : 'um'} ${tipo}` : nVeiculos === 1 || primeiro && m.categoria === 'carro' ? `Comprou ${fem ? 'a primeira' : 'o primeiro'} ${tipo}` : `Comprou ${fem ? 'uma' : 'um'} ${tipo}`;
@@ -1707,11 +1716,12 @@ function executarNaTransacao(v: Vida, r: Rng, a: Acao): Saida {
       v.financas.bens = v.financas.bens.filter(x => x.id !== b.id);
       v.financas.dividas = v.financas.dividas.filter(d => d.bemId !== b.id);
       const anos = Math.max(0, Math.round((v.t - b.tCompra) / 12));
-      if (v.moradia.imovelId === b.id) {
+      const morava = v.moradia.imovelId === b.id;
+      if (morava) {
         const m = modeloMoradia(b.modeloId);
         v.moradia = { tipo: 'aluguel', municipioId: v.moradia.municipioId, modeloId: b.modeloId, aluguel: aluguelDe(v, m, v.moradia.municipioId), padrao: v.moradia.padrao, tInicio: v.t, aceitaPet: true, bairro: b.tipo === 'imovel' ? b.bairro : undefined };
       }
-      const oque = b.tipo === 'imovel' ? (b.herdado ? 'a casa da família' : v.moradia.imovelId === b.id ? 'a casa' : 'o imóvel') : textoVeiculo(b);
+      const oque = b.tipo === 'imovel' ? (b.herdado ? 'a casa da família' : morava ? 'a casa' : 'o imóvel') : textoVeiculo(b);
       escrever(v, { texto: `Vendeu ${oque}${anos >= 2 ? `, depois de ${anos} anos` : ''}${divida ? ', e o banco ficou com a parte do financiamento' : ''}.`, relevancia: b.tipo === 'imovel' ? 'marco' : anos >= 5 ? 'biografia' : 'cotidiano', tema: 'dinheiro', escolha: true });
       return ok(`Venda feita: ${fmt(Math.max(0, liquido))} livres${divida ? ' depois de quitar o financiamento' : ''}.`);
     }
@@ -1800,7 +1810,8 @@ function executarNaTransacao(v: Vida, r: Rng, a: Acao): Saida {
       const total = caras.reduce((x, d) => x + d.saldo, 0);
       v.financas.dividas = v.financas.dividas.filter(d => !caras.includes(d));
       if (total > 0) v.financas.dividas.push({ id: `d${v.seq++}`, tipo: 'acordo', saldo: Math.round(total), jurosMes: 0.022, parcela: Math.round(parcelaPrice(total, 0.022, 48)), descricao: 'Acordo de renegociação', tInicio: v.t, prazo: 48, atraso: 0 });
-      if (v.financas.negativado) v.financas.negativado = false;
+      v.financas.negativado = false;
+      delete v.fatos['negativado_desde'];
       const acordos = (v.fatos['acordos'] ?? 0) + 1;
       v.fatos['acordos'] = acordos;
       v.fatos['ultimo_acordo'] = v.t;
@@ -1964,6 +1975,9 @@ function morarNoImovel(v: Vida, id: string): void {
     for (const { p, vin } of vinculosVivos(v)) if (vin.parentesco && (['mae', 'pai', 'irmao', 'meio_irmao', 'avo'].includes(vin.parentesco) || (vin.parentesco === 'pet' && p.pet?.tutor !== 'eu'))) vin.convivio = vin.convivio.filter(c => c !== 'casa');
   }
   b.alugadoPor = undefined;
+  b.inquilino66 = undefined;
+  b.vago66 = undefined;
+  acertarAluguelAtrasado(v);
   v.moradia = { tipo: 'propria', municipioId: b.municipioId, imovelId: id, modeloId: m.id, aluguel: 0, padrao: m.padrao, tInicio: v.t, bairro: b.bairro, aceitaPet: true };
 }
 

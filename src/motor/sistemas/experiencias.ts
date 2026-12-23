@@ -29,6 +29,7 @@
  * virar notícia local — e isso é imagem, não fama.
  */
 
+import { celularNaEpoca } from '../eras/base/contexto';
 import { viagem126 } from './viagens126';
 import { registrarViagem } from './passaporte';
 import { temCoisa } from './coisas';
@@ -491,7 +492,7 @@ export function viverExperiencia(v: Vida, r: Rng, id: TipoExperiencia, escolha?:
       if (curso.instrumento) v.fatos[`instrumento:${curso.id.split(':')[1]}`] = v.t;
       const nome = curso.instrumento ? `${curso.instrumento === 'canto' ? 'canto' : curso.instrumento}` : curso.nome;
       escrever(v, { texto: `Fez um curso de ${nome} com gente muito boa. O gosto antigo virou prática.`, relevancia: 'biografia', tema: 'lazer', tom: 'bom', escolha: true });
-      return `Um curso de ${nome}: aulas, material, e a vontade de continuar em casa (dá para virar atividade da semana, em Tempo livre).`;
+      return `Um curso de ${nome}: aulas, material, e a vontade de continuar em casa (dá para virar atividade da semana, em Semana · Hobbies).`;
     }
     case 'sabatico': {
       v.mente.estresse = clamp(v.mente.estresse - 22);
@@ -590,7 +591,7 @@ function acontecimentoDeViagem(v: Vida, r: Rng, onde: string, com: Pessoa[], for
   // O imprevisto que vira história de família (nem toda viagem tem um).
   if (x > 1 - 0.16 * longa) {
     const imprevisto = r.pick(fora
-      ? ['A mala foi para outro país e chegou três dias depois.', 'O voo de volta foi cancelado: uma noite a mais, num hotel de aeroporto.', 'Perdeu o celular no segundo dia; as fotos, só as dos outros.']
+      ? ['A mala foi para outro país e chegou três dias depois.', 'O voo de volta foi cancelado: uma noite a mais, num hotel de aeroporto.', celularNaEpoca(v) ? 'Perdeu o celular no segundo dia; as fotos, só as dos outros.' : 'Perdeu a carteira no segundo dia; o resto da viagem saiu no dinheiro contado.']
       : ['O voo de volta atrasou um dia inteiro; a história virou piada de família.', 'Choveu todos os dias. A viagem virou de baralho e pastel.', 'O carro alugado furou o pneu numa estrada de terra, longe de tudo.']);
     escrever(v, { texto: imprevisto, relevancia: 'cotidiano', tema: 'lazer' });
     return imprevisto;

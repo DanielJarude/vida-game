@@ -8,7 +8,7 @@
  *   TratamentoEmCurso       parar um tratamento com o risco dito antes; retomar, procurando atendimento
  */
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { Condicao, Oportunidade, Vida } from '../../motor/tipos';
 import type { Acao } from '../../motor/acoes';
 import { disponibilidade } from '../../motor/acoes';
@@ -81,36 +81,43 @@ export function DetalheDaOportunidade({ vida, id, agir, aoFechar, abrirPessoa }:
       </Folha>
     );
   }
+  return (
+    <Folha titulo={(() => { const n = leituraDaOportunidade(vida, o); return n.natureza !== 'propria' && n.natureza !== 'emprego' ? n.rotulo : o.tipo === 'proposta' ? (o.formal ? 'Proposta formal' : o.empregador ? 'Convite para entrevista' : 'Uma proposta') : TIPO_EM_PALAVRAS[o.tipo] ?? 'Uma porta aberta'; })()} rotulo={`Convite: ${o.titulo}`} aoFechar={aoFechar} papel>
+      <CorpoDoConvite vida={vida} o={o} agir={agir} aoResponder={aoFechar} abrirPessoa={abrirPessoa} depois={<button type="button" className="botao botao--secundario" onClick={aoFechar}>Decidir depois</button>} />
+    </Folha>
+  );
+}
+
+/** VIDA 66: o convite por inteiro (quem, o prazo, o que pede, o que muda, as respostas): a folha e o E-mail do celular mostram o mesmo. */
+export function CorpoDoConvite({ vida, o, agir, aoResponder, abrirPessoa, depois }: { vida: Vida; o: Oportunidade; agir: (a: Acao) => boolean; aoResponder?: () => void; abrirPessoa?: (id: string) => void; depois?: ReactNode }) {
   const quem = o.pessoaId ? vida.pessoas[o.pessoaId] : undefined;
   const d = disponibilidade(vida, { tipo: 'oportunidade', id: o.id, aceitar: true });
   const meses = Math.max(0, o.tFim - vida.t);
   const muda = oQueMuda(vida, o);
   return (
-    <Folha titulo={(() => { const n = leituraDaOportunidade(vida, o); return n.natureza !== 'propria' && n.natureza !== 'emprego' ? n.rotulo : o.tipo === 'proposta' ? (o.formal ? 'Proposta formal' : o.empregador ? 'Convite para entrevista' : 'Uma proposta') : TIPO_EM_PALAVRAS[o.tipo] ?? 'Uma porta aberta'; })()} rotulo={`Convite: ${o.titulo}`} aoFechar={aoFechar} papel>
-      <article className="detalhe-convite" data-convite={o.id}>
-        {quem && (
-          <div className="detalhe-convite__quem">
-            <Retrato visual={quem.visual} genero={quem.genero} idade={idadePessoa(vida, quem)} semente={quem.pet?.semente ?? quem.id} tamanho={48} rotulo={quem.nome} especie={quem.especie} porte={quem.pet?.porte} />
-            <span><strong>{quem.nome}</strong>{vida.vinculos[quem.id] ? ' chamou você' : ''}{abrirPessoa && vida.vinculos[quem.id] && <> · <button type="button" className="link" onClick={() => { aoFechar(); abrirPessoa(quem.id); }}>ver a ficha</button></>}</span>
-          </div>
-        )}
-        <h2 className="detalhe-convite__titulo">{o.titulo}</h2>
-        <p>{o.texto}</p>
-        <Linha rotulo="Prazo" valor={`até ${MESES[mesDe(o.tFim)]} de ${anoDe(o.tFim)}${meses <= 12 ? ` · ${meses <= 1 ? 'vence agora' : `faltam uns ${meses} meses`}` : ''}`} />
-        <Linha rotulo="O que pede" valor={podeTentar(d) ? (d.motivo ?? 'Você atende ao que o convite pede.') : (d.motivo ?? 'Agora não dá.')} tom={podeTentar(d) ? 'bom' : 'ruim'} />
-        {muda.length > 0 && (
-          <div className="detalhe-convite__muda">
-            <p className="rotulo-pequeno">O que muda, se aceitar</p>
-            <ul>{muda.map((x, k) => <li key={k}>{x}</li>)}</ul>
-          </div>
-        )}
-        <div className="grupo-acoes grupo-acoes--linha">
-          <BotaoAcao vida={vida} acao={{ tipo: 'oportunidade', id: o.id, aceitar: true }} agir={agir} variante="principal" aoAgir={aoFechar}>Aceitar</BotaoAcao>
-          <BotaoAcao vida={vida} acao={{ tipo: 'oportunidade', id: o.id, aceitar: false }} agir={agir} variante="discreto" aoAgir={aoFechar}>Deixar passar</BotaoAcao>
-          <button type="button" className="botao botao--secundario" onClick={aoFechar}>Decidir depois</button>
+    <article className="detalhe-convite" data-convite={o.id}>
+      {quem && (
+        <div className="detalhe-convite__quem">
+          <Retrato visual={quem.visual} genero={quem.genero} idade={idadePessoa(vida, quem)} semente={quem.pet?.semente ?? quem.id} tamanho={48} rotulo={quem.nome} especie={quem.especie} porte={quem.pet?.porte} />
+          <span><strong>{quem.nome}</strong>{vida.vinculos[quem.id] ? ' chamou você' : ''}{abrirPessoa && vida.vinculos[quem.id] && <> · <button type="button" className="link" onClick={() => { aoResponder?.(); abrirPessoa(quem.id); }}>ver a ficha</button></>}</span>
         </div>
-      </article>
-    </Folha>
+      )}
+      <h2 className="detalhe-convite__titulo">{o.titulo}</h2>
+      <p>{o.texto}</p>
+      <Linha rotulo="Prazo" valor={`até ${MESES[mesDe(o.tFim)]} de ${anoDe(o.tFim)}${meses <= 12 ? ` · ${meses <= 1 ? 'vence agora' : `faltam uns ${meses} meses`}` : ''}`} />
+      <Linha rotulo="O que pede" valor={podeTentar(d) ? (d.motivo ?? 'Você atende ao que o convite pede.') : (d.motivo ?? 'Agora não dá.')} tom={podeTentar(d) ? 'bom' : 'ruim'} />
+      {muda.length > 0 && (
+        <div className="detalhe-convite__muda">
+          <p className="rotulo-pequeno">O que muda, se aceitar</p>
+          <ul>{muda.map((x, k) => <li key={k}>{x}</li>)}</ul>
+        </div>
+      )}
+      <div className="grupo-acoes grupo-acoes--linha">
+        <BotaoAcao vida={vida} acao={{ tipo: 'oportunidade', id: o.id, aceitar: true }} agir={agir} variante="principal" aoAgir={aoResponder}>Aceitar</BotaoAcao>
+        <BotaoAcao vida={vida} acao={{ tipo: 'oportunidade', id: o.id, aceitar: false }} agir={agir} variante="discreto" aoAgir={aoResponder}>Deixar passar</BotaoAcao>
+        {depois}
+      </div>
+    </article>
   );
 }
 

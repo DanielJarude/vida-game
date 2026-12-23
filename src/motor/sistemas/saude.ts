@@ -20,7 +20,7 @@ import { clamp, rngDe } from '../rng';
 import { bloqueio, PERMITIDO, type Veredito } from '../plausibilidade';
 import { anoDe } from '../tempo';
 import type { Condicao, Vida } from '../tipos';
-import { escrever, idade, marcarFato, temFato } from '../nucleo';
+import { escrever, idade, lembrarCom, marcarFato, temFato } from '../nucleo';
 import { perfilDaVida } from '../mundo/vida';
 
 const CONTRAI = { o: ['pelo', 'do', 'no'], a: ['pela', 'da', 'na'], os: ['pelos', 'dos', 'nos'], as: ['pelas', 'das', 'nas'] } as const;
@@ -128,6 +128,9 @@ function textoSusto(c: Condicao): string {
           : `O corpo obrigou a parar: ${c.nome}.`;
 }
 
+/** VIDA 66: a chance de remissão no ano (regra do jogo, não dado médico): a base de sempre mais o que as escolhas do tratamento somaram. */
+export const chanceDeRemissao66 = (cond: Condicao): number => Math.max(0.05, Math.min(0.55, (cond.tarde ? 0.14 : 0.32) + (cond.jornada66?.ajuda ?? 0)));
+
 /**
  * Um ano de condições: o que não tem nome pode se revelar num susto (e o
  * corpo cobra); o que é tratado há tempo pode entrar em remissão ou em
@@ -155,6 +158,13 @@ export function evoluirCondicoes(v: Vida, r: Rng): void {
         escrever(v, { texto: `${textoDoDiagnostico(cond)} A família levou ao médico e o tratamento começou.`, relevancia: cond.gravidade >= 2 ? 'marco' : 'biografia', tema: 'saude', tom: 'ruim' });
         continue;
       }
+      // VIDA 66: quem fica no acompanhamento depois da remissão descobre a volta da doença num exame, não num susto.
+      if (cond.id === 'cancer' && v.fatos['acompanha66'] !== undefined && rngDe(v.id, 'acompanha66', v.t).chance(0.8)) {
+        diagnosticar(v, cond, 'checkup');
+        cond.tarde = undefined; cond.tratando = true;
+        escrever(v, { texto: 'O exame de acompanhamento mostrou que o câncer voltou. Descoberto cedo, o tratamento recomeçou no mesmo mês.', relevancia: 'marco', tema: 'saude', tom: 'ruim' });
+        continue;
+      }
       // Quem ignora os sinais: um dia o corpo obriga.
       const susto = cond.id === 'cancer' ? (anos >= 1 ? 0.45 : 0.15)
         : cond.id === 'hipertensao' || cond.id === 'diabetes' ? (anos >= 3 ? 0.14 : 0.03)
@@ -172,8 +182,12 @@ export function evoluirCondicoes(v: Vida, r: Rng): void {
     cond.tTratamento ??= v.t;
     const tratandoHa = cond.tDiagnostico !== undefined ? (v.t - cond.tDiagnostico) / 12 : anos;
     // Câncer tratado: remissão possível depois de um ano de tratamento (descoberto tarde, menos).
-    if (cond.id === 'cancer' && tratandoHa >= 1 && r.chance(cond.tarde ? 0.14 : 0.32)) {
+    if (cond.id === 'cancer' && tratandoHa >= 1 && r.chance(chanceDeRemissao66(cond))) {
       c.condicoes = c.condicoes.filter(x => x !== cond);
+      v.fatos['remissao66_t'] = v.t;
+      delete v.fatos['acompanha66'];
+      const quem66 = cond.jornada66?.quem;
+      if (quem66 && v.pessoas[quem66]?.vivo) lembrarCom(v, quem66, 'Esteve ao seu lado no tratamento, da primeira sessão à última.', 'apoio', 3);
       marcarFato(v, 'remissao_cancer');
       escrever(v, { texto: `Terminou o tratamento do câncer: remissão.${cond.tarde ? ' Depois de tudo, quase ninguém acreditava.' : ' Ter descoberto cedo fez diferença.'}`, relevancia: 'marco', tema: 'saude', tom: 'bom' });
       continue;

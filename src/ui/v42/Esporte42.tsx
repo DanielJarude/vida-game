@@ -9,9 +9,13 @@ import { BotaoAcao, Subnav } from '../comum';
 import { MES42, anoTemporada42 } from '../../motor/v42/comum42';
 import { atletaAtivo42, esp42De, escolhasDo42, pesoDaLiga50, tendencia50 } from '../../motor/v42/esporte/temporada42';
 import { escadaDoAtleta42, nomeDoEsporte42, regrasDaEpoca42, textoDaAcaoDeGrupo42, type AcaoGrupo42 } from '../../motor/v42/esporte/grupo42';
-import { NOME_FASE_TORCIDA42, NOME_STATUS42, ROTULO_TORCIDA42, SOBRE_STATUS42, SOBRE_TORCIDA42, acoesDaTorcida42, faseDaTorcida42, quemTorce42, statusDaTorcida42 } from '../../motor/v42/esporte/torcida42';
+import { SOBRE_STATUS42, SOBRE_TORCIDA42, acoesDaTorcida42, faseDaTorcida42, nomeDaFaseTorcida42, nomeDoStatus42, quemTorce42, rotuloDaTorcida42, statusDaTorcida42 } from '../../motor/v42/esporte/torcida42';
 import type { Esp42 } from '../../motor/v42/tipos42';
 import { Escada42, Grupo42, LinhaDoAno42, Livro42View, Medidor42, Mesa42, P42, cap42, type Agir } from './Comum42';
+import { flex, ge } from '../../motor/texto';
+import { peloClube } from '../../motor/dados/clubes';
+import { papelNoGrupo66 } from '../../motor/v66/esporte/comum66';
+import { Bracadeira66 } from '../v66/esporte/Capitao66';
 import './vida42.css';
 
 type Parte = 'temporada' | 'vestiario' | 'torcida' | 'carreira' | 'mesa' | 'livro';
@@ -57,6 +61,7 @@ function Temporada({ vida, agir, x, familia }: { vida: Vida; agir: Agir; x: Esp4
                 {j.copa && <em>mata-mata</em>}
                 {j.liga !== undefined && <em>vale na tabela</em>}
                 {j.rival && <em>o rival</em>}
+                {j.clube && j.clube !== x.clube && <em>{familia === 'coletivo' ? peloClube(j.clube) : `pela ${j.clube}`}</em>}
                 {familia === 'coletivo' && j.casa !== undefined && <em>{j.casa ? 'em casa' : 'fora'}</em>}
               </span>
             </header>
@@ -113,7 +118,8 @@ function Vestiario({ vida, agir, x }: { vida: Vida; agir: Agir; x: Esp42 }) {
         <span>A confiança {x.familia === 'esports' ? 'do coach' : 'do técnico'} <b>{x.confianca}</b><s><i style={{ width: `${x.confianca}%` }} /></s></span>
         <span>O seu lugar no grupo <b>{x.moral}</b><s><i style={{ width: `${x.moral}%` }} /></s></span>
       </div>
-      <Grupo42 grupo={x.grupo} acao={p => <BotaoAcao vida={vida} agir={agir} ocultarBloqueado acao={P42({ o: 'esporte42', acao: 'grupo', grupo: 'aproximar', alvo: p.id })}>Chegar junto</BotaoAcao>} />
+      <Bracadeira66 vida={vida} agir={agir} />
+      <Grupo42 grupo={x.grupo.map(p => ({ ...p, papel: papelNoGrupo66(p.papel, !!vida.caminhos.esporte?.capitao) }))} acao={p => <BotaoAcao vida={vida} agir={agir} ocultarBloqueado acao={P42({ o: 'esporte42', acao: 'grupo', grupo: 'aproximar', alvo: p.id })}>Chegar junto</BotaoAcao>} />
       <div className="esp42__linha">
         {acoes.map(a => <BotaoAcao key={a} vida={vida} agir={agir} acao={P42({ o: 'esporte42', acao: 'grupo', grupo: a })}>{textoDaAcaoDeGrupo42(x, a)}</BotaoAcao>)}
       </div>
@@ -129,20 +135,20 @@ function Torcida({ vida, agir, x }: { vida: Vida; agir: Agir; x: Esp42 }) {
   const odios = Object.entries(x.odios ?? {}).filter(([, n]) => n >= 20).sort((a, b) => b[1] - a[1]);
   return (
     <div className="esp42__torcida">
-      <Medidor42 valor={x.torcida} faixas={FAIXAS_TORCIDA} rotulo={`Você e ${quem}`} legenda={`${cap42(quem)}: ${NOME_STATUS42[st]}. ${SOBRE_STATUS42[st]}`} />
+      <Medidor42 valor={x.torcida} faixas={FAIXAS_TORCIDA.map(f => ({ ...f, nome: flex(ge(vida), f.nome, f.nome === 'ídolo' ? f.nome : f.nome.replace(/o$/, 'a')) }))} rotulo={`Você e ${quem}`} legenda={`${cap42(quem)}: ${nomeDoStatus42(vida, st)}. ${SOBRE_STATUS42[st]}`} />
       {atual?.apelido && <p className="torcida42__apelido">A arquibancada chama você de <b>“{atual.apelido}”</b>{atual.musica ? ' — e tem música com o seu nome.' : '.'}</p>}
       {atual && <p className="nota42">Gritaram o seu nome em {atual.gritos} {atual.gritos === 1 ? 'jogo' : 'jogos'}; vaiaram em {atual.vaias}.{atual.ultimo ? ` ${atual.ultimo.texto}` : ''}</p>}
       <div className="esp42__linha">
-        <p className="nota42"><b>{NOME_FASE_TORCIDA42[faseDaTorcida42(x, anoTemporada42(vida))]}</b></p>
-        {acoesDaTorcida42(x, anoTemporada42(vida)).map(a => <BotaoAcao key={a} vida={vida} agir={agir} acao={P42({ o: 'esporte42', acao: 'torcida', torcida: a })}>{ROTULO_TORCIDA42[a]}<small className="mesa42__efeito">{SOBRE_TORCIDA42[a]}</small></BotaoAcao>)}
+        <p className="nota42"><b>{nomeDaFaseTorcida42(vida, faseDaTorcida42(x, anoTemporada42(vida)))}</b></p>
+        {acoesDaTorcida42(x, anoTemporada42(vida)).map(a => <BotaoAcao key={a} vida={vida} agir={agir} acao={P42({ o: 'esporte42', acao: 'torcida', torcida: a })}>{rotuloDaTorcida42(vida, a)}<small className="mesa42__efeito">{SOBRE_TORCIDA42[a]}</small></BotaoAcao>)}
       </div>
       {outras.length > 0 && (
         <section className="esp42__bloco">
           <h4>As torcidas por onde você passou</h4>
           <ul className="torcida42__memoria">
-            {outras.map(([clube, t]) => <li key={clube}><b>{clube}</b><span className={`torcida42__st torcida42__st--${statusDaTorcida42(t.relacao)}`}>{NOME_STATUS42[statusDaTorcida42(t.relacao)]}</span>{t.apelido && <small>“{t.apelido}”</small>}{t.ultimo && <small>{t.ultimo.texto}</small>}</li>)}
+            {outras.map(([clube, t]) => <li key={clube}><b>{clube}</b><span className={`torcida42__st torcida42__st--${statusDaTorcida42(t.relacao)}`}>{nomeDoStatus42(vida, statusDaTorcida42(t.relacao))}</span>{t.apelido && <small>“{t.apelido}”</small>}{t.ultimo && <small>{t.ultimo.texto}</small>}</li>)}
           </ul>
-          <p className="nota42">Quando você enfrenta um ex-clube, essa torcida aplaude — ou vaia. Quem beija o escudo e sai em menos de dois anos vira traidor.</p>
+          <p className="nota42">Quando você enfrenta um ex-clube, essa torcida aplaude — ou vaia. Quem beija o escudo e sai em menos de dois anos trai a torcida, e ela não esquece.</p>
         </section>
       )}
       {odios.length > 0 && <p className="nota42">Rivais que odeiam você: {odios.map(([c, n]) => `${c} (${n >= 60 ? 'muito' : 'um pouco'})`).join(', ')}.</p>}

@@ -112,6 +112,35 @@ export const ARQUETIPOS = {
 } satisfies Record<string, Arquetipo>;
 
 export const MODELOS_13: Record<string, Modelo13> = {
+  /* VIDA 66 · mais carros (medidas das fichas técnicas, arredondadas). */
+  vw_tcross: { m: { L: 4199, H: 1568, W: 2651, D: 660, bf: 840 }, a: 'suv', o: { tT: 0.94, nariz: 0.59 }, j: { farol: 'fino', raios: 5, lanterna: 'barra', cava: true, rack: true } },
+  vw_tera: { m: { L: 4151, H: 1504, W: 2566, D: 640, bf: 830 }, a: 'suv', o: { tT: 0.9, tras: 0.63 }, j: { farol: 'fino', raios: 10, lanterna: 'fina', cava: true, rack: true } },
+  vw_taos: { m: { L: 4461, H: 1626, W: 2680, D: 690, bf: 880 }, a: 'suv', o: { tT: 0.95, nariz: 0.61 }, j: { farol: 'alto', raios: 5, lanterna: 'barra', rack: true, cava: true, colunas: [0.42, 0.78] } },
+  vw_amarok: { m: { L: 5254, H: 1834, W: 3095, D: 780, bf: 900 }, a: 'picape', o: { nariz: 0.63, vol: 0.63 }, j: { farol: 'quadrado', raios: 5, lanterna: 'vertical', estribo: true, santoAntonio: true, colunas: [0.5] } },
+  fiat_pulse: { m: { L: 4099, H: 1577, W: 2532, D: 650, bf: 830 }, a: 'suv', o: { tT: 0.91, tras: 0.64, nariz: 0.57 }, j: { farol: 'fino', raios: 5, lanterna: 'bloco', cava: true, tetoCor: '#2b2826' } },
+  fiat_fastback: { m: { L: 4427, H: 1545, W: 2532, D: 670, bf: 850 }, a: 'suv_cupe', o: { tT: 0.7, tras: 0.66, cauda: 150 }, j: { farol: 'fino', raios: 5, lanterna: 'fina', cava: true } },
+  fiat_cronos: { m: { L: 4364, H: 1508, W: 2521, D: 610, bf: 830 }, a: 'seda', o: { nariz: 0.57 }, j: { farol: 'gota', raios: 6, lanterna: 'fina', portas: 4 } },
+  renault_kardian: { m: { L: 4119, H: 1544, W: 2604, D: 650, bf: 800 }, a: 'suv', o: { tT: 0.93, nariz: 0.62 }, j: { farol: 'fino', raios: 7, lanterna: 'bloco', cava: true, rack: true } },
+  renault_duster: { m: { L: 4376, H: 1693, W: 2673, D: 690, bf: 840 }, a: 'suv', o: { tT: 0.95, nariz: 0.63, tras: 0.62 }, j: { farol: 'alto', raios: 5, lanterna: 'vertical', rack: true, cava: true, paraChoque: 'preto' } },
+  honda_hrv: { m: { L: 4330, H: 1590, W: 2610, D: 670, bf: 890 }, a: 'suv', o: { tT: 0.86, tras: 0.65 }, j: { farol: 'fino', raios: 5, lanterna: 'barra', cava: true } },
+  nissan_kicks: { m: { L: 4365, H: 1627, W: 2657, D: 680, bf: 870 }, a: 'suv', o: { tT: 0.89, nariz: 0.58, tras: 0.61 }, j: { farol: 'fino', raios: 6, lanterna: 'fina', cava: true, tetoCor: '#2b2826' } },
+  nissan_frontier: { m: { L: 5264, H: 1850, W: 3150, D: 780, bf: 890 }, a: 'picape', o: { nariz: 0.62, vol: 0.61 }, j: { farol: 'alto', raios: 6, lanterna: 'vertical', estribo: true, cava: true, santoAntonio: true, colunas: [0.5] } },
+  peugeot_2008: { m: { L: 4309, H: 1550, W: 2605, D: 670, bf: 860 }, a: 'suv', o: { tT: 0.92, nariz: 0.6, tras: 0.64 }, j: { farol: 'fino', raios: 10, lanterna: 'barra', cava: true, tetoCor: '#2b2826' } },
+  chevrolet_montana: { m: { L: 4717, H: 1659, W: 2800, D: 670, bf: 870 }, a: 'picape', o: { nariz: 0.6, vol: 0.66, tT: 0.64 }, j: { farol: 'fino', raios: 6, lanterna: 'vertical', santoAntonio: true, colunas: [0.5] } },
+  ford_maverick_22: { m: { L: 5073, H: 1733, W: 3076, D: 720, bf: 880 }, a: 'picape', o: { nariz: 0.65, vol: 0.63, curva: 0.6 }, j: { farol: 'quadrado', raios: 6, lanterna: 'vertical', grade: true, colunas: [0.5] } },
+  mitsubishi_triton: { m: { L: 5320, H: 1795, W: 3130, D: 780, bf: 920 }, a: 'picape', o: { nariz: 0.65, vol: 0.62 }, j: { farol: 'fino', raios: 6, lanterna: 'vertical', estribo: true, cava: true, paraChoque: 'cromo', colunas: [0.5] } },
+  chery_tiggo7: { m: { L: 4500, H: 1705, W: 2670, D: 700, bf: 910 }, a: 'suv', o: { tT: 0.94, nariz: 0.61 }, j: { farol: 'fino', raios: 10, lanterna: 'barra', rack: true, moldura: 'cromo', colunas: [0.42, 0.78] } },
+  byd_dolphin_mini: { m: { L: 3780, H: 1580, W: 2500, D: 590, bf: 700 }, a: 'compacto', o: { tT: 0.9, nariz: 0.54 }, j: { farol: 'fino', raios: 5, lanterna: 'barra' } },
+  byd_song_plus: { m: { L: 4775, H: 1670, W: 2765, D: 710, bf: 940 }, a: 'suv', o: { tT: 0.95, nariz: 0.57 }, j: { farol: 'fino', raios: 5, lanterna: 'barra', rack: true, moldura: 'cromo', colunas: [0.42, 0.78] } },
+  byd_seal: { m: { L: 4800, H: 1460, W: 2920, D: 680, bf: 880 }, a: 'fastback', o: { nariz: 0.48, tT: 0.68, tras: 0.7 }, j: { farol: 'fino', raios: 5, lanterna: 'barra', portas: 4 } },
+  gwm_haval_h6: { m: { L: 4683, H: 1730, W: 2738, D: 710, bf: 920 }, a: 'suv', o: { tT: 0.94, nariz: 0.62, tras: 0.62 }, j: { farol: 'fino', raios: 5, lanterna: 'barra', rack: true, colunas: [0.42, 0.78] } },
+  volvo_ex30: { m: { L: 4233, H: 1549, W: 2650, D: 690, bf: 800 }, a: 'suv', o: { tT: 0.93, nariz: 0.62, curva: 0.8 }, j: { farol: 'fino', raios: 5, lanterna: 'vertical', tetoCor: '#2b2826' } },
+  bmw_x1: { m: { L: 4500, H: 1642, W: 2692, D: 700, bf: 870 }, a: 'suv', o: { tT: 0.94, nariz: 0.6 }, j: { farol: 'fino', raios: 10, lanterna: 'fina', rack: true, colunas: [0.44] } },
+  audi_q3: { m: { L: 4484, H: 1585, W: 2680, D: 690, bf: 890 }, a: 'suv', o: { tT: 0.92, nariz: 0.59, tras: 0.62 }, j: { farol: 'fino', raios: 5, lanterna: 'fina', rack: true, moldura: 'cromo' } },
+  tesla_model_y: { m: { L: 4751, H: 1624, W: 2890, D: 700, bf: 870 }, a: 'suv_cupe', o: { tT: 0.68, nariz: 0.5, tras: 0.64, curva: 1.2 }, j: { farol: 'fino', raios: 10, lanterna: 'fina', tetoCor: '#2b2826' } },
+  // Os motorhomes: a van por baixo; a casa vem em `tipos66`.
+  ducato_motorhome: { m: { L: 5998, H: 2390, W: 3800, D: 700, bf: 948 }, a: 'suv', o: { tT: 0.99, cint: 0.56, nariz: 0.44, tras: 0.6 }, j: { farol: 'alto', lanterna: 'vertical', paraChoque: 'preto', rodas: 'calota', portas: 2, colunas: [0.22] } },
+  sprinter_motorhome: { m: { L: 5932, H: 2350, W: 3665, D: 720, bf: 900 }, a: 'suv', o: { tT: 0.98, cint: 0.58, nariz: 0.45, tras: 0.62 }, j: { farol: 'fino', lanterna: 'vertical', paraChoque: 'preto', raios: 5, portas: 2, colunas: [0.24] } },
   /* VIDA 36 · a ampliação do catálogo (modelos reais, cada um com as suas medidas e detalhes). */
   peugeot_208: { m: { L: 4055, H: 1460, W: 2540, D: 600, bf: 800 }, a: 'hatch', o: { curva: 0.8, tT: 0.9 }, j: { farol: 'fino', lanterna: 'bloco', paraChoque: 'cor', rodas: 'liga', portas: 4 } },
   byd_dolphin: { m: { L: 4125, H: 1570, W: 2700, D: 600, bf: 830 }, a: 'hatch', o: { curva: 1.0, tT: 0.92 }, j: { farol: 'fino', lanterna: 'barra', paraChoque: 'cor', rodas: 'liga', portas: 4 } },

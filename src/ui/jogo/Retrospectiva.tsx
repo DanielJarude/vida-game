@@ -107,7 +107,7 @@ function FaixaDaVida({ memorias, idadeAgora, irPara }: { memorias: Memoria[]; id
       <div className="retro-faixa__linha">
         {trechos.map(t => <span key={t.nome} className="retro-faixa__fase" style={{ left: x(t.de), width: `calc(${x(t.ate)} - ${x(t.de)})` }}><span className="retro-faixa__rotulo">{t.nome}</span></span>)}
         {memorias.map(m => (
-          <button key={m.id} type="button" className={`retro-faixa__ponto retro--${m.categoria}${m.destaque === 2 ? ' retro-faixa__ponto--marcante' : ''}`} style={{ left: x(m.idade + 0.5) }} title={`${m.titulo} · ${quandoFoi(m)}`} aria-label={`${m.titulo}, ${quandoFoi(m)}`} onClick={() => irPara(m)} />
+          <button key={m.id} type="button" className={`retro-faixa__ponto retro--${m.categoria}${m.destaque === 2 ? ' retro-faixa__ponto--marcante' : ''}`} style={{ left: `clamp(10px, ${x(m.idade + 0.5)}, calc(100% - 10px))` }} title={`${m.titulo} · ${quandoFoi(m)}`} aria-label={`${m.titulo}, ${quandoFoi(m)}`} onClick={() => irPara(m)} />
         ))}
       </div>
       <figcaption className="retro-faixa__legenda nota"><span>0</span><span>{fim} anos</span></figcaption>

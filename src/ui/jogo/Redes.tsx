@@ -23,7 +23,7 @@ import { BotaoAcao, navegarAbas } from '../comum';
 import { disponibilidade } from '../../motor/acoes';
 import { podeTentar } from '../../motor/plausibilidade';
 import { dinheiroCurto } from '../leituraMaterial';
-import { Retrato } from '../avatar/Retrato';
+import { RetratoDoJogador17 } from '../avatar/RetratoDoJogador17'; // VIDA 66: a tatuagem do rosto aparece em todo retrato do jogador
 import { DESENHOS } from './Emblemas';
 import type { ContaSocial, Publicacao, TemaPublicacao } from '../../motor/tipos';
 
@@ -398,7 +398,7 @@ function Plataforma({ vida, agir, id, abrirPessoa }: { vida: Vida; agir: (a: Aca
       <div className={painel('perfil')} role="tabpanel" aria-label="Perfil">
       <header className={`plataforma-painel__cabeca plataforma-painel__cabeca--${id}`}>
         {/* REWORK 7.5: o perfil no formato da rede — o banner do canal, a fileira de números do perfil, o "ao vivo". */}
-        <span className="plataforma-painel__avatar"><Retrato visual={vida.eu.visual} genero={vida.eu.genero} idade={idade(vida)} semente={vida.eu.semente ?? 'eu'} tamanho={id === 'youtube' || id === 'twitch' ? 48 : 56} rotulo={`@${c.arroba}`} /></span>
+        <span className="plataforma-painel__avatar"><RetratoDoJogador17 vida={vida} visual={vida.eu.visual} genero={vida.eu.genero} idade={idade(vida)} semente={vida.eu.semente ?? 'eu'} tamanho={id === 'youtube' || id === 'twitch' ? 48 : 56} rotulo={`@${c.arroba}`} /></span>
         <h3 className="plataforma-painel__titulo"><Glifo id={id} tamanho={26} /> @{c.arroba}{l.verificacao && (l.verificacao.startsWith('verificada') || l.verificacao === 'selo pago' || l.verificacao === 'identidade verificada') ? <span className="selo-verificado" title={l.verificacao} aria-label={l.verificacao}>✓</span> : null}</h3>
         <p className="plataforma-painel__numero"><strong>{seguidoresEmPalavras(c.seguidores)}</strong> {pl.publico[1]} <span className="nota">hoje</span>{c.comprados ? <span className="nota"> ({seguidoresEmPalavras(l.real)} de verdade)</span> : null}{(() => { const x = crescimentoNoAno(vida, c); return x ? <span className="nota plataforma-painel__no-ano"> · {x.texto}</span> : null; })()}</p>
         <p className="plataforma-painel__perfil">{perfilDaRede(id, c)}</p>

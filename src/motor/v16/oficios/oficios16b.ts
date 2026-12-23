@@ -23,6 +23,7 @@
  * Os feitos vão para a trajetória (e para a Linha da Vida quando importam); desempenho, estresse, dinheiro e reputação
  * são os de sempre.
  */
+import { emAnos } from '../../texto';
 import type { Rng } from '../../rng';
 import { clamp } from '../../rng';
 import type { Vida } from '../../tipos';
@@ -123,7 +124,7 @@ export function novaPastaB(v: Vida, r: Rng, base: Oficio16, antes?: Oficio16): v
       const velha = (antes?.obras ?? []).find(x => !x.patologia && x.risco >= 45 && v.t - x.t >= 24);
       if (velha && r.chance(velha.risco / 160)) {
         velha.patologia = true;
-        base.itens.push({ id: id('pat'), tipo: 'patologia', titulo: `${velha.nome}: rachaduras`, texto: `${ANO(v) - anoDe(velha.t)} anos depois da entrega, ${velha.nome.toLowerCase()} apareceu com rachaduras e infiltração. O condomínio quer saber de quem é a responsabilidade.`, estado: 'aberto', opcoes: [op('assumir', 'Assumir, fazer o laudo e corrigir'), op('contestar', 'Contestar: foi falta de manutenção')] });
+        base.itens.push({ id: id('pat'), tipo: 'patologia', titulo: `${velha.nome}: rachaduras`, texto: `${emAnos(ANO(v) - anoDe(velha.t))} depois da entrega, ${velha.nome.toLowerCase()} apareceu com rachaduras e infiltração. O condomínio quer saber de quem é a responsabilidade.`, estado: 'aberto', opcoes: [op('assumir', 'Assumir, fazer o laudo e corrigir'), op('contestar', 'Contestar: foi falta de manutenção')] });
       }
       break;
     }

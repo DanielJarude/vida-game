@@ -15,8 +15,11 @@
  *      da vida política. Cada coisa diz, antes, com o que ela conflitaria.
  */
 
-import { faltaParaAposentar55, salarioAnunciado55, salarioCheio55 } from '../../motor/sistemas/trabalho';
+// VIDA 66: o React vem antes do primeiro lazy(): no servidor de desenvolvimento o import não sobe, e o jogo ficava em "Carregando…".
+import { lazy, Suspense, useMemo, useRef, useState } from 'react';
+import { conformeOClube66, faltaParaAposentar55, salarioAnunciado55, salarioCheio55 } from '../../motor/sistemas/trabalho';
 import { Gerente59, SocioPreferido59 } from '../v59/Familia59';
+import { Negocio66 } from '../v66/dinheiro/Negocio66';
 import { Crise59 } from '../v59/Crise59';
 import { faltaParaDirigir55, faltaParaOEspaco55, type Falta55 } from '../../motor/v55/rumos/portas55';
 import { Espiao40 } from '../v40/Espiao40';
@@ -41,6 +44,8 @@ const Oficio30 = lazy(() => import('../v30/oficio/Oficio30'));
 const Formacao25 = sobDemandaCampeonato(() => import('../v25/formacao/Formacao25').then(m => m.Formacao25));
 // VIDA 42: a temporada vivida do atleta e a arte a fundo (cada painel some sozinho para quem não compete ou não cria).
 const Esporte42 = sobDemandaCampeonato(() => import('../v42/Esporte42').then(m => m.Esporte42));
+const PlanoDePromocao66 = sobDemandaCampeonato(() => import('../v66/trabalho/Plano66').then(m => m.PlanoDePromocao66));
+const AtletaAgora66 = sobDemandaCampeonato(() => import('../v66/esporte/SemClube66').then(m => m.AtletaAgora66));
 const Arte42 = sobDemandaCampeonato(() => import('../v42/Arte42').then(m => m.Arte42));
 // VIDA 43: o banco do técnico, a campanha vivida e o ano da empresa (cada painel some sozinho para quem não está ali).
 const Tecnico43 = sobDemandaCampeonato(() => import('../v43/Tecnico43').then(m => m.Tecnico43));
@@ -53,6 +58,8 @@ const Empresario54 = sobDemandaCampeonato(() => import('../v54/Empresario54').th
 const Reitoria56 = sobDemandaCampeonato(() => import('../v56/Reitoria56').then(m => m.Reitoria56));
 // VIDA 56: o sindicato (a porta da empresa, as alas, a campanha salarial em etapas) e a porta de entrada dele.
 const Sindicato56 = sobDemandaCampeonato(() => import('../v56/Sindicato56').then(m => m.Sindicato56));
+/** VIDA 66: a porta da agência, em Procurar trabalho · Negócio próprio. */
+const Porta54 = sobDemandaCampeonato(() => import('../v54/Empresario54').then(m => m.Porta54));
 const Estrada57 = sobDemandaCampeonato(() => import('../v57/Estrada57').then(m => m.Estrada57));
 const Jogos57 = sobDemandaCampeonato(() => import('../v57/Jogos57').then(m => m.Jogos57));
 const Alvo57 = sobDemandaCampeonato(() => import('../v57/Alvo57').then(m => m.Alvo57));
@@ -69,7 +76,6 @@ import { PERFIL_DA_OC53 } from '../../motor/v53/arte/tiposObra53';
 import { habilitacaoDaVida } from '../../motor/sistemas/autoescola';
 import { regrasDaVida } from '../../motor/mundo/regras';
 import { nomeDoRegistro, previdenciaDaVida, textoLocal } from '../../motor/mundo/locais';
-import { lazy, Suspense, useMemo, useRef, useState } from 'react';
 import type { Devolutiva, Vida } from '../../motor/tipos';
 import type { Acao } from '../../motor/acoes';
 import { disponibilidade } from '../../motor/acoes';
@@ -138,6 +144,7 @@ import { areaProfissional } from '../../motor/dados/areasProfissionais';
 import { vagaDaOrganizacao } from '../../motor/sistemas/organizacoes';
 import { vagasAcima } from '../../motor/sistemas/relevancia';
 import { trajetoriaDeAreas } from '../../motor/sistemas/areasDoOficio';
+import { portasDeOutroRumo66, viveDaEstrada66 } from '../../motor/v66/rumo66';
 import { mesaDaCarreira64 } from '../v64/fila64';
 
 interface Props { vida: Vida; agir: (a: Acao) => boolean; irPara: (a: Aba) => void }
@@ -247,6 +254,8 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
       {em('agora') && <section className="camada camada--agora" aria-labelledby="camada-agora">
         <h2 id="camada-agora" className="camada__titulo">A sua situação agora</h2>
         {/* VIDA 64: a MESA do ofício (os assuntos do ano, as negociações, os casos) vem primeiro: antes, ficava depois de dez painéis, e a decisão real, duas rolagens abaixo. */}
+        {vida.plano66 && e && <PlanoDePromocao66 vida={vida} agir={agir} />}
+        {(modo === 'atleta' || espSemClube) && <AtletaAgora66 vida={vida} agir={agir} />}
         {(modo === 'atleta' || espSemClube) && <Esporte42 vida={vida} agir={agir} />}
         {(modo === 'artista' || !!vida.caminhos.arte?.ativo || !!vida.trabalho.paralela) && <Arte42 vida={vida} agir={agir} />}
         {modo === 'tecnico' && <Tecnico43 vida={vida} agir={agir} />}
@@ -279,6 +288,7 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {vida.trabalho.seguroDesemprego && <p className="nota-grande">Seguro-desemprego: faltam {vida.trabalho.seguroDesemprego.restantes} de {vida.trabalho.seguroDesemprego.total} parcelas de {fmtDinheiro(vida.trabalho.seguroDesemprego.parcela)}, uma por mês. Um emprego formal encerra as que faltarem; um bico, não.</p>}
         {modo === 'negocio' && <PainelNegocio vida={vida} />}
         {modo === 'negocio' && negocioAberto(vida) && <Crise59 vida={vida} agir={agir} />}
+        {modo === 'negocio' && negocioAberto(vida) && <Negocio66 vida={vida} agir={agir} />}
         {modo === 'negocio' && negocioAberto(vida) && <Gerente59 vida={vida} agir={agir} />}
         {modo === 'negocio' && negocioAberto(vida) && <Empresa43 vida={vida} agir={agir} chave={`neg:${negocioAberto(vida)!.tInicio}`} />}
         {modo === 'negocio' && negocioAberto(vida) && <Renomear vida={vida} agir={agir} alvo="negocio" atual={negocioAberto(vida)!.nome} rotulo={`Dar outro nome a ${negocioAberto(vida)!.nome}`} />}
@@ -316,7 +326,8 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {vida.trabalho.atual && ['medico', 'medico_hospital', 'cirurgiao', 'enfermeiro', 'enfermeiro_chefe'].includes(vida.trabalho.atual.ocupacaoId) && <Hospital56 vida={vida} agir={agir} />}
         {vida.trabalho.atual && ['clt', 'servidor'].includes(vida.trabalho.atual.contrato) && <Sindicato56 vida={vida} agir={agir} />}
         {/* VIDA 57 · fase 6: a estrada (o caminhão e o ônibus como ferramenta de trabalho). */}
-        <Estrada57 vida={vida} agir={agir} sempre={vida.trabalho.licencas.includes('cnh')} />
+        {/* VIDA 66: só para quem vive dela; a porta mora em Procurar trabalho · Negócio próprio. */}
+        {viveDaEstrada66(vida) && <Estrada57 vida={vida} agir={agir} />}
         {modo === 'base' && !div && <PainelBase vida={vida} />}
         {modo === 'base' && div && <p className="ligacao-caminho"><span>A base, os treinos e a peneira estão em Esporte, arte e fé.</span> <button type="button" className="link" onClick={() => irPara('outros_caminhos')}>Ir para Esporte, arte e fé →</button></p>}
         {modo === 'militar' && <PainelFarda vida={vida} />}
@@ -1052,6 +1063,7 @@ function EmParalelo({ vida, agir, irPara, modo, divisao }: { vida: Vida; agir: (
         <div className="paralelo">
           <h3 className="paralelo__titulo">{negocioParalelo.nome}<span> · {negocioParalelo.passivo ? ((negocioParalelo.equipe?.length ?? 0) > 0 ? 'nas mãos da equipe' : 'nas mãos do sócio') : 'nas horas vagas'}</span></h3>
           <PainelNegocio vida={vida} />
+          <Negocio66 vida={vida} agir={agir} />
           <Empresa43 vida={vida} agir={agir} chave={`neg:${negocioParalelo.tInicio}`} />
           <Renomear vida={vida} agir={agir} alvo="negocio" atual={negocioParalelo.nome} rotulo={`Dar outro nome a ${negocioParalelo.nome}`} />
           {acoesNeg && acoesNeg.agora.length > 0 && <AcoesVivas acoes={acoesNeg.agora} agir={agir} rotulo={`O que fazer por ${negocioParalelo.nome}`} />}
@@ -1119,7 +1131,7 @@ function OutrasPossibilidades({ vida, agir, aberto, alternar, irPara, aba, setAb
           {abas.length > 1 && <Escolha rotulo="O que procurar" valor={atual} aoMudar={setAba} opcoes={abas} />}
           {atual === 'vagas' && <><Vagas vida={vida} agir={agir} /><OutrosCaminhos vida={vida} agir={agir} irPara={irPara} ir={ir} ids={['por_conta']} titulo="Por conta própria" /></>}
           {atual === 'concursos' && <>{i >= 17 && <Concursos vida={vida} agir={agir} irPara={irPara} />}<OutrosCaminhos vida={vida} agir={agir} irPara={irPara} ir={ir} ids={['publico', 'forcas', 'seguranca', 'politica']} titulo="Carreiras públicas e política" /></>}
-          {atual === 'negocio' && <><Negocios vida={vida} agir={agir} /><OutrosCaminhos vida={vida} agir={agir} irPara={irPara} ir={ir} ids={['negocio']} titulo="Como começa" /></>}
+          {atual === 'negocio' && <><Negocios vida={vida} agir={agir} /><Porta54 vida={vida} agir={agir} />{portasDeOutroRumo66(vida) && !viveDaEstrada66(vida) && vida.trabalho.licencas.includes('cnh') && <Estrada57 vida={vida} agir={agir} sempre />}<OutrosCaminhos vida={vida} agir={agir} irPara={irPara} ir={ir} ids={['negocio']} titulo="Como começa" /></>}
           {atual === 'caminhos' && <OutrosCaminhos vida={vida} agir={agir} irPara={irPara} ir={ir} ids={['esporte', 'arte', 'academia']} titulo="Esporte, arte, universidade" estudar />}
         </div>
       )}
@@ -1184,7 +1196,7 @@ export function FichaDaVaga({ vida, oc, motivo, perfil, agir, id }: { vida: Vida
         <p className="anuncio__lugar">{nomeLugar(vida.moradia.municipioId)}</p>
       </header>
       <dl className="anuncio__condicoes">
-        <div><dt>Remuneração</dt><dd>{modelo === 'por_conta' ? salarioCheio55(vida, oc) > salarioAnunciado55(vida, oc) ? `uns ${dinheiroCurto(salarioAnunciado55(vida, oc))} por mês no começo; perto de ${dinheiroCurto(salarioCheio55(vida, oc))} com freguesia formada` : `por volta de ${dinheiroCurto(salarioAnunciado55(vida, oc))} por mês, conforme a freguesia` : `${dinheiroCurto(salarioAnunciado55(vida, oc))} por mês`}</dd></div>
+        <div><dt>Remuneração</dt><dd>{modelo === 'por_conta' ? salarioCheio55(vida, oc) > salarioAnunciado55(vida, oc) ? `uns ${dinheiroCurto(salarioAnunciado55(vida, oc))} por mês no começo; perto de ${dinheiroCurto(salarioCheio55(vida, oc))} com freguesia formada` : `por volta de ${dinheiroCurto(salarioAnunciado55(vida, oc))} por mês, conforme a freguesia` : conformeOClube66(oc) ? `no mínimo ${dinheiroCurto(salarioAnunciado55(vida, oc))} por mês; o valor sai do clube que contratar` : `${dinheiroCurto(salarioAnunciado55(vida, oc))} por mês`}</dd></div>
         <div><dt>Contrato</dt><dd>{ROTULO_MODELO[modelo].explica}</dd></div>
         <div><dt>Jornada</dt><dd>{jornada}</dd></div>
       </dl>
@@ -1237,7 +1249,7 @@ function VagaNaCamada({ vida, x, agir }: { vida: Vida; x: Relevante<Vaga>; agir:
         <span className="vaga-resumo__cargo">{cap(nomeOcupacao(vida, oc))}</span>
         <span className="vaga-resumo__org">{org ? `${quem} · ${ROTULO_MODELO[modelo].curto}` : quem}</span>
         <span className="vaga-resumo__meta">{ROTULO_SETOR[oc.setor]} · {nomeLugar(vida.moradia.municipioId)}{oc.carga === 'parcial' ? ' · meio período' : ''}</span>
-        <span className="vaga-resumo__salario">{modelo === 'por_conta' ? `~${dinheiroCurto(salarioAnunciado55(vida, oc))}` : dinheiroCurto(salarioAnunciado55(vida, oc))}</span>
+        <span className="vaga-resumo__salario">{modelo === 'por_conta' ? `~${dinheiroCurto(salarioAnunciado55(vida, oc))}` : `${conformeOClube66(oc) ? 'desde ' : ''}${dinheiroCurto(salarioAnunciado55(vida, oc))}`}</span>
         <span className={`vaga-resumo__compat vaga-resumo__compat--${compat}`}>{x.item.perfil?.palavra ?? '—'}</span>
       </button>
       {aberta && <div className="vaga-camada__detalhe"><FichaDaVaga vida={vida} oc={oc} motivo={x.motivo} perfil={x.item.perfil} agir={agir} id={`anuncio-${oc.id}`} /></div>}

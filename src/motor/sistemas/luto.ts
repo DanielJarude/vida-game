@@ -87,7 +87,10 @@ function quem(_v: Vida, p: Pessoa, vin: Vinculo): string {
 /** Anos de casamento (pelo marco na história do casal), se houve. */
 function anosDeCasamento(v: Vida, vin: Vinculo): number | null {
   const m = vin.historia.find(h => h.tipo === 'casamento' || h.texto === 'Casaram-se.');
-  return m ? Math.max(1, Math.round((v.t - m.t) / 12)) : null;
+  // VIDA 66: anos completos, até a morte (quem casou três meses antes lia "1 de casamento"). Menos de um ano: não se conta.
+  const p = v.pessoas[vin.pessoaId];
+  const anos = m ? Math.floor(((p?.tMorte ?? v.t) - m.t) / 12) : 0;
+  return anos >= 1 ? anos : null;
 }
 
 interface Morte { p: Pessoa; vin: Vinculo; causa: string; peso: number; ficaram?: Atingido[] }
@@ -117,6 +120,8 @@ export function registrarMortes(v: Vida, r: Rng, mortes: { p: Pessoa; vin: Vincu
       vin.romance.secreto = undefined;
       vin.romance.paralelo = undefined;
     }
+    // VIDA 66: um interesse que não virou nada acaba com a pessoa (ficava "interesse" para sempre).
+    if (vin.romance?.estagio === 'interesse') vin.romance = undefined;
     vin.convivio = [];
     lembrarCom(v, p.id, `Morreu, aos ${idadePessoa(v, p)} anos.`, 'perda', 3, p.tMorte);
     if (eraParceria) {
@@ -158,6 +163,22 @@ export function registrarMortes(v: Vida, r: Rng, mortes: { p: Pessoa; vin: Vincu
     const havia = lista.some(x => nivelDaPerda(x.peso) === 'interrompe' || nivelDaPerda(x.peso) === 'destaque');
     escrever(v, { texto: `${havia ? 'Também se foram, naquele ano' : 'Se foram, naquele ano'}: ${listaNatural(nomes)}.`, relevancia: havia || Math.max(...discretos.map(d => d.peso)) < 28 ? 'cotidiano' : 'biografia', tema: 'perda', tom: 'ruim', pessoas: discretos.map(d => d.p.id), evento: { tipo: 'morte', peso: Math.max(...discretos.map(d => d.peso)) } });
   }
+}
+
+/**
+ * VIDA 66 — A MORTE FORA DO ANO (o alvo de um serviço, alguém da equipe morto numa troca de tiros): a casa, o namoro e o par
+ * da pessoa acabam como em qualquer morte. Antes, só `vivo` mudava: o morto continuava morando com a vida, ou casado com ela.
+ */
+export function encerrarLacosDoMorto(v: Vida, p: Pessoa): void {
+  const vin = v.vinculos[p.id];
+  esquecerMorto(v, p.id);
+  if (vin) {
+    if (vin.romance?.estagio === 'interesse') vin.romance = undefined;
+    else if (vin.romance && vin.romance.estagio !== 'ex') { if (papelDe(p, vin) === 'parceiro') { marcarFato(v, 'viuvez'); v.fatos['viuvez'] = p.tMorte ?? v.t; } vin.romance.fim = 'morte'; vin.romance.secreto = undefined; vin.romance.paralelo = undefined; }
+    vin.convivio = [];
+  }
+  const par = p.parceiroId ? v.pessoas[p.parceiroId] : undefined;
+  if (par?.parceiroId === p.id) par.parceiroId = undefined;
 }
 
 /** VIDA 55: a conta é até a DATA da morte (era até o fim do ano: "morreu aos 8, foram 9 anos juntos"), e só o que você viveu. */

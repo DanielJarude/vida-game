@@ -19,7 +19,8 @@ import { anoDe } from '../tempo';
 import { temAcesso } from '../eras/base/contexto';
 import { dinheiro as fmt } from '../texto';
 import { custa, estresse, feliz, local, perda, saude } from './efeitos';
-import { balanco, orcamento, parcelaPrice } from '../sistemas/dinheiro';
+import { balanco, comprometimento, orcamento, parcelaPrice } from '../sistemas/dinheiro';
+import { categoriaDoVeiculo, veiculosAtivos53 } from '../sistemas/veiculos';
 import { liquidez } from '../sistemas/investimentos';
 import { escala, indicadores, pendurar, receberGanho, temPendente, type Escala } from '../sistemas/fortuna129';
 import { empresasAtivas, valorDaParte } from '../sistemas/empresas';
@@ -39,6 +40,15 @@ const novaDivida = (c: Ctx, valor: number, juros: number, meses: number, descric
 
 /* Os valores de cada cena (fixos no ano, sem gastar o gerador da vida). */
 const geladeira = (c: Ctx) => local(c, 2400);
+/** VIDA 66: a loja só abre carnê para quem tem renda, nome limpo e espaço no mês (antes, vendia fiado a quem tinha R$ 0 e nenhuma entrada). */
+const carne = (c: Ctx): true | string => {
+  if (c.v.financas.negativado) return 'Com o nome sujo, a loja não abre carnê.';
+  return comprometimento(c.v, parcelaPrice(geladeira(c), 0.045, 12)) <= 0.4 ? true : 'A parcela não cabe no que entra por mês.';
+};
+/** VIDA 66: só volta a conta que ficou mesmo sem pagar, enquanto o nome não foi limpo; acertada, não volta. */
+const contaPendente = (c: Ctx) => { const t = c.v.fatos['conta_sem_pagar66']; return t !== undefined && c.v.financas.negativado && c.v.t - t >= 6 && c.v.t - t <= 60; };
+const acertarConta = (c: Ctx) => { delete c.v.fatos['conta_sem_pagar66']; };
+const temCarro = (c: Ctx) => veiculosAtivos53(c.v).some(b => categoriaDoVeiculo(b) === 'carro');
 const contaVelha = (c: Ctx) => local(c, 900 + rr(c, 'eco129_conta').int(0, 6) * 150);
 const imprevisto = (c: Ctx) => r1000(clamp(orcamento(c.v).despesa * (3 + rr(c, 'eco129_impr').next() * 3), local(c, 4000), local(c, 120_000)));
 const amigo = (c: Ctx) => r1000(clamp(liq(c) * 0.15, local(c, 10_000), local(c, 400_000)));
@@ -64,7 +74,7 @@ export const ACONTECIMENTOS_129_ECONOMIA: Conteudo[] = [
     titulo: 'A geladeira parou',
     texto: c => `A geladeira parou numa terça, cheia. O técnico olhou o motor e balançou a cabeça: não compensa consertar. Uma nova custa uns ${fmt(geladeira(c))}; na conta há ${fmt(Math.max(0, c.v.financas.conta))}.`,
     opcoes: [
-      { id: 'carne', texto: 'Comprar nova no carnê da loja', consequencia: c => `Doze parcelas de uns ${fmt(Math.round(parcelaPrice(geladeira(c), 0.045, 12)))} — no fim, bem mais que o preço.`,
+      { id: 'carne', texto: 'Comprar nova no carnê da loja', disponivel: carne, consequencia: c => `Doze parcelas de uns ${fmt(Math.round(parcelaPrice(geladeira(c), 0.045, 12)))} — no fim, bem mais que o preço.`,
         resolver: c => { const v = geladeira(c); return { texto: 'Geladeira nova na cozinha e um carnê na gaveta: doze meses de parcela.', memoria: 'Comprou a geladeira no carnê.', efeito: () => novaDivida(c, v, 0.045, 12, 'Carnê da geladeira') }; } },
       { id: 'usada', texto: 'Procurar uma usada', disponivel: c => custa(c, Math.round(geladeira(c) * 0.35)),
         resolver: c => { const v = Math.round(geladeira(c) * 0.35); const quebrou = rr(c, 'eco129_usada').chance(0.35); return { texto: quebrou ? `Uma usada por ${fmt(v)}, de um vizinho. Durou oito meses.` : `Uma usada por ${fmt(v)}, barulhenta e firme.`, memoria: null, tom: quebrou ? 'ruim' : 'neutro', efeito: () => { perda(c, v, 'a geladeira usada'); if (quebrou) estresse(c, 5); } }; } },
@@ -74,16 +84,16 @@ export const ACONTECIMENTOS_129_ECONOMIA: Conteudo[] = [
   },
   {
     id: 'eco129_pob_conta_velha', manual: true, tipo: 'decisao', idade: [18, 95], tema: 'dinheiro', repetir: 6,
-    quando: c => em(c, 'pobreza') && sozinho(c),
+    quando: c => em(c, 'pobreza') && sozinho(c) && contaPendente(c),
     titulo: 'A conta que voltou',
     texto: c => `Chegou uma carta de cobrança: uma conta de meses atrás, que ficou para depois, voltou com multa e juros — ${fmt(contaVelha(c))}.`,
     opcoes: [
       { id: 'pagar', texto: 'Pagar e apertar o mercado do mês', disponivel: c => custa(c, contaVelha(c)),
-        resolver: c => ({ texto: 'Pagou. O mês foi de arroz, ovo e nenhum passeio.', memoria: null, efeito: () => { perda(c, contaVelha(c), 'a conta atrasada com multa'); feliz(c, -2); } }) },
+        resolver: c => ({ texto: 'Pagou. O mês foi de arroz, ovo e nenhum passeio.', memoria: null, efeito: () => { acertarConta(c); perda(c, contaVelha(c), 'a conta atrasada com multa'); feliz(c, -2); } }) },
       { id: 'parcelar', texto: 'Parcelar com a empresa', consequencia: c => `Seis parcelas de uns ${fmt(Math.round(parcelaPrice(contaVelha(c), 0.02, 6)))}.`,
-        resolver: c => ({ texto: 'Seis parcelas, com juros. Uma a mais todo mês.', memoria: null, efeito: () => novaDivida(c, contaVelha(c), 0.02, 6, 'Conta atrasada parcelada') }) },
-      { id: 'ignorar', texto: 'Deixar para depois de novo', consequencia: () => 'A dívida cresce e o nome pode ir para o cadastro de devedores.',
-        resolver: c => ({ texto: 'A carta foi para a gaveta. A dívida, para o cadastro.', memoria: null, tom: 'ruim', efeito: () => { perda(c, Math.round(contaVelha(c) * 1.3), 'a conta deixada para depois', { endividar: true, humor: false }); estresse(c, 4); } }) }
+        resolver: c => ({ texto: 'Seis parcelas, com juros. Uma a mais todo mês.', memoria: null, efeito: () => { acertarConta(c); novaDivida(c, contaVelha(c), 0.02, 6, 'Conta atrasada parcelada'); } }) },
+      { id: 'ignorar', texto: 'Deixar para depois de novo', consequencia: () => 'A dívida cresce, e o nome continua no cadastro de devedores.',
+        resolver: c => ({ texto: 'A carta foi para a gaveta. A dívida cresceu com ela lá dentro.', memoria: null, tom: 'ruim', efeito: () => { acertarConta(c); perda(c, Math.round(contaVelha(c) * 1.3), 'a conta deixada para depois', { endividar: true, humor: false }); estresse(c, 4); } }) }
     ]
   },
   {
@@ -115,7 +125,7 @@ export const ACONTECIMENTOS_129_ECONOMIA: Conteudo[] = [
     quando: c => em(c, 'media', 'alta') && sozinho(c),
     titulo: 'O imprevisto grande',
     // VIDA 64: o telhado é de quem é dono da casa (quem mora de aluguel ou de favor não paga o telhado do outro).
-    texto: c => { const dono = c.v.moradia.tipo === 'propria'; const q = ['O motor do carro', 'Um tratamento dentário que não dá para adiar', 'O telhado, depois da chuva'].slice(0, dono ? 3 : 2); return `${q[rr(c, 'eco129_impr_q').int(0, q.length - 1)]}: o orçamento veio em ${fmt(imprevisto(c))}.`; },
+    texto: c => { const dono = c.v.moradia.tipo === 'propria'; const q = [...(temCarro(c) ? ['O motor do carro'] : []), 'Um tratamento dentário que não dá para adiar', ...(dono ? ['O telhado, depois da chuva'] : [])]; return `${q[rr(c, 'eco129_impr_q').int(0, q.length - 1)]}: o orçamento veio em ${fmt(imprevisto(c))}.`; },
     opcoes: [
       { id: 'vista', texto: 'Pagar à vista', disponivel: c => custa(c, imprevisto(c)),
         resolver: c => ({ texto: 'Pagou à vista. A reserva encolheu; a dívida não veio.', memoria: null, efeito: () => { perda(c, imprevisto(c), 'o imprevisto grande'); } }) },

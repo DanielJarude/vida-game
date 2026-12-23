@@ -14,6 +14,7 @@
  * falência — com saídas antes dela (pôr dinheiro, trocar a gestão, cortar custos, vender, fechar).
  */
 
+import { emAnos } from '../texto';
 import type { Empresa, PapelNaEmpresa, PrecoEmpresa, TipoEmpresa, Vida } from '../tipos';
 import type { Rng } from '../rng';
 import { clamp, rngDe } from '../rng';
@@ -469,6 +470,7 @@ export function detalheDoValorPequena14(v: Vida, e: Empresa): ValorDetalhado14 {
  */
 export function falir(v: Vida, e: Empresa): void {
   const sobra = e.ativos * 0.3 + e.caixa;
+  devolverPecas(v, e);
   guardarEmpresa55(v, e, 'faliu');
   e.estado = 'encerrada';
   e.tFim = v.t;
@@ -478,7 +480,7 @@ export function falir(v: Vida, e: Empresa): void {
     v.financas.dividas.push({ id: `d${v.seq++}`, tipo: 'acordo', saldo: aval, jurosMes: 0.012, parcela: Math.max(200, Math.round(aval / 48)), descricao: `Aval da falência: ${e.nome}`, tInicio: v.t, prazo: 48 });
   }
   (e.historia ??= []).push({ t: v.t, texto: 'Faliu.' });
-  escrever(v, { texto: `${e.nome} faliu, depois de ${Math.max(1, Math.round((v.t - e.tInicio) / 12))} anos. ${e.papel === 'investidor' ? 'A parte que era sua virou nada.' : sobra < 0 ? 'O que o leilão não cobriu, uma parte ficou com você, parcelada.' : 'O leilão das instalações pagou as contas.'}`, relevancia: 'marco', tema: 'trabalho', tom: 'ruim' });
+  escrever(v, { texto: `${e.nome} faliu, depois de ${emAnos(Math.max(1, Math.round((v.t - e.tInicio) / 12)))}. ${e.papel === 'investidor' ? 'A parte que era sua virou nada.' : sobra < 0 ? 'O que o leilão não cobriu, uma parte ficou com você, parcelada.' : 'O leilão das instalações pagou as contas.'}`, relevancia: 'marco', tema: 'trabalho', tom: 'ruim' });
 }
 
 /* -------------------------------------------------------------- Decisões */
@@ -497,9 +499,25 @@ export function custoDaDecisao(v: Vida, e: Empresa, d: DecisaoEmpresa): number {
     case 'exposicao': return Math.round(cap * 0.06 / 1000) * 1000;
     case 'bem_estar': return Math.round(cap * 0.05 / 1000) * 1000;
     case 'cortar': return Math.round(tipoDeEmpresa(e.tipo).salario * 2 * 2 * salarioLocal(e.municipioId) * conversao(v, e));
-    case 'encerrar': return Math.max(0, Math.round((e.equipe * tipoDeEmpresa(e.tipo).salario * 2 * salarioLocal(e.municipioId) + (e.zoo ? e.zoo.recintos * 60000 : 0)) * conversao(v, e) - Math.max(0, e.caixa + e.ativos * 0.35)));
+    case 'encerrar': return Math.max(0, -acertoFinal(v, e));
     default: return 0;
   }
+}
+
+/**
+ * VIDA 66: o acerto de quem fecha as portas: o caixa e o que as instalações rendem, menos as rescisões e o que a empresa
+ * deve. Positivo, é a sobra dos donos; negativo, é o que falta pagar. (Antes, a sobra era paga inteira, sem descontar as
+ * rescisões, e o caixa no vermelho sumia.) A dívida de banco da empresa grande é dela: come a sobra, não vira conta sua.
+ */
+function acertoFinal(v: Vida, e: Empresa): number {
+  const rescisoes = (e.equipe * tipoDeEmpresa(e.tipo).salario * 2 * salarioLocal(e.municipioId) + (e.zoo ? e.zoo.recintos * 60000 : 0)) * conversao(v, e);
+  const bruto = e.caixa + e.ativos * 0.35, divida = e.corp?.divida ?? 0;
+  return Math.round((divida > 0 ? Math.max(Math.min(0, bruto), bruto - divida) : bruto) - rescisoes);
+}
+
+/** VIDA 66: a peça cedida volta para casa quando o museu deixa de ser seu (antes, ficava presa "em exposição"). */
+function devolverPecas(v: Vida, e: Empresa): void {
+  for (const c of v.financas.colecao ?? []) if (c.emprestadaA === e.id) { c.emprestadaA = undefined; (c.historia ??= []).push({ t: v.t, texto: `Voltou de ${e.nome}.` }); }
 }
 
 /** O valor da venda da sua parte (um comprador negocia para baixo; a corretagem fica com 5%). */
@@ -606,6 +624,7 @@ export function decidirEmpresa(v: Vida, e: Empresa, d: DecisaoEmpresa): string {
       v.financas.conta += valor;
       e.estado = 'encerrada';
       e.tFim = v.t;
+      devolverPecas(v, e);
       const ganho = valor - e.investido;
       hist(`Vendeu a sua parte por ${fmt(valor)}.`);
       guardarEmpresa55(v, e, 'vendida');
@@ -626,15 +645,16 @@ export function decidirEmpresa(v: Vida, e: Empresa, d: DecisaoEmpresa): string {
       return `${Math.round(fatia * 100)}% vendidos por ${fmt(valor)}. Você fica com ${Math.round(e.parte * 100)}% — e com ${Math.round(e.parte * 100)}% do lucro que vier.`;
     }
     case 'encerrar': {
-      const sobra = Math.round(Math.max(0, e.caixa + e.ativos * 0.35) * e.parte);
+      const sobra = Math.round(Math.max(0, acertoFinal(v, e)) * e.parte);
       v.financas.conta += sobra - custo;
       e.estado = 'encerrada';
       e.tFim = v.t;
+      devolverPecas(v, e);
       hist('Fechou as portas.');
       guardarEmpresa55(v, e, 'fechada');
       escrever(v, { texto: `Fechou ${e.nome}${e.zoo ? ', depois de transferir os animais para outras instituições' : ''}.`, relevancia: 'biografia', tema: 'trabalho', tom: 'ruim', escolha: true });
       v.financas.empresas = empresas(v).filter(x => x.id !== e.id);
-      return e.zoo ? 'Os animais foram transferidos para outros zoológicos e santuários — com custo, não com venda. As portas fecharam.' : `Portas fechadas.${sobra ? ` Sobrou ${fmt(sobra)} das instalações e do caixa.` : ''}`;
+      return e.zoo ? 'Os animais foram transferidos para outros zoológicos e santuários — com custo, não com venda. As portas fecharam.' : `Portas fechadas.${sobra ? ` Pagas as rescisões, sobrou ${fmt(sobra)} das instalações e do caixa.` : custo ? ` As rescisões e o que a empresa devia custaram ${fmt(custo)} além do que ela tinha.` : ''}`;
     }
     case 'exposicao':
       gastar(v, e, custo);

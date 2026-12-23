@@ -111,6 +111,7 @@ describe('VIDA 30 · §5 a família do par e a sua', () => {
     const { p: neto } = comNeto(v, filho, 12);
     escrever(v, { texto: 'Ganhou a corrida de carrinho de rolimã da rua', relevancia: 'biografia', tema: 'lazer', tom: 'bom' });
     v.biografia[v.biografia.length - 1].t = v.eu.tNasc + 9 * 12;
+    v.ocorrencias = v.ocorrencias.filter(o => o.id !== 'vel30_album'); // a vida simulada pode já ter vivido a cena
     expect(abrir(v, 'vel30_album', { quem: neto.id })).toBe(true);
     // A lembrança é uma entrada real da infância (antes dos 12), com o ano em que aconteceu.
     const infancia = v.biografia.filter(e => e.t <= v.eu.tNasc + 144 && (e.relevancia === 'marco' || e.relevancia === 'biografia') && e.tom !== 'ruim');

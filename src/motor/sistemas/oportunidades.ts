@@ -13,6 +13,7 @@
  * todo ano.
  */
 
+import { emAnos } from '../texto';
 import { ofertaIntegrada, rotaTecnica } from './ensinoTecnico';
 import { educacaoDaVida, paisDaVida } from '../mundo/vida';
 import { textoLocal } from '../mundo/locais';
@@ -563,7 +564,7 @@ export function aceitarOportunidade(v: Vida, r: Rng, id: string): Aceite {
       v.rotinas.push({ id: d, tInicio: v.t, nivel: 1 });
       const f = v.caminhos.frentes[d];
       if (f) f.interesse = clamp(f.interesse + 25);
-      const texto = `Voltou a ${VERBO[d] ?? 'praticar'} depois de ${Math.floor((v.t - (f?.tUltimo ?? v.t)) / 12)} anos.`;
+      const texto = `Voltou a ${VERBO[d] ?? 'praticar'} depois de ${emAnos(Math.floor((v.t - (f?.tUltimo ?? v.t)) / 12))}.`;
       escrever(v, { texto, relevancia: 'biografia', tema: 'lazer', tom: 'bom', escolha: true });
       marcar(v, 'retomada', texto, 2, { dominio: d });
       return { texto: 'Nas primeiras vezes, a mão estranhou. Depois, lembrou.', tom: 'bom' };

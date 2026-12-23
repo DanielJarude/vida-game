@@ -12,6 +12,7 @@
  * laterais conforme a largura do cartão (`preserveAspectRatio="xMidYMax slice"`).
  */
 import { cantos, circulo, elipse, lembrar, escurecer, membro, ret, suave, type Amostra, type Peca } from './nucleo';
+import { amostraDoPesado66 } from './pesados66';
 import { FACHADAS_DE_LOJA, PORTA_DAS_LOJAS, type FachadaDeLoja } from './fachadasDeLoja';
 
 export type LugarDaCidade =
@@ -19,6 +20,8 @@ export type LugarDaCidade =
   | 'estilo' | 'clinica' | 'eletronicos' | 'casa' | 'instrumentos' | 'esportes' | 'livraria'
   /** REWORK 12.2: as casas de luxo e coleção, os exóticos e os mercados de procedência duvidosa, cada um com a sua cara. */
   | 'relojoaria' | 'joalheria' | 'galeria' | 'antiquario' | 'memorabilia' | 'leilao' | 'exoticos' | 'feira' | 'antiquario_vago' | 'privada_incerta' | 'por_fora'
+  /** VIDA 66: a revenda de caminhões e ônibus (antes, sem desenho próprio, aparecia com a fachada da loja de casa). */
+  | 'pesados'
   /** 12.8.1: a importadora de vinhos (antes emprestava a fachada do antiquário). */
   | 'vinhos'
   /** VIDA 12.5: as lojas por segmento e as grandes lojas, cada uma com o seu prédio (`fachadasDeLoja`). */
@@ -200,6 +203,23 @@ const LOJAS: Record<LugarDaCidade, () => Amostra> = {
       ...bandeirinhas(X0 - 10, X1 + 10, 42, ['#c8372d', '#e2b72d', '#2f6db3', '#3f9a52']),
       ...carrinho(172, 104, '#55595f').map(p => ({ ...p, classe: 'fachada__interior' })),
       { tipo: 'massa', d: ret(210, 86, 14, 7, 1), cor: '#e2b72d', semVolume: true, classe: 'fachada__interior', marca: 'preco' }
+    ]
+  }),
+  pesados: () => ({
+    // A revenda de beira de estrada: o galpão alto de telha metálica, o vão enorme (cabe um ônibus), o totem, o pátio com
+    // um caminhão e um ônibus esperando dono.
+    vb: [480, 120],
+    pecas: [
+      ...rua(),
+      { tipo: 'massa', d: cantos([[X0 - 14, 20, 2], [240, 4, 3], [X1 + 14, 20, 2], [X1 + 14, CHAO, 0], [X0 - 14, CHAO, 0]]), cor: '#d5d8d6', marca: 'galpao' },
+      { tipo: 'linha', d: Array.from({ length: 22 }, (_, k) => `M${X0 - 6 + k * 10} 22V40`).join(''), larg: 0.6, cor: '#a5aaa7', so3: true },
+      { tipo: 'massa', d: ret(X0 + 8, 17, X1 - X0 - 16, 18, 2), cor: '#1f4e79', marca: 'placa' },
+      { tipo: 'texto', x: 240, y: 30, texto: 'CAMINHÕES E ÔNIBUS', tam: 11, cor: BRANCO, marca: 'nome' },
+      { tipo: 'massa', d: ret(X0, 42, X1 - X0, CHAO - 42, 1), cor: '#4a4f52', marca: 'vao' },
+      { tipo: 'metal', d: ret(X0 - 4, 40, 5, CHAO - 40, 0.5) + ret(238, 40, 4, CHAO - 40, 0.5) + ret(X1 - 1, 40, 5, CHAO - 40, 0.5), cor: '#e2b72d', marca: 'colunas' },
+      { tipo: 'massa', d: ret(396, 18, 26, 30, 2), cor: '#1f4e79', marca: 'totem' }, { tipo: 'metal', d: ret(407, 48, 4, CHAO - 48, 0.5), cor: '#8d8a85' },
+      { tipo: 'grupo', t: 'translate(148 49) scale(0.5)', classe: 'fachada__interior', marca: 'caminhao', pecas: amostraDoPesado66('toco', '#b8352b').pecas },
+      { tipo: 'grupo', t: 'translate(232 49) scale(0.5)', classe: 'fachada__interior', marca: 'onibus', pecas: amostraDoPesado66('micro', '#2f7a4d').pecas }
     ]
   }),
   motos: () => loja({

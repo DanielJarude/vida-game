@@ -15,7 +15,7 @@ import type { Bem, Heranca, Pessoa, RegimeDeBens, Vida } from '../tipos';
 import { escrever, filhos, idadePessoa, lembrarCom } from '../nucleo';
 import { dinheiro as fmt } from '../texto';
 import { balanco, pagar, disponivel, rendaPropriaMensal } from './dinheiro';
-import { voltarParaCasaDosPais } from './moradia';
+import { acertarAluguelAtrasado, voltarParaCasaDosPais } from './moradia';
 import { valorDeVendaImovel } from './imoveis';
 import { valorDeVenda } from './veiculos';
 import { totalAplicado } from './investimentos';
@@ -238,6 +238,7 @@ export function separarVidaMaterial(v: Vida, p: Pessoa, estagio: string): void {
     if (idadeEu < 35 && !comFilhos && voltarParaCasaDosPais(v)) partes.push('você voltou para a casa da família');
     else {
       const menor = modeloMoradia(comFilhos ? 'apto_2q' : renda < 2500 ? 'kitnet' : 'apto_1q');
+      acertarAluguelAtrasado(v);
       v.moradia = { tipo: 'aluguel', municipioId: m.municipioId, modeloId: menor.id, aluguel: aluguelDe(v, menor, m.municipioId), padrao: menor.padrao, tInicio: v.t, aceitaPet: true };
       partes.push(`o aluguel não cabia numa renda só: mudou para ${menor.nome.startsWith('casa') ? 'uma' : 'um'} ${menor.nome}`);
     }

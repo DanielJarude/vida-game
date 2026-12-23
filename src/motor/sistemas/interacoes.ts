@@ -11,6 +11,7 @@
  * antes de dormir entra na história dos dois. Nada disso vira número na tela.
  */
 
+import { celularNaEpoca } from '../eras/base/contexto';
 import { casamentoImpedidoPelaLei } from '../eras/base/leis';
 import { aplicarDimensoes, GRUPOS_DE_AFETO, INTERACOES_DE_AFETO } from './afetos';
 import { GRUPOS_ADULTOS, INTERACOES_ADULTAS } from './afetosAdultos';
@@ -286,7 +287,7 @@ export const INTERACOES: Interacao[] = [
       const chave = `fil_quer_${c.p.id}`;
       if (c.v.fatos[chave] === undefined && c.vin.confianca >= 45) c.v.fatos[`fil_conversou_${c.p.id}`] = c.v.t;
       if (n === 1) lembrarCom(c.v, c.p.id, `Conversaram sobre o que ${ele(c.p)} queria da vida.`, 'escola', 1);
-      return { resultado: c.vin.confianca >= 45 ? `${c.p.nome} falou mais do que você esperava: tem planos, medo e uma lista de cursos no celular.` : `${c.p.nome} respondeu com "sei lá" e "vou ver". Mas ouviu.` };
+      return { resultado: c.vin.confianca >= 45 ? `${c.p.nome} falou mais do que você esperava: tem planos, medo e uma lista de cursos ${celularNaEpoca(c.v) ? 'no celular' : 'num caderno'}.` : `${c.p.nome} respondeu com "sei lá" e "vou ver". Mas ouviu.` };
     }
   },
 
@@ -1201,7 +1202,7 @@ function frasesTempo(c: CtxI): string[] {
     if (c.eu <= 5) return [`${n} contou a mesma história três vezes. Você pediu a quarta.`, `Colo, cafuné e desenho animado com ${n}.`];
     if (c.eu <= 12) return [`Uma tarde na cozinha com ${n}, aprendendo a fazer bolo.`, `Foram juntos à feira. Você carregou a sacola mais leve.`];
     if (c.eu <= 17) return [`Assistiram a um jogo juntos, xingando o juiz.`, `${n} te levou para dirigir num estacionamento vazio.`];
-    return [`Almoço de domingo com ${n}. A mesma comida de sempre, do jeito de sempre.`, `Uma tarde com ${n} vendo fotos antigas.`, `${n} pediu ajuda para mexer no celular. Virou uma tarde inteira de conversa.`];
+    return [`Almoço de domingo com ${n}. A mesma comida de sempre, do jeito de sempre.`, `Uma tarde com ${n} vendo fotos antigas.`, `${n} pediu ajuda para ${celularNaEpoca(c.v) ? 'mexer no celular' : 'arrumar uma gaveta de papéis'}. Virou uma tarde inteira de conversa.`];
   }
   if (c.papel === 'filho' || c.papel === 'neto') {
     if (c.fase === 'adolescente') return [`${n} aceitou ir ao jogo com você. Vocês nem conversaram muito — não precisou.`, `Uma pizza e uma série, cada um num canto do sofá.`];

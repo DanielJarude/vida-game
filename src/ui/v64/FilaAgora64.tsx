@@ -13,6 +13,8 @@ import { PendenciasDoCasal57 } from '../v57/Casal57';
 import { PendenciasDaFamilia57 } from '../v57/Familia57';
 import { casoAberto56 } from '../../motor/v56/familia/berco56';
 import { filaAgora64, type ItemFila64 } from './fila64';
+import { pedirPartePatrimonio } from '../v31/destinoPatrimonio';
+import { MensagemNoAgora66 } from '../v66/telas/Respostas66';
 import './v64.css';
 
 /** Quantos itens ficam à vista no alto. */
@@ -47,6 +49,14 @@ function Cartao({ x, vida, agir, irPara, abrirPessoa, abrirConvite, abrirCelular
       </li>
     );
   }
+  if (d.tipo === 'mensagem') {
+    return (
+      <li className={classe} data-fila64={x.id}>
+        <div className="fila64__texto">{corpo}</div>
+        <div className="fila64__resposta"><MensagemNoAgora66 key={d.x.m?.id ?? d.x.chave} vida={vida} x={d.x} agir={agir} abrirPessoa={abrirPessoa} /></div>
+      </li>
+    );
+  }
   if (d.tipo === 'acao') {
     return (
       <li className={classe} data-fila64={x.id}>
@@ -56,7 +66,8 @@ function Cartao({ x, vida, agir, irPara, abrirPessoa, abrirConvite, abrirCelular
     );
   }
   const ir = () => {
-    if (d.tipo === 'ir') irPara(d.aba);
+    // VIDA 66: o contrato e o imóvel vago se resolvem na parte Imóveis do patrimônio.
+    if (d.tipo === 'ir') { if (/^(contrato66|vago66)/.test(x.id)) pedirPartePatrimonio('imoveis'); irPara(d.aba); }
     else if (d.tipo === 'pessoa') abrirPessoa(d.id);
     else if (d.tipo === 'convite') (abrirConvite ?? (() => irPara('vagas')))(d.id.replace(/^porta:/, ''));
     else abrirCelular();

@@ -1,0 +1,18 @@
+/* VIDA 66 · responder no Agora, o E-mail que se resolve ali, os avisos com destino. */
+/* (As classes repetidas vencem os 38 px que o tema dá aos botões discretos.) */
+#root .resp66.resp66.resp66 .botao, #root .email66.email66.email66 .botao, #root .avisos66__ir.avisos66__ir.avisos66__ir, #root .msg66__nome.msg66__nome.msg66__nome { min-height: 44px; }
+.resp66 .cel__aviso { flex-basis: 100%; margin: 0; }
+.msg66 { display: grid; gap: var(--space-2); min-width: 0; }
+.msg66 .cel__respostas { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: flex-start; }
+.msg66 .cel__aviso { font-size: var(--type-meta); color: var(--text-muted); }
+.msg66__quem { display: flex; align-items: center; gap: var(--space-3); }
+.msg66__quem svg { border-radius: 50%; flex: none; }
+.msg66__quem > span { display: grid; min-width: 0; }
+.msg66__nome { justify-self: start; min-height: 44px; font-weight: 600; text-align: left; }
+.msg66__frase { margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--veu-1); overflow-wrap: anywhere; }
+.msg66 .nota { margin: 0; }
+.email66 { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.email66 p { margin: 0; line-height: 1.45; overflow-wrap: anywhere; }
+.email66__voltar { align-self: flex-start; }
+.email66__resposta { border-left: 3px solid var(--acao); padding: 4px 0 4px 12px; display: grid; gap: 6px; }
+.avisos66__ir { margin: var(--space-1) 0 var(--space-3); max-width: 100%; }

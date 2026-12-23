@@ -14,6 +14,7 @@
 import { MORADIAS_REGIONAIS40 } from './moradias40';
 import { VERSOES_VEICULO_129 } from './veiculos129';
 import { VERSOES_36 } from './veiculos36';
+import { CLASSES_66, VERSOES_66 } from './veiculos66';
 import { VERSOES_DA_EPOCA } from '../eras/base/veiculos';
 import { VERSOES_DA_EPOCA_MUNDO } from '../eras/base/veiculosMundo';
 import { CLASSE_MOTO_CLASSICA, VERSOES_MOTOS_CLASSICAS } from './motosClassicas1291';
@@ -36,7 +37,9 @@ export type FormaVeiculo =
   | 'cub' | 'scooter' | 'street' | 'esportiva' | 'cruiser' | 'trail'
   | 'urbana' | 'estrada' | 'mtb' | 'eletrica'
   | 'jetski' | 'lancha' | 'veleiro' | 'iate'
-  | 'ultraleve' | 'monomotor' | 'asa_baixa' | 'bimotor' | 'jato' | 'helicoptero';
+  | 'ultraleve' | 'monomotor' | 'asa_baixa' | 'bimotor' | 'jato' | 'helicoptero'
+  /** VIDA 66 */
+  | 'motorhome' | 'quadriciclo' | 'patinete' | 'barco_pesca' | 'catamara';
 
 /** Habilitação para operar (separada da posse: ter um barco não é saber pilotar um). */
 export type Habilitacao = 'cnh' | 'nautica' | 'piloto' | 'multimotor';
@@ -89,6 +92,8 @@ export interface ModeloVeiculo {
   segmento?: 'exotico' | 'classico' | 'competicao';
   /** VIDA 21: só anda em autódromo (o carro de competição): não leva ninguém, não vira o do dia a dia, usa-se no dia de pista. */
   pista?: boolean;
+  /** VIDA 66: só anda em trilha e em sítio (o quadriciclo): não leva ao trabalho, não entrega, não viaja. */
+  foraDaRua?: boolean;
 }
 
 /**
@@ -130,7 +135,9 @@ export const VEICULOS: readonly ModeloVeiculo[] = [
   { id: 'jato', nome: 'jato executivo', categoria: 'aeronave', preco: 25000000, usoMensal: 65000, taxaAnual: 0.025, idadeMin: 18, cnh: false, raro: true, tripulacao: 70000, patrimonioMin: 40000000, lugares: 6, conforto: 5, fragilidade: 1, descricao: 'O país em duas horas, de qualquer aeroporto. Dois pilotos na folha, hangar, programa de manutenção por hora voada: uma empresa que só gasta.', usado: true, fatorConserto: 4, pesoUsado: 0.15 },
   CLASSE_MOTO_CLASSICA,
   // VIDA 21: utilitários, jipes, picapes grandes, hipercarros e carros de competição (`veiculos21`).
-  ...CLASSES_21
+  ...CLASSES_21,
+  // VIDA 66: motorhome, quadriciclo, patinete, barco de pesca e catamarã (`veiculos66`).
+  ...CLASSES_66
 ];
 
 /** Faixa de preço dentro da categoria (carros, motos, bicicletas). */
@@ -318,7 +325,7 @@ const VERSOES_DE_ANTES: readonly VersaoVeiculo[] = [
 /** VIDA 12.9: as versões novas (motos, esportivos, luxo, edições limitadas, clássicos) vêm do catálogo `veiculos129`. */
 // ERAS HISTÓRICAS: as versões da época (`eras/base/veiculos`, com `epoca`) entram no catálogo para serem encontradas
 // pelo id (o carro guardado no save), mas NUNCA nas listas de sempre (`VERSOES_ATUAIS`): só a vida histórica as vê.
-export const VERSOES_VEICULO: readonly VersaoVeiculo[] = [...VERSOES_DE_ANTES, ...VERSOES_VEICULO_129, ...VERSOES_MOTOS_CLASSICAS, ...VERSOES_DA_EPOCA, ...VERSOES_DA_EPOCA_MUNDO, ...VERSOES_21, ...VERSOES_36];
+export const VERSOES_VEICULO: readonly VersaoVeiculo[] = [...VERSOES_DE_ANTES, ...VERSOES_VEICULO_129, ...VERSOES_MOTOS_CLASSICAS, ...VERSOES_DA_EPOCA, ...VERSOES_DA_EPOCA_MUNDO, ...VERSOES_21, ...VERSOES_36, ...VERSOES_66];
 export const VERSOES_ATUAIS: readonly VersaoVeiculo[] = VERSOES_VEICULO.filter(x => !x.epoca);
 
 /** A forma de uma versão (o desenho que a representa). */
@@ -342,7 +349,8 @@ export const NOME_FORMA: Record<FormaVeiculo, string> = {
   cub: 'motoneta', scooter: 'scooter', street: 'moto de rua', esportiva: 'moto esportiva', cruiser: 'moto clássica', trail: 'moto de trilha',
   urbana: 'bicicleta urbana', estrada: 'bicicleta de estrada', mtb: 'mountain bike', eletrica: 'bicicleta elétrica',
   jetski: 'moto aquática', lancha: 'lancha', veleiro: 'veleiro', ultraleve: 'ultraleve', monomotor: 'monomotor de asa alta', asa_baixa: 'monomotor de asa baixa', bimotor: 'bimotor', jato: 'jato executivo',
-  iate: 'iate', helicoptero: 'helicóptero'
+  iate: 'iate', helicoptero: 'helicóptero',
+  motorhome: 'motorhome', quadriciclo: 'quadriciclo', patinete: 'patinete elétrico', barco_pesca: 'barco de pesca', catamara: 'catamarã'
 };
 
 export const versaoVeiculo = (id: string | undefined) => (id ? VERSOES_VEICULO.find(x => x.id === id) : undefined);

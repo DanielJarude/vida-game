@@ -7,7 +7,7 @@ import type { PlataformaId, Vida } from '../../motor/tipos';
 import { idade } from '../../motor/nucleo';
 import { matches15, naoLidas15, temCelular15 } from '../../motor/v15/celular/celular15';
 import { temAcesso } from '../../motor/eras/base/contexto';
-import { meioDaVida } from '../eras/epoca';
+import { meioDaVida, redeExiste66 } from '../eras/epoca';
 import { contaAtiva } from '../../motor/sistemas/redesBase';
 
 const REDES: PlataformaId[] = ['instagram', 'tiktok', 'youtube', 'x', 'facebook', 'twitch', 'onlyfans'];
@@ -28,7 +28,7 @@ export function selosDoCelular64(v: Vida): SelosDoCelular64 {
   const redes: SelosDoCelular64['redes'] = {};
   if (tem('redes_modernas')) {
     for (const r of REDES) {
-      if (idade(v) < idadeMinimaDaRede64(r)) continue;
+      if (!redeExiste66(v, r) || idade(v) < idadeMinimaDaRede64(r)) continue;
       if ((r === 'twitch' || r === 'onlyfans') && !contaAtiva(v, r)) continue;
       const c = contaAtiva(v, r);
       const vista = v.fatos[`rede_vista64:${r}`] ?? -1;

@@ -55,7 +55,7 @@ export const MARCAS56: Record<string, { fam: string; desenho: string; legenda: s
 export const CASOS56B: ModeloCaso48[] = [
   /* ================================================================ o consultório */
   { tipo: 'v56_cons_convenio', fam: ['consultorio'], quando: v => ano(v) >= 1999 && trilha(v) !== 'saude_publica' && trilha(v) !== 'farmacia', titulo: () => 'O convênio paga pouco',
-    intro: v => `O plano de saúde ${trilha(v) === 'veterinaria' ? 'dos bichos' : ''} paga por atendimento um terço do que você cobra de quem vem particular, e demora noventa dias. Metade da agenda é dele.`,
+    intro: v => `O plano de saúde${trilha(v) === 'veterinaria' ? ' dos bichos' : ''} paga por atendimento um terço do que você cobra de quem vem particular, e demora noventa dias. Metade da agenda é dele.`,
     respostas: () => [
       { id: 'ficar', rotulo: 'Continuar atendendo pelo convênio', sobre: 'A agenda fica cheia. O mês fica curto.', estresse: 4, padrao: true },
       { id: 'reduzir', rotulo: 'Reservar só as manhãs para o convênio', sobre: 'Menos gente; mais tempo com cada um.', din: 0.4, rep: 2, clima: -2 },

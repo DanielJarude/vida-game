@@ -1,5 +1,6 @@
 /** Maturidade (60+). */
 
+import { celularNaEpoca } from '../eras/base/contexto';
 import { disponivel as guardado } from '../sistemas/dinheiro';
 import type { Conteudo } from './base';
 import * as P from './papeis';
@@ -72,7 +73,7 @@ export const MATURIDADE: Conteudo[] = [
   {
     id: 'mat_netos_visita', tipo: 'acontecimento', idade: [55, 100], tema: 'familia', repetir: 3,
     papeis: { neto: (v) => Object.values(v.vinculos).filter(x => x.parentesco === 'neto' && v.pessoas[x.pessoaId]?.vivo).map(x => v.pessoas[x.pessoaId]) },
-    narrar: c => ({ texto: `${c.p.neto.nome} passou as férias na sua casa. ${idadePessoa(c.v, c.p.neto) < 10 ? 'Fizeram bolo, bagunça e uma cabana de lençol na sala.' : 'Passou metade do tempo no celular e a outra metade ouvindo suas histórias.'}`, relevancia: 'cotidiano', tom: 'bom', efeito: () => { prox(c, 'neto', 10); feliz(c, 4); } })
+    narrar: c => ({ texto: `${c.p.neto.nome} passou as férias na sua casa. ${idadePessoa(c.v, c.p.neto) < 10 ? 'Fizeram bolo, bagunça e uma cabana de lençol na sala.' : `Passou metade do tempo ${celularNaEpoca(c.v) ? 'no celular' : 'na rua'} e a outra metade ouvindo suas histórias.`}`, relevancia: 'cotidiano', tom: 'bom', efeito: () => { prox(c, 'neto', 10); feliz(c, 4); } })
   },
   {
     id: 'mat_queda', tipo: 'acontecimento', idade: [70, 100], tema: 'saude', repetir: 5,
@@ -87,7 +88,7 @@ export const MATURIDADE: Conteudo[] = [
     texto: () => 'A casa anda quieta demais. Tem dias em que a única conversa é com o moço da padaria.',
     opcoes: [
       { id: 'grupo', texto: 'Entrar num grupo de convivência do bairro', comportamento: { sociabilidade: 1 }, resolver: c => ({ texto: 'Dança de salão às quartas, bingo às sextas. Gente nova, de novo.', memoria: 'Entrou num grupo de convivência da terceira idade.', efeito: () => { if (!c.v.rotinas.some(r => r.id === 'igreja')) c.v.rotinas.push({ id: 'igreja', tInicio: c.v.t }); feliz(c, 6); } }) },
-      { id: 'ligar', texto: 'Ligar para alguém da família', comportamento: { familia: 1 }, resolver: c => ({ texto: 'A ligação durou uma hora e meia.', memoria: null, efeito: () => { for (const p of [...P.filho(0)(c.v), ...P.irmao(c.v)].slice(0, 2)) { const vin = c.v.vinculos[p.id]; vin.proximidade += 6; vin.tUltimoContato = c.v.t; } feliz(c, 3); } }) },
+      { id: 'ligar', texto: 'Ligar para alguém da família', comportamento: { familia: 1 }, resolver: c => ({ texto: 'A ligação durou uma hora e meia.', memoria: null, efeito: () => { for (const p of [...P.filho(0)(c.v), ...P.irmao(c.v)].slice(0, 2)) { const vin = c.v.vinculos[p.id]; vin.proximidade = Math.min(100, vin.proximidade + 6); vin.tUltimoContato = c.v.t; } feliz(c, 3); } }) },
       { id: 'nada', texto: 'Ficar com a televisão', resolver: c => ({ texto: 'A televisão ficou ligada o dia inteiro.', memoria: null, efeito: () => feliz(c, -4) }) }
     ]
   }

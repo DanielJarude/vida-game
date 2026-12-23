@@ -8,6 +8,8 @@
  * história de antes), `manual` com sorteio derivado (as vidas de antes continuam as mesmas até um deles acontecer),
  * e cada opção muda alguma coisa (o dinheiro, a relação, a casa, a cabeça).
  */
+import { anotarPedido66, pedidoRecente66 } from '../v57/familia/pedidos66';
+import { dinheiro as moeda } from '../texto';
 import type { Conteudo, Ctx } from './base';
 import type { Imovel, Vida } from '../tipos';
 import * as P from './papeis';
@@ -35,7 +37,7 @@ export const ACONTECIMENTOS_1241: Conteudo[] = [
         resolver: c => ({ texto: `Duas noites de mesa da cozinha suja, bicarbonato e cola quente. Na feira, você explicou sozinho — ${c.p.adulto.nome} ficou no fundo, filmando.`, memoria: `Fez a feira de ciências com ${c.p.adulto.nome}.`, relevancia: 'biografia', tom: 'bom', lembrar: ['adulto', 'A feira de ciências, juntos na mesa da cozinha.', 'apoio'], efeito: () => { prox(c, 'adulto', 6); feliz(c, 4); } }) },
       { id: 'sozinho', texto: 'Fazer sozinho, do seu jeito', comportamento: { independencia: 1 },
         resolver: c => { const deu = c.v.mente.cognicao + c.r.next() * 30 >= 70; return { texto: deu ? 'A ideia era sua do começo ao fim — e a professora levou o seu trabalho para a vitrine do corredor.' : 'O experimento não funcionou na hora. Você explicou por que deveria ter funcionado; metade da turma entendeu.', memoria: deu ? 'Teve o trabalho da feira de ciências escolhido para a vitrine da escola.' : null, relevancia: 'biografia', tom: deu ? 'bom' : 'neutro', efeito: () => { feliz(c, deu ? 5 : -1); if (deu) c.v.fatos['gosta_de_ciencia'] = c.v.t; } }; } },
-      { id: 'kit', texto: c => `Pedir o kit pronto da papelaria (uns ${local(c, 120)})`, disponivel: c => (familiaPaga(c, local(c, 120)) ? true : 'Em casa, o dinheiro não dá para isso agora.'),
+      { id: 'kit', texto: c => `Pedir o kit pronto da papelaria (uns ${moeda(local(c, 120))})`, disponivel: c => (familiaPaga(c, local(c, 120)) ? true : 'Em casa, o dinheiro não dá para isso agora.'),
         resolver: c => ({ texto: 'O kit veio com tudo — inclusive a explicação. Funcionou, e você aprendeu a montar, não a pensar.', memoria: null, efeito: () => { pagaFamilia(c, local(c, 120)); } }) }
     ]
   },
@@ -115,9 +117,9 @@ export const ACONTECIMENTOS_1241: Conteudo[] = [
     titulo: c => `Dez anos com ${c.p.par.nome}`,
     texto: c => `Em uma semana fazem dez anos de casados. ${c.p.par.nome} ${(c.v.vinculos[c.p.par.id]?.tensao ?? 0) >= 40 ? 'anda distante, mas lembrou da data' : 'já perguntou o que vocês vão fazer'}.`,
     opcoes: [
-      { id: 'viagem', texto: c => `Uma viagem a dois (uns ${local(c, 6000)})`, disponivel: c => custa(c, local(c, 6000)), comportamento: { generosidade: 1 },
+      { id: 'viagem', texto: c => `Uma viagem a dois (uns ${moeda(local(c, 6000))})`, disponivel: c => custa(c, local(c, 6000)), comportamento: { generosidade: 1 },
         resolver: c => ({ texto: 'Quatro dias longe de tudo. Riram das mesmas coisas de dez anos atrás.', memoria: `Comemorou dez anos de casados com ${c.p.par.nome} numa viagem a dois.`, relevancia: 'biografia', tom: 'bom', lembrar: ['par', 'Os dez anos de casados, viajando a dois.', 'ritual'], efeito: () => { dinheiro(c, -local(c, 6000)); prox(c, 'par', 8); tensao(c, 'par', -8); feliz(c, 5); } }) },
-      { id: 'jantar', texto: c => `Um jantar no lugar do primeiro encontro (uns ${local(c, 500)})`, disponivel: c => custa(c, local(c, 500)),
+      { id: 'jantar', texto: c => `Um jantar no lugar do primeiro encontro (uns ${moeda(local(c, 500))})`, disponivel: c => custa(c, local(c, 500)),
         resolver: c => ({ texto: 'O restaurante mudou de dono, o cardápio também. A mesa do canto ainda estava lá.', memoria: null, tom: 'bom', efeito: () => { dinheiro(c, -local(c, 500)); prox(c, 'par', 5); tensao(c, 'par', -4); feliz(c, 3); } }) },
       { id: 'esquecer', texto: 'Deixar passar: é só uma data', resolver: c => ({ texto: `${c.p.par.nome} não disse nada. Disse tudo.`, memoria: null, tom: 'ruim', efeito: () => { prox(c, 'par', -6); tensao(c, 'par', 8); } }) }
     ]
@@ -125,15 +127,15 @@ export const ACONTECIMENTOS_1241: Conteudo[] = [
   {
     id: 'adu1241_filho_entrada', manual: true, tipo: 'decisao', idade: [45, 85], tema: 'familia', peso: 2,
     papeis: { filho: P.filho(23, 45) },
-    quando: c => !c.v.vinculos[c.p.filho.id]?.convivio.includes('casa') && c.v.financas.conta >= local(c, 40000),
+    quando: c => !pedidoRecente66(c.v, c.p.filho.id) && !c.v.vinculos[c.p.filho.id]?.convivio.includes('casa') && c.v.financas.conta >= local(c, 40000),
     titulo: c => `${c.p.filho.nome} quer comprar um apartamento`,
-    texto: c => `${c.p.filho.nome} achou um apartamento e juntou quase tudo para a entrada. Faltam uns ${local(c, 30000)} — e o pedido veio meio sem jeito.`,
+    texto: c => `${c.p.filho.nome} achou um apartamento e juntou quase tudo para a entrada. Faltam uns ${moeda(local(c, 30000))} — e o pedido veio meio sem jeito.`,
     opcoes: [
-      { id: 'dar', texto: c => `Dar o que falta (${local(c, 30000)})`, comportamento: { generosidade: 1 },
-        resolver: c => ({ texto: `${c.p.filho.nome} mandou a foto da chave na mesma tarde.`, memoria: `Ajudou ${c.p.filho.nome} com a entrada do primeiro apartamento.`, relevancia: 'biografia', tom: 'bom', lembrar: ['filho', 'A entrada do apartamento.', 'apoio'], efeito: () => { dinheiro(c, -local(c, 30000)); prox(c, 'filho', 10); feliz(c, 3); } }) },
+      { id: 'dar', texto: c => `Dar o que falta (${moeda(local(c, 30000))})`, comportamento: { generosidade: 1 },
+        resolver: c => ({ texto: `${c.p.filho.nome} mandou a foto da chave na mesma tarde.`, memoria: `Ajudou ${c.p.filho.nome} com a entrada do primeiro apartamento.`, relevancia: 'biografia', tom: 'bom', lembrar: ['filho', 'A entrada do apartamento.', 'apoio'], efeito: () => { anotarPedido66(c.v, c.p.filho.id); dinheiro(c, -local(c, 30000)); prox(c, 'filho', 10); feliz(c, 3); } }) },
       { id: 'emprestar', texto: 'Emprestar, para devolver aos poucos', comportamento: { disciplina: 1 },
-        resolver: c => ({ texto: `Combinaram um valor por mês. ${c.p.filho.nome} agradeceu — e anotou num caderno.`, memoria: null, efeito: () => { dinheiro(c, -local(c, 30000)); c.v.fatos[`emprestou_filho_${c.p.filho.id}`] = c.v.t; prox(c, 'filho', 4); } }) },
-      { id: 'negar', texto: 'Dizer que agora não dá', resolver: c => ({ texto: `${c.p.filho.nome} disse que entendia. Comprou dois anos depois, sem contar a ninguém.`, memoria: null, tom: 'ruim', efeito: () => { prox(c, 'filho', -5); tensao(c, 'filho', 6); } }) }
+        resolver: c => ({ texto: `Combinaram um valor por mês. ${c.p.filho.nome} agradeceu — e anotou num caderno.`, memoria: null, efeito: () => { anotarPedido66(c.v, c.p.filho.id); dinheiro(c, -local(c, 30000)); c.v.fatos[`emprestou_filho_${c.p.filho.id}`] = c.v.t; prox(c, 'filho', 4); } }) },
+      { id: 'negar', texto: 'Dizer que agora não dá', resolver: c => ({ texto: `${c.p.filho.nome} disse que entendia. Comprou dois anos depois, sem contar a ninguém.`, memoria: null, tom: 'ruim', efeito: () => { anotarPedido66(c.v, c.p.filho.id); prox(c, 'filho', -5); tensao(c, 'filho', 6); } }) }
     ]
   },
   {
@@ -142,9 +144,9 @@ export const ACONTECIMENTOS_1241: Conteudo[] = [
     titulo: 'A goteira',
     texto: c => `Choveu a noite inteira e amanheceu um balde no meio ${casaPropria(c.v)!.nome.startsWith('casa') ? 'da sala' : 'do quarto'}. O telhado (ou a laje) pede conserto há tempo.`,
     opcoes: [
-      { id: 'consertar', texto: c => `Chamar alguém e consertar direito (uns ${local(c, 4000)})`, disponivel: c => custa(c, local(c, 4000)), comportamento: { disciplina: 1 },
+      { id: 'consertar', texto: c => `Chamar alguém e consertar direito (uns ${moeda(local(c, 4000))})`, disponivel: c => custa(c, local(c, 4000)), comportamento: { disciplina: 1 },
         resolver: c => ({ texto: 'Dois dias de obra, telha nova e manta. A próxima chuva passou por cima.', memoria: null, efeito: () => { dinheiro(c, -local(c, 4000)); const b = casaPropria(c.v)!; b.estado = clamp(b.estado + 12); (b.historia ??= []).push({ t: c.v.t, texto: 'Telhado consertado depois de uma goteira.' }); estresse(c, -2); } }) },
-      { id: 'remendo', texto: c => `Um remendo, por enquanto (uns ${local(c, 600)})`, disponivel: c => custa(c, local(c, 600)),
+      { id: 'remendo', texto: c => `Um remendo, por enquanto (uns ${moeda(local(c, 600))})`, disponivel: c => custa(c, local(c, 600)),
         resolver: c => ({ texto: 'O remendo segurou. Por enquanto.', memoria: null, efeito: () => { dinheiro(c, -local(c, 600)); estresse(c, 2); } }) },
       { id: 'balde', texto: 'Deixar o balde e ver depois', comportamento: { impulsividade: 1 },
         resolver: c => ({ texto: 'O balde virou parte da casa. A mancha no teto também.', memoria: null, tom: 'ruim', efeito: () => { const b = casaPropria(c.v)!; b.estado = clamp(b.estado - 6); estresse(c, 4); } }) }
@@ -156,7 +158,7 @@ export const ACONTECIMENTOS_1241: Conteudo[] = [
     titulo: c => `${Math.floor((c.v.t - c.v.trabalho.atual!.tInicio) / 12)} anos no mesmo lugar`,
     texto: c => `Você conhece cada canto ${c.v.trabalho.atual!.empregador.startsWith('a') || c.v.trabalho.atual!.empregador.startsWith('o') ? 'd' + c.v.trabalho.atual!.empregador : 'do trabalho'}. Numa segunda-feira qualquer, a pergunta apareceu: é isso para sempre?`,
     opcoes: [
-      { id: 'curso', texto: c => `Fazer um curso à noite, para crescer aqui ou sair (uns ${local(c, 3000)})`, disponivel: c => custa(c, local(c, 3000)), comportamento: { disciplina: 1 },
+      { id: 'curso', texto: c => `Fazer um curso à noite, para crescer aqui ou sair (uns ${moeda(local(c, 3000))})`, disponivel: c => custa(c, local(c, 3000)), comportamento: { disciplina: 1 },
         resolver: c => ({ texto: 'Um ano de aula às terças e quintas. Cansou — e o currículo mudou de cara.', memoria: 'Voltou a estudar à noite depois de anos no mesmo emprego.', relevancia: 'biografia', tom: 'bom', efeito: () => { dinheiro(c, -local(c, 3000)); cognicao(c, 1); estresse(c, 4); c.v.fatos['curso_meia_carreira'] = c.v.t; if (c.v.trabalho.atual) c.v.trabalho.atual.desempenho = clamp(c.v.trabalho.atual.desempenho + 4); } }) },
       { id: 'pensar', texto: 'Começar a olhar outras vagas, com calma', comportamento: { coragem: 1 },
         resolver: c => ({ texto: 'Abriu as vagas no celular, à noite. Ainda não mandou nada — mas sabe o que existe.', memoria: null, efeito: () => { c.v.fatos['quer_mudar_de_emprego'] = c.v.t; feliz(c, 1); } }) },

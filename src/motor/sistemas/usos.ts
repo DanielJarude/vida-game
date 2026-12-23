@@ -11,6 +11,7 @@
  * da Vida.
  */
 
+import { celularNaEpoca } from '../eras/base/contexto';
 import { textoLocal } from '../mundo/locais';
 import type { Rng } from '../rng';
 import { clamp } from '../rng';
@@ -58,6 +59,15 @@ function destino(v: Vida): string {
 
 /* ================================================================ Veículo */
 
+/** VIDA 66: o que se faz com os tipos novos, em palavras deles (o patinete não é "pedalar no domingo"). */
+const USO_66: Readonly<Record<string, { passear: string; viajar?: string; so: string; junto: string }>> = {
+  motorhome: { passear: 'Um fim de semana estacionado na natureza', viajar: 'Rodar de motorhome até {lugar}, dormindo no caminho', so: 'Café na porta, a cadeira de armar virada para o mato. Ninguém para dizer que horas eram.', junto: 'Duas noites acampados sem barraca, com {nomes}: jogo de cartas, chuva no teto e todo mundo perto.' },
+  quadriciclo: { passear: 'Um dia de trilha', so: 'Barro até o capacete, uma subida que quase não deu e o corpo doendo do jeito bom.', junto: 'Um dia de trilha, com {nomes} esperando na chegada: a foto coberta de barro ficou para a família.' },
+  patinete: { passear: 'Um passeio de patinete na ciclovia', so: 'Capacete, ciclovia e vento. Quinze quilômetros sem suar.', junto: 'Volta na ciclovia, com {nomes}: cada um no seu ritmo, sorvete no fim.' },
+  barco_pesca: { passear: 'Sair para pescar de madrugada', so: 'O motor desligado, a linha na água, o sol chegando devagar. O peixe foi detalhe.', junto: 'Pescaria com {nomes}: uma história de peixe grande e outra de peixe que escapou.' },
+  catamara: { passear: 'Um dia velejando de catamarã', so: 'As velas abertas, a água clara embaixo da rede da proa. Um dia inteiro sem motor.', junto: 'Um dia velejando com {nomes}: almoço no convés, mergulho da escada, ninguém enjoou.' }
+};
+
 export function disponibilidadeUsoVeiculo(v: Vida, b: Veiculo | undefined, oque: UsoVeiculo): { ok: boolean; motivo?: string; resgate?: Veredito['resgate'] } {
   if (!b) return { ok: false, motivo: 'Veículo não encontrado.' };
   const m = modeloVeiculo(b.modeloId);
@@ -69,6 +79,12 @@ export function disponibilidadeUsoVeiculo(v: Vida, b: Veiculo | undefined, oque:
     if (idade(v) < 18) return { ok: false, motivo: 'A partir dos 18.' };
     if (v.anoAtual.acoes.filter(x => x === `uso:pista:${b.id}`).length >= 3) return { ok: false, motivo: 'Três dias de pista por ano já é a agenda do autódromo.' };
   }
+  // VIDA 66: anunciado por temporada, está com quem alugou.
+  if (b.temporada66 && (b.temporada66.plano === 'ano' || oque === 'viajar')) return { ok: false, motivo: 'Está alugado por temporada este ano.' };
+  // VIDA 66: o quadriciclo é de trilha: não entrega, não pega estrada, não se empresta para a rua.
+  if (m.foraDaRua && (oque === 'viajar' || oque === 'app' || oque === 'emprestar')) return { ok: false, motivo: 'Não se aplica.' };
+  // O motorhome é casa, não carro de aplicativo.
+  if (m.id === 'motorhome' && oque === 'app') return { ok: false, motivo: 'Não se aplica.' };
   if (!veiculoUtil(b)) return { ok: false, motivo: b.parado ? 'Está parado na garagem.' : 'Precisa de conserto antes.' };
   if (m.cnh && !v.trabalho.licencas.includes('cnh')) return { ok: false, motivo: 'Sem carteira de motorista, não dá para dirigir.' };
   const custo = custoUso(v, b, oque);
@@ -102,7 +118,7 @@ function custoUso(v: Vida, b: Veiculo, oque: UsoVeiculo): number {
     if (oque === 'viajar') return Math.round(((m.categoria === 'aeronave' ? Math.max(8000, usoMensalDoVeiculo(b) * 0.4) : 3000) + contratado) * c(v) / 100) * 100;
   }
   if (oque === 'passear') return m.categoria === 'bicicleta' ? 0 : Math.round(usoMensalDoVeiculo(b) * 0.3 * c(v) / 10) * 10;
-  if (oque === 'viajar') return Math.round((m.categoria === 'moto' ? 900 : 1600) * c(v) / 100) * 100;
+  if (oque === 'viajar') return Math.round((m.categoria === 'moto' ? 900 : m.id === 'motorhome' ? 1100 : 1600) * c(v) / 100) * 100;
   if (oque === 'personalizar') return Math.round(Math.max(800, b.valor * 0.04) / 100) * 100;
   return 0;
 }
@@ -112,13 +128,16 @@ export function rotuloUsoVeiculo(v: Vida, b: Veiculo, oque: UsoVeiculo): string 
   if (oque === 'pista') return m.pista ? `Um dia de pista com ${textoVeiculo(b)} (equipe, caminhão e autódromo: ${fmt(custoDaPista(v, b))})` : `Um track day no autódromo (${fmt(custoDaPista(v, b))})`;
   const com = companhia(v);
   const quem = m.tripulacao ? ' (com a tripulação)' : faltaHabilitacao(v, b.modeloId) ? (m.categoria === 'aeronave' ? ' (com um piloto contratado)' : ' (com um marinheiro contratado)') : '';
+  const seu66 = USO_66[m.id];
+  if (seu66 && oque === 'passear') return `${seu66.passear}${quem}`;
+  if (seu66?.viajar && oque === 'viajar') return seu66.viajar.replace('{lugar}', destino(v));
   if (m.categoria === 'embarcacao') { if (oque === 'passear') return `Um dia no mar${com.length ? ' com a família' : ''}${quem}`; if (oque === 'viajar') return `Uma travessia até uma ilha, com pernoite${quem}`; }
   if (m.categoria === 'aeronave') { if (oque === 'passear') return `Um voo de fim de semana${quem}`; if (oque === 'viajar') return `Voar até ${destino(v)}${quem}`; }
   switch (oque) {
     case 'passear': return m.categoria === 'bicicleta' ? 'Pedalar no domingo' : com.length ? 'Um domingo de passeio com a família' : m.categoria === 'moto' ? 'Uma volta de moto no fim da tarde' : 'Um domingo de estrada';
     case 'viajar': return `Pegar a estrada até ${destino(v)}`;
     case 'app': return m.categoria === 'moto' ? 'Fazer entregas por aplicativo nas horas vagas' : 'Fazer corridas por aplicativo nas horas vagas';
-    case 'personalizar': return m.categoria === 'moto' ? 'Deixar a moto do seu jeito' : 'Deixar o carro do seu jeito';
+    case 'personalizar': return m.categoria === 'moto' && !m.foraDaRua ? 'Deixar a moto do seu jeito' : m.categoria === 'carro' ? 'Deixar o carro do seu jeito' : `Deixar ${gv(b, 'o', 'a')} ${m.nome} do seu jeito`;
     case 'emprestar': { const a = amigoQuePede(v); return a ? `Emprestar para ${a.nome}` : 'Emprestar'; }
   }
 }
@@ -136,10 +155,11 @@ export function executarUsoVeiculo(v: Vida, r: Rng, b: Veiculo, oque: UsoVeiculo
       v.mente.felicidade = clamp(v.mente.felicidade + 3);
       v.mente.estresse = clamp(v.mente.estresse - 3);
       for (const p of com) { const vin = v.vinculos[p.id]; if (vin) { vin.proximidade = clamp(vin.proximidade + 3); vin.presenca = clamp((vin.presenca ?? 50) + 2); } }
-      if (com.length) lembrarCom(v, com[0].id, `Um domingo de passeio de ${m.categoria === 'bicicleta' ? 'bicicleta' : m.categoria}.`, 'ritual', 1);
-      if (m.categoria === 'embarcacao') return com.length ? `Um dia inteiro na água, com ${nomes}: sol, mergulho, a volta com o céu alaranjado.` : 'Um dia na água, sozinho com o barulho do motor e das ondas.';
+      if (com.length) lembrarCom(v, com[0].id, `Um domingo de passeio de ${USO_66[m.id] ? m.nome : m.categoria}.`, 'ritual', 1);
+      if (USO_66[m.id]) return com.length ? USO_66[m.id].junto.replace('{nomes}', nomes) : USO_66[m.id].so;
+      if (m.categoria === 'embarcacao') return com.length ? `Um dia inteiro na água, com ${nomes}: sol, mergulho, a volta com o céu alaranjado.` : m.tripulacao ? 'Um dia inteiro na água: você, a tripulação e o horizonte.' : 'Um dia na água: só você, o vento e as ondas.';
       if (m.categoria === 'aeronave') return 'Lá de cima, a cidade parecia outra. O pouso foi o melhor momento do mês.';
-      return m.categoria === 'bicicleta' ? 'Pedal no parque, água de coco na volta.' : com.length ? `Um domingo inteiro fora, com ${nomes}. Ninguém pegou no celular.` : 'Janela aberta, música alta, lugar nenhum para ir. Foi bom.';
+      return m.categoria === 'bicicleta' ? 'Pedal no parque, água de coco na volta.' : com.length ? `Um domingo inteiro fora, com ${nomes}. ${celularNaEpoca(v) ? 'Ninguém pegou no celular' : 'Ninguém olhou o relógio'}.` : m.categoria === 'moto' ? 'Vento no peito, a estrada vazia, lugar nenhum para ir. Foi bom.' : 'Janela aberta, música alta, lugar nenhum para ir. Foi bom.';
     }
     case 'viajar': {
       v.anoAtual.acoes.push(`uso:viajar:${b.id}`);
@@ -150,9 +170,10 @@ export function executarUsoVeiculo(v: Vida, r: Rng, b: Veiculo, oque: UsoVeiculo
       for (const p of com) { const vin = v.vinculos[p.id]; if (vin) { vin.proximidade = clamp(vin.proximidade + 5); vin.presenca = clamp((vin.presenca ?? 50) + 3); lembrarCom(v, p.id, `A viagem de estrada até ${lugar}.`, 'ritual', 2); } }
       hist(`Levou ${com.length ? 'a família' : 'você'} até ${lugar}.`);
       const pneu = r.chance(0.15);
-      const como = m.categoria === 'embarcacao' ? `Foi de ${m.nome} até uma ilha` : m.categoria === 'aeronave' ? `Voou até ${lugar}` : `Pegou a estrada ${m.categoria === 'moto' ? 'de moto' : 'de carro'} até ${lugar}`;
+      const como = m.categoria === 'embarcacao' ? `Foi de ${m.nome} até uma ilha` : m.categoria === 'aeronave' ? `Voou até ${lugar}` : `Pegou a estrada ${m.categoria === 'moto' ? 'de moto' : m.id === 'motorhome' ? 'de motorhome' : 'de carro'} até ${lugar}`;
       if (m.raro) { escrever(v, { texto: `${como}${com.length ? `, com ${nomes}` : ''}.`, relevancia: 'biografia', tema: 'lazer', tom: 'bom', escolha: true, pessoas: com.map(p => p.id) }); return `${fmt(custo)} entre combustível, taxas e estadia${faltaHabilitacao(v, b.modeloId) ? ' (e quem conduziu)' : ''}. Uma viagem para contar.`; }
-      escrever(v, { texto: `Pegou a estrada ${m.categoria === 'moto' ? 'de moto' : 'de carro'} até ${lugar}${com.length ? `, com ${nomes}` : ''}.${pneu ? ' Um pneu furou no meio do caminho — virou a história da viagem.' : ''}`, relevancia: com.length ? 'biografia' : 'cotidiano', tema: 'lazer', tom: 'bom', escolha: true, pessoas: com.map(p => p.id) });
+      escrever(v, { texto: `Pegou a estrada ${m.categoria === 'moto' ? 'de moto' : m.id === 'motorhome' ? 'de motorhome' : 'de carro'} até ${lugar}${com.length ? `, com ${nomes}` : ''}.${pneu ? ' Um pneu furou no meio do caminho — virou a história da viagem.' : ''}`, relevancia: com.length ? 'biografia' : 'cotidiano', tema: 'lazer', tom: 'bom', escolha: true, pessoas: com.map(p => p.id) });
+      if (m.id === 'motorhome') return `${fmt(custo)} entre combustível, pedágio e camping, sem pousada nenhuma: ${com.length ? 'todo mundo dormiu na mesma casa, estacionada num lugar diferente a cada noite.' : 'cada noite num lugar, e a cama sempre a mesma.'}`;
       return `${fmt(custo)} entre combustível, pedágio e pousada. ${com.length ? 'Voltaram cansados e perto.' : 'Voltou com a cabeça mais leve.'}`;
     }
     case 'app': {

@@ -79,6 +79,6 @@
   background: radial-gradient(120% 90% at 0% 0%, color-mix(in oklab, var(--p-linha) 42%, black) 0, transparent 60%), linear-gradient(140deg, color-mix(in oklab, var(--p-linha) 36%, black), color-mix(in oklab, var(--p-pessoas) 32%, black) 55%, color-mix(in oklab, var(--p-voce) 32%, black));
 }
 @media (min-width: 900px) {
-  #root .inicio31 { grid-template-columns: minmax(0, 0.8fr) minmax(480px, 1.2fr); }
+  #root .inicio.inicio31 { grid-template-columns: minmax(0, 0.8fr) minmax(480px, 1.2fr); }
   #root .inicio31__painel .inicio__miolo { max-width: 560px; }
 }

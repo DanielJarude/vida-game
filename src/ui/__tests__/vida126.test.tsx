@@ -87,7 +87,7 @@ describe('VIDA 12.6 · atalhos, avisos e a foto da memória', () => {
     alternarAtalho(v.id, acao, 'Fazer uma faxina geral');
     expect(atalhosDe(v.id)).toHaveLength(1);
     render(<SeusAtalhos vida={v} agir={() => true} />);
-    expect(screen.getByRole('button', { name: /faxina geral/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^(?!Tirar).*faxina geral/ })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Tirar dos atalhos/ }));
     expect(atalhosDe(v.id)).toHaveLength(0);
     guardarAviso(v.id, { texto: 'Faxina feita.', ano: 2030, idade: 30 });

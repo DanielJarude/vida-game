@@ -25,7 +25,7 @@ export const TECNICO: Conteudo[] = [
       const p = propostaDeTecnico(c.v)!;
       const atual = passagemAtual(c.v);
       const g = ge(c.v);
-      if (p.selecao) return `A confederação ligou: quer você no comando da ${aSelecao(p.clube).replace(/^a /, '')}, num ciclo de quatro anos até o próximo torneio mundial. ${atual ? `Seria deixar ${oClube(atual.clube)} no meio do contrato.` : ''} Salário de ${dinheiro(p.salario)} por mês.`.trim();
+      if (p.selecao) return `A confederação ligou: quer você no comando da ${aSelecao(p.clube).replace(/^a /, '')}, num ciclo de quatro anos até o próximo torneio mundial.${atual ? ` Seria deixar ${oClube(atual.clube)} no meio do contrato.` : ''} Salário de ${dinheiro(p.salario)} por mês.`.trim();
       const d = municipio(p.municipioId);
       const longe = p.municipioId !== c.v.moradia.municipioId ? ` A mudança seria para ${d.nome}.` : '';
       // No meio da temporada: a tabela do dia (é dela que o time será pego).

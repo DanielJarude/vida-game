@@ -66,9 +66,19 @@ import { economiasEstimadas, taxaDePoupanca } from './economiasNpc';
 export const CURSOS_NPC: string[] = [
   'administracao', 'administracao', 'direito', 'direito', 'pedagogia', 'pedagogia', 'enfermagem', 'contabeis', 'contabeis', 'computacao',
   'ads', 'eng_civil', 'psicologia', 'ed_fisica', 'fisioterapia', 'nutricao', 'licenciatura', 'letras', 'jornalismo', 'publicidade',
-  'design', 'arquitetura', 'farmacia', 'odontologia', 'veterinaria', 'agronomia', 'economia', 'eng_producao', 'eng_mecanica', 'medicina'
+  'design', 'arquitetura', 'farmacia', 'odontologia', 'veterinaria', 'agronomia', 'economia', 'eng_producao', 'eng_mecanica', 'medicina',
+  // VIDA 66: os cursos das carreiras novas entram no FIM (o número do curso fica guardado na vida: os de antes não mudam).
+  'turismo', 'servico_social', 'ciencias_biologicas'
 ];
+/** Quantos cursos havia antes da VIDA 66: o sorteio de sempre continua sobre eles, e uma em cada dez pessoas vai para um novo. */
+const CURSOS_DE_ANTES66 = 30;
+export const cursoSorteado66 = (chave: string, sorteio: number, ano: number): number =>
+  ano >= 1975 && hash(`${chave}curso66`) < 0.1 ? CURSOS_DE_ANTES66 + Math.floor(hash(`${chave}qual66`) * (CURSOS_NPC.length - CURSOS_DE_ANTES66)) : Math.floor(sorteio * CURSOS_DE_ANTES66);
 const TECNICOS_NPC = ['tec_enfermagem', 'tec_informatica', 'tec_eletrotecnica', 'tec_administracao', 'tec_mecanica', 'tec_logistica', 'tec_edificacoes', 'tec_seguranca', 'tec_agropecuaria', 'tec_radiologia'];
+/** VIDA 66: os cursos curtos e técnicos das carreiras novas, a partir de quando existem com esse nome. */
+const NOVOS_NPC66 = { tecnico: ['tec_guia_turismo', 'tec_eventos', 'tec_teatro'], oficio: ['q_comissario', 'q_bombeiro_civil'] };
+const novoOu66 = (tipo: keyof typeof NOVOS_NPC66, deAntes: string, k: string, ano: number): string =>
+  ano >= 1996 && hash(`${k}novo66`) < 0.2 ? NOVOS_NPC66[tipo][Math.floor(hash(`${k}qual66`) * NOVOS_NPC66[tipo].length)] : deAntes;
 const OFICIOS_NPC = ['q_barbeiro', 'q_cabeleireiro', 'q_eletricista', 'q_solda', 'q_mecanica', 'q_cozinha', 'q_confeitaria', 'q_empilhadeira'];
 const nomeCurso = (id: string) => curso(id).nome;
 const areaDoCurso = (nome?: string): AreaFormacao | undefined => cursoPorNome(nome)?.area;
@@ -90,6 +100,8 @@ export function entradaDaFormacao(cursoNome?: string): Ocupacao | undefined {
   if (!c) return undefined;
   const lista = OCUPACOES.filter(oc => oc.area?.includes(c.area) && !oc.experiencia && !oc.concurso && !oc.entrada && oc.contrato !== 'estagio' && oc.contrato !== 'aprendiz'
     && ORDEM_NIVEL[oc.nivelCurso ?? 'livre'] <= ORDEM_NIVEL[c.nivel]);
+  // VIDA 66: em eventos, a porta de entrada não pede formação (o cargo que pede já quer estrada).
+  if (!lista.length && c.area === 'eventos') return ocupacao('assistente_eventos');
   return lista.sort((a, b) => b.nivel - a.nivel || b.salario - a.salario)[0];
 }
 
@@ -358,12 +370,12 @@ function trajetoria(v: Vida, r: Rng, f: Pessoa, vin: Vinculo, i: number, cota: C
     if (!quer && doJogador && (moraJunto(vin) || mesmaCidade(v, f))) { v.fatos[`fil58_conversa_${k}`] = v.t; return; }
     if (!quer) {
       if (r.chance(0.3 + Math.max(0, vida.aptidao) * 0.3)) {
-        const cursoT = nomeCurso(r.pick(TECNICOS_NPC));
+        const cursoT = nomeCurso(novoOu66('tecnico', r.pick(TECNICOS_NPC), k, anoDe(v.t)));
         f.estudo = { curso: cursoT, paga: 'publica', tFim: v.t + 24, nivel: 'tecnico' };
         comunicar(v, f, cota, { texto: `${f.nome} entrou num curso técnico: ${cursoT}.`, tipo: 'estudo', relevancia: rel, marco: doJogador ? `Entrou no ${cursoT}.` : undefined });
       } else if (r.chance(0.35)) {
         // Aprender um ofício: um curso curto de qualificação e o mundo do trabalho.
-        const q = curso(r.pick(OFICIOS_NPC));
+        const q = curso(novoOu66('oficio', r.pick(OFICIOS_NPC), k, anoDe(v.t)));
         vida.parouDeEstudar = true;
         f.formacao = q.nome;
         comunicar(v, f, cota, { texto: `${f.nome} não quis faculdade: fez um curso de ${q.nome.replace(/^Curso de /, '').toLowerCase()} e foi trabalhar.`, tipo: 'estudo', relevancia: 'cotidiano' });
@@ -380,7 +392,7 @@ function trajetoria(v: Vida, r: Rng, f: Pessoa, vin: Vinculo, i: number, cota: C
     const doTalento = v.fatos[`fil_curso_talento_${k}`];
     // VIDA 59: o curso combinado na conversa de casa (`fil59_curso`) vale antes do talento e do sorteio.
     const combinado = v.fatos[`fil59_curso_${k}`];
-    const idx = combinado !== undefined && combinado >= 0 && combinado < CURSOS_NPC.length ? combinado : doTalento !== undefined && hash(k + 'talento') < 0.75 ? doTalento : Math.floor(hash(k + 'curso') * CURSOS_NPC.length);
+    const idx = combinado !== undefined && combinado >= 0 && combinado < CURSOS_NPC.length ? combinado : doTalento !== undefined && hash(k + 'talento') < 0.75 ? doTalento : cursoSorteado66(k, hash(k + 'curso'), anoDe(v.t));
     const curso = nomeCurso(CURSOS_NPC[idx]);
     const escolaPrivada = doJogador && temFato(v, 'filhos_escola_privada') ? 0.22 : 0;
     // ERAS v3: numa vida histórica, a universidade estava ao alcance de poucos (`eras/base/sociedade.fatorDoSuperior`).
@@ -559,7 +571,7 @@ function trabalho(v: Vida, r: Rng, f: Pessoa, _vin: Vinculo, i: number, cota: Co
     const pedeDiploma = acima.some(o => o.area || o.escolaridade === 'superior');
     const troca = !f.formacao && vida.aptidao > -0.1 && r.chance(0.35);
     if (troca && pedeDiploma) {
-      f.estudo = { curso: nomeCurso(CURSOS_NPC[Math.floor(hash(f.id + 'volta') * CURSOS_NPC.length)]), paga: 'propria', tFim: v.t + 60, nivel: 'superior' };
+      f.estudo = { curso: nomeCurso(CURSOS_NPC[cursoSorteado66(f.id, hash(f.id + 'volta'), anoDe(v.t))]), paga: 'propria', tFim: v.t + 60, nivel: 'superior' };
       vida.parouDeEstudar = false;
       comunicar(v, f, cota, { texto: `${f.nome}, depois de anos como ${f.ocupacao}, voltou a estudar à noite: ${f.estudo.curso}.`, tipo: 'estudo', relevancia: doJogador ? 'biografia' : 'cotidiano', marco: doJogador ? `Voltou a estudar, adult${flex(f.genero, 'o', 'a', 'e')}.` : undefined });
       return;

@@ -108,6 +108,13 @@ const ETAPAS: Record<string, [number, string][]> = {
   ansiedade: [[6, 'Primeiros meses de acompanhamento'], [24, 'Acompanhamento regular'], [Infinity, 'Manutenção']],
   coluna: [[6, 'Fisioterapia intensiva'], [Infinity, 'Fisioterapia de manutenção']]
 };
+/** VIDA 66: o que se decidiu no tratamento longo, dito junto da etapa (o trabalho, quem vai junto). */
+const jornada66 = (v: Vida, c: Condicao): string => {
+  const j = c.jornada66;
+  if (!j) return '';
+  const quem = j.quem ? v.pessoas[j.quem] : undefined;
+  return `${j.trabalho ? ` No trabalho: ${j.trabalho === 'parou' ? 'pausa para se tratar' : j.trabalho === 'meio' ? 'ritmo menor nas semanas de sessão' : 'o mesmo ritmo de antes'}.` : ''}${quem?.vivo ? ` ${quem.nome} acompanha as sessões.` : ''}`;
+};
 /** A etapa do tratamento de hoje (só de condição crônica em tratamento). */
 export function etapa57(v: Vida, c: Condicao): Etapa57 | undefined {
   if (!c.cronica || !c.tratando) return undefined;
@@ -341,7 +348,7 @@ export function prontuario57(v: Vida): Prontuario57 {
     const estado: EmUso57['estado'] = c.tratando ? 'tratando' : fila ? 'na_fila' : naCarencia ? 'carencia' : 'parado';
     const etapa = etapa57(v, c);
     const k = x?.planoDesde !== undefined ? carenciaDoContrato(v, x.planoDesde) : 'nunca';
-    const nota = estado === 'tratando' ? `${etapa!.nome} (etapa ${etapa!.n} de ${etapa!.de}), há ${pl(etapa!.meses, 'mês', 'meses')}.${etapa!.proxima ? ` Depois: ${etapa!.proxima}.` : ''}`
+    const nota = estado === 'tratando' ? `${etapa!.nome} (etapa ${etapa!.n} de ${etapa!.de}), há ${pl(etapa!.meses, 'mês', 'meses')}.${etapa!.proxima ? ` Depois: ${etapa!.proxima}.` : ''}${jornada66(v, c)}`
       : estado === 'na_fila' && fila && fila.tipo === 'tratamento' ? `Na fila ${redeDeSaude(v).do}: ${pl(Math.max(1, fila.tFim - v.t), 'mês', 'meses')} até começar.`
         : estado === 'carencia' ? (k === 'nunca' ? 'O contrato do plano exclui esta doença. Dá para tratar pela rede pública ou do bolso.' : `Em carência do plano: coberta em ${pl(Math.max(1, x!.planoDesde! + k - v.t), 'mês', 'meses')}. Até lá, rede pública ou bolso.`)
           : c.abandono ? `Tratamento parado desde ${anoDe(c.abandono.t)}. Dá para retomar procurando atendimento.` : 'Sem tratamento. Procurar atendimento abre as saídas.';
