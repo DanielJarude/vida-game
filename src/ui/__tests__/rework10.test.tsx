@@ -40,9 +40,9 @@ describe('UX-13 · as áreas em partes, com a cabeça', () => {
     const { rerender } = render(<main><Historia vida={v} marca={0} parte="agora" irParte={() => {}} irPara={() => {}} abrirPessoa={() => {}} /></main>);
     expect(screen.getByRole('tab', { name: 'Agora' }).getAttribute('aria-selected')).toBe('true');
     expect(screen.getByRole('region', { name: 'A vida agora' })).toBeTruthy();
-    expect(screen.queryByRole('group', { name: 'Ver a história por um fio' })).toBeNull();
+    expect(screen.queryByRole('navigation', { name: 'Ver a história por um fio' })).toBeNull();
     rerender(<main><Historia vida={v} marca={0} parte="biografia" irParte={() => {}} irPara={() => {}} abrirPessoa={() => {}} /></main>);
-    expect(screen.getByRole('group', { name: 'Ver a história por um fio' })).toBeTruthy();
+    expect(screen.getByRole('navigation', { name: 'Ver a história por um fio' })).toBeTruthy();
   });
 
   it('Você: seis partes (12.4.1: os gostos saíram de Aparência), todas na página; só uma à vista (as outras com a classe de fora)', () => {

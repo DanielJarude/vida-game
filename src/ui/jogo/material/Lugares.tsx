@@ -6,6 +6,8 @@
  * fica o orçamento, confirmar — sem oito telas.
  */
 
+import { Voltar67 } from '../../v67/Voltar67';
+import { Abas67 } from '../../v67/Abas67';
 import { MobiliaDaOferta14 } from '../../v14/moveis/Moveis14';
 import { mobiliaDaOferta14 } from '../../../motor/v14/moveis/moveis14';
 import { NOME_DA_MOBILIA } from '../../../motor/dados14/moveis/catalogo';
@@ -91,7 +93,7 @@ export function Lugar({ vida, agir, qual, aoFechar, trocar, verNoPatrimonio }: P
       <div className="lugar-folha">
         {(qual === 'alugar' || qual === 'comprar') && (
           <>
-            <Escolha rotulo="Alugar ou comprar" valor={qual} aoMudar={x => trocar(x)} opcoes={[{ id: 'alugar', rotulo: 'Alugar' }, { id: 'comprar', rotulo: 'Comprar' }]} />
+            <Abas67 rotulo="Alugar ou comprar" atual={qual} aoMudar={x => trocar(x)} itens={[{ id: 'alugar', rotulo: 'Alugar' }, { id: 'comprar', rotulo: 'Comprar' }]} />
             <Imobiliaria vida={vida} agir={agirEFechar} modo={qual === 'alugar' ? 'aluguel' : 'venda'} />
           </>
         )}
@@ -138,11 +140,9 @@ function ClinicaEstetica({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolea
     <div className="loja-estilo clinica">
       <p className="nota">Mexer no rosto muda o retrato — não a genética: filho herda o que você tinha ao nascer. O resultado depende da clínica, do corpo e da sorte; nenhum preço garante.</p>
       {rec && <p className="nota nota--atencao">Ainda em recuperação da {rec}.</p>}
-      <Escolha rotulo="Clínica" valor={clinica} aoMudar={setClinica} opcoes={(Object.keys(CLINICAS) as Clinica[]).map(k => ({ id: k, rotulo: CLINICAS[k].nome }))} />
+      <Abas67 nivel={3} rotulo="Clínica" atual={clinica} aoMudar={setClinica} itens={(Object.keys(CLINICAS) as Clinica[]).map(k => ({ id: k, rotulo: CLINICAS[k].nome }))} />
       <p className="nota">{c.sobre}</p>
-      <div className="clinica17__areas" role="tablist" aria-label="Área">
-        {(['rosto', 'corpo', 'funcional'] as const).map(x => <button key={x} type="button" role="tab" aria-selected={area === x} className={`clinica17__area${area === x ? ' clinica17__area--ativa' : ''}`} onClick={() => setArea(x)}>{x === 'rosto' ? 'Rosto' : x === 'corpo' ? 'Corpo' : 'Funcionais e reparadores'}</button>)}
-      </div>
+      <Abas67 nivel={3} rotulo="Área" itens={[{ id: 'rosto' as const, rotulo: 'Rosto' }, { id: 'corpo' as const, rotulo: 'Corpo' }, { id: 'funcional' as const, rotulo: 'Funcionais e reparadores' }]} atual={area} aoMudar={setArea} />
       {!lista.length && <p className="nota">Nada aqui faz sentido para você agora.</p>}
       <ul className="ofertas">
         {lista.map(p => {
@@ -282,7 +282,7 @@ function LojaDeEstilo({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }
   return (
     <div className="loja-estilo">
       <p className="nota">Mudar o corte, a cor ou a barba não custa nada: fica em Eu · Aparência e estilo. Aqui é o que se compra — e fica com você: dá para usar, guardar e trocar depois.</p>
-      <Escolha rotulo="Balcão" valor={balcao} aoMudar={setBalcao} opcoes={BALCOES.map(b => ({ id: b.id, rotulo: b.nome }))} />
+      <Abas67 nivel={3} rotulo="Balcão" atual={balcao} aoMudar={setBalcao} itens={BALCOES.map(b => ({ id: b.id, rotulo: b.nome }))} />
       {balcao === 'roupas' && (
         <label className="campo"><span className="campo__rotulo">Estilo</span>
           <select value={estilo} onChange={e => setEstilo(e.target.value)}><option value="">Todos</option>{ESTILOS.map(e => <option key={e.id} value={e.id}>{e.nome} — {e.nota}</option>)}</select></label>
@@ -381,7 +381,7 @@ function DetalheImovel({ vida, agir, o, voltar }: { vida: Vida; agir: (a: Acao) 
     const antes = orcamento(vida);
     return (
       <div className="detalhe">
-        <button type="button" className="botao botao--discreto" onClick={voltar}>← Voltar às ofertas</button>
+        <Voltar67 rotulo="Voltar às ofertas" ir={voltar} />
         <h3 className="detalhe__titulo">{m.nome.charAt(0).toUpperCase() + m.nome.slice(1)} {o.bairro}</h3>
         <p className="nota">{m.descricao} {o.detalhe.charAt(0).toUpperCase() + o.detalhe.slice(1)}. {o.aceitaPet ? 'Aceita animais.' : 'Não aceita animais.'}</p>
         <dl className="objeto__numeros">
@@ -406,7 +406,7 @@ function DetalheImovel({ vida, agir, o, voltar }: { vida: Vida; agir: (a: Acao) 
   const acao: Acao = { tipo: 'comprar_imovel', ofertaId: o.id, financiar, morar, entrada, prazo, ...(o.mobilia && morar && comMobilia ? { comMobilia: true } : {}) };
   return (
     <div className="detalhe">
-      <button type="button" className="botao botao--discreto" onClick={voltar}>← Voltar às ofertas</button>
+      <Voltar67 rotulo="Voltar às ofertas" ir={voltar} />
       <h3 className="detalhe__titulo">{m.nome.charAt(0).toUpperCase() + m.nome.slice(1)} {o.bairro}</h3>
       <p className="nota">{m.descricao} {o.detalhe.charAt(0).toUpperCase() + o.detalhe.slice(1)}.{o.estado === 'reforma' ? ' Vem com obra para fazer.' : ''}</p>
       <Escolha rotulo="Forma de pagamento" valor={financiar ? 'fin' : 'vista'} aoMudar={x => setFinanciar(x === 'fin')} opcoes={[{ id: 'fin', rotulo: 'Financiar' }, { id: 'vista', rotulo: 'À vista' }]} />
@@ -478,7 +478,7 @@ function Veiculos({ vida, agir, lugar }: { vida: Vida; agir: (a: Acao) => boolea
   if (escolhida) return <DetalheVeiculo vida={vida} agir={agir} o={escolhida} voltar={() => setAberta(null)} />;
   return (
     <>
-      <Escolha rotulo="O que ver" valor={vista} aoMudar={setVista} opcoes={[{ id: 'loja', rotulo: 'Para você, agora' }, { id: 'catalogo', rotulo: `Catálogo completo (${catalogo.length})` }]} />
+      <Abas67 nivel={3} rotulo="O que ver" atual={vista} aoMudar={setVista} itens={[{ id: 'loja', rotulo: 'Para você, agora' }, { id: 'catalogo', rotulo: `Catálogo completo (${catalogo.length})` }]} />
       {vista === 'catalogo' ? <CatalogoVeiculos ofertas={catalogo} abrir={setAberta} categorias={categorias} estado={estado} mudar={mudarEstado} /> : (
         <>
           <p className="nota">{lugar === 'usados' ? 'Usado custa menos e dá mais oficina. Cada anúncio tem uma história.' : lugar === 'concessionaria' ? 'Zero quilômetro: garantia, cheiro de novo — e o valor cai assim que sai da loja.' : lugar === 'colecionador' ? 'Superesportivo perde muito valor nos primeiros anos; clássico anda com o mercado de colecionador — pode subir, pode cair. Oficina de marca, peça cara.' : lugar === 'nautica' ? 'Barco é caro de comprar e mais caro de manter: marina, seguro, combustível, o casco que pede cuidado.' : lugar === 'aeroclube' ? 'Avião é raro e caro: hangar, inspeção obrigatória, seguro — uma conta de empresa.' : 'Moto e bicicleta: baratas de manter, expostas no trânsito.'}{!vida.trabalho.licencas.includes('cnh') && (lugar === 'concessionaria' || lugar === 'usados') ? ` Sem ${habilitacaoDaVida(vida).a}, não dá para dirigir.` : !vida.trabalho.licencas.includes('cnh') && lugar === 'motos' ? ` Moto pede ${habilitacaoDaVida(vida).a}; bicicleta, não.` : ''}</p>
@@ -620,7 +620,7 @@ function DetalheVeiculo({ vida, agir, o, voltar }: { vida: Vida; agir: (a: Acao)
   const lugares = x?.lugares ?? m.lugares;
   return (
     <div className="detalhe">
-      <button type="button" className="botao botao--discreto" onClick={voltar}>← Voltar</button>
+      <Voltar67 rotulo="Voltar" ir={voltar} />
       <div className="detalhe__veiculo"><DesenhoVeiculo forma={formaDaVersao(x, o.modeloId)} semente={o.versaoId ?? o.modeloId} cor={o.cor} estado={o.estado} largura={200} rotulo={`${NOME_FORMA[formaDaVersao(x, o.modeloId)]}, ${corDoAnuncio(o)}`} /></div>
       <h3 className="detalhe__titulo">{vt.nome} {corDoAnuncio(o)} {o.anoFabricacao}</h3>
       <p className="nota">{o.usado ? 'Usado' : 'Novo, zero km'} · {vt.linha}</p>
@@ -677,7 +677,7 @@ function Banco({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
   const [aba, setAba] = useState<'guardar' | 'emprestimo'>('guardar');
   return (
     <>
-      <Escolha rotulo="No banco" valor={aba} aoMudar={setAba} opcoes={[{ id: 'guardar', rotulo: 'Guardar e investir' }, { id: 'emprestimo', rotulo: 'Empréstimo' }]} />
+      <Abas67 rotulo="No banco" atual={aba} aoMudar={setAba} itens={[{ id: 'guardar', rotulo: 'Guardar e investir' }, { id: 'emprestimo', rotulo: 'Empréstimo' }]} />
       {aba === 'guardar' ? <Guardar vida={vida} agir={agir} /> : <Emprestimo vida={vida} agir={agir} />}
     </>
   );

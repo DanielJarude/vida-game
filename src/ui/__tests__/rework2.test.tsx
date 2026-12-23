@@ -53,6 +53,7 @@ describe('Você ↔ Tempo livre: o condicionamento é um só', () => {
     expect(screen.getByText('Felicidade')).toBeTruthy();
     cleanup();
     render(<main><Tempo vida={v} agir={() => true} irPara={nada} /></main>);
+    fireEvent.click(screen.getByRole('tab', { name: 'O que você pratica' }));
     expect(screen.getByText(new RegExp(`Físico: ${palavra}\\.`))).toBeTruthy();
     expect(screen.getByText(/não ensina um esporte/)).toBeTruthy();
   });
@@ -105,6 +106,7 @@ describe('Estudos ↔ Tempo livre ↔ Trabalho: o estudo para concurso é de Est
     expect(screen.getByRole('group', { name: 'Para que área você estuda' })).toBeTruthy();
     cleanup();
     render(<main><Tempo vida={v} agir={() => true} irPara={nada} /></main>);
+    fireEvent.click(screen.getByRole('tab', { name: 'O que você pratica' }));
     expect(screen.getByRole('button', { name: /ver em Carreira/ })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Mais a sério: estudo firme/ })).toBeNull();
   });

@@ -63,10 +63,11 @@ describe('Nascer', () => {
   it('os retratos dizem quem são: você em quatro idades e, puxando os traços, a mãe e o pai', () => {
     const c = { setTela: () => {}, nascer: () => {} } as unknown as ControleVida;
     render(<Criacao c={c} />);
-    expect(screen.getByText('Você')).toBeTruthy();
+    expect(screen.getByRole('complementary', { name: 'Quem vai nascer' })).toBeTruthy();
     expect(screen.getByText('bebê')).toBeTruthy();
     expect(screen.getByText('De quem vêm os traços')).toBeTruthy();
     expect(screen.getByText('mãe')).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Aparência' })); // VIDA 67: a criação em partes
     fireEvent.click(screen.getByRole('radio', { name: 'Escolher o rosto' })); // VIDA 54 (antes, um checkbox)
     expect(screen.queryByText('De quem vêm os traços')).toBeNull();
   });

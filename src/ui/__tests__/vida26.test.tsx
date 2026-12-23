@@ -32,6 +32,9 @@ describe('VIDA 26 · Guia de carreiras', () => {
     garantirFrente(v, 'futebol').habilidade = 70;
     entrarNaBase(v, 'futebol', v.moradia.municipioId, 'Sport');
     const r = render(<Guia26 vida={v} agir={() => true} />);
+    // VIDA 67: a lista começa curta; o caminho da vida está à vista antes de abrir o resto.
+    expect(r.container.querySelector('[data-trajeto="futebol"]')).toBeTruthy();
+    fireEvent.click(within(r.container).getByRole('button', { name: /^Mostrar mais \d+ caminhos$/ }));
     // VIDA 26.2: a luta é um caminho por estilo (7); as outras modalidades, um cada.
     expect(r.container.querySelectorAll('[data-trajeto]').length).toBe(MODALIDADES.length - 1 + 7);
     const fut = r.container.querySelector('[data-trajeto="futebol"]')!;

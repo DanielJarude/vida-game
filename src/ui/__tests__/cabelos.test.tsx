@@ -150,6 +150,7 @@ describe('na tela', () => {
     const nascidos: { visual?: Visual }[] = [];
     const c = { setTela: () => {}, nascer: (o: { visual?: Visual }) => { nascidos.push(o); } } as unknown as ControleVida;
     render(<Criacao c={c} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Aparência' })); // VIDA 67: a criação em partes
     fireEvent.click(screen.getByRole('radio', { name: 'Escolher o rosto' })); // VIDA 54 (antes, um checkbox)
     const sel = screen.getByRole('combobox', { name: 'Tipo de cabelo' }) as HTMLSelectElement;
     expect([...sel.options].map(o => o.value)).toEqual(TIPOS_DE_CABELO.map(t => t.id));

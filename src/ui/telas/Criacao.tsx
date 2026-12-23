@@ -14,13 +14,28 @@ import { CABELOS_F, CABELOS_M, CABELOS_N, visualAleatorio } from '../../motor/pe
 import { Retrato } from '../avatar/Retrato';
 import { BARBAS } from '../../motor/dados/estilo';
 import { Escolha } from '../comum';
-import { paisesVivenciaveis } from '../../motor/mundo/registro';
+import { nomeDoPais, paisesVivenciaveis } from '../../motor/mundo/registro';
 import { ATRIBUTOS, type Atributo } from '../../motor/sistemas/predisposicao';
 import { AO_NASCER, NOME_ATRIBUTO, O_QUE_E } from '../atributos';
 import { EscolhaDaEpoca, type Epoca } from '../eras/EscolhaDaEpoca';
 import { sortearMunicipio } from '../../motor/dados/lugares';
 import { CorpoDeNascenca, type EscolhaDoCorpo } from './CorpoDeNascenca';
 import { RostoECorpo54 } from '../v54/RostoECorpo54';
+import { Abas67 } from '../v67/Abas67';
+import { MESES } from '../../motor/tempo';
+import '../v67/criacao67.css';
+
+/** VIDA 67 · as partes do nascimento, na ordem em que se decide. Dá para nascer de qualquer uma. */
+type Passo67 = 'voce' | 'onde' | 'familia' | 'aparencia' | 'corpo' | 'atributos';
+const PASSOS67: { id: Passo67; rotulo: string; oque: string }[] = [
+  { id: 'voce', rotulo: 'Você', oque: 'Já dá para nascer assim. Ou mude o que quiser, uma parte por vez.' },
+  { id: 'onde', rotulo: 'Onde e quando', oque: 'O lugar e a época mudam a escola, o trabalho, os preços e o que existe no mundo.' },
+  { id: 'familia', rotulo: 'Família', oque: 'O berço decide de onde você parte, não aonde você chega.' },
+  { id: 'aparencia', rotulo: 'Aparência', oque: 'O rosto de nascença. Os seus filhos podem puxar.' },
+  { id: 'corpo', rotulo: 'Corpo', oque: 'A estrutura e as tendências do corpo. O treino, a comida e a idade fazem o resto.' },
+  { id: 'atributos', rotulo: 'Atributos', oque: 'O ponto de partida. A vida muda cada um deles.' }
+];
+const ROTULO_FAMILIA67: Record<Classe | 'sorte' | 'milionaria' | 'bilionaria', string> = { sorte: 'ao acaso', vulneravel: 'pobre', trabalhadora: 'trabalhadora', media_baixa: 'média baixa', media: 'média', alta: 'rica', milionaria: 'milionária', bilionaria: 'bilionária' };
 
 const ROTULO_CABELO: Record<string, string> = {
   raspado: 'Raspado', curto: 'Curto', curto_lado: 'Curto de lado', ondulado: 'Ondulado', crespo_curto: 'Crespo curto', cacheado: 'Cacheado',
@@ -45,6 +60,9 @@ function sortearFormulario(r = aleatorio()) {
 
 export function Criacao({ c }: { c: ControleVida }) {
   const [inicial] = useState(() => sortearFormulario());
+  const [passo, setPasso] = useState<Passo67>('voce');
+  const [idadeVista, setIdadeVista] = useState<number>(30);
+  const topo = useRef<HTMLFormElement>(null);
   const [genero, setGenero] = useState<Genero>(inicial.genero);
   const [tratamento, setTratamento] = useState<Genero>('nao_binario');
   const [podeGestar, setPodeGestar] = useState(false);
@@ -189,8 +207,19 @@ export function Criacao({ c }: { c: ControleVida }) {
   // VIDA 58: a vida viva que este nascimento vai substituir (a do espaço em uso).
   const substitui = c.salva && !c.salva.morta ? c.salva.nome : undefined;
 
+  const ir = (p: Passo67) => {
+    setPasso(p);
+    const el = topo.current;
+    if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView?.({ block: 'start' });
+  };
+  const k = PASSOS67.findIndex(p => p.id === passo);
+  const antes = PASSOS67[k - 1], depois = PASSOS67[k + 1];
+  const lugar = municipio(cidade);
+  const quando = historica ? `${diaNasc !== undefined && mesNasc !== undefined ? `${diaNasc} de ` : ''}${mesNasc !== undefined ? `${MESES[mesNasc]} de ` : ''}${anoNasc}` : '2026';
+  const IDADES = [[1, 'bebê'], [9, 'aos 9'], [30, 'aos 30'], [75, 'aos 75']] as const;
+
   return (
-    <div className="criacao">
+    <div className={`criacao criacao67 criacao67--${passo}`}>
       <header className="criacao__cabeca">
         <button type="button" className="botao botao--discreto" onClick={() => c.setTela('inicio')}>← Voltar</button>
         <h1>Nascer</h1>
@@ -198,26 +227,42 @@ export function Criacao({ c }: { c: ControleVida }) {
       </header>
 
       <div className="criacao__corpo">
-        <div className="criacao__retratos">
-          <p className="criacao__legenda">Você</p>
-          <div className="criacao__fileira" aria-hidden>
-            {([[1, 'bebê'], [9, 'aos 9'], [30, 'aos 30'], [75, 'aos 75']] as const).map(([i, r]) => (
-              <figure key={i} className="criacao__retrato"><Retrato visual={visualDoBebe} genero={genero} idade={i} semente="eu" tamanho={96} /><figcaption>{r}{historica ? ` · ${i === 1 ? anoNasc : anoNasc + i}` : ''}</figcaption></figure>
+        {/* VIDA 67: quem vai nascer, sempre à vista: o rosto na idade escolhida e a ficha, que muda a cada escolha. */}
+        <aside className="criacao__retratos cri67-ficha" aria-label="Quem vai nascer">
+          <div className="cri67-ficha__rosto" aria-hidden><Retrato visual={visualDoBebe} genero={genero} idade={idadeVista} semente="eu" tamanho={200} /></div>
+          <div className="cri67-ficha__texto">
+            <p className="cri67-ficha__nome">{opcoes.nome} {opcoes.sobrenome}</p>
+            <dl className="cri67-ficha__linhas">
+              <div><dt>Nasce em</dt><dd>{lugar.nome}, {nomeDoPais(lugar.pais)}</dd></div>
+              <div><dt>Quando</dt><dd>{quando}</dd></div>
+              <div><dt>Família</dt><dd>{ROTULO_FAMILIA67[classe]}</dd></div>
+              {previa && <div><dt>Altura adulta</dt><dd>{(previa.estatura / 100).toFixed(2).replace('.', ',')} m</dd></div>}
+            </dl>
+          </div>
+          <div className="cri67-ficha__idades" role="group" aria-label="Ver em outra idade">
+            {IDADES.map(([i, r]) => (
+              <button key={i} type="button" className="criacao__retrato" aria-pressed={idadeVista === i} onClick={() => setIdadeVista(i)}>
+                <span aria-hidden><Retrato visual={visualDoBebe} genero={genero} idade={i} semente="eu" tamanho={52} /></span><span>{r}{historica ? ` · ${i === 1 ? anoNasc : anoNasc + i}` : ''}</span>
+              </button>
             ))}
           </div>
           {heranca && previa && (previa.mae || previa.pai) && (
-            <>
+            <div className="cri67-ficha__pais">
               <p className="criacao__legenda">De quem vêm os traços</p>
               <div className="criacao__fileira criacao__fileira--pais" aria-hidden>
-                {previa.mae && <figure className="criacao__retrato"><Retrato visual={previa.mae} genero="feminino" idade={29} semente="mae" tamanho={72} /><figcaption>mãe</figcaption></figure>}
-                {previa.pai && <figure className="criacao__retrato"><Retrato visual={previa.pai} genero="masculino" idade={31} semente="pai" tamanho={72} /><figcaption>pai</figcaption></figure>}
+                {previa.mae && <figure className="criacao__retrato"><Retrato visual={previa.mae} genero="feminino" idade={29} semente="mae" tamanho={64} /><figcaption>mãe</figcaption></figure>}
+                {previa.pai && <figure className="criacao__retrato"><Retrato visual={previa.pai} genero="masculino" idade={31} semente="pai" tamanho={64} /><figcaption>pai</figcaption></figure>}
               </div>
-            </>
+            </div>
           )}
-        </div>
+        </aside>
 
-        <form className="criacao__form" onSubmit={e => { e.preventDefault(); nascer(); }}>
-          <EscolhaDaEpoca epoca={epoca} ano={anoNasc} mes={mesNasc} dia={diaNasc} aoMudar={escolherEpoca} aoMudarData={(m, d) => { tocado.current = true; setMesNasc(m); setDiaNasc(d); }} />
+        {/* VIDA 67: uma parte por vez (antes, mais de cinco telas de celular seguidas). Enter num campo não faz nascer. */}
+        <form className="criacao__form" ref={topo} onSubmit={e => e.preventDefault()}>
+          <Abas67 rotulo="Partes do nascimento" itens={PASSOS67} atual={passo} aoMudar={ir} idAba={id => `cri67-aba-${id}`} idPainel={id => `cri67-${id}`} />
+          <div role="tabpanel" id={`cri67-${passo}`} aria-labelledby={`cri67-aba-${passo}`} className="cri67-painel" data-passo67={passo}>
+          <p className="cri67-painel__dica">{PASSOS67[k].oque}</p>
+          {passo === 'voce' && <>
           <fieldset className="campo">
             <legend className="campo__rotulo">Gênero</legend>
             <Escolha rotulo="Gênero" valor={genero} aoMudar={trocarGenero} opcoes={[{ id: 'feminino', rotulo: 'Mulher' }, { id: 'masculino', rotulo: 'Homem' }, { id: 'nao_binario', rotulo: 'Não binária' }]} />
@@ -244,12 +289,17 @@ export function Criacao({ c }: { c: ControleVida }) {
               <input value={sobrenome} onChange={e => { setSobrenome(e.target.value); setNomeEscrito(true); tocado.current = true; }} maxLength={30} autoComplete="off" />
             </label>
           </div>
+          </>}
+          {passo === 'onde' && <>
+          <EscolhaDaEpoca epoca={epoca} ano={anoNasc} mes={mesNasc} dia={diaNasc} aoMudar={escolherEpoca} aoMudarData={(m, d) => { tocado.current = true; setMesNasc(m); setDiaNasc(d); }} />
           <fieldset className="campo">
             <legend className="campo__rotulo">Onde você nasce</legend>
             <LugarDeNascimento cidade={cidade} aoMudar={mudarCidade} soBrasil={historica} />
           </fieldset>
           {avisoPais && <p className="nota" role="status" data-aviso-pais>{avisoPais}</p>}
           <p className="nota">{notaDoLugar(cidade, historica ? anoNasc : undefined)}</p>
+          </>}
+          {passo === 'familia' && <>
           <fieldset className="campo">
             <legend className="campo__rotulo">Família em que você nasce</legend>
             <Escolha rotulo="Classe social" valor={classe} aoMudar={x => { tocado.current = true; setClasse(x); }} opcoes={[
@@ -260,7 +310,8 @@ export function Criacao({ c }: { c: ControleVida }) {
             {/* VIDA 56 · fase 8: o que cada berço muda, dito antes de nascer. */}
             <p className="nota" data-berco56-nota={classe}>{NOTA_DO_BERCO56[classe]}</p>
           </fieldset>
-
+          </>}
+          {passo === 'aparencia' && <>
           <fieldset className="campo">
             <legend className="campo__rotulo">Aparência</legend>
             {/* VIDA 54: puxar os pais, ou escolher traço por traço (rosto, olhos, nariz, boca, cabelo, pele) com miniaturas. */}
@@ -288,9 +339,11 @@ export function Criacao({ c }: { c: ControleVida }) {
               </label>
             )}
           </fieldset>
-
+          </>}
+          {passo === 'corpo' && <>
           <CorpoDeNascenca escolha={corpo} aoMudar={x => { tocado.current = true; setCorpo(x); }} genero={genero} previa={previa ?? undefined} visual={visualDoBebe} />
-
+          </>}
+          {passo === 'atributos' && <>
           <fieldset className="campo atributos-iniciais">
             <legend className="campo__rotulo">Atributos iniciais</legend>
             <Escolha rotulo="Atributos iniciais" valor={modoAtributos} aoMudar={escolherAtributos} opcoes={[{ id: 'acaso', rotulo: 'Ao acaso' }, { id: 'escolher', rotulo: 'Escolher' }]} />
@@ -312,11 +365,16 @@ export function Criacao({ c }: { c: ControleVida }) {
               })}
             </ul>
           </fieldset>
+          </>}
+          </div>
 
           {/* VIDA 58: o aviso de substituição também aqui, junto do botão (antes, só em letra pequena na tela inicial). */}
           {substitui && <p className="nota criacao__substitui" role="note" data-substitui58>Esta vida nasce na Vida {c.espaco} e substitui {substitui}. Para guardar as duas, volte e escolha antes um espaço vazio.</p>}
-          <button type="submit" className="botao botao--principal criacao__nascer">{substitui ? `Nascer e substituir ${substitui}` : 'Nascer'}</button>
-          <button type="button" className="botao botao--discreto criacao__voltar58" onClick={() => c.setTela('inicio')}>← Voltar sem nascer</button>
+          <div className="cri67-barra">
+            {antes && <button type="button" className="botao botao--secundario" aria-label={`Parte anterior: ${antes.rotulo}`} onClick={() => ir(antes.id)}>←<span className="cri67-barra__nome"> {antes.rotulo}</span></button>}
+            {depois && <button type="button" className="botao botao--secundario" aria-label={`Próxima parte: ${depois.rotulo}`} onClick={() => ir(depois.id)}>{depois.rotulo} →</button>}
+            <button type="button" className="botao botao--principal criacao__nascer" onClick={nascer}>{substitui ? `Nascer e substituir ${substitui}` : 'Nascer'}</button>
+          </div>
         </form>
       </div>
     </div>

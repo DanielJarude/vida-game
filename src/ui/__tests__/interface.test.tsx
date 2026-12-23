@@ -108,6 +108,7 @@ describe('interface', () => {
     avancar(8);
     // FIX pós-REWORK 3: Tempo livre é uma área própria (a mais visitada no dia a dia).
     fireEvent.click(screen.getAllByRole('button', { name: 'Semana' })[0]);
+    fireEvent.click(screen.getByRole('tab', { name: 'Agenda' }));
     expect(screen.getByText('Sua semana')).toBeTruthy();
   });
 
@@ -192,6 +193,9 @@ describe('interface', () => {
     // FIX pós-REWORK 3: Tempo livre é uma área própria (a mais visitada no dia a dia).
     fireEvent.click(screen.getAllByRole('button', { name: 'Semana' })[0]);
     const main = screen.getByRole('main');
+    // VIDA 67: a Agenda tem partes.
+    fireEvent.click(screen.getByRole('tab', { name: 'Agenda' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Carga e estresse' }));
     // REWORK 9.5 · ROT-01: as notas da rotina dizem o que mais exige (a agenda mostra os blocos; a lista de antes saiu).
     const rotina = within(main).getByRole('region', { name: 'Como está a rotina' });
     expect(rotina.textContent).toMatch(/O que mais exige: .*trabalho/i);
@@ -269,6 +273,9 @@ describe('interface', () => {
     // FIX pós-REWORK 3: Tempo livre é uma área própria (a mais visitada no dia a dia).
     fireEvent.click(screen.getAllByRole('button', { name: 'Semana' })[0]);
     const main = screen.getByRole('main');
+    // VIDA 67: a Agenda tem partes.
+    fireEvent.click(screen.getByRole('tab', { name: 'Agenda' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Carga e estresse' }));
     expect(within(main).getByRole('region', { name: 'Como está a rotina' })).toBeTruthy();
     // FIX pós-REWORK 4: o catálogo mora nas abas (aqui, "Hobbies"): poucas sugestões com motivo, o resto a um toque.
     fireEvent.click(within(main).getByRole('tab', { name: 'Hobbies' }));

@@ -32,7 +32,7 @@ describe('VIDA 40 · projetos de tatuagem', () => {
     const agir = (a: Acao) => { v = executar(v, a).vida; rerender(<EstudioDeTatuagem vida={v} agir={agir} />); return true; };
     const { rerender } = render(<EstudioDeTatuagem vida={v} agir={agir} />);
     fireEvent.click(screen.getByRole('tab', { name: 'Projetos' }));
-    fireEvent.click(screen.getByRole('radio', { name: 'Montar o seu' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Montar o seu' }));
     fireEvent.click(screen.getByRole('radio', { name: 'Meia manga' }));
     const regioes = within(screen.getByRole('radiogroup', { name: 'Região do projeto' })).getAllByRole('radio');
     for (const r of regioes.slice(0, 2)) {

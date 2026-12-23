@@ -27,10 +27,12 @@ describe('VIDA 18 · Campo', () => {
     const v = rico();
     function Palco() { const { v: x, agir } = usePalco(v); return <Campo18 vida={x} agir={agir} />; }
     render(<Palco />);
-    expect(screen.getByText(/Nenhuma terra sua/)).toBeTruthy();
+    expect(screen.getByText(/Um sítio para morar e plantar/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Comprar ou arrendar' }));
     const sitio = ofertasRurais(v).find(o => o.p.tipo === 'sitio')!;
     const card = screen.getByText(new RegExp(`${sitio.p.nome} ·`)).closest('li')!;
     await act(async () => { fireEvent.click(within(card as HTMLElement).getByRole('button', { name: 'Comprar à vista' })); });
+    await act(async () => { fireEvent.click(screen.getByRole('tab', { name: /As suas terras/ })); });
     // VIDA 29: as partes com os nomes do dia a dia (Plantação, Finanças) e a Visão geral primeiro.
     expect(screen.getByRole('tab', { name: /Plantação/ })).toBeTruthy();
     await act(async () => { fireEvent.click(screen.getByRole('tab', { name: /Finanças/ })); });

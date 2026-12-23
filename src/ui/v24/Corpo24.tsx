@@ -25,6 +25,7 @@ import { dinheiro } from '../../motor/texto';
 import { Figura } from '../avatar/Figura';
 import { LARGURA_DE_REFERENCIA } from '../avatar/referencia';
 import { BotaoAcao, Escolha } from '../comum';
+import { Abas67 } from '../v67/Abas67';
 import { tatuagensNaFigura } from '../../motor/sistemas/tatuagens';
 import { predisposicaoEmPalavras } from '../jogo/FichaDeAtributos';
 import { capacidadesDe } from '../../motor/sistemas/capacidadesFisicas';
@@ -100,7 +101,7 @@ export function CorpoPainel({ vida, agir, irPara }: { vida: Vida; agir: (a: Acao
         </div>
 
         <div className="c24__escolhas">
-          <Escolha rotulo="Parte do corpo" valor={parte} aoMudar={setParte} opcoes={[{ id: 'agora', rotulo: 'Condição atual' }, { id: 'evolucao', rotulo: 'Evolução' }, { id: 'objetivo', rotulo: `Objetivo${plano.objetivo ? ' ✓' : ''}` }, { id: 'nascenca', rotulo: 'Constituição' }]} />
+          <Abas67 nivel={3} rotulo="Parte do corpo" atual={parte} aoMudar={setParte} itens={[{ id: 'agora', rotulo: 'Condição atual' }, { id: 'evolucao', rotulo: 'Evolução' }, { id: 'objetivo', rotulo: `Objetivo${plano.objetivo ? ' ✓' : ''}` }, { id: 'nascenca', rotulo: 'Constituição' }]} />
 
           {parte === 'agora' && (
             <div className="c24__bloco" data-c24-parte="agora">

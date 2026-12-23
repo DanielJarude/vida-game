@@ -61,8 +61,8 @@ export function Lar({ vida, agir, abrir }: Props & { abrir: (l: QualLugar) => vo
     <section className="lar" aria-label="Onde você mora">
       <CenaDaCasa l={l} externo={ladoDeForaDe(donoDoLar(vida)?.lar?.externo, estadoDoJardim(vida))} />
       <div className="lar__texto">
-        <p className="folio__kicker"><span className="folio__area">Dinheiro e lugares · Casa</span> · {l.onde}</p>
-        <h1 className="lar__frase">{l.frase}</h1>
+        <p className="folio__kicker">{l.onde}</p>
+        <h2 className="lar__frase">{l.frase}</h2>
         {l.selos.length > 0 && (
           <ul className="selos" aria-label="Sobre a casa">
             {l.selos.map((s, k) => <li key={k} className={`selo${s.tom ? ` selo--${s.tom}` : ''}`}>{s.tom === 'ruim' && <span aria-hidden>! </span>}{s.texto}</li>)}

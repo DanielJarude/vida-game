@@ -6,6 +6,7 @@
  * Nada aqui calcula regra: as leituras, os custos e os bloqueios vêm do motor (`sistemas/empresas129`, `sistemas/fortuna129`).
  */
 
+import { Abas67 } from '../v67/Abas67';
 import { useState } from 'react';
 import type { Acao } from '../../motor/acoes';
 import { disponibilidade } from '../../motor/acoes';
@@ -22,7 +23,7 @@ import { NOME_POSICAO_13, POSICOES_13, produtosDoSetor13 } from '../../motor/sis
 import { indicadores, NOME_ESCALA } from '../../motor/sistemas/fortuna129';
 import { Planta56 } from '../v56/Desenhos56';
 import { DESCRICAO_PERFIL, NOME_CARGO, PERFIL_NO_CARGO, NOME_PERFIL, setorGrande } from '../../motor/dados/empresas129';
-import { BotaoAcao, navegarAbas } from '../comum';
+import { BotaoAcao } from '../comum';
 import { dinheiroCurto } from '../leituraMaterial';
 import { Evolucao } from './material/Desenhos';
 import '../empresas129.css';
@@ -219,9 +220,7 @@ function Decidir({ vida, agir, e, grande, delegado, a }: { vida: Vida; agir: Agi
           <BotaoAcao vida={vida} acao={a('delegar', delegado ? 'nao' : 'sim')} agir={agir} variante="discreto">{delegado ? `Decidir eu mesm${vida.eu.genero === 'feminino' ? 'a' : 'o'}` : 'Delegar a estratégia à gestão'}</BotaoAcao>
         </div>
       )}
-      <div className="e13-abas" role="tablist" aria-label={`Decisões de ${e.nome}`} onKeyDown={navegarAbas}>
-        {abas.map(([id, rot]) => <button key={id} type="button" role="tab" id={`${idBase}-aba-${id}`} aria-selected={aba === id} aria-controls={`${idBase}-painel`} tabIndex={aba === id ? 0 : -1} className={`e13-aba${aba === id ? ' e13-aba--atual' : ''}`} onClick={() => setAba(id)}>{rot}</button>)}
-      </div>
+      <Abas67 rotulo={`Decisões de ${e.nome}`} itens={abas.map(([id, rot]) => ({ id, rotulo: rot }))} atual={aba} aoMudar={setAba} idAba={id => `${idBase}-aba-${id}`} idPainel={() => `${idBase}-painel`} />
       <div className="e13-painel" role="tabpanel" id={`${idBase}-painel`} aria-labelledby={`${idBase}-aba-${aba}`}>
         {aba === 'lancar' && (grande && s ? <CatalogoGrande vida={vida} agir={agir} e={e} a={a} unidade={s.unidade[0]} /> : <CatalogoPequeno vida={vida} agir={agir} e={e} a={a} />)}
         {aba === 'mercado' && grupos.filter(g => g !== 'Finanças').map(g => (

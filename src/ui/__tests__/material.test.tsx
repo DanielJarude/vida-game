@@ -133,7 +133,7 @@ describe('Casa e dinheiro (Dinheiro e lugares · Casa: moradia; Dinheiro e lugar
     abrirCasa();
     fireEvent.click(screen.getByRole('button', { name: /Procurar outro lugar/ }));
     const folha = screen.getByRole('dialog', { name: 'Imobiliária' });
-    fireEvent.click(within(folha).getByRole('radio', { name: 'Comprar' }));
+    fireEvent.click(within(folha).getByRole('tab', { name: 'Comprar' }));
     const oferta = within(folha).getAllByRole('button').find(b => b.classList.contains('oferta'))!;
     fireEvent.click(oferta);
     expect(within(folha).getByRole('radiogroup', { name: 'Entrada' })).toBeTruthy();
@@ -194,11 +194,11 @@ describe('Loja de veículos: marca e modelo, catálogo completo', () => {
     render(<Lugar vida={v} agir={a => { acoes.push(a); return true; }} qual="concessionaria" aoFechar={() => {}} trocar={() => {}} />);
     const folha = screen.getByRole('dialog', { name: 'Concessionária' });
     // A loja: "para você" primeiro; o catálogo completo a um toque.
-    expect(within(folha).getByRole('radio', { name: /Para você, agora/ }).getAttribute('aria-checked')).toBe('true');
+    expect(within(folha).getByRole('tab', { name: /Para você, agora/ }).getAttribute('aria-selected')).toBe('true');
     // O catálogo completo DESTA loja (FIX pós-REWORK 3): carros, novos e usados — sem motos nem o filtro "Motos".
     const cat = catalogoDeVeiculos(v, 'concessionaria');
     expect(cat.every(o => modeloVeiculo(o.modeloId).categoria === 'carro')).toBe(true);
-    fireEvent.click(within(folha).getByRole('radio', { name: `Catálogo completo (${cat.length})` }));
+    fireEvent.click(within(folha).getByRole('tab', { name: `Catálogo completo (${cat.length})` }));
     const nome = (o: typeof cat[number]) => `${nomeDaVersao(versaoVeiculo(o.versaoId)!)} ${o.anoFabricacao}`;
     expect(titulos(folha)).toEqual(cat.slice(0, 20).map(nome));
     expect(within(folha).queryByRole('radio', { name: 'Motos' })).toBeNull();

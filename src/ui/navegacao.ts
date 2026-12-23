@@ -25,7 +25,7 @@ import { corrigirBusca55 } from '../motor/v55/buscaParecida55';
 export type Area = 'linha' | 'voce' | 'pessoas' | 'caminhos' | 'tempo' | 'vida';
 export type SecaoVida = 'casa' | 'dinheiro' | 'compras' | 'pertences' | 'cidade' | 'viagens' | 'campo' | 'apostas';
 /** As abas da Semana: a agenda primeiro; depois "quero fazer algo físico", "um hobby", "sair, ver gente", "o celular". */
-export type SecaoTempo = 'semana' | 'corpo' | 'atividades' | 'gente' | 'redes';
+export type SecaoTempo = 'semana' | 'corpo' | 'atividades' | 'clubes' | 'gente' | 'redes';
 /**
  * REWORK 9.6 · UX-09/10 — as DIVISÕES de Carreira: uma página inicial curta (a situação, o próximo passo, as entradas)
  * e quatro experiências que não se misturam. Estudos (a escola, o boletim, os cursos, o histórico acadêmico); Trabalho
@@ -41,7 +41,9 @@ export type Aba = Area | SecaoVida | SecaoTempo | ParteCaminhos | 'estudos' | 'f
   /** REWORK 10.6 · C2/C3: os destinos das ações principais (entrar na faculdade, as bolsas, o histórico acadêmico, a carreira). */
   | 'faculdade' | 'bolsas' | 'historico_academico' | 'minha_carreira' | 'conquistas'
   /** VIDA 26: o explorador dos caminhos de carreira (Carreira · Caminhos de carreira). */
-  | 'guia_carreiras';
+  | 'guia_carreiras'
+  /** VIDA 67: as partes que ganharam endereço (a política, o esporte, o estresse, a torcida…). */
+  | 'politica' | 'esporte' | 'pistas' | 'arte' | 'fe' | 'estresse' | 'praticas' | 'calendario' | 'torcida' | 'samba' | 'tiro' | 'casa_por_dentro' | 'garagem' | 'empresas' | 'fama';
 
 export interface Lugar {
   area: Area;
@@ -50,6 +52,8 @@ export interface Lugar {
   /** Em Caminhos, a divisão (ausente: a que estava aberta — ou a inicial). */
   divisao?: DivisaoCaminhos;
   parte?: ParteCaminhos;
+  /** VIDA 67: a parte (segundo nível) dentro da divisão, da aba ou da seção do destino. Ausente: a que o estado da vida pede. */
+  sub?: string;
   /** Em Caminhos, qual dos dois lados o destino quer à vista (a formação ou o trabalho). */
   foco?: 'formacao' | 'trabalho';
   /** Em Carreira · Oportunidades, o que procurar (vagas, concursos, negócio). */
@@ -71,10 +75,29 @@ export interface Lugar {
   menu?: boolean;
 }
 
-const DE_TEMPO = new Set<string>(['semana', 'corpo', 'atividades', 'gente', 'redes']);
+const DE_TEMPO = new Set<string>(['semana', 'corpo', 'atividades', 'clubes', 'gente', 'redes']);
 const DE_VIDA = new Set<string>(['casa', 'dinheiro', 'compras', 'pertences', 'cidade', 'viagens', 'campo', 'apostas']);
 const DE_CAMINHOS = new Set<string>(['agora', 'desenvolvimento', 'oportunidades', 'historico']);
+/** VIDA 67: os destinos que abrem uma parte. */
+const SUBS67: Partial<Record<Aba, Lugar>> = {
+  concursos: { area: 'caminhos', divisao: 'publica', sub: 'concursos' }, politica: { area: 'caminhos', divisao: 'publica', sub: 'politica' },
+  esporte: { area: 'caminhos', divisao: 'outros', sub: 'esporte' }, pistas: { area: 'caminhos', divisao: 'outros', sub: 'pistas' }, arte: { area: 'caminhos', divisao: 'outros', sub: 'arte' }, fe: { area: 'caminhos', divisao: 'outros', sub: 'fe' },
+  estresse: { area: 'tempo', aba: 'semana', sub: 'carga' }, praticas: { area: 'tempo', aba: 'semana', sub: 'praticas' }, calendario: { area: 'tempo', aba: 'semana', sub: 'calendario' },
+  torcida: { area: 'tempo', aba: 'clubes', sub: 'torcida' }, samba: { area: 'tempo', aba: 'clubes', sub: 'samba' }, tiro: { area: 'tempo', aba: 'clubes', sub: 'tiro' },
+  fama: { area: 'voce', voce: 'fama' },
+  casa_por_dentro: { area: 'vida', secao: 'casa', sub: 'dentro' }, garagem: { area: 'vida', secao: 'pertences', patrimonio: 'garagem' }, empresas: { area: 'vida', secao: 'pertences', patrimonio: 'empresas' }
+};
+/** O nome das partes que um destino pode pedir (o mesmo da aba). */
+export const ROTULO_DA_PARTE67: Record<string, string> = {
+  concursos: 'Concursos', politica: 'Política', carreiras: 'Carreiras públicas', esporte: 'Esporte', pistas: 'E-sports e pistas', arte: 'Arte e universidade', fe: 'Vida religiosa',
+  carga: 'Carga e estresse', praticas: 'O que você pratica', calendario: 'Calendário', torcida: 'Torcida', samba: 'Escola de samba', tiro: 'Clube de tiro', dentro: 'Por dentro'
+};
+/** A seção a que uma parte pertence (a chave em que a parte aberta fica guardada). */
+export const chaveDaParte67 = (l: Lugar): string | undefined => l.divisao ?? l.aba ?? l.secao;
+
 export function resolverDestino(d: Aba): Lugar {
+  const s67 = SUBS67[d];
+  if (s67) return { ...s67 };
   if (d === 'estudos' || d === 'formacao') return { area: 'caminhos', divisao: 'estudos', parte: 'agora', foco: 'formacao' };
   if (d === 'trabalho') return { area: 'caminhos', divisao: 'trabalho', parte: 'agora', foco: 'trabalho' };
   if (d === 'cursos') return { area: 'caminhos', divisao: 'estudos', parte: 'oportunidades', foco: 'formacao' };
@@ -86,7 +109,7 @@ export function resolverDestino(d: Aba): Lugar {
   if (d === 'conquistas') return { area: 'linha', historia: 'biografia' };
   if (d === 'vagas' || d === 'negocio') return { area: 'caminhos', divisao: 'trabalho', parte: 'oportunidades', foco: 'trabalho', explorar: d };
   // Os concursos são vida pública (antes, uma pasta da procura de emprego).
-  if (d === 'concursos' || d === 'vida_publica') return { area: 'caminhos', divisao: 'publica' };
+  if (d === 'vida_publica') return { area: 'caminhos', divisao: 'publica' };
   if (d === 'outros_caminhos') return { area: 'caminhos', divisao: 'outros' };
   if (d === 'guia_carreiras') return { area: 'caminhos', divisao: 'guia' };
   if (d === 'inicio_caminhos') return { area: 'caminhos', divisao: 'inicio' };
@@ -106,6 +129,7 @@ export const SECOES_TEMPO: { id: SecaoTempo; rotulo: string; oque: string }[] = 
   { id: 'semana', rotulo: 'Agenda', oque: 'A semana em horários: cada compromisso, os conflitos, o tempo livre — e o estresse' },
   { id: 'corpo', rotulo: 'Corpo e mente', oque: 'Esporte, academia, corrida, terapia, descanso' },
   { id: 'atividades', rotulo: 'Hobbies', oque: 'Arte, música, leitura, estudo, ofícios, videogame — e, à parte, o dinheiro por fora' },
+  { id: 'clubes', rotulo: 'Torcida e clubes', oque: 'A torcida organizada, a escola de samba, o clube de tiro' },
   { id: 'gente', rotulo: 'Sair e ver gente', oque: 'Comunidade, noite, família, voluntariado — e com quem fazer' },
   { id: 'redes', rotulo: 'Redes sociais', oque: 'As redes sociais: Instagram, TikTok, YouTube, X, Facebook, Twitch, OnlyFans (o celular, com mensagens, namoro e notícias, fica no topo da tela)' }
 ];
@@ -182,7 +206,9 @@ export const SECOES_VIDA: { id: SecaoVida; rotulo: string; oque: string }[] = [
 ];
 
 const PARTE_VOCE: Record<NonNullable<Lugar['voce']>, string> = { resumo: 'Resumo', saude: 'Saúde', habilidades: 'Habilidades', aparencia: 'Aparência', gostos: 'Gostos e cultura', objetivos: 'Objetivos', fama: 'Fama', mundo: 'No mundo' };
-export const rotuloDoLugar = (l: Lugar) => {
+export const rotuloDoLugar = (l: Lugar): string => {
+  // VIDA 67: o destino diz também a parte ("Semana · Torcida e clubes · Escola de samba").
+  if (l.sub) return `${rotuloDoLugar({ ...l, sub: undefined })} · ${ROTULO_DA_PARTE67[l.sub]}`;
   const a = AREAS.find(x => x.id === l.area)!.rotulo;
   if (l.menu) return 'Menu · O jogo';
   if (l.celular) return `Celular · ${l.celular === 'mensagens' ? 'Mensagens' : l.celular}`;
@@ -300,7 +326,7 @@ export const MAPA_DE_INTENCOES: Intencao[] = [
   { id: 'futebol', quero: 'Jogar futebol, treinar, fazer algo físico', lugar: { area: 'tempo', aba: 'corpo' }, la: 'esportes, academia, corrida (o time da escola fica em Carreira)' },
   { id: 'hobby', quero: 'Praticar um hobby: música, desenho, leitura', lugar: { area: 'tempo', aba: 'atividades' }, la: 'as atividades por tipo' },
   { id: 'sair', quero: 'Sair, ver gente, fazer algo com alguém', lugar: { area: 'tempo', aba: 'gente' }, la: 'o que fazer com quem — e as atividades com gente' },
-  { id: 'estresse', quero: 'Entender (e diminuir) o meu estresse', lugar: { area: 'tempo', aba: 'semana' }, la: '"Estresse": o que pesa, o que ajuda, o que dá para fazer' },
+  { id: 'estresse', quero: 'Entender (e diminuir) o meu estresse', lugar: { area: 'tempo', aba: 'semana', sub: 'carga' }, la: '"Estresse": o que pesa, o que ajuda, o que dá para fazer' },
   { id: 'viajar', quero: 'Viajar (sozinho ou com a família)', lugar: { area: 'vida', secao: 'viagens' }, la: 'Dinheiro e lugares · Viagens: "Para onde ir" — os destinos por região, o motivo (férias, trabalho, evento, visitar a família, romaria), o meio que a época permite e a conta inteira antes', chaves: 'viagem passagem ferias hotel turismo excursao aviao passaporte exterior praia destino mochilao cruzeiro romaria peregrinacao navio trem rodoviaria visitar parente conhecer o mundo europa' },
   { id: 'carro', quero: 'Comprar carro, moto ou bicicleta', lugar: { area: 'vida', secao: 'compras', segmento: 'veiculos' }, la: 'concessionária, usados, motos e bicicletas (barcos, na loja náutica das cidades de mar ou rio)', chaves: 'carro moto bicicleta concessionaria usado zero barco lancha iate veleiro jet ski nautica' },
   { id: 'casa', quero: 'Procurar casa, sair da casa dos pais', lugar: { area: 'vida', secao: 'casa' }, la: '"Procurar um lugar para morar"', chaves: 'aluguel alugar imovel comprar casa apartamento financiamento morar moradia republica' },
@@ -328,7 +354,7 @@ export const MAPA_DE_INTENCOES: Intencao[] = [
   { id: 'sair_amigo', quero: 'Sair com um amigo', lugar: { area: 'pessoas' }, la: 'o rosto do amigo: "Fazer juntos"' },
   { id: 'violao', quero: 'Começar a tocar violão (ou outro instrumento)', lugar: { area: 'tempo', aba: 'atividades' }, la: '"Tocar um instrumento" — e o violão, nas lojas de Dinheiro e lugares · Compras' },
   { id: 'condicionamento', quero: 'Melhorar o condicionamento', lugar: { area: 'tempo', aba: 'corpo' }, la: 'academia, corrida, um esporte (Você mostra como o corpo está)', chaves: 'dieta emagrecer peso musculacao correr' },
-  { id: 'praticas', quero: 'Ver o que eu pratico e como venho evoluindo', lugar: { area: 'tempo', aba: 'semana' }, la: '"O que você pratica": um toque abre a história de cada atividade' },
+  { id: 'praticas', quero: 'Ver o que eu pratico e como venho evoluindo', lugar: { area: 'tempo', aba: 'semana', sub: 'praticas' }, la: '"O que você pratica": um toque abre a história de cada atividade' },
   { id: 'carreira', quero: 'Ver a minha carreira', lugar: { area: 'caminhos', divisao: 'trabalho', parte: 'historico' }, la: 'a situação em Agora; "Por onde você passou" em Currículo' },
   { id: 'quanto_ganho', quero: 'Saber quanto ganho e quanto gasto', lugar: { area: 'vida', secao: 'dinheiro' }, la: 'o mês: o que entra, o que sai, o que sobra', chaves: 'grana pix gasto gastar salario contas boleto' },
   { id: 'em_casa', quero: 'Ver o que tenho em casa', lugar: { area: 'vida', secao: 'casa' }, la: '"O que há em casa" (usar e vender, em Patrimônio)' },
@@ -348,16 +374,16 @@ export const MAPA_DE_INTENCOES: Intencao[] = [
   { id: 'aparencia', quero: 'Mudar a aparência do jogo, as cores', lugar: { area: 'linha', menu: true }, la: 'aqui no Menu, em "O jogo": "Aparência", com as quatro paletas; o som e o tamanho da letra também', chaves: 'tema claro escuro cores som letra maior contraste animacoes acessibilidade' },
   { id: 'profissional', quero: 'Ver as minhas informações profissionais', lugar: { area: 'caminhos', divisao: 'trabalho', parte: 'agora' }, la: 'o ofício, a situação agora; a trajetória em Currículo' },
   // REWORK 9.6 · UX-09/10: as divisões novas de Carreira.
-  { id: 'concurso', quero: 'Prestar concurso, entrar na política', lugar: { area: 'caminhos', divisao: 'publica' }, la: 'os editais abertos, o preparo, a política, as carreiras de farda' },
-  { id: 'carreira_esporte', quero: 'Seguir carreira no esporte ou na arte', lugar: { area: 'caminhos', divisao: 'outros' }, la: 'as peneiras, as seletivas, a banda, o grupo — e como cada caminho começa', chaves: 'selecao convocacao convocado copa do mundo mundial olimpiada olimpiadas jogos olimpicos medalha futebol feminino atleta jogador jogadora transferencia mudar de clube trocar de clube proposta contrato' },
+  { id: 'concurso', quero: 'Prestar concurso, entrar na política', lugar: { area: 'caminhos', divisao: 'publica', sub: 'concursos' }, la: 'os editais abertos, o preparo, a política, as carreiras de farda' },
+  { id: 'carreira_esporte', quero: 'Seguir carreira no esporte ou na arte', lugar: { area: 'caminhos', divisao: 'outros', sub: 'esporte' }, la: 'as peneiras, as seletivas, a banda, o grupo — e como cada caminho começa', chaves: 'selecao convocacao convocado copa do mundo mundial olimpiada olimpiadas jogos olimpicos medalha futebol feminino atleta jogador jogadora transferencia mudar de clube trocar de clube proposta contrato' },
   { id: 'submundo', quero: 'Entrar para o crime, ver o processo e os antecedentes', lugar: { area: 'caminhos', divisao: 'submundo' }, la: 'Carreira · Submundo: a situação, os contatos, o risco, o processo e a ficha', chaves: 'crime ilegal esquema por fora policia processo prisao antecedentes advogado submundo bicho jogo do bicho banca apontador bicheiro banqueiro traficante trafico boca estelionato estelionatario golpe golpista agiota agiotagem assalto assaltante ladrao roubo furto contrabando faccao ficha criminal tornozeleira cadeia preso pena regime', tipo: 'fazer' },
   { id: 'boletim', quero: 'Ver o meu boletim, as minhas notas', lugar: { area: 'caminhos', divisao: 'estudos', parte: 'desenvolvimento' }, la: 'o boletim: as matérias, a nota, a frequência' },
   // VIDA 26.1 — esportes, e-sports, pistas, o depois da competição, o corpo, os caminhos de carreira (cada um com o lugar real).
   { id: 'caminhos_carreira', quero: 'Explorar caminhos de carreira: do hobby ao profissional', lugar: { area: 'caminhos', divisao: 'guia' }, la: 'Carreira · Caminhos de carreira: cada esporte, jogo, as pistas e as profissões — como começa, as etapas, o depois', chaves: 'carreira trajetoria caminho profissao futuro sonho virar ser jogador atleta lutador piloto profissional explorar possibilidades', tipo: 'ver' },
-  { id: 'base_esporte', quero: 'Fazer uma peneira ou seletiva, entrar numa base', lugar: { area: 'caminhos', divisao: 'outros' }, la: 'Carreira · Esporte, arte e fé: "Esporte" — pedir um teste num clube, o convite, a base', chaves: 'peneira seletiva base escolinha clube teste categoria sub futebol futsal basquete volei tenis natacao atletismo luta lutas arte marcial muay thai jiu jitsu judo boxe karate mma futebol feminino', tipo: 'fazer' },
-  { id: 'formacao_atleta', quero: 'Ver a minha formação de atleta e os meus atributos', lugar: { area: 'caminhos', divisao: 'outros' }, la: 'na base: a formação ano a ano, a leitura da comissão (capacidade, potencial, prontidão) e a ficha; no profissional, em Trabalho', chaves: 'formacao base categoria avaliacao comissao potencial prontidao atributo ficha atleta jogador', tipo: 'ver' },
-  { id: 'esports', quero: 'Competir em e-sports (CS, VALORANT, LoL, Fortnite...)', lugar: { area: 'caminhos', divisao: 'outros' }, la: 'Carreira · Esporte, arte e fé: "E-sports" — escolher o jogo, treinar a sério, peneiras, equipes', chaves: 'esports e-sports counter strike cs csgo cs2 valorant lol league of legends fortnite r6 rainbow six siege rocket league videogame competitivo gamer equipe campeonato', tipo: 'fazer' },
-  { id: 'kart', quero: 'Correr de kart, tentar chegar à Fórmula 1', lugar: { area: 'caminhos', divisao: 'outros' }, la: 'Carreira · Esporte, arte e fé: "Automobilismo" — o kart, as categorias de fórmula, a F1', chaves: 'kart automobilismo formula f1 f2 f3 f4 piloto corrida carro pista', tipo: 'fazer' },
+  { id: 'base_esporte', quero: 'Fazer uma peneira ou seletiva, entrar numa base', lugar: { area: 'caminhos', divisao: 'outros', sub: 'esporte' }, la: 'Carreira · Esporte, arte e fé: "Esporte" — pedir um teste num clube, o convite, a base', chaves: 'peneira seletiva base escolinha clube teste categoria sub futebol futsal basquete volei tenis natacao atletismo luta lutas arte marcial muay thai jiu jitsu judo boxe karate mma futebol feminino', tipo: 'fazer' },
+  { id: 'formacao_atleta', quero: 'Ver a minha formação de atleta e os meus atributos', lugar: { area: 'caminhos', divisao: 'outros', sub: 'esporte' }, la: 'na base: a formação ano a ano, a leitura da comissão (capacidade, potencial, prontidão) e a ficha; no profissional, em Trabalho', chaves: 'formacao base categoria avaliacao comissao potencial prontidao atributo ficha atleta jogador', tipo: 'ver' },
+  { id: 'esports', quero: 'Competir em e-sports (CS, VALORANT, LoL, Fortnite...)', lugar: { area: 'caminhos', divisao: 'outros', sub: 'pistas' }, la: 'Carreira · Esporte, arte e fé: "E-sports" — escolher o jogo, treinar a sério, peneiras, equipes', chaves: 'esports e-sports counter strike cs csgo cs2 valorant lol league of legends fortnite r6 rainbow six siege rocket league videogame competitivo gamer equipe campeonato', tipo: 'fazer' },
+  { id: 'kart', quero: 'Correr de kart, tentar chegar à Fórmula 1', lugar: { area: 'caminhos', divisao: 'outros', sub: 'pistas' }, la: 'Carreira · Esporte, arte e fé: "Automobilismo" — o kart, as categorias de fórmula, a F1', chaves: 'kart automobilismo formula f1 f2 f3 f4 piloto corrida carro pista', tipo: 'fazer' },
   { id: 'pos_carreira', quero: 'Depois de competir: treinador, analista, comentarista', lugar: { area: 'caminhos', divisao: 'trabalho', parte: 'oportunidades' }, la: '"Depois de competir": as portas que a sua carreira abriu (aparece para quem encerrou uma carreira esportiva ou de e-sports)', chaves: 'treinador tecnico auxiliar comentarista analista professor preparador dirigente gerente caster narrador streamer aposentar aposentadoria pos carreira', tipo: 'fazer' },
   { id: 'estilo_luta', quero: 'Escolher o estilo de luta (Muay Thai, boxe, jiu-jitsu, judô...)', lugar: { area: 'tempo', aba: 'corpo' }, la: 'Semana · Corpo e mente: a luta — o estilo, a faixa e o que falta para a próxima; trocar de estilo (a técnica de cada um fica guardada)', chaves: 'estilo luta lutas arte marcial muay thai boxe jiu jitsu judo karate taekwondo mma faixa graduacao', tipo: 'fazer' },
   { id: 'videogame', quero: 'Jogar videogame por diversão', lugar: { area: 'tempo', aba: 'atividades' }, la: '"Jogar videogame" — o hobby (e, se quiser, a porta para os e-sports)', chaves: 'videogame jogo jogar console pc gamer playstation xbox', tipo: 'fazer' },
@@ -367,13 +393,13 @@ export const MAPA_DE_INTENCOES: Intencao[] = [
   { id: 'tecnico', quero: 'Ser técnico: escalar, o plano do jogo, a diretoria', lugar: { area: 'caminhos', divisao: 'trabalho', parte: 'agora' }, la: 'o banco: a prancheta, os cinco jogos que decidem, o intervalo, a diretoria — para quem é técnico (o caminho, em Caminhos de carreira)', chaves: 'tecnico treinador banco escalar tatica prancheta comissao intervalo' },
   { id: 'dono_clube', quero: 'Comprar um clube, fundar um time, montar uma org de e-sports', lugar: { area: 'vida', secao: 'pertences', patrimonio: 'empresas', empresas: 'esporte' }, la: 'Patrimônio · Empresas · "Esporte": os seus clubes e times, comprar ou fundar, a org de e-sports — a mesa do dono, as copas, os patrocínios', chaves: 'dono clube saf comprar fundar time org organizacao esports line gaming house patrocinio estadio' },
   { id: 'socio_clube', quero: 'Virar sócio do clube, chegar ao conselho e à presidência', lugar: { area: 'vida', secao: 'pertences', patrimonio: 'empresas', empresas: 'esporte' }, la: 'Patrimônio · Empresas · "Esporte": o clube de coração — virar sócio, o conselho, a diretoria, a eleição', chaves: 'socio conselho conselheiro presidente clube eleicao chapa mandato' },
-  { id: 'torcida', quero: 'Entrar na torcida organizada, ir ao estádio, caravana', lugar: { area: 'tempo', aba: 'atividades' }, la: 'Semana · Hobbies: "A torcida" — o ano da torcida (o momento do clube, as situações), os jogos de verdade, a caravana, o cargo', chaves: 'torcida organizada estadio arquibancada caravana bateria bandeira sede jogo classico' },
+  { id: 'torcida', quero: 'Entrar na torcida organizada, ir ao estádio, caravana', lugar: { area: 'tempo', aba: 'clubes', sub: 'torcida' }, la: 'Semana · Torcida e clubes: "A torcida" — o ano da torcida (o momento do clube, as situações), os jogos de verdade, a caravana, o cargo', chaves: 'torcida organizada estadio arquibancada caravana bateria bandeira sede jogo classico' },
   { id: 'arte_carreira', quero: 'Viver da arte: o projeto, o grupo, a turnê', lugar: { area: 'caminhos', divisao: 'trabalho', parte: 'agora' }, la: 'a obra: o projeto em etapas, o grupo, a escada da carreira (para começar: Carreira · Esporte, arte e fé)', chaves: 'arte artista musica banda ator atriz show turne disco livro exposicao diretor de cinema cinema filme direcao dirigir roteirista roteiro produtor produtora cantor cantora novela pintura pintor escritor samba compositor' },
   { id: 'oficio', quero: 'Crescer numa profissão comum (balcão, obra, escritório, volante)', lugar: { area: 'caminhos', divisao: 'trabalho', parte: 'agora' }, la: '"O ofício": as cenas do trabalho, o cliente difícil, o reconhecimento — em cada profissão', chaves: 'oficio profissao comum balcao obra escritorio motorista vendedor garcom cozinheiro caminhao caminhoneiro frete onibus taxista entregador professor' },
   { id: 'empresa', quero: 'Cuidar da minha empresa: o ano, os marcos, a sociedade', lugar: { area: 'vida', secao: 'pertences', patrimonio: 'empresas', empresas: 'minhas' }, la: 'Patrimônio · Empresas: cada empresa em abas (o ano, as contas, a história) — e "Abrir ou comprar"', chaves: 'empresa negocio socio lucro caixa funcionarios dividendos mei cnpj padaria restaurante loja mercado farmacia posto bar fabrica industria transportadora firma patrao dono' },
-  { id: 'espiao', quero: 'Trabalhar na inteligência: missões, fontes, cobertura', lugar: { area: 'caminhos', divisao: 'publica' }, la: 'os concursos do serviço de inteligência; as missões, no trabalho de quem entrou', chaves: 'espiao espionagem inteligencia abin agente missao' },
-  { id: 'farda', quero: 'Seguir na farda: a unidade, as missões, as medalhas', lugar: { area: 'caminhos', divisao: 'publica' }, la: 'as carreiras de farda (o concurso); a corporação por dentro, no trabalho de quem entrou', chaves: 'farda militar policia exercito bombeiro medalha missao guerra alistamento servico militar quartel soldado marinha aeronautica' },
-  { id: 'politica_mandato', quero: 'Fazer campanha, governar, fundar um partido', lugar: { area: 'caminhos', divisao: 'publica' }, la: 'a campanha vivida, o mandato por dentro, o partido, a Mesa, o plenário', chaves: 'campanha eleicao candidato partido mandato deputado vereador prefeito governador senador presidente plenario' },
+  { id: 'espiao', quero: 'Trabalhar na inteligência: missões, fontes, cobertura', lugar: { area: 'caminhos', divisao: 'publica', sub: 'concursos' }, la: 'os concursos do serviço de inteligência; as missões, no trabalho de quem entrou', chaves: 'espiao espionagem inteligencia abin agente missao' },
+  { id: 'farda', quero: 'Seguir na farda: a unidade, as missões, as medalhas', lugar: { area: 'caminhos', divisao: 'publica', sub: 'concursos' }, la: 'as carreiras de farda (o concurso); a corporação por dentro, no trabalho de quem entrou', chaves: 'farda militar policia exercito bombeiro medalha missao guerra alistamento servico militar quartel soldado marinha aeronautica' },
+  { id: 'politica_mandato', quero: 'Fazer campanha, governar, fundar um partido', lugar: { area: 'caminhos', divisao: 'publica', sub: 'politica' }, la: 'a campanha vivida, o mandato por dentro, o partido, a Mesa, o plenário', chaves: 'campanha eleicao candidato partido mandato deputado vereador prefeito governador senador presidente plenario' },
   { id: 'casar', quero: 'Casar, cuidar do casamento ou da união', lugar: { area: 'pessoas' }, la: 'a ficha de quem você ama: as fases da relação, o combinado da casa (quem paga as contas, quem cuida), a crise com as saídas, o pedido, o casamento; depois da separação, a guarda dos filhos', chaves: 'casar casamento noivado alianca uniao divorcio marido esposa separacao separar partilha pensao ciume traicao regime de bens guarda dos filhos crise no casamento terapia de casal contas da casa dividir as contas meio a meio combinado' },
   // VIDA 57 · fases 13 e 14: o filho adulto e o testamento.
   { id: 'testamento', quero: 'Fazer o testamento, decidir a herança', lugar: { area: 'pessoas' }, la: 'Pessoas: "O testamento" (a partir dos 50) — a parte de cada herdeiro em reais, favorecer alguém, deixar para uma causa, a carta; a conversa da herança com os filhos aparece em cima', chaves: 'testamento herdeiro herdeiros deixar bens deserdar cartorio legitima' },
@@ -390,13 +416,13 @@ export const MAPA_DE_INTENCOES: Intencao[] = [
   { id: 'velhice', quero: 'Envelhecer bem: a aposentadoria, os netos, a saúde', lugar: { area: 'voce', voce: 'resumo' }, la: 'Eu · Resumo: "A velhice" (a partir dos 55) — o tempo, o corpo, os netos, o que se deixa', chaves: 'velhice idoso aposentadoria netos envelhecer terceira idade inss previdencia aposentar heranca testamento inventario herdeiro legado' },
   { id: 'vicios', quero: 'Parar de fumar, beber menos, largar um vício', lugar: { area: 'tempo', aba: 'corpo' }, la: 'Semana · Corpo e mente: os vícios — o que pesa, tentar parar, a recaída', chaves: 'vicio fumar cigarro beber alcool parar largar dependencia bebida droga drogas maconha cocaina alcoolismo' },
   { id: 'tatuagem', quero: 'Fazer uma tatuagem, pôr piercing ou joias', lugar: { area: 'voce', voce: 'aparencia', aparencia: 'tatuagens' }, la: 'Eu · Aparência: tatuagens (projetos e estúdios), piercings, joias', chaves: 'tatuagem tatuagens tatuar tattoo tatoo piercing brinco joia anel corrente' },
-  { id: 'clube_tiro', quero: 'Clube de tiro, caça, arma legal', lugar: { area: 'tempo', aba: 'atividades' }, la: 'Semana · Hobbies: o clube de tiro e a caça (as armas legais, em Dinheiro e lugares · Compras)', chaves: 'tiro arma caca clube de tiro cr atirador pistola espingarda' },
+  { id: 'clube_tiro', quero: 'Clube de tiro, caça, arma legal', lugar: { area: 'tempo', aba: 'clubes', sub: 'tiro' }, la: 'Semana · Torcida e clubes: o clube de tiro e a caça (as armas legais, em Dinheiro e lugares · Compras)', chaves: 'tiro arma caca clube de tiro cr atirador pistola espingarda' },
   { id: 'ajudar_cidade', quero: 'Ajudar a cidade: voluntariado, doação, causa', lugar: { area: 'tempo', aba: 'gente' }, la: 'Semana · Sair e ver gente: "Ajudar a cidade" (a partir dos 16)', chaves: 'voluntario voluntariado doar doacao caridade causa comunidade' },
   // VIDA 52 · auditoria dos menus: o que já existia em alguma tela e não tinha entrada.
   { id: 'cnh', quero: 'Tirar a carteira de motorista', lugar: { area: 'vida', secao: 'compras', segmento: 'veiculos' }, la: 'Dinheiro e lugares · Compras · Veículos: a autoescola (a matrícula, a prova teórica, a prática)', chaves: 'cnh carteira motorista habilitacao autoescola dirigir prova' },
   { id: 'pet', quero: 'Ter um bicho: adotar, comprar, cuidar', lugar: { area: 'vida', secao: 'compras', segmento: 'servicos' }, la: 'Dinheiro e lugares · Compras · Serviços e bichos: a adoção e as lojas de animais (o cuidado, em Pessoas)', chaves: 'pet cachorro gato bicho animal adotar estimacao' },
   { id: 'adotar_crianca', quero: 'Adotar uma criança', lugar: { area: 'pessoas' }, la: 'em Pessoas: o pedido de adoção (sozinho, ou com quem você vive, na ficha dela: "Decisões")', chaves: 'adotar adocao crianca filho' },
-  { id: 'religiao', quero: 'Seguir a fé: frequentar, servir, a vida religiosa', lugar: { area: 'caminhos', divisao: 'outros' }, la: 'Carreira · Esporte, arte e fé: "Vida religiosa" (a partir dos 14); a crença, em Eu · Resumo', chaves: 'religiao fe igreja templo padre pastor freira terreiro sacerdote missa culto promessa romaria comunidade dizimo oracao rezar centro espirita sinagoga mesquita candomble umbanda evangelico catolico' },
+  { id: 'religiao', quero: 'Seguir a fé: frequentar, servir, a vida religiosa', lugar: { area: 'caminhos', divisao: 'outros', sub: 'fe' }, la: 'Carreira · Esporte, arte e fé: "Vida religiosa" (a partir dos 14); a crença, em Eu · Resumo', chaves: 'religiao fe igreja templo padre pastor freira terreiro sacerdote missa culto promessa romaria comunidade dizimo oracao rezar centro espirita sinagoga mesquita candomble umbanda evangelico catolico' },
   { id: 'colecao', quero: 'Colecionar: arte, relógios, vinhos, carros clássicos', lugar: { area: 'vida', secao: 'pertences' }, la: 'Patrimônio: a coleção (avaliar, vender, emprestar); comprar, em Compras · Luxo e coleção', chaves: 'colecao colecionar arte relogio vinho antiguidade leilao classico' },
   { id: 'investir', quero: 'Investir, pegar um empréstimo, financiar', lugar: { area: 'vida', secao: 'compras', segmento: 'servicos' }, la: 'Dinheiro e lugares · Compras · Serviços e bichos: o banco — aplicar, empréstimo, financiamento', chaves: 'investir aplicar banco emprestimo financiamento juros poupanca acoes' },
   { id: 'plano_saude', quero: 'Contratar um plano de saúde', lugar: { area: 'vida', secao: 'dinheiro' }, la: 'Dinheiro e lugares · Dinheiro: o plano de saúde (o custo do mês, quem entra)', chaves: 'plano de saude convenio medico sus fila hospital publico' },
@@ -407,7 +433,7 @@ export const MAPA_DE_INTENCOES: Intencao[] = [
   { id: 'passear', quero: 'Passear: parque, praia, um programa', lugar: { area: 'tempo', aba: 'atividades' }, la: 'Semana · Hobbies: os passeios (e com quem ir, em Sair e ver gente)', chaves: 'passear passeio parque praia programa domingo' },
   { id: 'carta', quero: 'Escrever uma carta, mandar um presente', lugar: { area: 'tempo', aba: 'gente' }, la: 'Semana · Sair e ver gente: cartas e presentes (o presente, também na ficha da pessoa)', chaves: 'carta presente presentear escrever lembranca' },
   { id: 'trajeto', quero: 'Mudar o jeito de ir ao trabalho ou à escola', lugar: { area: 'tempo', aba: 'semana' }, la: 'Semana · Agenda: "O trajeto de todo dia" — a pé, de bicicleta, de ônibus, de carro', chaves: 'trajeto transporte onibus metro bicicleta ir ao trabalho deslocamento' },
-  { id: 'mobiliar', quero: 'Mobiliar e decorar a casa, reformar', lugar: { area: 'vida', secao: 'casa' }, la: 'Dinheiro e lugares · Casa: os cômodos e o que há neles (os móveis, nas lojas de Compras · Casa)', chaves: 'moveis mobiliar decorar decoracao reforma comodo sala quarto' },
+  { id: 'mobiliar', quero: 'Mobiliar e decorar a casa, reformar', lugar: { area: 'vida', secao: 'casa', sub: 'dentro' }, la: 'Dinheiro e lugares · Casa: os cômodos e o que há neles (os móveis, nas lojas de Compras · Casa)', chaves: 'moveis mobiliar decorar decoracao reforma comodo sala quarto' },
   { id: 'cavalo', quero: 'Montar a cavalo, rodeio, vaquejada, ter um haras', lugar: { area: 'vida', secao: 'campo' }, la: 'Dinheiro e lugares · Campo: a montaria, as provas, o haras (com uma propriedade no campo)', chaves: 'cavalo montaria rodeio vaquejada haras hipismo peao' },
   { id: 'gostos', quero: 'Ir a shows e exposições, ver o que eu gosto', lugar: { area: 'voce', voce: 'gostos' }, la: 'Eu · Gostos e cultura: o que você ouve e gosta; shows, exposições, obras', chaves: 'show exposicao museu musica cultura gosto teatro cinema' },
   { id: 'objetivo', quero: 'Definir um objetivo de vida', lugar: { area: 'voce', voce: 'objetivos' }, la: 'Eu · Objetivos: as metas escolhidas, o quanto falta, o reconhecimento (a partir dos 12)', chaves: 'objetivo meta sonho plano de vida' },
@@ -423,7 +449,7 @@ export const MAPA_DE_INTENCOES: Intencao[] = [
   { id: 'patrimonio', quero: 'Ver tudo o que é meu e quanto vale', lugar: { area: 'vida', secao: 'dinheiro' }, la: 'Dinheiro e lugares · Dinheiro: "De onde vem o patrimônio" — cada parte, as dívidas e o que anda ao lado sem ser seu', chaves: 'patrimonio quanto tenho bens fortuna riqueza divida negativado nome sujo dividas imovel imoveis heranca', tipo: 'ver' },
   { id: 'aposentadoria', quero: 'Me aposentar: quanto falta', lugar: { area: 'caminhos', divisao: 'trabalho', parte: 'historico' }, la: 'Carreira · Trabalho · Minha carreira, em "Por onde você passou": quanto falta de idade e de contribuição, e o pedido quando chegar a hora', chaves: 'aposentar aposentadoria aposentado aposentar-se pensao inss previdencia contribuicao tempo de servico reserva', tipo: 'acompanhar' },
   { id: 'astronauta', quero: 'Ser astronauta, entrar no programa espacial', lugar: { area: 'caminhos', divisao: 'trabalho', parte: 'oportunidades' }, la: 'Carreira · Trabalho · Procurar trabalho: "Astronauta" — a seleção (país com programa espacial, idade, a Força Aérea ou o diploma certo); o que falta aparece no painel "O que falta"', chaves: 'astronauta espaco espacial nasa foguete missao cosmonauta' },
-  { id: 'carnaval', quero: 'Sair na escola de samba, o carnaval', lugar: { area: 'tempo', aba: 'atividades' }, la: 'Semana · Hobbies: "A escola de samba" — a ala, a bateria, o enredo, o desfile, a apuração (o convite vem do bairro, a partir dos 16)', chaves: 'samba escola de samba carnaval desfile bateria ala enredo passista porta bandeira mestre sala sambodromo' },
+  { id: 'carnaval', quero: 'Sair na escola de samba, o carnaval', lugar: { area: 'tempo', aba: 'clubes', sub: 'samba' }, la: 'Semana · Torcida e clubes: "A escola de samba" — a ala, a bateria, o enredo, o desfile, a apuração (o convite vem do bairro, a partir dos 16)', chaves: 'samba escola de samba carnaval desfile bateria ala enredo passista porta bandeira mestre sala sambodromo' },
   { id: 'sindicato', quero: 'Entrar no sindicato, fazer greve, a campanha salarial', lugar: { area: 'caminhos', divisao: 'trabalho', parte: 'agora' }, la: 'Carreira · Trabalho: "O sindicato" (para quem tem carteira assinada ou é servidor) — filiar-se, a chapa, a campanha, a greve', chaves: 'sindicato greve sindicalista filiar assembleia campanha salarial dissidio delegado sindical' },
   { id: 'reitoria', quero: 'Subir na universidade: chefe de departamento, reitor', lugar: { area: 'caminhos', divisao: 'trabalho', parte: 'agora' }, la: 'Carreira · Trabalho: "A universidade" (para o professor universitário concursado) — a escada, a consulta, o conselho', chaves: 'reitor reitoria reitora universidade departamento pro reitor diretor de unidade campus' },
   { id: 'hospital_direcao', quero: 'Dirigir um hospital', lugar: { area: 'caminhos', divisao: 'trabalho', parte: 'agora' }, la: 'Carreira · Trabalho: "A direção do hospital" (médico ou enfermagem, com anos de casa) — chefe de serviço, diretor clínico, técnico, geral', chaves: 'hospital direcao diretor de hospital diretor clinico diretor tecnico diretor geral chefe de servico uti leitos acreditacao' },

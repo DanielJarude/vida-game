@@ -7,6 +7,11 @@
  * que dá para fazer — e o porquê, quando ainda não dá).
  */
 
+import { Indice67 } from '../v67/Indice67';
+import { Ligacoes67 } from '../v67/Ligacoes67';
+import { Partes67 } from '../v67/Partes67';
+import { estadoDaSecao67 } from '../v67/estadoDaSecao67';
+import { Abas67 } from '../v67/Abas67';
 import { Cidade57 } from '../v57/Cidade57';
 import { Equipamentos40 } from '../v40/Equipamentos40';
 import { FichaDoImovel22 } from '../v22/casa/FichaDoImovel22';
@@ -28,9 +33,8 @@ import { independencia } from '../../motor/sistemas/independencia';
 import { contribuicaoEsperada, leituraDaOrigem, MOTIVOS_DE_AJUDA, necessidadeDe, ROTULO_MOTIVO, principal, mesadaDaFamilia, recursosDaFamilia } from '../../motor/sistemas/origem';
 import { rendaPropriaMensal } from '../../motor/sistemas/dinheiro';
 import { AUTONOMIA } from '../../motor/sistemas/autonomia';
-import { BotaoAcao, CabecaDaArea, navegarAbas, Secao } from '../comum';
+import { BotaoAcao, CabecaDaArea, Secao } from '../comum';
 import { recenteDe, TEMAS_VIDA } from '../area';
-import { ondeMora } from '../apresentar';
 import { nomeLugar } from '../../motor/dados/lugares';
 import { balanco, seguranca } from '../../motor/sistemas/dinheiro';
 import { leituraDaSeguranca } from '../leituraMaterial';
@@ -59,37 +63,35 @@ const CasaPorDentro = sobDemanda(() => import('./Personalizar').then(m => m.Casa
 
 interface Props { vida: Vida; agir: (a: Acao) => boolean; secao: SecaoVida; irSecao: (s: SecaoVida) => void; irPara: (a: Aba) => void; abrirPessoa: (id: string) => void }
 
-export function VidaConcreta({ vida, agir, secao, irSecao, abrirPessoa }: Props) {
+export function VidaConcreta({ vida, agir, secao, irSecao, irPara, abrirPessoa }: Props) {
   const [lugar, setLugar] = useState<QualLugar | null>(null);
   const [partePat, setPartePat] = useState<PartePatrimonio>(() => consumirPartePatrimonio() ?? 'resumo');
   const i = idade(vida);
   return (
     <div className={`vida-concreta vida-concreta--${secao} material`}>
       <CabecaVida vida={vida} secao={secao} irSecao={irSecao} />
-      <nav className="subnav" aria-label="Seções de Vida">
-        <ul role="tablist" className="subnav__lista" onKeyDown={navegarAbas}>
-          {SECOES_VIDA.map(s => (
-            <li key={s.id} role="presentation">
-              <button type="button" role="tab" id={`subnav-${s.id}`} aria-selected={secao === s.id} tabIndex={secao === s.id ? 0 : -1} aria-controls={`secao-${s.id}`} className={`subnav__item${secao === s.id ? ' subnav__item--ativo' : ''}`} onClick={() => irSecao(s.id)} title={s.oque}>
-                <IconeDaSecao161 s={s.id} />{s.rotulo}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <Abas67 nivel={1} rotulo="Seções de Vida" itens={SECOES_VIDA.filter(s => s.id !== 'apostas' || idade(vida) >= 18 || secao === 'apostas').map(s => ({ ...s, icone: <IconeDaSecao161 s={s.id} /> }))} atual={secao} aoMudar={irSecao} idAba={id => `subnav-${id}`} idPainel={id => `secao-${id}`} />
       <div role="tabpanel" id={`secao-${secao}`} aria-labelledby={`subnav-${secao}`}>
+        {secao !== 'casa' && <Indice67 chave={secao} />}
         {secao === 'casa' && (
           <div className="casa">
-            <Lar vida={vida} agir={agir} abrir={setLugar} />
-            {/* VIDA 22: a ficha do imóvel. */}
-            {i >= 16 && <FichaDoImovel22 vida={vida} />}
-            {i >= 16 && <CasaPorDentro vida={vida} agir={agir} />}
-            <QuemMoraAqui vida={vida} abrirPessoa={abrirPessoa} />
-            <NaCasa vida={vida} irSecao={irSecao} />
-            <Independencia vida={vida} agir={agir} irSecao={irSecao} />
-            {i >= 18 && <ViverACasa vida={vida} agir={agir} />}
-            {/* VIDA 40: a segurança (arma registrada pela lei do país, colete, blindagem, câmeras, cofre). */}
-            {i >= 18 && <Equipamentos40 vida={vida} agir={agir} noCrime={false} so="seguranca" />}
+            {/* VIDA 67: a casa em partes (antes, quase cinco telas seguidas). */}
+            <Partes67 chave="casa" rotulo="Partes da Casa" padrao="lar" partes={[
+              { id: 'lar' as const, rotulo: 'O lar', oque: 'Onde e com quem você mora, quem paga, o dia a dia', ver: () => <>
+                <Lar vida={vida} agir={agir} abrir={setLugar} />
+                <QuemMoraAqui vida={vida} abrirPessoa={abrirPessoa} />
+                <Independencia vida={vida} agir={agir} irSecao={irSecao} />
+                {i >= 18 && <ViverACasa vida={vida} agir={agir} />}
+              </> },
+              ...(i >= 16 || coisasDaVida(vida).length ? [{ id: 'dentro' as const, rotulo: 'Por dentro', oque: 'Os cômodos, os móveis, as coisas da casa', ver: () => <>
+                {i >= 16 && <CasaPorDentro vida={vida} agir={agir} />}
+                <NaCasa vida={vida} irSecao={irSecao} />
+              </> }] : []),
+              ...(i >= 16 ? [{ id: 'imovel' as const, rotulo: 'Imóvel e segurança', oque: 'A ficha do imóvel; o alarme, as câmeras, o cofre', ver: () => <>
+                <FichaDoImovel22 vida={vida} />
+                {i >= 18 && <Equipamentos40 vida={vida} agir={agir} noCrime={false} so="seguranca" />}
+              </> }] : [])
+            ]} />
           </div>
         )}
         {secao === 'dinheiro' && (
@@ -118,6 +120,7 @@ export function VidaConcreta({ vida, agir, secao, irSecao, abrirPessoa }: Props)
         {secao === 'viagens' && <Experiencias vida={vida} agir={agir} />}
         {secao === 'campo' && <Campo18 vida={vida} agir={agir} />}
         {secao === 'apostas' && <Apostas vida={vida} agir={agir} />}
+        {(secao === 'dinheiro' || secao === 'pertences' || secao === 'viagens' || secao === 'cidade' || secao === 'campo') && <Ligacoes67 vida={vida} onde={secao} irPara={irPara} />}
       </div>
       {lugar && <Lugar vida={vida} agir={agir} qual={lugar} aoFechar={() => setLugar(null)} trocar={setLugar} verNoPatrimonio={p => { setLugar(null); setPartePat(p); irSecao('pertences'); }} />}
     </div>
@@ -136,11 +139,11 @@ function CabecaVida({ vida, secao, irSecao }: { vida: Vida; secao: SecaoVida; ir
   const liquido = i >= 12 ? balanco(vida).liquido : 0;
   const emCasaDosPais = vida.moradia.tipo === 'pais' || vida.moradia.tipo === 'parente';
   return (
-    <CabecaDaArea area="Dinheiro e lugares" kicker={SECOES_VIDA.find(x => x.id === secao)!.rotulo.toLowerCase()} titulo={`${ondeMora(vida).charAt(0).toUpperCase()}${ondeMora(vida).slice(1)}, em ${nomeLugar(vida.moradia.municipioId)}`}
+    <CabecaDaArea area="Dinheiro e lugares" kicker={nomeLugar(vida.moradia.municipioId)} titulo={SECOES_VIDA.find(x => x.id === secao)!.rotulo} linha={estadoDaSecao67(vida, secao)}
       fatos={[
         ...(i >= 8 ? [{ rotulo: 'O dinheiro', valor: seg.palavra, tom: aperta ? 'ruim' as const : undefined }] : []),
-        ...(i >= 12 && liquido !== 0 ? [{ rotulo: 'O que é seu', valor: dinheiroCurto(liquido), tom: liquido < 0 ? 'ruim' as const : undefined }] : []),
-        ...(i >= 16 ? [{ rotulo: 'Quem paga a casa', valor: independencia(vida).palavra }] : [])
+        ...(i >= 12 && liquido !== 0 && secao === 'dinheiro' ? [{ rotulo: 'O que é seu', valor: dinheiroCurto(liquido), tom: liquido < 0 ? 'ruim' as const : undefined }] : []),
+        ...(i >= 16 && secao === 'casa' ? [{ rotulo: 'Quem paga a casa', valor: independencia(vida).palavra }] : [])
       ]}
       compacto={secao !== 'casa'}
       recente={recenteDe(vida, TEMAS_VIDA)}

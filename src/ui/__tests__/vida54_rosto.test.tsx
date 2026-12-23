@@ -21,6 +21,7 @@ function tela() {
   const nascidos: { visual?: Visual; herdarCores?: boolean }[] = [];
   const c = { setTela: () => {}, nascer: (o: { visual?: Visual; herdarCores?: boolean }) => { nascidos.push(o); } } as unknown as ControleVida;
   render(<Criacao c={c} />);
+  fireEvent.click(screen.getByRole('tab', { name: 'Aparência' })); // VIDA 67: a criação em partes
   return nascidos;
 }
 

@@ -3,6 +3,7 @@
  * galas, leilões, desfiles, premiações e eventos beneficentes — por grupo, em três níveis (do simples ao exclusivo),
  * com o preço da cidade e o que pede convite. Lido de `v14/conquistas/programas`.
  */
+import { Abas67 } from '../../v67/Abas67';
 import { useState } from 'react';
 import type { Vida } from '../../../motor/tipos';
 import type { Acao } from '../../../motor/acoes';
@@ -24,9 +25,7 @@ export function Programas14({ vida, agir }: { vida: Vida; agir: (a: Acao) => boo
   return (
     <div className="v14v">
       <p className="v14v__titulo">Restaurantes, festas e eventos</p>
-      <div className="v14v__tipos" role="tablist" aria-label="Tipos de programa">
-        {grupos.map(g => <button key={g} type="button" role="tab" aria-selected={grupo === g} className={`v14v__tipo${grupo === g ? ' v14v__tipo--ativo' : ''}`} onClick={() => setGrupo(x => (x === g ? null : g))}>{ROTULO_GRUPO14[g]}</button>)}
-      </div>
+      <Abas67 nivel={3} rotulo="Tipos de programa" itens={grupos.map(g => ({ id: g, rotulo: ROTULO_GRUPO14[g] }))} atual={grupo} aoMudar={g => setGrupo(x => (x === g ? null : g))} />
       {grupo && junto && <label className="v14v__com"><input type="checkbox" checked={aDois} onChange={e => setADois(e.target.checked)} /> Ir com {junto.nome}</label>}
       {grupo && (
         <div className="c14p__grupo">

@@ -47,7 +47,7 @@ export function Historia({ vida, marca, parte, irParte, irPara, abrirPessoa, ano
   horizonte?: ReactNode;
 }) {
   const i = idade(vida);
-  const subnav = <Subnav rotulo="Partes da História" prefixo="historia" itens={PARTES_HISTORIA} atual={parte} aoMudar={irParte} classe="subnav--historia" />;
+  const subnav = <Subnav rotulo="Partes da História" nivel={1} prefixo="historia" itens={PARTES_HISTORIA} atual={parte} aoMudar={irParte} classe="subnav--historia" />;
   // VIDA 31 · O HOJE: o alto (quem, onde, as barras da vida), o que pede você ao lado (no celular, logo abaixo do alto) e,
   // embaixo, o ano que passou e os últimos anos. A Biografia e a Retrospectiva continuam como partes.
   if (parte === 'agora') return (

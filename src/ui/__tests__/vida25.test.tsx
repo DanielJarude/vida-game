@@ -106,12 +106,12 @@ describe('VIDA 25 · CNH e corpo', () => {
   it('o corpo tem quatro partes: condição atual, evolução, objetivo e constituição', () => {
     const v = transacao(adulto(30, { semente: 2507 }), x => { x.momento = null; }).vida;
     const r = render(<CorpoPainel vida={v} agir={() => true} />);
-    const nomes = within(r.container).getAllByRole('radio').map(x => x.textContent);
+    const nomes = within(r.container).getAllByRole('tab').map(x => x.textContent);
     expect(nomes).toEqual(expect.arrayContaining(['Condição atual', 'Evolução', 'Constituição']));
     expect(r.container.querySelector('[data-c24-parte="agora"]')?.textContent).toMatch(/mesmo número do atributo Físico/);
-    fireEvent.click(within(r.container).getByRole('radio', { name: 'Evolução' }));
+    fireEvent.click(within(r.container).getByRole('tab', { name: 'Evolução' }));
     expect(r.container.querySelector('[data-c24-parte="evolucao"]')?.textContent).toMatch(/O que está mudando/);
-    fireEvent.click(within(r.container).getByRole('radio', { name: 'Constituição' }));
+    fireEvent.click(within(r.container).getByRole('tab', { name: 'Constituição' }));
     expect(r.container.querySelector('[data-c24-parte="nascenca"]')?.textContent).toMatch(/Altura adulta/);
   });
 });

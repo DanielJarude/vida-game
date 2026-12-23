@@ -11,6 +11,7 @@
  * - **As suas**: cada tatuagem com a data, a idade, o lugar, o significado e o estado da tinta; retocar, cobrir com um
  *   desenho maior, tirar no laser; e o histórico (o que saiu e o que foi coberto continua lembrado).
  */
+import { Abas67 } from '../v67/Abas67';
 import { memo, useMemo, useState } from 'react';
 import type { Tatuagem, Vida } from '../../motor/tipos';
 import type { Acao } from '../../motor/acoes';
@@ -82,11 +83,7 @@ export function EstudioDeTatuagem({ vida, agir }: { vida: Vida; agir: (a: Acao) 
       <h3 id="estudio-titulo" className="voce-subtitulo">Tatuagens</h3>
       {!podeTatuar && <p className="nota">A partir dos {IDADE_PARA_TATUAR}: estúdio sério não tatua menor de idade.</p>}
       {podeTatuar && (
-        <div className="estudio-tatuagem__partes" role="tablist" aria-label="Estúdio">
-          {([['nova', cobrindo ? 'Cobertura' : 'Nova tatuagem'], ['projetos', 'Projetos'], ['minhas', `As suas (${minhas.length})`]] as [Parte, string][]).map(([id, r]) => (
-            <button key={id} type="button" role="tab" aria-selected={parte === id} className={`estudio-tatuagem__parte${parte === id ? ' estudio-tatuagem__parte--ativa' : ''}`} onClick={() => setParte(id)}>{r}</button>
-          ))}
-        </div>
+        <Abas67 nivel={3} rotulo="Estúdio" itens={([['nova', cobrindo ? 'Cobertura' : 'Nova tatuagem'], ['projetos', 'Projetos'], ['minhas', `As suas (${minhas.length})`]] as [Parte, string][]).map(([id, r]) => ({ id, rotulo: r }))} atual={parte} aoMudar={setParte} />
       )}
       {podeTatuar && parte === 'nova' && <NovaTatuagem vida={vida} agir={agir} cobrindo={cobrindo} aoCancelarCobertura={() => setCobrindo(null)} vendo={vendo} aoVer={setVendo} />}
       {podeTatuar && parte === 'projetos' && <Projetos vida={vida} agir={agir} />}
@@ -464,7 +461,7 @@ function Projetos({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
       </div>
       <div className="estudio-tatuagem__escolhas">
         <p className="nota">Um projeto junta vários desenhos (um por região) e, se quiser, um fundo que os liga. As que você já tem na parte entram no conjunto — nada é refeito; o estúdio só faz o que falta.</p>
-        <Escolha rotulo="Como" valor={modo} aoMudar={setModo} opcoes={[{ id: 'prontos' as const, rotulo: 'Projetos do estúdio' }, { id: 'montar' as const, rotulo: 'Montar o seu' }]} />
+        <Abas67 nivel={3} rotulo="Como" atual={modo} aoMudar={setModo} itens={[{ id: 'prontos' as const, rotulo: 'Projetos do estúdio' }, { id: 'montar' as const, rotulo: 'Montar o seu' }]} />
         {!montando && <>
           <div className="galeria40__filtros" role="group" aria-label="Filtrar projetos">
             {(['todos', ...tipos] as const).map(t => (

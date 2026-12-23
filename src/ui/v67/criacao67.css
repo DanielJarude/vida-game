@@ -1,0 +1,63 @@
+/* VIDA 67 · nascer: a ficha de quem vai nascer ao lado, uma parte por vez, e a barra com o caminho e o "Nascer". */
+#root .criacao67 { max-width: 1080px; }
+#root .criacao67 .criacao__form { gap: var(--space-3); scroll-margin-top: var(--space-3); min-width: 0; }
+#root .criacao67 .abas67 { margin: 0; }
+.cri67-painel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.cri67-painel__dica { margin: 0; color: var(--tinta-2); max-width: 62ch; }
+#root .cri67-painel > :is(.campo, .campos-linha, fieldset) { margin: 0; padding: var(--space-4); border: 0; border-radius: var(--v31-raio); background: var(--v31-cartao); box-shadow: var(--v31-contorno); min-width: 0; }
+#root .cri67-painel > .campos-linha > .campo { margin: 0; }
+#root .cri67-painel > .nota { margin: 0; }
+#root .cri67-painel > :is(.campo, fieldset) > .campo__rotulo { font-weight: var(--weight-semibold); color: var(--tinta); }
+.cn67-legenda > summary { cursor: pointer; padding: 8px 0; font-size: var(--type-caption); text-decoration: underline; text-underline-offset: 3px; }
+
+/* As escolhas curtas em blocos iguais, não em fichas soltas. */
+#root :is(.criacao67--voce, .criacao67--familia) .cri67-painel .escolha { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); }
+#root .criacao67--voce .cri67-painel .escolha { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#root :is(.criacao67--voce, .criacao67--familia) .cri67-painel .escolha__item { justify-content: center; min-height: 52px; border-radius: 12px; text-align: center; }
+
+/* A ficha */
+#root .cri67-ficha { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); align-items: center; }
+.cri67-ficha__rosto .retrato, .cri67-ficha__rosto svg { display: block; width: 100%; height: auto; border-radius: var(--radius-lg); }
+.cri67-ficha__nome { margin: 0 0 var(--space-2); font-size: var(--type-heading, 1.3rem); font-weight: var(--weight-semibold); line-height: 1.15; overflow-wrap: anywhere; }
+.cri67-ficha__linhas { margin: 0; display: grid; gap: 4px; font-size: var(--type-caption); }
+.cri67-ficha__linhas > div { display: flex; gap: 8px; justify-content: space-between; }
+.cri67-ficha__linhas dt { color: var(--tinta-2); flex: none; }
+.cri67-ficha__linhas dd { margin: 0; text-align: right; font-weight: var(--weight-semibold); overflow-wrap: anywhere; }
+.cri67-ficha__idades { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+#root .cri67-ficha__idades .criacao__retrato { padding: 4px 2px; border: 0; border-radius: 12px; background: none; font: inherit; font-size: 11px; line-height: 1.2; color: var(--tinta-2); cursor: pointer; text-align: center; }
+#root .cri67-ficha__idades .criacao__retrato[aria-pressed="true"] { color: var(--tinta); font-weight: var(--weight-semibold); background: var(--tom-wash, var(--veu-2)); box-shadow: inset 0 0 0 1.5px var(--tom); }
+#root .cri67-ficha__idades .criacao__retrato:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.cri67-ficha__idades svg { display: block; width: 44px; height: 44px; border-radius: 10px; }
+.cri67-ficha__pais { text-align: center; border-top: 1px solid var(--fio); }
+#root .cri67-ficha__pais .criacao__fileira { display: flex; }
+
+/* Os atributos: dois por linha quando cabe. */
+#root .criacao67 .atributos-iniciais__lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-3) var(--space-6); align-items: start; }
+
+/* A barra: sempre à vista, sem cobrir o que se escolhe. */
+#root .cri67-barra { position: sticky; bottom: 0; z-index: var(--z-sticky, 5); display: flex; align-items: stretch; gap: var(--space-2); padding: var(--space-3) 0 calc(env(safe-area-inset-bottom) + var(--space-3)); background: var(--fundo); border-top: 1px solid var(--fio); }
+#root .cri67-barra .botao { min-height: 50px; justify-content: center; text-align: center; border-radius: var(--radius-pill); }
+#root .cri67-barra .criacao__nascer { flex: 1 1 auto; margin-left: auto; background: var(--acao); color: var(--acao-sobre); }
+
+@media (min-width: 860px) {
+  #root .criacao67 .criacao__corpo { grid-template-columns: 280px minmax(0, 1fr); }
+  #root .cri67-barra .criacao__nascer { flex: 0 1 260px; }
+}
+@media (max-width: 859px) {
+  #root .criacao67 { padding-top: var(--space-3); padding-bottom: 0; }
+  #root .criacao67 .criacao__cabeca { margin-bottom: var(--space-3); }
+  #root .criacao67 .criacao__corpo { gap: var(--space-3); }
+  #root .cri67-ficha { grid-template-columns: 104px minmax(0, 1fr); gap: var(--space-2) var(--space-3); padding: var(--space-3); }
+  #root .cri67-ficha__idades, #root .cri67-ficha__pais { grid-column: 1 / -1; }
+  #root .cri67-ficha__idades span[aria-hidden] { display: none; }
+  #root .cri67-ficha__idades .criacao__retrato { min-height: 40px; justify-content: center; font-size: var(--type-caption); background: var(--veu-1); }
+  /* Os pais só onde importam: na aparência, no corpo e na família. */
+  #root .criacao67:is(.criacao67--voce, .criacao67--onde, .criacao67--atributos) .cri67-ficha__pais { display: none; }
+  #root .cri67-ficha__pais { display: flex; align-items: center; justify-content: space-between; padding-top: var(--space-2); }
+  #root .cri67-ficha__pais .criacao__legenda { margin: 0; letter-spacing: 0; text-transform: none; font-size: var(--type-caption); }
+  #root .cri67-ficha__pais .criacao__retrato { flex-direction: row; gap: 6px; }
+  .cri67-ficha__pais svg { width: 40px; height: 40px; }
+  .cri67-ficha__nome { font-size: 1.15rem; margin-bottom: 4px; }
+  #root .cri67-barra .cri67-barra__nome { display: none; }
+  #root .cri67-barra .botao { padding: 0 14px; }
+}

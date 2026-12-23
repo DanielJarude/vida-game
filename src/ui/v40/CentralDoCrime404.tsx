@@ -14,6 +14,7 @@
  * A parte aberta fica na memória enquanto o jogo está aberto: agir, ir a outra divisão e voltar não devolve ao começo.
  * Nada aqui ensina coisa alguma: o jogo diz o quê e quem, nunca o como, e conta o depois.
  */
+import { Seguir67 } from '../v67/Seguir67';
 import { lazy, Suspense, useState } from 'react';
 import type { Acao } from '../../motor/acoes';
 import type { Vida } from '../../motor/tipos';
@@ -150,6 +151,7 @@ export function CentralDoCrime404({ vida, agir }: { vida: Vida; agir: (a: Acao) 
         {atual === 'justica' && <Justica vida={vida} agir={agir} />}
         {atual === 'ficha' && <Ficha vida={vida} />}
       </div>
+      <Seguir67 itens={GRUPOS.flatMap(g => g.ids).map(id => itens.find(x => x.id === id)).filter((x): x is (typeof itens)[number] => !!x)} atual={atual} aoMudar={setParte} />
     </div>
   );
 }

@@ -4,6 +4,7 @@
  * produtos, o preço, os canais, a previsão de vendas) e a identidade (escudo, cores, apelido, casa). E o seletor do
  * investimento inicial da fundação.
  */
+import { Abas67 } from '../../v67/Abas67';
 import { useState, type ReactNode } from 'react';
 import type { Vida } from '../../../motor/tipos';
 import type { Acao } from '../../../motor/acoes';
@@ -31,9 +32,7 @@ export function PainelDono33(p: Props) {
   const ABAS: Record<Aba, string> = { patrocinios: 'Patrocínios', loja: 'Camisa e loja', identidade: 'Escudo e identidade' };
   return (
     <section className="dono33" aria-label="Negócios do dono">
-      <div className="dono33__abas" role="tablist">
-        {(Object.keys(ABAS) as Aba[]).map(x => <button key={x} type="button" role="tab" aria-selected={aba === x} className="chip" aria-pressed={aba === x} onClick={() => setAba(x)}>{ABAS[x]}</button>)}
-      </div>
+      <Abas67 nivel={3} rotulo="Negócios do dono" itens={(Object.keys(ABAS) as Aba[]).map(x => ({ id: x, rotulo: ABAS[x] }))} atual={aba} aoMudar={setAba} />
       {aba === 'patrocinios' && <Patrocinios {...p} />}
       {aba === 'loja' && <Loja {...p} />}
       {aba === 'identidade' && <Identidade {...p} />}

@@ -73,7 +73,7 @@ describe('VIDA 26.1 · a central na tela', () => {
     expect(r.container.querySelector('[data-intencao="esports"]')).toBeTruthy();
     expect(r.container.querySelector('[data-intencao="namoro"]')).toBeNull();
     fireEvent.click(r.container.querySelector('[data-intencao="kart"]')!);
-    expect(foi).toEqual({ area: 'caminhos', divisao: 'outros' });
+    expect(foi).toEqual({ area: 'caminhos', divisao: 'outros', sub: 'pistas' });
     fireEvent.click(within(r.container).getByRole('button', { name: /Todas as áreas/ }));
     expect(r.container.querySelector('[data-entrada-caminhos]')).toBeTruthy();
   });
@@ -126,6 +126,7 @@ describe('VIDA 26.1 · o explorador', () => {
     fireEvent.click(within(lutas as HTMLElement).getByRole('button', { name: /praticar|Ver/ }));
     expect(foi).toBe('corpo');
     fireEvent.click(within(r.container).getByRole('button', { name: /Profissões/ }));
+    const mais = within(r.container).queryByRole('button', { name: /^Mostrar mais/ }); if (mais) fireEvent.click(mais);
     expect(r.container.querySelector('[data-trajeto="prof_saude"]')).toBeTruthy();
   });
 });

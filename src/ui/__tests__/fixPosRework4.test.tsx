@@ -47,6 +47,7 @@ function Ligado({ v0, tela }: { v0: Vida; tela: (v: Vida, agir: (a: Acao) => boo
 describe('Tempo livre: abas — e o estresse como leitura principal', () => {
   it('"A semana" mostra o estresse com o porquê (o que pesa, o que ajuda, se cabe mais) — sem a barra de "Carga"', () => {
     render(<Ligado v0={vida(30, adulta)} tela={(v, agir) => <Tempo vida={v} agir={agir} />} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Carga e estresse' }));
     const main = screen.getByRole('main');
     expect(within(main).getByRole('meter', { name: /Estresse/ })).toBeTruthy();
     expect(within(main).getByText('O que está pesando')).toBeTruthy();
@@ -57,7 +58,7 @@ describe('Tempo livre: abas — e o estresse como leitura principal', () => {
   it('as abas respondem ao que se quer: corpo, hobbies, gente, o celular (REWORK 9: as viagens foram para Vida)', () => {
     render(<Ligado v0={vida(30, adulta)} tela={(v, agir) => <Tempo vida={v} agir={agir} />} />);
     // VIDA 15: a aba das redes chama-se "Redes sociais" (o celular virou um aparelho próprio, no topo da tela).
-    for (const nome of ['Agenda', 'Corpo e mente', 'Hobbies', 'Sair e ver gente', 'Redes sociais']) expect(screen.getByRole('tab', { name: nome })).toBeTruthy();
+    for (const nome of ['Agenda', 'Corpo e mente', 'Hobbies', 'Torcida e clubes', 'Sair e ver gente', 'Redes sociais']) expect(screen.getByRole('tab', { name: nome })).toBeTruthy();
     expect(screen.queryByRole('tab', { name: 'Viagens' })).toBeNull();
     fireEvent.click(screen.getByRole('tab', { name: 'Corpo e mente' }));
     expect(screen.getByText('Cuidar de si')).toBeTruthy();

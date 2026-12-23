@@ -6,6 +6,7 @@
  * lounge; piscina e jardim no casarão). Personalizar é escolher os acabamentos da casa (os mesmos da reforma do lar) e a
  * decoração de cada cômodo — estético e gratuito; os cômodos com efeito no time se constroem logo abaixo.
  */
+import { Abas67 } from '../../v67/Abas67';
 import { useMemo, useState } from 'react';
 import type { Vida } from '../../../motor/tipos';
 import type { Acao } from '../../../motor/acoes';
@@ -120,10 +121,7 @@ export function CasaDaOrg35({ vida, agir, inst }: { vida: Vida; agir: Agir; inst
           {mudou && <button type="button" className="botao botao--discreto" onClick={() => setR({ ...(inst ?? {}) })}>Desfazer</button>}
         </div>
       </header>
-      <div className="casa35__abas" role="group" aria-label="Por fora ou por dentro">
-        <button type="button" className="casa35__ficha" aria-pressed={aba === 'fora'} onClick={() => setAba('fora')}>Por fora</button>
-        <button type="button" className="casa35__ficha" aria-pressed={aba === 'dentro'} onClick={() => setAba('dentro')}>Por dentro</button>
-      </div>
+      <Abas67 nivel={3} rotulo="Por fora ou por dentro" itens={[{ id: 'fora', rotulo: 'Por fora' }, { id: 'dentro', rotulo: 'Por dentro' }]} atual={aba} aoMudar={setAba} />
       {aba === 'fora' ? (
         <div className="casa35__palco">
           <figure className="casa35__cena casa35__fachada">

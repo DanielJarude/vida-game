@@ -74,7 +74,7 @@ describe('14. a loja de motos e bicicletas', () => {
     const v = vidaAos(25, x => { x.financas.conta = 90000; x.trabalho.licencas.push('cnh'); });
     render(<Lugar vida={v} agir={() => true} qual="motos" aoFechar={() => {}} trocar={() => {}} />);
     const folha = screen.getByRole('dialog', { name: 'Motos e bicicletas' });
-    fireEvent.click(within(folha).getAllByRole('radio').find(r => /Catálogo completo/.test(r.textContent ?? ''))!);
+    fireEvent.click(within(folha).getAllByRole('tab').find(r => /Catálogo completo/.test(r.textContent ?? ''))!);
     expect(within(folha).queryByRole('radio', { name: 'Carros' })).toBeNull();
     expect(within(folha).getByRole('radio', { name: 'Motos' })).toBeTruthy();
     expect(within(folha).getByRole('radio', { name: 'Bicicletas' })).toBeTruthy();
@@ -123,6 +123,9 @@ describe('38. o tempo livre está a um toque (REWORK 9: Semana)', () => {
     const navs = screen.getAllByRole('navigation', { name: 'Áreas' });
     for (const nav of navs) expect(within(nav).getByRole('button', { name: /Semana|Semana/ })).toBeTruthy();
     fireEvent.click(screen.getAllByRole('button', { name: 'Semana' })[0]);
+    // VIDA 67: a Semana abre na página inicial dela; a agenda está a um toque.
+    expect(screen.getByRole('heading', { name: 'Explorar a semana' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Agenda' }));
     expect(screen.getByText('Sua semana')).toBeTruthy();
   });
 });

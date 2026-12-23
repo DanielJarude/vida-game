@@ -196,7 +196,6 @@ html { scroll-padding-bottom: calc(var(--avancar-altura, 56px) + 3rem); }
 #voce-agora, #voce-corpo, #voce-sabe, #voce-saude, #voce-aparencia, #voce-mundo, #titulo-jeito { scroll-margin-top: calc(var(--cabecalho-altura, 64px) + var(--space-3)); }
 
 /* -------------------------------------------------- História: os fios e as conquistas */
-.linha-da-vida__fios { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); margin: 0 0 var(--space-3); }
 .anos--oculto { display: none; }
 .conquistas { margin: var(--space-2) 0 var(--space-5); }
 .conquistas__titulo { margin: 0 0 var(--space-2); font-size: var(--type-caption); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-meta); text-transform: uppercase; color: var(--text-muted); }

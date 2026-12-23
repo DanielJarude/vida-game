@@ -14,6 +14,7 @@
  * vividos aparecem contados, não listados como botões mortos.
  */
 
+import { Voltar67 } from '../v67/Voltar67';
 import { padraoEm } from '../../motor/eras/base/moedas';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MotivoMigracao, Vida } from '../../motor/tipos';
@@ -74,7 +75,7 @@ export function EscolherPais({ aoEscolher, excluir, detalhe, pergunta = 'Em que 
           })}
         </ul>
       )}
-      {regiao && busca.trim().length < 2 && <button type="button" className="link viagem__voltar" onClick={() => setRegiao('')}>← Outras regiões</button>}
+      {regiao && busca.trim().length < 2 && <Voltar67 rotulo="Outras regiões" ir={() => setRegiao('')} />}
       {lista.length > 0 && (
         <ul className="viagem__opcoes">
           {lista.map(p => (
@@ -110,7 +111,7 @@ export function LugarDeNascimento({ cidade, aoMudar, soBrasil }: { cidade: strin
   const tipo = perfilDoPais(m.pais).divisao.tipo[0];
   if (trocando) return (
     <>
-      <button type="button" className="link viagem__voltar" onClick={() => setTrocando(false)}>← Manter {nomeDoPais(m.pais)}</button>
+      <Voltar67 rotulo={`Manter ${nomeDoPais(m.pais)}`} ir={() => setTrocando(false)} />
       <EscolherPais pergunta="Em que país você nasce?" aoEscolher={p => { const c = cidadesDoPais(p).find(x => x.perfil === 'metropole') ?? cidadesDoPais(p)[0]; aoMudar(c.id); setTrocando(false); }} />
     </>
   );
@@ -120,7 +121,7 @@ export function LugarDeNascimento({ cidade, aoMudar, soBrasil }: { cidade: strin
         <span className="campo__rotulo">País</span>
         <strong>{nomeDoPais(m.pais)}</strong>
         {/* ERAS HISTÓRICAS: a primeira versão das épocas é só no Brasil. */}
-        {soBrasil ? <span className="nota">As épocas históricas, por enquanto, só no Brasil.</span> : <button type="button" className="link" onClick={() => setTrocando(true)}>Trocar o país</button>}
+        {soBrasil ? <span className="nota">O país é o da época, escolhido acima.</span> : <button type="button" className="link" onClick={() => setTrocando(true)}>Trocar o país</button>}
       </div>
       <div className="campos-linha">
         <label className="campo">
@@ -230,7 +231,7 @@ export function MudarDePais({ vida, agir }: { vida: Vida; agir: (a: Acao) => boo
       <p className="nota">Mudar de país não é viajar: a casa, o trabalho, o dinheiro e a língua mudam juntos. Viagem não muda onde você mora; isto muda.</p>
       {passo !== 'motivo' && (
         <div className="viagem__trilha">
-          <button type="button" className="link viagem__voltar" onClick={voltar}>← Voltar</button>
+          <Voltar67 rotulo="Voltar" ir={voltar} />
           <span className="viagem__onde">{trilha}</span>
         </div>
       )}

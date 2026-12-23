@@ -12,6 +12,7 @@
  * Tempo livre, antes de abrir — não aqui, nem a cada duração.
  */
 
+import { Voltar67 } from '../v67/Voltar67';
 import { previsaoDaViagem } from '../../motor/sistemas/experiencias';
 import { useEffect, useRef, useState } from 'react';
 import type { Vida } from '../../motor/tipos';
@@ -75,7 +76,7 @@ export function EscolherViagem({ vida, id, agir, aoConcluir, luaDeMel }: { vida:
     <div className="viagem">
       {passo !== 'grupo' && (
         <div className="viagem__trilha">
-          <button type="button" className="link viagem__voltar" onClick={voltar}>← Voltar</button>
+          <Voltar67 rotulo="Voltar" ir={voltar} />
           <span className="viagem__onde">{trilha}</span>
         </div>
       )}

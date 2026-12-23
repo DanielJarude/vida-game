@@ -15,6 +15,7 @@
  * os das ofertas do motor (`mercado`, `coisas`), os bloqueios os de `autonomia`.
  */
 
+import { Abas67 } from '../v67/Abas67';
 import { anoDe } from '../../motor/tempo';
 import { menorPrecoDePesado66, pesadosAVenda66 } from '../v66/Pesados66';
 import { DesenhoPesado66 } from '../v66/DesenhoPesado66';
@@ -32,13 +33,13 @@ import { coisasDaVida, precoDaCoisa } from '../../motor/sistemas/coisas';
 import { coisa, COISAS } from '../../motor/dados/coisas';
 import { itemEstilo } from '../../motor/dados/estilo';
 import { animaisDoAbrigo, lojaNaCidade, ofertasDeImoveis, ofertasDeVeiculos, type LojaDeVeiculo } from '../../motor/sistemas/mercado';
-import { disponivel, seguranca } from '../../motor/sistemas/dinheiro';
+import { disponivel } from '../../motor/sistemas/dinheiro';
 import { formaDaVersao, modeloVeiculo, versaoVeiculo } from '../../motor/dados/bens';
 import { leituraDaOrigem, responsaveis } from '../../motor/sistemas/origem';
 import { modeloRotina } from '../../motor/sistemas/rotinas';
 import { varianteDe } from '../../motor/sistemas/pertences';
 import { BotaoAcao, Secao } from '../comum';
-import { dinheiroCurto, formaDoModelo, leituraDaSeguranca } from '../leituraMaterial';
+import { dinheiroCurto, formaDoModelo } from '../leituraMaterial';
 import { DesenhoVeiculo, MiniaturaDaCasa } from './material/Desenhos';
 import { LUGARES_DA_CIDADE, type LugarDaCidade } from '../ilustracao/lugares';
 import { corDoVeiculo } from '../../motor/dados/pertences';
@@ -242,7 +243,6 @@ export function Compras({ vida, agir, abrir }: Props) {
     return () => { window.removeEventListener('scroll', guardar); };
   }, [seg]);
   if (i < 10) return <ComprasDaCrianca vida={vida} grupos={grupos} agir={agir} />;
-  const sg = seguranca(vida);
   const lugares: LugarNoSegmento[] = grupos.flatMap(g => g.lugares.map(x => ({ x, grupo: g.grupo, grupoId: g.id, segmentos: x.segmentos ?? [SEGMENTO_DO_GRUPO[g.id] ?? 'servicos'] })));
   const doSegmento = (s: SegmentoDeCompras) => lugares.filter(l => l.segmentos.includes(s));
   const segmentos = SEGMENTOS.filter(s => doSegmento(s.id).length);
@@ -250,17 +250,8 @@ export function Compras({ vida, agir, abrir }: Props) {
   const buscando = !!(estado.texto.trim() || estado.categoria || estado.marca || estado.faixa);
   return (
     <div className="compras">
-      <header className="folio folio--compras">
-        <p className="folio__kicker"><span className="folio__area">Dinheiro e lugares · Compras</span>{i >= 8 ? <> · {i < 12 ? 'no cofrinho' : 'na conta'}: <strong>{dinheiroCurto(Math.max(0, vida.financas.conta))}</strong>{i >= 18 ? ` · ${leituraDaSeguranca(vida).palavra.toLowerCase()}` : ''}</> : null}</p>
-        <h1 className="folio__titulo">{i < 12 ? 'Quase tudo ainda vem dos adultos da casa' : i < 18 ? 'O que dá para comprar com o seu dinheiro' : sg.nivel === 'no_vermelho' || sg.nivel === 'apertado' ? 'O dinheiro está curto: olhe antes de comprar' : 'O que esta cidade tem para a sua vida'}</h1>
-      </header>
       {i >= AUTONOMIA.compra_pessoal.idade && <BuscaDeCompras vida={vida} agir={agir} abrir={abrir} estado={estado} mudar={mudar} />}
-      <nav className="compras__segmentos" aria-label="Seções de compras">
-        <button type="button" className={`compras__segmento${!atual && seg !== 'armas40' ? ' compras__segmento--ativo' : ''}`} aria-current={!atual && seg !== 'armas40' ? 'page' : undefined} onClick={() => mudar({ segmento: 'inicio', categoriaDasLojas: '' })}>Início</button>
-        {segmentos.map(s => <button key={s.id} type="button" className={`compras__segmento${atual?.id === s.id ? ' compras__segmento--ativo' : ''}`} aria-current={atual?.id === s.id ? 'page' : undefined} onClick={() => mudar({ segmento: s.id, categoriaDasLojas: '' })}>{s.nome}</button>)}
-        {/* VIDA 40 (armas): a loja de armas (com a lei do lugar e da época) e de equipamentos. */}
-        {i >= 14 && <button type="button" className={`compras__segmento${seg === 'armas40' ? ' compras__segmento--ativo' : ''}`} aria-current={seg === 'armas40' ? 'page' : undefined} onClick={() => mudar({ segmento: 'armas40', categoriaDasLojas: '' })}>Armas e equipamentos</button>}
-      </nav>
+      <Abas67 papel="paginas" classe="compras__segmentos" rotulo="Seções de compras" itens={[{ id: 'inicio', rotulo: 'Início' }, ...segmentos.map(s => ({ id: s.id as string, rotulo: s.nome })), ...(i >= 14 ? [{ id: 'armas40', rotulo: 'Armas e equipamentos' }] : [])]} atual={seg === 'armas40' ? 'armas40' : atual?.id ?? 'inicio'} aoMudar={id => mudar({ segmento: id, categoriaDasLojas: '' })} />
       {!buscando && seg === 'armas40' && i >= 14 && <LojaDeArmas40 vida={vida} agir={agir} />}
       {!buscando && seg !== 'armas40' && (atual
         ? <SegmentoDeCompras vida={vida} agir={agir} abrir={abrir} segmento={atual} lugares={doSegmento(atual.id)} categoria={estado.categoriaDasLojas} mudarCategoria={c => mudar({ categoriaDasLojas: c })} />

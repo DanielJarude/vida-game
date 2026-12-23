@@ -541,7 +541,7 @@ function FluxoPublicar({ vida, agir, id, conteudos, promover, setPromover, aoPub
           {arriscado(escolhido.tema) && <p className="nota nota--atencao">Pode virar briga nos comentários — e a briga pode ser denunciada (advertência, suspensão; na terceira suspensão, a conta é banida).</p>}
           <div className="grupo-acoes grupo-acoes--linha">
             <button type="button" className="botao botao--secundario" onClick={() => setPasso('confirmar')}>Continuar</button>
-            <button type="button" className="link" onClick={() => { setTema(null); setPasso('tipo'); }}>← Escolher outro</button>
+            <button type="button" className="link" onClick={() => { setTema(null); setPasso('tipo'); }}>Escolher outro</button>
           </div>
         </div>
       )}
@@ -550,7 +550,7 @@ function FluxoPublicar({ vida, agir, id, conteudos, promover, setPromover, aoPub
           <p>No {pl.nome}: <strong>{escolhido.rotulo}</strong>{promover ? `, impulsionada (${dinheiroCurto(custoDePromover(vida))})` : ''}.</p>
           <div className="grupo-acoes grupo-acoes--linha">
             <BotaoAcao vida={vida} acao={{ tipo: 'rede', op: { oque: 'publicar', plataforma: id, tema: escolhido.tema, promover } }} agir={agir} variante="principal" aoAgir={() => { setTema(null); setPasso('tipo'); aoPublicar?.(); }}>{pl.verbo}</BotaoAcao>
-            <button type="button" className="link" onClick={() => setPasso('configurar')}>← Voltar</button>
+            <button type="button" className="link" onClick={() => setPasso('configurar')}>Voltar</button>
           </div>
         </div>
       )}

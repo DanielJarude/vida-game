@@ -55,14 +55,14 @@
 .portao57__ir59 { justify-self: start; background: none; border: 0; padding: 4px 0; min-height: 36px; font: inherit; font-size: 0.86rem; color: var(--acao, #a8641a); text-decoration: underline; cursor: pointer; }
 /* VIDA 59 · fase 16: a fileira que rola de lado mostra que rola (antes, a barra de rolagem ficava escondida e o que
    estava fora da tela não se adivinhava): a barra fina aparece, e a borda direita esmaece enquanto há mais para ver. */
-.subnav, .compras__segmentos, .compras-segmento__categorias, .abas-locais__lista, .ficha__partes, .namoro__abas, .jornal15__editorias, .viagens57__motivo, #root .nav34__trilho, .redes__plataformas, .plataformas20 {
+.compras-segmento__categorias, .namoro__abas, .jornal15__editorias, .viagens57__motivo, .redes__plataformas, .plataformas20 {
   scrollbar-width: thin; scrollbar-color: var(--fio-forte, #b9b2a2) transparent;
 }
-.subnav::-webkit-scrollbar, .compras__segmentos::-webkit-scrollbar, .compras-segmento__categorias::-webkit-scrollbar, .abas-locais__lista::-webkit-scrollbar, .ficha__partes::-webkit-scrollbar { display: block; height: 3px; }
-.subnav::-webkit-scrollbar-thumb, .compras__segmentos::-webkit-scrollbar-thumb, .compras-segmento__categorias::-webkit-scrollbar-thumb, .abas-locais__lista::-webkit-scrollbar-thumb, .ficha__partes::-webkit-scrollbar-thumb { background: var(--fio-forte, #b9b2a2); border-radius: 2px; }
+.compras-segmento__categorias::-webkit-scrollbar { display: block; height: 3px; }
+.compras-segmento__categorias::-webkit-scrollbar-thumb { background: var(--fio-forte, #b9b2a2); border-radius: 2px; }
 @supports (animation-timeline: scroll()) {
   @media (max-width: 760px) {
-    .subnav, .compras__segmentos, .compras-segmento__categorias, .abas-locais__lista, .ficha__partes {
+    .compras-segmento__categorias {
       animation: fimDaFileira59 linear both; animation-timeline: scroll(self inline);
       -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - var(--esmaece59, 28px)), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - var(--esmaece59, 28px)), transparent);
     }

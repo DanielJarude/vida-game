@@ -103,15 +103,15 @@ describe('VIDA 66 · auditoria das telas', () => {
     expect(render(<Cracha15 vida={v} />).container.querySelector('.cracha15__sub')!.textContent).toBe('Centro Médico Coral');
   });
 
-  it('"Ver os concursos" dentro de Vida pública leva aos editais', async () => {
-    const alvo = vi.fn(), ir = vi.fn();
-    const r = render(<VidaPublica vida={adulto(28, { semente: 664 })} agir={sim} irPara={ir} />);
-    const b = await waitFor(() => r.getAllByRole('button', { name: /Ver os concursos/ })[0]);
-    document.getElementById('titulo-editais')!.scrollIntoView = alvo;
-    fireEvent.click(b);
-    expect(alvo).toHaveBeenCalled(); expect(ir).not.toHaveBeenCalled();
+  it('Vida pública abre nos concursos para quem não está na política; a política e as carreiras públicas ficam a um toque (VIDA 67)', async () => {
+    const r = render(<VidaPublica vida={adulto(28, { semente: 664 })} agir={sim} irPara={nada} />);
+    await waitFor(() => expect(document.getElementById('titulo-editais')).toBeTruthy());
+    fireEvent.click(r.getByRole('tab', { name: 'Política' }));
+    expect(document.getElementById('titulo-editais')).toBeNull();
+    expect(r.getByRole('heading', { name: 'A política: como começa' })).toBeTruthy();
+    fireEvent.click(r.getByRole('tab', { name: 'Concursos' }));
+    await waitFor(() => expect(document.getElementById('titulo-editais')).toBeTruthy());
   });
-
 
   it('em 1916 não há aba de redes nem orelhão, e a moeda é "do tempo do Império"', () => {
     const v = historica();

@@ -23,6 +23,7 @@
  * e o que aconteceu sozinho não leva rótulo (é a vida acontecendo). O cotidiano solto vira uma linha de miudezas.
  */
 
+import { Abas67 } from '../v67/Abas67';
 import { MARCAS_DE_CONQUISTA } from '../../motor/sistemas/fechamento';
 import { marcaDeTituloSemRegistro } from '../../motor/sistemas/esportes129';
 import { useMemo, useState } from 'react';
@@ -91,9 +92,7 @@ export function LinhaDaVida({ vida, marca, abrirPessoa, compacta }: { vida: Vida
           {discreto ? 'Só o que marcou' : 'Mostrar tudo'}
         </button>
       </div>
-      <div className="linha-da-vida__fios" role="group" aria-label="Ver a história por um fio">
-        {(Object.keys(ROTULO_DO_FIO) as FioDaHistoria[]).filter(f => f !== 'pais' || !!vida.era).map(f => <button key={f} type="button" className="chip" aria-pressed={fio === f} onClick={() => { setFio(f); setLimite(ANOS_POR_VEZ); }}>{ROTULO_DO_FIO[f]}</button>)}
-      </div>
+      <Abas67 nivel={3} papel="paginas" classe="linha-da-vida__fios" rotulo="Ver a história por um fio" itens={(Object.keys(ROTULO_DO_FIO) as FioDaHistoria[]).filter(f => f !== 'pais' || !!vida.era).map(f => ({ id: f, rotulo: ROTULO_DO_FIO[f] }))} atual={fio} aoMudar={f => { setFio(f); setLimite(ANOS_POR_VEZ); }} />
       </>}
       {fio === 'conquistas' && <Conquistas vida={vida} />}
       <ol className={`anos${fio === 'conquistas' ? ' anos--oculto' : ''}`}>

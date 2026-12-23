@@ -2,6 +2,7 @@
  * VIDA 14 · as viagens além do turismo (dentro de "Viagens e experiências"): por tipo, o destino, a época, a duração e o
  * preço; com quem ir; e os países já conhecidos. Tudo lido do motor (`v14/viagens`) — a tela não faz conta.
  */
+import { Abas67 } from '../../v67/Abas67';
 import { useState } from 'react';
 import type { Vida } from '../../../motor/tipos';
 import type { Acao } from '../../../motor/acoes';
@@ -24,9 +25,7 @@ export function Viagens14({ vida, agir }: { vida: Vida; agir: (a: Acao) => boole
     <div className="v14v">
       <p className="v14v__titulo">Mais viagens</p>
       <p className="nota">{paises.length === 1 ? 'Por enquanto, só o próprio país.' : `${paises.length} países conhecidos: ${paises.map(nomeDoPais14).join(', ')}.`}</p>
-      <div className="v14v__tipos" role="tablist" aria-label="Tipos de viagem">
-        {cat.map(x => <button key={x.tipo} type="button" role="tab" aria-selected={tipo === x.tipo} className={`v14v__tipo${tipo === x.tipo ? ' v14v__tipo--ativo' : ''}`} onClick={() => { setTipo(t => (t === x.tipo ? null : x.tipo)); setAberto(null); }}>{x.nome}</button>)}
-      </div>
+      <Abas67 nivel={3} rotulo="Tipos de viagem" itens={cat.map(x => ({ id: x.tipo, rotulo: x.nome }))} atual={tipo} aoMudar={id => { setTipo(t => (t === id ? null : id)); setAberto(null); }} />
       {g && (
         <ul className="v14v__lista">
           {g.destinos.map(d => {

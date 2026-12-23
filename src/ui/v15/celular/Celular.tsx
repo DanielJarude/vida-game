@@ -710,7 +710,7 @@ export default function Celular({ vida, agir, aoFechar, irPara, irLugar, abrirPe
         ) : ehRede20(atual) ? (
           <div className="cel__app cel__app--rede20">
             <div className="cel__app-corpo cel__app-corpo--rede20">
-              <Suspense fallback={<p className="cel__vazio">Abrindo…</p>}><AppSocial20 key={atual} vida={vida} agir={agir} id={atual} abrirPessoa={pessoa} abrirConversa={id => abrirApp('mensagens', id)} voltar={() => setApp('inicio')} /></Suspense>
+              <Suspense fallback={<p className="cel__vazio">Abrindo…</p>}><AppSocial20 key={atual} vida={vida} agir={agir} id={atual} abrirPessoa={pessoa} abrirConversa={id => abrirApp('mensagens', id)} gerir={() => sair('redes')} voltar={() => setApp('inicio')} /></Suspense>
             </div>
           </div>
         ) : (

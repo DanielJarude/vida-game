@@ -32,6 +32,11 @@
  * lugares. Só a divisão aberta (e a parte aberta) é desenhada.
  */
 
+import { Indice67 } from '../v67/Indice67';
+import { Ligacoes67 } from '../v67/Ligacoes67';
+import { Voltar67 } from '../v67/Voltar67';
+import { Seguir67 } from '../v67/Seguir67';
+import { Abas67, Dentro67 } from '../v67/Abas67';
 import type { Vida } from '../../motor/tipos';
 import type { Acao } from '../../motor/acoes';
 import { idade } from '../../motor/nucleo';
@@ -52,7 +57,6 @@ import { situacaoProfissional } from '../../motor/sistemas/situacaoProfissional'
 import { negocioAberto } from '../../motor/sistemas/negocio';
 import { nomeDaMatricula, rotuloSerie } from '../../motor/sistemas/escola';
 import { instituicaoAtual } from '../../motor/sistemas/formacao';
-import { navegarAbas } from '../comum';
 import { DIVISOES_CAMINHOS, PARTES_DA_DIVISAO, type Aba, type DivisaoCaminhos, type ParteCaminhos } from '../navegacao';
 import { Estudos } from './Estudos';
 import { Trabalho, TrabalhoAindaNao } from './Trabalho';
@@ -250,23 +254,16 @@ interface Props {
   explorar?: string; aoExplorar?: (a: string | undefined) => void;
   /** VIDA 31: as portas abertas da trajetória abrem o convite por cima (como no Hoje). */
   abrirConvite?: (id: string) => void;
+  /** VIDA 67: a volta à página inicial, na altura em que se estava. */
+  aoVoltar?: () => void;
 }
 
-export function PaginaCaminhos({ vida, agir, irPara, abrirPessoa, divisao = 'inicio', irDivisao = () => {}, parte, irParte, explorar, aoExplorar, abrirConvite }: Props) {
+export function PaginaCaminhos({ vida, agir, irPara, abrirPessoa, divisao = 'inicio', irDivisao = () => {}, parte, irParte, explorar, aoExplorar, abrirConvite, aoVoltar }: Props) {
   const i = idade(vida);
   const rotulo = DIVISOES_CAMINHOS.find(x => x.id === divisao)!.rotulo;
   return (
     <div className={`pagina-caminhos pagina-caminhos--${divisao}`}>
-      {divisao !== 'inicio' && <button type="button" className="traj31__voltar" onClick={() => irDivisao('inicio')}>← Minha trajetória</button>}
-      <nav className={`divisoes-caminhos${divisao === 'inicio' ? ' divisoes-caminhos--inicio' : ''}`} aria-label="Divisões de Carreira">
-        <ul className="divisoes-caminhos__lista">
-          {DIVISOES_CAMINHOS.filter(x => x.id !== 'submundo' || submundoVisivel(vida) || divisao === 'submundo').map(x => (
-            <li key={x.id}>
-              <button type="button" className={`divisoes-caminhos__item${divisao === x.id ? ' divisoes-caminhos__item--ativa' : ''}`} aria-current={divisao === x.id ? 'page' : undefined} onClick={() => irDivisao(x.id)} title={x.oque}>{x.rotulo}</button>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      {divisao !== 'inicio' && <Voltar67 rotulo="Minha trajetória" ir={aoVoltar ?? (() => irDivisao('inicio'))} />}
       {divisao === 'inicio'
         ? <Trajetoria31 vida={vida} agir={agir} irDivisao={irDivisao} irPara={irPara} abrirConvite={abrirConvite} />
         : (
@@ -277,18 +274,13 @@ export function PaginaCaminhos({ vida, agir, irPara, abrirPessoa, divisao = 'ini
             {divisao === 'estudos' && parte === 'agora' && i >= 6 && <ResumoDaRotina vida={vida} irPara={() => irPara('semana')} />}
           </header>
         )}
+      <Abas67 nivel={1} papel="paginas" classe={`divisoes-caminhos${divisao === 'inicio' ? ' divisoes-caminhos--inicio' : ''}`} rotulo="Divisões de Carreira" itens={DIVISOES_CAMINHOS.filter(x => x.id !== 'inicio' && (x.id !== 'submundo' || submundoVisivel(vida) || divisao === 'submundo'))} atual={divisao} aoMudar={d => irDivisao(d)} />
       {(divisao === 'estudos' || divisao === 'trabalho') && (
         <>
-          <nav className="subnav subnav--caminhos" aria-label={`Partes de ${rotulo}`}>
-            <ul role="tablist" className="subnav__lista" onKeyDown={navegarAbas}>
-              {PARTES_DA_DIVISAO[divisao].map(x => (
-                <li key={x.id} role="presentation">
-                  <button type="button" role="tab" id={`subnav-caminhos-${x.id}`} aria-selected={parte === x.id} tabIndex={parte === x.id ? 0 : -1} aria-controls={parte === x.id ? `caminhos-${x.id}` : undefined} className={`subnav__item${parte === x.id ? ' subnav__item--ativo' : ''}`} onClick={() => irParte(x.id)} title={x.oque}>{x.rotulo}</button>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <Abas67 rotulo={`Partes de ${rotulo}`} itens={PARTES_DA_DIVISAO[divisao]} atual={parte} aoMudar={irParte} idAba={id => `subnav-caminhos-${id}`} idPainel={id => `caminhos-${id}`} />
           <div role="tabpanel" id={`caminhos-${parte}`} aria-labelledby={`subnav-caminhos-${parte}`} className={`caminhos__painel caminhos__painel--${parte} caminhos__painel--ativo`} data-ativo="sim" data-divisao={divisao}>
+            <Dentro67>
+            {(divisao === 'estudos' || divisao === 'trabalho') && <Indice67 chave={`${divisao}:${parte}`} />}
             {divisao === 'estudos' && parte === 'desenvolvimento' && <DesenvolvimentoReal vida={vida} lado="estudos" />}
             {/* VIDA 15: o crachá da carreira (o atleta, o médico, o empresário, o político, o artista — ou o emprego). */}
             {divisao === 'trabalho' && parte === 'agora' && <Cracha15 vida={vida} />}
@@ -307,13 +299,16 @@ export function PaginaCaminhos({ vida, agir, irPara, abrirPessoa, divisao = 'ini
                 : parte === 'agora' ? <TrabalhoAindaNao vida={vida} irPara={irPara} compacto /> : null}</div>}
             <p className="caminhos__vazio nota">{VAZIO[parte]}</p>
             <LigacoesDaDivisao vida={vida} divisao={divisao} irPara={irPara} />
+            {divisao === 'trabalho' && parte === 'agora' && <Ligacoes67 vida={vida} onde="trabalho" irPara={irPara} />}
+            </Dentro67>
           </div>
+          <Seguir67 itens={PARTES_DA_DIVISAO[divisao]} atual={parte} aoMudar={irParte} />
         </>
       )}
-      {divisao === 'publica' && <div className="caminhos__painel caminhos__painel--publica caminhos__painel--ativo" data-divisao="publica"><VidaPublica vida={vida} agir={agir} irPara={irPara} /></div>}
-      {divisao === 'outros' && <div className="caminhos__painel caminhos__painel--outros caminhos__painel--ativo" data-divisao="outros"><OutrosCaminhosDaVida vida={vida} agir={agir} irPara={irPara} /></div>}
+      {divisao === 'publica' && <div className="caminhos__painel caminhos__painel--publica caminhos__painel--ativo" data-divisao="publica"><VidaPublica vida={vida} agir={agir} irPara={irPara} /><Ligacoes67 vida={vida} onde="publica" irPara={irPara} /></div>}
+      {divisao === 'outros' && <div className="caminhos__painel caminhos__painel--outros caminhos__painel--ativo" data-divisao="outros"><OutrosCaminhosDaVida vida={vida} agir={agir} irPara={irPara} /><Ligacoes67 vida={vida} onde="outros" irPara={irPara} /></div>}
       {divisao === 'guia' && <div className="caminhos__painel caminhos__painel--guia caminhos__painel--ativo" data-divisao="guia"><Suspense16 fallback={null}><Guia26 vida={vida} agir={agir} irPara={irPara} /></Suspense16></div>}
-      {divisao === 'submundo' && <div className="caminhos__painel caminhos__painel--submundo caminhos__painel--ativo" data-divisao="submundo"><Submundo vida={vida} agir={agir} irPara={irPara} /></div>}
+      {divisao === 'submundo' && <div className="caminhos__painel caminhos__painel--submundo caminhos__painel--ativo" data-divisao="submundo"><Submundo vida={vida} agir={agir} irPara={irPara} /><Ligacoes67 vida={vida} onde="submundo" irPara={irPara} /></div>}
     </div>
   );
 }

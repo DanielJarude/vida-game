@@ -8,6 +8,8 @@
  * porquê; filtros por tipo e por estado; busca (a mesma da central). Mora em Carreira · Caminhos de carreira e na
  * central "Onde fica cada coisa" (Menu). Tudo lido do motor (`v26/carreira/trajetorias26`): orienta, não concede.
  */
+import { Lista67 } from '../../v67/Lista67';
+import { Abas67 } from '../../v67/Abas67';
 import { useMemo, useState } from 'react';
 import type { Vida } from '../../../motor/tipos';
 import type { Acao } from '../../../motor/acoes';
@@ -124,7 +126,7 @@ export function Explorador26({ vida, agir, irPara, foco, semPos, buscaInicial }:
   const lista = estado === 'todos' ? base : base.filter(t => t.estado === estado);
   return (
     <div className="g26" data-guia>
-      {semPos ? <details className="g26-legenda-recolhida"><summary>Hobby, caminho e profissão: a diferença</summary>{LEGENDA}</details> : LEGENDA}
+      <details className="g26-legenda-recolhida"><summary>Hobby, caminho e profissão: a diferença</summary>{LEGENDA}</details>
       {!semPos && vida && <PosCarreira26 vida={vida} agir={agir} />}
       <div className="g26-controles">
         <label className="catalogo__busca g26-busca"><span className="sr-only">Procurar um caminho</span>
@@ -132,9 +134,7 @@ export function Explorador26({ vida, agir, irPara, foco, semPos, buscaInicial }:
           <input type="search" value={busca} onChange={e => setBusca(e.target.value)} placeholder="Procurar um caminho (futebol, samba, cinema, bicho, saúde…)" autoComplete="off" aria-label="Procurar um caminho" />
         </label>
         {!busca.trim() && (
-          <div className="g26-filtros" role="group" aria-label="Tipo de caminho">
-            {GRUPOS.map(g => <button key={g.id} type="button" className={`filtro${grupo === g.id ? ' filtro--ativo' : ''}`} aria-pressed={grupo === g.id} onClick={() => setGrupo(g.id)}>{g.nome} <small>({todos.filter(t => t.grupo === g.id).length})</small></button>)}
-          </div>
+          <Abas67 nivel={2} papel="paginas" rotulo="Tipo de caminho" itens={GRUPOS.map(g => ({ id: g.id, rotulo: g.nome, conta: todos.filter(t => t.grupo === g.id).length }))} atual={grupo} aoMudar={setGrupo} />
         )}
         <div className="g26-filtros g26-filtros--estado" role="group" aria-label="Situação">
           {(['todos', ...ORDEM_ESTADO] as const).map(e => {
@@ -145,7 +145,7 @@ export function Explorador26({ vida, agir, irPara, foco, semPos, buscaInicial }:
         </div>
       </div>
       {!lista.length && <p className="nota">Nenhum caminho com isso. Tente outra palavra — ou outro tipo.</p>}
-      <div className="g26-lista">{lista.map(t => <Trajeto key={t.id} t={t} aberto={t.id === foco || (!foco && !busca && t.meu && t.estado === 'andamento')} irPara={irPara} vida={vida} agir={semPos ? undefined : agir} />)}</div>
+      <Lista67 key={`${grupo}:${estado}:${busca}`} itens={lista} de={Math.max(8, lista.findIndex(t => t.id === foco) + 1, lista.filter(t => t.meu).length)} nome="caminhos">{v => <div className="g26-lista">{v.map(t => <Trajeto key={t.id} t={t} aberto={t.id === foco || (!foco && !busca && t.meu && t.estado === 'andamento')} irPara={irPara} vida={vida} agir={semPos ? undefined : agir} />)}</div>}</Lista67>
       <p className="nota g26-rodape">Possibilidades, não garantias: cada etapa depende do que você faz, do desempenho e do contexto, e dá para parar, mudar de direção ou ficar no hobby. As idades e regras são as do jogo; o contrato de atleta segue a Lei Geral do Esporte (Lei 14.597/2023, art. 99). Nomes de divisões e circuitos reais; clubes, equipes e organizações dos e-sports são fictícios.</p>
     </div>
   );

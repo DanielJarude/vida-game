@@ -13,6 +13,7 @@
  * do mais relevante para o menos.
  */
 
+import { Abas67 } from '../v67/Abas67';
 import { DEFS_PET65, opsDoPet65 } from '../../motor/v65/pets65';
 import { FilhoAdulto57, PendenciasDaFamilia57, Testamento57 } from '../v57/Familia57';
 import { Casal57, PendenciasDoCasal57 } from '../v57/Casal57';
@@ -44,7 +45,7 @@ import { podeTentar } from '../../motor/plausibilidade';
 import { ehDescendente, faseDeIdade, papelDe } from '../../motor/sistemas/vinculos';
 import { rotuloDe } from '../apresentar';
 import { circulos, comoEsta, etiqueta, ondeEsta, quemE, sinaisSociais, situacaoAfetiva, vidaPropria, type Par, type TipoDeSinal } from '../leitura';
-import { BotaoAcao, CabecaDaArea, Escolha, Folha, navegarAbas, Percurso, Secao, Subnav, Vazio } from '../comum';
+import { BotaoAcao, CabecaDaArea, Escolha, Folha, Percurso, Secao, Subnav, Vazio } from '../comum';
 import { recenteDe, TEMAS_PESSOAS } from '../area';
 import { tardesDoAno, tardesUsadas } from '../../motor/sistemas/convivio';
 import { Retrato, type Expressao } from '../avatar/Retrato';
@@ -140,7 +141,7 @@ export function Pessoas({ vida, agir, aberta, abrir, parte: parteDeFora, irParte
         ]}
         recente={recenteDe(vida, TEMAS_PESSOAS)}
         proximo={primeiro ? undefined : i >= 15 && !par && !vida.justica?.prisao ? { texto: 'Ninguém pedindo nada. Dá para procurar alguém, se quiser.', rotulo: 'Conhecer alguém', ir: () => document.getElementById('conhecer-alguem')?.scrollIntoView?.({ block: 'start' }) } : undefined} />
-      <Subnav rotulo="Partes de Pessoas" prefixo="pessoas" itens={PARTES_PESSOAS.map(x => (x.id === 'circulo' && sinais.length ? { ...x, conta: sinais.length } : x))} atual={parte} aoMudar={irA} />
+      <Subnav nivel={1} rotulo="Partes de Pessoas" prefixo="pessoas" itens={PARTES_PESSOAS.map(x => (x.id === 'circulo' && sinais.length ? { ...x, conta: sinais.length } : x))} atual={parte} aoMudar={irA} />
       {parte === 'deles' && <AVidaDeles vida={vida} abrir={abrir} />}
       {parte === 'nossa' && <NossaHistoria vida={vida} abrir={abrir} />}
       <div className={`pessoas__circulo${parte === 'circulo' ? '' : ' pessoas__circulo--oculto'}`}>
@@ -630,12 +631,7 @@ function FichaPessoa({ vida, p, vin, agir, aoFechar }: { vida: Vida; p: Pessoa; 
           </div>
         </div>
 
-        <div role="tablist" aria-label={`A ficha de ${p.nome || 'o bebê'}`} className="ficha__partes" onKeyDown={navegarAbas}>
-          {PARTES_FICHA.map(x => (
-            <button key={x.id} type="button" role="tab" id={`ficha-parte-${x.id}`} aria-selected={parte === x.id} aria-controls={`ficha-painel-parte-${x.id}`} tabIndex={parte === x.id ? 0 : -1}
-              className={`ficha__parte-aba${parte === x.id ? ' ficha__parte-aba--ativa' : ''}`} onClick={() => setParte(x.id)}>{x.rotulo}</button>
-          ))}
-        </div>
+        <Abas67 rotulo={`A ficha de ${p.nome || 'o bebê'}`} itens={PARTES_FICHA} atual={parte} aoMudar={setParte} idAba={id => `ficha-parte-${id}`} idPainel={id => `ficha-painel-parte-${id}`} />
 
         {/* As três partes ficam na página (a de fora só não aparece): nada some — e o teclado chega a tudo pela aba. */}
         <div role="tabpanel" id="ficha-painel-parte-agora" aria-labelledby="ficha-parte-agora" className={`ficha__parte ficha__parte--agora${fora('agora')}`}>
@@ -981,10 +977,7 @@ function NossaHistoria({ vida, abrir }: { vida: Vida; abrir: (id: string | null)
   return (
     <section className="nossa-historia" aria-label="Nossa história">
       {tipos.length > 1 && (
-        <div className="grupo-acoes grupo-acoes--linha nossa-historia__filtros" role="group" aria-label="Que memórias">
-          <button type="button" className={`botao botao--discreto${so === null ? ' botao--ativo' : ''}`} aria-pressed={so === null} onClick={() => setSo(null)}>Todas</button>
-          {tipos.map(t => <button key={t} type="button" className={`botao botao--discreto${so === t ? ' botao--ativo' : ''}`} aria-pressed={so === t} onClick={() => setSo(t)}>{TIPO_MEMORIA[t] ?? t}</button>)}
-        </div>
+        <Abas67 nivel={3} papel="paginas" classe="nossa-historia__filtros" rotulo="Que memórias" itens={[{ id: 'tudo', rotulo: 'Tudo' }, ...tipos.map(t => ({ id: t as string, rotulo: TIPO_MEMORIA[t] ?? t }))]} atual={so ?? 'tudo'} aoMudar={t => setSo(t === 'tudo' ? null : t)} />
       )}
       <ol className="nossa-historia__lista">
         {lista.map((x, k) => (

@@ -5,7 +5,8 @@
  * Cada parte diz numa linha o que tem; o número é o que pede resposta. As abas continuam abas (mesmos nomes, mesmas
  * setas do teclado): só a arrumação muda.
  */
-import { navegarAbas, type ItemDeSubnav } from '../../comum';
+import type { ItemDeSubnav } from '../../comum';
+import { Abas67 } from '../../v67/Abas67';
 
 const GRUPOS: { rotulo: string; ids: string[] }[] = [
   { rotulo: 'Você no meio', ids: ['geral', 'carreira', 'historico'] },
@@ -30,23 +31,13 @@ const OQUE: Record<string, string> = {
 export function NavDoSubmundo15<T extends string>({ itens, atual, aoMudar, grupos: gruposProprios, oque, idBase = 'svivo' }: { itens: ItemDeSubnav<T>[]; atual: T; aoMudar: (id: T) => void; grupos?: { rotulo: string; ids: string[] }[]; oque?: Record<string, string>; idBase?: string }) {
   const por = new Map(itens.map(x => [x.id as string, x]));
   const OQ = oque ?? OQUE;
-  const grupos = (gruposProprios ?? GRUPOS).map(g => ({ ...g, itens: g.ids.map(id => por.get(id)).filter((x): x is ItemDeSubnav<T> => !!x) })).filter(g => g.itens.length);
+  // VIDA 67: as mesmas abas do resto do jogo, com o nome do grupo na fileira; a descrição da parte aberta vem embaixo.
+  const lista = (gruposProprios ?? GRUPOS).flatMap(g => g.ids.map(id => por.get(id)).filter((x): x is ItemDeSubnav<T> => !!x).map(x => ({ ...x, grupo: g.rotulo, oque: x.oque && x.id === 'contatos' ? x.oque : OQ[x.id] ?? x.oque })));
+  const aberta = lista.find(x => x.id === atual);
   return (
-    <nav className="svivo15-nav" aria-label="Partes do Submundo">
-      <div role="tablist" className="svivo15-nav__grupos" onKeyDown={navegarAbas}>
-        {grupos.map(g => (
-          <div key={g.rotulo} role="presentation" className="svivo15-nav__grupo">
-            <span role="presentation" className="svivo15-nav__titulo">{g.rotulo}</span>
-            {g.itens.map(x => (
-              <button key={x.id} type="button" role="tab" id={`${idBase}-aba-${x.id}`} aria-selected={atual === x.id} aria-controls={atual === x.id ? `${idBase}-painel` : undefined} tabIndex={atual === x.id ? 0 : -1}
-                className={`svivo15-nav__item${atual === x.id ? ' svivo15-nav__item--ativo' : ''}`} onClick={() => aoMudar(x.id)}>
-                <span className="svivo15-nav__rotulo">{x.rotulo}{x.conta !== undefined && x.conta > 0 ? <span className="subnav__conta">{x.conta}</span> : null}</span>
-                <span className="svivo15-nav__oque">{x.oque && x.id === 'contatos' ? x.oque : OQ[x.id] ?? x.oque ?? ''}</span>
-              </button>
-            ))}
-          </div>
-        ))}
-      </div>
-    </nav>
+    <>
+      <Abas67 rotulo="Partes do Submundo" itens={lista} atual={atual} aoMudar={aoMudar} idAba={id => `${idBase}-aba-${id}`} idPainel={() => `${idBase}-painel`} />
+      {aberta?.oque && <p className="nota">{aberta.oque.charAt(0).toUpperCase() + aberta.oque.slice(1)}.</p>}
+    </>
   );
 }

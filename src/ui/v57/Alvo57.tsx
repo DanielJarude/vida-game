@@ -3,6 +3,7 @@
  * motivo ANTES do pedido (o que falta, em número); o custo de pedir dito antes; a última resposta de cada clube; e a
  * proposta na mesa, quando o clube diz sim.
  */
+import { Abas67 } from '../v67/Abas67';
 import { useState } from 'react';
 import type { Acao } from '../../motor/acoes';
 import type { Vida } from '../../motor/tipos';
@@ -65,9 +66,7 @@ export function Alvo57({ vida, agir }: { vida: Vida; agir: Agir }) {
         <>
           <p className="nota">{CUSTO_DO_PEDIDO57}</p>
           {paises.length > 1 && (
-            <div className="alvo57__paises" role="tablist" aria-label="Países">
-              {paises.map(p => <button key={p} type="button" role="tab" aria-selected={p === atual} className="alvo57__pais" onClick={() => { setPais(p); setClube(null); }}>{nomeDoPais(p)}</button>)}
-            </div>
+            <Abas67 nivel={3} rotulo="Países" itens={paises.map(p => ({ id: p, rotulo: nomeDoPais(p) }))} atual={atual} aoMudar={p => { setPais(p); setClube(null); }} />
           )}
           {l.grupos.filter(g => g.pais === atual).map(g => (
             <div key={`${g.pais}${g.nivel}`} className="alvo57__divisao" data-divisao57={g.nivel}>

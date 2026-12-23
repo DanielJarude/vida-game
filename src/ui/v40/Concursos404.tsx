@@ -13,6 +13,7 @@
  *
  * As contas são as de sempre (`sistemas/concurso`): nada aqui muda chance, edital ou preparo — só o que se vê e onde.
  */
+import { Abas67 } from '../v67/Abas67';
 import { Portoes57 } from '../v57/Portoes57';
 import { salarioAnunciado55 } from '../../motor/sistemas/trabalho';
 import { useState } from 'react';
@@ -90,14 +91,8 @@ export function CentralDeConcursos404({ vida, agir, irPara }: { vida: Vida; agir
   ];
   return (
     <div className="conc404">
-      <div className="conc404-partes" role="tablist" aria-label="Concursos">
-        {PARTES.map(p => (
-          <button key={p.id} type="button" role="tab" id={`conc404-aba-${p.id}`} aria-selected={parte === p.id} aria-controls="conc404-painel" className={`conc404-parte${parte === p.id ? ' conc404-parte--ativa' : ''}`} onClick={() => setParte(p.id)}>
-            <span className="conc404-parte__rotulo">{p.rotulo}{p.conta ? <span className="subnav__conta">{p.conta}</span> : null}</span>
-            <span className="conc404-parte__sub">{p.sub}</span>
-          </button>
-        ))}
-      </div>
+      <Abas67 rotulo="Concursos" itens={PARTES.map(p => ({ id: p.id, rotulo: p.rotulo, conta: p.conta }))} atual={parte} aoMudar={setParte} idAba={id => `conc404-aba-${id}`} idPainel={() => 'conc404-painel'} />
+      <p className="nota">{PARTES.find(p => p.id === parte)!.sub}</p>
       <div role="tabpanel" id="conc404-painel" aria-labelledby={`conc404-aba-${parte}`}>
         {parte === 'editais' && <Editais vida={vida} agir={agir} irParte={setParte} />}
         {parte === 'preparo' && <Preparacao vida={vida} agir={agir} irPara={irPara} />}

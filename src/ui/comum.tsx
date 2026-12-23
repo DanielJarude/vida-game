@@ -1,6 +1,6 @@
 /** Peças comuns da interface. */
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent as TeclaReact, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { Vida } from '../motor/tipos';
 import { disponibilidade, type Acao } from '../motor/acoes';
 import { podeTentar } from '../motor/plausibilidade';
@@ -8,6 +8,7 @@ import { dinheiroCurto, palavraChance } from './apresentar';
 import { formatarDinheiroCheio, formatarDinheiroCurto } from '../motor/mundo/moeda';
 import { agruparAcoes13 } from './gruposDeAcoes13';
 import './acoes13.css';
+import { Abas67, navegarAbas } from './v67/Abas67';
 
 interface BotaoAcaoProps {
   vida: Vida;
@@ -57,20 +58,8 @@ export function BotaoAcao({ vida, acao, agir, children, variante = 'secundario',
   );
 }
 
-/**
- * REWORK 6.5 — teclado nas abas (o padrão de `tablist`): setas esquerda/direita, Home e End passam de aba e levam o
- * foco junto. Vai no `onKeyDown` do contêiner `role="tablist"` (delegação: as abas não precisam saber umas das outras).
- */
-export function navegarAbas(e: TeclaReact<HTMLElement>) {
-  const abas = [...e.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]:not([disabled])')];
-  const k = abas.indexOf(document.activeElement as HTMLElement);
-  if (k < 0) return;
-  const destino = e.key === 'ArrowRight' ? (k + 1) % abas.length : e.key === 'ArrowLeft' ? (k - 1 + abas.length) % abas.length : e.key === 'Home' ? 0 : e.key === 'End' ? abas.length - 1 : -1;
-  if (destino < 0) return;
-  e.preventDefault();
-  abas[destino].focus();
-  abas[destino].click();
-}
+/** As abas do jogo moram em `v67/Abas67` (um componente só); aqui, os nomes de antes. */
+export { navegarAbas };
 
 export function Secao({ titulo, children, recolhivel, aberta: abertaInicial = true, extra, id }: { titulo: string; children: ReactNode; recolhivel?: boolean; aberta?: boolean; extra?: ReactNode; id?: string }) {
   const [aberta, setAberta] = useState(abertaInicial);
@@ -384,21 +373,8 @@ export interface ItemDeSubnav<T extends string> { id: T; rotulo: string; oque?: 
  * As partes de uma área (o mesmo padrão de abas de Pessoas, Semana e Vida: `role=tablist`, setas do teclado). A
  * parte aberta é guardada por quem chama (o Jogo), para voltar à área ser voltar para onde se estava.
  */
-export function Subnav<T extends string>({ rotulo, itens, atual, aoMudar, prefixo, classe }: { rotulo: string; itens: ItemDeSubnav<T>[]; atual: T; aoMudar: (id: T) => void; prefixo: string; classe?: string }) {
-  return (
-    <nav className={`subnav${classe ? ` ${classe}` : ''}`} aria-label={rotulo}>
-      <ul role="tablist" className="subnav__lista" onKeyDown={navegarAbas}>
-        {itens.map(x => (
-          <li key={x.id} role="presentation">
-            <button type="button" role="tab" id={`${prefixo}-aba-${x.id}`} aria-selected={atual === x.id} aria-controls={atual === x.id ? `${prefixo}-painel` : undefined} tabIndex={atual === x.id ? 0 : -1}
-              className={`subnav__item${atual === x.id ? ' subnav__item--ativo' : ''}`} onClick={() => aoMudar(x.id)} title={x.oque}>
-              {x.rotulo}{x.conta !== undefined && x.conta > 0 ? <span className="subnav__conta">{x.conta}</span> : null}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
+export function Subnav<T extends string>({ rotulo, itens, atual, aoMudar, prefixo, classe, nivel = 2 }: { rotulo: string; itens: ItemDeSubnav<T>[]; atual: T; aoMudar: (id: T) => void; prefixo: string; classe?: string; nivel?: 1 | 2 | 3 }) {
+  return <Abas67 rotulo={rotulo} itens={itens} atual={atual} aoMudar={aoMudar} nivel={nivel} classe={classe} idAba={id => `${prefixo}-aba-${id}`} idPainel={() => `${prefixo}-painel`} />;
 }
 
 export interface FatoDaArea { rotulo: string; valor: ReactNode; tom?: 'bom' | 'ruim' }
@@ -409,8 +385,10 @@ export interface FatoDaArea { rotulo: string; valor: ReactNode; tom?: 'bom' | 'r
  * da Linha da Vida naquele assunto) e qual é o próximo passo (um só, levando ao lugar dele). O que dá para fazer vem
  * logo abaixo, agrupado. Nada de painel: é a folha de rosto da área.
  */
-export function CabecaDaArea({ area, kicker, titulo, fatos, recente, proximo, retrato, compacto }: {
+export function CabecaDaArea({ area, kicker, titulo, linha, fatos, recente, proximo, retrato, compacto }: {
   area: string; kicker?: ReactNode; titulo: ReactNode; fatos?: FatoDaArea[];
+  /** VIDA 67: a frase do estado, embaixo do nome da seção. */
+  linha?: ReactNode;
   /** VIDA 16.1: dentro de uma seção, a cabeça da área vira uma faixa (o essencial; o 'Há pouco' fica na seção de entrada). */
   compacto?: boolean;
   recente?: { quando: string; texto: string }; proximo?: { texto: string; rotulo?: string; ir?: () => void }; retrato?: ReactNode;
@@ -421,6 +399,7 @@ export function CabecaDaArea({ area, kicker, titulo, fatos, recente, proximo, re
       <div className="cabeca-area__texto">
         <p className="folio__kicker"><span className="folio__area">{area}</span>{kicker ? <> · {kicker}</> : null}</p>
         <h1 className="cabeca-area__titulo">{titulo}</h1>
+        {linha && <p className="cabeca-area__linha67">{linha}</p>}
         {fatos && fatos.length > 0 && (
           <dl className="cabeca-area__fatos">
             {fatos.map(f => <div key={f.rotulo} className={f.tom ? `cabeca-area__fato--${f.tom}` : undefined}><dt>{f.rotulo}</dt><dd>{f.valor}</dd></div>)}

@@ -3,6 +3,7 @@
  * estilo, o espaço da casa e o depósito (guardar, retirar, trocar) e a mobília das ofertas da imobiliária. Lido de
  * `motor/v14/moveis` — a tela não faz conta.
  */
+import { Abas67 } from '../../v67/Abas67';
 import { useState } from 'react';
 import { anoDe } from '../../../motor/tempo';
 import type { Vida } from '../../../motor/tipos';
@@ -123,9 +124,7 @@ export function Conjuntos14({ vida, agir }: { vida: Vida; agir: (a: Acao) => boo
   return (
     <section className="m14-conjuntos" aria-label="Conjuntos">
       <p className="m14-titulo">Conjuntos por cômodo e estilo</p>
-      <div className="v14v__tipos" role="tablist">
-        {cenas.map(c => <button key={c} type="button" role="tab" aria-selected={cena === c} className={`v14v__tipo${cena === c ? ' v14v__tipo--ativo' : ''}`} onClick={() => setCena(x => (x === c ? null : c))}>{NOME_DA_CENA[c]}</button>)}
-      </div>
+      <Abas67 nivel={3} rotulo="Cômodos" itens={cenas.map(c => ({ id: c, rotulo: NOME_DA_CENA[c] }))} atual={cena} aoMudar={c => setCena(x => (x === c ? null : c))} />
       {cena && (
         <ul className="m14-lista">
           {CONJUNTOS.filter(c => c.cena === cena).map(c => (

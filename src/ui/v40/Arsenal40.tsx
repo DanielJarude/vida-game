@@ -2,6 +2,7 @@
  * VIDA 40 · ARMAS NA VIDA LEGAL — a loja de armas e equipamentos (Dinheiro e lugares → Compras) e o clube de tiro com a caça (Semana).
  * A lei do lugar e da época aparece antes de tudo: o que pede, a idade, o limite. O mercado ilegal fica no Submundo.
  */
+import { Abas67 } from '../v67/Abas67';
 import { useState } from 'react';
 import type { Acao } from '../../motor/acoes';
 import type { Vida } from '../../motor/tipos';
@@ -148,11 +149,7 @@ export function LojaDeArmas40({ vida, agir }: Props) {
         <strong>A lei aqui: {l.nome}.</strong> {l.resumo}
         <span className="nota"> Arma curta a partir dos {l.idadeCurta}, longa a partir dos {l.idadeLonga}. Até {limiteDeArmas40(vida)} armas de fogo. Papelada: {l.papelada}</span>
       </div>
-      <div className="crime40__abas" role="group" aria-label="Seções da loja">
-        {([['armas', 'Loja de armas'], ['equipamentos', 'Equipamentos'], ['suas', `As suas (${minhas.length})`]] as const).map(([id, nome]) => (
-          <button key={id} type="button" className={`crime40__aba${aba === id ? ' crime40__aba--atual' : ''}`} aria-pressed={aba === id} onClick={() => setAba(id)}>{nome}</button>
-        ))}
-      </div>
+      <Abas67 rotulo="Seções da loja" itens={[{ id: 'armas' as const, rotulo: 'Loja de armas' }, { id: 'equipamentos' as const, rotulo: 'Equipamentos' }, { id: 'suas' as const, rotulo: `As suas (${minhas.length})` }]} atual={aba} aoMudar={setAba} />
       {aba === 'armas' && <VitrineDeArmas404 vida={vida} agir={agir} existem={existem} />}
       {aba === 'equipamentos' && <>
         <Equipamentos40 vida={vida} agir={agir} noCrime={false} so="tiro" titulo="Tiro e caça" />

@@ -65,11 +65,13 @@ export function CorpoDeNascenca({ escolha, aoMudar, genero, previa, visual }: Pr
       <Escolha rotulo="Corpo de nascença" valor={escolha.modo} aoMudar={m => (m === 'escolher' ? mudar(atual) : aoMudar({ modo: m }))}
         opcoes={[{ id: 'heranca', rotulo: 'Puxar dos pais' }, { id: 'escolher', rotulo: 'Escolher' }, { id: 'acaso', rotulo: 'Ao acaso' }]} />
       <p className="nota">{NOTA[escolha.modo]} Não é o atributo Físico (força e fôlego): é a estrutura, as proporções e as tendências do corpo.</p>
+      <details className="cn67-legenda"><summary>O que é herdado e o que muda com a vida</summary>
       <ul className="cn26-legenda" aria-label="O que é cada coisa">
         <li className="cn26-selo cn26-selo--herdado"><b>Herdado</b> a estrutura: altura, ossos, ombros, tórax, quadril, pernas</li>
         <li className="cn26-selo cn26-selo--vida"><b>Muda com a vida</b> músculo, gordura, condicionamento — treino, comida, hábitos, idade</li>
         <li className="cn26-selo cn26-selo--capacidade"><b>Capacidade</b> força, velocidade, alcance...: o corpo herdado + o que a vida fez dele</li>
       </ul>
+      </details>
       {escolha.modo === 'heranca' && dosPais.length > 0 && <p className="nota corpo-nascenca__pais">Traços de corpo {dosPais.join('; ')}.</p>}
       <div className="cn26-previa">
         <div className="corpo-nascenca__idades" aria-label="O corpo nas idades (prévia)">

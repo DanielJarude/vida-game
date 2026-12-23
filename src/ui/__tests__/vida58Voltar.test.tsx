@@ -107,7 +107,7 @@ describe('VIDA 58 · a criação e a tela final', () => {
     await pausa();
     expect(document.querySelector('[data-substitui58]')?.textContent).toMatch(/substitui Rita/);
     expect(screen.getByRole('button', { name: /Nascer e substituir Rita/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Voltar sem nascer/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '← Voltar' })).toBeTruthy();
   });
 
   it('a tela final tem saída antes de encerrar a história', async () => {

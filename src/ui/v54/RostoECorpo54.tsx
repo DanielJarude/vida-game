@@ -4,6 +4,7 @@
  * cabelo. Cada opção aparece em miniatura (o próprio rosto com aquele traço), por grupo; "sortear tudo" e "voltar ao
  * dos pais". O que se escolhe aqui é de nascença: vai para os genes e passa para os filhos.
  */
+import { Abas67 } from '../v67/Abas67';
 import { useState } from 'react';
 import type { Genero, Visual } from '../../motor/tipos';
 import { BOCAS, FORMAS_OLHOS, NARIZES, ROSTOS, SOBRANCELHAS, UNIVERSAIS } from '../../motor/sistemas/identidade';
@@ -98,9 +99,7 @@ export function RostoECorpo54({ visual, genero, aoMudar, dosPais }: { visual: Vi
           {TIPOS_DE_CABELO.map(t => <option key={t.id} value={t.id}>{t.nome} — {t.nota}</option>)}
         </select>
       </label>
-      <div role="tablist" aria-label="Partes do rosto" className="rosto54__grupos">
-        {GRUPOS.map(x => <button key={x.id} type="button" role="tab" aria-selected={grupo === x.id} className={`rosto54__grupo${grupo === x.id ? ' rosto54__grupo--ativo' : ''}`} onClick={() => setGrupo(x.id)}>{x.rotulo}</button>)}
-      </div>
+      <Abas67 nivel={3} rotulo="Partes do rosto" itens={GRUPOS} atual={grupo} aoMudar={setGrupo} />
       <div role="tabpanel" aria-label={g.rotulo}>
         {g.tracos.map(t => (
           <fieldset key={t.campo} className="rosto54__traco">

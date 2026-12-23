@@ -4,6 +4,7 @@
  * e a vontade de voltar; aberto, o motivo, a companhia, o meio que a época permite (com os dias de caminho e o preço) e
  * a duração, com a conta inteira antes de ir.
  */
+import { Abas67 } from '../v67/Abas67';
 import { useState } from 'react';
 import type { Acao } from '../../motor/acoes';
 import type { Vida } from '../../motor/tipos';
@@ -119,9 +120,7 @@ export function Viagens57({ vida, agir }: { vida: Vida; agir: Agir }) {
         {motivos.map(x => <label key={x}><input type="radio" name="motivo59" checked={m === x} onChange={() => { setMotivo(x); setAberto(null); }} /> {NOME_MOTIVO57[x]}</label>)}
       </div>
       <p className="nota" data-motivo-nota59>{NOTA_DO_MOTIVO59[m]} {ds.length} {ds.length === 1 ? 'lugar serve' : 'lugares servem'} a este motivo.</p>
-      <div className="viagens57__regioes" role="tablist" aria-label="Regiões">
-        {regioes.map(x => <button key={x} type="button" role="tab" aria-selected={atual === x} className={`viagens57__regiao${atual === x ? ' viagens57__regiao--ativa' : ''}`} onClick={() => { setRegiao(x); setAberto(null); }}>{NOME_REGIAO57[x]}</button>)}
-      </div>
+      <Abas67 nivel={3} rotulo="Regiões" itens={regioes.map(x => ({ id: x, rotulo: NOME_REGIAO57[x] }))} atual={atual} aoMudar={x => { setRegiao(x); setAberto(null); }} />
       <ul className="viagens57__lista">
         {lista.map(d => {
           const f = fechado57(vida, d);

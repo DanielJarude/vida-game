@@ -128,7 +128,4 @@ function CorpoDoCartao({ c }: { c: CartaoAgora31 }) {
   );
 }
 
-/** A volta para a página inicial da área (no alto de cada seção). */
-export function Voltar31({ rotulo, ir }: { rotulo: string; ir: () => void }) {
-  return <button type="button" className="traj31__voltar" onClick={ir}>← {rotulo}</button>;
-}
+export { Voltar67 as Voltar31 } from '../v67/Voltar67';

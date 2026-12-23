@@ -13,6 +13,8 @@
  * tela. Nada aqui calcula regra: os números e os bloqueios são os do motor.
  */
 
+import { Seguir67 } from '../v67/Seguir67';
+import { Abas67, Dentro67 } from '../v67/Abas67';
 import { NavTime34, type ItemNav34 } from '../v34/esporte/NavTime34';
 import { useState, type ReactNode } from 'react';
 import type { Acao } from '../../motor/acoes';
@@ -87,7 +89,7 @@ export function Patrimonio({ vida, agir, abrir, parte: parteDeFora, irParte }: P
     { id: 'objetos', rotulo: 'Objetos', conta: (f.coisas ?? []).length + (vida.eu.estilo?.itens.length ?? 0) }
   ];
   const painel = (id: PartePatrimonio, filho: ReactNode) => (
-    <div key={id} role="tabpanel" id={parte === id ? 'patrimonio-painel' : undefined} aria-labelledby={`patrimonio-aba-${id}`} className={`pat-parte${parte === id ? '' : ' pat-parte--oculta'}`}>{filho}</div>
+    <div key={id} role="tabpanel" id={parte === id ? 'patrimonio-painel' : undefined} aria-labelledby={`patrimonio-aba-${id}`} className={`pat-parte${parte === id ? '' : ' pat-parte--oculta'}`}><Dentro67>{filho}</Dentro67></div>
   );
   return (
     <div className="patrimonio pat">
@@ -98,6 +100,7 @@ export function Patrimonio({ vida, agir, abrir, parte: parteDeFora, irParte }: P
       {painel('colecao', <Colecao vida={vida} agir={agir} abrir={abrir} />)}
       {painel('empresas', <Empresas vida={vida} agir={agir} />)}
       {painel('objetos', <Objetos vida={vida} agir={agir} abrir={abrir} irColecao={() => setParte('colecao')} />)}
+      <Seguir67 itens={itens} atual={parte} aoMudar={setParte} />
     </div>
   );
 }
@@ -473,9 +476,7 @@ function Empresas({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
   ];
   return (
     <Secao titulo="Empresas">
-      <div className="esp32__fichas emp32__abas" role="tablist" aria-label="Empresas">
-        {abas.map(t => <button key={t.id} type="button" role="tab" aria-selected={aba === t.id} className="vitrine32__ficha" onClick={() => setAba(t.id)}>{t.rotulo}{t.n ? ` · ${t.n}` : ''}</button>)}
-      </div>
+      <Abas67 nivel={3} rotulo="Empresas" itens={abas.map(t => ({ id: t.id, rotulo: t.rotulo, conta: t.n }))} atual={aba} aoMudar={setAba} />
       {aba === 'minhas' && (
         <>
           <p className="nota">Empresa sua não é salário: o caixa é dela; o lucro só vira seu quando é distribuído. Dá para ter uma sem largar a profissão — com alguém contratado tocando, ou tocando você mesm{vida.eu.genero === 'feminino' ? 'a' : 'o'} (algumas noites e os sábados).</p>

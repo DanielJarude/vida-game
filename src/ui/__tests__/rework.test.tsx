@@ -93,7 +93,7 @@ describe('Trabalho', () => {
     // todas continuam acessíveis, cada uma na sua pasta.
     const pastas: [string, string[]][] = [['Outras trajetórias', ['Esporte', 'Arte', 'Universidade e pesquisa']], ['Vida pública', ['Forças Armadas', 'Polícia e bombeiros', 'Serviço público', 'Vida política']], ['Negócio próprio', ['O próprio negócio']], ['Profissões', ['Trabalhar por conta própria']]];
     for (const [pasta, titulos] of pastas) {
-      fireEvent.click(screen.getByRole('radio', { name: pasta }));
+      fireEvent.click(screen.getByRole('tab', { name: pasta }));
       for (const t of titulos) expect(screen.getByRole('heading', { name: t })).toBeTruthy();
     }
   });

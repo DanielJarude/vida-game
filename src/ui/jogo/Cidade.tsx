@@ -40,7 +40,7 @@ export function Cidade({ vida, agir, irCompras, abrir }: Props & { irCompras?: (
   const desl = deslocamento(vida);
   return (
     <div className="cidade material">
-      <Folio kicker={<><span className="folio__area">Dinheiro e lugares · Cidade</span> · {siglaDaDivisao(m)}</>} titulo={m.nome} lede={`${PERFIL[m.perfil] ?? 'uma cidade'}${m.capital ? ' — a capital' : ''}. ${anos >= 1 ? `Você vive aqui há ${anos} ${anos === 1 ? 'ano' : 'anos'}.` : 'Você chegou há pouco.'}`} />
+      <Folio compacto kicker={<>onde você vive · {siglaDaDivisao(m)}</>} titulo={m.nome} lede={`${PERFIL[m.perfil] ?? 'uma cidade'}${m.capital ? ' — a capital' : ''}. ${anos >= 1 ? `Você vive aqui há ${anos} ${anos === 1 ? 'ano' : 'anos'}.` : 'Você chegou há pouco.'}`} />
       <dl className="dados cidade__dados">
         <div className="dado"><dt>Custo de vida</dt><dd>{ec.custo > 1.15 ? 'alto' : ec.custo < 0.9 ? 'baixo' : 'médio'}</dd></div>
         <div className="dado"><dt>Salários</dt><dd>{ec.salario > 1.1 ? 'acima da média' : ec.salario < 0.9 ? 'abaixo da média' : 'na média'}</dd></div>

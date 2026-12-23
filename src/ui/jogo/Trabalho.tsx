@@ -126,7 +126,8 @@ import { historicoDaCarreira, perfilDe, resumoDaCarreira, semVinculo } from '../
 import { comoAcabou, linhaDoTecnico, passagemAtual, periodoDaPassagem, resumoDaPassagem, resumoDoTecnico } from '../../motor/sistemas/tecnico';
 import { momentosPorCarreira } from '../../motor/sistemas/situacoes';
 import { podeTentar } from '../../motor/plausibilidade';
-import { AcoesVivas, BotaoAcao, Dado, Escolha, Folio, Linha, Medidor, Percurso, Renomear, Secao, type Passo } from '../comum';
+import { Abas67 } from '../v67/Abas67';
+import { AcoesVivas, BotaoAcao, Dado, Folio, Linha, Medidor, Percurso, Renomear, Secao, type Passo } from '../comum';
 import { EmblemaDoOficio } from './Emblemas';
 import { Retrato } from '../avatar/Retrato';
 import { idadePessoa } from '../../motor/nucleo';
@@ -1128,7 +1129,7 @@ function OutrasPossibilidades({ vida, agir, aberto, alternar, irPara, aba, setAb
       {aberto && (
         <div className="explorar-trabalho__corpo">
           {divisao && <p className="ligacao-caminho"><span>Concursos ficam em Vida pública; esporte e arte, em Esporte, arte e fé; cursos, em Estudos.</span></p>}
-          {abas.length > 1 && <Escolha rotulo="O que procurar" valor={atual} aoMudar={setAba} opcoes={abas} />}
+          {abas.length > 1 && <Abas67 nivel={3} rotulo="O que procurar" atual={atual} aoMudar={setAba} itens={abas} />}
           {atual === 'vagas' && <><Vagas vida={vida} agir={agir} /><OutrosCaminhos vida={vida} agir={agir} irPara={irPara} ir={ir} ids={['por_conta']} titulo="Por conta própria" /></>}
           {atual === 'concursos' && <>{i >= 17 && <Concursos vida={vida} agir={agir} irPara={irPara} />}<OutrosCaminhos vida={vida} agir={agir} irPara={irPara} ir={ir} ids={['publico', 'forcas', 'seguranca', 'politica']} titulo="Carreiras públicas e política" /></>}
           {atual === 'negocio' && <><Negocios vida={vida} agir={agir} /><Porta54 vida={vida} agir={agir} />{portasDeOutroRumo66(vida) && !viveDaEstrada66(vida) && vida.trabalho.licencas.includes('cnh') && <Estrada57 vida={vida} agir={agir} sempre />}<OutrosCaminhos vida={vida} agir={agir} irPara={irPara} ir={ir} ids={['negocio']} titulo="Como começa" /></>}

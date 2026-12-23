@@ -26,7 +26,10 @@ import './appSocial20.css';
 import { MeuMiolo66, MioloDaRede66 } from '../../v66/telas/MioloDaRede66';
 
 type Tela = 'inicio' | 'alta' | 'criar' | 'avisos' | 'perfil';
-interface Props { vida: Vida; agir: (a: Acao) => boolean; id: PlataformaId; abrirPessoa: (id: string) => void; abrirConversa: (id: string) => void; voltar?: () => void }
+interface Props { vida: Vida; agir: (a: Acao) => boolean; id: PlataformaId; abrirPessoa: (id: string) => void; abrirConversa: (id: string) => void; voltar?: () => void
+  /** VIDA 67: a gestão da conta (crescer, ganhar, campanhas, apagar) mora em Semana · Redes sociais; o app leva até lá. */
+  gerir?: () => void;
+}
 
 /** A barra de cada app (o que cada rede chama de quê). */
 const NAV: Record<PlataformaId, { tela: Tela; rotulo: string }[]> = {
@@ -50,7 +53,7 @@ const ICONE_NAV: Record<Tela, string> = {
 };
 const Ico = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" width={20} height={20} aria-hidden fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
 
-export function AppSocial20({ vida, agir, id, abrirPessoa, abrirConversa, voltar }: Props) {
+export function AppSocial20({ vida, agir, id, abrirPessoa, abrirConversa, voltar, gerir }: Props) {
   // ERAS MODERNAS: numa vida histórica, o nome da rede é o do ano (o X era Twitter até julho de 2023).
   const pl = { ...PLATAFORMAS[id], nome: nomeDaRedeNaEpoca(vida, id, PLATAFORMAS[id].nome) };
   const l = leituraDaConta(vida, id);
@@ -71,7 +74,7 @@ export function AppSocial20({ vida, agir, id, abrirPessoa, abrirConversa, voltar
   else if (tela === 'alta') corpo = <EmAlta19 vida={vida} />;
   else if (tela === 'criar') corpo = l ? <Compor vida={vida} agir={agir} id={id} aoPublicar={() => setTela('perfil')} /> : <CriarConta vida={vida} agir={agir} id={id} />;
   else if (tela === 'avisos') corpo = l ? (avisos.length ? <ul className="app20__avisos">{avisos.map(a => <li key={a.id} className={`app20__aviso app20__aviso--${a.tom}`}>{a.texto}</li>)}</ul> : <p className="app20__vazio">Nada novo por aqui neste ano.</p>) : <CriarConta vida={vida} agir={agir} id={id} />;
-  else corpo = l ? <PerfilDaConta vida={vida} agir={agir} id={id} abrirPessoa={abrirPessoa} /> : <CriarConta vida={vida} agir={agir} id={id} />;
+  else corpo = l ? <><PerfilDaConta vida={vida} agir={agir} id={id} abrirPessoa={abrirPessoa} />{gerir && <button type="button" className="link app20__gerir67" onClick={gerir}>Crescer, ganhar dinheiro e cuidar da conta →</button>}</> : <CriarConta vida={vida} agir={agir} id={id} />;
   return (
     <div className={`app20 app20--${id}`} style={{ ['--cor-plataforma' as string]: pl.cor }} data-plataforma={id} data-tela={tela}>
       <header className="app20__topo">

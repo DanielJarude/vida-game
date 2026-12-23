@@ -7,6 +7,7 @@
  * animação representa o resultado, não o decide); as regras, as chances e o retorno médio estão à vista; nada empurra a
  * apostar de novo (sem "quase!", sem rodada automática, sem bônus); a autoexclusão e o limite ficam a um toque.
  */
+import { Seguir67 } from '../v67/Seguir67';
 import { useMemo, useState } from 'react';
 import type { Vida, Carta, Simbolo, TipoDeApostaNaRoleta, ApostaNaRoleta, ResultadoDeAposta } from '../../motor/tipos';
 import type { Acao } from '../../motor/acoes';
@@ -63,7 +64,7 @@ export function Apostas({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean
         {frente === 'bingo' && <Bingo18 vida={vida} agir={agir} />}
         {frente === 'cassino' && (cassinoProibido(vida) ? <p className="apostas18__lei">No Brasil, cassino e caça-níquel são proibidos por lei (Decreto-Lei 3.688/1941, art. 50): não há mesa nem máquina legal aqui. Fora do país, onde a lei permite, a mesa abre.</p> : (
           <>
-            <Subnav rotulo="Jogos do cassino" prefixo="apostas" itens={jogosDoCassino} atual={jogo} aoMudar={setJogo} classe="subnav--apostas" />
+            <Subnav nivel={3} rotulo="Jogos do cassino" prefixo="apostas" itens={jogosDoCassino} atual={jogo} aoMudar={setJogo} classe="subnav--apostas" />
             <div role="tabpanel" id="apostas-painel" aria-labelledby={`apostas-aba-${jogo}`}>
               {jogo === 'blackjack' && <Blackjack vida={vida} agir={agir} ultima={ultima?.jogo === 'blackjack' ? ultima : undefined} />}
               {jogo === 'roleta' && <Roleta vida={vida} agir={agir} ultima={ultima?.jogo === 'roleta' ? ultima : undefined} />}
@@ -73,6 +74,7 @@ export function Apostas({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean
         ))}
         {frente === 'historico' && <Historico18 vida={vida} />}
       </div>
+      <Seguir67 itens={FRENTES} atual={frente} aoMudar={setFrente} />
       <Controle vida={vida} agir={agir} />
     </div>
   );

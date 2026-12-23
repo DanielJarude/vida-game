@@ -9,7 +9,7 @@
  */
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { precarregar } from '../App';
 import { criarRng } from '../../motor/rng';
 import { avancarAno } from '../../motor/ano';
@@ -49,6 +49,7 @@ describe('Fase A · Semana: as três leituras da rotina', () => {
   it('a criança do playtest: nenhuma contradição na tela (cabeça tranquila, semana que ainda tem horário)', () => {
     const v = crianca();
     render(<main><Tempo vida={v} agir={() => true} aba="semana" /></main>);
+    fireEvent.click(screen.getByRole('tab', { name: 'Carga e estresse' }));
     const notas = screen.getByRole('region', { name: 'Como está a rotina' });
     const av = avaliarRotina(v);
     expect(notas.textContent).toContain(av.resumo);
@@ -57,9 +58,10 @@ describe('Fase A · Semana: as três leituras da rotina', () => {
     expect(tudo).not.toMatch(/não cabe mais nada|Sobra espaço para descansar|mais atividades do que cabe/i);
     // cada nota diz uma coisa: horários, exigência, cabeça — com o número do motor
     expect(within(notas).getByRole('article', { name: 'Horários' }).textContent).toContain(`${av.horarios.livres} h livres`);
-    // e a agenda diz o MESMO número (uma conta só para "horas livres" na Semana)
-    expect(screen.getByRole('region', { name: 'A agenda da semana' }).textContent).toContain(`uns ${av.horarios.livres} h livres na semana`);
     expect(within(notas).getByRole('article', { name: 'Cabeça' }).textContent).toContain(`${av.cabeca.valor}%`);
+    // e a agenda diz o MESMO número (uma conta só para "horas livres" na Semana)
+    fireEvent.click(screen.getByRole('tab', { name: 'Horários' }));
+    expect(screen.getByRole('region', { name: 'A agenda da semana' }).textContent).toContain(`uns ${av.horarios.livres} h livres na semana`);
   });
 
   it('a dedicação diz antes o que pede: as horas de estudo em casa e o preço, da mesma conta do motor', () => {
@@ -158,16 +160,19 @@ describe('Cenário 6 · Caminhos aos 17, com técnico e procurando emprego', () 
     expect(screen.getByRole('button', { name: /Ir para Vida pública/ })).toBeTruthy();
     cleanup();
     caminhos(v, 'agora', 'publica');
-    expect(screen.getByRole('list', { name: 'O que dá para fazer na vida pública' }).textContent).toMatch(/partido|bandeira|comunidade|concurso/i);
+    fireEvent.click(screen.getByRole('tab', { name: 'Política' }));
+    expect(screen.getByRole('heading', { name: 'A política: como começa' })).toBeTruthy();
+    expect(document.querySelector('[data-parte67="politica"]')!.textContent).toMatch(/partido|bandeira|comunidade/i);
   });
 
   it('as pastas e as divisões mantêm tudo acessível: profissões e negócio em Trabalho, serviço público em Vida pública, esporte em Esporte, arte e fé', () => {
     caminhos(tecnico(), 'oportunidades');
     // aos 17, a procura de trabalho tem uma pasta só (Profissões): as vagas, sem o seletor; nada de vida pública aqui
     expect(document.querySelectorAll('.vaga-resumo').length).toBeGreaterThan(0);
-    expect(screen.queryByRole('radio', { name: 'Vida pública' })).toBeNull();
+    expect(screen.queryByRole('tab', { name: 'Vida pública' })).toBeNull();
     cleanup();
     caminhos(tecnico(), 'agora', 'publica');
+    fireEvent.click(screen.getByRole('tab', { name: 'Carreiras públicas' }));
     expect(screen.getByRole('heading', { name: 'Serviço público' })).toBeTruthy();
     cleanup();
     caminhos(tecnico(), 'agora', 'outros');

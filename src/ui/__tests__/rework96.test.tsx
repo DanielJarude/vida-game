@@ -168,6 +168,7 @@ describe('Fase B · NASC-01/02/03 — a tela Nascer', () => {
   it('atributos iniciais: ao acaso mostra os valores que a vida terá; "Escolher" deixa ajustar — e Nascer leva exatamente esses valores', () => {
     let recebidas: OpcoesCriacao | undefined;
     render(<Criacao c={controle(o => { recebidas = o; })} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Atributos' })); // VIDA 67: a criação em partes
     const grupo = screen.getByRole('group', { name: 'Atributos iniciais' });
     for (const a of ATRIBUTOS) expect(within(grupo).getByText(NOME_ATRIBUTO[a])).toBeTruthy();
     expect((within(grupo).getByLabelText('Inteligência', { selector: 'input' }) as HTMLInputElement).disabled).toBe(true);
@@ -181,6 +182,7 @@ describe('Fase B · NASC-01/02/03 — a tela Nascer', () => {
 
   it('"Tudo ao acaso" sorteia tudo — os atributos escolhidos voltam ao acaso (nada fica escondido com o valor de antes)', async () => {
     render(<Criacao c={controle()} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Atributos' })); // VIDA 67: a criação em partes
     const grupo = screen.getByRole('group', { name: 'Atributos iniciais' });
     fireEvent.click(within(grupo).getByRole('radio', { name: 'Escolher' }));
     fireEvent.click(screen.getByRole('button', { name: 'Tudo ao acaso' }));

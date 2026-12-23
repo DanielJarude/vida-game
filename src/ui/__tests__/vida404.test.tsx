@@ -28,7 +28,7 @@ describe('VIDA 40.4 · Central do Crime', () => {
     let v = adulto(30, { semente: 41, municipioId: 'sao-paulo-sp' }); v.financas.conta = 500000;
     v = transacao(v, (x, r) => { entrar(x, 'patrimonial', undefined, r); }).vida;
     render(<Palco inicial={v} Tela={CentralDoCrime404} />);
-    const nomes = screen.getAllByRole('tab').map(t => t.querySelector('.svivo15-nav__rotulo')?.textContent?.replace(/\d+$/, ''));
+    const nomes = screen.getAllByRole('tab').map(t => t.textContent?.replace(/\d+$/, ''));
     expect(nomes).toEqual(expect.arrayContaining(['Visão geral', 'Carreiras', 'Trabalhos', 'Equipe', 'Contatos', 'Organização', 'Justiça', 'Ficha']));
     expect(document.body.textContent).not.toMatch(/Topar um serviço/);
     // As frentes antigas viram carreiras com nome (um botão, com o que vai acontecer dito antes).
@@ -73,7 +73,7 @@ describe('VIDA 40.4 · central de concursos', () => {
   it('quatro partes; o edital diz quem abriu, as vagas e o preparo; a preparação tem o estudo e o mapa dos cargos', () => {
     const v = adulto(26, { semente: 12, municipioId: 'sao-paulo-sp' });
     render(<Palco inicial={v} Tela={p => <CentralDeConcursos404 {...p} irPara={() => {}} />} />);
-    expect(screen.getAllByRole('tab').map(t => t.querySelector('.conc404-parte__rotulo')?.textContent?.replace(/\d+$/, ''))).toEqual(['Editais', 'Preparação', 'Inscrições', 'Resultados']);
+    expect(screen.getAllByRole('tab').map(t => t.textContent?.replace(/\d+$/, ''))).toEqual(['Editais', 'Preparação', 'Inscrições', 'Resultados']);
     const editais = document.querySelectorAll('.conc404-edital');
     if (editais.length) {
       expect(editais[0].querySelector('.conc404-edital__orgao')?.textContent?.length).toBeGreaterThan(3);

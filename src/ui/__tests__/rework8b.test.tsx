@@ -157,7 +157,7 @@ describe('os lugares como fachadas', () => {
     render(<Compras vida={v} agir={() => true} abrir={() => {}} />);
     // HOTFIX 11.5.1: as vitrines estão nos segmentos — percorre todos.
     const fachadas: Element[] = [];
-    for (const b of [...document.querySelectorAll('.compras__segmento')].slice(1)) { fireEvent.click(b); fachadas.push(...document.querySelectorAll('.vitrine__fachada')); }
+    for (const b of [...document.querySelectorAll('.compras__segmentos .abas67__item')].slice(1)) { fireEvent.click(b); fachadas.push(...document.querySelectorAll('.vitrine__fachada')); }
     expect(fachadas.length).toBeGreaterThanOrEqual(10);
     const lugares = fachadas.map(f => f.getAttribute('data-lugar'));
     for (const l of ['alugar', 'concessionaria', 'usados', 'banco', 'clinica', 'moda', 'eletronicos', 'livraria']) expect(lugares).toContain(l);

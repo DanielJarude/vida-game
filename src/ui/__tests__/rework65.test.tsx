@@ -284,9 +284,10 @@ describe('componentes do sistema', () => {
     expect(agora.querySelectorAll('.botao--principal').length).toBe(1);
     expect(botoes[0].classList.contains('botao--principal')).toBe(true);
   });
-  it('as seções de Vida e Tempo livre no celular: duas linhas de três, não três linhas quebradas', () => {
-    const celular = VIDA_CSS.slice(VIDA_CSS.indexOf('No celular, as seções cabem em DUAS linhas'));
-    expect(celular).toMatch(/\.subnav__lista \{ display: grid; grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
+  it('as abas ficam numa linha só, no celular também; o que passa da borda abre em "Todas" (VIDA 67)', () => {
+    const css = readFileSync(join(process.cwd(), 'src/ui/v67/abas67.css'), 'utf8');
+    expect(css).toMatch(/\.abas67__lista \{[^}]*overflow-x: auto/);
+    expect(css).toMatch(/\.abas67__lista--todas \{[^}]*flex-wrap: wrap/);
   });
   it('o rodapé da tela inicial está no fluxo (não se deita sobre os botões numa janela baixa)', () => {
     expect(VIDA_CSS).not.toMatch(/\.inicio__rodape \{[^}]*position: absolute/);
@@ -334,17 +335,17 @@ describe('acessibilidade do seletor e do sistema', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Dinheiro e lugares' })[0]);
     // VIDA 31: a área abre na página inicial; a seção abre pela aba (ou pelo Explorar).
     fireEvent.click(screen.getByRole('tab', { name: 'Casa' }));
-    const lista = screen.getByRole('tablist');
+    const lista = screen.getByRole('tablist', { name: 'Seções de Vida' });
     const abas = within(lista).getAllByRole('tab');
     expect(abas.filter(a => a.tabIndex === 0)).toHaveLength(1);
     const ativa = abas.find(a => a.getAttribute('aria-selected') === 'true')!;
     ativa.focus();
     fireEvent.keyDown(ativa, { key: 'ArrowRight' });
-    const depois = within(screen.getByRole('tablist')).getAllByRole('tab');
+    const depois = within(screen.getByRole('tablist', { name: 'Seções de Vida' })).getAllByRole('tab');
     expect(depois[abas.indexOf(ativa) + 1].getAttribute('aria-selected')).toBe('true');
     expect(document.activeElement).toBe(depois[abas.indexOf(ativa) + 1]);
     fireEvent.keyDown(document.activeElement!, { key: 'End' });
-    const fim = within(screen.getByRole('tablist')).getAllByRole('tab');
+    const fim = within(screen.getByRole('tablist', { name: 'Seções de Vida' })).getAllByRole('tab');
     expect(fim[fim.length - 1].getAttribute('aria-selected')).toBe('true');
   });
   it('o Menu (onde mora a aparência) é uma folha de verdade: o foco entra nela e Esc fecha', () => {

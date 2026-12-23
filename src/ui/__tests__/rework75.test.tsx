@@ -208,6 +208,7 @@ describe('a agenda da semana', () => {
     for (const id of ['corrida', 'teatro', 'desenho']) expect(a.blocos.some(b => b.ref === id)).toBe(true);
     expect(agenda.textContent).toMatch(/Seg|Ter|Qua/);
     // REWORK 9.5: ao lado da agenda, as três leituras da rotina (a lista de antes repetia a agenda e saiu).
+    fireEvent.click(screen.getByRole('tab', { name: 'Carga e estresse' }));
     expect(screen.getByRole('region', { name: 'Como está a rotina' })).toBeTruthy();
   });
 

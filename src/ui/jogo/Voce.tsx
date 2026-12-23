@@ -125,7 +125,7 @@ export function Voce({ vida, agir, irPara, abrirPessoa, parte: parteDeFora, irPa
       {parte === 'resumo' && <Perfil15 vida={vida} irPara={irPara} irParte={irA} />}
       </section>
 
-      <Subnav rotulo="Partes do retrato" prefixo="voce" atual={parte} aoMudar={irA} classe="subnav--voce" itens={[
+      <Subnav nivel={1} rotulo="Partes do retrato" prefixo="voce" atual={parte} aoMudar={irA} classe="subnav--voce" itens={[
         { id: 'resumo', rotulo: 'Resumo', oque: 'Os atributos, a cabeça, a semana e o dinheiro' },
         { id: 'saude', rotulo: 'Saúde', oque: 'O prontuário: o que o corpo sinaliza e o que tem nome', conta: sinais.length + condicoes.length },
         { id: 'habilidades', rotulo: 'Habilidades', oque: 'No que você é bom e o seu jeito' },

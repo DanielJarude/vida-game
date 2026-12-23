@@ -5,6 +5,8 @@
  * rosto antes de mudar. Nada disso é moral, e nada disso dá fama.
  */
 
+import { Abas67 } from '../v67/Abas67';
+import { Seguir67 } from '../v67/Seguir67';
 import { GaleriaDeEstilos40 } from '../v40/GaleriaDeEstilos40';
 import { OCASIOES_DE_LOOK } from '../../motor/sistemas/personalizacao';
 import { sobDemanda } from '../util/sobDemanda';
@@ -116,9 +118,7 @@ export function AparenciaEEstilo({ vida, agir, irPara }: Props) {
     <section className="aparencia" aria-labelledby="aparencia-titulo">
       <h2 id="aparencia-titulo" className="voce-subtitulo">Aparência e estilo</h2>
       {/* VIDA 24: uma categoria por vez (a escolhida fica lembrada ao sair e voltar). */}
-      <div className="ap24__nav" role="tablist" aria-label="Categorias da aparência">
-        {categorias.map(c => <button key={c.id} type="button" role="tab" id={`ap24-${c.id}`} aria-selected={atual === c.id} aria-controls="ap24-painel" className={`filtro${atual === c.id ? ' filtro--ativo' : ''}`} onClick={() => setCat(c.id)}>{c.nome}</button>)}
-      </div>
+      <Abas67 rotulo="Categorias da aparência" itens={categorias.map(c => ({ id: c.id, rotulo: c.nome }))} atual={atual} aoMudar={setCat} idAba={id => `ap24-${id}`} idPainel={() => 'ap24-painel'} />
       <div className="ap24__painel" role="tabpanel" id="ap24-painel" aria-labelledby={`ap24-${atual}`} data-categoria={atual}>
       {atual === 'corpo' && <CorpoPainel vida={vida} agir={agir} irPara={irPara} />}
       {atual === 'pele' && (familia ? <p className="nota">{AUTONOMIA.aparencia_basica.antes}</p> : <PeleEMarcas vida={vida} agir={agir} />)}
@@ -217,6 +217,7 @@ export function AparenciaEEstilo({ vida, agir, irPara }: Props) {
       {!familia && <RostoDetalhes vida={vida} agir={agir} />}
       </>}
       </div>
+      <Seguir67 itens={categorias.map(c => ({ id: c.id, rotulo: c.nome }))} atual={atual} aoMudar={setCat} />
     </section>
   );
 }

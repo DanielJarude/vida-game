@@ -4,6 +4,8 @@
  * (receita e custo, linha a linha) e a previsão de um ano normal. Também as ofertas da região (comprar, financiar,
  * arrendar), a terra da família e as festas do campo. Carregada sob demanda (pacote próprio).
  */
+import { Partes67 } from '../../v67/Partes67';
+import { Lista67 } from '../../v67/Lista67';
 import { Campo40 } from '../../v40/Campo40';
 import { Haras19 } from '../../v19/haras/Haras19';
 import { Papelada19 } from '../../v19/agro/Papelada19';
@@ -43,7 +45,7 @@ export function Campo18({ vida, agir }: { vida: Vida; agir: Agir }) {
   const ultimo = lista.reduce((s, x) => s + (x.p.historico[x.p.historico.length - 1]?.resultado ?? 0), 0);
   return (
     <div className="campo18">
-      <header className="campo18__cabeca">
+      {lista.length > 0 && <header className="campo18__cabeca">
         <div>
           <p className="campo18__kicker">O campo</p>
           <h2 className="campo18__titulo">{lista.length ? `${lista.length} ${lista.length === 1 ? 'propriedade' : 'propriedades'} · ${fmtHa(totalHa)}` : 'Nenhuma terra sua, por enquanto'}</h2>
@@ -52,7 +54,7 @@ export function Campo18({ vida, agir }: { vida: Vida; agir: Agir }) {
           <div><dt>O último ano</dt><dd className={ultimo < 0 ? 'campo18__ruim' : 'campo18__bom'}>{ultimo === 0 ? '—' : `${ultimo > 0 ? '+' : '−'}${dinheiroCurto(Math.abs(ultimo))}`}</dd></div>
           <div><dt>O clima da região</dt><dd>{cap(climaDoAno(vida, lista[0].p.municipioId, anoDe(vida.t) - 1).tipo === 'bom' ? 'ano bom' : climaDoAno(vida, lista[0].p.municipioId, anoDe(vida.t) - 1).tipo)}</dd></div>
         </dl>}
-      </header>
+      </header>}
 
       {lista.length > 1 && (
         <ul className="campo18__lista" aria-label="Suas propriedades">
@@ -68,11 +70,14 @@ export function Campo18({ vida, agir }: { vida: Vida; agir: Agir }) {
         </ul>
       )}
 
+      {/* VIDA 67: o campo em partes (as ofertas empurravam tudo por sete telas). */}
+      <Partes67 chave="campo" rotulo="Partes do Campo" padrao="terras" partes={[
+      { id: 'terras' as const, rotulo: 'As suas terras', oque: 'A propriedade, a terra da família, a vida na roça', conta: lista.length, ver: () => <>
       {atual ? <Propriedade vida={vida} agir={agir} p={atual.p} propria={!!atual.imovel} />
         : (
           <div className="campo18__vazio">
             <Paisagem18 vazia />
-            <p>{i < 18 ? 'Terra se compra e se arrenda depois dos 18. Até lá, o campo é o da família e o das festas.' : 'Um sítio para morar e plantar, uma fazenda de gado ou de café, um haras, uma floresta plantada, tanques de peixe — as ofertas da região estão logo abaixo. Dá também para arrendar a terra de alguém e produzir nela.'}</p>
+            <p>{i < 18 ? 'Terra se compra e se arrenda depois dos 18. Até lá, o campo é o da família e o das festas.' : 'Um sítio para morar e plantar, uma fazenda de gado ou de café, um haras, uma floresta plantada, tanques de peixe — as ofertas da região estão em Comprar ou arrendar. Dá também para arrendar a terra de alguém e produzir nela.'}</p>
           </div>
         )}
 
@@ -88,8 +93,10 @@ export function Campo18({ vida, agir }: { vida: Vida; agir: Agir }) {
 
       {/* VIDA 40: a vida na roça (a lida, as provas, as situações do ano) — para quem vive no campo. */}
       <Campo40 vida={vida} agir={agir} />
-      {i >= 18 && <Ofertas vida={vida} agir={agir} />}
-      <Festas vida={vida} agir={agir} />
+      </> },
+      ...(i >= 18 ? [{ id: 'ofertas' as const, rotulo: 'Comprar ou arrendar', oque: 'As ofertas da região', ver: () => <Ofertas vida={vida} agir={agir} /> }] : []),
+      ...(i >= 6 && festasDoAno(vida).length ? [{ id: 'festas' as const, rotulo: 'Festas do campo', oque: 'O calendário do ano', ver: () => <Festas vida={vida} agir={agir} /> }] : [])
+      ]} />
     </div>
   );
 }
@@ -620,11 +627,9 @@ function Ofertas({ vida, agir }: { vida: Vida; agir: Agir }) {
   const os = useMemo(() => ofertasRurais(vida), [vida]);
   const cred = condicaoDeCredito(vida);
   return (
-    <Secao titulo="À venda e para arrendar na região" recolhivel aberta={!todasAsPropriedades(vida).length}>
+    <Secao titulo="À venda e para arrendar na região" >
       <p className="nota">Na zona rural de onde você mora. O {cred.nome} financia 80% ({(cred.jurosMes * 100).toLocaleString('pt-BR')}% ao mês, {cred.prazo / 12} anos){cred.rural ? ' — juro de quem produz' : '; quem já produz tem o crédito rural, mais barato'}.</p>
-      <ul className="campo18__ofertas">
-        {os.map(o => <Oferta key={o.id} vida={vida} agir={agir} o={o} />)}
-      </ul>
+      <Lista67 itens={os} de={4} nome="ofertas">{v => <ul className="campo18__ofertas">{v.map(o => <Oferta key={o.id} vida={vida} agir={agir} o={o} />)}</ul>}</Lista67>
     </Secao>
   );
 }
@@ -658,7 +663,7 @@ function Festas({ vida, agir }: { vida: Vida; agir: Agir }) {
   if (!fs.length || idade(vida) < 6) return null;
   const foi = vida.rural18?.festas?.ano === anoDe(vida.t) ? vida.rural18.festas.ids : [];
   return (
-    <Secao titulo="Festas e eventos do campo" recolhivel aberta={false}>
+    <Secao titulo="Festas e eventos do campo">
       <ul className="campo18__festas">
         {[...fs].sort((a, b) => a.mes - b.mes).map(f => (
           <li key={f.id} className={`campo18__festa${foi.includes(f.id) ? ' campo18__festa--foi' : ''}`}>

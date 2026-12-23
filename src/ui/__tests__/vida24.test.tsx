@@ -51,7 +51,7 @@ describe('VIDA 24 · Corpo', () => {
     expect(figs.length).toBe(2);
     expect(new Set(figs.map(f => f.getAttribute('width')))).toEqual(new Set([String(LARGURA_DE_REFERENCIA)]));
     expect(container.querySelector('[data-c24-fig="projecao"]')!.textContent).toMatch(/projeção/);
-    fireEvent.click(within(container).getByRole('radio', { name: /Objetivo/ }));
+    fireEvent.click(within(container).getByRole('tab', { name: /Objetivo/ }));
     fireEvent.click(within(container).getByRole('radio', { name: 'Ganhar massa muscular' }));
     expect(container.querySelector('[data-c24-atende="sim"]')).toBeTruthy();
     const antes = JSON.stringify(v.corpo.composicao24);
@@ -65,9 +65,9 @@ describe('VIDA 24 · Corpo', () => {
     const v = vida(2412, x => { x.rotinas = []; x.corpo.habitos.sedentario = true; });
     const { container } = render(<CorpoPainel vida={v} agir={() => true} />);
     // VIDA 25: as causas da mudança moram na parte Evolução (a condição atual mostra as medidas e o que cada uma é).
-    fireEvent.click(within(container).getByRole('radio', { name: 'Evolução' }));
+    fireEvent.click(within(container).getByRole('tab', { name: 'Evolução' }));
     expect(container.textContent).toMatch(/O sedentarismo/);
-    fireEvent.click(within(container).getByRole('radio', { name: 'Constituição' }));
+    fireEvent.click(within(container).getByRole('tab', { name: 'Constituição' }));
     expect(container.querySelectorAll('[data-c24-parte="nascenca"] [data-eixo]').length).toBe(12);
     expect(container.querySelector('[data-c24-parte="nascenca"] input')).toBeNull();
   });

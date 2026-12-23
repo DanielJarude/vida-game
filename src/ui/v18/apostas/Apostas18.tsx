@@ -43,7 +43,7 @@ export function Loterias18({ vida, agir }: { vida: Vida; agir: Agir }) {
   return (
     <div className="apostas18">
       <Lei texto={lei.texto} />
-      <Subnav rotulo="Loterias" prefixo="loterias18" classe="subnav--loterias18" itens={ordem.map(id => ({ id, rotulo: LOTERIAS18[id].nome, oque: LOTERIAS18[id].dias }))} atual={l} aoMudar={setL} />
+      <Subnav nivel={3} rotulo="Loterias" prefixo="loterias18" classe="subnav--loterias18" itens={ordem.map(id => ({ id, rotulo: LOTERIAS18[id].nome, oque: LOTERIAS18[id].dias }))} atual={l} aoMudar={setL} />
       <div role="tabpanel" id="loterias18-painel" aria-labelledby={`loterias18-aba-${l}`}>
         {l === 'loteca' ? <Loteca vida={vida} agir={agir} /> : <Volante key={l} vida={vida} agir={agir} l={l} />}
       </div>

@@ -26,6 +26,33 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '67',
+    data: '2026-12-26',
+    titulo: 'A navegação inteira numa linha só: as mesmas abas, a mesma volta e uma casa para cada coisa',
+    novidades: [
+      'Nascer agora é por partes (você, onde e quando, família, aparência, corpo, atributos), com a ficha de quem vai nascer sempre à vista. Dá para nascer de qualquer uma.',
+      'No fim de cada parte, a anterior e a próxima pelo nome: não precisa subir a página para trocar.',
+      'Semana ganhou uma página inicial, como as outras áreas: os dias, o que está acontecendo agora e para onde ir.',
+      'Torcida organizada, escola de samba e clube de tiro têm seção própria: Semana · Torcida e clubes.',
+      'No fim das seções, um atalho para o que tem a ver com a sua vida naquele momento em outra área.',
+      'Telas longas mostram "Nesta tela", com os títulos: um toque leva à parte.'
+    ],
+    melhorias: [
+      'As seções têm a cor da área e um ícone; as partes viraram blocos, todos à vista; as escolhas de dentro são menores. Cada nível tem a sua cara.',
+      'Vida pública e Esporte, arte e fé são divididas em partes, como Estudos e Trabalho já eram. A Agenda, a Casa e o Campo também.',
+      'Cada seção de Dinheiro e lugares diz o próprio nome e como ela está agora.',
+      'O botão de voltar é um só, no mesmo lugar, e devolve você à altura da página em que estava. O voltar do navegador também.',
+      'Redes sociais: o celular é o lugar de ver e publicar; cuidar da conta fica em Semana, a um toque do perfil.',
+      'A busca do Menu leva direto à parte certa e diz o caminho inteiro.'
+    ],
+    correcoes: [
+      '"Minha trajetória" aparecia duas vezes em Carreira.',
+      'Dinheiro e lugares repetia o mesmo valor até três vezes na página inicial.',
+      'O retrato saía cortado no alto das partes de Eu.',
+      'A aba de Apostas aparecia para menores de idade.'
+    ]
+  },
+  {
     versao: '66',
     data: '2026-12-26',
     titulo: 'Novas carreiras, mais veículos e coisas para comprar, e a transferência que muda de camisa de verdade',

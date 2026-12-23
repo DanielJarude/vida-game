@@ -8,6 +8,8 @@
  *
  * Nenhum destino novo: cada ação abre o lugar que já abria (o id e o `lugar` de cada intenção ficam iguais).
  */
+import { Abas67 } from '../../v67/Abas67';
+import { Voltar67 } from '../../v67/Voltar67';
 import { lazy, Suspense, useMemo, useState } from 'react';
 import type { Vida } from '../../../motor/tipos';
 import { trajetorias26, NOME_ESTADO26 } from '../../../motor/v26/carreira/trajetorias26';
@@ -54,10 +56,7 @@ export function Central26({ vida, ir }: { vida?: Vida; ir: (l: Lugar) => void })
         <h2 id="onde-fica-titulo" className="subtitulo">Onde fica cada coisa</h2>
         <p className="nota">Encontre o que fazer agora — ou descubra os caminhos que dá para construir ao longo da vida.</p>
       </header>
-      <div className="c26__abas" role="tablist" aria-label="Central">
-        <button type="button" role="tab" aria-selected={aba === 'agora'} className={`c26__aba${aba === 'agora' ? ' c26__aba--ativa' : ''}`} onClick={() => setAba('agora')}>O que fazer agora</button>
-        <button type="button" role="tab" aria-selected={aba === 'caminhos'} className={`c26__aba${aba === 'caminhos' ? ' c26__aba--ativa' : ''}`} onClick={() => abrirCaminho(undefined)}>Caminhos de carreira</button>
-      </div>
+      <Abas67 rotulo="Central" itens={[{ id: 'agora', rotulo: 'O que fazer agora' }, { id: 'caminhos', rotulo: 'Caminhos de carreira' }]} atual={aba} aoMudar={id => { if (id === 'agora') setAba('agora'); else abrirCaminho(undefined); }} />
       {aba === 'agora' && (
         <div role="tabpanel" className="c26__painel">
           <label className="catalogo__busca onde-fica__busca"><span className="sr-only">Procurar o que você quer fazer</span>
@@ -88,7 +87,7 @@ export function Central26({ vida, ir }: { vida?: Vida; ir: (l: Lugar) => void })
             </div>
           ) : grupo ? (
             <div className="c26__area">
-              <button type="button" className="link c26__voltar" onClick={() => setGrupo(null)}>← Todas as áreas</button>
+              <Voltar67 rotulo="Todas as áreas" ir={() => setGrupo(null)} />
               <h3 className="c26-grupo__nome c26-grupo__nome--grande">{AREAS.find(g => g.id === grupo)!.rotulo}</h3>
               <ul className="c26-lista onde-fica__lista">{MAPA_DE_INTENCOES.filter(x => areaDaIntencao(x) === grupo).map(x => <Acao key={x.id} x={x} ir={ir} />)}</ul>
               {grupo === 'caminhos' && <button type="button" className="botao botao--secundario" onClick={() => abrirCaminho(undefined)}>Explorar os caminhos de carreira →</button>}

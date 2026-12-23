@@ -16,7 +16,7 @@ import { salvar } from '../../motor/save';
 import { contratar } from '../../motor/sistemas/trabalho';
 import { ocupacao } from '../../motor/dados/ocupacoes';
 import type { Vida } from '../../motor/tipos';
-import { AREAS, AREAS_DA_BARRA, DIVISOES_CAMINHOS, MAPA_DE_INTENCOES, PARTES_DA_DIVISAO, SECOES_TEMPO, SECOES_VIDA, rotuloDoLugar, type Lugar } from '../navegacao';
+import { ROTULO_DA_PARTE67, AREAS, AREAS_DA_BARRA, DIVISOES_CAMINHOS, MAPA_DE_INTENCOES, PARTES_DA_DIVISAO, SECOES_TEMPO, SECOES_VIDA, rotuloDoLugar, type Lugar } from '../navegacao';
 import { Estudos } from '../jogo/Estudos';
 import { Voce } from '../jogo/Voce';
 import { VidaConcreta } from '../jogo/VidaConcreta';
@@ -57,9 +57,10 @@ function ir(l: Lugar): void {
   if (l.segmento) fireEvent.click(within(document.querySelector('.compras__segmentos') as HTMLElement).getByRole('button', { name: SEGMENTOS.find(s => s.id === l.segmento)!.nome }));
   // FIX pós-REWORK 4: as abas de Tempo livre (REWORK 9: Semana).
   if (l.aba) fireEvent.click(screen.getByRole('tab', { name: SECOES_TEMPO.find(s => s.id === l.aba)!.rotulo }));
-  // REWORK 9.6: Carreira → a divisão → a parte (Estudos e Trabalho têm partes; Vida pública e Esporte, arte e fé, não).
+  // REWORK 9.6: Carreira → a divisão → a parte. VIDA 67: as outras divisões, a Agenda, a Casa e Torcida e clubes também têm partes.
   if (l.divisao) fireEvent.click(within(screen.getByRole('navigation', { name: 'Divisões de Carreira' })).getByRole('button', { name: DIVISOES_CAMINHOS.find(d => d.id === l.divisao)!.rotulo }));
   if (l.parte && (l.divisao === 'estudos' || l.divisao === 'trabalho')) fireEvent.click(screen.getByRole('tab', { name: PARTES_DA_DIVISAO[l.divisao].find(s => s.id === l.parte)!.rotulo }));
+  if (l.sub) fireEvent.click(screen.getByRole('tab', { name: ROTULO_DA_PARTE67[l.sub] }));
 }
 /** O que está À VISTA no destino: em Carreira, o cabeçalho e a aba aberta (as outras ficam no documento, escondidas). */
 function visivel(l: Lugar): string {
@@ -128,28 +129,28 @@ describe('"eu quero fazer X — onde começo?" (o mapa de intenções, com cliqu
     // REWORK 9.6: as divisões de Carreira.
     // REWORK 10: as apostas (o pacote dos jogos chega sob demanda — o teste vê a tela ou o "carregando" dela).
     apostar: /Loteria|Carregando/,
-    concurso: /Concursos|Carreiras públicas/, carreira_esporte: /Esporte, arte, universidade/, boletim: /Boletim|O ano letivo|Ainda não há o que medir/,
+    concurso: /Concursos|Carreiras públicas/, carreira_esporte: /Esporte: como cada um começa/, boletim: /Boletim|O ano letivo|Ainda não há o que medir/,
     // VIDA 26.1: as intenções novas (esporte, e-sports, pistas, o depois, o corpo, os caminhos de carreira).
-    caminhos_carreira: /Caminhos de carreira/, base_esporte: /Esporte, arte, universidade|Esporte/, formacao_atleta: /Esporte, arte, universidade|Esporte/,
-    esports: /E-sports|Esporte, arte, universidade/, kart: /Automobilismo|Esporte, arte, universidade/, pos_carreira: /Procurar trabalho|Vagas|vagas/, videogame: /Hobbies|videogame/i, corpo_capacidades: /Aparência|Corpo/,
+    caminhos_carreira: /Caminhos de carreira/, base_esporte: /Esporte: como cada um começa/, formacao_atleta: /Esporte: como cada um começa/,
+    esports: /E-sports/, kart: /Automobilismo|E-sports/, pos_carreira: /Procurar trabalho|Vagas|vagas/, videogame: /Hobbies|videogame/i, corpo_capacidades: /Aparência|Corpo/,
     // VIDA 52 · menus: o que chegou da VIDA 40 em diante.
     temporada: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/, tecnico: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/,
     arte_carreira: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/, oficio: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/,
     dono_clube: /Patrimônio|Empresas|Nada seu ainda/, socio_clube: /Patrimônio|Empresas|Nada seu ainda/, empresa: /Patrimônio|Empresas|Nada seu ainda/,
-    torcida: /Hobbies|Explorar outras atividades|torcida/i, clube_tiro: /Hobbies|Explorar outras atividades|tiro/i,
-    espiao: /Concursos|Carreiras públicas/, farda: /Concursos|Carreiras públicas/, politica_mandato: /Concursos|Carreiras públicas|política/i,
+    torcida: /Torcida organizada/, clube_tiro: /Clube de tiro e caça/,
+    espiao: /Concursos|Carreiras públicas/, farda: /Concursos|Carreiras públicas/, politica_mandato: /A política: como começa/,
     casar: /Família|Amigos|Perto|Gente da sua vida/, criar_filho: /Família|Amigos|Perto|Gente da sua vida/, faculdade_viva: /Formação/,
     velhice: /pesa|Cabeça|Como você está/, vicios: /Cuidar de si|Esporte|Corpo/, tatuagem: /Aparência e estilo|Aparência/, ajudar_cidade: /Com quem|Sair e ver gente/,
     // VIDA 52 · auditoria dos menus.
     cnh: /Concessionária/, pet: /Clínica de cirurgia plástica|Serviços e bichos/, investir: /Clínica de cirurgia plástica|Serviços e bichos/, adotar_crianca: /Família|Amigos|Perto|Gente da sua vida/,
-    religiao: /Esporte, arte, universidade/, colecao: /Nada seu ainda|Para usar|Pertences|Patrimônio/, plano_saude: /A família/, processar: /A família/,
+    religiao: /religios|fé/i, colecao: /Nada seu ainda|Para usar|Pertences|Patrimônio/, plano_saude: /A família/, processar: /A família/,
     pedir_aumento: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/, trancar: /Formação/,
     bico: /Hobbies|Explorar outras atividades|bico/i, passear: /Hobbies|Explorar outras atividades|passeio/i, carta: /Com quem|Sair e ver gente/, trajeto: /A agenda da semana/,
     mobiliar: /O que há em casa|Quem mora com você|Quem paga a casa/, cavalo: /Campo|Carregando/, gostos: /Gostos e cultura/, objetivo: /Objetivos/,
     // VIDA 57 · fase 3: os sistemas que a busca não achava.
     agencia: /Negócio próprio/, aposentadoria: /Por onde você passou|Para se aposentar/, sindicato: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/, reitoria: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/, hospital_direcao: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/,
     astronauta: /Procurar trabalho|Vagas|vagas/, fama: /No mundo|Fama|fama/, comprar: /Compras|Lojas|Concessionária|Loja/, garagem: /Garagem|Nada seu ainda|Patrimônio/, patrimonio: /A família|O dinheiro/,
-    carnaval: /Hobbies|Explorar outras atividades/, justica: /Concursos|Carreiras públicas/, cidade: /Mudar de cidade/, cartao: /Biografia|Hoje/, salvar: /Hoje/
+    carnaval: /escola de samba/i, justica: /Concursos|Carreiras públicas/, cidade: /Mudar de cidade/, cartao: /Biografia|Hoje/, salvar: /Hoje/
   };
   it('cada intenção leva a um lugar que mostra o que promete (adulta de 30)', () => {
     const v = vida(30, x => { adulta(x); x.moradia = { tipo: 'aluguel', municipioId: x.moradia.municipioId, modeloId: 'apto_1q', aluguel: 1300, padrao: 3, tInicio: x.t }; for (const vin of Object.values(x.vinculos)) vin.convivio = vin.convivio.filter(c => c !== 'casa'); });
@@ -217,7 +218,7 @@ describe('Vida: moradia, dinheiro, compras, tempo, cidade — num lugar só', ()
     const folha = screen.getByRole('dialog', { name: 'Ótica, roupas e acessórios' });
     expect(within(folha).getByText('Óculos escuros')).toBeTruthy();
     // Os balcões: a ótica, as roupas, a relojoaria e a joalheria (não uma prateleira só).
-    fireEvent.click(within(folha).getByRole('radio', { name: 'Relógios e joias de usar' }));
+    fireEvent.click(within(folha).getByRole('tab', { name: 'Relógios e joias de usar' }));
     expect(within(folha).getByText(/Um anônimo com ele continua anônimo/)).toBeTruthy();
     expect(within(folha).getAllByRole('button', { name: 'Comprar' }).length).toBeGreaterThan(3);
   });

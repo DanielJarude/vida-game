@@ -84,6 +84,7 @@ describe('atividade: começar → praticar → evoluir → a tela diz o que o mo
     expect(l.historia.some(h => h.tipo === 'comeco')).toBe(true);
 
     render(<main><Tempo vida={v} agir={() => true} irPara={nada} abrirPessoa={nada} /></main>);
+    fireEvent.click(screen.getByRole('tab', { name: 'O que você pratica' }));
     const cartao = screen.getByRole('button', { name: /Tocar um instrumento: abrir a história/ }).closest('.pratica') as HTMLElement;
     expect(within(cartao).getByText(/^na semana desde \d{4}/)).toBeTruthy();
     expect(within(cartao).getByRole('img', { name: `Música: ${l.principal!.palavra}` })).toBeTruthy();
@@ -102,6 +103,7 @@ describe('atividade: começar → praticar → evoluir → a tela diz o que o mo
   it('a dedicação muda pelo motor: "Mais a sério" na ficha troca o nível — e o cartão acompanha', () => {
     const v = vida(26, x => { x.trabalho.atual = undefined; contratar(x, criarRng(2), ocupacao('assistente_adm')); x.financas.conta = 90000; x.rotinas = [{ id: 'desenho', tInicio: x.t - 24, nivel: 1 }]; });
     render(<Ligado v0={v} tela={(vv, agir) => <Tempo vida={vv} agir={agir} irPara={nada} abrirPessoa={nada} />} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'O que você pratica' }));
     fireEvent.click(screen.getByRole('button', { name: /Desenhar: abrir a história/ }));
     const ficha = screen.getByRole('dialog', { name: 'Desenhar' });
     const mais = within(ficha).getAllByRole('button', { name: /^Mais a sério:/ }).find(b => !(b as HTMLButtonElement).disabled)!;
@@ -159,6 +161,7 @@ describe('compra: adquirir → possuir → usar → efeito → save', () => {
     expect(screen.getByText(/Rende mais: tocar um instrumento \(você pratica há 3 anos\)/)).toBeTruthy();
     cleanup();
     render(<main><Tempo vida={v} agir={() => true} irPara={nada} abrirPessoa={nada} /></main>);
+    fireEvent.click(screen.getByRole('tab', { name: 'O que você pratica' }));
     fireEvent.click(screen.getByRole('button', { name: /Tocar um instrumento: abrir a história/ }));
     const com = within(screen.getByRole('dialog')).getByRole('region', { name: 'Com o que você pratica' });
     expect(within(com).getByText('Violão')).toBeTruthy();
@@ -270,6 +273,7 @@ describe('atributo: o motor calcula, Você mostra exatamente o resultado', () =>
     expect(bom.querySelector('.ficha-hab[data-frente="desenho"] .ficha-hab__nivel')!.textContent!.toLowerCase()).toContain(palavra.toLowerCase());
     cleanup();
     render(<main><Tempo vida={v} agir={() => true} irPara={nada} abrirPessoa={nada} /></main>);
+    fireEvent.click(screen.getByRole('tab', { name: 'O que você pratica' }));
     expect(screen.getByRole('img', { name: new RegExp(`^Desenho: ${palavra}`) })).toBeTruthy();
   });
 

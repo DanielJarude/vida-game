@@ -7,7 +7,7 @@
  * motor), as ações de um ex (Pessoas), o "Pede atenção" que não persegue.
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { criarVida } from '../../motor/criacao';
 import { avancarAno } from '../../motor/ano';
 import { criarRng } from '../../motor/rng';
@@ -97,7 +97,8 @@ describe('Tempo livre ↔ motor: a semana sobrecarregada tem significado', () =>
     // REWORK 9.5 · ROT-01: a palavra da exigência e os anos assim vêm da avaliação da rotina (a mesma que decide).
     const av = avaliarRotina(v);
     render(<main><Tempo vida={v} agir={() => true} /></main>);
-    const semana = screen.getByRole('region', { name: 'Sua semana' });
+    fireEvent.click(screen.getByRole('tab', { name: 'Carga e estresse' }));
+    const semana = screen.getByRole('main');
     expect(av.exigencia.peso).not.toBe('leve');
     expect(within(semana).getByRole('region', { name: 'Como está a rotina' }).textContent).toMatch(new RegExp(`Exigência${av.exigencia.peso}`));
     expect(semana.textContent).toMatch(/há 3 anos assim|3 anos de sobrecarga/i);

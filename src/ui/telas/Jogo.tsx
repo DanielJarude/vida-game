@@ -14,6 +14,7 @@
  * "Agora" (desktop) diz o que pede atenção, sem repetir as áreas.
  */
 
+import { Partes67Contexto } from '../v67/Partes67';
 import { lugarNaCarga59, useLugares58 } from '../v58/historico58';
 import { BarraRapida57, ResumoDoTrecho57, useRapido57 } from '../v57/Rapido57';
 import { LimiteDeErro } from '../LimiteDeErro';
@@ -27,7 +28,7 @@ import { Folha } from '../comum';
 import { habilitacaoDaVida } from '../../motor/sistemas/autoescola';
 import { LembreteCnh25 } from '../v25/cnh/LembreteCnh25';
 import { redeDeSaude } from '../../motor/sistemas/saude';
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { temCelular15 } from '../../motor/v15/celular/celular15';
 import { selosDoCelular64 } from '../v64/seloCelular64';
 import type { App15 } from '../v15/celular/Celular';
@@ -65,7 +66,7 @@ import { mesaDaCarreira64, quantosPedem64 } from '../v64/fila64';
 import { FilaAgora64 } from '../v64/FilaAgora64';
 import { Horizonte64 } from '../v64/Horizonte64';
 import { doClube } from '../../motor/dados/clubes';
-import { AREAS_DA_BARRA, areaDaBarra, resolverDestino, type Aba, type Area, type DivisaoCaminhos, type Lugar, type ParteCaminhos, type SecaoTempo, type SecaoVida } from '../navegacao';
+import { AREAS_DA_BARRA, areaDaBarra, chaveDaParte67, resolverDestino, type Aba, type Area, type DivisaoCaminhos, type Lugar, type ParteCaminhos, type SecaoTempo, type SecaoVida } from '../navegacao';
 
 export type { Aba };
 
@@ -85,6 +86,9 @@ export function climaDe(v: Vida): 'dificil' | 'bom' | 'normal' {
   return 'normal';
 }
 
+/** As áreas que abrem numa página inicial. */
+type ComInicio67 = 'vida' | 'pessoas' | 'voce' | 'tempo';
+
 export function Jogo({ c }: { c: ControleVida }) {
   // VIDA 38: as preferências de acessibilidade valem desde a entrada no jogo (não só quando o menu é aberto).
   useEffect(() => { aplicarPreferencias(lerPreferencias()); }, []);
@@ -100,9 +104,16 @@ export function Jogo({ c }: { c: ControleVida }) {
   const foco = useRef<'formacao' | 'trabalho' | undefined>(undefined);
   const [menu, setMenu] = useState(false);
   // VIDA 31: Vida, Pessoas e Eu abrem na página inicial deles (como a Minha Trajetória); um destino com seção vai direto.
-  const [inicio, setInicio] = useState<Record<'vida' | 'pessoas' | 'voce', boolean>>({ vida: true, pessoas: true, voce: true });
-  const sairDoInicio = (a: 'vida' | 'pessoas' | 'voce') => setInicio(x => (x[a] ? { ...x, [a]: false } : x));
-  const voltarAoInicio = (a: 'vida' | 'pessoas' | 'voce') => setInicio(x => (x[a] ? x : { ...x, [a]: true }));
+  const [inicio, setInicio] = useState<Record<ComInicio67, boolean>>({ vida: true, pessoas: true, voce: true, tempo: true });
+  // VIDA 67: a parte aberta de cada seção com partes (o segundo nível): entra no histórico e pode ser pedida por um destino.
+  const [partes67, setPartes67] = useState<Record<string, string>>({});
+  const contexto67 = useMemo(() => ({ partes: partes67, mudar: (chave: string, p: string) => setPartes67(x => ({ ...x, [chave]: p })) }), [partes67]);
+  // VIDA 67: voltar devolve a altura da página em que se estava; ir a um lugar começa no alto.
+  const alturas67 = useRef(new Map<string, number>());
+  const voltando67 = useRef(false);
+  const chaveDaAltura67 = useRef('');
+  const sairDoInicio = (a: ComInicio67) => setInicio(x => (x[a] ? { ...x, [a]: false } : x));
+  const voltarAoInicio = (a: ComInicio67) => setInicio(x => (x[a] ? x : { ...x, [a]: true }));
   const [pessoaAberta, setPessoaAberta] = useState<string | null>(null);
   // REWORK 10.6 · UX-23: o convite aberto por cima da página (fechar devolve o jogador exatamente onde estava).
   const [convite, setConvite] = useState<string | null>(null);
@@ -124,7 +135,9 @@ export function Jogo({ c }: { c: ControleVida }) {
   const irLugar = (l: Lugar) => {
     if (l.secao) { setSecao(l.secao); sairDoInicio('vida'); }
     if (l.voce) sairDoInicio('voce');
-    if (l.aba) setAbaTempo(l.aba);
+    if (l.aba) { setAbaTempo(l.aba); sairDoInicio('tempo'); }
+    const chave67 = chaveDaParte67(l);
+    if (chave67 && l.divisao !== 'inicio') setPartes67(x => { const { [chave67]: _velha, ...resto } = x; return l.sub ? { ...resto, [chave67]: l.sub } : resto; });
     if (l.area === 'caminhos') {
       // Um destino antigo que só diz a parte (sem a divisão) cai no lado que pede — ou no trabalho.
       const d = l.divisao ?? (l.parte && divisao !== 'estudos' && divisao !== 'trabalho' ? (l.foco === 'formacao' ? 'estudos' : 'trabalho') : undefined);
@@ -153,19 +166,28 @@ export function Jogo({ c }: { c: ControleVida }) {
   // Tocar em Carreira estando em Carreira volta à página inicial dele; vindo de outra área, abre onde estava.
   const irArea = (a: Area) => {
     if (a === 'caminhos' && area === 'caminhos') irLugar({ area: 'caminhos', divisao: 'inicio' });
-    else if ((a === 'vida' || a === 'pessoas' || a === 'voce') && areaDaBarra(area) === a) { voltarAoInicio(a); if (a === 'pessoas') focar(null); ir(a); }
+    else if ((a === 'vida' || a === 'pessoas' || a === 'voce' || a === 'tempo') && areaDaBarra(area) === a) { voltarAoInicio(a); if (a === 'pessoas') focar(null); ir(a); }
     else { if (a === 'linha' && area !== 'linha') setParteHistoria('agora'); ir(a); } // VIDA 59: voltar ao Hoje abre o Agora, não a última subaba
   };
   const focar = (id: string | null) => { setPessoaAberta(id); c.focarPessoa(id); };
   const abrirPessoa = (id: string | null) => { focar(id); if (id) ir('pessoas'); };
 
   useEffect(() => {
+    if (voltando67.current) {
+      voltando67.current = false;
+      const y = alturas67.current.get(chaveDaAltura67.current) ?? 0;
+      window.scrollTo?.({ top: y });
+      // O que carrega sob demanda pode chegar depois: tenta de novo quando a página já tem altura.
+      const t = y > 0 ? setTimeout(() => { if (window.scrollY < y - 4) window.scrollTo?.({ top: y }); }, 160) : undefined;
+      return () => clearTimeout(t);
+    }
     conteudo.current?.scrollTo?.({ top: 0 });
     // Em Caminhos, um destino que pede um lado (a formação, o trabalho) leva a ele; o resto começa no alto.
     const lado = foco.current && area === 'caminhos' ? document.querySelector(`.caminhos__painel--ativo [data-lado="${foco.current}"]`) : null;
     if (lado && lado.previousElementSibling) lado.scrollIntoView?.({ block: 'start' }); else window.scrollTo?.({ top: 0 });
+    return undefined;
   // VIDA 58: abrir uma pessoa e voltar ao início de uma área também começam no alto.
-  }, [area, secao, abaTempo, parte, divisao, parteHistoria, parteVoce, partePessoas, pessoaAberta, inicio.vida, inicio.pessoas, inicio.voce]);
+  }, [area, secao, abaTempo, parte, divisao, parteHistoria, parteVoce, partePessoas, pessoaAberta, inicio.vida, inicio.pessoas, inicio.voce, inicio.tempo, partes67]);
   // REWORK 6: depois de viver um ano, a tela vai para a Linha da Vida e mostra O ANO QUE PASSOU — sem jogar o jogador
   // no começo da página nem obrigá-lo a reler a biografia. Se o alto da página já cabe na janela junto com o ano, fica
   // no alto (vê-se também como você está); se não cabe (celular), desce direto até o ano.
@@ -188,20 +210,24 @@ export function Jogo({ c }: { c: ControleVida }) {
 
   // VIDA 58 · fase 14: cada lugar do jogo é uma entrada do histórico, com endereço; o voltar do navegador anda aqui
   // dentro, e o que está aberto por cima (o menu, o celular, o convite) fecha no primeiro voltar.
-  const retrato58 = { lugar, secao, abaTempo, divisao, partes, explorar, inicio, pessoaAberta, parteHistoria, parteVoce, partePessoas };
-  const endereco58 = [area, area === 'vida' && !inicio.vida ? secao : area === 'tempo' ? abaTempo : area === 'caminhos' ? (divisao === 'inicio' ? '' : `${divisao}${divisao === 'estudos' || divisao === 'trabalho' ? `/${parte}` : ''}`) : area === 'voce' && !inicio.voce ? parteVoce : area === 'linha' ? parteHistoria : area === 'pessoas' ? (pessoaAberta ? 'pessoa' : inicio.pessoas ? '' : partePessoas) : ''].filter(Boolean).join('/');
+  const retrato58 = { lugar, secao, abaTempo, divisao, partes, explorar, inicio, pessoaAberta, parteHistoria, parteVoce, partePessoas, partes67 };
+  const endereco58 = [area, area === 'vida' && !inicio.vida ? secao : area === 'tempo' ? (inicio.tempo ? '' : `${abaTempo}${partes67[abaTempo] ? `/${partes67[abaTempo]}` : ''}`) : area === 'caminhos' ? (divisao === 'inicio' ? '' : `${divisao}${divisao === 'estudos' || divisao === 'trabalho' ? `/${parte}` : ''}`) : area === 'voce' && !inicio.voce ? parteVoce : area === 'linha' ? parteHistoria : area === 'pessoas' ? (pessoaAberta ? 'pessoa' : inicio.pessoas ? '' : partePessoas) : ''].filter(Boolean).join('/');
+  chaveDaAltura67.current = `${endereco58}|${pessoaAberta ?? ''}`;
+  useEffect(() => { const f = () => { alturas67.current.set(chaveDaAltura67.current, window.scrollY); }; window.addEventListener('scroll', f, { passive: true }); return () => window.removeEventListener('scroll', f); }, []);
+  const voltar67 = (f: () => void) => () => { voltando67.current = true; f(); };
   // VIDA 59: depois de recarregar a página, o lugar em que se estava reabre (uma vez, na montagem).
   useEffect(() => {
     const r = lugarNaCarga59<typeof retrato58>();
     if (!r || r.lugar === undefined || r.secao === undefined || r.partes === undefined || r.inicio === undefined) return;
     setLugar(r.lugar); setSecao(r.secao); setAbaTempo(r.abaTempo); setDivisao(r.divisao); setPartes(r.partes); setExplorar(r.explorar); setInicio(r.inicio);
-    setParteHistoria(r.parteHistoria); setParteVoce(r.parteVoce); setPartePessoas(r.partePessoas);
+    setParteHistoria(r.parteHistoria); setParteVoce(r.parteVoce); setPartePessoas(r.partePessoas); setPartes67(r.partes67 ?? {});
     if (r.pessoaAberta && c.vida?.pessoas[r.pessoaAberta]) { setPessoaAberta(r.pessoaAberta); c.focarPessoa(r.pessoaAberta); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useLugares58(retrato58, endereco58, r => {
+    voltando67.current = true;
     setLugar(r.lugar); setSecao(r.secao); setAbaTempo(r.abaTempo); setDivisao(r.divisao); setPartes(r.partes); setExplorar(r.explorar); setInicio(r.inicio);
-    setParteHistoria(r.parteHistoria); setParteVoce(r.parteVoce); setPartePessoas(r.partePessoas);
+    setParteHistoria(r.parteHistoria); setParteVoce(r.parteVoce); setPartePessoas(r.partePessoas); setPartes67(r.partes67 ?? {});
     setPessoaAberta(r.pessoaAberta); c.focarPessoa(r.pessoaAberta);
   }, menu ? 'menu' : celular ? 'celular' : convite ? 'convite' : '', () => { setMenu(false); setCelular(null); setConvite(null); });
 
@@ -209,6 +235,8 @@ export function Jogo({ c }: { c: ControleVida }) {
   const rapido57 = useRapido57(c);
   if (vida.morte) return <Fim vida={vida} c={c} />;
   const i = idade(vida);
+  // VIDA 67: a Semana também abre numa página inicial (o bebê continua com a frase dele).
+  const semanaNoInicio = i >= 3 && inicio.tempo;
   // A tela fala na moeda do país onde a vida está (o motor faz o mesmo ao processar a vida).
   entrarNaVida(vida);
   const m = municipio(vida.moradia.municipioId);
@@ -244,6 +272,7 @@ export function Jogo({ c }: { c: ControleVida }) {
 
       <div className={`palco palco--${area}`}>
         <main className={`conteudo pagina pagina--${area}${area === 'vida' ? ` pagina--vida-${secao}` : ''}`} ref={conteudo}>
+          <Partes67Contexto.Provider value={contexto67}>
           <LimiteDeErro chave={`${area}:${secao}:${divisao}:${parteVoce}:${partePessoas}:${pessoaAberta ?? ''}:${vida.t}`}>
           {area === 'linha' && <Historia vida={vida} marca={c.marcaAno} parte={parteHistoria} irParte={setParteHistoria} irPara={ir} abrirPessoa={abrirPessoa}
             anoQuePassou={c.marcaAno > 0 ? <AnoQuePassou vida={vida} desde={c.marcaAno} abrirPessoa={abrirPessoa} /> : undefined}
@@ -251,17 +280,20 @@ export function Jogo({ c }: { c: ControleVida }) {
             horizonte={<Horizonte64 vida={vida} agir={c.agir} irPara={d => ir(d as Aba)} />}
             pedeVoce={<Agora vida={vida} area={area} irPara={ir} abrirPessoa={abrirPessoa} abrirConvite={setConvite} agir={c.agir} />} />}
           {area === 'voce' && inicio.voce && <EuInicio31 vida={vida} irParte={p => { setParteVoce(p); sairDoInicio('voce'); }} irPara={ir} />}
-          {area === 'voce' && !inicio.voce && <Voltar31 rotulo="Eu" ir={() => { voltarAoInicio('voce'); ir('voce'); }} />}
+          {area === 'voce' && !inicio.voce && <Voltar31 rotulo="Eu" ir={voltar67(() => voltarAoInicio('voce'))} />}
           {area === 'voce' && !inicio.voce && <Voce vida={vida} agir={c.agir} irPara={ir} abrirPessoa={abrirPessoa} parte={parteVoce} irParte={setParteVoce} />}
           {area === 'pessoas' && inicio.pessoas && !pessoaAberta && <PessoasInicio31 vida={vida} abrir={focar} irParte={p => { setPartePessoas(p); sairDoInicio('pessoas'); }} irPara={ir} />}
-          {area === 'pessoas' && (!inicio.pessoas || pessoaAberta) && <Voltar31 rotulo="Pessoas" ir={() => { focar(null); voltarAoInicio('pessoas'); }} />}
+          {area === 'pessoas' && (!inicio.pessoas || pessoaAberta) && <Voltar31 rotulo="Pessoas" ir={voltar67(() => { focar(null); voltarAoInicio('pessoas'); })} />}
           {area === 'pessoas' && (!inicio.pessoas || pessoaAberta) && <Pessoas vida={vida} agir={c.agir} aberta={pessoaAberta} abrir={focar} parte={partePessoas} irParte={setPartePessoas} />}
-          {area === 'caminhos' && <PaginaCaminhos vida={vida} agir={c.agir} irPara={ir} abrirPessoa={abrirPessoa} divisao={divisao} irDivisao={(d, p) => irLugar({ area: 'caminhos', divisao: d, parte: p })} parte={parte} irParte={p => irLugar({ area: 'caminhos', divisao, parte: p })} explorar={explorar} aoExplorar={setExplorar} abrirConvite={setConvite} />}
-          {area === 'tempo' && <Tempo vida={vida} agir={c.agir} irPara={ir} aba={abaTempo} irAba={a => ir(a)} abrirPessoa={abrirPessoa} />}
+          {area === 'caminhos' && <PaginaCaminhos vida={vida} agir={c.agir} irPara={ir} abrirPessoa={abrirPessoa} divisao={divisao} irDivisao={(d, p) => irLugar({ area: 'caminhos', divisao: d, parte: p })} parte={parte} irParte={p => irLugar({ area: 'caminhos', divisao, parte: p })} explorar={explorar} aoExplorar={setExplorar} abrirConvite={setConvite} aoVoltar={voltar67(() => setDivisao('inicio'))} />}
+          {area === 'tempo' && semanaNoInicio && <SemanaInicio31 vida={vida} irPara={ir} />}
+          {area === 'tempo' && !semanaNoInicio && i >= 3 && <Voltar31 rotulo="Semana" ir={voltar67(() => voltarAoInicio('tempo'))} />}
+          {area === 'tempo' && !semanaNoInicio && <Tempo vida={vida} agir={c.agir} irPara={ir} aba={abaTempo} irAba={a => ir(a)} abrirPessoa={abrirPessoa} />}
           {area === 'vida' && inicio.vida && <VidaInicio31 vida={vida} agir={c.agir} irSecao={s => ir(s)} />}
-          {area === 'vida' && !inicio.vida && <Voltar31 rotulo="Dinheiro e lugares" ir={() => voltarAoInicio('vida')} />}
+          {area === 'vida' && !inicio.vida && <Voltar31 rotulo="Dinheiro e lugares" ir={voltar67(() => voltarAoInicio('vida'))} />}
           {area === 'vida' && !inicio.vida && <VidaConcreta vida={vida} agir={c.agir} secao={secao} irSecao={s => ir(s)} irPara={ir} abrirPessoa={abrirPessoa} />}
           </LimiteDeErro>
+          </Partes67Contexto.Provider>
           {/* FIX pós-playtest humano: "Viver mais um ano" é "terminei o que queria fazer neste ano" — mora no FIM da
               página, depois de tudo o que dá para ver e fazer nela; nunca por cima do conteúdo. */}
           <div className="avancar avancar--rapido57">
@@ -482,7 +514,7 @@ import { ImportarVida } from './ImportarVida';
 import { Novidades } from '../janelaDeNovidades';
 import { Tempo } from '../jogo/Tempo';
 import { Central26 } from '../v26/central/Central26';
-import { EuInicio31, PessoasInicio31, VidaInicio31 } from '../v31/InicioDasAreas31';
+import { EuInicio31, PessoasInicio31, SemanaInicio31, VidaInicio31 } from '../v31/InicioDasAreas31';
 import { Voltar31 } from '../v31/Inicio31';
 import { pedirAbaEmpresas, pedirPartePatrimonio } from '../v31/destinoPatrimonio';
 import { DetalheDaOportunidade } from '../jogo/Alcance';

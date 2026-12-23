@@ -18,6 +18,13 @@
  * motor (`leituraDoEstresse`, `semana`): a MESMA conta que decide.
  */
 
+import { Indice67 } from '../v67/Indice67';
+import { Ligacoes67 } from '../v67/Ligacoes67';
+import { nomeLugar } from '../../motor/dados/lugares';
+import { estadoDaSemana67 } from '../v67/estadoDaSecao67';
+import { Partes67 } from '../v67/Partes67';
+import { Clubes67, temClubes67 } from '../v67/Clubes67';
+import { Abas67 } from '../v67/Abas67';
 import { useState } from 'react';
 import type { Dominio, Vida } from '../../motor/tipos';
 import type { Acao } from '../../motor/acoes';
@@ -37,7 +44,7 @@ import { idade } from '../../motor/nucleo';
 import { antesDasRedes66, meioDaVida } from '../eras/epoca';
 import { listaNatural } from '../../motor/texto';
 import { podeTentar } from '../../motor/plausibilidade';
-import { BotaoAcao, CabecaDaArea, Folio, navegarAbas, Secao, Vazio } from '../comum';
+import { BotaoAcao, CabecaDaArea, Folio, Secao, Vazio } from '../comum';
 import { recenteDe, TEMAS_SEMANA } from '../area';
 import { dinheiroCurto } from '../apresentar';
 import { areaDaPorta, PortasAbertas } from './Estudos';
@@ -66,7 +73,7 @@ import { avaliarRotina } from '../../motor/sistemas/avaliacaoDaRotina';
 import { Passaporte161 } from '../v16/areas/Capas161';
 import { SemanaEmTiras } from '../v17/areas/Capas17';
 import { AjudarACidade } from '../v38/AjudarACidade'; // VIDA 38 · bloco 3
-import { CartasEPresentes, PasseiosETorcida } from '../v38/Cotidiano38'; // VIDA 38 · bloco 3
+import { CartasEPresentes, Passeios67 } from '../v38/Cotidiano38'; // VIDA 38 · bloco 3
 import { Vicios38 } from '../v38/Vicios38'; // VIDA 38 · bloco 3
 
 const DE_TEMPO = new Set<string>(SECOES_TEMPO.map(x => x.id));
@@ -299,61 +306,58 @@ export function Tempo({ vida, agir, irPara, aba: abaDeFora, irAba, abrirPessoa }
   const custo = economiaLocal(vida.moradia.municipioId).custo;
   const ativas = vida.rotinas.map(r => ({ r, m: modeloRotina(r.id) })).filter((x): x is { r: Vida['rotinas'][number]; m: ModeloRotina } => !!x.m);
   const frentes = frentesDaVida(vida);
-  const abas = SECOES_TEMPO.filter(x => x.id !== 'redes' || (i >= 10 && !antesDasRedes66(vida)) || aba === 'redes');
+  const abas = SECOES_TEMPO.filter(x => x.id !== 'redes' || (i >= 10 && !antesDasRedes66(vida)) || aba === 'redes').filter(x => x.id !== 'clubes' || temClubes67(vida) || aba === 'clubes');
   const ir = (a: Aba) => (irPara ? irPara(a) : DE_TEMPO.has(a) ? trocar(a as SecaoTempo) : undefined);
   return (
     <div className={`tempo tempo--${aba}`}>
       {/* REWORK 10 · UX-13: a cabeça da área — a situação da semana em três fatos, o que aconteceu há pouco e o próximo passo. */}
-      <CabecaDaArea area="Semana" kicker={SECOES_TEMPO.find(x => x.id === aba)!.rotulo.toLowerCase()} titulo={tituloDaRotina(av)}
-        fatos={[
+      <CabecaDaArea area="Semana" kicker={nomeLugar(vida.moradia.municipioId)} titulo={SECOES_TEMPO.find(x => x.id === aba)!.rotulo} linha={estadoDaSemana67(vida, aba, tituloDaRotina(av), aba === 'corpo' || aba === 'atividades' || aba === 'gente' ? ativas.filter(x => naAba(aba, x.m)).length : ativas.length)} compacto={aba !== 'semana'}
+        fatos={aba !== 'semana' ? undefined : [
           { rotulo: 'A semana', valor: av.exigencia.palavra, tom: av.exigencia.faixa === 'alem' || av.exigencia.faixa === 'sobrecarregada' ? 'ruim' : undefined },
           ...(i >= 10 ? [{ rotulo: 'A cabeça', valor: `${av.cabeca.nivel}${av.cabeca.tendencia === 'subindo' ? ' (subindo)' : ''}`, tom: av.cabeca.nivel === 'alto' || av.cabeca.nivel === 'no limite' ? 'ruim' as const : undefined }] : []),
           { rotulo: 'Atividades', valor: ativas.length ? `${ativas.length} na semana` : 'nenhuma fixa' },
           ...(av.horarios.conflitos ? [{ rotulo: 'Conflitos de horário', valor: String(av.horarios.conflitos), tom: 'ruim' as const }] : [])
         ]}
         recente={recenteDe(vida, TEMAS_SEMANA)}
-        proximo={av.horarios.conflitos ? { texto: 'Há compromisso batendo com compromisso: a agenda mostra as saídas.', rotulo: 'Ver a agenda', ir: () => { trocar('semana'); document.getElementById('titulo-semana')?.scrollIntoView?.({ block: 'start' }); } }
-          : av.exigencia.faixa === 'alem' || av.exigencia.faixa === 'sobrecarregada' ? { texto: 'A semana passa do que se aguenta: diminuir ou largar algo devolve o fôlego.', rotulo: 'O que você pratica', ir: () => { trocar('semana'); document.getElementById('titulo-praticas')?.scrollIntoView?.({ block: 'start' }); } }
+        proximo={av.horarios.conflitos ? { texto: 'Há compromisso batendo com compromisso: a agenda mostra as saídas.', rotulo: 'Ver a agenda', ir: () => ir('semana') }
+          : av.exigencia.faixa === 'alem' || av.exigencia.faixa === 'sobrecarregada' ? { texto: 'A semana passa do que se aguenta: diminuir ou largar algo devolve o fôlego.', rotulo: 'O que você pratica', ir: () => ir('praticas') }
           : !ativas.length && i >= 6 ? { texto: 'Nada fixo na semana: dá para começar algo.', rotulo: 'Ver hobbies', ir: () => trocar('atividades') } : undefined} />
-      <nav className="subnav" aria-label="Seções da Semana">
-        <ul role="tablist" className="subnav__lista" onKeyDown={navegarAbas}>
-          {abas.map(x => (
-            <li key={x.id} role="presentation">
-              <button type="button" role="tab" id={`subnav-tempo-${x.id}`} aria-selected={aba === x.id} tabIndex={aba === x.id ? 0 : -1} aria-controls={`tempo-${x.id}`} className={`subnav__item${aba === x.id ? ' subnav__item--ativo' : ''}`} onClick={() => trocar(x.id)} title={x.oque}>{x.rotulo}</button>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <Abas67 nivel={1} rotulo="Seções da Semana" itens={abas} atual={aba} aoMudar={trocar} idAba={id => `subnav-tempo-${id}`} idPainel={id => `tempo-${id}`} />
       <div role="tabpanel" id={`tempo-${aba}`} aria-labelledby={`subnav-tempo-${aba}`}>
         {aba === 'semana' && (
           <>
             <PortasAbertas vida={vida} agir={agir} filtro={o => areaDaPorta(o) === 'tempo'} titulo="Portas que a vida abriu" />
-            {/* REWORK 7.5: a AGENDA abre a semana (cada compromisso, quantas vezes, o que passa do que cabe; um toque abre a
-                prática). As práticas, com a evolução de cada uma, vêm logo depois. */}
-            <section className="tempo-semana" aria-labelledby="titulo-semana">
-              <h2 id="titulo-semana" className="secao-fio">Sua semana</h2>
-              {/* REWORK 9: a agenda em horários (`sistemas/agenda`): os dias, as horas, os conflitos. O tamanho da semana
-                  (a faixa, o estresse) continua o de `semana`; a lista de antes fica logo abaixo, como outra leitura. */}
-              {/* VIDA 17: a semana em tiras — os sete dias lado a lado, antes da grade de horários. */}
-              <SemanaEmTiras vida={vida} />
-              <Agenda vida={vida} agir={agir} irPara={irPara} abrirPessoa={abrirPessoa} />
-              {/* REWORK 9.5 · ROT-01: as três leituras da rotina (horários, exigência, cabeça), da mesma conta que decide. */}
-              <LeituraDaRotina vida={vida} av={av} />
-              {i >= 10 ? <Estresse vida={vida} agir={agir} irPara={ir} /> : <p className="nota">{i < 7 ? 'A semana é de brincar — e da escola.' : 'Além da escola, a semana é sua.'}</p>}
-            </section>
-            <AtividadesAtivas vida={vida} agir={agir} irPara={irPara} abrirPessoa={abrirPessoa} ativas={ativas} titulo="O que você pratica" vazio="Nada fixo na semana por enquanto. As abas acima mostram o que dá para começar." />
-            {/* VIDA 12.9: o calendário do ano (as datas que o jogo já tem: aniversários, feriados, eleição, o que aconteceu). */}
-            <Calendario vida={vida} abrirPessoa={abrirPessoa} />
-            <ComoVoceVai vida={vida} agir={agir} irPara={irPara} />
+            {/* VIDA 67: a agenda em partes (antes, cinco telas seguidas). */}
+            <Partes67 chave="semana" rotulo="Partes da Agenda" padrao="horarios" partes={[
+              { id: 'horarios' as const, rotulo: 'Horários', oque: 'Cada compromisso no seu horário, os conflitos, o tempo livre', conta: av.horarios.conflitos, ver: () => (
+                <section className="tempo-semana" aria-labelledby="titulo-semana">
+                  <h2 id="titulo-semana" className="secao-fio">Sua semana</h2>
+                  <SemanaEmTiras vida={vida} />
+                  <Agenda vida={vida} agir={agir} irPara={irPara} abrirPessoa={abrirPessoa} />
+                  <ComoVoceVai vida={vida} agir={agir} irPara={irPara} />
+                </section>
+              ) },
+              { id: 'carga' as const, rotulo: 'Carga e estresse', oque: 'O que pesa, o que ajuda, o que dá para fazer', ver: () => (
+                <section className="tempo-semana">
+                  <LeituraDaRotina vida={vida} av={av} />
+                  {i >= 10 ? <Estresse vida={vida} agir={agir} irPara={ir} /> : <p className="nota">{i < 7 ? 'A semana é de brincar — e da escola.' : 'Além da escola, a semana é sua.'}</p>}
+                </section>
+              ) },
+              { id: 'praticas' as const, rotulo: 'O que você pratica', oque: 'Cada atividade, a evolução, a dedicação', ver: () => <>
+                <AtividadesAtivas vida={vida} agir={agir} irPara={irPara} abrirPessoa={abrirPessoa} ativas={ativas} titulo="O que você pratica" vazio="Nada fixo na semana por enquanto. As abas acima mostram o que dá para começar." />
+              </> },
+              { id: 'calendario' as const, rotulo: 'Calendário', oque: 'Aniversários, feriados, eleição, o que aconteceu', ver: () => <Calendario vida={vida} abrirPessoa={abrirPessoa} /> }
+            ]} />
           </>
         )}
+        {aba !== 'semana' && <Indice67 chave={aba} />}
         {(aba === 'corpo' || aba === 'atividades' || aba === 'gente') && (
           <>
             {aba === 'gente' && <ComQuem vida={vida} abrirPessoa={abrirPessoa} />}
             {aba === 'corpo' && i >= 14 && <CuidarDeSi vida={vida} agir={agir} />}
             {aba === 'gente' && i >= 16 && <AjudarACidade vida={vida} agir={agir} />}
             {aba === 'gente' && <CartasEPresentes vida={vida} agir={agir} />}
-            {aba === 'atividades' && <PasseiosETorcida vida={vida} agir={agir} />}
+            {aba === 'atividades' && <Passeios67 vida={vida} agir={agir} />}
             {aba === 'corpo' && <Vicios38 vida={vida} agir={agir} />}
             <AtividadesAtivas vida={vida} agir={agir} irPara={irPara} abrirPessoa={abrirPessoa} ativas={ativas.filter(x => naAba(aba, x.m))} titulo="O que você já faz aqui" vazio={aba === 'corpo' ? 'Nada de corpo na semana por enquanto.' : aba === 'gente' ? 'Nenhuma atividade com gente na semana por enquanto.' : 'Nenhum hobby na semana por enquanto.'} />
             <Comecar vida={vida} agir={agir} custo={custo} filtro={m => naAba(aba, m)} />
@@ -368,15 +372,17 @@ export function Tempo({ vida, agir, irPara, aba: abaDeFora, irAba, abrirPessoa }
             )}
           </>
         )}
+        {aba === 'clubes' && <Clubes67 vida={vida} agir={agir} irPara={irPara} />}
         {aba === 'redes' && antesDasRedes66(vida) && <p className="nota">Redes sociais ainda não existem: as notícias e os recados chegam por {meioDaVida(vida) === 'cartas' ? 'carta, visita e jornal' : 'telefone, carta e jornal'}. <button type="button" className="botao botao--discreto" onClick={() => window.dispatchEvent(new CustomEvent('vida:celular', { detail: 'inicio' }))}>{meioDaVida(vida) === 'cartas' ? 'Abrir as cartas' : 'Abrir o telefone'}</button></p>}
         {aba === 'redes' && !antesDasRedes66(vida) && (
           <>
             {/* VIDA 15: o celular é um aparelho próprio (mensagens, namoro, notícias, banco…); aqui ficam as redes sociais. */}
-            <p className="nota">As mensagens, o namoro, as notícias e o banco estão no celular. <button type="button" className="botao botao--discreto" onClick={() => window.dispatchEvent(new CustomEvent('vida:celular', { detail: 'rede' }))}>Abrir o celular</button></p>
+            <p className="nota">Aqui você cuida das contas: publicar, crescer, ganhar com elas. O feed, as mensagens e o namoro estão no celular. <button type="button" className="botao botao--discreto" onClick={() => window.dispatchEvent(new CustomEvent('vida:celular', { detail: 'rede' }))}>Abrir o celular</button></p>
             {/* VIDA 17: preso, as redes ficam fora de alcance (o celular está retido na unidade). */}
             {vida.justica?.prisao ? <p className="nota">Sem acesso às redes sociais enquanto cumpre pena: o celular fica retido na unidade.</p> : <RedesSociais vida={vida} agir={agir} abrirPessoa={abrirPessoa} />}
           </>
         )}
+        {(aba === 'corpo' || aba === 'clubes' || aba === 'gente' || aba === 'redes') && irPara && <Ligacoes67 vida={vida} onde={aba} irPara={irPara} />}
       </div>
     </div>
   );

@@ -57,9 +57,9 @@ details summary { cursor: pointer; }
 .pagina--formacao { --tom: var(--tom-estudos); }
 /* REWORK 9: Caminhos (a formação e o trabalho numa trajetória só) leva o tom do rumo. */
 .pagina--caminhos { --tom: var(--tom-estudos); }
-.pagina--vida.pagina--vida-casa, .pagina--vida.pagina--vida-dinheiro, .pagina--vida.pagina--vida-compras { --tom: var(--tom-casa); }
+/* VIDA 67: uma área, uma cor (antes, Viagens, Campo e Apostas ficavam vermelhas e Cidade tinha outra). */
+.pagina--vida.pagina--vida { --tom: var(--tom-casa); }
 .pagina--vida.pagina--vida-tempo { --tom: var(--tom-tempo); }
-.pagina--vida.pagina--vida-cidade { --tom: var(--tom-cidade); }
 .pagina--voce { --tom: var(--tom-voce); }
 .pagina--pessoas { --tom: var(--tom-pessoas); }
 .pagina--trabalho { --tom: var(--tom-trabalho); }

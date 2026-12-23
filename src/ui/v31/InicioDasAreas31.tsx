@@ -3,6 +3,12 @@
  * viva da área: a rua com a casa (Vida), a constelação das pessoas (Pessoas), o retrato e as barras da vida (Eu).
  * Tudo aqui é leitura do estado e navegação para as seções de sempre.
  */
+import { antesDasRedes66 } from '../eras/epoca';
+import { avaliarRotina } from '../../motor/sistemas/avaliacaoDaRotina';
+import { modeloRotina } from '../../motor/sistemas/rotinas';
+import { tituloDaRotina } from '../jogo/Rotina';
+import { SemanaEmTiras } from '../v17/areas/Capas17';
+import { temClubes67 } from '../v67/Clubes67';
 import { useState } from 'react';
 import type { Vida } from '../../motor/tipos';
 import type { Acao } from '../../motor/acoes';
@@ -17,7 +23,7 @@ import { dinheiroCurto, leituraDaSeguranca } from '../leituraMaterial';
 import { faseDaVida, ondeMora } from '../apresentar';
 import { emCasa, sinaisSociais, situacaoAfetiva } from '../leitura';
 import { expressaoDe, momentoAtual } from '../estadoPessoal';
-import { SECOES_VIDA, type Aba, type SecaoVida } from '../navegacao';
+import { SECOES_TEMPO, SECOES_VIDA, type Aba, type SecaoVida } from '../navegacao';
 import { Lar } from '../jogo/Casa';
 import { Lugar, type QualLugar } from '../jogo/material/Lugares';
 import { ConstelacaoDePessoas } from '../v17/areas/Capas17';
@@ -54,6 +60,7 @@ export const ICONE31: Record<string, string> = {
   semana: 'M4 6.5h16V20H4zM4 10.5h16M8.5 4v4M15.5 4v4',
   corpo: 'M13 4a2 2 0 1 0 0 .01M8 21l3-7 3 2v5M10 10l3-2 3 3 3 1M11 14l-3-3',
   atividades: 'M9 18V6l10-2v12M9 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0z',
+  clubes: 'M4 21V4l9 3-9 4M13 21v-8l7 2-7 3',
   gente: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 10a7 7 0 0 1 14 0M17 3.5a4 4 0 0 1 0 7.5',
   redes: 'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2'
 };
@@ -72,7 +79,7 @@ export function VidaInicio31({ vida, agir, irSecao }: { vida: Vida; agir: (a: Ac
   const orc = orcamento(vida);
   const agora: CartaoAgora31[] = [
     // VIDA 64: Dinheiro e lugares abre no dinheiro: o saldo e o que entra e sai no mês, antes da casa (e a casa deixa de se repetir no título).
-    ...(i >= 8 ? [{ id: 'dinheiro', rotulo: 'Dinheiro', titulo: i >= 16 ? `${dinheiroCurto(Math.round(vida.financas.conta))} na conta` : seg.palavra, detalhe: i >= 16 ? `entra ${dinheiroCurto(orc.renda)} · sai ${dinheiroCurto(orc.despesa)} por mês · ${seg.palavra.toLowerCase()}` : undefined, icone: ICONE31.dinheiro, ir: () => irSecao('dinheiro'), tom: aperta ? 'ruim' as const : undefined }] : []),
+    ...(i >= 8 ? [{ id: 'dinheiro', rotulo: 'Dinheiro', titulo: i >= 16 ? `Entra ${dinheiroCurto(orc.renda)} por mês` : seg.palavra, detalhe: i >= 16 ? `sai ${dinheiroCurto(orc.despesa)} por mês` : undefined, icone: ICONE31.dinheiro, ir: () => irSecao('dinheiro'), tom: aperta ? 'ruim' as const : undefined }] : []),
     { id: 'casa', rotulo: 'Casa', titulo: cap(ondeMora(vida)), detalhe: emCasa(vida).pessoas.length ? `com ${emCasa(vida).pessoas.map(p => p.nome).filter(Boolean).slice(0, 3).join(', ')}` : emCasa(vida).texto.replace(/\.$/, ''), icone: ICONE31.casa, ir: () => irSecao('casa') },
     ...(i >= 12 ? [{ id: 'pertences', rotulo: 'O que é seu', titulo: dinheiroCurto(liquido), detalhe: 'imóveis, veículos, aplicações e objetos', icone: ICONE31.pertences, ir: () => irSecao('pertences'), tom: liquido < 0 ? 'ruim' as const : undefined }] : []),
     ...((vida.justica14?.casos.length ?? 0) > 0 ? [{ id: 'justica', rotulo: 'Na Justiça', titulo: `${vida.justica14!.casos.length} ${vida.justica14!.casos.length === 1 ? 'processo aberto' : 'processos abertos'}`, detalhe: 'o advogado, o acordo, a sentença — em Dinheiro', icone: ICONE31.nossa, ir: () => irSecao('dinheiro'), tom: 'alerta' as const }] : []),
@@ -85,7 +92,7 @@ export function VidaInicio31({ vida, agir, irSecao }: { vida: Vida; agir: (a: Ac
   if (i >= 8) passos.push({ id: 'compras', rotulo: 'Ir às compras', nota: 'lojas da cidade e pela internet', ir: () => irSecao('compras') });
   if (i >= 12) passos.push({ id: 'viagem', rotulo: 'Planejar uma viagem', nota: 'destino, duração, com quem', ir: () => irSecao('viagens') });
   if (i >= 16) passos.push({ id: 'cidade', rotulo: 'Mudar de cidade ou de país', nota: 'o que muda na vida', ir: () => irSecao('cidade') });
-  const estado: Partial<Record<SecaoVida, string>> = { casa: cap(ondeMora(vida)), dinheiro: i >= 8 ? seg.palavra : 'é dos adultos da casa', pertences: i >= 12 ? dinheiroCurto(liquido) : undefined, cidade };
+  const estado: Partial<Record<SecaoVida, string>> = { casa: cap(ondeMora(vida)), dinheiro: i >= 8 ? seg.palavra : 'é dos adultos da casa', cidade };
   // VIDA 64: a aba de Apostas só existe para maiores de idade (antes, o bebê via a aba de apostas em Dinheiro).
   const destinos: Destino31[] = SECOES_VIDA.filter(s => s.id !== 'apostas' || i >= 18).map(s => ({ id: s.id, rotulo: s.rotulo, oque: s.oque, estado: estado[s.id], icone: ICONE31[s.id], ir: () => irSecao(s.id) }));
   return (
@@ -93,7 +100,7 @@ export function VidaInicio31({ vida, agir, irSecao }: { vida: Vida; agir: (a: Ac
       <Inicio31 area="Dinheiro e lugares" classe="inicio31--vida" kicker="onde e como você vive" titulo={i >= 16 ? `${seg.palavra}: ${dinheiroCurto(Math.round(vida.financas.conta))} na conta` : `${cap(ondeMora(vida))}, em ${cidade}`}
         cena={<Lar vida={vida} agir={agir} abrir={setLugar} />}
         agora={agora} passos={passos} destinos={destinos} tituloExplorar="Explorar a vida" buscaDica="Procurar: aluguel, carro, loja, viagem, fazenda…"
-        abas={SECOES_VIDA.map(s => ({ id: s.id, rotulo: s.rotulo, ir: () => irSecao(s.id) }))} rotuloAbas="Seções de Vida" />
+        abas={SECOES_VIDA.filter(s => s.id !== 'apostas' || i >= 18).map(s => ({ id: s.id, rotulo: s.rotulo, ir: () => irSecao(s.id) }))} rotuloAbas="Seções de Vida" />
       {lugar && <Lugar vida={vida} agir={agir} qual={lugar} aoFechar={() => setLugar(null)} trocar={setLugar} verNoPatrimonio={() => { setLugar(null); irSecao('pertences'); }} />}
     </>
   );
@@ -203,3 +210,31 @@ export function EuInicio31({ vida, irParte, irPara }: { vida: Vida; irParte: (p:
   );
 }
 
+/* ================================================================ Semana (VIDA 67): antes, a área abria direto na agenda */
+
+export function SemanaInicio31({ vida, irPara }: { vida: Vida; irPara: (a: Aba) => void }) {
+  const i = idade(vida);
+  const av = avaliarRotina(vida);
+  const praticas = vida.rotinas.map(r => modeloRotina(r.id)?.nome).filter((x): x is string => !!x);
+  const pesada = av.exigencia.faixa === 'alem' || av.exigencia.faixa === 'sobrecarregada';
+  const tensa = av.cabeca.nivel === 'alto' || av.cabeca.nivel === 'no limite';
+  const agora: CartaoAgora31[] = [
+    { id: 'semana', rotulo: 'A agenda', titulo: av.horarios.conflitos ? `${av.horarios.conflitos} ${av.horarios.conflitos === 1 ? 'conflito' : 'conflitos'} de horário` : 'Sem conflito de horário', detalhe: 'cada compromisso na sua hora', icone: ICONE31.semana, ir: () => irPara('semana'), tom: av.horarios.conflitos ? 'ruim' : undefined },
+    ...(i >= 10 ? [{ id: 'estresse', rotulo: 'O estresse', titulo: `${cap(av.cabeca.nivel)}${av.cabeca.tendencia === 'subindo' ? ', subindo' : ''}`, detalhe: 'o que pesa e o que ajuda', icone: ICONE31.saude, ir: () => irPara('estresse'), tom: tensa ? 'ruim' as const : undefined }] : []),
+    { id: 'praticas', rotulo: 'O que você pratica', titulo: praticas.length ? praticas.slice(0, 2).join(', ') : 'Nada fixo ainda', detalhe: praticas.length > 2 ? `e mais ${praticas.length - 2}` : undefined, icone: ICONE31.atividades, ir: () => irPara('praticas') }
+  ];
+  const passos: Passo31[] = [];
+  if (av.horarios.conflitos) passos.push({ id: 'conflito', rotulo: 'Resolver o conflito de horário', nota: 'a agenda mostra as saídas', ir: () => irPara('semana'), destaque: true });
+  if (pesada) passos.push({ id: 'aliviar', rotulo: 'Diminuir ou largar algo', nota: 'a semana passa do que se aguenta', ir: () => irPara('praticas'), destaque: !passos.length });
+  if (tensa) passos.push({ id: 'estresse', rotulo: 'Aliviar a cabeça', nota: 'o que pesa e o que ajuda', ir: () => irPara('estresse'), destaque: !passos.length });
+  if (i >= 4) passos.push({ id: 'corpo', rotulo: 'Cuidar do corpo', nota: 'esporte, academia, corrida, descanso', ir: () => irPara('corpo'), destaque: !passos.length && vida.corpo.forma < 50 });
+  if (i >= 6) passos.push({ id: 'hobby', rotulo: 'Começar um hobby', nota: 'arte, música, leitura, jogos, ofícios', ir: () => irPara('atividades'), destaque: !passos.some(x => x.destaque) && !praticas.length });
+  if (i >= 8) passos.push({ id: 'sair', rotulo: 'Sair e ver gente', nota: 'programas, noite, família', ir: () => irPara('gente') });
+  const visiveis = SECOES_TEMPO.filter(x => (x.id !== 'redes' || (i >= 10 && !antesDasRedes66(vida))) && (x.id !== 'clubes' || temClubes67(vida)));
+  return (
+    <Inicio31 area="Semana" classe="inicio31--semana" kicker="o seu tempo" titulo={tituloDaRotina(av)}
+      cena={<SemanaEmTiras vida={vida} />} agora={agora} passos={passos}
+      destinos={[...visiveis.map(x => ({ id: x.id as string, rotulo: x.rotulo, oque: x.oque, icone: ICONE31[x.id], ir: () => irPara(x.id) })), { id: 'calendario', rotulo: 'Calendário', oque: 'As datas do ano', icone: ICONE31.semana, ir: () => irPara('calendario') }]}
+      tituloExplorar="Explorar a semana" abas={visiveis.map(x => ({ id: x.id, rotulo: x.rotulo, ir: () => irPara(x.id) }))} rotuloAbas="Seções da Semana" />
+  );
+}
