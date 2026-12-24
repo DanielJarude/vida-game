@@ -31,7 +31,7 @@ import type { Acao } from '../../motor/acoes';
 import { disponibilidade } from '../../motor/acoes';
 import { DE_FORMACAO } from '../../motor/sistemas/formacao';
 import { redeDeSaude } from '../../motor/sistemas/saude';
-import { custoDaRotina, descricaoDaRotina, terapiaPublica, DE_ESTUDOS, ROTINAS, atividadeExiste, modeloRotina, type CategoriaAtividade, type ModeloRotina } from '../../motor/sistemas/rotinas';
+import { custoDaRotina, descricaoDaRotina, nomeDaRotina, terapiaPublica, DE_ESTUDOS, ROTINAS, atividadeExiste, modeloRotina, type CategoriaAtividade, type ModeloRotina } from '../../motor/sistemas/rotinas';
 import { estimuloCognitivo, estimuloFisico, palavraAprendizado } from '../../motor/sistemas/pessoa';
 import { palavraDoAtributo } from '../atributos';
 import { dose, folegoDaSemana } from '../../motor/sistemas/semana';
@@ -477,7 +477,7 @@ function linhaAtividade(vida: Vida, m: ModeloRotina, custo: number, agir: (a: Ac
     <li key={m.id} className={`nova-atividade pratica--${m.categoria}${motivo ? ' nova-atividade--sugerida' : ''}`}>
       <Emblema id={m.id} categoria={m.categoria} tamanho={36} />
       <div className="nova-atividade__texto">
-        <strong>{m.nome}</strong>
+        <strong>{nomeDaRotina(vida, m)}</strong>
         {motivo && <span className="nova-atividade__motivo rotina__motivo">{motivo}</span>}
         <span className="nova-atividade__descricao">{motivo ? '' : `${descricaoDaRotina(vida, m)} `}</span>
         <span className="nova-atividade__meta">{dose(n1.tempo)}{custoDaRotina(vida, m.id, 1) ? ` · ${dinheiroCurto(custoDaRotina(vida, m.id, 1) * custo)}/mês` : m.id === 'terapia' && terapiaPublica(vida) ? ` · ${redeDeSaude(vida).pelo} (com encaminhamento), de graça` : ' · de graça'}{renda ? ` · rende uns ${dinheiroCurto(renda)}/mês` : ''}</span>
@@ -538,7 +538,7 @@ function Comecar({ vida, agir, custo, filtro = () => true }: { vida: Vida; agir:
           <button type="button" className="botao botao--discreto" aria-expanded={verFora} onClick={() => setVerFora(x => !x)}>{verFora ? 'Esconder' : 'Ver'} o que ainda está fora de alcance ({fora.length})</button>
           {verFora && (
             <ul className="lista-vagas lista-vagas--bloqueadas">
-              {fora.map(x => <li key={x.m.id} className="vaga vaga--bloqueada"><div className="vaga__texto"><strong>{x.m.nome}</strong><span>{x.d.motivo}</span></div></li>)}
+              {fora.map(x => <li key={x.m.id} className="vaga vaga--bloqueada"><div className="vaga__texto"><strong>{nomeDaRotina(vida, x.m)}</strong><span>{x.d.motivo}</span></div></li>)}
             </ul>
           )}
         </div>

@@ -24,7 +24,7 @@
 .cri67-ficha__linhas dt { color: var(--tinta-2); flex: none; }
 .cri67-ficha__linhas dd { margin: 0; text-align: right; font-weight: var(--weight-semibold); overflow-wrap: anywhere; }
 .cri67-ficha__idades { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
-#root .cri67-ficha__idades .criacao__retrato { padding: 4px 2px; border: 0; border-radius: 12px; background: none; font: inherit; font-size: 11px; line-height: 1.2; color: var(--tinta-2); cursor: pointer; text-align: center; }
+#root .cri67-ficha__idades .criacao__retrato { padding: 4px 2px; border: 0; border-radius: 12px; background: none; font: inherit; font-size: 0.8125rem; line-height: 1.2; color: var(--tinta-2); cursor: pointer; text-align: center; }
 #root .cri67-ficha__idades .criacao__retrato[aria-pressed="true"] { color: var(--tinta); font-weight: var(--weight-semibold); background: var(--tom-wash, var(--veu-2)); box-shadow: inset 0 0 0 1.5px var(--tom); }
 #root .cri67-ficha__idades .criacao__retrato:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .cri67-ficha__idades svg { display: block; width: 44px; height: 44px; border-radius: 10px; }

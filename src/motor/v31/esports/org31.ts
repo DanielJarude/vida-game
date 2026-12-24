@@ -210,7 +210,7 @@ function novoJogador(o: Pick<OrgEsports31, 'seq'>, L: Pick<LinhaOrg33, 'jogo' | 
   const pot = clamp(Math.round(f + Math.max(0, jogo(L.jogo).auge + 1 - idadeJ) * (0.8 + r.next() * 1.4)), f, r.chance(0.05) ? 95 : 90);
   o.seq += 1;
   let nome: string;
-  try { nome = `${sortearNome(r, feminino ? 'feminino' : 'masculino', ano - idadeJ, pais)} ${sortearSobrenome(r, pais)}`; } catch { nome = `${sortearNome(r, feminino ? 'feminino' : 'masculino', ano - idadeJ)} ${sortearSobrenome(r)}`; }
+  try { nome = `${sortearNome(r, feminino ? 'feminino' : 'masculino', ano - idadeJ, pais)} ${sortearSobrenome(r, pais, undefined, feminino ? 'feminino' : 'masculino')}`; } catch { nome = `${sortearNome(r, feminino ? 'feminino' : 'masculino', ano - idadeJ)} ${sortearSobrenome(r)}`; }
   return {
     id: `e${o.seq}`, nick: `${r.pick(NICKS)}${r.chance(0.3) ? r.int(1, 99) : ''}`, nome, ...(feminino ? { feminino } : {}),
     tNasc: (ano - idadeJ) * 12 + r.int(0, 11), funcao, forca: f, potencial: pot, salario: salarioDe31(f, multDe(L)), contratoAte: ano + r.int(1, 2)

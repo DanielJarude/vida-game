@@ -11,6 +11,7 @@
  * antes de dormir entra na história dos dois. Nada disso vira número na tela.
  */
 
+import { casamentoImpedidoHoje, regrasDaVida } from '../mundo/regras';
 import { celularNaEpoca } from '../eras/base/contexto';
 import { casamentoImpedidoPelaLei } from '../eras/base/leis';
 import { aplicarDimensoes, GRUPOS_DE_AFETO, INTERACOES_DE_AFETO } from './afetos';
@@ -1009,6 +1010,7 @@ export const INTERACOES: Interacao[] = [
     quando: c => parceriaAtiva(c) && c.vin.romance!.estagio === 'namoro',
     disponivel: c => {
       if (c.eu < 18 || c.ip < 18) return bloqueio('ilegal', 'Os dois precisam ser maiores de idade.');
+      { const lei = regrasDaVida(c.v).semMorarJunto; if (lei) return bloqueio('ilegal', lei); }
       if (c.v.t - c.vin.romance!.tEstagio < 12) return bloqueio('requisito', 'Namoram há pouco tempo.');
       if (c.longe) return bloqueio('requisito', `Vocês moram em cidades diferentes: antes, decidir onde (conversar com ${c.p.nome} sobre a distância).`);
       return vereditoDoPedido(c.v, c.p, 'morar');
@@ -1033,7 +1035,7 @@ export const INTERACOES: Interacao[] = [
     disponivel: c => {
       if (c.eu < 18 || c.ip < 18) return bloqueio('ilegal', 'Casamento exige maioridade (16 com autorização dos pais, na lei; no jogo, 18).');
       // ERAS v2: a lei da época (`eras/base/leis`).
-      { const lei = casamentoImpedidoPelaLei(c.v, c.v.eu.genero, c.p.genero); if (lei) return bloqueio('ilegal', lei); }
+      { const lei = (casamentoImpedidoHoje(c.v, c.v.eu.genero, c.p.genero) ?? casamentoImpedidoPelaLei(c.v, c.v.eu.genero, c.p.genero)); if (lei) return bloqueio('ilegal', lei); }
       if (c.v.t - (c.vin.romance!.tInicio ?? c.vin.tInicio) < 18) return bloqueio('requisito', 'Estão juntos há pouco tempo.');
       if (estaNoivo(c.v, c.vin)) return bloqueio('incompativel', 'Vocês já estão noivos.');
       // REWORK 11 · REL-16: quem pediu um tempo para pensar responde depois — perguntar de novo antes é insistir.

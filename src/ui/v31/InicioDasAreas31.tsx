@@ -5,7 +5,7 @@
  */
 import { antesDasRedes66 } from '../eras/epoca';
 import { avaliarRotina } from '../../motor/sistemas/avaliacaoDaRotina';
-import { modeloRotina } from '../../motor/sistemas/rotinas';
+import { modeloRotina, nomeDaRotina } from '../../motor/sistemas/rotinas';
 import { tituloDaRotina } from '../jogo/Rotina';
 import { SemanaEmTiras } from '../v17/areas/Capas17';
 import { temClubes67 } from '../v67/Clubes67';
@@ -32,7 +32,7 @@ import type { ParteVoce } from '../jogo/Voce';
 import { pessoasQueImportam } from '../jogo/RetratoDaVida';
 import { RetratoDoJogador17 } from '../avatar/RetratoDoJogador17';
 import { StatusDaVida31 } from './StatusDaVida31';
-import { Inicio31, type CartaoAgora31, type Destino31, type Passo31 } from './Inicio31';
+import { Inicio31, type CartaoAgora31, type Passo31 } from './Inicio31';
 
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
@@ -65,6 +65,21 @@ export const ICONE31: Record<string, string> = {
   redes: 'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2'
 };
 
+/** VIDA 68 · o mês numa olhada: o que entra, o que sai e o que falta (ou sobra). */
+function MesDaVida68({ renda, despesa, ir }: { renda: number; despesa: number; ir: () => void }) {
+  const sobra = renda - despesa, max = Math.max(renda, despesa, 1);
+  return (
+    <section className="mes68" aria-label="O mês">
+      <h2>{sobra >= 0 ? 'Sobram' : 'Faltam'} {dinheiroCurto(Math.abs(sobra))} por mês</h2>
+      <div className="fluxo68">
+        <span>Entra</span><div className="trilho68" aria-hidden><i style={{ width: `${(renda / max) * 100}%` }} /></div><b>{dinheiroCurto(renda)}</b>
+        <span>Sai</span><div className="trilho68" aria-hidden><i className={sobra < 0 ? 'sai68--falta' : 'sai68'} style={{ width: `${(despesa / max) * 100}%` }} /></div><b>{dinheiroCurto(despesa)}</b>
+      </div>
+      <div><button type="button" className="botao botao--secundario" onClick={ir}>Ver a conta do mês</button></div>
+    </section>
+  );
+}
+
 /* ================================================================ Vida: Minha vida */
 
 export function VidaInicio31({ vida, agir, irSecao }: { vida: Vida; agir: (a: Acao) => boolean; irSecao: (s: SecaoVida) => void }) {
@@ -92,14 +107,12 @@ export function VidaInicio31({ vida, agir, irSecao }: { vida: Vida; agir: (a: Ac
   if (i >= 8) passos.push({ id: 'compras', rotulo: 'Ir às compras', nota: 'lojas da cidade e pela internet', ir: () => irSecao('compras') });
   if (i >= 12) passos.push({ id: 'viagem', rotulo: 'Planejar uma viagem', nota: 'destino, duração, com quem', ir: () => irSecao('viagens') });
   if (i >= 16) passos.push({ id: 'cidade', rotulo: 'Mudar de cidade ou de país', nota: 'o que muda na vida', ir: () => irSecao('cidade') });
-  const estado: Partial<Record<SecaoVida, string>> = { casa: cap(ondeMora(vida)), dinheiro: i >= 8 ? seg.palavra : 'é dos adultos da casa', cidade };
   // VIDA 64: a aba de Apostas só existe para maiores de idade (antes, o bebê via a aba de apostas em Dinheiro).
-  const destinos: Destino31[] = SECOES_VIDA.filter(s => s.id !== 'apostas' || i >= 18).map(s => ({ id: s.id, rotulo: s.rotulo, oque: s.oque, estado: estado[s.id], icone: ICONE31[s.id], ir: () => irSecao(s.id) }));
   return (
     <>
       <Inicio31 area="Dinheiro e lugares" classe="inicio31--vida" kicker="onde e como você vive" titulo={i >= 16 ? `${seg.palavra}: ${dinheiroCurto(Math.round(vida.financas.conta))} na conta` : `${cap(ondeMora(vida))}, em ${cidade}`}
-        cena={<Lar vida={vida} agir={agir} abrir={setLugar} />}
-        agora={agora} passos={passos} destinos={destinos} tituloExplorar="Explorar a vida" buscaDica="Procurar: aluguel, carro, loja, viagem, fazenda…"
+        cena={<>{i >= 16 && orc.renda + orc.despesa > 0 && <MesDaVida68 renda={orc.renda} despesa={orc.despesa} ir={() => irSecao('dinheiro')} />}<Lar vida={vida} agir={agir} abrir={setLugar} /></>}
+        agora={agora} passos={passos}
         abas={SECOES_VIDA.filter(s => s.id !== 'apostas' || i >= 18).map(s => ({ id: s.id, rotulo: s.rotulo, ir: () => irSecao(s.id) }))} rotuloAbas="Seções de Vida" />
       {lugar && <Lugar vida={vida} agir={agir} qual={lugar} aoFechar={() => setLugar(null)} trocar={setLugar} verNoPatrimonio={() => { setLugar(null); irSecao('pertences'); }} />}
     </>
@@ -144,8 +157,6 @@ export function PessoasInicio31({ vida, abrir, irParte, irPara }: { vida: Vida; 
     <Inicio31 area="Pessoas" classe="inicio31--pessoas" kicker="minhas pessoas" titulo={casa.pessoas.length ? `Perto: ${casa.pessoas.map(p => p.nome).filter(Boolean).slice(0, 2).join(' e ')}` : 'Quem está na sua vida'}
       cena={<ConstelacaoDePessoas vida={vida} abrir={abrir} />}
       agora={agora} pede={pede} tituloPede="Pedem atenção" passos={passos}
-      destinos={PARTES_PESSOAS.map(p => ({ id: p.id, rotulo: p.rotulo, oque: p.oque, icone: ICONE31[p.id], ir: () => irParte(p.id) }))}
-      tituloExplorar="Explorar as pessoas" buscaDica="Procurar"
       abas={PARTES_PESSOAS.map(p => ({ id: p.id, rotulo: p.rotulo, ir: () => irParte(p.id) }))} rotuloAbas="Partes de Pessoas"
       />
   );
@@ -192,9 +203,6 @@ export function EuInicio31({ vida, irParte, irPara }: { vida: Vida; irParte: (p:
     if (!abertos.length) continue;
     pede.push({ id: `trav44_${t.id}`, rotulo: abertos.map(m => m.titulo).join(' · '), nota: t.tipo === 'faculdade' ? `${String(t.sobre?.nome ?? 'a faculdade')}, por dentro — em Estudos` : 'a velhice — no Resumo', ir: () => (t.tipo === 'faculdade' ? irPara('estudos') : irParte('resumo')) });
   }
-  const destinos: Destino31[] = [
-    ...PARTES_EU.filter(p => (p.desde ?? 0) <= i && (p.id !== 'fama' || fama.relevante)).map(p => ({ id: p.id, rotulo: p.rotulo, oque: p.oque, icone: ICONE31[p.id], ir: () => irParte(p.id) })),
-  ];
   return (
     <Inicio31 area="Eu" classe="inicio31--eu" kicker={`${i} ${i === 1 ? 'ano' : 'anos'} · ${faseDaVida(i)}`} titulo={momentoAtual(vida)}
       cena={
@@ -205,7 +213,7 @@ export function EuInicio31({ vida, irParte, irPara }: { vida: Vida; irParte: (p:
           <div className="eu31__barras"><p className="eu31__nome">{vida.eu.nome} {vida.eu.sobrenome}</p><StatusDaVida31 vida={vida} irPara={irPara} /></div>
         </div>
       }
-      agora={agora} pede={pede} tituloPede="Pedem atenção" passos={passos} destinos={destinos} tituloExplorar="Explorar" buscaDica="Procurar: saúde, cabelo, tatuagem, objetivos…"
+      agora={agora} pede={pede} tituloPede="Pedem atenção" passos={passos}
       abas={PARTES_EU.filter(p => (p.desde ?? 0) <= i && (p.id !== 'fama' || fama.relevante)).map(p => ({ id: p.id, rotulo: p.rotulo, ir: () => irParte(p.id) }))} rotuloAbas="Partes do retrato" />
   );
 }
@@ -215,7 +223,7 @@ export function EuInicio31({ vida, irParte, irPara }: { vida: Vida; irParte: (p:
 export function SemanaInicio31({ vida, irPara }: { vida: Vida; irPara: (a: Aba) => void }) {
   const i = idade(vida);
   const av = avaliarRotina(vida);
-  const praticas = vida.rotinas.map(r => modeloRotina(r.id)?.nome).filter((x): x is string => !!x);
+  const praticas = vida.rotinas.map(r => { const m = modeloRotina(r.id); return m && nomeDaRotina(vida, m); }).filter((x): x is string => !!x);
   const pesada = av.exigencia.faixa === 'alem' || av.exigencia.faixa === 'sobrecarregada';
   const tensa = av.cabeca.nivel === 'alto' || av.cabeca.nivel === 'no limite';
   const agora: CartaoAgora31[] = [
@@ -230,11 +238,11 @@ export function SemanaInicio31({ vida, irPara }: { vida: Vida; irPara: (a: Aba) 
   if (i >= 4) passos.push({ id: 'corpo', rotulo: 'Cuidar do corpo', nota: 'esporte, academia, corrida, descanso', ir: () => irPara('corpo'), destaque: !passos.length && vida.corpo.forma < 50 });
   if (i >= 6) passos.push({ id: 'hobby', rotulo: 'Começar um hobby', nota: 'arte, música, leitura, jogos, ofícios', ir: () => irPara('atividades'), destaque: !passos.some(x => x.destaque) && !praticas.length });
   if (i >= 8) passos.push({ id: 'sair', rotulo: 'Sair e ver gente', nota: 'programas, noite, família', ir: () => irPara('gente') });
+  passos.push({ id: 'calendario', rotulo: 'Ver o calendário', nota: 'as datas do ano', ir: () => irPara('calendario') });
   const visiveis = SECOES_TEMPO.filter(x => (x.id !== 'redes' || (i >= 10 && !antesDasRedes66(vida))) && (x.id !== 'clubes' || temClubes67(vida)));
   return (
     <Inicio31 area="Semana" classe="inicio31--semana" kicker="o seu tempo" titulo={tituloDaRotina(av)}
       cena={<SemanaEmTiras vida={vida} />} agora={agora} passos={passos}
-      destinos={[...visiveis.map(x => ({ id: x.id as string, rotulo: x.rotulo, oque: x.oque, icone: ICONE31[x.id], ir: () => irPara(x.id) })), { id: 'calendario', rotulo: 'Calendário', oque: 'As datas do ano', icone: ICONE31.semana, ir: () => irPara('calendario') }]}
-      tituloExplorar="Explorar a semana" abas={visiveis.map(x => ({ id: x.id, rotulo: x.rotulo, ir: () => irPara(x.id) }))} rotuloAbas="Seções da Semana" />
+      abas={visiveis.map(x => ({ id: x.id, rotulo: x.rotulo, ir: () => irPara(x.id) }))} rotuloAbas="Seções da Semana" />
   );
 }

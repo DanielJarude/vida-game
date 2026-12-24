@@ -2,6 +2,7 @@
  * VIDA 20 · O clube esportivo: comprar (todos os clubes em que se pode jogar, de cada país carregado) e administrar —
  * elenco, mercado, base, estádio, CT, caixa, dívidas, objetivo, conflito de interesses (em Patrimônio · Empresas).
  */
+import { Decisoes68 } from '../../v68/Decisoes68';
 import { Mesa43 } from '../../v43/Comum43';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Vida } from '../../../motor/tipos';
@@ -531,23 +532,10 @@ function MesaDoPresidente({ vida, agir }: { vida: Vida; agir: (a: Acao) => boole
     <section className="mesa31" aria-labelledby="mesa31-titulo">
       <h4 id="mesa31-titulo">Na mesa do presidente{abertos.length ? <span className="traj31__conta">{abertos.length}</span> : null}</h4>
       {abertos.length === 0 && <p className="nota">Nenhum assunto esperando agora. Os da próxima temporada chegam quando ela fechar.</p>}
-      <ul className="mesa31__lista">
-        {abertos.map(s => (
-          <li key={s.id} className={`mesa31__assunto mesa31__assunto--${s.tipo.split('_')[0]}`}>
-            <span className="mesa31__quem">{s.tipo.startsWith('torcida') || s.tipo === 'boas_vindas' ? 'Torcida' : s.tipo.startsWith('tecnico') ? 'Técnico' : 'Elenco'}</span>
-            <strong className="mesa31__titulo">{s.titulo}</strong>
-            <p className="mesa31__texto">{s.texto}</p>
-            <div className="mesa31__opcoes">
-              {s.opcoes.map(o => (
-                <div key={o.id} className="mesa31__opcao">
-                  <BotaoAcao vida={vida} agir={agir} acao={C({ op: 'responder', id: s.id, opcao: o.id })} variante="secundario">{o.texto}</BotaoAcao>
-                  {o.dica && <span className="mesa31__dica">{o.dica}</span>}
-                </div>
-              ))}
-            </div>
-          </li>
-        ))}
-      </ul>
+      <Decisoes68 vida={vida} agir={agir} titulo={null} classeItem="mesa31__assunto" itens={abertos.map(s => ({
+        id: s.id, titulo: s.titulo, sobre: s.tipo.startsWith('torcida') || s.tipo === 'boas_vindas' ? 'Torcida' : s.tipo.startsWith('tecnico') ? 'Técnico' : 'Elenco', corpo: <p>{s.texto}</p>,
+        opcoes: s.opcoes.map(o => ({ id: o.id, rotulo: o.texto, efeito: o.dica, acao: C({ op: 'responder', id: s.id, opcao: o.id }) }))
+      }))} />
       {hist.length > 0 && (
         <details className="mesa31__hist">
           <summary>O que já se decidiu</summary>

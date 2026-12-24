@@ -52,7 +52,7 @@
 .pres129__barra-palavra { font-size: var(--type-caption); color: var(--text-muted); text-align: right; }
 .pres129__anos { display: flex; align-items: flex-end; gap: var(--space-1); height: 64px; padding-top: var(--space-2); border-bottom: 1px solid var(--rule); }
 .pres129__anos span { position: relative; flex: 1; min-width: 0; background: color-mix(in oklab, var(--tom-voce, var(--tom)) 55%, transparent); border-radius: var(--radius-xs) var(--radius-xs) 0 0; }
-.pres129__anos small { position: absolute; bottom: -1.3em; left: 0; right: 0; text-align: center; font-size: 0.65rem; color: var(--text-muted); }
+.pres129__anos small { position: absolute; bottom: -1.3em; left: 0; right: 0; text-align: center; font-size: 0.8125rem; color: var(--text-muted); }
 
 /* Requisitos e história */
 .pres129__requisitos { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--type-meta); }

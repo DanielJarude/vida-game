@@ -5,7 +5,7 @@
 .v56-fig { margin: 0; flex: 1 1 220px; max-width: 360px; }
 .v56-fig--larga { flex: 2 1 300px; max-width: 520px; }
 .v56-fig svg { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--fio); }
-.v56-fig figcaption { font-size: 0.8rem; color: var(--tinta-2); margin-top: 0.25rem; }
+.v56-fig figcaption { font-size: 0.8125rem; color: var(--tinta-2); margin-top: 0.25rem; }
 .v56-caso { border: 1px solid var(--fio); border-radius: 8px; padding: 0.6rem 0.8rem; margin: 0.5rem 0; }
 .v56-caso h5 { margin: 0 0 0.3rem; font-size: 1rem; }
 .v56-caso ul, .v56-lista { list-style: none; padding: 0; margin: 0.4rem 0 0; display: grid; gap: 0.4rem; }

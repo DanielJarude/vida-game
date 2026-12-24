@@ -1,6 +1,6 @@
 /** Peças comuns da interface. */
 
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { Vida } from '../motor/tipos';
 import { disponibilidade, type Acao } from '../motor/acoes';
 import { podeTentar } from '../motor/plausibilidade';
@@ -9,6 +9,8 @@ import { formatarDinheiroCheio, formatarDinheiroCurto } from '../motor/mundo/moe
 import { agruparAcoes13 } from './gruposDeAcoes13';
 import './acoes13.css';
 import { Abas67, navegarAbas } from './v67/Abas67';
+import { Volta68 } from './v68/contexto68';
+import { AindaNao68 } from './v68/Acoes68';
 
 interface BotaoAcaoProps {
   vida: Vida;
@@ -254,6 +256,14 @@ function ItemDeAcao13({ x, agir, ir }: { x: AcaoViva; agir: (a: Acao) => boolean
 export function AcoesVivas({ acoes, agir, ir, rotulo, titulo, agrupar }: { acoes: AcaoViva[]; agir: (a: Acao) => boolean; ir?: (destino: string) => void; rotulo: string; titulo?: string; agrupar?: boolean }) {
   const base = useId();
   if (!acoes.length) return null;
+  // VIDA 68: o que ainda não dá fica recolhido, com o motivo; aberto só quando nada dá.
+  const nao = acoes.filter(x => x.bloqueado), da = acoes.filter(x => !x.bloqueado);
+  if (nao.length) return (
+    <>
+      {da.length > 0 && <AcoesVivas acoes={da} agir={agir} ir={ir} rotulo={rotulo} titulo={titulo} agrupar={agrupar} />}
+      <AindaNao68 n={nao.length} aberta={!da.length}><ul className="acoes-vivas acoes13" aria-label={`${rotulo}: ainda não dá`}>{nao.map(x => <ItemDeAcao13 key={x.id} x={x} agir={agir} ir={ir} />)}</ul></AindaNao68>
+    </>
+  );
   const grupos = agruparAcoes13(acoes, agrupar);
   const cabeca = titulo ? <p className="acoes13__cabeca" id={`${base}-cabeca`}>{titulo}</p> : null;
   if (!grupos) {
@@ -393,12 +403,13 @@ export function CabecaDaArea({ area, kicker, titulo, linha, fatos, recente, prox
   compacto?: boolean;
   recente?: { quando: string; texto: string }; proximo?: { texto: string; rotulo?: string; ir?: () => void }; retrato?: ReactNode;
 }) {
+  const volta = useContext(Volta68);
   return (
     <header className={`cabeca-area${retrato ? ' cabeca-area--com-retrato' : ''}${compacto ? ' cabeca-area--compacta' : ''}`}>
       {retrato && <div className="cabeca-area__retrato">{retrato}</div>}
       <div className="cabeca-area__texto">
         <p className="folio__kicker"><span className="folio__area">{area}</span>{kicker ? <> · {kicker}</> : null}</p>
-        <h1 className="cabeca-area__titulo">{titulo}</h1>
+        <div className="alto68">{volta}<h1 className="cabeca-area__titulo">{titulo}</h1></div>
         {linha && <p className="cabeca-area__linha67">{linha}</p>}
         {fatos && fatos.length > 0 && (
           <dl className="cabeca-area__fatos">

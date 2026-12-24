@@ -65,7 +65,7 @@ describe('VIDA 42 · as telas', () => {
     const assunto = document.querySelector('.mesa42__assunto');
     expect(assunto).toBeTruthy();
     const antes = document.querySelectorAll('.mesa42__assunto').length;
-    act(() => { fireEvent.click(assunto!.querySelector('button')!); });
+    act(() => { fireEvent.click(assunto!.querySelector('.opcoes68 button')!); });
     expect(document.querySelectorAll('.mesa42__assunto').length).toBe(antes - 1);
     fireEvent.click(screen.getByRole('tab', { name: /A carreira/ }));
     expect(screen.getByText(/As regras da época/)).toBeTruthy();

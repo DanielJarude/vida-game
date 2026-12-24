@@ -56,11 +56,11 @@ describe('VIDA 67 · a Semana', () => {
   it('abre numa página inicial; a seção abre com um toque; tocar em Semana de novo volta ao início', () => {
     abrir(vida(30));
     area('Semana');
-    expect(within(main()).getByRole('heading', { name: 'Explorar a semana' })).toBeTruthy();
+    expect(within(main()).getByRole('tab', { name: 'Início', selected: true })).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'Hobbies' }));
     expect(within(main()).getByRole('heading', { level: 1 }).textContent).toBe('Hobbies');
     area('Semana');
-    expect(within(main()).getByRole('heading', { name: 'Explorar a semana' })).toBeTruthy();
+    expect(within(main()).getByRole('tab', { name: 'Início', selected: true })).toBeTruthy();
   });
   it('a torcida, o samba e o tiro têm seção própria, e Hobbies não os repete', () => {
     abrir(vida(30));
@@ -92,12 +92,12 @@ describe('VIDA 67 · o título e a volta', () => {
       if (s.id !== 'casa') expect(cabeca.textContent).not.toMatch(/Mora (de|com|na|no|num|numa)/);
     }
   });
-  it('em Carreira há uma volta só, e as divisões não repetem "Minha trajetória"', () => {
+  it('em Carreira há uma volta só, na linha do título', () => {
     abrir(vida(30));
     area('Carreira');
     for (const d of DIVISOES_CAMINHOS.filter(x => x.id !== 'inicio')) {
       fireEvent.click(within(screen.getByRole('navigation', { name: 'Divisões de Carreira' })).getByRole('button', { name: d.rotulo }));
-      expect(within(main()).getAllByRole('button', { name: /Minha trajetória/ })).toHaveLength(1);
+      expect(document.querySelectorAll('main .traj31__voltar')).toHaveLength(1);
     }
   });
   it('ir começa no alto; voltar devolve a altura em que se estava', async () => {

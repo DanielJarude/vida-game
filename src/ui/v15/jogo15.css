@@ -43,7 +43,7 @@
 .svivo15-nav { margin: var(--space-3, 12px) 0 var(--space-4, 16px); }
 .svivo15-nav__grupos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3, 12px); }
 .svivo15-nav__grupo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.svivo15-nav__titulo { font: 700 var(--type-meta, 12px)/1.2 var(--font-sans); text-transform: uppercase; letter-spacing: 0.08em; color: var(--tinta-3); padding-left: 2px; }
+.svivo15-nav__titulo { font: 700 var(--type-meta, 13px)/1.2 var(--font-sans); text-transform: uppercase; letter-spacing: 0.08em; color: var(--tinta-3); padding-left: 2px; }
 .svivo15-nav__item { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 8px 10px; border-radius: var(--radius-md, 10px); border: 1px solid var(--fio, var(--rule)); background: var(--superficie, var(--bg-raised)); color: var(--tinta); cursor: pointer; font: inherit; }
 .svivo15-nav__item:hover { border-color: var(--fio-forte, var(--rule-strong)); }
 .svivo15-nav__item:focus-visible { outline: 2px solid var(--acao); outline-offset: 2px; }

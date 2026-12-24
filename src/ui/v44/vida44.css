@@ -7,14 +7,14 @@
 .cria44__idades { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
 .cria44__idade { display: grid; gap: 2px; padding: 8px; border-radius: 10px; border: 1px solid var(--fio); background: var(--bg-inset); color: var(--tinta-2); }
 .cria44__idade b { font-size: var(--type-caption); color: var(--tinta); overflow-wrap: anywhere; }
-.cria44__idade small { font-size: 11px; }
+.cria44__idade small { font-size: 0.8125rem; }
 .cria44__idade--feita { opacity: 0.7; }
 .cria44__idade--agora { border-color: var(--acao); box-shadow: inset 0 0 0 1px var(--acao); background: var(--fundo); }
 
 /* O jeito: os traços que já apareceram (e os que ainda vão aparecer). */
 .cria44__jeito { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 6px; }
 .cria44__traco { display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--fio); }
-.cria44__traco small { font-size: 11px; color: var(--tinta-2); }
+.cria44__traco small { font-size: 0.8125rem; color: var(--tinta-2); }
 .cria44__traco--oculto { border-style: dashed; color: var(--tinta-2); }
 
 /* Para onde vai: a leitura do rumo, em palavras. */
@@ -40,7 +40,7 @@
 .laco44__trilho { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
 .laco44__passo { display: grid; padding: 4px 10px; border-radius: var(--radius-pill); border: 1px solid var(--fio); font-size: var(--type-caption); color: var(--tinta-2); }
 .laco44__passo b { color: var(--tinta); font-weight: 600; }
-.laco44__passo small { font-size: 11px; }
+.laco44__passo small { font-size: 0.8125rem; }
 .laco44__passo--agora { border-color: var(--acao); }
 .laco44__como { margin: 0; padding-left: 18px; display: grid; gap: 2px; }
 .laco44__vontade { list-style: none; }
@@ -60,7 +60,7 @@
 .trav44__etapa--agora { border-color: var(--acao); box-shadow: inset 0 0 0 1px var(--acao); background: var(--fundo); color: var(--tinta); font-weight: 600; }
 .trav44__grupo { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; }
 .trav44__membro { display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--fio); }
-.trav44__membro small { font-size: 11px; color: var(--tinta-2); }
+.trav44__membro small { font-size: 0.8125rem; color: var(--tinta-2); }
 .trav44__rel { font-size: var(--type-caption); }
 .trav44__rel--bom { color: var(--bom); }
 .trav44__rel--ruim { color: var(--ruim); }

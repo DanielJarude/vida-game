@@ -117,7 +117,7 @@ const ETAPA_1: Opcao[] = [
 function vice(c: Ctx): { nome: string; fem: boolean } {
   const rng = rngDe(c.v.id, 'pres_vice', camp(c)?.ano ?? 0);
   const fem = rng.chance(0.4);
-  return { nome: `${sortearNome(rng, fem ? 'feminino' : 'masculino', (camp(c)?.ano ?? 2030) - rng.int(40, 68), paisDaVida(c.v))} ${sortearSobrenome(rng, paisDaVida(c.v))}`, fem };
+  return { nome: `${sortearNome(rng, fem ? 'feminino' : 'masculino', (camp(c)?.ano ?? 2030) - rng.int(40, 68), paisDaVida(c.v))} ${sortearSobrenome(rng, paisDaVida(c.v), undefined, fem ? 'feminino' : 'masculino')}`, fem };
 }
 
 const ETAPA_2: Opcao[] = (Object.keys(EIXOS_129) as Eixo129[]).map(eixo => ok({

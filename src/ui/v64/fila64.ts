@@ -59,6 +59,8 @@ export function mesaDaCarreira64(v: Vida): { n: number; frases: string[]; prejui
   if (m43) { n += m43; frases.push(`${m43} ${m43 === 1 ? 'assunto' : 'assuntos'} na mesa`); }
   const clube = v.clube20?.mesa31?.length ?? 0;
   if (clube) { n += clube; frases.push(`${clube} ${clube === 1 ? 'assunto' : 'assuntos'} do clube`); }
+  const jus = v.jus54?.ano === anoDe(v.t) ? v.jus54.casos.length : 0;
+  if (jus) { n += jus; frases.push(`${jus} ${jus === 1 ? 'caso' : 'casos'} no gabinete`); }
   let prejuizo: number | undefined;
   const emp = empresario54De(v);
   if (emp) {

@@ -79,7 +79,7 @@
 .tema-post { display: flex; flex-direction: column; max-width: 260px; }
 .tema-post__dica { font-size: var(--type-meta); color: var(--text-muted); padding: 0 var(--space-1); }
 .publicacao__reacao { font-family: var(--font-sans); font-size: var(--type-caption); color: var(--text-muted); }
-.selo-verificado { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--cor-plataforma); color: #fff8ee; font-size: 11px; font-weight: 700; }
+.selo-verificado { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--cor-plataforma); color: #fff8ee; font-size: 0.8125rem; font-weight: 700; }
 .confirmar { margin-top: var(--space-2); padding: var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--danger-line-soft); }
 @media (max-width: 600px) { .redes__plataformas { grid-template-columns: repeat(2, minmax(0, 1fr)); } .plataforma-painel { padding: var(--space-3); } .tema-post { max-width: none; width: 100%; } }
 

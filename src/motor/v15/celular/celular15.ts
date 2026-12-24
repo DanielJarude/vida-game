@@ -297,7 +297,7 @@ function moldeSorteado(v: Vida, r: Rng, fama: number): Molde15 {
   const id = clamp(i + r.int(-8, 8), 18, 85);
   const pais = municipio(v.moradia.municipioId).pais;
   const nome = sortearNome(r, genero, anoDe(v.t) - id, pais);
-  return { nome, sobrenome: sortearSobrenome(r, pais), genero, idade: id, area: r.pick(AREAS), nivel: (fama >= 4 ? 3 : fama >= 3 ? r.pick([2, 3]) : r.pick([1, 2])) as 1 | 2 | 3 };
+  return { nome, sobrenome: sortearSobrenome(r, pais, undefined, genero), genero, idade: id, area: r.pick(AREAS), nivel: (fama >= 4 ? 3 : fama >= 3 ? r.pick([2, 3]) : r.pick([1, 2])) as 1 | 2 | 3 };
 }
 
 /* ------------------------------------------------------------------ O ano */

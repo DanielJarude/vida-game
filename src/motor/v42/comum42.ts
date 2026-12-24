@@ -23,7 +23,7 @@ export function nome42(v: Vida, semente: string, idadeAprox = 30, genero?: 'masc
   const r = rngDe(v.id, 'c42_nome', semente);
   const pais = paisDaVida(v);
   const g = genero ?? (r.chance(0.5) ? 'masculino' : 'feminino');
-  return `${sortearNome(r, g, ano42(v) - idadeAprox - r.int(-6, 6), pais)} ${sortearSobrenome(r, pais)}`;
+  return `${sortearNome(r, g, ano42(v) - idadeAprox - r.int(-6, 6), pais)} ${sortearSobrenome(r, pais, undefined, g)}`;
 }
 
 export function pessoa42(v: Vida, semente: string, papel: string, idadeAprox: number, genero?: 'masculino' | 'feminino', traco?: string): Pessoa42 {

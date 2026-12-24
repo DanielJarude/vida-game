@@ -164,7 +164,7 @@
 .conc404-lista { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
 .conc404-fora__lista { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--space-2); }
 .conc404-fora__lista li { display: grid; gap: 2px; padding: 10px 12px; border: 1px dashed var(--fio); border-radius: var(--raio, 10px); background: color-mix(in oklab, var(--superficie) 70%, transparent); opacity: .92; }
-.conc404-fora__orgao { font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--tinta-suave, var(--tinta)); }
+.conc404-fora__orgao { font-size: 0.8125rem; letter-spacing: .06em; text-transform: uppercase; color: var(--tinta-suave, var(--tinta)); }
 .conc404-fora__falta { font-size: .85rem; color: var(--tinta-suave, var(--tinta)); }
 .conc404-mapa { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px; margin: 8px 0; }
 .conc404-area { border: 1px solid var(--fio); border-radius: 10px; padding: 10px; }

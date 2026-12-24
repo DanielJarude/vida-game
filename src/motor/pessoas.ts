@@ -11,7 +11,7 @@ import { primeiraImpressao } from './sistemas/relacoes28';
 import type { Rng } from './rng';
 import type { Convivio, Especie, Genero, Parentesco, Pessoa, Vida, Vinculo, Visual } from './tipos';
 import { novoId, temperamentoAleatorio } from './nucleo';
-import { sortearNome, sortearSobrenome } from './dados/nomes';
+import { sortearNome, sobrenomeNoGenero, sortearSobrenome } from './dados/nomes';
 import { anoDe } from './tempo';
 import { cidadesDoPais, municipio } from './dados/lugares';
 import { rngDe } from './rng';
@@ -164,9 +164,11 @@ function aplicarIdentidade(p: Pessoa, n: NovaPessoa, pais: string, ano: number, 
       p.nacionalidades = r.chance(0.5) ? [p.tradicao, pais] : [p.tradicao];
     }
   }
+  // VIDA 68: onde o sobrenome muda com o gênero, a mãe é Ivanova e o pai, Ivanov.
+  p.sobrenome = sobrenomeNoGenero(p.sobrenome, p.genero, p.tradicao ?? pais);
   // O nome vem da família: o sobrenome de quem é de fora é o de lá; o prenome, às vezes (mais nos mais velhos).
   if (p.tradicao && p.tradicao !== pais) {
-    if (!n.sobrenome) p.sobrenome = sortearSobrenome(r, p.tradicao);
+    if (!n.sobrenome) p.sobrenome = sortearSobrenome(r, p.tradicao, undefined, p.genero);
     // (Nunca o nome de alguém vivo e relevante na vida: duas pessoas com o mesmo nome confundem a história.)
     if (!n.nome && r.chance(chanceDoNomeDaTradicao(ano, primeiraGeracao))) {
       const outro = sortearNome(r, p.genero, ano, p.tradicao, undefined, p.sobrenome);

@@ -285,7 +285,7 @@ function rivalDaVaga53(v: Vida, e: CarreiraEsportiva, sel: TrajetoriaNaSelecao, 
   const rr = rngDe(v.id, 'rival53', t.ano);
   const pais = paisEsportivo(v);
   const genero = v.eu.genero === 'feminino' ? 'feminino' : 'masculino';
-  const nome = `${sortearNome(rr, genero, t.ano - 24 - Math.floor(rr.next() * 6), pais)} ${sortearSobrenome(rr, pais).split(' ')[0]}`;
+  const nome = `${sortearNome(rr, genero, t.ano - 24 - Math.floor(rr.next() * 6), pais)} ${sortearSobrenome(rr, pais, undefined, genero).split(' ')[0]}`;
   sel.rival53 = { nome, desde: v.t };
   void e;
   return sel.rival53;

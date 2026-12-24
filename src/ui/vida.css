@@ -33,7 +33,7 @@ button:disabled { cursor: not-allowed; }
 input, select, textarea { font: inherit; color: inherit; }
 ul, ol { list-style: none; }
 h1, h2, h3, h4 { font-family: var(--font-serif); font-weight: var(--weight-semibold); line-height: var(--leading-tight); letter-spacing: var(--tracking-tight); }
-small { font-size: 0.85em; color: var(--text-muted); }
+small { font-size: max(0.8125rem, 0.85em); color: var(--text-muted); }
 :focus { outline: none; }
 :focus-visible { outline: 2px solid var(--tom, var(--accent-soft)); outline-offset: 2px; border-radius: var(--radius-xs); }
 details summary { cursor: pointer; }
@@ -842,7 +842,7 @@ button.agora-sinal:hover { color: var(--text-primary); }
   .barra--6 { grid-template-columns: repeat(6, 1fr); }
   .barra--7 { grid-template-columns: repeat(7, 1fr); }
   .barra--8 { grid-template-columns: repeat(8, 1fr); }
-  .barra__item { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 0.66rem; font-weight: var(--weight-medium); color: var(--moldura-tinta-2); min-height: 52px; min-width: 0; border-radius: var(--radius-md); }
+  .barra__item { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 0.8125rem; font-weight: var(--weight-medium); color: var(--moldura-tinta-2); min-height: 52px; min-width: 0; border-radius: var(--radius-md); }
   .barra__item .icone { box-sizing: content-box; width: 22px; height: 22px; padding: 3px 10px; border-radius: var(--radius-pill); }
   .barra__item span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* Ativo: o ícone ganha a pílula clara (a cor da página) com o tom da área; o rótulo fica claro e em negrito. */
@@ -907,11 +907,11 @@ button.agora-sinal:hover { color: var(--text-primary); }
 }
 
 @media (max-width: 380px) {
-  .barra--8 .barra__item span { font-size: 0.56rem; letter-spacing: -0.01em; }
+  .barra--8 .barra__item span { font-size: 0.8125rem; letter-spacing: -0.01em; }
   .cabecalho__eu .retrato { display: none; }
   .avancar__botao { padding: 0 var(--space-4); }
   .avancar__rotulo { font-size: var(--type-body); }
-  .barra__item { font-size: 0.6rem; }
+  .barra__item { font-size: 0.8125rem; }
   .dados { grid-template-columns: minmax(0, 1fr); }
   .hoje { grid-template-columns: 1fr; }
 }
@@ -1003,7 +1003,7 @@ button.agora-sinal:hover { color: var(--text-primary); }
 .icone-moradia { position: relative; display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-md); background: color-mix(in oklab, var(--tom-casa) 12%, transparent); color: var(--tom-casa); flex: none; }
 .icone-moradia--alto_padrao, .icone-moradia--casa_grande { background: color-mix(in oklab, var(--tom-casa) 22%, transparent); }
 .icone-moradia--republica, .icone-moradia--kitnet { background: var(--bg-inset); color: var(--text-secondary); }
-.icone-moradia__selo { position: absolute; bottom: -6px; right: -6px; font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 1px 4px; border-radius: 3px; background: var(--bg-elevated); color: var(--text-primary); box-shadow: inset 0 0 0 1px var(--rule-strong); }
+.icone-moradia__selo { position: absolute; bottom: -6px; right: -6px; font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 1px 4px; border-radius: 3px; background: var(--bg-elevated); color: var(--text-primary); box-shadow: inset 0 0 0 1px var(--rule-strong); }
 .icone-moradia--reforma { box-shadow: inset 0 0 0 1.5px var(--warning); }
 
 /* Cidade. */

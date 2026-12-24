@@ -60,7 +60,7 @@ describe('interface dos caminhos de vida', () => {
     expect(screen.queryByRole('button', { name: /Formalizar como MEI/ })).toBeNull();
   });
 
-  it('a tela de Trabalho muda com o caminho: agora tem de 1 a 5 ações, sem botões bloqueados', () => {
+  it('a tela de Trabalho muda com o caminho: agora tem de 1 a 5 ações, sem botões bloqueados', async () => {
     vidaSalva(34, v => { contratar(v, criarRng(1), ocupacao('vendedor')); });
     abrirTrabalho();
     const agora = screen.getByRole('list', { name: 'O que dá para fazer agora' });
@@ -68,6 +68,6 @@ describe('interface dos caminhos de vida', () => {
     expect(botoes.length).toBeGreaterThanOrEqual(1);
     expect(botoes.length).toBeLessThanOrEqual(5);
     for (const b of botoes) expect((b as HTMLButtonElement).disabled).toBe(false);
-    expect(screen.getByText(/No bolso/)).toBeTruthy();
+    expect(await screen.findByRole('region', { name: 'No seu bolso' })).toBeTruthy();
   });
 });

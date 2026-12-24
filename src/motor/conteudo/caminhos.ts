@@ -10,6 +10,7 @@
  * fracasso, arriscar, voltar atrás — isso é comportamento.
  */
 
+import { conflitoNoMes68 } from '../v68/conflitos68';
 import { palavrasDoEsporte } from '../sistemas/esportes129';
 import { textoLocal } from '../mundo/locais';
 import { ofertaIntegrada, rotaTecnica } from '../sistemas/ensinoTecnico';
@@ -56,7 +57,7 @@ import { paisDaVida, perfilDaVida, temNacionalidade } from '../mundo/vida';
 import { doPais, noPais } from '../mundo/registro';
 import { modeloRotina, podeComecarRotina } from '../sistemas/rotinas';
 import { anoDe } from '../tempo';
-import { chamadoAoAlistamento } from '../sistemas/militar';
+import { chamadoAoAlistamento, convocadoPorLei } from '../sistemas/militar';
 import { clamp } from '../rng';
 import { editaisAbertos } from '../sistemas/concurso';
 import { noTrabalho } from '../sistemas/ambiente';
@@ -316,7 +317,7 @@ export const CAMINHOS: Conteudo[] = [
 
   /* ============================================================= MILITAR */
   {
-    id: 'mil_alistamento', tipo: 'decisao', idade: [16, 21], tema: 'lugar', garantido: true,
+    id: 'mil_alistamento', tipo: 'decisao', idade: [16, 27], tema: 'lugar', garantido: true,
     // Só onde o serviço é obrigatório (o alistamento de todos) ou seletivo (o registro, e a convocação por sorteio); onde é voluntário, a farda é concurso.
     // O alistamento é de quem tem a NACIONALIDADE do país onde mora (o estrangeiro residente não é convocado), na idade do país.
     // VIDA 25 · BUG-01: o alistamento só chama quem a lei chama — os homens; as mulheres, só onde e desde quando a janela
@@ -327,14 +328,15 @@ export const CAMINHOS: Conteudo[] = [
     texto: c => {
       const m = perfilDaVida(c.v).militar;
       if (m.alistamento) return c.v.eu.genero === 'masculino' ? m.alistamento.masculino : m.alistamento.feminino;
-      if (c.v.eu.genero !== 'masculino') return 'Para as mulheres, o serviço militar é voluntário: as vagas são poucas e há seleção.';
+      if (!convocadoPorLei(c.v)) return 'Para as mulheres, o serviço militar é voluntário: as vagas são poucas e há seleção.';
       return m.servico === 'seletivo'
         ? 'O registro militar é obrigatório no ano dos 18; a convocação é por sorteio, e rara. Na ficha, uma pergunta: você deseja servir?'
+        : m.convocacao ? 'Fila no posto de alistamento, exame, entrevista. Aqui quase todo mundo serve, e todos sabem disso. Ainda assim, há a pergunta: você deseja servir?'
         : 'Fila no posto de alistamento, formulário, exame. Na ficha, uma pergunta: você deseja servir?';
     },
     opcoes: [
-      { id: 'servir', texto: c => (c.v.eu.genero === 'masculino' ? 'Dizer que quer servir' : 'Alistar-se como voluntári' + c.g('o', 'a', 'e')), resolver: c => alistar(c, (c.v.eu.genero === 'masculino' ? 0.45 : 0.3) * fatorDoServico(c)) },
-      { id: 'tanto_faz', texto: c => (c.v.eu.genero === 'masculino' ? 'Não fazer questão' : 'Não se alistar'), resolver: c => (c.v.eu.genero === 'masculino' ? alistar(c, 0.05 * fatorDoServico(c)) : { texto: perfilDaVida(c.v).militar.alistamento ? 'Você deixou o site fechado.' : 'Você não se inscreveu.', memoria: null }) }
+      { id: 'servir', texto: c => (convocadoPorLei(c.v) ? 'Dizer que quer servir' : 'Alistar-se como voluntári' + c.g('o', 'a', 'e')), resolver: c => alistar(c, (convocadoPorLei(c.v) ? convocacaoDaqui(c)[0] : 0.3) * fatorDoServico(c)) },
+      { id: 'tanto_faz', texto: c => (convocadoPorLei(c.v) ? 'Não fazer questão' : 'Não se alistar'), consequencia: c => (convocadoPorLei(c.v) && perfilDaVida(c.v).militar.convocacao ? 'O mais provável é ser chamado do mesmo jeito.' : undefined), resolver: c => (convocadoPorLei(c.v) ? alistar(c, convocacaoDaqui(c)[1] * fatorDoServico(c)) : { texto: perfilDaVida(c.v).militar.alistamento ? 'Você deixou o site fechado.' : 'Você não se inscreveu.', memoria: null }) }
     ]
   },
   {
@@ -656,16 +658,23 @@ function alistar(c: Ctx, chance: number) {
   if (aptoFisico && c.r.chance(chance)) {
     return {
       texto: 'Na lista de convocados, o seu nome. Um ano de quartel pela frente.',
-      memoria: c.v.eu.genero === 'masculino' ? 'Foi convocado para o serviço militar: um ano no quartel da região.' : 'Foi incorporada ao serviço militar voluntário: um ano de quartel.'.replace('incorporada', c.g('incorporado', 'incorporada', 'incorporade')),
+      memoria: convocadoPorLei(c.v) ? `Foi ${c.g('convocado', 'convocada', 'convocade')} para o serviço militar: um ano no quartel da região.` : 'Foi incorporada ao serviço militar voluntário: um ano de quartel.'.replace('incorporada', c.g('incorporado', 'incorporada', 'incorporade')),
       relevancia: 'marco' as const,
       // O serviço é obrigatório; o que fazer com a faculdade, o negócio ou a base, o jogador escolhe (`compromissos`).
       efeito: () => { propor(c.v, c.r, { tipo: 'servico_militar' }); }
     };
   }
-  if (c.v.eu.genero !== 'masculino') return { texto: 'A seleção foi concorrida. O seu nome não saiu na lista de incorporação.', memoria: 'Alistou-se voluntariamente, mas não foi selecionad' + c.g('o', 'a', 'e') + ' para o serviço militar.', relevancia: 'biografia' as const };
+  if (!convocadoPorLei(c.v)) return { texto: 'A seleção foi concorrida. O seu nome não saiu na lista de incorporação.', memoria: 'Alistou-se voluntariamente, mas não foi selecionad' + c.g('o', 'a', 'e') + ' para o serviço militar.', relevancia: 'biografia' as const };
   const dispensa = perfilDaVida(c.v).militar.alistamento?.dispensa ?? ['Não foi convocado: a lista daquele ano não chegou ao seu nome.', 'Fez o registro militar e não foi convocado.'];
   return { texto: dispensa[0], memoria: dispensa[1], relevancia: 'cotidiano' as const };
 }
+
+/** VIDA 68: a chance de ser chamado no país (quem quer, quem não faz questão); num conflito, chamam mais. */
+const convocacaoDaqui = (c: Ctx): [number, number] => {
+  const [a, b] = perfilDaVida(c.v).militar.convocacao ?? [0.45, 0.05];
+  const g = conflitoNoMes68(c.v.id, paisDaVida(c.v), c.v.t)?.intensidade ?? 0;
+  return g >= 2 ? [Math.min(0.99, a + 0.05), Math.min(0.95, b + 0.15)] : [a, b];
+};
 
 /** Onde o serviço é seletivo, a convocação é sorteio e rara. */
 const fatorDoServico = (c: Ctx) => (perfilDaVida(c.v).militar.servico === 'seletivo' ? 0.25 : 1);

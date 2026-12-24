@@ -29,7 +29,11 @@
  *  MA Código da Nacionalidade (5 anos) · JP Lei da Nacionalidade art. 5 (5 anos; escolha de uma só) ·
  *  CN Lei da Nacionalidade de 1980 (naturalização rara; sem dupla) · IN Citizenship Act 1955 (11 de 14 anos; sem dupla) ·
  *  KR Lei da Nacionalidade (5 anos; dupla restrita) · AU Citizenship Act 2007 (4 anos; solo se um dos pais é cidadão ou residente) ·
- *  NZ Citizenship Act 1977 (5 anos; solo se um dos pais é cidadão ou residente).
+ *  NZ Citizenship Act 1977 (5 anos; solo se um dos pais é cidadão ou residente) ·
+ *  VIDA 68 (consultadas em 2026-12): SA Lei da Nacionalidade (10 anos e sistema de pontos; sem dupla) · AE (só por indicação: na
+ *  prática não acontece) · QA (25 anos, teto anual; sem dupla) · IL Lei da Cidadania de 1952 (3 de 5 anos e renúncia; a Lei do
+ *  Retorno não é modelada) · TR Lei 5901 (5 anos) · IR Código Civil arts. 976–989 (5 anos; sem dupla) · IQ Lei 26/2006 (10 anos) ·
+ *  EG Lei 26/1975 (10 anos).
  */
 
 export interface RegraDeCidadania {
@@ -75,7 +79,25 @@ export const CIDADANIA: Record<string, RegraDeCidadania> = {
   IN: { solo: 'nao', anos: 12, dupla: false },
   KR: { solo: 'nao', anos: 5, dupla: false },
   AU: { solo: 'condicional', anosDosPais: 1, anos: 4, dupla: true },
-  NZ: { solo: 'condicional', anosDosPais: 1, anos: 5, dupla: true }
+  NZ: { solo: 'condicional', anosDosPais: 1, anos: 5, dupla: true },
+  SA: { solo: 'nao', anos: 10, dupla: false },
+  AE: { solo: 'nao', dupla: false },
+  QA: { solo: 'nao', anos: 25, dupla: false },
+  IL: { solo: 'nao', anos: 5, dupla: false },
+  TR: { solo: 'nao', anos: 5, dupla: true },
+  IR: { solo: 'nao', anos: 5, dupla: false },
+  IQ: { solo: 'nao', anos: 10, dupla: true },
+  EG: { solo: 'nao', anos: 10, dupla: true },
+  NL: { solo: 'nao', anos: 5, dupla: false }, // a renúncia tem exceções (cônjuge de holandês, refugiado), não modeladas
+  BE: { solo: 'nao', anos: 5, dupla: true },
+  PL: { solo: 'nao', anos: 3, dupla: true },
+  UA: { solo: 'nao', anos: 5, dupla: true },
+  RU: { solo: 'nao', anos: 5, dupla: true },
+  GR: { solo: 'condicional', anosDosPais: 5, anos: 7, dupla: true },
+  HR: { solo: 'nao', anos: 8, dupla: false },
+  CH: { solo: 'nao', anos: 10, dupla: true },
+  SE: { solo: 'nao', anos: 8, dupla: true },
+  NO: { solo: 'nao', anos: 8, dupla: true }
 };
 
 const PADRAO: RegraDeCidadania = { solo: 'nao', anos: 10, dupla: true };

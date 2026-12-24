@@ -7,13 +7,13 @@
 .soc4__barreira[data-natureza='costume'] { border-left-color: var(--text-secondary); }
 .soc4__movimento[data-risco='2'], .soc4__movimento[data-risco='3'] { border-left-color: var(--danger, #b3261e); }
 .soc4__etiquetas { margin: 0; display: flex; flex-wrap: wrap; gap: .3rem; }
-.soc4__etiqueta { font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; padding: .1rem .4rem; border-radius: 999px; background: var(--bg-inset); color: var(--text-secondary); }
+.soc4__etiqueta { font-size: 0.8125rem; text-transform: uppercase; letter-spacing: .05em; padding: .1rem .4rem; border-radius: 999px; background: var(--bg-inset); color: var(--text-secondary); }
 .soc4__etiqueta--natureza { color: var(--text-primary); }
 .soc4__etiqueta--porta { background: var(--danger-wash, transparent); color: var(--danger, var(--text-primary)); box-shadow: inset 0 0 0 1px var(--danger-line, currentColor); }
 .soc4__texto { margin: 0; font-size: .88rem; overflow-wrap: anywhere; }
 .soc4__nome { margin: 0; font-family: var(--font-serif); font-weight: 600; }
 .soc4__nome small { font-family: var(--font-sans); font-weight: 400; color: var(--text-secondary); }
 .soc4__acoes { display: flex; flex-wrap: wrap; gap: .35rem; }
-.soc4__fonte summary, .soc4__partidos summary { cursor: pointer; font-size: .78rem; color: var(--text-secondary); }
+.soc4__fonte summary, .soc4__partidos summary { cursor: pointer; font-size: 0.8125rem; color: var(--text-secondary); }
 .soc4__mudancas li { font-size: .85rem; }
 .soc4__mudancas li[data-derrubada] { color: var(--text-secondary); text-decoration: line-through; text-decoration-thickness: 1px; }

@@ -1,6 +1,5 @@
 /* VIDA 67 · as abas do jogo: três níveis, a mesma família. Só tokens; o tom é o da área. */
 #root .abas67 { display: flex; align-items: flex-start; gap: var(--space-2); min-width: 0; margin: 0 0 var(--space-3); }
-#root .divisoes-caminhos--inicio { display: none; }
 #root .abas67__lista { list-style: none; display: flex; flex: 0 1 auto; min-width: 0; margin: 0; padding: 2px; gap: 6px; overflow-x: auto; scrollbar-width: none; position: relative; }
 #root .abas67__lista::-webkit-scrollbar { display: none; }
 #root .abas67--passa .abas67__lista:not(.abas67__lista--todas) { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); padding-right: 24px; }
@@ -21,33 +20,16 @@
 #root .abas67__grupo { padding: 0 4px 0 2px; font-size: var(--type-meta); color: var(--tinta-2); white-space: nowrap; }
 #root .abas67__comeco:not(:first-child) { margin-left: var(--space-2); padding-left: var(--space-2); border-left: 1px solid var(--fio); }
 
-/* 1 · as seções da área: pílulas; a aberta, cheia na cor da área */
-#root .abas67--n1 .abas67__item { border-radius: var(--radius-pill); background: var(--v31-cartao); box-shadow: var(--v31-contorno); }
-#root .abas67--n1 .abas67__item svg { color: var(--tom, var(--acao)); opacity: 1; }
-#root .abas67--n1 .abas67__item:hover { color: var(--tinta); background: var(--veu-2); }
-#root .abas67--n1 .abas67__item--ativo, #root .abas67--n1 .abas67__item--ativo:hover { color: var(--tom-sobre, #fff); background: var(--tom, var(--acao)); box-shadow: none; }
-#root .abas67--n1 .abas67__item--ativo svg { color: currentColor; }
-#root .abas67--n1 .abas67__item--ativo .abas67__conta { background: color-mix(in oklab, var(--tom-sobre, #fff) 25%, transparent); color: inherit; }
-
-/* 2 · as partes da seção: um painel de blocos com ícone; a aberta é um cartão na cor da área */
-#root .abas67--n2 { padding: 5px; border-radius: 16px; background: color-mix(in oklab, var(--tom, var(--acao)) 9%, var(--fundo)); }
-#root .abas67--n2 .abas67__lista { gap: 4px; padding: 0; }
-#root .abas67--n2.abas67--passa .abas67__lista:not(.abas67__lista--todas) { padding-right: 24px; }
-#root .abas67--n2 .abas67__item { min-height: 44px; padding: 0 16px; gap: 8px; border-radius: 12px; }
-#root .abas67--n2 .abas67__item svg { opacity: 0.8; }
-#root .abas67--n2 .abas67__item:hover { color: var(--tinta); background: color-mix(in oklab, var(--v31-cartao) 55%, transparent); }
-#root .abas67--n2 .abas67__item--ativo, #root .abas67--n2 .abas67__item--ativo:hover { color: var(--tinta); background: var(--v31-cartao); box-shadow: 0 1px 3px rgba(15, 20, 40, 0.16), inset 0 -3px 0 var(--tom, var(--acao)); }
-#root .abas67--n2 .abas67__item--ativo svg { color: var(--tom, var(--acao)); opacity: 1; }
-#root .abas67--blocos .abas67__lista { flex: 1 1 auto; flex-wrap: wrap; overflow: visible; }
-@media (max-width: 719px) {
-  #root .abas67--blocos .abas67__lista { display: grid; grid-template-columns: repeat(var(--colunas67, 4), minmax(0, 1fr)); }
-  #root .abas67--c2 { --colunas67: 2; } #root .abas67--c3 { --colunas67: 3; } #root .abas67--c4 { --colunas67: 4; }
-  #root .abas67--blocos .abas67__lista > li { align-items: stretch; min-width: 0; }
-  #root .abas67--blocos .abas67__item { position: relative; flex-direction: column; justify-content: center; width: 100%; min-height: 60px; padding: 7px 3px 9px; gap: 4px; white-space: normal; text-align: center; font-size: 12px; }
-  #root .abas67--blocos .abas67__nome { max-width: 100%; overflow-wrap: anywhere; hyphens: auto; }
-  #root .abas67--blocos .abas67__conta { position: absolute; top: 4px; right: 4px; min-width: 18px; height: 18px; padding: 0 5px; background: var(--tom, var(--acao)); color: var(--tom-sobre, #fff); }
-  #root .abas67--c2 .abas67__item { flex-direction: row; min-height: 44px; }
-}
+/* 1 e 2 · VIDA 68: as seções e as partes são texto sublinhado; as seções com ícone, as partes um pouco menores. */
+#root .abas67--n1 .abas67__lista, #root .abas67--n2 .abas67__lista { flex: 1 1 auto; gap: 0; padding: 0; }
+#root .abas67--n1, #root .abas67--n2 { border-bottom: 1px solid var(--fio); }
+#root .abas67--n1 .abas67__item, #root .abas67--n2 .abas67__item { min-height: 44px; padding: 3px 11px 0; border-bottom: 3px solid transparent; border-radius: 0; font-size: 0.9375rem; }
+#root .abas67--n2 .abas67__item { min-height: 42px; font-size: 0.875rem; }
+#root .abas67--n1 .abas67__item:hover, #root .abas67--n2 .abas67__item:hover { color: var(--tinta); border-bottom-color: var(--fio-forte); }
+#root .abas67--n1 .abas67__item--ativo, #root .abas67--n1 .abas67__item--ativo:hover { color: var(--tom, var(--acao)); border-bottom-color: var(--tom, var(--acao)); }
+#root .abas67--n2 .abas67__item--ativo, #root .abas67--n2 .abas67__item--ativo:hover { color: var(--tinta); border-bottom-color: var(--tinta); }
+#root .abas67--n2 .abas67__item svg { display: none; }
+#root .abas67--n1 .abas67__conta, #root .abas67--n2 .abas67__conta { background: var(--acao); color: var(--acao-sobre); }
 
 /* 3 · uma escolha dentro da parte */
 #root .abas67--n3 .abas67__item { min-height: 36px; padding: 0 12px; border-radius: 9px; box-shadow: inset 0 0 0 1px var(--fio); }
@@ -56,8 +38,9 @@
 #root .abas67--n3 .abas67__todas { min-height: 36px; }
 
 /* As seções ficam presas embaixo do topo: trocar de seção sem voltar ao alto (agora também no celular, por ser uma linha). */
-#root main .abas67--n1 { position: sticky; top: var(--header-height); z-index: 3; padding: 6px 0; background: color-mix(in oklab, var(--fundo) 94%, transparent); backdrop-filter: blur(6px); }
-@media (pointer: coarse) { #root .abas67--n3 .abas67__item, #root .abas67--n3 .abas67__todas { min-height: 40px; } #root .abas67--n1 .abas67__item { min-height: 44px; } }
+#root main .abas67--n1 { position: sticky; top: var(--header-height); z-index: 3; background: var(--fundo); }
+#root main .abas67--n2 { background: var(--fundo); }
+@media (pointer: coarse) { #root .abas67--n3 .abas67__item, #root .abas67--n3 .abas67__todas { min-height: 40px; } }
 
 /* A frase do estado, embaixo do nome da seção. */
 #root .cabeca-area__linha67 { margin: 2px 0 var(--space-2); color: var(--tinta-2); max-width: 62ch; }
@@ -92,9 +75,6 @@
 #root main .traj31__voltar:hover { text-decoration: underline; text-underline-offset: 3px; }
 #root main .cabeca-area--compacta .folio__kicker, #root main .folio--divisao .folio__kicker, #root main :is(.tempo, .vida-concreta) > .cabeca-area .folio__kicker { display: none; }
 @media (pointer: coarse) { #root main .traj31__voltar { min-height: 44px; } }
-/* No escuro, o bloco aberto clareia (o cartão sozinho quase some no painel). */
-#root .abas67--n2 .abas67__item--ativo, #root .abas67--n2 .abas67__item--ativo:hover { --bloco67: var(--v31-cartao); background: var(--bloco67); }
-:root[data-tema='escuro'] #root .abas67--n2 .abas67__item--ativo, :root[data-tema='escuro'] #root .abas67--n2 .abas67__item--ativo:hover { --bloco67: color-mix(in oklab, var(--tom, var(--acao)) 26%, var(--fundo)); }
 /* Entre os blocos e o que eles abrem, um respiro só. */
 #root main .perfil161--compacto59 .voce-rosto__texto { padding-top: var(--space-2); padding-bottom: var(--space-2); }
 #root main :is(.pat, .apostas) > .abas67--n2 { margin-bottom: 0; }
@@ -110,5 +90,5 @@
 #root main .abas67--n2 { scroll-margin-top: calc(var(--header-height) + 64px); }
 /* No computador, as partes acompanham a leitura, logo abaixo das seções. */
 @media (min-width: 860px) and (min-height: 700px) {
-  #root main .abas67--n1 ~ .abas67--n2, #root main .abas67--n1 ~ [role=tabpanel] .abas67--n2, #root main .abas67--n1 ~ .caminhos__painel .abas67--n2 { position: sticky; top: calc(var(--header-height) + 56px); z-index: 2; }
+  #root main .abas67--n1 ~ .abas67--n2, #root main .abas67--n1 ~ [role=tabpanel] .abas67--n2, #root main .abas67--n1 ~ .caminhos__painel .abas67--n2 { position: sticky; top: calc(var(--header-height) + 45px); z-index: 2; }
 }

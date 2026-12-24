@@ -18,6 +18,7 @@ import { bloqueio, PERMITIDO, type Veredito } from '../../plausibilidade';
 import { paisDaCidade } from '../../dados/lugares';
 import { anoDe } from '../../tempo';
 import { podeComecarRotina } from '../../sistemas/rotinas';
+import { FE_DA_VIDA } from '../../sistemas/rotinasSociais';
 import {
   CELEBRACOES14, CRENCAS14, DISTRIBUICAO14, ORDEM_CRENCAS14,
   type Crenca14, type EstadoCrenca14, type MudancaDeCrenca14, type Pratica14
@@ -93,6 +94,8 @@ export function crencaDe(v: Vida): EstadoCrenca14 {
   const pratica: Pratica14 = !religiosa(familia) ? 'nenhuma' : v.rotinas.some(r => r.id === 'igreja') ? 'regular' : rngDe('crenca14-pratica', v.id, chaveDe(v)).chance(0.6) ? 'ocasional' : 'nenhuma';
   return { de: chaveDe(v), atual: familia, familia, pratica, desde: v.eu.tNasc, historia: [] };
 }
+
+FE_DA_VIDA.de = v => crencaDe(v).atual;
 
 /** A prática de agora: a regular é a comunidade na semana (a atividade da rotina) — a rotina manda. */
 export function praticaDe(v: Vida): Pratica14 {

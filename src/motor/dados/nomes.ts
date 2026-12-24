@@ -39,8 +39,22 @@ export function grupoDeNomes(r: Rng, pais: string, divisao?: string): GrupoDeNom
 /** O ano em que o grupo de nomes passa a existir no país (Bundesamt für Migration und Flüchtlinge; Office for National Statistics). */
 const GRUPO_DESDE: Readonly<Record<string, number>> = { de_turco: 1961, sul_asiatico: 1950 };
 
+/** VIDA 68: o feminino de um sobrenome que muda com o gênero (o que não muda volta igual). */
+function noFeminino(s: string, flexao: NonNullable<GrupoDeNomes['flexao']>): string {
+  if (flexao === 'ru') return /(ov|ev|iov|in|yn)$/.test(s) ? `${s}a` : /sky$/.test(s) ? s.replace(/sky$/, 'skaya') : s;
+  return /os$/.test(s) ? s.replace(/os$/, 'ou') : /[ai]s$/.test(s) ? s.slice(0, -1) : s;
+}
+const contem = (g: GrupoDeNomes, sobrenome: string) => { const p = sobrenome.split(' '); return g.sobrenomes.some(s => p.includes(s) || (!!g.flexao && p.includes(noFeminino(s, g.flexao)))); };
 const grupoPorSobrenome = (pais: string, sobrenome?: string) =>
-  sobrenome ? perfilNomes(pais).grupos.find(g => g.sobrenomes.some(s => sobrenome.split(' ').includes(s))) : undefined;
+  sobrenome ? perfilNomes(pais).grupos.find(g => contem(g, sobrenome)) : undefined;
+
+/** VIDA 68: o sobrenome da família na forma do gênero de quem o usa (Ivanov, Ivanova). Fora desses países, o mesmo. */
+export function sobrenomeNoGenero(sobrenome: string, genero: Genero, pais: string): string {
+  const g = grupoPorSobrenome(pais, sobrenome);
+  if (!g?.flexao) return sobrenome;
+  const base = g.sobrenomes.find(s => s === sobrenome || noFeminino(s, g.flexao!) === sobrenome);
+  return !base ? sobrenome : genero === 'feminino' ? noFeminino(base, g.flexao) : base;
+}
 
 /**
  * Um prenome. `pais` e `divisao` dizem onde a pessoa nasce; `sobrenome`, se
@@ -61,7 +75,7 @@ export function sortearNome(r: Rng, genero: Genero, anoNasc: number, pais = PAIS
 }
 
 /** Um sobrenome de família do país (dois, onde se usam dois: "García López"). */
-export function sortearSobrenome(r: Rng, pais = PAIS_PADRAO, divisao?: string): string {
+export function sortearSobrenome(r: Rng, pais = PAIS_PADRAO, divisao?: string, genero?: Genero): string {
   const grupo = grupoDeNomes(r, pais, divisao);
   if (grupo.sobrenome === 'dois') {
     const a = r.pick(grupo.sobrenomes);
@@ -69,7 +83,8 @@ export function sortearSobrenome(r: Rng, pais = PAIS_PADRAO, divisao?: string): 
     for (let k = 0; k < 4 && b === a; k++) b = r.pick(grupo.sobrenomes);
     return `${a} ${b}`;
   }
-  return r.pick(grupo.sobrenomes);
+  const s = r.pick(grupo.sobrenomes);
+  return genero === 'feminino' && grupo.flexao ? noFeminino(s, grupo.flexao) : s;
 }
 
 /**

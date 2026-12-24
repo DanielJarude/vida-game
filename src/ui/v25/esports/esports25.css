@@ -6,7 +6,7 @@
 .esp25__estado--profissional { color: var(--bom); }
 .esp25__caminho { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; counter-reset: d; }
 .esp25__degrau { font-size: var(--type-caption); padding: 3px 10px 3px 4px; border-radius: var(--radius-pill); border: 1px solid var(--fio); color: var(--text-muted); display: inline-flex; align-items: center; gap: 6px; }
-.esp25__degrau-n { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--veu-2, var(--fio)); font-size: 11px; font-weight: var(--weight-bold); }
+.esp25__degrau-n { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--veu-2, var(--fio)); font-size: 0.8125rem; font-weight: var(--weight-bold); }
 .esp25__degrau--feito { color: var(--text-primary); border-color: var(--fio-forte, var(--fio)); }
 .esp25__degrau--atual { color: var(--tom-sobre, #fff); background: var(--tom, var(--accent)); border-color: transparent; font-weight: var(--weight-semibold); }
 .esp25__degrau--atual .esp25__degrau-n { background: color-mix(in oklab, #fff 30%, transparent); }
@@ -40,4 +40,4 @@
   .esp25__comp-nome { grid-column: 1 / -1; }
   .esp25__comp-premio { text-align: right; }
 }
-.esp25__selo { display: inline-block; margin-right: 6px; padding: 0 7px; border-radius: var(--radius-pill); font-size: 11px; letter-spacing: var(--tracking-meta); text-transform: uppercase; background: color-mix(in oklab, var(--bom) 22%, transparent); color: var(--text-primary); vertical-align: 1px; }
+.esp25__selo { display: inline-block; margin-right: 6px; padding: 0 7px; border-radius: var(--radius-pill); font-size: 0.8125rem; letter-spacing: var(--tracking-meta); text-transform: uppercase; background: color-mix(in oklab, var(--bom) 22%, transparent); color: var(--text-primary); vertical-align: 1px; }

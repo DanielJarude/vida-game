@@ -1294,7 +1294,7 @@ export const COREIA_DO_SUL: PerfilDePais = {
     // Aérea), com serviço alternativo para objetores desde 2020. Atletas só são
     // dispensados com medalha olímpica ou ouro nos Jogos Asiáticos — e o
     // Gimcheon Sangmu é o clube do Exército onde os futebolistas cumprem o serviço.
-    servico: 'obrigatorio',
+    convocacao: [0.95, 0.8], servico: 'obrigatorio',
     idade: 18,
     forcas: { exercito: 'o Exército da República da Coreia', marinha: 'a Marinha da República da Coreia', aeronautica: 'a Força Aérea da República da Coreia' },
     policia: 'a Polícia Nacional'

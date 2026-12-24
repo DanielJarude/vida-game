@@ -249,9 +249,7 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
       {/* REWORK 10.6 · C3: as ações principais do trabalho, logo no alto (procurar ou mudar, as candidaturas, a carreira,
           as outras possibilidades) — antes, "procurar emprego" exigia saber que a procura morava na terceira aba. */}
       {/* VIDA 64: com a mesa esperando, mudar de trabalho, candidaturas e outras possibilidades descem para "Outros caminhos". */}
-      {parte === 'agora' && div && !preso && modo !== 'crianca' && (mesaDaCarreira64(vida).n > 0
-        ? <details className="inicio31__mais"><summary className="inicio31__mais-resumo">Outros caminhos</summary><AcoesPrincipaisDoTrabalho vida={vida} irPara={irPara} /></details>
-        : <AcoesPrincipaisDoTrabalho vida={vida} irPara={irPara} />)}
+      {parte === 'agora' && div && !preso && modo !== 'crianca' && !(mesaDaCarreira64(vida).n > 0) && <AcoesPrincipaisDoTrabalho vida={vida} irPara={irPara} />}
       {em('agora') && <section className="camada camada--agora" aria-labelledby="camada-agora">
         <h2 id="camada-agora" className="camada__titulo">A sua situação agora</h2>
         {/* VIDA 64: a MESA do ofício (os assuntos do ano, as negociações, os casos) vem primeiro: antes, ficava depois de dez painéis, e a decisão real, duas rolagens abaixo. */}
@@ -261,6 +259,10 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {(modo === 'artista' || !!vida.caminhos.arte?.ativo || !!vida.trabalho.paralela) && <Arte42 vida={vida} agir={agir} />}
         {modo === 'tecnico' && <Tecnico43 vida={vida} agir={agir} />}
         {idade(vida) >= 21 && <Empresario54 vida={vida} agir={agir} />}
+        {/* VIDA 68: a mesa da Justiça, da universidade e do hospital também vem antes da ficha. */}
+        {/^(juiz|promotor|desembargador|procurador_justica|defensor)/.test(vida.trabalho.atual?.ocupacaoId ?? '') && <Justica54 vida={vida} agir={agir} />}
+        {vida.trabalho.atual?.ocupacaoId === 'professor_univ' && <Reitoria56 vida={vida} agir={agir} />}
+        {vida.trabalho.atual && ['medico', 'medico_hospital', 'cirurgiao', 'enfermeiro', 'enfermeiro_chefe'].includes(vida.trabalho.atual.ocupacaoId) && <Hospital56 vida={vida} agir={agir} />}
         {vida.trabalho.atual?.ocupacaoId === 'jogador_esports' && <Esporte42 vida={vida} agir={agir} />}
         <VagasDeCarreira vida={vida} />
         {/* VIDA 40: quem é do serviço de inteligência tem as missões do espião. */}
@@ -270,8 +272,9 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {(e || modo === 'negocio') && modo !== 'politica' && (
           <dl className="ficha-trabalho">
             {l.onde && !/^Por conta própria$|^A internet$|^Por encomenda$/i.test(l.onde) && <Dado rotulo="Onde">{l.onde}</Dado>}
-            {l.renda && <Dado rotulo="No bolso">{l.renda.replace(' por mês no bolso', '/mês')}</Dado>}
-            {l.jornada && <Dado rotulo="Jornada">{l.jornada}</Dado>}
+            {/* VIDA 68: como página de Carreira, a renda e a jornada ficam na coluna do lado. */}
+            {!div && l.renda && <Dado rotulo="No bolso">{l.renda.replace(' por mês no bolso', '/mês')}</Dado>}
+            {!div && l.jornada && <Dado rotulo="Jornada">{l.jornada}</Dado>}
             {l.vinculo && <Dado rotulo="Vínculo">{l.vinculo}</Dado>}
             {e?.especialidade && modo !== 'militar' && (ocupacaoOuNula(e.ocupacaoId)?.trilha === 'medicina'
               ? <Dado rotulo="Especialidade">{e.especialidade} <small>(o título da residência: decide as vagas, a faixa de renda e os casos)</small></Dado>
@@ -322,9 +325,6 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {vida.trabalho.atual?.ocupacaoId === 'piloto_corrida' && <Automobilismo20 vida={vida} agir={agir} />}
         {/* VIDA 25: o jogador profissional de e-sports vê a carreira inteira aqui também. */}
         {vida.trabalho.atual?.ocupacaoId === 'jogador_esports' && <Esports25 vida={vida} agir={agir} />}
-        {/^(juiz|promotor|desembargador|procurador_justica|defensor)/.test(vida.trabalho.atual?.ocupacaoId ?? '') && <Justica54 vida={vida} agir={agir} />}
-        {vida.trabalho.atual?.ocupacaoId === 'professor_univ' && <Reitoria56 vida={vida} agir={agir} />}
-        {vida.trabalho.atual && ['medico', 'medico_hospital', 'cirurgiao', 'enfermeiro', 'enfermeiro_chefe'].includes(vida.trabalho.atual.ocupacaoId) && <Hospital56 vida={vida} agir={agir} />}
         {vida.trabalho.atual && ['clt', 'servidor'].includes(vida.trabalho.atual.contrato) && <Sindicato56 vida={vida} agir={agir} />}
         {/* VIDA 57 · fase 6: a estrada (o caminhão e o ônibus como ferramenta de trabalho). */}
         {/* VIDA 66: só para quem vive dela; a porta mora em Procurar trabalho · Negócio próprio. */}
@@ -373,6 +373,9 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         })()}
         {modo === 'crianca' && <p className="vazio">Trabalho é proibido antes dos 14. O trabalho agora é crescer.</p>}
       </section>}
+      {/* VIDA 68: com decisões esperando, mudar de trabalho vem depois delas e das ações. */}
+      {parte === 'agora' && div && !preso && modo !== 'crianca' && mesaDaCarreira64(vida).n > 0
+        && <details className="ainda68"><summary>Outros caminhos</summary><AcoesPrincipaisDoTrabalho vida={vida} irPara={irPara} /></details>}
 
       {em('desenvolvimento') && !preso && modo !== 'crianca' && <EmConstrucao vida={vida} lista={construindo} agir={agir} ir={ir} />}
 

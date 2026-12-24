@@ -105,7 +105,7 @@ export function sortearNascimento(r: Rng, ano = 2026): NascimentoSorteado {
   const pais = r.weighted(paises, p => pesoDoPaisAoAcaso(p.populacao))?.id ?? paises[0].id;
   const m = sortearMunicipio(() => r.next(), pais);
   const genero: Genero = r.chance(0.5) ? 'feminino' : 'masculino';
-  const sobrenome = sortearSobrenome(r, m.pais, m.uf);
+  const sobrenome = sortearSobrenome(r, m.pais, m.uf, genero);
   const nome = sortearNome(r, genero, ano, m.pais, m.uf, sobrenome);
   return { genero, nome, sobrenome, municipioId: m.id, semente: r.int(1, 2 ** 31 - 2) };
 }

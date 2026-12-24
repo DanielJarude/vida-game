@@ -35,16 +35,12 @@ export const PARTES_HISTORIA: { id: ParteHistoria; rotulo: string; oque: string 
 /** Quantos anos o "Agora" mostra da Linha da Vida. */
 export const ANOS_NO_AGORA = 3;
 
-export function Historia({ vida, marca, parte, irParte, irPara, abrirPessoa, anoQuePassou, pedeVoce, fila, horizonte }: {
+export function Historia({ vida, marca, parte, irParte, irPara, abrirPessoa, anoQuePassou, fila }: {
   vida: Vida; marca: number; parte: ParteHistoria; irParte: (p: ParteHistoria) => void; irPara: (a: Aba) => void; abrirPessoa: (id: string) => void;
   /** O fechamento do ano que acabou de passar (o Jogo monta). */
   anoQuePassou?: ReactNode;
-  /** No celular, o painel "Agora" (o que pede atenção, as portas, o que está em andamento) dentro da página. */
-  pedeVoce?: ReactNode;
   /** VIDA 64: a fila única "Agora" (no máximo três itens ranqueados entre todas as áreas). */
   fila?: ReactNode;
-  /** VIDA 64: o Horizonte (só as metas que o jogador escolheu seguir). */
-  horizonte?: ReactNode;
 }) {
   const i = idade(vida);
   const subnav = <Subnav rotulo="Partes da História" nivel={1} prefixo="historia" itens={PARTES_HISTORIA} atual={parte} aoMudar={irParte} classe="subnav--historia" />;
@@ -53,16 +49,16 @@ export function Historia({ vida, marca, parte, irParte, irPara, abrirPessoa, ano
   if (parte === 'agora') return (
     <div className="historia historia--agora hoje31">
       <div className="hoje31__topo">
-        <RetratoDaVida vida={vida} irPara={irPara} abrirPessoa={abrirPessoa} />
-        <StatusDaVida31 vida={vida} irPara={irPara} />
-        <FitaDaVida vida={vida} />
         {subnav}
+        <div className="hoje31__folha">
+          <RetratoDaVida vida={vida} irPara={irPara} />
+          <StatusDaVida31 vida={vida} irPara={irPara} />
+        </div>
       </div>
       {/* VIDA 64: o Hoje em três tempos, cada um rotulado: Agora (decidir, no máximo três), O ano que passou e Horizonte (só o escolhido). */}
-      {(fila || pedeVoce) && <section className="pede-voce hoje31__lado" aria-label="O que pede você">{fila}{pedeVoce}</section>}
+      {fila && <section className="pede-voce hoje31__lado" aria-label="O que pede você">{fila}</section>}
       <div role="tabpanel" id="historia-painel" aria-labelledby={`historia-aba-${parte}`} className="hoje31__corpo">
         {anoQuePassou && <section className="ano64" aria-label="O ano que passou"><h2 className="secao__titulo">O ano que passou</h2>{anoQuePassou}</section>}
-        {horizonte}
         <h2 className="secao__titulo historia__recente">Os últimos anos</h2>
         <LinhaDaVida vida={vida} marca={marca} abrirPessoa={abrirPessoa} compacta={{ anos: ANOS_NO_AGORA, aoVerTudo: () => irParte('biografia') }} />
       </div>
@@ -70,7 +66,7 @@ export function Historia({ vida, marca, parte, irParte, irPara, abrirPessoa, ano
   );
   return (
     <div className={`historia historia--${parte}`}>
-      {parte !== 'biografia' && <FitaDaVida vida={vida} />}
+      {/* VIDA 68: os marcos da vida moram na Biografia e na Retrospectiva (antes, também no Hoje). */}
       {/* VIDA 38 · bloco 3: as escolhas que a pessoa fez, recolhidas, sem repetir a Linha da Vida */}
       {parte === 'biografia' && <MemoriaDeEscolhas vida={vida} />}
       <header className="folio">
@@ -78,6 +74,7 @@ export function Historia({ vida, marca, parte, irParte, irPara, abrirPessoa, ano
         <h1 className="folio__titulo">{vida.eu.nome} {vida.eu.sobrenome}</h1>
       </header>
       {subnav}
+      <FitaDaVida vida={vida} />
       <div role="tabpanel" id="historia-painel" aria-labelledby={`historia-aba-${parte}`}>
         {/* VIDA 63: as duas partes leem as mesmas memórias de jeitos diferentes; cada uma diz o seu papel e leva à outra. */}
         <p className="nota historia__papel">

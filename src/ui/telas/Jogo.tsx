@@ -62,6 +62,9 @@ import { Fim } from './Fim';
 import { conquistasDoAno, fechamentoDoAno, rotinaDoAno } from '../../motor/sistemas/fechamento';
 import { emCasa } from '../leitura';
 import '../v64/v64.css';
+import { Lado68 } from '../v68/Lado68';
+import { InicioDaArea68, ResultadoNoLugar68, Volta68, type NoLugar68 } from '../v68/contexto68';
+import '../v68/v68.css';
 import { mesaDaCarreira64, quantosPedem64 } from '../v64/fila64';
 import { FilaAgora64 } from '../v64/FilaAgora64';
 import { Horizonte64 } from '../v64/Horizonte64';
@@ -191,14 +194,15 @@ export function Jogo({ c }: { c: ControleVida }) {
   // REWORK 6: depois de viver um ano, a tela vai para a Linha da Vida e mostra O ANO QUE PASSOU — sem jogar o jogador
   // no começo da página nem obrigá-lo a reler a biografia. Se o alto da página já cabe na janela junto com o ano, fica
   // no alto (vê-se também como você está); se não cabe (celular), desce direto até o ano.
-  const rolouAte = useRef(0);
+  // VIDA 68: abrir uma vida guardada começa no alto; só um ano vivido agora desce até ele.
+  const rolouAte = useRef(vida.t);
   useEffect(() => { if (c.marcaAno > 0) { setLugar({ area: 'linha' }); setParteHistoria('agora'); } }, [c.marcaAno]);
   // A rolagem espera as decisões e o resultado do ano fecharem (com a folha aberta, a página está travada).
   const livre = !vida.momento && !c.resultado && !vida.desfecho13;
   useEffect(() => {
-    if (c.marcaAno <= 0 || !livre || rolouAte.current === c.marcaAno) return;
+    if (c.marcaAno <= 0 || !livre || rolouAte.current === vida.t) return;
     const id = requestAnimationFrame?.(() => {
-      rolouAte.current = c.marcaAno;
+      rolouAte.current = vida.t;
       const alvo = document.getElementById('ano-que-passou') ?? document.querySelector('.ano--novo');
       const r = alvo?.getBoundingClientRect?.();
       const suave = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -206,7 +210,7 @@ export function Jogo({ c }: { c: ControleVida }) {
       else window.scrollTo?.({ top: 0 });
     });
     return () => { if (id) cancelAnimationFrame?.(id); };
-  }, [c.marcaAno, livre]);
+  }, [c.marcaAno, livre, vida.t]);
 
   // VIDA 58 · fase 14: cada lugar do jogo é uma entrada do histórico, com endereço; o voltar do navegador anda aqui
   // dentro, e o que está aberto por cima (o menu, o celular, o convite) fecha no primeiro voltar.
@@ -233,10 +237,22 @@ export function Jogo({ c }: { c: ControleVida }) {
 
   // VIDA 57 · fase 19: o modo rápido (o estado mora aqui: enquanto anda, as folhas de decisão e de resultado não abrem).
   const rapido57 = useRapido57(c);
+  // VIDA 68: a decisão tomada num cartão mostra o resultado nele; a folha só abre para o resto.
+  const [capturando, setCapturando] = useState(false);
+  const avisoAntes68 = useRef<unknown>(null);
+  const noLugar68: NoLugar68 = {
+    capturar: () => { avisoAntes68.current = c.aviso; setCapturando(true); },
+    soltar: () => { setCapturando(false); if (capturando) c.fecharResultado(); },
+    saida: capturando ? c.resultado ?? (vida.desfecho13 || c.aviso === avisoAntes68.current ? null : c.aviso) : null
+  };
   if (vida.morte) return <Fim vida={vida} c={c} />;
   const i = idade(vida);
   // VIDA 67: a Semana também abre numa página inicial (o bebê continua com a frase dele).
   const semanaNoInicio = i >= 3 && inicio.tempo;
+  // VIDA 68: a volta e o "Início" da área, para o alto de cada seção; uma volta só por tela.
+  const areaComInicio = area === 'vida' || area === 'pessoas' || area === 'voce' || (area === 'tempo' && i >= 3) ? area : undefined;
+  const irInicio68 = areaComInicio ? voltar67(() => { if (areaComInicio === 'pessoas') focar(null); voltarAoInicio(areaComInicio); }) : area === 'caminhos' ? voltar67(() => setDivisao('inicio')) : null;
+  const volta68 = areaComInicio && (!inicio[areaComInicio] || (areaComInicio === 'pessoas' && pessoaAberta)) ? <Voltar31 rotulo={{ vida: 'Dinheiro e lugares', pessoas: 'Pessoas', voce: 'Eu', tempo: 'Semana' }[areaComInicio]} ir={irInicio68!} /> : null;
   // A tela fala na moeda do país onde a vida está (o motor faz o mesmo ao processar a vida).
   entrarNaVida(vida);
   const m = municipio(vida.moradia.municipioId);
@@ -273,29 +289,36 @@ export function Jogo({ c }: { c: ControleVida }) {
       <div className={`palco palco--${area}`}>
         <main className={`conteudo pagina pagina--${area}${area === 'vida' ? ` pagina--vida-${secao}` : ''}`} ref={conteudo}>
           <Partes67Contexto.Provider value={contexto67}>
+          <ResultadoNoLugar68.Provider value={noLugar68}>
+          <InicioDaArea68.Provider value={irInicio68}>
+          <Volta68.Provider value={volta68}>
           <LimiteDeErro chave={`${area}:${secao}:${divisao}:${parteVoce}:${partePessoas}:${pessoaAberta ?? ''}:${vida.t}`}>
           {area === 'linha' && <Historia vida={vida} marca={c.marcaAno} parte={parteHistoria} irParte={setParteHistoria} irPara={ir} abrirPessoa={abrirPessoa}
             anoQuePassou={c.marcaAno > 0 ? <AnoQuePassou vida={vida} desde={c.marcaAno} abrirPessoa={abrirPessoa} /> : undefined}
             fila={<FilaAgora64 vida={vida} agir={c.agir} irPara={d => ir(d as Aba)} abrirPessoa={abrirPessoa} abrirConvite={setConvite} abrirCelular={() => setCelular('inicio')} />}
-            horizonte={<Horizonte64 vida={vida} agir={c.agir} irPara={d => ir(d as Aba)} />}
-            pedeVoce={<Agora vida={vida} area={area} irPara={ir} abrirPessoa={abrirPessoa} abrirConvite={setConvite} agir={c.agir} />} />}
+            />}
           {area === 'voce' && inicio.voce && <EuInicio31 vida={vida} irParte={p => { setParteVoce(p); sairDoInicio('voce'); }} irPara={ir} />}
-          {area === 'voce' && !inicio.voce && <Voltar31 rotulo="Eu" ir={voltar67(() => voltarAoInicio('voce'))} />}
           {area === 'voce' && !inicio.voce && <Voce vida={vida} agir={c.agir} irPara={ir} abrirPessoa={abrirPessoa} parte={parteVoce} irParte={setParteVoce} />}
           {area === 'pessoas' && inicio.pessoas && !pessoaAberta && <PessoasInicio31 vida={vida} abrir={focar} irParte={p => { setPartePessoas(p); sairDoInicio('pessoas'); }} irPara={ir} />}
-          {area === 'pessoas' && (!inicio.pessoas || pessoaAberta) && <Voltar31 rotulo="Pessoas" ir={voltar67(() => { focar(null); voltarAoInicio('pessoas'); })} />}
           {area === 'pessoas' && (!inicio.pessoas || pessoaAberta) && <Pessoas vida={vida} agir={c.agir} aberta={pessoaAberta} abrir={focar} parte={partePessoas} irParte={setPartePessoas} />}
           {area === 'caminhos' && <PaginaCaminhos vida={vida} agir={c.agir} irPara={ir} abrirPessoa={abrirPessoa} divisao={divisao} irDivisao={(d, p) => irLugar({ area: 'caminhos', divisao: d, parte: p })} parte={parte} irParte={p => irLugar({ area: 'caminhos', divisao, parte: p })} explorar={explorar} aoExplorar={setExplorar} abrirConvite={setConvite} aoVoltar={voltar67(() => setDivisao('inicio'))} />}
           {area === 'tempo' && semanaNoInicio && <SemanaInicio31 vida={vida} irPara={ir} />}
-          {area === 'tempo' && !semanaNoInicio && i >= 3 && <Voltar31 rotulo="Semana" ir={voltar67(() => voltarAoInicio('tempo'))} />}
           {area === 'tempo' && !semanaNoInicio && <Tempo vida={vida} agir={c.agir} irPara={ir} aba={abaTempo} irAba={a => ir(a)} abrirPessoa={abrirPessoa} />}
           {area === 'vida' && inicio.vida && <VidaInicio31 vida={vida} agir={c.agir} irSecao={s => ir(s)} />}
-          {area === 'vida' && !inicio.vida && <Voltar31 rotulo="Dinheiro e lugares" ir={voltar67(() => voltarAoInicio('vida'))} />}
           {area === 'vida' && !inicio.vida && <VidaConcreta vida={vida} agir={c.agir} secao={secao} irSecao={s => ir(s)} irPara={ir} abrirPessoa={abrirPessoa} />}
           </LimiteDeErro>
+          </Volta68.Provider>
+          </InicioDaArea68.Provider>
+          </ResultadoNoLugar68.Provider>
           </Partes67Contexto.Provider>
-          {/* FIX pós-playtest humano: "Viver mais um ano" é "terminei o que queria fazer neste ano" — mora no FIM da
-              página, depois de tudo o que dá para ver e fazer nela; nunca por cima do conteúdo. */}
+        </main>
+        <Lado68 vida={vida} area={area} secao={secao} irPara={ir} abrirPessoa={abrirPessoa}
+          hoje={<>
+            <Agora vida={vida} area={area} irPara={ir} abrirPessoa={abrirPessoa} abrirConvite={setConvite} agir={c.agir} />
+            <Horizonte64 vida={vida} agir={c.agir} irPara={d => ir(d as Aba)} />
+          </>}>
+          {/* FIX pós-playtest humano: "Viver mais um ano" é "terminei o que queria fazer neste ano" — fica na coluna
+              do lado (VIDA 68); no celular, preso embaixo, depois de tudo o que dá para ver e fazer na página. */}
           <div className="avancar avancar--rapido57">
             {/* VIDA 57 · fase 19: o modo rápido (anda sozinho até a decisão que pesa), junto do botão que fica sempre à vista. */}
             <BarraRapida57 r={rapido57} ocupado={!!vida.momento || !!vida.desfecho13 || !!c.resultado} idade={i} />
@@ -304,8 +327,7 @@ export function Jogo({ c }: { c: ControleVida }) {
               <span className="avancar__idade">{i} → {i + 1}</span>
             </button>
           </div>
-        </main>
-
+        </Lado68>
       </div>
 
       <nav className={`barra barra--${AREAS_DA_BARRA.length}`} aria-label="Áreas">
@@ -319,7 +341,7 @@ export function Jogo({ c }: { c: ControleVida }) {
       {/* VIDA 13 · Ações: o resultado da escolha vem antes da próxima decisão (uma de cada vez; está salvo na vida). */}
       {rapido57.fase !== 'andando' && vida.desfecho13 && <Resultado titulo={vida.desfecho13.titulo} texto={vida.desfecho13.texto} vida={vida} pessoaId={vida.desfecho13.pessoaId} mudancas={vida.desfecho13.mudancas} desfecho={vida.desfecho13} aoFechar={() => c.agir({ tipo: 'desfecho13', oque: 'seguir' })} aoEncerrar={() => c.agir({ tipo: 'desfecho13', oque: 'encerrar' })} />}
       {rapido57.fase !== 'andando' && vida.momento && !vida.desfecho13 && <Momento vida={vida} agir={c.agir} antes={rapido57.fase === 'parado' && rapido57.parada ? <ResumoDoTrecho57 parada={rapido57.parada} /> : undefined} />}
-      {rapido57.fase !== 'andando' && !vida.momento && !vida.desfecho13 && c.resultado && <Resultado titulo={c.resultado.titulo} texto={c.resultado.texto} aoFechar={c.fecharResultado} vida={vida} pessoaId={c.resultado.pessoaId} mudancas={c.resultado.mudancas} desfecho={c.resultado.desfecho} />}
+      {rapido57.fase !== 'andando' && !vida.momento && !vida.desfecho13 && !capturando && c.resultado && <Resultado titulo={c.resultado.titulo} texto={c.resultado.texto} aoFechar={c.fecharResultado} vida={vida} pessoaId={c.resultado.pessoaId} mudancas={c.resultado.mudancas} desfecho={c.resultado.desfecho} />}
       {celular && temCelular15(vida) && <Suspense fallback={null}><Celular vida={vida} agir={c.agir} aoFechar={fecharCelular} irPara={ir} irLugar={irLugar} abrirPessoa={id => abrirPessoa(id)} appInicial={celular} /></Suspense>}
       {menu && <Menu c={c} aoFechar={fecharMenu} ir={l => { irLugar(l); setMenu(false); }} abrirPessoa={id => { abrirPessoa(id); setMenu(false); }} />}
       {convite && !vida.momento && <DetalheDaOportunidade vida={vida} id={convite} agir={c.agir} aoFechar={() => setConvite(null)} abrirPessoa={abrirPessoa} />}

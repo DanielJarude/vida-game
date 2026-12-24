@@ -306,7 +306,6 @@ html:root, html:root[data-tema], html:root[data-paleta] {
 #root .traj31__voltar:hover { background: var(--tom-wash); }
 #root .pagina-caminhos { --tom: var(--p-formacao); }
 /* Na página inicial de Caminhos, as divisões aparecem no Explorar (a fileira de abas fica para dentro de cada divisão). */
-#root .divisoes-caminhos--inicio { display: none; }
 /* O painel "Agora" dentro do cartão do Hoje não é um segundo cartão. */
 #root .hoje31__lado .painel-agora { padding: 0; background: none; box-shadow: none; border-radius: 0; }
 #root .status31 { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
@@ -320,7 +319,6 @@ html:root, html:root[data-tema], html:root[data-paleta] {
 
 /* ---------------------------------------------------------------- As páginas iniciais (Vida, Pessoas, Eu) */
 /* As abas da área ficam fora da vista no início (o Explorar é a entrada); continuam no documento para os atalhos. */
-#root .inicio31__abas-ocultas { display: none; }
 #root .inicio31__cena { min-width: 0; }
 #root .inicio31__cena .lar { padding: var(--space-3); border: 0; border-radius: var(--v31-raio); background: var(--v31-cartao); box-shadow: var(--v31-contorno), var(--v31-sombra); }
 #root .inicio31__cena .constelacao17 { margin: 0; border-radius: var(--v31-raio); box-shadow: var(--v31-contorno), var(--v31-sombra); }
@@ -428,8 +426,8 @@ html:root, html:root[data-tema], html:root[data-paleta] {
 .espacos56__um { display: grid; gap: 0.15rem; text-align: left; padding: 0.55rem 0.6rem; border: 1px solid var(--fio, #c9c2b3); border-radius: 10px; background: transparent; color: inherit; font: inherit; cursor: pointer; min-height: 4.4rem; }
 .espacos56__um--em-uso { border-width: 2px; border-color: var(--destaque, #b5553a); background: color-mix(in srgb, var(--destaque, #b5553a) 8%, transparent); }
 .espacos56__um:focus-visible { outline: 2px solid var(--destaque, #b5553a); outline-offset: 2px; }
-.espacos56__rotulo { font-size: 0.72rem; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.75; }
+.espacos56__rotulo { font-size: 0.8125rem; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.75; }
 .espacos56__nome { font-size: 0.95rem; overflow-wrap: anywhere; }
-.espacos56__onde { font-size: 0.78rem; opacity: 0.75; }
+.espacos56__onde { font-size: 0.8125rem; opacity: 0.75; }
 .espacos56__nota { margin: 0 0 0.6rem; }
 @media (max-width: 420px) { .espacos56 { grid-template-columns: 1fr; } .espacos56__um { min-height: 0; } }

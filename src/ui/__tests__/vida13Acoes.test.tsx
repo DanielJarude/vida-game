@@ -93,8 +93,10 @@ describe('VIDA 13 · listas de ações em contextos', () => {
     render(<AcoesVivas acoes={acoes} agir={() => true} rotulo="O que dá para fazer na vida pública" />);
     const lista = screen.getByRole('list', { name: 'O que dá para fazer na vida pública' });
     const titulos = [...lista.querySelectorAll('.acoes13__titulo')].map(x => x.firstChild!.textContent);
-    expect(titulos).toEqual(['Mandato e governo', 'Campanha e eleições', 'Partido', 'Relações políticas', 'Exposição pública', 'Saídas']);
+    expect(titulos).toEqual(['Mandato e governo', 'Campanha e eleições', 'Partido', 'Exposição pública', 'Saídas']);
     expect(screen.getByRole('list', { name: 'Partido' })).toBeTruthy();
+    // VIDA 68: o que ainda não dá fica à parte, recolhido.
+    expect(screen.getByText('Ainda não dá (1)').closest('details')!.open).toBe(false);
     // Destaque para o que pesa; a indisponível não é clicável e diz por quê (ligado ao botão).
     expect(screen.getByRole('button', { name: /pol_cargo_projeto_lei/ }).className).toMatch(/acao13--destaque/);
     const bloq = screen.getByRole('button', { name: /pol_negociar/ });

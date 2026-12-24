@@ -3,7 +3,7 @@
  * trilha, o de agora marcado, o que falta para o próximo e quem disputa a vaga) e o Grupo (os colegas com nome).
  */
 import type { Vida } from '../../motor/tipos';
-import { BotaoAcao } from '../comum';
+import { Decisoes68 } from '../v68/Decisoes68';
 import { MES42 } from '../../motor/v42/comum42';
 import { conta48, escada48, intro48, NOME_FAMILIA48, ofi48De, PAPEL48, palavraDoClima48, respostas48 } from '../../motor/v44/oficio/oficio48';
 import { salarioMinimoDoPais } from '../../motor/mundo/economia';
@@ -29,26 +29,16 @@ export function Oficio48({ vida, agir }: { vida: Vida; agir: Agir }) {
       <p className="nota44">{conta ? 'Por conta: a freguesia é o seu chefe.' : `${palavraDoClima48(e.clima ?? 50).charAt(0).toUpperCase()}${palavraDoClima48(e.clima ?? 50).slice(1)}.`}</p>
 
       <LugarDoOficio56 vida={vida} o={o} />
-      <h4 className="cria44__sub">Os casos do ano</h4>
       {o.casos.length ? (
-        <ol className="jogos42">
-          {o.casos.map(c => (
-            <li key={c.id} className={`jogos42__jogo${c.feito ? ' jogos42__jogo--feito' : ' jogos42__jogo--proximo'}`}>
-              <header><span className="jogos42__mes">{MES42[c.mes - 1]}</span><b>{c.titulo}</b></header>
-              <p className="jogos42__contra">{intro48(vida, o, c)}</p>
-              {c.feito ? <p className="jogos42__feito">{c.feito.texto}{c.feito.simulado && <small> (sem você decidir)</small>}</p> : (
-                <div className="jogos42__escolhas">
-                  {respostas48(vida, o, c).map(r => (
-                    <BotaoAcao key={r.id} vida={vida} agir={agir} acao={P42({ o: 'ofi48', acao: 'caso', id: c.id, resposta: r.id })}>
-                      {r.rotulo}<small className="mesa42__efeito">{r.sobre}{r.din ? ` · ${r.din > 0 ? '+' : '−'}${dinheiro(Math.round(Math.abs(r.din) * sm))}` : ''}{r.risco ? ` · ${Math.round(r.risco.chance * 100)}% de chance de: ${r.risco.texto}` : ''}{r.marca ? ' · fica marcado no desenho do lugar' : ''}</small>
-                    </BotaoAcao>
-                  ))}
-                </div>
-              )}
-            </li>
-          ))}
-        </ol>
-      ) : <p className="nota44">Um ano sem nada fora do comum.</p>}
+        <Decisoes68 vida={vida} agir={agir} titulo="Os casos do ano" nivel="h4" itens={o.casos.map(c => ({
+          id: c.id, titulo: c.titulo, sobre: MES42[c.mes - 1], corpo: <p>{intro48(vida, o, c)}</p>,
+          feito: c.feito ? `${c.feito.texto}${c.feito.simulado ? ' (sem você decidir)' : ''}` : undefined,
+          opcoes: respostas48(vida, o, c).map(r => ({
+            id: r.id, rotulo: r.rotulo, acao: P42({ o: 'ofi48', acao: 'caso', id: c.id, resposta: r.id }),
+            efeito: `${r.sobre}${r.din ? ` · ${r.din > 0 ? '+' : '−'}${dinheiro(Math.round(Math.abs(r.din) * sm))}` : ''}${r.risco ? ` · ${Math.round(r.risco.chance * 100)}% de chance de: ${r.risco.texto}` : ''}${r.marca ? ' · fica marcado no desenho do lugar' : ''}`
+          }))
+        }))} />
+      ) : <><h4 className="cria44__sub">Os casos do ano</h4><p className="nota44">Um ano sem nada fora do comum.</p></>}
 
       {degraus.length > 1 && (
         <>

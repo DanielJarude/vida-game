@@ -12,7 +12,12 @@ import { rendaRelativa } from '../mundo/economia';
 export const MERCADOS: Record<string, { peso: number; paga: number }> = {
   GB: { peso: 6, paga: 4.5 }, ES: { peso: 5, paga: 3.5 }, IT: { peso: 4, paga: 3 }, DE: { peso: 4, paga: 3 }, FR: { peso: 3, paga: 2.5 },
   PT: { peso: 3, paga: 1.3 }, BR: { peso: 2, paga: 1 }, MX: { peso: 1.5, paga: 1.4 }, US: { peso: 1.5, paga: 1.8 }, AR: { peso: 1, paga: 0.7 },
-  JP: { peso: 0.8, paga: 1.3 }, CN: { peso: 0.5, paga: 1.8 }, KR: { peso: 0.3, paga: 1 }, MA: { peso: 0.2, paga: 0.6 }, AU: { peso: 0.3, paga: 1 }
+  JP: { peso: 0.8, paga: 1.3 }, CN: { peso: 0.5, paga: 1.8 }, KR: { peso: 0.3, paga: 1 }, MA: { peso: 0.2, paga: 0.6 }, AU: { peso: 0.3, paga: 1 },
+  // VIDA 68: a liga saudita compra estrelas desde 2023; Catar e Emirados pagam bem com pouca vitrine; a Turquia é porta de saída.
+  SA: { peso: 2.5, paga: 4 }, QA: { peso: 0.8, paga: 2.4 }, AE: { peso: 0.9, paga: 2.2 }, TR: { peso: 2, paga: 1.6 },
+  EG: { peso: 0.4, paga: 0.7 }, IL: { peso: 0.4, paga: 0.9 }, IR: { peso: 0.2, paga: 0.5 }, IQ: { peso: 0.2, paga: 0.5 },
+  NL: { peso: 2, paga: 1.6 }, BE: { peso: 1.6, paga: 1.4 }, PL: { peso: 0.7, paga: 0.9 }, UA: { peso: 0.6, paga: 0.9 },
+  RU: { peso: 0.8, paga: 1.6 }, GR: { peso: 1, paga: 1.2 }, HR: { peso: 0.6, paga: 0.8 }, CH: { peso: 0.8, paga: 1.3 }, SE: { peso: 0.5, paga: 0.9 }, NO: { peso: 0.5, paga: 1 }
 };
 
 /** Quanto a liga do país paga (o Brasil é 1). */

@@ -12,7 +12,7 @@
  * mais pesa é estar junto ao longo dos anos.
  */
 
-import { ROTINAS_SOCIAIS } from './rotinasSociais';
+import { ondeDaRotina, ROTINAS_SOCIAIS } from './rotinasSociais';
 import { emComum, gostosDoProtagonista } from './jeito';
 import type { Rng } from '../rng';
 import { familiaLiga55, contatoReal, desgasteSemConvivio, soReacao } from './desgaste';
@@ -77,7 +77,7 @@ export function ambientesAtuais(v: Vida): Ambiente[] {
     if (rot.id === 'academia' && academiaEmCasa(v)) continue;
     // Criança faz amizade com criança: na igreja há adultos, mas o amigo de uma criança de 6 anos tem 6 anos.
     const amplitude = i < 14 ? Math.min(2, social.amplitude) : i < 18 ? Math.min(4, social.amplitude) : social.amplitude;
-    out.push({ chave: `rotina:${rot.id}:${cidade}`, tipo: 'rotina', idade: [Math.max(i < 18 ? 3 : 16, i - amplitude), i + amplitude], fluxo: social.fluxo, descricao: social.onde });
+    out.push({ chave: `rotina:${rot.id}:${cidade}`, tipo: 'rotina', idade: [Math.max(i < 18 ? 3 : 16, i - amplitude), i + amplitude], fluxo: social.fluxo, descricao: ondeDaRotina(v, rot.id) ?? social.onde });
   }
   if (i >= 4 && i <= 16 && moraComFamiliaDeOrigem(v)) {
     out.push({ chave: `vizinhanca:${cidade}:${v.moradia.tInicio}`, tipo: 'vizinhanca', idade: [i - 2, i + 2], fluxo: 0.6, descricao: 'na rua de casa' });
@@ -411,7 +411,10 @@ export function envelhecerConhecidos(v: Vida, r: Rng): void {
     // Amigos também mudam de cidade — e a amizade passa a ser à distância.
     const amigo = vin.estagio === 'amigo' || vin.estagio === 'amigo_proximo';
     if (amigo && i >= 20 && i <= 60 && !vin.romance && p.municipioId === v.moradia.municipioId && r.chance(0.02)) {
-      const destino = r.pick(cidadesDoPais(paisDaCidade(p.municipioId)).filter(m => m.id !== p.municipioId && cidadeJaExiste55(m.id, v.t) && (m.perfil === 'metropole' || m.perfil === 'capital')));
+      const outras = cidadesDoPais(paisDaCidade(p.municipioId)).filter(m => m.id !== p.municipioId && cidadeJaExiste55(m.id, v.t));
+      // VIDA 68: num país de uma cidade grande só (o Catar), muda-se para qualquer outra.
+      const grandes = outras.filter(m => m.perfil === 'metropole' || m.perfil === 'capital');
+      const destino = r.pick(grandes.length ? grandes : outras);
       p.municipioId = destino.id;
       escrever(v, { texto: variante(v, 'amigo_mudou', [
         `${p.nome} se mudou para ${destino.nome}. A amizade passou a caber no celular.`,
@@ -478,7 +481,7 @@ export function descricaoOrigem(v: Vida, vin: Vinculo): string {
       if (fase === 'profissional') return d === 'futebol' ? 'na pelada, fora do clube' : 'nos treinos por fora';
       if ((v.rotinas.find(r => r.id === id)?.nivel ?? 0) === 1) return d === 'futebol' ? 'no time do bairro' : 'na equipe do bairro';
     }
-    return ROTINAS_SOCIAIS[id]?.onde ?? 'por aí';
+    return ondeDaRotina(v, id) ?? 'por aí';
   }
   if (a.startsWith('vizinhanca:')) return 'na rua de casa';
   // A origem romântica (o app, a noite, a viagem) é contexto — dita como foi, não como "amigos em comum".

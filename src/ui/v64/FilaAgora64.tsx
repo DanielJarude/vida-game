@@ -105,7 +105,7 @@ export function FilaAgora64(p: Props) {
   const fila = filaAgora64(p.vida);
   if (!fila.length) return (
     <section className="fila64 fila64--vazia painel-agora" aria-label="Agora">
-      <h2 className="secao__titulo">Agora</h2>
+      <h2 className="secao__titulo">Pede você</h2>
       <p className="nota">Nada pede você agora. Dá para viver o ano.</p>
     </section>
   );
@@ -113,7 +113,7 @@ export function FilaAgora64(p: Props) {
   const resto = fila.length - NA_FILA64;
   return (
     <section className="fila64 painel-agora" aria-label="Agora" data-fila64-total={fila.length}>
-      <h2 className="secao__titulo">Agora <span className="fila64__conta" aria-label={`${fila.length} ${fila.length === 1 ? 'item' : 'itens'}`}>{fila.length}</span></h2>
+      <h2 className="secao__titulo">Pede você <span className="fila64__conta" aria-label={`${fila.length} ${fila.length === 1 ? 'item' : 'itens'}`}>{fila.length}</span></h2>
       <ol className="fila64__lista">{vistos.map(x => <Cartao key={x.id} x={x} {...p} />)}</ol>
       {resto > 0 && <button type="button" className="botao botao--discreto" aria-expanded={todas} onClick={() => setTodas(t => !t)}>{todas ? 'Recolher' : `Mais ${resto}`}</button>}
     </section>

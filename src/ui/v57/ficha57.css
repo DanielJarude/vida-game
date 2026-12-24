@@ -13,4 +13,4 @@
 .ficha57__folha { width: 100%; border-collapse: collapse; font-size: 0.84rem; font-family: 'Courier New', Courier, monospace; }
 .ficha57__folha th, .ficha57__folha td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--linha, #d8d2c4); vertical-align: top; }
 .ficha57__folha tr[data-pesa57='0'] td { opacity: 0.65; }
-@media (max-width: 480px) { .ficha57__folha { font-size: 0.76rem; } .ficha57__folha th:nth-child(3), .ficha57__folha td:nth-child(3) { display: none; } }
+@media (max-width: 480px) { .ficha57__folha { font-size: 0.8125rem; } .ficha57__folha th:nth-child(3), .ficha57__folha td:nth-child(3) { display: none; } }

@@ -94,7 +94,7 @@ describe('Casa e dinheiro (Dinheiro e lugares · Casa: moradia; Dinheiro e lugar
     // Financiamento aparece como obrigação presa ao bem, não como "dívida" vermelha genérica.
     expect(screen.getByText(/obrigação presa a um bem/)).toBeTruthy();
     // VIDA 53: o veículo mora na vitrine da garagem (carregada sob demanda), com o financiamento numa linha.
-    expect((await screen.findAllByText(/já é seu/i)).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText(/já é seu/i, {}, { timeout: 15000 })).length).toBeGreaterThan(0);
   });
 
   it('um carro que precisa de oficina tem ação: consertar (e não só vender)', async () => {

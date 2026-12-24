@@ -26,6 +26,31 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '68',
+    data: '2026-12-26',
+    titulo: 'As páginas redesenhadas e 18 países novos para nascer, trabalhar e jogar',
+    novidades: [
+      'Dezoito países novos: Arábia Saudita, Emirados Árabes, Catar, Israel, Turquia, Irã, Iraque, Egito, Holanda, Bélgica, Polônia, Ucrânia, Rússia, Grécia, Croácia, Suíça, Suécia e Noruega.',
+      'Cada um tem as suas cidades, nomes, clubes, leis de casamento e bebida, serviço militar, impostos, política e fé.',
+      'Os conflitos que esses países viveram acontecem na data certa, e quem mora lá sente. Depois de 2026, cada vida tem o seu futuro.',
+      'As decisões da carreira viraram um cartão só: a situação, as opções lado a lado com o efeito escrito no botão e o resultado ali mesmo, sem janela por cima.',
+      'No computador, uma coluna ao lado com "Viver mais um ano" e um resumo da área. No celular, o botão continua embaixo.',
+      'Dinheiro e lugares abre com o mês: quanto entra, quanto sai e o que sobra ou falta.'
+    ],
+    melhorias: [
+      'As abas são texto sublinhado numa linha, com "Início" em todas as áreas. A lista que repetia as seções no fim da página saiu.',
+      'O nome da seção e a volta ficam na mesma linha.',
+      'Hoje mostra você, o que pede a sua decisão e o ano que passou, nessa ordem. Os marcos da vida ficam na Biografia.',
+      'Em Trabalho, as decisões vêm antes da ficha. O que ainda não dá para fazer fica recolhido, com o motivo.',
+      'Letras maiores no jogo todo.'
+    ],
+    correcoes: [
+      'Textos e linhas quase invisíveis no modo escuro em algumas páginas.',
+      'Abrir uma vida guardada começa no alto da página, e viver um ano leva ao ano que passou.',
+      'Os nomes dos degraus da agência apareciam cortados ("a", "o").'
+    ]
+  },
+  {
     versao: '67',
     data: '2026-12-26',
     titulo: 'A navegação inteira numa linha só: as mesmas abas, a mesma volta e uma casa para cada coisa',

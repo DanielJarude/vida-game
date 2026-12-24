@@ -4,6 +4,7 @@
  * ESCADA da carreira (o degrau de agora, a entrância), o JÚRI (os sete jurados do último júri, com os votos e onde a
  * leitura parou) e a MESA (os casos do ano, cada saída dizendo o que pesa).
  */
+import { Decisoes68 } from '../v68/Decisoes68';
 import type { Acao } from '../../motor/acoes';
 import type { Vida } from '../../motor/tipos';
 import { BotaoAcao } from '../comum';
@@ -131,20 +132,10 @@ export function Justica54({ vida, agir }: { vida: Vida; agir: Agir }) {
       <h4>A mesa de {ano}</h4>
       {casos.length === 0 && <p className="jus54-nota">{x.ano === ano ? 'Os casos do ano estão decididos.' : 'Os casos chegam com o ano novo, ou agora, se você assumir o gabinete.'}</p>}
       {x.ano !== ano && assumir}
-      {casos.map(({ id, c }) => (
-        <article key={id} className="jus54-caso" data-caso54={id}>
-          <h5>{c!.titulo}{c!.caso.juri ? ' · júri' : ''}</h5>
-          <p>{c!.texto}</p>
-          <ul>
-            {c!.caso.opcoes.map(o => (
-              <li key={o.id}>
-                <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'justica54', acao: 'caso', id, escolha: o.id })}>{o.nome}</BotaoAcao>
-                <small>{o.sobre}</small>
-              </li>
-            ))}
-          </ul>
-        </article>
-      ))}
+      <Decisoes68 vida={vida} agir={agir} nivel="h4" titulo={null} itens={casos.map(({ id, c }) => ({
+        id, dados: { 'data-caso54': id }, titulo: c!.titulo, sobre: c!.caso.juri ? 'Júri' : undefined, corpo: <p>{c!.texto}</p>,
+        opcoes: c!.caso.opcoes.map(o => ({ id: o.id, rotulo: o.nome, efeito: o.sobre, acao: P({ o: 'justica54', acao: 'caso', id, escolha: o.id }) }))
+      }))} />
       <h4>O gabinete</h4>
       <div className="jus54-acoes">
         <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'justica54', acao: 'mutirao' })}>Fazer um mutirão (um mês de noites: a pilha cai 30%)</BotaoAcao>

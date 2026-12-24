@@ -20,9 +20,9 @@
 .pesquisa43 figcaption { font-size: var(--type-caption); color: var(--tinta-2); }
 
 /* O elenco (os números do jogador). */
-.elenco43__pos { font-size: 11px; color: var(--tinta-2); }
+.elenco43__pos { font-size: 0.8125rem; color: var(--tinta-2); }
 .elenco43__forca { font-variant-numeric: tabular-nums; font-size: var(--type-caption); }
 .elenco43__acoes.acao { display: flex; flex-direction: row; flex-wrap: wrap; gap: 4px; }
 
 /* O efeito do marco (o que mexeu). */
-.marco43__efeito { display: block; font-size: 11px; color: var(--tinta-2); }
+.marco43__efeito { display: block; font-size: 0.8125rem; color: var(--tinta-2); }

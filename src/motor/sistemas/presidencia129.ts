@@ -196,7 +196,7 @@ function gerarAdversarios(v: Vida, ano: number, r: RegraPresidencial): Adversari
   return perfis.map((perfil, k) => {
     const fem = rng.chance(0.35);
     const anoNasc = ano - rng.int(40, 72);
-    const nome = `${sortearNome(rng, fem ? 'feminino' : 'masculino', anoNasc, pais)} ${sortearSobrenome(rng, pais)}`;
+    const nome = `${sortearNome(rng, fem ? 'feminino' : 'masculino', anoNasc, pais)} ${sortearSobrenome(rng, pais, undefined, fem ? 'feminino' : 'masculino')}`;
     const partido = r.colegio ? (k === 0 ? partidosDoColegio[0] : ladoMeu === 0 ? partidosDoColegio[1] : rng.pick(['~centro', '~verde', '~regional'].filter(x => x !== meu))) : umPartido();
     return { nome, feminino: fem, partido, perfil: perfil.texto(fem), forca: r1(perfil.forca + rng.normal() * 5 - (k >= 2 ? 3 : 0)) };
   });
@@ -225,7 +225,7 @@ function registrar(v: Vida): void {
   const via: CampanhaPresidencial129['via'] = p.mandato?.cargo === 'presidente' ? 'reeleicao' : !p.partido || r.assinaturas ? 'independente' : r.escolha;
   const rng = rngDe(v.id, 'pres_rival', ano);
   const fem = rng.chance(0.35);
-  const rival = via === 'convencao' || via === 'primarias' ? `${sortearNome(rng, fem ? 'feminino' : 'masculino', ano - rng.int(40, 70), paisDaVida(v))} ${sortearSobrenome(rng, paisDaVida(v))}` : undefined;
+  const rival = via === 'convencao' || via === 'primarias' ? `${sortearNome(rng, fem ? 'feminino' : 'masculino', ano - rng.int(40, 70), paisDaVida(v))} ${sortearSobrenome(rng, paisDaVida(v), undefined, fem ? 'feminino' : 'masculino')}` : undefined;
   presidencia(v).campanha = { ano, etapa: via === 'convencao' || via === 'primarias' ? 0 : r.semipresidencial ? 2 : 1, /* VIDA 14: em Portugal não há vice nem chapa */ via, adversarios: gerarAdversarios(v, ano, r), rival, pesquisas: [] };
   anotarPesquisa(v);
 }

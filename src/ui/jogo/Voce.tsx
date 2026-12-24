@@ -12,7 +12,8 @@
  */
 
 // VIDA 66: o React vem antes do primeiro lazy(): no servidor de desenvolvimento o import não sobe, e o jogo ficava em "Carregando…".
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useContext, useState } from 'react';
+import { Volta68 } from '../v68/contexto68';
 import { Prontuario57 } from '../v57/Prontuario57';
 import { convites22 } from '../../motor/v22/fama/agenda22';
 import { Velhice57 } from '../v57/Velhice57';
@@ -81,6 +82,7 @@ interface Props { vida: Vida; agir: (a: Acao) => boolean; irPara: (a: Destino) =
 
 export function Voce({ vida, agir, irPara, abrirPessoa, parte: parteDeFora, irParte }: Props) {
   const [parteLocal, setParteLocal] = useState<ParteVoce>('resumo');
+  const volta = useContext(Volta68);
   // VIDA 13 · Fama: a parte "Fama" só existe para quem o público conhece (ou tem prestígio, ou público nas redes).
   const fama = leituraDaFama13(vida);
   const pedida = parteDeFora ?? parteLocal;
@@ -108,7 +110,7 @@ export function Voce({ vida, agir, irPara, abrirPessoa, parte: parteDeFora, irPa
         <RetratoDoJogador17 vida={vida} visual={vida.eu.visual} genero={vida.eu.genero} idade={i} semente={vida.eu.semente ?? "eu"} tamanho={parte === 'resumo' ? 132 : 48} rotulo={`${vida.eu.nome} aos ${i}`} expressao={expressaoDe(vida)} />
         <div className="voce-rosto__texto">
           <p className="folio__kicker"><span className="folio__area">Eu</span> · {i} {i === 1 ? 'ano' : 'anos'} · {faseDaVida(i)}</p>
-          <h1 className="voce-rosto__momento">{momentoAtual(vida)}</h1>
+          <div className="alto68">{volta}<h1 className="voce-rosto__momento">{momentoAtual(vida)}</h1></div>
           <p className="voce-rosto__linha">{ocupacaoAtual(vida)} · {ondeMora(vida)}</p>
           {parte === 'resumo' && <>
           {afeto && <p className="voce-rosto__linha">{afeto}{luto ? ` · ${luto}` : ''}</p>}

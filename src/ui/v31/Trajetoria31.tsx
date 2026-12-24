@@ -16,14 +16,14 @@ import { rotuloSerie } from '../../motor/sistemas/escola';
 import { palavraDesempenho } from '../apresentar';
 import { DIVISOES_CAMINHOS, type Aba, type DivisaoCaminhos, type ParteCaminhos } from '../navegacao';
 import { areaDaPorta } from '../jogo/Estudos';
-import { cap, divisaoDaOcupacao, estadoDaDivisao, faseDosCaminhos, ordemDasDivisoes, proximoNosCaminhos, situacaoAtual } from '../jogo/CaminhosDaVida';
+import { cap, divisaoDaOcupacao, faseDosCaminhos, proximoNosCaminhos, situacaoAtual } from '../jogo/CaminhosDaVida';
 import { mesaDaCarreira64 } from '../v64/fila64';
 
 /**
  * VIDA 31 · MINHA TRAJETÓRIA — a página inicial de Carreira. Uma tela só responde: onde estou (o que ocupa a vida, cada
  * coisa leva à sua divisão), quanto falta para o próximo degrau (os requisitos que o motor cobra — nada estimado), o que
- * fazer a seguir, as portas abertas (com prazo) e, embaixo, EXPLORAR: os outros caminhos numa lista com busca, em vez de
- * sete abas no alto. As divisões continuam todas lá dentro, iguais.
+ * fazer a seguir, as portas abertas (com prazo) e, embaixo, a BUSCA de um caminho. VIDA 68: as divisões estão nas
+ * abas do alto (antes, repetidas numa lista de cartões aqui).
  */
 const ICONE_LADO: Record<string, string> = {
   formacao: 'M3 9l9-5 9 5-9 5-9-5zm4 2.5V16c0 1.5 2.5 3 5 3s5-1.5 5-3v-4.5',
@@ -59,9 +59,7 @@ export default function Trajetoria31({ vida, agir, irDivisao, irPara, abrirConvi
   if (i >= 16) passos.push({ id: 'concursos', rotulo: 'Concursos e política', nota: 'editais, cargos, eleições', ir: () => irPara('concursos') });
   if (i >= 16) passos.push({ id: 'negocio', rotulo: 'Por conta ou um negócio', nota: 'abrir, sociedade, trabalho em paralelo', ir: () => irPara('negocio') });
   if (vida.trabalho.historico.length || vida.trabalho.atual) passos.push({ id: 'carreira', rotulo: 'Minha carreira', nota: 'currículo, experiência, reconhecimento', ir: () => irPara('minha_carreira') });
-  const divisoes = [...ordemDasDivisoes(vida), 'guia' as const];
   const termo = busca.trim().toLowerCase();
-  const achadas = divisoes.filter(d => { if (!termo) return true; const x = DIVISOES_CAMINHOS.find(y => y.id === d)!; return `${x.rotulo} ${x.oque} ${estadoDaDivisao(vida, d)}`.toLowerCase().includes(termo); });
   // VIDA 55: a mesma busca do explorador e do Menu (antes, aqui só se achava o nome das divisões: "samba" e "bicho" davam zero).
   const carreiras = useMemo(() => (termo ? buscarTrajetorias(trajetorias26(vida), termo).slice(0, 8) : []), [vida, termo]);
   return (
@@ -139,25 +137,10 @@ export default function Trajetoria31({ vida, agir, irDivisao, irPara, abrirConvi
       )}
 
       <section className="traj31__bloco traj31__explorar" aria-labelledby="traj31-explorar">
-        <h2 id="traj31-explorar" className="traj31__titulo">Explorar caminhos</h2>
+        <h2 id="traj31-explorar" className="traj31__titulo">Procurar um caminho</h2>
         <label className="traj31__busca"><span className="sr-only">Procurar um caminho</span><input type="search" value={busca} onChange={e => setBusca(e.target.value)} placeholder="Procurar: faculdade, samba, cinema, bicho, astronauta…" /></label>
         {carreiras.length > 0 && <div className="g26-lista" aria-live="polite" data-carreiras-achadas>{carreiras.map(t => <Trajeto key={t.id} t={t} aberto={carreiras.length === 1} irPara={irPara} vida={vida} agir={agir} />)}</div>}
-        <ul className="entradas-caminhos traj31__lista" aria-label="Os caminhos">
-          {achadas.map(d => {
-            const x = DIVISOES_CAMINHOS.find(y => y.id === d)!;
-            return (
-              <li key={d} className={`entrada-caminho entrada-caminho--${d}`}>
-                <button type="button" className="entrada-caminho__botao" onClick={() => irDivisao(d)}>
-                  <Ic31 d={ICONE_LADO[d] ?? ICONE_LADO.outros} />
-                  <span className="entrada-caminho__nome">{x.rotulo}</span>
-                  <span className="entrada-caminho__estado">{estadoDaDivisao(vida, d)}</span>
-                  <span className="entrada-caminho__oque">{x.oque}</span>
-                </button>
-              </li>
-            );
-          })}
-          {!achadas.length && !carreiras.length && <li className="nota">Nenhum caminho com “{busca}”. A busca do Menu (Onde fica cada coisa) procura em todo o jogo.</li>}
-        </ul>
+        {!!termo && !carreiras.length && <p className="nota">Nenhum caminho com “{busca}”. A busca do Menu (Onde fica cada coisa) procura em todo o jogo.</p>}
       </section>
     </div>
   );

@@ -239,7 +239,7 @@ export function celebridadesDoPais(v: Vida): Celebridade[] {
   const r = rngDe('celebridades', pais);
   return ARQUETIPOS.map((a, k) => {
     const g = r.chance(0.5) ? 'feminino' : 'masculino';
-    return { id: `${pais}:${k}`, nome: `${sortearNome(r, g, a.idade, pais)} ${sortearSobrenome(r, pais)}`, papel: a.papel[g === 'feminino' ? 1 : 0], genero: g, area: a.area };
+    return { id: `${pais}:${k}`, nome: `${sortearNome(r, g, a.idade, pais)} ${sortearSobrenome(r, pais, undefined, g)}`, papel: a.papel[g === 'feminino' ? 1 : 0], genero: g, area: a.area };
   });
 }
 

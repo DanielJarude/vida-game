@@ -92,6 +92,8 @@ export interface GrupoDeNomes {
    *  - 'luso': o materno e o paterno ("Souza Lima"), comum no Brasil e em Portugal — o filho fica com o último do pai.
    */
   sobrenome: 'um' | 'dois' | 'luso';
+  /** VIDA 68: o sobrenome muda com o gênero (a lista guarda o masculino): 'ru' Ivanov/Ivanova; 'gr' Papadopoulos/Papadopoulou. */
+  flexao?: 'ru' | 'gr';
 }
 
 export interface PerfilDeNomes {
@@ -255,6 +257,13 @@ export interface PerfilMilitar {
    * 12.154/2024 — a primeira janela foi a de janeiro a junho de 2025, para as nascidas em 2007.
    */
   femininoDesde?: number;
+  /** VIDA 68: o ano desde o qual a lei CONVOCA também as mulheres (Israel, 1949). Ausente: só os homens são convocados. */
+  femininoObrigatorioDesde?: number;
+  /**
+   * VIDA 68: a chance de ser incorporado, de quem quer servir e de quem não faz questão. Ausente: a realidade brasileira
+   * (45% e 5%, quase todos dispensados por excesso de contingente). Onde o serviço alcança quase todos, o país diz.
+   */
+  convocacao?: [quer: number, naoQuer: number];
 }
 
 export interface ClubeDoPais {

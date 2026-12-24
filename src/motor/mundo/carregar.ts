@@ -16,9 +16,10 @@ const PACOTES: Partial<Record<RegiaoMundial, Pacote>> = {
   america_sul: () => import('./paises/america-sul'),
   america_norte: () => import('./paises/america-norte'),
   america_central_caribe: () => import('./paises/america-central-caribe'),
-  europa: () => import('./paises/europa'),
-  africa: () => import('./paises/africa'),
-  asia: () => import('./paises/asia'),
+  europa: async () => { const [a, b, c] = await Promise.all([import('./paises/europa'), import('./paises/europa-68'), import('./paises/europa-68b')]); return { PAISES: [...a.PAISES, ...b.PAISES_EUROPA68, ...c.PAISES_EUROPA68B] }; },
+  // VIDA 68: o Oriente Médio é um arquivo só; o Egito, da África no catálogo, chega com a região dele.
+  africa: async () => { const [a, o] = await Promise.all([import('./paises/africa'), import('./paises/oriente-medio')]); return { PAISES: [...a.PAISES, o.EGITO] }; },
+  asia: async () => { const [a, o] = await Promise.all([import('./paises/asia'), import('./paises/oriente-medio')]); return { PAISES: [...a.PAISES, ...o.PAISES_DA_ASIA_OCIDENTAL] }; },
   oceania: () => import('./paises/oceania')
 };
 

@@ -85,7 +85,7 @@ describe('VIDA 43 · as telas', () => {
     fireEvent.click(screen.getByRole('tab', { name: /A mesa/ }));
     const antes = document.querySelectorAll('.mesa42__assunto').length;
     expect(antes).toBeGreaterThan(0);
-    clicar('.mesa42__assunto button');
+    clicar('.mesa42__assunto .opcoes68 button');
     expect(document.querySelectorAll('.mesa42__assunto').length).toBe(antes - 1);
   });
 

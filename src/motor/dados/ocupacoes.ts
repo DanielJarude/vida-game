@@ -143,7 +143,7 @@ export interface Ocupacao {
 
 type O = Ocupacao;
 /** VIDA 40.3: os países com perfil, menos o Brasil (a polícia de rua de fora; no Brasil, a PM). */
-const FORA_DO_BR403 = ['ZA', 'NG', 'AO', 'KE', 'MA', 'CR', 'DO', 'US', 'CA', 'MX', 'AR', 'CL', 'UY', 'CO', 'PE', 'JP', 'CN', 'IN', 'KR', 'PT', 'ES', 'FR', 'DE', 'IT', 'GB', 'AU', 'NZ'];
+const FORA_DO_BR403 = ['ZA', 'NG', 'AO', 'KE', 'MA', 'CR', 'DO', 'US', 'CA', 'MX', 'AR', 'CL', 'UY', 'CO', 'PE', 'JP', 'CN', 'IN', 'KR', 'PT', 'ES', 'FR', 'DE', 'IT', 'GB', 'AU', 'NZ', 'SA', 'AE', 'QA', 'IL', 'TR', 'IR', 'IQ', 'EG', 'NL', 'BE', 'PL', 'UA', 'RU', 'GR', 'HR', 'CH', 'SE', 'NO'];
 
 const o = (x: O) => x;
 

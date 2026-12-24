@@ -72,7 +72,7 @@
 .mapa17__legenda { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
 .mapa17__titulo { display: flex; flex-direction: column; }
 .mapa17__titulo strong { font: 700 20px/1.15 var(--font-display, var(--font-serif)); }
-.mapa17__titulo span { font-size: 12px; color: var(--cel-tinta-2, var(--text-muted)); }
+.mapa17__titulo span { font-size: 0.8125rem; color: var(--cel-tinta-2, var(--text-muted)); }
 .mapa17__voce { margin: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .mapa17__marca-aqui { width: 10px; height: 10px; border-radius: 50%; background: #d93a2f; box-shadow: 0 0 0 3px color-mix(in oklab, #d93a2f 25%, transparent); }
 .mapa17__foco { margin: 0; padding: 6px 10px; border-radius: 10px; background: color-mix(in oklab, var(--cel-tinta, var(--text-primary)) 6%, transparent); }
@@ -80,8 +80,8 @@
 .mapa17__pontos button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 3px 10px 3px 4px; border-radius: 999px; border: 1px solid var(--cel-fio, var(--fio)); background: none; color: inherit; font: 600 12px/1.2 var(--font-sans); cursor: pointer; text-align: left; }
 .mapa17__pontos button[aria-pressed="true"] { border-color: currentColor; }
 
-.mapa17__nota { margin: 0; font-size: 12px; color: var(--cel-tinta-2, var(--text-muted)); }
-.mapa17__aviso { margin: 0; font-size: 11px; color: var(--cel-tinta-2, var(--text-muted)); font-style: italic; }
+.mapa17__nota { margin: 0; font-size: 0.8125rem; color: var(--cel-tinta-2, var(--text-muted)); }
+.mapa17__aviso { margin: 0; font-size: 0.8125rem; color: var(--cel-tinta-2, var(--text-muted)); font-style: italic; }
 
 /* -------------------------------------------------- Clínica: as áreas (rosto, corpo, funcionais) */
 .clinica17__areas { display: flex; flex-wrap: wrap; gap: 6px; margin: var(--space-2) 0; }
@@ -156,7 +156,7 @@ main .pessoas .atencao { border-radius: var(--radius-lg, 16px); box-shadow: 0 1p
 .semana17__bloco { position: absolute; left: 3px; right: 3px; border-radius: 4px; background: color-mix(in oklab, var(--acao) 55%, transparent); }
 .semana17__bloco--fixo { background: var(--acao); }
 .semana17__horas { font: 700 var(--type-caption)/1 var(--font-sans); font-variant-numeric: tabular-nums; }
-.semana17__oque { font-size: 0.68rem; line-height: 1.2; color: var(--text-muted); text-align: center; overflow-wrap: anywhere; max-height: 2.5em; overflow: hidden; }
+.semana17__oque { font-size: 0.8125rem; line-height: 1.2; color: var(--text-muted); text-align: center; overflow-wrap: anywhere; max-height: 2.5em; overflow: hidden; }
 @media (max-width: 560px) {
   .semana17__dias { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
   .semana17__dia:nth-child(6) { grid-column: auto; }

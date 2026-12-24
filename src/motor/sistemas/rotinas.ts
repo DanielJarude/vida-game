@@ -25,7 +25,7 @@ import { lesaoAtiva, lesionar } from './lesoes';
 import type { Dominio, Rotina, Traco, Vida } from '../tipos';
 import { escrever, filhos, idade, marcarFato, temFato, parceiro, parentes, somarExperiencia } from '../nucleo';
 import { bloqueio, type Veredito } from '../plausibilidade';
-import { ROTINAS_SOCIAIS } from './rotinasSociais';
+import { feDaRotina, NOMES_DA_FE, ROTINAS_SOCIAIS } from './rotinasSociais';
 import { CUSTO_ROTINA } from './dinheiro';
 import { aplicarPersonalidade } from '../personalidade';
 import { moraComFamiliaDeOrigem, rendaPerCapita } from './domicilio';
@@ -46,6 +46,7 @@ import { lugarDe, noEscopo, type Escopo } from '../mundo/escopo';
 import { regrasDaVida } from '../mundo/regras';
 import { educacaoDaVida, perfilDaVida } from '../mundo/vida';
 import { redeDeSaude } from './saude';
+import { CRENCAS14 } from '../dados14/crencas/crencas';
 
 export type CategoriaAtividade = Categoria | 'corpo' | 'lazer' | 'renda' | 'cuidado';
 
@@ -501,7 +502,7 @@ export const ROTINAS: readonly ModeloRotina[] = [
   {
     id: 'sair_noite', nome: 'Sair à noite', descricao: 'Bar, balada, show. Gente nova toda semana.', categoria: 'lazer', idadeMin: 18,
     // A idade de entrar no bar é a do lugar (21 nos EUA, 20 no Japão): `mundo/regras`.
-    requer: v => (idade(v) >= regrasDaVida(v).vidaNoturna ? true : `Aqui, bar e balada só a partir dos ${regrasDaVida(v).vidaNoturna}.`),
+    requer: v => (regrasDaVida(v).alcool === 'proibido' ? 'Aqui a bebida é proibida: não há bar nem balada. A noite é de café, restaurante e casa de amigo.' : idade(v) >= regrasDaVida(v).vidaNoturna ? true : `Aqui, bar e balada só a partir dos ${regrasDaVida(v).vidaNoturna}.`),
     niveis: [{ rotulo: 'Fins de semana', tempo: 1, custo: 280 }],
     social: { onde: 'na noite', fluxo: 1.5, amplitude: 8 }, comportamento: { sociabilidade: 1 },
     efeito: (v, r) => {
@@ -689,8 +690,12 @@ const POR_ID = new Map(ROTINAS.map(r => [r.id, r]));
  */
 export const DE_ESTUDOS = new Set(['cursinho', 'estudar_concurso']);
 export const modeloRotina = (id: string) => POR_ID.get(id);
+/** O nome da atividade para esta vida. */
+export const nomeDaRotina = (v: Vida, m: ModeloRotina): string => { const c = feDaRotina(v, m.id); return (c && NOMES_DA_FE[c]?.[0]) ?? m.nome; };
+const descricaoDaFe = (v: Vida, id: string) => { const c = feDaRotina(v, id); const p = c && CRENCAS14[c]?.pratica; return p ? `${p.charAt(0).toUpperCase()}${p.slice(1)}, e as festas da comunidade.` : undefined; };
+
 /** A descrição da atividade para esta vida (com o lugar: `local`; ou a função). */
-export const descricaoDaRotina = (v: Vida, m: ModeloRotina): string => (m.local ? textoLocal(v, m.local) : typeof m.descricao === 'function' ? m.descricao(v) : m.descricao);
+export const descricaoDaRotina = (v: Vida, m: ModeloRotina): string => descricaoDaFe(v, m.id) ?? (m.local ? textoLocal(v, m.local) : typeof m.descricao === 'function' ? m.descricao(v) : m.descricao);
 
 export const nivelDa = (r: Rotina) => (r.nivel ?? 1) as 1 | 2 | 3;
 export function nivelModelo(m: ModeloRotina, n: number): NivelRotina {

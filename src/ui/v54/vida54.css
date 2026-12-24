@@ -10,7 +10,7 @@
 .quarto54 svg { display: block; width: 100%; height: auto; }
 .quarto54__legenda { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 8px 12px; font-size: var(--type-caption); color: var(--tinta-2); }
 .regua54 { display: flex; align-items: center; gap: 4px; margin: 2px 0; }
-.regua54 small { font-size: 10px; color: var(--tinta-2); }
+.regua54 small { font-size: 0.8125rem; color: var(--tinta-2); }
 .regua54__ponto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--tinta-2); }
 .regua54__ponto--aqui { background: var(--acao); border-color: var(--acao); width: 10px; height: 10px; }
 
@@ -24,7 +24,7 @@
 .rosto54__traco legend { font-size: var(--type-caption); color: var(--tinta-2); padding: 0; margin-bottom: 4px; }
 .rosto54__opcoes { display: flex; flex-wrap: wrap; gap: 6px; }
 .rosto54__opcao { display: grid; justify-items: center; gap: 2px; padding: 4px; border-radius: 10px; border: 1px solid var(--fio); background: var(--bg-inset); cursor: pointer; color: var(--tinta); font: inherit; }
-.rosto54__opcao small { font-size: 10px; }
+.rosto54__opcao small { font-size: 0.8125rem; }
 .rosto54__opcao--ativa { border: 2px solid var(--acao); }
 
 /* A torcida: a sede com salas e o plenário do conselho. */
@@ -51,7 +51,7 @@
 .jus54-desenhos { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .jus54-fig { margin: 0; flex: 1 1 180px; max-width: 260px; }
 .jus54-fig svg { width: 100%; height: auto; display: block; border-radius: 6px; background: #f6f3ee; }
-.jus54-fig figcaption { font-size: 0.8rem; color: var(--texto-suave, #555); margin-top: 0.25rem; }
+.jus54-fig figcaption { font-size: 0.8125rem; color: var(--texto-suave, #555); margin-top: 0.25rem; }
 .jus54-caso { border: 1px solid var(--borda, #ddd); border-radius: 8px; padding: 0.6rem 0.8rem; margin: 0.5rem 0; }
 .jus54-caso h5 { margin: 0 0 0.3rem; font-size: 1rem; }
 .jus54-caso ul { list-style: none; padding: 0; margin: 0.4rem 0 0; display: grid; gap: 0.4rem; }
@@ -66,7 +66,7 @@
 .emp54-celula { border: 1px solid var(--borda, #ddd); border-radius: 8px; padding: 0.4rem; }
 .emp54-cartao { display: flex; gap: 0.5rem; align-items: flex-start; }
 .emp54-cartao svg { width: 64px; flex: 0 0 64px; }
-.emp54-cartao small { display: block; color: var(--texto-suave, #555); font-size: 0.78rem; }
+.emp54-cartao small { display: block; color: var(--texto-suave, #555); font-size: 0.8125rem; }
 .emp54-neg { border: 1px solid var(--borda, #ddd); border-radius: 8px; padding: 0.5rem 0.7rem; margin: 0.5rem 0; }
 .emp54-neg h5 { margin: 0 0 0.3rem; }
 .emp54-mesa { width: 100%; max-width: 360px; height: auto; display: block; }

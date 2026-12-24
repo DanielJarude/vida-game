@@ -5,6 +5,7 @@
  * corredor quando a ocupação passa de 100%, a faixa do mutirão e a luz do plantão extra (só no ano), e a crise
  * enquanto dura (o surto, a greve, a epidemia, a interdição). Nada no desenho é botão: as ações ficam nas listas.
  */
+import { Decisoes68 } from '../v68/Decisoes68';
 import type { Acao } from '../../motor/acoes';
 import type { Vida } from '../../motor/tipos';
 import { BotaoAcao } from '../comum';
@@ -108,14 +109,10 @@ export function Hospital56({ vida, agir }: { vida: Vida; agir: Agir }) {
         <Escada56 nomes={degraus.map(c => nomeCargoHosp56(vida, c, x.ramo))} atual={degraus.indexOf(x.cargo)} />
       </div>
 
-      {casos.length > 0 && <h4>O que chegou à sua mesa em {ano}</h4>}
-      {casos.map(({ id, c }) => (
-        <article key={id} className="v56-caso" data-caso56={id}>
-          <h5>{c!.titulo}</h5>
-          <p>{c!.texto}</p>
-          <ul>{c!.opcoes.map(o => <li key={o.id}><BotaoAcao vida={vida} agir={agir} acao={P({ o: 'hospital56', acao: 'caso', id, escolha: o.id })}>{o.nome}</BotaoAcao><small>{o.sobre}</small></li>)}</ul>
-        </article>
-      ))}
+      <Decisoes68 vida={vida} agir={agir} nivel="h4" titulo={`O que chegou à sua mesa em ${ano}`} itens={casos.map(({ id, c }) => ({
+        id, dados: { 'data-caso56': id }, titulo: c!.titulo, corpo: <p>{c!.texto}</p>,
+        opcoes: c!.opcoes.map(o => ({ id: o.id, rotulo: o.nome, efeito: o.sobre, acao: P({ o: 'hospital56', acao: 'caso', id, escolha: o.id }) }))
+      }))} />
 
       <h4>O que você pode fazer pelo hospital</h4>
       <ul className="v56-lista">

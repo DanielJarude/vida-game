@@ -5,6 +5,7 @@
  * (o time, o elenco, o mercado, o comando, as temporadas), os negócios (patrocínios, camisa e loja, identidade) e a
  * organização (conteúdo, entrar num jogo novo, aporte, venda). Montado em Dinheiro e lugares · Patrimônio · Empresas · Esporte.
  */
+import { Decisoes68 } from '../../v68/Decisoes68';
 import { useMemo, useState, type ReactNode } from 'react';
 import type { Vida } from '../../../motor/tipos';
 import type { Acao } from '../../../motor/acoes';
@@ -602,23 +603,10 @@ function Mesa({ vida, agir }: { vida: Vida; agir: Agir }) {
     <section className="org31__mesa" aria-labelledby="org31-mesa">
       <h4 id="org31-mesa">Na mesa do dono{o.mesa.length ? <span className="org31__conta">{o.mesa.length}</span> : null}</h4>
       {!o.mesa.length && <p className="nota">Nenhum assunto esperando. Os da próxima temporada chegam na virada do ano.</p>}
-      <ul className="org31__assuntos">
-        {o.mesa.map(s => (
-          <li key={s.id} className={`org31__assunto org31__assunto--${(QUEM_DA_MESA31[s.tipo] ?? 'Comunidade').normalize('NFD').replace(/[^a-zA-Z]/g, '').toLowerCase()}`}>
-            <span className="org31__assunto-quem">{QUEM_DA_MESA31[s.tipo] ?? 'Comunidade'}{s.jogo ? ` · ${nomeDoJogo(s.jogo, ano)}` : ''}</span>
-            <strong>{s.titulo}</strong>
-            <p className="org31__assunto-texto">{s.texto}</p>
-            <div className="org31__opcoes">
-              {s.opcoes.map(op => (
-                <div key={op.id} className="org31__opcao">
-                  <BotaoAcao vida={vida} agir={agir} acao={A({ op: 'responder', id: s.id, opcao: op.id })}>{op.texto}</BotaoAcao>
-                  {op.dica && <span className="org31__dica">{op.dica}</span>}
-                </div>
-              ))}
-            </div>
-          </li>
-        ))}
-      </ul>
+      <Decisoes68 vida={vida} agir={agir} titulo={null} classeItem="org31__assunto" itens={o.mesa.map(s => ({
+        id: s.id, titulo: s.titulo, sobre: `${QUEM_DA_MESA31[s.tipo] ?? 'Comunidade'}${s.jogo ? ` · ${nomeDoJogo(s.jogo, ano)}` : ''}`, corpo: <p>{s.texto}</p>,
+        opcoes: s.opcoes.map(op => ({ id: op.id, rotulo: op.texto, efeito: op.dica, acao: A({ op: 'responder', id: s.id, opcao: op.id }) }))
+      }))} />
       {hist.length > 0 && (
         <details className="org31__hist">
           <summary>O que já se decidiu</summary>

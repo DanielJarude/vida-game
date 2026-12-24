@@ -84,4 +84,4 @@
 .desfecho__mexeu { font-size: var(--type-caption); padding: 2px 10px; border-radius: 999px; background: var(--success-wash); }
 .desfecho__mexeu--bom { color: var(--success); }
 .desfecho__mexeu--ruim { color: var(--danger); background: var(--danger-wash); }
-.desfecho__mexeu span { font-size: .8em; }
+.desfecho__mexeu span { font-size: max(0.8125rem, .8em); }

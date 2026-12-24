@@ -29,7 +29,7 @@ beforeEach(() => {
   window.scrollTo = () => {};
   window.confirm = () => true;
   // Semente fixa: a vida sorteada ao nascer é sempre a mesma nos testes.
-  const r = criarRng(20260922);
+  const r = criarRng(20260925); // VIDA 68: com 46 países, a semente antiga nascia onde a cena da primeira palavra não saía
   vi.spyOn(Math, 'random').mockImplementation(() => r.next());
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });

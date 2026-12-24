@@ -58,6 +58,8 @@ export const idMundialDeClubes = (ano: number): CompeticaoId => (ano < 2005 ? 'm
 /** A confederação do país (pela região do catálogo; a Austrália joga na Ásia). */
 export function confederacaoDe(pais: string): Confederacao {
   if (pais === 'AU') return 'AFC';
+  // VIDA 68: Israel e Turquia são da Ásia no catálogo da ONU e jogam na UEFA (Israel desde 1994; a Turquia desde 1962).
+  if (pais === 'IL' || pais === 'TR') return 'UEFA';
   const reg = paisDoCatalogo(pais)?.regiao;
   return reg === 'america_sul' ? 'CONMEBOL' : reg === 'europa' ? 'UEFA' : reg === 'america_norte' || reg === 'america_central_caribe' ? 'CONCACAF' : reg === 'africa' ? 'CAF' : reg === 'asia' ? 'AFC' : 'OFC';
 }
@@ -232,7 +234,7 @@ export function classificadoParaContinental(v: Vida, pais: string, ano: number, 
 /** Os adversários continentais: os clubes fortes dos outros países da mesma confederação (o catálogo carregado). */
 function clubesDoContinente(conf: Confederacao, paisDoClube: string): { nome: string; forca: number }[] {
   const out: { nome: string; forca: number }[] = [];
-  for (const p of ['BR', 'AR', 'UY', 'CL', 'CO', 'PE', 'ES', 'IT', 'GB', 'DE', 'FR', 'PT', 'MX', 'US', 'CA', 'CR', 'DO', 'MA', 'ZA', 'NG', 'AO', 'KE', 'JP', 'KR', 'CN', 'IN', 'AU', 'NZ']) {
+  for (const p of ['BR', 'AR', 'UY', 'CL', 'CO', 'PE', 'ES', 'IT', 'GB', 'DE', 'FR', 'PT', 'MX', 'US', 'CA', 'CR', 'DO', 'MA', 'ZA', 'NG', 'AO', 'KE', 'JP', 'KR', 'CN', 'IN', 'AU', 'NZ', 'SA', 'AE', 'QA', 'IL', 'TR', 'IR', 'IQ', 'EG', 'NL', 'BE', 'PL', 'UA', 'RU', 'GR', 'HR', 'CH', 'SE', 'NO']) {
     if (p === paisDoClube || !temPerfil(p) || confederacaoDe(p) !== conf) continue;
     for (const c of clubesDoPais(p).filter(x => x.porte !== 'regional')) out.push({ nome: c.nome, forca: forcaNaLiga(c.nome, p) + forcaDaLigaDoPais(p) });
   }

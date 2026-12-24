@@ -4,7 +4,7 @@
 .m14-ok { color: var(--text-secondary); }
 .m14-falta { color: var(--danger); }
 .m14-planta { position: relative; display: flex; gap: 2px; height: 34px; border: 1px dashed var(--text-muted); border-radius: var(--radius-sm); padding: 2px; background: var(--veu-1); overflow: hidden; }
-.m14-planta__peca { display: flex; align-items: center; justify-content: center; min-width: 6px; flex-basis: 0; border-radius: 3px; background: var(--rule); color: var(--text-secondary); font-size: 10px; line-height: 1.1; padding: 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m14-planta__peca { display: flex; align-items: center; justify-content: center; min-width: 6px; flex-basis: 0; border-radius: 3px; background: var(--rule); color: var(--text-secondary); font-size: 0.8125rem; line-height: 1.1; padding: 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .m14-planta__peca--dono { background: repeating-linear-gradient(45deg, var(--rule), var(--rule) 4px, var(--veu-1) 4px, var(--veu-1) 8px); }
 .m14-planta__peca--nova { background: var(--patrimonio-aplicado); color: var(--bg, #fff); font-weight: 600; }
 .m14-planta__livre { flex-basis: 0; }

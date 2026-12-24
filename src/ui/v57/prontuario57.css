@@ -14,7 +14,7 @@
 .pront57__etapas { display: flex; gap: 4px; }
 .pront57__etapas i { width: 22px; height: 5px; border-radius: 3px; background: var(--linha, #d8d2c4); }
 .pront57__etapas i[data-feita57='1'] { background: var(--acento, #a8641a); }
-.pront57__data { font-size: 0.74rem; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.05em; }
-.pront57__tipo { font-weight: 700; font-size: 0.8rem; }
+.pront57__data { font-size: 0.8125rem; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.05em; }
+.pront57__tipo { font-weight: 700; font-size: 0.8125rem; }
 .pront57__botoes { display: grid; gap: 6px; }
 .pront57__mais { justify-self: start; background: none; border: 0; padding: 4px 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; font-size: 0.86rem; }

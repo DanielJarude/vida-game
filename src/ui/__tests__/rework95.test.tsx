@@ -206,7 +206,7 @@ describe('Cenário 9 · uma mudança real aparece em Você e, quando é biográf
     v = avancarAno(v).vida; v.momento = null;
     expect(v.trabalho.atual?.ocupacaoId).toBe('assistente_adm');
     expect(mudancasRecentes(v).some(t => /Começou a trabalhar/.test(t))).toBe(true);
-    render(<main><RetratoDaVida vida={v} irPara={nada} abrirPessoa={nada} /></main>);
+    render(<main><RetratoDaVida vida={v} irPara={nada} /></main>);
     const retrato = screen.getByRole('region', { name: 'A vida agora' });
     expect(retrato.textContent).toMatch(/Começou a trabalhar/);
     expect(retrato.textContent).toMatch(/[Aa]ssistente/);

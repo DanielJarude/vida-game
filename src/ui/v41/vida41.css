@@ -28,9 +28,9 @@
 .cal41 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin: 4px 0 10px; }
 .cal41__fase { border: 1px solid var(--fio); border-radius: 10px; padding: 6px; min-height: 64px; display: grid; align-content: start; gap: 3px; }
 .cal41__fase--viva { border-color: var(--acao); }
-.cal41__nome { font-size: 11px; font-weight: var(--weight-semibold); line-height: 1.15; }
-.cal41__meses { font-size: 10px; color: var(--tinta-2); }
-.cal41__item { font-size: 10px; line-height: 1.2; border-radius: 6px; padding: 2px 4px; background: var(--bg-inset); }
+.cal41__nome { font-size: 0.8125rem; font-weight: var(--weight-semibold); line-height: 1.15; }
+.cal41__meses { font-size: 0.8125rem; color: var(--tinta-2); }
+.cal41__item { font-size: 0.8125rem; line-height: 1.2; border-radius: 6px; padding: 2px 4px; background: var(--bg-inset); }
 .cal41__item--aberto { background: var(--tom-wash); border: 1px solid var(--tom); }
 @media (max-width: 640px) { .cal41 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* O sócio e o conselho. */
@@ -98,7 +98,7 @@
 .mom51--ruim { border-color: var(--ruim); }
 .mom51__pos { font-size: 1.6rem; grid-row: span 2; }
 .mom51__ultimos { display: flex; gap: 4px; }
-.mom51__r { font-style: normal; font-size: 0.75rem; font-weight: 700; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+.mom51__r { font-style: normal; font-size: 0.8125rem; font-weight: 700; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
 .mom51__r--v { background: var(--bom); }
 .mom51__r--e { background: var(--tinta-2); }
 .mom51__r--d { background: var(--ruim); }
@@ -107,13 +107,13 @@
 .sit51__item p { margin: 0; }
 .sit51__item--feita { border-left-color: var(--bom); background: var(--bg-inset); }
 .sit51__item--fechada, .sit51__item--calma { border-left-color: var(--fio); opacity: 0.8; }
-.sit51__parte { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--tinta-2); }
+.sit51__parte { font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--tinta-2); }
 .sit51__sobre { margin: 0; padding-left: 18px; }
 .car51__imprevisto { margin: 0; padding: 6px 10px; border-radius: 8px; background: var(--bg); border: 1px dashed var(--ruim); }
 .car51__ficou { margin: 0; padding-left: 18px; }
 
 /* VIDA 53 · Fase 4: o efeito de cada ação e de cada saída, dito antes (a pasta, o partido por dentro). */
-.pol41__efeito { display: block; font-weight: 400; font-size: 0.8em; opacity: 0.8; margin-top: 0.15rem; }
+.pol41__efeito { display: block; font-weight: 400; font-size: max(0.8125rem, 0.8em); opacity: 0.8; margin-top: 0.15rem; }
 .pol41__alas { list-style: none; padding: 0; margin: 0.4rem 0; display: grid; gap: 0.3rem; }
 .pol41__alas em { font-style: normal; font-weight: 600; }
 

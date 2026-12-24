@@ -4,6 +4,7 @@
  * As lojas (imobiliária, concessionária, banco, óticas) moram em Compras.
  */
 
+import { ondeDaRotina } from '../../motor/sistemas/rotinasSociais';
 import { trilhoDaCidade, trilhoAindaNaoAbriu } from '../../motor/eras/base/cidades';
 import { type QualLugar } from './material/Lugares';
 import { lojasDaVida } from '../../motor/sistemas/lojas';
@@ -21,8 +22,7 @@ import { consequenciasDaMudanca, custoDeMudanca } from '../../motor/sistemas/pro
 import { BotaoAcao, Folio, Percurso, Secao } from '../comum';
 import { instituicaoAtual } from '../../motor/sistemas/formacao';
 import { redeDeSaude } from '../../motor/sistemas/saude';
-import { ROTINAS_SOCIAIS } from '../../motor/sistemas/social';
-import { modeloRotina } from '../../motor/sistemas/rotinas';
+import { modeloRotina, nomeDaRotina } from '../../motor/sistemas/rotinas';
 import { anoDe } from '../../motor/tempo';
 import { deslocamento, NOME_MODO, tempoEmPalavras } from '../../motor/sistemas/transporte';
 import { lugarDescrito, dinheiroCurto } from '../apresentar';
@@ -88,7 +88,7 @@ function SeusLugares({ vida }: { vida: Vida }) {
   const lugares: { rotulo: string; texto: string }[] = [];
   if (inst) lugares.push({ rotulo: 'Estuda', texto: inst.nome });
   if (e && e.municipioId === vida.moradia.municipioId) lugares.push({ rotulo: 'Trabalha', texto: e.empregador.replace(/^(o|a|os|as) /, x => x.toUpperCase()) });
-  for (const r of vida.rotinas) { const onde = ROTINAS_SOCIAIS[r.id]?.onde; const m = modeloRotina(r.id); if (onde && m && lugares.length < 7) lugares.push({ rotulo: m.nome, texto: onde.charAt(0).toUpperCase() + onde.slice(1) }); }
+  for (const r of vida.rotinas) { const onde = ondeDaRotina(vida, r.id); const m = modeloRotina(r.id); if (onde && m && lugares.length < 7) lugares.push({ rotulo: nomeDaRotina(vida, m), texto: onde.charAt(0).toUpperCase() + onde.slice(1) }); }
   lugares.push({ rotulo: 'Saúde', texto: `${saude.nome}${vida.financas.planoDeSaude ? ' · e o plano de saúde' : ''}` });
   return (
     <section className="seus-lugares" aria-labelledby="seus-lugares">

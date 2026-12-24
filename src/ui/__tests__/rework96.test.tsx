@@ -112,8 +112,9 @@ describe('Fase A · UX-09/10 — Caminhos: uma página inicial e quatro divisõe
     pagina(tecnico(), 'inicio');
     // REWORK 10.5 · CRI-02: a partir dos 14, a quinta entrada é o Submundo (a porta clara para o crime existente).
     // VIDA 31: a página inicial é a Minha Trajetória — o Explorar lista as cinco divisões e os Caminhos de carreira.
-    expect(document.querySelectorAll('.entrada-caminho')).toHaveLength(6);
-    expect(document.querySelector('.entrada-caminho--submundo')).toBeTruthy();
+    // VIDA 68: as entradas são as abas do alto (Início, as cinco divisões e os Caminhos de carreira), sem uma segunda lista.
+    const abas = within(screen.getByRole('navigation', { name: 'Divisões de Carreira' })).getAllByRole('button').map(b => b.textContent);
+    for (const nome of ['Estudos', 'Trabalho', 'Vida pública', 'Esporte, arte e fé', 'Caminhos de carreira', 'Submundo']) expect(abas).toContain(nome);
     expect(screen.getByRole('region', { name: 'Próximo passo' }).textContent).toMatch(/Procurar trabalho/);
     expect(document.querySelector('.vaga-resumo')).toBeNull();
     expect(document.querySelector('.boletim')).toBeNull();

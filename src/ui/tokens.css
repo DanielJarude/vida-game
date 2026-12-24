@@ -86,9 +86,9 @@
   --type-heading: 1.4rem;
   --type-lead: 1.1875rem;
   --type-subheading: 1.0625rem;
-  --type-body: 0.9375rem;
-  --type-caption: 0.8125rem;
-  --type-meta: 0.72rem;
+  --type-body: 1rem;
+  --type-caption: 0.875rem;
+  --type-meta: 0.8125rem;
   --type-number: 1.5rem;
 
   --leading-tight: 1.1;

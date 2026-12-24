@@ -34,6 +34,7 @@ import { FAMILIAS, familiaDaTrilha } from '../../dados/carreiras';
 import { OCUPACOES, ocupacaoOuNula } from '../../dados/ocupacoes';
 import { economiaLocal, municipio, nomeDaDivisao, paisDaCidade } from '../../dados/lugares';
 import { noPais } from '../../mundo/registro';
+import { regrasDaVida } from '../../mundo/regras';
 import { coisa } from '../../dados/coisas';
 import { lancar } from '../../sistemas/extrato';
 import { moraComFamiliaDeOrigem } from '../../sistemas/domicilio';
@@ -122,6 +123,11 @@ function evento(ano: number, chave: string, tipo: TipoEventoMundial, titulo: str
 }
 
 /** VIDA 53: a Copa e os Jogos voltam a cada quatro anos; o jeito de contar não é sempre o mesmo. */
+const COPA68_SEM_BAR = [
+  'O torneio mundial de seleções parou o mundo por um mês: telão na praça, café lotado em dia de jogo, escritório parado na hora da partida.',
+  'O mundial de seleções teve zebra logo na estreia e um goleiro que virou herói por uma semana. No café da esquina, a mesma discussão durou o mês inteiro.',
+  'O torneio de seleções acabou como quase sempre acaba: choro de um lado, festa do outro e todo mundo jurando que na próxima vai ser diferente.'
+];
 const COPA53 = [
   'O torneio mundial de seleções parou o mundo por um mês: telão na praça, bar lotado em dia de jogo, escritório parado na hora da partida.',
   'Ano de Copa: a rua pintada de novo, o álbum de figurinhas trocado no intervalo, o chefe liberando todo mundo meia hora antes do jogo.',
@@ -170,7 +176,7 @@ export function processarMundo14(v: Vida, ec?: Pick<AnoEconomico, 'virou' | 'fas
   const pandemiaAgora = novos.some(n => n.ev.tipo === 'pandemia' && !!n.ev.mods);
   // ERAS HISTÓRICAS: até 2025, as Copas e os Jogos reais vêm da época (`eras/dados`), não os genéricos.
   const reais = !!v.era && ano <= 2025;
-  if (!reais && !pandemiaAgora && ano % 4 === 2) novos.push({ ev: evento(ano, 'mundial_selecoes', 'esporte', 'Torneio mundial de seleções', rodizio53(v, 'mundial_selecoes', COPA53), { mods: { ramos: { restaurante: 1.04 } } }), relevancia: 'cotidiano', tom: 'bom' });
+  if (!reais && !pandemiaAgora && ano % 4 === 2) novos.push({ ev: evento(ano, 'mundial_selecoes', 'esporte', 'Torneio mundial de seleções', rodizio53(v, 'mundial_selecoes', regrasDaVida(v).alcool === 'proibido' ? COPA68_SEM_BAR : COPA53), { mods: { ramos: { restaurante: 1.04 } } }), relevancia: 'cotidiano', tom: 'bom' });
   if (!reais && !pandemiaAgora && ano % 4 === 0 && ano !== 2020) novos.push({ ev: evento(ano, 'jogos_mundiais', 'esporte', 'Jogos multiesportivos mundiais', rodizio53(v, 'jogos_mundiais', JOGOS53), { mods: { ramos: { academia: 1.05 } } }), relevancia: 'cotidiano', tom: 'bom' });
 
   // 4. O que cada um faz agora (inflação, saúde, estragos, aparelhos, fronteiras).

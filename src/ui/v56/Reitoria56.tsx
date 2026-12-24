@@ -3,6 +3,7 @@
  * a faixa da greve e as barracas da ocupação enquanto durarem), o CONSELHO (as três bancadas, com a cor do apoio de cada
  * segmento), a ESCADA dos cargos, a campanha, a MESA do ano e o que o cargo deixa fazer.
  */
+import { Decisoes68 } from '../v68/Decisoes68';
 import type { Acao } from '../../motor/acoes';
 import type { Vida } from '../../motor/tipos';
 import { BotaoAcao } from '../comum';
@@ -103,7 +104,7 @@ export function Escada56({ nomes, atual }: { nomes: string[]; atual: number }) {
           return (
             <g key={n}>
               <rect x={i * w + 2} y={90 - h} width={w - 4} height={h} rx="2" fill={i === atual ? '#c9a227' : i < atual ? '#9aa5b1' : '#e1e5ea'} />
-              <text x={i * w + w / 2} y={86} textAnchor="middle" fontSize="6.5" fill="#222">{n.split(' ')[0]}</text>
+              <text x={i * w + w / 2} y={86} textAnchor="middle" fontSize="6.5" fill="#222">{n.replace(/^(a|o|as|os|um|uma) /i, '').split(' ')[0]}</text>
               {i === atual && <circle cx={i * w + w / 2} cy={90 - h - 7} r="5" fill="#333" />}
             </g>
           );
@@ -178,20 +179,10 @@ export function Reitoria56({ vida, agir }: { vida: Vida; agir: Agir }) {
         <>
           <h4>A mesa de {ano}</h4>
           {casos.length === 0 && <p className="v56-nota">{x.ano === ano ? 'Os casos do ano estão decididos.' : 'Os casos chegam com o ano novo.'}</p>}
-          {casos.map(({ id, c }) => (
-            <article key={id} className="v56-caso" data-caso56={id}>
-              <h5>{c!.titulo}</h5>
-              <p>{c!.texto}</p>
-              <ul>
-                {c!.opcoes.map(o => (
-                  <li key={o.id}>
-                    <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'reitoria56', acao: 'caso', id, escolha: o.id })}>{o.nome}</BotaoAcao>
-                    <small>{o.sobre}</small>
-                  </li>
-                ))}
-              </ul>
-            </article>
-          ))}
+      <Decisoes68 vida={vida} agir={agir} nivel="h4" titulo={null} itens={casos.map(({ id, c }) => ({
+        id, dados: { 'data-caso56': id }, titulo: c!.titulo, corpo: <p>{c!.texto}</p>,
+        opcoes: c!.opcoes.map(o => ({ id: o.id, rotulo: o.nome, efeito: o.sobre, acao: P({ o: 'reitoria56', acao: 'caso', id, escolha: o.id }) }))
+      }))} />
           <h4>O que o cargo deixa fazer</h4>
           <ul className="v56-lista">
             {OBRAS56.filter(o => !x.obras.includes(o.id) && ORDEM_CARGO56.indexOf(o.minimo) <= i).map(o => (

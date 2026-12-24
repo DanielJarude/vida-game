@@ -4,6 +4,7 @@
  * a SEDE com as três alas (o tamanho de cada uma e a cor do apoio a você), a escada, a campanha salarial em etapas (cada
  * passo dizendo antes o que muda), os casos e o trabalho de base. Quem não é filiado, e pode ser, vê a porta de entrada.
  */
+import { Decisoes68 } from '../v68/Decisoes68';
 import type { Acao } from '../../motor/acoes';
 import type { Vida } from '../../motor/tipos';
 import { BotaoAcao } from '../comum';
@@ -145,14 +146,10 @@ export function Sindicato56({ vida, agir }: { vida: Vida; agir: Agir }) {
         </>
       )}
 
-      {casos.length > 0 && <h4>O que chegou até você em {ano}</h4>}
-      {casos.map(({ id, c }) => (
-        <article key={id} className="v56-caso" data-caso56={id}>
-          <h5>{c!.titulo}</h5>
-          <p>{c!.texto}</p>
-          <ul>{c!.opcoes.map(o => <li key={o.id}><BotaoAcao vida={vida} agir={agir} acao={P({ o: 'sindicato56', acao: 'caso', id, escolha: o.id })}>{o.nome}</BotaoAcao><small>{o.sobre}</small></li>)}</ul>
-        </article>
-      ))}
+      <Decisoes68 vida={vida} agir={agir} nivel="h4" titulo={`O que chegou até você em ${ano}`} itens={casos.map(({ id, c }) => ({
+        id, dados: { 'data-caso56': id }, titulo: c!.titulo, corpo: <p>{c!.texto}</p>,
+        opcoes: c!.opcoes.map(o => ({ id: o.id, rotulo: o.nome, efeito: o.sobre, acao: P({ o: 'sindicato56', acao: 'caso', id, escolha: o.id }) }))
+      }))} />
 
       {!lacrada && (
         <>

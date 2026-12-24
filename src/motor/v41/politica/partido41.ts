@@ -44,7 +44,7 @@ const ano = (v: Vida) => anoDe(v.t);
 const custo = (v: Vida) => economiaLocal(v.moradia.municipioId).custo;
 const arred = (x: number) => Math.round(x / 100) * 100;
 export const marca41 = (v: Vida, texto: string, tom: 'bom' | 'ruim' | 'neutro' = 'neutro') => { const x = pol41De(v); x.marcas.push({ ano: ano(v), texto, tom }); if (x.marcas.length > 50) x.marcas.splice(0, x.marcas.length - 50); };
-export const nomeNpc41 = (v: Vida, seed: string, idadeAprox = 55) => { const r = rngDe(v.id, 'pol41_nome', seed); const pais = paisDaVida(v); return `${sortearNome(r, r.chance(0.75) ? 'masculino' : 'feminino', ano(v) - idadeAprox - r.int(-8, 8), pais)} ${sortearSobrenome(r, pais)}`; };
+export const nomeNpc41 = (v: Vida, seed: string, idadeAprox = 55) => { const r = rngDe(v.id, 'pol41_nome', seed); const pais = paisDaVida(v); const gen = r.chance(0.75) ? 'masculino' as const : 'feminino' as const; return `${sortearNome(r, gen, ano(v) - idadeAprox - r.int(-8, 8), pais)} ${sortearSobrenome(r, pais, undefined, gen)}`; };
 
 /* ------------------------------------------------------------------ o regime de cada época */
 

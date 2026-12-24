@@ -74,11 +74,14 @@ export function tipoDaNoticia29(e: Pick<Entrada, 'texto' | 'tema' | 'evento' | '
 }
 
 /** VIDA 53: "que você foi demitido", mas "que sua avó morreu" (a notícia da família não ganha um "você" a mais). */
-export const oQue = (n: Pick<Noticia29, 'texto'>) => (/^(sua|seu|suas|seus|o|a|os|as|um|uma|em|no|na|não)\s/i.test(n.texto) ? n.texto : `você ${n.texto}`);
+export const oQue = (n: Pick<Noticia29, 'texto'>) => (/^(sua|seu|suas|seus|o|a|os|as|um|uma|em|no|na|não)\s/i.test(n.texto) || /^[A-ZÀ-Ú]/.test(n.texto) ? n.texto : `você ${n.texto}`);
 
 /** Uma frase curta, na terceira pessoa, a partir da entrada (a primeira oração, sem o ponto). */
 function frase(e: Entrada): string {
   const t = e.texto.split(/(?<=[.!?])\s/)[0].replace(/[.!?]$/, '');
+  // VIDA 68: quem terminou foi a outra pessoa: "Veronika terminou o namoro com você", e não "você veronika terminou".
+  const fim = /^([A-ZÀ-Ú]\S*(?: [A-ZÀ-Ú]\S*)*) terminou o namoro$/.exec(t);
+  if (fim) return `${t} com você`;
   const curto = t.length > 140 ? `${t.slice(0, 137)}…` : t;
   return curto.charAt(0).toLowerCase() + curto.slice(1);
 }

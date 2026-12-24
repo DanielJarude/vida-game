@@ -76,7 +76,8 @@ export function candidatos40(v: Vida, dominio: string, cargo: Cargo40, escala: n
     // O salário acompanha a competência — com ruído (há caro ruim e barato bom).
     const salario = Math.round(escala * (0.5 + competencia / 70 + r.normal() * 0.18) / 1000) * 1000;
     const estilo = r.pick<Estilo40>(['conservador', 'equilibrado', 'arrojado']);
-    const nome = `${sortearNome(r, r.chance(0.7) ? 'masculino' : 'feminino', ano - 30 - r.int(0, 25), pais)} ${sortearSobrenome(r, pais)}`;
+    const gen = r.chance(0.7) ? 'masculino' as const : 'feminino' as const;
+    const nome = `${sortearNome(r, gen, ano - 30 - r.int(0, 25), pais)} ${sortearSobrenome(r, pais, undefined, gen)}`;
     return { cargo, nome, competencia, salario: Math.max(1000, salario), estilo, desde: v.t };
   });
 }

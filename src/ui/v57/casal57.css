@@ -7,7 +7,7 @@
 .casal57__ponto { fill: var(--acento, #a8641a); }
 [data-hoje57='1'] .casal57__ponto { stroke: currentColor; stroke-width: 2; }
 .casal57[data-fase57='crise'] [data-hoje57='1'] .casal57__ponto { fill: #a33a2c; }
-.casal57__ano { font-size: 10px; fill: currentColor; opacity: 0.75; }
+.casal57__ano { font-size: 0.8125rem; fill: currentColor; opacity: 0.75; }
 .casal57__fases { margin: 0; padding-left: 18px; font-size: 0.88rem; }
 .casal57__fases small { opacity: 0.7; }
 .casal57__caso, .casal57__combinado { border: 1px solid var(--linha, #d8d2c4); border-radius: 8px; padding: 8px 10px; display: grid; gap: 6px; }

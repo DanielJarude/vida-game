@@ -18,7 +18,7 @@
 .jogos42__jogo header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
 .jogos42__mes { font-size: var(--type-caption); text-transform: uppercase; color: var(--tinta-2); min-width: 2.4em; }
 .jogos42__tags { display: inline-flex; gap: 4px; }
-.jogos42__tags em { font-style: normal; font-size: 11px; border: 1px solid var(--tom); background: var(--tom-wash); border-radius: var(--radius-pill); padding: 0 8px; }
+.jogos42__tags em { font-style: normal; font-size: 0.8125rem; border: 1px solid var(--tom); background: var(--tom-wash); border-radius: var(--radius-pill); padding: 0 8px; }
 .jogos42__contra { margin: 0; font-size: var(--type-caption); color: var(--tinta-2); }
 .jogos42__feito { margin: 0; font-size: var(--type-caption); }
 .jogos42__res { font-weight: var(--weight-semibold); margin-right: 8px; }
@@ -26,7 +26,7 @@
 .jogos42__res--d { color: var(--ruim); }
 .jogos42__nota { font-variant-numeric: tabular-nums; color: var(--tinta-2); }
 .jogos42__escolhas { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; }
-.mesa42__efeito { display: block; font-size: 11px; font-weight: normal; color: var(--tinta-2); margin-top: 2px; }
+.mesa42__efeito { display: block; font-size: 0.8125rem; font-weight: normal; color: var(--tinta-2); margin-top: 2px; }
 
 .esp42__bloco { border-top: 1px solid var(--fio); padding-top: 8px; margin-top: 6px; }
 .esp42__bloco h4 { margin: 0 0 4px; font-size: var(--type-subheading); }
@@ -40,9 +40,9 @@
 /* O grupo. */
 .grupo42__lista { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 6px; }
 .grupo42__pessoa { display: grid; grid-template-columns: 34px minmax(0, 1fr) 90px auto; align-items: center; gap: 8px; }
-.grupo42__avatar { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: var(--weight-semibold); color: var(--fundo); }
+.grupo42__avatar { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 0.8125rem; font-weight: var(--weight-semibold); color: var(--fundo); }
 .grupo42__nome { display: grid; line-height: 1.2; }
-.grupo42__nome small { color: var(--tinta-2); font-size: 11px; }
+.grupo42__nome small { color: var(--tinta-2); font-size: 0.8125rem; }
 .grupo42__rel { height: 8px; border-radius: var(--radius-pill); background: var(--bg-inset); overflow: hidden; }
 .grupo42__rel i { display: block; height: 100%; background: var(--tom); }
 .grupo42__foram { font-size: var(--type-caption); color: var(--tinta-2); text-decoration: line-through; text-decoration-thickness: 1px; }
@@ -66,7 +66,7 @@
 .mesa42__assunto { border: 1px solid var(--fio); border-radius: 12px; padding: 10px 12px; }
 .mesa42__assunto h4 { margin: 0 0 4px; font-size: var(--type-subheading); display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
 .mesa42__assunto p { margin: 0 0 8px; }
-.mesa42__arco { font-size: 11px; font-weight: normal; color: var(--acao); border: 1px solid var(--acao); border-radius: var(--radius-pill); padding: 0 8px; }
+.mesa42__arco { font-size: 0.8125rem; font-weight: normal; color: var(--acao); border: 1px solid var(--acao); border-radius: var(--radius-pill); padding: 0 8px; }
 .mesa42__opcoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; }
 
 /* O livro. */

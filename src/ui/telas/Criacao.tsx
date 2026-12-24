@@ -8,7 +8,7 @@ import { municipio } from '../../motor/dados/lugares';
 import { corteCoerente, diasNoMes, previaDoNascimento, sortearNascimento } from '../../motor/criacao';
 import { carregarMundo } from '../../motor/mundo/carregar';
 import { LugarDeNascimento, notaDoLugar } from '../jogo/Mundo';
-import { sortearNome, sortearSobrenome } from '../../motor/dados/nomes';
+import { sortearNome, sobrenomeNoGenero, sortearSobrenome } from '../../motor/dados/nomes';
 import { criarRng } from '../../motor/rng';
 import { CABELOS_F, CABELOS_M, CABELOS_N, visualAleatorio } from '../../motor/pessoas';
 import { Retrato } from '../avatar/Retrato';
@@ -84,7 +84,7 @@ export function Criacao({ c }: { c: ControleVida }) {
       let novoNome = '';
       if (!nomeEscrito) {
         const r = aleatorio();
-        const n = sortearNome(r, genero, anoNasc, m.pais, m.uf), s = sortearSobrenome(r, m.pais, m.uf);
+        const n = sortearNome(r, genero, anoNasc, m.pais, m.uf), s = sortearSobrenome(r, m.pais, m.uf, genero);
         setNome(n); setSobrenome(s); novoNome = `${n} ${s}`;
       }
       setAvisoPais(`Você trocou de país: a cidade ficou em ${m.nome}, a maior do país${novoNome ? ` e o nome virou ${novoNome}, comum por lá` : ''}. Mude nos campos se preferir.`);
@@ -109,7 +109,7 @@ export function Criacao({ c }: { c: ControleVida }) {
       const id = sortearMunicipio(() => r.next(), e.pais).id;
       setCidade(id);
       m = municipio(id);
-      if (!nomeEscrito) setSobrenome(sortearSobrenome(r, e.pais, m.uf));
+      if (!nomeEscrito) setSobrenome(sortearSobrenome(r, e.pais, m.uf, genero));
     }
     // O nome sugerido é o da época (os nomes da moda mudam com os anos).
     if (!nomeEscrito) setNome(sortearNome(aleatorio(), genero, ano, m.pais, m.uf));
@@ -163,7 +163,7 @@ export function Criacao({ c }: { c: ControleVida }) {
   const trocarGenero = (g: Genero) => {
     tocado.current = true;
     setGenero(g);
-    if (!nomeEscrito) { const m = municipio(cidade); setNome(sortearNome(aleatorio(), g, anoNasc, m.pais, m.uf)); }
+    if (!nomeEscrito) { const m = municipio(cidade); setNome(sortearNome(aleatorio(), g, anoNasc, m.pais, m.uf)); setSobrenome(s => sobrenomeNoGenero(s, g, m.pais)); }
     const v = visualAleatorio(aleatorio(), g);
     setVisual(atual => ({ ...atual, cabelo: v.cabelo, barba: g === 'masculino' ? v.barba : undefined }));
   };

@@ -68,7 +68,7 @@
 .agenda-semana__dias-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .agenda-semana__dia-botao { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 44px; border-radius: var(--radius-md); background: var(--superficie); box-shadow: inset 0 0 0 1px var(--fio-forte); font-weight: var(--weight-semibold); color: var(--text-secondary); }
 .agenda-semana__dia-botao--ativo { background: var(--tinta); color: var(--fundo); box-shadow: none; }
-.agenda-semana__dia-livre { font-size: 0.66rem; font-weight: var(--weight-medium); opacity: 0.8; }
+.agenda-semana__dia-livre { font-size: 0.8125rem; font-weight: var(--weight-medium); opacity: 0.8; }
 .grade-semana { display: grid; grid-template-columns: 2.6rem repeat(7, minmax(0, 1fr)); gap: 0 3px; margin-top: var(--space-2); }
 .grade-semana__regua { position: relative; height: calc(var(--hora-px) * 18); margin-top: var(--cabeca-dia); }
 .grade-semana__hora { position: absolute; right: 6px; transform: translateY(-50%); font-size: var(--type-meta); font-variant-numeric: tabular-nums; color: var(--text-muted); }

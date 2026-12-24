@@ -14,4 +14,4 @@
 .vel57__dinheiro ul, .vel57__sinais { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 0.88rem; }
 .vel57__dinheiro li { display: flex; justify-content: space-between; gap: 12px; }
 .vel57__sinais li { border-left: 3px solid var(--linha, #d8d2c4); padding-left: 8px; font-family: Georgia, 'Times New Roman', serif; font-style: italic; }
-.vel57__sinais span { display: block; font-style: normal; font-size: 0.72rem; opacity: 0.7; }
+.vel57__sinais span { display: block; font-style: normal; font-size: 0.8125rem; opacity: 0.7; }

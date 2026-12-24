@@ -47,6 +47,12 @@ export interface RegrasLegais {
   escolaObrigatoriaAte: number;
   /** A partir de quando se entra em bar e balada (a idade para beber, onde ela manda). */
   vidaNoturna: number;
+  /** VIDA 68: a bebida alcoólica: 'livre' (com a idade acima), 'restrito' (só em lugar licenciado, como hotéis) ou 'proibido'. */
+  alcool: 'livre' | 'restrito' | 'proibido';
+  /** VIDA 68: por que duas pessoas do mesmo gênero não podem se casar aqui, na lei de hoje. Ausente: o jogo não impede. */
+  semCasamentoIgualitario?: string;
+  /** VIDA 68: por que um casal não mora junto sem casar aqui (lei ou aplicação dela). Ausente: pode. */
+  semMorarJunto?: string;
   /** Filiação a partido. */
   filiacao: number;
 }
@@ -62,6 +68,7 @@ export const REGRAS_UNIVERSAIS: RegrasLegais = {
   direcao: { nome: 'carteira de motorista', plena: 18, autoescolaObrigatoria: false },
   escolaObrigatoriaAte: 16,
   vidaNoturna: 18,
+  alcool: 'livre',
   filiacao: 18
 };
 
@@ -137,4 +144,12 @@ export function fraseDaDirecao(r: RegraDeDirecao): string {
   const etapas = [r.aprendiz && `${r.aprendiz.nome} aos ${r.aprendiz.idade}`, r.provisoria && `${r.provisoria.nome} aos ${r.provisoria.idade}`].filter(Boolean) as string[];
   if (!etapas.length) return `Aqui, ${r.nome} aos ${r.plena}.`;
   return `Aqui: ${etapas.join(', ')}${r.plena > idadeParaDirigir(r) ? ` e sem restrições aos ${r.plena}` : ''}.`;
+}
+
+/**
+ * VIDA 68: a lei de hoje do lugar onde se mora, quando ela não reconhece o casamento entre duas pessoas do mesmo gênero
+ * (as épocas têm a sua, em `eras/base/leis`; este módulo não a importa, nem o contrário, para não fechar um ciclo).
+ */
+export function casamentoImpedidoHoje(v: Vida, generoA: string, generoB: string): string | undefined {
+  return generoA === generoB && (generoA === 'masculino' || generoA === 'feminino') ? regrasDaVida(v).semCasamentoIgualitario : undefined;
 }

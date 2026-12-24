@@ -3,7 +3,7 @@
 .fam57 h4, .fam57 h5, .fam57 p { margin: 0; }
 .fam57--caso { border: 1px solid var(--acento, #a8641a); border-radius: 8px; padding: 8px 10px; }
 .fam57__dados { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 12px; font-size: 0.9rem; }
-.fam57__dados span { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.7; }
+.fam57__dados span { display: block; font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.7; }
 .fam57__lembra { margin: 0; padding-left: 18px; font-size: 0.86rem; }
 .fam57__botoes { display: grid; gap: 6px; }
 .fam57__papel { border: 1px solid var(--linha, #d8d2c4); border-radius: 4px; padding: 10px 12px; display: grid; gap: 8px; background: color-mix(in srgb, var(--acento, #a8641a) 5%, transparent); }

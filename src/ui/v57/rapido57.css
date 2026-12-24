@@ -11,7 +11,7 @@
 .rapido57__botao { min-height: 40px; flex: 1 1 auto; }
 .rapido57__resumo { display: grid; gap: 4px; max-height: 34vh; overflow-y: auto; text-align: left; }
 .rapido57__resumo p { margin: 0; }
-.rapido57__olho { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.75; }
+.rapido57__olho { font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.75; }
 .rapido57__trecho { width: 100%; max-width: 240px; height: auto; }
 .rapido57__linha { stroke: currentColor; stroke-width: 1.5; opacity: 0.35; }
 .rapido57__ponto { fill: currentColor; opacity: 0.55; }

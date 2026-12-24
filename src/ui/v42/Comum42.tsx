@@ -4,7 +4,7 @@
  */
 import type { Acao } from '../../motor/acoes';
 import type { Vida } from '../../motor/tipos';
-import { BotaoAcao } from '../comum';
+import { Decisoes68 } from '../v68/Decisoes68';
 import type { Livro42, Pessoa42 } from '../../motor/v42/tipos42';
 import { MES42 } from '../../motor/v42/comum42';
 import { garantirMesa42, montarAssunto42 } from '../../motor/v42/mesa42';
@@ -85,25 +85,15 @@ export function Grupo42({ grupo, acao }: { grupo: Pessoa42[]; acao?: (p: Pessoa4
 export function Mesa42({ vida, agir, area }: { vida: Vida; agir: Agir; area: 'esporte' | 'arte' }) {
   garantirMesa42(vida);
   const lista = (vida.c42?.mesa ?? []).filter(s => s.area === area);
-  if (!lista.length) return <p className="vazio42">Nada na mesa agora. Os assuntos chegam no começo de cada temporada — e o que ficar sem resposta se resolve sozinho, pelo caminho de deixar para lá.</p>;
+  const vazio = !lista.length && <p className="vazio42">Nada na mesa agora. Os assuntos chegam no começo de cada temporada — e o que ficar sem resposta se resolve sozinho, pelo caminho de deixar para lá.</p>;
   return (
     <div className="mesa42">
-      {lista.map(s => {
-        const m = montarAssunto42(vida, s);
-        return (
-          <article key={s.id} className="mesa42__assunto">
-            <h4>{s.titulo}{(s.fase ?? 0) > 0 && <span className="mesa42__arco">a história continua</span>}</h4>
-            <p>{m?.texto ?? s.texto}</p>
-            <div className="mesa42__opcoes">
-              {s.opcoes.map(o => (
-                <BotaoAcao key={o.id} vida={vida} agir={agir} acao={P42({ o: 'mesa42', acao: 'responder', id: s.id, resposta: o.id })}>
-                  {o.rotulo}<small className="mesa42__efeito">{o.efeito}</small>
-                </BotaoAcao>
-              ))}
-            </div>
-          </article>
-        );
-      })}
+      {vazio}
+      <Decisoes68 vida={vida} agir={agir} titulo={null} classeItem="mesa42__assunto" itens={lista.map(s => ({
+        id: s.id, titulo: s.titulo, sobre: (s.fase ?? 0) > 0 ? 'A história continua' : undefined,
+        corpo: <p>{montarAssunto42(vida, s)?.texto ?? s.texto}</p>,
+        opcoes: s.opcoes.map(o => ({ id: o.id, rotulo: o.rotulo, efeito: o.efeito, acao: P42({ o: 'mesa42', acao: 'responder', id: s.id, resposta: o.id }) }))
+      }))} />
     </div>
   );
 }

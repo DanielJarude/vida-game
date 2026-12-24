@@ -13,6 +13,7 @@ import { negocioAberto } from '../../motor/sistemas/negocio';
 import { empresario54De } from '../../motor/v54/empresario/empresario54';
 import { sociosDaFamilia59 } from '../../motor/v59/crise59';
 import { candidatosAGerente59, contasDaFamilia59, custoDoAporte59, gerenteDaFamilia59, jeitoDoGerente59, ROTULO_DA_CONTA59, salarioDoGerente59, socioPreferido59 } from '../../motor/v59/familia59';
+import { ListaDeAcoes68 } from '../v68/Acoes68';
 import './v59.css';
 
 type Agir = (a: Acao) => boolean;
@@ -84,9 +85,6 @@ export function Gerente59({ vida, agir }: { vida: Vida; agir: Agir }) {
 export function Aporte59({ vida, agir }: { vida: Vida; agir: Agir }) {
   if (!empresario54De(vida)) return null;
   return (
-    <BotaoAcao vida={vida} agir={agir} acao={P({ acao: 'aporte' })}>
-      Pôr capital próprio na agência ({dinheiro(custoDoAporte59(vida))})
-      <small className="mesa42__efeito">O nome no mercado sobe 10, e até dois atletas já firmados assinam com você (se couberem na carteira). Um aporte por ano.</small>
-    </BotaoAcao>
+    <ListaDeAcoes68 vida={vida} agir={agir} itens={[{ id: 'aporte', rotulo: `Pôr capital próprio na agência (${dinheiro(custoDoAporte59(vida))})`, sobre: 'O nome no mercado sobe 10, e até dois atletas já firmados assinam com você (se couberem na carteira). Um aporte por ano.', acao: P({ acao: 'aporte' }) }]} />
   );
 }

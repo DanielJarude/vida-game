@@ -88,7 +88,7 @@ describe('Cenário A — estudante e futebol', () => {
     expect(c.container.querySelector('.caminhos__painel--outros')!.textContent).toContain(porta.titulo);
     c.unmount();
     const ini = render(<main><PaginaCaminhos vida={v} agir={() => true} irPara={() => {}} divisao="inicio" parte="agora" irParte={() => {}} /></main>);
-    expect(ini.container.querySelector('.entrada-caminho--outros')!.textContent).toMatch(/porta aberta|portas abertas/);
+    expect(ini.container.querySelector('.traj31__portas')!.textContent).toContain(porta.titulo);
     ini.unmount();
     c.unmount();
     // Você mostra a mudança, com a causa.

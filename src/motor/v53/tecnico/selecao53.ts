@@ -36,7 +36,7 @@ export function tecnicoDeSelecao53(v: Vida): PassagemDeTecnico | undefined {
   return p;
 }
 
-const PAISES53 = ['BR', 'AR', 'UY', 'CL', 'CO', 'PE', 'ES', 'IT', 'GB', 'DE', 'FR', 'PT', 'MX', 'US', 'CA', 'CR', 'MA', 'ZA', 'NG', 'JP', 'KR', 'AU', 'AO', 'KE', 'CN', 'NZ'];
+const PAISES53 = ['BR', 'AR', 'UY', 'CL', 'CO', 'PE', 'ES', 'IT', 'GB', 'DE', 'FR', 'PT', 'MX', 'US', 'CA', 'CR', 'MA', 'ZA', 'NG', 'JP', 'KR', 'AU', 'AO', 'KE', 'CN', 'NZ', 'SA', 'AE', 'QA', 'IL', 'TR', 'IR', 'IQ', 'EG', 'NL', 'BE', 'PL', 'UA', 'RU', 'GR', 'HR', 'CH', 'SE', 'NO'];
 const VITRINE53 = ['ES', 'GB', 'IT', 'DE', 'FR'];
 export const POS_SEL53: Record<PosicaoSel53, string> = { goleiro: 'goleiro', defesa: 'defensor', meio: 'meio-campo', ataque: 'atacante' };
 

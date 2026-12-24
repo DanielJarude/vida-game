@@ -34,6 +34,7 @@ import { machucarNaBriga } from '../../sistemas/lesoes';
 import { movimentoPorFora } from '../../sistemas/porFora';
 import { encerrarEmprego } from '../../sistemas/trabalho';
 import { guerrasDoPais } from '../../eras/base/sociedade';
+import { enviosDoConflito68 } from '../../v68/conflitos68';
 import { temEquip40 } from '../equipamentos40';
 import {
   ENVIOS403, MISSOES403, UNIDADES403, nomeDaCorporacao403, nomeDaUnidade403, type Corp403, type Escolha403, type Missao403, type Unidade403
@@ -343,6 +344,8 @@ export function enviosPossiveis403(v: Vida): { id: string; nome: string; texto: 
   const out: { id: string; nome: string; texto: string; chance: number; guerra?: boolean }[] = ENVIOS403
     .filter(x => (x.paises.includes(p) || x.paises.includes('*')) && x.forcas.includes(f as Forca) && a >= x.de && a <= x.ate)
     .map(x => ({ id: x.id, nome: x.nome, texto: x.texto, chance: x.chance, guerra: x.guerra }));
+  // VIDA 68: os conflitos do país onde se serve (os reais, com data; os do futuro deste mundo) e as coalizões.
+  if (!out.some(x => x.guerra)) out.push(...enviosDoConflito68(v, p, a));
   // As guerras da época do país (o pacote das eras) que o catálogo não conta.
   if (p !== 'BR' && !out.some(x => x.guerra)) {
     for (const g of guerrasDoPais(p)) {

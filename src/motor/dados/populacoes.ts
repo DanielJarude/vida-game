@@ -28,6 +28,25 @@ export interface PerfilPopulacional { peso: number; mix: Ancestralidade; nomes?:
 const P = (peso: number, mix: Ancestralidade, nomes?: string): PerfilPopulacional => ({ peso, mix, ...(nomes ? { nomes } : {}) });
 
 export const POPULACOES: Record<string, PerfilPopulacional[]> = {
+  // VIDA 68: no Golfo, as famílias daqui são as dos cidadãos (os estrangeiros são maioria nos Emirados e no Catar, mas não nascem cidadãos).
+  NL: [P(80, { eu: 0.98, sa: 0.02 }), P(5, { mena: 0.8, eu: 0.2 }), P(3, { mena: 0.9, af: 0.1 }, 'MA'), P(4, { af: 0.6, sa: 0.4 }), P(4, { ea: 0.7, eu: 0.3 }), P(4, { eu: 0.98 })],
+  BE: [P(82, { eu: 0.98 }), P(5, { mena: 0.9, eu: 0.1 }, 'MA'), P(3, { mena: 0.75, eu: 0.25 }), P(3, { af: 0.95, eu: 0.05 }), P(3, { eu: 0.97 }, 'IT'), P(2, { eu: 0.97 }, 'FR'), P(2, { eu: 0.98 })],
+  PL: [P(97, { eu: 0.99 }), P(2, { eu: 0.98 }, 'UA'), P(1, { ea: 0.9, eu: 0.1 })],
+  UA: [P(98, { eu: 0.98, mena: 0.02 }), P(2, { eu: 0.6, mena: 0.3, ea: 0.1 })],
+  RU: [P(83, { eu: 0.95, ea: 0.05 }), P(9, { eu: 0.55, ea: 0.3, mena: 0.15 }), P(5, { mena: 0.7, eu: 0.3 }), P(3, { ea: 0.9, eu: 0.1 })],
+  GR: [P(92, { eu: 0.93, mena: 0.07 }), P(5, { eu: 0.97 }), P(3, { sa: 0.6, mena: 0.4 })],
+  HR: [P(97, { eu: 0.98 }), P(3, { eu: 0.95 })],
+  CH: [P(80, { eu: 0.98 }), P(5, { eu: 0.97 }, 'IT'), P(4, { eu: 0.97 }, 'PT'), P(4, { eu: 0.98 }, 'DE'), P(4, { mena: 0.4, eu: 0.6 }), P(2, { af: 0.95 }), P(1, { sa: 0.95 })],
+  SE: [P(80, { eu: 0.98 }), P(9, { mena: 0.95, eu: 0.05 }), P(4, { eu: 0.97 }), P(3, { af: 0.95 }), P(2, { mena: 0.95 }, 'IR'), P(2, { sa: 0.6, ea: 0.4 })],
+  NO: [P(85, { eu: 0.98 }), P(5, { eu: 0.98 }, 'PL'), P(4, { mena: 0.7, sa: 0.3 }), P(3, { af: 0.95 }), P(3, { sa: 0.6, ea: 0.4 })],
+  SA: [P(88, { mena: 0.93, af: 0.07 }), P(12, { mena: 0.5, af: 0.5 })],
+  AE: [P(82, { mena: 0.92, sa: 0.05, af: 0.03 }), P(18, { mena: 0.65, af: 0.25, sa: 0.1 })],
+  QA: [P(84, { mena: 0.93, af: 0.05, sa: 0.02 }), P(16, { mena: 0.55, af: 0.4, sa: 0.05 })],
+  IL: [P(40, { eu: 0.55, mena: 0.45 }), P(36, { mena: 0.88, eu: 0.12 }), P(21, { mena: 0.95, eu: 0.05 }), P(3, { af: 0.95, mena: 0.05 })],
+  TR: [P(80, { mena: 0.6, eu: 0.33, ea: 0.07 }), P(20, { mena: 0.9, eu: 0.1 })],
+  IR: [P(90, { mena: 0.92, eu: 0.05, sa: 0.03 }), P(10, { mena: 0.75, sa: 0.2, af: 0.05 })],
+  IQ: [P(96, { mena: 0.95, eu: 0.03, sa: 0.02 }), P(4, { mena: 0.55, af: 0.45 })],
+  EG: [P(90, { mena: 0.86, af: 0.14 }), P(10, { af: 0.6, mena: 0.4 })],
   BR: [P(34, { eu: 0.85, af: 0.1, am: 0.05 }), P(38, { eu: 0.48, af: 0.42, am: 0.1 }), P(17, { af: 0.78, eu: 0.17, am: 0.05 }), P(5, { am: 0.55, eu: 0.3, af: 0.15 }), P(1.5, { ea: 0.95, eu: 0.05 }, 'JP'), P(2, { mena: 0.7, eu: 0.3 }), P(1.5, { eu: 0.97 }, 'IT'), P(1, { eu: 0.97 }, 'DE')],
   AR: [P(68, { eu: 0.82, am: 0.15, af: 0.03 }), P(26, { eu: 0.5, am: 0.47, af: 0.03 }), P(3, { eu: 0.97 }, 'IT'), P(2, { am: 0.8, eu: 0.2 }, 'PE'), P(1, { ea: 0.95, eu: 0.05 }, 'KR')],
   CL: [P(70, { eu: 0.55, am: 0.43, af: 0.02 }), P(20, { eu: 0.88, am: 0.12 }), P(6, { am: 0.9, eu: 0.1 }), P(4, { am: 0.6, eu: 0.3, af: 0.1 }, 'PE')],

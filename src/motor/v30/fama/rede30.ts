@@ -159,8 +159,8 @@ export function garantirRede30(v: Vida): Fama30 {
     const idadeF = clamp(eu + r.int(-10, 12), area === 'esports' ? 18 : 20, area === 'futebol' || area === 'esporte' || area === 'esports' ? 36 : 70);
     const nasc = ano - idadeF;
     let nome = sortearNome(r, genero, nasc, pais);
-    let sobrenome = sortearSobrenome(r, pais);
-    for (let j = 0; j < 4 && usados.has(`${nome} ${sobrenome}`); j++) { nome = sortearNome(r, genero, nasc, pais); sobrenome = sortearSobrenome(r, pais); }
+    let sobrenome = sortearSobrenome(r, pais, undefined, genero);
+    for (let j = 0; j < 4 && usados.has(`${nome} ${sobrenome}`); j++) { nome = sortearNome(r, genero, nasc, pais); sobrenome = sortearSobrenome(r, pais, undefined, genero); }
     usados.add(`${nome} ${sobrenome}`);
     const [m, f] = OFICIOS[area][Math.floor(r.next() * OFICIOS[area].length)];
     figuras.push({ id: `fg${k}`, nome, sobrenome, genero, nasc, area, oficio: genero === 'feminino' ? f : m, nivel: (r.chance(0.2) ? 3 : r.chance(0.5) ? 2 : 1) as 1 | 2 | 3, municipioId: cidades[Math.floor(r.next() * cidades.length)], traco: TRACOS[Math.floor(r.next() * TRACOS.length)], lacos: [], fatos: [] });
@@ -253,7 +253,7 @@ function novaFigura30(v: Vida, r: Rng, k: number): Figura30 {
   const genero: Pessoa['genero'] = r.chance(0.5) ? 'feminino' : 'masculino';
   const nasc = ano - r.int(19, 30);
   const [m, f] = OFICIOS[area][Math.floor(r.next() * OFICIOS[area].length)];
-  return { id: `fg${k}_${ano}`, nome: sortearNome(r, genero, nasc, pais), sobrenome: sortearSobrenome(r, pais), genero, nasc, area, oficio: genero === 'feminino' ? f : m, nivel: 1, municipioId: grandesCentros(pais)[0], traco: TRACOS[Math.floor(r.next() * TRACOS.length)], lacos: [], fatos: [] };
+  return { id: `fg${k}_${ano}`, nome: sortearNome(r, genero, nasc, pais), sobrenome: sortearSobrenome(r, pais, undefined, genero), genero, nasc, area, oficio: genero === 'feminino' ? f : m, nivel: 1, municipioId: grandesCentros(pais)[0], traco: TRACOS[Math.floor(r.next() * TRACOS.length)], lacos: [], fatos: [] };
 }
 
 /* ------------------------------------------------------------------ A privacidade e as cenas do ano */

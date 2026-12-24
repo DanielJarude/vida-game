@@ -128,7 +128,7 @@ export function chefeDaComissao30(v: Vida, o: Oficio30): Pessoa | undefined {
 function novoAluno(v: Vida, r: Rng): Aluno30 {
   const genero = r.chance(0.5) ? 'masculino' : 'feminino';
   const nasc = anoDe(v.t) - r.int(9, 15);
-  return { nome: `${sortearNome(r, genero, nasc, paisDaCidade(v.moradia.municipioId))} ${sortearSobrenome(r, paisDaCidade(v.moradia.municipioId))}`, nasc, talento: clamp(Math.round(58 + r.normal() * 13)) };
+  return { nome: `${sortearNome(r, genero, nasc, paisDaCidade(v.moradia.municipioId))} ${sortearSobrenome(r, paisDaCidade(v.moradia.municipioId), undefined, genero)}`, nasc, talento: clamp(Math.round(58 + r.normal() * 13)) };
 }
 
 /**

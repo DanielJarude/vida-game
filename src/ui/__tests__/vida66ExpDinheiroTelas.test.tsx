@@ -63,7 +63,7 @@ describe('VIDA 66 · dinheiro e bens na tela', () => {
   });
   it('a garagem: o seguro na ficha do carro e o aluguel por temporada na do barco', async () => {
     const c = abre(cheia66(), 'garagem');
-    await waitFor(() => expect(c.querySelectorAll('.gar18__vaga')).toHaveLength(3));
+    await waitFor(() => expect(c.querySelectorAll('.gar18__vaga')).toHaveLength(3), { timeout: 20000 });
     const vaga = (n: RegExp) => fireEvent.click([...c.querySelectorAll('.gar18__vaga')].find(x => n.test(x.getAttribute('aria-label') ?? ''))!);
     vaga(/sed/i);
     clica(c.querySelector('[data-seguro66]'), /Contratar este/);

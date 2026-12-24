@@ -139,6 +139,25 @@ export const DISTRIBUICAO14: Record<string, Dist> = {
   KR: { sem_religiao: 48, protestante: 20, budismo: 16, catolica: 11, ateismo: 2, espiritualidade: 3 },
   AU: { catolica: 20, protestante: 15, evangelica: 5, ortodoxa: 2, sem_religiao: 39, ateismo: 3, islamismo: 3, budismo: 2.4, hinduismo: 2.7, sikhismo: 0.8, judaismo: 0.4, indigena: 0.5, espiritualidade: 4 },
   NZ: { sem_religiao: 48, catolica: 10, protestante: 14, evangelica: 4, outra_crista: 1, hinduismo: 2.9, islamismo: 1.3, budismo: 1, sikhismo: 1, indigena: 0.5, espiritualidade: 4, ateismo: 3 },
+  // VIDA 68: onde o censo não pergunta (Arábia, Irã), a ordem de grandeza das estimativas; no Golfo, só os cidadãos.
+  SA: { islamismo: 99, sem_religiao: 1 },
+  AE: { islamismo: 98, sem_religiao: 2 },
+  QA: { islamismo: 98, sem_religiao: 2 },
+  IL: { judaismo: 72, islamismo: 18, catolica: 1, ortodoxa: 1, sem_religiao: 5, ateismo: 2, outra: 1 },
+  TR: { islamismo: 90, sem_religiao: 5, ateismo: 2, agnosticismo: 1, espiritualidade: 1.5, ortodoxa: 0.2, judaismo: 0.02 },
+  IR: { islamismo: 95, sem_religiao: 3, ateismo: 0.5, ortodoxa: 0.3, judaismo: 0.02, outra: 0.5 },
+  IQ: { islamismo: 97, ortodoxa: 0.5, catolica: 0.7, outra: 1, sem_religiao: 0.8 },
+  NL: { catolica: 18, protestante: 13, islamismo: 5, sem_religiao: 40, ateismo: 13, agnosticismo: 7, espiritualidade: 3, outra: 1 },
+  BE: { catolica: 50, sem_religiao: 25, ateismo: 10, agnosticismo: 4, islamismo: 7, protestante: 2, ortodoxa: 1, outra: 1 },
+  PL: { catolica: 84, sem_religiao: 8, ateismo: 4, agnosticismo: 2, ortodoxa: 1, protestante: 0.5, outra: 0.5 },
+  UA: { ortodoxa: 68, catolica: 9, sem_religiao: 15, ateismo: 4, evangelica: 2, islamismo: 0.6, judaismo: 0.3, outra: 1 },
+  RU: { ortodoxa: 60, sem_religiao: 22, islamismo: 9, ateismo: 6, budismo: 0.5, catolica: 0.2, judaismo: 0.2, evangelica: 0.6, outra: 1.5 },
+  GR: { ortodoxa: 82, sem_religiao: 9, ateismo: 4, islamismo: 2, catolica: 1, agnosticismo: 1, outra: 1 },
+  HR: { catolica: 79, sem_religiao: 7, ateismo: 5, ortodoxa: 3.5, islamismo: 1.3, agnosticismo: 1.5, outra: 2.7 },
+  CH: { catolica: 31, protestante: 20, sem_religiao: 26, ateismo: 7, agnosticismo: 3, islamismo: 6, ortodoxa: 3, evangelica: 2, outra: 2 },
+  SE: { protestante: 48, sem_religiao: 26, ateismo: 11, agnosticismo: 4, islamismo: 5, ortodoxa: 2, catolica: 2, outra: 2 },
+  NO: { protestante: 62, sem_religiao: 18, ateismo: 7, agnosticismo: 3, islamismo: 3.5, catolica: 3, ortodoxa: 0.7, outra: 2.8 },
+  EG: { islamismo: 90, ortodoxa: 9, catolica: 0.3, protestante: 0.4, sem_religiao: 0.3 },
   outro: { catolica: 25, evangelica: 10, protestante: 10, islamismo: 20, sem_religiao: 15, hinduismo: 5, budismo: 5, ateismo: 3, espiritualidade: 3, outra: 4 }
 };
 

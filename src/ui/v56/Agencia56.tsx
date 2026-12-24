@@ -7,6 +7,7 @@
 import type { Acao } from '../../motor/acoes';
 import type { Vida } from '../../motor/tipos';
 import { BotaoAcao } from '../comum';
+import { ListaDeAcoes68 } from '../v68/Acoes68';
 import { anoDe } from '../../motor/tempo';
 import { dinheiro } from '../../motor/texto';
 import { ativos54, empresario54De, limiteDaCarteira54, type Atleta54 } from '../../motor/v54/empresario/empresario54';
@@ -28,7 +29,7 @@ export function Sede56({ sede, equipe, atletas, limite, nome }: { sede: number; 
   const rotulo = `A sede da agência: ${SEDES56[sede].nome}; ${equipe.length ? `na equipe, ${equipe.map(e => SIGLA[e].toLowerCase()).join(', ')}` : 'você trabalha sozinho'}; ${atletas} de ${limite} retratos na parede`;
   return (
     <figure className="v56-fig v56-fig--larga">
-      <svg viewBox="0 0 360 150" role="img" aria-label={rotulo} data-sede56={sede} data-equipe56={equipe.length} data-retratos56={atletas}>
+      <svg preserveAspectRatio="xMidYMax slice" viewBox="0 0 360 150" role="img" aria-label={rotulo} data-sede56={sede} data-equipe56={equipe.length} data-retratos56={atletas}>
         <rect width="360" height="112" fill="#dfe9ee" />
         <rect y="112" width="360" height="38" fill="#a8a8a8" />
         {/* os vizinhos */}
@@ -83,12 +84,21 @@ export function PlanosDoAtleta56({ vida, agir, a }: { vida: Vida; agir: Agir; a:
   );
 }
 
+const estruturaDe = (x: NonNullable<ReturnType<typeof empresario54De>>) => x.estrutura ?? { sede: ativos54(x).length <= 6 ? 0 : ativos54(x).length <= 10 ? 1 : 2, equipe: {} as Record<string, number> };
+
+/** VIDA 68: a sede desenhada abre a página da agência (antes, ficava no meio). */
+export function SedeDaAgencia68({ vida }: { vida: Vida }) {
+  const x = empresario54De(vida);
+  if (!x) return null;
+  const e = estruturaDe(x);
+  return <Sede56 sede={e.sede} equipe={EQUIPE56.filter(m => e.equipe[m.id] !== undefined).map(m => m.id)} atletas={ativos54(x).length} limite={limiteDaCarteira54(x)} nome={x.agencia} />;
+}
+
 export function Agencia56({ vida, agir }: { vida: Vida; agir: Agir }) {
   const x = empresario54De(vida);
   if (!x) return null;
   const ano = anoDe(vida.t);
-  const e = x.estrutura ?? { sede: ativos54(x).length <= 6 ? 0 : ativos54(x).length <= 10 ? 1 : 2, equipe: {} as Record<string, number> };
-  const equipe = EQUIPE56.filter(m => e.equipe[m.id] !== undefined);
+  const e = estruturaDe(x);
   const alertas = diagnostico56(vida, x);
   const conta = contaDoAno56(x, ano - 1);
   const saldo = conta.salarios + conta.vendas + conta.outros - conta.custos;
@@ -98,7 +108,6 @@ export function Agencia56({ vida, agir }: { vida: Vida; agir: Agir }) {
     <section className="v56 ag56" aria-label="A agência por dentro">
       <h4>A agência por dentro</h4>
       <div className="v56-desenhos">
-        <Sede56 sede={e.sede} equipe={equipe.map(m => m.id)} atletas={ativos54(x).length} limite={limiteDaCarteira54(x)} nome={x.agencia} />
         <Escada56 nomes={['a sala', 'o escritório', 'o andar próprio', 'internacional']} atual={e.sede} />
       </div>
       <h5>O que a carteira pede agora</h5>
@@ -115,17 +124,12 @@ export function Agencia56({ vida, agir }: { vida: Vida; agir: Agir }) {
       </table>
       <p className="v56-nota">A sede e a equipe de agora custam {dinheiro(custoAnual56(vida, x))} por ano.</p>
       <h5>A sede e a equipe</h5>
-      <ul className="v56-lista">
-        {prox && (
-          <li>
-            <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'agente56', acao: 'sede' })}>Mudar para {prox.nome}</BotaoAcao>
-            <small>{prox.sobre} No desenho: o prédio cresce e a parede ganha mais molduras, para sempre. {falta.length ? `Falta: ${falta.join('; ')}.` : ''}</small>
-          </li>
-        )}
-        {EQUIPE56.filter(m => m.desde === undefined || ano >= m.desde).map(m => (e.equipe[m.id] !== undefined
-          ? <li key={m.id}><BotaoAcao vida={vida} agir={agir} acao={P({ o: 'agente56', acao: 'dispensar', id: m.id })}>Dispensar: {m.nome.toLowerCase()}</BotaoAcao><small>Na agência desde {e.equipe[m.id]}. {m.sobre} A janela do setor apaga no desenho.</small></li>
-          : <li key={m.id}><BotaoAcao vida={vida} agir={agir} acao={P({ o: 'agente56', acao: 'contratar', id: m.id })}>Contratar: {m.nome.toLowerCase()}</BotaoAcao><small>{m.sobre} No desenho: uma janela acesa com o nome do setor, enquanto trabalhar lá.</small></li>))}
-      </ul>
+      <ListaDeAcoes68 vida={vida} agir={agir} itens={[
+        ...(prox ? [{ id: 'sede', rotulo: `Mudar para ${prox.nome}`, sobre: `${prox.sobre} No desenho: o prédio cresce e a parede ganha mais molduras, para sempre.${falta.length ? ` Falta: ${falta.join('; ')}.` : ''}`, acao: P({ o: 'agente56', acao: 'sede' }) }] : []),
+        ...EQUIPE56.filter(m => m.desde === undefined || ano >= m.desde).map(m => (e.equipe[m.id] !== undefined
+          ? { id: m.id, rotulo: `Dispensar: ${m.nome.toLowerCase()}`, sobre: `Na agência desde ${e.equipe[m.id]}. ${m.sobre} A janela do setor apaga no desenho.`, acao: P({ o: 'agente56', acao: 'dispensar', id: m.id }) }
+          : { id: m.id, rotulo: `Contratar: ${m.nome.toLowerCase()}`, sobre: `${m.sobre} No desenho: uma janela acesa com o nome do setor, enquanto trabalhar lá.`, acao: P({ o: 'agente56', acao: 'contratar', id: m.id }) }))
+      ]} />
     </section>
   );
 }

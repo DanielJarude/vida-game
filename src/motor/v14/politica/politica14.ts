@@ -339,7 +339,7 @@ function novoGoverno(v: Vida, rng: Rng, depoisDeEleicao: boolean): NonNullable<B
   const maioria = rng.chance(depoisDeEleicao ? 0.3 : 0.25) ? 'absoluta' : 'relativa';
   const meu = v.caminhos.politica?.partido;
   return {
-    pm: `${sortearNome(rng, fem ? 'feminino' : 'masculino', anoDe(v.t) - rng.int(42, 64), pais)} ${sortearSobrenome(rng, pais)}`, fem, partido,
+    pm: `${sortearNome(rng, fem ? 'feminino' : 'masculino', anoDe(v.t) - rng.int(42, 64), pais)} ${sortearSobrenome(rng, pais, undefined, fem ? 'feminino' : 'masculino')}`, fem, partido,
     maioria, alinhado: meu ? partido === meu || rng.chance(0.35) : rng.chance(0.45), tInicio: v.t, estabilidade: maioria === 'absoluta' ? 75 : 50
   };
 }

@@ -13,10 +13,12 @@ import { BotaoAcao } from '../comum';
 import { anoDe } from '../../motor/tempo';
 import { dinheiro } from '../../motor/texto';
 import {
-  NOME_DIVISAO54, ativos54, casoEmp54, chanceDePedir54, empresario54De, idadeAtleta54, licenciado54, passe54, perfil54, regime54, rendaDoAno54, tetoComissao54,
+  NOME_DIVISAO54, ativos54, casoEmp54, chanceDePedir54, empresario54De, idadeAtleta54, licenciado54, limiteDaCarteira54, passe54, perfil54, regime54, rendaDoAno54, tetoComissao54,
   type Atleta54, type Emp54, type Neg54
 } from '../../motor/v54/empresario/empresario54';
-import { Agencia56, PlanosDoAtleta56 } from '../v56/Agencia56';
+import { Agencia56, PlanosDoAtleta56, SedeDaAgencia68 } from '../v56/Agencia56';
+import { Decisoes68, type Decisao68 } from '../v68/Decisoes68';
+import { ListaDeAcoes68 } from '../v68/Acoes68';
 import './vida54.css';
 
 type Agir = (a: Acao) => boolean;
@@ -108,15 +110,61 @@ export function Empresario54({ vida, agir }: { vida: Vida; agir: Agir }) {
   const atl = ativos54(x);
   const reg = regime54(vida.t);
   const casos = x.casos.map(id => ({ id, c: casoEmp54(vida, id) })).filter(c => c.c);
+  const lic = licenciado54(vida, x);
+  const conf = (a: Atleta54) => palavraConf(a.confianca);
+  const decisoes: Decisao68[] = [
+    ...x.negs.map((n): Decisao68 => {
+      const a = x.carteira.find(y => y.id === n.atleta)!;
+      const neg = (escolha: string) => P({ o: 'empresario54', acao: 'neg', id: n.id, escolha });
+      return {
+        id: n.id, dados: { 'data-negid54': n.id }, titulo: n.tipo === 'renovacao' ? `${n.clube} quer renovar com ${a.nome}` : `${n.clube.replace(/^um /, 'Um ')} quer ${a.nome}`,
+        sobre: `${TIPO_NEG[n.tipo]}${n.pais && !n.clube.startsWith('um clube') ? ` · ${n.pais}` : ''}`,
+        corpo: (
+          <div className="mesa68">
+            <MesaNeg54 n={n} a={a} />
+            <dl className="muda68">
+              {n.taxa > 0 && <div><dt>Venda</dt><dd>{dinheiro(n.taxa)}</dd></div>}
+              <div><dt>Salário</dt><dd>{a.clube && <s>{dinheiro(a.salario)} → </s>}{dinheiro(n.salario)} por mês</dd></div>
+              <div><dt>Contrato</dt><dd>{a.clube && <s>até {a.ate} → </s>}{n.anos} {n.anos === 1 ? 'ano' : 'anos'}</dd></div>
+            </dl>
+          </div>
+        ),
+        opcoes: [
+          { id: 'aceitar', rotulo: 'Fechar', efeito: n.tipo === 'renovacao' ? 'Ele fica, com o contrato novo' : 'Ele muda de clube', acao: neg('aceitar') },
+          { id: 'pedir', rotulo: 'Pedir mais', efeito: `${Math.round(chanceDePedir54(x, a) * 100)}% de o outro lado subir; senão, ele sai da mesa`, acao: neg('pedir') },
+          ...(n.tipo === 'renovacao' ? [{ id: 'mercado', rotulo: 'Não renovar', efeito: 'Ir ao mercado livre', acao: neg('mercado') }] : []),
+          { id: 'recusar', rotulo: 'Recusar', efeito: `Hoje ele ${conf(a)}`, acao: neg('recusar') }
+        ]
+      };
+    }),
+    ...casos.map(({ id, c }): Decisao68 => ({
+      id: `caso:${id}`, dados: { 'data-casoemp54': id }, titulo: c!.titulo, sobre: c!.atleta.nome, corpo: <p>{c!.texto}</p>,
+      opcoes: c!.caso.opcoes.map(o => ({ id: o.id, rotulo: o.nome, efeito: o.sobre, acao: P({ o: 'empresario54', acao: 'caso', id, escolha: o.id }) }))
+    }))
+  ];
   return (
     <section className="emp54" aria-label={`A ${x.agencia}`}>
-      <h3>{x.agencia}</h3>
-      <p className="emp54-nota">
-        {atl.length} {atl.length === 1 ? 'atleta' : 'atletas'} na carteira · nome no mercado {x.rep >= 70 ? 'forte' : x.rep >= 45 ? 'conhecido' : 'pequeno'} · ganhou {dinheiro(rendaDoAno54(x, ano - 1))} no ano passado.
-        {' '}{reg.texto}{!licenciado54(vida, x) ? ' Sem a licença, as vendas passam por um advogado e a sua parte cai pela metade.' : ''}
-        {passe54(vida) ? ' Antes da Lei Pelé (março de 2001), o passe é do clube.' : ''}
-        {reg.tipo === 'fifa23' ? ` Teto da comissão pelo atleta: ${Math.round(tetoComissao54(vida, 0) * 100)}% (ou 3% acima de 200 mil dólares por ano).` : ''}
-      </p>
+      <div className="sede68">
+        <SedeDaAgencia68 vida={vida} />
+        <div className="sede68__texto">
+          <h3>{x.agencia}</h3>
+          <p>{reg.texto}{passe54(vida) ? ' Antes da Lei Pelé (março de 2001), o passe é do clube.' : ''}{reg.tipo === 'fifa23' ? ` Teto da comissão pelo atleta: ${Math.round(tetoComissao54(vida, 0) * 100)}% (ou 3% acima de 200 mil dólares por ano).` : ''}</p>
+          <dl className="fatos68">
+            <div><dt>Atletas</dt><dd>{atl.length} de {limiteDaCarteira54(x)}</dd></div>
+            <div><dt>Nome no mercado</dt><dd>{x.rep >= 70 ? 'forte' : x.rep >= 45 ? 'conhecido' : 'pequeno'}</dd></div>
+            <div><dt>Ganhou em {ano - 1}</dt><dd>{dinheiro(rendaDoAno54(x, ano - 1))}</dd></div>
+          </dl>
+        </div>
+        {!lic && (
+          <div className="aviso68">
+            <p><b>Falta a licença.</b> Sem ela, as vendas passam por um advogado e a sua parte cai pela metade.</p>
+            <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'empresario54', acao: 'prova' })} ocultarImpossivel ocultarBloqueado>Fazer a prova da FIFA</BotaoAcao>
+            <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'empresario54', acao: 'registrar' })} ocultarBloqueado>Registrar-se como intermediário</BotaoAcao>
+          </div>
+        )}
+      </div>
+      <Decisoes68 vida={vida} agir={agir} itens={decisoes} />
+      <h4>A sua carteira</h4>
       <div className="emp54-quadro">{atl.map(a => (
         <div key={a.id} className="emp54-celula">
           <Cartao54 vida={vida} a={a} />
@@ -126,43 +174,15 @@ export function Empresario54({ vida, agir }: { vida: Vida; agir: Agir }) {
           <PlanosDoAtleta56 vida={vida} agir={agir} a={a} />
         </div>
       ))}</div>
-      {x.negs.length > 0 && <h4>As negociações</h4>}
-      {x.negs.map(n => {
-        const a = x.carteira.find(y => y.id === n.atleta)!;
-        return (
-          <article key={n.id} className="emp54-neg" data-negid54={n.id}>
-            <h5>{TIPO_NEG[n.tipo]}: {a.nome} · {n.clube}{n.pais && !n.clube.startsWith('um clube') ? ` (${n.pais})` : ''}</h5>
-            <MesaNeg54 n={n} a={a} />
-            <div className="emp54-botoes">
-              <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'empresario54', acao: 'neg', id: n.id, escolha: 'aceitar' })}>Fechar</BotaoAcao>
-              <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'empresario54', acao: 'neg', id: n.id, escolha: 'pedir' })}>Pedir mais ({Math.round(chanceDePedir54(x, a) * 100)}% de o outro lado subir; senão, ele sai da mesa)</BotaoAcao>
-              {n.tipo === 'renovacao' && <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'empresario54', acao: 'neg', id: n.id, escolha: 'mercado' })}>Não renovar: ir ao mercado livre</BotaoAcao>}
-              <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'empresario54', acao: 'neg', id: n.id, escolha: 'recusar' })}>Recusar</BotaoAcao>
-            </div>
-          </article>
-        );
-      })}
-      {casos.length > 0 && <h4>A mesa de {ano}</h4>}
-      {casos.map(({ id, c }) => (
-        <article key={id} className="jus54-caso" data-casoemp54={id}>
-          <h5>{c!.titulo} · {c!.atleta.nome}</h5>
-          <p>{c!.texto}</p>
-          <ul>{c!.caso.opcoes.map(o => (
-            <li key={o.id}><BotaoAcao vida={vida} agir={agir} acao={P({ o: 'empresario54', acao: 'caso', id, escolha: o.id })}>{o.nome}</BotaoAcao><small>{o.sobre}</small></li>
-          ))}</ul>
-        </article>
-      ))}
+      <h4>Chegar gente nova</h4>
+      <ListaDeAcoes68 vida={vida} agir={agir} itens={[
+        { id: 'captar', rotulo: 'Rodar a base e a várzea', sobre: 'Atrás de um garoto', acao: P({ o: 'empresario54', acao: 'captar' }) },
+        { id: 'captarF', rotulo: 'Rodar o futebol feminino', sobre: 'Atrás de uma atleta', acao: P({ o: 'agente56', acao: 'captarF' }), ocultarImpossivel: true }
+      ]} />
+      <Aporte59 vida={vida} agir={agir} />
       <Agencia56 vida={vida} agir={agir} />
-      <h4>A carteira: chegar gente nova</h4>
-      <div className="emp54-botoes">
-        <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'empresario54', acao: 'captar' })}>Rodar a base e a várzea atrás de um garoto</BotaoAcao>
-        <Aporte59 vida={vida} agir={agir} />
-        <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'agente56', acao: 'captarF' })} ocultarImpossivel>Rodar o futebol feminino atrás de uma atleta</BotaoAcao>
-        <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'empresario54', acao: 'prova' })} ocultarImpossivel ocultarBloqueado>Fazer a prova da FIFA</BotaoAcao>
-        <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'empresario54', acao: 'registrar' })} ocultarBloqueado>Registrar-se como intermediário</BotaoAcao>
-      </div>
       {x.livro.length > 0 && (
-        <details className="jus54-livro"><summary>O que passou pela agência</summary><ul>{x.livro.slice(0, 14).map((l, i) => <li key={i}><b>{l.ano}</b> · {l.texto}</li>)}</ul></details>
+        <details className="ainda68"><summary>O que passou pela agência</summary><ul className="falta68">{x.livro.slice(0, 14).map((l, i) => <li key={i}><b>{l.ano}</b><small>{l.texto}</small></li>)}</ul></details>
       )}
     </section>
   );

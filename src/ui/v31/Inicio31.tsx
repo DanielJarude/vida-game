@@ -5,43 +5,33 @@
  *   Agora       o que está acontecendo, em cartões (cada um leva à seção dele)
  *   Próximo     o passo que o estado pede (os outros, recolhidos em "Mais nesta área")
  *   Pede você   o que tem prazo ou pede atenção (quando há)
- *   Explorar    todas as seções da área — nenhuma some (a busca é a do Menu)
+ *   as abas     todas as seções da área, no alto, com "Início" aberta (VIDA 68: antes, uma lista "Explorar" no fim)
  *
  * Só leitura do estado e navegação: nenhum cartão inventa número; cada ação abre o lugar onde ela sempre esteve.
  */
 import type { ReactNode } from 'react';
+import { Abas67, INICIO68 } from '../v67/Abas67';
 
 export interface CartaoAgora31 { id: string; rotulo: string; titulo: string; detalhe?: string; icone?: string; ir?: () => void; tom?: 'bom' | 'ruim' | 'alerta' }
 export interface Passo31 { id: string; rotulo: string; nota?: string; ir: () => void; destaque?: boolean }
-export interface Destino31 { id: string; rotulo: string; oque: string; estado?: string; icone?: string; ir: () => void }
-/** As abas da área, escondidas no início (a navegação por teclado e os atalhos antigos continuam chegando às seções). */
+/** VIDA 68: as seções da área, na mesma fileira de abas de dentro (antes, uma segunda lista em "Explorar"). */
 export interface AbaOculta31 { id: string; rotulo: string; ir: () => void }
 
 export function Icone31({ d, classe = 'traj31__icone' }: { d: string; classe?: string }) {
   return <svg className={classe} viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
 }
 
-export function Inicio31({ area, classe, kicker, titulo, lede, cena, agora, passos, pede, tituloPede = 'Pede você', destinos, tituloExplorar, abas, rotuloAbas, depois }: {
+export function Inicio31({ area, classe, kicker, titulo, lede, cena, agora, passos, pede, tituloPede = 'Pede você', abas, rotuloAbas, depois }: {
   area: string; classe: string; kicker: string; titulo: string; lede?: string; cena?: ReactNode;
   agora: CartaoAgora31[]; passos: Passo31[]; pede?: Passo31[]; tituloPede?: string;
-  destinos: Destino31[]; tituloExplorar: string; buscaDica?: string;
   abas?: AbaOculta31[]; rotuloAbas?: string;
   /** Algo da área que fica no fim da página inicial (a constelação, o calendário). */
   depois?: ReactNode;
 }) {
-  // VIDA 64: a busca saiu da primeira dobra de cada área: a do Menu (Onde fica cada coisa) procura em todo o jogo.
-  // VIDA 61: o que já está em "Agora" não repete em "Explorar" (cada destino numa tela só); a busca continua varrendo tudo.
-  const jaEmAgora = new Set(agora.filter(c => c.ir).map(c => c.id));
-  const repetidos = destinos.filter(d => jaEmAgora.has(d.id));
-  const achados = destinos.filter(d => !jaEmAgora.has(d.id));
   const idb = classe;
   return (
     <div className={`traj31 inicio31 ${classe}`}>
-      {abas && (
-        <nav className="inicio31__abas-ocultas" aria-label={rotuloAbas}>
-          <ul role="tablist">{abas.map(a => <li key={a.id} role="presentation"><button type="button" role="tab" aria-selected={false} onClick={a.ir}>{a.rotulo}</button></li>)}</ul>
-        </nav>
-      )}
+      {abas && abas.length > 0 && <Abas67 nivel={1} rotulo={rotuloAbas ?? area} itens={[{ id: INICIO68, rotulo: 'Início' }, ...abas]} atual={INICIO68} aoMudar={id => abas.find(a => a.id === id)?.ir()} />}
       <header className="folio traj31__cabeca">
         <p className="folio__kicker"><span className="folio__area">{area}</span> · {kicker}</p>
         <h1 className="folio__titulo">{titulo}</h1>
@@ -96,22 +86,6 @@ export function Inicio31({ area, classe, kicker, titulo, lede, cena, agora, pass
         );
       })()}
 
-      <section className="traj31__bloco traj31__explorar" aria-labelledby={`${idb}-explorar`}>
-        <h2 id={`${idb}-explorar`} className="traj31__titulo">{tituloExplorar}</h2>
-        <ul className="entradas-caminhos traj31__lista inicio31__lista">
-          {achados.map(d => (
-            <li key={d.id} className={`entrada-caminho inicio31__destino inicio31__destino--${d.id}`}>
-              <button type="button" className="entrada-caminho__botao" data-destino={d.id} onClick={d.ir}>
-                {d.icone && <Icone31 d={d.icone} />}
-                <span className="entrada-caminho__nome">{d.rotulo}</span>
-                {d.estado && <span className="entrada-caminho__estado">{d.estado}</span>}
-                <span className="entrada-caminho__oque sr-only">{d.oque}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        {repetidos.length > 0 && <p className="nota inicio31__ja-em-agora">{repetidos.map(x => x.rotulo).join(', ')} {repetidos.length === 1 ? 'está' : 'estão'} em “Agora”, acima.</p>}
-      </section>
       {depois}
     </div>
   );

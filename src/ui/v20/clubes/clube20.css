@@ -5,10 +5,10 @@
 .clube20__lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 520px; overflow-y: auto; }
 .clube20__item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--linha, #e2dccf); min-width: 0; }
 .clube20__item > div:first-child { min-width: 0; overflow-wrap: anywhere; }
-.clube20__meta { font-size: 12.5px; opacity: 0.8; }
+.clube20__meta { font-size: 0.8125rem; opacity: 0.8; }
 .clube20__botoes { display: flex; flex-wrap: wrap; gap: 6px; }
 .clube20__ficha { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 14px; margin: 0; }
-.clube20__ficha dt { font-size: 12px; opacity: 0.75; }
+.clube20__ficha dt { font-size: 0.8125rem; opacity: 0.75; }
 .clube20__ficha dd { margin: 0; }
 .clube20__abas { display: flex; flex-wrap: wrap; gap: 4px; }
 .clube20__aba { border: 1px solid var(--linha, #c9c2b6); background: transparent; color: inherit; border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; }
@@ -16,18 +16,18 @@
 .clube20__alerta { border-left: 3px solid #b0493c; padding: 4px 8px; }
 .clube20__clube { display: flex; flex-direction: column; gap: 8px; }
 .clube20__historico { overflow-x: auto; max-width: 100%; }
-.clube20__historico table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.clube20__historico table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
 .clube20__historico th, .clube20__historico td { text-align: left; padding: 2px 4px; }
 
 /* VIDA 30 · o clube como painel: escudo, números, campo, medidores, temporadas, cartões. */
 .clube30__capa { display: flex; gap: 12px; align-items: center; }
 .clube30__capa .subtitulo { margin: 0; }
 .clube30__sub { margin: 2px 0 4px; font-size: 13px; color: var(--tinta-2); }
-.clube30__chip { display: inline-block; font-size: 12px; padding: 1px 10px; border-radius: 99px; border: 1px solid var(--fio); }
+.clube30__chip { display: inline-block; font-size: 0.8125rem; padding: 1px 10px; border-radius: 99px; border: 1px solid var(--fio); }
 .clube30__escudo { flex: none; }
 .clube30__numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
 .clube30__num { border: 1px solid var(--fio); border-radius: var(--radius-md, 10px); padding: 8px 10px; background: var(--superficie); display: flex; flex-direction: column; min-width: 0; }
-.clube30__num span, .clube30__num small { font-size: 12px; color: var(--tinta-3); }
+.clube30__num span, .clube30__num small { font-size: 0.8125rem; color: var(--tinta-3); }
 .clube30__num strong { font-size: 17px; color: var(--tinta); }
 .clube30__ruim { color: var(--ruim) !important; }
 .clube30__painel { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px; align-items: start; }
@@ -35,10 +35,10 @@
 @media (max-width: 720px) { .clube30__painel { grid-template-columns: 1fr; } }
 .clube30__campo { position: relative; margin: 0; aspect-ratio: 3 / 4; max-width: 420px; width: 100%; border-radius: 10px; overflow: hidden; }
 .clube30__campo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.clube30__campo figcaption { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 2px 6px; font-size: 11px; color: #e8f5ea; background: rgba(0, 0, 0, 0.35); }
+.clube30__campo figcaption { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 2px 6px; font-size: 0.8125rem; color: #e8f5ea; background: rgba(0, 0, 0, 0.35); }
 .clube30__jog { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 1px; width: 22%; }
-.clube30__camisa { width: 28px; height: 28px; border-radius: 50%; border: 2px solid; display: grid; place-items: center; font: 700 12px/1 var(--font-sans, system-ui); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
-.clube30__nome { font-size: 11px; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.clube30__camisa { width: 28px; height: 28px; border-radius: 50%; border: 2px solid; display: grid; place-items: center; font: 700 13px/1 var(--font-sans, system-ui); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
+.clube30__nome { font-size: 0.8125rem; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .clube30__lado { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .clube30__medidor { display: grid; grid-template-columns: 110px 1fr 46px; gap: 8px; align-items: center; font-size: 13px; }
 .clube30__medidor-rot { color: var(--tinta-2); }
@@ -66,13 +66,13 @@
 .clube30__cartao { border: 1px solid var(--fio); border-radius: var(--radius-md, 10px); background: var(--superficie); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .clube30__cartao-topo { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
 .clube30__cartao-topo strong { color: var(--tinta); overflow-wrap: anywhere; }
-.clube30__pos { font: 700 11px/1.6 var(--font-sans, system-ui); padding: 0 6px; border-radius: 4px; background: var(--tinta); color: var(--superficie); }
-.clube30__meta { font-size: 12px; color: var(--tinta-3); }
+.clube30__pos { font: 700 13px/1.6 var(--font-sans, system-ui); padding: 0 6px; border-radius: 4px; background: var(--tinta); color: var(--superficie); }
+.clube30__meta { font-size: 0.8125rem; color: var(--tinta-3); }
 .clube30__forca { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; font-size: 13px; }
 .clube30__forca-barra { position: relative; height: 8px; border-radius: 99px; background: var(--fio); overflow: hidden; }
 .clube30__forca-barra > i { position: absolute; top: 0; bottom: 0; left: 0; background: var(--tinta-2); }
 .clube30__forca-barra > i.clube30__pot { background: color-mix(in oklab, var(--bom) 55%, transparent); }
-.clube30__delta { grid-column: 1 / -1; font-size: 12px; color: var(--tinta-3); }
+.clube30__delta { grid-column: 1 / -1; font-size: 0.8125rem; color: var(--tinta-3); }
 .clube30__delta--bom { color: var(--bom); font-weight: 600; }
 .clube30__obras { display: flex; flex-direction: column; gap: 8px; }
 .clube30__obra { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid var(--fio); padding-bottom: 6px; }

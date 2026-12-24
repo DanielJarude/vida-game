@@ -53,8 +53,11 @@ describe('"Viver mais um ano" sempre à mão', () => {
   it('é o último elemento da página (nada passa por baixo no fim) e é sticky — não fixed', () => {
     abrir(vida(12));
     const main = screen.getByRole('main');
-    const av = within(main).getByRole('button', { name: /Viver mais um ano/ }).closest('.avancar')!;
-    expect(main.lastElementChild).toBe(av);
+    const av = screen.getByRole('button', { name: /Viver mais um ano/ }).closest('.avancar')!;
+    // VIDA 68: fica na coluna do lado, logo depois da página (no celular ela se desfaz e o botão gruda embaixo).
+    expect(main.nextElementSibling!.classList.contains('lado68')).toBe(true);
+    expect(main.nextElementSibling!.lastElementChild).toBe(av);
+    expect(main.parentElement!.lastElementChild).toBe(main.nextElementSibling);
     const regra = VIDA_CSS.match(/\n\.avancar \{([^}]*)\}/)![1];
     expect(regra).toMatch(/position: sticky/);
     expect(regra).toMatch(/bottom:/);
@@ -82,13 +85,18 @@ describe('depois de viver o ano: o ano que passou, sem pular para o começo', ()
     const ret = Element.prototype.getBoundingClientRect;
     Element.prototype.getBoundingClientRect = function (this: Element) { return { top: this.matches('#ano-que-passou, .ano--novo') ? 1200 : 0, bottom: 0, left: 0, right: 0, width: 0, height: 0, x: 0, y: 0, toJSON() {} } as DOMRect; };
     try {
-      fireEvent.click(screen.getByRole('button', { name: /Viver mais um ano/ }));
-      // Responde o que o ano pedir (a rolagem espera a folha fechar).
-      for (let k = 0; k < 12; k++) {
+      // VIDA 68: abrir a vida guardada não rola (começa no alto).
+      await act(async () => { await new Promise(r => setTimeout(r, 60)); });
+      expect(vistos).toHaveLength(0);
+      // Vive o ano e responde o que ele pedir (uma decisão que esperava a vez vem antes; a rolagem espera a folha fechar).
+      for (let k = 0; k < 30; k++) {
         const op = document.querySelector<HTMLButtonElement>('.momento .opcao:not([disabled])');
         const cont = screen.queryByRole('button', { name: /^Continuar$/ });
-        if (op) fireEvent.click(op); else if (cont) fireEvent.click(cont); else break;
+        if (op) fireEvent.click(op); else if (cont) fireEvent.click(cont);
+        else if (/· 30 anos ·/.test(document.querySelector('.hoje__texto')!.textContent!)) fireEvent.click(screen.getByRole('button', { name: /Viver mais um ano/ }));
+        else break;
       }
+      expect(document.querySelector('.hoje__texto')!.textContent).toMatch(/· 31 anos ·/);
       await act(async () => { await new Promise(r => setTimeout(r, 60)); });
       expect(vistos.length).toBeGreaterThan(0);
       expect(vistos[0].matches('#ano-que-passou, .ano--novo')).toBe(true);

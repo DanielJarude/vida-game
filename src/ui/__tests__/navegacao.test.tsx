@@ -97,11 +97,12 @@ describe('os lugares da barra são estáveis (não mudam de lugar com a idade) �
     abrirJogo(vida(8));
     ir({ area: 'caminhos' });
     // REWORK 9.6: a página inicial põe as entradas na ordem da fase da vida (nenhuma some).
-    const entradas = [...document.querySelectorAll('.entrada-caminho')].map(x => x.className.replace(/.*entrada-caminho--/, ''));
-    expect(entradas[0]).toBe('estudos');
+    // VIDA 68: as entradas são as abas do alto.
+    const entradas = within(screen.getByRole('navigation', { name: 'Divisões de Carreira' })).getAllByRole('button').map(b => b.textContent).filter(x => x !== 'Todas');
+    expect(entradas.slice(0, 2)).toEqual(['Início', 'Estudos']);
     // VIDA 31: o Explorar da Minha Trajetória lista as quatro divisões da fase e, por último, os Caminhos de carreira.
-    expect(entradas).toHaveLength(5);
-    expect(entradas[4]).toBe('guia');
+    expect(entradas).toHaveLength(6);
+    expect(entradas[5]).toBe('Caminhos de carreira');
     ir({ area: 'caminhos', divisao: 'trabalho', parte: 'agora' });
     expect(screen.getByText(/Quem sustenta a casa/)).toBeTruthy();
     expect(screen.getByText(/Antes dos 14 anos, trabalhar é proibido/)).toBeTruthy();

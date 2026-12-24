@@ -189,9 +189,11 @@ describe('"Viver mais um ano" no fim da página, nunca fixo por cima', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Nascer de novo' }));
     fireEvent.click(screen.getByRole('button', { name: 'Nascer' }));
     const main = screen.getByRole('main');
-    const avancar = within(main).getByRole('button', { name: /Viver mais um ano/ }).closest('.avancar')!;
-    expect(avancar.parentElement).toBe(main);
-    expect(main.lastElementChild).toBe(avancar);
+    const avancar = screen.getByRole('button', { name: /Viver mais um ano/ }).closest('.avancar')!;
+    // VIDA 68: na coluna do lado, logo depois da página; no celular, depois de tudo.
+    const lado = main.nextElementSibling!;
+    expect(lado.classList.contains('lado68')).toBe(true);
+    expect(lado.lastElementChild).toBe(avancar);
     const css = readFileSync(join(__dirname, '..', 'vida.css'), 'utf8');
     expect(css).not.toMatch(/\.avancar \{[^}]*position: fixed/);
   });

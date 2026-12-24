@@ -109,7 +109,7 @@ function jogadorDoCenario29(v: Vida, r: Rng, forca: number, funcao: string | und
   const genero = r.chance(0.12) ? 'feminino' : 'masculino';
   const nasc = v.t - Math.round(idadeAlvo * 12);
   const pais = paisDaCidade(v.moradia.municipioId);
-  return { nick: `${r.pick(NICKS)}${r.chance(0.3) ? Math.floor(r.next() * 99) : ''}`, nome: `${sortearNome(r, genero, anoDe(nasc), pais)} ${sortearSobrenome(r, pais)}`, funcao, nasc, forca: Math.round(clamp(forca, 20, 99)), desde: anoDe(v.t) };
+  return { nick: `${r.pick(NICKS)}${r.chance(0.3) ? Math.floor(r.next() * 99) : ''}`, nome: `${sortearNome(r, genero, anoDe(nasc), pais)} ${sortearSobrenome(r, pais, undefined, genero)}`, funcao, nasc, forca: Math.round(clamp(forca, 20, 99)), desde: anoDe(v.t) };
 }
 
 /** O elenco da equipe atual: os companheiros (um por função que não é a sua), criados quando você chega. */

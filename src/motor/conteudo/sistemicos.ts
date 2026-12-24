@@ -6,6 +6,8 @@
  * existe porque um bebê nasceu.
  */
 
+import { ondeDaRotina } from '../sistemas/rotinasSociais';
+import { casamentoImpedidoHoje, regrasDaVida } from '../mundo/regras';
 import { CORPO57 } from '../sistemas/ganchos57';
 import { opcoesDoAborto15 } from '../v15/saude/aborto15';
 import { marcoAfetivo } from '../sistemas/convivio';
@@ -192,7 +194,7 @@ export const SISTEMICOS: Conteudo[] = [
   {
     id: 'rom_morar_junto', tipo: 'decisao', idade: [19, 90], tema: 'amor', prioritario: true, repetir: 2,
     papeis: { pessoa: P.namorado },
-    quando: c => mesesNoEstagio(c, 'pessoa') >= 18 && envolv(c, 'pessoa') >= 62 && idadePessoa(c.v, c.p.pessoa) >= 19,
+    quando: c => mesesNoEstagio(c, 'pessoa') >= 18 && envolv(c, 'pessoa') >= 62 && idadePessoa(c.v, c.p.pessoa) >= 19 && !regrasDaVida(c.v).semMorarJunto,
     titulo: 'Uma casa só',
     texto: c => `${c.p.pessoa.nome} fez as contas no guardanapo: juntos, o aluguel pesa menos e o fim de semana dura mais. Quer morar com você.`,
     opcoes: [
@@ -207,7 +209,7 @@ export const SISTEMICOS: Conteudo[] = [
     papeis: { pessoa: P.parceiro },
     quando: c => {
       const rom = c.v.vinculos[c.p.pessoa.id].romance!;
-      return rom.estagio !== 'casamento' && c.v.t - c.v.vinculos[c.p.pessoa.id].tInicio >= 30 && rom.envolvimento >= 70 && !estaNoivo(c.v, c.v.vinculos[c.p.pessoa.id]) && !(c.v.fatos[`pedido_adiado_${c.p.pessoa.id}`] !== undefined && c.v.t - c.v.fatos[`pedido_adiado_${c.p.pessoa.id}`] < 12);
+      return rom.estagio !== 'casamento' && !casamentoImpedidoHoje(c.v, c.v.eu.genero, c.p.pessoa.genero) && c.v.t - c.v.vinculos[c.p.pessoa.id].tInicio >= 30 && rom.envolvimento >= 70 && !estaNoivo(c.v, c.v.vinculos[c.p.pessoa.id]) && !(c.v.fatos[`pedido_adiado_${c.p.pessoa.id}`] !== undefined && c.v.t - c.v.fatos[`pedido_adiado_${c.p.pessoa.id}`] < 12);
     },
     titulo: 'O pedido',
     texto: c => `No meio de um jantar comum, ${c.p.pessoa.nome} ficou em silêncio, tirou uma caixinha do bolso e perguntou se você quer casar.`,
@@ -235,7 +237,7 @@ export const SISTEMICOS: Conteudo[] = [
       { id: 'festa', texto: 'Festa num salão, para uns cem convidados', disponivel: c => cabeFesta(c, 28000), resolver: c => ({ texto: 'Teve DJ, bolo de três andares e tio dançando até o fim.', memoria: `Casou-se com ${c.p.pessoa.nome} numa festa para cem convidados.`, relevancia: 'marco', tom: 'bom', efeito: () => casar(c, Math.round(28000 * economiaLocal(c.v.moradia.municipioId).custo)) }) },
       // REWORK 11 · REL-16: "parcelado" só quando falta dinheiro — e o texto diz o prazo da dívida que é criada (24 meses).
       { id: 'festao', texto: c => (faltaDaFesta(c.v, c.p.pessoa, 75000) > 0 ? `O casamento dos sonhos, parcelado em ${PRAZO_DA_FESTA} vezes` : 'O casamento dos sonhos: trezentos convidados'), comportamento: { impulsividade: 1 }, disponivel: c => cabeFesta(c, 75000),
-        resolver: c => { const parc = faltaDaFesta(c.v, c.p.pessoa, 75000) > 0; return { texto: `Igreja cheia, trezentos convidados, fotos lindas${parc ? ` — e ${PRAZO_DA_FESTA} parcelas para pagar` : ''}.`, memoria: `Casou-se com ${c.p.pessoa.nome} numa festa de trezentos convidados.`, relevancia: 'marco', tom: 'bom', efeito: () => casar(c, Math.round(75000 * economiaLocal(c.v.moradia.municipioId).custo)) }; } },
+        resolver: c => { const parc = faltaDaFesta(c.v, c.p.pessoa, 75000) > 0; return { texto: `${ondeDaRotina(c.v, 'igreja') === 'na igreja' ? 'Igreja cheia' : 'Salão cheio'}, trezentos convidados, fotos lindas${parc ? ` — e ${PRAZO_DA_FESTA} parcelas para pagar` : ''}.`, memoria: `Casou-se com ${c.p.pessoa.nome} numa festa de trezentos convidados.`, relevancia: 'marco', tom: 'bom', efeito: () => casar(c, Math.round(75000 * economiaLocal(c.v.moradia.municipioId).custo)) }; } },
       { id: 'luxo', texto: 'Uma festa de três dias, num lugar escolhido a dedo', comportamento: { impulsividade: 1 }, disponivel: c => cabeLuxo(c.v, c.p.pessoa, 400000),
         resolver: c => ({ texto: 'Três dias de festa, convidados vindos de longe, nada faltou — e nada ficou para pagar depois.', memoria: `Casou-se com ${c.p.pessoa.nome} numa festa de três dias.`, relevancia: 'marco', tom: 'bom', efeito: () => casar(c, Math.round(400000 * economiaLocal(c.v.moradia.municipioId).custo)) }) },
       { id: 'adiar', texto: 'Adiar: ainda não é a hora de casar', consequencia: c => `Continuam noivos. A conversa volta daqui a um ano${(c.v.fatos[`casamento_adiado_${c.p.pessoa.id}`] ?? -1) >= 0 ? ' — e adiar de novo pesa mais' : ''}.`,

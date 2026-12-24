@@ -24,6 +24,7 @@ import { bloqueio, PERMITIDO, podeTentar, type Veredito } from '../plausibilidad
 import { criarPessoa, vincular } from '../pessoas';
 import { acordoConsentido, interesseInicial, podeTerRomance } from './romance';
 import { ambientesAtuais, compatibilidade, ROTINAS_SOCIAIS } from './social';
+import { ondeDaRotina } from './rotinasSociais';
 import { nivelDeOferta } from '../dados/lugares';
 import { vereditoDePagar } from './dinheiro';
 import { flex } from '../texto';
@@ -165,7 +166,7 @@ export function buscarAlguem(v: Vida, r: Rng, ctx: ContextoBusca): SaidaBusca {
   const interesse = clamp(Math.round(interesseInicial(v, p) + MOD[ctx].interesse + pesoDoContexto(v, vin) + comp * 12 + r.normal() * 8));
   const onde = ctx === 'app' ? `Pelo aplicativo, você conheceu ${p.nome}`
     : ctx === 'amigos' ? `${amigo?.p.nome ?? 'Uma amiga'} apresentou ${p.nome} num aniversário`
-      : ctx === 'atividade' ? `${cap(ROTINAS_SOCIAIS[rot!.id].onde)}, você e ${p.nome} começaram a conversar`
+      : ctx === 'atividade' ? `${cap(ondeDaRotina(v, rot!.id)!)}, você e ${p.nome} começaram a conversar`
         : ctx === 'noite' ? `Numa noite fora, você conheceu ${p.nome}`
           : `${diaADia(v) === 'trabalho' ? 'No trabalho' : diaADia(v) === 'faculdade' ? 'Na faculdade' : 'Na escola'}, você e ${p.nome} começaram a conversar de verdade`;
   if (amigo) lembrarCom(v, amigo.p.id, `Apresentou ${p.nome} a você.`, 'amizade', 1);
@@ -265,7 +266,7 @@ export function buscarAmizade(v: Vida, r: Rng, ctx: ContextoAmizade): SaidaBusca
   registrarFase(v, vin, 'conhecido');
   lembrarCom(v, p.id, amigo ? `Conheceram-se por ${amigo.p.nome}.` : 'A primeira conversa de verdade.', 'inicio', 1);
   if (amigo) lembrarCom(v, amigo.p.id, `Apresentou ${p.nome} a você.`, 'amizade', 1);
-  const onde = ctx === 'amigos' ? `${amigo?.p.nome ?? 'Os amigos'} trouxe ${p.nome}` : ctx === 'noite' ? `Num grupo novo, você conheceu ${p.nome}` : ctx === 'atividade' ? `${cap(ROTINAS_SOCIAIS[rot!.id].onde)}, você e ${p.nome} começaram a conversar` : `No dia a dia, você e ${p.nome} começaram a conversar de verdade`;
+  const onde = ctx === 'amigos' ? `${amigo?.p.nome ?? 'Os amigos'} trouxe ${p.nome}` : ctx === 'noite' ? `Num grupo novo, você conheceu ${p.nome}` : ctx === 'atividade' ? `${cap(ondeDaRotina(v, rot!.id)!)}, você e ${p.nome} começaram a conversar` : `No dia a dia, você e ${p.nome} começaram a conversar de verdade`;
   escrever(v, { texto: `${onde}.`, relevancia: 'cotidiano', tema: 'amizade', escolha: true, pessoas: [p.id] });
   return { resultado: `${onde}. ${comp > 0.15 ? 'A conversa fluiu: dá vontade de repetir.' : 'Uma conversa boa — se vira amizade, o tempo diz.'}`, titulo: p.nome, pessoaId: p.id };
 }

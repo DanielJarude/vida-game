@@ -10,12 +10,11 @@
  */
 
 import type { Vida } from '../../motor/tipos';
-import { idade, idadePessoa, vinculosVivos } from '../../motor/nucleo';
+import { idade, vinculosVivos } from '../../motor/nucleo';
 import { importancia } from '../../motor/sistemas/vinculos';
-import { Retrato } from '../avatar/Retrato';
 import { expressaoDe, momentoAtual, sinaisDaVida } from '../estadoPessoal';
 import { faseDaVida, ocupacaoAtual, ondeMora } from '../apresentar';
-import { etiqueta, lutoVisivel, situacaoAfetiva } from '../leitura';
+import { lutoVisivel, situacaoAfetiva } from '../leitura';
 import { nomeLugar } from '../../motor/dados/lugares';
 import { ocupacaoOuNula } from '../../motor/dados/ocupacoes';
 import { nomeOcupacao } from '../../motor/sistemas/trabalho';
@@ -57,12 +56,11 @@ export function pessoasQueImportam(v: Vida) {
     .slice(0, 3);
 }
 
-export function RetratoDaVida({ vida, irPara, abrirPessoa }: { vida: Vida; irPara: (a: Aba) => void; abrirPessoa: (id: string) => void }) {
+export function RetratoDaVida({ vida, irPara }: { vida: Vida; irPara: (a: Aba) => void }) {
   const i = idade(vida);
   const afeto = situacaoAfetiva(vida);
   const luto = lutoVisivel(vida);
   const mudou = i >= 1 ? mudancasRecentes(vida) : [];
-  const gente = i >= 3 ? pessoasQueImportam(vida) : [];
   // O que é crítico atravessa: a dimensão no fundo da escala (frágil, no limite), com o caminho para Você.
   const criticos = sinaisDaVida(vida).filter(s => s.nivel <= 1 && (s.id === 'saude' || s.id === 'cabeca' || s.id === 'humor'));
   return (
@@ -91,21 +89,6 @@ export function RetratoDaVida({ vida, irPara, abrirPessoa }: { vida: Vida; irPar
           <div className="retrato-vida__mudou">
             <p className="retrato-vida__rotulo">Mudou no último ano</p>
             <ul>{mudou.map((t, k) => <li key={k}>{t}</li>)}</ul>
-          </div>
-        )}
-        {gente.length > 0 && (
-          <div className="retrato-vida__gente">
-            <p className="retrato-vida__rotulo">Quem mais importa</p>
-            <ul>
-              {gente.map(({ p, vin }) => (
-                <li key={p.id}>
-                  <button type="button" className="retrato-vida__pessoa" onClick={() => abrirPessoa(p.id)}>
-                    <Retrato visual={p.visual} genero={p.genero} idade={idadePessoa(vida, p)} semente={p.pet?.semente ?? p.id} tamanho={34} rotulo={p.nome} especie={p.especie} porte={p.pet?.porte} />
-                    <span><strong>{p.nome}</strong> <span className="retrato-vida__papel">{etiqueta(vida, p, vin)}</span></span>
-                  </button>
-                </li>
-              ))}
-            </ul>
           </div>
         )}
         <button type="button" className="link retrato-vida__voce" onClick={() => irPara('voce')}>Como você está, em detalhe — em Eu →</button>

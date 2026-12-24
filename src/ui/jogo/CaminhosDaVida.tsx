@@ -36,7 +36,7 @@ import { Indice67 } from '../v67/Indice67';
 import { Ligacoes67 } from '../v67/Ligacoes67';
 import { Voltar67 } from '../v67/Voltar67';
 import { Seguir67 } from '../v67/Seguir67';
-import { Abas67, Dentro67 } from '../v67/Abas67';
+import { Abas67, Dentro67, INICIO68 } from '../v67/Abas67';
 import type { Vida } from '../../motor/tipos';
 import type { Acao } from '../../motor/acoes';
 import { idade } from '../../motor/nucleo';
@@ -261,20 +261,22 @@ interface Props {
 export function PaginaCaminhos({ vida, agir, irPara, abrirPessoa, divisao = 'inicio', irDivisao = () => {}, parte, irParte, explorar, aoExplorar, abrirConvite, aoVoltar }: Props) {
   const i = idade(vida);
   const rotulo = DIVISOES_CAMINHOS.find(x => x.id === divisao)!.rotulo;
+  // VIDA 68: as divisões ficam à vista também na página inicial (com "Início" aberta).
+  const abas = <Abas67 nivel={1} papel="paginas" classe="divisoes-caminhos" rotulo="Divisões de Carreira" itens={DIVISOES_CAMINHOS.filter(x => x.id !== 'inicio' && (x.id !== 'submundo' || submundoVisivel(vida) || divisao === 'submundo'))} atual={divisao === 'inicio' ? INICIO68 as DivisaoCaminhos : divisao} aoMudar={d => irDivisao(d)} />;
   return (
     <div className={`pagina-caminhos pagina-caminhos--${divisao}`}>
-      {divisao !== 'inicio' && <Voltar67 rotulo="Minha trajetória" ir={aoVoltar ?? (() => irDivisao('inicio'))} />}
+      {divisao === 'inicio' && abas}
       {divisao === 'inicio'
         ? <Trajetoria31 vida={vida} agir={agir} irDivisao={irDivisao} irPara={irPara} abrirConvite={abrirConvite} />
         : (
           <header className="folio folio--caminhos folio--divisao">
             <p className="folio__kicker"><span className="folio__area">Carreira</span> · {rotulo.toLowerCase()}</p>
-            <h1 className="folio__titulo">{rotulo}</h1>
+            <div className="alto68"><Voltar67 rotulo="Carreira" ir={aoVoltar ?? (() => irDivisao('inicio'))} /><h1 className="folio__titulo">{rotulo}</h1></div>
             <p className="folio__lede">{estadoDaDivisao(vida, divisao)}</p>
             {divisao === 'estudos' && parte === 'agora' && i >= 6 && <ResumoDaRotina vida={vida} irPara={() => irPara('semana')} />}
           </header>
         )}
-      <Abas67 nivel={1} papel="paginas" classe={`divisoes-caminhos${divisao === 'inicio' ? ' divisoes-caminhos--inicio' : ''}`} rotulo="Divisões de Carreira" itens={DIVISOES_CAMINHOS.filter(x => x.id !== 'inicio' && (x.id !== 'submundo' || submundoVisivel(vida) || divisao === 'submundo'))} atual={divisao} aoMudar={d => irDivisao(d)} />
+      {divisao !== 'inicio' && abas}
       {(divisao === 'estudos' || divisao === 'trabalho') && (
         <>
           <Abas67 rotulo={`Partes de ${rotulo}`} itens={PARTES_DA_DIVISAO[divisao]} atual={parte} aoMudar={irParte} idAba={id => `subnav-caminhos-${id}`} idPainel={id => `caminhos-${id}`} />

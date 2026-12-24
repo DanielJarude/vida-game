@@ -3,6 +3,7 @@
  * escolhido antes e a chance mostrada), a convocação com nome (quem está na lista, quem ficou fora, a cobrança da
  * imprensa), a mesa da seleção (cada saída diz o que mexe) e os anos.
  */
+import { Decisoes68 } from '../v68/Decisoes68';
 import { useState } from 'react';
 import type { Vida } from '../../motor/tipos';
 import { BotaoAcao, Subnav } from '../comum';
@@ -90,25 +91,13 @@ function Lista({ vida, agir, x }: { vida: Vida; agir: Agir; x: SelTec53 }) {
 
 function Mesa({ vida, agir, x }: { vida: Vida; agir: Agir; x: SelTec53 }) {
   const abertos = x.casos.filter(c => !c.resolvido);
-  if (!abertos.length) return <p className="vazio42">Nada na mesa agora. Os assuntos da seleção chegam no começo de cada ano.</p>;
   return (
     <div className="mesa42">
-      {abertos.map(c => {
+      {!abertos.length && <p className="vazio42">Nada na mesa agora. Os assuntos da seleção chegam no começo de cada ano.</p>}
+      <Decisoes68 vida={vida} agir={agir} titulo={null} classeItem="mesa42__assunto" itens={abertos.map(c => {
         const k = casoVisivel53(x, c);
-        return (
-          <article key={c.id} className="mesa42__assunto">
-            <h4>{k.titulo}</h4>
-            <p>{k.texto}</p>
-            <div className="mesa42__opcoes">
-              {k.opcoes.map(o => (
-                <BotaoAcao key={o.id} vida={vida} agir={agir} acao={OP({ acao: 'caso', id: c.id, opcao: o.id })}>
-                  {o.rotulo}<small className="mesa42__efeito">{o.sobre}</small>
-                </BotaoAcao>
-              ))}
-            </div>
-          </article>
-        );
-      })}
+        return { id: c.id, titulo: k.titulo, corpo: <p>{k.texto}</p>, opcoes: k.opcoes.map(o => ({ id: o.id, rotulo: o.rotulo, efeito: o.sobre, acao: OP({ acao: 'caso', id: c.id, opcao: o.id }) })) };
+      })} />
     </div>
   );
 }
