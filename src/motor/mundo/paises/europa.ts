@@ -1006,11 +1006,12 @@ const ALEMANHA: PerfilDePais = {
     partidosReais: false
   },
   militar: {
+    // § 5 WPflG: seis meses, se a convocação voltar. As durações de antes de 2010 não foram lidas na fonte.
     // Wehrpflicht suspensa desde 2011; a Lei de Modernização do Serviço
     // Militar (WDModG, em vigor em 1/1/2026) obriga os homens a responder um
     // questionário aos 18 anos e, a partir de 1/7/2027, a exame de aptidão;
     // o serviço segue voluntário, com conscrição só por nova lei → 'seletivo'.
-    servico: 'seletivo',
+    servico: 'seletivo', duracao: [{ meses: 18 }, { desde: [1973, 1], meses: 15 }, { desde: [1990, 1], meses: 12 }, { desde: [1996, 1], meses: 10 }, { desde: [2002, 1], meses: 9 }, { desde: [2010, 1], meses: 6 }],
     idade: 18,
     forcas: { exercito: 'o Exército (Heer)', marinha: 'a Marinha (Deutsche Marine)', aeronautica: 'a Força Aérea (Luftwaffe)' },
     policia: 'a polícia estadual (Landespolizei)'

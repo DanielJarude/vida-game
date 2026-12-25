@@ -23,7 +23,7 @@ import { ANIMAIS, animal } from '../dados/animais';
 import type { Especie, Vida } from '../tipos';
 import { anoDe } from '../tempo';
 import { economiaLocal, municipio, pertoDaAgua } from '../dados/lugares';
-import { MORADIAS, VEICULOS, VERSOES_ATUAIS, depreciacao, type CategoriaVeiculo, modeloMoradia, modeloVeiculo, versaoVeiculo, versoesDaClasse, type ModeloMoradia, type ModeloVeiculo, type VersaoVeiculo } from '../dados/bens';
+import { MORADIAS, VEICULOS, VERSOES_ATUAIS, VERSOES_EXCLUSIVAS70, depreciacao, type CategoriaVeiculo, modeloMoradia, modeloVeiculo, versaoVeiculo, versoesDaClasse, type ModeloMoradia, type ModeloVeiculo, type VersaoVeiculo } from '../dados/bens';
 import { converterEntrePaises } from '../mundo/moeda';
 import { paisDaCidade } from '../dados/lugares';
 import { paisDaVida } from '../mundo/vida';
@@ -334,6 +334,8 @@ export function ofertasDeVeiculos(v: Vida, lugar: OfertaVeiculo['lugar']): Ofert
     const preco = Math.round(x.preco * fatorUsado * depreciacao(m, anos) * dp * (0.85 + estado / 600) / 100) * 100;
     out.push({ id: `ve-${lugar}-${ano}-${k++}`, lugar, modeloId: m.id, versaoId: x.id, usado: true, anoFabricacao: ano - anos, preco, estado, historico, cor: '', corNome: '' });
   };
+  // VIDA 70: a peça que uma Vida Desafio liberou, no fim da concessionária (não mexe na sorte das outras ofertas).
+  const exclusivos70 = () => { if (lugar === 'concessionaria') for (const x of VERSOES_EXCLUSIVAS70) if (v.exclusivos70?.includes(x.id)) novo(x); };
   const daCategoria = (f: (m: ModeloVeiculo) => boolean) => locais.filter(x => f(modeloVeiculo(x.classe)));
   if (lugar === 'concessionaria') {
     const f = combustaoNoFuturo55(ano);
@@ -379,6 +381,7 @@ export function ofertasDeVeiculos(v: Vida, lugar: OfertaVeiculo['lugar']): Ofert
     const carros = VEICULOS.filter(m => m.categoria === 'carro' && m.usado && !m.segmento);
     for (let q = 0; q < 9; q++) usado(r.weighted(carros, m => m.pesoUsado)!);
   }
+  exclusivos70();
   // A cor de cada anúncio (estável, sem sorteio): o Argo vermelho continua vermelho quando se volta à loja.
   for (const o of out) { const c = corDaOferta(o.id, v.moradia.municipioId, modeloVeiculo(o.modeloId).categoria); o.cor = c.cor; o.corNome = c.nome; }
   return out;

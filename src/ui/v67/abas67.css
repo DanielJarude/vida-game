@@ -66,7 +66,7 @@
 #root main .vida-concreta.material > .cabeca-area, #root main .vida-concreta.material > .abas67--n1 { margin-bottom: 0; }
 /* O perfil compacto de Eu não tem capa: o retrato não sobe (antes, saía cortado no alto do cartão). */
 #root main .perfil161--compacto59 .voce-rosto { margin-top: 0; padding: 0; align-items: center; }
-#root main .perfil161--compacto59 .voce-rosto > :first-child { width: 56px; height: 56px; border-width: 2px; }
+#root main .perfil161--compacto59 .voce-rosto > :first-child { flex: none; width: 56px; height: 56px; border-width: 2px; }
 /* As divisões de Carreira já dizem onde se está: o painel não traz outro fio por cima das partes. */
 #root main .abas67 + .caminhos__painel--ativo { border-top: 0; padding-top: 0; }
 

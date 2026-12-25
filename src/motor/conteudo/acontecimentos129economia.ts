@@ -161,7 +161,8 @@ export const ACONTECIMENTOS_129_ECONOMIA: Conteudo[] = [
   },
   {
     id: 'eco129_mil_processo', manual: true, tipo: 'decisao', idade: [25, 95], tema: 'dinheiro', repetir: 8,
-    quando: c => em(c, 'milionaria', 'multimilionaria', 'bilionaria'),
+    // VIDA 70: ex-sócio, funcionário e obra só tem quem tem empresa.
+    quando: c => (c.v.financas.empresas?.length ?? 0) > 0 && em(c, 'milionaria', 'multimilionaria', 'bilionaria'),
     titulo: 'O processo',
     texto: c => `${['Um ex-sócio', 'Um antigo funcionário', 'O vizinho da obra'][rr(c, 'eco129_proc_q').int(0, 2)]} entrou na Justiça contra você. O advogado acha que dá para ganhar; o outro lado aceita um acordo de ${fmt(processo(c))}.`,
     opcoes: [
@@ -205,7 +206,7 @@ export const ACONTECIMENTOS_129_ECONOMIA: Conteudo[] = [
     id: 'eco129_bi_fisco', manual: true, tipo: 'decisao', idade: [25, 100], tema: 'dinheiro', repetir: 8,
     quando: c => em(c, 'multimilionaria', 'bilionaria'),
     titulo: 'A Receita bateu',
-    texto: c => `A Receita questiona a estrutura das suas empresas e dos seus investimentos: um auto de infração de ${fmt(fisco(c))}. Os advogados acham que dá para contestar — e não prometem nada.`,
+    texto: c => `A Receita questiona a estrutura ${c.v.financas.empresas?.length ? 'das suas empresas' : 'dos seus bens'} e dos seus investimentos: um auto de infração de ${fmt(fisco(c))}. Os advogados acham que dá para contestar — e não prometem nada.`,
     opcoes: [
       { id: 'pagar', texto: 'Pagar e encerrar', disponivel: c => custa(c, fisco(c)),
         resolver: c => ({ texto: 'Pago. O assunto saiu da mesa.', memoria: null, efeito: () => { perda(c, fisco(c), 'o auto de infração', { vender: true }); } }) },
@@ -219,7 +220,8 @@ export const ACONTECIMENTOS_129_ECONOMIA: Conteudo[] = [
   },
   {
     id: 'eco129_bi_vencimento', manual: true, tipo: 'decisao', idade: [25, 100], tema: 'dinheiro', repetir: 6,
-    quando: c => em(c, 'milionaria', 'multimilionaria', 'bilionaria') && indicadores(c.v).iliquida && vencimento(c) > liq(c),
+    // VIDA 70: só de quem tem participação para dar em garantia (caía em quem só tinha a casa ou a fazenda).
+    quando: c => (c.v.financas.empresas?.length ?? 0) > 0 && em(c, 'milionaria', 'multimilionaria', 'bilionaria') && indicadores(c.v).iliquida && vencimento(c) > liq(c),
     titulo: 'O empréstimo que venceu',
     texto: c => `Um empréstimo pessoal grande, tomado com as suas participações de garantia, vence agora: ${fmt(vencimento(c))}. À mão, há ${fmt(liq(c))}. O resto está em empresas, imóveis e coleção.`,
     opcoes: [

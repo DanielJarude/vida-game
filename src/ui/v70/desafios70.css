@@ -1,0 +1,22 @@
+/* VIDA 70 · as vidas desafio */
+.desafios70 { max-width: 860px; margin: 0 auto; padding: var(--space-4) var(--space-4) var(--space-6); display: grid; gap: var(--space-3); justify-items: stretch; }
+.desafios70 > .botao { justify-self: start; } .desafios70 h1, .desafios70 h2 { margin: 0; } .desafios70 h2 { font-size: 1.0625rem; margin-top: var(--space-4); }
+.desafios70__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.desafios70__lista button { width: 100%; display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 4px 14px; align-items: center; text-align: left; border: 0; border-radius: 14px; padding: 14px; background: var(--superficie); color: var(--tinta); font: inherit; cursor: pointer; }
+.desafios70__lista button:hover { background: var(--veu-1); }
+.desafios70__texto { display: grid; gap: 2px; } .desafios70__texto b { font-size: 1.125rem; }
+.desafios70 small { font-size: 0.875rem; color: var(--tinta-2); }
+.desafios70__mini { grid-column: 2; } .desafios70 svg { max-width: 100%; height: auto; }
+.desafios70__mini--trava svg, .desafios70__trava svg { filter: brightness(0); opacity: 0.22; }
+[data-tema='escuro'] .desafios70__mini--trava svg, [data-tema='escuro'] .desafios70__trava svg { filter: brightness(0) invert(1); }
+.desafios70__pecas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.desafios70__pecas li, .desafios70__premio { display: grid; justify-items: center; align-content: end; gap: 4px; text-align: center; background: var(--superficie); border-radius: 14px; padding: 14px; }
+.desafios70__um { display: grid; gap: 20px; } .desafios70__cena { display: flex; gap: 16px; align-items: center; } .desafios70__cena svg { flex: none; } .desafios70__cena p { margin: 0; }
+.desafios70__alvo { font-size: 1.125rem; font-weight: 600; margin: 4px 0; } .desafios70__anda { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; } .desafios70__anda progress { width: 200px; height: 10px; accent-color: var(--acao); }
+.faixa70 { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; align-items: center; padding: 14px; border-radius: 12px; background: var(--superficie); margin: 0 0 var(--space-4); }
+.faixa70 p, .faixa70 h2 { margin: 0; } .faixa70 h2 { font-size: 1rem; } .faixa70 progress { width: 100%; height: 8px; accent-color: var(--acao); grid-column: 1 / -1; } .faixa70 svg { max-width: 96px; height: auto; }
+.premio70 { margin: auto; border: 0; border-radius: 16px; padding: 24px; max-width: min(420px, calc(100vw - 32px)); background: var(--superficie); color: var(--tinta); text-align: center; } .premio70::backdrop { background: rgb(0 0 0 / 0.5); }
+.premio70 svg { max-width: 100%; height: auto; } .premio70 h2 { margin: 0 0 8px; } .premio70 p { margin: 8px 0; }
+[data-tema='escuro'] .desafios70__premio svg, [data-tema='escuro'] .faixa70 svg, [data-tema='escuro'] .premio70 svg { filter: drop-shadow(0 0 1px #b9c6e6) drop-shadow(0 0 1px #b9c6e6); }
+.desafios70 .nota { margin-bottom: var(--space-3); }
+@media (min-width: 760px) { .desafios70__lista button { grid-template-columns: 76px minmax(0, 1fr) 120px; } .desafios70__mini { grid-column: auto; } .desafios70__um { grid-template-columns: 300px minmax(0, 1fr); align-items: start; } }

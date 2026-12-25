@@ -23,6 +23,9 @@
  */
 
 import { CASAL57 } from './ganchos57';
+import { moradores70, suaParte70 } from './divide70';
+import { cuidaDe70 } from './equipe70';
+import { estrada70 } from './estrada70';
 import { textoLocal } from '../mundo/locais';
 import { converterEntrePaises } from '../mundo/moeda';
 import { paisDaPessoa, paisDaVida } from '../mundo/vida';
@@ -66,7 +69,7 @@ const ESTILO: Record<EstiloDeVida, { basico: number; lazerBase: number; parte: n
   folgado: { basico: 1.7, lazerBase: 900, parte: 0.95 }
 };
 const MERCADO_POR_ADULTO = 780;
-const CONTAS_DA_CASA = 340;
+export const CONTAS_DA_CASA = 340;
 
 // Mesada, contribuição em casa e o que a família paga do estudo vêm da casa de origem REAL
 // (renda de quem a sustenta hoje, reserva, relação) — `sistemas/origem`. Antes, eram tabelas por classe de nascimento.
@@ -111,7 +114,7 @@ export function arranjoDaCasa(v: Vida): ArranjoDaCasa {
   if (moraComFamiliaDeOrigem(v)) return 'familia';
   const par = parceiro(v);
   if (par && v.vinculos[par.p.id].convivio.includes('casa')) return par.vin.romance?.estagio === 'casamento' ? 'casados' : 'juntos';
-  if (v.moradia.tipo === 'republica' || (v.moradia.divide ?? 0) > 0) return 'dividindo';
+  if (v.moradia.tipo === 'republica' || moradores70(v).length > 0) return 'dividindo';
   return 'sozinho';
 }
 
@@ -207,6 +210,24 @@ export function orcamento(v: Vida, estiloForcado?: EstiloDeVida): Orcamento {
     return fechar(v, arranjo, entradas, saidas);
   }
 
+  /* ------------------------------------------------------------- Na estrada */
+  // VIDA 70: quem viaja paga a comida e a cama da caixa da viagem; no mês ficam a casa que espera, quem ficou nela e as obrigações.
+  const longe = estrada70(v);
+  if (longe) {
+    const ficou = moraCom(v).filter(p => !p.especie && !longe.quem.includes(p.id)), parDaqui = parceiro(v);
+    if (longe.rende) entradas.push({ rotulo: 'Aluguel da sua casa', valor: longe.rende, grupo: 'renda', de: 'patrimonio' });
+    if (v.moradia.tipo === 'aluguel' || v.moradia.tipo === 'republica') sai(longe.casa === 'deixar' ? 'Metade do aluguel da casa' : 'Aluguel da casa que espera', longe.casa === 'entregar' ? 0 : v.moradia.aluguel * (longe.casa === 'deixar' ? 0.5 : 1), 'moradia');
+    if (v.moradia.tipo === 'propria') sai(`${perfilDaVida(v).cotidiano?.impostoImovel ?? 'Imposto do imóvel'} da casa`, (f.bens.find(b => b.id === v.moradia.imovelId)?.valor ?? 0) * 0.004 / 12, 'moradia');
+    if (!naFamilia) {
+      const pequenos = ficou.filter(p => idadePessoa(v, p) < 18).length, parSemRenda = parDaqui && ficou.includes(parDaqui.p) && parDaqui.p.renda <= 0;
+      sai('O que você manda para quem ficou', (pequenos * 700 + (parSemRenda ? 1100 : 0)) * c, 'filhos');
+    }
+    const deFora = filhos(v).filter(p => idadePessoa(v, p) < 18 && !v.vinculos[p.id].convivio.includes('casa') && v.vinculos[p.id].parentesco === 'filho').length;
+    sai('Pensão dos filhos que moram com o outro lado', deFora * SALARIO_MINIMO * 0.3, 'filhos');
+    comuns(v, (rotulo, valor, grupo) => { if (!['transporte', 'lazer', 'educacao'].includes(grupo)) sai(rotulo, valor, grupo); }, c, naFamilia);
+    return fechar(v, arranjo, entradas, saidas);
+  }
+
   /* ---------------------------------------------- Na casa da família de origem */
   if (naFamilia) {
     const mesada = mesadaDaFamilia(v);
@@ -238,7 +259,8 @@ export function orcamento(v: Vida, estiloForcado?: EstiloDeVida): Orcamento {
   /* ----------------------------------------------------- Casa própria da pessoa */
   const mor = v.moradia;
   const modelo = mor.modeloId ? modeloMoradia(mor.modeloId) : undefined;
-  const parte = mor.tipo === 'republica' ? 1 : 1 / (1 + (mor.divide ?? 0));
+  // VIDA 70: a sua parte sai de quem mora de verdade (e do combinado das contas), não de um número guardado.
+  const parte = mor.tipo === 'republica' ? 1 : suaParte70(v, propria);
   if (mor.tipo === 'aluguel' || mor.tipo === 'republica') sai(parte < 1 ? 'Sua parte do aluguel' : 'Aluguel', mor.aluguel * parte, 'moradia');
   if (modelo?.condominio && mor.tipo !== 'republica') sai('Condomínio', modelo.condominio * c * parte, 'moradia');
   if (mor.tipo === 'propria') {
@@ -362,6 +384,7 @@ function comuns(v: Vida, sai: (r: string, x: number, g: LinhaRazao['grupo']) => 
     if (!x) continue;
     const p = v.pessoas[x[2]];
     if (!p || !p.vivo) continue;
+    if (x[1] === 'paga_cuidadora' && cuidaDe70(v, p.id, 'cuidador')) continue; // VIDA 70: já paga pelo salário de quem cuida
     const valor = x[1] === 'ajuda_mensal' ? 600 : x[1] === 'paga_cuidadora' ? 2800 : 1900;
     sai(x[1] === 'ajuda_mensal' ? `Ajuda para ${p.nome}` : x[1] === 'paga_cuidadora' ? `Cuidadora de ${p.nome}` : `Casa de repouso de ${p.nome}`, valor * c, 'outros');
   }

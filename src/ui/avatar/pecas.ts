@@ -38,7 +38,7 @@ export interface ModelagemCima {
   carcela?: number; bolsoPeito?: boolean; barraDupla?: boolean; cava?: 'funda'; alcas?: 'finas' | 'nadador'; logoPeito?: boolean; friso?: string;
 }
 /** VIDA 22 · o ACABAMENTO que a marca dá (1 econômico … 6 exclusivo): o premium e o luxo têm pesponto de contraste, etiqueta e caimento mais justo; o econômico, caimento mais solto e sem arremate. */
-export interface Acabamento { acabamento?: number }
+export interface Acabamento { acabamento?: number; /** VIDA 70: o desenho próprio de uma peça exclusiva. */ arte70?: 'retalhos' | 'camisa10' | 'estrelas' }
 export type ModeloDeVestido = 'evase' | 'rodado' | 'coluna' | 'sereia' | 'baile' | 'imperio';
 export interface ModelagemCasaco { modelo?: 'perfecto' | 'trucker' | 'acinturado' | 'trespassado' | 'reto' | 'anoraque'; capuz?: boolean; cinto?: boolean; punhoElastico?: boolean; cordao?: boolean; bolsosFaca?: boolean }
 
@@ -209,7 +209,12 @@ export const PECAS: Record<string, Peca | Conjunto> = {
   // VIDA 22: as básicas novas (`pecas22`).
   ...PECAS_22,
   // ERAS v2: as peças da época (`motor/eras/base/moda`).
-  ...PECAS_ERAS
+  ...PECAS_ERAS,
+  // VIDA 70: as peças das Vidas Desafio.
+  ex70_vagalume: { parte: 'pes', forma: 'tenis_cano', cor: '#20264a', sola: '#d6ff4f', detalhe: '#d6ff4f' },
+  ex70_constelacao: { parte: 'inteira', forma: 'vestido', comprimento: 'longo', cor: '#171c45', manga: 'sem', gola: 'v', modelo: 'baile', cinto: '#e9d28a', arte70: 'estrelas' },
+  ex70_retalhos: { parte: 'casaco', forma: 'jaqueta', comprimento: 'cintura', cor: '#26345f', cor2: '#e0b34a', ziper: true, gola: 'alta', modelo: 'reto', punhoElastico: true, arte70: 'retalhos' },
+  ex70_camisa10: { parte: 'casaco', forma: 'jaqueta', comprimento: 'cintura', cor: '#d9a520', cor2: '#fff3c4', ziper: true, gola: 'alta', modelo: 'reto', punhoElastico: true, ribana: true, faixas: true, arte70: 'camisa10' }
 };
 
 const ehPeca = (x: Peca | Conjunto): x is Peca => 'parte' in x;

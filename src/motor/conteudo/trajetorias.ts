@@ -11,6 +11,7 @@
 import type { Conteudo, Ctx, Resultado } from './base';
 import { faixaDaCasa58 } from '../sistemas/posse58';
 import { abrirConta59, PRECO_DA_CONTA59 } from '../sistemas/familiaDaCasa59';
+import { cuidaDe70 } from '../sistemas/equipe70';
 import { dinheiro as moeda59 } from '../texto';
 import type { CategoriaIlicita, Especialidade, Pessoa, Vida } from '../tipos';
 import * as P from './papeis';
@@ -181,19 +182,22 @@ export const TRAJETORIAS: Conteudo[] = [
   /* =============================================================== CUIDADO */
   {
     id: 'cui_bebe', tipo: 'decisao', idade: [16, 55], tema: 'filhos', prioritario: true, prioridade: 4, repetir: 1,
-    papeis: { filho: v => filhos(v).filter(f => idadePessoa(v, f) <= 1 && v.vinculos[f.id]?.convivio.includes('casa') && v.fatos[`cuidado_decidido_${f.id}`] === undefined) },
+    papeis: { filho: v => filhos(v).filter(f => idadePessoa(v, f) <= 1 && v.vinculos[f.id]?.convivio.includes('casa') && v.fatos[`cuidado_decidido_${f.id}`] === undefined
+      // VIDA 70: com gêmeos, a pergunta é uma só.
+      && !(f.gemeoDe && v.fatos[`cuidado_decidido_${f.gemeoDe}`] !== undefined)) },
     quando: c => !!c.v.trabalho.atual && !c.v.trabalho.pausa && !c.v.trabalho.atual.formacaoAte,
     titulo: 'Quando a licença acaba',
     texto: c => {
       const par = parceiro(c.v);
       const avo = P.avoPerto(c.v)[0] ?? P.genitor(c.v).find(g => g.municipioId === c.v.moradia.municipioId);
-      return `${c.p.filho.nome} ainda acorda de três em três horas, e a licença está acabando. ${avo ? `${avo.nome} se ofereceu para ajudar alguns dias.` : faixaDaCasa58(c.v) >= 2 ? 'Creche particular ou babá, a casa pode pagar.' : 'Creche, só com vaga — e a lista é grande.'} ${par ? `${par.p.nome} também está pensando no que fazer.` : 'A decisão é sua, e só sua.'}`;
+      const gemeo = c.p.filho.gemeoDe ? c.v.pessoas[c.p.filho.gemeoDe] : undefined;
+      return `${gemeo?.vivo && gemeo.nome ? `${c.p.filho.nome} e ${gemeo.nome} ainda acordam` : `${c.p.filho.nome} ainda acorda`} de três em três horas, e a licença está acabando. ${avo ? `${avo.nome} se ofereceu para ajudar alguns dias.` : faixaDaCasa58(c.v) >= 2 ? 'Creche particular ou babá, a casa pode pagar.' : 'Creche, só com vaga — e a lista é grande.'} ${par ? `${par.p.nome} também está pensando no que fazer.` : 'A decisão é sua, e só sua.'}`;
     },
     opcoes: [
       { id: 'voltar', texto: 'Voltar ao trabalho, com creche ou ajuda da família',
         resolver: c => ({ texto: 'A primeira semana foi a mais longa do ano. Depois, virou rotina.', memoria: null, efeito: () => fato(c, `cuidado_decidido_${c.p.filho.id}`) }) },
       // VIDA 59: a casa que tem contrata babá (a conta entra no mês, com nome, até os 5 anos).
-      { id: 'baba59', texto: c => `Voltar ao trabalho, com babá (${moeda59(local(c, PRECO_DA_CONTA59.baba))} por mês)`, disponivel: c => (faixaDaCasa58(c.v) >= 2 ? custa(c, local(c, PRECO_DA_CONTA59.baba) * 6, 'O salário da babá não cabe na conta.') : false),
+      { id: 'baba59', texto: c => `Voltar ao trabalho, com babá (${moeda59(local(c, PRECO_DA_CONTA59.baba))} por mês)`, disponivel: c => (faixaDaCasa58(c.v) >= 2 && !cuidaDe70(c.v, c.p.filho.id, 'baba') ? custa(c, local(c, PRECO_DA_CONTA59.baba) * 6, 'O salário da babá não cabe na conta.') : false),
         consequencia: c => `${moeda59(local(c, PRECO_DA_CONTA59.baba))} entram no orçamento todo mês, até ${c.p.filho.nome} fazer 5 anos (dá para encerrar em Dinheiro). Você segue no trabalho, e o seu estresse cai 3.`,
         resolver: c => ({ texto: `A babá chegou numa segunda-feira. Na sexta, ${c.p.filho.nome} já estendia os braços para ela.`, memoria: `Contratou uma babá para ${c.p.filho.nome}.`, efeito: () => { fato(c, `cuidado_decidido_${c.p.filho.id}`); abrirConta59(c.v, { tipo: 'baba', pessoa: c.p.filho.id, mes: PRECO_DA_CONTA59.baba, ate: c.p.filho.tNasc + 60 }); c.v.mente.estresse = Math.max(0, c.v.mente.estresse - 3); } }) },
       { id: 'reduzir', texto: 'Reduzir a jornada por uns anos', comportamento: { familia: 1 }, disponivel: c => podeReduzir(c.v),

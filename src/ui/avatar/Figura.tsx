@@ -711,6 +711,7 @@ function Inteira({ g, p, ide, detalhe, pele }: { g: Geo; p: P<'inteira'>; ide: s
       <path data-modelo={modelo} d={`${ida} ${barra} ${volta}`} fill={fill} stroke={esc} strokeWidth={0.5} />
       {modelo === 'rodado' && Array.from({ length: 9 }, (_, k) => <path key={`fr${k}`} d={`M ${lado(g, -1, g.cintura) + (g.cintura * 2) * (k + 0.5) / 9} ${g.yCint + 1} l 0 3`} stroke={esc} strokeWidth={0.4} opacity={0.6} />)}
       {modelo === 'baile' && detalhe && [-14, -7, 0, 7, 14].map(dx => <path key={`bl${dx}`} d={`M ${g.cx + dx * 0.25} ${g.yCint + 3} Q ${g.cx + dx * 0.8} ${g.yQuad + 14} ${g.cx + dx * 1.6} ${fim - 1}`} stroke={esc} strokeWidth={0.5} opacity={0.5} fill="none" />)}
+      {p.arte70 === 'estrelas' && <g data-arte70="estrelas" fill="#f4e6b0">{[[-6, 14, 1], [5, 20, 0.8], [-3, 30, 0.7], [-10, 56, 1.1], [7, 62, 1.3], [-2, 74, 0.9], [15, 82, 1], [-17, 88, 1.2], [4, 96, 1.1], [-8, 108, 0.9], [18, 112, 1.2], [-22, 118, 1], [9, 126, 0.9]].filter(([, y]) => g.topo + y < fim - 4).map(([x, y, q], k) => <circle key={k} cx={g.cx + x} cy={g.topo + y} r={q} />)}<path d={`M ${g.cx - 10} ${g.topo + 56} L ${g.cx + 7} ${g.topo + 62} L ${g.cx - 2} ${g.topo + 74} L ${g.cx + 15} ${g.topo + 82}`} stroke="#f4e6b0" strokeWidth={0.35} fill="none" /></g>}
       {p.fenda && <path d={`M ${lado(g, -1, g.quadril * 0.5)} ${fim} L ${lado(g, -1, g.quadril * 0.42)} ${g.yJoelho - 6}`} stroke={pele} strokeWidth={1.4} />}
       {p.gola === 'v' && <path d={`M ${lado(g, -1, g.pesc + 0.6)} ${g.topo} L ${g.cx} ${g.topo + 12} L ${lado(g, 1, g.pesc + 0.6)} ${g.topo}`} fill={pele} />}
       {(p.gola === 'redonda' || p.gola === 'canoa') && <path d={`M ${lado(g, -1, g.pesc + (p.gola === 'canoa' ? 5 : 1))} ${g.topo} Q ${g.cx} ${g.topo + 5} ${lado(g, 1, g.pesc + (p.gola === 'canoa' ? 5 : 1))} ${g.topo}`} fill={pele} />}
@@ -738,9 +739,12 @@ function Casaco({ g, p, detalhe, gravata, ide }: { g: Geo; p: P<'casaco'>; detal
   const claro = misturar(cor, '#ffffff', 0.4);
   return (
     <g data-peca={p.forma} className="figura__casaco">
-      {([-1, 1] as const).map(s => <path key={`m${s}`} d={braco(g, s, 1.9, 142)} fill={tecido} stroke={esc} strokeWidth={0.5} />)}
+      {([-1, 1] as const).map(s => <path key={`m${s}`} d={braco(g, s, 1.9, 142)} fill={p.arte70 === 'retalhos' ? (s < 0 ? '#c4502f' : '#7a4b9a') : tecido} stroke={esc} strokeWidth={0.5} />)}
       {gravata && <path d={`M ${g.cx - 1.6} ${g.topo + 6} L ${g.cx + 1.6} ${g.topo + 6} L ${g.cx + 2.2} ${g.topo + 30} L ${g.cx} ${g.topo + 33} L ${g.cx - 2.2} ${g.topo + 30} Z`} fill="#7b2d3a" />}
-      {([-1, 1] as const).map(s => <path key={s} d={lado_(s)} fill={tecido} stroke={esc} strokeWidth={0.5} />)}
+      {([-1, 1] as const).map(s => <path key={s} d={lado_(s)} fill={p.arte70 === 'retalhos' ? (s < 0 ? '#3c8d5a' : cor) : tecido} stroke={esc} strokeWidth={0.5} />)}
+      {/* VIDA 70: os retalhos costurados e o número no peito (as peças das Vidas Desafio). */}
+      {p.arte70 === 'retalhos' && ([-1, 1] as const).map(s => <g key={`rt${s}`} data-arte70="retalhos" strokeWidth={0.6} strokeDasharray="1.6 1.2" stroke="#fff6e0"><rect x={lado(g, s, g.peito * 0.56) - 5} y={g.topo + 12} width={10} height={10} fill={s < 0 ? '#e0b34a' : '#c4502f'} /><rect x={lado(g, s, g.cintura * 0.56) - 4.5} y={g.yCint - 9} width={9} height={11} fill={s < 0 ? '#26345f' : '#3c8d5a'} /></g>)}
+      {p.arte70 === 'camisa10' && <text data-arte70="camisa10" x={lado(g, 1, g.peito * 0.55)} y={g.topo + 27} textAnchor="middle" fontSize={11} fontWeight={800} fill="#7a5404">10</text>}
       {p.lapela && ([-1, 1] as const).map(s => <path key={`l${s}`} d={`M ${lado(g, s, g.pesc - 0.4)} ${g.topo + 3} L ${lado(g, s, g.pesc + 5.5)} ${g.topo + 10} L ${lado(g, s, g.pesc + 2.2)} ${g.topo + 13} L ${lado(g, s, 3.6)} ${g.topo + 22}`} fill="none" stroke={esc} strokeWidth={0.8} strokeLinejoin="round" />)}
       {p.gola === 'alta' && <path d={`M ${lado(g, -1, g.pesc + 1.6)} ${g.topo - 4} L ${lado(g, -1, g.pesc + 2)} ${g.topo + 3} L ${lado(g, 1, g.pesc + 2)} ${g.topo + 3} L ${lado(g, 1, g.pesc + 1.6)} ${g.topo - 4} Z`} fill={cor} stroke={esc} strokeWidth={0.5} />}
       {p.gola === 'camisa' && ([-1, 1] as const).map(s => <path key={`g${s}`} d={`M ${lado(g, s, g.pesc + 1.2)} ${g.topo - 1.5} L ${lado(g, s, g.pesc + 6.5)} ${g.topo + 4} L ${lado(g, s, 2.6)} ${g.topo + 9} Z`} fill={misturar(cor, '#ffffff', 0.1)} stroke={esc} strokeWidth={0.5} />)}

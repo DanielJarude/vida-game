@@ -20,6 +20,9 @@ const Automobilismo20 = lazy(() => import('../v20/automobilismo/Automobilismo20'
 const Esports25 = lazy(() => import('../v25/esports/Esports25'));
 const Formacao25 = lazy(() => import('../v25/formacao/Formacao25').then(m => ({ default: m.Formacao25 })));
 const FichaDoEsporte25 = lazy(() => import('../v25/ficha/FichaDoEsporte25').then(m => ({ default: m.FichaDoEsporte25 })));
+/** VIDA 70: o reality show (a inscrição de quem ninguém conhece, o convite e a temporada). */
+const Reality70 = lazy(() => import('../v70/Reality70').then(m => ({ default: m.Reality70 })));
+import { portaReality70 } from '../../motor/sistemas/portas70';
 import { HobbiesQueAbrem26 } from '../v26/hobby/HobbyPorta26';
 import { EstiloDeLuta26 } from '../v26/lutas/EstiloDeLuta26';
 const PosCarreira26 = lazy(() => import('../v26/guia/Guia26').then(m => ({ default: m.PosCarreira26 })));
@@ -167,6 +170,7 @@ export function OutrosCaminhosDaVida({ vida, agir, irPara }: { vida: Vida; agir:
       {(vida.trabalho.atual?.ocupacaoId === 'piloto_corrida' || vida.trabalho.atual?.ocupacaoId === 'jogador_esports') && <p className="ligacao-caminho"><span>{vida.trabalho.atual.ocupacaoId === 'piloto_corrida' ? 'A equipe, o campeonato e as corridas' : 'A organização, o time e os campeonatos'} estão em Trabalho.</span> <button type="button" className="link" onClick={() => irPara('trabalho')}>Ir para Trabalho →</button></p>}
         </> },
         { id: 'arte' as const, rotulo: 'Arte e universidade', oque: 'A banda, o grupo, o palco; a pesquisa e a docência', ver: () => <>
+      {portaReality70(vida) && <Suspense fallback={null}><Reality70 vida={vida} agir={agir} /></Suspense>}
       <PortasAbertas vida={vida} agir={agir} filtro={o => ['banda', 'grupo'].includes(o.tipo)} titulo="Portas da arte" />
       {arte?.ativo && modo !== 'artista' && (
         <section className="divisao__secao paralelo" aria-label={arte.nome}>

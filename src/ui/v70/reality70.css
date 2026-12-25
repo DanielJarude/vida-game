@@ -1,0 +1,14 @@
+/* VIDA 70 · o reality show: o elenco, a votação e os gestos da semana. Só tokens. */
+.elenco70 { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; list-style: none; margin: var(--space-3) 0; padding: 0; }
+.elenco70 li { min-width: 0; }
+.elenco70 button { display: grid; justify-items: center; align-content: start; width: 100%; height: 100%; min-height: 44px; padding: 12px 8px; border: 1px solid var(--fio); border-radius: 12px; background: var(--superficie); color: var(--tinta); font: inherit; line-height: 1.3; text-align: center; overflow-wrap: anywhere; cursor: pointer; }
+.elenco70 button:hover { background: color-mix(in oklab, var(--tom) 8%, var(--superficie)); }
+.elenco70 [aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--tom); }
+.elenco70 small { color: var(--tinta-2); font-size: 0.8125rem; }
+.elenco70 .medida70 { width: 100%; }
+.elenco70 svg, .elenco70 .retrato { border-radius: 50%; }
+.pessoa70 { margin: 0 0 var(--space-4); padding: 12px 14px; border-radius: 12px; background: var(--superficie); }
+.pessoa70 h4 { margin: 0 0 4px; }
+.pessoa70 p { margin: 4px 0; }
+.escolha70 { display: grid; gap: 4px; margin: var(--space-2) 0; max-width: 320px; font-weight: 600; }
+.escolha70 select { min-height: 44px; width: 100%; padding: 0 10px; border: 1px solid var(--fio-forte); border-radius: 10px; background: var(--superficie); color: var(--tinta); font: inherit; font-weight: 400; font-size: 1rem; }

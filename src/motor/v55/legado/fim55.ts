@@ -1,7 +1,6 @@
 /** VIDA 55 · como a pessoa estava no fim (só a tela final lê). */
 import type { Vida } from '../../tipos';
-import { anoDe } from '../../tempo';
-import { nomeDoObjetivo14 } from '../../v14/conquistas/objetivos';
+import { conquistasDaVida70 } from '../../sistemas/conquistas70';
 
 /* ------------------------------------------------------------------ como a pessoa estava no fim */
 
@@ -15,10 +14,8 @@ export function comoEstava55(v: Vida): FimDaVida55 {
     { id: 'felicidade', rotulo: 'Felicidade', valor: n(v.mente.felicidade) }, { id: 'estresse', rotulo: 'Estresse', valor: n(v.mente.estresse) },
     { id: 'inteligencia', rotulo: 'Inteligência', valor: n(v.mente.cognicao) }
   ].map(x => ({ ...x, texto: String(x.valor) }));
-  const conquistas = [
-    ...(v.conquistas14?.objetivos ?? []).filter(o => o.estado === 'concluido').map(o => `Objetivo cumprido: ${nomeDoObjetivo14(v, o.tipo).toLowerCase()}`),
-    ...(v.conquistas14?.reconhecimentos ?? []).filter(r => r.peso === 2).map(r => `${r.texto.replace(/\.$/, '')} (${anoDe(r.t)})`),
-    ...(v.caminhos.palmares ?? []).filter(c => c.tipo === 'titulo' || c.tipo === 'premio').map(c => `${c.tipo === 'titulo' ? 'Título' : 'Prêmio'}: ${c.competicao} (${anoDe(c.t)})`)
-  ];
-  return { medidas, conquistas: [...new Set(conquistas)].slice(0, 12) };
+  // VIDA 70: a mesma conta da Biografia e do Livro da vida (as de mais peso, em ordem de tempo).
+  const conquistas = conquistasDaVida70(v).map((c, k) => ({ c, k })).sort((x, y) => y.c.peso - x.c.peso || x.k - y.k).slice(0, 12).sort((x, y) => x.k - y.k)
+    .map(({ c }) => (c.de === 'Objetivo' ? c.texto : `${c.texto} (${c.ano})`));
+  return { medidas, conquistas: [...new Set(conquistas)] };
 }

@@ -27,6 +27,7 @@ import type { Veredito } from '../plausibilidade';
 import { podeTentar } from '../plausibilidade';
 import { idade } from '../nucleo';
 import { ocupacao, OCUPACOES } from '../dados/ocupacoes';
+import { duracaoDoServico, duracaoEmPalavras } from './militar';
 import { estagioDaFrente, habilidade } from './frentes';
 import { aEquipe, barraDeTitular, categoriaDaBase, contratoDaBase, conviteDaBase, etapaNaBase, IDADE_AMADOR, MODALIDADES, MODALIDADES_AMADORAS, NOME_MOD } from './esporte';
 import { oClube } from '../dados/clubes';
@@ -255,8 +256,9 @@ export interface CaminhoPossivel {
 /** O serviço militar do país onde se mora, em uma frase (obrigatório, seletivo ou voluntário; e a idade). */
 function servicoMilitarEmPalavras(v: Vida): string {
   const m = perfilDaVida(v).militar;
-  return m.servico === 'obrigatorio' ? `O serviço militar aos ${m.idade} (obrigatório para quem tem a nacionalidade daqui)`
-    : m.servico === 'seletivo' ? `O registro militar aos ${m.idade} (a convocação é rara; servir é quase sempre escolha)`
+  const dura = () => duracaoEmPalavras(duracaoDoServico(v));
+  return m.servico === 'obrigatorio' ? `O serviço militar aos ${m.idade} (obrigatório para quem tem a nacionalidade daqui; dura ${dura()})`
+    : m.servico === 'seletivo' ? `O registro militar aos ${m.idade} (a convocação é rara; servir é quase sempre escolha, e dura ${dura()})`
       : `O alistamento voluntário, a partir dos ${m.idade}`;
 }
 

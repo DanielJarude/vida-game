@@ -17,7 +17,7 @@
  * argentina) é um valor de um campo que outros países também podem ter.
  */
 
-import type { Classe, Dominio } from '../tipos';
+import type { Classe, Dominio, Forca } from '../tipos';
 import type { RegrasDeSucessao } from '../dados/sucessao';
 import type { RegrasDoPais } from './regras';
 
@@ -238,8 +238,27 @@ export interface PerfilPolitico {
   partidosReais: boolean;
 }
 
+/**
+ * VIDA 70: quantos meses dura o serviço inicial, a partir de uma data. `meses` é o caso comum (homem convocado, com o ensino
+ * médio); os outros campos só existem onde a lei do país distingue.
+ */
+export interface DuracaoDoServico {
+  /** Desde quando vale: [ano, mês de 1 a 12]. Ausente: desde sempre. */
+  desde?: [number, number];
+  meses: number;
+  feminino?: number;
+  /** Quem não concluiu o ensino médio. */
+  semMedio?: number;
+  superior?: number;
+  /** Quem se oferece antes do sorteio (Tailândia). */
+  voluntario?: { meses: number; semMedio?: number; superior?: number };
+  porForca?: Partial<Record<Forca, number>>;
+}
+
 export interface PerfilMilitar {
   servico: 'obrigatorio' | 'seletivo' | 'voluntario';
+  /** VIDA 70: a duração do serviço, da regra mais antiga à mais nova. Ausente: doze meses. */
+  duracao?: DuracaoDoServico[];
   /** Idade do alistamento ou do ingresso. */
   idade: number;
   forcas: { exercito: string; marinha: string; aeronautica: string };

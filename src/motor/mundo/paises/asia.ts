@@ -447,10 +447,11 @@ export const CHINA: PerfilDePais = {
     partidosReais: false
   },
   militar: {
+    // Lei do Serviço Militar de 2021, art. 26: dois anos.
     // Lei do Serviço Militar (2021): alistamento obrigatório de homens aos 18,
     // "sistema que combina voluntários e conscritos" — na prática, as vagas são
     // preenchidas por voluntários. Registro obrigatório, ingresso seletivo.
-    servico: 'seletivo',
+    servico: 'seletivo', duracao: [{ meses: 24 }],
     idade: 18,
     forcas: { exercito: 'o Exército de Libertação Popular', marinha: 'a Marinha do Exército de Libertação Popular', aeronautica: 'a Força Aérea do Exército de Libertação Popular' },
     policia: 'a polícia de segurança pública'
@@ -1294,7 +1295,7 @@ export const COREIA_DO_SUL: PerfilDePais = {
     // Aérea), com serviço alternativo para objetores desde 2020. Atletas só são
     // dispensados com medalha olímpica ou ouro nos Jogos Asiáticos — e o
     // Gimcheon Sangmu é o clube do Exército onde os futebolistas cumprem o serviço.
-    convocacao: [0.95, 0.8], servico: 'obrigatorio',
+    convocacao: [0.95, 0.8], servico: 'obrigatorio', duracao: [{ meses: 18, porForca: { marinha: 20, aeronautica: 21 } }],
     idade: 18,
     forcas: { exercito: 'o Exército da República da Coreia', marinha: 'a Marinha da República da Coreia', aeronautica: 'a Força Aérea da República da Coreia' },
     policia: 'a Polícia Nacional'

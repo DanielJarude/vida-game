@@ -54,6 +54,7 @@ describe('veículos: cada modelo do catálogo é reconhecível', () => {
       const { container } = render(<DesenhoVeiculo forma={f} versaoId={x.id} cor="#2c4f8a" largura={120} />);
       const svg = container.querySelector('svg')!;
       expect(svg.getAttribute('data-modelo')).toBe(x.id);
+      if (x.exclusivo70) { cleanup(); continue; } // VIDA 70: as peças das Vidas Desafio têm desenho e venda próprios (testadas em vida70_desafios).
       expect(svg.querySelectorAll('[data-peca]').length).toBeGreaterThanOrEqual(5);
       const html = svg.innerHTML.replace(/il[\w-]+/g, 'id');
       cleanup();

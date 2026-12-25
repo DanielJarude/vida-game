@@ -58,6 +58,8 @@ const Empresario54 = sobDemandaCampeonato(() => import('../v54/Empresario54').th
 const Reitoria56 = sobDemandaCampeonato(() => import('../v56/Reitoria56').then(m => m.Reitoria56));
 // VIDA 56: o sindicato (a porta da empresa, as alas, a campanha salarial em etapas) e a porta de entrada dele.
 const Sindicato56 = sobDemandaCampeonato(() => import('../v56/Sindicato56').then(m => m.Sindicato56));
+/** VIDA 70: os casos do detetive particular. */
+const Detetive70 = sobDemandaCampeonato(() => import('../v70/Detetive70').then(m => m.Detetive70));
 /** VIDA 66: a porta da agência, em Procurar trabalho · Negócio próprio. */
 const Porta54 = sobDemandaCampeonato(() => import('../v54/Empresario54').then(m => m.Porta54));
 const Estrada57 = sobDemandaCampeonato(() => import('../v57/Estrada57').then(m => m.Estrada57));
@@ -93,7 +95,7 @@ import { contaDoAno, dedicacaoDe, donoIntegral, estrategiaDe, indicadorDoRamo53,
 import { Ponto54 } from '../v54/Ponto54';
 import { rotuloEstrategia } from '../../motor/dados/negocios';
 import { leituraPolitica, naPolitica, nomeDaBandeira } from '../../motor/sistemas/politica';
-import { escadaMilitar, perspectivasMilitares } from '../../motor/sistemas/militar';
+import { cumprindoInicial, duracaoEmPalavras, escadaMilitar, mesesDoInicial, perspectivasMilitares } from '../../motor/sistemas/militar';
 import { leituraDaEquipe, leituraDaReputacao } from '../../motor/sistemas/equipe';
 import { NOME_PERFIL_CHEFE, perfilDoChefe } from '../../motor/sistemas/jeito';
 import { caminhosPossiveis, emConstrucao, type CaminhoPossivel } from '../../motor/sistemas/caminhosDeVida';
@@ -270,6 +272,7 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {na('dia') && idade(vida) >= 21 && <Empresario54 vida={vida} agir={agir} />}
         {/* VIDA 68: a mesa da Justiça, da universidade e do hospital também vem antes da ficha. */}
         {/^(juiz|promotor|desembargador|procurador_justica|defensor)/.test(vida.trabalho.atual?.ocupacaoId ?? '') && <Justica54 vida={vida} agir={agir} />}
+        {ocupacaoOuNula(vida.trabalho.atual?.ocupacaoId ?? '')?.trilha === 'investigacao' && na('dia') && <Detetive70 vida={vida} agir={agir} />}
         {vida.trabalho.atual?.ocupacaoId === 'professor_univ' && <Reitoria56 vida={vida} agir={agir} />}
         {vida.trabalho.atual && ['medico', 'medico_hospital', 'cirurgiao', 'enfermeiro', 'enfermeiro_chefe'].includes(vida.trabalho.atual.ocupacaoId) && <Hospital56 vida={vida} agir={agir} />}
         {vida.trabalho.atual?.ocupacaoId === 'jogador_esports' && <Esporte42 vida={vida} agir={agir} />}
@@ -840,7 +843,7 @@ function PainelFarda({ vida }: { vida: Vida }) {
   const m = vida.caminhos.militar;
   const postos = escadaMilitar(vida);
   const persp = perspectivasMilitares(vida);
-  const inicial = m && m.quadro === 'temporario' && vida.t - m.tIngresso < 12;
+  const inicial = cumprindoInicial(vida);
   return (
     <section className="painel painel--farda" aria-label="A carreira militar">
       {postos.length >= 2 && (
@@ -857,7 +860,7 @@ function PainelFarda({ vida }: { vida: Vida }) {
         <dl className="dados">
           <Dado rotulo="Guarnição">{vida.moradia.municipioId === m.guarnicao ? 'na cidade onde mora' : 'longe de casa'}{m.transferencias ? ` · ${m.transferencias} ${m.transferencias === 1 ? 'transferência' : 'transferências'}` : ''}</Dado>
           {m.especialidade && <Dado rotulo="Especialidade">{ESPECIALIDADES[m.especialidade]?.nome ?? m.especialidade}</Dado>}
-          <Dado rotulo="Tempo de serviço">{inicial ? 'o primeiro ano, dos doze meses obrigatórios' : `${Math.floor((vida.t - m.tIngresso) / 12)} anos`}</Dado>
+          <Dado rotulo="Tempo de serviço">{inicial ? `no serviço obrigatório, que dura ${duracaoEmPalavras(mesesDoInicial(vida))}` : `${Math.floor((vida.t - m.tIngresso) / 12)} anos`}</Dado>
           <Dado rotulo="Teste físico">{m.tafFalhou !== undefined && vida.t - m.tafFalhou <= 12 ? 'não passou no último' : 'em dia'}</Dado>
           {m.empregoGuardado && <Dado rotulo="Emprego guardado">{nomeOcupacao(vida, ocupacao(m.empregoGuardado.ocupacaoId))}, até a baixa</Dado>}
         </dl>

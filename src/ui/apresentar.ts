@@ -12,6 +12,7 @@ import type { Entrada, Pessoa, Vida, Vinculo } from '../motor/tipos';
 import { idade, idadePessoa, moraCom, parceiro } from '../motor/nucleo';
 import { anoDe } from '../motor/tempo';
 import { flex, rotuloParentesco, listaNatural } from '../motor/texto';
+import { moradores70 } from '../motor/sistemas/divide70';
 import { descreverEstagio } from '../motor/sistemas/romance';
 import { colegaDeEquipe, descricaoOrigem } from '../motor/sistemas/social';
 import { rotuloSerie } from '../motor/sistemas/escola';
@@ -147,6 +148,9 @@ export function rotuloDe(v: Vida, p: Pessoa, vin: Vinculo): string {
   // REWORK 11 · REL-11.4: o vínculo consentido fora da parceria principal (não é segredo).
   if (vin.romance?.paralelo && vin.romance.estagio !== 'ex') return vin.romance.estagio === 'saindo' ? 'saindo juntos, dentro do combinado' : descreverEstagio(p.genero, vin.romance.estagio);
   if (!vin.parentesco && v.fatos[`ex_genro_${p.id}`] !== undefined) return flex(p.genero, 'ex-genro', 'ex-nora', 'ex-genre');
+  // VIDA 70: quem gerou você (depois do encontro) e o irmão gêmeo.
+  if (!vin.parentesco && v.eu.biologicos?.includes(p.id)) return flex(p.genero, 'pai biológico', 'mãe biológica', 'quem gerou você');
+  if (p.gemeoDe === 'eu' && vin.parentesco === 'irmao') return flex(p.genero, 'seu irmão gêmeo', 'sua irmã gêmea', 'sue irmane gêmee');
   if (vin.parentesco) {
     const r = rotuloParentesco(p, vin.parentesco);
     return `${flex(p.genero, 'seu', 'sua', 'sue')} ${r}`;
@@ -196,7 +200,8 @@ export function ondeMora(v: Vida): string {
   }
   const base = m.tipo === 'propria' ? 'em casa própria' : m.tipo === 'republica' ? 'numa república' : m.tipo === 'cedida' ? 'de favor' : 'de aluguel';
   if (!nomes.length && m.tipo === 'republica') return 'mora numa república, dividindo a casa';
-  if (!nomes.length && (m.divide ?? 0) > 0) return `mora ${base}, dividindo com um amigo`;
+  const dividem = moradores70(v);
+  if (!nomes.length && dividem.length) return `mora ${base}, dividindo com ${listaNatural(dividem.map(p => p.nome))}`;
   return nomes.length ? `mora ${base} com ${listaNatural(nomes)}` : `mora sozinh${flex(v.eu.tratamento ?? v.eu.genero, 'o', 'a', 'e')}, ${base}`;
 }
 

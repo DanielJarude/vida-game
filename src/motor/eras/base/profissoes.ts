@@ -9,6 +9,7 @@
 
 import { OCUPACOES_DESDE_66 } from '../../v66/dados/ocupacoes66';
 import { CURSOS_DESDE_66 } from '../../v66/dados/cursos66';
+import { CURSOS_DESDE_70, OCUPACOES_DESDE_70 } from '../../dados/ocupacoes70';
 import type { Vida } from '../../tipos';
 /** O ano civil de um instante (sem importar `tempo`: a base histórica não depende de nenhum pacote de cima). */
 const anoDe = (t: number) => Math.floor(t / 12);
@@ -17,7 +18,7 @@ import { pacoteDaEra } from './pacote';
 
 /** Ocupação → ano em que passa a existir no Brasil. */
 export const OCUPACOES_DESDE: Readonly<Record<string, { desde: number; fonte: string }>> = {
-  ...OCUPACOES_DESDE_66,
+  ...OCUPACOES_DESDE_66, ...OCUPACOES_DESDE_70,
   motorista_app: { desde: 2014, fonte: 'Transporte por aplicativo começa no Rio de Janeiro em maio de 2014.' },
   entregador_app: { desde: 2015, fonte: 'Aproximação: entregas por aplicativo de restaurantes se espalham a partir de meados dos anos 2010.' },
   dono_loja_online: { desde: 2000, fonte: 'Aproximação: comércio eletrônico no Brasil a partir do fim dos anos 1990.' },
@@ -85,7 +86,7 @@ export function ocupacaoExisteAgora(id: string): boolean {
 
 /** Cursos de nome ou existência recentes: o ano em que passam a ser oferecidos (e o nome de antes, quando havia). */
 export const CURSOS_NO_TEMPO: Readonly<Record<string, { desde?: number; antes?: { ate: number; nome: string } }>> = {
-  ...CURSOS_DESDE_66,
+  ...CURSOS_DESDE_66, ...CURSOS_DESDE_70,
   // ERAS v3: e o primeiro ano (os cursos de processamento de dados nascem no começo dos anos 1970 — aproximação).
   ads: { desde: 1972, antes: { ate: 2005, nome: 'Tecnologia em Processamento de Dados' } },
   tec_informatica: { desde: 1970, antes: { ate: 1999, nome: 'Técnico em Processamento de Dados' } },

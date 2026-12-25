@@ -7,7 +7,9 @@
 export { criarVida, type OpcoesCriacao } from './criacao';
 export { avancarAno } from './ano';
 export { executar } from './acoes';
-export { apagarSave, exportarVida, importarVida, ler, lerEstatisticas, memoriaDasUltimasVidas, registrarVidaPassada, registrarVidaRecomecada, salvar, vistosDaVida } from './save';
+export { apagarSave, exportarVida, importarVida, ler, lerEstatisticas, memoriaDasUltimasVidas, registrarVidaPassada, registrarDesbloqueio70, registrarVidaRecomecada, salvar, vistosDaVida } from './save';
+export { conferirDesafio70 } from './sistemas/desafio70'; // VIDA 70
+export { desafio70 } from './dados/desafios70'; // VIDA 70
 export { idade } from './nucleo';
 export { patrimonio } from './sistemas/dinheiro';
 export { nomeLugar, paisDaCidade } from './dados/lugares';

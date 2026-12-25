@@ -33,7 +33,8 @@ import { estiloPara } from './sistemas/identidade';
 import { nacionalidadesAoNascer } from './mundo/cidadania';
 import { rendaNoPais } from './mundo/economia';
 import { NOMES_PET_CACHORRO, NOMES_PET_GATO } from './dados/nomes';
-import { emAnos, flex, listaNatural, artigo } from './texto';
+import { emAnos, flex, listaNatural, artigo, capitalizar } from './texto';
+import { chanceDeGemeos70, minutos70 } from './sistemas/gemeos70base';
 import { corpo23Valido, sortearCorpo23 } from './v23/corpo/corpo23';
 import { estaturaAdulta } from './sistemas/modalidades';
 import type { ModoDoCorpo24 } from './v24/corpo/corpo24';
@@ -79,6 +80,9 @@ export interface OpcoesCriacao {
   /** ERAS v3: o mês (0..11) e o dia (1..31) de nascimento escolhidos (vida histórica). Ausentes: o mês sai da semente. */
   mes?: number;
   dia?: number;
+  /** VIDA 70: nascer com um irmão gêmeo e chegar por adoção. Ausentes: ao acaso (raro: ~1,2% e 0,6%). */
+  gemeo70?: 'nao' | 'identico' | 'diferente';
+  adotado70?: boolean;
 }
 
 /**
@@ -496,9 +500,62 @@ export function criarVida(o: OpcoesCriacao): Vida {
   // -------------------------------------------------------- Nascimento
   escreverNascimento(v, r, { mae, pai, arranjo, irmaos: irmaosCriados, avos: avosCriados, classe });
 
+  // VIDA 70: a adoção e o irmão gêmeo entram por último, com sorteio próprio (sem eles, o nascimento é o de sempre).
+  const ro = rngDe(id, 'origem70', 'nascer');
+  if (o.adotado70 ?? ro.next() < 0.006) chegarPorAdocao70(v, ro, o, mae, arranjo === 'mae_solo' ? undefined : pai, arranjo);
+  const xg = rngDe(id, 'gemeos70', 'nascer').next(), cg = chanceDeGemeos70(v, mae.id);
+  const gemeo = o.gemeo70 ?? (xg < cg.identicos ? 'identico' : xg < cg.identicos + cg.diferentes ? 'diferente' : 'nao');
+  if (gemeo !== 'nao') nascerComGemeo70(v, gemeo === 'identico', mae, pai);
+
   if (o.desafio57) v.desafio57 = { semana: o.desafio57.semana, objetivo: o.desafio57.objetivo };
   v.rng = r.estado();
   return v;
+}
+
+/**
+ * VIDA 70: chegar por adoção, com poucos dias de vida. O rosto e as origens são os de quem gerou (gente que a vida ainda
+ * não conhece); a família, o sobrenome e a tradição são os de quem criou. Escolhida na tela Nascer, a história é contada
+ * desde cedo; vinda do acaso, em quatro de cada dez casas ninguém conta (`v70/origem70`).
+ */
+function chegarPorAdocao70(v: Vida, r: Rng, o: OpcoesCriacao, mae: Pessoa, pai: Pessoa | undefined, arranjo: Origem['arranjo']): void {
+  const escondida = o.adotado70 === undefined && r.chance(0.4);
+  const pais = municipio(o.municipioId).pais;
+  const a = perfilInicial(r, pais).mix, b = perfilInicial(r, pais).mix, anc = misturar(a, b)!;
+  v.eu.adotado70 = true;
+  v.eu.ancestralidade = anc;
+  if (!o.visual || o.herdarCores) {
+    const { cabelo, barba: _barba, bigode: _bigode, ...genes } = visualHerdado(r, o.genero, visualDaAncestralidade(r, 'feminino', a), visualDaAncestralidade(r, 'masculino', b), anc);
+    void _barba; void _bigode;
+    const corpo = o.corpo24 && o.corpo24.modo !== 'heranca' ? v.eu.visual.corpo23 : sortearCorpo23(`adocao70:${o.semente}`);
+    v.eu.visual = { ...v.eu.visual, ...genes, ...(o.visual ? {} : { cabelo }), ...(corpo ? { corpo23: corpo } : {}) };
+  }
+  if (escondida) { v.fatos['adocao_escondida70'] = v.t; return; }
+  const g = v.eu.tratamento ?? v.eu.genero;
+  const quem = arranjo === 'pais_juntos' && pai ? `${mae.nome} e ${pai.nome}` : arranjo === 'pai_solo' && pai ? pai.nome : mae.nome;
+  const e = v.biografia.find(x => x.tema === 'nascimento');
+  if (e) e.texto = `Nasceu em ${MESES[mesDe(v.t)]} de ${anoDe(v.t)}${anoImperial(v)}, em ${nomeLugar(v.eu.municipioNatal)}. Com poucos dias de vida, foi ${flex(g, 'adotado', 'adotada', 'adotade')} por ${quem}.`;
+  for (const p of [mae, pai]) { const h = p && v.vinculos[p.id]?.historia.find(x => x.tipo === 'inicio'); if (h) h.texto = `Você chegou em casa com poucos dias de vida, em ${MESES[mesDe(v.t)]} de ${anoDe(v.t)}.`; }
+}
+
+/** VIDA 70: o irmão gêmeo, nascido minutos antes ou depois. É um irmão como os outros (o mesmo vínculo), com `gemeoDe`. */
+function nascerComGemeo70(v: Vida, identico: boolean, mae: Pessoa, pai: Pessoa | undefined): void {
+  const r = rngDe(v.id, 'gemeos70', 'irmao');
+  const genero: Genero = identico ? (v.eu.genero === 'nao_binario' ? (v.corpo.podeGestar ? 'feminino' : 'masculino') : v.eu.genero) : r.chance(0.5) ? 'masculino' : 'feminino';
+  const anc = v.eu.ancestralidade;
+  const visual = identico ? structuredClone(v.eu.visual) : v.eu.adotado70 ? visualHerdado(r, genero, v.eu.visual, v.eu.visual, anc) : visualHerdado(r, genero, geneticaDe(mae), geneticaDe(pai), anc);
+  const irmao = criarPessoa(v, r, { genero, idade: 0, municipioId: v.moradia.municipioId, sobrenome: v.eu.sobrenome, visual, familia: { ancestralidade: anc, tradicao: v.eu.tradicao } });
+  irmao.tNasc = v.eu.tNasc;
+  irmao.municipioNatal = v.eu.municipioNatal;
+  irmao.nacionalidades = [...v.eu.nacionalidades];
+  irmao.genitores = pai ? [mae.id, pai.id] : [mae.id];
+  if (v.eu.adotado70) irmao.adotado70 = true;
+  irmao.gemeoDe = 'eu'; v.eu.gemeoDe = irmao.id;
+  if (identico) { irmao.identico70 = true; v.eu.identico70 = true; }
+  const min = r.int(3, 28), depois = r.chance(0.5);
+  if (depois) irmao.minutos70 = min; else v.eu.minutos70 = min;
+  const vin = vincular(v, irmao, { parentesco: 'irmao', origem: 'familia', proximidade: 88, convivio: ['casa'] });
+  vin.historia.push({ t: v.t, texto: `Vocês nasceram no mesmo dia, com ${minutos70(min)} de diferença.`, tipo: 'inicio', peso: 3 });
+  escrever(v, { texto: `${depois ? `${capitalizar(minutos70(min))} depois` : `${capitalizar(minutos70(min))} antes`}, nasceu ${irmao.nome}, ${flex(genero, 'seu irmão gêmeo', 'sua irmã gêmea', 'sue irmane gêmee')}${identico ? flex(genero, ', idêntico a você', ', idêntica a você', ', idêntique a você') : ''}.`, relevancia: 'marco', tema: 'nascimento', tom: 'bom', pessoas: [irmao.id] });
 }
 
 function escreverNascimento(

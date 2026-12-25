@@ -10,6 +10,7 @@
 import type { Pessoa, Vida } from '../tipos';
 import { escrever, idade, lembrarCom, moraCom, vinculosVivos } from '../nucleo';
 import { anoDe } from '../tempo';
+import { listaNatural } from '../texto';
 import { economiaLocal } from '../dados/lugares';
 import { modeloMoradia, type ModeloMoradia } from '../dados/bens';
 import { bloqueio, type Veredito } from '../plausibilidade';
@@ -79,12 +80,14 @@ const artigo = (m: ModeloMoradia) => (m.nome.startsWith('casa') || m.nome.starts
  * Passa a morar num lugar alugado (saindo da casa dos pais ou trocando de
  * casa). Aceita a oferta ou, para comandos antigos, o tipo de moradia.
  */
-export function alugar(v: Vida, alvo: OfertaImovel | string, motivo?: string, silencioso = false, dividirCom?: Pessoa): void {
+export function alugar(v: Vida, alvo: OfertaImovel | string, motivo?: string, silencioso = false, comQuem?: Pessoa | Pessoa[]): void {
+  // VIDA 70: dá para entrar com mais de uma pessoa, uma por quarto.
+  const gente = comQuem ? (Array.isArray(comQuem) ? comQuem : [comQuem]) : [], dividirCom = gente[0];
   const o = typeof alvo === 'string' ? ofertaPorModelo(v, 'aluguel', alvo) : alvo;
   const m = modeloMoradia(o?.modeloId ?? (alvo as string));
   const saiuDosPais = moraComFamiliaDeOrigem(v);
   const aluguel = o?.aluguel ?? aluguelDe(v, m, v.moradia.municipioId);
-  const parte = m.id === 'republica' ? aluguel : dividirCom ? aluguel / 2 : aluguel;
+  const parte = m.id === 'republica' ? aluguel : aluguel / (1 + gente.length);
   const entrada = custoDeEntrada(v, parte);
   if (!silencioso) v.financas.conta -= entrada;
   if (saiuDosPais) deixarCasaDaFamilia(v);
@@ -98,16 +101,16 @@ export function alugar(v: Vida, alvo: OfertaImovel | string, motivo?: string, si
     tInicio: v.t,
     bairro: o?.bairro,
     aceitaPet: o?.aceitaPet ?? true,
-    divide: dividirCom ? 1 : undefined
+    divide: gente.length || undefined
   };
-  if (dividirCom) {
-    v.fatos[`divide_com_${dividirCom.id}`] = v.t;
-    lembrarCom(v, dividirCom.id, `Dividiram ${artigo(m)} ${m.nome} ${o?.bairro ?? ''}.`.replace(' .', '.'), 'casa', 2);
+  for (const p of gente) {
+    v.fatos[`divide_com_${p.id}`] = v.t;
+    lembrarCom(v, p.id, `Dividiram ${artigo(m)} ${m.nome} ${o?.bairro ?? ''}.`.replace(' .', '.'), 'casa', 2);
   }
   const onde = m.id === 'republica' ? 'numa república' : `n${artigo(m) === 'uma' ? 'uma' : 'um'} ${m.nome} alugad${artigo(m) === 'uma' ? 'a' : 'o'}${o?.bairro ? ` ${o.bairro}` : ''}`;
   if (saiuDosPais) {
     if (silencioso) return;
-    escrever(v, { texto: `Saiu da casa da família e foi morar ${onde}${dividirCom ? `, dividindo com ${dividirCom.nome}` : ''}${motivo ? `, ${motivo}` : ''}.`, relevancia: 'marco', tema: 'casa', escolha: true, pessoas: dividirCom ? [dividirCom.id] : undefined });
+    escrever(v, { texto: `Saiu da casa da família e foi morar ${onde}${dividirCom ? `, dividindo com ${listaNatural(gente.map(p => p.nome))}` : ''}${motivo ? `, ${motivo}` : ''}.`, relevancia: 'marco', tema: 'casa', escolha: true, pessoas: dividirCom ? gente.map(p => p.id) : undefined });
   } else if (!silencioso) {
     escrever(v, { texto: `Mudou-se para ${artigo(m)} ${m.nome}${o?.bairro ? ` ${o.bairro}` : ''}.`, relevancia: 'biografia', tema: 'casa', escolha: true });
   }
@@ -153,13 +156,14 @@ export function morarJuntos(v: Vida, p: Pessoa): void {
   if (!vin.convivio.includes('casa')) vin.convivio.push('casa');
 }
 
-/** Um amigo com quem dá para dividir apartamento (mesma cidade, adulto jovem, próximo). */
-export function amigoParaDividir(v: Vida): Pessoa | undefined {
+/** Os amigos com quem dá para dividir apartamento (mesma cidade, adulto jovem, próximo), do mais próximo ao menos. */
+export function amigosParaDividir(v: Vida): Pessoa[] {
   const i = idade(v);
   return vinculosVivos(v)
-    .filter(x => !x.vin.parentesco && !x.vin.romance && (x.vin.estagio === 'amigo_proximo' || x.vin.estagio === 'amigo') && x.p.municipioId === v.moradia.municipioId && !x.p.parceiroId)
+    .filter(x => !x.vin.parentesco && !x.vin.romance && (x.vin.estagio === 'amigo_proximo' || x.vin.estagio === 'amigo') && x.p.municipioId === v.moradia.municipioId && !x.p.parceiroId && !x.vin.ruptura)
     .filter(x => { const ip = Math.floor((v.t - x.p.tNasc) / 12); return ip >= 18 && ip <= 40 && Math.abs(ip - i) <= 8; })
-    .sort((a, b) => b.vin.proximidade - a.vin.proximidade)[0]?.p;
+    .sort((a, b) => b.vin.proximidade - a.vin.proximidade).map(x => x.p);
 }
+export const amigoParaDividir = (v: Vida): Pessoa | undefined => amigosParaDividir(v)[0];
 
 export const moradores = moraCom;

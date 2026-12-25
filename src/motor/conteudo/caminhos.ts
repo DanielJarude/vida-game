@@ -47,7 +47,7 @@ import { concordarVoce, ge, listaNatural } from '../texto';
 import { doClube, noClube, oClube } from '../dados/clubes';
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-import { perderEmpregoGuardado, restaurarEmpregoGuardado } from '../sistemas/militar';
+import { cumprindoInicial, dataDaBaixa, duracaoDoServico, duracaoEmPalavras, mesEAno, mesesDoInicial, perderEmpregoGuardado, restaurarEmpregoGuardado } from '../sistemas/militar';
 import { habilidade } from '../sistemas/frentes';
 import { marcar } from '../sistemas/marcas';
 import { abrirNegocio, demitirFuncionario, donoIntegral, emprestimoDoAperto, fecharNegocio, NEGOCIOS, presencaDe, valorDoNegocio, venderNegocio } from '../sistemas/negocio';
@@ -325,7 +325,7 @@ export const CAMINHOS: Conteudo[] = [
     // texto "Desde 2025...").
     quando: c => !c.v.justica?.prisao && perfilDaVida(c.v).militar.servico !== 'voluntario' && idade(c.v) === perfilDaVida(c.v).militar.idade && temNacionalidade(c.v, paisDaVida(c.v)) && chamadoAoAlistamento(c.v),
     titulo: 'O alistamento',
-    texto: c => {
+    texto: c => comADuracao(c, (() => {
       const m = perfilDaVida(c.v).militar;
       if (m.alistamento) return c.v.eu.genero === 'masculino' ? m.alistamento.masculino : m.alistamento.feminino;
       if (!convocadoPorLei(c.v)) return 'Para as mulheres, o serviço militar é voluntário: as vagas são poucas e há seleção.';
@@ -333,19 +333,19 @@ export const CAMINHOS: Conteudo[] = [
         ? 'O registro militar é obrigatório no ano dos 18; a convocação é por sorteio, e rara. Na ficha, uma pergunta: você deseja servir?'
         : m.convocacao ? 'Fila no posto de alistamento, exame, entrevista. Aqui quase todo mundo serve, e todos sabem disso. Ainda assim, há a pergunta: você deseja servir?'
         : 'Fila no posto de alistamento, formulário, exame. Na ficha, uma pergunta: você deseja servir?';
-    },
+    })()),
     opcoes: [
-      { id: 'servir', texto: c => (convocadoPorLei(c.v) ? 'Dizer que quer servir' : 'Alistar-se como voluntári' + c.g('o', 'a', 'e')), resolver: c => alistar(c, (convocadoPorLei(c.v) ? convocacaoDaqui(c)[0] : 0.3) * fatorDoServico(c)) },
+      { id: 'servir', texto: c => (convocadoPorLei(c.v) ? 'Dizer que quer servir' : 'Alistar-se como voluntári' + c.g('o', 'a', 'e')), resolver: c => alistar(c, (convocadoPorLei(c.v) ? convocacaoDaqui(c)[0] : 0.3) * fatorDoServico(c), true) },
       { id: 'tanto_faz', texto: c => (convocadoPorLei(c.v) ? 'Não fazer questão' : 'Não se alistar'), consequencia: c => (convocadoPorLei(c.v) && perfilDaVida(c.v).militar.convocacao ? 'O mais provável é ser chamado do mesmo jeito.' : undefined), resolver: c => (convocadoPorLei(c.v) ? alistar(c, convocacaoDaqui(c)[1] * fatorDoServico(c)) : { texto: perfilDaVida(c.v).militar.alistamento ? 'Você deixou o site fechado.' : 'Você não se inscreveu.', memoria: null }) }
     ]
   },
   {
-    id: 'mil_engajar', tipo: 'decisao', idade: [18, 29], tema: 'trabalho', prioritario: true, prioridade: 2, repetir: 1,
-    quando: c => ['soldado_ep', 'cabo_ep'].includes(c.v.trabalho.atual?.ocupacaoId ?? '') && c.v.t - c.v.trabalho.atual!.tInicio >= 12 && (c.v.t - (c.v.caminhos.militar?.tIngresso ?? c.v.trabalho.atual!.tInicio)) < 96,
-    titulo: c => ((c.v.t - (c.v.caminhos.militar?.tIngresso ?? c.v.t)) < 24 ? 'Fim do ano no quartel' : 'Mais um ano de farda?'),
+    id: 'mil_engajar', tipo: 'decisao', idade: [18, 29], tema: 'trabalho', prioritario: true, prioridade: 4, repetir: 1, // VIDA 70: urgente (4): a pergunta vem no ano em que o serviço acaba, sem esperar o seguinte
+    quando: c => ['soldado_ep', 'cabo_ep'].includes(c.v.trabalho.atual?.ocupacaoId ?? '') && c.v.t - c.v.trabalho.atual!.tInicio >= 12 && !cumprindoInicial(c.v) && (c.v.t - (c.v.caminhos.militar?.tIngresso ?? c.v.trabalho.atual!.tInicio)) < 96,
+    titulo: c => (primeiraBaixa(c) ? (mesesDoInicial(c.v) === 12 ? 'Fim do ano no quartel' : 'Fim do serviço militar') : 'Mais um ano de farda?'),
     texto: c => {
       const anos = Math.floor((c.v.t - (c.v.caminhos.militar?.tIngresso ?? c.v.t)) / 12);
-      return `${anos <= 1 ? 'O ano de serviço acabou.' : `${anos} anos de temporário, de um máximo de oito.`} O sargento perguntou quem quer engajar e ficar mais um ano. ${['medio', 'tecnico', 'superior_incompleto', 'superior'].includes(c.v.educacao.escolaridade) ? 'Alguns colegas estudam à noite para a escola de sargentos — lá, a carreira tem estabilidade.' : 'Sem o ensino médio, a escola de sargentos fica fora de alcance.'}`;
+      return `${primeiraBaixa(c) ? (mesesDoInicial(c.v) === 12 ? 'O ano de serviço acabou.' : `O serviço acabou em ${mesEAno(dataDaBaixa(c.v))}: foram ${duracaoEmPalavras(mesesDoInicial(c.v))}.`) : `${anos} anos de temporário, de um máximo de oito.`} O sargento perguntou quem quer engajar e ficar mais um ano. ${['medio', 'tecnico', 'superior_incompleto', 'superior'].includes(c.v.educacao.escolaridade) ? 'Alguns colegas estudam à noite para a escola de sargentos — lá, a carreira tem estabilidade.' : 'Sem o ensino médio, a escola de sargentos fica fora de alcance.'}`;
     },
     opcoes: [
       { id: 'engajar', texto: 'Engajar por mais um ano', comportamento: { disciplina: 1 }, consequencia: c => (c.v.caminhos.militar?.empregoGuardado ? 'O emprego que estava guardado deixa de esperar: engajar é escolha.' : 'Mais um ano de soldo, sem estabilidade.'),
@@ -354,7 +354,7 @@ export const CAMINHOS: Conteudo[] = [
         consequencia: c => `O estudo entra na semana, à noite.${c.v.caminhos.militar?.empregoGuardado ? ' O emprego guardado deixa de esperar.' : ''}`,
         resolver: c => ({ texto: 'Apostila no armário do alojamento, estudo depois do toque de silêncio.', memoria: temFato(c.v, 'plano_carreira_militar') ? null : 'No quartel, começou a estudar para seguir carreira.', efeito: () => { perderEmpregoGuardado(c.v); fato(c, 'plano_carreira_militar'); if (!c.v.rotinas.some(r => r.id === 'estudar_concurso')) c.v.rotinas.push({ id: 'estudar_concurso', tInicio: c.v.t, nivel: 1 }); } }) },
       { id: 'baixa', texto: 'Dar baixa', consequencia: c => (c.v.caminhos.militar?.empregoGuardado ? 'Sai com o certificado de reservista e volta ao emprego que ficou guardado.' : 'Sai com o certificado de reservista.'),
-        resolver: c => ({ texto: 'Você devolveu a farda e saiu pelo portão de sempre, agora sem voltar.', memoria: null, efeito: () => { encerrarEmprego(c.v, 'baixa do serviço militar'); marcar(c.v, 'fim_carreira', 'Deu baixa do serviço militar.', 2); c.v.fatos['mil_baixa'] = c.v.t; escrever(c.v, { texto: 'Deu baixa depois do serviço militar.', relevancia: 'biografia', tema: 'trabalho', escolha: true }); restaurarEmpregoGuardado(c.v); } }) }
+        resolver: c => ({ texto: 'Você devolveu a farda e saiu pelo portão de sempre, agora sem voltar.', memoria: null, efeito: () => { const t = dataDaBaixa(c.v); encerrarEmprego(c.v, 'baixa do serviço militar', t); marcar(c.v, 'fim_carreira', 'Deu baixa do serviço militar.', 2, { t }); c.v.fatos['mil_baixa'] = t; escrever(c.v, { t, texto: primeiraBaixa(c) ? `Deu baixa depois de ${duracaoEmPalavras(mesesDoInicial(c.v))} de serviço militar.` : 'Deu baixa depois do serviço militar.', relevancia: 'biografia', tema: 'trabalho', escolha: true }); restaurarEmpregoGuardado(c.v); } }) }
     ]
   },
 
@@ -653,15 +653,27 @@ function selecaoIf(c: Ctx, k: number) {
   return { texto: 'A lista saiu e seu nome não estava. O médio seguiu na escola de sempre.', memoria: `Não passou na seleção ${doNome(escolha.inst.nome)} (${nomeCurto(cc)}).`, relevancia: 'biografia' as const, tom: 'ruim' as const };
 }
 
-function alistar(c: Ctx, chance: number) {
+/** VIDA 70: a farda ainda é a do serviço inicial (o tempo obrigatório acabou neste último ano, e ninguém engajou)? */
+const primeiraBaixa = (c: Ctx) => { const m = c.v.caminhos.militar; return !!m && c.v.t - m.tIngresso - mesesDoInicial(c.v) < 12; };
+
+/** VIDA 70: o texto do alistamento diz quanto dura o serviço no país (quando já não disse). */
+function comADuracao(c: Ctx, texto: string): string {
+  const dura = duracaoEmPalavras(duracaoDoServico(c.v));
+  const oferecido = duracaoEmPalavras(duracaoDoServico(c.v, { voluntario: true }));
+  if (oferecido !== dura) return `${texto} O serviço dura ${dura}; para quem se oferece, ${oferecido}.`;
+  return texto.includes(dura) ? texto : `${texto} O serviço dura ${dura}.`;
+}
+
+function alistar(c: Ctx, chance: number, quis = false) {
+  const dura = duracaoEmPalavras(duracaoDoServico(c.v, { voluntario: quis }));
   const aptoFisico = c.v.corpo.saude >= 50;
   if (aptoFisico && c.r.chance(chance)) {
     return {
-      texto: 'Na lista de convocados, o seu nome. Um ano de quartel pela frente.',
-      memoria: convocadoPorLei(c.v) ? `Foi ${c.g('convocado', 'convocada', 'convocade')} para o serviço militar: um ano no quartel da região.` : 'Foi incorporada ao serviço militar voluntário: um ano de quartel.'.replace('incorporada', c.g('incorporado', 'incorporada', 'incorporade')),
+      texto: `Na lista de convocados, o seu nome. ${cap(dura)} de quartel pela frente.`,
+      memoria: convocadoPorLei(c.v) ? `Foi ${c.g('convocado', 'convocada', 'convocade')} para o serviço militar: ${dura} no quartel da região.` : `Foi incorporada ao serviço militar voluntário: ${dura} de quartel.`.replace('incorporada', c.g('incorporado', 'incorporada', 'incorporade')),
       relevancia: 'marco' as const,
       // O serviço é obrigatório; o que fazer com a faculdade, o negócio ou a base, o jogador escolhe (`compromissos`).
-      efeito: () => { propor(c.v, c.r, { tipo: 'servico_militar' }); }
+      efeito: () => { propor(c.v, c.r, { tipo: 'servico_militar', ...(quis ? { voluntario: true } : {}) }); }
     };
   }
   if (!convocadoPorLei(c.v)) return { texto: 'A seleção foi concorrida. O seu nome não saiu na lista de incorporação.', memoria: 'Alistou-se voluntariamente, mas não foi selecionad' + c.g('o', 'a', 'e') + ' para o serviço militar.', relevancia: 'biografia' as const };

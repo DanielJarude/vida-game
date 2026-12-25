@@ -161,8 +161,9 @@ export const ESTADOS_UNIDOS: PerfilDePais = {
     partidosReais: false
   },
   militar: {
+    // 50 U.S.C. 3803(b): até 24 meses, se houver convocação.
     // Sem conscrição desde 1973, mas homens de 18 a 25 anos se registram no Selective Service.
-    servico: 'seletivo',
+    servico: 'seletivo', duracao: [{ meses: 24 }],
     idade: 18,
     forcas: { exercito: 'o Exército dos Estados Unidos', marinha: 'a Marinha dos Estados Unidos', aeronautica: 'a Força Aérea dos Estados Unidos' },
     policia: 'a polícia municipal'
@@ -721,9 +722,10 @@ export const MEXICO: PerfilDePais = {
     partidosReais: false
   },
   militar: {
+    // Ley del Servicio Militar, art. 5: um ano.
     // Serviço Militar Nacional obrigatório para homens aos 18 (cartilla), com sorteio
     // que define quem faz instrução (Ley del Servicio Militar).
-    servico: 'seletivo',
+    servico: 'seletivo', duracao: [{ meses: 12 }],
     idade: 18,
     forcas: { exercito: 'o Exército Mexicano', marinha: 'a Armada do México', aeronautica: 'a Força Aérea Mexicana' },
     policia: 'a polícia municipal'

@@ -5,6 +5,7 @@
  */
 import type { Pessoa, Vida } from '../tipos';
 import { idadePessoa, parceiro, vinculosVivos } from '../nucleo';
+import { cuidaDe70 } from './equipe70';
 
 export type TipoDeConta59 = 'escola' | 'bilingue' | 'baba' | 'faculdade' | 'mesada';
 export interface Conta59 { tipo: TipoDeConta59; pessoa: string; /** Por mês, em valores de base (o custo da cidade multiplica). */ mes: number; /** O mês em que acaba. */ ate: number; curso?: string }
@@ -27,6 +28,7 @@ export const PRECO_DA_CONTA59: Record<Exclude<TipoDeConta59, 'faculdade' | 'mesa
 
 export const contasDaFamilia59 = (v: Vida): Conta59[] => (v.familia59?.contas ?? []).filter(c => v.t < c.ate && v.pessoas[c.pessoa]?.vivo);
 export function abrirConta59(v: Vida, c: Conta59): void {
+  if (c.tipo === 'baba' && cuidaDe70(v, c.pessoa, 'baba')) return; // VIDA 70: já há uma babá contratada, com nome e salário.
   const x = estadoDaFamilia59(v);
   x.contas = [...(x.contas ?? []).filter(k => !(k.pessoa === c.pessoa && (k.tipo === c.tipo || (['escola', 'bilingue'].includes(k.tipo) && ['escola', 'bilingue'].includes(c.tipo))))), c];
 }

@@ -810,9 +810,10 @@ export const ANGOLA: PerfilDePais = {
     partidosReais: false
   },
   militar: {
+    // Lei 1/93, art. 8: dois anos (três para especialistas da Marinha e da Força Aérea, não modelado).
     // Lei Geral do Serviço Militar: serviço militar obrigatório com
     // recenseamento aos 18 anos; a incorporação efetiva é seletiva.
-    servico: 'obrigatorio',
+    servico: 'obrigatorio', duracao: [{ meses: 24 }],
     idade: 18,
     forcas: { exercito: 'o Exército (FAA)', marinha: 'a Marinha de Guerra Angolana', aeronautica: 'a Força Aérea Nacional' },
     policia: 'a Polícia Nacional'
@@ -1364,7 +1365,7 @@ export const MARROCOS: PerfilDePais = {
   militar: {
     // Lei 44-18: serviço militar de 12 meses restabelecido em 2019, dos 19 aos 25
     // anos, por convocação seletiva (sorteio entre os recenseados).
-    servico: 'seletivo',
+    servico: 'seletivo', duracao: [{ meses: 12 }],
     idade: 19,
     forcas: { exercito: 'as Forças Terrestres Reais', marinha: 'a Marinha Real', aeronautica: 'as Forças Reais do Ar' },
     policia: 'a Sûreté Nationale (DGSN)'

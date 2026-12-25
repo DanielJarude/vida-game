@@ -29,6 +29,7 @@ import type { Vida } from '../../motor/tipos';
 import type { Acao } from '../../motor/acoes';
 import { idade } from '../../motor/nucleo';
 import { anoDe } from '../../motor/tempo';
+import { portaCasa70, portaPadrao70 } from '../../motor/sistemas/portas70';
 import { independencia } from '../../motor/sistemas/independencia';
 import { contribuicaoEsperada, leituraDaOrigem, MOTIVOS_DE_AJUDA, necessidadeDe, ROTULO_MOTIVO, principal, mesadaDaFamilia, recursosDaFamilia } from '../../motor/sistemas/origem';
 import { rendaPropriaMensal } from '../../motor/sistemas/dinheiro';
@@ -56,6 +57,9 @@ const Apostas = sobDemanda(() => import('./Apostas').then(m => m.Apostas));
 /** VIDA 31: os processos na Justiça (sob demanda). */
 const Berco56 = sobDemanda(() => import('../v56/Berco56').then(m => m.Berco56));
 const Justica14 = sobDemanda(() => import('../v14/justica/Justica14').then(m => m.Justica14));
+/** VIDA 70: a casa dividida e quem trabalha nela. */
+const Casa70 = sobDemanda(() => import('../v70/Casa70').then(m => m.Casa70));
+const Padrao70 = sobDemanda(() => import('../v70/Padrao70').then(m => m.Padrao70));
 /** VIDA 18: o campo (as propriedades rurais) num pacote à parte. */
 const Campo18 = sobDemanda(() => import('../v18/campo/Campo18').then(m => m.Campo18));
 /** REWORK 12.4: a personalização mora num pacote à parte (carrega quando a tela aparece). */
@@ -90,22 +94,35 @@ export function VidaConcreta({ vida, agir, secao, irSecao, irPara, abrirPessoa }
               ...(i >= 16 ? [{ id: 'imovel' as const, rotulo: 'Imóvel e segurança', oque: 'A ficha do imóvel; o alarme, as câmeras, o cofre', ver: () => <>
                 <FichaDoImovel22 vida={vida} />
                 {i >= 18 && <Equipamentos40 vida={vida} agir={agir} noCrime={false} so="seguranca" />}
-              </> }] : [])
+              </> }] : []),
+              // VIDA 70: quem divide a casa e quem trabalha nela.
+              ...(portaCasa70(vida) ? [{ id: 'divide' as const, rotulo: 'Quem divide', oque: 'Os quartos, os combinados, as contas da casa dividida', ver: () => <Casa70 vida={vida} agir={agir} abrirPessoa={abrirPessoa} /> }] : []),
+              ...(portaPadrao70(vida) ? [{ id: 'equipe' as const, rotulo: 'Quem trabalha aqui', oque: 'As pessoas que cuidam da casa, os salários, os pedidos', ver: () => <Padrao70 vida={vida} agir={agir} abrirPessoa={abrirPessoa} /> }] : [])
             ]} />
           </div>
         )}
         {secao === 'dinheiro' && (
           <div className="casa">
-            {i >= 8 ? <ODinheiro vida={vida} agir={agir} irParaCasa={() => irSecao('casa')} /> : <p className="nota">Dinheiro, por enquanto, é assunto dos adultos da casa. O seu é o do cofrinho.</p>}
-            {/* VIDA 66: quem está com o nome sujo procura a saída aqui; o acordo mora com as dívidas, no Patrimônio. */}
-            {i >= 18 && vida.financas.negativado && <p className="nota">Seu nome está sujo. <button type="button" className="link" onClick={() => { setPartePat('resumo'); irSecao('pertences'); }}>Ver os acordos da dívida →</button></p>}
-            {i >= 6 && i < 16 && <DinheiroDaCrianca vida={vida} agir={agir} irCompras={() => irSecao('compras')} />}
-            {/* VIDA 31: os processos na Justiça (o que está em jogo, o advogado, o acordo) moram com o dinheiro (antes, em Trabalho). */}
-            {vida.justica14 && (vida.justica14.casos.length > 0 || (vida.justica14.fechados?.length ?? 0) > 0) && <Justica14 vida={vida} agir={agir} />}
-            {/* VIDA 56 · fase 8: o berço (a casa de origem desenhada, o que ela cobre agora e a situação à espera). */}
-            <Berco56 vida={vida} agir={agir} />
-            <AFamilia vida={vida} agir={agir} abrirPessoa={abrirPessoa} />
-            {i >= 12 && <p className="nota">Os bens, o aplicado e o balanço do que é seu estão em <button type="button" className="link" onClick={() => irSecao('pertences')}>Patrimônio →</button></p>}
+            {/* VIDA 70: o dinheiro em partes (antes, cinco telas seguidas). O que espera resposta conta na aba. */}
+            <Partes67 chave="dinheiro" rotulo="Partes do Dinheiro" padrao="mes" partes={[
+              { id: 'mes' as const, rotulo: 'O mês', oque: 'O que entra, o que sai, o padrão de vida', ver: () => <>
+                {i >= 8 ? <ODinheiro vida={vida} agir={agir} irParaCasa={() => irSecao('casa')} parte="mes" /> : <p className="nota">Dinheiro, por enquanto, é assunto dos adultos da casa. O seu é o do cofrinho.</p>}
+                {/* VIDA 66: quem está com o nome sujo procura a saída aqui; o acordo mora com as dívidas, no Patrimônio. */}
+                {i >= 18 && vida.financas.negativado && <p className="nota">Seu nome está sujo. <button type="button" className="link" onClick={() => { setPartePat('resumo'); irSecao('pertences'); }}>Ver os acordos da dívida →</button></p>}
+                {i >= 6 && i < 16 && <DinheiroDaCrianca vida={vida} agir={agir} irCompras={() => irSecao('compras')} />}
+                {i >= 12 && <p className="nota">Os bens, o aplicado e o balanço do que é seu estão em <button type="button" className="link" onClick={() => irSecao('pertences')}>Patrimônio →</button></p>}
+              </> },
+              ...(i >= 18 ? [{ id: 'contas' as const, rotulo: 'As contas', oque: 'Os números um a um, a conta do ano, o plano de saúde', ver: () => <>
+                <ODinheiro vida={vida} agir={agir} parte="contas" />
+              </> }] : []),
+              { id: 'familia' as const, rotulo: 'A família', oque: 'A casa de onde você veio, a ajuda, o que ela pede', conta: vida.berco56?.caso ? 1 : 0, ver: () => <>
+                {/* VIDA 56 · fase 8: o berço (a casa de origem desenhada, o que ela cobre agora e a situação à espera). */}
+                <Berco56 vida={vida} agir={agir} />
+                <AFamilia vida={vida} agir={agir} abrirPessoa={abrirPessoa} />
+              </> },
+              // VIDA 31: os processos na Justiça (o que está em jogo, o advogado, o acordo) moram com o dinheiro.
+              ...(vida.justica14 && (vida.justica14.casos.length > 0 || (vida.justica14.fechados?.length ?? 0) > 0) ? [{ id: 'justica' as const, rotulo: 'Justiça', oque: 'Os processos, o advogado, o acordo', conta: vida.justica14.casos.length, ver: () => <Justica14 vida={vida} agir={agir} /> }] : [])
+            ]} />
           </div>
         )}
         {secao === 'compras' && <Compras vida={vida} agir={agir} abrir={setLugar} />}
@@ -117,7 +134,7 @@ export function VidaConcreta({ vida, agir, secao, irSecao, irPara, abrirPessoa }
         {/* VIDA 57 · fase 15: o que é seu na cidade (a rua, o motivo do valor do imóvel, o que a cidade lembra, a volta). */}
         {secao === 'cidade' && <Cidade57 vida={vida} />}
         {/* REWORK 9: as viagens são experiência material (destino, custo, com quem) — saíram de Tempo livre. */}
-        {secao === 'viagens' && <Experiencias vida={vida} agir={agir} />}
+        {secao === 'viagens' && <Experiencias vida={vida} agir={agir} abrirPessoa={abrirPessoa} />}
         {secao === 'campo' && <Campo18 vida={vida} agir={agir} />}
         {secao === 'apostas' && <Apostas vida={vida} agir={agir} />}
         {(secao === 'dinheiro' || secao === 'pertences' || secao === 'viagens' || secao === 'cidade' || secao === 'campo') && <Ligacoes67 vida={vida} onde={secao} irPara={irPara} />}

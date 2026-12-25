@@ -178,6 +178,8 @@ export interface VersaoVeiculo {
   forma?: FormaVeiculo;
   /** REWORK 12: onde se vende (sem a lista, em todo lugar). */
   mercados?: readonly MercadoVeiculo[];
+  /** VIDA 70: peça de uma Vida Desafio (`dados/desafios70`): só entra na loja de quem a liberou. */
+  exclusivo70?: true;
   /** ERAS HISTÓRICAS: versão da época — [primeiro, último] ano de fabricação no Brasil (só a vida histórica a vê). */
   epoca?: [number, number];
   /** REWORK 12: clássico — o ano em que foi feito (não existe zero). */
@@ -325,8 +327,15 @@ const VERSOES_DE_ANTES: readonly VersaoVeiculo[] = [
 /** VIDA 12.9: as versões novas (motos, esportivos, luxo, edições limitadas, clássicos) vêm do catálogo `veiculos129`. */
 // ERAS HISTÓRICAS: as versões da época (`eras/base/veiculos`, com `epoca`) entram no catálogo para serem encontradas
 // pelo id (o carro guardado no save), mas NUNCA nas listas de sempre (`VERSOES_ATUAIS`): só a vida histórica as vê.
-export const VERSOES_VEICULO: readonly VersaoVeiculo[] = [...VERSOES_DE_ANTES, ...VERSOES_VEICULO_129, ...VERSOES_MOTOS_CLASSICAS, ...VERSOES_DA_EPOCA, ...VERSOES_DA_EPOCA_MUNDO, ...VERSOES_21, ...VERSOES_36, ...VERSOES_66];
-export const VERSOES_ATUAIS: readonly VersaoVeiculo[] = VERSOES_VEICULO.filter(x => !x.epoca);
+const EX70 = { marca: '', faixa: 'alta', pesoUsado: 0, exclusivo70: true } as const;
+export const VERSOES_EXCLUSIVAS70: readonly VersaoVeiculo[] = [
+  { ...EX70, id: 'ex70_cometa', classe: 'carro_luxo', modelo: 'Cometa 58', dica: 'carro com cúpula de vidro', preco: 420000, artigo: 'o', lugares: 4, forma: 'esportivo' },
+  { ...EX70, id: 'ex70_jatoba', classe: 'picape_grande', modelo: 'Caminhonete Jatobá', dica: 'picape com carroceria de madeira', preco: 260000, artigo: 'a', forma: 'picape' },
+  { ...EX70, id: 'ex70_casinha', classe: 'motorhome', modelo: 'Casinha sobre Rodas', dica: 'casa com chaminé e horta no teto', preco: 380000, artigo: 'a', lugares: 4, forma: 'motorhome' },
+  { ...EX70, id: 'ex70_estereo', classe: 'utilitario', modelo: 'Van Estéreo', dica: 'van com dezesseis caixas de som', preco: 310000, artigo: 'a', lugares: 5, forma: 'suv_grande' }
+];
+export const VERSOES_VEICULO: readonly VersaoVeiculo[] = [...VERSOES_EXCLUSIVAS70, ...VERSOES_DE_ANTES, ...VERSOES_VEICULO_129, ...VERSOES_MOTOS_CLASSICAS, ...VERSOES_DA_EPOCA, ...VERSOES_DA_EPOCA_MUNDO, ...VERSOES_21, ...VERSOES_36, ...VERSOES_66];
+export const VERSOES_ATUAIS: readonly VersaoVeiculo[] = VERSOES_VEICULO.filter(x => !x.epoca && !x.exclusivo70);
 
 /** A forma de uma versão (o desenho que a representa). */
 export function formaDaVersao(x: VersaoVeiculo | undefined, classe?: string): FormaVeiculo {

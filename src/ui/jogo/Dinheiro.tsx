@@ -37,7 +37,8 @@ function tendencia(v: Vida, agora: number): { palavra: string; seta: string } | 
   return d > 0.08 ? { palavra: 'cresceu em dois anos', seta: '↗' } : d < -0.08 ? { palavra: 'encolheu em dois anos', seta: '↘' } : { palavra: 'estável em dois anos', seta: '→' };
 }
 
-export function ODinheiro({ vida, agir, irParaCasa }: { vida: Vida; agir: (a: Acao) => boolean; irParaCasa?: () => void }) {
+/** VIDA 70: `parte` mostra só o mês ou só as contas (a página de Dinheiro tem partes); sem ela, a tela inteira. */
+export function ODinheiro({ vida, agir, irParaCasa, parte }: { parte?: 'mes' | 'contas'; vida: Vida; agir: (a: Acao) => boolean; irParaCasa?: () => void }) {
   const m = leituraDoMes(vida);
   const seg = leituraDaSeguranca(vida);
   const i = idade(vida);
@@ -79,15 +80,17 @@ export function ODinheiro({ vida, agir, irParaCasa }: { vida: Vida; agir: (a: Ac
   const principais = m.saidas.slice(0, 5);
   const outras = m.saidas.slice(5);
   const outrasValor = outras.reduce((s, x) => s + x.valor, 0);
+  const mes = parte !== 'contas';
+  const contas = parte !== 'mes';
   return (
     <section className={`dinheiro dinheiro--${seg.nivel}`} aria-labelledby="titulo-dinheiro">
       <div className="dinheiro__cabeca">
         <h2 id="titulo-dinheiro" className="secao-fio">O dinheiro</h2>
         <Seguranca s={seg} />
       </div>
-      <p className="mes__frase">{m.frase}</p>
+      {mes && <p className="mes__frase">{m.frase}</p>}
       {/* VIDA 68: o mês e o que se decide nele vêm primeiro; os números inteiros, logo abaixo, recolhidos. */}
-      {(m.orcamento.renda > 0 || m.orcamento.despesa > 0) && (
+      {mes && (m.orcamento.renda > 0 || m.orcamento.despesa > 0) && (
         <div className="balanca" role="group" aria-label="Quanto entra e quanto sai por mês">
           <div className="balanca__linha">
             <span className="balanca__rotulo">Entra</span>
@@ -121,7 +124,7 @@ export function ODinheiro({ vida, agir, irParaCasa }: { vida: Vida; agir: (a: Ac
           </details>
         </div>
       )}
-      {i >= 18 && (
+      {mes && i >= 18 && (
         <div className="campo">
           <span className="campo__rotulo">Padrão de vida</span>
           <Escolha rotulo="Padrão de vida" valor={f.estilo} aoMudar={x => agir({ tipo: 'estilo', valor: x })}
@@ -129,15 +132,15 @@ export function ODinheiro({ vida, agir, irParaCasa }: { vida: Vida; agir: (a: Ac
           <p className="nota">{({ apertado: 'O mínimo: quase tudo o que sobra fica guardado.', modesto: 'Um pouco de tudo: metade do que sobra vira vida, metade fica.', confortavel: 'Restaurante, viagem, coisa boa: guarda pouco.', folgado: 'O que entra, sai. Quase nada fica.' } as const)[f.estilo]}</p>
         </div>
       )}
-      {aplicado > 0 && <p className="nota">{rendeuTexto(vida)}</p>}
+      {contas && aplicado > 0 && <p className="nota">{rendeuTexto(vida)}</p>}
       {/* REWORK 12.25 · FIN-12.25-01: o que entra (e sai) por fora não é salário — aparece aqui pelo ano, e no extrato numa linha própria. */}
-      {porFora !== 0 && <p className="nota">Por fora, no último ano: {porFora > 0 ? 'entraram' : 'saíram'} {dinheiroCurto(Math.abs(porFora))} (operações, encomendas, negócios, a parte da organização, os custos e as perdas). Não é renda do mês: varia de um ano para outro. O detalhe está na conta do ano, abaixo, e em Carreira · Submundo.</p>}
-      {avulso > 0 && <p className="nota">No último ano entraram também {dinheiroCurto(avulso)} que não são renda do mês (cachês, obras, prêmios, acontecimentos). Estão na conta do ano, uma a uma.</p>}
+      {contas && porFora !== 0 && <p className="nota">Por fora, no último ano: {porFora > 0 ? 'entraram' : 'saíram'} {dinheiroCurto(Math.abs(porFora))} (operações, encomendas, negócios, a parte da organização, os custos e as perdas). Não é renda do mês: varia de um ano para outro. O detalhe está na conta do ano, abaixo, e em Carreira · Submundo.</p>}
+      {contas && avulso > 0 && <p className="nota">No último ano entraram também {dinheiroCurto(avulso)} que não são renda do mês (cachês, obras, prêmios, acontecimentos). Estão na conta do ano, uma a uma.</p>}
       {/* A mesma leitura que Trabalho e Você usam (`intencao`): o patrimônio que paga a vida e o que a pessoa quer fazer com o tempo. */}
-      {intencao.intencao !== 'nao_se_aplica' && (intencao.livre || intencao.intencao === 'sem_procurar') && <p className="nota">{intencao.texto}</p>}
-      {negocio && (negocio.caixa ?? 0) >= 1000 && <p className="nota">No caixa de {negocio.nome}: {dinheiroCurto(negocio.caixa ?? 0)} — conta no seu patrimônio, mas só vira dinheiro de gastar quando você tira (em Carreira).</p>}
-      {parcelas.length > 0 && <p className="nota">Compromissos de todo mês: {parcelas.length === 1 ? parcelas[0].descricao.toLowerCase() : `${parcelas.length} parcelas`}, {dinheiroCurto(parcelas.reduce((s, d) => s + d.parcela, 0))} por mês.</p>}
-      <details className="ainda68 numeros68">
+      {mes && intencao.intencao !== 'nao_se_aplica' && (intencao.livre || intencao.intencao === 'sem_procurar') && <p className="nota">{intencao.texto}</p>}
+      {contas && negocio && (negocio.caixa ?? 0) >= 1000 && <p className="nota">No caixa de {negocio.nome}: {dinheiroCurto(negocio.caixa ?? 0)} — conta no seu patrimônio, mas só vira dinheiro de gastar quando você tira (em Carreira).</p>}
+      {mes && parcelas.length > 0 && <p className="nota">Compromissos de todo mês: {parcelas.length === 1 ? parcelas[0].descricao.toLowerCase() : `${parcelas.length} parcelas`}, {dinheiroCurto(parcelas.reduce((s, d) => s + d.parcela, 0))} por mês.</p>}
+      {contas && <details className="ainda68 numeros68" open={parte === 'contas' || undefined}>
         <summary>Os números, um a um</summary>
       <dl className="dados dados--dinheiro">
         {/* A conta como ela está: no vermelho aparece no vermelho (antes, um saldo negativo virava "R$ 0" na tela). */}
@@ -152,13 +155,13 @@ export function ODinheiro({ vida, agir, irParaCasa }: { vida: Vida; agir: (a: Ac
       </dl>
       {/* VIDA 57: a conta única, aberta em linhas (o mesmo número de "Patrimônio"). */}
       <Contas57 vida={vida} />
-      </details>
-      <ContasDaFamilia59 vida={vida} agir={agir} />
-      {extrato && <ContaDoAno x={extrato} />}
-      {m.casa && <p className="nota">{m.casa.texto}</p>}
+      </details>}
+      {contas && <ContasDaFamilia59 vida={vida} agir={agir} />}
+      {contas && extrato && <ContaDoAno x={extrato} />}
+      {mes && m.casa && <p className="nota">{m.casa.texto}</p>}
       <div className="grupo-acoes grupo-acoes--linha">
-        {i >= 18 && <BotaoAcao vida={vida} acao={{ tipo: 'plano_saude', ativo: !f.planoDeSaude }} agir={agir} variante="discreto">{f.planoDeSaude ? 'Cancelar o plano de saúde' : 'Contratar plano de saúde'}</BotaoAcao>}
-        {i >= 16 && irParaCasa && <button type="button" className="botao botao--discreto" onClick={irParaCasa}>Onde você mora (Casa) ↗</button>}
+        {contas && i >= 18 && <BotaoAcao vida={vida} acao={{ tipo: 'plano_saude', ativo: !f.planoDeSaude }} agir={agir} variante="discreto">{f.planoDeSaude ? 'Cancelar o plano de saúde' : 'Contratar plano de saúde'}</BotaoAcao>}
+        {mes && i >= 16 && irParaCasa && <button type="button" className="botao botao--discreto" onClick={irParaCasa}>Onde você mora (Casa) ↗</button>}
       </div>
     </section>
   );

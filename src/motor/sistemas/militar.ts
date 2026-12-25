@@ -1,8 +1,8 @@
 /**
  * Carreira militar nas Forças Armadas — não é um emprego com outro nome.
  *
- *   TEMPORÁRIO — o serviço inicial (12 meses, a partir dos 18; obrigatório
- *   para homens, voluntário para mulheres), prorrogável ano a ano até 8
+ *   TEMPORÁRIO — o serviço inicial (no Brasil, 12 meses a partir dos 18;
+ *   em cada país, a duração do perfil: `mesesDoInicial`), prorrogável ano a ano até 8
  *   anos no máximo. Não dá estabilidade: acaba em baixa, com o certificado
  *   de reservista e o que se aprendeu.
  *
@@ -37,14 +37,14 @@ import type { CarreiraMilitar, Emprego, Especialidade, Forca, Vida } from '../ti
 import { escrever, idade, marcarFato, parceiro, temFato, somarExperiencia } from '../nucleo';
 import { ocupacao, type Ocupacao } from '../dados/ocupacoes';
 import { ESCOLA, ESPECIALIDADES, GUARNICOES, NOME_FORCA, SIGLA_DA, guarnicoesDoPais, temEscolasProprias } from '../dados/forcas';
-import { PAIS_PADRAO } from '../mundo/registro';
+import { PAIS_PADRAO, perfilDoPais, temPerfil } from '../mundo/registro';
 import { codigoDoMunicipio, municipio, municipioDoCodigo, paisDaCidade, pertoDaAgua } from '../dados/lugares';
 import { marcar } from './marcas';
 import { contratar, encerrarEmprego, nomeOcupacao, registrarPosto, salarioLiquidoAtual, type ProximoPasso, type Requisito } from './trabalho';
 import { salarioLocal } from './renda';
 import { praticar } from './frentes';
-import { anoDe } from '../tempo';
-import { perfilDaVida } from '../mundo/vida';
+import { anoDe, MESES } from '../tempo';
+import { paisDaVida, perfilDaVida } from '../mundo/vida';
 import { flex, ge } from '../texto';
 import { capitalDoEstado } from './escola';
 import { abalar } from './abalo';
@@ -146,6 +146,7 @@ export function aoEntrarNasForcas(v: Vida, r: Rng, oc: Ocupacao): void {
   if (atual && quadro !== 'temporario') v.caminhos.militar.tIngresso = atual.tIngresso;
   v.caminhos.militar.guarnicoes = [...(atual?.guarnicoes ?? [])];
   registrarGuarnicao(v.caminhos.militar, guarnicao, v.t);
+  if (quadro === 'temporario') v.caminhos.militar.inicialMeses = duracaoDoServico(v, { forca });
   marcarFato(v, `serviu_${forca}`);
   // A formação é longe: internato na escola.
   if (oc.formacaoInicial && guarnicao !== v.moradia.municipioId && idade(v) < 30) v.fatos['mil_mudar_para'] = MUNIC_INDICE(guarnicao);
@@ -374,12 +375,65 @@ export function irParaReserva(v: Vida, como: 'pedido' | 'compulsoria'): void {
 
 /* ------------------------------------------------------ Serviço inicial */
 
+const COM_MEDIO = new Set(['medio', 'tecnico', 'superior_incompleto', 'superior', 'pos', 'mestrado', 'doutorado']);
+const COM_SUPERIOR = new Set(['superior', 'pos', 'mestrado', 'doutorado']);
+
 /**
- * Incorporação ao serviço militar inicial (doze meses; Lei 4.375/1964, art.
- * 6º). O emprego civil não acaba: fica guardado, e a lei garante a volta em
+ * VIDA 70: quantos meses dura o serviço inicial de quem entra em `t`, pela lei do país (`militar.duracao`): a regra em vigor na
+ * data e, onde a lei distingue, o gênero, a escolaridade, a Força e quem se ofereceu. Quem ainda está no último ciclo da escola
+ * conta como quem a conclui.
+ */
+export function duracaoDoServico(v: Vida, o: { forca?: Forca; voluntario?: boolean; t?: number; pais?: string } = {}): number {
+  const pais = o.pais ?? paisDaVida(v);
+  const t = o.t ?? v.t;
+  const regra = (temPerfil(pais) ? perfilDoPais(pais).militar.duracao ?? [] : []).filter(x => !x.desde || x.desde[0] * 12 + x.desde[1] - 1 <= t).pop();
+  if (!regra) return 12;
+  const esc = v.educacao.escolaridade;
+  const semMedio = !COM_MEDIO.has(esc) && v.educacao.basica?.etapa !== 'medio';
+  const base = o.voluntario && regra.voluntario ? regra.voluntario : regra;
+  if (v.eu.genero === 'feminino' && regra.feminino !== undefined) return regra.feminino;
+  if (semMedio && base.semMedio !== undefined) return base.semMedio;
+  if (COM_SUPERIOR.has(esc) && base.superior !== undefined) return base.superior;
+  if (base === regra && regra.porForca) return regra.porForca[o.forca ?? forcaProvavel(v)] ?? regra.meses;
+  return base.meses;
+}
+
+/** A duração do serviço inicial desta pessoa. Saves antigos não a guardavam: vale a lei da data em que ela entrou. */
+export function mesesDoInicial(v: Vida): number {
+  const m = v.caminhos.militar;
+  if (!m) return 12;
+  return m.inicialMeses ?? duracaoDoServico(v, { forca: m.forca, t: m.tIngresso, pais: paisDaCidade(m.guarnicao) });
+}
+
+/** Cumpre agora o tempo obrigatório do serviço inicial? */
+export function cumprindoInicial(v: Vida): boolean {
+  const m = v.caminhos.militar;
+  return !!m && m.quadro === 'temporario' && v.t - m.tIngresso < mesesDoInicial(v);
+}
+
+/** A data da baixa, se o tempo obrigatório acabou dentro deste último ano (o jogo anda de doze em doze meses); senão, hoje. */
+export function dataDaBaixa(v: Vida): number {
+  const m = v.caminhos.militar;
+  const fim = m ? m.tIngresso + mesesDoInicial(v) : v.t;
+  return fim <= v.t && v.t - fim < 12 ? fim : v.t;
+}
+
+const ATE_19 = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'catorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove'];
+const DEZENAS = ['', '', 'vinte', 'trinta', 'quarenta', 'cinquenta'];
+const numero = (n: number): string => (n < 20 ? ATE_19[n] : n < 60 ? DEZENAS[Math.floor(n / 10)] + (n % 10 ? ` e ${ATE_19[n % 10]}` : '') : String(n));
+/** "doze meses", "trinta e dois meses". */
+export const mesesEmPalavras = (n: number): string => `${numero(n)} ${n === 1 ? 'mês' : 'meses'}`;
+/** "um ano", "dois anos", "dezoito meses". */
+export const duracaoEmPalavras = (n: number): string => (n % 12 ? mesesEmPalavras(n) : `${numero(n / 12)} ${n === 12 ? 'ano' : 'anos'}`);
+/** "março de 2031". */
+export const mesEAno = (t: number): string => `${MESES[((t % 12) + 12) % 12]} de ${anoDe(t)}`;
+
+/**
+ * Incorporação ao serviço militar inicial (a duração é a do país; no Brasil,
+ * doze meses: Lei 4.375/1964, art. 6º). O emprego civil não acaba: fica guardado, e a lei garante a volta em
  * até trinta dias depois da baixa (art. 60) — a não ser que a pessoa engaje.
  */
-export function incorporarAoServico(v: Vida, r: Rng): void {
+export function incorporarAoServico(v: Vida, r: Rng, voluntario = false): void {
   const e = v.trabalho.atual;
   const guardado = e && e.contrato !== 'eletivo' && e.contrato !== 'militar' ? { ...e } : undefined;
   const nomeGuardado = guardado ? nomeOcupacao(v, ocupacao(guardado.ocupacaoId)) : undefined;
@@ -388,9 +442,10 @@ export function incorporarAoServico(v: Vida, r: Rng): void {
   contratar(v, r, oc, 'convocacao');
   const m = v.caminhos.militar;
   if (m && guardado) m.empregoGuardado = guardado;
+  if (m) m.inicialMeses = duracaoDoServico(v, { forca: m.forca, voluntario });
   marcar(v, 'ingresso', `Serviço militar: ${nomeOcupacao(v, oc)}.`, 2, { trilha: oc.trilha });
   // VIDA 12.5 (B6): a convocação entra na Linha da Vida (antes, só nas marcas da carreira).
-  escrever(v, { texto: `Incorporou ao serviço militar como ${nomeOcupacao(v, oc)}.`, relevancia: 'marco', tema: 'trabalho' });
+  escrever(v, { texto: `Incorporou ao serviço militar como ${nomeOcupacao(v, oc)}, por ${duracaoEmPalavras(mesesDoInicial(v))}.`, relevancia: 'marco', tema: 'trabalho' });
   if (guardado) escrever(v, { texto: `O trabalho de ${nomeGuardado} ficou guardado durante o serviço: a lei garante a volta depois da baixa.`, relevancia: 'cotidiano', tema: 'trabalho' });
 }
 
@@ -431,11 +486,11 @@ export function perspectivasMilitares(v: Vida): { oque: string; depende: string 
   const i = idade(v);
   const out: { oque: string; depende: string }[] = [];
   if (m.quadro === 'temporario') {
-    if (meses < 12) out.push({ oque: 'Cumprir o serviço inicial até o fim', depende: 'É obrigatório: sair antes só por desincorporação (doença, arrimo de família) — largar é deserção.' });
+    if (cumprindoInicial(v)) out.push({ oque: 'Cumprir o serviço inicial até o fim', depende: `É obrigatório e vai até ${mesEAno(m.tIngresso + mesesDoInicial(v))}: sair antes só por desincorporação (doença, arrimo de família) — largar é deserção.` });
     out.push({ oque: 'Engajar por mais um ano', depende: `Depende de vaga e do conceito com o comando. O temporário vai no máximo até oito anos (${anos < 1 ? 'você está no primeiro' : `você tem ${anos}`}).${m.empregoGuardado ? ' Engajar faz perder o emprego guardado.' : ''}` });
     if (e.ocupacaoId === 'soldado_ep') out.push({ oque: 'Chegar a cabo', depende: 'Pelo curso de formação de cabos, com classificação e vaga — não é automático.' });
     out.push({ oque: `Seguir carreira: a escola de sargentos${temEscolasProprias() ? ' (EsSA)' : ''}`, depende: medio && i <= 24 ? 'Concurso: ensino médio e até 24 anos. Estudar no alojamento conta.' : !medio ? 'Pede o ensino médio completo.' : 'O limite de idade (24 anos) já passou.' });
-    out.push({ oque: 'Dar baixa no fim do ano', depende: `Sai com o certificado de reservista${m.empregoGuardado ? ' e volta ao emprego guardado' : ''}.` });
+    out.push({ oque: cumprindoInicial(v) ? 'Dar baixa no fim do serviço' : 'Dar baixa no fim do ano', depende: `Sai com o certificado de reservista${m.empregoGuardado ? ' e volta ao emprego guardado' : ''}.` });
     return out;
   }
   const x = ESCADA[e.ocupacaoId];
@@ -469,7 +524,7 @@ export function horizonteMilitar(v: Vida): string {
   const oc = ocupacao(e.ocupacaoId);
   const anosServ = anosDeForcas(v);
   const onde = `Serve em ${municipio(m.guarnicao).nome}${m.transferencias ? ` (${m.transferencias} ${m.transferencias === 1 ? 'transferência' : 'transferências'} na carreira)` : ''}.`;
-  if (m.quadro === 'temporario') return v.t - m.tIngresso < 12 ? `Serviço militar inicial: doze meses obrigatórios. No fim do ano, engajar ou dar baixa. ${onde}` : `Temporário: sem estabilidade, dá para prorrogar ano a ano até oito anos de serviço (${anosServ < 1 ? 'você está no primeiro' : `você tem ${anosServ}`}). ${onde}`;
+  if (m.quadro === 'temporario') return cumprindoInicial(v) ? `Serviço militar inicial: ${mesesEmPalavras(mesesDoInicial(v))} obrigatórios, até ${mesEAno(m.tIngresso + mesesDoInicial(v))}. No fim, engajar ou dar baixa. ${onde}` : `Temporário: sem estabilidade, dá para prorrogar ano a ano até oito anos de serviço (${anosServ < 1 ? 'você está no primeiro' : `você tem ${anosServ}`}). ${onde}`;
   const x = ESCADA[oc.id];
   const anosNoPosto = (v.t - (e.tPosto ?? e.tInicio)) / 12;
   const reserva = `A reserva a pedido vem com 35 anos de serviço (você tem ${anosServ}).`;

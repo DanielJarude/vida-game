@@ -46,7 +46,7 @@ const traco = (el: ReactElement): string => {
 };
 const marcas = (pecas: Peca[]): string[] => pecas.flatMap(x => [x.marca ?? x.tipo, ...(x.tipo === 'grupo' ? marcas(x.pecas) : [])]);
 const catDe = (id: string) => modeloVeiculo(versaoVeiculo(id)!.classe).categoria;
-const CARROS = VERSOES_VEICULO.filter(x => modeloVeiculo(x.classe).categoria === 'carro');
+const CARROS = VERSOES_VEICULO.filter(x => modeloVeiculo(x.classe).categoria === 'carro' && !x.exclusivo70); // VIDA 70: as peças das Vidas Desafio têm desenho e venda próprios (testadas em vida70_desafios).
 const MOTOS = VERSOES_VEICULO.filter(x => modeloVeiculo(x.classe).categoria === 'moto');
 const desenho = (id: string, cor = '#2c4f8a', mods?: Record<string, string>) => { const f = formaDaVersao(versaoVeiculo(id)); return amostraDoVeiculo(f, cor, id, id, 90, visualDoVeiculo(f, mods)); };
 const lataria = (id: string, mods?: Record<string, string>) => (desenho(id, '#2c4f8a', mods).pecas.find(x => x.marca === 'lataria') as Extract<Peca, { tipo: 'massa' }>).d;

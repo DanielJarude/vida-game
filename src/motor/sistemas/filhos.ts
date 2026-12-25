@@ -25,6 +25,7 @@ import { clamp, rngDe } from '../rng';
 import type { Pessoa, TipoEvento, TipoTrajetoria, Vida, Vinculo, Relevancia } from '../tipos';
 import { emRecessao, escrever, idade, idadePessoa, lembrarCom, marcarFato, temFato, vinculosVivos } from '../nucleo';
 import { criarPessoa, vincular, visualHerdado } from '../pessoas';
+import { minutos70, sabeQueSaoDois70, segundoGemeo70, sortearGemeos70 } from './gemeos70base';
 import { geneticaDe } from './identidade';
 import { OCUPACOES, ocupacoesDaClasse, ocupacao, type Ocupacao } from '../dados/ocupacoes';
 import { ORDEM_NIVEL, curso, cursoPorNome, type AreaFormacao } from '../dados/cursos';
@@ -719,11 +720,13 @@ function amor(v: Vida, r: Rng, f: Pessoa, vin: Vinculo, i: number, cota: Cota, d
     if (nFilhos >= alvo) return;
     if (!r.chance(nFilhos === 0 ? 0.28 : 0.18)) return;
     const tParto = v.t + r.int(3, 11);
-    gestante.gestacao = { tParto, outroId: gestante === f ? par.id : f.id, anunciada: true };
+    const dois = sortearGemeos70(v, gestante.id, tParto);
+    gestante.gestacao = { tParto, outroId: gestante === f ? par.id : f.id, anunciada: true, ...dois };
     const quando = `${MESES[mesDe(tParto)]} de ${anoDe(tParto)}`;
+    const vem = sabeQueSaoDois70(v, dois) ? 'são gêmeos, e devem' : 'o bebê deve';
     const texto = gestante === f
-      ? `${f.nome} contou que está grávida${nFilhos ? ' de novo' : ''}. O bebê deve nascer em ${quando}.`
-      : `${f.nome} contou que vai ser ${flex(f.genero, 'pai', 'mãe', 'mãe')}${nFilhos ? ' de novo' : ''}: ${par.nome} está grávida, o bebê deve nascer em ${quando}.`;
+      ? `${f.nome} contou que está grávida${nFilhos ? ' de novo' : ''}. ${capital(vem)} nascer em ${quando}.`
+      : `${f.nome} contou que vai ser ${flex(f.genero, 'pai', 'mãe', 'mãe')}${nFilhos ? ' de novo' : ''}: ${par.nome} está grávida, ${vem} nascer em ${quando}.`;
     comunicar(v, f, cota, { texto, tipo: 'filho', relevancia: doJogador ? 'biografia' : 'cotidiano', tom: 'bom', evento: 'gravidez', peso: 30, importante: doJogador });
   }
 }
@@ -744,11 +747,23 @@ export function processarPartosDaFamilia(v: Vida, r: Rng): void {
       doSangue.aperto = { tipo: 'luto', t: v.t };
       continue;
     }
-    nascerDescendente(v, r, doSangue, g === doSangue ? outro : g, gest.tParto);
+    const par = g === doSangue ? outro : g;
+    const bebe = nascerDescendente(v, r, doSangue, par, gest.tParto);
+    // VIDA 70: o segundo dos gêmeos, logo depois.
+    if (gest.bebes === 2) {
+      const b = segundoGemeo70(v, bebe, !!gest.identicos, [geneticaDe(doSangue), geneticaDe(par)]);
+      const va = v.vinculos[bebe.id];
+      vincular(v, b, { parentesco: va.parentesco, origem: 'familia', proximidade: va.proximidade, convivio: [...va.convivio] }).tInicio = gest.tParto;
+      garantirVida(b);
+      const texto = `E, ${minutos70(b.minutos70!)} depois de ${bebe.nome}, nasceu ${b.nome}. São gêmeos${gest.identicos ? ' idênticos' : ''}.`;
+      escrever(v, { t: gest.tParto, texto, relevancia: va.parentesco === 'neto' ? 'biografia' : 'cotidiano', tema: 'familia', tom: 'bom', pessoas: [b.id, bebe.id, doSangue.id] });
+      lembrarCom(v, b.id, `Nasceu. ${flex(b.genero, 'Filho', 'Filha', 'Filhe')} de ${doSangue.nome}, junto com ${bebe.nome}.`, 'inicio', 2, gest.tParto);
+      garantirVida(doSangue).trajetoria.push({ t: gest.tParto, texto: `Nasceu ${b.nome}.`, tipo: 'filho' });
+    }
   }
 }
 
-function nascerDescendente(v: Vida, r: Rng, pai: Pessoa, outro: Pessoa | undefined, tParto: number): void {
+function nascerDescendente(v: Vida, r: Rng, pai: Pessoa, outro: Pessoa | undefined, tParto: number): Pessoa {
   const grauPai = v.vinculos[pai.id].parentesco;
   const parentesco = grauPai === 'neto' ? 'bisneto' : 'neto';
   const genero = r.chance(0.5) ? 'masculino' : 'feminino';
@@ -791,6 +806,7 @@ function nascerDescendente(v: Vida, r: Rng, pai: Pessoa, outro: Pessoa | undefin
   vidaPai.trajetoria.push({ t: tParto, texto: `Nasceu ${nome}.`, tipo: 'filho' });
   if (grauPai === 'filho' || grauPai === 'enteado') lembrarCom(v, pai.id, primeiroNeto ? `${nome} nasceu, e você virou ${flex(g, 'avô', 'avó', 'avó')}.` : `Nasceu ${nome}, ${flex(bebe.genero, 'seu neto', 'sua neta', 'sue nete')}.`, 'filho', primeiroNeto ? 3 : 2, tParto);
   abalar(v, primeiroNeto ? `o primeiro neto, ${nome}` : `o nascimento de ${nome}`, primeiroNeto ? 8 : 3, 0);
+  return bebe;
 }
 
 /* ------------------------------------------------------------ Casa e lugar */

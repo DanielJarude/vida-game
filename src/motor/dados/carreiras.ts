@@ -154,7 +154,11 @@ export const FAMILIAS: readonly FamiliaCarreira[] = [
     degraus: ['estágio', 'atendimento', 'casos complexos', 'coordenação de projetos'], renda: 'estavel', desgaste: { cabeca: 0.6 }, sentido: ['comunidade', 'humanas'], anuidade: 50, saidas: ['educacao', 'publico', 'cuidado'] }),
   F({ id: 'natureza', nome: 'biologia e meio ambiente', trilhas: ['biologia'], progressao: 'empresa', entrada: 'graduação, estágio de campo e registro no conselho',
     degraus: ['coleta', 'laudos com o próprio nome', 'coordenação de estudos', 'gerência ambiental'], renda: 'projeto', desgaste: { corpo: 0.25, longe: 0.4 }, sentido: ['ciencias'], anuidade: 45,
-    expansao: { desde: 2030, intensidade: 0.15 }, saidas: ['educacao', 'pesquisa', 'publico'] })
+    expansao: { desde: 2030, intensidade: 0.15 }, saidas: ['educacao', 'pesquisa', 'publico'] }),
+  // VIDA 70: o detetive particular (os casos em `v70/detetive70`).
+  F({ id: 'investigacao', nome: 'investigação particular', trilhas: ['investigacao'], progressao: 'clientela', entrada: 'uma vaga de ajudante numa agência, ficha limpa e, depois, o curso',
+    degraus: ['ajudante de agência', 'detetive com curso', 'escritório próprio', 'agência com equipe'], renda: 'variavel', desgaste: { cabeca: 0.4, noite: 0.35, longe: 0.2 }, sentido: ['humanas'],
+    custoAutonomo: { valor: 450, rotulo: 'Sala, telefone e gasolina' }, saidas: ['vigilancia', 'comunicacao', 'administrativo'] })
 ];
 
 const POR_TRILHA = new Map<string, FamiliaCarreira>();

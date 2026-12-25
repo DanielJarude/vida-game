@@ -44,7 +44,7 @@ export interface Npc19 {
   /** A união com outra pessoa do mundo (a parceria em `Pessoa.parceiroId`): namoro, morando junto, casados. */
   uniao?: { com: string; tipo: 'namoro' | 'juntos' | 'casados'; t: number };
   /** A gestação de quem não é da família (a sua família tem `Pessoa.gestacao`, processada em `filhos`). */
-  gestacao?: { tParto: number; outroId?: string };
+  gestacao?: { tParto: number; outroId?: string; bebes?: 2; identicos?: boolean };
   /** Afastado do trabalho pela saúde (desde quando; a renda de antes, para voltar). */
   afastado?: { t: number; renda: number };
   /** Os laços com outras pessoas do mundo (no máximo 8). */

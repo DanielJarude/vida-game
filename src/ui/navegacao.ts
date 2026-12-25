@@ -43,7 +43,9 @@ export type Aba = Area | SecaoVida | SecaoTempo | ParteCaminhos | 'estudos' | 'f
   /** VIDA 26: o explorador dos caminhos de carreira (Carreira · Caminhos de carreira). */
   | 'guia_carreiras'
   /** VIDA 67: as partes que ganharam endereço (a política, o esporte, o estresse, a torcida…). */
-  | 'politica' | 'esporte' | 'pistas' | 'arte' | 'fe' | 'estresse' | 'praticas' | 'calendario' | 'torcida' | 'samba' | 'tiro' | 'casa_por_dentro' | 'garagem' | 'empresas' | 'fama';
+  | 'politica' | 'esporte' | 'pistas' | 'arte' | 'fe' | 'estresse' | 'praticas' | 'calendario' | 'torcida' | 'samba' | 'tiro' | 'casa_por_dentro' | 'garagem' | 'empresas' | 'fama'
+  /** VIDA 70: as partes novas com endereço. */
+  | 'casa_dividida' | 'casa_equipe' | 'grande_viagem' | 'brincar' | 'contas' | 'processos';
 
 export interface Lugar {
   area: Area;
@@ -85,15 +87,18 @@ const SUBS67: Partial<Record<Aba, Lugar>> = {
   estresse: { area: 'tempo', aba: 'semana', sub: 'carga' }, praticas: { area: 'tempo', aba: 'semana', sub: 'praticas' }, calendario: { area: 'tempo', aba: 'semana', sub: 'calendario' },
   torcida: { area: 'tempo', aba: 'clubes', sub: 'torcida' }, samba: { area: 'tempo', aba: 'clubes', sub: 'samba' }, tiro: { area: 'tempo', aba: 'clubes', sub: 'tiro' },
   fama: { area: 'voce', voce: 'fama' },
+  casa_dividida: { area: 'vida', secao: 'casa', sub: 'divide' }, casa_equipe: { area: 'vida', secao: 'casa', sub: 'equipe' }, grande_viagem: { area: 'vida', secao: 'viagens', sub: 'grande' }, brincar: { area: 'tempo', aba: 'atividades', sub: 'brincar' },
+  contas: { area: 'vida', secao: 'dinheiro', sub: 'contas' }, processos: { area: 'vida', secao: 'dinheiro', sub: 'justica' }, conquistas: { area: 'linha', historia: 'biografia', sub: 'conquistas' },
   casa_por_dentro: { area: 'vida', secao: 'casa', sub: 'dentro' }, garagem: { area: 'vida', secao: 'pertences', patrimonio: 'garagem' }, empresas: { area: 'vida', secao: 'pertences', patrimonio: 'empresas' }
 };
 /** O nome das partes que um destino pode pedir (o mesmo da aba). */
 export const ROTULO_DA_PARTE67: Record<string, string> = {
   concursos: 'Concursos', politica: 'Política', carreiras: 'Carreiras públicas', esporte: 'Esporte', pistas: 'E-sports e pistas', arte: 'Arte e universidade', fe: 'Vida religiosa',
-  carga: 'Carga e estresse', praticas: 'O que você pratica', calendario: 'Calendário', torcida: 'Torcida', samba: 'Escola de samba', tiro: 'Clube de tiro', dentro: 'Por dentro'
+  carga: 'Carga e estresse', praticas: 'O que você pratica', calendario: 'Calendário', torcida: 'Torcida', samba: 'Escola de samba', tiro: 'Clube de tiro', dentro: 'Por dentro',
+  divide: 'Quem divide', equipe: 'Quem trabalha aqui', grande: 'A grande viagem', brincar: 'Brincar', contas: 'As contas', justica: 'Justiça', conquistas: 'Conquistas', ajudar: 'Ajudar a cidade'
 };
 /** A seção a que uma parte pertence (a chave em que a parte aberta fica guardada). */
-export const chaveDaParte67 = (l: Lugar): string | undefined => l.divisao ?? l.aba ?? l.secao;
+export const chaveDaParte67 = (l: Lugar): string | undefined => l.divisao ?? l.aba ?? l.secao ?? l.historia;
 
 export function resolverDestino(d: Aba): Lugar {
   const s67 = SUBS67[d];
@@ -105,8 +110,6 @@ export function resolverDestino(d: Aba): Lugar {
   if (d === 'faculdade' || d === 'bolsas') return { area: 'caminhos', divisao: 'estudos', parte: 'oportunidades', foco: 'formacao', explorar: d };
   if (d === 'historico_academico') return { area: 'caminhos', divisao: 'estudos', parte: 'historico', foco: 'formacao' };
   if (d === 'minha_carreira') return { area: 'caminhos', divisao: 'trabalho', parte: 'historico', foco: 'trabalho' };
-  // REWORK 10.6 · J1: as conquistas moram na História (a biografia, com os marcos).
-  if (d === 'conquistas') return { area: 'linha', historia: 'biografia' };
   if (d === 'vagas' || d === 'negocio') return { area: 'caminhos', divisao: 'trabalho', parte: 'oportunidades', foco: 'trabalho', explorar: d };
   // Os concursos são vida pública (antes, uma pasta da procura de emprego).
   if (d === 'vida_publica') return { area: 'caminhos', divisao: 'publica' };
@@ -260,6 +263,8 @@ export const GRUPOS_DE_INTENCAO: { id: GrupoDeIntencao; rotulo: string; oque: st
   { id: 'historia', rotulo: 'História, avisos e o jogo', oque: 'A biografia, as conquistas, os convites com prazo, as cores do jogo' }
 ];
 export const GRUPO_DA_INTENCAO: Record<string, GrupoDeIntencao> = {
+  // VIDA 70
+  dividir_casa: 'casa', funcionarios: 'casa', grande_viagem: 'casa', brincar: 'lazer', festa: 'pessoas', album_familia: 'pessoas', origem: 'pessoas', lista_vida: 'historia', autobiografia: 'historia', memoria: 'corpo', detetive: 'trabalho', reality: 'lazer',
   // VIDA 57
   agencia: 'esporte', fama: 'lazer', comprar: 'dinheiro', garagem: 'dinheiro', estrada: 'trabalho', patrimonio: 'dinheiro', aposentadoria: 'trabalho', astronauta: 'trabalho', carnaval: 'lazer', sindicato: 'trabalho',
   reitoria: 'trabalho', hospital_direcao: 'trabalho', justica: 'publica', cidade: 'casa', cartao: 'historia', salvar: 'historia',
@@ -314,7 +319,7 @@ export const MAPA_DE_INTENCOES: Intencao[] = [
   { id: 'bolsa', quero: 'Conseguir bolsa, crédito ou auxílio para estudar', lugar: { area: 'caminhos', divisao: 'estudos', parte: 'oportunidades', explorar: 'bolsas' }, la: '"Bolsas e auxílios": o que existe aqui e o que está ao seu alcance', chaves: 'bolsa prouni fies credito auxilio cota financiamento', tipo: 'fazer' },
   { id: 'convite', quero: 'Responder a um convite, uma proposta com prazo', lugar: { area: 'linha' }, la: 'a lista "Agora", no alto do Hoje: um toque abre o convite, com quem chamou, o prazo e o que muda', chaves: 'convite proposta projeto porta prazo oportunidade chamou', tipo: 'acompanhar' },
   { id: 'pedir_compra', quero: 'Pedir aos responsáveis para comprar algo (criança)', lugar: { area: 'vida', secao: 'compras' }, la: 'a loja: o preço, o que você tem, o que falta — "Pedir para comprar" ou "Pedir ajuda para completar"', chaves: 'pedir comprar mesada pai mae responsavel dinheiro crianca brinquedo chuteira', tipo: 'fazer' },
-  { id: 'conquistas', quero: 'Ver as minhas conquistas e marcos', lugar: { area: 'linha', historia: 'biografia' }, la: 'Hoje · Biografia: os marcos ano a ano (e "A conquista do ano" depois de cada ano)', chaves: 'conquista premio marco titulo medalha', tipo: 'ver' },
+  { id: 'conquistas', quero: 'Ver as minhas conquistas e marcos', lugar: { area: 'linha', historia: 'biografia', sub: 'conquistas' }, la: 'Hoje · Biografia · Conquistas: os marcos ano a ano (e "A conquista do ano" depois de cada ano)', chaves: 'conquista premio marco titulo medalha', tipo: 'ver' },
   { id: 'falar_mae', quero: 'Falar com a mãe, com a família', lugar: { area: 'pessoas' }, la: 'o rosto de quem você quer' },
   { id: 'namoro', quero: 'Procurar alguém para namorar', lugar: { area: 'pessoas' }, la: '"Conhecer alguém"' },
   // FIX pós-playtest humano: da amizade ao romance — na ficha, "Algo mais".
@@ -417,7 +422,7 @@ export const MAPA_DE_INTENCOES: Intencao[] = [
   { id: 'vicios', quero: 'Parar de fumar, beber menos, largar um vício', lugar: { area: 'tempo', aba: 'corpo' }, la: 'Semana · Corpo e mente: os vícios — o que pesa, tentar parar, a recaída', chaves: 'vicio fumar cigarro beber alcool parar largar dependencia bebida droga drogas maconha cocaina alcoolismo' },
   { id: 'tatuagem', quero: 'Fazer uma tatuagem, pôr piercing ou joias', lugar: { area: 'voce', voce: 'aparencia', aparencia: 'tatuagens' }, la: 'Eu · Aparência: tatuagens (projetos e estúdios), piercings, joias', chaves: 'tatuagem tatuagens tatuar tattoo tatoo piercing brinco joia anel corrente' },
   { id: 'clube_tiro', quero: 'Clube de tiro, caça, arma legal', lugar: { area: 'tempo', aba: 'clubes', sub: 'tiro' }, la: 'Semana · Torcida e clubes: o clube de tiro e a caça (as armas legais, em Dinheiro e lugares · Compras)', chaves: 'tiro arma caca clube de tiro cr atirador pistola espingarda' },
-  { id: 'ajudar_cidade', quero: 'Ajudar a cidade: voluntariado, doação, causa', lugar: { area: 'tempo', aba: 'gente' }, la: 'Semana · Sair e ver gente: "Ajudar a cidade" (a partir dos 16)', chaves: 'voluntario voluntariado doar doacao caridade causa comunidade' },
+  { id: 'ajudar_cidade', quero: 'Ajudar a cidade: voluntariado, doação, causa', lugar: { area: 'tempo', aba: 'gente', sub: 'ajudar' }, la: 'Semana · Sair e ver gente · Ajudar a cidade (a partir dos 16)', chaves: 'voluntario voluntariado doar doacao caridade causa comunidade' },
   // VIDA 52 · auditoria dos menus: o que já existia em alguma tela e não tinha entrada.
   { id: 'cnh', quero: 'Tirar a carteira de motorista', lugar: { area: 'vida', secao: 'compras', segmento: 'veiculos' }, la: 'Dinheiro e lugares · Compras · Veículos: a autoescola (a matrícula, a prova teórica, a prática)', chaves: 'cnh carteira motorista habilitacao autoescola dirigir prova' },
   { id: 'pet', quero: 'Ter um bicho: adotar, comprar, cuidar', lugar: { area: 'vida', secao: 'compras', segmento: 'servicos' }, la: 'Dinheiro e lugares · Compras · Serviços e bichos: a adoção e as lojas de animais (o cuidado, em Pessoas)', chaves: 'pet cachorro gato bicho animal adotar estimacao' },
@@ -425,7 +430,7 @@ export const MAPA_DE_INTENCOES: Intencao[] = [
   { id: 'religiao', quero: 'Seguir a fé: frequentar, servir, a vida religiosa', lugar: { area: 'caminhos', divisao: 'outros', sub: 'fe' }, la: 'Carreira · Esporte, arte e fé: "Vida religiosa" (a partir dos 14); a crença, em Eu · Resumo', chaves: 'religiao fe igreja templo padre pastor freira terreiro sacerdote missa culto promessa romaria comunidade dizimo oracao rezar centro espirita sinagoga mesquita candomble umbanda evangelico catolico' },
   { id: 'colecao', quero: 'Colecionar: arte, relógios, vinhos, carros clássicos', lugar: { area: 'vida', secao: 'pertences' }, la: 'Patrimônio: a coleção (avaliar, vender, emprestar); comprar, em Compras · Luxo e coleção', chaves: 'colecao colecionar arte relogio vinho antiguidade leilao classico' },
   { id: 'investir', quero: 'Investir, pegar um empréstimo, financiar', lugar: { area: 'vida', secao: 'compras', segmento: 'servicos' }, la: 'Dinheiro e lugares · Compras · Serviços e bichos: o banco — aplicar, empréstimo, financiamento', chaves: 'investir aplicar banco emprestimo financiamento juros poupanca acoes' },
-  { id: 'plano_saude', quero: 'Contratar um plano de saúde', lugar: { area: 'vida', secao: 'dinheiro' }, la: 'Dinheiro e lugares · Dinheiro: o plano de saúde (o custo do mês, quem entra)', chaves: 'plano de saude convenio medico sus fila hospital publico' },
+  { id: 'plano_saude', quero: 'Contratar um plano de saúde', lugar: { area: 'vida', secao: 'dinheiro', sub: 'contas' }, la: 'Dinheiro e lugares · Dinheiro · As contas: o plano de saúde (o custo do mês, quem entra)', chaves: 'plano de saude convenio medico sus fila hospital publico' },
   { id: 'processar', quero: 'Processar alguém, acompanhar um processo', lugar: { area: 'vida', secao: 'dinheiro' }, la: 'Dinheiro e lugares · Dinheiro: "Na Justiça" — as causas cíveis, trabalhistas, de consumo, as multas', chaves: 'processo processar justica advogado causa trabalhista multa indenizacao' },
   { id: 'pedir_aumento', quero: 'Pedir aumento, promoção — ou pedir demissão', lugar: { area: 'caminhos', divisao: 'trabalho', parte: 'agora' }, la: '"No dia a dia do trabalho": pedir aumento, a promoção, sair do emprego', chaves: 'aumento promocao salario demissao demitir sair do emprego chefe' },
   { id: 'trancar', quero: 'Trancar ou largar a faculdade, o curso', lugar: { area: 'caminhos', divisao: 'estudos', parte: 'agora' }, la: 'a formação de agora: trancar, destrancar, abandonar (com o que muda, dito antes)', chaves: 'trancar trancamento largar abandonar faculdade curso parar de estudar' },
@@ -443,6 +448,19 @@ export const MAPA_DE_INTENCOES: Intencao[] = [
   { id: 'comprar', quero: 'Comprar alguma coisa (casa, roupa, eletrônico, móvel)', lugar: { area: 'vida', secao: 'compras' }, la: 'Dinheiro e lugares · Compras: as lojas, com busca — geladeira, sofá, televisão, celular, computador, roupa', chaves: 'comprar loja geladeira fogao sofa cama tv televisao computador notebook roupa tenis sapato movel eletrodomestico eletronico shopping mercado', tipo: 'fazer' },
   { id: 'garagem', quero: 'Ver a minha garagem, cuidar dos veículos', lugar: { area: 'vida', secao: 'pertences', patrimonio: 'garagem' }, la: 'Dinheiro e lugares · Patrimônio · Garagem: cada veículo, o estado, a personalização, vender', chaves: 'garagem veiculo veiculos carro moto revisao conserto vender carro seguro ipva oficina' },
   // VIDA 57 · fase 6: a estrada (o caminhão e o ônibus como ferramenta de trabalho).
+  // VIDA 70
+  { id: 'dividir_casa', quero: 'Dividir a casa com amigos', lugar: { area: 'vida', secao: 'casa' }, la: 'Dinheiro e lugares · Casa · Quem divide (a partir dos 18, em república ou aluguel com quarto sobrando): chamar gente, as contas, a louça e as conversas', chaves: 'república dividir aluguel quarto amigos morar colega', tipo: 'fazer' },
+  { id: 'funcionarios', quero: 'Contratar gente para a casa', lugar: { area: 'vida', secao: 'casa' }, la: 'Dinheiro e lugares · Casa · Quem trabalha aqui: quem você emprega, quanto custa por mês, como anda', chaves: 'empregada motorista jardineiro cozinheira segurança funcionario padrao de vida', tipo: 'fazer' },
+  { id: 'grande_viagem', quero: 'Fazer uma grande viagem', lugar: { area: 'vida', secao: 'viagens', sub: 'grande' }, la: 'Dinheiro e lugares · Viagens · A grande viagem: vários países num ano só, com rota e gente junto', chaves: 'volta ao mundo mochilao ano sabatico motorhome estrada', tipo: 'fazer' },
+  { id: 'brincar', quero: 'Brincar com a turma da rua', lugar: { area: 'tempo', aba: 'atividades' }, la: 'Semana · Hobbies · Brincar (dos 3 aos 12 anos): a turma, o clubinho, as figurinhas', chaves: 'infancia clubinho figurinhas amigo imaginario crianca', tipo: 'fazer' },
+  { id: 'festa', quero: 'Organizar uma festa', lugar: { area: 'pessoas' }, la: 'Pessoas · Festas: o motivo, os convidados, as mesas e o dia', chaves: 'festa casamento aniversario convidados debutante bodas', tipo: 'fazer' },
+  { id: 'album_familia', quero: 'Ver a árvore e o álbum da família', lugar: { area: 'pessoas' }, la: 'Pessoas · Álbum da família: a árvore, os objetos, as fotos e as vidas de antes', chaves: 'arvore genealogica album fotos antepassados linhagem', tipo: 'ver' },
+  { id: 'origem', quero: 'Procurar a minha origem', lugar: { area: 'pessoas' }, la: 'Pessoas · A sua origem: a pergunta em casa, os papéis, o exame de DNA e o encontro', chaves: 'adocao adotado dna pais biologicos meio-irmao', tipo: 'fazer' },
+  { id: 'lista_vida', quero: 'Escrever a lista antes de morrer', lugar: { area: 'voce', voce: 'objetivos' }, la: 'Eu · Objetivos · Antes de morrer (a partir dos 60, ou com doença grave)', chaves: 'lista desejos bucket velhice', tipo: 'fazer' },
+  { id: 'autobiografia', quero: 'Escrever a minha autobiografia', lugar: { area: 'linha', historia: 'agora' }, la: 'Hoje · Diário · A sua história (a partir dos 60): os capítulos, os nomes e a editora', chaves: 'livro memorias escrever publicar', tipo: 'fazer' },
+  { id: 'memoria', quero: 'Cuidar da memória que falha', lugar: { area: 'voce', voce: 'saude' }, la: 'Eu · Saúde, ou a ficha da pessoa: o que decidir cedo e o que ajuda a lembrar. Dá para desligar no Menu', chaves: 'esquecer alzheimer demencia memoria', tipo: 'acompanhar' },
+  { id: 'detetive', quero: 'Trabalhar como detetive', lugar: { area: 'caminhos', divisao: 'trabalho', parte: 'oportunidades', explorar: 'vagas' }, la: 'Começar: Carreira · Estudos (o curso de investigador particular) e Procurar trabalho. Os casos ficam em Carreira · Trabalho', chaves: 'investigador particular casos pistas crime', tipo: 'fazer' },
+  { id: 'reality', quero: 'Entrar num reality show', lugar: { area: 'caminhos', divisao: 'outros', sub: 'arte' }, la: 'Carreira · Esporte, arte e fé · Arte: a inscrição, a casa, as provas e a votação', chaves: 'reality big brother televisao fama confinamento', tipo: 'fazer' },
   { id: 'estrada', quero: 'Trabalhar com caminhão, van ou ônibus próprio', lugar: { area: 'caminhos', divisao: 'trabalho', parte: 'oportunidades', explorar: 'negocio' }, la: 'Começar: Carreira · Trabalho · Procurar trabalho, em Negócio próprio. Quem já vive da estrada a encontra em Agora: o veículo de trabalho, a habilitação C, D e E, o frete com a conta antes, a revisão', chaves: 'estrada caminhao caminhoneiro carreta truck toco frete carga onibus van micro-onibus fretamento transporte escolar excursao categoria c d e habilitacao de caminhao pedagio diesel tacografo boleia', tipo: 'fazer' },
   // VIDA 66: comprar um caminhão só para ter.
   { id: 'caminhoes', quero: 'Comprar um caminhão ou um ônibus', lugar: { area: 'vida', secao: 'compras', segmento: 'veiculos' }, la: 'Dinheiro e lugares · Compras · Veículos: Caminhões e ônibus. O que você compra fica em Patrimônio · Garagem', chaves: 'comprar caminhao onibus van carreta truck toco micro-onibus garagem colecao', tipo: 'fazer' },

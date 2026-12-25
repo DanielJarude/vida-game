@@ -76,7 +76,8 @@ export function fatoresDoProtagonista(v: Vida): FatoresDeRisco {
     sedentario: v.corpo.habitos.sedentario, fuma: v.corpo.habitos.fuma, estresse: v.mente.estresse, felicidade: v.mente.felicidade,
     trabalhoPesado: !!v.trabalho.atual && PESADO.some(t => v.trabalho.atual!.ocupacaoId.includes(t)),
     municipioId: v.moradia.municipioId,
-    naFamilia: temNaFamilia(pais(v).map(p => p.condicoes ?? [])),
+    // VIDA 70: quem chegou por adoção não herda a doença de quem criou; de quem gerou, só o que já se descobriu.
+    naFamilia: temNaFamilia((v.eu.adotado70 ? (v.eu.biologicos ?? []).map(id => v.pessoas[id]).filter(p => !!p) : pais(v)).map(p => p.condicoes ?? [])),
     gordura: v.corpo.composicao24?.g, forma: v.corpo.forma, bebeMuito: v.corpo.habitos.bebe === 'muito', alimentacao: v.corpo.plano24?.alimentacao
   };
 }
@@ -406,7 +407,7 @@ export function fatoresDaPessoa(v: Vida, p: Pessoa, t = v.t): FatoresDeRisco {
   const i = idadeEm(p.tNasc, t);
   const h = habitosDaPessoa(p, i);
   const aperto = p.aperto && t - p.aperto.t <= 24 && t >= p.aperto.t ? p.aperto.tipo : undefined;
-  const genitores = (p.genitores ?? []).map(g => (g === 'eu' ? v.corpo.condicoes : v.pessoas[g]?.condicoes ?? []));
+  const genitores = (p.adotado70 || v.fatos[`adotado_${p.id}`] !== undefined ? p.biologicos ?? [] : p.genitores ?? []).map(g => (g === 'eu' ? v.corpo.condicoes : v.pessoas[g]?.condicoes ?? []));
   return {
     ...h,
     estresse: aperto && aperto !== 'fase' ? 70 : 35,

@@ -152,7 +152,7 @@ describe('as lojas', () => {
       const v = adulto(30, { municipioId: mun });
       const vendidos = new Set(lojasDaVida(v).flatMap(e => ofertasDaLoja(v, e.id).map(o => o.produto.id)));
       // ERAS v2: as peças da época só se vendem numa vida histórica, no período delas (`eras/base/moda`; testadas em erasV2).
-      for (const it of ITENS_ESTILO) if (!ehItemDaEpoca(it.id)) expect(vendidos.has(it.id), `${it.id} em ${mun}`).toBe(true);
+      for (const it of ITENS_ESTILO) if (!ehItemDaEpoca(it.id) && !it.exclusivo70) expect(vendidos.has(it.id), `${it.id} em ${mun}`).toBe(true);
     }
     expect(new Set(MARCAS.map(m => m.id)).size).toBe(MARCAS.length);
     expect(new Set(ESTABELECIMENTOS.map(e => e.id)).size).toBe(ESTABELECIMENTOS.length);

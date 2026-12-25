@@ -59,7 +59,7 @@ export function categoriaDoProduto(p: Produto): CategoriaDeProduto | undefined {
 /** Os produtos de uma categoria (o catálogo inteiro dela). */
 export function produtosDaCategoria(cat: CategoriaDeProduto): Produto[] {
   return [
-    ...ITENS_ESTILO.filter(it => categoriaDoItem(it) === cat).map(it => ({ tipo: 'item' as const, id: it.id })),
+    ...ITENS_ESTILO.filter(it => !it.exclusivo70 && categoriaDoItem(it) === cat).map(it => ({ tipo: 'item' as const, id: it.id })),
     ...COISAS.filter(c => categoriaDaCoisa(c) === cat).map(c => ({ tipo: 'coisa' as const, id: c.id }))
   ];
 }
@@ -120,6 +120,8 @@ export function ofertasDaLoja(v: Vida, lojaId: string): Oferta[] {
       const marcas = MARCAS.filter(m => marcaExisteNoAno(v, m.id) && e.faixas.includes(m.faixa) && marcaFaz(m, p, cat) && (e.tipo === 'online' ? (m.online ? lojaId === 'aliexpress' || lojaId === 'amazon' : true) : !m.online && (!m.mercados || m.mercados.includes(mer))));
       for (const m of marcas) out.push({ produto: p, marca: m.id, preco: precoNaLoja(v, p, m.id, lojaId), importado: e.tipo === 'online' && (m.online || (!!m.mercados && !m.mercados.includes(mer))) });
     }
+    // VIDA 70: a peça que uma Vida Desafio liberou: sem marca, no fim da vitrine das lojas de rua.
+    if (v.exclusivos70?.length && e.tipo !== 'online') for (const it of ITENS_ESTILO) if (it.exclusivo70 && categoriaDoItem(it) === cat && itemDeEstiloAVenda(v, it.id)) { const p = { tipo: 'item' as const, id: it.id }; out.push({ produto: p, preco: precoNaLoja(v, p, undefined, lojaId) }); }
   }
   return out;
 }

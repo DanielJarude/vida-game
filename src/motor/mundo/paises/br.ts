@@ -77,7 +77,8 @@ export const BRASIL: PerfilDePais = {
     partidosReais: true
   },
   militar: {
-    servico: 'obrigatorio',
+    // Lei 4.375/1964, art. 6º: doze meses.
+    servico: 'obrigatorio', duracao: [{ meses: 12 }],
     idade: 18,
     forcas: { exercito: 'o Exército', marinha: 'a Marinha', aeronautica: 'a Aeronáutica' },
     policia: 'a Polícia Militar',

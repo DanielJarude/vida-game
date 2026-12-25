@@ -16,6 +16,7 @@ import { dinheiro, envolvimento, estresse, feliz, gp, prox, tensao, custa, local
 import { idade, idadePessoa, lembrarCom, vinculosVivos, foraDaParceria } from '../nucleo';
 import { encerrarCaso, mudarEstagio, reacaoATraicao, terminar } from '../sistemas/romance';
 import { gestacaoEmCurso } from '../sistemas/familia';
+import { sabeQueSaoDois70 } from '../sistemas/gemeos70base';
 import { quemFicou } from '../sistemas/luto';
 import { filhosEmComum, papelDe } from '../sistemas/vinculos';
 import { lacoCom } from '../sistemas/rede';
@@ -345,7 +346,10 @@ export const SOCIAL: Conteudo[] = [
       const par = P.parceiro(c.v)[0];
       const pequena = c.v.moradia.modeloId === 'kitnet' || c.v.moradia.tipo === 'republica';
       const casaDosPais = c.v.moradia.tipo === 'pais' || c.v.moradia.tipo === 'parente';
-      const texto = casaDosPais
+      const texto = sabeQueSaoDois70(c.v, g)
+        ? casaDosPais ? 'Em casa, um quarto inteiro virou o quarto dos gêmeos. Tudo o que chega de presente falta em dobro.'
+          : `${par ? `Você e ${par.nome} montaram` : 'Você montou'} dois berços num domingo. O segundo saiu na metade do tempo.${pequena ? ' Agora só dá para passar de lado.' : ''} O enxoval que ganharam dá para um; o outro, vocês estão comprando.`
+        : casaDosPais
         ? 'Em casa, um canto do quarto virou o canto do bebê. A família inteira passou a opinar sobre tudo.'
         : `${par ? `Você e ${par.nome} montaram` : 'Você montou'} o berço num domingo, com o manual ao contrário.${pequena ? ' Ele ficou no pé da cama: a casa ficou pequena de repente.' : ''} O enxoval foi chegando aos poucos, de presente.`;
       return {

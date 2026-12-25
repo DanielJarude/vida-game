@@ -8,6 +8,7 @@ import type { FormaVeiculo } from '../../motor/dados/bens';
 import { Ilustracao, lembrar, valida, type Amostra } from './nucleo';
 import { carro, perfilDoCarro, FAMILIAS } from './carros';
 import { bicicleta, moto } from './duasRodas';
+import { DesenhoExclusivo70, desenhado70 } from './exclusivos70';
 import { aviao, barco } from './aguaEAr';
 import { barcoDePesca66, catamara66, comCasa66, patinete66, quadriciclo66 } from './tipos66';
 import { chaveDoVisual, visualDasMods, type VisualVeiculo } from '../../motor/dados/veiculos129';
@@ -53,6 +54,8 @@ function desenharVeiculo(forma: FormaVeiculo, cor?: string, versaoId?: string, s
 export interface PropsVeiculo { forma: FormaVeiculo; rotulo?: string; largura?: number; semente?: string; versaoId?: string; cor?: string; estado?: number; className?: string; style?: Record<string, string | number>; /** VIDA 12.9: as peças feitas (`mods` do bem). */ mods?: Readonly<Record<string, string>> }
 
 export function IlustracaoVeiculo({ forma, rotulo, largura = 48, semente, versaoId, cor, estado, className, style, mods }: PropsVeiculo): ReactElement {
+  // VIDA 70: o carro de uma Vida Desafio tem desenho próprio.
+  if (desenhado70(versaoId)) return <DesenhoExclusivo70 id={versaoId!} largura={largura} rotulo={rotulo} className={className} />;
   return (
     <Ilustracao a={amostraDoVeiculo(forma, cor, versaoId, semente, estado, visualDoVeiculo(forma, mods))} largura={largura} rotulo={rotulo} className={className} style={style}
       dados={{ 'data-forma': forma, ...(versaoId ? { 'data-modelo': versaoId } : {}), ...(estado !== undefined && estado < 60 ? { 'data-desgaste': estado < 40 ? 'cansado' : 'usado' } : {}) }} />

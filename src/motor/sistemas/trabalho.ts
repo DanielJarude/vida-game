@@ -118,6 +118,7 @@ const EMPREGADORES: Record<string, string[]> = {
   aviacao_cabine: ['uma companhia aérea', 'uma empresa aérea regional'], aviacao_voo: ['o aeroclube', 'uma companhia aérea', 'uma empresa aérea regional'], trilhos: ['a companhia do metrô', 'a companhia de trens'],
   turismo: ['por conta própria'], eventos: ['uma produtora de eventos', 'um centro de convenções', 'uma casa de festas'], bar: ['um bar do centro', 'um bar de hotel', 'uma casa noturna'],
   bombeiro_civil: ['um shopping', 'uma fábrica', 'uma empresa de brigadas'], dublagem: ['por conta própria'], servico_social: ['um hospital', 'uma organização social', 'uma empresa'], biologia: ['uma consultoria ambiental', 'um jardim botânico', 'uma concessionária de energia'],
+  investigacao: ['uma agência de detetives', 'uma agência de investigação particular'],
   // VIDA 54: a Justiça e a agência de atletas.
   magistratura: ['o Tribunal de Justiça'], ministerio_publico: ['o Ministério Público'], defensoria: ['a Defensoria Pública'], agente_esportivo: ['a própria agência']
 };
@@ -597,7 +598,8 @@ function orgaoDoConcurso(oc: Ocupacao): string {
   } as Record<string, string>)[oc.id] ?? 'o serviço público';
 }
 
-export function encerrarEmprego(v: Vida, motivo: string): void {
+/** `tFim`: quando acabou de fato, se não foi hoje (a baixa que saiu no meio do ano). */
+export function encerrarEmprego(v: Vida, motivo: string, tFim = v.t): void {
   const t = v.trabalho;
   if (!t.atual) return;
   const n = v.caminhos.negocio;
@@ -608,7 +610,7 @@ export function encerrarEmprego(v: Vida, motivo: string): void {
   }
   const guardado = v.caminhos.militar?.empregoGuardado;
   const fardaAcabou = guardado && eDasForcas(ocupacao(t.atual.ocupacaoId)) && motivo !== 'baixa do serviço militar';
-  t.historico.push({ ...t.atual, tFim: v.t, motivo });
+  t.historico.push({ ...t.atual, tFim, motivo });
   t.atual = undefined;
   // A farda acabou fora da baixa (prisão, desincorporação): o emprego que esperava deixa de esperar — e a vida diz.
   if (fardaAcabou) {
@@ -619,7 +621,7 @@ export function encerrarEmprego(v: Vida, motivo: string): void {
   // Sem emprego, a jornada reduzida para cuidar vira cuidado em tempo integral.
   if (t.pausa?.intensidade === 'parcial') { t.pausa.intensidade = 'total'; t.desempregadoDesde = undefined; return; }
   // Dono de um negócio que segue aberto não está desempregado: tem o que fazer (e o que render).
-  t.desempregadoDesde = t.pausa || temNegocioAberto(v) ? undefined : v.t;
+  t.desempregadoDesde = t.pausa || temNegocioAberto(v) ? undefined : tFim;
 }
 
 /** Há um negócio aberto (qualquer dedicação)? — sem importar `negocio`, que depende deste módulo. */
@@ -1158,6 +1160,8 @@ export function horizonte(v: Vida): string | undefined {
     return c < 20 ? 'A freguesia ainda é pouca: cada cliente conta.' : c < 45 ? 'A freguesia vem crescendo, devagar.' : c < 70 ? 'Já tem clientela fiel.' : 'Não falta trabalho: a agenda está cheia.';
   }
   const acima = degrausAcima(oc);
+  // VIDA 70: na investigação, o passo seguinte é da pessoa (abrir o escritório), não uma promoção.
+  if (oc.id === 'detetive_particular') return 'O próximo passo é abrir o seu próprio escritório, na parte dos casos, quando tiver experiência e dinheiro.';
   if (!acima.length) return oc.nivel >= 4 ? 'É o topo do que essa carreira costuma oferecer.' : 'Não há cargo acima deste nesse tipo de trabalho. Crescer é mudar de área, estudar ou trabalhar por conta.';
   return proximoPasso(v)?.resumo;
 }

@@ -18,6 +18,7 @@
  *     para não se repetirem.
  */
 
+import { pecasValidas70 } from './dados/desafios70';
 import { igualarTrisal69 } from './sistemas/combinados69';
 import { ALIMENTACOES24, composicaoValida, METODOS24, OBJETIVOS24, REGIOES24, REGIOES_DE_PELO24 } from './v24/corpo/corpo24';
 import { normalizarEra } from './eras/base/contexto';
@@ -599,6 +600,27 @@ function validar(d: Record<string, unknown>, versao = VERSAO_SAVE): string | nul
   for (const p of Object.values(pessoas)) {
     if (p.genitores && p.genitores.some(g => g !== 'eu' && !pessoas[g])) return 'Árvore da família aponta para pessoa inexistente.';
   }
+  { const r70 = validarFamilia70(d as unknown as Vida); if (r70) return r70; }
+  return null;
+}
+
+/** VIDA 70: gêmeos, origem e o álbum. Ausentes, tudo certo; presentes, inteiros. Quem não está mais na vida é tolerado. */
+function validarFamilia70(d: Vida): string | null {
+  const g = d.gemeos70, o = d.origem70, obj = (x: unknown) => !!x && typeof x === 'object' && !Array.isArray(x);
+  if (g !== undefined) {
+    if (!obj(g) || !Array.isArray(g.pares)) return 'Gêmeos inválidos.';
+    for (const p of g.pares) if (!p || typeof p.a !== 'string' || typeof p.b !== 'string' || !finito(p.va) || !finito(p.vb) || !finito(p.laco) || !obj(p.feitos)) return 'Gêmeos inválidos.';
+    if (g.eu !== undefined && (!obj(g.eu) || !finito(g.eu.laco) || !finito(g.eu.proprio) || !obj(g.eu.feitos))) return 'Gêmeos inválidos.';
+  }
+  if (o !== undefined) {
+    if (!obj(o) || !finito(o.etapa) || !Array.isArray(o.pistas) || !Array.isArray(o.achados) || !Array.isArray(o.livro) || !obj(o.feitos)) return 'Busca pela origem inválida.';
+    if (o.achados.some(a => !a || typeof a.id !== 'string' || typeof a.modo !== 'string')) return 'Busca pela origem inválida.';
+  }
+  for (const x of [d.eu, ...Object.values(d.pessoas)]) {
+    if (x.gemeoDe !== undefined && typeof x.gemeoDe !== 'string') return 'Gêmeos inválidos.';
+    if (x.biologicos !== undefined && (!Array.isArray(x.biologicos) || x.biologicos.some(b => typeof b !== 'string'))) return 'Busca pela origem inválida.';
+  }
+  for (const x of d.linhagem?.geracoes ?? []) if (x.familia !== undefined && (!Array.isArray(x.familia) || x.familia.some(f => !f || typeof f.id !== 'string' || typeof f.nome !== 'string' || !finito(f.tNasc) || !finito(f.nivel)))) return 'Álbum da família inválido.';
   return null;
 }
 
@@ -1518,6 +1540,16 @@ export interface Estatisticas {
   historico: VidaPassada[];
   /** REWORK 11 · EVT-11.1: o que as vidas recomeçadas (abandonadas) viram — só para a memória entre vidas (até 2). */
   recomecadas?: { vistos: string[] }[];
+  /** VIDA 70: as peças que as Vidas Desafio cumpridas liberaram neste aparelho (`dados/desafios70`). */
+  desbloqueios?: string[];
+}
+
+/** VIDA 70: libera uma peça (uma vez só). */
+export function registrarDesbloqueio70(peca: string, s: Armazenamento | null = armazenamentoPadrao()): void {
+  const e = lerEstatisticas(s);
+  const xs = pecasValidas70([...(e.desbloqueios ?? []), peca]);
+  if (xs.length === (e.desbloqueios?.length ?? 0)) return;
+  try { s?.setItem(CHAVE_ESTATISTICAS, JSON.stringify({ ...e, desbloqueios: xs })); } catch { /* sem espaço */ }
 }
 
 export function lerEstatisticas(s: Armazenamento | null = armazenamentoPadrao()): Estatisticas {
@@ -1531,6 +1563,7 @@ export function lerEstatisticas(s: Armazenamento | null = armazenamentoPadrao())
       totalAnosVividos: num(d.totalAnosVividos, 0, 0, 1e9),
       maiorIdade: num(d.maiorIdade, 0, 0, 200),
       maiorPatrimonio: num(d.maiorPatrimonio, 0, -1e12, 1e12),
+      ...(pecasValidas70(d.desbloqueios).length ? { desbloqueios: pecasValidas70(d.desbloqueios) } : {}),
       ...(Array.isArray(d.recomecadas) ? { recomecadas: d.recomecadas.filter((x: { vistos?: unknown }) => x && Array.isArray(x.vistos)).slice(0, 2).map((x: { vistos: unknown[] }) => ({ vistos: x.vistos.filter((y): y is string => typeof y === 'string').slice(0, LIMITE_VISTOS) })) } : {}),
       historico: Array.isArray(d.historico) ? d.historico.slice(0, 50).map((x: VidaPassada) => (x && Array.isArray(x.vistos) ? { ...x, vistos: x.vistos.filter(y => typeof y === 'string').slice(0, LIMITE_VISTOS) } : x)) : Array.isArray(d.historicoVidas)
         ? d.historicoVidas.slice(0, 50).map((x: Antigo) => ({ id: String(x.id), nome: String(x.nome), idadeMorte: num(x.idadeMorte, 0, 0, 200), lugar: `${x.cidade}, ${x.estado}`, profissao: String(x.profissao ?? ''), patrimonio: num(x.patrimonio, 0, -1e12, 1e12), causa: String(x.causaMorte ?? ''), ano: 0 }))

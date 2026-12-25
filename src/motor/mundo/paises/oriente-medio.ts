@@ -266,9 +266,10 @@ export const EMIRADOS: PerfilDePais = {
     partidosReais: false
   },
   militar: {
+    // Regra desde 2022; as anteriores não são modeladas.
     // Lei Federal 6/2014: serviço nacional obrigatório para homens de 18 a 30 (11 meses para quem concluiu o secundário);
     // voluntário para as mulheres.
-    servico: 'obrigatorio', convocacao: [0.98,0.8],
+    servico: 'obrigatorio', duracao: [{ meses: 11, semMedio: 36, feminino: 11 }], convocacao: [0.98,0.8],
     idade: 18,
     forcas: { exercito: 'as Forças Terrestres dos Emirados', marinha: 'a Marinha dos Emirados', aeronautica: 'a Força Aérea dos Emirados' },
     policia: 'a polícia do emirado',
@@ -388,7 +389,8 @@ export const CATAR: PerfilDePais = {
     partidosReais: false
   },
   militar: {
-    servico: 'obrigatorio', convocacao: [0.98,0.75], // serviço nacional desde 2013–14; as mulheres podem se voluntariar desde 2018
+    // Lei 5/2018.
+    servico: 'obrigatorio', duracao: [{ meses: 12 }], convocacao: [0.98,0.75], // serviço nacional desde 2013–14; as mulheres podem se voluntariar desde 2018
     idade: 18,
     forcas: { exercito: 'as Forças Terrestres do Emir', marinha: 'as Forças Navais do Emir', aeronautica: 'a Força Aérea do Emir' },
     policia: 'a polícia do Ministério do Interior',
@@ -515,7 +517,7 @@ export const ISRAEL: PerfilDePais = {
   militar: {
     // Lei do Serviço de Defesa: homens e mulheres aos 18. Dispensas por religião, saúde e outras; a maioria dos cidadãos
     // árabes não é convocada.
-    servico: 'obrigatorio', convocacao: [0.98,0.7],
+    servico: 'obrigatorio', duracao: [{ meses: 30, feminino: 18 }, { desde: [1968, 1], meses: 36, feminino: 24 }, { desde: [2015, 1], meses: 32, feminino: 24 }], convocacao: [0.98,0.7],
     idade: 18,
     forcas: { exercito: 'as Forças de Defesa de Israel', marinha: 'a Marinha de Israel', aeronautica: 'a Força Aérea de Israel' },
     policia: 'a Polícia de Israel',
@@ -682,7 +684,7 @@ export const TURQUIA: PerfilDePais = {
   },
   militar: {
     // Lei 7179/2019: seis meses para os homens a partir dos 20; pagando uma taxa, um mês (bedelli).
-    servico: 'obrigatorio', convocacao: [0.97,0.75],
+    servico: 'obrigatorio', duracao: [{ meses: 18 }, { desde: [2014, 1], meses: 12 }, { desde: [2019, 6], meses: 6 }], convocacao: [0.97,0.75],
     idade: 20,
     forcas: { exercito: 'o Exército Turco', marinha: 'a Marinha Turca', aeronautica: 'a Força Aérea Turca' },
     policia: 'a Polícia Nacional'
@@ -830,7 +832,8 @@ export const IRA: PerfilDePais = {
     partidosReais: false
   },
   militar: {
-    servico: 'obrigatorio', convocacao: [0.96,0.75], // homens aos 18, perto de dois anos; as mulheres são dispensadas
+    // 24 meses na lei; 21 na prática, na zona comum.
+    servico: 'obrigatorio', duracao: [{ meses: 21 }], convocacao: [0.96,0.75], // homens aos 18; as mulheres são dispensadas
     idade: 18,
     forcas: { exercito: 'o Exército do Irã', marinha: 'a Marinha do Irã', aeronautica: 'a Força Aérea do Irã' },
     policia: 'a FARAJA (a polícia nacional)'
@@ -1045,7 +1048,7 @@ export const IRAQUE: PerfilDePais = {
 
 export const EGITO: PerfilDePais = {
   id: 'EG',
-  regras: { semCasamentoIgualitario: 'A lei do país não reconhece o casamento entre pessoas do mesmo gênero.', trabalho: { minima: 15 }, escolaObrigatoriaAte: 15, vidaNoturna: 21, alcool: 'restrito', maioridade: 21 },
+  regras: { semCasamentoIgualitario: 'A lei do país não reconhece o casamento entre pessoas do mesmo gênero.', trabalho: { minima: 15 }, escolaObrigatoriaAte: 18, vidaNoturna: 21, alcool: 'restrito', maioridade: 21 }, // Constituição, art. 19: a escola é obrigatória até o fim do secundário
   gentilico: ['egípcio', 'egípcia'],
   idiomas: ['árabe'],
   divisao: {
@@ -1131,7 +1134,7 @@ export const EGITO: PerfilDePais = {
   },
   militar: {
     // Lei 127/1980: homens de 18 a 30, de 12 a 36 meses conforme a escolaridade; o filho único é dispensado.
-    servico: 'obrigatorio', convocacao: [0.85,0.45],
+    servico: 'obrigatorio', duracao: [{ meses: 24, semMedio: 36, superior: 12 }], convocacao: [0.85,0.45],
     idade: 19,
     forcas: { exercito: 'o Exército Egípcio', marinha: 'a Marinha Egípcia', aeronautica: 'a Força Aérea Egípcia' },
     policia: 'a Polícia Nacional'

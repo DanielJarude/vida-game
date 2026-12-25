@@ -24,6 +24,7 @@ import {
   emRecessao, escrever, filhos, idade, idadePessoa, irmaos, lembrarCom, marcarFato, novoId, pais, parceiro, temFato, vinculosVivos, foraDaParceria } from '../nucleo';
 import { ancestralidadeDe, misturar, tradicaoDoFilho } from './identidade';
 import { criarPessoa, vincular, visualHerdado } from '../pessoas';
+import { generoDaDupla70, minutos70, quaisSao70, sabeQueSaoDois70, segundoGemeo70, sortearGemeos70 } from './gemeos70base';
 import { geneticaDe } from './identidade';
 import { processarCorpoDePessoa } from './corpo';
 import { flex, ge } from '../texto';
@@ -301,6 +302,14 @@ export function processarFamiliaDeOrigem(v: Vida, r: Rng): void {
       if (nac) bebe.nacionalidades = nac;
       lembrarCom(v, bebe.id, `Nasceu quando você tinha ${i < 1 ? 'meses de vida' : emAnos(i)}.`, 'inicio', 2);
       escrever(v, { texto: `Nasceu ${flex(g, 'seu irmão', 'sua irmã')}, ${bebe.nome}.`, relevancia: 'marco', tema: 'familia', tom: 'bom', pessoas: [bebe.id] });
+      // VIDA 70: às vezes vêm dois.
+      const dois = sortearGemeos70(v, maeCasa.id, v.t);
+      if (dois.bebes) {
+        const b = segundoGemeo70(v, bebe, !!dois.identicos, [geneticaDe(maeCasa), geneticaDe(outro)]);
+        vincular(v, b, { parentesco: v.vinculos[bebe.id].parentesco, origem: 'familia', proximidade: 60, convivio: ['casa'] });
+        lembrarCom(v, b.id, `Nasceu quando você tinha ${i < 1 ? 'meses de vida' : emAnos(i)}, junto com ${bebe.nome}.`, 'inicio', 2);
+        escrever(v, { texto: `E, ${minutos70(b.minutos70!)} depois, ${b.nome}: são gêmeos${dois.identicos ? ' idênticos' : ''}.`, relevancia: 'marco', tema: 'familia', tom: 'bom', pessoas: [b.id, bebe.id] });
+      }
     }
   }
 
@@ -412,7 +421,8 @@ export function conceberPorEncontro(v: Vida, r: Rng, p: Pessoa, protegido: boole
   const tConcepcao = v.t - 2;
   v.processos.push({
     tipo: 'gestacao', id: novoId(v, 'g'), tConcepcao, tParto: tConcepcao + 9,
-    gestanteId: quem === 'eu' ? 'eu' : p.id, outroId: quem === 'eu' ? p.id : 'eu', descoberta: false, planejada: false
+    gestanteId: quem === 'eu' ? 'eu' : p.id, outroId: quem === 'eu' ? p.id : 'eu', descoberta: false, planejada: false,
+    ...sortearGemeos70(v, quem === 'eu' ? 'eu' : p.id, tConcepcao)
   });
   const rom = v.vinculos[p.id]?.romance;
   if (rom?.secreto && !Object.keys(v.fatos).some(k => k.startsWith('caso_descoberto:')) && r.chance(0.6)) v.fatos[`caso_descoberto:${p.id}`] = v.t;
@@ -445,7 +455,8 @@ export function processarConcepcao(v: Vida, r: Rng): void {
   v.processos.push({
     tipo: 'gestacao', id: novoId(v, 'g'), tConcepcao, tParto: tConcepcao + 9,
     gestanteId: quem === 'eu' ? 'eu' : par.p.id, outroId: quem === 'eu' ? par.p.id : 'eu',
-    descoberta: false, planejada: plano === 'tentando'
+    descoberta: false, planejada: plano === 'tentando',
+    ...sortearGemeos70(v, quem === 'eu' ? 'eu' : par.p.id, tConcepcao)
   });
 }
 
@@ -462,11 +473,12 @@ export function processarGestacoes(v: Vida, r: Rng): Pessoa | null {
     const quemGesta = g.gestanteId === 'eu' ? 'Você está grávid' + flex(ge(v), 'o', 'a', 'e') : `${outro?.nome ?? 'Sua parceira'} está grávida`;
     // "De novo" é de gravidez: filho que chegou por adoção não conta.
     const jaTem = filhos(v).some(f => !temFato(v, `adotado_${f.id}`));
+    const ultrassom = sabeQueSaoDois70(v, g) ? ` No ultrassom, o médico passou o aparelho de novo para ter certeza: são dois${g.identicos ? ', idênticos' : ''}.` : '';
     escrever(v, {
       t: g.tConcepcao + 2,
       texto: g.planejada
-        ? jaTem ? `${quemGesta} de novo. Desta vez, a notícia veio sem susto.` : `${quemGesta}. Depois de meses tentando, o teste deu positivo.`
-        : jaTem ? `${quemGesta} outra vez — sem planejar.` : `${quemGesta}. Não estava nos planos.`,
+        ? jaTem ? `${quemGesta} de novo. Desta vez, a notícia veio sem susto.${ultrassom}` : `${quemGesta}. Depois de meses tentando, o teste deu positivo.${ultrassom}`
+        : jaTem ? `${quemGesta} outra vez — sem planejar.${ultrassom}` : `${quemGesta}. Não estava nos planos.${ultrassom}`,
       relevancia: 'marco', tema: 'filhos', tom: g.planejada ? 'bom' : 'neutro', pessoas: outro ? [outro.id] : [],
       evento: { tipo: 'gravidez', pessoaId: outro?.id, peso: 50 }
     });
@@ -519,7 +531,17 @@ export function processarGestacoes(v: Vida, r: Rng): Pessoa | null {
   garantirVida(bebe);
   v.fatos[`outro_genitor_${bebe.id}`] = outro ? 1 : 0;
   if (g.gestanteId === 'eu') v.corpo.saude = clamp(v.corpo.saude - 3);
-  abalar(v, 'a chegada do bebê', 0, 8);
+  // VIDA 70: o segundo bebê, com o mesmo vínculo do primeiro. O corpo e o cansaço contam uma vez só (mais fundo).
+  if (g.bebes === 2) {
+    const b = segundoGemeo70(v, bebe, !!g.identicos, [geneticaDe(v.eu), geneticaDe(outro)]);
+    b.nome = '';
+    const vinB = vincular(v, b, { parentesco: 'filho', origem: 'familia', proximidade: moraComigo ? 80 : 35, convivio: moraComigo ? ['casa'] : [] });
+    vinB.tInicio = g.tParto;
+    vinB.presenca = moraComigo ? 50 : 15;
+    garantirVida(b);
+    v.fatos[`outro_genitor_${b.id}`] = outro ? 1 : 0;
+  }
+  abalar(v, g.bebes === 2 ? 'a chegada dos gêmeos' : 'a chegada do bebê', 0, g.bebes === 2 ? 13 : 8);
   return bebe;
 }
 
@@ -545,6 +567,29 @@ export function registrarNascimento(v: Vida, bebe: Pessoa, nome: string): void {
   if (trio) for (const id of [trio.a, trio.b]) if (id !== outroId && v.pessoas[id]?.vivo && v.vinculos[id]) lembrarCom(v, id, `Nasceu ${nome} — uma criança criada pelos três.`, 'filho', 2, bebe.tNasc);
   if (outro && v.vinculos[outro.id]) lembrarCom(v, outro.id, `Nasceu ${nome}, ${primeiro ? 'o primeiro filho de vocês' : 'mais um filho de vocês'}.`.replace('o primeiro filho', flex(bebe.genero, 'o primeiro filho', 'a primeira filha', 'e primeire filhe')), 'filho', 3, bebe.tNasc);
   abalar(v, `o nascimento de ${nome}`, 12, 0);
+}
+
+/** VIDA 70: o registro dos dois de uma vez (a Linha da Vida, os avós e a parceria lembram um nascimento só, com os dois nomes). */
+export function registrarGemeos70(v: Vida, a: Pessoa, b: Pessoa, nomeA: string, nomeB: string): void {
+  const mes = MESES[mesDe(a.tNasc)], nomes = `${nomeA} e ${nomeB}`;
+  const primeiro = filhos(v).filter(f => f.id !== a.id && f.id !== b.id).length === 0;
+  a.nome = nomeA; b.nome = nomeB;
+  for (const x of [a, b]) x.municipioNatal ??= v.moradia.municipioId;
+  const outroId = a.reconhecidoPor ?? a.genitores?.find(x => x !== 'eu');
+  const outro = outroId ? v.pessoas[outroId] : undefined;
+  const minha = idadeEm(v.eu.tNasc, a.tNasc);
+  escrever(v, {
+    t: a.tNasc,
+    texto: `Em ${mes}, nasceram ${nomes}, ${quaisSao70(a, b)}${a.identico70 ? flex(generoDaDupla70(a, b), ' idênticos', ' idênticas') : ''}. ${primeiro ? `${flex(ge(v), 'Pai', 'Mãe', 'Mãe')} pela primeira vez, aos ${minha}, e de dois.` : 'Dois a mais na casa, de uma vez.'}`,
+    relevancia: 'marco', tema: 'filhos', tom: 'bom', pessoas: [a.id, b.id, ...(outro ? [outro.id] : [])],
+    evento: { tipo: 'filho_nasceu', pessoaId: a.id, peso: 85 }
+  });
+  for (const x of vinculosVivos(v)) if (x.vin.parentesco === 'mae' || x.vin.parentesco === 'pai') lembrarCom(v, x.p.id, primeiro ? `Viraram avós de dois: nasceram ${nomes}.` : `Nasceram ${nomes}, mais dois netos.`, 'filho', 2, a.tNasc);
+  for (const [x, o] of [[a, b], [b, a]]) lembrarCom(v, x.id, `Nasceu em ${mes} de ${Math.floor(a.tNasc / 12)}, ${x.minutos70 ? `${minutos70(x.minutos70)} depois de ${o.nome}` : `${minutos70(o.minutos70 ?? 5)} antes de ${o.nome}`}. Você tinha ${minha} anos.`, 'inicio', 3, a.tNasc);
+  const trio = v.trisal;
+  if (trio) for (const id of [trio.a, trio.b]) if (id !== outroId && v.pessoas[id]?.vivo && v.vinculos[id]) lembrarCom(v, id, `Nasceram ${nomes}: duas crianças criadas pelos três.`, 'filho', 2, a.tNasc);
+  if (outro && v.vinculos[outro.id]) lembrarCom(v, outro.id, `Nasceram ${nomes}, os gêmeos de vocês.`, 'filho', 3, a.tNasc);
+  abalar(v, `o nascimento de ${nomes}`, 14, 0);
 }
 
 export const NOMES_SUGERIDOS = (r: Rng, g: 'masculino' | 'feminino', ano: number) => {

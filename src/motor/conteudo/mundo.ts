@@ -3,6 +3,7 @@
  * o calendário. E mais cenas de adolescência e juventude.
  */
 
+import { abrirFesta70 } from '../sistemas/festaAberta70';
 import { materiasDoProfessor } from '../mundo/materias';
 import { rodizio53 } from '../v53/vistos53';
 import { dinheiro as moeda } from '../texto';
@@ -250,7 +251,8 @@ export const MUNDO: Conteudo[] = [
     texto: c => `${c.p.adulto.nome} anda fazendo contas: quer saber o que você prefere para os quinze anos.`,
     opcoes: [
       { id: 'festa', texto: 'Uma festa, com valsa e tudo', disponivel: c => (['vulneravel'].includes(c.v.origem.classe) ? 'Não cabe no orçamento da casa.' : true),
-        resolver: c => ({ texto: 'Teve vestido, valsa com o pai e o salão de festas do bairro lotado.', memoria: 'Teve festa de quinze anos, com valsa.', relevancia: 'biografia', efeito: () => { prox(c, 'adulto', 6); feliz(c, 6); } }) },
+        // VIDA 70: a família separa o dinheiro, e a festa se monta em Pessoas (nada sai do bolso de quem faz quinze).
+        resolver: c => ({ texto: `${c.p.adulto.nome} separou o dinheiro da festa. O lugar, a lista e as mesas ficaram com você, em Pessoas.`, memoria: 'Teve festa de quinze anos, com valsa.', relevancia: 'biografia', efeito: () => { prox(c, 'adulto', 6); feliz(c, 6); abrirFesta70(c.v, 'meus15', local(c, { vulneravel: 1200, trabalhadora: 2200, media_baixa: 3500, media: 5500, alta: 12000 }[c.v.origem.classe])); } }) },
       { id: 'viagem', texto: 'Uma viagem', disponivel: c => (['vulneravel', 'trabalhadora'].includes(c.v.origem.classe) ? 'Não cabe no orçamento da casa.' : true),
         resolver: () => ({ texto: 'Em vez de festa, uma viagem de uma semana com a família.', memoria: 'Nos quinze anos, preferiu uma viagem a uma festa.', relevancia: 'biografia' }) },
       { id: 'simples', texto: 'Um bolo em casa com as amigas', resolver: c => ({ texto: 'Bolo, refrigerante e as amigas até tarde.', memoria: 'Comemorou os quinze anos em casa, com as amigas.', efeito: () => feliz(c, 3) }) }

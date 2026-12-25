@@ -11,6 +11,7 @@ import { anoDe, mesDe, MESES } from '../../motor/tempo';
 import { paisCorrente } from '../../motor/mundo/moeda';
 import { proximaEleicao } from '../../motor/sistemas/politica';
 import { gestacaoEmCurso } from '../../motor/sistemas/familia';
+import { oQueVem70 } from '../../motor/sistemas/gemeos70base';
 import { cursoOuNulo } from '../../motor/dados/cursos';
 import '../cotidiano.css';
 
@@ -61,7 +62,7 @@ export function datasDoAno(v: Vida): DataDoAno[] {
   const mand = v.caminhos?.politica?.mandato;
   if (mand && anoDe(mand.tFim) === ano) out.push({ mes: mesDe(mand.tFim), tipo: 'mandato', texto: 'Fim do mandato' });
   const g = gestacaoEmCurso(v);
-  if (g && g.descoberta && anoDe(g.tParto) === ano) out.push({ mes: mesDe(g.tParto), tipo: 'bebe', texto: 'O bebê deve nascer' });
+  if (g && g.descoberta && anoDe(g.tParto) === ano) out.push({ mes: mesDe(g.tParto), tipo: 'bebe', texto: oQueVem70(v, g) === 'gêmeos' ? 'Os gêmeos devem nascer' : 'O bebê deve nascer' });
   // O que já aconteceu neste ano (a Linha da Vida: só o que importa).
   for (const e of v.biografia) if (anoDe(e.t) === ano && (e.relevancia === 'marco' || e.relevancia === 'biografia')) out.push({ mes: mesDe(e.t), tipo: 'aconteceu', texto: e.texto });
   return out.sort((a, b) => a.mes - b.mes || (a.dia ?? 0) - (b.dia ?? 0));

@@ -111,6 +111,8 @@ export interface ItemEstilo {
   /** 12.7 — a tiragem: peça única, série numerada, sob medida. */
   edicao?: string;
   descricao: string;
+  /** VIDA 70: peça de uma Vida Desafio: só à venda para quem a liberou. */
+  exclusivo70?: true;
   /** Óculos de grau pedem receita (o corpo precisa ter pedido). */
   receita?: boolean;
 }
@@ -328,7 +330,12 @@ export const ITENS_ESTILO: readonly ItemEstilo[] = [
   // VIDA 22: a família das peças básicas (cada uma com construção própria).
   ...ITENS_ESTILO_22,
   // ERAS v2: as peças da época (à venda só numa vida histórica, no período delas: `eras/base/moda`).
-  ...ITENS_ESTILO_ERAS
+  ...ITENS_ESTILO_ERAS,
+  // VIDA 70: as peças das Vidas Desafio (`dados/desafios70`).
+  { id: 'ex70_vagalume', nome: 'Tênis Vaga-lume', categoria: 'roupa', lugar: 'pes', preco: 1900, nivel: 4, exclusivo70: true, estilos: ['streetwear', 'esportivo'], ocasioes: ['dia', 'festa'], descricao: 'A sola acende a cada passo.' },
+  { id: 'ex70_constelacao', nome: 'Vestido Constelação', categoria: 'roupa', lugar: 'corpo', preco: 28000, luxo: true, nivel: 6, exclusivo70: true, visual: { roupa: 'elegante' }, estilos: ['luxuoso', 'elegante'], ocasioes: ['evento', 'festa'], descricao: 'Azul da noite, bordado com o céu de uma data só.' },
+  { id: 'ex70_retalhos', nome: 'Jaqueta de Retalhos', categoria: 'roupa', lugar: 'casaco', preco: 3400, nivel: 4, exclusivo70: true, estilos: ['alternativo', 'vintage', 'streetwear'], ocasioes: ['dia', 'festa', 'encontro'], descricao: 'Cada pedaço veio de um lugar.' },
+  { id: 'ex70_camisa10', nome: 'Jaqueta Camisa 10', categoria: 'roupa', lugar: 'casaco', preco: 8900, luxo: true, nivel: 5, exclusivo70: true, estilos: ['esportivo', 'streetwear', 'luxuoso'], ocasioes: ['dia', 'festa', 'evento'], descricao: 'Dourada, com o número no peito.' }
 ];
 
 /**

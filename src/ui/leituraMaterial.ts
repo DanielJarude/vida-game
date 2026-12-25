@@ -11,9 +11,10 @@ import type { Especie } from '../motor/tipos';
 import type { Bem, Imovel, LinhaRazao, Veiculo, Vida } from '../motor/tipos';
 import { idade, idadePessoa, moraCom } from '../motor/nucleo';
 import { listaNatural, flex } from '../motor/texto';
+import { moradores70, suaParte70 } from '../motor/sistemas/divide70';
 import { formaDaVersao, modeloMoradia, modeloVeiculo, versaoVeiculo, type FormaVeiculo } from '../motor/dados/bens';
 import { municipio, nomeLugar, rotuloPerfil } from '../motor/dados/lugares';
-import { mesesRestantes, orcamento, seguranca, type NivelSeguranca, type Orcamento } from '../motor/sistemas/dinheiro';
+import { mesesRestantes, orcamento, rendaPropriaMensal, seguranca, type NivelSeguranca, type Orcamento } from '../motor/sistemas/dinheiro';
 import { moraComFamiliaDeOrigem } from '../motor/sistemas/domicilio';
 import { rendaComFretes58 } from '../motor/sistemas/posse58';
 import { petsDaCasa, estadoDoPet } from '../motor/sistemas/pets';
@@ -151,9 +152,9 @@ export function leituraDoLar(v: Vida): LeituraLar {
     const bairro = m.bairro ? ` ${m.bairro}` : '';
     if (m.tipo === 'republica') frase = `Mora numa república${bairro}, dividindo a casa com outros estudantes e trabalhadores${bichoTxt}.`;
     else if (m.tipo === 'propria') frase = `Mora n${artigo(nome) === 'uma' ? 'uma' : 'um'} ${nome}${bairro}${comQuem ? `,${comQuem}` : `, sozinh${flex(eu, 'o', 'a', 'e')}`}${bichoTxt}.`;
-    else frase = `Mora de aluguel n${artigo(nome) === 'uma' ? 'uma' : 'um'} ${nome}${bairro}${comQuem ? `,${comQuem}` : m.divide ? ', dividindo com um amigo' : `, sozinh${flex(eu, 'o', 'a', 'e')}`}${bichoTxt}.`;
+    else frase = `Mora de aluguel n${artigo(nome) === 'uma' ? 'uma' : 'um'} ${nome}${bairro}${comQuem ? `,${comQuem}` : moradores70(v).length ? `, dividindo com ${listaNatural(moradores70(v).map(p => p.nome))}` : `, sozinh${flex(eu, 'o', 'a', 'e')}`}${bichoTxt}.`;
     if (m.tipo === 'aluguel' || m.tipo === 'republica') {
-      selos.push({ texto: `Alugado · ${dinheiroCurto(m.divide ? m.aluguel / 2 : m.aluguel)} por mês${m.divide ? ' (sua parte)' : ''}` });
+      selos.push({ texto: `Alugado · ${dinheiroCurto(m.aluguel * suaParte70(v, rendaPropriaMensal(v)))} por mês${moradores70(v).length && m.tipo === 'aluguel' ? ' (sua parte)' : ''}` });
       if ((m.atraso ?? 0) > 0) selos.push({ texto: `Aluguel atrasado: ${Math.ceil(m.atraso!)} ${Math.ceil(m.atraso!) === 1 ? 'mês' : 'meses'}`, tom: 'ruim' });
     }
     if (m.tipo === 'propria') {

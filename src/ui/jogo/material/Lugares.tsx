@@ -32,7 +32,7 @@ import { imoveisParaVoce, investimentosParaVoce  } from '../../../motor/sistemas
 import { aplicacao } from '../../../motor/sistemas/investimentos';
 import { rendaPropriaMensal, seguranca, orcamento } from '../../../motor/sistemas/dinheiro';
 import { rendaComFretes58 } from '../../../motor/sistemas/posse58';
-import { amigoParaDividir, custoDeEntrada } from '../../../motor/sistemas/moradia';
+import { amigosParaDividir, custoDeEntrada } from '../../../motor/sistemas/moradia';
 import { moraComFamiliaDeOrigem } from '../../../motor/sistemas/domicilio';
 import { estadoDoVeiculo, custoRevisao, nomeComCor  } from '../../../motor/sistemas/veiculos';
 import type { OfertaImovel } from '../../../motor/sistemas/mercado';
@@ -40,6 +40,7 @@ import { BotaoAcao, Escolha, Folha } from '../../comum';
 import { sobDemanda } from '../../util/sobDemanda';
 import { AntesDeDecidir } from '../../v69/loja/AntesDeDecidir69';
 import { Veiculos69 } from '../../v69/loja/Veiculos69';
+import '../../v70/lar70.css';
 /** 12.4.1: a loja por dentro (com a figura que veste a peça), sob demanda. */
 export const LojaDaVida = sobDemanda(() => import('./Lojas').then(m => m.LojaDaVida));
 import { estabelecimento } from '../../../motor/dados/lojas';
@@ -373,12 +374,13 @@ function DetalheImovel({ vida, agir, o, voltar }: { vida: Vida; agir: (a: Acao) 
   const [entradaPct, setEntradaPct] = useState<'min' | '30' | '50'>('min');
   const [prazo, setPrazo] = useState(30);
   const [morar, setMorar] = useState(true);
-  const [dividir, setDividir] = useState(false);
+  // VIDA 70: com quem dividir, um amigo por quarto.
+  const [comQuem, setComQuem] = useState<string[]>([]);
   const [comMobilia, setComMobilia] = useState(true);
-  const amigo = amigoParaDividir(vida);
   if (o.modo === 'aluguel') {
-    const parte = dividir ? o.aluguel / 2 : o.aluguel;
-    const acao: Acao = { tipo: naFamilia ? 'sair_de_casa' : 'trocar_moradia', ofertaId: o.id, dividirCom: dividir ? amigo?.id : undefined };
+    const cabem = o.modeloId === 'republica' ? 0 : Math.min(3, m.quartos - 1), amigos = cabem ? amigosParaDividir(vida).slice(0, 6) : [];
+    const parte = o.aluguel / (1 + comQuem.length);
+    const acao: Acao = { tipo: naFamilia ? 'sair_de_casa' : 'trocar_moradia', ofertaId: o.id, dividirCom: comQuem.length ? comQuem : undefined };
     const antes = orcamento(vida);
     return (
       <div className="detalhe">
@@ -387,12 +389,18 @@ function DetalheImovel({ vida, agir, o, voltar }: { vida: Vida; agir: (a: Acao) 
         <p className="nota">{m.descricao} {o.detalhe.charAt(0).toUpperCase() + o.detalhe.slice(1)}. {o.aceitaPet ? 'Aceita animais.' : 'Não aceita animais.'}</p>
         <dl className="objeto__numeros">
           <div><dt>Aluguel</dt><dd>{dinheiroCheio(o.aluguel)}/mês</dd></div>
-          {dividir && <div><dt>Sua parte</dt><dd>{dinheiroCheio(parte)}/mês</dd></div>}
+          {comQuem.length > 0 && <div><dt>Sua parte</dt><dd>{dinheiroCheio(parte)}/mês</dd></div>}
           <div><dt>Para entrar</dt><dd>{dinheiroCheio(custoDeEntrada(vida, parte))}</dd></div>
           <div><dt>Hoje sobra</dt><dd>{dinheiroCurto(antes.sobra)}/mês</dd></div>
         </dl>
-        {amigo && m.quartos >= 2 && o.modeloId !== 'republica' && (
-          <label className="marcar"><input type="checkbox" checked={dividir} onChange={e => setDividir(e.target.checked)} /> Dividir com {amigo.nome}</label>
+        {amigos.length > 0 && (
+          <fieldset className="dividir70">
+            <legend>Dividir com quem? {cabem > 1 ? `Cabem até ${cabem}.` : 'Cabe mais uma pessoa.'}</legend>
+            {amigos.map(p => {
+              const on = comQuem.includes(p.id);
+              return <label key={p.id} className="marcar"><input type="checkbox" checked={on} disabled={!on && comQuem.length >= cabem} onChange={() => setComQuem(on ? comQuem.filter(x => x !== p.id) : [...comQuem, p.id])} /> Dividir com {p.nome}</label>;
+            })}
+          </fieldset>
         )}
         <MobiliaDaOferta14 vida={vida} o={o} />
         <p className="nota">{naFamilia ? 'Sair de casa muda a conta: mercado, luz, internet, tudo passa a ser seu.' : 'A caução são dois aluguéis; a mudança, um frete.'}</p>

@@ -213,6 +213,6 @@ export const PACOTE: PacoteDeEra = {
     { decada: 2010, rotulo: 'Anos 2010', contexto: 'Os Jogos de Londres, o referendo escocês e o Brexit.', sociedade: 'O casamento igualitário (2014); o país dividido pela Europa.', tecnologia: 'Smartphone para quase todos, streaming.', cultura: 'Grime, séries, redes sociais.', dinheiro: 'Libra; salário mínimo maior a partir de 2016.', marcos: ['olimpiada_12', 'casamento_14', 'referendo_escocia', 'brexit'] },
     { decada: 2020, rotulo: 'Anos 2020', contexto: 'A pandemia, a saída da União Europeia em vigor e a morte da rainha.', sociedade: 'Custo de vida em alta.', tecnologia: 'Videochamada, inteligência artificial que conversa.', cultura: 'Streaming, vídeos curtos.', dinheiro: 'Libra; inflação de 11% em 2022.', marcos: ['lockdown', 'rainha_22'] }
   ],
-  ocupacoes: { jogador_futebol: 1900, jogador_basquete: 1987, tatuador: 1900, dev_jr: 1958, dev_pleno: 1958, dev_senior: 1960, tec_seguranca: 1974, motoboy: 1980 },
-  cursos: { computacao: 1965, administracao: 1965, psicologia: 1920, jornalismo: 1970, mba: 1966, mestrado: 1900, doutorado: 1919, residencia: 1950, fisioterapia: 1920, nutricao: 1935, design: 1950, eng_producao: 1960 }
+  ocupacoes: { jogador_futebol: 1900, jogador_basquete: 1987, tatuador: 1900, dev_jr: 1958, dev_pleno: 1958, dev_senior: 1960, tec_seguranca: 1974, motoboy: 1980, ajudante_detetive: 1900, detetive_particular: 1900, detetive_escritorio: 1900, detetive_agencia: 1900 },
+  cursos: { computacao: 1965, administracao: 1965, psicologia: 1920, jornalismo: 1970, mba: 1966, mestrado: 1900, doutorado: 1919, residencia: 1950, fisioterapia: 1920, nutricao: 1935, design: 1950, eng_producao: 1960, q_detetive: 1900 }
 };

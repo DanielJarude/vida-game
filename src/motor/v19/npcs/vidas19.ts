@@ -49,6 +49,7 @@ import { modeloCondicao } from '../../sistemas/corpo';
 import { flex } from '../../texto';
 import { anoDe, mesDe } from '../../tempo';
 import { ancestralidadeDe, misturar } from '../../sistemas/identidade';
+import { segundoGemeo70, sortearGemeos70 } from '../../sistemas/gemeos70base';
 
 /* ================================================================== Quem entra */
 
@@ -620,7 +621,7 @@ function uniao(v: Vida, r: Rng, p: Pessoa, vin: Vinculo, n: Npc19, nivel: Nivel1
     if (ja >= quer || !r.chance(ja === 0 ? 0.3 : 0.18)) return;
     const tParto = v.t + r.int(3, 11);
     const g = garantirNpc19(v, gestante);
-    g.gestacao = { tParto, outroId: gestante === p ? par.id : p.id };
+    g.gestacao = { tParto, outroId: gestante === p ? par.id : p.id, ...sortearGemeos70(v, gestante.id, tParto) };
     const quando = `${['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'][mesDe(tParto)]} de ${anoDe(tParto)}`;
     viver(v, p, cota, { texto: gestante === p ? `Está grávida. O bebê deve nascer em ${quando}.` : `Vai ser ${flex(p.genero, 'pai', 'mãe', 'mãe')}: ${par.nome} está grávida.`, tipo: 'filho', tom: 'bom' });
   }
@@ -662,10 +663,13 @@ function nascimentos(v: Vida, r: Rng, p: Pessoa, n: Npc19, cota: Cota19): void {
   bebe.tNasc = gest.tParto;
   bebe.genitores = [p.id, ...(outro ? [outro.id] : [])];
   bebe.municipioNatal = p.municipioId;
-  for (const x of [p, outro]) if (x) x.nFilhos = (x.nFilhos ?? 0) + 1;
-  const texto = `Nasceu ${bebe.nome}, ${flex(genero, 'filho', 'filha', 'filhe')} de ${p.nome}${outro ? ` e ${outro.nome}` : ''}.`;
-  viver(v, p, cota, { texto: `Nasceu ${bebe.nome}.`, tipo: 'filho', noticia: texto, peso: 'grande', tom: 'bom' });
-  if (outro?.npc19) { const vi = garantirVida(outro); vi.trajetoria.push({ t: v.t, texto: `Nasceu ${bebe.nome}.`, tipo: 'filho' }); if (vi.trajetoria.length > 24) vi.trajetoria.splice(0, vi.trajetoria.length - 24); }
+  // VIDA 70: os gêmeos dos outros.
+  const b = gest.bebes === 2 ? segundoGemeo70(v, bebe, !!gest.identicos, [p.visual, outro?.visual], criarPessoa19) : undefined;
+  for (const x of [p, outro]) if (x) x.nFilhos = (x.nFilhos ?? 0) + (b ? 2 : 1);
+  const curto = b ? `Nasceram ${bebe.nome} e ${b.nome}, gêmeos${gest.identicos ? ' idênticos' : ''}.` : `Nasceu ${bebe.nome}.`;
+  const texto = b ? `Nasceram ${bebe.nome} e ${b.nome}, gêmeos${gest.identicos ? ' idênticos' : ''}, de ${p.nome}${outro ? ` e ${outro.nome}` : ''}.` : `Nasceu ${bebe.nome}, ${flex(genero, 'filho', 'filha', 'filhe')} de ${p.nome}${outro ? ` e ${outro.nome}` : ''}.`;
+  viver(v, p, cota, { texto: curto, tipo: 'filho', noticia: texto, peso: 'grande', tom: 'bom' });
+  if (outro?.npc19) { const vi = garantirVida(outro); vi.trajetoria.push({ t: v.t, texto: curto, tipo: 'filho' }); if (vi.trajetoria.length > 24) vi.trajetoria.splice(0, vi.trajetoria.length - 24); }
 }
 
 /* ------------------------------------------------------------------ Mudar de cidade (com motivo) */

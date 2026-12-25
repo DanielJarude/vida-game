@@ -343,6 +343,7 @@ export function Jogo({ c }: { c: ControleVida }) {
       {rapido57.fase !== 'andando' && vida.momento && !vida.desfecho13 && <Momento vida={vida} agir={c.agir} antes={rapido57.fase === 'parado' && rapido57.parada ? <ResumoDoTrecho57 parada={rapido57.parada} /> : undefined} />}
       {rapido57.fase !== 'andando' && !vida.momento && !vida.desfecho13 && !capturando && c.resultado && <Resultado titulo={c.resultado.titulo} texto={c.resultado.texto} aoFechar={c.fecharResultado} vida={vida} pessoaId={c.resultado.pessoaId} mudancas={c.resultado.mudancas} desfecho={c.resultado.desfecho} />}
       {celular && temCelular15(vida) && <Suspense fallback={null}><Celular vida={vida} agir={c.agir} aoFechar={fecharCelular} irPara={ir} irLugar={irLugar} abrirPessoa={id => abrirPessoa(id)} appInicial={celular} /></Suspense>}
+      <CopiarMemoria70 vida={c.vida} agir={c.agir} />
       {menu && <Menu c={c} aoFechar={fecharMenu} ir={l => { irLugar(l); setMenu(false); }} abrirPessoa={id => { abrirPessoa(id); setMenu(false); }} />}
       {convite && !vida.momento && <DetalheDaOportunidade vida={vida} id={convite} agir={c.agir} aoFechar={() => setConvite(null)} abrirPessoa={abrirPessoa} />}
     </div>
@@ -513,6 +514,7 @@ function Menu({ c, aoFechar, ir, abrirPessoa }: { c: ControleVida; aoFechar: () 
           <h2 className="subtitulo">O jogo</h2>
           <SeletorTema />
           <VoltarAoPonto69 />
+          <MenuMemoria70 vida={c.vida} agir={c.agir} />
           <PreferenciasDeAcesso />
           <button type="button" className="botao botao--secundario" onClick={() => setNotas(true)}>Novidades da atualização</button>
           {c.vida && <button type="button" className="botao botao--secundario" onClick={() => setAvisos(true)}>Últimos avisos</button>}
@@ -537,6 +539,7 @@ import { ImportarVida } from './ImportarVida';
 import { Novidades } from '../janelaDeNovidades';
 import { lembraOPonto69 } from '../v69/voltar69';
 import { VoltarAoPonto69 } from '../v69/VoltarAoPonto69';
+import { CopiarMemoria70, MenuMemoria70 } from '../v70/MenuMemoria70';
 import { Tempo } from '../jogo/Tempo';
 import { Central26 } from '../v26/central/Central26';
 import { EuInicio31, PessoasInicio31, SemanaInicio31, VidaInicio31 } from '../v31/InicioDasAreas31';

@@ -95,7 +95,11 @@ export interface Pessoa {
   /** Vida própria simplificada (descendentes e quem importa): formação, trabalho, marcos. */
   vida?: VidaNpc;
   /** Gestação de uma pessoa que não é o jogador (filha, nora, genro...). */
-  gestacao?: { tParto: number; outroId?: string; anunciada: boolean };
+  gestacao?: { tParto: number; outroId?: string; anunciada: boolean; bebes?: 2; identicos?: boolean };
+  /** VIDA 70: o irmão gêmeo (id; 'eu' = quem joga), se são idênticos e quantos minutos depois nasceu (só quem veio depois). */
+  gemeoDe?: string; identico70?: boolean; minutos70?: number;
+  /** VIDA 70: chegou por adoção; `biologicos`: quem gerou, quando se descobriu (nunca em `genitores`). */
+  adotado70?: boolean; biologicos?: string[];
   /** Onde nasceu (descendentes nascidos depois da sucessão; os anteriores herdam a cidade da casa em que nasceram). */
   municipioNatal?: string;
   /** Nacionalidades (ausente: a do país onde nasceu — ou o Brasil, nas vidas anteriores ao mundo). */
@@ -2106,7 +2110,7 @@ export interface ApoioFamiliar {
 /* ---------------------------------------------------------------- Processos */
 
 export type Processo =
-  | { tipo: 'gestacao'; id: string; tConcepcao: number; tParto: number; gestanteId: string; outroId?: string; descoberta: boolean; planejada: boolean; /** REWORK 11.5 · REL-21: a parceria que acha que é o outro genitor (a gravidez de um caso que ela não sabe). */ reconhecidoId?: string }
+  | { tipo: 'gestacao'; id: string; tConcepcao: number; tParto: number; gestanteId: string; outroId?: string; descoberta: boolean; planejada: boolean; /** VIDA 70: gêmeos. */ bebes?: 2; identicos?: boolean; /** REWORK 11.5 · REL-21: a parceria que acha que é o outro genitor (a gravidez de um caso que ela não sabe). */ reconhecidoId?: string }
   | { tipo: 'adocao'; id: string; tInicio: number; tFim: number; parceiroId?: string }
   | { tipo: 'mudanca'; id: string; tEfetiva: number; destinoId: string; motivo: string }
   | { tipo: 'tratamento'; id: string; condicaoId: string; tFim: number; rede: 'sus' | 'particular' }
@@ -3385,7 +3389,7 @@ export type NovoCompromisso =
     ajuste?: AjusteDeEmprego }
   | { tipo: 'negocio'; negocioId: string; modo: 'guardado' | 'pequeno' | 'emprestimo' | 'socio'; socioId?: string }
   | { tipo: 'dedicar_negocio' }
-  | { tipo: 'servico_militar' }
+  | { tipo: 'servico_militar'; /** VIDA 70: ofereceu-se (há país em que isso encurta o serviço). */ voluntario?: boolean }
   /** Aprovado num curso (ou voltando a um trancado): a matrícula só entra depois de caber no resto da vida. */
   | { tipo: 'curso'; cursoId: string; via: string; modalidade: 'presencial' | 'ead'; rede: 'publica' | 'privada'; mensalidade: number; municipioId: string; instituicao: string; destrancar?: boolean; /** A especialidade de uma residência médica. */ especialidade?: EspecialidadeMedica; /** VIDA 12.9: a instituição real. */ inst129?: MatriculaInstituicao129 };
 
@@ -3440,6 +3444,8 @@ export interface CarreiraMilitar {
   /** Temporário (serviço inicial, engajamento), praça de carreira ou oficial. */
   quadro: 'temporario' | 'praca' | 'oficial';
   tIngresso: number;
+  /** VIDA 70: quantos meses dura o serviço inicial (ausente em saves antigos: `militar.mesesDoInicial` calcula). */
+  inicialMeses?: number;
   /** Especialidade escolhida na formação (o que se leva para a vida civil). */
   especialidade?: Especialidade;
   /** Onde serve agora e desde quando (transferências vêm de tempos em tempos). */
@@ -4038,6 +4044,8 @@ export interface Personagem {
   genero: Genero;
   tNasc: number;
   municipioNatal: string;
+  /** VIDA 70: o irmão gêmeo, a adoção e quem gerou (os mesmos campos de `Pessoa`; passam junto na sucessão). */
+  gemeoDe?: string; identico70?: boolean; minutos70?: number; adotado70?: boolean; biologicos?: string[];
   /** REWORK 12.3 · F1: os marcos de uma vez só de quem é jogado (os mesmos de `Pessoa.marcos`; passam junto na sucessão). */
   marcos?: Record<string, number>;
   /**
@@ -4354,6 +4362,22 @@ export interface Vida {
   negocios69?: Record<string, import('./sistemas/negocio69').Negocio69>;
   /** VIDA 69: esta vida nasceu de um "E se?" (o instante e a outra escolha). */
   ramo69?: string;
+  /** VIDA 70: cada mecânica nova guarda o seu estado aqui (`v70/<nome>`). */
+  casa70?: import('./v70/casa70').Casa70;
+  festa70?: import('./v70/festa70').Festa70;
+  padrao70?: import('./v70/padrao70').Padrao70;
+  viagem70?: import('./v70/viagem70').Viagem70;
+  origem70?: import('./v70/origem70').Origem70;
+  gemeos70?: import('./v70/gemeos70').Gemeos70;
+  detetive70?: import('./v70/detetive70').Detetive70;
+  reality70?: import('./v70/reality70').Reality70;
+  infancia70?: import('./v70/infancia70').Infancia70;
+  memoria70?: import('./v70/memoria70').Memoria70;
+  lista70?: import('./v70/lista70').Lista70;
+  livro70?: import('./v70/livro70').Livro70;
+  /** VIDA 70: o desafio que esta vida cumpre (`desafios70`) e as peças exclusivas que ela pode comprar (copiadas do aparelho). */
+  desafio70?: { id: string; desde: number; cumprido?: number; perdido?: number; /** O bem ou a pessoa de que o desafio trata. */ alvo?: string; /** O ponto de partida (a dívida, os países já vistos). */ base?: number };
+  exclusivos70?: string[];
   /** VIDA 57 · fase 18: a vida nasceu do desafio da semana (a semana e o objetivo): `v57/link/desafio57`. */
   desafio57?: { semana: string; objetivo: string };
   /** VIDA 57 · fase 19: a vida andou no modo rápido (quantos anos e quantas paradas): `v57/rapido/rapido57`. */
@@ -4541,6 +4565,9 @@ export interface DecisoesDeHeranca {
   bens?: Record<string, string>;
 }
 
+/** VIDA 70: alguém da família de uma geração passada (`nivel`: -2 avós, -1 pais, 0 irmãos e parceria, 1 filhos). */
+export interface ParenteDaGeracao70 { id: string; nome: string; genero: Genero; tNasc: number; tMorte?: number; visual?: Visual; genitores?: string[]; nivel: number; ocupacao?: string }
+
 /** Uma vida jogada antes desta. */
 export interface Geracao {
   /** A pessoa (falecida) no mundo desta vida: é por ela que os parentescos a enxergam. */
@@ -4567,6 +4594,8 @@ export interface Geracao {
   heranca: Heranca;
   /** Quem continuou a história: o nome e o laço com quem morreu ("filha"). */
   sucessor?: { nome: string; laco: string; idade: number };
+  /** VIDA 70: a família desta geração como estava no fim (no máximo 16 pessoas), para o álbum. Ausente: vidas de antes. */
+  familia?: ParenteDaGeracao70[];
   /** Notoriedade no fim (o filho de alguém conhecido é conhecido por associação, nunca por mérito herdado). */
   notoriedade?: { pico: number; fonte?: FonteDoNome };
 }

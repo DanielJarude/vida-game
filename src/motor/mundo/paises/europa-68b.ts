@@ -77,8 +77,9 @@ export const RUSSIA: PerfilDePais = {
     eleicoes: { local: [2028, 5], geral: [2026, 5] }, mes: 9, obrigatorio: false, partidosReais: false
   },
   militar: {
+    // Lei 53-FZ, art. 38.
     // Homens de 18 a 30 anos, 12 meses. Boa parte escapa por estudo ou saúde: a chance é do jogo.
-    servico: 'obrigatorio', convocacao: [0.85, 0.4], idade: 18,
+    servico: 'obrigatorio', duracao: [{ meses: 24 }, { desde: [2007, 1], meses: 18 }, { desde: [2008, 1], meses: 12 }], convocacao: [0.85, 0.4], idade: 18,
     forcas: { exercito: 'as Forças Terrestres da Rússia', marinha: 'a Marinha da Rússia', aeronautica: 'as Forças Aeroespaciais da Rússia' },
     policia: 'a polícia do Ministério do Interior'
   },
@@ -197,7 +198,7 @@ export const GRECIA: PerfilDePais = {
     eleicoes: { local: [2028, 5], geral: [2027, 4] }, mes: 6, obrigatorio: true, partidosReais: false // obrigatório na Constituição, sem punição na prática
   },
   militar: {
-    servico: 'obrigatorio', convocacao: [0.97, 0.8], idade: 19, // 12 meses desde 2021
+    servico: 'obrigatorio', duracao: [{ meses: 9 }, { desde: [2021, 5], meses: 12 }], convocacao: [0.97, 0.8], idade: 19,
     forcas: { exercito: 'o Exército Helênico', marinha: 'a Marinha Helênica', aeronautica: 'a Força Aérea Helênica' },
     policia: 'a Polícia Helênica'
   },
@@ -312,7 +313,7 @@ export const CROACIA: PerfilDePais = {
     eleicoes: { local: [2029, 4], geral: [2028, 4] }, mes: 5, obrigatorio: false, partidosReais: false
   },
   militar: {
-    servico: 'obrigatorio', convocacao: [0.95, 0.7], idade: 19,
+    servico: 'obrigatorio', duracao: [{ meses: 2 }], convocacao: [0.95, 0.7], idade: 19,
     alistamento: {
       masculino: 'O treinamento militar básico voltou depois de quase duas décadas suspenso: dois meses de quartel, ou o serviço civil para quem objeta. Na mesa do exame, uma pergunta: você quer servir?',
       feminino: 'Para as mulheres, o treinamento militar é voluntário. O centro recebe inscrições.',
@@ -429,7 +430,8 @@ export const SUICA: PerfilDePais = {
     eleicoes: { local: [2028, 4], geral: [2027, 4] }, mes: 10, obrigatorio: false, partidosReais: false
   },
   militar: {
-    servico: 'obrigatorio', convocacao: [0.9, 0.65], idade: 19,
+    // Escola de recrutas de 18 semanas; os seis cursos de três semanas dos anos seguintes não são modelados.
+    servico: 'obrigatorio', duracao: [{ meses: 4 }], convocacao: [0.9, 0.65], idade: 19,
     alistamento: {
       masculino: 'Dois ou três dias no centro de recrutamento: exame, prova física, entrevista. Quem tem objeção de consciência pode pedir o serviço civil. A pergunta: você quer servir?',
       feminino: 'Para as mulheres, o serviço é voluntário, em qualquer função. O centro de recrutamento aceita inscrições.',
@@ -573,8 +575,9 @@ export const SUECIA: PerfilDePais = {
     eleicoes: { local: [2026, 4], geral: [2026, 4] }, mes: 9, obrigatorio: false, partidosReais: false // tudo no mesmo domingo de setembro
   },
   militar: {
+    // De 9 a 15 meses; 9 é o mais comum (Pliktverket).
     // Convocação de homens e mulheres desde 2017: poucos milhares por ano, escolhidos entre os mais aptos e motivados.
-    servico: 'seletivo', idade: 18, femininoObrigatorioDesde: 2017,
+    servico: 'seletivo', duracao: [{ meses: 9 }], idade: 18, femininoObrigatorioDesde: 2017,
     alistamento: {
       masculino: 'O questionário chega para todo mundo no ano dos 18, homens e mulheres. Só uma parte vai ao exame, e menos gente ainda é chamada. Uma das perguntas: você quer servir?',
       feminino: 'O questionário chega para todo mundo no ano dos 18, homens e mulheres. Só uma parte vai ao exame, e menos gente ainda é chamada. Uma das perguntas: você quer servir?',
@@ -705,7 +708,7 @@ export const NORUEGA: PerfilDePais = {
     eleicoes: { local: [2027, 4], geral: [2029, 4] }, mes: 9, obrigatorio: false, partidosReais: false
   },
   militar: {
-    servico: 'seletivo', idade: 18, femininoObrigatorioDesde: 2015,
+    servico: 'seletivo', duracao: [{ meses: 12 }], idade: 18, femininoObrigatorioDesde: 2015,
     alistamento: {
       masculino: 'O questionário é igual para homens e mulheres, e a vaga no quartel é disputada: chamam menos gente do que a que quer ir. Uma das perguntas: você quer servir?',
       feminino: 'O questionário é igual para homens e mulheres, e a vaga no quartel é disputada: chamam menos gente do que a que quer ir. Uma das perguntas: você quer servir?',

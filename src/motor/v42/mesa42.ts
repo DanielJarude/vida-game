@@ -10,7 +10,7 @@ import { celularNaEpoca } from '../eras/base/contexto';
 import type { Vida } from '../tipos';
 import { clamp, rngDe, type Rng } from '../rng';
 import { escrever, idade } from '../nucleo';
-import { concordarVoce, flex, ge } from '../texto';
+import { concordarVoce, ge } from '../texto';
 import { bloqueio, PERMITIDO, type Veredito } from '../plausibilidade';
 import { registrarExtra38 } from '../sistemas/extras38';
 import { registrarGanchoDoAno39 } from '../sistemas/ganchosDoAno39';
@@ -26,6 +26,7 @@ import { statusDaTorcida42 } from './esporte/torcida42';
 import { art42De, artistaAtivo42, publicoDe42 } from './arte/arte42';
 import { type Linguagem42 } from './arte/projeto42';
 import { podeVoltar53, sortearVarios53 } from '../v53/vistos53';
+import { portaReality70 } from '../sistemas/portas70';
 
 /* ------------------------------------------------------------------ o contexto e os efeitos */
 
@@ -448,11 +449,13 @@ const ARTE: Modelo42[] = [
     })
   },
   {
-    id: 'reality', area: 'arte', quando: c => c.ano >= 2002 && publicoDe42(c.v) >= 25 && publicoDe42(c.v) < 70, peso: 0.7,
+    id: 'reality', area: 'arte', peso: 0.7,
+    // VIDA 70: o sim não sorteia mais o fim do programa: abre o convite, e a temporada se joga (`v70/reality70`, que lê `convite`).
+    quando: c => portaReality70(c.v) && publicoDe42(c.v) >= 25 && publicoDe42(c.v) < 70 && !c.v.reality70?.convite && !c.v.reality70?.passado?.length && (c.v.reality70?.temporada?.fase ?? 'fim') === 'fim',
     montar: () => ({
       titulo: 'O convite do reality show', texto: 'Um reality show de confinamento quer você no elenco de famosos.',
       opcoes: [
-        op('entrar', 'Entrar', 'O país inteiro vai conhecer você — como você é de verdade.', (c, _d, r) => { const bom = r.chance(0.5); somarAoNome(c.v, 'arte', bom ? 5 : 3); fas(c, bom ? 15 : -8); estresse(c, 15); marca42(c.v, concordarVoce(ge(c.v), bom ? 'O reality show: você saiu amado pelo país.' : 'O reality show: você saiu cancelado.')); return bom ? `Você saiu do reality ${flex(ge(c.v), 'amado', 'amada', 'amade')} pelo país.` : 'Você saiu do reality como ' + flex(ge(c.v), 'o vilão', 'a vilã') + ' da edição.'; }),
+        op('entrar', 'Ouvir a proposta', 'O convite fica em Carreira, na parte de Arte, até o fim do ano.', c => { (c.v.reality70 ??= { passado: [], propostas: [] }).convite = { t: c.v.t, famoso: true }; return 'A produção mandou o contrato. O convite está em Carreira, na parte de Arte.'; }),
         op('recusar', 'Recusar', 'A carreira segue o seu ritmo.', () => 'Você recusou.')
       ]
     })

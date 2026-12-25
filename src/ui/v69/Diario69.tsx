@@ -6,7 +6,11 @@ import { idade } from '../../motor/nucleo';
 import { anoDe } from '../../motor/tempo';
 import { cartasChegadas69, cartasFechadas69, fotoDeHoje69, idadesDaCarta69, LIMITE_CARTA69, LIMITE_PAGINA69, type Carta69, type Foto69 } from '../../motor/v69/cartas69';
 import { BotaoAcao, Secao } from '../comum';
+import { sobDemanda } from '../util/sobDemanda';
+import { Partes67 } from '../v67/Partes67';
 import './v69.css';
+
+const Livro70 = sobDemanda(() => import('../v70/Livro70').then(m => m.Livro70));
 
 const op = (x: object): Acao => ({ tipo: 'personalizar', op: { o: 'carta69', ...x } } as Acao);
 const animo = (n: number) => (n >= 70 ? 'Bem' : n >= 45 ? 'Mais ou menos' : 'Mal');
@@ -32,7 +36,16 @@ function CartaAberta({ vida, agir, c }: { vida: Vida; agir: (a: Acao) => boolean
   );
 }
 
-export function Diario69({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
+/** VIDA 70: a partir dos 60 (ou com um livro herdado), o Diário ganha a parte da autobiografia. */
+export function Diario69(p: { vida: Vida; agir: (a: Acao) => boolean; abrirPessoa?: (id: string) => void }) {
+  const livro = idade(p.vida) >= 60 || !!p.vida.livro70?.familia?.length;
+  if (!livro) return <Paginas69 {...p} />;
+  return <Partes67 chave="diario69" rotulo="Diário" nivel={2} padrao="paginas" partes={[
+    { id: 'paginas', rotulo: 'Páginas e cartas', ver: () => <Paginas69 {...p} /> },
+    { id: 'livro', rotulo: idade(p.vida) >= 60 ? 'A sua história' : 'Livros da família', ver: () => <Livro70 {...p} /> }]} />;
+}
+
+function Paginas69({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
   const [pagina, setPagina] = useState(''), [carta, setCarta] = useState('');
   const idades = idadesDaCarta69(vida);
   const [aos, setAos] = useState(0);

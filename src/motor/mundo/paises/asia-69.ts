@@ -34,7 +34,7 @@ export const SINGAPURA: PerfilDePais = {
     eleicoes: { local: [2030, 5], geral: [2030, 5] }, mes: 4, obrigatorio: true, partidosReais: false
   },
   militar: {
-    servico: 'obrigatorio', idade: 18, convocacao: [0.96, 0.92],
+    servico: 'obrigatorio', duracao: [{ meses: 30, semMedio: 24 }, { desde: [2004, 6], meses: 26, semMedio: 24 }, { desde: [2004, 12], meses: 24 }], idade: 18, convocacao: [0.96, 0.92],
     alistamento: {
       masculino: 'A carta do National Service chegou: dois anos no Exército, na polícia ou na defesa civil. Os pais levam os filhos de barca até a ilha de Pulau Tekong, onde o treino começa. Na mesa do exame, uma pergunta: você quer servir?',
       feminino: 'O National Service é dos homens. Para as mulheres, há o corpo de voluntários e a carreira militar.',
@@ -185,7 +185,7 @@ export const TAILANDIA: PerfilDePais = {
     eleicoes: { local: [2029, 4], geral: [2030, 4] }, mes: 1, obrigatorio: true, partidosReais: false
   },
   militar: {
-    servico: 'seletivo', idade: 21,
+    servico: 'seletivo', duracao: [{ meses: 24, voluntario: { meses: 12, semMedio: 24, superior: 6 } }], idade: 21,
     alistamento: {
       masculino: 'Abril é o mês do sorteio. No pátio do distrito, cada rapaz enfia a mão na urna e tira um cartão: preto, volta para casa; vermelho, vai para o quartel. Quem se oferece antes serve menos tempo. Você quer se oferecer?',
       feminino: 'O sorteio de abril é dos homens. As mulheres entram na carreira militar por concurso.',

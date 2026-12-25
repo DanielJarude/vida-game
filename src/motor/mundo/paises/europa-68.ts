@@ -549,8 +549,9 @@ export const UCRANIA: PerfilDePais = {
     partidosReais: false
   },
   militar: {
+    // A lei não marca prazo para quem é mobilizado: um ano é abstração do jogo.
     // A mobilização chama homens a partir dos 25 anos (27 até abril de 2024). A chance é do jogo, não estatística.
-    servico: 'obrigatorio', convocacao: [0.95, 0.5],
+    servico: 'obrigatorio', duracao: [{ meses: 12 }], convocacao: [0.95, 0.5],
     idade: 25,
     alistamento: {
       masculino: 'Aos 25, o nome entra na lista de quem pode ser chamado às Forças Armadas. O centro de recrutamento confere os dados, o exame médico e as dispensas. Na mesa, uma pergunta: você quer servir?',

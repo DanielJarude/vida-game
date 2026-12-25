@@ -25,6 +25,7 @@ const MODULOS_PROPRIOS: Record<string, string[]> = {
   exercito_oficial: ['a farda (v40/farda)'], exercito_praca: ['a farda (v40/farda)'], exercito_sargento: ['a farda (v40/farda)'],
   pm: ['a farda (v40/farda)'], pm_oficial: ['a farda (v40/farda)'], bombeiro: ['a farda (v40/farda)'], inteligencia: ['o espião (v40/espiao40)'],
   espaco: ['o astronauta (v53/espaco)'], arbitragem: ['o apito (v53/oficio/oficio53b)'], educacao_fisica: ['as situações do emprego (sistemas/situacoes)'],
+  investigacao: ['os casos do detetive (v70/detetive70)'],
   // VIDA 54: a Justiça e o empresário de atletas, cada um no seu módulo.
   magistratura: ['a mesa da Justiça (v54/justica)'], ministerio_publico: ['a mesa da Justiça (v54/justica)'], defensoria: ['a mesa da Justiça (v54/justica)'],
   agente_esportivo: ['a agência de atletas (v54/empresario)', 'a sede, a equipe e o plano de cada atleta (v56/empresario)']

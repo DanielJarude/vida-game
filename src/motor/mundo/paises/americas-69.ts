@@ -51,7 +51,7 @@ export const PARAGUAI: PerfilDePais = {
     },
     eleicoes: { local: [2026, 5], geral: [2028, 5] }, mes: 3, obrigatorio: true, partidosReais: false
   },
-  militar: { servico: 'obrigatorio', idade: 18, forcas: { exercito: 'o Exército Paraguaio', marinha: 'a Armada Paraguaia', aeronautica: 'a Força Aérea Paraguaia' }, policia: 'a Polícia Nacional' },
+  militar: { servico: 'obrigatorio', duracao: [{ meses: 12 }], idade: 18, forcas: { exercito: 'o Exército Paraguaio', marinha: 'a Armada Paraguaia', aeronautica: 'a Força Aérea Paraguaia' }, policia: 'a Polícia Nacional' },
   esporte: {
     popularidade: { futebol: 1.5, volei: 0.8, futsal: 1.2, basquete: 0.7, tenis: 0.8, atletismo: 0.7, lutas: 0.7, natacao: 0.6 },
     divisoes: ['Primera C e ligas do interior', 'Primera B', 'División Intermedia', 'División de Honor'],
@@ -187,13 +187,13 @@ export const BOLIVIA: PerfilDePais = {
       vereador: { titulo: ['concejal', 'concejala'], anos: 5, idade: 18, casa: 'o Concejo Municipal' },
       prefeito: { titulo: ['alcalde', 'alcaldesa'], anos: 5, idade: 21, casa: 'a Alcaldía' },
       deputado_estadual: { titulo: ['assembleísta departamental', 'assembleísta departamental'], anos: 5, idade: 18, casa: 'a Assembleia Departamental' },
-      governador: { titulo: ['governador', 'governadora'], anos: 5, idade: 21, casa: 'o Governo Departamental' },
+      governador: { titulo: ['governador', 'governadora'], anos: 5, idade: 25, casa: 'o Governo Departamental' },
       deputado_federal: { titulo: ['deputado', 'deputada'], anos: 5, idade: 18, casa: 'a Câmara de Deputados' },
       senador: { titulo: ['senador', 'senadora'], anos: 5, idade: 18, casa: 'o Senado' }
     },
     eleicoes: { local: [2026, 5], geral: [2030, 5] }, mes: 7, obrigatorio: true, partidosReais: false
   },
-  militar: { servico: 'obrigatorio', idade: 18, forcas: { exercito: 'o Exército da Bolívia', marinha: 'a Armada Boliviana, que navega no Titicaca e nos rios', aeronautica: 'a Força Aérea Boliviana' }, policia: 'a Polícia Boliviana' },
+  militar: { servico: 'obrigatorio', duracao: [{ meses: 24 }, { desde: [2014, 1], meses: 12 }], idade: 18, forcas: { exercito: 'o Exército da Bolívia', marinha: 'a Armada Boliviana, que navega no Titicaca e nos rios', aeronautica: 'a Força Aérea Boliviana' }, policia: 'a Polícia Boliviana' },
   esporte: {
     popularidade: { futebol: 1.4, volei: 0.9, futsal: 1.1, basquete: 0.8, atletismo: 0.8, lutas: 0.8, tenis: 0.6, natacao: 0.5 },
     divisoes: ['ligas provinciais', 'campeonatos departamentais', 'Copa Simón Bolívar', 'División Profesional'],

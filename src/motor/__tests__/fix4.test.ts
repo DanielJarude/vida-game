@@ -412,7 +412,7 @@ describe('patrimônio aplicado existe quando se precisa dele', () => {
 
   it('o ano que fecha no vermelho e é coberto pelas aplicações fica escrito (não é venda silenciosa)', () => {
     let v = rico();
-    v = transacao(v, (x, r) => { x.financas.conta = -20000; x.t += 12; processarDinheiro(x, r); }).vida;
+    v = transacao(v, (x, r) => { x.financas.conta = -120000; x.t += 12; processarDinheiro(x, r); }).vida;
     expect(v.financas.razao.some(l => l.rotulo === 'Tirado das aplicações para cobrir o ano')).toBe(true);
     expect(v.biografia.some(e => /saíram .* das aplicações para cobrir/.test(e.texto))).toBe(true);
   });

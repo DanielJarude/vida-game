@@ -23,9 +23,16 @@ import { FilhoAdulto57, PendenciasDaFamilia57, Testamento57 } from '../v57/Famil
 import { Casal57, PendenciasDoCasal57 } from '../v57/Casal57';
 import { sobDemanda } from '../util/sobDemanda';
 const Encontros = sobDemanda(() => import('./Encontros').then(m => m.Encontros));
+const Festa70 = sobDemanda(() => import('../v70/Festa70').then(m => m.Festa70));
 // VIDA 44: a criação dos filhos (o modelo Criação), sob demanda.
+const Memoria70 = sobDemanda(() => import('../v70/Memoria70').then(m => m.Memoria70));
 const Criacao44 = sobDemanda(() => import('../v44/Criacao44').then(m => m.Criacao44));
 const Laco44 = sobDemanda(() => import('../v44/Laco44').then(m => m.Laco44));
+// VIDA 70: os gêmeos, a busca pela origem e o álbum da família.
+const Gemeos70 = sobDemanda(() => import('../v70/Gemeos70').then(m => m.Gemeos70));
+const Origem70 = sobDemanda(() => import('../v70/Origem70').then(m => m.Origem70));
+const Album70 = sobDemanda(() => import('../v70/Album70').then(m => m.Album70));
+import { oQueVem70 } from '../../motor/sistemas/gemeos70base';
 import { Estrela } from './Atalhos';
 import { textoLocal } from '../../motor/mundo/locais';
 import { useState } from 'react';
@@ -49,11 +56,12 @@ import { podeTentar } from '../../motor/plausibilidade';
 import { ehDescendente, faseDeIdade, papelDe } from '../../motor/sistemas/vinculos';
 import { rotuloDe } from '../apresentar';
 import { circulos, comoEsta, etiqueta, ondeEsta, quemE, sinaisSociais, situacaoAfetiva, vidaPropria, type Par, type TipoDeSinal } from '../leitura';
-import { BotaoAcao, CabecaDaArea, Escolha, Folha, Percurso, Secao, Subnav, Vazio } from '../comum';
+import { BotaoAcao, CabecaDaArea, Escolha, Folha, Percurso, Renomear, Secao, Subnav, Vazio } from '../comum';
 import { recenteDe, TEMAS_PESSOAS } from '../area';
 import { tardesDoAno, tardesUsadas } from '../../motor/sistemas/convivio';
 import { Retrato, type Expressao } from '../avatar/Retrato';
 import { buscasPossiveisNoAno, contextosDeBusca, ROTULO_BUSCA } from '../../motor/sistemas/busca';
+import { bebeParaNomear70 } from '../../motor/sistemas/autoria';
 import { leituraDaOrigem } from '../../motor/sistemas/origem';
 import { trajetoriaDaRelacao } from '../../motor/sistemas/relacoes';
 import { estadoDaRelacao, forcaDaRelacao } from '../../motor/sistemas/lacos';
@@ -80,11 +88,12 @@ interface Props { vida: Vida; agir: (a: Acao) => boolean; aberta: string | null;
 
 const ROTULO_SINAL: Record<TipoDeSinal, string> = { urgente: 'Precisa de você', importante: 'Importante', noticia: 'Notícia', oportunidade: 'Para retomar' };
 
-export type PartePessoas = 'circulo' | 'deles' | 'nossa';
+export type PartePessoas = 'circulo' | 'deles' | 'nossa' | 'album';
 export const PARTES_PESSOAS: { id: PartePessoas; rotulo: string; oque: string }[] = [
   { id: 'circulo', rotulo: 'Meu círculo', oque: 'Quem está na sua vida agora: a casa, a família, os amigos, quem pede atenção' },
   { id: 'deles', rotulo: 'A vida deles', oque: 'O que aconteceu com cada um: emprego, estudo, amor, filhos, perdas' },
-  { id: 'nossa', rotulo: 'Nossa história', oque: 'O que vocês viveram juntos — só o que aconteceu de fato' }
+  { id: 'nossa', rotulo: 'Nossa história', oque: 'O que vocês viveram juntos — só o que aconteceu de fato' },
+  { id: 'album', rotulo: 'Álbum da família', oque: 'A árvore, o que passou de mão, as fotos e as vidas de quem veio antes' }
 ];
 
 /**
@@ -148,6 +157,7 @@ export function Pessoas({ vida, agir, aberta, abrir, parte: parteDeFora, irParte
       <Subnav nivel={1} rotulo="Partes de Pessoas" prefixo="pessoas" itens={PARTES_PESSOAS.map(x => (x.id === 'circulo' && sinais.length ? { ...x, conta: sinais.length } : x))} atual={parte} aoMudar={irA} />
       {parte === 'deles' && <AVidaDeles vida={vida} abrir={abrir} />}
       {parte === 'nossa' && <NossaHistoria vida={vida} abrir={abrir} />}
+      {parte === 'album' && <Album70 vida={vida} abrirPessoa={abrir} />}
       <div className={`pessoas__circulo${parte === 'circulo' ? '' : ' pessoas__circulo--oculto'}`}>
       {/* VIDA 17: a constelação — você no meio, cada pessoa no anel da proximidade, a cor do laço. */}
       {parte === 'circulo' && <ConstelacaoDePessoas vida={vida} abrir={id => abrir(id)} />}
@@ -227,10 +237,14 @@ export function Pessoas({ vida, agir, aberta, abrir, parte: parteDeFora, irParte
         </Secao>
       )}
       {c.amigos.length > 0 && <Secao titulo="Amigos" recolhivel aberta><Figurinhas vida={vida} itens={c.amigos} abrir={abrir} limite={8} rotuloTodos="Todos os amigos" /></Secao>}
+      <Gemeos70 vida={vida} agir={agir} abrirPessoa={abrir} />
+      <Origem70 vida={vida} agir={agir} abrirPessoa={abrir} />
       <Tradicoes69 vida={vida} agir={agir} />
       <Segredos69 vida={vida} agir={agir} />
       {/* VIDA 12.9: receber em casa e sair em grupo, com quem você escolher. */}
       {i >= 8 && <Secao titulo="Receber gente e sair junto" recolhivel aberta={false}><Encontros vida={vida} agir={agir} /></Secao>}
+      {/* VIDA 70: a festa que você organiza (o motivo, a lista, as mesas, o dia). */}
+      {i >= 14 && <Festa70 vida={vida} agir={agir} abrirPessoa={id => abrir(id)} />}
       {c.contexto.length > 0 && <Secao titulo={i < 18 ? 'Da escola e do bairro' : 'Do dia a dia'} recolhivel aberta={c.contexto.length <= 6}><Figurinhas vida={vida} itens={c.contexto} abrir={abrir} limite={8} rotuloTodos="Todos" /></Secao>}
       {c.passado.length > 0 && <Secao titulo="Gente que passou" recolhivel aberta={false}><Lista vida={vida} itens={c.passado} abrir={abrir} /></Secao>}
       {mortos.length > 0 && <Secao titulo="Quem se foi" recolhivel aberta={false}><Lista vida={vida} itens={mortos} abrir={abrir} /></Secao>}
@@ -341,7 +355,7 @@ function CartaoNucleo({ vida, x, abrir }: { vida: Vida; x: Par; abrir: (id: stri
       <span className="cartao-pessoa__papel">{rotuloDe(vida, p, vin)}{p.especie ? '' : ` · ${ip} ${ip === 1 ? 'ano' : 'anos'}`}</span>
       {!p.especie && <BarraRelacao vida={vida} vin={vin} />}
       {leitura && <span className="cartao-pessoa__leitura">{leitura}</span>}
-      {esperando && gest && <span className="cartao-pessoa__nota">Um bebê a caminho — {MESES[mesDe(gest.tParto)]} de {anoDe(gest.tParto)}.</span>}
+      {esperando && gest && <span className="cartao-pessoa__nota">{oQueVem70(vida, gest) === 'gêmeos' ? 'Gêmeos' : 'Um bebê'} a caminho — {MESES[mesDe(gest.tParto)]} de {anoDe(gest.tParto)}.</span>}
     </button>
   );
 }
@@ -673,7 +687,7 @@ function FichaPessoa({ vida, p, vin, agir, aoFechar }: { vida: Vida; p: Pessoa; 
           {p.vivo && vin.parentesco === 'filho' && <FilhoAdulto57 vida={vida} p={p} />}
           {p.vivo && papel === 'parceiro' && <PlanejarCasamento vida={vida} p={p} vin={vin} agir={agir} />}
           {p.vivo && papel === 'parceiro' && vin.romance?.estagio === 'casamento' && <LuaDeMel vida={vida} agir={agir} />}
-          {esperando && gest && <p className="ficha__nota">Um bebê a caminho — o parto é previsto para {MESES[mesDe(gest.tParto)]} de {anoDe(gest.tParto)}.</p>}
+          {esperando && gest && <p className="ficha__nota">{oQueVem70(vida, gest) === 'gêmeos' ? 'Gêmeos' : 'Um bebê'} a caminho — o parto é previsto para {MESES[mesDe(gest.tParto)]} de {anoDe(gest.tParto)}.</p>}
           {p.vivo && p.especie && <FichaPet vida={vida} agir={agir} p={p} />}
           {!p.vivo && <EmMemoria vida={vida} p={p} agir={agir} />}
 
@@ -723,6 +737,7 @@ function FichaPessoa({ vida, p, vin, agir, aoFechar }: { vida: Vida; p: Pessoa; 
         <div role="tabpanel" id="ficha-painel-parte-voces" aria-labelledby="ficha-parte-voces" className={`ficha__parte ficha__parte--voces${fora('voces')}`}>
           {trajetoria && (vin.fases?.length ?? 0) > 1 && <p className="ficha__origem ficha__trajetoria" aria-label="A trajetória de vocês">{trajetoria}</p>}
           {p.vivo && !p.especie && <CaminhoDaAmizade vida={vida} p={p} vin={vin} />}
+          {parte === 'voces' && p.vivo && !vida.memoria70?.desligada && vida.memoria70?.casos.some(c => c.id === p.id) && <Memoria70 vida={vida} agir={agir} pessoa={p.id} />}
           {parte === 'voces' && p.vivo && !p.especie && <><Lembrancas69 vida={vida} p={p} agir={agir} /><AnoComo69 vida={vida} p={p} agir={agir} /></>}
           {importantes.length > 0 && (
             <div className="ficha__momentos">
@@ -746,6 +761,7 @@ function FichaPessoa({ vida, p, vin, agir, aoFechar }: { vida: Vida; p: Pessoa; 
 
         <div role="tabpanel" id="ficha-painel-parte-quem" aria-labelledby="ficha-parte-quem" className={`ficha__parte ficha__parte--quem${fora('quem')}`}>
           {!p.especie && p.vivo && ip >= 4 && <p className="ficha__jeito">{flex(p.genero, 'Ele', 'Ela', 'Elu')} é {jeitoDe(p)}.</p>}
+          {bebeParaNomear70(vida, p.id) && <Renomear vida={vida} agir={agir} alvo="filho" pessoaId={p.id} atual={p.nome} rotulo="Escrever outro nome" />}
           {(quem || onde) && <p className="ficha__origem">{[quem, onde].filter(Boolean).join(' ')}</p>}
           {saude && <p className="ficha__origem ficha__saude">Saúde: {saude}.</p>}
           {(fatos.length > 0 || sabe.length > 0) && (

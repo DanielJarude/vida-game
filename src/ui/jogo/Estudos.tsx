@@ -82,7 +82,7 @@ const GRANDE_AREA: Record<AreaFormacao, string> = {
   medicina: 'saúde', enfermagem: 'saúde', psicologia: 'saúde', educacao_fisica: 'saúde', nutricao: 'saúde', fisioterapia: 'saúde', odontologia: 'saúde', farmacia: 'saúde', veterinaria: 'saúde', radiologia: 'saúde',
   direito: 'direito e humanas', economia: 'negócios e gestão', administracao: 'negócios e gestão', contabilidade: 'negócios e gestão', logistica: 'negócios e gestão', imoveis: 'negócios e gestão',
   engenharia_civil: 'engenharia e indústria', engenharia: 'engenharia e indústria', arquitetura: 'engenharia e indústria', eletrotecnica: 'engenharia e indústria', mecanica: 'engenharia e indústria', automacao: 'engenharia e indústria', edificacoes: 'engenharia e indústria', seguranca_trabalho: 'engenharia e indústria',
-  eletrica: 'ofícios', soldagem: 'ofícios', vigilancia: 'ofícios', arbitragem: 'ofícios',
+  eletrica: 'ofícios', soldagem: 'ofícios', vigilancia: 'ofícios', investigacao: 'ofícios', arbitragem: 'ofícios',
   computacao: 'tecnologia', exatas: 'ciências e matemática',
   educacao: 'educação e letras', letras: 'educação e letras',
   design: 'artes e comunicação', comunicacao: 'artes e comunicação', musica_formacao: 'artes e comunicação', artes_cenicas: 'artes e comunicação',

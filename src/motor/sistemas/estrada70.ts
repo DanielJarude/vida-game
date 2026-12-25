@@ -1,0 +1,40 @@
+/**
+ * VIDA 70 · a estrada: quando a pessoa está na grande viagem, o que espera a volta. Folha (só lê a vida; não importa
+ * `v70/`), porque o motor base (o conteúdo do ano, as ações, o orçamento) precisa saber disso.
+ */
+import type { Vida } from '../tipos';
+import type { NaEstrada70 } from '../v70/viagem70';
+import { bloqueio, type Veredito } from '../plausibilidade';
+
+/** A viagem em curso (a que ainda não terminou, com você livre para estar nela). */
+export const estrada70 = (v: Vida): NaEstrada70 | undefined => (v.viagem70?.atual && !v.justica?.prisao ? v.viagem70.atual : undefined);
+export const naEstrada70 = (v: Vida): boolean => !!estrada70(v);
+
+/** Do conteúdo do ano, só o que alcança quem está longe: as mortes, as perdas e os nascimentos. */
+const CHEGA_LONGE: ReadonlySet<string> = new Set(['perda', 'morte', 'nascimento']);
+export const cabeNaEstrada70 = (v: Vida, tema: string): boolean => !naEstrada70(v) || CHEGA_LONGE.has(tema);
+
+/** O que pede estar em casa, na cidade ou no trabalho. */
+const PEDEM_ESTAR_AQUI: ReadonlySet<string> = new Set([
+  'sair_de_casa', 'trocar_moradia', 'voltar_pais', 'mudar_cidade', 'migrar', 'naturalizar', 'comprar_veiculo', 'comprar_imovel', 'veiculo', 'usar_veiculo',
+  'usar_casa', 'adotar', 'adotar_pet', 'comprar_pet', 'levar_pet', 'entregar_pet', 'veterinario', 'pet65', 'cnh', 'cnh_preparar', 'cnh_prova', 'habilitacao',
+  'enem', 'matricular', 'confirmar_matricula', 'destrancar', 'voltar_a_estudar', 'experiencia', 'abrir_negocio', 'empresa_abrir', 'fundar129', 'mei', 'candidatar',
+  'oportunidade', 'voltar_mercado', 'rotina', 'encontro', 'conhecer_alguem', 'fazer_amizade', 'em_casa', 'cuidar', 'cuidar_da_casa', 'moveis14', 'comprar_coisa',
+  'comprar_item', 'exotico_comprar', 'instalacao_comprar', 'colecao_comprar', 'paralelo', 'clandestino', 'submundo', 'crime', 'margem', 'facultativo', 'futsal14',
+  'luta26', 'auto20', 'esports25', 'pet_ao_zoo', 'estetica', 'crianca'
+]);
+const OPS_AQUI: ReadonlySet<string> = new Set(['usar_comodo', 'reforma_externa', 'passear', 'voluntariar', 'bico', 'casa70', 'festa70', 'cultural']);
+export function bloqueioDaEstrada70(v: Vida, a: { tipo: string; op?: unknown }): Veredito | undefined {
+  if (!naEstrada70(v)) return undefined;
+  const op = a.op as { o?: string; acao?: string } | undefined;
+  const aqui = PEDEM_ESTAR_AQUI.has(a.tipo) || (a.tipo === 'personalizar' && !!op?.o && (OPS_AQUI.has(op.o) || (op.o === 'viagem57' && op.acao === 'ir')));
+  return aqui ? bloqueio('incompativel', 'Você está na estrada: isso espera a volta.') : undefined;
+}
+
+/** Com quem ficou, da estrada só cabe telefonar e escrever. */
+const POR_TELEFONE: ReadonlySet<string> = new Set(['conversar', 'desabafar', 'desculpas', 'contar_verdade', 'ligar', 'ligar_par', 'chamado_sim', 'chamado_nao', 'reconciliar', 'apoiar', 'aconselhar', 'ex_conversar', 'ex_filhos', 'terminar', 'duvidas', 'afastar', 'perguntar_vida', 'agradecer_professor', 'futuro_casal', 'dinheiro_casal', 'carinho']);
+export function interacaoNaEstrada70(v: Vida, id: string, interacao: string): Veredito | undefined {
+  const e = estrada70(v);
+  if (!e || e.quem.includes(id) || POR_TELEFONE.has(interacao)) return undefined;
+  return bloqueio('incompativel', 'Da estrada, só por telefone ou por carta.');
+}

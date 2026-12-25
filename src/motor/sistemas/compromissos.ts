@@ -36,7 +36,7 @@ import { flex, ge } from '../texto';
 import type { Ocupacao } from '../dados/ocupacoes';
 import { fem, negocioFeminino, presencaDe, socioVivo, abrirNegocio, dedicarAoNegocio, fecharNegocio, negocioAberto, passarParaHorasVagas, podeTocarNasHorasVagas, tipoDoNegocio, tipoNegocio, valorDoNegocio, venderNegocio } from './negocio';
 import { marcar } from './marcas';
-import { incorporarAoServico } from './militar';
+import { cumprindoInicial, duracaoDoServico, duracaoEmPalavras, incorporarAoServico, mesesDoInicial, mesesEmPalavras } from './militar';
 import { tDe } from '../tempo';
 import { efetivarMatricula } from './escola';
 import { mudarAgora } from './processos';
@@ -85,11 +85,11 @@ const cursoEmAndamento = (v: Vida) => { const m = v.educacao.matricula; return m
 const nomeDoCurso = (id: string) => curso(id).nome;
 const MFDV = new Set(['medicina', 'farmacia', 'odontologia', 'veterinaria']);
 
-/** Está no serviço militar inicial (os doze meses obrigatórios)? */
+/** Está no serviço militar inicial (os meses obrigatórios do país)? */
 export function noServicoInicial(v: Vida): boolean {
   const m = v.caminhos.militar;
   const e = v.trabalho.atual;
-  return !!m && !!e && eDasForcas(ocupacao(e.ocupacaoId)) && m.quadro === 'temporario' && v.t - m.tIngresso < 12;
+  return !!m && !!e && eDasForcas(ocupacao(e.ocupacaoId)) && cumprindoInicial(v);
 }
 
 /** O emprego é o do próprio negócio (dono em tempo integral)? */
@@ -146,7 +146,7 @@ export function horarioQueImpede(v: Vida, ocupacaoId: string): ConflitoDeEntrada
 function conflitoComEmprego(v: Vida, novo: NovoCompromisso): ConflitoDeEntrada | undefined {
   const e = v.trabalho.atual;
   if (!e || e.contrato === 'eletivo') return undefined;
-  if (noServicoInicial(v)) return { com: 'servico', rotulo: 'o serviço militar', motivo: 'Durante o serviço militar inicial, o quartel não libera: são doze meses obrigatórios', alternativas: [], impede: true };
+  if (noServicoInicial(v)) return { com: 'servico', rotulo: 'o serviço militar', motivo: `Durante o serviço militar inicial, o quartel não libera: são ${mesesEmPalavras(mesesDoInicial(v))} obrigatórios`, alternativas: [], impede: true };
   if (ehDono(v)) {
     const n = negocioAberto(v)!;
     const alternativas: Alternativa[] = [];
@@ -344,7 +344,7 @@ export function analisarEntrada(v: Vida, novo: NovoCompromisso): ConflitoDeEntra
   const push = (c?: ConflitoDeEntrada) => { if (c) out.push(c); };
   // Durante o serviço inicial, nada novo entra — a não ser estudar à noite na cidade do quartel.
   const cursoLeve = novo.tipo === 'curso' && (novo.modalidade === 'ead' || (curso(novo.cursoId).carga !== 'integral' && novo.municipioId === v.moradia.municipioId));
-  if (noServicoInicial(v) && novo.tipo !== 'servico_militar' && !cursoLeve) return [{ com: 'servico', rotulo: 'o serviço militar', motivo: 'Durante o serviço militar inicial, o quartel não libera: são doze meses obrigatórios', alternativas: [], impede: true }];
+  if (noServicoInicial(v) && novo.tipo !== 'servico_militar' && !cursoLeve) return [{ com: 'servico', rotulo: 'o serviço militar', motivo: `Durante o serviço militar inicial, o quartel não libera: são ${mesesEmPalavras(mesesDoInicial(v))} obrigatórios`, alternativas: [], impede: true }];
   switch (novo.tipo) {
     case 'base': {
       // REWORK 10 · ROT-05: entrar na base com o curso ou o trabalho que já existem — a mesma conta de horário, lugar e
@@ -471,7 +471,7 @@ export function descreverOferta(v: Vida, novo: NovoCompromisso): { oferta: strin
       const ao = n ? `${negocioFeminino(n.nome) ? 'à' : 'ao'} ${n.nome}` : 'ao negócio';
       return { oferta: `Dedicar-se de vez ${ao}.`, curto: n?.nome ?? 'o negócio', motivo: `para se dedicar ${ao}` };
     }
-    case 'servico_militar': return { oferta: 'A convocação para o serviço militar chegou: doze meses de quartel.', curto: 'o serviço militar', motivo: 'para servir' };
+    case 'servico_militar': return { oferta: `A convocação para o serviço militar chegou: ${duracaoEmPalavras(duracaoDoServico(v, { voluntario: novo.voluntario }))} de quartel.`, curto: 'o serviço militar', motivo: 'para servir' };
     case 'curso': {
       const c = curso(novo.cursoId);
       const g = v.eu.tratamento ?? v.eu.genero;
@@ -719,7 +719,7 @@ function aplicarNovo(v: Vida, r: Rng, novo: NovoCompromisso, nasHorasVagas: bool
     case 'dedicar_negocio': { const n = negocioAberto(v); if (n) dedicarAoNegocio(v, r, n); return; }
     case 'servico_militar': {
       if (v.fatos['mil_adiado'] === v.t) return;
-      incorporarAoServico(v, r);
+      incorporarAoServico(v, r, novo.voluntario);
       return;
     }
     case 'curso': {

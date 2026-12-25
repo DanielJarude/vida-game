@@ -18,6 +18,7 @@ import { agendaDaSemana } from '../../motor/sistemas/agenda';
 import { sinaisSociais } from '../leitura';
 import { provaDoAno64 } from '../../motor/v64/enem64';
 import { ativos54, empresario54De } from '../../motor/v54/empresario/empresario54';
+import { estrada70 } from '../../motor/sistemas/estrada70';
 import { leituraDaSeguranca } from '../leituraMaterial';
 import { dinheiroCurto } from '../apresentar';
 
@@ -87,7 +88,7 @@ export function filaAgora64(v: Vida): ItemFila64[] {
     out.push({
       id: e.id, area: e.onde.split(' › ')[0], titulo: e.titulo, peso: qual === 'crise' ? 96 : 92, tom: 'alerta',
       prazo: qual === 'crise' ? `até o fim de ${anoDe(v.t) + 1}` : qual === 'berco' ? `até o fim de ${anoDe(v.t)}` : undefined,
-      destino: qual ? { tipo: 'inline', qual } : { tipo: 'ir', aba: /^(estrada|rival66|unidade66|pedido66)/.test(e.id) ? 'trabalho' : /^(contrato66|vago66)/.test(e.id) ? 'pertences' : 'pessoas' }
+      destino: qual ? { tipo: 'inline', qual } : { tipo: 'ir', aba: /^(estrada|rival66|unidade66|pedido66|detetive70)/.test(e.id) ? 'trabalho' : e.id.startsWith('reality70') ? 'arte' : /^(contrato66|vago66)/.test(e.id) ? 'pertences' : 'pessoas' }
     });
   }
 
@@ -112,6 +113,15 @@ export function filaAgora64(v: Vida): ItemFila64[] {
       prazo: `até dezembro de ${prova.ano}`, peso: perto ? 89 : 72, tom: perto ? 'alerta' : undefined,
       destino: { tipo: 'acao', acao: { tipo: 'enem' }, rotulo: `Fazer ${prova.nome} de ${prova.ano}` }
     });
+  }
+
+  // VIDA 70: a grande viagem, a casa dividida e quem trabalha em casa. Não param o modo rápido: sem resposta, o ano resolve.
+  const viagem = estrada70(v);
+  if (viagem) out.push({ id: 'viagem70', area: 'Viagens', titulo: viagem.chegou ? 'O ano na estrada acabou: voltar, ficar ou seguir' : 'Você está na grande viagem', detalhe: viagem.chegou ? undefined : 'As paradas esperam a sua escolha.', peso: viagem.chegou ? 90 : 70, tom: viagem.chegou ? 'alerta' : undefined, destino: { tipo: 'ir', aba: 'grande_viagem' } });
+  else {
+    const naCasa = v.casa70?.situacoes?.length ?? 0, daEquipe = v.padrao70?.casos?.length ?? 0;
+    if (naCasa) out.push({ id: 'casa70', area: 'Casa', titulo: naCasa === 1 ? 'Quem divide a casa espera uma resposta' : `${naCasa} assuntos com quem divide a casa`, peso: 56, destino: { tipo: 'ir', aba: 'casa_dividida' } });
+    if (daEquipe) out.push({ id: 'padrao70', area: 'Casa', titulo: daEquipe === 1 ? 'Um pedido na sua casa' : `${daEquipe} pedidos na sua casa`, peso: 54, destino: { tipo: 'ir', aba: 'casa_equipe' } });
   }
 
   // A mesa da carreira (esporte, arte, agência, clube): as decisões do ofício num lugar só.

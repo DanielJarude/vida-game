@@ -18,7 +18,8 @@ import { Subnav } from '../comum';
 import { faseDaVida } from '../apresentar';
 import type { Aba } from '../navegacao';
 import { RetratoDaVida } from './RetratoDaVida';
-import { LinhaDaVida } from './LinhaDaVida';
+import { LinhaDaVida, Conquistas } from './LinhaDaVida';
+import { Partes67 } from '../v67/Partes67';
 import { sobDemanda } from '../util/sobDemanda';
 import { FitaDaVida } from '../v17/areas/Capas17';
 import { StatusDaVida31 } from '../v31/StatusDaVida31';
@@ -27,6 +28,9 @@ import { StatusDaVida31 } from '../v31/StatusDaVida31';
 const Retrospectiva = sobDemanda(() => import('./Retrospectiva').then(m => m.Retrospectiva));
 
 const Diario69 = sobDemanda(() => import('../v69/Diario69').then(m => m.Diario69));
+
+/** VIDA 70: quanto falta na Vida Desafio. */
+const FaixaDesafio70 = sobDemanda(() => import('../v70/NoDesafio70').then(m => m.FaixaDesafio70));
 
 export type ParteHistoria = 'agora' | 'biografia' | 'retrospectiva' | 'diario';
 export const PARTES_HISTORIA: { id: ParteHistoria; rotulo: string; oque: string }[] = [
@@ -64,6 +68,7 @@ export function Historia({ vida, marca, parte, irParte, irPara, abrirPessoa, ano
       {/* VIDA 64: o Hoje em três tempos, cada um rotulado: Agora (decidir, no máximo três), O ano que passou e Horizonte (só o escolhido). */}
       {fila && <section className="pede-voce hoje31__lado" aria-label="O que pede você">{fila}</section>}
       <div role="tabpanel" id="historia-painel" aria-labelledby={`historia-aba-${parte}`} className="hoje31__corpo">
+        {vida.desafio70 && <FaixaDesafio70 vida={vida} />}
         {anoQuePassou && <section className="ano64" aria-label="O ano que passou"><h2 className="secao__titulo">O ano que passou</h2>{anoQuePassou}</section>}
         <h2 className="secao__titulo historia__recente">Os últimos anos</h2>
         <LinhaDaVida vida={vida} marca={marca} abrirPessoa={abrirPessoa} compacta={{ anos: ANOS_NO_AGORA, aoVerTudo: () => irParte('biografia') }} />
@@ -79,8 +84,6 @@ export function Historia({ vida, marca, parte, irParte, irPara, abrirPessoa, ano
   return (
     <div className={`historia historia--${parte}`}>
       {/* VIDA 68: os marcos da vida moram na Biografia e na Retrospectiva (antes, também no Hoje). */}
-      {/* VIDA 38 · bloco 3: as escolhas que a pessoa fez, recolhidas, sem repetir a Linha da Vida */}
-      {parte === 'biografia' && <MemoriaDeEscolhas vida={vida} />}
       <header className="folio">
         <p className="folio__kicker"><span className="folio__area">Hoje</span> · {parte === 'biografia' ? 'Biografia' : 'Retrospectiva'} · {i} {i === 1 ? 'ano' : 'anos'} · {faseDaVida(i)}</p>
         <h1 className="folio__titulo">{vida.eu.nome} {vida.eu.sobrenome}</h1>
@@ -93,7 +96,12 @@ export function Historia({ vida, marca, parte, irParte, irPara, abrirPessoa, ano
           {parte === 'biografia' ? 'A vida contada ano a ano, com tudo o que foi registrado. ' : 'A vida em fotos e por assunto: só o que marcou, por fase. '}
           <button type="button" className="link" onClick={() => irParte(parte === 'biografia' ? 'retrospectiva' : 'biografia')}>{parte === 'biografia' ? 'Ver em álbum (Retrospectiva) →' : 'Ver ano a ano (Biografia) →'}</button>
         </p>
-        {parte === 'biografia' && <LinhaDaVida vida={vida} marca={marca} abrirPessoa={abrirPessoa} />}
+        {/* VIDA 70: a Biografia em partes; as escolhas e as conquistas deixam de ficar em volta dos anos. */}
+        {parte === 'biografia' && <Partes67 chave="biografia" rotulo="Partes da Biografia" padrao="anos" partes={[
+          { id: 'anos' as const, rotulo: 'Ano a ano', oque: 'Tudo o que foi registrado, por fios', ver: () => <LinhaDaVida vida={vida} marca={marca} abrirPessoa={abrirPessoa} semConquistas /> },
+          { id: 'escolhas' as const, rotulo: 'Suas escolhas', oque: 'As decisões que foram suas', ver: () => <MemoriaDeEscolhas vida={vida} aberta /> },
+          { id: 'conquistas' as const, rotulo: 'Conquistas', oque: 'Os marcos, os títulos e os prêmios', ver: () => <Conquistas vida={vida} /> }
+        ]} />}
         {parte === 'retrospectiva' && <Retrospectiva vida={vida} abrirPessoa={abrirPessoa} />}
       </div>
     </div>

@@ -251,6 +251,7 @@ function concluirAdocao(v: Vida, r: Rng, p: Extract<Processo, { tipo: 'adocao' }
   crianca.genitores = ['eu', ...(parId ? [parId] : [])];
   vincular(v, crianca, { parentesco: 'filho', origem: 'familia', proximidade: 55, convivio: ['casa'] });
   marcarFato(v, `adotado_${crianca.id}`);
+  crianca.adotado70 = true;
   escrever(v, { texto: `Depois de ${Math.round((v.t - p.tInicio) / 12)} anos de espera, ${crianca.nome}, de ${idadeCrianca} ${idadeCrianca === 1 ? 'ano' : 'anos'}, chegou em casa. ${flex(ge(v), 'Pai', 'Mãe', 'Mãe')} por adoção aos ${idade(v)}.`, relevancia: 'marco', tema: 'filhos', tom: 'bom', pessoas: [crianca.id] });
   abalar(v, `a chegada de ${crianca.nome}`, 12, 0);
 }

@@ -97,8 +97,8 @@ export const CIDADANIA: Record<string, RegraDeCidadania> = {
   HR: { solo: 'nao', anos: 8, dupla: false },
   CH: { solo: 'nao', anos: 10, dupla: true },
   SE: { solo: 'nao', anos: 8, dupla: true },
-  // VIDA 69 (não relidas na fonte: ver docs/notas/FONTES-PAISES-69.md).
-  PY: { solo: 'sim', anos: 3, dupla: true },
+  // VIDA 69 (o que foi e o que não foi relido na fonte: ver docs/notas/FONTES-PAISES-69.md).
+  PY: { solo: 'sim', anos: 3, dupla: false }, // Constituição, art. 149: outra nacionalidade só por tratado (não modelado)
   EC: { solo: 'sim', anos: 3, dupla: true },
   BO: { solo: 'sim', anos: 3, dupla: true },
   JM: { solo: 'sim', anos: 5, dupla: true },

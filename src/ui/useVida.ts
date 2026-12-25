@@ -24,9 +24,10 @@ import { sound } from './util/som';
 import { carregarMotor, motorCarregado, type Motor } from './motor';
 import { persistenciaDoJogo, type Carga } from './persistencia';
 import { abrirSalva } from './persistencia/abrir';
+import { guardarLivro70 } from './persistencia/estante70';
 import { guardarPasso69 } from './persistencia/momentos69';
 
-export type Tela = 'inicio' | 'criacao' | 'jogo' | 'vidas';
+export type Tela = 'inicio' | 'criacao' | 'jogo' | 'vidas' | 'desafios';
 
 /**
  * Um aviso curto. `pessoaId`/`quem`: a interação a que ele pertence (REWORK 4 — o playtest viu "A conversa com
@@ -40,6 +41,14 @@ function gaveta(bruto: string | null): Armazenamento & { bruto: string | null } 
   return { bruto, getItem() { return this.bruto; }, setItem(_k: string, v: string) { this.bruto = v; }, removeItem() { this.bruto = null; } };
 }
 
+/** VIDA 70: a vida com as peças que este aparelho liberou (a vida trazida de outro não libera nada aqui). */
+function comPecas70(v: Vida, livres?: string[]): Vida {
+  const antes = v.exclusivos70 ?? [], agora = livres ?? [];
+  if (antes.length === agora.length && agora.every(x => antes.includes(x))) return v;
+  const { exclusivos70: _fora, ...resto } = v;
+  return (agora.length ? { ...resto, exclusivos70: [...agora] } : resto) as Vida;
+}
+
 /** VIDA 56 · fase 9: o que a tela inicial mostra de cada espaço de save. */
 export interface ResumoDoEspaco { nome: string; idade: number; morta?: boolean; lugar?: string; ano?: number; ilegivel?: boolean }
 
@@ -51,6 +60,8 @@ export function useVida() {
   const [resultado, setResultado] = useState<{ titulo: string; texto: string; pessoaId?: string; mudancas?: string[]; desfecho?: Desfecho13 } | null>(null);
   /** Primeira entrada da biografia gerada pelo último ano vivido (para destacar). */
   const [marcaAno, setMarcaAno] = useState<number>(0);
+  /** VIDA 70: a peça que acabou de ser liberada (o aviso espera a pessoa fechar). */
+  const [premio70, setPremio70] = useState<string | null>(null);
   const [avisoSave, setAvisoSave] = useState<string | null>(null);
   const [som, setSom] = useState<boolean>(() => {
     try { return localStorage.getItem('VIDA_SOM') !== '0'; } catch { return true; }
@@ -152,8 +163,15 @@ export function useVida() {
   const apagarSave = useCallback(() => { salvaRef.current = null; void persist?.apagar(); }, [persist]);
 
   /** Aplica uma vida nova: salva, trata a morte. */
-  const aplicar = useCallback((nova: Vida) => {
+  const aplicar = useCallback((veio: Vida) => {
     if (!motor || !persist) return;
+    // VIDA 70: o desafio é conferido a cada passo (o prêmio sai na hora), e a vida sabe o que este aparelho já liberou.
+    let nova = motor.conferirDesafio70(veio);
+    if (nova.desafio70?.cumprido !== undefined && veio.desafio70?.cumprido === undefined) {
+      const g70 = gaveta(persist.estatisticas()), peca = motor.desafio70(nova.desafio70.id)?.peca;
+      if (peca) { motor.registrarDesbloqueio70(peca, g70); if (g70.bruto !== null) void persist.salvarEstatisticas(g70.bruto); setEstatisticas(motor.lerEstatisticas(g70)); setPremio70(peca); }
+    }
+    nova = comPecas70(nova, motor.lerEstatisticas(gaveta(persist.estatisticas())).desbloqueios);
     const { registrarVidaPassada, lerEstatisticas, idade, nomeLugar, descricaoEmprego, patrimonio, anoDe, paisDaCidade, vistosDaVida } = motor;
     setVida(nova);
     if (nova.morte) {
@@ -169,6 +187,8 @@ export function useVida() {
       }, g);
       if (g.bruto !== null) void persist.salvarEstatisticas(g.bruto);
       setEstatisticas(lerEstatisticas(g));
+      // VIDA 70: o livro desta vida vai para a estante (fora do save).
+      void import('../motor/sistemas/livroDaVida70').then(m => guardarLivro70(m.livroDaVida70(nova))).catch(() => undefined);
     } else {
       salvar(nova);
       setSalva({ nome: nova.eu.nome, idade: idade(nova) });
@@ -186,12 +206,30 @@ export function useVida() {
     sound.playSuccess();
   }, [aplicar, motor, estatisticas]);
 
+  /** VIDA 70: monta e começa uma Vida Desafio, em fatias (a tela mostra os anos passando). */
+  const comecarDesafio70 = useCallback(async (id: string, aoAndar: (x: { anos: number; de: number }) => void): Promise<boolean> => {
+    if (!motor) return false;
+    try {
+      const { montagem70 } = await import('../motor/v70/desafios70');
+      const g = montagem70(id);
+      for (;;) {
+        const fim = Date.now() + 40;
+        let x = g.next();
+        while (!x.done && Date.now() < fim) x = g.next();
+        if (x.done) { setMarcaAno(0); setResultado(null); aplicar(x.value); setTela('jogo'); sound.playSuccess(); return true; }
+        aoAndar(x.value);
+        await new Promise(ok => setTimeout(ok, 0));
+      }
+    } catch { return false; }
+  }, [aplicar, motor]);
+
   const continuar = useCallback(() => {
     if (!motor || !persist) return;
     // Armazém síncrono: relê (como sempre foi). IndexedDB: a vida já aberta na carga, ou a última salva.
     const ja = persist.carregarJa();
     const r = ja ? abrirSalva(ja, motor.interpretar) : null;
-    const v = r ? (r.tipo === 'ok' ? r.vida : null) : salvaRef.current;
+    const aberta = r ? (r.tipo === 'ok' ? r.vida : null) : salvaRef.current;
+    const v = aberta && comPecas70(aberta, motor.lerEstatisticas(gaveta(persist.estatisticas())).desbloqueios);
     if (!v) { avisar('Não há vida salva para continuar.', 'ruim'); return; }
     setVida(v);
     setMarcaAno(v.biografia.length);
@@ -363,6 +401,7 @@ export function useVida() {
       setAviso(x => (x?.pessoaId && x.pessoaId !== id ? null : x));
       setResultado(x => (x?.pessoaId && x.pessoaId !== id ? null : x));
     },
+    premio70, fecharPremio70: () => setPremio70(null), comecarDesafio70,
     marcaAno, som, setSom, nascer, continuar, avancar, passoRapido57, agir, recomecar, avisar, exportar, previaImportacao, importar, decidirHeranca, continuarComo, encerrar
   };
 }

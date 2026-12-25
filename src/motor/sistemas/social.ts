@@ -497,6 +497,7 @@ export function descricaoOrigem(v: Vida, vin: Vinculo): string {
   if (lugar === 'faculdade') return 'na faculdade';
   if (lugar === 'trabalho') return 'no trabalho';
   if (lugar === 'vizinhanca') return 'na rua de casa';
+  if (lugar === 'casa' && !vin.parentesco && !vin.romance) return 'na casa que dividiram';
   return 'por aí';
 }
 

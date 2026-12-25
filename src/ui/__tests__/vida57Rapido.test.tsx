@@ -108,11 +108,13 @@ describe('VIDA 57 · o modo rápido na tela', () => {
     expect(css).toMatch(/\.rapido57 \{[^}]*width: min\(420px, 100%\)/);
   });
 
-  it('a tela final marca a vida como rápida', () => {
+  it('a tela final marca a vida como rápida', async () => {
     const morta = (rapida: boolean) => transacao(adulto(70, { semente: 57303 }), x => { x.morte = { t: x.t, causa: 'do coração', heranca: { liquido: 0, partes: [] } } as never; if (rapida) x.rapido57 = { anos: 41, paradas: 19 }; }).vida;
     const c = { recomecar: () => undefined, setTela: () => undefined, decidirHeranca: () => undefined, continuarComo: () => undefined, encerrar: () => undefined, avisar: () => undefined, estatisticas: null } as never;
     const sim = render(<Fim vida={morta(true)} c={c} />);
     expect(sim.container.querySelector('[data-rapida57]')!.textContent).toBe('Vida jogada no modo rápido: 41 anos andaram sozinhos, com 19 paradas para decidir.');
+    // VIDA 70: o link mora dentro do Livro da vida, que chega sob demanda.
+    await waitFor(() => expect(sim.container.querySelector('.livro70 .comp57')).toBeTruthy(), { timeout: 8000 });
     expect(sim.container.querySelector('.comp57')!.textContent).toContain('Vai marcada como vida do modo rápido.');
     cleanup();
     expect(render(<Fim vida={morta(false)} c={c} />).container.querySelector('[data-rapida57]')).toBeNull();

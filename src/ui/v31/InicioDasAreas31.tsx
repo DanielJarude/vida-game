@@ -172,7 +172,7 @@ const PARTES_EU: { id: ParteVoce; rotulo: string; oque: string; desde?: number }
   { id: 'gostos', rotulo: 'Gostos e cultura', oque: 'O que você ouve e gosta; shows, exposições, obras', desde: 8 },
   { id: 'objetivos', rotulo: 'Objetivos', oque: 'As metas que você escolheu e o quanto falta', desde: 12 },
   { id: 'fama', rotulo: 'Fama', oque: 'O nome público: a imagem, o que a fama traz e cobra' },
-  { id: 'mundo', rotulo: 'No mundo', oque: 'A época, os lugares, o que construiu, a família' }
+  { id: 'mundo', rotulo: 'No mundo', oque: 'A época, os lugares, o que construiu' }
 ];
 
 export function EuInicio31({ vida, irParte, irPara }: { vida: Vida; irParte: (p: ParteVoce) => void; irPara: (a: Aba) => void }) {

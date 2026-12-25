@@ -126,7 +126,11 @@ export function Criacao({ c }: { c: ControleVida }) {
   const [atributos, setAtributos] = useState<Record<Atributo, number> | null>(null);
   // VIDA 24: a constituição de nascença (as predisposições do corpo): dos pais, escolhida ou ao acaso.
   const [corpo, setCorpo] = useState<EscolhaDoCorpo>({ modo: 'heranca' });
+  // VIDA 70: o irmão gêmeo e a chegada por adoção (ao acaso, a chance é a da vida).
+  const [gemeo, setGemeo] = useState<'acaso' | 'nao' | 'identico' | 'diferente'>('acaso');
+  const [chegada, setChegada] = useState<'acaso' | 'nasceu' | 'adocao'>('acaso');
   const opcoes = {
+    ...(gemeo === 'acaso' ? {} : { gemeo70: gemeo }), ...(chegada === 'acaso' ? {} : { adotado70: chegada === 'adocao' }),
     nome: nome.trim() || 'Ana', sobrenome: sobrenome.trim() || 'Silva', genero, municipioId: cidade,
     classe: classe === 'sorte' || classe === 'milionaria' || classe === 'bilionaria' ? undefined : classe,
     fortuna: classe === 'milionaria' || classe === 'bilionaria' ? classe : undefined,
@@ -142,7 +146,7 @@ export function Criacao({ c }: { c: ControleVida }) {
   const previa = useMemo(() => {
     try { return previaDoNascimento(opcoes); } catch { return null; }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [opcoes.nome, opcoes.sobrenome, genero, cidade, classe, podeGestar, tratamento, visual, heranca, semente, modoAtributos, atributos, historica, anoNasc, mesNasc, diaNasc, corpo]);
+  }, [opcoes.nome, opcoes.sobrenome, genero, cidade, classe, podeGestar, tratamento, visual, heranca, semente, modoAtributos, atributos, historica, anoNasc, mesNasc, diaNasc, corpo, gemeo, chegada]);
   const visualDoBebe = previa?.eu ?? visual;
 
   // O mundo inteiro chega depois da tela (os pacotes de países): se o sorteio inicial só pôde escolher entre os países
@@ -196,6 +200,8 @@ export function Criacao({ c }: { c: ControleVida }) {
     setModoAtributos('acaso');
     setAtributos(null);
     setCorpo({ modo: 'heranca' });
+    setGemeo('acaso');
+    setChegada('acaso');
   };
   const escolherAtributos = (m: 'acaso' | 'escolher') => {
     tocado.current = true;
@@ -246,7 +252,7 @@ export function Criacao({ c }: { c: ControleVida }) {
               </button>
             ))}
           </div>
-          {heranca && previa && (previa.mae || previa.pai) && (
+          {heranca && chegada !== 'adocao' && previa && (previa.mae || previa.pai) && (
             <div className="cri67-ficha__pais">
               <p className="criacao__legenda">De quem vêm os traços</p>
               <div className="criacao__fileira criacao__fileira--pais" aria-hidden>
@@ -309,6 +315,15 @@ export function Criacao({ c }: { c: ControleVida }) {
             ]} />
             {/* VIDA 56 · fase 8: o que cada berço muda, dito antes de nascer. */}
             <p className="nota" data-berco56-nota={classe}>{NOTA_DO_BERCO56[classe]}</p>
+          </fieldset>
+          <fieldset className="campo">
+            <legend className="campo__rotulo">Irmão gêmeo</legend>
+            <Escolha rotulo="Irmão gêmeo" valor={gemeo} aoMudar={x => { tocado.current = true; setGemeo(x); }} opcoes={[{ id: 'acaso', rotulo: 'Deixar ao acaso' }, { id: 'nao', rotulo: 'Não' }, { id: 'identico', rotulo: 'Idêntico' }, { id: 'diferente', rotulo: 'Diferente' }]} />
+          </fieldset>
+          <fieldset className="campo">
+            <legend className="campo__rotulo">Como você chega à família</legend>
+            <Escolha rotulo="Como você chega à família" valor={chegada} aoMudar={x => { tocado.current = true; setChegada(x); }} opcoes={[{ id: 'acaso', rotulo: 'Deixar ao acaso' }, { id: 'nasceu', rotulo: 'Nasce nela' }, { id: 'adocao', rotulo: 'Por adoção' }]} />
+            {chegada === 'adocao' && <p className="nota">Você cresce sabendo. Mais tarde, pode procurar quem gerou você.</p>}
           </fieldset>
           </>}
           {passo === 'aparencia' && <>

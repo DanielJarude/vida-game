@@ -85,6 +85,7 @@ import { processarTecnico } from './sistemas/tecnico';
 import { processarNegocio } from './sistemas/negocio';
 import { processarOportunidades } from './sistemas/oportunidades';
 import { rodarGanchosAntesDoAno43, rodarGanchosDoAno39 } from './sistemas/ganchosDoAno39';
+import { naEstrada70 } from './sistemas/estrada70';
 import { conhecerGente, envelhecerConhecidos, limparApertos, processarSocial, recalcularConvivio } from './sistemas/social';
 import { processarRomance, surgirInteresse } from './sistemas/romance';
 import { processarIniciativas } from './sistemas/iniciativas';
@@ -293,7 +294,7 @@ function viverAno(v: Vida, r: Rng): void {
   // REWORK 10.5 · REL-07: o que ficou das brigas (antes de a tensão e o conflito esfriarem no ano social).
   processarMagoas(v);
   recalcularConvivio(v);
-  conhecerGente(v, r);
+  if (!naEstrada70(v)) conhecerGente(v, r); // VIDA 70: na grande viagem, a gente nova é a do caminho
   envelhecerConhecidos(v, r);
   processarSocial(v, r);
   // VIDA 12.6: as promessas de um ano atrás são conferidas (sem sorteio).
@@ -304,7 +305,7 @@ function viverAno(v: Vida, r: Rng): void {
   // REWORK 11.5 · REL-22: o trio (a harmonia entre as duas pessoas, os ciúmes, a casa, o dinheiro, a crise).
   processarTrio(v);
   // As outras pessoas também agem: pedem, convidam, cobram, aparecem — e o silêncio do ano passado responde.
-  processarIniciativas(v, r);
+  if (!naEstrada70(v)) processarIniciativas(v, r);
   // VIDA 28: as dimensões da relação no ano (a rivalidade que vira respeito, a admiração que se apaga, a lealdade) e o
   // que elas pedem (quem admira de longe procura; o rival fecha a cara; quem dependia cobra o sumiço).
   processarRelacoes28(v);
@@ -319,7 +320,7 @@ function viverAno(v: Vida, r: Rng): void {
   // REWORK 10 · Fase C: o que se fez com as pessoas volta (a mentira descoberta, o segredo que vaza, a briga que esfria).
   processarConvivio(v);
   processarExposicao(v, r);
-  surgirInteresse(v, r);
+  if (!naEstrada70(v)) surgirInteresse(v, r);
   processarConcepcao(v, r);
   processarGestacoes(v, r);
   // REWORK 11.5 · REL-21: a dúvida sobre a origem de um filho (quem reconhece × quem é), quando há causa.

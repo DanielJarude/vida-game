@@ -96,7 +96,7 @@ function Habilitacao({ vida, agir, lugar }: { vida: Vida; agir: Agir69; lugar: '
 function motivoDeNadaCaber(vida: Vida, ofertas: OfertaVeiculo[]): string {
   const barato = [...ofertas].sort((a, b) => a.preco - b.preco)[0];
   if (!barato) return 'Nada à venda agora.';
-  if (modeloVeiculo(barato.modeloId).cnh && !vida.trabalho.licencas.includes('cnh')) return `Sem ${habilitacaoDaVida(vida).a}, nenhum destes sai da loja com você: ${habilitacaoDaVida(vida).escola === 'autoescola' ? 'a autoescola' : 'as aulas e a prova'} ficam em Compras, em Transporte.`;
+  if (modeloVeiculo(barato.modeloId).cnh && !vida.trabalho.licencas.includes('cnh')) return `Sem ${habilitacaoDaVida(vida).a}, nenhum destes sai da loja com você: ${habilitacaoDaVida(vida).escola === 'autoescola' ? 'a autoescola fica' : 'as aulas e a prova ficam'} em Compras, em Transporte.`;
   const d = disponibilidade(vida, { tipo: 'comprar_veiculo', ofertaId: barato.id, financiar: false });
   const f = disponibilidade(vida, { tipo: 'comprar_veiculo', ofertaId: barato.id, financiar: true });
   return `Nada cabe agora. O mais barato (${dinheiroCurto(barato.preco)}): ${d.motivo ?? 'à vista não dá'}${f.motivo && f.motivo !== d.motivo ? ` Financiado: ${f.motivo.charAt(0).toLowerCase() + f.motivo.slice(1)}` : ''}`;

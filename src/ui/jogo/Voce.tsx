@@ -21,9 +21,13 @@ import { Fe57 } from '../v57/Fe57';
 import { SaudeMental27 } from '../v27/SaudeMental27';
 import { FormasDeReconhecimento } from '../v21/carreiras/FormasDeReconhecimento';
 import { sobDemanda } from '../util/sobDemanda';
+import { doencaGrave70 } from '../../motor/sistemas/verificar70';
 /** REWORK 12.4: os gostos (música e arte) e o que se faz com eles (pacote sob demanda). */
 const GostosECultura = sobDemanda(() => import('./Personalizar').then(m => m.GostosECultura));
 // VIDA 47: a velhice como travessia (da aposentadoria — ou dos 65 — à aceitação).
+const Memoria70 = sobDemanda(() => import('../v70/Memoria70').then(m => m.Memoria70));
+const Reality70 = sobDemanda(() => import('../v70/Reality70').then(m => m.Reality70));
+const Lista70 = sobDemanda(() => import('../v70/Lista70').then(m => m.Lista70));
 const Velhice44 = sobDemanda(() => import('../v44/Travessia44').then(m => m.Velhice44));
 const Crise54 = sobDemanda(() => import('../v54/Crise54').then(m => m.Crise54));
 import { TratamentoEmCurso } from './Alcance';
@@ -60,7 +64,6 @@ const Mundo14 = sobDemandaV14(() => import('../v14/mundo/Mundo14').then(m => m.M
 const Crenca14 = sobDemandaV14(() => import('../v14/crencas/Crenca14').then(m => m.Crenca14));
 const Dependencias14 = sobDemandaV14(() => import('../v14/crencas/Dependencias14').then(m => m.Dependencias14));
 import { OQueConstruiu } from './Trajetorias';
-import { Linhagem } from './Linhagem';
 import { Medidor } from './Sinais';
 import { leituraDaSeguranca } from '../leituraMaterial';
 import type { Aba } from '../navegacao';
@@ -184,6 +187,8 @@ export function Voce({ vida, agir, irPara, abrirPessoa, parte: parteDeFora, irPa
       </div>
 
       <div className={fora('saude')}>
+      {/* VIDA 70: a sua memória, quando começa a falhar. */}
+      {parte === 'saude' && !vida.memoria70?.desligada && vida.memoria70?.casos.some(c => c.id === 'eu') && <Memoria70 vida={vida} agir={agir} abrirPessoa={abrirPessoa} />}
       {parte === 'saude' && vida.dependencias14 && <Dependencias14 vida={vida} agir={agir} />}
       {/* VIDA 27 · §15: a saúde mental como processo (a fase, o que pesa, o que ajuda, a recuperação). */}
       <SaudeMental27 vida={vida} />
@@ -239,10 +244,10 @@ export function Voce({ vida, agir, irPara, abrirPessoa, parte: parteDeFora, irPa
       <div className={fora('gostos')} id="voce-gostos">{i >= 8 && <GostosECultura vida={vida} agir={agir} />}</div>
 
       {/* VIDA 14: os objetivos pessoais (opcionais) e o reconhecimento do meio — sob demanda. */}
-      <div className={fora('objetivos')} id="voce-objetivos">{i >= 12 && parte === 'objetivos' && <Objetivos14 vida={vida} agir={agir} />}</div>
+      <div className={fora('objetivos')} id="voce-objetivos">{parte === 'objetivos' && (i >= 60 || !!vida.lista70 || (i >= 12 && doencaGrave70(vida))) && <Lista70 vida={vida} agir={agir} abrirPessoa={abrirPessoa} irPara={irPara} />}{i >= 12 && parte === 'objetivos' && <Objetivos14 vida={vida} agir={agir} />}</div>
 
       {/* VIDA 13 · Fama: o nome público ganhou parte própria (antes, "O seu nome" dentro de No mundo). */}
-      {fama.relevante && <div className={fora('fama')} id="voce-fama"><Suspense fallback={<p className="nota">Carregando…</p>}><Fama13 vida={vida} agir={agir} /></Suspense></div>}
+      {fama.relevante && <div className={fora('fama')} id="voce-fama"><Suspense fallback={<p className="nota">Carregando…</p>}>{parte === 'fama' && vida.reality70 && <Reality70 vida={vida} agir={agir} abrirPessoa={abrirPessoa} />}<Fama13 vida={vida} agir={agir} /></Suspense></div>}
 
       <div className={fora('mundo')}>
       {fama.relevante && <button type="button" className="fama13-atalho" onClick={() => irA('fama')}>O seu nome público mora em Fama →</button>}
@@ -252,7 +257,6 @@ export function Voce({ vida, agir, irPara, abrirPessoa, parte: parteDeFora, irPa
       <div id="voce-mundo"><QuemNoMundo vida={vida} agir={agir} /></div>
       {parte === 'mundo' && <Mundo14 vida={vida} agir={agir} />}
       {i >= 14 && <OQueConstruiu vida={vida} />}
-      <Linhagem vida={vida} />
       </div>
       </div>
     </div>

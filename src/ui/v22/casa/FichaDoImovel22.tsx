@@ -12,7 +12,8 @@ import { modeloMoradia, AREA_MORADIA } from '../../../motor/dados/bens';
 import { COMODOS, plantaDe, type TipoComodo } from '../../../motor/dados/lar';
 import { NOME_DO_ASPECTO_EXTERNO, OPCOES_EXTERNAS, ASPECTOS_EXTERNOS } from '../../../motor/dados/casa128';
 import { casaDaFamilia, comodosDaCasa, confortoDaCasa, custoMensalDoLar, donoDoLar, imovelDaMoradia, moradores, terrenoLivre } from '../../../motor/sistemas/lar';
-import { balanco, mesesRestantes } from '../../../motor/sistemas/dinheiro';
+import { balanco, mesesRestantes, rendaPropriaMensal } from '../../../motor/sistemas/dinheiro';
+import { suaParte70 } from '../../../motor/sistemas/divide70';
 import { casaApertada } from '../../../motor/sistemas/imoveis';
 import { economiaLocal, municipio, nomeLugar, rotuloPerfil } from '../../../motor/dados/lugares';
 import { anoDe } from '../../../motor/tempo';
@@ -69,7 +70,7 @@ export function FichaDoImovel22({ vida }: { vida: Vida }) {
         <dl className="ficha22__bloco">
           <div><dt>Tipo</dt><dd>{cap(modelo.nome)}{modelo.casa ? ' (casa)' : ' (apartamento)'}</dd></div>
           <div><dt>Onde fica</dt><dd>{nomeLugar(mun.id)}{m.bairro ? `, ${m.bairro}` : ''} <span className="nota">· {rotuloPerfil(mun.perfil)}</span></dd></div>
-          <div><dt>Situação</dt><dd>{situacao}{m.tipo === 'aluguel' || m.tipo === 'republica' ? ` · ${dinheiroCurto(m.divide ? m.aluguel / 2 : m.aluguel)} por mês` : ''}</dd></div>
+          <div><dt>Situação</dt><dd>{situacao}{m.tipo === 'aluguel' || m.tipo === 'republica' ? ` · ${dinheiroCurto(m.aluguel * suaParte70(vida, rendaPropriaMensal(vida)))} por mês` : ''}</dd></div>
           {im && <div><dt>Desde</dt><dd>{anoDe(im.tCompra)}{im.precoPago ? ` · pago ${dinheiroCurto(im.precoPago)}` : ''}</dd></div>}
         </dl>
         {/* O dinheiro: o valor da casa é patrimônio, não é dinheiro disponível — os três lado a lado, cada um com o que é. */}

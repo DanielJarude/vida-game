@@ -24,8 +24,7 @@
  */
 
 import { Abas67 } from '../v67/Abas67';
-import { MARCAS_DE_CONQUISTA } from '../../motor/sistemas/fechamento';
-import { marcaDeTituloSemRegistro } from '../../motor/sistemas/esportes129';
+import { conquistasDaVida70 } from '../../motor/sistemas/conquistas70';
 import { useMemo, useState } from 'react';
 import type { Entrada, Vida } from '../../motor/tipos';
 import { idade, idadePessoa } from '../../motor/nucleo';
@@ -57,7 +56,7 @@ export const ANOS_POR_VEZ = 12;
  * REWORK 10 · UX-13: `compacta` — a Linha da Vida no "Agora" da História: só os últimos anos (os que marcaram), sem os
  * controles de leitura, e o caminho para a biografia inteira (a parte "Biografia"). A biografia completa é a mesma peça.
  */
-export function LinhaDaVida({ vida, marca, abrirPessoa, compacta }: { vida: Vida; marca: number; abrirPessoa?: (id: string) => void; compacta?: { anos: number; aoVerTudo: () => void } }) {
+export function LinhaDaVida({ vida, marca, abrirPessoa, compacta, semConquistas }: { /** VIDA 70: na Biografia, as conquistas têm parte própria. */ semConquistas?: boolean; vida: Vida; marca: number; abrirPessoa?: (id: string) => void; compacta?: { anos: number; aoVerTudo: () => void } }) {
   const [doComeco, setDoComeco] = useState(false);
   const [discreto, setDiscreto] = useState(true);
   const [limite, setLimite] = useState(compacta?.anos ?? ANOS_POR_VEZ);
@@ -92,7 +91,7 @@ export function LinhaDaVida({ vida, marca, abrirPessoa, compacta }: { vida: Vida
           {discreto ? 'Só o que marcou' : 'Mostrar tudo'}
         </button>
       </div>
-      <Abas67 nivel={3} papel="paginas" classe="linha-da-vida__fios" rotulo="Ver a história por um fio" itens={(Object.keys(ROTULO_DO_FIO) as FioDaHistoria[]).filter(f => f !== 'pais' || !!vida.era).map(f => ({ id: f, rotulo: ROTULO_DO_FIO[f] }))} atual={fio} aoMudar={f => { setFio(f); setLimite(ANOS_POR_VEZ); }} />
+      <Abas67 nivel={3} papel="paginas" classe="linha-da-vida__fios" rotulo="Ver a história por um fio" itens={(Object.keys(ROTULO_DO_FIO) as FioDaHistoria[]).filter(f => (f !== 'pais' || !!vida.era) && !(semConquistas && f === 'conquistas')).map(f => ({ id: f, rotulo: ROTULO_DO_FIO[f] }))} atual={fio} aoMudar={f => { setFio(f); setLimite(ANOS_POR_VEZ); }} />
       </>}
       {fio === 'conquistas' && <Conquistas vida={vida} />}
       <ol className={`anos${fio === 'conquistas' ? ' anos--oculto' : ''}`}>
@@ -203,9 +202,9 @@ function ItemBiografia({ e, nova, idade, vida, abrirPessoa, rosto = true, origem
  * As conquistas da vida (REWORK 9): os marcos que o motor registrou como conquista — formar-se, ser aprovado, ser
  * promovido, estrear, vencer — e o palmarés do esporte, em ordem. A sala de troféus começa aqui, só com o que houve.
  */
-function Conquistas({ vida }: { vida: Vida }) {
-  // VIDA 12.9: o título esportivo que o palmarés não tem (a conquista inventada de um save antigo) não entra na sala.
-  const marcas = vida.caminhos.marcas.filter(m => MARCAS_DE_CONQUISTA.has(m.tipo) && !marcaDeTituloSemRegistro(vida, m)).sort((a, b) => b.t - a.t);
+export function Conquistas({ vida }: { vida: Vida }) {
+  // VIDA 70: a mesma conta da tela final e do Livro da vida (o esporte fica no quadro dele).
+  const marcas = conquistasDaVida70(vida).filter(c => c.de !== 'Esporte').reverse();
   const pal = leituraDoPalmares(vida);
   if (!marcas.length && !pal.titulos.length && !pal.premios.length) return <p className="nota">Ainda não há conquistas registradas. Formar-se, ser aprovado, ser promovido, ganhar um título: tudo isso aparece aqui.</p>;
   return (

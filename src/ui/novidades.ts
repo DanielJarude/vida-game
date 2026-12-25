@@ -26,6 +26,37 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '70',
+    data: '2026-12-25',
+    titulo: 'Vidas Desafio, o Livro da vida, detetive, reality show e muita coisa nova em casa e na família',
+    novidades: [
+      'Vidas Desafio, no lugar do desafio da semana: comece no meio de uma vida difícil e cumpra o objetivo. Quem cumpre libera uma peça exclusiva para comprar nas outras vidas.',
+      'O Livro da vida, no lugar do cartão: capa, capítulos, conquistas, imagem e link. As vidas encerradas ficam numa estante.',
+      'Detetive particular: uma profissão com casos para resolver por pistas, suspeitos e provas, do ajudante à agência própria.',
+      'Reality show: a inscrição, a casa, as provas, as alianças, a votação e o que a fama faz depois.',
+      'Gêmeos: dois filhos, dois jeitos, e a comparação que pesa. Você também pode nascer com um irmão gêmeo.',
+      'A busca pela origem: para quem chegou à família por adoção, da pergunta em casa ao encontro.',
+      'O álbum da família: a árvore, os objetos que passaram de mão e as fotos.',
+      'A infância ganhou jogo: a turma da rua, o clubinho, as figurinhas e o amigo imaginário.',
+      'A memória que falha: o que decidir cedo, o que ajuda a lembrar e quem cuida. Dá para desligar no Menu.',
+      'A lista antes de morrer e a autobiografia, a partir dos 60.',
+      'Dividir a casa com amigos: o quarto, as contas, a louça e as conversas.',
+      'Festas organizadas por você: o motivo, os convidados, as mesas e o que acontece no dia.',
+      'Gente que trabalha na sua casa, com nome e história, e o quanto a sua vida custa por mês.',
+      'A grande viagem: vários países num ano só, com rota, companhia e o que aparece no caminho.'
+    ],
+    melhorias: [
+      'O serviço militar segue a lei de cada país: obrigatório, voluntário, por sorteio, para homens ou para todos.',
+      'As telas que ainda eram muito compridas vêm em partes.',
+      'O "Onde fica cada coisa" do Menu mostra o caminho das novidades.'
+    ],
+    correcoes: [
+      'Quem não tinha empresa recebia processo e cobrança como se tivesse.',
+      'Dados de países revistos na fonte.',
+      'No celular, o retrato no alto de "Eu" aparecia espremido.'
+    ]
+  },
+  {
     versao: '69',
     data: '2026-12-24',
     titulo: 'As lojas refeitas, 13 países novos, o trisal de verdade e o que passa de geração em geração',

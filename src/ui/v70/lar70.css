@@ -1,0 +1,79 @@
+/* VIDA 70 · a casa dividida, a festa, quem trabalha em casa e a grande viagem. Só tokens: vale no claro e no escuro. */
+.linhas70 { list-style: none; margin: var(--space-3) 0; padding: 0; }
+.linha70 { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; padding: 10px 0; border-top: 1px solid var(--fio); }
+.linha70:first-child { border-top: 0; }
+.linha70__a { display: flex; align-items: center; gap: 12px; flex: 1 1 190px; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: var(--tinta); font: inherit; text-align: left; }
+button.linha70__a { cursor: pointer; border-radius: 8px; }
+button.linha70__a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.linha70__a > svg, .linha70__a > .retrato { flex: none; border-radius: 50%; }
+.linha70__t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.linha70__t b { display: block; line-height: 1.3; font-weight: 600; }
+.linha70__t small { display: block; color: var(--tinta-2); font-size: 0.875rem; line-height: 1.35; }
+.linha70__acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.medida70 { display: block; margin-top: 5px; }
+.medida70 meter { width: 100%; max-width: 220px; height: 8px; }
+.diario70 h3 { margin: var(--space-5) 0 var(--space-2); }
+.diario70 ul { list-style: none; margin: 0; padding: 0; }
+.diario70 li { padding: 6px 0; border-top: 1px solid var(--fio); color: var(--tinta-2); }
+.diario70 li:first-child { border-top: 0; }
+.diario70 li span { color: var(--tinta-3); font-variant-numeric: tabular-nums; margin-right: 6px; }
+.placar70 { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px 12px; margin: var(--space-3) 0; }
+.placar70 dt { font-size: 0.875rem; color: var(--tinta-2); }
+.placar70 dd { margin: 0; font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.placar70--bom dd { color: var(--bom); }
+.placar70--ruim dd { color: var(--ruim); }
+.passos70 { list-style: none; display: flex; gap: 8px; margin: var(--space-3) 0 var(--space-4); padding: 0; }
+.passos70 li { flex: 1 1 0; min-width: 0; border-top: 4px solid var(--fio); padding-top: 6px; font-size: 0.8125rem; line-height: 1.25; color: var(--tinta-3); }
+/* No celular só cabe o nome da etapa de agora; os outros continuam para quem ouve a tela. */
+@media (max-width: 520px) { .passos70 li:not([aria-current]) { font-size: 0; } .passos70 li { white-space: nowrap; } }
+.passos70 .passos70--feito { border-color: color-mix(in oklab, var(--tom) 45%, var(--superficie)); }
+.passos70 [aria-current] { border-color: var(--tom); color: var(--tinta); font-weight: 600; }
+.aviso70 { margin: var(--space-3) 0; padding: 10px 14px; border-radius: 10px; background: color-mix(in oklab, var(--alerta) 14%, var(--superficie)); }
+.saldo70 { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: var(--space-2) 0 var(--space-3); }
+.saldo70 b { font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+
+/* A casa dividida: a planta, com o quarto de cada um. */
+.planta70 { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 4px; margin: var(--space-3) 0 var(--space-4); padding: 4px; border-radius: 8px; background: var(--tinta-3); }
+.comodo70 { display: grid; align-content: center; justify-items: center; gap: 2px; min-width: 0; min-height: 132px; padding: 10px; text-align: center; background: var(--superficie); color: var(--tinta); }
+.comodo70 small { color: var(--tinta-2); font-size: 0.875rem; line-height: 1.3; }
+.comodo70 .retrato, .comodo70 > svg { border-radius: 50%; }
+.comodo70__rostos { display: flex; justify-content: center; gap: 4px; }
+.comodo70--comum { background: color-mix(in oklab, var(--tom) 12%, var(--superficie)); }
+.comodo70--vago { background: color-mix(in oklab, var(--tinta) 6%, var(--superficie)); }
+.regra70 { margin: 0 0 var(--space-5); padding: 0; border: 0; min-width: 0; }
+.regra70 h3 { margin: 0 0 2px; font-size: 1rem; }
+.regra70 > p { margin: 0 0 8px; }
+.dividir70 { border: 0; margin: var(--space-3) 0; padding: 0; min-width: 0; }
+.dividir70 legend { padding: 0; font-weight: 600; }
+
+/* A festa: os convidados e as mesas. */
+.convida70 { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin: var(--space-3) 0; }
+#root .convida70 .botao, #root .mesa70 .botao { height: auto; min-height: 56px; justify-content: flex-start; text-align: left; white-space: normal; padding: 8px 12px; }
+.convida70 .retrato { flex: none; border-radius: 50%; }
+.convida70 .acao { margin: 0; min-width: 0; }
+.convida70 .acao > .botao { width: 100%; }
+.convida70__dentro { display: flex; align-items: center; gap: 10px; min-width: 0; }
+#root .convida70 .botao[aria-pressed='true'] small, #root .mesa70 .botao[aria-pressed='true'] small { color: inherit; }
+.convida70__dentro small { display: block; font-size: 0.875rem; line-height: 1.3; }
+.mesas70 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: var(--space-3) 0; }
+.mesa70 { min-width: 0; padding: 12px; border-radius: 14px; background: var(--superficie); }
+.mesa70 h3 { margin: 0 0 8px; font-size: 1rem; }
+.mesa70 > div { display: grid; gap: 6px; }
+.mesa70 .acao { margin: 0; }
+.mesa70 .acao > .botao { width: 100%; }
+
+/* A grande viagem: a rota desenhada. */
+.rota70 { display: block; width: 100%; height: auto; margin: var(--space-3) 0; }
+.rota70__linha { fill: none; stroke: var(--fio-forte); stroke-width: 3; stroke-dasharray: 2 7; stroke-linecap: round; }
+.rota70__feita { fill: none; stroke: var(--tom); stroke-width: 3; stroke-linecap: round; }
+.rota70 circle { fill: var(--superficie); stroke: var(--fio-forte); stroke-width: 3; }
+.rota70 .rota70--foi { fill: var(--tom); stroke: var(--tom); }
+.rota70 .rota70--aqui { fill: var(--superficie); stroke: var(--tom); stroke-width: 5; }
+.rota70 text { fill: var(--tinta); font-family: var(--font-sans); font-size: 15px; }
+.rota70__lista { display: none; }
+@media (max-width: 640px) {
+  .rota70 { display: none; }
+  .rota70__lista { display: block; margin: var(--space-3) 0; padding-left: 1.4em; }
+  .rota70__lista li { padding: 3px 0; }
+  .rota70__lista [aria-current] { font-weight: 600; }
+}

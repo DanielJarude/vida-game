@@ -13,6 +13,8 @@ import { PortaDoLink57 } from './v57/VidaLida57';
 // O jogo, a criação e as vidas passadas chegam sob demanda (pacotes à parte): a primeira tela é só a inicial.
 const Criacao = sobDemanda(() => import('./telas/Criacao').then(m => m.Criacao));
 const Jogo = sobDemanda(() => import('./telas/Jogo').then(m => m.Jogo));
+const Desafios70 = sobDemanda(() => import('./v70/Desafios70').then(m => m.Desafios70));
+const Premio70 = sobDemanda(() => import('./v70/NoDesafio70').then(m => m.Premio70));
 const Vidas = sobDemanda(() => import('./telas/Vidas').then(m => m.Vidas));
 import { FiguraSobDemanda } from './avatar/figuraSobDemanda';
 
@@ -46,7 +48,7 @@ function AppDoJogo() {
   }, [c.pronto]);
   const [novidades, setNovidades] = useState(deveMostrarNovidades);
   // Nunca por cima de uma decisão, de um resultado ou da criação: espera a vida ficar livre.
-  const ocupado = c.tela === 'criacao' || (c.tela === 'jogo' && (!!c.vida?.momento || !!c.resultado));
+  const ocupado = c.tela === 'criacao' || (c.tela === 'jogo' && (!!c.vida?.momento || !!c.vida?.desfecho13 || !!c.resultado));
   return (
     <div className="app">
       <LimiteDeErro chave={`${c.tela}:${c.vida?.t ?? ''}`} inteira>
@@ -54,8 +56,10 @@ function AppDoJogo() {
       {c.tela === 'criacao' && <Criacao c={c} />}
       {c.tela === 'jogo' && c.vida && <Jogo c={c} />}
       {c.tela === 'vidas' && <Vidas c={c} />}
+      {c.tela === 'desafios' && <Desafios70 c={c} />}
       </LimiteDeErro>
       {novidades && !ocupado && <Novidades aoFechar={() => { marcarNovidadesVistas(); setNovidades(false); }} />}
+      {c.premio70 && c.tela === 'jogo' && !c.vida?.momento && !c.vida?.desfecho13 && !c.resultado && <Premio70 peca={c.premio70} aoFechar={c.fecharPremio70} />}
       <AvisoAtualizacao />
       <div className="avisos" aria-live="polite">
         {c.aviso && <p key={c.aviso.id} className={`aviso aviso--${c.aviso.tom}`}>{c.aviso.quem && <strong className="aviso__quem">{c.aviso.quem}</strong>}{c.aviso.texto}</p>}

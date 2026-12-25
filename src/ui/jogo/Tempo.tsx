@@ -55,6 +55,8 @@ import { EscolherViagem } from './Viagem';
 import { sobDemanda as sobDemandaV14 } from '../util/sobDemanda';
 const Viagens14 = sobDemandaV14(() => import('../v14/viagens/Viagens14').then(m => m.Viagens14));
 const Viagens57 = sobDemandaV14(() => import('../v57/Viagens57').then(m => m.Viagens57));
+const Viagem70 = sobDemandaV14(() => import('../v70/Viagem70').then(m => m.Viagem70));
+const Infancia70 = sobDemandaV14(() => import('../v70/Infancia70').then(m => m.Infancia70));
 const Programas14 = sobDemandaV14(() => import('../v14/conquistas/Programas14').then(m => m.Programas14));
 import { RedesSociais } from './Redes';
 import { SECOES_TEMPO, type SecaoTempo } from '../navegacao';
@@ -69,6 +71,7 @@ import { sobDemanda } from '../util/sobDemanda';
 const Calendario = sobDemanda(() => import('./Calendario').then(m => m.Calendario));
 import { Agenda } from './Agenda';
 import { LeituraDaRotina, tituloDaRotina } from './Rotina';
+import { portaInfancia70, portaViagem70 } from '../../motor/sistemas/portas70';
 import { avaliarRotina } from '../../motor/sistemas/avaliacaoDaRotina';
 import { Passaporte161 } from '../v16/areas/Capas161';
 import { SemanaEmTiras } from '../v17/areas/Capas17';
@@ -191,23 +194,41 @@ function ComoVoceVai({ vida, agir, irPara }: { vida: Vida; agir: (a: Acao) => bo
  * (país → cidade → duração → resumo; região → destino → duração → resumo),
  * em EscolherViagem: nunca todas as combinações de uma vez.
  */
-export function Experiencias({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
+export function Experiencias({ vida, agir, abrirPessoa }: { vida: Vida; agir: (a: Acao) => boolean; abrirPessoa?: (id: string) => void }) {
   const [aberta, setAberta] = useState<TipoExperiencia | null>(null);
   const lista = experienciasPossiveis(vida);
+  // VIDA 70: a página em partes (antes, seis telas seguidas): os destinos, os programas, o resto e o passaporte.
+  const grande = portaViagem70(vida) ? [{ id: 'grande' as const, rotulo: 'A grande viagem', oque: 'Um ano na estrada: a rota, quem vai, o que fica para trás', conta: vida.viagem70?.atual ? 1 : 0, ver: () => <Viagem70 vida={vida} agir={agir} abrirPessoa={abrirPessoa} /> }] : [];
+  const destinos = lista.filter(id => id === 'viagem_pais' || id === 'viagem_exterior');
+  const outras = lista.filter(id => id !== 'viagem_pais' && id !== 'viagem_exterior');
   if (!lista.length) return (
     <section className="experiencias" aria-labelledby="titulo-experiencias">
       <h2 id="titulo-experiencias" className="secao-fio">Viagens e experiências</h2>
-      <Passaporte161 vida={vida} />
-      <p className="nota" data-sem-viagens55>{porqueSemViagens55(vida)}</p>
+      <Partes67 chave="viagens" rotulo="Partes de Viagens" padrao={vida.viagem70?.atual ? 'grande' : 'ir'} partes={[
+        { id: 'ir' as const, rotulo: 'Para onde ir', ver: () => <><Passaporte161 vida={vida} /><p className="nota" data-sem-viagens55>{porqueSemViagens55(vida)}</p></> },
+        ...grande
+      ]} />
     </section>
   );
   return (
     <section className="experiencias" aria-labelledby="titulo-experiencias">
       <h2 id="titulo-experiencias" className="secao-fio">Viagens e experiências</h2>
-      {/* VIDA 16.1: o passaporte — de onde você parte, quantas viagens, os carimbos dos países (só o que aconteceu). */}
-      <Passaporte161 vida={vida} />
-      <ul className="experiencias__lista">
-        {lista.map(id => {
+      <Partes67 chave="viagens" rotulo="Partes de Viagens" padrao={vida.viagem70?.atual ? 'grande' : 'ir'} partes={[
+        { id: 'ir' as const, rotulo: 'Para onde ir', oque: 'Os destinos, a duração, com quem, a conta inteira antes', ver: () => <>
+          <ul className="experiencias__lista">{destinos.map(cartao)}</ul>
+          {/* VIDA 57 · fase 7: os lugares novos, por região (a aba nunca fica vazia). */}
+          <Viagens57 vida={vida} agir={agir} />
+        </> },
+        ...grande,
+        // VIDA 14: negócios, cultura, eventos, lugares conhecidos e luxo (sob demanda, `ui/v14/viagens`).
+        ...(idade(vida) >= 18 ? [{ id: 'eventos' as const, rotulo: 'Eventos e programas', oque: 'Viagens por motivo, restaurantes, festivais, galas', ver: () => <><Programas14 vida={vida} agir={agir} /><Viagens14 vida={vida} agir={agir} /></> }] : []),
+        ...(outras.length ? [{ id: 'experiencias' as const, rotulo: 'Experiências', oque: 'Cursos, um ano parado, projetos, presentes para a família', ver: () => <ul className="experiencias__lista">{outras.map(cartao)}</ul> }] : []),
+        // VIDA 16.1: o passaporte: de onde você parte, quantas viagens, os carimbos dos países (só o que aconteceu).
+        { id: 'passaporte' as const, rotulo: 'Passaporte', oque: 'De onde você parte e os carimbos', ver: () => <Passaporte161 vida={vida} /> }
+      ]} />
+    </section>
+  );
+  function cartao(id: TipoExperiencia) {
           const escolhas = escolhasDaExperiencia(vida, id);
           const porta = escolhas.length > 0;
           const viagem = id === 'viagem_pais' || id === 'viagem_exterior';
@@ -250,15 +271,7 @@ export function Experiencias({ vida, agir }: { vida: Vida; agir: (a: Acao) => bo
               )}
             </li>
           );
-        })}
-      </ul>
-      {/* VIDA 14: negócios, cultura, eventos, lugares conhecidos e luxo (sob demanda, `ui/v14/viagens`). */}
-      {/* VIDA 57 · fase 7: os lugares novos, por região (a aba nunca fica vazia). */}
-      <Viagens57 vida={vida} agir={agir} />
-      <Viagens14 vida={vida} agir={agir} />
-      <Programas14 vida={vida} agir={agir} />
-    </section>
-  );
+  }
 }
 
 const GRAMATICA: Record<TipoExperiencia, string> = { viagem_pais: 'viagem', viagem_exterior: 'viagem', curso_caro: 'curso', sabatico: 'sabatico', bancar_projeto: 'projeto', presente_familia: 'presente' };
@@ -308,6 +321,22 @@ export function Tempo({ vida, agir, irPara, aba: abaDeFora, irAba, abrirPessoa }
   const frentes = frentesDaVida(vida);
   const abas = SECOES_TEMPO.filter(x => x.id !== 'redes' || (i >= 10 && !antesDasRedes66(vida)) || aba === 'redes').filter(x => x.id !== 'clubes' || temClubes67(vida) || aba === 'clubes');
   const ir = (a: Aba) => (irPara ? irPara(a) : DE_TEMPO.has(a) ? trocar(a as SecaoTempo) : undefined);
+  const onde = aba as Parameters<typeof naAba>[0];
+  const fazer = () => (
+          <>
+            <AtividadesAtivas vida={vida} agir={agir} irPara={irPara} abrirPessoa={abrirPessoa} ativas={ativas.filter(x => naAba(onde, x.m))} titulo="O que você já faz aqui" vazio={aba === 'corpo' ? 'Nada de corpo na semana por enquanto.' : aba === 'gente' ? 'Nenhuma atividade com gente na semana por enquanto.' : 'Nenhum hobby na semana por enquanto.'} />
+            <Comecar vida={vida} agir={agir} custo={custo} filtro={m => naAba(onde, m)} />
+            {/* VIDA 26.1: um hobby pode abrir caminho (sem obrigar) — o explorador mostra como. */}
+            {(aba === 'atividades' || aba === 'corpo') && i >= 6 && irPara && <p className="ligacao-caminho"><span>Um hobby pode virar caminho — ou continuar só gosto. Como cada um se desenvolve:</span> <button type="button" className="link" onClick={() => irPara('guia_carreiras')}>Caminhos de carreira →</button></p>}
+            {aba === 'atividades' && frentes.length > 0 && (
+              <Secao titulo="O que você sabe fazer" recolhivel aberta={false}>
+                <ul className="frentes">
+                  {frentes.map(f => <li key={f.d}><strong>{f.nome.charAt(0).toUpperCase() + f.nome.slice(1)}</strong><span>{f.texto}</span></li>)}
+                </ul>
+              </Secao>
+            )}
+          </>
+  );
   return (
     <div className={`tempo tempo--${aba}`}>
       {/* REWORK 10 · UX-13: a cabeça da área — a situação da semana em três fatos, o que aconteceu há pouco e o próximo passo. */}
@@ -351,27 +380,22 @@ export function Tempo({ vida, agir, irPara, aba: abaDeFora, irAba, abrirPessoa }
           </>
         )}
         {aba !== 'semana' && <Indice67 chave={aba} />}
-        {(aba === 'corpo' || aba === 'atividades' || aba === 'gente') && (
-          <>
-            {aba === 'gente' && <ComQuem vida={vida} abrirPessoa={abrirPessoa} />}
-            {aba === 'corpo' && i >= 14 && <CuidarDeSi vida={vida} agir={agir} />}
-            {aba === 'gente' && i >= 16 && <AjudarACidade vida={vida} agir={agir} />}
-            {aba === 'gente' && <CartasEPresentes vida={vida} agir={agir} />}
-            {aba === 'atividades' && <Passeios67 vida={vida} agir={agir} />}
-            {aba === 'corpo' && <Vicios38 vida={vida} agir={agir} />}
-            <AtividadesAtivas vida={vida} agir={agir} irPara={irPara} abrirPessoa={abrirPessoa} ativas={ativas.filter(x => naAba(aba, x.m))} titulo="O que você já faz aqui" vazio={aba === 'corpo' ? 'Nada de corpo na semana por enquanto.' : aba === 'gente' ? 'Nenhuma atividade com gente na semana por enquanto.' : 'Nenhum hobby na semana por enquanto.'} />
-            <Comecar vida={vida} agir={agir} custo={custo} filtro={m => naAba(aba, m)} />
-            {/* VIDA 26.1: um hobby pode abrir caminho (sem obrigar) — o explorador mostra como. */}
-            {(aba === 'atividades' || aba === 'corpo') && i >= 6 && irPara && <p className="ligacao-caminho"><span>Um hobby pode virar caminho — ou continuar só gosto. Como cada um se desenvolve:</span> <button type="button" className="link" onClick={() => irPara('guia_carreiras')}>Caminhos de carreira →</button></p>}
-            {aba === 'atividades' && frentes.length > 0 && (
-              <Secao titulo="O que você sabe fazer" recolhivel aberta={false}>
-                <ul className="frentes">
-                  {frentes.map(f => <li key={f.d}><strong>{f.nome.charAt(0).toUpperCase() + f.nome.slice(1)}</strong><span>{f.texto}</span></li>)}
-                </ul>
-              </Secao>
-            )}
-          </>
-        )}
+        {aba === 'corpo' && <>
+            {i >= 14 && <CuidarDeSi vida={vida} agir={agir} />}
+            <Vicios38 vida={vida} agir={agir} />
+            {fazer()}
+        </>}
+        {/* VIDA 70: a criança abre em Brincar; os hobbies ficam ao lado. */}
+        {aba === 'atividades' && <Partes67 chave="atividades" rotulo="Partes de Hobbies" padrao={portaInfancia70(vida) ? 'brincar' : 'hobbies'} partes={[
+          ...(portaInfancia70(vida) ? [{ id: 'brincar' as const, rotulo: 'Brincar', oque: 'A turma, o clubinho, as figurinhas', ver: () => <Infancia70 vida={vida} agir={agir} abrirPessoa={abrirPessoa} /> }] : []),
+          { id: 'hobbies' as const, rotulo: 'Hobbies', oque: 'O que você faz e o que dá para começar', ver: () => <><Passeios67 vida={vida} agir={agir} />{fazer()}</> }
+        ]} />}
+        {/* VIDA 70: Sair e ver gente em partes (antes, quatro telas seguidas). */}
+        {aba === 'gente' && <Partes67 chave="gente" rotulo="Partes de Sair e ver gente" padrao="quem" partes={[
+          { id: 'quem' as const, rotulo: 'Com quem', oque: 'As pessoas de perto, as cartas e os presentes', ver: () => <><ComQuem vida={vida} abrirPessoa={abrirPessoa} /><CartasEPresentes vida={vida} agir={agir} /></> },
+          { id: 'fazer' as const, rotulo: 'Atividades', oque: 'O que você faz com gente e o que dá para começar', ver: () => fazer() },
+          ...(i >= 16 ? [{ id: 'ajudar' as const, rotulo: 'Ajudar a cidade', oque: 'Voluntariado, doação, causas', ver: () => <AjudarACidade vida={vida} agir={agir} /> }] : [])
+        ]} />}
         {aba === 'clubes' && <Clubes67 vida={vida} agir={agir} irPara={irPara} />}
         {aba === 'redes' && antesDasRedes66(vida) && <p className="nota">Redes sociais ainda não existem: as notícias e os recados chegam por {meioDaVida(vida) === 'cartas' ? 'carta, visita e jornal' : 'telefone, carta e jornal'}. <button type="button" className="botao botao--discreto" onClick={() => window.dispatchEvent(new CustomEvent('vida:celular', { detail: 'inicio' }))}>{meioDaVida(vida) === 'cartas' ? 'Abrir as cartas' : 'Abrir o telefone'}</button></p>}
         {aba === 'redes' && !antesDasRedes66(vida) && (

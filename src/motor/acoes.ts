@@ -30,7 +30,7 @@ import { noPais } from './mundo/registro';
 import type { MotivoMigracao } from './tipos';
 import { avaliarMigracao, migrar, pedirNaturalizacao, podeNaturalizar } from './sistemas/migracao';
 import { daMoedaLocalDeHoje } from './mundo/moeda';
-import { contrair, dinheiro as moeda } from './texto';
+import { contrair, listaNatural, dinheiro as moeda } from './texto';
 import { declararIntencao, patrimonioPagaAVida, podeDeclararIntencao, registrarProcura } from './sistemas/intencao';
 import { entrarNaVida, paisDaVida, perfilDaVida } from './mundo/vida';
 import { encerrarCarreira, OCUPACOES_DE_ATLETA } from './sistemas/esporte';
@@ -60,7 +60,7 @@ import { contexto } from './conteudo/base';
 import { iniciarEntrevista } from './conteudo/desafios';
 import { ge } from './texto';
 import { OCUPACOES, ocupacao } from './dados/ocupacoes';
-import { acertarAluguelAtrasado, aluguelDe, alugar, amigoParaDividir, marcarSaidaDeCasa, opcoesDeAluguel, vereditoAluguel, voltarParaCasaDosPais } from './sistemas/moradia';
+import { acertarAluguelAtrasado, aluguelDe, alugar, amigosParaDividir, marcarSaidaDeCasa, opcoesDeAluguel, vereditoAluguel, voltarParaCasaDosPais } from './sistemas/moradia';
 import { custoDeMudanca, iniciarAdocao, iniciarCnh, mudarAgora } from './sistemas/processos';
 import { modeloMoradia, modeloVeiculo, nomeDaVersao, versaoVeiculo, VEICULO_ANTIGO } from './dados/bens';
 import { economiaLocal, existeMunicipio, municipio, nomeLugar, paisDaCidade } from './dados/lugares';
@@ -92,6 +92,7 @@ import { disponibilidadePolitica, executarPolitica, type AcaoPoliticaCmd } from 
 import { disponibilidadeEstudos129, encerrarParaTroca129, executarEstudos129, textoDeTrancar129, type AcaoEstudos129 } from './sistemas/estudos129';
 import { abrirConflitoPendente } from './conteudo/compromissos';
 import { horarioQueImpede, noServicoInicial, propor } from './sistemas/compromissos';
+import { mesesDoInicial, mesesEmPalavras } from './sistemas/militar';
 import { definirObjetivo, podeDefinirObjetivo } from './sistemas/vestibular';
 import { buscarAlguem, buscarAmizade, disponibilidadeAmizade, disponibilidadeBusca, type ContextoAmizade, type ContextoBusca } from './sistemas/busca';
 import { disponibilidadeCasamento, executarCasamento, type OpCasamento } from './sistemas/casamento';
@@ -131,6 +132,7 @@ import { disponibilidadeTatica, mudarTatica, type EstiloDeJogo } from './sistema
 import { disponibilidadeTecnico32, executarTecnico32, infoTecnico32, type OqueTecnico32 } from './sistemas/acoesDoTecnico32';
 import { disponibilidadeAposta, executarAposta, type OpAposta } from './sistemas/apostas';
 import { bloqueioDaLiberdade, disponibilidadePrisao, executarPrisao, type OquePrisao } from './sistemas/prisao';
+import { bloqueioDaEstrada70 } from './sistemas/estrada70';
 import { comprarColecao, disponibilidadeComprarColecao, disponibilidadeVenderColecao, venderColecao, type ModoDeVenda } from './sistemas/colecao';
 import { reavaliarEmpresas14 } from './v14/empresas/empresas14';
 import { abrirEmpresa, cederAoMuseu, comprarParticipacao, decidirEmpresa, disponibilidadeEmpresa, empresa, ofertasDeParticipacao, planoDeAbertura, type DecisaoEmpresa } from './sistemas/empresas';
@@ -216,8 +218,8 @@ export type Acao =
   | { tipo: 'memoria'; pessoaId: string; gesto: GestoDeMemoria }
   | { tipo: 'adotar' }
   /** Alugar: uma oferta do mercado (ou, nos comandos antigos, só o tipo). Dá para dividir com um amigo. */
-  | { tipo: 'sair_de_casa'; modeloId?: string; ofertaId?: string; dividirCom?: string }
-  | { tipo: 'trocar_moradia'; modeloId?: string; ofertaId?: string; dividirCom?: string }
+  | { tipo: 'sair_de_casa'; modeloId?: string; ofertaId?: string; dividirCom?: string | string[] }
+  | { tipo: 'trocar_moradia'; modeloId?: string; ofertaId?: string; dividirCom?: string | string[] }
   | { tipo: 'voltar_pais' }
   | { tipo: 'mudar_cidade'; municipioId: string }
   /** Mudar de PAÍS (migração): para uma cidade de outro país, por um motivo — a porta e o custo saem de `migracao`. */
@@ -256,7 +258,7 @@ export type Acao =
   /** A porta (a categoria) e a escolha de dentro dela (o destino, o curso, a pessoa e o presente): `experiencias`. */
   | { tipo: 'experiencia'; id: TipoExperiencia; escolha?: string; luaDeMel?: true }
   /** Dar nome ao que é seu: a banda ou o grupo, o negócio, uma obra (o jogo sugere; a pessoa decide). */
-  | { tipo: 'renomear'; alvo: AlvoDeNome; nome: string; k?: number }
+  | { tipo: 'renomear'; alvo: AlvoDeNome; nome: string; k?: number; pessoaId?: string }
   /** Adotar um animal do abrigo da cidade. */
   | { tipo: 'adotar_pet'; animalId: string }
   /** Comprar um animal numa loja ou criadouro autorizado (só espécies permitidas; silvestre com nota e marcação). */
@@ -495,6 +497,9 @@ export function disponibilidade(v: Vida, a: Acao): Veredito {
   // matricular-se, viajar); o foragido não aparece em cartório. Antes de qualquer outra regra.
   const presa = bloqueioDaLiberdade(v, a.tipo === 'resgatar_e' ? a.acao.tipo : a.tipo);
   if (presa) return presa;
+  // VIDA 70: na grande viagem, o que pede estar em casa, na cidade ou no trabalho espera a volta.
+  const longe = bloqueioDaEstrada70(v, a.tipo === 'resgatar_e' ? a.acao : a);
+  if (longe) return longe;
   switch (a.tipo) {
     case 'prisao': return disponibilidadePrisao(v, a.oque);
     case 'decidir': {
@@ -620,7 +625,7 @@ export function disponibilidade(v: Vida, a: Acao): Veredito {
       if (!e) return bloqueio('incompativel', 'Você não tem emprego.');
       if (e.contrato === 'eletivo') return bloqueio('impossivel', 'Mandato não se larga com carta de demissão: é renúncia, na vida política.');
       // Serviço militar inicial: obrigatório (Lei 4.375/1964, art. 31) — largar é deserção. O temporário sai no fim de cada ano, na decisão de engajar ou dar baixa.
-      if (noServicoInicial(v)) return bloqueio('ilegal', 'O serviço militar inicial é obrigatório: são doze meses. Sair antes é deserção, crime militar. No fim do ano, dá para dar baixa ou engajar.');
+      if (noServicoInicial(v)) return bloqueio('ilegal', `O serviço militar inicial é obrigatório: são ${mesesEmPalavras(mesesDoInicial(v))}. Sair antes é deserção, crime militar. No fim, dá para dar baixa ou engajar.`);
       if (e.contrato === 'militar' && v.caminhos.militar?.quadro === 'temporario') return bloqueio('incompativel', 'Temporário sai no fim de cada ano de serviço: a hora de dar baixa é a decisão de engajar ou não.');
       return PERMITIDO;
     }
@@ -652,11 +657,13 @@ export function disponibilidade(v: Vida, a: Acao): Veredito {
       if (a.tipo === 'trocar_moradia' && moraComFamiliaDeOrigem(v)) return bloqueio('incompativel', 'Primeiro é preciso sair de casa.');
       const o = a.ofertaId ? ofertaDeImovel(v, a.ofertaId) : a.modeloId ? ofertaPorModelo(v, 'aluguel', a.modeloId) : undefined;
       if (!o || o.modo !== 'aluguel') return bloqueio('impossivel', 'Essa oferta já saiu do mercado.');
-      const amigo = a.dividirCom ? v.pessoas[a.dividirCom] : undefined;
-      if (a.dividirCom && (!amigo || amigoParaDividir(v)?.id !== amigo.id)) return bloqueio('incompativel', 'Não há com quem dividir.');
-      if (amigo && (o.modeloId === 'republica' || o.quartos < 2)) return bloqueio('incompativel', 'Para dividir, precisa de dois quartos.');
+      // VIDA 70: um ou mais amigos, um quarto para cada.
+      const comQuem = a.dividirCom ? [...new Set([a.dividirCom].flat())] : [], podem = comQuem.length ? amigosParaDividir(v).map(p => p.id) : [];
+      if (comQuem.some(id => !podem.includes(id))) return bloqueio('incompativel', 'Não há com quem dividir.');
+      if (comQuem.length && (o.modeloId === 'republica' || o.quartos < 2)) return bloqueio('incompativel', 'Para dividir, precisa de dois quartos.');
+      if (comQuem.length > Math.min(3, o.quartos - 1)) return bloqueio('incompativel', `Aqui cabem ${Math.min(3, o.quartos - 1) + 1} pessoas, uma por quarto.`);
       if (parceiro(v) && v.vinculos[parceiro(v)!.p.id].convivio.includes('casa') && o.modeloId === 'republica') return bloqueio('incompativel', 'Numa república não cabe um casal.');
-      return vereditoAluguel(v, o, amigo ? 1 : 0);
+      return vereditoAluguel(v, o, comQuem.length);
     }
     case 'voltar_pais': {
       if (moraComFamiliaDeOrigem(v)) return bloqueio('incompativel', 'Você já mora com a família.');
@@ -972,7 +979,7 @@ export function disponibilidade(v: Vida, a: Acao): Veredito {
     // REWORK 12.25: quem é procurado (o mandado, a fuga) não passa por fronteira — o passaporte acusaria.
     case 'experiencia': if (emRepouso17(v) && /^viagem/.test(a.id)) return bloqueio('incompativel', `${emRepouso17(v)!} Viagem longa, também não.`);
       return a.id === 'viagem_exterior' && v.justica?.foragido ? bloqueio('impossivel', 'Quem é procurado não passa por uma fronteira: o passaporte acusaria.') : a.id === 'viagem_exterior' && fronteirasFechadas(v) ? bloqueio('impossivel', fronteirasFechadas(v)!) : disponibilidadeExperiencia(v, a.id, a.escolha, a.luaDeMel);
-    case 'renomear': return disponibilidadeRenomear(v, a.alvo, a.nome, a.k);
+    case 'renomear': return disponibilidadeRenomear(v, a.alvo, a.nome, a.k, a.pessoaId);
     case 'cnh_prova': return cnhEmProva(v) ? PERMITIDO : bloqueio('incompativel', 'A prova ainda não foi marcada.');
     case 'cnh':
     {
@@ -1641,10 +1648,10 @@ function executarNaTransacao(v: Vida, r: Rng, a: Acao): Saida {
     case 'adotar': iniciarAdocao(v, parceiro(v)?.p.id); return ok('Processo de adoção iniciado.');
     case 'sair_de_casa': case 'trocar_moradia': {
       const o = a.ofertaId ? ofertaDeImovel(v, a.ofertaId)! : ofertaPorModelo(v, 'aluguel', a.modeloId!)!;
-      const amigo = a.dividirCom ? v.pessoas[a.dividirCom] : undefined;
-      alugar(v, o, undefined, false, amigo);
+      const comQuem = a.dividirCom ? [...new Set([a.dividirCom].flat())].map(id => v.pessoas[id]) : [];
+      alugar(v, o, undefined, false, comQuem);
       const mob = instalarMobilia14(v, o, 'aluguel'); // VIDA 14: a mobília do proprietário (ou nenhuma)
-      return ok(`Casa nova: ${nomeImovel(o)}${amigo ? `, dividindo com ${amigo.nome}` : ''}.${mob ? ` ${mob}` : ''}`, a.tipo === 'sair_de_casa' ? 'bom' : 'neutro');
+      return ok(`Casa nova: ${nomeImovel(o)}${comQuem.length ? `, dividindo com ${listaNatural(comQuem.map(p => p.nome))}` : ''}.${mob ? ` ${mob}` : ''}`, a.tipo === 'sair_de_casa' ? 'bom' : 'neutro');
     }
     case 'voltar_pais': voltarParaCasaDosPais(v); limparMobilia14(v); return ok('De volta à casa da família.');
     case 'mudar_cidade': {
@@ -1889,7 +1896,7 @@ function executarNaTransacao(v: Vida, r: Rng, a: Acao): Saida {
     case 'cnh_preparar': return ok(prepararCnh(v, a.como));
     case 'habilitacao': return ok(iniciarHabilitacao(v, a.qual));
     case 'experiencia': return { resultado: viverExperiencia(v, r, a.id, a.escolha, a.luaDeMel), titulo: a.luaDeMel ? 'Lua de mel' : nomeDaExperiencia(a.id) };
-    case 'renomear': return ok(renomear(v, a.alvo, a.nome, a.k));
+    case 'renomear': return ok(renomear(v, a.alvo, a.nome, a.k, a.pessoaId));
     case 'cnh_prova': {
       const d = conteudoPorId('cnh_prova');
       if (d && d.tipo === 'decisao') abrirDecisao(v, d, contexto(v, r));

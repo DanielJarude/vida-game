@@ -71,7 +71,7 @@ describe('tela do legado', () => {
     expect((r as { vida: Vida }).vida.morte!.decisoes!.disponivel![0].fracao).toBe(1);
   });
 
-  it('continuar como a filha: o jogo segue com ela, e "Você" mostra quem veio antes', () => {
+  it('continuar como a filha: o jogo segue com ela, e o álbum da família mostra quem veio antes', async () => {
     const { v, b } = morta();
     salvar(v);
     abrir();
@@ -82,9 +82,10 @@ describe('tela do legado', () => {
     const nova = (r as { vida: Vida }).vida;
     expect(nova.eu.nome).toBe(b);
     expect(nova.morte).toBeUndefined();
-    fireEvent.click(screen.getAllByRole('button', { name: 'Eu' })[0]); // VIDA 31: Você virou Eu
-    // VIDA 31: a área abre na página inicial; a seção abre pela aba (ou pelo Explorar).
-    fireEvent.click(screen.getByRole('tab', { name: 'Resumo' }));
+    // VIDA 70: "Quem veio antes" mora no Álbum da família, em Pessoas (antes, no fim de Eu).
+    fireEvent.click(screen.getAllByRole('button', { name: 'Pessoas' })[0]);
+    fireEvent.click(screen.getByRole('tab', { name: 'Álbum da família' }));
+    fireEvent.click(await screen.findByRole('tab', { name: 'As vidas de antes' }));
     expect(screen.getByRole('heading', { name: 'Quem veio antes' })).toBeTruthy();
   });
 

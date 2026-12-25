@@ -18,6 +18,7 @@
  * acontece uma vez por pessoa, numa janela curta.
  */
 
+import { abrirFesta70 } from '../sistemas/festaAberta70';
 import { emAnos } from '../texto';
 import { dinheiro as moeda } from '../texto';
 import type { Conteudo, Ctx } from './base';
@@ -376,11 +377,11 @@ export const BIOGRAFIA: Conteudo[] = [
           const valor = custoDaFesta(c.v);
           const cartorio = noCartorio(c.v, c.p.filho);
           return {
-            texto: cartorio ? `O salão, o bolo e o DJ ficaram por sua conta. Na hora da valsa, ${c.p.filho.nome} puxou você para a pista.` : `Geladeira, fogão e um sofá de três lugares chegaram numa quarta-feira. ${g.nome} mandou foto da sala pronta.`,
+            texto: cartorio ? `A festa ficou por sua conta, e ${c.p.filho.nome} deixou você escolher: o lugar, a lista e as mesas estão em Pessoas.` : `Geladeira, fogão e um sofá de três lugares chegaram numa quarta-feira. ${g.nome} mandou foto da sala pronta.`,
             memoria: cartorio ? `Ajudou a pagar a festa de casamento de ${c.p.filho.nome} e ${g.nome}.` : `Ajudou ${c.p.filho.nome} e ${g.nome} a montar a primeira casa.`,
             tom: 'bom',
             efeito: () => {
-              feito(c, `bio_casamento_${c.p.filho.id}`); pagar(c.v, valor);
+              feito(c, `bio_casamento_${c.p.filho.id}`); pagar(c.v, valor); if (cartorio) abrirFesta70(c.v, 'filho', valor, c.p.filho.id);
               prox(c, 'filho', 8); mexer(c.v, g.id, { prox: 12, confianca: 5 });
               lembrarCom(c.v, c.p.filho.id, cartorio ? 'Você ajudou a pagar a festa de casamento.' : 'Você ajudou a montar a primeira casa.', 'apoio', 2);
               lembrarCom(c.v, g.id, cartorio ? 'Você ajudou a pagar a festa do casamento.' : 'Você ajudou a montar a casa.', 'apoio', 2);
@@ -748,15 +749,17 @@ export const BIOGRAFIA: Conteudo[] = [
       {
         id: 'festa', texto: c => (filhosEmComum(c.v, c.p.par.id).some(f => f.vivo) ? 'Uma festa com os filhos e quem fez parte' : 'Uma festa com quem fez parte'), comportamento: { sociabilidade: 1, familia: 1 },
         disponivel: c => custa(c, custoDaFesta(c.v), 'Não há dinheiro guardado para uma festa.'),
-        consequencia: c => `Custa ${fmt(custoDaFesta(c.v))}. ${c.p.par.nome} e a família guardam a data.`,
+        // VIDA 70: a verba paga aqui abre a festa em Pessoas (o lugar, a lista, as mesas); só o que passar dela sai do bolso.
+        consequencia: c => `Custa ${fmt(custoDaFesta(c.v))}, e essa é a verba. O lugar, a lista e as mesas você escolhe em Pessoas, este ano.`,
         resolver: c => {
           const m = marcoDasBodas(c.v, c.p.par)!;
           const filhos = filhosEmComum(c.v, c.p.par.id).filter(f => f.vivo);
           return {
-            texto: `${filhos.length ? `${filhos[0].nome} fez a lista de convidados; ` : ''}o salão encheu. Alguém pôs a música do começo de vocês, e a pista abriu sozinha.`,
+            texto: `${filhos.length ? `${filhos[0].nome} já começou a lista de convidados. ` : ''}A data está marcada, com a música do começo de vocês. A festa se monta em Pessoas.`,
             memoria: `Festejou ${m === 50 ? 'as bodas de ouro' : 'as bodas de prata'} com ${c.p.par.nome}${filhos.length ? ', com os filhos' : ''}.`, tom: 'bom', relevancia: 'marco',
             efeito: () => {
-              feito(c, `bodas_${c.p.par.id}_${m}`); pagar(c.v, custoDaFesta(c.v)); envolvimento(c, 'par', 8); feliz(c, 4);
+              const verba = custoDaFesta(c.v);
+              feito(c, `bodas_${c.p.par.id}_${m}`); pagar(c.v, verba); abrirFesta70(c.v, 'bodas', verba, c.p.par.id); envolvimento(c, 'par', 8); feliz(c, 4);
               for (const f of filhos) mexer(c.v, f.id, { prox: 3 });
               lembrarCom(c.v, c.p.par.id, m === 50 ? 'Bodas de ouro, com festa.' : 'Bodas de prata, com festa.', 'casamento', 3);
             }

@@ -70,7 +70,7 @@ describe('VIDA 52 · o cartão da vida', () => {
     expect(ts).toContain('O QUE MARCOU ESTA VIDA');
     for (const x of ctx.textos) expect(x.y).toBeLessThan(ALTURA52 - 40);
   });
-  it('na tela do fim: criar o cartão mostra a imagem, e "Baixar a imagem" baixa o PNG', async () => {
+  it('VIDA 70: na tela do fim, o livro da vida (no lugar do cartão) baixa a imagem, e o link mora dentro dele', async () => {
     salvar(morta());
     const ctx = ctxFalso();
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx as never);
@@ -80,12 +80,11 @@ describe('VIDA 52 · o cartão da vida', () => {
     const clique = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /Voltar ao legado de/ }));
-    const criar = await screen.findByRole('button', { name: 'Criar o cartão da vida' });
-    fireEvent.click(criar);
-    const img = await screen.findByRole('img', { name: /O cartão da vida de/ }, { timeout: 6000 });
-    expect(img.getAttribute('src')).toBe('blob:cartao');
-    fireEvent.click(screen.getByRole('button', { name: 'Baixar a imagem' }));
-    await waitFor(() => expect(clique).toHaveBeenCalled());
+    fireEvent.click(await screen.findByRole('button', { name: 'Guardar como imagem' }, { timeout: 6000 }));
+    await waitFor(() => expect(clique).toHaveBeenCalled(), { timeout: 6000 });
+    expect(criarUrl).toHaveBeenCalled();
+    expect(screen.getByLabelText('O link desta vida')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Criar o cartão da vida' })).toBeNull();
     expect(await screen.findByText('A imagem foi salva nos downloads.')).toBeTruthy();
   });
 });

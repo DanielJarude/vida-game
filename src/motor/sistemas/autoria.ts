@@ -7,11 +7,15 @@
  * se renomeiam.
  */
 
-import type { Vida } from '../tipos';
-import { escrever } from '../nucleo';
+import type { Pessoa, Vida } from '../tipos';
+import { escrever, filhos } from '../nucleo';
 import { bloqueio, PERMITIDO, type Veredito } from '../plausibilidade';
 
-export type AlvoDeNome = 'grupo' | 'negocio' | 'obra';
+export type AlvoDeNome = 'grupo' | 'negocio' | 'obra' | 'filho';
+
+/** VIDA 70: o nome de um filho pode ser escrito por quem joga até o primeiro aniversário. */
+export const bebeParaNomear70 = (v: Vida, id?: string): Pessoa | undefined =>
+  filhos(v).find(f => f.id === id && f.vivo && !!f.nome && v.t - f.tNasc <= 12 && !!f.genitores?.includes('eu'));
 
 /** Um nome aceitável: 2 a 40 caracteres visíveis, sem símbolos de controle. */
 export function nomeValido(nome: string): string | undefined {
@@ -29,8 +33,9 @@ function atual(v: Vida, alvo: AlvoDeNome, k?: number): string | undefined {
   return obras[k ?? obras.length - 1]?.titulo;
 }
 
-export function disponibilidadeRenomear(v: Vida, alvo: AlvoDeNome, nome: string, k?: number): Veredito {
-  const antes = atual(v, alvo, k);
+export function disponibilidadeRenomear(v: Vida, alvo: AlvoDeNome, nome: string, k?: number, pessoaId?: string): Veredito {
+  const antes = alvo === 'filho' ? bebeParaNomear70(v, pessoaId)?.nome : atual(v, alvo, k);
+  if (!antes && alvo === 'filho') return bloqueio('impossivel', 'O nome só muda até o primeiro aniversário.');
   if (!antes) return bloqueio('impossivel', alvo === 'grupo' ? 'Não há grupo para nomear.' : alvo === 'negocio' ? 'Não há negócio aberto.' : 'Não há obra para nomear.');
   const n = nomeValido(nome);
   if (!n) return bloqueio('requisito', 'Um nome de 2 a 40 letras.');
@@ -39,8 +44,15 @@ export function disponibilidadeRenomear(v: Vida, alvo: AlvoDeNome, nome: string,
   return PERMITIDO;
 }
 
-export function renomear(v: Vida, alvo: AlvoDeNome, nome: string, k?: number): string {
+export function renomear(v: Vida, alvo: AlvoDeNome, nome: string, k?: number, pessoaId?: string): string {
   const n = nomeValido(nome)!;
+  if (alvo === 'filho') {
+    const b = bebeParaNomear70(v, pessoaId)!, velho = b.nome;
+    b.nome = n;
+    // O registro do nascimento e o que já se escreveu sobre o bebê passam a dizer o nome certo.
+    for (const l of v.biografia) if (l.t >= b.tNasc && l.pessoas?.includes(b.id)) l.texto = l.texto.replace(new RegExp(`(?<!\\p{L})${velho.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?!\\p{L})`, "gu"), () => n);
+    return `${n}: é esse o nome no registro.`;
+  }
   const antes = atual(v, alvo, k)!;
   if (alvo === 'grupo') v.caminhos.arte!.nome = n;
   else if (alvo === 'negocio') v.caminhos.negocio!.nome = n;

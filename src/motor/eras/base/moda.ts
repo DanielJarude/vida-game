@@ -22,6 +22,7 @@
  */
 
 import type { ItemEstilo } from '../../dados/estilo';
+import { ehPeca70 } from '../../dados/desafios70';
 import type { Vida } from '../../tipos';
 import { precoDaCategoriaNaEpoca } from './economia';
 
@@ -64,6 +65,8 @@ export const ehItemDaEpoca = (id: string) => POR_ID.has(id);
  * histórica: as da época dentro do período; as de hoje a partir da chegada; as demais (o básico), sempre.
  */
 export function itemDeEstiloAVenda(v: Vida, id: string, ano = anoDe(v.t)): boolean {
+  // VIDA 70: a peça de uma Vida Desafio só está à venda para quem a liberou.
+  if (ehPeca70(id)) return !!v.exclusivos70?.includes(id);
   const e = POR_ID.get(id);
   if (!v.era || ano > 2025) return !e;
   if (e) return ano >= e.epoca[0] && ano <= e.epoca[1];

@@ -1,0 +1,23 @@
+/* VIDA 70 · o livro da vida e a estante */
+.livro70 { display: grid; gap: var(--space-4); margin: var(--space-4) 0; }
+.livro70__capa-oculta { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.livro70__folha { background: #f6efe0; color: #2b1d1a; border-left: 16px solid #5a2230; border-radius: 4px 14px 14px 4px; min-height: 400px; display: grid; align-items: center; padding: 28px 22px; box-shadow: 0 4px 16px rgb(0 0 0 / 0.22); font-family: 'Newsreader', Georgia, serif; }
+#root .livro70__folha h3 { font: 600 1.75rem/1.2 'Newsreader', Georgia, serif; margin: 4px 0 10px; color: #2b1d1a; overflow-wrap: anywhere; }
+#root .livro70__folha p { font-size: 1.0625rem; line-height: 1.6; max-width: 50ch; margin: 0 0 10px; color: #2b1d1a; }
+#root .livro70__folha small, .livro70__folha figcaption { color: #6a5348; font-size: 0.9375rem; }
+.livro70__capa { display: grid; justify-items: center; text-align: center; gap: 4px; }
+.livro70__capa svg, .livro70__foto svg { border-radius: 50%; background: #e8dcc6; }
+#root .livro70__linha { font-style: italic; }
+.livro70__pagina { display: grid; gap: 18px; }
+.livro70__foto { margin: 0; display: grid; justify-items: center; text-align: center; gap: 8px; background: #fff; padding: 14px; justify-self: center; box-shadow: 0 1px 4px rgb(0 0 0 / 0.25); max-width: 260px; }
+.livro70__foto > div { display: flex; gap: 6px; }
+.livro70__fim ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 10px 20px; }
+.livro70__fim li { border-top: 1px solid #d6c7a8; padding-top: 8px; } .livro70__fim li small { display: block; }
+#root .livro70__causa { margin-top: 18px; font-style: italic; }
+.livro70__virar { display: flex; flex-wrap: wrap; gap: 10px 16px; justify-content: center; align-items: center; }
+.livro70__mandar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.estante70 { list-style: none; margin: var(--space-3) 0 var(--space-5); padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 14px; }
+.estante70 button { width: 100%; min-height: 176px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; text-align: center; padding: 18px 12px; border: 0; border-left: 10px solid #42161f; border-radius: 3px 10px 10px 3px; background: #5a2230; color: #f6e7c8; font: 600 1.0625rem/1.25 'Newsreader', Georgia, serif; cursor: pointer; box-shadow: 0 3px 10px rgb(0 0 0 / 0.25); overflow-wrap: anywhere; }
+.estante70 li:nth-child(3n + 2) button { background: #1f3f4a; border-left-color: #132a32; } .estante70 li:nth-child(3n) button { background: #46512a; border-left-color: #2f371b; }
+#root .estante70 small { color: inherit; font-size: 0.875rem; font-weight: 400; }
+@media (min-width: 760px) { .livro70__folha { padding: 36px 48px; } .livro70__pagina { grid-template-columns: 220px 1fr; gap: 36px; align-items: center; } }

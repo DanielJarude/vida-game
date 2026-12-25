@@ -21,7 +21,7 @@ import { dinheiro as moeda } from '../texto';
 import { disponivel as guardado } from '../sistemas/dinheiro';
 import { cabeFesta as cabeFestaDe, cabeLuxo, casar as casarCom, faltaDaFesta, PRAZO_DA_FESTA } from '../sistemas/casamento';
 import type { Conteudo, Ctx } from './base';
-import type { Vida } from '../tipos';
+import type { Pessoa, Vida } from '../tipos';
 import { ocupacaoOuNula } from '../dados/ocupacoes';
 import { nomeOcupacao } from '../sistemas/trabalho';
 
@@ -47,7 +47,9 @@ import { idade, idadePessoa, temFato } from '../nucleo';
 import { deslocamento } from '../sistemas/transporte';
 import { desfazerNoivado, estaNoivo, ficarNoivos, iniciarCaso, mudarEstagio, terminar } from '../sistemas/romance';
 import { morarJuntos } from '../sistemas/moradia';
-import { registrarNascimento } from '../sistemas/familia';
+import { registrarGemeos70, registrarNascimento } from '../sistemas/familia';
+import { emOrdem70, gemeoDe70, minutos70, quaisSao70 } from '../sistemas/gemeos70base';
+import { flex } from '../texto';
 import { fazerEnem, largarEscola, podeFazerEnem, temEscolaridade } from '../sistemas/escola';
 import { aposentar, podeAposentar } from '../sistemas/trabalho';
 import { criarRng } from '../rng';
@@ -70,12 +72,22 @@ function hash(s: string): number {
 }
 
 /** Nomes sugeridos para o bebê — estáveis para o mesmo bebê (não mudam ao recarregar). */
-export function nomesParaBebe(c: Ctx): string[] {
-  const b = c.p.bebe;
+export const nomesParaBebe = (c: Ctx): string[] => nomesDoBebe(c, c.p.bebe);
+/** VIDA 70: os dois bebês sem nome, na ordem em que nasceram (ou nada, quando é um só). */
+function duplaSemNome70(c: Ctx): [Pessoa, Pessoa] | undefined {
+  const b = c.p.bebe, o = b ? gemeoDe70(c.v, b) : undefined;
+  return o && o.vivo && o.nome === '' ? emOrdem70(b, o) : undefined;
+}
+/** Os três pares de nomes para os gêmeos (nunca o mesmo nome dos dois lados). */
+export function paresDeNomes70(v: Vida, [a, b]: [Pessoa, Pessoa]): [string, string][] {
+  const xs = nomesDoBebe({ v }, a), ys = nomesDoBebe({ v }, b, xs);
+  return [0, 1, 2].map(i => [xs[i] ?? 'Maria', ys[i] ?? (b.genero === 'feminino' ? 'Clara' : 'Davi')]);
+}
+function nomesDoBebe(c: { v: Vida }, b: Pessoa, fora: string[] = []): string[] {
   const r = criarRng(hash(b.id + c.v.id));
   const g = b.genero === 'feminino' ? 'feminino' : 'masculino';
   // Não sugerir o nome de alguém que já está na vida (nem o do próprio jogador).
-  const usados = new Set([c.v.eu.nome, ...Object.values(c.v.vinculos).filter(x => c.v.pessoas[x.pessoaId]?.vivo).map(x => c.v.pessoas[x.pessoaId].nome)]);
+  const usados = new Set([c.v.eu.nome, ...fora, ...Object.values(c.v.vinculos).filter(x => c.v.pessoas[x.pessoaId]?.vivo).map(x => c.v.pessoas[x.pessoaId].nome)]);
   // Os nomes do país onde o bebê nasce (e do grupo do sobrenome da família): no Japão, nomes japoneses.
   const natal = existeMunicipio(b.municipioId) ? municipio(b.municipioId) : undefined;
   const pais = natal ? paisDaCidade(natal.id) : paisDaVida(c.v);
@@ -273,15 +285,26 @@ export const SISTEMICOS: Conteudo[] = [
   {
     id: 'fam_nome_bebe', tipo: 'decisao', idade: [12, 70], tema: 'filhos', prioritario: true, prioridade: 10, biografica: true, repetir: 0,
     papeis: { bebe: P.bebeSemNome },
-    titulo: c => (c.p.bebe.genero === 'feminino' ? 'Uma menina' : 'Um menino'),
+    titulo: c => { const d = duplaSemNome70(c); return d ? quaisSao70(...d).replace(/^./, x => x.toUpperCase()) : c.p.bebe.genero === 'feminino' ? 'Uma menina' : 'Um menino'; },
     texto: c => {
       const outro = P.parceiro(c.v)[0];
+      const d = duplaSemNome70(c);
+      if (d) {
+        const [a, b] = d;
+        return `${flex(a.genero, 'O primeiro', 'A primeira')} chorou alto. ${minutos70(b.minutos70 ?? 5).replace(/^./, x => x.toUpperCase())} depois, ${flex(b.genero, 'o segundo', 'a segunda')} respondeu.${a.identico70 ? ' A enfermeira amarrou uma fita num dos tornozelos, porque os rostos são iguais.' : ''}${outro ? ` Um bebê no colo de ${outro.nome}, outro no seu.` : ''} Como vão se chamar?`;
+      }
       return `${c.p.bebe.genero === 'feminino' ? 'Ela' : 'Ele'} nasceu com ${c.r.int(46, 52)} centímetros e um choro que encheu o corredor da maternidade.${outro ? ` ${outro.nome} tem uma lista de nomes; você tem outra.` : ''} Como vai se chamar?`;
     },
     opcoes: [0, 1, 2].map(i => ({
       id: `nome${i}`,
-      texto: (c: Ctx) => nomesParaBebe(c)[i] ?? 'Maria',
+      texto: (c: Ctx) => { const d = duplaSemNome70(c); return d ? paresDeNomes70(c.v, d)[i].join(' e ') : nomesParaBebe(c)[i] ?? 'Maria'; },
       resolver: (c: Ctx) => {
+        // VIDA 70: uma decisão só para os dois nomes.
+        const d = duplaSemNome70(c);
+        if (d) {
+          const [na, nb] = paresDeNomes70(c.v, d)[i];
+          return { texto: `${na} e ${nb}.`, memoria: null, efeito: () => registrarGemeos70(c.v, d[0], d[1], na, nb) };
+        }
         const nome = nomesParaBebe(c)[i] ?? 'Maria';
         return { texto: `${nome}.`, memoria: null, efeito: () => registrarNascimento(c.v, c.p.bebe, nome) };
       }

@@ -24,7 +24,7 @@ function comTudo(genero: 'feminino' | 'masculino' = 'feminino'): Vida {
   let v = adulto(45, { semente: 9, genero });
   v.financas.conta = 5_000_000;
   // ERAS v2: as peças da época não se vendem na vida contemporânea (`eras/base/moda`).
-  for (const it of ITENS_ESTILO) if (!ehItemDaEpoca(it.id) && !v.eu.estilo?.itens.some(x => x.itemId === it.id)) v = fazer(v, { tipo: 'comprar_item', itemId: it.id });
+  for (const it of ITENS_ESTILO) if (!ehItemDaEpoca(it.id) && !it.exclusivo70 && !v.eu.estilo?.itens.some(x => x.itemId === it.id)) v = fazer(v, { tipo: 'comprar_item', itemId: it.id });
   return v;
 }
 
@@ -51,7 +51,7 @@ describe('12.7 · o produto escolhido é o vestido', () => {
     for (const genero of ['feminino', 'masculino'] as const) {
       let v = comTudo(genero);
       // Em duas ordens: a do catálogo e a inversa (o que estava antes não pode decidir).
-      const aVenda = ITENS_ESTILO.filter(it => !ehItemDaEpoca(it.id));
+      const aVenda = ITENS_ESTILO.filter(it => !ehItemDaEpoca(it.id) && !it.exclusivo70);
       for (const ordem of [aVenda, [...aVenda].reverse()]) for (const it of ordem) {
         const x = meu(v, it.id);
         if (!x.usando) v = fazer(v, { tipo: 'usar_item', itemId: it.id, id: x.id, usar: true });

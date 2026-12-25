@@ -10,9 +10,11 @@ import type { Pessoa, Vida, Vinculo } from '../motor/tipos';
 import { idade, idadeAoMorrer, idadePessoa, moraCom, vinculosVivos } from '../motor/nucleo';
 import { anoDe, MESES, mesDe } from '../motor/tempo';
 import { flex, listaNatural } from '../motor/texto';
+import { moradores70 } from '../motor/sistemas/divide70';
 import { municipio } from '../motor/dados/lugares';
 import { colegaDeEquipe, descricaoOrigem } from '../motor/sistemas/social';
 import { gestacaoEmCurso } from '../motor/sistemas/familia';
+import { linhaDoGemeo70, oQueVem70 } from '../motor/sistemas/gemeos70base';
 import { circuloDe, ehDescendente, estadoCivil, filhosEmComum, importancia, papelDe, parceriaAtual, vinculoReal, type Papel } from '../motor/sistemas/vinculos';
 import { pesoDoLuto } from '../motor/sistemas/luto';
 import { lutoDe } from '../motor/sistemas/rede';
@@ -116,7 +118,7 @@ export function quemE(v: Vida, p: Pessoa, vin: Vinculo): string {
     const adotado = v.fatos[`adotado_${p.id}`] !== undefined;
     return adotado
       ? `Chegou à sua vida por adoção, em ${anoDe(vin.tInicio)}${outroP ? `, quando você estava com ${outroP.nome}` : ''}.`
-      : `Nasceu em ${MESES[mesDe(p.tNasc)]} de ${anoDe(p.tNasc)}, quando você tinha ${idadeNoNasc}${outroP ? `. ${flex(p.genero, 'Filho seu', 'Filha sua', 'Filhe sue')} e de ${outroP.nome}` : ''}.`;
+      : `Nasceu em ${MESES[mesDe(p.tNasc)]} de ${anoDe(p.tNasc)}, quando você tinha ${idadeNoNasc}${outroP ? `. ${flex(p.genero, 'Filho seu', 'Filha sua', 'Filhe sue')} e de ${outroP.nome}` : ''}.${p.gemeoDe ? ` ${linhaDoGemeo70(v, p)}` : ''}`;
   }
   if (papel === 'neto' || papel === 'bisneto') {
     const pai = p.genitores?.map(g => v.pessoas[g]).find(Boolean);
@@ -423,7 +425,7 @@ export function sinaisSociais(v: Vida, limite = MAX_SINAIS): Sinal[] {
   const out: Sinal[] = [];
   const gest = gestacaoEmCurso(v);
   if (gest?.descoberta) {
-    const quem = gest.gestanteId === 'eu' ? 'Você está esperando um bebê' : `${v.pessoas[gest.gestanteId]?.nome ?? ''} está esperando um bebê`;
+    const quem = gest.gestanteId === 'eu' ? `Você está esperando ${oQueVem70(v, gest)}` : `${v.pessoas[gest.gestanteId]?.nome ?? ''} está esperando ${oQueVem70(v, gest)}`;
     out.push({ texto: `${quem} — para ${MESES[mesDe(gest.tParto)]} de ${anoDe(gest.tParto)}.`, peso: 100, pessoaId: gest.gestanteId === 'eu' ? gest.outroId : gest.gestanteId, escopo: 'global', tipo: 'importante' });
   }
   for (const l of v.luto) {
@@ -463,7 +465,7 @@ export function sinaisSociais(v: Vida, limite = MAX_SINAIS): Sinal[] {
     const papel = papelDe(p, vin);
     const nucleo = papel === 'parceiro' || ehDescendente(papel) || papel === 'genitor';
     // A gravidez de alguém é notícia, não problema: importante para o núcleo, notícia para o resto.
-    if (p.gestacao && v.t < p.gestacao.tParto) out.push({ pessoaId: p.id, texto: `${p.nome} vai ter um bebê em ${MESES[mesDe(p.gestacao.tParto)]}.`, peso: (nucleo ? 64 : 30) + imp / 10, escopo: nucleo ? 'global' : 'pessoas', tipo: nucleo ? 'importante' : 'noticia' });
+    if (p.gestacao && v.t < p.gestacao.tParto) out.push({ pessoaId: p.id, texto: `${p.nome} vai ter ${oQueVem70(v, p.gestacao)} em ${MESES[mesDe(p.gestacao.tParto)]}.`, peso: (nucleo ? 64 : 30) + imp / 10, escopo: nucleo ? 'global' : 'pessoas', tipo: nucleo ? 'importante' : 'noticia' });
     if (p.aperto && !p.aperto.resolvido && v.t - p.aperto.t <= 12 && !chamadoQuePede) {
       const grave = p.aperto.tipo === 'doenca' || p.aperto.tipo === 'luto' || nucleo;
       // VIDA 21: o aperto do ano passado não é notícia nova ("perdeu o emprego" um ano depois): diz como a coisa segue.
@@ -498,7 +500,7 @@ export function sinaisSociais(v: Vida, limite = MAX_SINAIS): Sinal[] {
 export function emCasa(v: Vida): { texto: string; pessoas: Pessoa[] } {
   const junto = moraCom(v).filter(p => p.nome);
   // VIDA 66: na república (ou dividindo o aluguel) não se mora sozinho, mesmo sem ninguém do seu círculo na casa.
-  if (junto.length === 0 && (v.moradia.tipo === 'republica' || (v.moradia.divide ?? 0) > 0)) return { texto: v.moradia.tipo === 'republica' ? 'Você divide a casa, numa república.' : 'Você divide a casa com um amigo.', pessoas: [] };
+  if (junto.length === 0 && (v.moradia.tipo === 'republica' || moradores70(v).length)) return { texto: moradores70(v).length ? `Você divide ${v.moradia.tipo === 'republica' ? 'a república' : 'a casa'} com ${listaNatural(moradores70(v).map(p => p.nome))}.` : 'Você divide a casa, numa república.', pessoas: [] };
   if (junto.length === 0) return { texto: `Você mora sozinh${flex(v.eu.tratamento ?? v.eu.genero, 'o', 'a', 'e')}.`, pessoas: [] };
   const nomes = junto.map(p => p.nome);
   return { texto: nomes.length <= 4 ? listaNatural(nomes) : `${listaNatural(nomes.slice(0, 3))} e mais ${nomes.length - 3}`, pessoas: junto };

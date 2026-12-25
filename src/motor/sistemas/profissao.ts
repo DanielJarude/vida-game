@@ -50,7 +50,7 @@ import { limiteDeCredito, pagar, parcelaPrice, seguranca, vereditoDePagar } from
 import { abrirUnidade, ampliar, donoIntegral, negocioAberto, podeAbrirUnidade, presencaDe, podeAmpliar, reservaDoCaixa, retirarDoCaixa, tamanhoDaEquipe } from './negocio';
 import { acoesDoNegocio, disponibilidadeGestao, executarGestao, type OqueGestao } from './gestao';
 import { propor } from './compromissos';
-import { guarnicaoPerto, indiceDaGuarnicao } from './militar';
+import { cumprindoInicial, guarnicaoPerto, indiceDaGuarnicao } from './militar';
 import { aplicarPersonalidade } from '../personalidade';
 import { anoDe } from '../tempo';
 import { intencaoProfissional, querTrabalhar } from './intencao';
@@ -357,7 +357,7 @@ export interface LeituraTrabalho {
 /** O vínculo, dito com o que ele é: conscrito não tem "carreira militar". */
 function vinculoDe(v: Vida, e: Emprego): string {
   const m = v.caminhos.militar;
-  if (e.contrato === 'militar' && m) return m.quadro === 'temporario' ? (v.t - m.tIngresso < 12 ? `serviço militar inicial${perfilDaVida(v).militar.servico === 'obrigatorio' ? ' (obrigatório)' : ''}` : 'temporário, engajado ano a ano') : m.quadro === 'praca' ? 'praça de carreira' : 'oficial de carreira';
+  if (e.contrato === 'militar' && m) return m.quadro === 'temporario' ? (cumprindoInicial(v) ? `serviço militar inicial${perfilDaVida(v).militar.servico === 'obrigatorio' ? ' (obrigatório)' : ''}` : 'temporário, engajado ano a ano') : m.quadro === 'praca' ? 'praça de carreira' : 'oficial de carreira';
   // Dono ≠ autônomo: quem toca o próprio negócio (empresa, equipe, caixa) não "trabalha por conta" — é dono.
   if (donoIntegral(v)) return 'dono do próprio negócio';
   // O contrato formal tem o nome do país onde se trabalha ("carteira assinada" no Brasil; "contrato" alhures).

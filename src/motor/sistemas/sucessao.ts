@@ -33,6 +33,7 @@
  */
 
 import { legadoDasCartas69, legadoDasReliquias69, legadoDasTradicoes69 } from './legado69';
+import { camposDeOrigem70, familiaDaGeracao70, passarA70 } from './legado70';
 import { afetoDe, registrarNoObjeto } from './memoriaDosObjetos';
 import { itemEstilo } from '../dados/estilo';
 import { genesDe } from './identidade';
@@ -616,6 +617,7 @@ function registrarGeracao(v: Vida, pessoaId: string, p: Partilha, sucessor?: Pes
     trajetorias: trajetoriasDaVida(v).map(t => ({ titulo: t.titulo, periodo: t.periodo, resumo: t.resumo })),
     biografia: v.biografia.filter(e => e.relevancia === 'marco' || e.relevancia === 'biografia').map(e => ({ t: e.t, idade: e.idade, texto: e.texto, marco: e.relevancia === 'marco' })),
     heranca: registroDaPartilha(v, p),
+    familia: familiaDaGeracao70(v, pessoaId),
     ...(sucessor ? { sucessor: { nome: sucessor.nome, laco: flex(sucessor.genero, 'filho', 'filha', 'filhe'), idade: idadePessoa(v, sucessor) } } : {}),
     ...(v.notoriedade && v.notoriedade.pico >= 5 ? { notoriedade: { pico: v.notoriedade.pico, fonte: v.notoriedade.fonte } } : {})
   };
@@ -714,6 +716,7 @@ export function continuarComo(vida: Vida, herdeiroId: string): { vida: Vida; err
     };
     // REWORK 12.3 · F1: os marcos de quem morreu ficam na ficha dele (a árvore lembra).
     if (v.eu.marcos) morto.marcos = { ...v.eu.marcos };
+    Object.assign(morto, camposDeOrigem70(v.eu));
     v.pessoas[oldId] = morto;
 
     // 2. A partilha chega a quem ficou (exceto a parte de quem continua, que vem para a conta dela).
@@ -722,7 +725,11 @@ export function continuarComo(vida: Vida, herdeiroId: string): { vida: Vida; err
     // 3. A árvore muda de ponto de vista: 'eu' era quem morreu; agora é quem continua.
     const antigos = v.vinculos;
     for (const pe of Object.values(v.pessoas)) {
-      if (pe.genitores) pe.genitores = pe.genitores.map(g => (g === 'eu' ? oldId : g === herdeiroId ? 'eu' : g));
+      const troca = (g: string) => (g === 'eu' ? oldId : g === herdeiroId ? 'eu' : g);
+      if (pe.genitores) pe.genitores = pe.genitores.map(troca);
+      // VIDA 70: o irmão gêmeo e quem gerou apontam para as mesmas pessoas.
+      if (pe.gemeoDe) pe.gemeoDe = troca(pe.gemeoDe);
+      if (pe.biologicos) pe.biologicos = pe.biologicos.map(troca);
       if (pe.parceiroId === herdeiroId) pe.parceiroId = undefined;
     }
     const parDela = h.parceiroId ? v.pessoas[h.parceiroId] : undefined;
@@ -752,6 +759,8 @@ export function continuarComo(vida: Vida, herdeiroId: string): { vida: Vida; err
       // fundo do rosto não mudam na troca).
       ...(h.ancestralidade ? { ancestralidade: h.ancestralidade } : {}), ...(h.tradicao ? { tradicao: h.tradicao } : {}),
       semente: h.id,
+      // VIDA 70: quem é gêmeo continua gêmeo, e quem chegou por adoção não perde essa informação.
+      ...camposDeOrigem70(h), ...(vida.fatos[`adotado_${herdeiroId}`] !== undefined ? { adotado70: true } : {}),
       // REWORK 12.3 · F1: os marcos de uma vez só dela continuam dela (a primeira palavra, os primeiros passos).
       ...(marcosDoHerdeiro(vida, h) ? { marcos: marcosDoHerdeiro(vida, h) } : {})
     };
@@ -945,6 +954,8 @@ export function continuarComo(vida: Vida, herdeiroId: string): { vida: Vida; err
     v.tradicoes69 = legadoDasTradicoes69(vida.tradicoes69, herdeiroId, nomeMorto, tMorte, i);
     v.reliquias69 = legadoDasReliquias69(vida.reliquias69, herdeiroId, v.eu.nome, tMorte);
     v.fatos['reliquia69'] = novoT;
+    passarA70(v, vida, herdeiroId, nomeMorto, tMorte);
+    v.desafio70 = undefined; // VIDA 70: o desafio é de quem o começou; o herdeiro não continua
     if (v.tradicoes69) v.fatos['tradicao69'] = novoT;
     // VIDA 20: os vícios de quem morreu não passam para quem continua (antes, a filha de 10 anos herdava a dependência
     // do pai e o cigarro voltava aos hábitos dela). Os hábitos dela são os dela (acima); a dependência, se vier, é da vida dela.
@@ -1167,7 +1178,7 @@ function processosDaFamilia(v: Vida, h: Pessoa, par?: Pessoa): Vida['processos']
   for (const g of [h, par]) {
     if (!g?.gestacao) continue;
     const outro = g === h ? par : h;
-    out.push({ tipo: 'gestacao', id: `g${v.seq++}`, tConcepcao: g.gestacao.tParto - 9, tParto: g.gestacao.tParto, gestanteId: g === h ? 'eu' : g.id, ...(outro && outro !== h ? { outroId: outro.id } : g !== h ? { outroId: 'eu' } : {}), descoberta: true, planejada: true });
+    out.push({ tipo: 'gestacao', id: `g${v.seq++}`, tConcepcao: g.gestacao.tParto - 9, tParto: g.gestacao.tParto, ...(g.gestacao.bebes ? { bebes: 2 as const, ...(g.gestacao.identicos ? { identicos: true } : {}) } : {}), gestanteId: g === h ? 'eu' : g.id, ...(outro && outro !== h ? { outroId: outro.id } : g !== h ? { outroId: 'eu' } : {}), descoberta: true, planejada: true });
     g.gestacao = undefined;
   }
   return out;
@@ -1179,7 +1190,9 @@ function escreverVidaAnterior(v: Vida, h: Pessoa, trajetoria: NonNullable<Pessoa
   const outro = (h.genitores ?? []).filter(g => g !== oldId).map(g => v.pessoas[g]).find(Boolean);
   const pais = outro ? `${morto.nome} e ${outro.nome}` : morto.nome;
   const natal = h.municipioNatal ?? antes.eu.municipioNatal;
-  escrever(v, { t: h.tNasc, texto: `Nasceu em ${MESES[mesDe(h.tNasc)]} de ${anoDe(h.tNasc)}, em ${nomeLugar(natal)}, ${flex(h.genero, 'filho', 'filha', 'filhe')} de ${pais}.`, relevancia: 'marco', tema: 'nascimento', tom: 'bom', pessoas: [oldId, ...(outro ? [outro.id] : [])] });
+  const chegou = antes.fatos[`adotado_${h.id}`];
+  if (chegou !== undefined) escrever(v, { t: chegou, texto: `Chegou por adoção à casa de ${pais}, aos ${Math.max(0, idadeEm(h.tNasc, chegou))}. Nasceu em ${MESES[mesDe(h.tNasc)]} de ${anoDe(h.tNasc)}.`, relevancia: 'marco', tema: 'nascimento', tom: 'bom', pessoas: [oldId, ...(outro ? [outro.id] : [])] });
+  else escrever(v, { t: h.tNasc, texto: `Nasceu em ${MESES[mesDe(h.tNasc)]} de ${anoDe(h.tNasc)}, em ${nomeLugar(natal)}, ${flex(h.genero, 'filho', 'filha', 'filhe')} de ${pais}.`, relevancia: 'marco', tema: 'nascimento', tom: 'bom', pessoas: [oldId, ...(outro ? [outro.id] : [])] });
   const nome = h.nome;
   const visto = new Set<string>();
   for (const x of [...trajetoria].sort((a, b) => a.t - b.t)) {

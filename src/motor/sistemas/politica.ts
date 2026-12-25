@@ -56,7 +56,7 @@ import { ocupacao } from '../dados/ocupacoes';
 import { bloqueio, PERMITIDO, podeTentar, type Veredito } from '../plausibilidade';
 import { anosDeServicoMilitar, eDasForcas, encerrarEmprego, nomeOcupacao } from './trabalho';
 import { disponivel, pagar } from './dinheiro';
-import { irParaReserva, sairDasForcas } from './militar';
+import { cumprindoInicial, irParaReserva, sairDasForcas } from './militar';
 import { mudarAgora } from './processos';
 import { marcar } from './marcas';
 import { abalar } from './abalo';
@@ -496,7 +496,7 @@ export function podeConcorrer(v: Vida, cargo: CargoEletivo, tEleicao: number): V
   const inel = inelegivelAte(v);
   if (inel && inel > tEleicao) return bloqueio('ilegal', `Inelegível até ${anoDe(inel)}${politicaDo(paisDaVida(v)).partidosReais && !(v.era && anoDe(v.t) < 2010) ? ' (Lei da Ficha Limpa)' : ', pela condenação'}.`);
   const m = v.caminhos.militar;
-  if (m && v.trabalho.atual?.contrato === 'militar' && m.quadro === 'temporario' && v.t - m.tIngresso < 12) return bloqueio('ilegal', 'Durante o serviço militar obrigatório, conscrito não se candidata.');
+  if (m && v.trabalho.atual?.contrato === 'militar' && cumprindoInicial(v)) return bloqueio('ilegal', 'Durante o serviço militar obrigatório, conscrito não se candidata.');
   if (cargo === 'presidente') { const x = PRESIDENCIA.elegivel?.(v, tEleicao); if (x) return x; }
   // Militar da ativa: elegível sem filiação — a escolha em convenção supre (TSE, Res. 21.608/2004, art. 14, §1º).
   const naAtiva = militarDaAtiva(v);

@@ -38,6 +38,8 @@ const historica = () => viverAte(nova({ semente: 77, municipioId: 'sao-paulo-sp'
 /** Uma vida com uma conversa só, com mensagens já respondidas de tantos anos atrás. */
 const comArquivo = (anosAtras: number[]): Vida => transacao(adulto(50, { semente: 662 }), x => {
   const { p } = comParceiro(x, {});
+  // VIDA 70: só as conversas deste teste (o cenário pode trazer mensagem de alguém da família).
+  for (const vin of Object.values(x.vinculos)) vin.chamado = undefined;
   x.celular15 = { ano: Math.floor(x.t / 12), msgs: [], arquivo16: anosAtras.map((a, k) => ({ id: `velha${k}`, t: x.t - a * 12, tipo: 'papo', de: p.id, texto: `Recado número ${k}.`, lida: true, resposta: { op: 'ok', t: x.t - a * 12, texto: 'Conversaram.' } })) } as never;
 }).vida;
 const celular = (vida: Vida) => render(<Celular vida={vida} agir={sim} aoFechar={nada} irPara={nada} irLugar={nada} abrirPessoa={nada} appInicial="mensagens" />);

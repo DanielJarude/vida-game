@@ -1,0 +1,82 @@
+// @vitest-environment jsdom
+import '../../motor/sistemas/extrasCarregar38';
+import '../../motor/sistemas/extrasCarregar70';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { adulto } from '../../motor/__tests__/cenarios';
+import { livroDaVida70, CAPITULOS_NO_MAXIMO70 } from '../../motor/sistemas/livroDaVida70';
+import { conquistasDaVida70 } from '../../motor/sistemas/conquistas70';
+import { lerEstatisticas, registrarDesbloqueio70, registrarVidaPassada } from '../../motor/save';
+import { guardarLivro70, lerEstante70, LIVROS_NA_ESTANTE70 } from '../persistencia/estante70';
+import { Desafios70 } from '../v70/Desafios70';
+import { LivroDaVida70 } from '../v70/LivroDaVida70';
+import { ROSTOS70 } from '../v70/rostosDesafio70';
+import { DESAFIOS70 } from '../../motor/dados/desafios70';
+import { montarDesafio70 } from '../../motor/v70/desafios70';
+import { Vidas } from '../telas/Vidas';
+import type { ControleVida } from '../useVida';
+
+beforeEach(() => localStorage.clear());
+afterEach(cleanup);
+const vida = () => adulto(40, { semente: 7070 });
+const controle = (x: object = {}) => ({ estatisticas: { vidasJogadas: 0, totalAnosVividos: 0, maiorIdade: 0, maiorPatrimonio: 0, historico: [] }, salva: null, espaco: 1, pronto: true, setTela: vi.fn(), comecarDesafio70: vi.fn(async () => true), ...x }) as unknown as ControleVida;
+
+describe('VIDA 70 · desbloqueios', () => {
+  it('a peça liberada fica guardada, uma vez só, e sobrevive ao registro de outra vida', () => {
+    registrarDesbloqueio70('ex70_cometa', localStorage); registrarDesbloqueio70('ex70_cometa', localStorage); registrarDesbloqueio70('inventada', localStorage);
+    expect(lerEstatisticas(localStorage).desbloqueios).toEqual(['ex70_cometa']);
+    registrarVidaPassada({ id: 'a', nome: 'Rita Lima', idadeMorte: 80, lugar: 'Recife', profissao: '—', patrimonio: 0, causa: 'infarto', ano: 2090 }, localStorage);
+    expect(lerEstatisticas(localStorage).desbloqueios).toEqual(['ex70_cometa']);
+    expect(lerEstatisticas(localStorage).vidasJogadas).toBe(1);
+  });
+});
+describe('VIDA 70 · a tela das Vidas Desafio', () => {
+  it('mostra as oito, abre uma e começa', () => {
+    const c = controle(); render(<Desafios70 c={c} />);
+    const b = screen.getAllByRole('button').filter(x => x.closest('.desafios70__lista'));
+    expect(b).toHaveLength(8);
+    fireEvent.click(b[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'Começar esta vida' }));
+    expect(c.comecarDesafio70).toHaveBeenCalledTimes(1);
+  });
+  it('avisa quando a vida do espaço vai ser substituída', () => {
+    render(<Desafios70 c={controle({ salva: { nome: 'Rita', morta: false } })} />);
+    fireEvent.click(screen.getAllByRole('button').filter(x => x.closest('.desafios70__lista'))[0]);
+    expect(document.body.textContent).toContain('substitui Rita');
+  });
+});
+describe('VIDA 70 · os rostos dos desafios', () => {
+  it('a lista mostra o rosto de quem se vai jogar', () => {
+    for (const d of DESAFIOS70) expect(ROSTOS70[d.id].visual, d.id).toEqual(montarDesafio70(d.id).eu.visual);
+  });
+});
+describe('VIDA 70 · o livro e a estante', () => {
+  it('o livro tem capítulos em ordem, sem frase repetida, e é pequeno', () => {
+    const l = livroDaVida70(vida());
+    expect(l.capitulos.length).toBeGreaterThan(1); expect(l.capitulos.length).toBeLessThanOrEqual(CAPITULOS_NO_MAXIMO70);
+    const ts = l.capitulos.flatMap(c => c.textos);
+    expect(new Set(ts).size).toBe(ts.length);
+    expect(JSON.stringify(l)).not.toMatch(/undefined|NaN/);
+    expect(JSON.stringify(l).length).toBeLessThan(16000);
+  });
+  it('as conquistas vêm em ordem e sem repetir', () => {
+    const cs = conquistasDaVida70(vida());
+    expect(cs.map(c => c.t)).toEqual([...cs.map(c => c.t)].sort((a, b) => a - b));
+    expect(new Set(cs.map(c => c.texto + c.ano)).size).toBe(cs.length);
+  });
+  it('vira as páginas até o fim', () => {
+    const l = livroDaVida70(vida()); render(<LivroDaVida70 livro={l} />);
+    for (let k = 0; k < l.capitulos.length + 1; k++) fireEvent.click(screen.getByRole('button', { name: 'Virar a página' }));
+    expect((screen.getByRole('button', { name: 'Virar a página' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(document.body.textContent).toContain(l.fim);
+  });
+  it('a estante guarda até doze, o mais novo primeiro, e aguenta lixo', () => {
+    const l = livroDaVida70(vida());
+    for (let k = 0; k < 15; k++) guardarLivro70({ ...l, id: `x${k}`, nome: `Vida ${k}` });
+    expect(lerEstante70()).toHaveLength(LIVROS_NA_ESTANTE70); expect(lerEstante70()[0].nome).toBe('Vida 14');
+    render(<Vidas c={controle()} />);
+    fireEvent.click(screen.getByRole('button', { name: /Vida 14/ }));
+    expect(screen.getByRole('button', { name: 'Virar a página' })).toBeTruthy();
+    localStorage.setItem('VIDA_ESTANTE_V1', '{quebrado'); expect(lerEstante70()).toEqual([]);
+  });
+});

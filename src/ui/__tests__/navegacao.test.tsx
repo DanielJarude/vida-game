@@ -61,6 +61,8 @@ function ir(l: Lugar): void {
   // REWORK 9.6: Carreira → a divisão → a parte. VIDA 67: as outras divisões, a Agenda, a Casa e Torcida e clubes também têm partes.
   if (l.divisao) fireEvent.click(within(screen.getByRole('navigation', { name: 'Divisões de Carreira' })).getByRole('button', { name: DIVISOES_CAMINHOS.find(d => d.id === l.divisao)!.rotulo }));
   if (l.parte && (l.divisao === 'estudos' || l.divisao === 'trabalho')) fireEvent.click(screen.getByRole('tab', { name: PARTES_DA_DIVISAO[l.divisao].find(s => s.id === l.parte)!.rotulo }));
+  // VIDA 70: a Biografia também tem partes (Ano a ano, Suas escolhas, Conquistas).
+  if (l.historia === 'biografia') fireEvent.click(screen.getByRole('tab', { name: 'Biografia' }));
   if (l.sub) fireEvent.click(screen.getByRole('tab', { name: ROTULO_DA_PARTE67[l.sub] }));
 }
 /** O que está À VISTA no destino: em Carreira, o cabeçalho e a aba aberta (as outras ficam no documento, escondidas). */
@@ -149,6 +151,10 @@ describe('"eu quero fazer X — onde começo?" (o mapa de intenções, com cliqu
     pedir_aumento: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/, trancar: /Formação/,
     bico: /Hobbies|Explorar outras atividades|bico/i, passear: /Hobbies|Explorar outras atividades|passeio/i, carta: /Com quem|Sair e ver gente/, trajeto: /A agenda da semana/,
     mobiliar: /O que há em casa|Quem mora com você|Quem paga a casa/, cavalo: /Campo|Carregando/, gostos: /Gostos e cultura/, objetivo: /Objetivos/,
+    // VIDA 70.
+    dividir_casa: /O que há em casa|Quem mora com você|Quem paga a casa/, funcionarios: /O que há em casa|Quem mora com você|Quem paga a casa/, grande_viagem: /grande viagem|Carregando/i, brincar: /Hobbies/,
+    festa: /Família|Amigos|Perto|Gente da sua vida/, album_familia: /Álbum da família/, origem: /Família|Amigos|Perto|Gente da sua vida/, lista_vida: /Objetivos/, autobiografia: /Diário/, memoria: /Corpo|Saúde/,
+    detetive: /Procurar trabalho|Vagas|vagas/, reality: /Arte|arte/,
     // VIDA 57 · fase 3: os sistemas que a busca não achava.
     agencia: /Negócio próprio/, aposentadoria: /Por onde você passou|Para se aposentar/, sindicato: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/, reitoria: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/, hospital_direcao: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/,
     astronauta: /Procurar trabalho|Vagas|vagas/, fama: /No mundo|Fama|fama/, comprar: /Compras|Lojas|Concessionária|Loja/, garagem: /Garagem|Nada seu ainda|Patrimônio/, patrimonio: /A família|O dinheiro/,
@@ -228,6 +234,8 @@ describe('Vida: moradia, dinheiro, compras, tempo, cidade — num lugar só', ()
   it('Dinheiro mostra a família: como está a casa de lá, e o pedido quando há necessidade', () => {
     const v = vida(26, x => { adulta(x); x.moradia = { tipo: 'aluguel', municipioId: x.moradia.municipioId, modeloId: 'kitnet', aluguel: 900, padrao: 2, tInicio: x.t }; for (const vin of Object.values(x.vinculos)) vin.convivio = vin.convivio.filter(c => c !== 'casa'); x.financas.conta = -3000; });
     render(<main><VidaConcreta vida={v} agir={() => true} secao="dinheiro" irSecao={() => {}} irPara={() => {}} abrirPessoa={() => {}} /></main>);
+    // VIDA 70: o Dinheiro vem em partes; a família é uma delas.
+    fireEvent.click(screen.getByRole('tab', { name: 'A família' }));
     expect(screen.getByRole('heading', { name: 'A família' })).toBeTruthy();
     // VIDA 15: com a vida-base nova, pode haver mais de uma casa da família (pais separados) — basta haver a leitura.
     expect(screen.getAllByText(/A casa de/).length).toBeGreaterThan(0);

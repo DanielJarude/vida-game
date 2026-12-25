@@ -426,7 +426,8 @@ const CHILE: PerfilDePais = {
     partidosReais: false
   },
   militar: {
-    servico: 'seletivo',
+    // DL 2.306, art. 35 (Ley 20.045): até dois anos; o jogo usa o teto.
+    servico: 'seletivo', duracao: [{ meses: 24 }],
     idade: 18,
     forcas: { exercito: 'o Exército do Chile', marinha: 'a Armada do Chile', aeronautica: 'a Força Aérea do Chile' },
     policia: 'os Carabineros'
@@ -913,7 +914,8 @@ const COLOMBIA: PerfilDePais = {
     partidosReais: false
   },
   militar: {
-    servico: 'obrigatorio',
+    // Lei 1861/2017, art. 13: 18 meses; desde a sentença C-084/2020, 12 obrigatórios (as fontes divergem: ver FONTES-PAISES-69.md).
+    servico: 'obrigatorio', duracao: [{ meses: 18 }, { desde: [2020, 2], meses: 12 }],
     idade: 18,
     forcas: { exercito: 'o Exército Nacional', marinha: 'a Armada da Colômbia', aeronautica: 'a Força Aeroespacial Colombiana' },
     policia: 'a Polícia Nacional'
