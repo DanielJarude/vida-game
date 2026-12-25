@@ -4378,6 +4378,19 @@ export interface Vida {
   /** VIDA 70: o desafio que esta vida cumpre (`desafios70`) e as peças exclusivas que ela pode comprar (copiadas do aparelho). */
   desafio70?: { id: string; desde: number; cumprido?: number; perdido?: number; /** O bem ou a pessoa de que o desafio trata. */ alvo?: string; /** O ponto de partida (a dívida, os países já vistos). */ base?: number };
   exclusivos70?: string[];
+  /** VIDA 71: cada mecânica nova guarda o seu estado aqui (`v71/<nome>`); o parque mora na empresa. */
+  jovem71?: import('./v71/jovem71').Jovem71;
+  intercambio71?: import('./v71/intercambio71').Intercambio71;
+  casas71?: import('./v71/casas71').Casas71;
+  desastre71?: import('./v71/desastre71').Desastre71;
+  chef71?: import('./v71/chef71').Chef71;
+  humor71?: import('./v71/humor71').Humor71;
+  circo71?: import('./v71/circo71').Circo71;
+  arqueologia71?: import('./v71/arqueologia71').Arqueologia71;
+  agencia71?: import('./v71/agencia71').Agencia71;
+  inventor71?: import('./v71/inventor71').Inventor71;
+  restauro71?: import('./v71/restauro71').Restauro71;
+  reality71?: import('./v71/reality71').Reality71;
   /** VIDA 57 · fase 18: a vida nasceu do desafio da semana (a semana e o objetivo): `v57/link/desafio57`. */
   desafio57?: { semana: string; objetivo: string };
   /** VIDA 57 · fase 19: a vida andou no modo rápido (quantos anos e quantas paradas): `v57/rapido/rapido57`. */

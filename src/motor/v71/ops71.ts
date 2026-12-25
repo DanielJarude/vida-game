@@ -1,0 +1,16 @@
+/** VIDA 71: os tipos das ações novas (só tipos, para o despacho não importar os módulos e fechar um ciclo). */
+import type { OpJovem71 } from './jovem71';
+import type { OpIntercambio71 } from './intercambio71';
+import type { OpCasas71 } from './casas71';
+import type { OpDesastre71 } from './desastre71';
+import type { OpChef71 } from './chef71';
+import type { OpHumor71 } from './humor71';
+import type { OpCirco71 } from './circo71';
+import type { OpArqueologia71 } from './arqueologia71';
+import type { OpAgencia71 } from './agencia71';
+import type { OpInventor71 } from './inventor71';
+import type { OpRestauro71 } from './restauro71';
+import type { OpParque71 } from './parque71';
+import type { OpReality71 } from './reality71';
+
+export type Ops71 = OpJovem71 | OpIntercambio71 | OpCasas71 | OpDesastre71 | OpChef71 | OpHumor71 | OpCirco71 | OpArqueologia71 | OpAgencia71 | OpInventor71 | OpRestauro71 | OpParque71 | OpReality71;

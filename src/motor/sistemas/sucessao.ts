@@ -33,6 +33,7 @@
  */
 
 import { legadoDasCartas69, legadoDasReliquias69, legadoDasTradicoes69 } from './legado69';
+import { passarA71 } from './legado71';
 import { camposDeOrigem70, familiaDaGeracao70, passarA70 } from './legado70';
 import { afetoDe, registrarNoObjeto } from './memoriaDosObjetos';
 import { itemEstilo } from '../dados/estilo';
@@ -955,6 +956,7 @@ export function continuarComo(vida: Vida, herdeiroId: string): { vida: Vida; err
     v.reliquias69 = legadoDasReliquias69(vida.reliquias69, herdeiroId, v.eu.nome, tMorte);
     v.fatos['reliquia69'] = novoT;
     passarA70(v, vida, herdeiroId, nomeMorto, tMorte);
+    passarA71(v, vida, herdeiroId, nomeMorto, tMorte);
     v.desafio70 = undefined; // VIDA 70: o desafio é de quem o começou; o herdeiro não continua
     if (v.tradicoes69) v.fatos['tradicao69'] = novoT;
     // VIDA 20: os vícios de quem morreu não passam para quem continua (antes, a filha de 10 anos herdava a dependência

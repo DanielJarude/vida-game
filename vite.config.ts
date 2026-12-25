@@ -224,6 +224,8 @@ export default defineConfig({
           // O livro e as conquistas leem os pacotes de cima (o ofício, os objetivos, o legado) e só as telas os chamam.
           if (/[\\/]src[\\/]motor[\\/](sistemas[\\/](livroDaVida70|conquistas70)|v55[\\/]legado[\\/]fim55)\.ts/.test(id)) return 'motor-livro70';
           if (/[\\/]src[\\/]motor[\\/](v70[\\/]|sistemas[\\/]extrasCarregar70\.ts)/.test(id)) return 'motor-extras70';
+          // VIDA 71: o mesmo molde da 70 (só o `extrasCarregar71` e as telas sob demanda importam `v71/`).
+          if (/[\\/]src[\\/]motor[\\/](v71[\\/]|sistemas[\\/]extrasCarregar71\.ts)/.test(id)) return 'motor-extras71';
           if (/[\\/]src[\\/]motor[\\/]dados20[\\/]/.test(id)) return 'dados20';
           // VIDA 21: a mesma regra (motor/v21/<frente> → motor21-<frente>; os catálogos e as falas em dados21-<frente>).
           const v21 = /[\\/]src[\\/]motor[\\/]v21[\\/]([a-z0-9]+)[\\/]/.exec(id);
