@@ -14,6 +14,7 @@ import type { Vida } from '../../motor/tipos';
 import { CentralDoCrime404 } from '../v40/CentralDoCrime404';
 import { LojaDeArmas40 } from '../v40/Arsenal40';
 import { CentralDeConcursos404 } from '../v40/Concursos404';
+import { abrirSecao69, cartoes69, verTodos69, voltar69 } from './lojas69';
 
 beforeEach(() => { localStorage.clear(); window.scrollTo = () => {}; const r = criarRng(404); vi.spyOn(Math, 'random').mockImplementation(() => r.next()); });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
@@ -56,16 +57,18 @@ describe('VIDA 40.4 · loja de armas navegável', () => {
   it('busca e filtros reduzem a vitrine; a contagem acompanha', () => {
     const v = adulto(30, { semente: 8, municipioId: 'sao-paulo-sp' }); v.financas.conta = 500000;
     render(<Palco inicial={v} Tela={LojaDeArmas40} />);
-    const total = document.querySelectorAll('.loja404-cartao').length;
+    abrirSecao69(document.body);
+    verTodos69(document.body);
+    const total = cartoes69(document.body).length;
     expect(total).toBeGreaterThan(5);
-    fireEvent.click(screen.getByRole('button', { name: /^Curtas/ }));
-    const curtas = document.querySelectorAll('.loja404-cartao').length;
+    voltar69(document.body);
+    abrirSecao69(document.body, 'Armas curtas');
+    verTodos69(document.body);
+    const curtas = cartoes69(document.body).length;
+    expect(curtas).toBeGreaterThan(0);
     expect(curtas).toBeLessThan(total);
-    expect(screen.getByText(/limpar filtros/)).toBeTruthy();
-    fireEvent.click(screen.getByText(/limpar filtros/));
-    fireEvent.change(screen.getByPlaceholderText(/Buscar por nome ou calibre/), { target: { value: 'zzz-nada' } });
-    expect(screen.getByText('Nenhuma arma com esses filtros.')).toBeTruthy();
-    fireEvent.change(screen.getByPlaceholderText(/Buscar por nome ou calibre/), { target: { value: '' } });
+    fireEvent.change(document.querySelector<HTMLInputElement>('input[type="search"]')!, { target: { value: 'zzz-nada' } });
+    expect(cartoes69(document.body).length).toBe(0);
   });
 });
 

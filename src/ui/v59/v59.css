@@ -76,6 +76,7 @@
 /* VIDA 59 · fase 16: a inicial respeita o tema escuro (a metade da marca era um degradê claro em qualquer tema) e, na
    mesa, dá mais largura à coluna que tem o que fazer. */
 :root[data-tema='escuro'] #root .inicio31__marca-bloco {
+  color: #fff;
   background: radial-gradient(120% 90% at 0% 0%, color-mix(in oklab, var(--p-linha) 42%, black) 0, transparent 60%), linear-gradient(140deg, color-mix(in oklab, var(--p-linha) 36%, black), color-mix(in oklab, var(--p-pessoas) 32%, black) 55%, color-mix(in oklab, var(--p-voce) 32%, black));
 }
 @media (min-width: 900px) {

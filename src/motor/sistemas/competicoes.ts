@@ -234,7 +234,7 @@ export function classificadoParaContinental(v: Vida, pais: string, ano: number, 
 /** Os adversários continentais: os clubes fortes dos outros países da mesma confederação (o catálogo carregado). */
 function clubesDoContinente(conf: Confederacao, paisDoClube: string): { nome: string; forca: number }[] {
   const out: { nome: string; forca: number }[] = [];
-  for (const p of ['BR', 'AR', 'UY', 'CL', 'CO', 'PE', 'ES', 'IT', 'GB', 'DE', 'FR', 'PT', 'MX', 'US', 'CA', 'CR', 'DO', 'MA', 'ZA', 'NG', 'AO', 'KE', 'JP', 'KR', 'CN', 'IN', 'AU', 'NZ', 'SA', 'AE', 'QA', 'IL', 'TR', 'IR', 'IQ', 'EG', 'NL', 'BE', 'PL', 'UA', 'RU', 'GR', 'HR', 'CH', 'SE', 'NO']) {
+  for (const p of ['BR', 'AR', 'UY', 'CL', 'CO', 'PE', 'ES', 'IT', 'GB', 'DE', 'FR', 'PT', 'MX', 'US', 'CA', 'CR', 'DO', 'MA', 'ZA', 'NG', 'AO', 'KE', 'JP', 'KR', 'CN', 'IN', 'AU', 'NZ', 'SA', 'AE', 'QA', 'IL', 'TR', 'IR', 'IQ', 'EG', 'NL', 'BE', 'PL', 'UA', 'RU', 'GR', 'HR', 'CH', 'SE', 'NO', 'PY', 'EC', 'BO', 'JM', 'SN', 'GH', 'CI', 'CM', 'SG', 'ID', 'TH', 'PH', 'PK']) {
     if (p === paisDoClube || !temPerfil(p) || confederacaoDe(p) !== conf) continue;
     for (const c of clubesDoPais(p).filter(x => x.porte !== 'regional')) out.push({ nome: c.nome, forca: forcaNaLiga(c.nome, p) + forcaDaLigaDoPais(p) });
   }

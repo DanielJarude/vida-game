@@ -109,7 +109,7 @@ const PADROES: Record<string, string[]> = {
   fr: ['FC {c}', 'AS {c}', 'Olympique {c}', 'Stade {c}', 'US {c}'],
   xx: ['{c} FC', 'Atlético {c}', '{c} Sporting', 'Estrela {c}', 'Real {c}']
 };
-const LINGUA: Record<string, keyof typeof PADROES> = { BR: 'pt', PT: 'pt', AO: 'pt', MZ: 'pt', ES: 'es', AR: 'es', MX: 'es', CO: 'es', CL: 'es', UY: 'es', PE: 'es', PY: 'es', BO: 'es', EC: 'es', VE: 'es', CR: 'es', GB: 'en', US: 'en', CA: 'en', AU: 'en', NZ: 'en', IE: 'en', ZA: 'en', NG: 'en', KE: 'en', IT: 'it', DE: 'de', AT: 'de', FR: 'fr', BE: 'fr', MA: 'fr' };
+const LINGUA: Record<string, keyof typeof PADROES> = { BR: 'pt', PT: 'pt', AO: 'pt', MZ: 'pt', ES: 'es', AR: 'es', MX: 'es', CO: 'es', CL: 'es', UY: 'es', PE: 'es', PY: 'es', BO: 'es', EC: 'es', VE: 'es', CR: 'es', GB: 'en', US: 'en', CA: 'en', AU: 'en', NZ: 'en', IE: 'en', ZA: 'en', NG: 'en', KE: 'en', IT: 'it', DE: 'de', AT: 'de', FR: 'fr', BE: 'fr', MA: 'fr', JM: 'en', GH: 'en', SG: 'en', PH: 'en', PK: 'en', SN: 'fr', CI: 'fr', CM: 'fr' };
 
 /**
  * O nome de um clube fora do catálogo (as vagas que o catálogo não ocupa): um nome de clube do idioma do país, com uma

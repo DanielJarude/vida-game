@@ -10,22 +10,24 @@ import { adulto } from '../../motor/__tests__/cenarios';
 import { transacao } from '../../motor/nucleo';
 import { executar, type Acao } from '../../motor/acoes';
 import { LojaDaVida } from '../jogo/material/Lojas';
+import { abrirProduto69, abrirSecao69, cartao69, verTodos69 } from './lojas69';
 import { OQueVeste } from '../jogo/Aparencia';
-import { memoriaDasLojas } from '../jogo/memoriaDeCompras';
+import { limparCompras } from '../jogo/memoriaDeCompras';
 import { lojasDaVida } from '../../motor/sistemas/lojas';
 import { ITENS_ESTILO } from '../../motor/dados/estilo';
 import { sementeDaPeca, sincronizarVisual } from '../../motor/sistemas/estilo';
 import { coresDoItem, corPrincipalDa, nomesDasCores, pecasDoItem, varianteDaCor, varianteDaVitrine } from '../avatar/pecas';
 import type { Vida } from '../../motor/tipos';
 
-afterEach(() => { cleanup(); memoriaDasLojas.clear(); try { localStorage.clear(); sessionStorage.clear(); } catch { /* */ } });
+afterEach(() => { cleanup(); limparCompras(); try { localStorage.clear(); sessionStorage.clear(); } catch { /* */ } });
 const rica = (): Vida => transacao(adulto(30, { semente: 1291, municipioId: 'sao-paulo-sp' }), x => { x.financas.conta = 5_000_000; x.momento = null; }).vida;
 const temCor = (el: Element, cor: string) => el.innerHTML.toLowerCase().includes(cor.toLowerCase());
 
 function lojaCom(v: Vida, itemId: string) {
   for (const l of lojasDaVida(v).filter(e => e.categorias.includes('vestuario') || e.categorias.includes('esporte' as never))) {
     const r = render(<LojaDaVida vida={v} agir={() => true} lojaId={l.id} />);
-    const c = r.container.querySelector(`.catalogo-loja__cartao[data-produto="${itemId}"]`);
+    abrirSecao69(r.container); verTodos69(r.container);
+    const c = cartao69(r.container, itemId);
     r.unmount();
     if (c) return l;
   }
@@ -51,22 +53,23 @@ describe('12.9 · variante única: vitrine = provador = compra = guarda-roupa', 
     expect(loja).toBeTruthy();
     const agir = (a: Acao) => { v = executar(v, a).vida; rerender(<LojaDaVida vida={v} agir={agir} lojaId={loja!.id} />); return true; };
     const { container, rerender } = render(<LojaDaVida vida={v} agir={agir} lojaId={loja!.id} />);
-    const cartao = () => container.querySelector('.catalogo-loja__cartao[data-produto="camisa_time"]') as HTMLElement;
+    abrirSecao69(container); verTodos69(container);
+    const cartao = () => cartao69(container, 'camisa_time')!;
     const cores = coresDoItem('camisa_time');
     expect(cores.length).toBeGreaterThan(1);
     // O caso relatado: amarela no provador, preta no cartão. Escolhe a amarela, prova, troca para a vermelha, prova de novo.
     const amarela = cores.find(c => c === '#f2c200')!, vermelha = cores.find(c => c === '#c8102e')!;
     for (const cor of [amarela, vermelha]) {
-      fireEvent.click(within(cartao().querySelector('.catalogo-loja__cores') as HTMLElement).getByRole('radio', { name: nomesDasCores(cores)[cores.indexOf(cor)] }));
-      const mini = cartao().querySelector('.miniatura-peca') as HTMLElement;
+      const pagina = abrirProduto69(container, 'camisa_time');
+      fireEvent.click(within(pagina.querySelector('.produto69__cores') as HTMLElement).getByRole('radio', { name: nomesDasCores(cores)[cores.indexOf(cor)] }));
+      const mini = pagina.querySelector('.miniatura-peca') as HTMLElement;
       expect(temCor(mini, cor), `miniatura ${cor}`).toBe(true);
-      const botao = within(cartao()).queryByRole('button', { name: 'Experimentar' });
-      if (botao) fireEvent.click(botao);
+      fireEvent.click(within(pagina).getByRole('button', { name: 'Levar ao provador' }));
       const provador = container.querySelector('.provador') as HTMLElement;
       expect(provador, 'provador aberto').toBeTruthy();
       expect(temCor(provador.querySelector('svg.figura')!, cor), `provador ${cor}`).toBe(true);
     }
-    fireEvent.click(within(cartao()).getByRole('button', { name: 'Comprar' }));
+    fireEvent.click(within(container.querySelector('.provador') as HTMLElement).getByRole('button', { name: /^Comprar/ }));
     const item = v.eu.estilo!.itens.find(x => x.itemId === 'camisa_time')!;
     expect(item.variante).toBe(varianteDaCor('camisa_time', vermelha));
     expect((pecasDoItem('camisa_time', sementeDaPeca(item)).cima as { cor?: string }).cor).toBe(vermelha);
@@ -82,8 +85,9 @@ describe('12.9 · variante única: vitrine = provador = compra = guarda-roupa', 
   it('trocas sucessivas de cor e de marca nunca separam o que se vê do que se compra (várias categorias)', () => {
     const ids = ITENS_ESTILO.filter(it => coresDoItem(it.id).length > 1).map(it => it.id);
     const cats = new Set<string>();
+    const base = rica(); // uma vida só: comprar devolve uma cópia
     for (const id of ids.slice(0, 40)) {
-      let v = rica();
+      let v = base;
       const cores = coresDoItem(id);
       const cor = cores[cores.length - 1];
       const vari = varianteDaCor(id, cor);

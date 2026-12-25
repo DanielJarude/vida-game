@@ -9,6 +9,7 @@ import { useState, type ReactNode } from 'react';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { abrirSecao69 } from './lojas69';
 import { App, precarregar } from '../App';
 import { criarRng } from '../../motor/rng';
 import { criarVida } from '../../motor/criacao';
@@ -148,7 +149,8 @@ describe('Materialidade e lojas', () => {
   it('na concessionária, a lataria do desenho É da cor do anúncio (estilo do próprio desenho, não um seletor)', () => {
     const v = vida(30, x => { adulta(x); x.trabalho.licencas.push('cnh'); });
     render(<Ligado v0={v} tela={(vv, agir) => <Lugar vida={vv} agir={agir} qual="concessionaria" aoFechar={() => {}} trocar={() => {}} />} />);
-    const carros = [...document.querySelectorAll('.oferta--veiculo svg.desenho-veiculo--colorido')] as SVGElement[];
+    abrirSecao69(document.body);
+    const carros = [...document.querySelectorAll('.cartao69 svg.desenho-veiculo--colorido')] as SVGElement[];
     expect(carros.length).toBeGreaterThan(2);
     for (const c of carros) {
       expect(c.style.getPropertyValue('--lataria')).toMatch(/^#[0-9a-f]{6}$/i);

@@ -11,6 +11,7 @@
  * antes de dormir entra na história dos dois. Nada disso vira número na tela.
  */
 
+import { quebraCombinado69 } from './combinados69';
 import { casamentoImpedidoHoje, regrasDaVida } from '../mundo/regras';
 import { celularNaEpoca } from '../eras/base/contexto';
 import { casamentoImpedidoPelaLei } from '../eras/base/leis';
@@ -1007,7 +1008,8 @@ export const INTERACOES: Interacao[] = [
   },
   {
     id: 'morar_junto',
-    quando: c => parceriaAtiva(c) && c.vin.romance!.estagio === 'namoro',
+    // VIDA 69: no trisal, a casa é combinada pelos três (o painel em Pessoas).
+    quando: c => parceriaAtiva(c) && c.vin.romance!.estagio === 'namoro' && !c.vin.romance!.trisal,
     disponivel: c => {
       if (c.eu < 18 || c.ip < 18) return bloqueio('ilegal', 'Os dois precisam ser maiores de idade.');
       { const lei = regrasDaVida(c.v).semMorarJunto; if (lei) return bloqueio('ilegal', lei); }
@@ -1033,6 +1035,7 @@ export const INTERACOES: Interacao[] = [
     id: 'pedir_casamento',
     quando: c => parceriaAtiva(c) && c.vin.romance!.estagio !== 'casamento',
     disponivel: c => {
+      if (c.vin.romance!.trisal) return bloqueio('ilegal', 'A lei casa duas pessoas, e vocês são três. Dá para fazer uma cerimônia dos três, em Pessoas.');
       if (c.eu < 18 || c.ip < 18) return bloqueio('ilegal', 'Casamento exige maioridade (16 com autorização dos pais, na lei; no jogo, 18).');
       // ERAS v2: a lei da época (`eras/base/leis`).
       { const lei = (casamentoImpedidoHoje(c.v, c.v.eu.genero, c.p.genero) ?? casamentoImpedidoPelaLei(c.v, c.v.eu.genero, c.p.genero)); if (lei) return bloqueio('ilegal', lei); }
@@ -1293,6 +1296,7 @@ function disponibilidadeConvite(c: CtxI): Veredito {
     if (c.p.parceiroId) return bloqueio('impossivel', `${c.p.nome} está com outra pessoa.`);
     return bloqueio('impossivel', 'Não vai rolar.');
   }
+  if (acordoConsentido(parceiro(c.v)?.vin.romance) && quebraCombinado69(c.v, c.vin)) return { grau: 'irregular', motivo: 'Vocês combinaram que amigo em comum não vale. Seria quebrar o combinado.', chance: chanceConvite(c) };
   if (acordoConsentido(parceiro(c.v)?.vin.romance)) return { grau: 'permitido', motivo: parceiro(c.v)!.vin.romance!.acordo === 'poliamor' ? 'Dentro do combinado: poliamor, todos sabendo.' : 'Dentro do combinado: vocês abriram a relação.', chance: chanceConvite(c) };
   return { grau: 'irregular', motivo: 'Você está num relacionamento. Seria traição.', chance: chanceConvite(c) };
 }

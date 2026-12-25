@@ -178,7 +178,7 @@ export function Jogo({ c }: { c: ControleVida }) {
   useEffect(() => {
     if (voltando67.current) {
       voltando67.current = false;
-      const y = alturas67.current.get(chaveDaAltura67.current) ?? 0;
+      const y = lembraOPonto69() ? alturas67.current.get(chaveDaAltura67.current) ?? 0 : 0;
       window.scrollTo?.({ top: y });
       // O que carrega sob demanda pode chegar depois: tenta de novo quando a página já tem altura.
       const t = y > 0 ? setTimeout(() => { if (window.scrollY < y - 4) window.scrollTo?.({ top: y }); }, 160) : undefined;
@@ -293,7 +293,7 @@ export function Jogo({ c }: { c: ControleVida }) {
           <InicioDaArea68.Provider value={irInicio68}>
           <Volta68.Provider value={volta68}>
           <LimiteDeErro chave={`${area}:${secao}:${divisao}:${parteVoce}:${partePessoas}:${pessoaAberta ?? ''}:${vida.t}`}>
-          {area === 'linha' && <Historia vida={vida} marca={c.marcaAno} parte={parteHistoria} irParte={setParteHistoria} irPara={ir} abrirPessoa={abrirPessoa}
+          {area === 'linha' && <Historia vida={vida} agir={c.agir} marca={c.marcaAno} parte={parteHistoria} irParte={setParteHistoria} irPara={ir} abrirPessoa={abrirPessoa}
             anoQuePassou={c.marcaAno > 0 ? <AnoQuePassou vida={vida} desde={c.marcaAno} abrirPessoa={abrirPessoa} /> : undefined}
             fila={<FilaAgora64 vida={vida} agir={c.agir} irPara={d => ir(d as Aba)} abrirPessoa={abrirPessoa} abrirConvite={setConvite} abrirCelular={() => setCelular('inicio')} />}
             />}
@@ -512,6 +512,7 @@ function Menu({ c, aoFechar, ir, abrirPessoa }: { c: ControleVida; aoFechar: () 
         <div className="menu menu--jogo">
           <h2 className="subtitulo">O jogo</h2>
           <SeletorTema />
+          <VoltarAoPonto69 />
           <PreferenciasDeAcesso />
           <button type="button" className="botao botao--secundario" onClick={() => setNotas(true)}>Novidades da atualização</button>
           {c.vida && <button type="button" className="botao botao--secundario" onClick={() => setAvisos(true)}>Últimos avisos</button>}
@@ -534,6 +535,8 @@ function Menu({ c, aoFechar, ir, abrirPessoa }: { c: ControleVida; aoFechar: () 
  */
 import { ImportarVida } from './ImportarVida';
 import { Novidades } from '../janelaDeNovidades';
+import { lembraOPonto69 } from '../v69/voltar69';
+import { VoltarAoPonto69 } from '../v69/VoltarAoPonto69';
 import { Tempo } from '../jogo/Tempo';
 import { Central26 } from '../v26/central/Central26';
 import { EuInicio31, PessoasInicio31, SemanaInicio31, VidaInicio31 } from '../v31/InicioDasAreas31';

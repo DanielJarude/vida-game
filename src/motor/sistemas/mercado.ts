@@ -27,6 +27,7 @@ import { MORADIAS, VEICULOS, VERSOES_ATUAIS, depreciacao, type CategoriaVeiculo,
 import { converterEntrePaises } from '../mundo/moeda';
 import { paisDaCidade } from '../dados/lugares';
 import { paisDaVida } from '../mundo/vida';
+import { comPrecoCombinado69 } from './negocio69';
 import { fatorDeImportado, fatorDoBairro, rendimentoDoMercado } from './precos';
 import { indiceImoveis } from './economia';
 import { corDaOferta } from '../dados/pertences';
@@ -396,7 +397,9 @@ export function catalogoDeVeiculos(v: Vida, loja?: LojaDeVeiculo): OfertaVeiculo
 
 export function ofertaDeVeiculo(v: Vida, id: string): OfertaVeiculo | undefined {
   const lugar = id.split('-')[1] as OfertaVeiculo['lugar'];
-  return ofertasDeVeiculos(v, lugar).find(o => o.id === id);
+  const o = ofertasDeVeiculos(v, lugar).find(x => x.id === id);
+  // VIDA 69: o preço que ficou combinado com o vendedor vale na compra.
+  return o && comPrecoCombinado69(v, o);
 }
 
 /**

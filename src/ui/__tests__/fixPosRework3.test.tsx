@@ -9,6 +9,7 @@ import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from 'vite
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { abrirSecao69, verTodos69 } from './lojas69';
 import { App, precarregar } from '../App';
 import { criarRng } from '../../motor/rng';
 import { criarVida } from '../../motor/criacao';
@@ -74,10 +75,10 @@ describe('14. a loja de motos e bicicletas', () => {
     const v = vidaAos(25, x => { x.financas.conta = 90000; x.trabalho.licencas.push('cnh'); });
     render(<Lugar vida={v} agir={() => true} qual="motos" aoFechar={() => {}} trocar={() => {}} />);
     const folha = screen.getByRole('dialog', { name: 'Motos e bicicletas' });
-    fireEvent.click(within(folha).getAllByRole('tab').find(r => /Catálogo completo/.test(r.textContent ?? ''))!);
-    expect(within(folha).queryByRole('radio', { name: 'Carros' })).toBeNull();
-    expect(within(folha).getByRole('radio', { name: 'Motos' })).toBeTruthy();
-    expect(within(folha).getByRole('radio', { name: 'Bicicletas' })).toBeTruthy();
+    const secoes = [...folha.querySelectorAll('.secoes69 b')].map(x => x.textContent);
+    expect(secoes.some(s => /carro|hatch|sedã|SUV|pícape/i.test(s ?? ''))).toBe(false);
+    expect(secoes.join(' ')).toMatch(/bicicleta/i);
+    abrirSecao69(folha); verTodos69(folha);
     const desenhos = [...folha.querySelectorAll('.desenho-veiculo')].map(d => d.getAttribute('data-forma'));
     expect(desenhos.length).toBeGreaterThan(0);
     expect(desenhos.some(f => ['hatch', 'seda', 'suv', 'picape', 'esportivo'].includes(f ?? ''))).toBe(false);

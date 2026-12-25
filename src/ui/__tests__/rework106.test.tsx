@@ -185,6 +185,7 @@ describe('K6 · o goleiro profissional', () => {
     area('Carreira'); divisao('Esporte, arte e fé');
     expect(document.querySelector('[data-em-andamento]')).toBeTruthy();
     divisao('Trabalho');
+    fireEvent.click(screen.getByRole('tab', { name: 'Dia a dia' }));
     const texto = document.querySelector('main')!.textContent ?? '';
     expect(texto).toMatch(/Treino extra de goleiro/);
     expect(texto).not.toMatch(/Treino extra: finalização/);

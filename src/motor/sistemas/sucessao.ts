@@ -32,6 +32,7 @@
  * alguém conhecido é conhecido por associação (um pouco, e isso passa).
  */
 
+import { legadoDasCartas69, legadoDasReliquias69, legadoDasTradicoes69 } from './legado69';
 import { afetoDe, registrarNoObjeto } from './memoriaDosObjetos';
 import { itemEstilo } from '../dados/estilo';
 import { genesDe } from './identidade';
@@ -938,6 +939,13 @@ export function continuarComo(vida: Vida, herdeiroId: string): { vida: Vida; err
     v.luto = [{ pessoaId: oldId, t: tMorte, peso: pesoLuto }];
     v.justica = undefined;
     v.segredos = undefined;
+    v.segredos69 = undefined; v.lembrancas69 = undefined; v.ano69 = undefined; v.ramo69 = undefined; v.desejos69 = undefined; v.negocios69 = undefined; // VIDA 69: eram de quem se foi
+    // VIDA 69: e o que fica na família (as cartas fechadas, as tradições de quem as sabe manter, os objetos com história).
+    v.cartas69 = legadoDasCartas69(vida.cartas69, nomeMorto);
+    v.tradicoes69 = legadoDasTradicoes69(vida.tradicoes69, herdeiroId, nomeMorto, tMorte, i);
+    v.reliquias69 = legadoDasReliquias69(vida.reliquias69, herdeiroId, v.eu.nome, tMorte);
+    v.fatos['reliquia69'] = novoT;
+    if (v.tradicoes69) v.fatos['tradicao69'] = novoT;
     // VIDA 20: os vícios de quem morreu não passam para quem continua (antes, a filha de 10 anos herdava a dependência
     // do pai e o cigarro voltava aos hábitos dela). Os hábitos dela são os dela (acima); a dependência, se vier, é da vida dela.
     v.dependencias14 = undefined;

@@ -1,0 +1,69 @@
+/* VIDA 69 · a loja: seções, lista e produto (a mesma forma em todas). */
+.loja69 { display: grid; gap: var(--space-4); container-type: inline-size; }
+.loja69 > *, .loja69__lista > * { min-width: 0; }
+.loja69 h2 { margin: 0; font-size: 1.25rem; line-height: 1.25; } .loja69 h2:focus { outline: none; }
+.loja69 p { margin: 0; }
+.topo69 { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 52px; margin-inline: calc(var(--space-5) * -1); padding: 4px var(--space-5); background: var(--bg-raised); border-bottom: 1px solid var(--fio); }
+.topo69__volta { min-height: 44px; padding: 0 8px 0 0; border: 0; background: none; color: var(--tom, var(--acao)); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.topo69__saldo { white-space: nowrap; font-variant-numeric: tabular-nums; } .topo69__saldo small { color: var(--tinta-2); font-size: 0.875rem; }
+.loja69__busca { display: block; flex: 1; min-width: 0; }
+.loja69__busca input { width: 100%; min-height: 44px; padding: 0 14px; border: 1px solid var(--fio-forte); border-radius: 10px; background: var(--bg-surface); color: var(--tinta); font: inherit; }
+.secoes69, .grade69, .desejos69 ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.secoes69 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.secoes69 button { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: flex-start; padding: 12px; border: 0; border-radius: 14px; background: var(--bg-inset); color: var(--tinta); font: inherit; text-align: left; cursor: pointer; }
+.secoes69 button:hover, .cartao69:hover { background: color-mix(in oklab, var(--tom, var(--acao)) 8%, var(--bg-inset)); }
+.secoes69 small, .cartao69 small { color: var(--tinta-2); font-size: 0.875rem; line-height: 1.35; }
+.secoes69__img { width: 100%; height: 128px; margin-bottom: 8px; display: grid; place-items: center; overflow: hidden; } .secoes69__img svg { max-width: 100%; max-height: 128px; }
+.loja69__tudo { width: 100%; }
+.loja69__lista { display: grid; gap: 14px; align-content: start; }
+.fichas69, .barra69__ligados { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ficha69 { min-height: 40px; padding: 4px 14px; border: 1px solid var(--fio-forte); border-radius: 20px; background: var(--bg-surface); color: var(--tinta); font: inherit; font-size: 0.9375rem; line-height: 1.25; text-align: left; cursor: pointer; }
+.ficha69[aria-checked='true'], .ficha69[aria-pressed='true'], .ficha69--ligada { border-color: var(--tom, var(--acao)); background: color-mix(in oklab, var(--tom, var(--acao)) 14%, var(--bg-surface)); font-weight: 600; }
+.barra69 { display: grid; gap: 10px; } .barra69__linha { display: flex; gap: 8px; } .barra69__linha .botao { flex: none; }
+.barra69__painel { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 12px; align-items: end; padding: 14px; border-radius: 14px; background: var(--bg-inset); }
+.barra69__painel select, .negocio69 select { width: 100%; min-height: 44px; } .barra69__marca, .cartao69__comparar { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; } .barra69__marca input, .cartao69__comparar input { width: 20px; height: 20px; accent-color: var(--tom, var(--acao)); }
+.loja69__nada { display: grid; justify-items: center; gap: 12px; padding: 40px 16px; }
+.grade69 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cartao69 { position: relative; display: flex; flex-direction: column; border-radius: 14px; background: var(--bg-inset); content-visibility: auto; contain-intrinsic-size: auto 260px; }
+.cartao69__abre { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px; border: 0; border-radius: 14px; background: none; color: var(--tinta); font: inherit; line-height: 1.3; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.cartao69__img { align-self: center; height: 150px; margin-bottom: 8px; display: grid; place-items: center; overflow: hidden; } .cartao69__img svg { max-width: 100%; max-height: 150px; }
+.cartao69__preco { margin-top: auto; padding-top: 6px; font-size: 1.0625rem; }
+.cartao69__provar { margin: 0 12px 12px; } .cartao69__comparar { padding: 0 12px; }
+.coracao69 { flex: none; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--tinta-2); cursor: pointer; }
+.coracao69[aria-pressed='true'] { color: var(--p-pessoas); } .cartao69 .coracao69 { position: absolute; top: 4px; right: 4px; z-index: 1; background: color-mix(in oklab, var(--bg-inset) 82%, transparent); }
+.produto69 { display: grid; gap: 12px; } .produto69__cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; } .produto69 .produto69__cab h2 { font-size: 1.5rem; padding-top: 6px; }
+.produto69__corpo { display: grid; gap: 20px; align-items: start; } .produto69__corpo > * { min-width: 0; }
+.produto69__img { display: grid; place-items: center; padding: 14px; border-radius: 14px; background: var(--bg-inset); } .produto69__img svg { max-width: 100%; max-height: 420px; }
+.produto69__texto { display: grid; gap: 14px; }
+.produto69__preco { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; } .produto69__preco s { margin-left: 10px; font-size: 1.0625rem; font-weight: 400; color: var(--tinta-2); }
+.produto69__escolha { margin: 0; padding: 0; border: 0; min-width: 0; } .produto69__escolha legend { padding: 0 0 8px; font-weight: 600; }
+.produto69__cores { display: flex; flex-wrap: wrap; gap: 8px; } .produto69__cor { width: 44px; height: 44px; padding: 0; border: 1px solid var(--fio-forte); border-radius: 50%; cursor: pointer; }
+.produto69__cor[aria-checked='true'] { box-shadow: 0 0 0 3px var(--bg-raised), 0 0 0 5px var(--tom, var(--acao)); }
+.produto69__acoes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.produto69__fatos { margin: 0; } .produto69__fatos > div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-top: 1px solid var(--fio); } .produto69__fatos dt { flex: none; max-width: 45%; color: var(--tinta-2); } .produto69__fatos dd { margin: 0; text-align: right; }
+.negocio69 { display: grid; gap: 12px; justify-items: start; padding: 16px; border-radius: 14px; background: var(--bg-inset); } .negocio69 h3 { margin: 0; font-size: 1.0625rem; } .negocio69 .campo { width: 100%; }
+.negocio69__fala { padding: 10px 14px; border-radius: 4px 14px 14px; background: var(--bg-raised); }
+.loja69 .provador { flex-wrap: nowrap; margin: 0; } .loja69 .provador .provador__texto { display: grid; gap: 8px; }
+.loja69__corpo { display: grid; gap: var(--space-4); min-width: 0; } .loja69__corpo > * { min-width: 0; }
+/* No celular o provador fica preso embaixo, só com a figura e a compra; o resto aparece no computador. */
+.loja69--lado .provador { position: sticky; bottom: 0; z-index: 2; margin-inline: calc(var(--space-5) * -1); padding: 8px var(--space-5); border-top: 1px solid var(--fio); border-radius: 0; background: var(--bg-raised); max-height: 46dvh; overflow-y: auto; align-items: center; }
+.loja69--lado .provador22__figuras { flex-wrap: nowrap; }
+@container (max-width: 759px) {
+  .loja69--lado .provador22__fig { width: 74px; } .loja69--lado .provador22__fig--agora, .loja69--lado .provador22__fig figcaption, .loja69--lado .provador22__dica, .loja69--lado .provador22__lista .nota, .loja69--lado .provador__titulo { display: none; }
+}
+.desejos69 li { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 14px; align-items: center; padding: 14px; border-radius: 14px; background: var(--superficie, var(--bg-surface)); } .desejos69__img { display: grid; place-items: center; } .desejos69__img svg { max-width: 100%; }
+.desejos69 p { margin: 4px 0; } .desejos69__da { color: var(--bom); font-weight: 600; } .desejos69__medidor { display: block; height: 6px; margin: 6px 0 10px; border-radius: 3px; background: var(--veu-2); overflow: hidden; } .desejos69__medidor i { display: block; height: 100%; background: var(--tom, var(--acao)); }
+@media (min-width: 900px) { .desejos69 ul { grid-template-columns: 1fr 1fr; } }
+@container (min-width: 760px) {
+  .secoes69 { grid-template-columns: repeat(4, minmax(0, 1fr)); } .grade69 { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); } .grade69--larga { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .produto69__corpo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 32px; } .produto69__img { position: sticky; top: 64px; }
+  .loja69--lado .loja69__corpo { grid-template-columns: minmax(0, 1fr) 290px; }
+  .loja69--lado .provador { top: 64px; bottom: auto; align-self: start; flex-direction: column; align-items: stretch; margin: 0; padding: 16px; border: 0; border-radius: 14px; background: var(--bg-inset); max-height: calc(100dvh - 160px); }
+  .loja69--lado .provador22__figuras { flex-wrap: wrap; justify-content: center; } .loja69--lado .provador22__fig { width: 120px; } .loja69--lado .provador__texto { flex: none; }
+}
+/* O halo da figura (o contraste dela sobre a página) não faz falta sobre o cartão. */
+.loja69 svg ellipse[opacity='0.42'], .desejos69 svg ellipse[opacity='0.42'] { display: none; }
+.folha__corpo:has(> .lugar-folha > .loja69) { padding-top: 0; }
+.cartao69__provar { justify-content: center; }
+/* a loja que mora na página (armas, a loja da estrada), fora de uma folha: a faixa do alto tem a cor da página */
+.loja69:not(.lugar-folha .loja69) .topo69 { margin-inline: 0; padding-inline: 0; background: var(--bg-app); }

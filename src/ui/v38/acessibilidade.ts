@@ -2,7 +2,7 @@
  * VIDA 38 · acessibilidade: texto maior, alto contraste e menos animações. A preferência é deste navegador (localStorage)
  * e vira uma classe na raiz da página; sem armazenamento, o padrão vale e o jogo segue igual.
  */
-export type Preferencias = { textoMaior: boolean; altoContraste: boolean; semAnimacao: boolean };
+export type Preferencias = { textoMaior: boolean; altoContraste: boolean; semAnimacao: boolean; /** VIDA 69: desligado o "voltar para onde eu estava". */ sempreDoAlto?: boolean };
 const CHAVE = 'vida.acessibilidade.v1';
 const PADRAO: Preferencias = { textoMaior: false, altoContraste: false, semAnimacao: false };
 

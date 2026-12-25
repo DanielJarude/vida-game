@@ -62,7 +62,21 @@ export const LEIS_DO_ABORTO15: Record<string, LeiDoAborto15> = {
   NG: { regime: 'proibido', lei: 'Na Nigéria, só é permitido para salvar a vida da gestante', permissivos: ['risco_vida'], pena: 'é crime, com pena de prisão' },
   KE: R('No Quênia, só é legal quando há risco à vida ou à saúde da gestante', ['risco_vida', 'risco_saude'], 'é crime fora dos casos de risco'),
   AO: R('Em Angola, só é legal em caso de violação, de risco à saúde ou de malformação grave', ['estupro', 'risco_vida', 'risco_saude', 'anomalia'], 'é crime fora desses casos'),
-  MA: R('No Marrocos, só é permitido para preservar a saúde da gestante', ['risco_vida', 'risco_saude'], 'é crime fora desse caso')
+  MA: R('No Marrocos, só é permitido para preservar a saúde da gestante', ['risco_vida', 'risco_saude'], 'é crime fora desse caso'),
+  // VIDA 69 (não relidas na fonte: ver docs/notas/FONTES-PAISES-69.md).
+  PY: R('No Paraguai, só é permitido quando a vida da gestante corre risco', ['risco_vida'], 'é crime fora desse caso'),
+  EC: R('No Equador, só é legal quando há risco à vida ou à saúde da gestante, ou em caso de estupro', ['risco_vida', 'risco_saude', 'estupro'], 'é crime fora desses casos'),
+  BO: R('Na Bolívia, só é legal quando há risco à vida ou à saúde da gestante, ou em caso de estupro', ['risco_vida', 'risco_saude', 'estupro', 'anomalia'], 'é crime fora desses casos'),
+  JM: R('Na Jamaica, só é admitido para proteger a vida ou a saúde da gestante', ['risco_vida', 'risco_saude'], 'é crime fora desses casos'),
+  SN: R('No Senegal, só é permitido para salvar a vida da gestante', ['risco_vida'], 'é crime fora desse caso'),
+  GH: R('Em Gana, é legal em caso de estupro, de malformação ou de risco à vida ou à saúde da gestante', ['estupro', 'anomalia', 'risco_vida', 'risco_saude'], 'é crime fora desses casos'),
+  CI: R('Na Costa do Marfim, só é legal para salvar a vida da gestante ou em caso de estupro', ['risco_vida', 'estupro'], 'é crime fora desses casos'),
+  CM: R('Em Camarões, só é legal para proteger a vida ou a saúde da gestante, ou em caso de estupro', ['risco_vida', 'risco_saude', 'estupro'], 'é crime fora desses casos'),
+  SG: P('Em Singapura, é legal a pedido até as 24 semanas, depois de um aconselhamento', 24, false),
+  ID: R('Na Indonésia, só é legal em emergência médica ou em caso de estupro', ['risco_vida', 'anomalia', 'estupro'], 'é crime fora desses casos'),
+  TH: P('Na Tailândia, é legal a pedido até as 12 semanas, e até as 20 depois de um aconselhamento', 20),
+  PH: { regime: 'proibido', lei: 'Nas Filipinas, é proibido, e a lei não escreve exceção', pena: 'é crime' },
+  PK: R('No Paquistão, só é permitido para salvar a vida da gestante ou como tratamento necessário', ['risco_vida', 'risco_saude'], 'é crime fora desses casos')
 };
 
 /** Os estados dos EUA com proibição (quase) total e os com limite de ~6 semanas (situação de 2025). */

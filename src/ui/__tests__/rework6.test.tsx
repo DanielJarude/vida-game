@@ -39,7 +39,8 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 function vida(idade: number, semente = 5): Vida {
   let v = criarVida({ nome: 'Rita', sobrenome: 'Lopes', genero: 'feminino', municipioId: 'recife-pe', semente });
-  for (let i = 0; i < idade; i++) { v = avancarAno(v).vida; v.momento = null; v.caminhos.pendente = undefined; }
+  // Um segundo assunto no mesmo ano para o relógio até ser respondido: vive de novo até o ano andar.
+  for (const fim = v.t + idade * 12; v.t < fim && !v.morte;) { v = avancarAno(v).vida; v.momento = null; v.caminhos.pendente = undefined; }
   v.caminhos.processo = undefined;
   return v;
 }

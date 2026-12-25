@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { abrirProduto69, abrirSecao69, cartoes69, filtrar69, verTodos69 } from './lojas69';
 import { App, precarregar } from '../App';
 import { criarRng } from '../../motor/rng';
 import { criarVida } from '../../motor/criacao';
@@ -16,7 +17,7 @@ import { dinheiroCheio, leituraDoMes } from '../leituraMaterial';
 import { MAX_PRIMARIAS_MATERIAL } from '../../motor/sistemas/relevancia';
 import { Lugar } from '../jogo/material/Lugares';
 import { catalogoDeVeiculos, ofertaDeVeiculo } from '../../motor/sistemas/mercado';
-import { modeloVeiculo, nomeDaVersao, versaoVeiculo } from '../../motor/dados/bens';
+import { modeloVeiculo } from '../../motor/dados/bens';
 import { executar, type Acao } from '../../motor/acoes';
 
 // O motor e as telas do jogo chegam sob demanda (pacotes à parte): os testes esperam a carga uma vez.
@@ -186,7 +187,7 @@ describe('Casa e dinheiro (Dinheiro e lugares · Casa: moradia; Dinheiro e lugar
 });
 
 describe('Loja de veículos: marca e modelo, catálogo completo', () => {
-  const titulos = (folha: HTMLElement) => within(folha).getAllByRole('button').filter(b => b.classList.contains('oferta')).map(b => b.querySelector('strong')!.textContent);
+  const ids = (folha: HTMLElement) => cartoes69(folha).map(c => c.dataset.produto);
 
   it('o catálogo completo vem do mais barato ao mais caro, filtra por tipo e condição, e a compra guarda a versão', () => {
     const v = vidaSalva(30, x => { adultaDeAluguel(x); x.trabalho.licencas.push('cnh'); x.financas.conta = 900000; });
@@ -194,30 +195,29 @@ describe('Loja de veículos: marca e modelo, catálogo completo', () => {
     render(<Lugar vida={v} agir={a => { acoes.push(a); return true; }} qual="concessionaria" aoFechar={() => {}} trocar={() => {}} />);
     const folha = screen.getByRole('dialog', { name: 'Concessionária' });
     // A loja: "para você" primeiro; o catálogo completo a um toque.
-    expect(within(folha).getByRole('tab', { name: /Para você, agora/ }).getAttribute('aria-selected')).toBe('true');
+    expect(folha.querySelector('.secoes69 b')!.textContent).toBe('Para você, agora');
     // O catálogo completo DESTA loja (FIX pós-REWORK 3): carros, novos e usados — sem motos nem o filtro "Motos".
     const cat = catalogoDeVeiculos(v, 'concessionaria');
     expect(cat.every(o => modeloVeiculo(o.modeloId).categoria === 'carro')).toBe(true);
-    fireEvent.click(within(folha).getByRole('tab', { name: `Catálogo completo (${cat.length})` }));
-    const nome = (o: typeof cat[number]) => `${nomeDaVersao(versaoVeiculo(o.versaoId)!)} ${o.anoFabricacao}`;
-    expect(titulos(folha)).toEqual(cat.slice(0, 20).map(nome));
+    abrirSecao69(folha);
     expect(within(folha).queryByRole('radio', { name: 'Motos' })).toBeNull();
+    // A concessionária abre nos novos; o filtro mostra todos.
+    filtrar69(folha, 'Novo ou usado', ''); verTodos69(folha);
+    expect(ids(folha)).toEqual(cat.map(o => o.id));
     // Só usados.
-    fireEvent.click(within(folha).getByRole('radio', { name: 'Usados' }));
-    const usados = cat.filter(o => o.usado);
-    expect(titulos(folha)).toEqual(usados.slice(0, 20).map(nome));
+    filtrar69(folha, 'Novo ou usado', 'usado'); verTodos69(folha);
+    expect(ids(folha)).toEqual(cat.filter(o => o.usado).map(o => o.id));
     // Mais caro primeiro.
-    fireEvent.click(within(folha).getByRole('radio', { name: 'Novos e usados' }));
+    filtrar69(folha, 'Novo ou usado', '');
     // VIDA 36: a ordem é um seletor (Ordenar), com o mais caro primeiro.
-    fireEvent.change(within(folha).getByLabelText(/Ordenar/), { target: { value: 'caro' } });
-    expect(titulos(folha)[0]).toBe(nome(cat[cat.length - 1]));
+    filtrar69(folha, 'Ordenar', 'maior');
+    expect(ids(folha)[0]).toBe(cat[cat.length - 1].id);
     // Busca por marca e modelo.
-    fireEvent.change(within(folha).getByPlaceholderText('Marca ou modelo'), { target: { value: 'hilux' } });
-    expect(titulos(folha).length).toBeGreaterThan(0);
-    expect(titulos(folha).every(t => t!.startsWith('Toyota Hilux'))).toBe(true);
+    fireEvent.change(within(folha).getByRole('searchbox'), { target: { value: 'hilux' } });
+    expect(cartoes69(folha).length).toBeGreaterThan(0);
+    expect(cartoes69(folha).every(c => /Toyota Hilux/.test(c.textContent!))).toBe(true);
     // Comprar: a ação leva a oferta, e o veículo sai com a versão.
-    fireEvent.click(within(folha).getAllByRole('button').find(b => b.classList.contains('oferta'))!);
-    fireEvent.click(within(folha).getByRole('button', { name: 'Comprar' }));
+    fireEvent.click(within(abrirProduto69(folha, ids(folha)[0]!)).getByRole('button', { name: /^Comprar/ }));
     const a = acoes.find(x => x.tipo === 'comprar_veiculo')!;
     const depois = executar(v, a).vida;
     const b = depois.financas.bens.find(x => x.tipo === 'veiculo');

@@ -33,6 +33,9 @@ const Retrospectiva = sobDemanda(() => import('../jogo/Retrospectiva').then(m =>
 /** VIDA 52: o cartão da vida para compartilhar (a imagem feita no aparelho), sob demanda. */
 const CartaoDaVida52 = sobDemanda(() => import('../v52/CartaoDaVida52').then(m => m.CartaoDaVida52));
 
+/** VIDA 69: o "E se?" (a outra vida ao lado da real), sob demanda. */
+const ESe69 = sobDemanda(() => import('../v69/ESe69').then(m => m.ESe69));
+
 export function Fim({ vida, c }: { vida: Vida; c: ControleVida }) {
   entrarNaVida(vida);
   const [verRetro, setVerRetro] = useState(false);
@@ -93,6 +96,7 @@ export function Fim({ vida, c }: { vida: Vida; c: ControleVida }) {
           <button type="button" className="botao botao--secundario" onClick={() => c.encerrar()}>Encerrar esta história</button>
         </section>
       )}
+      <ESe69 vida={vida} />
       <section className="fim__resumo">
         <h2>Em números</h2>
         <ul>

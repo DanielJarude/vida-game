@@ -16,6 +16,7 @@
  * Sorteios próprios (`rngDe`): nada aqui mexe no acaso do resto da vida.
  */
 
+import { igualarTrisal69 } from './combinados69';
 import { clamp, rngDe } from '../rng';
 import type { Pessoa, Vida } from '../tipos';
 import type { CtxI, Interacao } from './interacoes';
@@ -242,7 +243,7 @@ const INTERACOES_DE_POLIAMOR: Interacao[] = [
       if (c.v.t - c.vin.romance!.tEstagio < 3) return bloqueio('requisito', 'Cedo demais.');
       return { grau: 'improvavel', motivo: `Os três precisam querer: ${parceiro(c.v)!.p.nome} está de acordo; a resposta agora é de ${c.p.nome}.`, chance: chanceParalelo(c) };
     },
-    rotulo: c => `Pedir ${c.p.nome} em namoro (poliamor)`,
+    rotulo: c => `Pedir ${c.p.nome} em namoro (com o acordo de todos)`,
     executar: c => {
       const par = parceiro(c.v)!;
       if (!rngDe(c.v.id, 'namoro_paralelo', c.p.id, c.v.t).chance(chanceParalelo(c))) {
@@ -296,21 +297,22 @@ const INTERACOES_DO_TRIO: Interacao[] = [
       const ok = principalConsente(c.v);
       if (ok.grau !== 'permitido') return ok;
       if (c.v.fatos[`trio_proposto_${c.p.id}`] !== undefined && c.v.t - c.v.fatos[`trio_proposto_${c.p.id}`] < 24) return bloqueio('incompativel', 'A conversa sobre os três já aconteceu há pouco.');
-      return { grau: 'improvavel', motivo: `Um trio pede que ${parceiro(c.v)!.p.nome} e ${c.p.nome} também se queiram — não só a você.`, chance: chanceDoTrio(c.v, parceiro(c.v)!.p, c.p) };
+      return { grau: 'improvavel', motivo: `Um trisal pede que ${parceiro(c.v)!.p.nome} e ${c.p.nome} também se queiram — não só a você.`, chance: chanceDoTrio(c.v, parceiro(c.v)!.p, c.p) };
     },
-    rotulo: c => `Propor um trio com ${parceiro(c.v)?.p.nome ?? 'a parceria'} e ${c.p.nome}`,
+    rotulo: c => `Propor um trisal com ${parceiro(c.v)?.p.nome ?? 'a parceria'} e ${c.p.nome}`,
     executar: c => {
       const par = parceiro(c.v)!;
       c.v.fatos[`trio_proposto_${c.p.id}`] = c.v.t;
       if (!rngDe(c.v.id, 'trio', c.p.id, c.v.t).chance(chanceDoTrio(c.v, par.p, c.p))) {
-        return { resultado: `${par.p.nome} e ${c.p.nome} se conheceram melhor e foram sinceros: gostam de você, não querem ser um trio. Os dois vínculos seguem como estavam.` };
+        return { resultado: `${par.p.nome} e ${c.p.nome} se conheceram melhor e foram sinceros: gostam de você, não querem ser um trisal. Os dois vínculos seguem como estavam.` };
       }
       c.v.trisal = { a: par.p.id, b: c.p.id, desde: c.v.t, harmonia: Math.round(40 + afinidadeDoTrio(par.p, c.p) * 40), ciumes: 10, moram: false, financas: 'separadas' };
-      lembrarCom(c.v, par.p.id, `Vocês viraram um trio, com ${c.p.nome}.`, 'romance', 3);
-      lembrarCom(c.v, c.p.id, `Vocês viraram um trio, com ${par.p.nome}.`, 'romance', 3);
+      igualarTrisal69(c.v);
+      lembrarCom(c.v, par.p.id, `Vocês viraram um trisal, com ${c.p.nome}.`, 'romance', 3);
+      lembrarCom(c.v, c.p.id, `Vocês viraram um trisal, com ${par.p.nome}.`, 'romance', 3);
       // Nem todo mundo da família entende.
       for (const x of pais(c.v)) { const vin = c.v.vinculos[x.id]; if (vin && x.temperamento.abertura < 0) vin.tensao = clamp(vin.tensao + 6); }
-      escrever(c.v, { texto: `Você, ${par.p.nome} e ${c.p.nome} viraram um trio — os três de acordo.`, relevancia: 'marco', tema: 'amor', tom: 'bom', escolha: true, pessoas: [par.p.id, c.p.id] });
+      escrever(c.v, { texto: `Você, ${par.p.nome} e ${c.p.nome} viraram um trisal — os três de acordo.`, relevancia: 'marco', tema: 'amor', tom: 'bom', escolha: true, pessoas: [par.p.id, c.p.id] });
       return { resultado: `Os três de acordo. ${par.p.nome} e ${c.p.nome} combinaram as primeiras regras da casa antes de você chegar com o jantar.` };
     }
   },
@@ -355,11 +357,11 @@ const INTERACOES_DO_TRIO: Interacao[] = [
   {
     id: 'trio_desfazer', variante: 'perigo',
     quando: c => noTrio(c),
-    rotulo: () => 'Desfazer o trio (os dois vínculos continuam)',
+    rotulo: () => 'Desfazer o trisal (os dois vínculos continuam)',
     executar: c => {
       const t = trioDe(c.v)!;
       desfazerTrio(c.v, 'vocês decidiram que funcionava melhor a dois, cada um');
-      return { resultado: `O trio acabou; o que você tem com ${c.v.pessoas[t.a].nome} e com ${c.v.pessoas[t.b].nome} continua — cada um do seu jeito.` };
+      return { resultado: `O trisal acabou; o que você tem com ${c.v.pessoas[t.a].nome} e com ${c.v.pessoas[t.b].nome} continua — cada um do seu jeito.` };
     }
   }
 ];
@@ -368,9 +370,10 @@ export function desfazerTrio(v: Vida, porque: string): void {
   const t = v.trisal;
   if (!t) return;
   delete v.trisal;
+  igualarTrisal69(v);
   const b = v.vinculos[t.b];
   if (t.moram && b) b.convivio = b.convivio.filter(x => x !== 'casa');
-  escrever(v, { texto: `O trio se desfez: ${porque}.`, relevancia: 'biografia', tema: 'amor', tom: 'ruim', pessoas: [t.a, t.b].filter(id => v.pessoas[id]) });
+  escrever(v, { texto: `O trisal se desfez: ${porque}.`, relevancia: 'biografia', tema: 'amor', tom: 'ruim', pessoas: [t.a, t.b].filter(id => v.pessoas[id]) });
 }
 
 /**
@@ -381,8 +384,9 @@ export function desfazerTrio(v: Vida, porque: string): void {
 export function processarTrio(v: Vida): void {
   const t = v.trisal;
   if (!t) return;
+  igualarTrisal69(v);
   const ra = v.vinculos[t.a]?.romance, rb = v.vinculos[t.b]?.romance;
-  if (!trioDe(v) || !ra || !rb || ra.estagio === 'ex' || rb.estagio === 'ex' || ra.acordo !== 'poliamor') { desfazerTrio(v, 'o que unia os três não existe mais'); return; }
+  if (!trioDe(v) || !ra || !rb || ra.estagio === 'ex' || rb.estagio === 'ex' || ra.acordo !== 'poliamor') { desfazerTrio(v, 'já não eram três'); return; }
   const A = v.pessoas[t.a], B = v.pessoas[t.b];
   const alvo = 30 + afinidadeDoTrio(A, B) * 55 - t.ciumes * 0.3;
   t.harmonia = clamp(Math.round(t.harmonia * 0.7 + alvo * 0.3));

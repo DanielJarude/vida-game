@@ -83,7 +83,9 @@ describe('B1 · o atleta sem clube mora em Trabalho, como jogador sem clube', ()
     const texto = main.textContent ?? '';
     expect(texto).toMatch(/último clube: Sport/);
     expect(texto).not.toMatch(/Salário do contrato/);
-    expect(texto).toMatch(/sem salário de clube/);
+    fireEvent.click(within(main).getByRole('tab', { name: 'Sua ficha' }));
+    expect(main.textContent).toMatch(/sem salário de clube/);
+    expect(main.textContent).not.toMatch(/Salário do contrato/);
   });
 
   it('Esporte, arte e fé → "Em andamento" diz a situação e leva a Trabalho — que mostra a carreira (nada de beco "Meu trabalho")', () => {

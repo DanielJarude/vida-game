@@ -37,7 +37,11 @@ describe('VIDA 32 · as ações do técnico na prancheta', () => {
     }).vida;
     render(<Palco inicial={v} />);
     const d = screen.getByRole('region', { name: 'O dia a dia do técnico' });
-    for (const g of ['Treino', 'Elenco', 'Imprensa', 'Diretoria', 'Carreira']) expect(within(d).getByRole('group', { name: g })).toBeTruthy();
+    for (const g of ['Treino', 'Elenco', 'Imprensa', 'Diretoria', 'Carreira']) {
+      fireEvent.click(within(d).getByRole('radio', { name: g }));
+      expect(within(d).getAllByRole('group').map(x => x.getAttribute('aria-label'))).toEqual([g]); // um assunto por vez
+    }
+    fireEvent.click(within(d).getByRole('radio', { name: 'Treino' }));
     fireEvent.click(within(d).getByRole('button', { name: 'Pré-temporada tática' }));
     expect(JSON.parse(screen.getByTestId('estado').textContent!).treino).toBe('tatico');
     const d2 = screen.getByRole('region', { name: 'O dia a dia do técnico' });

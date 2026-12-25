@@ -12,14 +12,15 @@ import { OQueVeste } from '../jogo/Aparencia';
 import { AnoQuePassou } from '../telas/Jogo';
 import { LinhaDaVida } from '../jogo/LinhaDaVida';
 import { LojaDaVida } from '../jogo/material/Lojas';
+import { abrirProduto69, abrirSecao69, cartao69, cartoes69, filtrar69, voltar69 } from './lojas69';
 import { CasaPorDentro } from '../jogo/Personalizar';
-import { memoriaDasLojas } from '../jogo/memoriaDeCompras';
+import { limparCompras } from '../jogo/memoriaDeCompras';
 import { lojasDaVida } from '../../motor/sistemas/lojas';
 import { itemEstilo } from '../../motor/dados/estilo';
 import { comodosDaCasa, acabamentoDoComodo } from '../../motor/sistemas/lar';
 import type { Imovel, Vida } from '../../motor/tipos';
 
-afterEach(() => { cleanup(); memoriaDasLojas.clear(); try { localStorage.clear(); sessionStorage.clear(); } catch { /* */ } });
+afterEach(() => { cleanup(); limparCompras(); try { localStorage.clear(); sessionStorage.clear(); } catch { /* */ } });
 const rica = (): Vida => transacao(adulto(45, { semente: 1273, municipioId: 'sao-paulo-sp' }), x => { x.financas.conta = 5_000_000; x.momento = null; }).vida;
 
 describe('12.7 · o guarda-roupa veste a peça escolhida', () => {
@@ -48,35 +49,38 @@ describe('12.7 · o guarda-roupa veste a peça escolhida', () => {
     const loja = lojasDaVida(v).find(e => e.categorias.includes('vestuario') && e.faixas.includes(4)) ?? lojasDaVida(v).find(e => e.categorias.includes('vestuario'))!;
     const agir = (a: Acao) => { v = executar(v, a).vida; rerender(<LojaDaVida vida={v} agir={agir} lojaId={loja.id} />); return true; };
     const { container, rerender, unmount } = render(<LojaDaVida vida={v} agir={agir} lojaId={loja.id} />);
-    fireEvent.click(screen.getByRole('radio', { name: 'Casacos e jaquetas' }));
-    fireEvent.change(screen.getByLabelText('Ordenar'), { target: { value: 'maior' } });
-    const cartoes = [...container.querySelectorAll('.catalogo-loja__cartao')];
+    abrirSecao69(container, 'Casacos e jaquetas');
+    filtrar69(container, 'Ordenar', 'maior');
+    const cartoes = cartoes69(container);
     expect(cartoes.length).toBeGreaterThan(1);
     for (const c of cartoes) expect(itemEstilo(c.getAttribute('data-produto')!)!.lugar).toBe('casaco');
     // Compra o segundo da lista (não o primeiro) e confere que é ele.
     const alvo = cartoes[1].getAttribute('data-produto')!;
-    fireEvent.click(within(cartoes[1] as HTMLElement).getByRole('button', { name: 'Comprar' }));
+    fireEvent.click(within(abrirProduto69(container, alvo)).getByRole('button', { name: 'Comprar' }));
+    expect(within(container.querySelector('.produto69') as HTMLElement).getByText(/É seu.*em uso/)).toBeTruthy();
+    voltar69(container);
     expect(v.eu.estilo!.itens.some(x => x.itemId === alvo && x.usando)).toBe(true);
     // Reabre a loja: o filtro e a ordem continuam; a linha do produto mostra que é seu e em uso.
     unmount();
     const r2 = render(<LojaDaVida vida={v} agir={() => true} lojaId={loja.id} />);
-    const linha = r2.container.querySelector(`.catalogo-loja__cartao[data-produto="${alvo}"]`) as HTMLElement;
-    expect(within(linha).getByText(/É seu.*em uso/)).toBeTruthy();
-    expect(r2.container.querySelectorAll('.catalogo-loja__cartao').length).toBe(cartoes.length);
+    expect(cartao69(r2.container, alvo)!.dataset.estado).toBe('em-uso');
+    expect(cartoes69(r2.container).length).toBe(cartoes.length);
   });
 });
 
 describe('12.7 · a loja como catálogo', () => {
-  it('cada cartão tem a miniatura da peça de verdade, o segmento, o preço; o provador mostra você com ela', () => {
+  it('cada cartão tem a miniatura da peça de verdade e o preço; a página, o segmento; o provador mostra você com ela', () => {
     const v = rica();
     const loja = lojasDaVida(v).find(e => e.categorias.includes('vestuario'))!;
     const { container } = render(<LojaDaVida vida={v} agir={() => true} lojaId={loja.id} />);
-    const cartao = container.querySelector('.catalogo-loja__cartao[data-produto]') as HTMLElement;
+    abrirSecao69(container, 'Casacos e jaquetas');
+    const cartao = cartoes69(container)[0];
     const id = cartao.getAttribute('data-produto')!;
     expect(cartao.querySelector(`.miniatura-peca[data-item="${id}"] svg`)).toBeTruthy();
-    expect(cartao.querySelector('.catalogo-loja__selo')).toBeTruthy();
-    expect(cartao.querySelector('.catalogo-loja__preco')!.textContent).toMatch(/\d/);
-    fireEvent.click(within(cartao).getByRole('button', { name: 'Experimentar' }));
+    expect(cartao.querySelector('.cartao69__preco')!.textContent).toMatch(/\d/);
+    expect(within(abrirProduto69(container, id)).getByText('Segmento')).toBeTruthy();
+    voltar69(container);
+    fireEvent.click(within(cartoes69(container)[0]).getByRole('button', { name: 'Experimentar' }));
     const provador = container.querySelector('.provador') as HTMLElement;
     expect(provador).toBeTruthy();
     expect(provador.querySelector('svg.figura')!.getAttribute('aria-label')).toBe(`Você com ${itemEstilo(id)!.nome.toLowerCase()}`);

@@ -5,6 +5,7 @@
  */
 import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { abrirProduto69, abrirSecao69, cartoes69 } from './lojas69';
 import { App, precarregar } from '../App';
 import { criarRng } from '../../motor/rng';
 import { criarVida } from '../../motor/criacao';
@@ -100,8 +101,10 @@ describe('lojas e compras grandes', () => {
   it('a relojoaria mostra o preço e o que a peça vale depois de sair da loja; a garagem de colecionador abre', () => {
     const v = rica();
     render(<Lugar vida={v} agir={() => true} qual="relojoaria" aoFechar={() => {}} trocar={() => {}} />);
-    expect(screen.getAllByRole('button', { name: 'Comprar' }).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/não é promessa/).length).toBeGreaterThan(0);
+    abrirSecao69(document.body);
+    const peca = abrirProduto69(document.body, cartoes69(document.body)[0].dataset.produto!);
+    expect(within(peca).getByRole('button', { name: 'Comprar' })).toBeTruthy();
+    expect(peca.textContent).toMatch(/Deve valer na revenda.*sem promessa/);
     cleanup();
     render(<Lugar vida={v} agir={() => true} qual="colecionador" aoFechar={() => {}} trocar={() => {}} />);
     expect(screen.getByRole('dialog')).toBeTruthy();

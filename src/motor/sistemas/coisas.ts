@@ -73,7 +73,7 @@ export function valorDeRevenda(v: Vida, t: CoisaTida): number {
 }
 
 /** O calor de verdade, que faz do ar-condicionado outra coisa: no Brasil, fora do Sul; no mundo, os países e estados quentes. */
-const PAISES_QUENTES = new Set(['NG', 'IN', 'MX', 'CO', 'DO', 'CR', 'KE', 'AO', 'MA', 'AU', 'SA', 'AE', 'QA', 'IQ', 'EG']);
+const PAISES_QUENTES = new Set(['NG', 'IN', 'MX', 'CO', 'DO', 'CR', 'KE', 'AO', 'MA', 'AU', 'SA', 'AE', 'QA', 'IQ', 'EG', 'PY', 'JM', 'SN', 'GH', 'CI', 'CM', 'SG', 'ID', 'TH', 'PH', 'PK']);
 const DIVISOES_QUENTES = new Set(['US-TX', 'US-FL', 'US-GA', 'US-CA', 'ZA-KZN', 'ZA-LP', 'ES-AN', 'PE-LIM', 'PE-PIU', 'CN-GD', 'CN-GX']);
 export function fazCalor(municipioId: string): boolean {
   const m = municipio(municipioId);

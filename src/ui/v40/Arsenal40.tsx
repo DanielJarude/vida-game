@@ -18,6 +18,7 @@ import { amostraDaArma403 } from '../ilustracao/armas403';
 import { paisDaCidade } from '../../motor/dados/lugares';
 import { anoDe } from '../../motor/tempo';
 import { Equipamentos40 } from './Equipamentos40';
+import { Loja69, type Item69 } from '../v69/loja/Loja69';
 
 type Props = { vida: Vida; agir: (a: Acao) => boolean };
 const P = (op: Extract<Acao, { tipo: 'personalizar' }>['op']): Acao => ({ tipo: 'personalizar', op });
@@ -28,108 +29,58 @@ const USOS = (id: ArmaId40) => {
   const x = ARMAS40[id];
   return [x.defesa ? 'defesa em casa' : undefined, x.caca === 'grande' ? 'caça grande' : x.caca === 'pequena' ? 'caça pequena' : undefined, ...x.modalidades.map(m => NOMES_MODALIDADE40[m]), x.colecao ? 'coleção (valoriza)' : undefined].filter(Boolean).join(' · ');
 };
-type Classe404 = 'todas' | 'curta' | 'longa' | 'pressao' | 'colecao';
-type Uso404 = 'qualquer' | 'defesa' | 'caca' | 'esporte' | 'colecao';
-type Ordem404 = 'preco' | 'preco_desc' | 'nome' | 'antigas';
-const CLASSES: { id: Classe404; titulo: string; filtro: (id: ArmaId40) => boolean }[] = [
-  { id: 'todas', titulo: 'Todas', filtro: () => true },
-  { id: 'curta', titulo: 'Curtas', filtro: id => ARMAS40[id].classe === 'curta' && !ARMAS40[id].colecao },
-  { id: 'longa', titulo: 'Longas', filtro: id => ARMAS40[id].classe === 'longa' && !ARMAS40[id].colecao },
-  { id: 'pressao', titulo: 'Pressão (não é de fogo)', filtro: id => ARMAS40[id].classe === 'pressao' },
-  { id: 'colecao', titulo: 'Coleção', filtro: id => !!ARMAS40[id].colecao }
-];
-const USOS404: { id: Uso404; titulo: string; filtro: (id: ArmaId40) => boolean }[] = [
-  { id: 'qualquer', titulo: 'Qualquer uso', filtro: () => true },
-  { id: 'defesa', titulo: 'Defesa em casa', filtro: id => !!ARMAS40[id].defesa },
-  { id: 'caca', titulo: 'Caça', filtro: id => !!ARMAS40[id].caca },
-  { id: 'esporte', titulo: 'Tiro esportivo', filtro: id => ARMAS40[id].modalidades.length > 0 },
-  { id: 'colecao', titulo: 'Coleção', filtro: id => !!ARMAS40[id].colecao }
-];
-/** VIDA 40.4: os filtros da loja ficam na memória enquanto o jogo está aberto (comprar e voltar não zera a busca). */
-const memoriaDaLoja404: { classe: Classe404; uso: Uso404; ordem: Ordem404; busca: string; soPossiveis: boolean; aba: 'armas' | 'equipamentos' | 'suas' } = { classe: 'todas', uso: 'qualquer', ordem: 'preco', busca: '', soPossiveis: false, aba: 'armas' };
-const semAcento = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+/** A aba da loja fica na memória enquanto o jogo está aberto; os filtros são da loja comum (`Loja69`). */
+const memoriaDaLoja404: { aba: 'armas' | 'equipamentos' | 'suas' } = { aba: 'armas' };
+const secaoDaArma = (id: ArmaId40) => (ARMAS40[id].colecao ? 'colecao' : ARMAS40[id].classe);
+const SECOES_DE_ARMAS = [{ id: 'curta', nome: 'Armas curtas' }, { id: 'longa', nome: 'Armas longas' }, { id: 'pressao', nome: 'De pressão (não é de fogo)' }, { id: 'colecao', nome: 'Coleção' }];
 
-function CartaoDaArma({ vida, agir, id }: Props & { id: ArmaId40 }) {
+function PaginaDaArma({ vida, agir, id }: Props & { id: ArmaId40 }) {
   const opcoes = acabamentosDe40(vida, id);
   const [acab, setAcab] = useState<AcabId40>(opcoes[0]);
-  const [aberto, setAberto] = useState(false);
   const x = ARMAS40[id];
   const escolhido = opcoes.includes(acab) ? acab : opcoes[0];
   const proib = proibido40(vida, id);
   const tenho = (vida.armas40?.armas ?? []).filter(a => a.arma === id).length;
+  const fatos: [string, string | undefined][] = [['Calibre', x.calibre], ['Serve para', USOS(id) || 'sem uso esportivo'], ['Desde', String(x.desde)], ['No seu nome', tenho ? String(tenho) : undefined], ['Restrição', x.restritoBR && paisDaCidade(vida.moradia.municipioId).toUpperCase() === 'BR' ? 'calibre restrito no Brasil (exceto 2019–2022)' : undefined]];
   return (
-    <li className={`arsenal40__cartao loja404-cartao${proib ? ' loja404-cartao--fora' : ''}`} data-arma={id}>
-      <div className="loja404-cartao__topo">
-        <span className="loja404-preco">{fmt(precoArma40(vida, id, escolhido))}</span>
-        {tenho > 0 && <span className="loja404-selo loja404-selo--tem">{tenho === 1 ? 'Você tem uma' : `Você tem ${tenho}`}</span>}
-        {proib && <span className="loja404-selo">Não pode comprar</span>}
+    <div className="produto69__corpo" data-arma={id}>
+      <div className="produto69__img"><Ilustracao a={amostraDaArma403(id, escolhido)} largura={300} rotulo={`${x.nome}, ${ACABAMENTOS40[escolhido].nome}`} className="arsenal40__desenho" /></div>
+      <div className="produto69__texto">
+        <p className="produto69__preco">{fmt(precoArma40(vida, id, escolhido))}</p>
+        <p>{x.sobre}</p>
+        {opcoes.length > 1 && (
+          <div className="arsenal40__acabamentos" role="group" aria-label="Acabamento">
+            {opcoes.map(o => {
+              const c = ACABAMENTOS40[o];
+              return (
+                <button key={o} type="button" className={`arsenal40__amostra${o === escolhido ? ' arsenal40__amostra--atual' : ''}`} aria-pressed={o === escolhido} title={c.nome} aria-label={c.nome} onClick={() => setAcab(o)}>
+                  <span style={{ background: `linear-gradient(135deg, ${c.metal} 0 50%, ${x.madeira && !['fde', 'oliva', 'grafite'].includes(o) ? c.madeira : c.armacao} 50% 100%)` }} />
+                </button>
+              );
+            })}
+            <span className="nota">{ACABAMENTOS40[escolhido].nome}</span>
+          </div>
+        )}
+        <div className="produto69__acoes">{proib ? <p className="nota arsenal40__proibido">{proib}</p> : <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'armas40', acao: 'comprar', arma: id, acab: escolhido })} variante="principal">Comprar</BotaoAcao>}</div>
+        <dl className="produto69__fatos">{fatos.filter(y => y[1]).map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
       </div>
-      <Ilustracao a={amostraDaArma403(id, escolhido)} largura={200} rotulo={`${x.nome}, ${ACABAMENTOS40[escolhido].nome}`} className="arsenal40__desenho" />
-      <strong>{x.nome}</strong>
-      <span className="nota">{x.calibre}{x.restritoBR && paisDaCidade(vida.moradia.municipioId).toUpperCase() === 'BR' ? ' · calibre restrito no Brasil (exceto 2019–2022)' : ''} · desde {x.desde}</span>
-      <span className="arsenal40__usos">{USOS(id) || 'sem uso esportivo'}</span>
-      <button type="button" className="link loja404-detalhe" aria-expanded={aberto} onClick={() => setAberto(!aberto)}>{aberto ? 'Menos detalhes' : 'Mais detalhes'}</button>
-      {aberto && <p className="nota">{x.sobre}</p>}
-      {opcoes.length > 1 && (
-        <div className="arsenal40__acabamentos" role="group" aria-label="Acabamento">
-          {opcoes.map(o => {
-            const c = ACABAMENTOS40[o];
-            return (
-              <button key={o} type="button" className={`arsenal40__amostra${o === escolhido ? ' arsenal40__amostra--atual' : ''}`} aria-pressed={o === escolhido} title={c.nome} aria-label={c.nome} onClick={() => setAcab(o)}>
-                <span style={{ background: `linear-gradient(135deg, ${c.metal} 0 50%, ${x.madeira && !['fde', 'oliva', 'grafite'].includes(o) ? c.madeira : c.armacao} 50% 100%)` }} />
-              </button>
-            );
-          })}
-          <span className="nota">{ACABAMENTOS40[escolhido].nome}</span>
-        </div>
-      )}
-      {proib ? <p className="nota arsenal40__proibido">{proib}</p> : (
-        <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'armas40', acao: 'comprar', arma: id, acab: escolhido })} variante="secundario">{`Comprar (${fmt(precoArma40(vida, id, escolhido))})`}</BotaoAcao>
-      )}
-    </li>
+    </div>
   );
 }
 
-/**
- * VIDA 40.4 · a vitrine navegável: antes, as vinte armas numa coluna só, em quatro blocos, com o desenho grande e o
- * texto inteiro — rolar até achar. Agora: busca (nome ou calibre), o tipo e o uso em botões com a contagem, "só o que
- * posso comprar agora", a ordem, e o detalhe sob demanda. O preço e o estado (você tem, não pode comprar) no alto do cartão.
- */
-function VitrineDeArmas404({ vida, agir, existem }: Props & { existem: ArmaId40[] }) {
-  const [f, setF] = useState({ ...memoriaDaLoja404 });
-  const mudar = (x: Partial<typeof f>) => { Object.assign(memoriaDaLoja404, x); setF(s => ({ ...s, ...x })); };
-  const classe = CLASSES.find(c => c.id === f.classe)!;
-  const uso = USOS404.find(u => u.id === f.uso)!;
-  const termo = semAcento(f.busca.trim());
-  const base = existem.filter(id => !termo || semAcento(`${ARMAS40[id].nome} ${ARMAS40[id].calibre}`).includes(termo)).filter(id => !f.soPossiveis || !proibido40(vida, id));
-  const lista = base.filter(classe.filtro).filter(uso.filtro).sort((a, b) => {
-    if (f.ordem === 'nome') return ARMAS40[a].nome.localeCompare(ARMAS40[b].nome);
-    if (f.ordem === 'antigas') return ARMAS40[a].desde - ARMAS40[b].desde;
-    const pa = precoArma40(vida, a, acabamentosDe40(vida, a)[0]), pb = precoArma40(vida, b, acabamentosDe40(vida, b)[0]);
-    return f.ordem === 'preco_desc' ? pb - pa : pa - pb;
+function VitrineDeArmas69({ vida, agir, existem }: Props & { existem: ArmaId40[] }) {
+  const itens: Item69[] = existem.map(id => {
+    const x = ARMAS40[id], proib = proibido40(vida, id), tenho = (vida.armas40?.armas ?? []).filter(a => a.arma === id).length, acab = acabamentosDe40(vida, id)[0];
+    return {
+      id, nome: x.nome, secoes: [secaoDaArma(id)], sub: x.calibre, selo: proib ? 'Não pode comprar' : tenho ? (tenho === 1 ? 'Você tem uma' : `Você tem ${tenho}`) : undefined, busca: `${x.calibre} ${USOS(id)}`, ofertas: [{ preco: precoArma40(vida, id, acab) }],
+      atr: { pode: proib ? 'nao' : 'sim', uso: x.defesa ? 'defesa' : x.caca ? 'caca' : x.modalidades.length ? 'esporte' : 'colecao' }, ordem: { antigas: -x.desde }, img: l => <Ilustracao a={amostraDaArma403(id, acab)} largura={l} rotulo={x.nome} />, dados: { arma: id }
+    };
   });
-  const limpar = () => mudar({ classe: 'todas', uso: 'qualquer', busca: '', soPossiveis: false });
-  const filtrando = f.classe !== 'todas' || f.uso !== 'qualquer' || !!f.busca || f.soPossiveis;
   return (
-    <div className="loja404">
-      <div className="loja404-barra">
-        <label className="loja404-busca"><span className="sr-only">Buscar arma</span><input type="search" placeholder="Buscar por nome ou calibre (.22, 9mm, 12...)" value={f.busca} onChange={e => mudar({ busca: e.target.value })} /></label>
-        <label className="loja404-ordem"><span className="campo__rotulo">Ordem</span>
-          <select value={f.ordem} onChange={e => mudar({ ordem: e.target.value as Ordem404 })}>
-            <option value="preco">Mais baratas primeiro</option><option value="preco_desc">Mais caras primeiro</option><option value="nome">Pelo nome</option><option value="antigas">Mais antigas primeiro</option>
-          </select>
-        </label>
-      </div>
-      <div className="loja404-filtros" role="group" aria-label="Tipo de arma">
-        {CLASSES.map(c => { const n = base.filter(c.filtro).filter(uso.filtro).length; return <button key={c.id} type="button" className={`loja404-chip${f.classe === c.id ? ' loja404-chip--ativo' : ''}`} aria-pressed={f.classe === c.id} disabled={!n && f.classe !== c.id} onClick={() => mudar({ classe: c.id })}>{c.titulo} <span className="loja404-conta">{n}</span></button>; })}
-      </div>
-      <div className="loja404-filtros" role="group" aria-label="Para que serve">
-        {USOS404.map(u => { const n = base.filter(classe.filtro).filter(u.filtro).length; return <button key={u.id} type="button" className={`loja404-chip${f.uso === u.id ? ' loja404-chip--ativo' : ''}`} aria-pressed={f.uso === u.id} disabled={!n && f.uso !== u.id} onClick={() => mudar({ uso: u.id })}>{u.titulo} <span className="loja404-conta">{n}</span></button>; })}
-        <label className="loja404-so"><input type="checkbox" checked={f.soPossiveis} onChange={e => mudar({ soPossiveis: e.target.checked })} /> Só o que posso comprar agora</label>
-      </div>
-      <p className="loja404-resumo" aria-live="polite">{lista.length === 1 ? '1 arma' : `${lista.length} armas`}{filtrando ? ` de ${existem.length}` : ' à venda nesta época'}{filtrando && <> · <button type="button" className="link" onClick={limpar}>limpar filtros</button></>}</p>
-      {lista.length ? <ul className="arsenal40__grade loja404-grade">{lista.map(id => <CartaoDaArma key={id} vida={vida} agir={agir} id={id} />)}</ul> : <p className="vazio">Nenhuma arma com esses filtros.</p>}
-    </div>
+    <Loja69 vida={vida} agir={agir} loja="armas" itens={itens} secoes={SECOES_DE_ARMAS} um="arma" varios="armas" ordens={[{ id: 'antigas', rotulo: 'Mais antigas' }]}
+      filtros={[{ id: 'pode', rotulo: 'Posso comprar', opcoes: [{ id: 'sim', rotulo: 'Só o que posso comprar agora' }, { id: 'nao', rotulo: 'O que ainda não posso' }] },
+        { id: 'uso', rotulo: 'Uso principal', opcoes: [{ id: 'defesa', rotulo: 'Defesa em casa' }, { id: 'caca', rotulo: 'Caça' }, { id: 'esporte', rotulo: 'Tiro esportivo' }, { id: 'colecao', rotulo: 'Coleção' }] }]}
+      pagina={x => <PaginaDaArma key={x.id} vida={vida} agir={agir} id={x.id as ArmaId40} />} />
   );
 }
 
@@ -150,7 +101,7 @@ export function LojaDeArmas40({ vida, agir }: Props) {
         <span className="nota"> Arma curta a partir dos {l.idadeCurta}, longa a partir dos {l.idadeLonga}. Até {limiteDeArmas40(vida)} armas de fogo. Papelada: {l.papelada}</span>
       </div>
       <Abas67 rotulo="Seções da loja" itens={[{ id: 'armas' as const, rotulo: 'Loja de armas' }, { id: 'equipamentos' as const, rotulo: 'Equipamentos' }, { id: 'suas' as const, rotulo: `As suas (${minhas.length})` }]} atual={aba} aoMudar={setAba} />
-      {aba === 'armas' && <VitrineDeArmas404 vida={vida} agir={agir} existem={existem} />}
+      {aba === 'armas' && <VitrineDeArmas69 vida={vida} agir={agir} existem={existem} />}
       {aba === 'equipamentos' && <>
         <Equipamentos40 vida={vida} agir={agir} noCrime={false} so="tiro" titulo="Tiro e caça" />
         <Equipamentos40 vida={vida} agir={agir} noCrime={false} so="dia" titulo="Para o dia a dia, o campo e a trilha" />

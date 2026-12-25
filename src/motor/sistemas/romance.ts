@@ -23,6 +23,7 @@
  * descoberto (a reação do jogador é decisão dele; a da outra pessoa, dela).
  */
 
+import { quebraCombinado69 } from './combinados69';
 import { emAnos } from '../texto';
 import { CASAL57 } from './ganchos57';
 import { riscoDoRastro, tem } from './jeito';
@@ -111,6 +112,7 @@ export function mudarEstagio(v: Vida, vin: Vinculo, estagio: EstagioRomance, fim
     rom.fim = fim ?? 'termino';
     rom.secreto = undefined;
     rom.paralelo = undefined;
+    delete rom.trisal; delete rom.combinados69;
     // REWORK 11 · REL-16: o noivado morre com a relação (antes, o fato `noivado_<id>` sobrevivia ao fim: quem voltava
     // ouvia "vocês já estão noivos" e via "marcar a data" na hora).
     desfazerNoivado(v, vin);
@@ -200,7 +202,8 @@ export function processarRomance(v: Vida, r: Rng): void {
       continue;
     }
     if (rom.estagio === 'ex') continue;
-    if (rom.secreto || rom.paralelo) { processarCaso(v, r, p, vin); continue; }
+    // VIDA 69: quem é do trisal vive o ano de uma parceria (antes, o vínculo "cansava" como um caso).
+    if ((rom.secreto || rom.paralelo) && !rom.trisal) { processarCaso(v, r, p, vin); continue; }
 
     const c = compatibilidade(v, p);
     const longe = p.municipioId !== v.moradia.municipioId;
@@ -418,8 +421,15 @@ export function iniciarCaso(v: Vida, p: Pessoa, vin: Vinculo): void {
   // REWORK 11 · REL-11.4: e por isso o vínculo é `paralelo` (consentido, à vista), não `secreto` (antes era gravado como
   // segredo: a descoberta, a exposição e a ficha o tratavam como um caso escondido).
   if (par && acordoConsentido(par.vin.romance)) {
+    const quebrou = quebraCombinado69(v, vin);
     vin.romance = { estagio: 'saindo', tEstagio: v.t, tInicio: v.t, envolvimento: Math.max(50, env), paralelo: true };
     const poli = par.vin.romance?.acordo === 'poliamor';
+    // VIDA 69: "amigo em comum não vale" foi dito; sair com um é quebrar o combinado.
+    if (quebrou) {
+      par.vin.confianca = clamp(par.vin.confianca - 22); par.vin.tensao = clamp(par.vin.tensao + 25);
+      lembrarCom(v, par.p.id, 'Você quebrou o combinado: saiu com alguém do círculo de vocês.', 'traicao', 3);
+      escrever(v, { texto: `${par.p.nome} soube que você estava saindo com ${p.nome}. Amigo em comum não valia, e você sabia.`, relevancia: 'biografia', tema: 'amor', tom: 'ruim', pessoas: [par.p.id, p.id] });
+    }
     lembrarCom(v, p.id, poli ? 'Começaram a sair — com todo mundo sabendo.' : 'Começaram a sair, dentro do combinado.', 'romance', 2);
     escrever(v, { texto: poli ? `Começou a sair com ${p.nome}; ${par.p.nome} sabe e está de acordo (poliamor).` : `Começou a sair com ${p.nome} — dentro do combinado com ${par.p.nome}.`, relevancia: 'biografia', tema: 'amor', escolha: true, pessoas: [p.id, par.p.id] });
     return;

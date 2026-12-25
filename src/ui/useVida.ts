@@ -24,6 +24,7 @@ import { sound } from './util/som';
 import { carregarMotor, motorCarregado, type Motor } from './motor';
 import { persistenciaDoJogo, type Carga } from './persistencia';
 import { abrirSalva } from './persistencia/abrir';
+import { guardarPasso69 } from './persistencia/momentos69';
 
 export type Tela = 'inicio' | 'criacao' | 'jogo' | 'vidas';
 
@@ -230,6 +231,8 @@ export function useVida() {
       return false;
     }
     aplicar(r.vida);
+    // VIDA 69 · E se?: a decisão que pesa guarda a vida de antes dela (fora do save, sem segurar o jogo).
+    void guardarPasso69(vida, a);
     // A interação com uma pessoa leva o nome dela no aviso (e o aviso some quando outra ficha abre).
     const idAlvo = a.tipo === 'pessoa' || a.tipo === 'presentear' ? a.pessoaId : a.tipo === 'usar_coisa' ? a.pessoaId : a.tipo === 'rede' && 'pessoaId' in a.op ? a.op.pessoaId : undefined;
     const alvo = idAlvo ? r.vida.pessoas[idAlvo] : undefined;
@@ -253,7 +256,7 @@ export function useVida() {
       if (a.tipo === 'decidir') setResultado({ titulo, texto: r.resultado, mudancas, ...(r.desfecho ? { desfecho: r.desfecho } : {}) });
       else if (r.titulo || mudancas.length >= 2 || r.desfecho?.caixa || r.desfecho?.esperado || pesa) setResultado({ titulo: r.titulo ?? 'O que aconteceu', texto: r.resultado, pessoaId: r.pessoaId, mudancas, desfecho: r.desfecho });
       else avisar(comDeltas(r.resultado), 'neutro', deQuem);
-    } else if (r.aviso) {
+    } else if (r.aviso?.texto) {
       if ((mudancas.length >= 2 || pesa) && !r.vida.momento) setResultado({ titulo: r.titulo ?? 'O que mudou', texto: r.aviso.texto, mudancas, pessoaId: r.pessoaId, ...(r.desfecho ? { desfecho: r.desfecho } : {}) });
       else {
         // O tom vem do que de fato mudou (a ação que piorou algo não aparece em verde).

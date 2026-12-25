@@ -11,6 +11,7 @@ import { ITENS_ESTILO_22 } from '../../motor/dados22/estilo/estilo22';
 import { PECAS, construcaoDaPeca, materialDe } from '../avatar/pecas';
 import { Figura } from '../avatar/Figura';
 import { LojaDaVida } from '../jogo/material/Lojas';
+import { cartoes69 } from './lojas69';
 import { limparCompras } from '../jogo/memoriaDeCompras';
 import { ESTABELECIMENTOS } from '../../motor/dados/lojas';
 import { ofertasDaLoja } from '../../motor/sistemas/lojas';
@@ -57,9 +58,9 @@ describe('VIDA 22 · provador e looks', () => {
   it('duas camisetas no provador aparecem lado a lado; uma calça entra na combinação', () => {
     const { container } = render(<LojaDaVida vida={base()} agir={() => true} lojaId="renner" />);
     const cartao = (id: string) => container.querySelector(`[data-produto="${id}"]`) as HTMLElement | null;
-    const experimentar = (id: string) => { const c = cartao(id); expect(c, id).toBeTruthy(); fireEvent.click(c!.querySelector('button[aria-pressed]')!); };
+    const experimentar = (id: string) => { const c = cartao(id); expect(c, id).toBeTruthy(); fireEvent.click(c!.querySelector('.cartao69__provar')!); };
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'camiseta' } });
-    const ids = [...container.querySelectorAll('.catalogo-loja__cartao')].map(x => x.getAttribute('data-produto')!).filter(id => PECAS[id] && (PECAS[id] as { parte?: string }).parte === 'cima').slice(0, 2);
+    const ids = cartoes69(container).map(x => x.getAttribute('data-produto')!).filter(id => PECAS[id] && (PECAS[id] as { parte?: string }).parte === 'cima').slice(0, 2);
     expect(ids.length).toBe(2);
     ids.forEach(experimentar);
     expect(container.querySelectorAll('[data-alternativa]').length).toBe(2);

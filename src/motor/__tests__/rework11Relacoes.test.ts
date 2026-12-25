@@ -136,7 +136,7 @@ describe('REL-11.2 · proteção e gravidez', () => {
     expect(sem).toBeGreaterThan(com * 3);
     expect(sem).toBeLessThan(N * 0.15);
     expect(sem).toBeGreaterThan(0);
-  });
+  }, 60_000); // seis mil cópias da vida: já passava de 20 s na VIDA 68
 
   it('a noite sem proteção, pela interação, às vezes engravida e às vezes não', () => {
     let gest = 0;

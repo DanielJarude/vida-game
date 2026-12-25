@@ -14,6 +14,10 @@
  */
 
 import { Abas67 } from '../v67/Abas67';
+import { AnoComo69, Lembrancas69 } from '../v69/Pessoa69';
+import { Segredos69 } from '../v69/Segredos69';
+import { Tradicoes69 } from '../v69/Tradicoes69';
+import { Relacao69 } from '../v69/Relacao69';
 import { DEFS_PET65, opsDoPet65 } from '../../motor/v65/pets65';
 import { FilhoAdulto57, PendenciasDaFamilia57, Testamento57 } from '../v57/Familia57';
 import { Casal57, PendenciasDoCasal57 } from '../v57/Casal57';
@@ -148,6 +152,7 @@ export function Pessoas({ vida, agir, aberta, abrir, parte: parteDeFora, irParte
       {/* VIDA 17: a constelação — você no meio, cada pessoa no anel da proximidade, a cor do laço. */}
       {parte === 'circulo' && <ConstelacaoDePessoas vida={vida} abrir={id => abrir(id)} />}
       {/* VIDA 57 · fase 12: o que a relação espera de você (a crise, o caso, a guarda). */}
+      {parte === 'circulo' && <Relacao69 vida={vida} agir={agir} abrir={abrir} />}
       <PendenciasDoCasal57 vida={vida} agir={agir} />
       {/* VIDA 57 · fases 13 e 14: o pedido do filho, a conversa da herança, e o testamento. */}
       <PendenciasDaFamilia57 vida={vida} agir={agir} />
@@ -222,6 +227,8 @@ export function Pessoas({ vida, agir, aberta, abrir, parte: parteDeFora, irParte
         </Secao>
       )}
       {c.amigos.length > 0 && <Secao titulo="Amigos" recolhivel aberta><Figurinhas vida={vida} itens={c.amigos} abrir={abrir} limite={8} rotuloTodos="Todos os amigos" /></Secao>}
+      <Tradicoes69 vida={vida} agir={agir} />
+      <Segredos69 vida={vida} agir={agir} />
       {/* VIDA 12.9: receber em casa e sair em grupo, com quem você escolher. */}
       {i >= 8 && <Secao titulo="Receber gente e sair junto" recolhivel aberta={false}><Encontros vida={vida} agir={agir} /></Secao>}
       {c.contexto.length > 0 && <Secao titulo={i < 18 ? 'Da escola e do bairro' : 'Do dia a dia'} recolhivel aberta={c.contexto.length <= 6}><Figurinhas vida={vida} itens={c.contexto} abrir={abrir} limite={8} rotuloTodos="Todos" /></Secao>}
@@ -661,7 +668,7 @@ function FichaPessoa({ vida, p, vin, agir, aoFechar }: { vida: Vida; p: Pessoa; 
           )}
           {ultima && <p className="ficha__ultima"><span className="ficha__ano">{anoDe(ultima.t)}</span> {ultima.texto}</p>}
           {/* VIDA 57 · fase 12: a relação longa (as fases, o combinado da casa, a crise, o caso). */}
-          {p.vivo && papel === 'parceiro' && <Casal57 vida={vida} agir={agir} />}
+          {p.vivo && papel === 'parceiro' && parceiro(vida)?.p.id === p.id && <Casal57 vida={vida} agir={agir} />}
           {/* VIDA 57 · fase 13: o filho adulto (o que faz, onde mora, com quem vive, o que lembra de você). */}
           {p.vivo && vin.parentesco === 'filho' && <FilhoAdulto57 vida={vida} p={p} />}
           {p.vivo && papel === 'parceiro' && <PlanejarCasamento vida={vida} p={p} vin={vin} agir={agir} />}
@@ -716,6 +723,7 @@ function FichaPessoa({ vida, p, vin, agir, aoFechar }: { vida: Vida; p: Pessoa; 
         <div role="tabpanel" id="ficha-painel-parte-voces" aria-labelledby="ficha-parte-voces" className={`ficha__parte ficha__parte--voces${fora('voces')}`}>
           {trajetoria && (vin.fases?.length ?? 0) > 1 && <p className="ficha__origem ficha__trajetoria" aria-label="A trajetória de vocês">{trajetoria}</p>}
           {p.vivo && !p.especie && <CaminhoDaAmizade vida={vida} p={p} vin={vin} />}
+          {parte === 'voces' && p.vivo && !p.especie && <><Lembrancas69 vida={vida} p={p} agir={agir} /><AnoComo69 vida={vida} p={p} agir={agir} /></>}
           {importantes.length > 0 && (
             <div className="ficha__momentos">
               <h3 className="ficha__subtitulo">Momentos importantes</h3>
@@ -835,6 +843,7 @@ function FichaPet({ vida, agir, p }: { vida: Vida; agir: (a: Acao) => boolean; p
 /** O título de Pessoas: quem divide a vida com você, em palavras. */
 export function tituloDePessoas(v: Vida, nucleo: { p: Pessoa }[]): string {
   const par = parceiro(v);
+  if (v.trisal && v.pessoas[v.trisal.a]?.vivo && v.pessoas[v.trisal.b]?.vivo) return `A vida com ${v.pessoas[v.trisal.a].nome} e ${v.pessoas[v.trisal.b].nome}`;
   if (par) return nucleo.length > 1 ? `A vida com ${par.p.nome} e mais ${nucleo.length - 1}` : `A vida com ${par.p.nome}`;
   if (nucleo.length) return `Perto: ${nucleo.slice(0, 2).map(x => x.p.nome).join(' e ')}${nucleo.length > 2 ? ` e mais ${nucleo.length - 2}` : ''}`;
   return 'Gente da sua vida';

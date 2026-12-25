@@ -18,6 +18,7 @@
  *     para não se repetirem.
  */
 
+import { igualarTrisal69 } from './sistemas/combinados69';
 import { ALIMENTACOES24, composicaoValida, METODOS24, OBJETIVOS24, REGIOES24, REGIOES_DE_PELO24 } from './v24/corpo/corpo24';
 import { normalizarEra } from './eras/base/contexto';
 import { normalizarLocais } from './sistemas/personalizacao';
@@ -1697,6 +1698,7 @@ export function normalizarRework106(v: Vida): void {
  * sobreviveu a um casamento ou a um término (o bug antigo) é apagado. Idempotente; nada mais muda.
  */
 export function normalizarRework11Relacoes(v: Vida): void {
+  igualarTrisal69(v); // VIDA 69: o trisal das vidas de antes ganha os papéis iguais
   const vins = Object.values(v.vinculos ?? {});
   const principal = vins.find(x => x.romance && ['namoro', 'morando_junto', 'casamento'].includes(x.romance.estagio) && !x.romance.secreto && !x.romance.paralelo && v.pessoas?.[x.pessoaId]?.vivo);
   if (principal?.romance?.acordo === 'aberto' || principal?.romance?.acordo === 'poliamor') {

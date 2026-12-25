@@ -69,6 +69,7 @@ import { deslocamento, NOME_MODO, semTrajeto, tempoEmPalavras, type Modo } from 
 import { arranjoDaCasa, comprometimento, disponivel, limiteDeCredito, mesesRestantes, pagar as pagarComGuardado, parcelaPrice, patrimonio, rendaPropriaMensal, saldoMensal, capacidade, tirarDasAplicacoes, vereditoDePagar } from './sistemas/dinheiro';
 import { conferir } from './sistemas/extrato';
 import { animalDoAbrigo, nomeImovel, ofertaDeImovel, ofertaDePet, ofertaDeVeiculo, ofertaPorModelo, ofertaVeiculoPorModelo } from './sistemas/mercado';
+import { consertoDoDefeito69, defeitoDoUsado69, negocioDe69 } from './sistemas/negocio69';
 import { disponibilidadeVeiculo, executarVeiculo, textoVeiculo, valorDeVenda, vecFeminino, type AcaoVeiculo } from './sistemas/veiculos';
 import { disponibilidadeImovel, executarImovel, valorDeVendaImovel, type AcaoImovel } from './sistemas/imoveis';
 import { disponibilidadeUsoCasa, disponibilidadeUsoVeiculo, executarUsoCasa, executarUsoVeiculo, rotuloUsoCasa, rotuloUsoVeiculo, type UsoCasa, type UsoVeiculo } from './sistemas/usos';
@@ -224,7 +225,7 @@ export type Acao =
   /** Pedir a nacionalidade do país onde mora. */
   | { tipo: 'naturalizar' }
   /** Comprar um veículo de uma oferta (novo ou usado); `entrada` em reais, quando financia. */
-  | { tipo: 'comprar_veiculo'; modeloId?: string; ofertaId?: string; financiar: boolean; entrada?: number }
+  | { tipo: 'comprar_veiculo'; modeloId?: string; ofertaId?: string; financiar: boolean; entrada?: number; /** VIDA 69: o seu veículo que entra na troca. */ troca?: string }
   /** Comprar um imóvel: à vista ou financiado (entrada em reais, prazo em anos). */
   | { tipo: 'comprar_imovel'; modeloId?: string; ofertaId?: string; financiar: boolean; morar: boolean; entrada?: number; prazo?: number; /** VIDA 14: levar a mobília que vem com o imóvel (paga pelo valor de usada). */ comMobilia?: boolean }
   | { tipo: 'vender_bem'; bemId: string }
@@ -686,8 +687,11 @@ export function disponibilidade(v: Vida, a: Acao): Veredito {
       if (i < m.idadeMin) return bloqueio(m.cnh ? 'ilegal' : 'impossivel', `A partir dos ${m.idadeMin}.`);
       if (m.cnh && !v.trabalho.licencas.includes('cnh')) return bloqueio('requisito', 'Precisa de carteira de motorista.');
       if (m.patrimonioMin && patrimonio(v) < m.patrimonioMin) return bloqueio('requisito', `Quem vende ${m.nome} pede patrimônio de pelo menos ${fmt(m.patrimonioMin)}: só manter custa mais de ${fmt(Math.round(((m.tripulacao ?? 0) + m.usoMensal) * 12 / 100000) * 100000)} por ano.`);
-      if (i < 18 && moraComFamiliaDeOrigem(v) && o.preco > v.financas.conta) return vereditoDePagar(v, o.preco);
-      return condicoesVeiculo(v, o.preco, a.financiar, a.entrada).veredito;
+      const troca = a.troca ? valorNaTroca69(v, a.troca) : undefined;
+      if (troca && !troca.ok) return bloqueio('requisito', troca.motivo);
+      const aPagar = Math.max(0, o.preco - (troca?.valor ?? 0));
+      if (i < 18 && moraComFamiliaDeOrigem(v) && aPagar > v.financas.conta) return vereditoDePagar(v, aPagar);
+      return condicoesVeiculo(v, aPagar, a.financiar, a.entrada).veredito;
     }
     case 'comprar_imovel': {
       if (i < maioridade(v)) return bloqueio('ilegal', 'Compra de imóvel exige maioridade.');
@@ -1063,6 +1067,16 @@ function creditoDaEpoca(v: Vida): Veredito | undefined {
 }
 
 /** Condições para comprar um veículo. */
+/** VIDA 69: quanto a loja dá no seu usado (um pouco menos que vender por conta), já descontado o que falta pagar dele. */
+export function valorNaTroca69(v: Vida, bemId: string): { ok: boolean; valor: number; motivo: string } {
+  const b = v.financas.bens.find(x => x.id === bemId);
+  if (!b || b.tipo !== 'veiculo') return { ok: false, valor: 0, motivo: 'Esse veículo não é seu.' };
+  if (b.bloqueio) return { ok: false, valor: 0, motivo: 'Bloqueado pela Justiça enquanto o processo corre: não entra na troca.' };
+  const deve = v.financas.dividas.find(d => d.bemId === b.id)?.saldo ?? 0;
+  const valor = Math.round((valorDeVenda(b, v) * 0.94 - deve) / 100) * 100;
+  return valor > 0 ? { ok: true, valor, motivo: '' } : { ok: false, valor: 0, motivo: deve ? 'O que falta do financiamento é mais do que a loja paga nele.' : 'A loja não paga nada por ele.' };
+}
+
 export function condicoesVeiculo(v: Vida, preco: number, financiar: boolean, entrada?: number): Condicoes {
   const base: Omit<Condicoes, 'veredito'> = { preco, entrada: preco, entradaMinima: Math.round(preco * 0.2), financiado: 0, parcela: 0, meses: 0, jurosMes: 0, custos: 0, peso: 0, total: preco, social: false, prazoMaximo: 5 };
   if (!financiar || preco < 8000) return { ...base, veredito: vereditoDePagar(v, preco) };
@@ -1170,6 +1184,8 @@ export function executar(vida: Vida, a: Acao): Retorno {
     conferir(v, ...linhaDoExtrato(a));
     // VIDA 66: o aporte, a obra, a decisão da mesa: o valor das empresas acompanha na hora (antes, só na virada do ano).
     reavaliarEmpresas14(v);
+    // VIDA 69: pechinchar e guardar um desejo são coisas da vitrine: não movem o ano nem trazem ninguém.
+    if (a.tipo === 'personalizar' && (a.op.o === 'desejo69' || a.op.o === 'carro69')) return;
     // VIDA 15: o ano anda com o que você faz — chega mais gente; um lugar pode pôr alguém conhecido no caminho.
     depoisDaAcao15(v, a as unknown as { tipo: string; [k: string]: unknown });
     // VIDA 30 · §3: o convite aceito no celular vira o evento EM PESSOA (com uma figura do meio).
@@ -1655,10 +1671,20 @@ function executarNaTransacao(v: Vida, r: Rng, a: Acao): Saida {
       const m = modeloVeiculo(o.modeloId);
       const versao = versaoVeiculo(o.versaoId);
       const nome = versao ? nomeDaVersao(versao) : m.nome;
-      const cond = condicoesVeiculo(v, o.preco, a.financiar, a.entrada);
+      // VIDA 69: o usado que entra na troca sai da garagem e abate o preço (se valer mais, a loja devolve a diferença).
+      const troca = a.troca ? valorNaTroca69(v, a.troca) : undefined;
+      const usadoSeu = a.troca ? v.financas.bens.find(b => b.id === a.troca) : undefined;
+      const aPagar = Math.max(0, o.preco - (troca?.valor ?? 0));
+      const cond = condicoesVeiculo(v, aPagar, a.financiar, a.entrada);
+      if (usadoSeu) {
+        if (v.financas.veiculoPrincipal === usadoSeu.id) v.financas.veiculoPrincipal = undefined;
+        v.financas.bens = v.financas.bens.filter(b => b !== usadoSeu);
+        v.financas.dividas = v.financas.dividas.filter(d => d.bemId !== usadoSeu.id);
+        v.financas.conta += Math.max(0, (troca?.valor ?? 0) - o.preco);
+      }
       const id = `v${v.seq++}`;
       const financiou = a.financiar && cond.financiado > 0;
-      pagarTudo(v, financiou ? cond.entrada : o.preco);
+      pagarTudo(v, financiou ? cond.entrada : aPagar);
       if (financiou) v.financas.dividas.push({ id: `d${v.seq++}`, tipo: 'financiamento_veiculo', saldo: cond.financiado, jurosMes: cond.jurosMes, parcela: cond.parcela, bemId: id, descricao: `Financiamento: ${nome}`, tInicio: v.t, prazo: cond.meses });
       const casal = arranjoDaCasa(v) === 'casados';
       const anterior = v.financas.bens.filter(b => b.tipo === 'veiculo');
@@ -1667,6 +1693,11 @@ function executarNaTransacao(v: Vida, r: Rng, a: Acao): Saida {
       const cores = variantesDeVeiculo(m.categoria);
       const cor = o.cor ? { cor: o.cor, nome: o.corNome } : cores[Math.floor(rngDe(v.id, id, 'cor').next() * cores.length)];
       v.financas.bens.push({ id, tipo: 'veiculo', cor: cor.cor, corNome: cor.nome, modeloId: m.id, versaoId: versao?.id, nome, valor: o.preco, precoPago: o.preco, tCompra: v.t, estado: o.estado, anoFabricacao: o.anoFabricacao, usado: o.usado, dono: casal ? 'casal' : 'eu', historia: [{ t: v.t, texto: o.usado ? `Comprado usado, ano ${o.anoFabricacao}${o.historico ? ` (${o.historico})` : ''}, por ${fmt(o.preco)}.` : `Comprado zero, por ${fmt(o.preco)}.` }] });
+      // VIDA 69: o que o usado escondia (o test drive mostra antes; sem ele, descobre-se em casa).
+      const escondido = !!a.ofertaId && defeitoDoUsado69(v, o);
+      const novoBem = v.financas.bens[v.financas.bens.length - 1];
+      if (escondido && novoBem.tipo === 'veiculo') novoBem.problema = { id: `pb${v.seq++}`, texto: 'um barulho na suspensão', custo: consertoDoDefeito69(o.preco), desde: v.t, gravidade: 1, adiado: 0 };
+      const sabia = negocioDe69(v, o.id)?.teste === 'defeito';
       const nVeiculos = (v.fatos['veiculos_comprados'] ?? 0) + 1;
       v.fatos['veiculos_comprados'] = nVeiculos;
       // O tipo em palavras ("carro", "moto", "bicicleta elétrica") e o gênero dele; o nome é o da versão.
@@ -1677,7 +1708,7 @@ function executarNaTransacao(v: Vida, r: Rng, a: Acao): Saida {
       const verbo = anterior.length ? `Comprou também ${fem ? 'uma' : 'um'} ${tipo}` : nVeiculos === 1 || primeiro && m.categoria === 'carro' ? `Comprou ${fem ? 'a primeira' : 'o primeiro'} ${tipo}` : `Comprou ${fem ? 'uma' : 'um'} ${tipo}`;
       const qual = versao ? `: ${artigoNome === 'a' ? 'uma' : 'um'} ${nome}` : '';
       escrever(v, { texto: `${verbo}${qual}${o.usado ? `, usad${artigoNome} de ${o.anoFabricacao}` : ', zero quilômetro'}${financiou ? `, financiad${artigoNome} em ${cond.meses} vezes` : ''}.`, relevancia: m.categoria === 'carro' && (primeiro || o.preco > 60000) ? 'biografia' : 'cotidiano', tema: 'dinheiro', escolha: true , fato: { tipo: 'm_veiculo', dados: { primeiro: nVeiculos === 1 ? 1 : 0, categoria: m.categoria } } });
-      return ok(`${nome.charAt(0).toUpperCase() + nome.slice(1)} ${o.usado ? `de ${o.anoFabricacao}` : 'zero'} na garagem.`, 'bom');
+      return ok(`${nome.charAt(0).toUpperCase() + nome.slice(1)} ${o.usado ? `de ${o.anoFabricacao}` : 'zero'} na garagem.${usadoSeu ? ` ${usadoSeu.nome.charAt(0).toUpperCase() + usadoSeu.nome.slice(1)} ficou na loja, na troca.` : ''}${escondido && !sabia ? ' No caminho de casa, apareceu um barulho na suspensão: um test drive teria mostrado antes.' : ''}`, 'bom');
     }
     case 'comprar_imovel': {
       const o = a.ofertaId ? ofertaDeImovel(v, a.ofertaId)! : ofertaPorModelo(v, 'venda', a.modeloId!)!;

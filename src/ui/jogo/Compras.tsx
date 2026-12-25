@@ -57,6 +57,8 @@ const SegmentoDeCompras = sobDemanda(() => import('./material/SegmentosDeCompras
 /** Busca os pacotes de Compras antes de precisar (a tela inicial do jogo dispara; os testes esperam). */
 export const precarregarCompras = () => Promise.all([BuscaDeCompras.precarregar(), InicioDeCompras.precarregar(), SegmentoDeCompras.precarregar()]);
 import { estabelecimento, type CategoriaDeProduto, type Estabelecimento } from '../../motor/dados/lojas';
+import { Desejos69 } from '../v69/loja/Desejos69';
+import { lembraOPonto69 } from '../v69/voltar69';
 import { LOJAS_DE_COLECAO, type LojaDeColecao } from '../../motor/dados/colecionaveis';
 import { lojaDeColecaoNaCidade, ofertasDeColecao } from '../../motor/sistemas/colecao';
 import { lojaDeExoticosNaCidade } from '../../motor/sistemas/exoticos';
@@ -236,7 +238,7 @@ export function Compras({ vida, agir, abrir }: Props) {
   // A posição da página em cada segmento: guardada enquanto se rola, devolvida ao voltar.
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const y = rolagemDeCompras[seg];
+    const y = lembraOPonto69() ? rolagemDeCompras[seg] : 0;
     if (y) requestAnimationFrame(() => window.scrollTo(0, y));
     const guardar = () => { rolagemDeCompras[seg] = window.scrollY; };
     window.addEventListener('scroll', guardar, { passive: true });
@@ -251,9 +253,10 @@ export function Compras({ vida, agir, abrir }: Props) {
   return (
     <div className="compras">
       {i >= AUTONOMIA.compra_pessoal.idade && <BuscaDeCompras vida={vida} agir={agir} abrir={abrir} estado={estado} mudar={mudar} />}
-      <Abas67 papel="paginas" classe="compras__segmentos" rotulo="Seções de compras" itens={[{ id: 'inicio', rotulo: 'Início' }, ...segmentos.map(s => ({ id: s.id as string, rotulo: s.nome })), ...(i >= 14 ? [{ id: 'armas40', rotulo: 'Armas e equipamentos' }] : [])]} atual={seg === 'armas40' ? 'armas40' : atual?.id ?? 'inicio'} aoMudar={id => mudar({ segmento: id, categoriaDasLojas: '' })} />
+      <Abas67 papel="paginas" classe="compras__segmentos" rotulo="Seções de compras" itens={[{ id: 'inicio', rotulo: 'Início' }, ...segmentos.map(s => ({ id: s.id as string, rotulo: s.nome })), ...(i >= 12 ? [{ id: 'desejos69', rotulo: 'Desejos' }] : []), ...(i >= 14 ? [{ id: 'armas40', rotulo: 'Armas e equipamentos' }] : [])]} atual={seg === 'armas40' || seg === 'desejos69' ? seg : atual?.id ?? 'inicio'} aoMudar={id => mudar({ segmento: id, categoriaDasLojas: '' })} />
       {!buscando && seg === 'armas40' && i >= 14 && <LojaDeArmas40 vida={vida} agir={agir} />}
-      {!buscando && seg !== 'armas40' && (atual
+      {!buscando && seg === 'desejos69' && <Desejos69 vida={vida} agir={agir} abrir={abrir} />}
+      {!buscando && seg !== 'armas40' && seg !== 'desejos69' && (atual
         ? <SegmentoDeCompras vida={vida} agir={agir} abrir={abrir} segmento={atual} lugares={doSegmento(atual.id)} categoria={estado.categoriaDasLojas} mudarCategoria={c => mudar({ categoriaDasLojas: c })} />
         : <InicioDeCompras vida={vida} segmentos={segmentos.map(s => ({ s, lugares: doSegmento(s.id) }))} escolher={id => mudar({ segmento: id, categoriaDasLojas: '' })} />)}
     </div>

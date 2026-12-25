@@ -11,6 +11,7 @@
  */
 import type { ReactNode } from 'react';
 import type { Vida } from '../../motor/tipos';
+import type { Acao } from '../../motor/acoes';
 import { MemoriaDeEscolhas } from '../v38/MemoriaDeEscolhas';
 import { idade } from '../../motor/nucleo';
 import { Subnav } from '../comum';
@@ -25,17 +26,22 @@ import { StatusDaVida31 } from '../v31/StatusDaVida31';
 /** VIDA 12.5: a Retrospectiva (o álbum e a linha do tempo) vem sob demanda. */
 const Retrospectiva = sobDemanda(() => import('./Retrospectiva').then(m => m.Retrospectiva));
 
-export type ParteHistoria = 'agora' | 'biografia' | 'retrospectiva';
+const Diario69 = sobDemanda(() => import('../v69/Diario69').then(m => m.Diario69));
+
+export type ParteHistoria = 'agora' | 'biografia' | 'retrospectiva' | 'diario';
 export const PARTES_HISTORIA: { id: ParteHistoria; rotulo: string; oque: string }[] = [
   { id: 'agora', rotulo: 'Agora', oque: 'Onde a vida está, o ano que passou e o que pede você' },
   { id: 'biografia', rotulo: 'Biografia', oque: 'A Linha da Vida inteira, por fios e conquistas' },
-  { id: 'retrospectiva', rotulo: 'Retrospectiva', oque: 'O álbum da vida: a linha do tempo e os momentos marcantes' }
+  { id: 'retrospectiva', rotulo: 'Retrospectiva', oque: 'O álbum da vida: a linha do tempo e os momentos marcantes' },
+  { id: 'diario', rotulo: 'Diário', oque: 'As suas páginas e as cartas para abrir mais tarde' }
 ];
 
 /** Quantos anos o "Agora" mostra da Linha da Vida. */
 export const ANOS_NO_AGORA = 3;
 
-export function Historia({ vida, marca, parte, irParte, irPara, abrirPessoa, anoQuePassou, fila }: {
+export function Historia({ vida, marca, parte, irParte, irPara, abrirPessoa, anoQuePassou, fila, agir }: {
+  /** VIDA 69: escrever no diário e nas cartas. */
+  agir?: (a: Acao) => boolean;
   vida: Vida; marca: number; parte: ParteHistoria; irParte: (p: ParteHistoria) => void; irPara: (a: Aba) => void; abrirPessoa: (id: string) => void;
   /** O fechamento do ano que acabou de passar (o Jogo monta). */
   anoQuePassou?: ReactNode;
@@ -62,6 +68,12 @@ export function Historia({ vida, marca, parte, irParte, irPara, abrirPessoa, ano
         <h2 className="secao__titulo historia__recente">Os últimos anos</h2>
         <LinhaDaVida vida={vida} marca={marca} abrirPessoa={abrirPessoa} compacta={{ anos: ANOS_NO_AGORA, aoVerTudo: () => irParte('biografia') }} />
       </div>
+    </div>
+  );
+  if (parte === 'diario') return (
+    <div className="historia historia--diario">
+      {subnav}
+      <div role="tabpanel" id="historia-painel" aria-labelledby="historia-aba-diario"><Diario69 vida={vida} agir={agir ?? (() => false)} /></div>
     </div>
   );
   return (

@@ -11,6 +11,7 @@ import { dinheiro } from '../../motor/texto';
 import { fazerEstrada57, fretesDoAno57, pesados57, sobraDoFrete57, type OpEstrada57 } from '../../motor/v57/estrada/estrada57';
 import { Estrada57, cenaDoPatio57 } from '../v57/Estrada57';
 import type { Vida } from '../../motor/tipos';
+import { abrirProduto69 } from './lojas69';
 
 const E = (o: Record<string, unknown>) => ({ o: 'estrada57', ...o }) as OpEstrada57;
 const base = (): Vida => transacao(adulto(30, { semente: 651, municipioId: 'campinas-sp' }), x => {
@@ -31,8 +32,11 @@ describe('VIDA 57 · a estrada na tela', () => {
     expect(container.querySelectorAll('[data-cat57]').length).toBe(3);
     expect(container.querySelector('[data-cat57="E"]')!.textContent).toMatch(/Falta:.*categoria C/);
     fireEvent.click(getByText('Comprar um caminhão, uma van ou um ônibus'));
-    expect(container.textContent).toMatch(/Zero quilômetro/);
-    expect(container.textContent).toMatch(/de entrada e 48 parcelas de/);
+    expect(container.textContent).toMatch(/Todos os veículos/);
+    const pagina = abrirProduto69(container, 'leve');
+    expect(pagina.textContent).toMatch(/Zero quilômetro/);
+    fireEvent.click(getByText('Financiar'));
+    expect(container.textContent).toMatch(/Entrada, hoje.*Parcela.*× 48/);
   });
   it('comprar põe o veículo no pátio com a carroceria certa', () => {
     let v = com(base(), E({ acao: 'comprar', modelo: 'toco', idade: 6 }));

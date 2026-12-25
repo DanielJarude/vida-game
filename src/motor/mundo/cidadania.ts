@@ -97,6 +97,20 @@ export const CIDADANIA: Record<string, RegraDeCidadania> = {
   HR: { solo: 'nao', anos: 8, dupla: false },
   CH: { solo: 'nao', anos: 10, dupla: true },
   SE: { solo: 'nao', anos: 8, dupla: true },
+  // VIDA 69 (não relidas na fonte: ver docs/notas/FONTES-PAISES-69.md).
+  PY: { solo: 'sim', anos: 3, dupla: true },
+  EC: { solo: 'sim', anos: 3, dupla: true },
+  BO: { solo: 'sim', anos: 3, dupla: true },
+  JM: { solo: 'sim', anos: 5, dupla: true },
+  SN: { solo: 'nao', anos: 10, dupla: true },
+  GH: { solo: 'nao', anos: 6, dupla: true },
+  CI: { solo: 'nao', anos: 5, dupla: true },
+  CM: { solo: 'nao', anos: 5, dupla: false },
+  SG: { solo: 'nao', anos: 4, dupla: false },
+  ID: { solo: 'nao', anos: 5, dupla: false },
+  TH: { solo: 'nao', anos: 5, dupla: true },
+  PH: { solo: 'nao', anos: 10, dupla: true },
+  PK: { solo: 'sim', anos: 5, dupla: true },
   NO: { solo: 'nao', anos: 8, dupla: true }
 };
 

@@ -9,6 +9,7 @@ import '../sistemas/extrasCarregar40';
 import '../sistemas/extrasCarregar41';
 import '../sistemas/extrasCarregar57';
 import '../sistemas/extrasCarregar59';
+import '../sistemas/extrasCarregar69';
 import { describe, expect, it } from 'vitest';
 import { adulto } from './cenarios';
 import { disponibilidade } from '../acoes';

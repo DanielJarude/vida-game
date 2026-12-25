@@ -29,6 +29,20 @@ const P = (peso: number, mix: Ancestralidade, nomes?: string): PerfilPopulaciona
 
 export const POPULACOES: Record<string, PerfilPopulacional[]> = {
   // VIDA 68: no Golfo, as famílias daqui são as dos cidadãos (os estrangeiros são maioria nos Emirados e no Catar, mas não nascem cidadãos).
+  // VIDA 69 (proporções aproximadas).
+  PY: [P(88, { eu: 0.55, am: 0.43, af: 0.02 }), P(5, { am: 0.9, eu: 0.1 }), P(4, { eu: 0.9, am: 0.1 }, 'BR'), P(3, { eu: 0.98 })],
+  EC: [P(76, { am: 0.52, eu: 0.42, af: 0.06 }), P(10, { am: 0.92, eu: 0.08 }), P(7, { af: 0.75, am: 0.12, eu: 0.13 }), P(7, { eu: 0.85, am: 0.15 })],
+  BO: [P(50, { am: 0.92, eu: 0.08 }), P(40, { am: 0.6, eu: 0.38, af: 0.02 }), P(9, { eu: 0.8, am: 0.2 }), P(1, { af: 0.8, am: 0.2 })],
+  JM: [P(91, { af: 0.9, eu: 0.09, ea: 0.01 }), P(6, { af: 0.55, eu: 0.35, sa: 0.1 }), P(2, { sa: 0.8, af: 0.2 }), P(1, { ea: 0.7, af: 0.3 })],
+  SN: [P(97, { af: 0.98, mena: 0.02 }), P(3, { af: 0.8, mena: 0.2 })],
+  GH: [P(99, { af: 0.99, eu: 0.01 }), P(1, { af: 0.95 }, 'NG')],
+  CI: [P(97, { af: 0.99, mena: 0.01 }), P(1, { mena: 0.95 }), P(2, { af: 0.98 }, 'SN')],
+  CM: [P(98, { af: 0.99, mena: 0.01 }), P(2, { af: 0.98 }, 'NG')],
+  SG: [P(74, { ea: 0.99, eu: 0.01 }), P(14, { ea: 0.82, sa: 0.12, mena: 0.06 }), P(9, { sa: 0.98, mena: 0.02 }), P(3, { ea: 0.5, eu: 0.4, sa: 0.1 })],
+  ID: [P(95, { ea: 0.9, oc: 0.04, sa: 0.06 }), P(3, { ea: 0.98 }), P(2, { oc: 0.9, ea: 0.1 })],
+  TH: [P(84, { ea: 0.92, sa: 0.08 }), P(12, { ea: 0.98 }), P(4, { ea: 0.8, sa: 0.15, mena: 0.05 })],
+  PH: [P(93, { ea: 0.88, oc: 0.04, eu: 0.06, sa: 0.02 }), P(4, { ea: 0.7, eu: 0.3 }), P(3, { ea: 0.98 })],
+  PK: [P(80, { sa: 0.85, mena: 0.15 }), P(16, { sa: 0.5, mena: 0.45, eu: 0.05 }), P(4, { sa: 0.8, mena: 0.1, af: 0.1 })],
   NL: [P(80, { eu: 0.98, sa: 0.02 }), P(5, { mena: 0.8, eu: 0.2 }), P(3, { mena: 0.9, af: 0.1 }, 'MA'), P(4, { af: 0.6, sa: 0.4 }), P(4, { ea: 0.7, eu: 0.3 }), P(4, { eu: 0.98 })],
   BE: [P(82, { eu: 0.98 }), P(5, { mena: 0.9, eu: 0.1 }, 'MA'), P(3, { mena: 0.75, eu: 0.25 }), P(3, { af: 0.95, eu: 0.05 }), P(3, { eu: 0.97 }, 'IT'), P(2, { eu: 0.97 }, 'FR'), P(2, { eu: 0.98 })],
   PL: [P(97, { eu: 0.99 }), P(2, { eu: 0.98 }, 'UA'), P(1, { ea: 0.9, eu: 0.1 })],

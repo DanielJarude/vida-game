@@ -218,6 +218,8 @@ export default defineConfig({
           // VIDA 59: o mesmo molde da 57 (os módulos de `v59/` só são importados pelo `extrasCarregar59` e pelas telas).
           // Sem esta regra o empacotador os espalhou pelos pacotes do motor e o jogo abriu em branco no pacote servido.
           if (/[\\/]src[\\/]motor[\\/](v59[\\/]|sistemas[\\/]extrasCarregar59\.ts)/.test(id)) return 'motor-extras59';
+          // VIDA 69: só o `extrasCarregar69` e as telas importam `v69/`. O "E se?" chama o motor inteiro: pacote próprio, no topo.
+          if (/[\\/]src[\\/]motor[\\/](v69[\\/]|sistemas[\\/]extrasCarregar69\.ts)/.test(id)) return 'motor-extras69';
           if (/[\\/]src[\\/]motor[\\/]dados20[\\/]/.test(id)) return 'dados20';
           // VIDA 21: a mesma regra (motor/v21/<frente> → motor21-<frente>; os catálogos e as falas em dados21-<frente>).
           const v21 = /[\\/]src[\\/]motor[\\/]v21[\\/]([a-z0-9]+)[\\/]/.exec(id);

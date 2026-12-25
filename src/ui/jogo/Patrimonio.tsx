@@ -24,10 +24,9 @@ import { anoDe } from '../../motor/tempo';
 import { municipio } from '../../motor/dados/lugares';
 import { guardadoLonge, nomeComCor, ondeEsta, custoDeTrazer } from '../../motor/sistemas/veiculos';
 import { aluguelDeMercado } from '../../motor/sistemas/imoveis';
-import { colecoesDaVida, temAdega, colecao, custoDoServico, estimativaDeVenda, lojaDeColecaoNaCidade, ofertasDeColecao, PROCEDENCIA_EM_PALAVRAS, propostasDeColecionadores, ROTULO_SERVICO, valorDaColecao, custoDaColecao, type OfertaDeColecao, type ServicoDeColecao } from '../../motor/sistemas/colecao';
+import { colecoesDaVida, temAdega, colecao, custoDoServico, estimativaDeVenda, lojaDeColecaoNaCidade, PROCEDENCIA_EM_PALAVRAS, propostasDeColecionadores, ROTULO_SERVICO, valorDaColecao, custoDaColecao, type ServicoDeColecao } from '../../motor/sistemas/colecao';
 import { NOME_GRAU, ORDEM_DO_GRAU } from '../../motor/dados/colecao128';
 import { LOJAS_DE_COLECAO, NOME_CATEGORIA_COLECAO, NOME_RARIDADE, pecaDeColecao, type LojaDeColecao } from '../../motor/dados/colecionaveis';
-import type { CategoriaColecao } from '../../motor/tipos';
 import { itemEstilo } from '../../motor/dados/estilo';
 import { PainelDoRamo, VisaoGeralDasEmpresas } from './NegocioDoRamo';
 import { custoDaDecisao, empresasAtivas, leituraDoGestor, ofertasDeParticipacao, planoDeAbertura, quemToca, valorDaParte, valorDeVendaDaParte, type DecisaoEmpresa } from '../../motor/sistemas/empresas';
@@ -43,8 +42,8 @@ import { dinheiroCheio, dinheiroCurto } from '../leituraMaterial';
 import { evolucaoPatrimonial, painelPatrimonial } from '../leituraPatrimonio';
 import { BensDoTipo, OQueTem } from './Casa';
 import { Pertences } from './Pertences';
+import { Reliquias69 } from '../v69/Reliquias69';
 import { Evolucao } from './material/Desenhos';
-import { ImportadoraDeVinhos } from './material/Vinhos';
 import type { QualLugar } from './material/Lugares';
 import '../patrimonio.css';
 import { sobDemanda } from '../util/sobDemanda';
@@ -195,6 +194,7 @@ function Objetos({ vida, agir, abrir, irColecao }: Props & { irColecao: () => vo
           <p className="nota">É de usar, não de investir: na revenda, roupa e acessório valem pouco. Um relógio de coleção (com caixa, papéis e mercado de revenda) mora em Coleção.</p>
         </Secao>
       )}
+      <Reliquias69 vida={vida} agir={agir} />
       {(coisas.length > 0 || !usados.length) && <Pertences vida={vida} agir={agir} abrir={abrir} semVeiculos />}
       {pecas > 0 && <p className="nota pat-onde">As peças de coleção ({pecas}) ficam em <button type="button" className="link" onClick={irColecao}>Coleção →</button></p>}
       {!usados.length && !coisas.length && <p className="nota pat-onde">Onde fica cada coisa: o que se usa no corpo e as coisas da vida, aqui; relógios, joias, arte e antiguidades de coleção, em Coleção; carros e motos, em Garagem; casas, em Imóveis; negócios, em Empresas.</p>}
@@ -379,79 +379,6 @@ function Peca({ vida, agir, c, museus }: { vida: Vida; agir: (a: Acao) => boolea
         )}
       </div>
     </li>
-  );
-}
-
-/**
- * A loja de peças da cidade (aberta em Compras ou na Coleção): o que vende, o que se verifica em cada peça (quem fez,
- * quando, de quê, o estado, a autenticidade, a liquidez), o preço e o que vale depois de sair da loja. REWORK 12.2:
- * filtros (preço, categoria, raridade), a venda privada (sob consulta, para quem a casa reconhece) e o leilão especial.
- */
-export function LojaDeColecaoDaCidade({ vida, agir, loja, aoComprar }: { vida: Vida; agir: (a: Acao) => boolean; loja: LojaDeColecao; aoComprar?: () => void }) {
-  const todas = ofertasDeColecao(vida, loja);
-  const l = LOJAS_DE_COLECAO[loja];
-  const [faixa, setFaixa] = useState<'todas' | 'ate100' | 'ate1m' | 'acima'>('todas');
-  const [cat, setCat] = useState<CategoriaColecao | 'todas'>('todas');
-  const [rar, setRar] = useState<'todas' | 'comum' | 'rara'>('todas');
-  const cats = [...new Set(todas.map(o => o.categoria))];
-  const filtra = (o: OfertaDeColecao) => (faixa === 'todas' || (faixa === 'ate100' ? o.preco <= 100000 : faixa === 'ate1m' ? o.preco > 100000 && o.preco <= 1_000_000 : o.preco > 1_000_000)) && (cat === 'todas' || o.categoria === cat) && (rar === 'todas' || (rar === 'comum' ? o.raridade === 'comum' || o.raridade === 'incomum' : o.raridade === 'rara' || o.raridade === 'unica'));
-  const vitrine = todas.filter(o => !o.canal).filter(filtra);
-  const privadas = todas.filter(o => o.canal === 'privada').filter(filtra);
-  const especiais = todas.filter(o => o.canal === 'especial').filter(filtra);
-  const altas = (loja === 'relojoaria' || loja === 'joalheria' || loja === 'galeria' || loja === 'antiquario') && !todas.some(o => o.canal === 'privada');
-  const agirEVer = (a: Acao) => { const ok = agir(a); if (ok) aoComprar?.(); return ok; };
-  // 12.8.1: a importadora de vinhos tem a organização das outras lojas (estilos em botões, busca, preço, ordem).
-  if (loja === 'vinhos' && todas.length) return <div className="loja-estilo pat-loja"><p className="nota">{l.frase}</p><ImportadoraDeVinhos vida={vida} agir={agirEVer} ofertas={todas.filter(o => o.canal !== 'especial')} /></div>;
-  return (
-    <div className="loja-estilo pat-loja">
-      <p className="nota">{l.frase}</p>
-      {todas.length > 3 && (
-        <div className="pat-filtros" role="group" aria-label="Filtrar as peças">
-          <label className="campo"><span className="campo__rotulo">Preço</span><select value={faixa} onChange={ev => setFaixa(ev.target.value as typeof faixa)}><option value="todas">Todos</option><option value="ate100">Até {dinheiroCurto(100000)}</option><option value="ate1m">{dinheiroCurto(100000)} a {dinheiroCurto(1_000_000)}</option><option value="acima">Acima de {dinheiroCurto(1_000_000)}</option></select></label>
-          {cats.length > 1 && <label className="campo"><span className="campo__rotulo">Categoria</span><select value={cat} onChange={ev => setCat(ev.target.value as typeof cat)}><option value="todas">Todas</option>{cats.map(c => <option key={c} value={c}>{NOME_CATEGORIA_COLECAO[c].varios}</option>)}</select></label>}
-          <label className="campo"><span className="campo__rotulo">Raridade</span><select value={rar} onChange={ev => setRar(ev.target.value as typeof rar)}><option value="todas">Todas</option><option value="comum">De série e pouco comuns</option><option value="rara">Raras e únicas</option></select></label>
-        </div>
-      )}
-      {!todas.length && <p className="nota">{lojaDeColecaoNaCidade(vida.moradia.municipioId, loja) ? 'Nada à venda este ano.' : 'Não há uma destas na cidade: só nas metrópoles e capitais.'}</p>}
-      {todas.length > 0 && !vitrine.length && !privadas.length && !especiais.length && <p className="nota">Nenhuma peça com esses filtros.</p>}
-      <ListaDePecas vida={vida} agir={agirEVer} lista={vitrine} leilao={loja === 'leilao'} />
-      {privadas.length > 0 && (
-        <section className="pat-canal" aria-label="Sob consulta">
-          <h3 className="subtitulo">Sob consulta · venda privada</h3>
-          <p className="nota">A casa liga para quem pode comprar. Peças com histórico de donos, sem a margem da vitrine — e com o prêmio de quem vende.</p>
-          <ListaDePecas vida={vida} agir={agirEVer} lista={privadas} />
-        </section>
-      )}
-      {especiais.length > 0 && (
-        <section className="pat-canal pat-canal--especial" aria-label="Leilão especial">
-          <h3 className="subtitulo">O leilão especial da temporada</h3>
-          <p className="nota">As peças históricas e únicas: uma de cada no mundo. Quem arremata entra na lista de donos — e ela não volta tão cedo.</p>
-          <ListaDePecas vida={vida} agir={agirEVer} lista={especiais} leilao />
-        </section>
-      )}
-      {altas && <p className="nota">As peças acima de alguns milhões não ficam na vitrine: a casa oferece sob consulta a clientes com patrimônio que ela reconheça.</p>}
-    </div>
-  );
-}
-
-function ListaDePecas({ vida, agir, lista, leilao }: { vida: Vida; agir: (a: Acao) => boolean; lista: OfertaDeColecao[]; leilao?: boolean }) {
-  if (!lista.length) return null;
-  return (
-    <ul className="ofertas">
-      {lista.map(o => (
-        <li key={o.id} className="oferta oferta--estilo pat-oferta">
-          <span className="oferta__texto">
-            <strong>{cap(o.nome)}</strong>
-            <span>{NOME_CATEGORIA_COLECAO[o.categoria].um} · {NOME_RARIDADE[o.raridade]} · {o.autenticidade === 'verificada' ? 'autenticidade verificada' : o.autenticidade === 'presumida' ? 'autenticidade presumida' : 'sem procedência'}</span>
-            <span className="nota">{[o.fabricante, o.periodo, o.material].filter(Boolean).join(' · ')}{o.estado < 100 ? ` · estado ${o.estado >= 85 ? 'ótimo' : o.estado >= 70 ? 'bom' : 'marcado pelo tempo'}` : ' · nova'} · revenda {o.liquidez === 'alta' ? 'rápida' : o.liquidez === 'media' ? 'em semanas' : 'lenta (e com desconto, se tiver pressa)'}</span>
-            {o.donos?.length ? <span className="nota">Antes: {o.donos.join(', depois ')}.</span> : null}
-            <span className="nota">Depois de comprada, no mercado de revenda, deve valer uns {dinheiroCurto(o.valorEstimado)} — não é promessa.</span>
-          </span>
-          <span className="oferta__preco">{dinheiroCurto(o.preco)}{leilao ? <small>com a comissão</small> : null}</span>
-          <span className="oferta__comprar"><BotaoAcao vida={vida} acao={{ tipo: 'colecao_comprar', ofertaId: o.id }} agir={agir} variante="secundario">{leilao ? 'Dar o lance' : 'Comprar'}</BotaoAcao></span>
-        </li>
-      ))}
-    </ul>
   );
 }
 

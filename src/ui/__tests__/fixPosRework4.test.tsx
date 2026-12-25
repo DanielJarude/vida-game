@@ -7,6 +7,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useState, type ReactNode } from 'react';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { abrirProduto69, abrirSecao69, cartoes69 } from './lojas69';
 import { precarregar } from '../App';
 import { criarRng } from '../../motor/rng';
 import { criarVida } from '../../motor/criacao';
@@ -115,11 +116,11 @@ describe('materialidade: o veículo tem cor (na loja e em Pertences), os objetos
   it('na concessionária, cada carro com a cor dele; em Pertences, o veículo com o que dá para fazer', () => {
     const v = vida(30, x => { adulta(x); x.financas.conta = 300000; x.trabalho.licencas.push('cnh'); });
     render(<Ligado v0={v} tela={(vv, agir) => <><Lugar vida={vv} agir={agir} qual="concessionaria" aoFechar={() => {}} trocar={() => {}} /><Pertences vida={vv} agir={agir} abrir={() => {}} /></>} />);
-    const coloridos = [...document.querySelectorAll('.oferta--veiculo .desenho-veiculo--colorido')].map(x => (x as HTMLElement).style.getPropertyValue('--cor-veiculo'));
+    abrirSecao69(document.body);
+    const coloridos = [...document.querySelectorAll('.cartao69 .desenho-veiculo--colorido')].map(x => (x as HTMLElement).style.getPropertyValue('--cor-veiculo'));
     expect(coloridos.length).toBeGreaterThan(3);
     expect(new Set(coloridos).size).toBeGreaterThan(2);
-    fireEvent.click(document.querySelector('.oferta--veiculo') as HTMLElement);
-    fireEvent.click(screen.getByRole('button', { name: /^Comprar$/ }));
+    fireEvent.click(within(abrirProduto69(document.body, cartoes69(document.body)[0].dataset.produto!)).getByRole('button', { name: /^Comprar/ }));
     expect(screen.getAllByText(/Seu veículo/).length).toBeGreaterThan(0);
     const noPertence = document.querySelector('.pertence--veiculo .desenho-veiculo--colorido') as HTMLElement;
     expect(noPertence).toBeTruthy();

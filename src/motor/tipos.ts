@@ -488,6 +488,10 @@ export interface Romance {
    * poliamor). Não é segredo (≠ `secreto`) e nunca é a parceria principal (`parceiro()`): sem casa, finanças ou guarda.
    */
   paralelo?: true;
+  /** VIDA 69: faz parte do trisal (as duas pessoas têm; mesmo com `paralelo`, o papel é de parceria). */
+  trisal?: true;
+  /** VIDA 69: o que o casal de relação aberta combinou (`sistemas/combinados69`). Ausente: o padrão. */
+  combinados69?: import('./sistemas/combinados69').Combinados69;
   /** REWORK 11 · REL-11.3: como terminou (quando `ex`): quem terminou e se houve traição. */
   porque?: { quem: 'jogador' | 'ela'; motivo?: 'traicao' };
   /** REWORK 11 · REL-16: o noivado como estado (desde quando) e o casamento planejado (quando houver). */
@@ -4194,7 +4198,7 @@ export interface Vida {
    * REWORK 11.5 · REL-22: uma relação entre TRÊS adultos (a parceria principal e o namoro paralelo do poliamor, que
    * também se relacionam): a harmonia entre os dois, os ciúmes, a casa, o dinheiro. Ausente: não há trio.
    */
-  trisal?: { a: string; b: string; desde: number; harmonia: number; ciumes: number; moram: boolean; financas: 'separadas' | 'conjuntas'; conversa?: number; crise?: number };
+  trisal?: { a: string; b: string; desde: number; harmonia: number; ciumes: number; moram: boolean; financas: 'separadas' | 'conjuntas' | 'igual'; conversa?: number; crise?: number; casa69?: 'revezar' | 'cada'; cerimonia69?: number };
   ocorrencias: Ocorrencia[];
   /** VIDA 50: os jogos de copa que a vida jogou como momento do ano (`competicoes.chaveCopa50` → fase → resultado). */
   copas50?: Record<string, Record<string, 'v' | 'd'>>;
@@ -4337,6 +4341,19 @@ export interface Vida {
   /** VIDA 59: o ano do motorista de ônibus (a linha, a escala, o livro dos anos): `v59/onibus59`. */
   onibus59?: import('./v59/onibus59').Onibus59;
   familia59?: import('./sistemas/familiaDaCasa59').Familia59;
+  /** VIDA 69: de que lembranças vocês já falaram (`v69/lembrancas69`), os segredos confiados (`v69/segredos69`) e o ano vivido como outra pessoa (`v69/anoDe69`). */
+  lembrancas69?: import('./v69/lembrancas69').Lembrancas69;
+  segredos69?: import('./v69/segredos69').Segredo69[];
+  ano69?: import('./v69/anoDe69').Ano69;
+  /** VIDA 69: o diário e as cartas para depois (`v69/cartas69`), as tradições (`v69/tradicoes69`) e os objetos de família (`v69/reliquias69`). */
+  cartas69?: import('./v69/cartas69').Cartas69;
+  tradicoes69?: import('./v69/tradicoes69').Tradicao69[];
+  reliquias69?: import('./v69/reliquias69').Reliquia69[];
+  /** VIDA 69: a lista de desejos (`v69/desejos69`) e os preços combinados na loja de veículos (`sistemas/negocio69`). */
+  desejos69?: import('./v69/desejos69').Desejo69[];
+  negocios69?: Record<string, import('./sistemas/negocio69').Negocio69>;
+  /** VIDA 69: esta vida nasceu de um "E se?" (o instante e a outra escolha). */
+  ramo69?: string;
   /** VIDA 57 · fase 18: a vida nasceu do desafio da semana (a semana e o objetivo): `v57/link/desafio57`. */
   desafio57?: { semana: string; objetivo: string };
   /** VIDA 57 · fase 19: a vida andou no modo rápido (quantos anos e quantas paradas): `v57/rapido/rapido57`. */

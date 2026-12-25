@@ -127,7 +127,7 @@ import { comoAcabou, linhaDoTecnico, passagemAtual, periodoDaPassagem, resumoDaP
 import { momentosPorCarreira } from '../../motor/sistemas/situacoes';
 import { podeTentar } from '../../motor/plausibilidade';
 import { Abas67 } from '../v67/Abas67';
-import { AcoesVivas, BotaoAcao, Dado, Folio, Linha, Medidor, Percurso, Renomear, Secao, type Passo } from '../comum';
+import { AcoesVivas, BotaoAcao, Dado, Folio, Linha, Medidor, Percurso, Renomear, Secao, Subnav, type Passo } from '../comum';
 import { EmblemaDoOficio } from './Emblemas';
 import { Retrato } from '../avatar/Retrato';
 import { idadePessoa } from '../../motor/nucleo';
@@ -188,6 +188,7 @@ export const ehAcaoPublica = (x: AcaoProfissional) => x.id.startsWith('pol_') ||
  * momentos, por onde passou). `explorar`/`aoExplorar`: a aba da procura, que Caminhos guarda (um passo em Agora pode
  * apontar para os concursos em Oportunidades).
  */
+type Parte69 = 'ano' | 'jogos' | 'ficha' | 'time' | 'dia';
 export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExplorar, divisao }: Props & { parte?: ParteCaminhos; explorar?: string; aoExplorar?: (a: string) => void; divisao?: boolean }) {
   const em = (p: ParteCaminhos) => !parte || parte === p;
   // REWORK 9.6 · UX-09/10: como DIVISÃO de Carreira, o Trabalho é só trabalho — a vida pública (concursos, política) e
@@ -201,6 +202,7 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
   const aba = abaDeFora ?? abaLocal;
   const setAba = (a: string) => { setAbaLocal(a); aoExplorar?.(a); };
   const explorarRef = useRef<HTMLDivElement>(null);
+  const [parte69, setParte69] = useState<Parte69>('ano');
   // Em Caminhos, cada aba é um Trabalho: só calcula o que a aba mostra (as ações do dia a dia, em Agora; o que está
   // em construção, em Desenvolvimento).
   const acoes = useMemo(() => (em('agora') ? acoesDoTrabalho(vida, disponibilidade) : { agora: [], mais: [], saidas: [] }), [vida, parte]);
@@ -230,14 +232,21 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
   const sp = situacaoProfissional(vida);
   const semVinculo = !e && sp.semVinculo && !preso;
   const espSemClube = semVinculo && sp.carreira === 'esporte' && !!vida.caminhos.esporte;
+  // VIDA 69: o atleta e o técnico tinham mais de dez painéis numa página só; em Agora, eles vêm em partes.
+  const atleta = modo === 'atleta' || espSemClube;
+  const partes69: { id: Parte69; rotulo: string }[] = parte !== 'agora' ? [] : atleta ? [{ id: 'ano', rotulo: 'Este ano' }, { id: 'jogos', rotulo: 'Jogos' }, { id: 'ficha', rotulo: 'Sua ficha' }, ...(modo === 'atleta' && vida.caminhos.esporte ? [{ id: 'time' as const, rotulo: 'Elenco' }] : []), { id: 'dia', rotulo: 'Dia a dia' }]
+    : modo === 'tecnico' ? [{ id: 'ano', rotulo: 'Este ano' }, { id: 'time', rotulo: 'O time' }, { id: 'dia', rotulo: 'Dia a dia' }] : [];
+  const parteDoOficio = partes69.some(x => x.id === parte69) ? parte69 : 'ano';
+  const na = (p: Parte69) => !partes69.length || parteDoOficio === p;
   const familia = semVinculo ? (sp.carreira === 'esporte' ? 'atleta' : sp.carreira === 'arte' ? 'artista' : 'esporte') : chaveDoOficio(vida, modo);
   const titulo = modo === 'politica' && pol ? pol.titulo : semVinculo ? sp.rotulo : l.titulo;
   const lede = modo === 'politica' && pol ? pol.etapa : semVinculo ? fraseSemVinculo(sp) : l.frases[0];
   return (
     <div className={`trabalho trabalho--${modo} trabalho--familia-${familia}`}>
+      {partes69.length > 0 && <Subnav nivel={3} rotulo={atleta ? 'Partes da carreira de atleta' : 'Partes da carreira de técnico'} prefixo="oficio69" itens={partes69} atual={parteDoOficio} aoMudar={setParte69} />}
       {/* REWORK 7: cada família de carreira tem o seu emblema e o seu tom — a enfermeira, o advogado, o pedreiro, a
           atleta e o preso não abrem a mesma página com outro nome. O resto (os painéis) já era de cada ofício. */}
-      {(!parte || parte === 'agora') && <header className={parte ? 'folio folio--oficio lado-caminho__cabeca lado-caminho__cabeca--oficio' : 'folio folio--oficio'}>
+      {(!parte || (parte === 'agora' && na('ano'))) && <header className={parte ? 'folio folio--oficio lado-caminho__cabeca lado-caminho__cabeca--oficio' : 'folio folio--oficio'}>
         <EmblemaDoOficio chave={familia} tamanho={56} />
         <div className="folio__corpo">
           <p className="folio__kicker"><span className="folio__area">Trabalho</span> · {semVinculo ? (sp.carreira === 'esporte' ? KICKER.atleta : sp.carreira === 'arte' ? KICKER.artista : 'o banco') : modo === 'empregado' ? textoLocal(vida, 'comContrato') : KICKER[modo] ?? ''}{desde ? ` · ${desde}` : ''}{NOME_FAMILIA[familia] ? <span className="folio__familia"> · {NOME_FAMILIA[familia]}</span> : null}</p>
@@ -249,27 +258,27 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
       {/* REWORK 10.6 · C3: as ações principais do trabalho, logo no alto (procurar ou mudar, as candidaturas, a carreira,
           as outras possibilidades) — antes, "procurar emprego" exigia saber que a procura morava na terceira aba. */}
       {/* VIDA 64: com a mesa esperando, mudar de trabalho, candidaturas e outras possibilidades descem para "Outros caminhos". */}
-      {parte === 'agora' && div && !preso && modo !== 'crianca' && !(mesaDaCarreira64(vida).n > 0) && <AcoesPrincipaisDoTrabalho vida={vida} irPara={irPara} />}
-      {em('agora') && <section className="camada camada--agora" aria-labelledby="camada-agora">
+      {parte === 'agora' && na('dia') && div && !preso && modo !== 'crianca' && !(mesaDaCarreira64(vida).n > 0) && <AcoesPrincipaisDoTrabalho vida={vida} irPara={irPara} />}
+      {em('agora') && <section id="oficio69-painel" className="camada camada--agora" aria-labelledby="camada-agora">
         <h2 id="camada-agora" className="camada__titulo">A sua situação agora</h2>
         {/* VIDA 64: a MESA do ofício (os assuntos do ano, as negociações, os casos) vem primeiro: antes, ficava depois de dez painéis, e a decisão real, duas rolagens abaixo. */}
-        {vida.plano66 && e && <PlanoDePromocao66 vida={vida} agir={agir} />}
-        {(modo === 'atleta' || espSemClube) && <AtletaAgora66 vida={vida} agir={agir} />}
-        {(modo === 'atleta' || espSemClube) && <Esporte42 vida={vida} agir={agir} />}
+        {na('ano') && vida.plano66 && e && <PlanoDePromocao66 vida={vida} agir={agir} />}
+        {atleta && na('ano') && <AtletaAgora66 vida={vida} agir={agir} />}
+        {atleta && na('ano') && <Esporte42 vida={vida} agir={agir} />}
         {(modo === 'artista' || !!vida.caminhos.arte?.ativo || !!vida.trabalho.paralela) && <Arte42 vida={vida} agir={agir} />}
-        {modo === 'tecnico' && <Tecnico43 vida={vida} agir={agir} />}
-        {idade(vida) >= 21 && <Empresario54 vida={vida} agir={agir} />}
+        {modo === 'tecnico' && na('ano') && <Tecnico43 vida={vida} agir={agir} />}
+        {na('dia') && idade(vida) >= 21 && <Empresario54 vida={vida} agir={agir} />}
         {/* VIDA 68: a mesa da Justiça, da universidade e do hospital também vem antes da ficha. */}
         {/^(juiz|promotor|desembargador|procurador_justica|defensor)/.test(vida.trabalho.atual?.ocupacaoId ?? '') && <Justica54 vida={vida} agir={agir} />}
         {vida.trabalho.atual?.ocupacaoId === 'professor_univ' && <Reitoria56 vida={vida} agir={agir} />}
         {vida.trabalho.atual && ['medico', 'medico_hospital', 'cirurgiao', 'enfermeiro', 'enfermeiro_chefe'].includes(vida.trabalho.atual.ocupacaoId) && <Hospital56 vida={vida} agir={agir} />}
         {vida.trabalho.atual?.ocupacaoId === 'jogador_esports' && <Esporte42 vida={vida} agir={agir} />}
-        <VagasDeCarreira vida={vida} />
+        {na('dia') && <VagasDeCarreira vida={vida} />}
         {/* VIDA 40: quem é do serviço de inteligência tem as missões do espião. */}
-        <Espiao40 vida={vida} agir={agir} />
+        {na('dia') && <Espiao40 vida={vida} agir={agir} />}
         {/* VIDA 40.3: polícia, bombeiros e Forças — a unidade, as missões, os envios, a escolha da Força. */}
-        <Farda403 vida={vida} agir={agir} />
-        {(e || modo === 'negocio') && modo !== 'politica' && (
+        {na('dia') && <Farda403 vida={vida} agir={agir} />}
+        {na(atleta ? 'ficha' : 'dia') && (e || modo === 'negocio') && modo !== 'politica' && (
           <dl className="ficha-trabalho">
             {l.onde && !/^Por conta própria$|^A internet$|^Por encomenda$/i.test(l.onde) && <Dado rotulo="Onde">{l.onde}</Dado>}
             {/* VIDA 68: como página de Carreira, a renda e a jornada ficam na coluna do lado. */}
@@ -281,7 +290,7 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
               : <Dado rotulo="Área">{e.especialidade} <small>{areaProfissional(e.especialidade)?.descricao ?? '(pesa nos casos grandes e no desempenho)'}</small></Dado>)}
           </dl>
         )}
-        {l.frases.length > 1 && modo !== 'politica' && <div className="como-vai">{l.frases.slice(1).map((f, k) => <p key={k}>{f}</p>)}</div>}
+        {na('ano') && l.frases.length > 1 && modo !== 'politica' && <div className="como-vai">{l.frases.slice(1).map((f, k) => <p key={k}>{f}</p>)}</div>}
 
         {/* VIDA 53: a pena e a fuga moram no Submundo (com a Justiça e o processo); aqui, só o caminho até lá. */}
         {preso && (div ? <p className="ligacao-caminho"><span>A vida na prisão — o trabalho na cela, o estudo, a defensoria, a saída — está no Submundo.</span> <button type="button" className="link" onClick={() => irPara('submundo')}>Ir para o Submundo →</button></p> : <PainelDaPena vida={vida} agir={agir} />)}
@@ -289,7 +298,7 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {/* VIDA 31: os processos na Justiça (cível, trabalhista) saíram daqui — moram em Dinheiro e lugares · Dinheiro. */}
         {modo === 'pausa' && <p className="nota-grande">{leituraDaPausa(vida)}</p>}
         {/* REWORK 10 · ECO-03: o seguro-desemprego vem em parcelas — quantas faltam, de quanto, e o que as encerra. */}
-        {vida.trabalho.seguroDesemprego && <p className="nota-grande">Seguro-desemprego: faltam {vida.trabalho.seguroDesemprego.restantes} de {vida.trabalho.seguroDesemprego.total} parcelas de {fmtDinheiro(vida.trabalho.seguroDesemprego.parcela)}, uma por mês. Um emprego formal encerra as que faltarem; um bico, não.</p>}
+        {na('ano') && vida.trabalho.seguroDesemprego && <p className="nota-grande">Seguro-desemprego: faltam {vida.trabalho.seguroDesemprego.restantes} de {vida.trabalho.seguroDesemprego.total} parcelas de {fmtDinheiro(vida.trabalho.seguroDesemprego.parcela)}, uma por mês. Um emprego formal encerra as que faltarem; um bico, não.</p>}
         {modo === 'negocio' && <PainelNegocio vida={vida} />}
         {modo === 'negocio' && negocioAberto(vida) && <Crise59 vida={vida} agir={agir} />}
         {modo === 'negocio' && negocioAberto(vida) && <Negocio66 vida={vida} agir={agir} />}
@@ -301,34 +310,34 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {/* REWORK 11.5 · UI-01: a cabeça de cada carreira especial, com o lugar dela (o set, o palco, o campo, a prancheta). */}
         {modo === 'artista' && e && ocupacaoOuNula(e.ocupacaoId)?.trilha === 'cena' && <ClaqueteDoAtor vida={vida} />}
         {modo === 'artista' && e && ['musica', 'orquestra'].includes(ocupacaoOuNula(e.ocupacaoId)?.trilha ?? '') && <PalcoDoMusico vida={vida} />}
-        {(modo === 'atleta' || espSemClube) && <CampoDoAtleta vida={vida} />}
+        {atleta && na('jogos') && <CampoDoAtleta vida={vida} />}
         {e && PERFIL_DA_OC53[e.ocupacaoId] && <Obra53 vida={vida} agir={agir} />}
         {e?.ocupacaoId === 'astronauta' && <Astro53 vida={vida} agir={agir} />}
-        {modo === 'tecnico' && <PranchetaDoTecnico vida={vida} agir={agir} acoes={[...acoes.agora, ...acoes.mais].filter(x => x.id.startsWith('banco_')) as AcaoProfissional[]} ir={ir} />}
-        {modo === 'tecnico' && vida.caminhos.tecnico?.passagens.some(x => x.selecao && x.ate === undefined) && <Selecao53 vida={vida} agir={agir} />}
+        {modo === 'tecnico' && na('time') && <PranchetaDoTecnico vida={vida} agir={agir} acoes={[...acoes.agora, ...acoes.mais].filter(x => x.id.startsWith('banco_')) as AcaoProfissional[]} ir={ir} />}
+        {modo === 'tecnico' && na('ano') && vida.caminhos.tecnico?.passagens.some(x => x.selecao && x.ate === undefined) && <Selecao53 vida={vida} agir={agir} />}
         {pol && modo === 'politica' && !div && <PlenarioDoPolitico vida={vida} agir={agir} />}
         {pol && modo === 'politica' && !div && <Campanha43 vida={vida} agir={agir} />}
         {modo === 'artista' && e && ocupacaoOuNula(e.ocupacaoId)?.trilha === 'cena' ? <PainelCena vida={vida} />
           : (modo === 'autonomo' || modo === 'informal' || modo === 'plataforma' || modo === 'artista') && <PainelFreguesia vida={vida} />}
         {(modo === 'rural' || modo === 'pesca') && <PainelCampo vida={vida} />}
-        {(modo === 'atleta' || espSemClube) && <PainelAtleta vida={vida} />}
-        {(modo === 'atleta' || espSemClube) && <Portoes57 vida={vida} area="Esporte" titulo="O que falta para a seleção" />}
-        {(modo === 'atleta' || espSemClube) && vida.caminhos.esporte && <Jogos57 vida={vida} agir={agir} carreira={vida.caminhos.esporte} />}
-        {(modo === 'atleta' || espSemClube) && vida.caminhos.esporte?.fase === 'profissional' && <Alvo57 vida={vida} agir={agir} />}
-        {(modo === 'atleta' || espSemClube) && vida.caminhos.esporte?.modalidade === 'futsal' && <Futsal14 vida={vida} agir={agir} />}
+        {atleta && na('ficha') && <PainelAtleta vida={vida} />}
+        {atleta && na('ficha') && <Portoes57 vida={vida} area="Esporte" titulo="O que falta para a seleção" />}
+        {atleta && na('jogos') && vida.caminhos.esporte && <Jogos57 vida={vida} agir={agir} carreira={vida.caminhos.esporte} />}
+        {atleta && na('ano') && vida.caminhos.esporte?.fase === 'profissional' && <Alvo57 vida={vida} agir={agir} />}
+        {atleta && na('jogos') && vida.caminhos.esporte?.modalidade === 'futsal' && <Futsal14 vida={vida} agir={agir} />}
         {/* VIDA 25: a ficha do atleta (os atributos agrupados, o antes e o agora, a evolução) — em toda modalidade. */}
-        {(modo === 'atleta' || espSemClube) && vida.caminhos.esporte && <FichaDoEsporte25 vida={vida} e={vida.caminhos.esporte} />}
-        {modo === 'atleta' && vida.caminhos.esporte && <Elenco28 vida={vida} e={vida.caminhos.esporte} />}
-        {vida.oficio30 && vida.oficio30.oc === vida.trabalho.atual?.ocupacaoId && <Suspense fallback={null}><Oficio30 vida={vida} /></Suspense>}
-        {modo === 'tecnico' && <PainelComissao vida={vida} />}
+        {atleta && na('ficha') && vida.caminhos.esporte && <FichaDoEsporte25 vida={vida} e={vida.caminhos.esporte} />}
+        {modo === 'atleta' && na('time') && vida.caminhos.esporte && <Elenco28 vida={vida} e={vida.caminhos.esporte} />}
+        {na('dia') && vida.oficio30 && vida.oficio30.oc === vida.trabalho.atual?.ocupacaoId && <Suspense fallback={null}><Oficio30 vida={vida} /></Suspense>}
+        {modo === 'tecnico' && na('time') && <PainelComissao vida={vida} />}
         {/* VIDA 20: o piloto contratado (a F1) vê a carreira inteira aqui também. */}
         {vida.trabalho.atual?.ocupacaoId === 'piloto_corrida' && <Automobilismo20 vida={vida} agir={agir} />}
         {/* VIDA 25: o jogador profissional de e-sports vê a carreira inteira aqui também. */}
         {vida.trabalho.atual?.ocupacaoId === 'jogador_esports' && <Esports25 vida={vida} agir={agir} />}
-        {vida.trabalho.atual && ['clt', 'servidor'].includes(vida.trabalho.atual.contrato) && <Sindicato56 vida={vida} agir={agir} />}
+        {na('dia') && vida.trabalho.atual && ['clt', 'servidor'].includes(vida.trabalho.atual.contrato) && <Sindicato56 vida={vida} agir={agir} />}
         {/* VIDA 57 · fase 6: a estrada (o caminhão e o ônibus como ferramenta de trabalho). */}
         {/* VIDA 66: só para quem vive dela; a porta mora em Procurar trabalho · Negócio próprio. */}
-        {viveDaEstrada66(vida) && <Estrada57 vida={vida} agir={agir} />}
+        {na('dia') && viveDaEstrada66(vida) && <Estrada57 vida={vida} agir={agir} />}
         {modo === 'base' && !div && <PainelBase vida={vida} />}
         {modo === 'base' && div && <p className="ligacao-caminho"><span>A base, os treinos e a peneira estão em Esporte, arte e fé.</span> <button type="button" className="link" onClick={() => irPara('outros_caminhos')}>Ir para Esporte, arte e fé →</button></p>}
         {modo === 'militar' && <PainelFarda vida={vida} />}
@@ -338,10 +347,10 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {pol && modo === 'politica' && div && <p className="ligacao-caminho"><span>O mandato, a agenda política e as eleições estão em Vida pública.</span> <button type="button" className="link" onClick={() => irPara('vida_publica')}>Ir para Vida pública →</button></p>}
         {e && empregoAcademico(vida) === e && <PainelAcademia vida={vida} />}
 
-        <NoDiaADia vida={vida} agir={agir} />
+        {na('dia') && <NoDiaADia vida={vida} agir={agir} />}
         {/* REWORK 9.5 · UX-07: a hierarquia segue a situação. Quem procura emprego vê as vagas primeiro; a política e os
             concursos (vida pública) continuam a um toque, agrupados — a não ser que a vida pública SEJA a situação. */}
-        {(() => {
+        {na('dia') && (() => {
           const publicaPrincipal = !div && (modo === 'politica' || modo === 'servidor');
           // VIDA 53: o que mora num painel (os verbos do banco, na prancheta) não aparece de novo aqui.
           const principais = (publicaPrincipal ? acoes.agora : acoes.agora.filter(x => !ehAcaoPublica(x))).filter(x => !doPainel53(x));
@@ -366,7 +375,7 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         })()}
         {/* VIDA 53: a conta e a lista usam as mesmas ações filtradas (antes, "Mais ações (0)" abria vazio), e a saída
             da vida pública ("Renunciar") mora em Vida pública. */}
-        {(() => {
+        {na('dia') && (() => {
           const mais = (div ? acoes.mais.filter(x => !ehAcaoPublica(x)) : acoes.mais).filter(x => !doPainel53(x));
           const saidas = div ? acoes.saidas.filter(x => !ehAcaoPublica(x)) : acoes.saidas;
           return (mais.length > 0 || saidas.length > 0) && <Mais mais={mais} saidas={saidas} agir={agir} ir={ir} />;
@@ -374,12 +383,12 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {modo === 'crianca' && <p className="vazio">Trabalho é proibido antes dos 14. O trabalho agora é crescer.</p>}
       </section>}
       {/* VIDA 68: com decisões esperando, mudar de trabalho vem depois delas e das ações. */}
-      {parte === 'agora' && div && !preso && modo !== 'crianca' && mesaDaCarreira64(vida).n > 0
+      {parte === 'agora' && na('dia') && div && !preso && modo !== 'crianca' && mesaDaCarreira64(vida).n > 0
         && <details className="ainda68"><summary>Outros caminhos</summary><AcoesPrincipaisDoTrabalho vida={vida} irPara={irPara} /></details>}
 
       {em('desenvolvimento') && !preso && modo !== 'crianca' && <EmConstrucao vida={vida} lista={construindo} agir={agir} ir={ir} />}
 
-      {em('agora') && <EmParalelo vida={vida} agir={agir} irPara={irPara} modo={modo} divisao={div} />}
+      {em('agora') && na('dia') && <EmParalelo vida={vida} agir={agir} irPara={irPara} modo={modo} divisao={div} />}
 
       {em('oportunidades') && !preso && <PortasAbertas vida={vida} agir={agir} filtro={ehPortaDeTrabalho} titulo="Portas de trabalho" />}
 
@@ -393,7 +402,7 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
       )}
       {em('desenvolvimento') && <Devolutivas vida={vida} tipos={div ? ['entrevista'] : undefined} />}
       {em('oportunidades') && <ObjetivosEmCurso vida={vida} agir={agir} filtro={o => !/^(selecao|vestibular):/.test(o.id)} />}
-      {em('agora') && <Trajetorias vida={vida} />}
+      {em('agora') && na('dia') && <Trajetorias vida={vida} />}
       {/* REWORK 10.6 · C3: Minha carreira — a experiência, os projetos e o reconhecimento de quem já tem uma (antes, na
           divisão, o currículo artístico e a carreira de técnico não apareciam aqui). */}
       {parte === 'historico' && <ExperienciaNaCarreira vida={vida} />}

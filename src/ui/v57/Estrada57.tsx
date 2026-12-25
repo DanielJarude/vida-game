@@ -19,7 +19,8 @@ import {
 import { Onibus59 } from '../v59/Onibus59';
 import { COMPRIMENTO66 } from '../ilustracao/pesados66';
 import { DesenhoPesado66 } from '../v66/DesenhoPesado66';
-import { acaoDaEstrada, emDez, Habilitacao66, LojaDePesados66 } from '../v66/Pesados66';
+import { acaoDaEstrada, emDez, Habilitacao66 } from '../v66/Pesados66';
+import { Pesados69 } from '../v69/loja/Pesados69';
 import './estrada57.css';
 
 type Agir = (a: Acao) => boolean;
@@ -166,7 +167,7 @@ export function Estrada57({ vida, agir, sempre }: { vida: Vida; agir: Agir; semp
       <h4 className="estrada57__sub">A habilitação</h4>
       <Habilitacao66 vida={vida} agir={agir} />
       <button type="button" className="estrada57__abrir" aria-expanded={loja} onClick={() => setLoja(!loja)}>{loja ? 'Fechar a loja' : 'Comprar um caminhão, uma van ou um ônibus'}</button>
-      {loja && <LojaDePesados66 vida={vida} agir={agir} />}
+      {loja && <Pesados69 vida={vida} agir={agir} />}
       {!!x?.livro.length && (
         <details className="estrada57__livro">
           <summary>Os anos de estrada</summary>

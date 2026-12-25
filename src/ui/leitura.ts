@@ -136,6 +136,7 @@ export function quemE(v: Vida, p: Pessoa, vin: Vinculo): string {
     const onde = descricaoOrigem(v, vin);
     const conheceram = vin.origem !== 'romance' ? `Vocês se conheceram ${onde === 'por aí' ? 'em' : `${onde}, em`} ${anoDe(vin.tInicio)}. ` : '';
     const casamento = vin.historia.find(h => h.tipo === 'casamento');
+    if (papel === 'caso' && rom.paralelo) return `${conheceram}${rom.estagio === 'saindo' ? 'Saem' : 'Namoram'} desde ${anoDe(rom.tInicio ?? rom.tEstagio)}, com ${parceiroDe69(v)} sabendo.`;
     if (papel === 'caso') return `${conheceram}Vocês se veem escondido desde ${anoDe(rom.tInicio ?? rom.tEstagio)}.`;
     if (rom.estagio === 'casamento' && casamento) {
       const c = Math.floor((v.t - casamento.t) / 12);
@@ -224,7 +225,7 @@ export function comoEsta(v: Vida, p: Pessoa, vin: Vinculo): string {
   } else if (papel === 'filho') {
     frases.push(presencaTexto(v, p, vin));
   } else if (papel === 'caso') {
-    frases.push('Ninguém mais sabe.');
+    frases.push(vin.romance?.paralelo ? 'Dentro do que vocês combinaram.' : 'Ninguém mais sabe.');
   } else if (frases.length === 0) {
     // Relações 2.0: quem a pessoa é e de onde vem a relação — não um grau de proximidade.
     const n = vin.proximidade;
@@ -326,6 +327,8 @@ export function vidaPropria(p: Pessoa): string[] {
 /* -------------------------------------------------------------- Você */
 
 /** Estado civil em palavras, com quem e desde quando. */
+const parceiroDe69 = (v: Vida): string => parceriaAtual(v)?.p.nome ?? 'todos';
+
 export function situacaoAfetiva(v: Vida): string | null {
   const i = idade(v);
   if (i < 16) return null;
@@ -334,6 +337,8 @@ export function situacaoAfetiva(v: Vida): string | null {
   const e = estadoCivil(v);
   if (par) {
     const rom = par.vin.romance!;
+    // VIDA 69: num trisal, as duas pessoas aparecem.
+    if (v.trisal && v.pessoas[v.trisal.a]?.vivo && v.pessoas[v.trisal.b]?.vivo) return `trisal com ${v.pessoas[v.trisal.a].nome} e ${v.pessoas[v.trisal.b].nome}`;
     const casamento = par.vin.historia.find(h => h.tipo === 'casamento');
     if (rom.estagio === 'casamento') return `${flex(g, 'casado', 'casada', 'casade')} com ${par.p.nome}${casamento ? ` há ${anos(Math.max(1, Math.floor((v.t - casamento.t) / 12)))}` : ''}`;
     if (rom.estagio === 'morando_junto') return `mora junto com ${par.p.nome}`;

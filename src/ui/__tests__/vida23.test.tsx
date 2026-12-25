@@ -16,13 +16,14 @@ import { LARGURA_DE_REFERENCIA } from '../avatar/referencia';
 import { FORMAS23, gravarCorpo23 } from '../../motor/v23/corpo/corpo23';
 import { JOIAS20 } from '../../motor/dados20/joias20';
 import { LojaDaVida } from '../jogo/material/Lojas';
-import { memoriaDasLojas } from '../jogo/memoriaDeCompras';
+import { abrirSecao69, cartoes69 } from './lojas69';
+import { limparCompras } from '../jogo/memoriaDeCompras';
 import { lojasDaVida } from '../../motor/sistemas/lojas';
 import { PeleEMarcas } from '../v23/CorpoEPele';
 import { disponibilidade } from '../../motor/acoes';
 import type { Genero, Visual, Vida } from '../../motor/tipos';
 
-afterEach(() => { cleanup(); memoriaDasLojas.clear(); try { localStorage.clear(); sessionStorage.clear(); } catch { /* */ } });
+afterEach(() => { cleanup(); limparCompras(); try { localStorage.clear(); sessionStorage.clear(); } catch { /* */ } });
 const base = (x: Partial<Visual> = {}): Visual => ({ pele: 'p3', cabelo: 'curto', corCabelo: 'castanho', olhos: 'castanho', ...x } as Visual);
 const fig = (v: Visual, g: Genero = 'masculino', extra: Record<string, unknown> = {}) => renderToStaticMarkup(<Figura visual={v} genero={g} idade={30} semente="s" corpo={(extra.corpo as never) ?? 'mediano'} pecas={[{ itemId: 'camiseta', id: 'c' }, { itemId: 'jeans', id: 'j' }]} largura={LARGURA_DE_REFERENCIA} semCima={!!extra.semCima} />);
 const semAtributos = (s: string) => s.replace(/ data-constituicao="[^"]*"/g, '');
@@ -85,10 +86,11 @@ describe('VIDA 23 · o provador na mesma escala', () => {
   const rica = (): Vida => transacao(adulto(30, { semente: 2304, municipioId: 'sao-paulo-sp' }), x => { x.financas.conta = 5_000_000; x.momento = null; }).vida;
   it('"com a peça" e "como você está" têm a mesma largura (a de referência) — roupa e brinco', () => {
     const v = rica();
-    for (const [cat, sel] of [['vestuario', '.catalogo-loja__cartao'], ['joias', '.catalogo-loja__cartao']] as const) {
+    for (const cat of ['vestuario', 'joias'] as const) {
       const loja = lojasDaVida(v).find(e => e.categorias.includes(cat as never))!;
       const { container, unmount } = render(<LojaDaVida vida={v} agir={() => true} lojaId={loja.id} />);
-      const cartoes = [...container.querySelectorAll(sel)] as HTMLElement[];
+      abrirSecao69(container);
+      const cartoes = cartoes69(container);
       const alvo = cat === 'joias' ? cartoes.find(c => /brinco|argola/i.test(c.textContent ?? '')) ?? cartoes[0] : cartoes[0];
       const botao = within(alvo).queryByRole('button', { name: 'Experimentar' });
       if (!botao) { unmount(); continue; }

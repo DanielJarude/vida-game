@@ -124,7 +124,7 @@ export const INTERACOES_DE_AFETO: Interacao[] = [
   },
   {
     id: 'propor_acordo_aberto', variante: 'discreto', chance: true,
-    quando: c => c.papel === 'parceiro' && c.eu >= 18 && c.ip >= 18 && !c.vin.romance?.acordo,
+    quando: c => c.papel === 'parceiro' && c.eu >= 18 && c.ip >= 18 && !c.vin.romance?.acordo && !c.vin.romance?.trisal,
     disponivel: c => (c.vin.tensao >= 60 ? bloqueio('incompativel', 'Com a tensão desse tamanho, essa conversa viraria briga.') : { grau: 'improvavel', motivo: 'Uma conversa difícil: a resposta é dela — e pode ser não.', chance: chanceDoAcordo(c) }),
     rotulo: c => `Conversar com ${c.p.nome} sobre abrir a relação`,
     executar: (c, r) => {
@@ -146,7 +146,7 @@ export const INTERACOES_DE_AFETO: Interacao[] = [
     // REWORK 11 · REL-11.4: o poliamor — mais de um vínculo romântico, todos sabendo e de acordo. A parceria principal
     // continua sendo esta (a casa, o dinheiro, os filhos); o outro vínculo é `paralelo`. A resposta é dela.
     id: 'propor_poliamor', variante: 'discreto', chance: true,
-    quando: c => c.papel === 'parceiro' && c.eu >= 18 && c.ip >= 18 && c.vin.romance?.acordo !== 'poliamor',
+    quando: c => c.papel === 'parceiro' && c.eu >= 18 && c.ip >= 18 && c.vin.romance?.acordo !== 'poliamor' && !c.vin.romance?.trisal,
     disponivel: c => (c.vin.tensao >= 60 ? bloqueio('incompativel', 'Com a tensão desse tamanho, essa conversa viraria briga.') : { grau: 'improvavel', motivo: 'Mais do que abrir: outro vínculo de verdade, com todo mundo sabendo. A resposta é dela — e pode ser não.', chance: chancePoliamor(c) }),
     rotulo: c => `Conversar com ${c.p.nome} sobre poliamor (outro vínculo, todos sabendo)`,
     executar: (c, r) => {
@@ -166,7 +166,7 @@ export const INTERACOES_DE_AFETO: Interacao[] = [
   },
   {
     id: 'voltar_exclusivo', variante: 'discreto',
-    quando: c => c.papel === 'parceiro' && acordoConsentido(c.vin.romance),
+    quando: c => c.papel === 'parceiro' && acordoConsentido(c.vin.romance) && !c.vin.romance?.trisal,
     rotulo: c => `Combinar com ${c.p.nome} de voltar a ser só os dois`,
     executar: c => {
       delete c.vin.romance!.acordo;

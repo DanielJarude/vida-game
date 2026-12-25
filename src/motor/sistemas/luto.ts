@@ -106,7 +106,8 @@ export function registrarMortes(v: Vida, r: Rng, mortes: { p: Pessoa; vin: Vincu
   for (const m of lista.sort((a, b) => b.peso - a.peso)) {
     const { p, vin, causa, peso } = m;
     const papel = papelDe(p, vin);
-    const eraParceria = papel === 'parceiro';
+    // VIDA 69: num trisal, perder uma das pessoas não deixa ninguém viúvo no papel (a outra continua).
+    const eraParceria = papel === 'parceiro' && !vin.romance?.trisal;
     p.vivo = false;
     p.tMorte = v.t - r.int(0, 11);
     p.causaMorte = causa;
@@ -199,7 +200,7 @@ function textoDaMorte(v: Vida, p: Pessoa, vin: Vinculo, causa: string, nivel: Ni
     if (casados && casados < anos) partes.push(`${casados} de casamento`);
     const junto = partes.join(', ') + (filhosJuntos ? `, ${filhosJuntos === 1 ? 'um filho' : `${filhosJuntos} filhos`}` : '');
     const casa = vinculosVivos(v).some(x => x.vin.convivio.includes('casa') && !x.p.especie) ? 'A casa ficou com um lugar vazio na mesa.' : 'A casa ficou em silêncio.';
-    return `Em ${mes}, ${p.nome} morreu, ${aosAnos(ip)} (${causa}). ${junto}. ${casa} ${flex(g, 'Viúvo', 'Viúva', 'Viúve')} aos ${idadeNaData(v, p)}.`;
+    return `Em ${mes}, ${p.nome} morreu, ${aosAnos(ip)} (${causa}). ${junto}. ${casa} ${rom.trisal ? 'Vocês eram três, e agora são dois.' : `${flex(g, 'Viúvo', 'Viúva', 'Viúve')} aos ${idadeNaData(v, p)}.`}`;
   }
   if (papel === 'filho') {
     return `${capital(quem(v, p, vin))} ${p.nome} morreu em ${mes}, ${aosAnos(ip)} (${causa}). Não existe palavra para quem perde ${flex(p.genero, 'um filho', 'uma filha', 'um filho')}.`;

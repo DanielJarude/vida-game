@@ -7,7 +7,7 @@ import './acessibilidade.css';
 export function PreferenciasDeAcesso() {
   const [p, setP] = useState<Preferencias>(() => lerPreferencias());
   const mudar = (chave: keyof Preferencias) => {
-    const proximo = { ...p, [chave]: !p[chave] };
+    const proximo = { ...lerPreferencias(), ...p, sempreDoAlto: lerPreferencias().sempreDoAlto, [chave]: !p[chave] };
     setP(proximo);
     guardarPreferencias(proximo);
   };

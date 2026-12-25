@@ -10,6 +10,7 @@ import { adulto } from '../../motor/__tests__/cenarios';
 import { executar, type Acao } from '../../motor/acoes';
 import type { Imovel, Vida } from '../../motor/tipos';
 import { Lugar, LojaDaVida } from '../jogo/material/Lugares';
+import { abrirProduto69, abrirSecao69, cartao69, voltar69 } from './lojas69';
 import { FiguraSobDemanda } from '../avatar/figuraSobDemanda';
 import { beforeAll } from 'vitest';
 import { AparenciaEEstilo } from '../jogo/Aparencia';
@@ -32,20 +33,22 @@ describe('a loja depois da compra', () => {
     v.financas.conta = 100000;
     render(<Ligado v0={v} tela={(vv, agir) => <Lugar vida={vv} agir={agir} qual="loja:renner" aoFechar={() => {}} trocar={() => {}} />} />);
     const folha = screen.getByRole('dialog');
-    fireEvent.click(within(folha).getByRole('radio', { name: 'Calçados' }));
+    abrirSecao69(folha, 'Calçados');
     const linhas = () => [...folha.querySelectorAll('[data-produto]')].map(x => x.getAttribute('data-produto'));
     const antes = linhas();
     expect(antes.length).toBeGreaterThan(3);
-    const alvo = folha.querySelector(`[data-produto="${antes[2]}"]`)!;
-    const botao = within(alvo as HTMLElement).getByRole('button', { name: 'Comprar' });
+    const alvo = abrirProduto69(folha, antes[2]!);
+    const botao = within(alvo).getByRole('button', { name: 'Comprar' });
     botao.focus();
     fireEvent.click(botao);
-    // A lista é a mesma, na mesma ordem; a seção continua "Calçados"; o foco não foi para o primeiro botão da folha.
-    expect(linhas()).toEqual(antes);
-    expect(within(folha).getByRole('radio', { name: 'Calçados' }).getAttribute('aria-checked')).toBe('true');
-    expect(within(folha.querySelector(`[data-produto="${antes[2]}"]`) as HTMLElement).getByText(/É seu/)).toBeTruthy();
-    expect(within(folha.querySelector(`[data-produto="${antes[0]}"]`) as HTMLElement).getByRole('button', { name: 'Comprar' })).toBeTruthy();
+    // O foco não foi para o primeiro botão da folha. De volta, a lista é a mesma, na mesma ordem, ainda em "Calçados".
     expect(document.activeElement).not.toBe(folha.querySelector('button:not([disabled])'));
+    expect(within(folha.querySelector('.produto69') as HTMLElement).getByText(/É seu/)).toBeTruthy();
+    voltar69(folha);
+    expect(linhas()).toEqual(antes);
+    expect(within(folha).getByRole('heading', { name: 'Calçados' })).toBeTruthy();
+    expect(cartao69(folha, antes[2]!)!.dataset.estado).toBe('em-uso');
+    expect(cartao69(folha, antes[0]!)!.dataset.estado).toBe('disponivel');
   });
 });
 

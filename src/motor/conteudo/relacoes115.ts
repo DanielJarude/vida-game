@@ -104,16 +104,16 @@ export const RELACOES_115: Conteudo[] = [
 RELACOES_115.push({
   id: 'rel115_trio_crise', tipo: 'decisao', idade: [18, 99], tema: 'amor', prioritario: true, prioridade: 5, repetir: 2,
   quando: c => c.v.fatos['trio_crise'] === c.v.t && !!trioDe(c.v),
-  titulo: () => 'O trio em crise',
+  titulo: () => 'O trisal em crise',
   texto: c => { const t = trioDe(c.v)!; const A = c.v.pessoas[t.a], B = c.v.pessoas[t.b]; return `${A.nome} e ${B.nome} quase não se falam mais. ${t.ciumes >= 30 ? 'Os ciúmes viraram o assunto da casa.' : 'O que os unia esfriou.'} Do jeito que está, não fica.`; },
   opcoes: [
     { id: 'tentar', texto: 'Tentar de novo, os três (com regras novas)', comportamento: { empatia: 1 },
       resolver: c => ({ texto: 'Os três sentaram e reescreveram o combinado. Ninguém saiu prometendo que vai dar certo.', memoria: null, efeito: () => { const t = trioDe(c.v)!; t.harmonia += 18; t.ciumes = Math.max(0, t.ciumes - 20); } }) },
-    { id: 'dois', texto: 'Desfazer o trio e manter os dois vínculos', resolver: c => ({ texto: 'O trio acabou. Cada vínculo segue sozinho — como era antes.', memoria: null, efeito: () => desfazerTrio(c.v, 'a crise mostrou que os dois não se queriam mais') }) },
+    { id: 'dois', texto: 'Desfazer o trisal e manter os dois vínculos', resolver: c => ({ texto: 'O trisal acabou. Cada vínculo segue sozinho — como era antes.', memoria: null, efeito: () => desfazerTrio(c.v, 'a crise mostrou que os dois não se queriam mais') }) },
     { id: 'principal', texto: c => `Ficar com ${c.v.pessoas[trioDe(c.v)!.a].nome}`, comportamento: { disciplina: 1 },
-      resolver: c => { const t = trioDe(c.v)!; const B = c.v.pessoas[t.b]; return { texto: `Você escolheu ${c.v.pessoas[t.a].nome}. ${B.nome} foi embora sem bater a porta.`, memoria: `Escolheu ${c.v.pessoas[t.a].nome}, e o trio acabou.`, relevancia: 'marco', tom: 'ruim', efeito: () => { desfazerTrio(c.v, `você escolheu ${c.v.pessoas[t.a].nome}`); terminar(c.v, B, c.v.vinculos[B.id], 'jogador'); } }; } },
+      resolver: c => { const t = trioDe(c.v)!; const B = c.v.pessoas[t.b]; return { texto: `Você escolheu ${c.v.pessoas[t.a].nome}. ${B.nome} foi embora sem bater a porta.`, memoria: `Escolheu ${c.v.pessoas[t.a].nome}, e o trisal acabou.`, relevancia: 'marco', tom: 'ruim', efeito: () => { desfazerTrio(c.v, `você escolheu ${c.v.pessoas[t.a].nome}`); terminar(c.v, B, c.v.vinculos[B.id], 'jogador'); } }; } },
     { id: 'segundo', texto: c => `Ficar com ${c.v.pessoas[trioDe(c.v)!.b].nome}`, comportamento: { independencia: 1 },
-      resolver: c => { const t = trioDe(c.v)!; const A = c.v.pessoas[t.a]; return { texto: `Você escolheu ${c.v.pessoas[t.b].nome}. Com ${A.nome}, acabou.`, memoria: `Escolheu ${c.v.pessoas[t.b].nome}, e o trio acabou.`, relevancia: 'marco', tom: 'ruim', efeito: () => { desfazerTrio(c.v, `você escolheu ${c.v.pessoas[t.b].nome}`); terminar(c.v, A, c.v.vinculos[A.id], 'jogador'); } }; } }
+      resolver: c => { const t = trioDe(c.v)!; const A = c.v.pessoas[t.a]; return { texto: `Você escolheu ${c.v.pessoas[t.b].nome}. Com ${A.nome}, acabou.`, memoria: `Escolheu ${c.v.pessoas[t.b].nome}, e o trisal acabou.`, relevancia: 'marco', tom: 'ruim', efeito: () => { desfazerTrio(c.v, `você escolheu ${c.v.pessoas[t.b].nome}`); terminar(c.v, A, c.v.vinculos[A.id], 'jogador'); } }; } }
   ]
 });
 

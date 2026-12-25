@@ -11,11 +11,12 @@ import { executar, type Acao } from '../../motor/acoes';
 import type { Vida } from '../../motor/tipos';
 import { Compras, precarregarCompras } from '../jogo/Compras';
 import { LojaDaVida } from '../jogo/material/Lojas';
+import { abrirSecao69, filtrar69, valorDoFiltro69 } from './lojas69';
 import { BuscaDeCompras } from '../jogo/material/BuscaDeCompras';
 import { EstudioDeTatuagem } from '../jogo/Tatuagens';
 import { Figura } from '../avatar/Figura';
 import { TabelaDoCampeonato, CampeoesDoPais } from '../jogo/Campeonato';
-import { estadoDeCompras, guardarCompras, limparCompras, memoriaDasLojas } from '../jogo/memoriaDeCompras';
+import { estadoDeCompras, guardarCompras, limparCompras } from '../jogo/memoriaDeCompras';
 
 // HOTFIX 11.5.1: a busca e os segmentos de Compras chegam sob demanda.
 beforeAll(async () => { await precarregarCompras(); });
@@ -100,16 +101,16 @@ describe('HOTFIX 11.5.1 · Compras', () => {
   it('dentro da loja: buscar, filtrar pela marca, ordenar — e a loja lembra ao fechar e abrir de novo', () => {
     const v = rica();
     const { container, unmount } = render(<LojaDaVida vida={v} agir={() => true} lojaId="sapataria" />);
+    abrirSecao69(container);
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'tênis' } });
-    const nomes = () => [...container.querySelectorAll('.catalogo-loja__nome')].map(x => x.textContent ?? '');
+    const nomes = () => [...container.querySelectorAll('.cartao69__nome')].map(x => x.textContent ?? '');
     expect(nomes().length).toBeGreaterThan(0);
     expect(nomes().every(n => /tênis/i.test(n))).toBe(true);
-    fireEvent.change(screen.getByLabelText('Ordenar'), { target: { value: 'maior' } });
+    filtrar69(container, 'Ordenar', 'maior');
     unmount();
-    expect(memoriaDasLojas.get('sapataria')?.texto).toBe('tênis');
-    render(<LojaDaVida vida={v} agir={() => true} lojaId="sapataria" />);
+    const r2 = render(<LojaDaVida vida={v} agir={() => true} lojaId="sapataria" />);
     expect((screen.getByRole('searchbox') as HTMLInputElement).value).toBe('tênis');
-    expect((screen.getByLabelText('Ordenar') as HTMLSelectElement).value).toBe('maior');
+    expect(valorDoFiltro69(r2.container, 'Ordenar')).toBe('maior');
   });
 });
 

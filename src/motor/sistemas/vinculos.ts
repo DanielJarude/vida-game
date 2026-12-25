@@ -52,6 +52,8 @@ const ATIVOS = ['namoro', 'morando_junto', 'casamento'];
 export function papelDe(p: Pessoa, vin: Vinculo): Papel {
   if (p.especie) return 'pet';
   const rom = vin.romance;
+  // VIDA 69: no trisal, as duas pessoas são parceria (antes, a segunda era lida como um caso escondido).
+  if (rom?.trisal && ATIVOS.includes(rom.estagio)) return 'parceiro';
   if (rom && (rom.secreto || rom.paralelo) && rom.estagio !== 'ex') return 'caso';
   if (rom && ATIVOS.includes(rom.estagio)) return 'parceiro';
   if (rom?.estagio === 'saindo') return 'saindo';

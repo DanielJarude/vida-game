@@ -24,6 +24,7 @@ import { Lugar } from '../jogo/material/Lugares';
 import { Patrimonio } from '../jogo/Patrimonio';
 import { Trabalho } from '../jogo/Trabalho';
 import type { Vida } from '../../motor/tipos';
+import { abrirProduto69 } from './lojas69';
 
 const E = (o: Record<string, unknown>) => ({ tipo: 'personalizar', op: { o: 'estrada57', ...o } }) as unknown as Acao;
 const rico = (v: Vida) => transacao(v, x => { x.financas.conta = 5000000; x.financas.negativado = false; }).vida;
@@ -43,12 +44,11 @@ describe('VIDA 66 · o caminhão e o ônibus só para ter', () => {
     let v = semNada();
     const agir = (a: Acao) => { const r = executar(v, a); v = r.vida; return true; };
     const { container, getAllByText } = render(<Lugar vida={v} agir={agir} qual="pesados" aoFechar={nada} trocar={nada} />);
-    await waitFor(() => expect(container.ownerDocument.querySelector('[data-loja66]')).toBeTruthy());
+    await waitFor(() => expect(container.ownerDocument.querySelector('[data-vista69]')).toBeTruthy());
     const doc = container.ownerDocument;
-    expect(doc.querySelectorAll('.pesados66__tipo [data-pesado66]').length).toBe(8);
+    expect(new Set([...doc.querySelectorAll('.cartao69')].map(x => x.getAttribute('data-produto'))).size).toBe(8);
     expect(doc.body.textContent).toMatch(/Para ter na garagem ou para trabalhar/);
-    fireEvent.click(doc.querySelector('.pesados66__tipo [data-pesado66="rodoviario"]')!.closest('button')!);
-    expect(doc.querySelector('[data-escolhido66]')!.getAttribute('data-escolhido66')).toBe('rodoviario');
+    expect(abrirProduto69(doc.body, 'rodoviario').querySelector('[data-pesado66="rodoviario"]')).toBeTruthy();
     act(() => { fireEvent.click(getAllByText(/Comprar à vista/)[0]); });
     expect(pesados57(v).map(p => p.modelo)).toEqual(['rodoviario']);
     expect(doc.body.textContent).toMatch(/já está na sua garagem/);

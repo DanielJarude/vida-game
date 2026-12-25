@@ -8,6 +8,7 @@
 import { limparCompras } from '../jogo/memoriaDeCompras';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { abrirFiltro69, abrirProduto69, abrirSecao69, cartao69, verTodos69 } from './lojas69';
 import { criarRng } from '../../motor/rng';
 import { adulto } from '../../motor/__tests__/cenarios';
 import { executar, type Acao } from '../../motor/acoes';
@@ -106,7 +107,8 @@ describe('lojas', () => {
     expect(container.querySelector('[data-lugar="antiquario"]')).toBeTruthy();
     cleanup();
     render(<Lugar vida={v} agir={() => true} qual="relojoaria" aoFechar={() => {}} trocar={() => {}} />);
-    const filtros = screen.getByRole('group', { name: 'Filtrar as peças' });
+    abrirSecao69(document.body); abrirFiltro69(document.body);
+    const filtros = screen.getByRole('group', { name: 'Filtros' });
     expect(within(filtros).getByLabelText('Preço')).toBeTruthy();
     expect(within(filtros).getByLabelText('Raridade')).toBeTruthy();
   });
@@ -115,14 +117,19 @@ describe('lojas', () => {
     let v = rica(400_000_000);
     for (let k = 0; k < 8 && !ofertasDeColecao(v, 'relojoaria').some(o => o.canal === 'privada'); k++) v = transacao(v, x => { x.t += 12; }).vida;
     render(<Lugar vida={v} agir={() => true} qual="relojoaria" aoFechar={() => {}} trocar={() => {}} />);
-    expect(screen.getByText(/Sob consulta · venda privada/)).toBeTruthy();
+    abrirSecao69(document.body);
+    const privada = ofertasDeColecao(v, 'relojoaria').find(o => o.canal === 'privada')!;
+    verTodos69(document.body);
+    expect(cartao69(document.body, privada.id)!.textContent).toContain('Sob consulta');
+    expect(abrirProduto69(document.body, privada.id).textContent).toContain('Venda privada');
   });
 
   it('a loja de exóticos diz o que a lei daqui não deixa vender, e as instalações', () => {
     render(<Lugar vida={rica()} agir={() => true} qual="exoticos" aoFechar={() => {}} trocar={() => {}} />);
-    expect(screen.getByText('Não se vende aqui')).toBeTruthy();
+    expect(screen.getByText(/^Não se vende aqui/)).toBeTruthy();
     expect(screen.getAllByText(/ouriço-pigmeu/i).length).toBeGreaterThan(0);
-    expect(screen.getByText(/As instalações/)).toBeTruthy();
+    abrirSecao69(document.body, 'Instalações');
+    expect(cartao69(document.body, 'inst:terrario')).toBeTruthy();
   });
 
   it('a feira mostra o que se vê de cada peça e deixa investigar, comprar e denunciar', () => {

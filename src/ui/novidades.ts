@@ -26,6 +26,35 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '69',
+    data: '2026-12-24',
+    titulo: 'As lojas refeitas, 13 países novos, o trisal de verdade e o que passa de geração em geração',
+    novidades: [
+      'Lojas em três passos: as seções com imagem, a lista e a página do produto. Vale para roupas, casa, joalheria, veículos, caminhões e ônibus, animais e abrigo, armas, luxo e coleção.',
+      'Treze países novos: Paraguai, Equador, Bolívia, Jamaica, Senegal, Gana, Costa do Marfim, Camarões, Singapura, Indonésia, Tailândia, Filipinas e Paquistão.',
+      'Diário e cartas: escreva com as suas palavras para você mesmo daqui a anos. A carta chega na idade que você escolher.',
+      'Tradições de família: a receita, o almoço de domingo, a foto de fim de ano. Elas vivem enquanto alguém aparece, e os filhos levam ou deixam acabar.',
+      'Objetos de família: o relógio, o anel, a câmera guardam quem usou e o que viveram, e passam de mão em mão.',
+      'O provador fica à vista enquanto você escolhe, e "Comprar o look" leva tudo de uma vez.',
+      'Negociar o carro: pedir desconto, dar o seu na troca e fazer test drive, que pode revelar um defeito.',
+      'Lista de desejos: o coração guarda, e uma dica à família pode virar presente de aniversário.',
+      'E se? No fim da vida, escolha um dia que marcou, decida diferente e veja as duas vidas lado a lado.',
+      'Cada um lembra do seu jeito: a outra pessoa conta a versão dela, e o que você responde muda a relação.',
+      'Segredos: conte, guarde ou espalhe. Alguns vazam, e dá para saber por quem.',
+      'Viver um ano como outra pessoa: três escolhas pelos olhos dela, e elas valem.'
+    ],
+    melhorias: [
+      'No trisal, as duas pessoas são parceria. Cada par tem a sua força, e casa e dinheiro são combinados a três.',
+      'Na relação aberta, vocês escolhem as regras. Traição é quebrar o combinado.',
+      'Um botão só para filtrar, com os filtros ativos à vista. "Cabe no meu bolso" mostra o que dá para pagar.',
+      'Ao voltar, você continua de onde estava, no jogo todo. Dá para desligar no Menu.',
+      'O Trabalho do atleta e do técnico vem em partes, em vez de uma página muito comprida. No dia a dia do técnico, um assunto por vez.'
+    ],
+    correcoes: [
+      'Na tela de abertura, o texto ficava ilegível no modo escuro.'
+    ]
+  },
+  {
     versao: '68',
     data: '2026-12-26',
     titulo: 'As páginas redesenhadas e 18 países novos para nascer, trabalhar e jogar',

@@ -112,25 +112,6 @@
 .tor404-historia summary { cursor: pointer; color: var(--tinta-2); }
 
 /* ---------------------------------------------------------------- Loja de armas navegável */
-.loja404 { display: grid; gap: 8px; }
-.loja404-barra { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
-.loja404-busca { flex: 1 1 240px; }
-.loja404-busca input { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--fio); border-radius: 8px; font: inherit; background: var(--superficie-topo, var(--superficie)); color: var(--tinta); }
-.loja404-ordem { display: grid; gap: 2px; }
-.loja404-filtros { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.loja404-chip { font: inherit; font-size: var(--type-caption); border: 1px solid var(--fio); border-radius: var(--radius-pill); background: none; color: var(--tinta); padding: 4px 10px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
-.loja404-chip--ativo { border: 2px solid var(--acao); font-weight: var(--weight-semibold); padding: 3px 9px; }
-.loja404-chip:disabled { opacity: 0.45; cursor: default; }
-.loja404-conta { font-variant-numeric: tabular-nums; color: var(--tinta-2); font-weight: normal; }
-.loja404-so { display: inline-flex; gap: 6px; align-items: center; font-size: var(--type-caption); margin-left: 4px; cursor: pointer; }
-.loja404-resumo { margin: 0; font-size: var(--type-caption); color: var(--tinta-2); }
-.loja404-grade { grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
-.loja404-cartao__topo { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
-.loja404-preco { font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; margin-right: auto; }
-.loja404-selo { font-size: var(--type-meta); border: 1px solid var(--fio); border-radius: var(--radius-pill); padding: 0 8px; color: var(--tinta-2); }
-.loja404-selo--tem { border-color: color-mix(in oklab, var(--bom) 60%, var(--fio)); color: var(--tinta); }
-.loja404-cartao--fora { opacity: 0.8; }
-.loja404-detalhe { justify-self: start; font-size: var(--type-caption); }
 
 /* ---------------------------------------------------------------- Central de concursos */
 .conc404 { display: grid; gap: 10px; }

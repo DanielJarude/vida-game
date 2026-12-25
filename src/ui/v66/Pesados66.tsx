@@ -4,12 +4,11 @@
  * um só por gosto. Agora a loja abre nos veículos, diz que dá para ter sem a categoria e sem trabalhar com ele, e a
  * garagem mostra o que é seu, com o estado e o que fazer.
  */
-import { useState } from 'react';
 import type { Acao } from '../../motor/acoes';
 import type { Vida } from '../../motor/tipos';
 import { anoDe } from '../../motor/tempo';
 import { dinheiro } from '../../motor/texto';
-import { CATEGORIA57, PESADOS57, descricaoDaEpoca57, modeloPesado57, type Carroceria57, type Cat57 } from '../../motor/dados57/pesados57';
+import { CATEGORIA57, PESADOS57, modeloPesado57, type Cat57 } from '../../motor/dados57/pesados57';
 import {
   chanceDaCat57, custoDaCat57, custoDaRevisao57, faltasDaCat57, ofertaDeCompra57, pesados57, revisaoVencida57, temCat57, valorDoPesado57,
   custoDosPneus57
@@ -53,57 +52,6 @@ export function Habilitacao66({ vida, agir }: { vida: Vida; agir: Agir }) {
         );
       })}
     </ul>
-  );
-}
-
-export function LojaDePesados66({ vida, agir, comHabilitacao }: { vida: Vida; agir: Agir; comHabilitacao?: boolean }) {
-  const ano = anoDe(vida.t), tipos = pesadosAVenda66(vida);
-  const [escolhido, setEscolhido] = useState<Carroceria57>('toco');
-  const [comprado, setComprado] = useState<Carroceria57 | null>(null);
-  if (!tipos.length) return <p className="nota">Ainda não há caminhão nem ônibus à venda nesta época.</p>;
-  const m = tipos.find(x => x.id === escolhido) ?? tipos[0];
-  const comprar: Agir = a => { const ok = agir(a); if (ok) setComprado(m.id); return ok; };
-  return (
-    <div className="pesados66" data-loja66>
-      <p className="nota">Para ter na garagem ou para trabalhar: comprar não pede habilitação especial. A categoria C, D ou E só faz falta para dirigir.</p>
-      {comprado && <p className="lugar-comprou" role="status">Comprado: {modeloPesado57(comprado).artigo} {modeloPesado57(comprado).nome} já está na sua garagem, em Patrimônio.</p>}
-      <ul className="pesados66__tipos" aria-label="Os tipos de veículo">
-        {tipos.map(x => (
-          <li key={x.id}>
-            <button type="button" className={`pesados66__tipo${x.id === m.id ? ' pesados66__tipo--atual' : ''}`} aria-pressed={x.id === m.id} onClick={() => { setEscolhido(x.id); setComprado(null); }}>
-              <DesenhoPesado66 modelo={x.id} largura={132} anoFab={ano} /><b>{cap(x.nome)}</b><small>zero por {dinheiro(ofertaDeCompra57(vida, x.id, 0).preco)}</small>
-            </button>
-          </li>
-        ))}
-      </ul>
-      <section className="pesados66__ficha" aria-label={cap(m.nome)} data-escolhido66={m.id}>
-        <DesenhoPesado66 modelo={m.id} largura={320} anoFab={ano} />
-        <div>
-          <h4>{cap(m.nome)}</h4>
-          <p>{m.descricao} Leva {m.uso === 'carga' ? `${m.capacidade} toneladas` : `${m.capacidade} pessoas`}.</p>
-          <p className="nota">Para dirigir: {CATEGORIA57[m.cat].nome}{temCat57(vida, m.cat) ? ' (você tem)' : ' (você ainda não tem)'}. Parado na garagem, custa por ano o licenciamento e o seguro: 2% do que vale.</p>
-        </div>
-      </section>
-      <div className="estrada57__ofertas">
-        {([0, 6, 14] as const).filter(a => ano - a >= m.desde).map(a => {
-          const of = ofertaDeCompra57(vida, m.id, a);
-          return (
-            <div key={a} className="estrada57__oferta">
-              <b>{a === 0 ? 'Zero quilômetro' : `Com ${a} anos de uso`}</b>
-              <small>{descricaoDaEpoca57(m, ano - a)}{a ? ` · ${of.km.toLocaleString('pt-BR')} km · motor em ${of.motor}%` : ''}</small>
-              <BotaoAcao vida={vida} agir={comprar} acao={P({ acao: 'comprar', modelo: m.id, idade: a })}>Comprar à vista<small className="mesa42__efeito">{dinheiro(of.preco)}</small></BotaoAcao>
-              <BotaoAcao vida={vida} agir={comprar} variante="discreto" acao={P({ acao: 'comprar', modelo: m.id, idade: a, financiar: true })}>Financiar<small className="mesa42__efeito">{dinheiro(of.entrada)} de entrada e 48 parcelas de {dinheiro(of.parcela)}</small></BotaoAcao>
-            </div>
-          );
-        })}
-      </div>
-      {comHabilitacao && (
-        <details className="estrada57__livro">
-          <summary>A habilitação para dirigir caminhão e ônibus</summary>
-          <Habilitacao66 vida={vida} agir={agir} />
-        </details>
-      )}
-    </div>
   );
 }
 

@@ -36,7 +36,8 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 function vida(idade: number, ajuste: (v: Vida) => void = () => {}): Vida {
   let v = criarVida({ nome: 'Rita', sobrenome: 'Lopes', genero: 'feminino', municipioId: 'recife-pe', semente: 5 });
-  for (let i = 0; i < idade; i++) { v = avancarAno(v).vida; v.momento = null; v.caminhos.pendente = undefined; }
+  // Um segundo assunto no mesmo ano para o relógio até ser respondido: vive de novo até o ano andar.
+  for (const fim = v.t + idade * 12; v.t < fim && !v.morte;) { v = avancarAno(v).vida; v.momento = null; v.caminhos.pendente = undefined; }
   v.caminhos.processo = undefined;
   ajuste(v);
   return v;
@@ -51,7 +52,7 @@ function ir(l: Lugar): void {
   fireEvent.click(screen.getAllByRole('button', { name: a.rotulo })[0]);
   // VIDA 31: Eu e Pessoas abrem na página inicial; a parte do destino abre pela aba.
   if (l.area === 'voce') fireEvent.click(screen.getByRole('tab', { name: new RegExp(`^${({ resumo: 'Resumo', saude: 'Saúde', habilidades: 'Habilidades', aparencia: 'Aparência', gostos: 'Gostos e cultura', objetivos: 'Objetivos', fama: 'Fama', mundo: 'No mundo' } as const)[l.voce ?? 'resumo']}\\d*$`) }));
-  if (l.area === 'pessoas') fireEvent.click(screen.getByRole('tab', { name: 'Meu círculo' }));
+  if (l.area === 'pessoas') fireEvent.click(screen.getByRole('tab', { name: /^Meu círculo/ }));
   if (l.secao) fireEvent.click(screen.getByRole('tab', { name: SECOES_VIDA.find(s => s.id === l.secao)!.rotulo }));
   // HOTFIX 11.5.1: Compras tem segmentos — o destino que pede um (Veículos, Serviços) é o clique no segmento.
   if (l.segmento) fireEvent.click(within(document.querySelector('.compras__segmentos') as HTMLElement).getByRole('button', { name: SEGMENTOS.find(s => s.id === l.segmento)!.nome }));
