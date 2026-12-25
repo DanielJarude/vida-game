@@ -8,10 +8,20 @@ estático.
 
 - O jogo inteiro, **dentro do app** (Capacitor 6, WebView do Android): roda sem internet desde a instalação; os saves
   ficam no IndexedDB do aparelho, como no navegador.
-- Pacote `br.vida.jogo`, Android 6+ (minSdk 22 do Capacitor 6), alvo SDK 34.
+- Pacote `br.vida.app` desde a VIDA 70 (antes, `br.vida.jogo`), Android 5.1+ (minSdk 22 do Capacitor 6), alvo SDK 34.
 - O service worker do PWA **não** vai para dentro do app (os arquivos já estão no aparelho).
-- Assinado com a **chave de depuração**: instala por "arquivo baixado" (o Android pede para permitir a instalação de
-  fontes desconhecidas). Não é um APK de loja — para a Play Store, seria preciso uma chave de release e um AAB.
+- Assinado com a **chave fixa do VIDA**, desde a VIDA 70: cada versão instala por cima da anterior e as vidas ficam. O
+  número da versão sai de `VERSAO_ATUAL` (70 → 7000; 70.1 → 7001). Instala por "arquivo baixado" (o Android pede para
+  permitir fontes desconhecidas). Para a Play Store seria preciso um AAB.
+- **Baixar arquivos:** o WebView ignora o `<a download>`. `scripts/android/baixar-no-app.js` entrega o arquivo ao
+  `VidaPlugin.java`, que grava em Downloads (Android 10+) ou onde a pessoa escolher (antes disso).
+
+## A chave (não perder)
+
+Fica fora do repositório, que é **público**: `C:\Daniel\vida-android\chave\` (`vida.keystore` e `chave.properties`).
+Precisa de uma cópia em outro lugar. Sem ela, nenhuma versão futura instala por cima, e desinstalar apaga as vidas. Foi o
+que houve com a chave de depuração antiga, criada num ambiente temporário e perdida: daí o pacote novo. O app antigo
+continua no aparelho, ao lado do novo, com as vidas que já tinha.
 
 ## Onde o botão aparece (e onde não)
 
@@ -19,21 +29,24 @@ estático.
 - Não aparece dentro do próprio app (Capacitor) nem dentro do iframe do itch.io (o pacote do itch não leva o APK:
   `scripts/itch/empacotar.mjs` exclui `android/`).
 - O APK **não** entra no precache do service worker (as `globPatterns` do `vite.config.ts` não incluem `.apk`):
-  quem joga no navegador não baixa 5 MB à toa.
+  quem joga no navegador não baixa 9 MB à toa.
 
 ## Como gerar de novo
 
-Pré-requisitos, fora do projeto (nada disso entra no `package.json` do jogo): um JDK 17 (`JAVA_HOME`) e um Android SDK
-com `platforms;android-34` e `build-tools;34.0.0` (`ANDROID_HOME`).
+Pré-requisitos, fora do projeto (nada disso entra no `package.json` do jogo): um JDK 17 (`JAVA_HOME`), um Android SDK
+com `platforms;android-34` e `build-tools;34.0.0` (`ANDROID_HOME`) e a pasta da chave (`APK_CHAVE`). Neste computador,
+tudo está em `C:\Daniel\vida-android` (Git Bash):
 
 ```sh
 npm run build
-JAVA_HOME=/caminho/jdk-17 ANDROID_HOME=/caminho/android-sdk node scripts/android/gerar-apk.mjs
-# opcional: APK_DIR=/caminho/de/trabalho (padrão: .android/, ignorado pelo git)
+R=/c/Daniel/vida-android
+export JAVA_HOME="$(cygpath -w $R/jdk/jdk-17*)" ANDROID_HOME='C:\Daniel\vida-android\sdk' GRADLE_USER_HOME='C:\Daniel\vida-android\gradle'
+export APK_DIR='C:\Daniel\vida-android\trabalho' APK_CHAVE='C:\Daniel\vida-android\chave' PATH="$(ls -d $R/node/node-v22*):$PATH"
+node scripts/android/gerar-apk.mjs
 ```
 
 O script instala o Capacitor numa pasta de trabalho própria, copia o `dist/` (sem service worker e sem o próprio APK)
-para dentro do projeto Android, gera os ícones, roda `gradlew assembleDebug` e copia o resultado para
+para dentro do projeto Android, gera os ícones, roda `gradlew assembleRelease` e copia o resultado para
 `public/android/vida.apk`. Depois, um novo `npm run build` leva o APK para o `dist/`.
 
 **Atenção:** o APK leva o jogo da build em que foi gerado. Ao publicar uma versão nova do jogo, gerar o APK de novo
@@ -41,10 +54,8 @@ para dentro do projeto Android, gera os ícones, roda `gradlew assembleDebug` e 
 
 ## Limitações conhecidas
 
-- Testado em build (estrutura do APK, `index.html` e pacotes dentro de `assets/public`, sem service worker); **não foi
-  instalado num aparelho real** nesta etapa.
-- Assinatura de depuração (veja acima).
-- O APK é um binário de ~5,5 MB versionado em `public/android/`: cada regeneração acrescenta esse tamanho ao histórico.
+- Sem atualização automática nem aviso de versão nova dentro do app.
+- O APK é um binário de ~9 MB versionado em `public/android/`: cada regeneração acrescenta esse tamanho ao histórico.
 
 ## Histórico de geração
 
@@ -56,3 +67,7 @@ para dentro do projeto Android, gera os ícones, roda `gradlew assembleDebug` e 
   JDK 17.0.20.1 (Temurin) e Android SDK 34 baixados fora do repositório. SHA-256
   `b26ea1f7a6060d1473c07fdf6828cd2c6f473b03bf4bf47c41f98034da5da9cd`; `assets/public` idêntico ao `dist/` (sem
   service worker). Não testado em aparelho.
+- VIDA 70 (25/12/2026): pacote `br.vida.app`, chave fixa, código 7000. SHA-256
+  `c15634e7510a798b9a0f92661209faa8f461ce909eb28bae6f337f232830c453`. Testado no emulador (Android 14, WebView 113):
+  nascer, viver um ano, exportar para Downloads, importar, o voltar do aparelho, reabrir sem internet e instalar por
+  cima sem perder a vida. Não testado em aparelho real, no Android 9 ou anterior, nem o salvar da imagem do livro.

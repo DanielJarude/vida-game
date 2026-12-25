@@ -18,7 +18,7 @@ export function BaixarApp({ compacto }: { compacto?: boolean }) {
   return (
     <div className={`baixar-app${compacto ? ' baixar-app--compacto' : ''}`}>
       <a className="botao botao--secundario baixar-app__botao" href={ARQUIVO_APK} download="VIDA.apk">Baixar o app para Android (APK)</a>
-      {!compacto && <p className="nota baixar-app__nota">Para celular Android. Ao instalar, o aparelho pede para permitir apps de fora da loja. O app funciona sem internet; uma vida pode ir do navegador para o app pelo "Exportar esta vida".</p>}
+      {!compacto && <p className="nota baixar-app__nota">Para celular Android. Ao instalar, o aparelho pede para permitir apps de fora da loja. O app funciona sem internet; uma vida pode ir do navegador para o app pelo "Exportar esta vida". Quem instalou antes da VIDA 70 vai ficar com dois apps: o antigo guarda as vidas que já estavam nele.</p>}
     </div>
   );
 }

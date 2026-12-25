@@ -9,11 +9,14 @@ import { textoDoObjetivo57 } from '../../motor/v57/link/desafio57';
 import { vidaParaLer57 } from '../../motor/v57/link/resumo57';
 import './link57.css';
 
+/** Dentro do app Android a página é `https://localhost`, que não abre em lugar nenhum: o link aponta para o site. */
+export const paginaDoLink57 = (): string => typeof location === 'undefined' ? '' : (window as unknown as { Capacitor?: unknown }).Capacitor ? 'https://vida-game.pages.dev/' : location.href;
+
 export function Compartilhar57({ vida }: { vida: Vida }) {
   const { url, lida, cortou } = useMemo(() => {
     const inteira = vidaParaLer57(vida);
     const { codigo, vida: lida } = codificarNoLimite57(inteira);
-    return { url: enderecoDaVida57(typeof location === 'undefined' ? '' : location.href, codigo), lida, cortou: inteira.fita.length - lida.fita.length };
+    return { url: enderecoDaVida57(paginaDoLink57(), codigo), lida, cortou: inteira.fita.length - lida.fita.length };
   }, [vida]);
   const [copiado, setCopiado] = useState<'sim' | 'nao' | null>(null);
   const copiar = () => { void (async () => { try { await navigator.clipboard.writeText(url); setCopiado('sim'); } catch { setCopiado('nao'); } })(); };
