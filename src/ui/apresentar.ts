@@ -5,7 +5,7 @@
 
 import { situacaoProfissional } from '../motor/sistemas/situacaoProfissional';
 import { melhorAmigoId } from '../motor/sistemas/lacos';
-import { formatarDinheiroCurto } from '../motor/mundo/moeda';
+import { doClubeParaVida, formatarDinheiroCurto } from '../motor/mundo/moeda';
 import { nomeDoPais } from '../motor/mundo/registro';
 import { capituloDaVida } from '../motor/sistemas/vinculos';
 import type { Entrada, Pessoa, Vida, Vinculo } from '../motor/tipos';
@@ -271,6 +271,8 @@ export function palavraChance(c?: number): string {
 
 /** Por alto, na moeda do país onde a vida está ("R$ 12 mil", "€ 3 mil", "¥ 1,2 mi" — `motor/mundo/moeda`). */
 export const dinheiroCurto = (v: number) => formatarDinheiroCurto(v);
+/** VIDA 71: um valor das contas de um clube, time ou organização, na moeda da vida. */
+export const dinheiroDoClubeCurto = (v: number) => formatarDinheiroCurto(doClubeParaVida(v));
 
 export { idadePessoa, parceiro };
 

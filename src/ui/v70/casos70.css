@@ -31,3 +31,4 @@
 .conta70 tr:last-child > * { font-weight: 600; border-top: 2px solid var(--fio-forte); }
 .conta70 caption { text-align: left; color: var(--tinta-2); font-size: 0.875rem; }
 .saidas70 { display: flex; flex-wrap: wrap; gap: 8px; margin: var(--space-2) 0; }
+#root .saidas70 .botao { min-height: 44px; }

@@ -17,7 +17,8 @@ import {
 import { CANAIS33, custoDaCamisa33, custoDoCanal33, custoDoDesenho33, custoDoProduto33, nomeDoProduto33, PRECOS33, previsaoDaLoja33, produtosDe33, type Camisa33, type DesignProduto33, type Produto33 } from '../../../motor/v33/dono/loja33';
 import type { Identidade33 } from '../../../motor/v33/dono/identidade33';
 import { BotaoAcao } from '../../comum';
-import { dinheiroCurto } from '../../apresentar';
+import { daVidaParaClube } from '../../../motor/mundo/moeda';
+import { dinheiroDoClubeCurto as dinheiroCurto } from '../../apresentar';
 import { camisaDaIdentidade33, DesenhoCamisa33, EditorCamisa33 } from './Camisa33';
 import { EditorDoProduto33 } from './DesenhoProduto33';
 import { EditorIdentidade33, identidadeInicial33 } from './EditorIdentidade33';
@@ -215,7 +216,7 @@ function Atual({ children }: { children: ReactNode }) {
 const DEGRAUS = [0, 50e3, 100e3, 250e3, 500e3, 1e6, 2.5e6, 5e6, 10e6, 25e6, 50e6, 100e6, 250e6, 500e6];
 export type Foco33 = 'elenco' | 'equilibrado' | 'estrutura';
 export function Investimento33({ valor, mudar, conta, base, foco, mudarFoco, children }: { valor: number; mudar: (v: number) => void; conta: number; base: number; foco?: Foco33; mudarFoco?: (f: Foco33) => void; children?: ReactNode }) {
-  const degraus = DEGRAUS.filter(d => d === 0 || d + base <= Math.max(conta, base));
+  const degraus = DEGRAUS.filter(d => d === 0 || d + base <= Math.max(daVidaParaClube(conta), base));
   const i = Math.max(0, degraus.findIndex(d => d >= valor));
   return (
     <fieldset className="dono33__campo dono33__investimento"><legend>Investimento inicial</legend>

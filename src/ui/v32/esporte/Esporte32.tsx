@@ -14,7 +14,7 @@ import {
   type Equipe32, type Modalidade32
 } from '../../../motor/v32/equipes/equipe32';
 import { BotaoAcao } from '../../comum';
-import { dinheiroCurto } from '../../apresentar';
+import { dinheiroDoClubeCurto as dinheiroCurto } from '../../apresentar';
 import { Escudo30, registrarIdentidades33 } from '../../v30/escudos/Escudo30';
 import type { Identidade33 } from '../../../motor/v33/dono/identidade33';
 import { EditorIdentidade33, identidadeInicial33 } from '../../v33/dono/EditorIdentidade33';

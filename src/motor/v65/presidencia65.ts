@@ -17,7 +17,7 @@ import type { Clube20 } from '../dados20/tipos20';
 import { clamp } from '../rng';
 import { escrever } from '../nucleo';
 import { anoDe } from '../tempo';
-import { dinheiro as fmt } from '../texto';
+import { dinheiroDoClube as fmt } from '../texto';
 import { registrarGanchoDoAno39 } from '../sistemas/ganchosDoAno39';
 import { rodizio53 } from '../v53/vistos53';
 

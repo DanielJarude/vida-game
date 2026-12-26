@@ -3,6 +3,7 @@
  * (patrocínios) e a loja (a camisa e os produtos), com as mesmas ações para o clube de futebol, os times de quadra e a
  * organização de e-sports. Cada módulo de time guarda os três campos e chama daqui (nada de sistema paralelo).
  */
+import { dinheiroDoClube as fmt } from '../../texto';
 import type { Rng } from '../../rng';
 import { normalizarIdentidade33, type Identidade33 } from './identidade33';
 import { contratoDaCota33, executarComercial33, fecharAnoComercial33, novoComercial33, problemaComercial33, type Comercial33, type Contexto33, type OpComercial33, type Resultado33 } from './patrocinio33';
@@ -23,7 +24,7 @@ export function problemaDono33(ctx: Contexto33, d: Dono33, o: OpDono33, caixa: n
   if (!normalizarIdentidade33(o.identidade)) return 'Identidade inválida.';
   if (livre(ctx, d, anoDeInicio)) return undefined;
   const c = custoDoRebranding33(ctx);
-  return caixa >= c ? undefined : `Mudar a identidade custa ${c.toLocaleString('pt-BR')}; o caixa não tem.`;
+  return caixa >= c ? undefined : `Mudar a identidade custa ${fmt(c)}; o caixa não tem.`;
 }
 
 /** Executa: devolve o texto, o que sai do caixa do time e o efeito na torcida (o rebranding custa um pouco dela). */

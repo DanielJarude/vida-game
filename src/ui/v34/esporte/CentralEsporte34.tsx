@@ -14,7 +14,7 @@ import { divisaoDoNivel } from '../../../motor/dados/clubes';
 import { nomeDaModalidade32, nomeDaDivisao32 } from '../../../motor/v32/equipes/equipe32';
 import { nomeDaLiga31 } from '../../../motor/v31/esports/org31';
 import { JOGOS25 } from '../../../motor/v25/esports/jogos25';
-import { dinheiroCurto } from '../../apresentar';
+import { dinheiroDoClubeCurto as dinheiroCurto } from '../../apresentar';
 import { Escudo30, registrarIdentidades33 } from '../../v30/escudos/Escudo30';
 import { Clube20 } from '../../v20/clubes/Clube20';
 import { Socio41, VirarSocio41 } from '../../v41/Clube41';

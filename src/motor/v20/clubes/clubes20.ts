@@ -24,7 +24,7 @@ import { clamp, rngDe, type Rng } from '../../rng';
 import type { Vida } from '../../tipos';
 import { escrever, idade } from '../../nucleo';
 import { anoDe } from '../../tempo';
-import { dinheiro as fmt } from '../../texto';
+import { dinheiroDoClube as fmt } from '../../texto';
 import { bloqueio, PERMITIDO, type Veredito } from '../../plausibilidade';
 import { pagar } from '../../sistemas/dinheiro';
 import { lancar } from '../../sistemas/extrato';
@@ -33,6 +33,8 @@ import { existeMunicipio, paisDaCidade } from '../../dados/lugares';
 import { paisesVivenciaveis } from '../../mundo/registro';
 import { divisaoDoClube, fecharTemporadasAte, FORCA_DO_DONO, formaNaLiga, ligaDe, temporadaCorrente, ultimaTemporadaDoPais } from '../../sistemas/ligas';
 import { registrarMotivoDoNome } from '../../sistemas/notoriedade';
+import { doClubeParaVida } from '../../mundo/moeda';
+import { paisDaVida } from '../../mundo/vida';
 import { sortearNome, sortearSobrenome } from '../../dados/nomes';
 import type { Clube20, Jogador20, Setor20, TemporadaDoClube20 } from '../../dados20/tipos20';
 import type { FaseDeCopa } from '../../tipos';
@@ -63,6 +65,9 @@ export const GANCHOS_CLUBE41: {
   juros?: (c: Clube20) => number;
   parcelar?: (v: Vida, c: Clube20, preco: number, quem: string) => number;
 } = {};
+
+/** Um valor das contas do clube na conta de quem é dono (a moeda da vida, pelo câmbio). Os `valor` das ações vêm nas contas do clube. */
+const naConta = (v: Vida, valor: number) => Math.round(doClubeParaVida(valor, paisDaVida(v)));
 
 /* ------------------------------------------------------------------ a régua */
 
@@ -173,7 +178,7 @@ export function disponibilidadeClube20(v: Vida, o: OqueClube20): Veredito {
     const erro = problemaNoNome32(v, o.nome, o.municipioId);
     if (erro) return bloqueio('requisito', erro);
     const custo = custoDeFundar32(paisDaCidade(o.municipioId)) + Math.max(0, Math.round(o.investimento ?? 0));
-    if (v.financas.conta < custo) return bloqueio('requisito', `Fundar ${o.investimento ? 'com esse investimento ' : ''}custa ${fmt(custo)} (registro, uniforme, um campo alugado e um elenco de começo${o.investimento ? ', mais o investimento' : ''}).`);
+    if (v.financas.conta < naConta(v, custo)) return bloqueio('requisito', `Fundar ${o.investimento ? 'com esse investimento ' : ''}custa ${fmt(custo)} (registro, uniforme, um campo alugado e um elenco de começo${o.investimento ? ', mais o investimento' : ''}).`);
     return PERMITIDO;
   }
   if (o.op === 'comprar') {
@@ -183,8 +188,8 @@ export function disponibilidadeClube20(v: Vida, o: OqueClube20): Veredito {
     const conf = conflitoDeInteresses(v, o.nome, o.pais);
     if (conf) return bloqueio('incompativel', conf);
     const entrada = o.financiar ? Math.round(x.preco * 0.4) : x.preco;
-    if (v.financas.conta < entrada) return bloqueio('requisito', `${o.financiar ? 'A entrada' : 'A compra'} custa ${fmt(entrada)} em dinheiro (patrimônio não é liquidez).`);
-    if (o.financiar && x.preco * 0.6 > Math.max(0, v.financas.conta) * 3 + 1) return bloqueio('requisito', 'O banco não financia uma compra tão maior do que o que você tem.');
+    if (v.financas.conta < naConta(v, entrada)) return bloqueio('requisito', `${o.financiar ? 'A entrada' : 'A compra'} custa ${fmt(entrada)} em dinheiro (patrimônio não é liquidez).`);
+    if (o.financiar && naConta(v, x.preco * 0.6) > Math.max(0, v.financas.conta) * 3 + 1) return bloqueio('requisito', 'O banco não financia uma compra tão maior do que o que você tem.');
     return PERMITIDO;
   }
   if (!c) return bloqueio('impossivel', 'Você não é dono de clube.');
@@ -194,7 +199,7 @@ export function disponibilidadeClube20(v: Vida, o: OqueClube20): Veredito {
   if (c.modo41 === 'presidente' && (o.op === 'vender_clube' || o.op === 'aportar' || o.op === 'dividendos')) return bloqueio('incompativel', o.op === 'vender_clube' ? 'Você é o presidente eleito, não o dono: o clube é dos sócios. Para sair, renuncie (na aba Sócios e conselho).' : 'Presidente de clube associativo não põe nem tira dinheiro do próprio bolso: o caixa é do clube.');
   switch (o.op) {
     case 'vender_clube': return PERMITIDO;
-    case 'aportar': return o.valor > 0 && v.financas.conta >= o.valor ? PERMITIDO : bloqueio('requisito', 'Não há esse dinheiro na conta.');
+    case 'aportar': return o.valor > 0 && v.financas.conta >= naConta(v, o.valor) ? PERMITIDO : bloqueio('requisito', 'Não há esse dinheiro na conta.');
     case 'dividendos': return dividendosPossiveis(c) > 0 ? PERMITIDO : bloqueio('requisito', 'O caixa do clube não tem sobra (com dívida ou abaixo da reserva de um terço da receita).');
     case 'contratar': {
       const m = mercadoDoAno(v).find(j => j.id === o.id);
@@ -249,21 +254,21 @@ export function executarClube20(v: Vida, o: OqueClube20): { texto: string; tom?:
   switch (o.op) {
     case 'vender_clube': {
       const valor = Math.max(0, Math.round((c.valor - c.divida) / 1e5) * 1e5);
-      v.financas.conta += valor;
-      lancar(v, `Venda do clube (${c.nome})`, 'renda', valor);
+      v.financas.conta += naConta(v, valor);
+      lancar(v, `Venda do clube (${c.nome})`, 'renda', naConta(v, valor));
       escrever(v, { texto: `Vendeu ${oClube(c.nome)} depois de ${Math.max(1, ano - anoDe(c.desde))} ano(s) como dono: ${fmt(valor)} pela sua parte, com as dívidas do clube passando ao comprador.`, relevancia: 'marco', tema: 'dinheiro', escolha: true });
       v.clube20 = undefined;
       return { texto: `Clube vendido por ${fmt(valor)}.`, tom: 'neutro' };
     }
     case 'dividendos': {
       const valor = dividendosPossiveis(c);
-      c.caixa -= valor; v.financas.conta += valor; lancar(v, `Dividendos do clube (${c.nome})`, 'renda', valor);
+      c.caixa -= valor; v.financas.conta += naConta(v, valor); lancar(v, `Dividendos do clube (${c.nome})`, 'renda', naConta(v, valor));
       c.reputacao = clamp(c.reputacao - 2);
       escrever(v, { texto: `Tirou ${fmt(valor)} do caixa ${oClube(c.nome).replace(/^o /, 'do ').replace(/^a /, 'da ')} em dividendos. A torcida não gostou.`, relevancia: 'biografia', tema: 'dinheiro', escolha: true });
       return { texto: `${fmt(valor)} em dividendos.`, tom: 'neutro' };
     }
     case 'aportar': {
-      pagar(v, o.valor); lancar(v, `Aporte no clube (${c.nome})`, 'despesa', -o.valor);
+      pagar(v, naConta(v, o.valor)); lancar(v, `Aporte no clube (${c.nome})`, 'despesa', -naConta(v, o.valor));
       c.caixa += o.valor; c.valor += Math.round(o.valor * 0.5);
       // VIDA 41: o aporte do ano conta como dinheiro novo no controle financeiro (até um limite).
       const f41 = (c.fin41 ??= { parcelas: [], aportes: {}, excessos: [] }); f41.aportes[ano] = (f41.aportes[ano] ?? 0) + o.valor;
@@ -364,10 +369,10 @@ function comprar(v: Vida, nome: string, pais: string, financiar: boolean): { tex
   const x = avaliarClube(v, nome, pais)!;
   const ano = anoDe(v.t);
   const entrada = financiar ? Math.round(x.preco * 0.4) : x.preco;
-  pagar(v, entrada);
-  lancar(v, `Compra do clube (${nome})`, 'despesa', -entrada);
+  pagar(v, naConta(v, entrada));
+  lancar(v, `Compra do clube (${nome})`, 'despesa', -naConta(v, entrada));
   if (financiar) {
-    const saldo = x.preco - entrada, prazo = 120, j = 0.011;
+    const saldo = naConta(v, x.preco - entrada), prazo = 120, j = 0.011;
     const parcela = Math.round(saldo * j / (1 - Math.pow(1 + j, -prazo)));
     v.financas.dividas.push({ id: `clube20_${v.t}`, tipo: 'emprestimo', saldo, jurosMes: j, parcela, descricao: `Financiamento da compra ${oClube(nome).replace(/^o /, 'do ').replace(/^a /, 'da ')}`, tInicio: v.t, prazo });
   }
@@ -450,8 +455,8 @@ export function previaDaFundacao33(pais: string, investimento: number, foco: Foc
 function fundar32(v: Vida, nome: string, municipioId: string, investimento = 0, foco: Foco33 = 'equilibrado', identidade?: Identidade33): { texto: string; tom: 'bom' } {
   const pais = paisDaCidade(municipioId);
   const p = previaDaFundacao33(pais, investimento, foco);
-  pagar(v, p.custo);
-  lancar(v, `Fundação do clube (${nome})`, 'despesa', -p.custo);
+  pagar(v, naConta(v, p.custo));
+  lancar(v, `Fundação do clube (${nome})`, 'despesa', -naConta(v, p.custo));
   const r = rngDe(v.id, 'clube20_fundar', nome);
   // O clube nasce no fundo: a última divisão (o estadual); o investimento decide o elenco e a estrutura com que ele começa.
   const media = p.media;

@@ -8,7 +8,7 @@ import { useContext, useEffect, useId, useRef, useState, type ReactNode } from '
 import type { Acao } from '../../motor/acoes';
 import type { Vida } from '../../motor/tipos';
 import { BotaoAcao } from '../comum';
-import { ResultadoNoLugar68 } from './contexto68';
+import { ResultadoNoLugar68, useNoAr68 } from './contexto68';
 import './v68.css';
 
 export interface Opcao68 { id: string; rotulo: string; efeito?: ReactNode; acao: Acao; ocultarImpossivel?: boolean }
@@ -31,7 +31,7 @@ export function Decisoes68({ vida, agir, itens, titulo = 'Pede decisão', nivel 
   vida: Vida; agir: (a: Acao) => boolean; itens: Decisao68[]; titulo?: string | null; nivel?: 'h2' | 'h3' | 'h4'; classeItem?: string;
 }) {
   const base = useId();
-  const lugar = useContext(ResultadoNoLugar68);
+  const lugar = useContext(ResultadoNoLugar68), noAr = useNoAr68(lugar);
   const [feitas, setFeitas] = useState<Feita[]>([]);
   // `undefined`: ninguém mexeu, a primeira pendente está aberta; `null`: o jogador fechou.
   const [aberta, setAberta] = useState<string | null | undefined>(undefined);
@@ -45,6 +45,7 @@ export function Decisoes68({ vida, agir, itens, titulo = 'Pede decisão', nivel 
     if (!espera) return;
     const s = lugar?.saida;
     setFeitas(fs => fs.map(f => (f.esperando ? { ...f, esperando: false, texto: s?.texto, mudancas: s?.mudancas?.filter(m => m !== s.texto) } : f)));
+    noAr.current = false;
     lugar?.soltar();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [espera]);
@@ -61,6 +62,7 @@ export function Decisoes68({ vida, agir, itens, titulo = 'Pede decisão', nivel 
     lugar?.capturar();
     const deu = agir(a);
     if (!deu) { lugar?.soltar(); return false; }
+    noAr.current = true;
     setFeitas(fs => [...fs.filter(f => f.id !== x.id), { id: x.id, titulo: x.titulo, escolha: o.rotulo, esperando: true, t: vida.t }]);
     setAberta(x.id);
     return true;

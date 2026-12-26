@@ -9,7 +9,7 @@ import { useMemo, useState } from 'react';
 import type { Vida } from '../../motor/tipos';
 import type { Acao } from '../../motor/acoes';
 import { BotaoAcao } from '../comum';
-import { dinheiroCurto } from '../apresentar';
+import { dinheiroCurto as dinheiroDaVida, dinheiroDoClubeCurto as dinheiroCurto } from '../apresentar';
 import { anoDe } from '../../motor/tempo';
 import { doClube } from '../../motor/dados/clubes';
 import { leituraFinanceira41, renegociacaoPossivel41, type OpClube41 } from '../../motor/v41/clube/financas41';
@@ -143,7 +143,7 @@ export function VirarSocio41({ vida, agir }: { vida: Vida; agir: Agir }) {
   return (
     <section className="socio41" aria-labelledby="socio41-virar">
       <h3 id="socio41-virar" className="subtitulo">Ou: o caminho do sócio até a presidência</h3>
-      <p className="nota">Onde o clube é uma associação, quem manda é eleito: sócio, conselheiro, diretor, vice e presidente. O dinheiro do clube não é seu — o poder vem do voto. Anuidade de {dinheiroCurto(mensalidade41(vida))}.</p>
+      <p className="nota">Onde o clube é uma associação, quem manda é eleito: sócio, conselheiro, diretor, vice e presidente. O dinheiro do clube não é seu — o poder vem do voto. Anuidade de {dinheiroDaVida(mensalidade41(vida))}.</p>
       {!algumAssociativo ? <p className="socio41__nao">{porqueNaoAssociativo41(lista[0]?.pais ?? '')}</p> : (
         <>
           <div className="socio41__busca"><label>Buscar clube <input type="search" value={busca} onChange={e => setBusca(e.target.value)} /></label></div>

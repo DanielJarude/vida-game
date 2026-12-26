@@ -22,7 +22,9 @@ import { CARGOS_ORG40, candidatos40, disponibilidadeDiretoria40, efeito40, escol
 import type { Vida } from '../../tipos';
 import { escrever, idade } from '../../nucleo';
 import { anoDe } from '../../tempo';
-import { dinheiro as fmt } from '../../texto';
+import { doClubeParaVida } from '../../mundo/moeda';
+import { paisDaVida } from '../../mundo/vida';
+import { dinheiroDoClube as fmt } from '../../texto';
 import { bloqueio, PERMITIDO, type Veredito } from '../../plausibilidade';
 import { pagar } from '../../sistemas/dinheiro';
 import { lancar } from '../../sistemas/extrato';
@@ -196,6 +198,8 @@ export function receitaBase31(div: Divisao31, fas: number, reputacao: number, mu
   return arred(RECEITA[div] * (0.5 + fas / 80) * (0.85 + reputacao / 300) * mult);
 }
 const melhorDivisao = (o: OrgEsports31): Divisao31 => o.linhas.reduce<number>((m, l) => Math.max(m, l.divisao), 2) as Divisao31;
+/** Um valor das contas da organização na conta da pessoa (a moeda da vida, pelo câmbio). Os `valor` das ações vêm nas contas dela. */
+const naConta = (v: Vida, valor: number) => Math.round(doClubeParaVida(valor, paisDaVida(v)));
 const multMedio = (o: OrgEsports31) => (o.linhas.length ? o.linhas.reduce((s, l) => s + multDe(l), 0) / o.linhas.length : 1);
 const receitaConteudo = (o: OrgEsports31) => arred(RECEITA[melhorDivisao(o)] * [0, 0.15, 0.35][o.conteudo] * multMedio(o) + o.conteudo * 30000 * (0.5 + o.fas / 100));
 
@@ -511,13 +515,13 @@ export function disponibilidadeOrg31(v: Vida, o: OqueOrg31): Veredito {
       if (jogosDisponiveis31(ano).some(j => catalogo(v, j, ano).some(x => x.nome.toLowerCase() === nome.toLowerCase()))) return bloqueio('incompativel', 'Já existe uma organização com esse nome no cenário.');
       const p = previaDaEntrada33(o.jogo, o.regiao, o.modo ?? 'base', o.investimento ?? 0, ano);
       const custo = custoDeFundar31(multDaRegiao33(o.jogo, o.regiao)) + p.total;
-      return v.financas.conta >= custo ? PERMITIDO : bloqueio('requisito', `Fundar assim custa ${fmt(custo)} em dinheiro (o registro, ${o.modo && o.modo !== 'base' ? 'a vaga' : 'a estrutura'}${p.investimento ? ' e o investimento' : ''}).`);
+      return v.financas.conta >= naConta(v, custo) ? PERMITIDO : bloqueio('requisito', `Fundar assim custa ${fmt(custo)} em dinheiro (o registro, ${o.modo && o.modo !== 'base' ? 'a vaga' : 'a estrutura'}${p.investimento ? ' e o investimento' : ''}).`);
     }
     const x = avaliarOrg31(v, o.nome, o.jogo, o.regiao);
     if (!x) return bloqueio('impossivel', 'Essa organização não está à venda.');
     const entrada = o.financiar ? Math.round(x.preco * 0.4) : x.preco;
-    if (v.financas.conta < entrada) return bloqueio('requisito', `${o.financiar ? 'A entrada' : 'A compra'} custa ${fmt(entrada)} em dinheiro (patrimônio não é liquidez).`);
-    if (o.financiar && x.preco * 0.6 > Math.max(0, v.financas.conta) * 3 + 1) return bloqueio('requisito', 'O banco não financia uma compra tão maior do que o que você tem.');
+    if (v.financas.conta < naConta(v, entrada)) return bloqueio('requisito', `${o.financiar ? 'A entrada' : 'A compra'} custa ${fmt(entrada)} em dinheiro (patrimônio não é liquidez).`);
+    if (o.financiar && naConta(v, x.preco * 0.6) > Math.max(0, v.financas.conta) * 3 + 1) return bloqueio('requisito', 'O banco não financia uma compra tão maior do que o que você tem.');
     return PERMITIDO;
   }
   if (!org) return bloqueio('impossivel', 'Você não é dono de uma organização de e-sports.');
@@ -529,7 +533,7 @@ export function disponibilidadeOrg31(v: Vida, o: OqueOrg31): Veredito {
       const conf = conflito(v, o.jogo, org.nome);
       if (conf) return bloqueio('incompativel', conf);
       const p = previaDaEntrada33(o.jogo, o.regiao, o.modo, o.investimento ?? 0, ano);
-      return v.financas.conta >= p.total ? PERMITIDO : bloqueio('requisito', `Entrar assim custa ${fmt(p.total)} em dinheiro.`);
+      return v.financas.conta >= naConta(v, p.total) ? PERMITIDO : bloqueio('requisito', `Entrar assim custa ${fmt(p.total)} em dinheiro.`);
     }
     case 'sair': {
       if (!org.linhas.some(l => l.jogo === o.jogo)) return bloqueio('impossivel', 'Não há line desse jogo.');
@@ -549,7 +553,7 @@ export function disponibilidadeOrg31(v: Vida, o: OqueOrg31): Veredito {
       const c = saidaDoSocio36(org.valor, org.socio36.parte);
       return org.caixa >= c ? PERMITIDO : bloqueio('requisito', `Recomprar a fatia custa ${fmt(c)}; o caixa da organização não tem (aporte).`);
     }
-    case 'aportar': return o.valor > 0 && v.financas.conta >= o.valor ? PERMITIDO : bloqueio('requisito', 'Não há esse dinheiro na conta.');
+    case 'aportar': return o.valor > 0 && v.financas.conta >= naConta(v, o.valor) ? PERMITIDO : bloqueio('requisito', 'Não há esse dinheiro na conta.');
     case 'conteudo': return org.conteudo === o.nivel ? bloqueio('incompativel', 'Já é assim.') : PERMITIDO;
     case 'dono': { const p = problemaDono33(contextoOrg33(v), org, o.sub, org.caixa, anoDe(org.desde)); return p ? bloqueio('requisito', p) : PERMITIDO; }
     case 'responder': return org.mesa.find(s => s.id === o.id)?.opcoes.some(x => x.id === o.opcao) ? PERMITIDO : bloqueio('impossivel', 'Esse assunto já foi resolvido.');
@@ -588,7 +592,7 @@ export function disponibilidadeOrg31(v: Vida, o: OqueOrg31): Veredito {
       const atual = linhaDe31(org, o.jogo);
       const credito = atual ? valorDaLinha33(org, atual, ano) : 0;
       const custo = Math.max(0, x.preco - credito);
-      return v.financas.conta >= custo ? PERMITIDO : bloqueio('requisito', `Comprar a line custa ${fmt(custo)} em dinheiro${atual ? ' (já descontada a venda da sua line atual)' : ''}.`);
+      return v.financas.conta >= naConta(v, custo) ? PERMITIDO : bloqueio('requisito', `Comprar a line custa ${fmt(custo)} em dinheiro${atual ? ' (já descontada a venda da sua line atual)' : ''}.`);
     }
   }
   const L = linhaDe31(org, o.jogo);
@@ -712,8 +716,8 @@ export function executarOrg31(v: Vida, o: OqueOrg31): { texto: string; tom?: 'bo
       const valor = Math.max(0, arred(org.valor + org.caixa - org.divida, 1e5));
       // VIDA 35.3: o sócio leva a sua fatia da venda.
       const parteSocio = org.socio36 ? arred(valor * org.socio36.parte, 1e4) : 0;
-      v.financas.conta += valor - parteSocio;
-      lancar(v, `Venda da organização (${org.nome})`, 'renda', valor - parteSocio);
+      v.financas.conta += naConta(v, valor - parteSocio);
+      lancar(v, `Venda da organização (${org.nome})`, 'renda', naConta(v, valor - parteSocio));
       const titulos = org.linhas.reduce((s, l) => s + l.trofeus.length, 0);
       escrever(v, { texto: `Vendeu a ${org.nome} depois de ${Math.max(1, ano - anoDe(org.desde))} ano(s) como dono: ${fmt(valor - parteSocio)}${parteSocio ? ` (${org.socio36!.nome} levou ${fmt(parteSocio)})` : ''}${titulos ? `, com ${titulos} título(s) na galeria` : ''}.`, relevancia: 'marco', tema: 'dinheiro', escolha: true });
       v.orgEsports31 = undefined;
@@ -739,7 +743,7 @@ export function executarOrg31(v: Vida, o: OqueOrg31): { texto: string; tom?: 'bo
       return { texto: `${antigo.nome} saiu: você recomprou a fatia por ${fmt(c)}.`, tom: 'neutro' };
     }
     case 'aportar':
-      pagar(v, o.valor); lancar(v, `Aporte na organização (${org.nome})`, 'despesa', -o.valor);
+      pagar(v, naConta(v, o.valor)); lancar(v, `Aporte na organização (${org.nome})`, 'despesa', -naConta(v, o.valor));
       org.caixa += o.valor; if (org.divida > 0) { const a = Math.min(org.divida, org.caixa); org.divida -= a; org.caixa -= a; }
       return { texto: `Aportou ${fmt(o.valor)} na ${org.nome}.`, tom: 'neutro' };
     case 'conteudo': org.conteudo = o.nivel; return { texto: ['Sem conteúdo: os times só treinam.', 'Lives semanais: um pouco de receita e de fãs, sem tirar o foco.', 'Casa de criadores: mais receita e fãs — o treino perde horas (−1 de força em todas as lines).'][o.nivel], tom: 'neutro' };
@@ -999,10 +1003,10 @@ function comprar(v: Vida, nome: string, jid: JogoId, regiao: Regiao31, financiar
   const x = avaliarOrg31(v, nome, jid, regiao)!;
   const ano = anoDe(v.t);
   const entrada = financiar ? Math.round(x.preco * 0.4) : x.preco;
-  pagar(v, entrada);
-  lancar(v, `Compra da organização (${nome})`, 'despesa', -entrada);
+  pagar(v, naConta(v, entrada));
+  lancar(v, `Compra da organização (${nome})`, 'despesa', -naConta(v, entrada));
   if (financiar) {
-    const saldo = x.preco - entrada, prazo = 96, j = 0.012;
+    const saldo = naConta(v, x.preco - entrada), prazo = 96, j = 0.012;
     const parcela = Math.round(saldo * j / (1 - Math.pow(1 + j, -prazo)));
     v.financas.dividas.push({ id: `org31_${v.t}`, tipo: 'emprestimo', saldo, jurosMes: j, parcela, descricao: `Financiamento da compra da ${nome}`, tInicio: v.t, prazo });
   }
@@ -1022,8 +1026,8 @@ function fundar(v: Vida, nome: string, jid: JogoId, regiao: Regiao31, modo: Entr
   const ano = anoDe(v.t);
   const p = previaDaEntrada33(jid, regiao, modo, investimento, ano);
   const registro = custoDeFundar31(multDaRegiao33(jid, regiao));
-  pagar(v, registro + p.total);
-  lancar(v, `Fundação da organização (${nome})`, 'despesa', -(registro + p.total));
+  pagar(v, naConta(v, registro + p.total));
+  lancar(v, `Fundação da organização (${nome})`, 'despesa', -naConta(v, registro + p.total));
   const org = novaOrg(v, nome, true);
   const id = normalizarIdentidade33(identidade);
   if (id) org.identidade33 = id;
@@ -1043,8 +1047,8 @@ function fundar(v: Vida, nome: string, jid: JogoId, regiao: Regiao31, modo: Entr
 function entrar(v: Vida, org: OrgEsports31, jid: JogoId, regiao: Regiao31, modo: Entrada33, investimento: number): { texto: string; tom: 'bom' } {
   const ano = anoDe(v.t);
   const p = previaDaEntrada33(jid, regiao, modo, investimento, ano);
-  pagar(v, p.total);
-  lancar(v, `Line nova na organização (${org.nome}, ${JOGOS25[jid].nome(ano)})`, 'despesa', -p.total);
+  pagar(v, naConta(v, p.total));
+  lancar(v, `Line nova na organização (${org.nome}, ${JOGOS25[jid].nome(ano)})`, 'despesa', -naConta(v, p.total));
   org.caixa += p.caixa;
   const L = novaLinha(v, jid, regiao, p.divisao, modo);
   org.linhas.push(L);
@@ -1063,8 +1067,8 @@ function comprarLinha35(v: Vida, org: OrgEsports31, nome: string, jid: JogoId, r
   const atual = linhaDe31(org, jid);
   const credito = atual ? valorDaLinha33(org, atual, ano) : 0;
   const custo = Math.max(0, x.preco - credito);
-  pagar(v, custo);
-  lancar(v, `Compra da line de ${JOGOS25[jid].nome(ano)} da ${nome} (${org.nome})`, 'despesa', -custo);
+  pagar(v, naConta(v, custo));
+  lancar(v, `Compra da line de ${JOGOS25[jid].nome(ano)} da ${nome} (${org.nome})`, 'despesa', -naConta(v, custo));
   org.caixa += Math.max(0, credito - x.preco);
   org.divida += arred(x.divida * 0.5, 1e4);
   const L = novaLinha(v, jid, regiao, x.divisao, 'compra');

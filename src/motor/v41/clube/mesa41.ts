@@ -16,7 +16,9 @@ import type { Clube20, Jogador20 } from '../../dados20/tipos20';
 import { clamp } from '../../rng';
 import { escrever } from '../../nucleo';
 import { anoDe } from '../../tempo';
-import { dinheiro as fmt } from '../../texto';
+import { doClubeParaVida } from '../../mundo/moeda';
+import { paisDaVida } from '../../mundo/vida';
+import { dinheiroDoClube as fmt } from '../../texto';
 import { oClube } from '../../dados/clubes';
 import { deuCerto, mexer, quemManda31, registrarModelos31, type Modelo31 } from '../../v20/clubes/mesa31';
 import { gruposDoClube40 } from '../../sistemas/torcida40';
@@ -373,7 +375,7 @@ const MODELOS41: Modelo31[] = [
     montar: (_v, c) => ({ titulo: 'O empresário propõe um "agrado"', texto: `Num jantar, um empresário propõe que a próxima venda ${DO(c)} saia por um valor menor no papel — e que a diferença seja dividida "entre amigos".`,
       opcoes: [{ id: 'recusar', texto: 'Recusar e encerrar o jantar', dica: 'Limpo; o empresário leva os jogadores dele para outro clube.' }, { id: 'aceitar', texto: 'Aceitar', dica: 'Dinheiro no bolso; um dia isso aparece.' }, { id: 'denunciar', texto: 'Denunciar à polícia', dica: 'Correto; o mercado vai olhar torto.' }] }),
     resolver: (v, c, _s, o) => {
-      if (o === 'aceitar') { const x = arred(receita(c) * 0.01); v.financas.conta += x; abrirArco(v, c, 'comissao', 1, { valor: x }); return `Você ficou com ${fmt(x)} por fora. Ninguém viu — por enquanto.`; }
+      if (o === 'aceitar') { const x = arred(receita(c) * 0.01); v.financas.conta += Math.round(doClubeParaVida(x, paisDaVida(v))); abrirArco(v, c, 'comissao', 1, { valor: x }); return `Você ficou com ${fmt(x)} por fora. Ninguém viu — por enquanto.`; }
       if (o === 'denunciar') { mexer(c, { reputacao: 4 }); return 'A denúncia virou operação policial. O clube saiu de herói; alguns empresários pararam de ligar.'; }
       mexer(c, { reputacao: 1 }); return 'Você levantou da mesa. O empresário sorriu e pagou a conta.';
     },
@@ -385,7 +387,7 @@ const MODELOS41: Modelo31[] = [
       opcoes: [{ id: 'negar', texto: 'Negar tudo', dica: 'Pode colar; se cair, cai feio.' }, { id: 'devolver', texto: 'Devolver o dinheiro e pedir desculpas', dica: 'O estrago diminui; a culpa fica registrada.' }] }),
     resolver: (v, c, _s, o, r) => {
       const x = Number(arco(c, 'comissao')?.dados?.valor ?? 0); fecharArco(c, 'comissao');
-      if (o === 'devolver') { v.financas.conta -= x; mexer(c, { reputacao: -5, torcida: -3 }); escrever(v, { texto: `Devolveu ${fmt(x)} da comissão por fora e pediu desculpas em público. O inquérito segue.`, relevancia: 'biografia', tema: 'trabalho', tom: 'ruim' }); return 'Você devolveu o dinheiro e pediu desculpas. O nome do clube sangrou, mas parou de sangrar.'; }
+      if (o === 'devolver') { v.financas.conta -= Math.round(doClubeParaVida(x, paisDaVida(v))); mexer(c, { reputacao: -5, torcida: -3 }); escrever(v, { texto: `Devolveu ${fmt(x)} da comissão por fora e pediu desculpas em público. O inquérito segue.`, relevancia: 'biografia', tema: 'trabalho', tom: 'ruim' }); return 'Você devolveu o dinheiro e pediu desculpas. O nome do clube sangrou, mas parou de sangrar.'; }
       if (deuCerto(r, 0.4)) { mexer(c, { reputacao: -2 }); return 'Você negou, e as provas não fecharam. O caso esfriou.'; }
       mexer(c, { reputacao: -10, torcida: -6 }); escrever(v, { texto: 'Indiciado no inquérito da comissão por fora na venda de um jogador.', relevancia: 'marco', tema: 'trabalho', tom: 'ruim' });
       return 'Você negou, e apareceu o comprovante. Indiciado. O conselho e a torcida pedem a sua saída.';
