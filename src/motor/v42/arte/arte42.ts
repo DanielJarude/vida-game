@@ -21,7 +21,7 @@ import { crescerPublico, linguagemEmCena, registrarNoCurriculo } from '../../sis
 import { modoDoTrabalho } from '../../sistemas/profissao';
 import { agenteDe, emProducao, GANCHOS_AV42, novaProposta, porteMaximoDoTeste, receberDaCena71 } from '../../sistemas/audiovisual';
 import { casasDoTipo } from '../../sistemas/midias71';
-import { tituloNovo } from '../../sistemas/producoes';
+import { premioGrande71, tituloNovo } from '../../sistemas/producoes';
 import type { ContratoAV } from '../../tipos';
 import { testeDaData71, testesDoAno71 } from './testes71';
 import { paisDaVida } from '../../mundo/vida';
@@ -356,7 +356,7 @@ export function escadaDaArte42(v: Vida, x: Art42): DegrauArte42[] {
   const pub = publicoDe42(v);
   const fama = nomePor(v, 'arte');
   const obras = (v.caminhos.obras ?? []).filter(o => o.linguagem === DOMINIO_DA_LINGUAGEM42[x.linguagem as Linguagem42]);
-  const premio = obras.some(o => o.premio?.venceu) || (v.caminhos.curriculo ?? []).some(c => c.premio?.venceu);
+  const premio = obras.some(o => o.premio?.venceu) || (v.caminhos.curriculo ?? []).some(c => c.premio?.venceu && premioGrande71(c.premio));
   const alc = alcanceDoContrato(x);
   if (x.linguagem === 'musica') return [
     { nome: 'Bares e festas', feito: true },

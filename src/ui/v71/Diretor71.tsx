@@ -87,7 +87,7 @@ function Filmes({ vida, d }: { vida: Vida; d: Dir71 | undefined }) {
   return <>
     {o && <p><b>{nomeDoDegrau53(vida, o)}.</b> {prox ? `O próximo degrau é "${prox.nome.toLowerCase()}". ${prox.falta}` : 'Mais alto que isso, só o próximo filme.'}</p>}
     {!f.length && !velhos.length && <p>Nenhum filme ainda. O primeiro é o que ninguém pede.</p>}
-    {f.length > 0 && <ul className="caderno71">{f.slice(pg * 3, pg * 3 + 3).map(x => <li key={`${x.ano}${x.titulo}`} className="feito71"><b>{x.titulo}, {x.ano}</b><small>{x.curto ? 'Curta' : 'Longa'}{x.a ? `, com ${x.a.tipo === 'voce' ? 'você' : x.a.nome} no papel principal` : ''}.{x.curto ? '' : ` Custou ${dinheiro(x.custo)} e deixou ${dinheiro(x.caixa)}.`}{x.premio ? ` Levou ${x.premio}.` : ''}</small><span>{x.dc} {x.dp}</span></li>)}</ul>}
+    {f.length > 0 && <ul className="caderno71">{f.slice(pg * 3, pg * 3 + 3).map(x => <li key={`${x.ano}${x.titulo}`} className="feito71"><b>{x.titulo}, {x.ano}</b><small>{x.curto ? 'Curta' : 'Longa'}{x.a ? `, com ${x.a.tipo === 'voce' ? 'você' : x.a.nome} no papel principal` : ''}.{x.curto ? '' : ` Custou ${dinheiro(x.custo)} e deixou ${dinheiro(x.caixa)}.`}{x.premio ? ` Levou ${x.premio}.` : ''}</small><span>{x.dc} {x.dp}</span>{x.pr && <small className="pr71">{x.pr}</small>}</li>)}</ul>}
     {n > 1 && <div className="lh71"><button type="button" className="botao botao--secundario" onClick={() => setPg((pg + 1) % n)}>Mais antigos ({pg + 1} de {n})</button></div>}
     {velhos.length > 0 && <Bloco71 t="Os de antes"><ul className="notas71">{velhos.slice(-4).reverse().map(x => <li key={`${x.ano}${x.titulo}`}><b>{x.titulo}, {x.ano}</b><small>{x.texto}</small></li>)}</ul></Bloco71>}
   </>;

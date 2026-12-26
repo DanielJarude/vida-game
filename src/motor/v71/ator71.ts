@@ -19,7 +19,7 @@ import { paisDaVida } from '../mundo/vida';
 import { habilidade } from '../sistemas/frentes';
 import { emProducao, GANCHOS_AV42, agenteDe, iniciarProducao, liquidoDe, novaProposta } from '../sistemas/audiovisual';
 import { casasDoTipo, haNovela, haTV } from '../sistemas/midias71';
-import { tituloNovo } from '../sistemas/producoes';
+import { tituloNovo, type PremioIdentificado } from '../sistemas/producoes';
 import { nomePor, somarAoNome } from '../sistemas/notoriedade';
 import { lancar } from '../sistemas/extrato';
 import { registrarExtra38 } from '../sistemas/extras38';
@@ -35,15 +35,15 @@ import { fatos71, type Fatos71, nomesDaVida71 } from './dados/contexto71';
 import { PREPAROS71, tipo71, TIPOS71, type Preparo71, type Tipo71 } from './dados/papeis71';
 import { CENAS71, JEITOS71, type Cena71, type Jeito71, type Onde71, type OpCena71 } from './dados/cenasAtor71';
 import { CASOS_A71, type CA71, type MudaA71, type OpA71 } from './dados/casosAtor71';
-import { ASSINAR71, CASOS_M71 } from './dados/casosMirim71';
+import { ASSINAR71, CASOS_M71, CASOS_PASSAGEM71 } from './dados/casosMirim71';
 import { CRITICA71, MIRIM71, PUBLICO71, type Voz71 } from './dados/estreias71';
 
 /** Quem dirige (d) ou contracena (c). `laco` 0..100; `n`: trabalhos juntos; `t`: quando se conheceram. */
 export interface Colega71 extends Gente70 { id: string; f: 'd' | 'c'; jeito: Jeito71; laco: number; n: number; t: number; u: number }
 export interface CenaFeita71 { id: string; op?: number; ok?: boolean }
 /** O trabalho em curso: o contrato `cid`, com quem, de onde veio o papel, as cenas. `crit`/`pub`: o que a preparação e a cena somaram. */
-export interface EmCena71 { cid: string; tp: Tipo71; d: string; c: string; onde: Onde71; longe?: true; nc: number; prep?: string; prepQ?: string; prepT?: string; cenas: CenaFeita71[]; crit: number; pub: number }
-export interface Estreia71 { t: number; titulo: string; personagem: string; tp: Tipo71; tipo: ItemCurriculo['tipo']; critica: number; publico: number; dc: string; dp: string; d: string; c: string }
+export interface EmCena71 { cid: string; tp: Tipo71; d: string; c: string; onde: Onde71; longe?: true; nc: number; prep?: string; prepQ?: string; prepT?: string; cenas: CenaFeita71[]; crit: number; pub: number; /** O que se soube do prêmio, ao estrear. */ pr?: string }
+export interface Estreia71 { /** Por que concorreu, ou não. */ pr?: string; t: number; titulo: string; personagem: string; tp: Tipo71; tipo: ItemCurriculo['tipo']; critica: number; publico: number; dc: string; dp: string; d: string; c: string }
 export interface Recusado71 { titulo: string; quem: string; g: 'masculino' | 'feminino'; t: number; deu: boolean; dito?: true }
 export interface CasoAbertoA71 { id: string; q?: string; k?: number; op?: number; texto?: string }
 export interface Ator71 { desde: number; gente: Colega71[]; em: EmCena71[]; tipos: { tp: Tipo71; a: number }[]; feitos: Estreia71[]; rec: Recusado71[]; casos: CasoAbertoA71[]; seq: number; bonus?: { crit: number; pub: number }; /** Os pedaços da vida emprestados há pouco. */ usou?: { id: string; t: number }[]; /** Como você e quem disputa os mesmos papéis andam, 0..100. */ rv?: number; mirim?: { id: string; a: number; op?: number; texto?: string; /** Passou: falta quem cuida assinar. */ assina?: true; quem?: string }; /** O dinheiro de criança, guardado até os 18; e quando parou de atuar por uns anos. */ cofre?: number; parou?: number }
@@ -121,12 +121,44 @@ export interface OpcaoVista71 { op: number; r: string; ef: string }
 export function opcoesDaCena71(v: Vida, em: EmCena71): OpcaoVista71[] {
   const c = cena71(em.cenas[em.cenas.length - 1]?.id), E = elencoDe(v, v.ator71, em, contratoDe(v, em)?.personagem), d = colegaDe71(v, em.d);
   return (c?.ops ?? []).map((o, op) => ({ o, op })).filter(({ o }) => anoDe(v.t) >= (o.de ?? 0)).map(({ o, op }) => {
-    const p = chanceDaCena71(v, em, o), l = [p < 1 ? `${Math.round(p * 100)}% de sair` : 'Sem risco', d && o.g?.includes(d.jeito) && `${d.nome} gosta disso`, d && o.ng?.includes(d.jeito) && `${d.nome} não gosta disso`, (o.cansa ?? 0) >= 3 && 'cansa', o.custo && `custa ${fmt(preco70(v, o.custo))}`].filter(Boolean) as string[];
+    const p = chanceDaCena71(v, em, o), l = [p < 1 ? `${Math.round(p * 100)}% de sair` : 'Sem risco', o.crit >= 0.14 ? 'pode marcar o papel' : o.crit >= 0.08 ? 'a crítica repara' : o.crit <= 0.02 && o.pub < 0.08 && 'ninguém vai lembrar', o.pub >= 0.1 && 'a plateia gosta', d && o.g?.includes(d.jeito) && `${d.nome} gosta disso`, d && o.ng?.includes(d.jeito) && `${d.nome} não gosta disso`, (o.cansa ?? 0) >= 3 && 'cansa', o.custo && `custa ${fmt(preco70(v, o.custo))}`].filter(Boolean) as string[];
     return { op, r: dizer70(o.r, E), ef: l.join('; ') };
   });
 }
 export const contratoDe = (v: Vida, em: Pick<EmCena71, 'cid'>): ContratoAV | undefined => v.caminhos.audiovisual?.contratos.find(c => c.id === em.cid);
 export const dizerCena71 = (v: Vida, em: EmCena71, x: string, personagem?: string): string => dizer70(x, elencoDe(v, v.ator71, em, personagem ?? contratoDe(v, em)?.personagem, contratoDe(v, em)?.titulo));
+
+/* ------------------------------------------------------------------ a entrega: o que os prêmios leem */
+
+export interface Entrega71 { n: number; bom: string[]; falta: string[] }
+/** 0..100, só do que você fez com este papel: de onde tirou a pessoa (30), as cenas (45), o ensaio (15) e a técnica (10). */
+export function entrega71(v: Vida, em: EmCena71): Entrega71 {
+  const p = PREPAROS71.find(x => x.id === em.prep), casa = !!p?.serve.includes(em.tp), bom: string[] = [], falta: string[] = [];
+  const pers = !p ? 0 : casa ? clamp(0.72 + p.crit, 0, 1) : p.serve.length ? 0.5 : 0.3;
+  if (!p) falta.push('a personagem ficou sem preparo'); else if (casa) bom.push('a personagem veio da sua vida, e isso apareceu'); else falta.push('o que você emprestou à personagem não era bem o que ela pedia');
+  const d = v.ator71?.gente.find(x => x.id === em.d)?.jeito;
+  // Cada cena se mede pela melhor escolha que ela oferecia.
+  const nota = (x: CenaFeita71) => { const o = cena71(x.id)?.ops[x.op ?? -1]; return !o ? 0 : !x.ok ? 0.15 : clamp(0.2 + 0.75 * Math.max(0, o.crit) / Math.max(0.08, ...cena71(x.id)!.ops.map(y => y.crit)) + (d && o.g?.includes(d) ? 0.1 : 0) - (d && o.ng?.includes(d) ? 0.1 : 0), 0, 1); };
+  const nc = Math.max(1, em.nc), feitas = em.cenas.filter(x => x.op !== undefined), cenas = feitas.reduce((s, x) => s + nota(x), 0) / nc, melhor = [...feitas].sort((a, b) => nota(b) - nota(a))[0], dizer = (x: CenaFeita71) => dizerCena71(v, em, cena71(x.id)!.t).replace(/^"|"$/g, '');
+  if (feitas.length < nc) falta.push(feitas.length ? 'uma cena sua ficou no automático' : 'as suas cenas ficaram no automático');
+  if (melhor && nota(melhor) >= 0.7) bom.push(`a cena "${dizer(melhor)}" ficou na conversa de quem viu`);
+  const ruim = feitas.filter(x => !x.ok), segura = feitas.filter(x => x.ok && nota(x) < 0.45);
+  if (ruim.length) falta.push(`a cena "${dizer(ruim[0])}" não saiu`); else if (segura.length) falta.push(`em "${dizer(segura[0])}" você foi pelo seguro`);
+  const e0 = antesCrit?.(v, em.cid) ?? 0, vive = viveDaCena71(v), ensaio = vive ? clamp((e0 + 0.02) / 0.12, 0, 1) : 0.5;
+  if (ensaio >= 0.65) bom.push('o ensaio se via'); else if (vive && ensaio < 0.3) falta.push('faltou ensaio');
+  const repete = grudou71(v.ator71) === em.tp;
+  if (repete) falta.push('era mais um papel do mesmo tipo');
+  return { n: clamp(Math.round(pers * 30 + cenas * 45 + ensaio * 15 + habilidade(v, 'teatro') / 10 - (repete ? 6 : 0))), bom, falta };
+}
+/** Por que concorreu, ou não: dito sem rodeio, com o que pesou. */
+export function porQueDoPremio71(v: Vida, em: EmCena71, p: PremioIdentificado | undefined, repercussao: number): string {
+  const e = entrega71(v, em), c = contratoDe(v, em), M = (s: string) => s.charAt(0).toUpperCase() + s.slice(1), nome = p?.nome.replace(/ \(.*\)$/, '') ?? '';
+  if (p?.categoria === 'Voto popular') return `${p.venceu ? 'Ganhou' : 'Concorreu a'} o voto do público. A crítica não gostou tanto; quem pagou ingresso, sim.`.replace('Concorreu a o voto', 'Concorreu ao voto');
+  if (p) return `${p.venceu ? 'Ganhou' : 'Concorreu, sem ganhar'}: ${nome.replace(/^(o|a) /, '')}. ${e.bom.length ? `${e.bom.slice(0, 2).map(M).join('. ')}.` : 'Foi um ano de poucos concorrentes.'}`;
+  if (c && /elenco|figura/.test(c.papel)) return 'Papel pequeno quase nunca concorre a prêmio.';
+  if (e.falta.length && (repercussao < 2 || e.n < 70)) return `Não concorreu: ${e.falta.slice(0, 2).join('; ')}.`;
+  return repercussao < 2 ? 'Não concorreu. Você fez a sua parte; a produção não ajudou.' : 'Podia ter concorrido. Naquele ano, lembraram de outros.';
+}
 
 /* ------------------------------------------------------------------ de onde vem o papel */
 
@@ -153,7 +185,7 @@ export function rival71(v: Vida): Gente70 {
   const g = gente70(rngDe(v.id, 'rival71'), paisDaVida(v), anoDe(v.t), idade(v), nomesDaVida71(v), g2(v)), r = v.c42?.art?.linguagem === 'cena' ? v.c42.art.rival : undefined;
   return r ? { ...g, nome: r.nome.split(' ')[0], sobrenome: r.nome.split(' ').slice(1).join(' ') } : g;
 }
-const TODOS = [...CASOS_A71, ...CASOS_M71];
+const TODOS = [...CASOS_A71, ...CASOS_M71, ...CASOS_PASSAGEM71];
 const elencoDoCaso = (v: Vida, a: Ator71, k: CasoAbertoA71): Elenco70 => {
   const em = a.em[0], c = em && contratoDe(v, em), u = a.feitos[a.feitos.length - 1], rec = k.k !== undefined ? a.rec[k.k] : undefined, tp = grudou71(a);
   const E = elencoDe(v, a, em, c?.personagem ?? u?.personagem, c?.titulo ?? u?.titulo, k.q ? v.pessoas[k.q] : undefined, { r: rival71(v), ...(rec ? { k: { nome: rec.quem, sobrenome: '', genero: rec.g, idade: 30 } } : {}) });
@@ -165,9 +197,9 @@ function dizMuda(v: Vida, m: MudaA71, q?: string, r?: string): string {
   if (m.laco && q) o.push(`o laço com ${q} ${s(m.laco, 'melhora', 'piora')}`);
   if (m.rival && r) o.push(`${r} ${s(m.rival, 'fica mais perto', 'fica mais longe')}`);
   if (m.nome) o.push(`seu nome ${s(m.nome, 'sobe', 'cai')}`);
-  if (m.crit) o.push('a próxima cena ganha força'); if (m.pub) o.push('o público vem mais');
+  if (m.crit) o.push(`a próxima cena ${s(m.crit, 'ganha', 'perde')} força`); if (m.pub) o.push(`o público vem ${s(m.pub, 'mais', 'menos')}`);
   if (m.tipo) o.push(s(m.tipo, 'o tipo gruda mais', 'o tipo começa a desgrudar'));
-  if (m.escola) o.push(`as notas ${s(m.escola, 'sobem', 'caem')}`); if (m.parar) o.push('você para de atuar por uns anos');
+  if (m.escola) o.push(`as notas ${s(m.escola, 'sobem', 'caem')}`); if (m.parar) o.push('você para de atuar por uns anos'); if (m.convite) o.push('chega um convite');
   if (m.feliz) o.push(`o ânimo ${s(m.feliz, 'sobe', 'cai')}`); if (m.estresse) o.push(`o estresse ${s(m.estresse, 'sobe', 'cai')}`);
   return o.join(', ') || 'nada muda';
 }
@@ -261,6 +293,7 @@ export function fazerAtor71(v: Vida, op: OpAtor71): string {
       if (k.q) laco70(v, k.q, m.laco);
       if (m.escola && v.educacao.basica) v.educacao.basica.desempenho = clamp(v.educacao.basica.desempenho + m.escola);
       if (m.parar) a.parou = v.t;
+      if (m.convite) { a.parou = undefined; novaProposta(v, { tipo: 'teatro', porte: 1, papel: 'coadjuvante', casa: r.pick(casasDoTipo(v, 'teatro')), titulo: tituloNovo(v, 'teatro', 'volta71'), convite: true }); }
       if (m.crit || m.pub) a.bonus = { crit: Math.min(0.06, (a.bonus?.crit ?? 0) + (m.crit ?? 0) * 0.4), pub: Math.min(0.06, (a.bonus?.pub ?? 0) + (m.pub ?? 0) * 0.4) };
       const tp = grudou71(a);
       if (m.tipo && tp) { if (m.tipo > 0) a.tipos.push({ tp, a: anoDe(v.t) }); else for (let n = 0; n < -m.tipo; n++) { const j = a.tipos.map(x => x.tp).lastIndexOf(tp); if (j >= 0) a.tipos.splice(j, 1); } }
@@ -324,13 +357,15 @@ function sairDeCena71(v: Vida, id: string): void {
   if (!cv) { if (d) d.laco = clamp(d.laco - 25); return; }
   const r = rngDe(v.id, 'estreia71', id), E = elencoDe(v, a, em, c.personagem, c.titulo, em.prepQ ? v.pessoas[em.prepQ] : undefined), publico = cv.publico ?? cv.repercussao, boa = em.cenas.find(x => x.ok && (cena71(x.id)?.ops[x.op ?? 0]?.crit ?? 0) >= 0.1);
   const cE = { prep: !!em.prep, cena: !!boa, tp: em.tp, onde: em.onde, prot: /protagonista/.test(c.papel), gruda: grudou71(a) === em.tp }, usa = (banco: readonly Voz71[], n: number, pool: string) => { const l = banco.filter(x => x.n === n); return (sortear71(v, pool, l, cE, r) ?? r.pick(l.filter(x => !x.quando || x.quando(cE)))).x; };
-  const e: Estreia71 = { t: v.t, titulo: c.titulo, personagem: c.personagem ?? '', tp: em.tp, tipo: c.tipo, critica: cv.repercussao, publico, dc: dizer70(usa(CRITICA71, cv.repercussao, 'critica'), E), dp: dizer70(usa(PUBLICO71, publico, 'publico'), E), d: em.d, c: em.c };
+  const e: Estreia71 = { t: v.t, titulo: c.titulo, personagem: c.personagem ?? '', tp: em.tp, tipo: c.tipo, critica: cv.repercussao, publico, ...(em.pr ? { pr: em.pr } : {}), dc: dizer70(usa(CRITICA71, cv.repercussao, 'critica'), E), dp: dizer70(usa(PUBLICO71, publico, 'publico'), E), d: em.d, c: em.c };
   a.feitos = [...a.feitos, e].slice(-60);
   a.tipos = [...a.tipos, { tp: em.tp, a: anoDe(v.t) }].slice(-12);
   if (d) { d.n++; d.u = v.t; d.laco = clamp(d.laco + (cv.repercussao >= 2 ? 6 : cv.repercussao === 0 ? -3 : 1)); }
   if (p) { p.n++; p.u = v.t; p.laco = clamp(p.laco + 2); }
 }
 GANCHOS_AV42.comeco = (v, c) => { antesComeco?.(v, c); entrarEmCena71(v, c); };
+GANCHOS_AV42.entrega = (v, id) => { const em = v.ator71?.em.find(e => e.cid === id); return em && entrega71(v, em).n; };
+GANCHOS_AV42.premio = (v, id, p, rep) => { const em = v.ator71?.em.find(e => e.cid === id); if (!em) return; em.pr = porQueDoPremio71(v, em, p, rep); if (p) humor70(v, { feliz: p.venceu ? 6 : 3 }); };
 GANCHOS_AV42.fim = (v, id) => { sairDeCena71(v, id); antesFim?.(v, id); };
 const soma = (v: Vida, id: string, k: 'crit' | 'pub') => v.ator71?.em.find(e => e.cid === id)?.[k] ?? 0;
 GANCHOS_AV42.critica = (v, id) => clamp((antesCrit?.(v, id) ?? 0) + soma(v, id, 'crit'), -0.12, 0.22);
@@ -366,6 +401,13 @@ registrarGanchoAntesDoAno43(v => {
   if (i >= 7 && i <= 13 && v.caminhos.frentes.teatro && !a.em.length && a.parou === undefined && r.chance(0.6)) {
     const m = sortear71(v, 'mirim', MIRIM71.filter(x => (x.tipo !== 'novela' || haNovela(v)) && (x.tipo !== 'serie' || haTV(v)) && (x.tipo !== 'publicidade' || anoDe(v.t) >= 1950) && anoDe(v.t) >= (x.de ?? 0)), {}, r);
     if (m) a.mirim = { id: m.id, a: anoDe(v.t) };
+  }
+  // Quem atuou criança, aos 16: a porta se abre de novo, ou se fecha sem barulho.
+  const passagem = i >= 16 && i <= 20 && !viveDaCena71(v) && !a.em.length && a.feitos.some(x => anoDe(x.t) - anoDe(v.eu.tNasc) < 16);
+  if (passagem) {
+    const c = sortear71(v, 'casoator', CASOS_PASSAGEM71.map(x => ({ ...x, regra: { unica: true as const } })), contexto(v, a), r);
+    if (c) a.casos.push({ id: c.id });
+    return;
   }
   if (i < 16 ? !a.em.length && (a.parou !== undefined || !a.feitos.length || i > 14) : !viveDaCena71(v) && !a.em.length) return;
   const f = fatos71(v), ctx = contexto(v, a, f), vistos = new Set<string>();

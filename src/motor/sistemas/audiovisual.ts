@@ -41,7 +41,7 @@ import { pausarAtual, podePausar, TRILHAS_ARTISTICAS } from './paralelas';
 import { nomePor, somarAoNome } from './notoriedade';
 import { casasDoTipo, tiposDoPorte } from './midias71';
 import { lancar } from './extrato';
-import { continuacaoPossivel, fichaDaProducao, PESO_DO_PREMIO, premioDoTrabalho, textoDoPremio, tituloNovo } from './producoes';
+import { continuacaoPossivel, fichaDaProducao, PESO_DO_PREMIO, premioDoTrabalho, premioGrande71, textoDoPremio, tituloNovo, type PremioIdentificado } from './producoes';
 
 /* ------------------------------------------------------------ Estado */
 
@@ -251,7 +251,7 @@ export function iniciarProducao(v: Vida, c: ContratoAV): string {
 
 /** O trabalho feito: o líquido entra, a obra vai para o currículo, a repercussão mexe no que vem depois. */
 /** VIDA 42: o que a preparação, a filmagem e a divulgação somaram na crítica e no público do trabalho (pacote `motor-extras42`). */
-export const GANCHOS_AV42: { critica?: (v: Vida, id: string) => number; publico?: (v: Vida, id: string) => number; /** VIDA 71: a produção começou (a agenda do ano muda) e acabou (o papel em preparo se fecha). */ /** VIDA 71: a proposta nasceu (o tipo do papel, a distância); o papel foi para outra pessoa. */ ficha?: (v: Vida, c: ContratoAV) => void; recusa?: (v: Vida, c: ContratoAV) => void; comeco?: (v: Vida, c: ContratoAV) => void; fim?: (v: Vida, id: string) => void } = {};
+export const GANCHOS_AV42: { critica?: (v: Vida, id: string) => number; publico?: (v: Vida, id: string) => number; /** VIDA 71: a produção começou (a agenda do ano muda) e acabou (o papel em preparo se fecha). */ /** VIDA 71: a proposta nasceu (o tipo do papel, a distância); o papel foi para outra pessoa. */ ficha?: (v: Vida, c: ContratoAV) => void; recusa?: (v: Vida, c: ContratoAV) => void; comeco?: (v: Vida, c: ContratoAV) => void; fim?: (v: Vida, id: string) => void; /** VIDA 71: o quanto o papel foi bem feito (0..100), e o que se soube do prêmio. */ entrega?: (v: Vida, id: string) => number | undefined; premio?: (v: Vida, id: string, p: PremioIdentificado | undefined, repercussao: number) => void } = {};
 
 export function concluirProducao(v: Vida, c: ContratoAV, r: Rng | undefined): void {
   // Um trabalho termina uma vez só (o cachê e o currículo não se repetem).
@@ -272,7 +272,8 @@ export function concluirProducao(v: Vida, c: ContratoAV, r: Rng | undefined): vo
   const primeiroProtagonista = protagonista && !(v.caminhos.curriculo ?? []).some(x => /protagonista/.test(x.papel) && ['serie', 'novela', 'filme', 'curta', 'teatro'].includes(x.tipo));
   // A indicação (fictícia, do universo desta vida): só para o trabalho que repercutiu, e mais para quem carregou a produção.
   // REWORK 10.5 · CAR-09: com o nome da premiação, a categoria (a da obra e do papel), a edição e a obra.
-  const premio = premioDoTrabalho(v, c, repercussao, h, r, publico);
+  const premio = premioDoTrabalho(v, c, repercussao, h, r, publico, GANCHOS_AV42.entrega?.(v, c.id));
+  GANCHOS_AV42.premio?.(v, c.id, premio, repercussao);
   registrarNoCurriculo(v, { tipo: c.tipo, titulo: c.titulo, papel: c.papel, onde: c.casa, repercussao, publico, cache: c.bruto, pessoaId: c.pessoaId, producaoId: c.id, porte: c.porte, ...(c.genero ? { genero: c.genero } : {}), ...(c.personagem ? { personagem: c.personagem } : {}), ...(c.continuacaoDe ? { continuacaoDe: c.continuacaoDe } : {}), ...(premio ? { premio } : {}) });
   if (primeiroProtagonista && Math.max(repercussao, publico) >= 1) {
     const texto = `O primeiro papel de protagonista: "${c.titulo}" (${NOME_TIPO_AV[c.tipo] ?? c.tipo}).`;
@@ -286,6 +287,8 @@ export function concluirProducao(v: Vida, c: ContratoAV, r: Rng | undefined): vo
     // REWORK 10.5 · FAM-03: o prêmio põe o nome na frente do público na medida do alcance dele (o da cidade não é o
     // internacional) — e vale também para quem ainda não tinha nome (antes, só somava a quem já tinha notoriedade).
     if (premio.venceu) somarAoNome(v, 'arte', PESO_DO_PREMIO[premio.alcance ?? 'local']);
+    // VIDA 71: concorrer já é notícia boa.
+    else if (premioGrande71(premio)) somarAoNome(v, 'arte', 1);
   }
   // O público mexe no público (e no nome); a crítica, no prestígio (o currículo e os prêmios).
   crescerPublico(v, [1, 3, 7, 12][publico] * (1 + c.porte * 0.5));

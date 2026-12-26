@@ -192,7 +192,7 @@ export function OutrosCaminhosDaVida({ vida, agir, irPara }: { vida: Vida; agir:
       {portaHumor71(vida) && !oficioDoHumor71(vida) && <Suspense fallback={null}><Humor71 vida={vida} agir={agir} /></Suspense>}
       {(oficioDoHumor71(vida) || oficioDoCirco71(vida)) && <p className="ligacao-caminho"><span>{oficioDoCirco71(vida) ? 'A lona, a trupe e as praças' : 'O caderno e as noites de humor'} estão em Trabalho.</span> <button type="button" className="link" onClick={() => irPara('trabalho')}>Ir para Trabalho →</button></p>}
       {portaAtor71(vida) && <Suspense fallback={null}><Ator71 vida={vida} agir={agir} /></Suspense>}
-      {portaCinema71(vida) && !oficioDoDiretor71(vida) && <Suspense fallback={null}><Diretor71 vida={vida} agir={agir} /></Suspense>}
+      {portaCinema71(vida) && !oficioDoDiretor71(vida) && (portaAtor71(vida) && !vida.dir71?.filme ? <details className="ainda68"><summary>Fazer um filme</summary><Suspense fallback={null}><Diretor71 vida={vida} agir={agir} /></Suspense></details> : <Suspense fallback={null}><Diretor71 vida={vida} agir={agir} /></Suspense>)}
       {portaCirco71(vida) && !oficioDoCirco71(vida) && <Suspense fallback={null}><Circo71 vida={vida} agir={agir} /></Suspense>}
       {!programa && portaReality70(vida) && (vida.reality70 || !naEstrada70(vida)) && <Suspense fallback={null}><Reality70 vida={vida} agir={agir} /></Suspense>}
       <PortasAbertas vida={vida} agir={agir} filtro={o => ['banda', 'grupo'].includes(o.tipo)} titulo="Portas da arte" />
@@ -207,7 +207,7 @@ export function OutrosCaminhosDaVida({ vida, agir, irPara }: { vida: Vida; agir:
       <Devolutivas vida={vida} tipos={['arte']} />
       {/* VIDA 71: no meio de um programa a tela é dele; os começos e o currículo voltam quando ele acaba. */}
       {/* VIDA 71: com um papel ou um filme em curso, as portas de quem começa ficam recolhidas. */}
-      {!(vida.reality71 && !vida.reality71.fim) && <>{vida.ator71?.em.length || vida.dir71?.filme ? <details className="ainda68"><summary>Outros começos: arte e universidade</summary><OutrosCaminhos vida={vida} agir={agir} irPara={irPara} ir={ir} ids={['arte', 'academia']} titulo="Arte e universidade: como cada um começa" /></details> : <OutrosCaminhos vida={vida} agir={agir} irPara={irPara} ir={ir} ids={['arte', 'academia']} titulo="Arte e universidade: como cada um começa" />}
+      {!(vida.reality71 && !vida.reality71.fim) && <>{portaAtor71(vida) || vida.dir71?.filme ? <details className="ainda68"><summary>Outros começos: arte e universidade</summary><OutrosCaminhos vida={vida} agir={agir} irPara={irPara} ir={ir} ids={['arte', 'academia']} titulo="Arte e universidade: como cada um começa" /></details> : <OutrosCaminhos vida={vida} agir={agir} irPara={irPara} ir={ir} ids={['arte', 'academia']} titulo="Arte e universidade: como cada um começa" />}
       <CurriculoArtistico vida={vida} agir={agir} /></>}
         </> },
         ...(i >= 14 ? [{ id: 'fe' as const, rotulo: 'Vida religiosa', oque: 'Os caminhos da sua tradição', ver: () => <>
