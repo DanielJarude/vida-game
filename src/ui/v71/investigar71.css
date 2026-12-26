@@ -1,0 +1,66 @@
+/* VIDA 71 · o inquérito: a pasta parda, com aba e folhas presas. */
+.inq71 > section, .inq71 > article { margin: var(--space-3) 0; }
+.pilha71 { display: grid; gap: 22px; margin-top: 22px; }
+.pasta71 { position: relative; margin: 22px 0 var(--space-3); padding: 16px; border-radius: 0 10px 10px 10px; background: #e6cf9f; color: #2b2413; }
+.pasta71::before { content: ''; position: absolute; left: 0; top: -11px; width: 104px; height: 12px; border-radius: 8px 8px 0 0; background: #d8bd85; }
+.pilha71 .pasta71 { margin: 0; }
+#root .pasta71 h3, #root .pasta71 h4 { color: inherit; margin: 0 0 4px; }
+#root .pasta71 h4 { font-size: 1.0625rem; }
+#root .pasta71--aberta h4 { margin-top: 14px; font-size: 1rem; }
+#root .pasta71 p { margin: 0 0 10px; max-width: 66ch; line-height: 1.45; color: inherit; }
+#root .pasta71 .nota, #root .pasta71 small { color: #54462a; }
+.nomes71 { display: grid; gap: 8px; margin: 8px 0; }
+.nomes71 button { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px; align-items: center; min-height: 64px; padding: 6px 10px; text-align: left; border: 0; border-radius: 8px; background: #fffdf3; color: #2b2413; font: inherit; line-height: 1.3; cursor: pointer; box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); }
+.nomes71 button[aria-pressed='true'] { box-shadow: 0 0 0 3px #7a2318; }
+.nomes71 button:focus-visible { outline: 3px solid #1d3d8c; outline-offset: 2px; }
+.nomes71 svg { border-radius: 50%; }
+.nomes71 small { display: block; font-size: 0.875rem; }
+.fala71 { padding: 12px; margin: 10px 0; border-radius: 8px; background: var(--superficie); color: var(--tinta); }
+#root .pasta71 .fala71 small { color: var(--tinta-2); }
+.folhas71 { list-style: none; margin: 8px 0 12px; padding: 0; display: grid; gap: 8px; }
+.folhas71 li { padding: 10px 12px; background: #fffdf3; color: #2b2413; box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); line-height: 1.4; }
+.folhas71 li b { display: block; font-size: 0.875rem; color: #54462a; font-weight: 600; }
+.folhas71 li.espera { background: none; box-shadow: inset 0 0 0 1.5px #8a7340; }
+.peso71__b { display: inline-flex; gap: 4px; margin-right: 8px; vertical-align: -1px; }
+.peso71__b i { width: 13px; height: 13px; border-radius: 3px; box-shadow: inset 0 0 0 2px #54462a; }
+.peso71__b i.tem { background: #54462a; }
+.ao71 { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: center; margin: 8px 0 12px; }
+.ao71 svg { border-radius: 50%; }
+.ao71 small { display: block; font-size: 0.875rem; line-height: 1.4; color: var(--tinta-2); }
+.achou71 { padding: 12px 14px; border-radius: 10px; background: color-mix(in oklab, var(--tom) 14%, var(--superficie)); line-height: 1.45; }
+@media (min-width: 720px) { .nomes71 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .folhas71, .pilha71 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* O laudo: a folha quadriculada, a bandeja do material e a tabela dos exames. */
+.folha71 { padding: 16px; border-radius: 4px; color: #17313a; background-color: #f3f8f7; background-image: linear-gradient(#d5e5e3 1px, transparent 1px), linear-gradient(90deg, #d5e5e3 1px, transparent 1px); background-size: 22px 22px; box-shadow: 0 1px 4px rgb(0 0 0 / 0.3); }
+#root .folha71 h3, #root .folha71 h4, #root .folha71 p { color: inherit; }
+#root .folha71 h3 { font-size: 1.375rem; line-height: 1.25; margin: 2px 0 8px; }
+#root .folha71 h4 { margin: 0 0 6px; font-size: 1.0625rem; }
+#root .folha71 p { margin: 0 0 10px; line-height: 1.45; max-width: 66ch; }
+#root .folha71 .nota, #root .folha71__cab { color: #35525b; font-size: 0.875rem; }
+#root .folha71--aberta h4 { margin-top: 18px; }
+.bandeja71 { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; padding: 12px 14px; margin: 12px 0 6px; border-radius: 10px; background: #b9c9cc; box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.28); font-weight: 600; }
+.bandeja71__v { display: flex; gap: 8px; }
+.bandeja71__v i { width: 20px; height: 34px; border-radius: 3px 3px 10px 10px; box-shadow: inset 0 0 0 2px #35525b; background: rgb(255 255 255 / 0.55); }
+.bandeja71__v i.tem { background: linear-gradient(transparent 30%, #c26a2b 30%); }
+.medidas71 { width: 100%; border-collapse: collapse; margin: 12px 0; background: #fff; }
+.medidas71 caption { text-align: left; font-weight: 600; padding-bottom: 6px; }
+.medidas71 th, .medidas71 td { padding: 10px; text-align: left; vertical-align: top; border: 1px solid #a9bfc2; line-height: 1.4; }
+.medidas71 th { width: 40%; font-weight: 600; }
+#root .medidas71 small { display: block; margin-top: 2px; font-weight: 400; font-size: 0.875rem; color: #35525b; }
+#root .folha71 .achou71 { background: #d9ecdf; }
+.conclusao71 { margin-top: 18px; padding: 12px 14px; border: 2px solid #17313a; background: #f3f8f7; }
+#root .folha71 .conclusao71 h4 { margin-top: 0; }
+@media (max-width: 480px) { .medidas71 tr, .medidas71 th, .medidas71 td { display: block; width: auto; } .medidas71 td { border-top: 0; } .medidas71 th { border-bottom: 0; padding-bottom: 0; } }
+
+/* O plantão: a noite, com a hora no alto. */
+.noite71 { padding: 18px 16px; border-radius: 16px; background: linear-gradient(#152238, #22304a); color: #eef2f8; }
+.noite71--dia { background: linear-gradient(#cfe3ee, #f0e9d6); color: #1c2a36; }
+.noite71--pen { background: linear-gradient(#23272b, #3a4046); color: #f1f1ee; }
+.noite71--pen.noite71--dia { background: linear-gradient(#d9dcd8, #eceae2); color: #23272b; }
+#root .noite71 h3, #root .noite71 > p, #root .noite71 div > p { color: inherit; }
+#root .noite71 h3 { margin: 4px 0 6px; font-size: 1.25rem; }
+#root .noite71 p { margin: 0 0 12px; line-height: 1.5; max-width: 66ch; }
+.noite71__hora { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.noite71__hora b { font-size: 2.25rem; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.noite71__segue { padding-left: 12px; border-left: 3px solid currentColor; }
+.noite71__fim { font-weight: 600; }

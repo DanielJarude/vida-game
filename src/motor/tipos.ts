@@ -4396,6 +4396,8 @@ export interface Vida {
   circo71?: import('./v71/circo71').Circo71;
   arqueologia71?: import('./v71/arqueologia71').Arqueologia71;
   agencia71?: import('./v71/agencia71').Agencia71;
+  /** VIDA 71: o inquérito, o laudo e o plantão de quem é da polícia. */
+  investigar71?: import('./v71/investigar71').Investigar71;
   inventor71?: import('./v71/inventor71').Inventor71;
   restauro71?: import('./v71/restauro71').Restauro71;
   reality71?: import('./v71/reality71').Reality71;

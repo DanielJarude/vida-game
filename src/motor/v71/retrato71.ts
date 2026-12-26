@@ -10,7 +10,7 @@ import { idade, idadePessoa, moraCom, vinculosVivos } from '../nucleo';
 import { anoDe } from '../tempo';
 import { paisDaVida } from '../mundo/vida';
 import { modeloMoradia } from '../dados/bens';
-import { sortear53, type Regra53 } from '../v53/vistos53';
+import { marcarVisto53, sortear53, type Regra53 } from '../v53/vistos53';
 
 export interface Morador71 { p: Pessoa; idade: number; bebe: boolean; crianca: boolean; idoso: boolean; /** Tem doença grave já descoberta: precisa de remédio, de tempo ou de ajuda para sair. */ fragil: boolean }
 export interface Retrato71 {
@@ -45,6 +45,8 @@ export function retrato71(v: Vida): Retrato71 {
 /** Uma situação da 71: `quando` diz em que vida ela cabe; quanto mais particular, maior o `peso`. */
 export interface Caso71<C> { id: string; quando?: (c: C) => boolean; peso?: number; regra?: Regra53 }
 /** O que cabe agora, com a memória da vida e a das vidas anteriores. Sem candidato, `undefined`: melhor nada que o mesmo de novo. */
-export function sortear71<C, T extends Caso71<C>>(v: Vida, pool: string, casos: readonly T[], c: C, r: Rng): T | undefined {
-  return sortear53(v, `71${pool}`, casos.filter(x => !x.quando || x.quando(c)), x => x.id, r, anoDe(v.t), { peso: x => x.peso ?? 1, regra: x => x.regra ?? {} });
+export function sortear71<C, T extends Caso71<C>>(v: Vida, pool: string, casos: readonly T[], c: C, r: Rng, marcar = true): T | undefined {
+  return sortear53(v, `71${pool}`, casos.filter(x => !x.quando || x.quando(c)), x => x.id, r, anoDe(v.t), { peso: x => x.peso ?? 1, regra: x => x.regra ?? {}, marcar });
 }
+/** Oferta que ainda não foi escolhida não conta como vista: marca-se só a que a pessoa pegou. */
+export const marcar71 = (v: Vida, pool: string, id: string): void => marcarVisto53(v, `71${pool}`, id, anoDe(v.t));
