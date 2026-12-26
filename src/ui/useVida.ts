@@ -217,13 +217,13 @@ export function useVida() {
   const comecarDesafio70 = useCallback(async (id: string, aoAndar: (x: { anos: number; de: number }) => void): Promise<boolean> => {
     if (!motor) return false;
     try {
-      const { montagem70 } = await import('../motor/v70/desafios70');
+      const [{ montagem70 }, { ROSTOS70 }] = await Promise.all([import('../motor/v70/desafios70'), import('./v70/rostosDesafio70')]);
       const g = montagem70(id);
       for (;;) {
         const fim = Date.now() + 40;
         let x = g.next();
         while (!x.done && Date.now() < fim) x = g.next();
-        if (x.done) { setMarcaAno(0); setResultado(null); aplicar(x.value); setTela('jogo'); sound.playSuccess(); return true; }
+        if (x.done) { const r = ROSTOS70[id as keyof typeof ROSTOS70]; if (r) x.value.eu.visual = structuredClone(r.visual); /* o rosto da ficha é o rosto de quem se joga */ setMarcaAno(0); setResultado(null); aplicar(x.value); setTela('jogo'); sound.playSuccess(); return true; }
         aoAndar(x.value);
         await new Promise(ok => setTimeout(ok, 0));
       }

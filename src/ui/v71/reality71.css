@@ -37,6 +37,11 @@
 @media (min-width: 700px) { .trecho71 { grid-template-columns: 110px minmax(0, 1fr); align-items: center; } .trecho71 > small { grid-column: 2; } }
 @media (prefers-reduced-motion: reduce) { .onda71, .votos71 li { animation: none; } }
 #root .reality71 .botao { min-height: 44px; } #root .reality71 .passos70 li { font-size: 0.8125rem; }
+@media (max-width: 639px) {
+  #root .tarefas71 { grid-template-columns: 1fr 1fr; } #root .tarefas71 .botao { padding: 8px 10px; }
+  .medes71:has(> :nth-child(5)) { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 8px 0 12px; } .medes71:has(> :nth-child(5)) dt { display: grid; gap: 0; font-size: 0.875rem; }
+  .reality71 .cena71 { margin: 4px auto 10px; }
+}
 @media (max-width: 520px) { #root .reality71 .passos70 li:not([aria-current]) { font-size: 0; } }
 #root .reality71 [role='tab'], #root .reality71 .abas67 button { min-height: 44px; }
 .modos71 { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }

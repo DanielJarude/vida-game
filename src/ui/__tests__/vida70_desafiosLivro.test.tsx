@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { adulto } from '../../motor/__tests__/cenarios';
 import { livroDaVida70, CAPITULOS_NO_MAXIMO70 } from '../../motor/sistemas/livroDaVida70';
 import { conquistasDaVida70 } from '../../motor/sistemas/conquistas70';
@@ -13,7 +13,7 @@ import { DESAFIOS70 } from '../../motor/dados/desafios70';
 import { montarDesafio70 } from '../../motor/v70/desafios70';
 import { Vidas } from '../telas/Vidas';
 import { carregarMotor } from '../motor';
-import type { ControleVida } from '../useVida';
+import { useVida, type ControleVida } from '../useVida';
 
 beforeEach(() => localStorage.clear());
 afterEach(cleanup);
@@ -50,7 +50,14 @@ describe('VIDA 70 · os rostos dos desafios', () => {
   // VIDA 71: com o motor inteiro, como na tela (os sistemas extras e os países mudam a vida que se monta).
   beforeAll(async () => { await carregarMotor(); });
   it('a lista mostra o rosto de quem se vai jogar', () => {
-    for (const d of DESAFIOS70) expect(ROSTOS70[d.id].visual, d.id).toEqual(montarDesafio70(d.id).eu.visual);
+    // O começo da vida veste o rosto da ficha (`useVida`), igual em todo aparelho; a pele continua a da família que se montou.
+    expect(Object.keys(ROSTOS70).sort()).toEqual(DESAFIOS70.map(d => d.id).sort());
+    for (const d of DESAFIOS70) expect(ROSTOS70[d.id].visual.pele, d.id).toBe(montarDesafio70(d.id).eu.visual.pele);
+  });
+  it('quem começa um desafio nasce com o rosto da ficha', async () => {
+    const h = renderHook(() => useVida()); await waitFor(() => expect(h.result.current.pronto).toBe(true));
+    await act(async () => { expect(await h.result.current.comecarDesafio70('parque', () => undefined)).toBe(true); });
+    expect(h.result.current.vida!.eu.visual).toEqual(ROSTOS70.parque.visual);
   });
 });
 describe('VIDA 70 · o livro e a estante', () => {
