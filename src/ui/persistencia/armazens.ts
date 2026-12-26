@@ -9,14 +9,17 @@
  *   principal    — o save atual;
  *   anterior     — o save bom de antes da última gravação (recuperação);
  *   backup       — um save que não abriu ou que veio de versão antiga (nunca se perde);
- *   estatisticas — as vidas passadas (o placar global).
+ *   estatisticas — as vidas passadas (o placar global);
+ *   antesDaCopia — VIDA 71: os espaços como estavam antes de uma cópia de tudo entrar (o Desfazer lê daqui).
  *
  * A gravação do save é ATÔMICA no IndexedDB: uma transação só copia o
  * principal para o anterior e grava o novo principal — se ela cair no meio, o
  * navegador desfaz tudo e os dois saves de antes continuam lá.
  */
 
-export type Gaveta = 'principal' | 'anterior' | 'backup' | 'estatisticas';
+export type Gaveta = 'principal' | 'anterior' | 'backup' | 'estatisticas' | 'antesDaCopia';
+/** VIDA 71: uma escrita num espaço qualquer (null apaga a gaveta). */
+export interface Escrita71 { g: Gaveta; n: number; bruto: string | null }
 
 /**
  * As chaves do localStorage. São as MESMAS do motor (`save.ts`: CHAVE_SAVE, CHAVE_BACKUP,
@@ -27,7 +30,8 @@ export const CHAVES_LOCAIS: Record<Gaveta, string> = {
   principal: 'VIDA_GAME_SAVE_V1',
   anterior: 'VIDA_GAME_SAVE_ANTERIOR',
   backup: 'VIDA_GAME_SAVE_BACKUP',
-  estatisticas: 'VIDA_GLOBAL_STATS_V1'
+  estatisticas: 'VIDA_GLOBAL_STATS_V1',
+  antesDaCopia: 'VIDA_ANTES_DA_COPIA'
 };
 
 /**
@@ -62,6 +66,8 @@ export interface Armazem {
   gravarSave(bruto: string): Promise<void>;
   /** Grava (ou apaga, com null) uma gaveta qualquer. */
   gravar(g: Gaveta, bruto: string | null): Promise<void>;
+  /** VIDA 71: várias gavetas de vários espaços de uma vez. Tudo ou nada: se uma não couber, nenhuma muda. */
+  escreverTudo(xs: Escrita71[]): Promise<void>;
   /** Apaga a vida (principal e anterior); o backup e as estatísticas ficam. */
   apagarSave(): Promise<void>;
   /** Marca de migração (só o IndexedDB tem). */
@@ -120,6 +126,18 @@ export function armazemLocal(s: Storage | null = localDisponivel()): Armazem | n
     async gravar(g, bruto) {
       if (bruto === null) s.removeItem(k(g));
       else s.setItem(k(g), bruto);
+    },
+    async escreverTudo(xs) {
+      const cs = xs.map(x => ({ c: chaveLocalDoEspaco(x.g, x.n), bruto: x.bruto }));
+      const antes = cs.map(x => ({ c: x.c, bruto: s.getItem(x.c) }));
+      try {
+        for (const x of cs) if (x.bruto === null) s.removeItem(x.c); else s.setItem(x.c, x.bruto);
+      } catch (e) {
+        // Devolve o que havia: primeiro libera o espaço, depois regrava (cabia antes, cabe de novo).
+        for (const x of antes) s.removeItem(x.c);
+        for (const x of antes) if (x.bruto !== null) s.setItem(x.c, x.bruto);
+        throw e;
+      }
     },
     async apagarSave() {
       try { s.removeItem(k('principal')); s.removeItem(k('anterior')); } catch { /* sem armazenamento */ }
@@ -225,6 +243,9 @@ export function armazemIndexado(db: IDBDatabase): Armazem {
     },
     gravar(g, bruto) {
       return escrever(loja => { if (bruto === null) loja.delete(k(g)); else loja.put({ bruto, em: Date.now() } satisfies Registro, k(g)); });
+    },
+    escreverTudo(xs) {
+      return escrever(loja => { for (const x of xs) { const c = chaveDoEspaco(x.g, x.n); if (x.bruto === null) loja.delete(c); else loja.put({ bruto: x.bruto, em: Date.now() } satisfies Registro, c); } });
     },
     apagarSave() {
       return escrever(loja => { loja.delete(k('principal')); loja.delete(k('anterior')); });

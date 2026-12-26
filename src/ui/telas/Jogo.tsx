@@ -519,10 +519,10 @@ function Menu({ c, aoFechar, ir, abrirPessoa }: { c: ControleVida; aoFechar: () 
           <button type="button" className="botao botao--secundario" onClick={() => setNotas(true)}>Novidades da atualização</button>
           {c.vida && <button type="button" className="botao botao--secundario" onClick={() => setAvisos(true)}>Últimos avisos</button>}
           <button type="button" className="botao botao--secundario" onClick={() => setGlossario(true)}>Glossário: o que cada nome quer dizer</button>
-          <p className="nota">Sua vida é salva a cada passo, neste navegador. Para continuar em outro aparelho, exporte a vida num arquivo e importe lá.</p>
+          <p className="nota">Sua vida é salva a cada passo, neste aparelho. Para continuar em outro, guarde uma cópia de tudo e traga lá.</p>
+          <button type="button" className="botao botao--secundario" onClick={() => { aoFechar(); c.setTela('copia'); }}>Cópia de tudo: guardar ou trazer</button>
           <button type="button" className="botao botao--secundario" onClick={() => c.exportar()}>Exportar esta vida (arquivo)</button>
           <BaixarApp compacto />
-          <ImportarVida c={c} aoTerminar={aoFechar} />
           <button type="button" className="botao botao--secundario" onClick={() => { c.setSom(!c.som); }}>{c.som ? 'Desligar o som' : 'Ligar o som'}</button>
           <button type="button" className="botao botao--secundario" onClick={() => { aoFechar(); c.setTela('inicio'); }}>Voltar ao início</button>
           <button type="button" className="botao botao--perigo" onClick={() => { if (window.confirm('Apagar esta vida e começar outra? Não dá para desfazer.')) { aoFechar(); c.recomecar(); } }}>Abandonar esta vida</button>
@@ -531,11 +531,6 @@ function Menu({ c, aoFechar, ir, abrirPessoa }: { c: ControleVida; aoFechar: () 
   );
 }
 
-/**
- * Importar uma vida de um arquivo: lê, valida, mostra de quem é — e só
- * substitui a vida atual depois de confirmar.
- */
-import { ImportarVida } from './ImportarVida';
 import { Novidades } from '../janelaDeNovidades';
 import { lembraOPonto69 } from '../v69/voltar69';
 import { VoltarAoPonto69 } from '../v69/VoltarAoPonto69';
@@ -548,8 +543,6 @@ import { pedirAbaEmpresas, pedirPartePatrimonio } from '../v31/destinoPatrimonio
 import { DetalheDaOportunidade } from '../jogo/Alcance';
 import { guardarCompras } from '../jogo/memoriaDeCompras';
 import { EVENTO_IR_PIERCINGS } from '../v14/aparencia/irAosPiercings';
-
-export { ImportarVida };
 
 /** Há algo no Hoje pedindo você (uma porta com prazo, um conflito na semana, alguém precisando)? O ponto na barra. */
 function pedeAtencao(v: Vida): boolean {

@@ -451,7 +451,7 @@ const ARTE: Modelo42[] = [
   {
     id: 'reality', area: 'arte', peso: 0.7,
     // VIDA 70: o sim não sorteia mais o fim do programa: abre o convite, e a temporada se joga (`v70/reality70`, que lê `convite`).
-    quando: c => portaReality70(c.v) && publicoDe42(c.v) >= 25 && publicoDe42(c.v) < 70 && !c.v.reality70?.convite && !c.v.reality70?.passado?.length && (c.v.reality70?.temporada?.fase ?? 'fim') === 'fim',
+    quando: c => portaReality70(c.v) && publicoDe42(c.v) >= 25 && publicoDe42(c.v) < 70 && !c.v.reality70?.convite && !c.v.reality70?.passado?.length && (c.v.reality71 ? !!c.v.reality71.fim : true) && (c.v.reality70?.temporada?.fase ?? 'fim') === 'fim',
     montar: () => ({
       titulo: 'O convite do reality show', texto: 'Um reality show de confinamento quer você no elenco de famosos.',
       opcoes: [

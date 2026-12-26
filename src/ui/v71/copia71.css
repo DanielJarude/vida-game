@@ -1,0 +1,22 @@
+/* VIDA 71 · a cópia de tudo. Só tokens: vale no claro e no escuro. */
+.copia71 { max-width: 760px; margin: 0 auto; padding: var(--space-4) var(--space-4) var(--space-8); }
+.copia71 h1 { margin: var(--space-3) 0; } .copia71 h2 { margin: 0 0 var(--space-2); font-size: 1.125rem; }
+.copia71 section { margin: 0 0 var(--space-4); padding: 16px; border-radius: 14px; background: var(--superficie); }
+.copia71 section > :last-child { margin-bottom: 0; } .copia71 small { font-size: 0.875rem; color: var(--tinta-2); line-height: 1.35; } .copia71 ol, .copia71 ul:not(.gavetas71) { margin: 0 0 var(--space-3); padding-left: 22px; list-style: revert; } .copia71 ol li, .copia71 ul:not(.gavetas71) li { padding: 3px 0; }
+.copia71__linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; min-height: 48px; padding: 8px 0; border-top: 1px solid var(--fio); }
+.copia71__linha > div:first-child { flex: 1 1 190px; min-width: 0; overflow-wrap: anywhere; } .copia71__linha small { display: block; }
+.copia71 h2 + .copia71__linha, .copia71__linha:first-child { border-top: 0; }
+.copia71__botoes, .copia71__fichas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .copia71__botoes { margin: var(--space-3) 0 var(--space-4); } .copia71__botoes--fim { justify-content: flex-end; } #root .copia71__botoes .botao { min-height: 46px; }
+.ficha71 { min-height: 44px; padding: 8px 14px; border: 1px solid var(--fio-forte); border-radius: 22px; background: var(--superficie); color: var(--tinta); font: inherit; font-size: 0.9375rem; line-height: 1.25; text-align: left; cursor: pointer; }
+.ficha71[aria-pressed='true'] { border-color: var(--tom); box-shadow: inset 0 0 0 1px var(--tom); background: color-mix(in oklab, var(--tom) 10%, var(--superficie)); font-weight: 600; }
+.ficha71:focus-visible { outline: 2px solid var(--tom); outline-offset: 2px; }
+.copia71__vida { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 12px; padding: 14px 0; border-top: 1px solid var(--fio); } .copia71 h2 + .copia71__vida { border-top: 0; }
+.copia71__vida b, .copia71__vida small { display: block; overflow-wrap: anywhere; } .copia71__vida > small, .copia71__vida > .copia71__fichas { grid-column: 1 / -1; } .copia71__vida > .copia71__fichas { margin-top: 6px; }
+.copia71__vida > i, .gavetas71 i { display: grid; place-items: center; width: 48px; height: 48px; border: 2px dashed var(--fio-forte); border-radius: 50%; font-style: normal; font-size: 1.25rem; color: var(--tinta-2); }
+.copia71__vida svg, .gavetas71 svg { border-radius: 50%; flex: none; }
+#root .copia71__ruim { color: var(--ruim); }
+.copia71__recado { margin: 0 0 var(--space-4); padding: 12px 14px; border-radius: 12px; background: color-mix(in oklab, var(--bom) 14%, var(--superficie)); } .copia71__recado p { margin: 0 0 8px; } .copia71__recado--ruim { background: color-mix(in oklab, var(--ruim) 14%, var(--superficie)); }
+.gavetas71 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; list-style: none; margin: var(--space-3) 0; padding: 0; }
+.gavetas71 li { display: grid; justify-items: center; align-content: start; gap: 3px; min-height: 142px; padding: 10px 4px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--fio); text-align: center; line-height: 1.3; overflow-wrap: anywhere; }
+.gavetas71--chega { box-shadow: inset 0 0 0 2px var(--bom) !important; } .gavetas71--sai { box-shadow: inset 0 0 0 2px var(--ruim) !important; }
+#root .copia71 button, .copia71 [role='tab'] { min-height: 44px; }

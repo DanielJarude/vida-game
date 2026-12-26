@@ -54,7 +54,10 @@ para dentro do projeto Android, gera os ícones, roda `gradlew assembleRelease` 
 
 ## Limitações conhecidas
 
-- Sem atualização automática nem aviso de versão nova dentro do app.
+- Sem atualização automática. Desde a VIDA 71, o app avisa quando há APK novo no site: a build grava `versao.json`
+  (`versao` é a do site; `apk` é a que está dentro de `public/android/vida.apk`, lida do próprio arquivo). O app compara a
+  dele com `apk`. Por isso a ordem é: build, gerar o APK, **build de novo**, publicar. Sem a segunda build, `apk` fica
+  velho (ou ausente) e o aviso não aparece. Quem tem o app da VIDA 70 não recebe aviso: aquele app não procura.
 - O APK é um binário de ~9 MB versionado em `public/android/`: cada regeneração acrescenta esse tamanho ao histórico.
 
 ## Histórico de geração

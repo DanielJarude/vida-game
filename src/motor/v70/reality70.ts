@@ -66,6 +66,10 @@ export const ENERGIA70 = 3, PARA_ALIAR70 = 50, ANOS_DE_FAMA70 = 4;
 const est = (v: Vida): Reality70 => { const x = (v.reality70 ??= { passado: [], propostas: [] }); x.passado ??= []; x.propostas ??= []; return x; };
 /** A temporada em curso (a encerrada fica guardada até o ano virar, para reler). */
 export const emCurso70 = (v: Vida): Temporada70 | undefined => { const t = v.reality70?.temporada; return t && t.fase !== 'fim' ? t : undefined; };
+/** VIDA 71: a cozinha, a ilha e a música têm motor próprio (`v71/reality71`), que se inscreve aqui; sem ele, vale o desta página. */
+export const ABRIR71: Partial<Record<Formato70, (v: Vida, famoso: boolean, trabalho: { oc?: string; tipo: string }) => void>> = {};
+/** Há uma temporada em curso, em qualquer motor. */
+export const ocupado70 = (v: Vida): boolean => !!emCurso70(v) || (!!v.reality71 && !v.reality71.fim);
 export const naCasa70 = (t: Temporada70): Participante70[] => t.elenco.filter(p => p.fora === undefined);
 const nomeDe = (t: Temporada70, id: string) => (id === 'eu' ? 'você' : t.elenco.find(p => p.id === id)?.nome ?? 'alguém');
 const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
@@ -89,13 +93,13 @@ export function empregoNoReality70(v: Vida): { tipo: 'livre' | 'conta' | 'licenc
 const gravidez = (v: Vida) => v.processos.some(p => p.tipo === 'gestacao' && p.gestanteId === 'eu');
 function impedido(v: Vida): Veredito | undefined {
   if (!portaReality70(v)) return bloqueio('requisito', idade(v) < 18 ? 'Só a partir dos 18 anos.' : 'Aqui e agora não há programa assim.');
-  if (emCurso70(v)) return bloqueio('requisito', 'Você já está dentro de um programa.');
+  if (ocupado70(v)) return bloqueio('requisito', 'Você já está dentro de um programa.');
   if (gravidez(v)) return bloqueio('requisito', 'A produção não aceita gestantes no confinamento.');
   if (v.corpo.saude < 30) return bloqueio('requisito', 'O exame médico da produção barra você agora.');
   const e = empregoNoReality70(v);
   return e.tipo === 'impossivel' ? bloqueio('requisito', e.texto) : undefined;
 }
-export const conviteAberto70 = (v: Vida) => { const c = v.reality70?.convite; return c && v.t - c.t < 12 && !emCurso70(v) ? c : undefined; };
+export const conviteAberto70 = (v: Vida) => { const c = v.reality70?.convite; return c && v.t - c.t < 12 && !ocupado70(v) ? c : undefined; };
 export const chanceDaInscricao70 = (v: Vida, f: Formato70, video: Video70): number => {
   const d = FORMATOS70[f].dominio;
   return clamp((video === 'verdade' ? 14 : video === 'graca' ? 10 + habilidade(v, 'teatro') / 4 : 11 + (v.mente.felicidade < 45 ? 6 : 0)) + (d ? habilidade(v, d) / 5 : 0) + (v.notoriedade?.valor ?? 0) / 4, 5, 45) / 100;
@@ -254,7 +258,9 @@ function proxima(v: Vida, t: Temporada70): void {
 /* ------------------------------------------------------------------ a final e a fama */
 
 const POSTO = ['', 'primeiro', 'segundo', 'terceiro'];
-function acabou(v: Vida, t: Temporada70, lugar: number): string {
+/** O que o fim de qualquer programa precisa saber: o mesmo dinheiro, a mesma fama e a mesma biografia para todos os motores. */
+export interface Fecho70 { n: number; formato: Formato70; ano: number; semana: number; pub: number; famoso: boolean; elenco: Pick<Participante70, 'id' | 'nome' | 'genero' | 'idade' | 'conf'>[]; /** O texto do fim, quando o programa tem o seu. */ texto?: string }
+export function fecharPrograma70(v: Vida, t: Fecho70, lugar: number): { lugar: number; texto: string; mudou: string[] } {
   const d = est(v), de = t.elenco.length + 1, nome = FORMATOS70[t.formato].nome;
   const premio = preco70(v, lugar === 1 ? 300000 : lugar === 2 ? 30000 : lugar === 3 ? 12000 : 0), cache = preco70(v, 900 * t.semana * (t.famoso ? 4 : 1)), ganho = (lugar <= 3 ? premio : 0) + cache;
   gastar70(v, `Reality show "${nome}"`, -ganho);
@@ -265,19 +271,23 @@ function acabou(v: Vida, t: Temporada70, lugar: number): string {
   if (cancelado) v.fatos['vis_polemica'] = v.t; else if (amado) v.fatos['vis_boa'] = v.t;
   v.mente.felicidade = clamp(v.mente.felicidade + (lugar === 1 ? 14 : cancelado ? -8 : 3)); v.mente.estresse = clamp(v.mente.estresse + (cancelado ? 10 : -2));
   d.passado = [...d.passado, { formato: t.formato, ano: t.ano, t: v.t, lugar, de, pub: t.pub, fama, ganho, famoso: t.famoso }].slice(-6);
-  const chave = (p: Participante70) => `r${t.n}-${t.ano}-${p.id}`, ord = [...t.elenco].sort((a, b) => b.conf - a.conf);
-  const vira = (p: Participante70, como: 'amigo' | 'rival'): Ficou70 => ({ nome: p.nome, genero: p.genero, idade: p.idade, chave: chave(p), como });
-  d.vistas = [...t.vistas];
+  const chave = (p: { id: string }) => `r${t.n}-${t.ano}-${p.id}`, ord = [...t.elenco].sort((a, b) => b.conf - a.conf);
+  const vira = (p: Fecho70['elenco'][number], como: 'amigo' | 'rival'): Ficou70 => ({ nome: p.nome, genero: p.genero, idade: p.idade, chave: chave(p), como });
   d.ficou = [...ord.filter(p => p.conf >= 60).slice(0, 2).map(p => vira(p, 'amigo')), ...ord.reverse().filter(p => p.conf <= 18).slice(0, 1).map(p => vira(p, 'rival'))];
-  const texto = lugar === 1 ? `Você ganhou o "${nome}". Choveu papel picado, e alguém achou papel no seu cabelo por três dias.`
+  const texto = t.texto ?? (lugar === 1 ? `Você ganhou o "${nome}". Choveu papel picado, e alguém achou papel no seu cabelo por três dias.`
     : lugar <= 3 ? `Você terminou o "${nome}" em ${POSTO[lugar]} lugar. Foram ${semanas} semanas.`
       : cancelado ? `Você saiu do "${nome}" na semana ${semanas}. Do lado de fora havia mais câmeras que abraços.`
-        : amado ? `Você saiu do "${nome}" na semana ${semanas}. Na rua, um desconhecido chamou você pelo apelido.` : `Você saiu do "${nome}" na semana ${semanas}. O telefone demorou a parar de tocar.`;
-  t.fase = 'fim';
-  t.fim = { lugar, texto, mudou: [`Você recebeu ${fmt(ganho)}${lugar <= 3 ? ', com o prêmio' : ' de cachê'}.`, 'Mais gente conhece o seu nome.', cancelado ? 'A sua imagem saiu arranhada.' : amado ? 'O público saiu gostando de você.' : 'O público ainda não sabe o que pensar de você.', ...(d.ficou.length ? [`${d.ficou.map(f => f.nome).join(' e ')} ${d.ficou.length > 1 ? 'podem' : 'pode'} continuar na sua vida.`] : [])] };
-  anota(t, texto);
+        : amado ? `Você saiu do "${nome}" na semana ${semanas}. Na rua, um desconhecido chamou você pelo apelido.` : `Você saiu do "${nome}" na semana ${semanas}. O telefone demorou a parar de tocar.`);
+  const fim = { lugar, texto, mudou: [`Você recebeu ${fmt(ganho)}${lugar <= 3 ? ', com o prêmio' : ' de cachê'}.`, 'Mais gente conhece o seu nome.', cancelado ? 'A sua imagem saiu arranhada.' : amado ? 'O público saiu gostando de você.' : 'O público ainda não sabe o que pensar de você.', ...(d.ficou.length ? [`${d.ficou.map(f => f.nome).join(' e ')} ${d.ficou.length > 1 ? 'podem' : 'pode'} continuar na sua vida.`] : [])] };
   escrever(v, { texto: lugar === 1 ? `Venceu o reality show "${nome}".` : `Participou do reality show "${nome}" e ficou em ${lugar}º lugar entre ${de} pessoas.`, relevancia: lugar === 1 ? 'marco' : 'biografia', tema: 'lazer', tom: lugar === 1 || amado ? 'bom' : cancelado ? 'ruim' : 'neutro' });
-  return texto;
+  return fim;
+}
+function acabou(v: Vida, t: Temporada70, lugar: number): string {
+  t.fim = fecharPrograma70(v, t, lugar);
+  t.fase = 'fim';
+  est(v).vistas = [...t.vistas];
+  anota(t, t.fim.texto);
+  return t.fim.texto;
 }
 function final(v: Vida, t: Temporada70): string {
   const r = rngDe(v.id, 'final70', t.n, t.ano);
@@ -296,7 +306,7 @@ export const ultima70 = (v: Vida): Passagem70 | undefined => v.reality70?.passad
 /** As propostas do ano, enquanto lembram do programa. Puro; a respondida fica com a resposta. */
 export function propostas70(v: Vida): { p: Proposta70; feito?: string }[] {
   const u = ultima70(v), d = v.reality70;
-  if (!u || !d || emCurso70(v) || v.t - u.t >= ANOS_DE_FAMA70 * 12 || idade(v) < 18 || v.justica?.prisao) return [];
+  if (!u || !d || ocupado70(v) || v.t - u.t >= ANOS_DE_FAMA70 * 12 || idade(v) < 18 || v.justica?.prisao) return [];
   const antes = d.propostas.filter(x => x.t !== v.t).map(x => x.id), anos = Math.floor((v.t - u.t) / 12);
   const lista = PROPOSTAS70.filter(p => !antes.includes(p.id) && (p.quando === 'todos' || (p.quando === 'amado' ? u.pub >= 55 : u.pub < 45)) && (p.id !== 'esquecido' || anos >= 2));
   const r = rngDe(v.id, 'proposta70', v.t), out: Proposta70[] = [], resta = [...lista];
@@ -358,12 +368,13 @@ export function dispReality70(v: Vida, op: OpReality70): Veredito {
 /* ------------------------------------------------------------------ fazer */
 
 function entrar(v: Vida, formato: Formato70, famoso: boolean): string {
-  const e = empregoNoReality70(v), nome = FORMATOS70[formato].nome;
+  const e = empregoNoReality70(v), nome = FORMATOS70[formato].nome, oc = v.trabalho.atual?.ocupacaoId;
   if (e.tipo === 'demissao') encerrarEmprego(v, 'entrou num reality show');
   else if (e.perde) gastar70(v, 'Três meses sem trabalhar (reality show)', Math.min(e.perde, Math.max(0, v.financas.conta)));
-  est(v).temporada = criarTemporada70(v, formato, famoso);
+  const abrir = ABRIR71[formato];
+  if (abrir) { est(v).temporada = undefined; abrir(v, famoso, { ...(oc ? { oc } : {}), tipo: e.tipo }); } else est(v).temporada = criarTemporada70(v, formato, famoso);
   escrever(v, { texto: `Entrou no reality show "${nome}".${e.tipo === 'licenca' ? ' O emprego deu licença sem salário.' : ''}`, relevancia: 'biografia', tema: 'lazer', escolha: true });
-  return `A porta fechou atrás de você. São ${est(v).temporada!.elenco.length + 1} pessoas no "${nome}".`;
+  return `A porta fechou atrás de você. São ${(est(v).temporada ?? v.reality71)!.elenco.length + 1} pessoas no "${nome}".`;
 }
 function fazerProva(v: Vida, t: Temporada70, como: 'tudo' | 'calma' | 'ajudar'): string {
   const ch = chancesNaProva70(v, t, como), r = rngDe(v.id, 'prova70', t.n, t.semana, t.ano, como), p = PROVAS_70[t.prova], amigo = quemAjudar70(t);
@@ -512,7 +523,7 @@ registrarGanchoAntesDoAno43(v => {
   }
   // Quem é conhecido por outro motivo recebe o convite aqui; quem vive de arte, na mesa da arte (`mesa42`).
   const n = v.notoriedade?.valor ?? 0;
-  if (n >= 25 && n < 72 && portaReality70(v) && !v.caminhos.arte?.ativo && !d?.convite && !emCurso70(v) && !(d?.passado?.length) && v.t - (d?.recusou ?? -999) >= 60 && idade(v) <= 60 && r.chance(0.1)) {
+  if (n >= 25 && n < 72 && portaReality70(v) && !v.caminhos.arte?.ativo && !d?.convite && !ocupado70(v) && !(d?.passado?.length) && v.t - (d?.recusou ?? -999) >= 60 && idade(v) <= 60 && r.chance(0.1)) {
     est(v).convite = { t: v.t, famoso: true };
   }
 });
