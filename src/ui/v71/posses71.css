@@ -57,7 +57,7 @@
 .sem-aviso71 .avisos { display: none; }
 
 /* ---- o parque de diversões */
-.bloco71 > h3 .botao { min-height: 44px; }
+#root .bloco71 > h3 .botao { min-height: 44px; }
 .neg71 { color: var(--ruim); }
 .mapa71 { position: relative; max-width: 620px; margin: 0 auto var(--space-3); border-radius: 14px; overflow: hidden; }
 .mapa71 > svg { display: block; width: 100%; height: auto; }

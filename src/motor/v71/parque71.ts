@@ -105,7 +105,7 @@ export function relatoDoAno71(t: Temporada71): string[] {
   if (novo.length) out.push(`Chegou brinquedo novo: ${novo.join(', ')}.`);
   if (fez.length) out.push(`Montou o que faltava: ${fez.join(', ')}.`);
   if (rev.length) out.push(`Passou por revisão: ${rev.join(', ')}.`);
-  if (par.length) out.push(`Parou no meio da volta, com todos descendo bem: ${par.join(', ')}.`);
+  if (par.length) out.push(`Parou com gente, e todos saíram bem: ${par.join(', ')}.`);
   return [...out, ...t.notas.filter(n => n.startsWith('diz:')).map(n => RELATO71.find(x => x.id === n.slice(4))?.t).filter((x): x is string => !!x)];
 }
 const JEITOS71: { id: Jeito71; r: string; ef: string }[] = [
@@ -227,7 +227,7 @@ function fechar(v: Vida, e: Empresa, t: Temporada71, o: OpP71 | undefined): void
   if (x.d) for (const i of p.itens) if (f.r.filas[i.id] !== undefined) i.d = Math.round(clamp(i.d + x.d));
   laco70(v, t.ev?.q, x.laco); humor70(v, { feliz: x.feliz, estresse: x.estresse });
   const n = f.parou.length, quais = f.parou.map((i, k) => (k ? PECAS_PARQUE71[i.t].n.toLowerCase() : PECAS_PARQUE71[i.t].n)).join(', ').replace(/, ([^,]*)$/, ' e $1');
-  t.avisos = n ? [`${quais}: ${n > 1 ? 'pararam' : 'parou'} no meio da volta, com gente em cima. Desceram todos em vinte minutos, com susto e sem um arranhão. A fiscalização lacrou${n > 1 ? ' tudo' : ''}.`] : [];
+  t.avisos = n ? [`${quais}: ${f.parou.some(i => i.t === 'espelhos') ? (n > 1 ? 'pararam com gente dentro. Saíram' : 'uma porta emperrou com gente dentro. Saíram') : `${n > 1 ? 'pararam' : 'parou'} no meio da volta, com gente em cima. Desceram`} todos em vinte minutos, com susto e sem um arranhão. A fiscalização lacrou${n > 1 ? ' tudo' : ''}.`] : [];
   if (f.multa) t.avisos.push(`Foi a segunda vez na temporada: multa de ${R(v, e, f.multa)}, e o jornal na porta.`);
   t.fase = 'conta';
 }

@@ -74,7 +74,7 @@ function Plano({ vida, agir, e, p, t, A, M, fala }: C & { t: Temporada71 }) {
     if (agir(A({ acao: 'montar', t: comprando, x, y })) && tem - PC[comprando].preco < PC[comprando].preco) setCompra(undefined);
   };
   const velhos = p.itens.filter(i => PC[i.t].atrai).sort((a, b) => Number(!!b.lacrado) - Number(!!a.lacrado) || b.d - a.d), nomes = (xs: Item71[]) => xs.map(i => PC[i.t].n.toLowerCase()).join(', '), lac = velhos.filter(i => i.lacrado), mal = velhos.filter(i => !i.lacrado && !i.fechado && i.d >= 75 && funciona71(i.t, clima));
-  const falas = [...(mal.length ? [`Se abrir sem revisar, vai parar no meio da volta: ${nomes(mal)}.`] : []), ...(lac.length ? [`A fiscalização só tira o lacre com revisão completa: ${nomes(lac)}.`] : []), ...l.queixas.map(q => textoDaQueixa71(vida, e, q))];
+  const falas = [...(mal.length ? [`Se abrir sem revisar, vai parar com gente: ${nomes(mal)}.`] : []), ...(lac.length ? [`A fiscalização só tira o lacre com revisão completa: ${nomes(lac)}.`] : []), ...l.queixas.map(q => textoDaQueixa71(vida, e, q))];
   const aperto = tem < custo, sobra = l.bilhete + l.lanche - custo, brinq = velhos.length > 1 ? [...velhos].sort((a, b) => PC[b.t].preco - PC[a.t].preco)[0] : undefined, quem = g.ger ?? g.mec;
   const conserto = (i: Item71, tudo: boolean): Op71 => ({ id: tudo ? 'tudo' : 'pouco', r: `${tudo ? 'Revisão completa' : 'Apertar e lubrificar'}, ${M(custoRevisao71(i, tudo))}`, ef: i.lacrado ? 'Tira o lacre. Reabre já nesta semana' : tudo ? 'Fica como novo. Fechado nesta semana' : 'Melhora um pouco. Abre normalmente', acao: A({ acao: 'revisar', i: i.id, tudo }) });
   const fechar = (ev: MouseEvent) => { const k = it ? it.y * 6 + it.x : 0; solta(); if (ev.detail === 0) noMapa(k); };
