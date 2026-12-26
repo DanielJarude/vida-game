@@ -29,6 +29,8 @@ export const Opcoes71 = ({ vida, agir, itens }: P71 & { itens: { id: string; r: 
 /** Fase nova começa à vista: rola até o alto do bloco quando a chave muda. */
 /** O que o Trabalho acrescenta às partes do ofício. */
 export type Extra71 = 'emprego' | 'dia';
+/** As partes a mais dos ofícios de oficina, estrada e obra. */
+export type Oficio71 = Extra71 | 'estrada' | 'negocio' | 'contas' | 'sindicato';
 export type Extras71 = Parte67<Extra71>[];
 export function useTopo71<T extends HTMLElement>(chave: string) {
   const ref = useRef<T>(null), antes = useRef(chave);

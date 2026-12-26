@@ -8,7 +8,7 @@ import type { Vida } from '../../motor/tipos';
 import type { Acao } from '../../motor/acoes';
 import { idade } from '../../motor/nucleo';
 import { anoDe, MESES, mesDe } from '../../motor/tempo';
-import { ofForno71, ofTurma71, pedeCasas71 } from '../../motor/sistemas/portas71';
+import { ofForno71, ofTurma71, pedeCasas71, portaAtelie71 } from '../../motor/sistemas/portas71';
 import { esperas58 } from '../../motor/sistemas/ganchos58';
 import { oportunidadesAbertas } from '../../motor/sistemas/mercados';
 import { seguranca } from '../../motor/sistemas/dinheiro';
@@ -93,7 +93,7 @@ export function filaAgora64(v: Vida): ItemFila64[] {
     out.push({
       id: e.id, area: e.onde.split(' › ')[0], titulo: e.titulo, peso: qual === 'crise' ? 96 : 92, tom: 'alerta',
       prazo: qual === 'crise' ? `até o fim de ${anoDe(v.t) + 1}` : qual === 'berco' ? `até o fim de ${anoDe(v.t)}` : undefined,
-      destino: qual ? { tipo: 'inline', qual } : { tipo: 'ir', aba: e.id.startsWith('reality70') || (e.id.startsWith('dir71') && v.trabalho.atual?.ocupacaoId !== 'diretor_cinema') || (e.id.startsWith('humor71') && !/^humorista/.test(v.trabalho.atual?.ocupacaoId ?? '')) ? 'arte' : e.id.startsWith('desastre71') ? 'casa_desastre' : /^(estrada|rival66|unidade66|pedido66|detetive70|humor71|circo71|ator71|dir71|agencia71|investigar71|lida71|arqueologia71|chef71:emp)/.test(e.id) ? 'trabalho' : e.id.startsWith('inventor71') ? 'oficina' : e.id.startsWith('jovem71') ? 'turma71' : e.id.startsWith('fora71') ? 'intercambio71' : /^(contrato66|vago66|chef71:casa|parque71)/.test(e.id) ? 'pertences' : 'pessoas' }
+      destino: qual ? { tipo: 'inline', qual } : { tipo: 'ir', aba: e.id.startsWith('reality70') || (e.id.startsWith('dir71') && v.trabalho.atual?.ocupacaoId !== 'diretor_cinema') || (e.id.startsWith('humor71') && !/^humorista/.test(v.trabalho.atual?.ocupacaoId ?? '')) ? 'arte' : e.id.startsWith('desastre71') ? 'casa_desastre' : /^(oficina71|estrada|rival66|unidade66|pedido66|detetive70|humor71|circo71|ator71|dir71|agencia71|investigar71|lida71|arqueologia71|chef71:emp)/.test(e.id) ? 'trabalho' : e.id.startsWith('inventor71') ? 'oficina' : e.id.startsWith('jovem71') ? 'turma71' : e.id.startsWith('fora71') ? 'intercambio71' : /^(contrato66|vago66|chef71:casa|parque71)/.test(e.id) ? 'pertences' : /^(Carreira › )?Trabalho/.test(e.onde) ? 'trabalho' : 'pessoas' }
     });
   }
 
@@ -138,6 +138,13 @@ export function filaAgora64(v: Vida): ItemFila64[] {
   // VIDA 71: os alunos e quem pede na cozinha. Sem resposta, o ano resolve.
   const oficio = ofTurma71(v) === v.turma71?.of && v.turma71 ? v.turma71 : v.forno71 && !v.forno71.dorme && v.forno71.of === ofForno71(v) ? v.forno71 : undefined, pedem = oficio?.fios.filter(x => v.t >= x.tp) ?? [];
   if (pedem.length) out.push({ id: 'fio71', area: 'Carreira', titulo: pedem.length === 1 ? `${pedem[0].g.nome} espera a sua resposta` : `${pedem[0].g.nome} e ${pedem.length === 2 ? pedem[1].g.nome : `mais ${pedem.length - 1}`} esperam a sua resposta`, detalhe: 'No seu trabalho.', peso: 58, destino: { tipo: 'ir', aba: 'trabalho' } });
+
+  // VIDA 71: o cliente do ateliê, enquanto nada andou no ano. Depois do primeiro passo, o aviso sai.
+  const at = portaAtelie71(v) && v.atelie71?.oc === v.trabalho.atual?.ocupacaoId ? v.atelie71 : undefined;
+  if (at && !at.andou && (at.obra || at.pedidos.length)) {
+    const quem = (at.obra ?? at.pedidos[0]).c, nome = at.clientes.find(c => c.k === quem)?.g.nome;
+    if (nome) out.push({ id: 'atelie71', area: 'Carreira', titulo: at.obra ? `A encomenda de ${nome} espera a próxima decisão` : `${nome} quer encomendar com você`, detalhe: 'No seu trabalho.', peso: at.obra ? 58 : 50, destino: { tipo: 'ir', aba: 'trabalho' } });
+  }
 
   // VIDA 70: a grande viagem, a casa dividida e quem trabalha em casa. Não param o modo rápido: sem resposta, o ano resolve.
   const viagem = estrada70(v);

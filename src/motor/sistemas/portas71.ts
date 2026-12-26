@@ -52,7 +52,7 @@ export type OfForno71 = 'fogao' | 'pao' | 'bolo';
 const OF_FORNO71: Readonly<Record<string, OfForno71>> = { cozinheiro: 'fogao', padeiro: 'pao', confeiteiro: 'bolo', confeiteiro_padaria: 'bolo' };
 export const ofForno71 = (v: Vida): OfForno71 | undefined => (v.justica?.prisao ? undefined : OF_FORNO71[v.trabalho.atual?.ocupacaoId ?? '']);
 /** Quem vive do palco, da lona ou da cozinha de outra pessoa: o Trabalho vem em partes do ofício. */
-export const palcoDoOficio71 = (v: Vida): boolean => portaEscritorio71(v) || !v.justica?.prisao && (oficioDoAtor71(v) || oficioDoDiretor71(v)) || !v.justica?.prisao && idade(v) >= 18 && (portaArqueologia71(v) || portaAgencia71(v) || portaInvestigar71(v) || oficioDoHumor71(v) || oficioDoCirco71(v) || (v.trabalho.atual?.ocupacaoId === 'chef' && !!casaDoChef71(v)?.startsWith('emp:')) || !!ofTurma71(v) || !!ofForno71(v) || portaAtelie71(v) || portaLida71(v));
+export const palcoDoOficio71 = (v: Vida): boolean => portaEscritorio71(v) || !v.justica?.prisao && (oficioDoAtor71(v) || oficioDoDiretor71(v) || !!familiaOficina71(v)) || !v.justica?.prisao && idade(v) >= 18 && (portaArqueologia71(v) || portaAgencia71(v) || portaInvestigar71(v) || oficioDoHumor71(v) || oficioDoCirco71(v) || (v.trabalho.atual?.ocupacaoId === 'chef' && !!casaDoChef71(v)?.startsWith('emp:')) || !!ofTurma71(v) || !!ofForno71(v) || portaAtelie71(v) || portaLida71(v));
 export const portaCirco71 = (v: Vida): boolean => !v.justica?.prisao && (oficioDoCirco71(v) || (idade(v) >= 18 && idade(v) <= 55 && circoNaCidade71(v)));
 /** Quem vive de atuar, do teatro de bairro ao nome conhecido. */
 export const oficioDoAtor71 = (v: Vida): boolean => /^ator/.test(v.trabalho.atual?.ocupacaoId ?? '');
@@ -89,3 +89,13 @@ export const portaInventor71 = (v: Vida): boolean => v.t - v.eu.tNasc >= 18 * 12
 export const portaRestauro71 = (v: Vida): boolean => idade(v) >= 18 && !v.justica?.prisao;
 export const portaParque71 = (_v: Vida): boolean => false;
 export const portaReality71 = (_v: Vida): boolean => false;
+const FAMILIA71: Record<string, 'carro' | 'caminhao' | 'onibus' | 'marceneiro' | 'pedreiro' | 'eletricista' | 'encanador' | undefined> = {
+  mecanico: 'carro', dono_oficina: 'carro', motorista_caminhao: 'caminhao', caminhoneiro: 'caminhao', motorista_onibus: 'onibus', marceneiro: 'marceneiro', dono_marcenaria: 'marceneiro',
+  pedreiro: 'pedreiro', empreiteiro: 'pedreiro', eletricista: 'eletricista', encanador: 'encanador'
+};
+/** VIDA 71: o ofício que tem um serviço em andamento (`v71/oficina71`). */
+export function familiaOficina71(v: Vida): 'carro' | 'caminhao' | 'onibus' | 'marceneiro' | 'pedreiro' | 'eletricista' | 'encanador' | undefined {
+  if (v.justica?.prisao || v.morte) return undefined;
+  const oc = v.trabalho.atual?.ocupacaoId ?? '';
+  return FAMILIA71[oc];
+}
