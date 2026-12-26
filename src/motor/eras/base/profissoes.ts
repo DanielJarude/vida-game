@@ -34,6 +34,7 @@ export const OCUPACOES_DESDE: Readonly<Record<string, { desde: number; fonte: st
   policial_penal: { desde: 2019, fonte: 'Emenda Constitucional 104/2019 (polícias penais); antes, agente penitenciário.' },
   agente_saude: { desde: 1991, fonte: 'Programa de Agentes Comunitários de Saúde (Ministério da Saúde, 1991).' },
   medico_familia: { desde: 1994, fonte: 'Programa Saúde da Família (Ministério da Saúde, 1994).' },
+  dono_pet_shop: { desde: 1985, fonte: 'Aproximação: as lojas de animais com esse nome, a partir dos anos 1980.' },
   jovem_aprendiz: { desde: 2000, fonte: 'Lei 10.097/2000 (Lei da Aprendizagem).' },
   // ERAS v3 · antes de 1970 (APROXIMAÇÕES do ano em que a ocupação passa a existir como trabalho corrente; datas do Brasil —
   // os pacotes dos outros países sobrepõem as que diferem lá: `PacoteDeEra.ocupacoes`).

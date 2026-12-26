@@ -14,7 +14,7 @@ import { epocaNaFaculdade } from '../eras/base/sociedade4';
 import { COTAS_DESDE, CURSO_NORMAL, cursoExiste, nomeDoCursoNoAno, viaExiste } from '../eras/base/profissoes';
 import { textoDaEpoca } from '../eras/base/anacronismos';
 import { escolaMasculina } from '../eras/base/escolas71';
-import { anoDaEpocaBR, falaDoExame, universidadeDaCidade } from '../eras/base/ensino71';
+import { anoDaEpocaBR, deCidade71, falaDoExame, universidadeDaCidade } from '../eras/base/ensino71';
 import { esperadoNaSerie, MATERIAS } from '../dados/frentes';
 import { nomeDaMateria } from '../mundo/materias';
 import { quemOferece } from './ensinoTecnico';
@@ -785,7 +785,7 @@ const universidadeEm = (v: Vida, lugar: string): string => {
 };
 const INSTITUICOES: Record<Via, (c: Curso, v: Vida, lugar: string) => string> = {
   sisu: (c, v, lugar) => (c.nivel === 'superior' ? universidadeEm(v, lugar) : educacaoDaVida(v).inst.tecnico),
-  selecao_publica: (c, v, lugar) => c.id === CURSO_NORMAL ? `a escola normal de ${municipio(lugar).nome}` : c.nivel === 'livre' ? `${educacaoDaVida(v).inst.livre} em ${municipio(lugar).nome}` : c.nivel === 'tecnico' ? (quemOferece(lugar, c.id, true)?.nome ?? `${educacaoDaVida(v).inst.tecnico} em ${municipio(lugar).nome}`) : c.nivel === 'residencia' ? `o hospital universitário em ${municipio(lugar).nome}` : universidadeEm(v, lugar),
+  selecao_publica: (c, v, lugar) => c.id === CURSO_NORMAL ? `a escola normal ${deCidade71(municipio(lugar).nome)}` : c.nivel === 'livre' ? `${educacaoDaVida(v).inst.livre} em ${municipio(lugar).nome}` : c.nivel === 'tecnico' ? (quemOferece(lugar, c.id, true)?.nome ?? `${educacaoDaVida(v).inst.tecnico} em ${municipio(lugar).nome}`) : c.nivel === 'residencia' ? `o hospital universitário em ${municipio(lugar).nome}` : universidadeEm(v, lugar),
   privada: (c, _v, lugar) => c.id === CURSO_NORMAL ? `uma escola normal particular em ${municipio(lugar).nome}` : c.nivel === 'livre' ? `uma escola de cursos livres em ${municipio(lugar).nome}` : c.nivel === 'tecnico' ? (quemOferece(lugar, c.id, false)?.nome ?? `uma escola técnica particular em ${municipio(lugar).nome}`) : `uma faculdade particular em ${municipio(lugar).nome}`,
   prouni: (_c, v, lugar) => `uma faculdade particular em ${municipio(lugar).nome}, com bolsa ${doPrograma(educacaoDaVida(v).bolsa?.nome ?? 'programa público')}`,
   fies: (_c, v, lugar) => `uma faculdade particular em ${municipio(lugar).nome}, com ${oPrograma(educacaoDaVida(v).credito?.nome ?? 'crédito estudantil')}`,

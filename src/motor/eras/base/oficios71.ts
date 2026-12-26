@@ -48,6 +48,14 @@ export const NOMES_NO_TEMPO: Readonly<Record<string, readonly Nome[]>> = {
   tecnico_publico: [N(1989, 'funcionário público', 'funcionária pública')], chefe_setor: [N(1979, 'chefe de repartição pública')]
 };
 
+/** O ramo que um conhecido abre: os que têm ano para começar (APROXIMAÇÕES; o estúdio de tatuagem é de 1959, em Santos). */
+const RAMO_DESDE: readonly (readonly [RegExp, number])[] = [[/software/, 1980], [/pet shop/, 1985], [/tatuagem/, 1959], [/lanchonete/, 1950], [/cafeteria/, 1990], [/academia/, 1970], [/on-?line/, 2000]];
+/** Os ramos que cabem no mês da vida que o motor está processando (vida de hoje: a lista inteira). */
+export function ramosDeAgora(ramos: readonly string[]): string[] {
+  const t = mesHistoricoCorrente();
+  return ramos.filter(x => t === null || !RAMO_DESDE.some(([re, desde]) => re.test(x) && t < desde * 12));
+}
+
 /** Os nomes do ofício no mês da vida que o motor está processando (vida de hoje: os de sempre). */
 export function nomesDoOficio(id: string, hoje: [string, string]): [string, string] {
   const t = mesHistoricoCorrente();

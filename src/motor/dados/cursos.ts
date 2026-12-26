@@ -19,6 +19,7 @@
  * têm seleção própria. Música e Artes Cênicas têm prova de habilidade.
  */
 
+import { anoBrasileiroAgora } from '../eras/base/ensino71';
 import { paisCorrente } from '../mundo/moeda';
 import type { Dominio, NivelCurso } from '../tipos';
 import { CURSOS_129 } from './cursos129';
@@ -82,7 +83,7 @@ export const CURSOS: readonly Curso[] = [
   // ------------------------------------------------------ Qualificação (ofício)
   { id: 'q_barbeiro', nome: 'Curso de barbeiro', nivel: 'livre', area: 'beleza', meses: 4, publica: 1, privada: 0, ead: false, mensalidade: 380, corte: 0, carga: 'parcial', descricao: 'Corte, barba, atendimento. Sai com tesoura na mão.', pratica: { beleza: 1.4 } },
   { id: 'q_cabeleireiro', nome: 'Curso de cabeleireiro', nivel: 'livre', area: 'beleza', meses: 6, publica: 1, privada: 0, ead: false, mensalidade: 420, corte: 0, carga: 'parcial', descricao: 'Corte, química e escova. Abre a porta dos salões.', pratica: { beleza: 1.4 } },
-  { id: 'q_eletricista', get nome() { return paisCorrente() === 'BR' ? 'Eletricista instalador (NR-10)' : 'Eletricista instalador'; }, nivel: 'livre', area: 'eletrica', meses: 6, publica: 0, privada: 0, ead: false, mensalidade: 360, corte: 0, carga: 'parcial', descricao: 'Instalação residencial e predial com a norma de segurança.', pratica: { manual: 1.3 } },
+  { id: 'q_eletricista', get nome() { return paisCorrente() === 'BR' && (anoBrasileiroAgora() ?? 2026) >= 1978 ? 'Eletricista instalador (NR-10)' : 'Eletricista instalador'; }, nivel: 'livre', area: 'eletrica', meses: 6, publica: 0, privada: 0, ead: false, mensalidade: 360, corte: 0, carga: 'parcial', descricao: 'Instalação residencial e predial com a norma de segurança.', pratica: { manual: 1.3 } },
   { id: 'q_solda', nome: 'Soldagem', nivel: 'livre', area: 'soldagem', meses: 5, publica: 1, privada: 1, ead: false, mensalidade: 450, corte: 0, carga: 'parcial', descricao: 'Solda elétrica e MIG. Muita vaga na indústria e na construção.', pratica: { manual: 1.3 } },
   { id: 'q_mecanica', nome: 'Mecânica de automóveis', nivel: 'livre', area: 'mecanica', meses: 8, publica: 1, privada: 0, ead: false, mensalidade: 400, corte: 0, carga: 'parcial', descricao: 'Motor, suspensão, freio. Oficina de verdade no curso.', pratica: { manual: 1.4 } },
   { id: 'q_cozinha', nome: 'Cozinha profissional', nivel: 'livre', area: 'gastronomia', meses: 6, publica: 1, privada: 0, ead: false, mensalidade: 420, corte: 0, carga: 'parcial', descricao: 'Técnicas de cozinha, higiene, ritmo de restaurante.', pratica: { cozinha: 1.4 } },

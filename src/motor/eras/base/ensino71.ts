@@ -39,19 +39,22 @@ export const universidadeDaCidade = (ano: number, municipioId: string): string |
 /** O caminho que leva o ofício e o secundário juntos, com o nome do ano. */
 export const viaTecnicaNoAno = (ano: number) => (ano < 1942 ? 'o curso de ofícios' : ano < 1972 ? 'o curso técnico' : ano < 1997 ? 'o 2º grau técnico' : 'o médio integrado ao técnico');
 
+/** "do Rio de Janeiro", "de Recife". */
+export const deCidade71 = (nome: string) => (nome.startsWith('Rio de Janeiro') ? `do ${nome}` : `de ${nome}`);
 /** O nome de uma escola técnica pública de uma cidade, no ano (`k`: o índice dela; `variada`: a de muitas áreas). */
-export function escolaTecnicaPublica(ano: number, cidade: string, variada: boolean, k: number): string {
-  if (ano < 1910) return `Liceu de Artes e Ofícios de ${cidade}`;
-  if (ano < 1937) return variada || k === 0 ? `Escola de Aprendizes Artífices de ${cidade}` : `Liceu de Artes e Ofícios de ${cidade}`;
-  if (ano < 1942) return variada || k === 0 ? `Liceu Industrial de ${cidade}` : `Liceu de Artes e Ofícios de ${cidade}`;
-  if (variada) return ano < 1966 ? `Escola Técnica de ${cidade}` : `Escola Técnica Federal de ${cidade}`;
-  return k % 2 ? `Escola Técnica Estadual de ${cidade}` : `Escola Industrial de ${cidade}`;
+export function escolaTecnicaPublica(ano: number, nomeDaCidade: string, variada: boolean, k: number): string {
+  const cidade = deCidade71(nomeDaCidade);
+  if (ano < 1910) return `Liceu de Artes e Ofícios ${cidade}`;
+  if (ano < 1937) return variada || k === 0 ? `Escola de Aprendizes Artífices ${cidade}` : `Liceu de Artes e Ofícios ${cidade}`;
+  if (ano < 1942) return variada || k === 0 ? `Liceu Industrial ${cidade}` : `Liceu de Artes e Ofícios ${cidade}`;
+  if (variada) return ano < 1966 ? `Escola Técnica ${cidade}` : `Escola Técnica Federal ${cidade}`;
+  return k % 2 ? `Escola Técnica Estadual ${cidade}` : `Escola Industrial ${cidade}`;
 }
 /** A particular: a de ofício, a de comércio. O nome "da indústria" e "do comércio" vem com o SENAI (1942) e o SENAC (1946). */
 export function escolaTecnicaParticular(ano: number, cidade: string, tipo: 'industria' | 'comercio' | 'outra'): string {
   if (tipo === 'comercio') return ano < 1946 ? `Escola de comércio (${cidade})` : `Escola técnica do comércio (${cidade})`;
   if (tipo === 'industria') return ano < 1942 ? `Escola particular de ofícios (${cidade})` : `Escola técnica da indústria (${cidade})`;
-  return ano < 1942 ? `Colégio particular de ofícios de ${cidade}` : `Colégio técnico particular de ${cidade}`;
+  return ano < 1942 ? `Colégio particular de ofícios ${deCidade71(cidade)}` : `Colégio técnico particular ${deCidade71(cidade)}`;
 }
 
 /* ------------------------------------------------------------ A prova */

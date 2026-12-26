@@ -40,6 +40,10 @@ const REGRAS: Regra[] = [
   { quando: antesNoBrasil(1998), trocas: [[/\bo ENEM\b/g, 'o vestibular'], [/\bO ENEM\b/g, 'O vestibular'], [/\bENEM\b/g, 'vestibular']] },
   // VIDA 71: o cursinho (o primeiro é de 1950), a nota de corte (o vestibular classificatório), a olimpíada das escolas públicas (2005).
   { quando: antesNoBrasil(1950), trocas: [[/cursinho popular/g, 'curso gratuito'], [/Cursinho preparatório/g, 'Curso para o vestibular'], [/cursinho/g, 'curso para o vestibular'], [/Cursinho/g, 'Curso para o vestibular']] },
+  { quando: antesNoBrasil(1963), trocas: [[/Cinco anos e o Exame da OAB no fim/g, 'Cinco anos de leis, com prova oral em quase tudo']] },
+  { quando: antesNoBrasil(1978), trocas: [[/ \(NR-10\)/g, '']] },
+  { quando: antesNoBrasil(1972), trocas: [[/professores do fundamental II e médio/g, 'professores do secundário']] },
+  { quando: antesNoBrasil(1997), trocas: [[/professores do fundamental II e médio/g, 'professores de 1º e 2º grau']] },
   { quando: antesNoBrasil(1969), trocas: [[/notas de corte/g, 'notas mínimas'], [/nota de corte/g, 'nota mínima']] },
   { quando: antesNoBrasil(2005), trocas: [[/olimpíada de matemática das escolas públicas/g, 'olimpíada de matemática']] },
   { quando: antesNoBrasil(1955), trocas: [[/no cadastro de devedores/g, 'no caderno dos maus pagadores'], [/do cadastro de devedores/g, 'do caderno dos maus pagadores'], [/para o cadastro de devedores/g, 'para o caderno dos maus pagadores'], [/o cadastro de devedores/g, 'o caderno dos maus pagadores']] },

@@ -34,6 +34,7 @@
  * próximo (no máximo 3 por ano); o resto fica na trajetória da pessoa (a ficha e a rede mostram).
  */
 
+import { ramosDeAgora } from '../../eras/base/oficios71';
 import { ocupacaoExisteAgora } from '../../eras/base/profissoes';
 import { clamp, rngDe, type Rng } from '../../rng';
 import type { Pessoa, Vida, Vinculo, TipoTrajetoria, Entrada } from '../../tipos';
@@ -388,7 +389,7 @@ function negocio(v: Vida, r: Rng, p: Pessoa, n: Npc19, cota: Cota19): void {
   if (!n.negocio) {
     const mensal = Math.max(n.gasto, piso19(p.municipioId));
     if (n.meta !== 'negocio' || i < 25 || i > 58 || n.divida > 0 || n.reserva < 12 * mensal || p.ocupacao === 'estudante' || !r.chance(0.18)) return;
-    const ramo = r.pick(RAMOS);
+    const ramo = r.pick(ramosDeAgora(RAMOS));
     const investido = Math.round(n.reserva * 0.7 / 100) * 100;
     n.reserva -= investido;
     n.negocio = { ramo, t: v.t, investido, saude: 45 + Math.round(p.temperamento.responsabilidade * 15) };
