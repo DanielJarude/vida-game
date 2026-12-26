@@ -6,12 +6,12 @@ import { montarDesafio70 } from '../v70/desafios70';
 import { andamento70 } from '../sistemas/desafio70';
 import { disponibilidade, executar, type Acao } from '../acoes';
 import { avancarAno } from '../ano';
-import { filhos, idade, moraCom } from '../nucleo';
+import { anoDe, filhos, idade, moraCom } from '../nucleo';
 import { podeTentar } from '../plausibilidade';
 import { ofertasDeVeiculos } from '../sistemas/mercado';
 import { ofertasDaLoja } from '../sistemas/lojas';
 import { ESTABELECIMENTOS } from '../dados/lojas';
-import { dispDesafio71, passoDoDesafio71 } from '../v71/desafios71';
+import { dispDesafio71, fazerDesafio71, passoDoDesafio71 } from '../v71/desafios71';
 import { obra71 } from '../v71/restauro71';
 import { chefDe71 } from '../v71/chef71';
 import { lar71 } from '../v71/dados/jovemBase71';
@@ -49,6 +49,15 @@ describe('VIDA 71 · as oito vidas desafio novas', () => {
         expect(passoDoDesafio71(x)?.id).not.toBe(p.id);
       }
     }
+  });
+  it('o que volta todo ano volta com outro texto, na pergunta e na resposta', () => {
+    const v = vida('galpao'), e = v.desafio70!, b = v.financas.bens.find(x => x.id === e.alvo)! as never as { restauro71: object }, ditos = new Set<string>(); v.restauro71 = undefined; v.financas.conta = 90000;
+    e.passos = { aluguel: { op: 'servico', t: v.t, texto: '' }, paralama: { op: 'onibus', t: v.t, texto: '' }, chamas: { op: 'guardar', t: v.t, texto: '' } };
+    for (let k = 0; k < 4; k++) {
+      v.t += 12; b.restauro71 = { lugar: 2, nota: 60, ano: anoDe(v.t) - 1 }; const p = passoDoDesafio71(v)!; expect(p.id).toBe(`volta:${anoDe(v.t)}`); ditos.add(p.texto);
+      ditos.add(fazerDesafio71(v, { o: 'desafio71', acao: 'responder', passo: p.id, op: 'oficina' }));
+    }
+    expect(ditos.size).toBe(8);
   });
   it('largar tira o desafio, sem prêmio; acabado, não há mais conversa', () => {
     const v = vida('estrela'), x = faz(v, { o: 'desafio71', acao: 'largar' }); expect(x.desafio70).toBeUndefined(); expect(andamento70(x)).toBeFalsy(); expect(passoDoDesafio71(x)).toBeUndefined();
