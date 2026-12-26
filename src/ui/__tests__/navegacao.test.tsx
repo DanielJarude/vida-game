@@ -63,7 +63,9 @@ function ir(l: Lugar): void {
   if (l.parte && (l.divisao === 'estudos' || l.divisao === 'trabalho')) fireEvent.click(screen.getByRole('tab', { name: PARTES_DA_DIVISAO[l.divisao].find(s => s.id === l.parte)!.rotulo }));
   // VIDA 70: a Biografia também tem partes (Ano a ano, Suas escolhas, Conquistas).
   if (l.historia === 'biografia') fireEvent.click(screen.getByRole('tab', { name: 'Biografia' }));
-  if (l.sub) fireEvent.click(screen.getByRole('tab', { name: ROTULO_DA_PARTE67[l.sub] }));
+  // VIDA 71: no trabalho com tela própria, o emprego e o dia a dia são partes; nos outros, a página é uma só.
+  if (l.sub === 'dia' || l.sub === 'emprego') { const t = screen.queryByRole('tab', { name: l.sub === 'dia' ? /^Dia a dia/ : /^O (emprego|ofício)/ }); if (t) fireEvent.click(t); }
+  else if (l.sub) fireEvent.click(screen.getByRole('tab', { name: ROTULO_DA_PARTE67[l.sub] }));
 }
 /** O que está À VISTA no destino: em Carreira, o cabeçalho e a aba aberta (as outras ficam no documento, escondidas). */
 function visivel(l: Lugar): string {
@@ -129,7 +131,7 @@ describe('"eu quero fazer X — onde começo?" (o mapa de intenções, com cliqu
     // REWORK 7.5: as intenções das interfaces do cotidiano.
     agenda: /A agenda da semana/, dedicacao: /A agenda da semana/, celular: /Tela inicial|Instagram/, homenagear: /Em memória|Quem se foi|Família/,
     // VIDA 31: 'aparencia' (o Menu, no alto) e 'historia' levam ao Hoje — a antiga História.
-    agradecer: /Família|Amigos|Perto|Gente da sua vida/, triste: /pesa|Cabeça|Como você está/, aparencia: /Hoje/, profissional: /A sua situação agora|Procurar outro caminho/,
+    agradecer: /Família|Amigos|Perto|Gente da sua vida/, triste: /pesa|Cabeça|Como você está/, aparencia: /Hoje/, profissional: /em escritório/,
     // REWORK 9.6: as divisões de Carreira.
     // REWORK 10: as apostas (o pacote dos jogos chega sob demanda — o teste vê a tela ou o "carregando" dela).
     apostar: /Loteria|Carregando/,
@@ -138,8 +140,8 @@ describe('"eu quero fazer X — onde começo?" (o mapa de intenções, com cliqu
     caminhos_carreira: /Caminhos de carreira/, base_esporte: /Esporte: como cada um começa/, formacao_atleta: /Esporte: como cada um começa/,
     esports: /E-sports/, kart: /Automobilismo|E-sports/, pos_carreira: /Procurar trabalho|Vagas|vagas/, videogame: /Hobbies|videogame/i, corpo_capacidades: /Aparência|Corpo/,
     // VIDA 52 · menus: o que chegou da VIDA 40 em diante.
-    temporada: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/, tecnico: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/,
-    arte_carreira: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/, oficio: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/,
+    temporada: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho|O que já fiz/, tecnico: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho|O que já fiz/,
+    arte_carreira: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho|O que já fiz/, oficio: /em escritório/,
     dono_clube: /Patrimônio|Empresas|Nada seu ainda/, socio_clube: /Patrimônio|Empresas|Nada seu ainda/, empresa: /Patrimônio|Empresas|Nada seu ainda/,
     torcida: /Torcida organizada/, clube_tiro: /Clube de tiro e caça/,
     espiao: /Concursos|Carreiras públicas/, farda: /Concursos|Carreiras públicas/, politica_mandato: /A política: como começa/,
@@ -158,18 +160,20 @@ describe('"eu quero fazer X — onde começo?" (o mapa de intenções, com cliqu
     // VIDA 71.
     turma: /Hobbies/, intercambio: /Formação|Oportunidades/,
     // VIDA 57 · fase 3: os sistemas que a busca não achava.
-    agencia: /Negócio próprio/, aposentadoria: /Por onde você passou|Para se aposentar/, sindicato: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/, reitoria: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/, hospital_direcao: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/,
+    agencia: /Negócio próprio/, aposentadoria: /Por onde você passou|Para se aposentar/, sindicato: /O sindicato|em escritório/, reitoria: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/, hospital_direcao: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/,
     astronauta: /Procurar trabalho|Vagas|vagas/, fama: /No mundo|Fama|fama/, comprar: /Compras|Lojas|Concessionária|Loja/, garagem: /Garagem|Nada seu ainda|Patrimônio/, patrimonio: /A família|O dinheiro/,
     carnaval: /escola de samba/i, justica: /Concursos|Carreiras públicas/, cidade: /Mudar de cidade/, cartao: /Biografia|Hoje/, salvar: /Hoje/
   };
-  it('cada intenção leva a um lugar que mostra o que promete (adulta de 30)', () => {
+  it('cada intenção leva a um lugar que mostra o que promete (adulta de 30)', async () => {
     const v = vida(30, x => { adulta(x); x.moradia = { tipo: 'aluguel', municipioId: x.moradia.municipioId, modeloId: 'apto_1q', aluguel: 1300, padrao: 3, tInicio: x.t }; for (const vin of Object.values(x.vinculos)) vin.convivio = vin.convivio.filter(c => c !== 'casa'); });
     abrirJogo(v);
+    // VIDA 71: a tela do trabalho longo chega num pacote à parte.
+    ir({ area: 'caminhos', divisao: 'trabalho', parte: 'agora' }); await screen.findByRole('tab', { name: /^O que já fiz/ }, { timeout: 60000 });
     for (const x of MAPA_DE_INTENCOES) {
       try { ir(x.lugar); } catch (e) { throw new Error(`${x.id}: ${(e as Error).message.slice(0, 200)}`); }
       expect(visivel(x.lugar), `${x.quero} → ${rotuloDoLugar(x.lugar)}`).toMatch(esperado[x.id]);
     }
-  }, 120000);
+  }, 400000);
 
   it('o menu mostra o mapa e leva até lá', () => {
     abrirJogo(vida(30, adulta));

@@ -29,6 +29,7 @@ import { vocacaoDaVaga14 } from '../dados14/cidades/municipios14';
 import { EFEITO_DO_CHEFE, perfilDoChefe } from './jeito';
 import { nomeDoRegistro } from '../mundo/locais';
 import { regrasDaVida } from '../mundo/regras';
+import { leiDaDemissao71 } from './leiDaDemissao71';
 import { paisDaVida, penaDeChegada, perfilDaVida } from '../mundo/vida';
 import { parametrosFiscais, salarioMinimoDoPais } from '../mundo/economia';
 import { perfilDoPais } from '../mundo/registro';
@@ -994,6 +995,12 @@ function emAtividadeNaTela71(v: Vida, oc: Ocupacao): boolean {
 function trabalhoAndando71(v: Vida, e: Emprego, oc: Ocupacao): boolean {
   if (oc.duracao || oc.trilha === 'esports' || oc.trilha === 'automobilismo') return true;
   if (oc.id === 'empresario_atletas') return !!v.emp54?.carteira.some(a => !a.saiu);
+  // Quem trabalha por conta e está no meio da história de um aluno ou de um freguês (já decidiu algo, e há pouco) não fica sem ofício.
+  if (e.contrato === 'autonomo' && [v.turma71, v.forno71].some(h => h?.fios.some(f => f.k > 0 && v.t - f.tp <= 12))) return true;
+  // Uma encomenda na mesa, ou uma entregue nos últimos três anos: quem tem cliente com nome não fica sem ofício.
+  const at = v.atelie71;
+  if (at?.oc === oc.id && (at.obra || at.feitos.some(f => v.t - f.t <= 36))) return true;
+  if (e.contrato === 'autonomo' && v.t - (v.escritorio71?.trab?.td ?? -99) <= 12) return true;
   const x = v.obra53;
   if (!x || x.oc !== oc.id || oc.trilha === 'cena') return false;
   const a = anoDe(v.t);
@@ -1025,12 +1032,10 @@ function demissao(v: Vida, r: Rng, e: Emprego, oc: Ocupacao): boolean {
     // onde o contrato é "à vontade" (boa parte dos EUA), nada além do último salário.
     const lei = perfilDoPais(paisDaCidade(e.municipioId)).trabalho;
     const minimo = salarioMinimoDoPais(paisDaCidade(e.municipioId));
-    // VIDA 71: a lei de cada época no Brasil (docs/notas/FONTES-71-profissoes.md): nada até 1935, um mês por ano de casa até 1966,
-    // o FGTS a partir de 1967; o seguro-desemprego nasceu em 1986. Antes, quem era demitido em 1946 recebia os dois.
-    const br71 = paisDaCidade(e.municipioId) === 'BR', ano71 = anoDe(v.t);
-    const rescisao = br71 && ano71 < 1967 ? { nome: 'indenização por tempo de casa', mesesPorAno: ano71 < 1935 ? 0 : 1 } : lei.rescisao;
-    const fgts = Math.round(e.salario * rescisao.mesesPorAno * anos);
-    const sd = br71 && ano71 < 1986 ? undefined : lei.seguroDesemprego;
+    // VIDA 71: a lei da época (quem era demitido em 1946 recebia o FGTS e o seguro-desemprego de hoje).
+    const rescisao = leiDaDemissao71(paisDaCidade(e.municipioId), lei, anoDe(v.t), anos);
+    const fgts = Math.round(e.salario * rescisao.meses);
+    const sd = rescisao.seguro;
     // REWORK 9.7 · ECO-01: as parcelas acompanham o tempo de casa (antes, um ano de emprego em Portugal dava 11 meses de
     // seguro de uma vez, mesmo para quem era contratado no mês seguinte), e o piso é o da parcela, não um mínimo inteiro.
     const parcelas = sd ? Math.min(sd.meses, Math.max(1, Math.round(anos * 1.5))) : 0;

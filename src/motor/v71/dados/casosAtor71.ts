@@ -6,7 +6,7 @@ import type { Pessoa } from '../../tipos';
 import { idadeDe71, type Fatos71 } from './contexto71';
 import type { Tipo71 } from './papeis71';
 
-export interface MudaA71 { d?: number; nome?: number; laco?: number; feliz?: number; estresse?: number; /** Muda a próxima estreia. */ crit?: number; pub?: number; /** Desgruda (ou gruda) o tipo. */ tipo?: number; /** Laço com o rival. */ rival?: number; /** As notas da escola (criança). */ escola?: number; /** Parar de atuar por uns anos (criança). */ parar?: true }
+export interface MudaA71 { d?: number; nome?: number; laco?: number; feliz?: number; estresse?: number; /** Muda a próxima estreia. */ crit?: number; pub?: number; /** Desgruda (ou gruda) o tipo. */ tipo?: number; /** Laço com o rival. */ rival?: number; /** As notas da escola (criança). */ escola?: number; /** Parar de atuar por uns anos (criança). */ parar?: true; /** Chega um papel de gente grande. */ convite?: true }
 export interface OpA71 { r: string; m: MudaA71; t: string; chance?: number; m2?: MudaA71; t2?: string }
 /** O que o caso lê: a vida, a obra em curso ou a última, o tipo que grudou e o papel recusado. */
 export interface CA71 { f: Fatos71; tela: boolean; tipo?: Tipo71; tipoNome?: string; emCena?: { titulo: string; personagem: string; onde: string; longe: boolean; meses: number }; ultima?: { titulo: string; personagem: string; critica: number; publico: number; anos: number; tipo: string }; recusado?: { titulo: string; quem: string; deu: boolean }; obras: number; nome: number; agente: boolean; desde: number }

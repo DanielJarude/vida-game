@@ -133,6 +133,8 @@ export interface PremioIdentificado { nome: string; venceu: boolean; categoria?:
 /** As premiações (fictícias) de cada tipo de obra, pelo porte da produção (o alcance cresce com ele). */
 function premiacaoDe(v: Vida, tipo: Tipo, porte: number): { nome: string; alcance: 'local' | 'nacional' | 'internacional' } | undefined {
   if (tipo === 'teatro') return porte >= 2 ? { nome: 'o Prêmio Ribalta de teatro', alcance: 'nacional' } : { nome: 'o prêmio de teatro da cidade', alcance: 'local' };
+  // VIDA 71: o filme pequeno concorre em casa; a mostra nacional é da produção que chega lá.
+  if (tipo === 'filme' && porte < 2) return { nome: 'a mostra de cinema da cidade', alcance: 'local' };
   if (tipo === 'filme') return porte >= 3 ? { nome: 'o Festival Internacional do Atlântico', alcance: 'internacional' } : { nome: 'a Mostra Nacional de Cinema', alcance: 'nacional' };
   if (tipo === 'curta') return { nome: 'o Festival de Curtas da capital', alcance: 'local' };
   if (tipo === 'serie' || tipo === 'novela') return { nome: premioDaTela(v), alcance: 'nacional' };
@@ -149,8 +151,18 @@ export function categoriaDoPremio(tipo: Tipo, papel: string, genero: string, rev
   return `${a === 'atuação' ? 'Melhor atuação' : `Melhor ${a}`}${coad ? ' coadjuvante' : ''}${em}`;
 }
 
-/** A indicação (e, mais raro, o prêmio): nasce da repercussão, do papel, do porte e do ano — com nome, categoria e edição. */
-export function premioDoTrabalho(v: Vida, c: Pick<ContratoAV, 'tipo' | 'papel' | 'porte' | 'titulo'>, repercussao: number, habilidade: number, r: Rng | undefined, publico = 0): PremioIdentificado | undefined {
+/** VIDA 71: o prêmio grande (do país ou de fora) e o pequeno (da cidade, de curtas, o voto do público) são coisas diferentes. */
+export const premioGrande71 = (p?: Pick<PremioIdentificado, 'alcance' | 'categoria'>): boolean => !!p && p.alcance !== 'local' && p.categoria !== 'Voto popular';
+/** A chance de ser lembrado e, lembrado, de ganhar: só a entrega (0..100, `ator71.entrega71`) conta; aceitar mais papéis não. */
+export const chancesDoPremio71 = (entrega: number, grande: boolean, peso = 1): { indica: number; vence: number } => (grande
+  ? { indica: clamp((entrega - 66) / 30, 0, 0.6) * peso, vence: clamp((entrega - 68) / 30, 0, 0.5) }
+  : { indica: clamp((entrega - 30) / 60, 0, 0.75) * (0.5 + peso / 2), vence: clamp((entrega - 30) / 70, 0.05, 0.7) });
+
+/**
+ * A indicação (e, mais raro, o prêmio). VIDA 71: nascia da habilidade, do porte e de um sorteio por contrato, e quem aceitava
+ * tudo ganhava tanto quanto quem fazia bem. Agora vem da entrega: de onde saiu a personagem, as cenas, o ensaio.
+ */
+export function premioDoTrabalho(v: Vida, c: Pick<ContratoAV, 'tipo' | 'papel' | 'porte' | 'titulo'>, repercussao: number, habilidade: number, r: Rng | undefined, publico = 0, entrega?: number): PremioIdentificado | undefined {
   const p = premiacaoDe(v, c.tipo, c.porte);
   if (!p || !r) return undefined;
   const imp = importanciaDoPapel(c.papel);
@@ -158,13 +170,19 @@ export function premioDoTrabalho(v: Vida, c: Pick<ContratoAV, 'tipo' | 'papel' |
   if (repercussao < 2) {
     if (publico < 3 || imp !== 'protagonista') return undefined;
     const sorte = rngDe(v.id, 'premio55', c.titulo, v.t);
-    return sorte.chance(0.35) ? { nome: p.nome, venceu: sorte.chance(0.5), categoria: 'Voto popular', edicao: anoDe(v.t), obra: c.titulo, alcance: p.alcance } : undefined;
+    return sorte.chance(0.35) ? { nome: p.nome, venceu: sorte.chance(0.5), categoria: 'Voto popular', edicao: anoDe(v.t), obra: c.titulo, alcance: 'local' } : undefined;
   }
-  const peso = imp === 'protagonista' ? 1 : imp === 'destaque' || imp === 'coadjuvante' ? 0.6 : 0.25;
-  if (!r.chance(clamp((repercussao - 1) * 0.22 * peso + c.porte * 0.03, 0, 0.6))) return undefined;
-  const venceu = r.chance(clamp(0.18 + (habilidade - 70) / 100 + (repercussao === 3 ? 0.12 : 0), 0.05, 0.5));
+  // Sem a conta da entrega (um trabalho de antes da 71), o que a crítica achou e a técnica dizem o bastante.
+  const e = entrega ?? clamp(52 + (repercussao === 3 ? 14 : 0) + (habilidade - 60) / 3);
+  const peso = imp === 'protagonista' ? 1 : imp === 'destaque' || imp === 'coadjuvante' ? 0.75 : 0.2;
   const revelacao = (v.caminhos.curriculo ?? []).filter(x => ['serie', 'novela', 'filme', 'curta', 'teatro'].includes(x.tipo)).length <= 2;
-  return { nome: p.nome, venceu, categoria: categoriaDoPremio(c.tipo, c.papel, v.eu.genero, revelacao), edicao: anoDe(v.t), obra: c.titulo, alcance: p.alcance };
+  const dar = (q: { nome: string; alcance: 'local' | 'nacional' | 'internacional' }): PremioIdentificado | undefined => {
+    const k = chancesDoPremio71(e, q.alcance !== 'local', peso);
+    return r.chance(k.indica) ? { nome: q.nome, venceu: r.chance(k.vence), categoria: categoriaDoPremio(c.tipo, c.papel, v.eu.genero, revelacao), edicao: anoDe(v.t), obra: c.titulo, alcance: q.alcance } : undefined;
+  };
+  // A sala pequena também recebe a comissão do prêmio grande, quando se fala muito do que acontece lá.
+  const maior = p.alcance === 'local' && c.porte >= 1 && e >= 78 ? premiacaoDe(v, c.tipo, 2) : undefined;
+  return (maior && maior.alcance !== 'local' ? dar(maior) : undefined) ?? dar(p);
 }
 
 /** O prêmio em palavras: "Melhor atriz coadjuvante em série — Troféu Antena 2071, por 'X'". */

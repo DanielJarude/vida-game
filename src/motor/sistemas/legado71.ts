@@ -28,12 +28,18 @@ export function passarA71(v: Vida, antes: Vida, herdeiroId: string, nomeMorto: s
   // A agência fecha com quem era dono; o que havia no caixa é da família.
   v.agencia71 = undefined;
   v.investigar71 = undefined;
+  v.lida71 = undefined;
   if ((antes.agencia71?.caixa ?? 0) > 0) v.financas.conta += antes.agencia71!.caixa;
   v.inventor71 = invencoesHerdadas71(antes, nomeMorto, v.t);
   v.restauro71 = restauroHerdado71(v, antes, herdeiroId);
   v.reality71 = undefined;
   v.amigos71 = undefined;
   v.oficina71 = undefined;
+  v.turma71 = undefined;
+  v.forno71 = undefined;
+  v.atelie71 = undefined;
+  // O trabalho de anos, a freguesia e as pessoas dele eram de quem trabalhava.
+  v.escritorio71 = undefined;
 }
 /** A licença assinada continua pagando à família até a proteção vencer. O projeto na bancada e a fábrica de casa terminam com quem os fazia. */
 function invencoesHerdadas71(antes: Vida, nome: string, t: number): Vida['inventor71'] {

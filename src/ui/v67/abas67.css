@@ -40,7 +40,7 @@
 /* As seções ficam presas embaixo do topo: trocar de seção sem voltar ao alto (agora também no celular, por ser uma linha). */
 #root main .abas67--n1 { position: sticky; top: var(--header-height); z-index: 3; background: var(--fundo); }
 #root main .abas67--n2 { background: var(--fundo); }
-@media (pointer: coarse) { #root .abas67--n3 .abas67__item, #root .abas67--n3 .abas67__todas { min-height: 40px; } }
+@media (pointer: coarse) { #root .abas67--n2 .abas67__item, #root .abas67--n3 .abas67__item, #root .abas67--n3 .abas67__todas { min-height: 44px; } }
 
 /* A frase do estado, embaixo do nome da seção. */
 #root .cabeca-area__linha67 { margin: 2px 0 var(--space-2); color: var(--tinta-2); max-width: 62ch; }

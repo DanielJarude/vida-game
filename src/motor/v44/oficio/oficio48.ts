@@ -41,7 +41,8 @@ export const FAMILIA_DA_TRILHA: Record<string, string> = {
   aviacao_cabine: 'voo', aviacao_voo: 'voo', trilhos: 'trilhos', turismo: 'turismo', eventos: 'eventos', bar: 'bar', bombeiro_civil: 'brigada', dublagem: 'estudio', servico_social: 'assistencia', biologia: 'campo_bio'
 };
 /** VIDA 53 · Fase 8: a família por ocupação (vence a da trilha): o técnico principal dos outros esportes. */
-export const FAMILIA_DA_OCUPACAO48: Record<string, string> = {};
+// VIDA 71: quem costura por conta não para a linha da fábrica: os casos vêm dos clientes (`v71/atelie71`).
+export const FAMILIA_DA_OCUPACAO48: Record<string, string> = { costureiro: '' };
 export const NOME_FAMILIA48: Record<string, string> = {
   balcao: 'O balcão', cozinha: 'A cozinha', estrada: 'A estrada', obra: 'A obra', casa: 'A casa dos outros', fabrica: 'A fábrica',
   escritorio: 'O escritório', salao: 'O salão', portaria: 'A portaria', campo: 'O campo', rua: 'A rua',

@@ -38,6 +38,15 @@ export const CASOS_M71: readonly CasoA71[] = [
   { id: 'm_parar', q: cuida, quando: c => c.obras >= 2, unica: true, t: '{q} pergunta se ainda é divertido', x: () => 'Perguntou no carro, olhando para a rua, que é como se perguntam as coisas sérias.', ops: [
     { r: '"É, quando tem lanche"', m: { laco: 5, feliz: 2 }, t: '{q} passou a perguntar sempre. E a levar lanche.' }, { r: '"Queria um ano sem"', m: { laco: 6, feliz: 4, parar: true }, t: '"Então é um ano sem", disse {q}, e ligou o rádio. Você dormiu no banco de trás.' }] }
 ];
+/** Aos 16: quem atuou criança decide se continua. A voz é outra, a altura também, e quem escolhe elenco lembra do nome. */
+export const CASOS_PASSAGEM71: readonly CasoA71[] = [
+  { id: 'p_volta', quando: c => c.obras >= 1, t: 'Reconheceram o seu nome, não o seu rosto', x: c => `Quem escolhe elenco procurava aquela criança de "${c.ultima?.titulo ?? 'antes'}". Abriu a porta e olhou para cima.`, ops: [
+    { r: 'Ler a cena com a voz de agora', m: { convite: true, feliz: 3 }, t: 'Você leu. Houve um silêncio, e depois: "Pode vir na segunda?". Não era papel de criança.' },
+    { r: 'Dizer que aquela criança se aposentou', m: { feliz: 3 }, t: 'Riram, e pediram um autógrafo da criança. Você assinou com a letra daquele tempo.' }] },
+  { id: 'p_fita', quando: c => c.obras >= 1 && c.f.i >= 17, t: 'Você se viu aos dez', x: c => `Alguém guardou um cartaz de "${c.ultima?.titulo ?? 'antes'}". Você não lembrava do dia, só do lanche.`, ops: [
+    { r: 'Procurar quem dirigiu', m: { convite: true }, t: 'Atendeu no segundo toque. "Eu ia esperar mais um ano para ligar."' },
+    { r: 'Pendurar no quarto', m: { feliz: 4 }, t: 'Ficou ao lado da janela. As visitas perguntam quem é.' }] }
+];
 /** Quem cuida assina, ou não: o que você diz decide. */
 export const ASSINAR71: readonly { r: string; ef: string; base: number; escola?: true }[] = [
   { r: 'Prometer que a escola vem antes', ef: 'Convence quem vê as suas notas', base: 0.5, escola: true }, { r: 'Fazer a cena na sala, para a família', ef: 'Convence quem gosta de ver você', base: 0.62 }, { r: 'Deixar para lá', ef: 'O papel vai para outra criança', base: 0 }

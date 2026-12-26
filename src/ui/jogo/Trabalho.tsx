@@ -16,7 +16,7 @@
  */
 
 // VIDA 66: o React vem antes do primeiro lazy(): no servidor de desenvolvimento o import não sobe, e o jogo ficava em "Carregando…".
-import { lazy, Suspense, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useMemo, useRef, useState, type ReactNode } from 'react';
 import { conformeOClube66, faltaParaAposentar55, salarioAnunciado55, salarioCheio55 } from '../../motor/sistemas/trabalho';
 import { Gerente59, SocioPreferido59 } from '../v59/Familia59';
 import { Negocio66 } from '../v66/dinheiro/Negocio66';
@@ -61,6 +61,7 @@ const Sindicato56 = sobDemandaCampeonato(() => import('../v56/Sindicato56').then
 /** VIDA 70: os casos do detetive particular. */
 const Detetive70 = sobDemandaCampeonato(() => import('../v70/Detetive70').then(m => m.Detetive70));
 /** VIDA 71: as expedições de arqueologia. */
+const Lida71 = sobDemandaCampeonato(() => import('../v71/Lida71').then(m => m.Lida71));
 const Investigar71 = sobDemandaCampeonato(() => import('../v71/Investigar71').then(m => m.Investigar71));
 const Arqueologia71 = sobDemandaCampeonato(() => import('../v71/Arqueologia71').then(m => m.Arqueologia71));
 /** VIDA 71: as noites do humorista. */
@@ -147,6 +148,7 @@ import { idadePessoa } from '../../motor/nucleo';
 import { dinheiroCurto } from '../apresentar';
 import { ehPortaDeTrabalho, ObjetivosEmCurso, PortasAbertas } from './Estudos';
 import { ComoEntra71, PortasParaBater71 } from '../v71/Bater71';
+import { obraUnica71 } from '../../motor/v53/arte/tiposObra53';
 import { comoEntra71, portaPedida71 } from '../../motor/v71/bater71';
 import { CentralDeConcursos404 } from '../v40/Concursos404';
 import { Catalogo, type ItemCatalogo } from './Catalogo';
@@ -160,7 +162,7 @@ import { vagaDaOrganizacao } from '../../motor/sistemas/organizacoes';
 import { vagasAcima } from '../../motor/sistemas/relevancia';
 import { trajetoriaDeAreas } from '../../motor/sistemas/areasDoOficio';
 import { portasDeOutroRumo66, viveDaEstrada66 } from '../../motor/v66/rumo66';
-import { casaDoChef71, familiaOficina71, oficioDoAtor71, oficioDoCirco71, oficioDoDiretor71, oficioDoHumor71, portaInvestigar71, portasDoOficio71 } from '../../motor/sistemas/portas71';
+import { casaDoChef71, familiaOficina71, oficioDoAtor71, oficioDoCirco71, oficioDoDiretor71, oficioDoHumor71, portaInvestigar71, portaLida71, portasDoOficio71 } from '../../motor/sistemas/portas71';
 import { mesaDaCarreira64 } from '../v64/fila64';
 
 interface Props { vida: Vida; agir: (a: Acao) => boolean; irPara: (a: Aba) => void }
@@ -284,13 +286,15 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {na('ano') && vida.plano66 && e && <PlanoDePromocao66 vida={vida} agir={agir} />}
         {atleta && na('ano') && <AtletaAgora66 vida={vida} agir={agir} />}
         {atleta && na('ano') && <Esporte42 vida={vida} agir={agir} />}
-        {doEmprego && (modo === 'artista' || !!vida.caminhos.arte?.ativo || !!vida.trabalho.paralela) && <Arte42 vida={vida} agir={agir} />}
+        {doEmprego && obraUnica71(vida) && <Obra53 vida={vida} agir={agir} />}
+        {doEmprego && !obraUnica71(vida) && (modo === 'artista' || !!vida.caminhos.arte?.ativo || !!vida.trabalho.paralela) && <Arte42 vida={vida} agir={agir} />}
         {modo === 'tecnico' && na('ano') && <Tecnico43 vida={vida} agir={agir} />}
         {na('dia') && idade(vida) >= 21 && <Empresario54 vida={vida} agir={agir} />}
         {/* VIDA 68: a mesa da Justiça, da universidade e do hospital também vem antes da ficha. */}
         {/^(juiz|promotor|desembargador|procurador_justica|defensor)/.test(vida.trabalho.atual?.ocupacaoId ?? '') && <Justica54 vida={vida} agir={agir} />}
         {!palco && ocupacaoOuNula(vida.trabalho.atual?.ocupacaoId ?? '')?.trilha === 'investigacao' && na('dia') && <Detetive70 vida={vida} agir={agir} />}
         {!palco && ocupacaoOuNula(vida.trabalho.atual?.ocupacaoId ?? '')?.trilha === 'arqueologia' && na('dia') && <Arqueologia71 vida={vida} agir={agir} />}
+        {!palco && portaLida71(vida) && na('dia') && <Lida71 vida={vida} agir={agir} />}
         {!palco && portaInvestigar71(vida) && na('dia') && <Investigar71 vida={vida} agir={agir} />}
         {!palco && oficioDoHumor71(vida) && na('dia') && <Humor71 vida={vida} agir={agir} />}
         {!palco && oficioDoCirco71(vida) && na('dia') && <Circo71 vida={vida} agir={agir} />}
@@ -336,7 +340,7 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {/* REWORK 11.5 · UI-01: a cabeça de cada carreira especial, com o lugar dela (o set, o palco, o campo, a prancheta). */}
         {modo === 'artista' && e && ['musica', 'orquestra'].includes(ocupacaoOuNula(e.ocupacaoId)?.trilha ?? '') && <PalcoDoMusico vida={vida} />}
         {atleta && na('jogos') && <CampoDoAtleta vida={vida} />}
-        {e && PERFIL_DA_OC53[e.ocupacaoId] && !oficioDoDiretor71(vida) && <Obra53 vida={vida} agir={agir} />}
+        {e && PERFIL_DA_OC53[e.ocupacaoId] && (!palco || doEmprego) && !oficioDoDiretor71(vida) && !(doEmprego && obraUnica71(vida)) && <Obra53 vida={vida} agir={agir} />}
         {e?.ocupacaoId === 'astronauta' && <Astro53 vida={vida} agir={agir} />}
         {modo === 'tecnico' && na('time') && <PranchetaDoTecnico vida={vida} agir={agir} acoes={[...acoes.agora, ...acoes.mais].filter(x => x.id.startsWith('banco_')) as AcaoProfissional[]} ir={ir} />}
         {modo === 'tecnico' && na('ano') && vida.caminhos.tecnico?.passagens.some(x => x.selecao && x.ate === undefined) && <Selecao53 vida={vida} agir={agir} />}
@@ -1126,7 +1130,7 @@ function OutrasPossibilidades({ vida, agir, aberto, alternar, irPara, aba, setAb
         <div className="explorar-trabalho__corpo">
           {divisao && <p className="ligacao-caminho"><span>Concursos ficam em Vida pública; esporte e arte, em Esporte, arte e fé; cursos, em Estudos.</span></p>}
           {abas.length > 1 && <Abas67 nivel={3} rotulo="O que procurar" atual={atual} aoMudar={setAba} itens={abas} />}
-          {atual === 'vagas' && <><Vagas vida={vida} agir={agir} /><OutrosCaminhos vida={vida} agir={agir} irPara={irPara} ir={ir} ids={['por_conta']} titulo="Por conta própria" /></>}
+          {atual === 'vagas' && <><Vagas vida={vida} agir={agir} /><details className="ainda68 recolhido71"><summary><span><strong>Por conta própria</strong><small>Sem entrevista: clientes seus, renda pela freguesia</small></span></summary><OutrosCaminhos vida={vida} agir={agir} irPara={irPara} ir={ir} ids={['por_conta']} titulo="Trabalhar por conta" /></details></>}
           {atual === 'concursos' && <>{i >= 17 && <Concursos vida={vida} agir={agir} irPara={irPara} />}<OutrosCaminhos vida={vida} agir={agir} irPara={irPara} ir={ir} ids={['publico', 'forcas', 'seguranca', 'politica']} titulo="Carreiras públicas e política" /></>}
           {atual === 'negocio' && <><Negocios vida={vida} agir={agir} /><Porta54 vida={vida} agir={agir} />{portasDeOutroRumo66(vida) && !viveDaEstrada66(vida) && vida.trabalho.licencas.includes('cnh') && <Estrada57 vida={vida} agir={agir} sempre />}<OutrosCaminhos vida={vida} agir={agir} irPara={irPara} ir={ir} ids={['negocio']} titulo="Como começa" /></>}
           {atual === 'caminhos' && <OutrosCaminhos vida={vida} agir={agir} irPara={irPara} ir={ir} ids={['esporte', 'arte', 'academia']} titulo="Esporte, arte, universidade" estudar />}
@@ -1254,6 +1258,11 @@ function VagaNaCamada({ vida, x, agir }: { vida: Vida; x: Relevante<Vaga>; agir:
   );
 }
 
+/** VIDA 71: o grupo que fica recolhido, com o começo da lista no próprio título (a página tinha quase cinco alturas de celular). */
+function Recolhido71({ titulo, nomes, children }: { titulo: string; nomes: string[]; children: ReactNode }) {
+  return <details className="ainda68 recolhido71"><summary><span><strong>{titulo}</strong><small>{nomes.slice(0, 3).map(cap).join(', ')}{nomes.length > 3 ? ` e mais ${nomes.length - 3}` : ''}</small></span></summary>{children}</details>;
+}
+
 function Vagas({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
   const [todas, setTodas] = useState(false);
   const [maisOutras, setMaisOutras] = useState(false);
@@ -1263,29 +1272,32 @@ function Vagas({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
   const atual = vida.trabalho.atual?.ocupacaoId;
   const outras = camadas.outras.slice(0, maisOutras ? 12 : 4);
   const vazio = !camadas.trajetoria.length && !camadas.relacionadas.length;
+  const acima71 = vagasAcima(vida);
   return (
     <div className="explorar-bloco">
-      <p className="dica">Vaga de emprego leva a uma entrevista (até três processos por ano: {Math.max(0, 3 - usadas)} {3 - usadas === 1 ? 'restante' : 'restantes'}). Por conta própria não há entrevista: você começa a atender, e a freguesia é que decide. Abrir um negócio fica na pasta "Negócio próprio".</p>
+      <p className="dica">Até três processos por ano: {Math.max(0, 3 - usadas)} {3 - usadas === 1 ? 'restante' : 'restantes'}. Por conta própria não há entrevista.</p>
       {camadas.trajetoria.length > 0 && (
         <BlocoDeVagas titulo="Para você agora" dica="A formação, a estrada recente e o próximo degrau.">
-          <ul>{camadas.trajetoria.slice(0, 5).map(x => <VagaNaCamada key={x.item.oc.id} vida={vida} x={x} agir={agir} />)}</ul>
+          <ul>{camadas.trajetoria.slice(0, 3).map(x => <VagaNaCamada key={x.item.oc.id} vida={vida} x={x} agir={agir} />)}</ul>
+          {camadas.trajetoria.length > 3 && <Recolhido71 titulo="Mais do seu ramo" nomes={camadas.trajetoria.slice(3, 5).map(x => nomeOcupacao(vida, x.item.oc))}><ul>{camadas.trajetoria.slice(3, 5).map(x => <VagaNaCamada key={x.item.oc.id} vida={vida} x={x} agir={agir} />)}</ul></Recolhido71>}
         </BlocoDeVagas>
       )}
-      {camadas.relacionadas.length > 0 && (
-        <BlocoDeVagas titulo={vazio ? 'Para começar' : 'Esporte, arte e fé ao seu alcance'} dica="Perto do que você já fez: parte da estrada se transfere.">
-          <ul>{camadas.relacionadas.slice(0, 5).map(x => <VagaNaCamada key={x.item.oc.id} vida={vida} x={x} agir={agir} />)}</ul>
-        </BlocoDeVagas>
-      )}
-      {camadas.outras.length > 0 && (
-        <BlocoDeVagas titulo={vazio ? 'Para começar' : 'Mudar de rumo'} dica={vazio ? 'Nada na sua estrada aponta ainda para um lado: estas são portas de entrada.' : 'Fora da sua trajetória — possíveis, se a vida pedir outra coisa.'}>
-          <ul>{outras.map(x => <VagaNaCamada key={x.item.oc.id} vida={vida} x={x} agir={agir} />)}</ul>
-          {camadas.outras.length > outras.length && <button type="button" className="dobra__botao" onClick={() => setMaisOutras(true)}>Ver mais {Math.min(8, camadas.outras.length - outras.length)}</button>}
-        </BlocoDeVagas>
-      )}
-      {vagasAcima(vida).length > 0 && (
-        <BlocoDeVagas titulo="Acima do seu nível, por enquanto" dica="O que a estrada de agora ainda não alcança — e o que falta.">
-          <ul>{vagasAcima(vida).map(({ oc, falta }) => <li key={oc.id} className="vaga-acima"><strong>{nomeOcupacao(vida, oc).charAt(0).toUpperCase() + nomeOcupacao(vida, oc).slice(1)}</strong><span>{ROTULO_SETOR[oc.setor]} · {dinheiroCurto(salarioAnunciado55(vida, oc))}</span><span className="nota">{falta}</span></li>)}</ul>
-        </BlocoDeVagas>
+      {([
+        ['rel', 'Esporte, arte e fé ao seu alcance', 'Perto do que você já fez: parte da estrada se transfere.', camadas.relacionadas.slice(0, 5)],
+        ['rumo', vazio ? 'Para começar' : 'Mudar de rumo', vazio ? 'Nada na sua estrada aponta ainda para um lado: estas são portas de entrada.' : 'Fora da sua trajetória, para quando a vida pedir outra coisa.', outras]
+      ] as [string, string, string, Relevante<Vaga>[]][]).filter(g => g[3].length > 0).map(([id, titulo, dica, l], k) => {
+        const lista = <><ul>{l.map(x => <VagaNaCamada key={x.item.oc.id} vida={vida} x={x} agir={agir} />)}</ul>
+          {id === 'rumo' && camadas.outras.length > outras.length && <button type="button" className="dobra__botao" onClick={() => setMaisOutras(true)}>Ver mais {Math.min(8, camadas.outras.length - outras.length)}</button>}</>;
+        // Aberto, só o primeiro grupo que existe: o que é da estrada da pessoa e, sem estrada, por onde começar.
+        return camadas.trajetoria.length || k > 0
+          ? <Recolhido71 key={id} titulo={titulo} nomes={l.map(x => nomeOcupacao(vida, x.item.oc))}><p className="bloco-vagas__dica">{dica}</p>{lista}</Recolhido71>
+          : <BlocoDeVagas key={id} titulo={titulo} dica={dica}>{lista}</BlocoDeVagas>;
+      })}
+      {acima71.length > 0 && (
+        <Recolhido71 titulo="Acima do seu nível, por enquanto" nomes={acima71.map(x => nomeOcupacao(vida, x.oc))}>
+          <p className="bloco-vagas__dica">O que a estrada de agora ainda não alcança, e o que falta.</p>
+          <ul>{acima71.map(({ oc, falta }) => <li key={oc.id} className="vaga-acima"><strong>{cap(nomeOcupacao(vida, oc))}</strong><span>{ROTULO_SETOR[oc.setor]} · {dinheiroCurto(salarioAnunciado55(vida, oc))}</span><span className="nota">{falta}</span></li>)}</ul>
+        </Recolhido71>
       )}
       <div className="explorar-todas">
         <button type="button" className="dobra__botao" aria-expanded={todas} onClick={() => setTodas(x => !x)}>{todas ? 'Recolher o catálogo' : 'Explorar tudo (todas as ocupações, com busca e filtros)'}</button>

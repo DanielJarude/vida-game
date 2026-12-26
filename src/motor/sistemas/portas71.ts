@@ -31,14 +31,28 @@ export function casaDoChef71(v: Vida): string | undefined {
   return e ? e.id : v.trabalho.atual?.ocupacaoId === 'chef' ? `emp:${v.trabalho.atual.tPosto ?? v.trabalho.atual.tInicio}` : undefined;
 }
 export const portaChef71 = (v: Vida): boolean => !!casaDoChef71(v);
+/** Quem vive de cliente com nome (`v71/atelie71`): a tatuagem, o desenho, a foto, o artesanato, a beleza e a costura. */
+export const DO_ATELIE71: ReadonlySet<string> = new Set(['tatuador', 'ilustrador', 'fotografo', 'fotografo_estudio', 'artesao', 'cabeleireiro', 'cabeleireiro_salao', 'barbeiro', 'manicure', 'manicure_salao', 'costureiro', 'costureiro_piloto']);
+export const portaAtelie71 = (v: Vida): boolean => idade(v) >= 18 && !v.justica?.prisao && !v.morte && !fora71(v) && DO_ATELIE71.has(v.trabalho.atual?.ocupacaoId ?? '');
 /** O palco: Carreira · Arte para quem começa ou faz nas horas vagas; Carreira · Trabalho para quem vive disso. */
 export const portaHumor71 = (v: Vida): boolean => idade(v) >= 18 && !v.justica?.prisao;
 export const oficioDoHumor71 = (v: Vida): boolean => /^humorista/.test(v.trabalho.atual?.ocupacaoId ?? '');
 export const oficioDoCirco71 = (v: Vida): boolean => /^circo_/.test(v.trabalho.atual?.ocupacaoId ?? '');
 /** O circo não passa todo ano: um ano em cada três, mais ou menos, e sempre o mesmo ano para a mesma cidade desta vida. */
 export const circoNaCidade71 = (v: Vida): boolean => rngDe(v.id, 'circo71', v.moradia.municipioId, Math.floor(v.t / 12)).chance(0.36);
+/** O trabalho que dura (`v71/escritorio71`): a carteira, o projeto, o dinheiro dos outros, o caso. Os ofícios de cada pacote. */
+export const OFICIOS_LONGOS71 = new Set(['corretor_imoveis', 'representante', 'jovem_aprendiz', 'estagio_adm', 'recepcionista', 'aux_adm', 'assistente_adm', 'analista_adm', 'analista_rh', 'coordenador_adm', 'gerente_adm', 'escriturario_banco', 'gerente_banco', 'analista_financeiro', 'auditor_fiscal', 'analista_judiciario', 'pesquisador_instituto']);
+export const portaEscritorio71 = (v: Vida): boolean => { const e = v.trabalho.atual; return !!e && !v.justica?.prisao && !e.posAposentadoria && !e.formacaoAte && OFICIOS_LONGOS71.has(e.ocupacaoId); };
+/** Quem ensina gente a mexer o corpo, dançar, tocar ou jogar bola (`v71/turma71`). */
+export type OfTurma71 = 'treino' | 'danca' | 'musica' | 'bola';
+const OF_TURMA71: Readonly<Record<string, OfTurma71>> = { personal: 'treino', coordenador_academia: 'treino', professor_danca: 'danca', professor_musica: 'musica', treinador_escolinha: 'bola' };
+export const ofTurma71 = (v: Vida): OfTurma71 | undefined => (v.justica?.prisao ? undefined : OF_TURMA71[v.trabalho.atual?.ocupacaoId ?? '']);
+/** Quem vive do forno ou do fogão dos outros (`v71/forno71`). O chef tem a cozinha dele. */
+export type OfForno71 = 'fogao' | 'pao' | 'bolo';
+const OF_FORNO71: Readonly<Record<string, OfForno71>> = { cozinheiro: 'fogao', padeiro: 'pao', confeiteiro: 'bolo', confeiteiro_padaria: 'bolo' };
+export const ofForno71 = (v: Vida): OfForno71 | undefined => (v.justica?.prisao ? undefined : OF_FORNO71[v.trabalho.atual?.ocupacaoId ?? '']);
 /** Quem vive do palco, da lona ou da cozinha de outra pessoa: o Trabalho vem em partes do ofício. */
-export const palcoDoOficio71 = (v: Vida): boolean => !v.justica?.prisao && (oficioDoAtor71(v) || oficioDoDiretor71(v) || !!familiaOficina71(v)) || !v.justica?.prisao && idade(v) >= 18 && (portaArqueologia71(v) || portaAgencia71(v) || portaInvestigar71(v) || oficioDoHumor71(v) || oficioDoCirco71(v) || (v.trabalho.atual?.ocupacaoId === 'chef' && !!casaDoChef71(v)?.startsWith('emp:')));
+export const palcoDoOficio71 = (v: Vida): boolean => portaEscritorio71(v) || !v.justica?.prisao && (oficioDoAtor71(v) || oficioDoDiretor71(v) || !!familiaOficina71(v)) || !v.justica?.prisao && idade(v) >= 18 && (portaArqueologia71(v) || portaAgencia71(v) || portaInvestigar71(v) || oficioDoHumor71(v) || oficioDoCirco71(v) || (v.trabalho.atual?.ocupacaoId === 'chef' && !!casaDoChef71(v)?.startsWith('emp:')) || !!ofTurma71(v) || !!ofForno71(v) || portaAtelie71(v) || portaLida71(v));
 export const portaCirco71 = (v: Vida): boolean => !v.justica?.prisao && (oficioDoCirco71(v) || (idade(v) >= 18 && idade(v) <= 55 && circoNaCidade71(v)));
 /** Quem vive de atuar, do teatro de bairro ao nome conhecido. */
 export const oficioDoAtor71 = (v: Vida): boolean => /^ator/.test(v.trabalho.atual?.ocupacaoId ?? '');
@@ -60,6 +74,12 @@ export const portaAgencia71 = (v: Vida): boolean => v.trabalho.atual?.ocupacaoId
 export const oficioDoPlantao71 = (v: Vida): 'prf' | 'gcm' | 'pen' | undefined => { const e = v.trabalho.atual; return !e || v.justica?.prisao || (e.formacaoAte && v.t < e.formacaoAte) ? undefined : e.ocupacaoId === 'policial_rodoviario' ? 'prf' : e.ocupacaoId === 'guarda_municipal' ? 'gcm' : e.ocupacaoId === 'policial_penal' ? 'pen' : undefined; };
 /** Quem é da polícia e tem trabalho em andamento: a pasta, a bancada ou a escala. */
 export const portaInvestigar71 = (v: Vida): boolean => portaInquerito71(v) || portaLaudo71(v) || !!oficioDoPlantao71(v);
+/** A lida: quem trabalha na casa dos outros, no prédio dos outros, no mar ou na terra dos outros. */
+const daLida71 = <T extends string>(m: Record<string, T>) => (v: Vida): T | undefined => (v.justica?.prisao ? undefined : m[v.trabalho.atual?.ocupacaoId ?? '']);
+export const lidaDeCasa71 = daLida71<'ido' | 'bab' | 'dom'>({ cuidador: 'ido', baba: 'bab', diarista: 'dom', trabalhador_domestico: 'dom' });
+export const lidaDePredio71 = daLida71<'por' | 'vig' | 'lim'>({ porteiro: 'por', zelador: 'por', vigilante: 'vig', supervisor_vigilancia: 'vig', aux_limpeza: 'lim', lider_limpeza: 'lim' });
+export const lidaDoAno71 = daLida71<'pes' | 'rur' | 'agr'>({ pescador: 'pes', trabalhador_rural: 'rur', operador_maquinas: 'rur', tecnico_agricola: 'agr', agronomo: 'agr', agronomo_consultor: 'agr', agronomo_coordenador: 'agr' });
+export const portaLida71 = (v: Vida): boolean => !!(lidaDeCasa71(v) || lidaDePredio71(v) || lidaDoAno71(v));
 /** Quem faz laudo: a perícia oficial. */
 export const portaLaudo71 = (v: Vida): boolean => !v.justica?.prisao && v.trabalho.atual?.ocupacaoId === 'perito_criminal' && !(v.trabalho.atual.formacaoAte && v.t < v.trabalho.atual.formacaoAte);
 /** Quem investiga: investigador e delegado no Brasil; fora dele, a polícia do país, depois da academia. */

@@ -28,8 +28,7 @@ export function ComoEntra71({ vida, agir, oc }: { vida: Vida; agir: (a: Acao) =>
 export function PortasParaBater71({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
   const l = portasQueAbrem71(vida);
   if (!l.length) return null;
-  return (
-    <Secao titulo="Portas em que dá para bater">
+  const portas = ({ l }: { l: Porta[] }) => (
       <ul className="lista-vagas">
         {l.map(p => (
           <li key={p.oc} className="vaga">
@@ -38,6 +37,13 @@ export function PortasParaBater71({ vida, agir }: { vida: Vida; agir: (a: Acao) 
           </li>
         ))}
       </ul>
+  );
+  // As duas primeiras à vista; as outras, com o nome no título de quem recolhe.
+  const resto = l.slice(2).map(p => cap(nomeOcupacao(vida, ocupacao(p.oc))));
+  return (
+    <Secao titulo="Portas em que dá para bater">
+      {portas({ l: l.slice(0, 2) })}
+      {resto.length > 0 && <details className="ainda68 recolhido71"><summary><span><strong>{resto.length === 1 ? 'Mais uma porta' : `Mais ${resto.length} portas`}</strong><small>{resto.join(', ')}</small></span></summary>{portas({ l: l.slice(2) })}</details>}
     </Secao>
   );
 }

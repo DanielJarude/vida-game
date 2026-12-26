@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /** VIDA 71 · as portas em que dá para bater: a lista em Oportunidades, a ficha da profissão e o botão que faz o que diz. */
 import { useState } from 'react';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import '../../motor/sistemas/extrasCarregar53';
 import '../../motor/sistemas/extrasCarregar70';
@@ -37,6 +37,19 @@ describe('VIDA 71 · bater na porta', () => {
     const { container } = render(<Trabalho vida={v} agir={() => true} irPara={() => {}} parte="agora" />);
     const painel = container.querySelector('.painel--freguesia'); expect(painel).not.toBeNull();
     expect(painel!.textContent).not.toMatch(/pouca|Formalização|é o topo|undefined|NaN/); expect(painel!.textContent).toMatch(/próximo passo/);
+  });
+  it.each(['escritor', 'bailarino'])('%s: um painel de obra só, com a agenda e a gente do ofício nas abas dele', async id => {
+    const v = quemEscreve(84); v.trabalho.atual = undefined; contratar(v, criarRng(1), ocupacao(id), 'oportunidade');
+    const { container } = render(<Trabalho vida={v} agir={() => true} irPara={() => {}} parte="agora" />);
+    await waitFor(() => expect(container.querySelector('#obra53-titulo')).not.toBeNull(), { timeout: 20000 });
+    expect(container.querySelectorAll('#obra53-titulo').length).toBe(1); expect(container.querySelector('#art42-titulo')).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: /A agenda/ })); expect(container.querySelector('.jogos42__jogo')).not.toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: id === 'escritor' ? /A editora/ : /A companhia/ })); expect(screen.getAllByRole('button', { name: /Chegar junto/ }).length).toBeGreaterThan(0);
+  }, 60000);
+  it('as portas: duas à vista e o resto recolhido, com os nomes no título', () => {
+    const v = quemEscreve(84); v.trabalho.experiencia.treino = 72; v.trabalho.experiencia.comunicacao = 72;
+    const { container } = render(<Palco v0={v} />); const total = container.querySelectorAll('.lista-vagas .vaga').length, d = container.querySelector('details');
+    expect(total).toBeGreaterThan(2); expect(d!.open).toBe(false); expect(d!.querySelectorAll('.vaga').length).toBe(total - 2); expect(d!.querySelector('summary')!.textContent).toMatch(/Mais/);
   });
   it('sem nenhuma porta, a seção não aparece; a ficha diz o que falta', () => {
     const v = quemEscreve(30);

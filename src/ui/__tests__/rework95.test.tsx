@@ -198,12 +198,17 @@ describe('Cenário 8 · Vida: o que se compra continua conectado', () => {
 
 describe('Cenário 9 · uma mudança real aparece em Você e, quando é biográfica, no alto da História', () => {
   it('começar a trabalhar: a ficha de Você diz o trabalho; a História diz que mudou no último ano', () => {
-    // REWORK 9.7: semente 15 — na 14, a nova sequência de sorteios trouxe um corte de pessoal no primeiro ano (a taxa de
-    // demissão no primeiro ano é a mesma de antes: 13 × 11 em 200 vidas). A pré-condição agora é dita: continua empregada.
-    let v = transacao(adulto(22, { semente: 15 }), x => { x.trabalho.atual = undefined; x.momento = null; }).vida;
-    v = avancarAno(v).vida; v.momento = null;
-    v = transacao(v, (x, r) => { contratar(x, r, ocupacao('assistente_adm')); }).vida;
-    v = avancarAno(v).vida; v.momento = null;
+    // A pré-condição é dita: alguém que continua no emprego depois do primeiro ano. Um corte de pessoal pode calhar em qualquer
+    // semente quando o jogo ganha sorteios novos (VIDA 71: 17 demissões em 300 contratações; na 70, 22 em 300).
+    const umAno = (semente: number): Vida => {
+      let x = transacao(adulto(22, { semente }), y => { y.trabalho.atual = undefined; y.momento = null; }).vida;
+      x = avancarAno(x).vida; x.momento = null;
+      x = transacao(x, (y, r) => { contratar(y, r, ocupacao('assistente_adm')); }).vida;
+      x = avancarAno(x).vida; x.momento = null;
+      return x;
+    };
+    let v = umAno(15);
+    for (let s = 16; s < 19 && v.trabalho.atual?.ocupacaoId !== 'assistente_adm'; s++) v = umAno(s);
     expect(v.trabalho.atual?.ocupacaoId).toBe('assistente_adm');
     expect(mudancasRecentes(v).some(t => /Começou a trabalhar/.test(t))).toBe(true);
     render(<main><RetratoDaVida vida={v} irPara={nada} /></main>);

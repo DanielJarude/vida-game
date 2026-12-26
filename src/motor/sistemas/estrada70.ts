@@ -35,13 +35,15 @@ const PEDEM_ESTAR_AQUI: ReadonlySet<string> = new Set([
  */
 const l = (...x: string[]): ReadonlySet<string> => new Set(x);
 const SO_DE_LONGE: Readonly<Record<string, ReadonlySet<string>>> = {
-  torcida40: l('sair'), torcida404: l(), torcida41: l('advogado'), torcida51: l(), torcida54: l(), carnaval53: l('sair'), armas40: l('sair', 'postura'),
+  atelie71: l('estilo'), torcida40: l('sair'), torcida404: l(), torcida41: l('advogado'), torcida51: l(), torcida54: l(), carnaval53: l('sair'), armas40: l('sair', 'postura'),
   socio41: l('sair', 'renunciar', 'recusar_convite', 'deixar_pasta'), semclube66: l('descer'), capitao66: l(), campanha43: l(), mandato41: l(),
   poder41: l('recusar_governo', 'deixar_governo', 'stf_recusar', 'stf_aposentar'), partido53: l('dividir_fundo', 'expulsar_infiel'),
   partido41: l('coletar_redes', 'passar_presidencia', 'expulsar', 'ficar', 'exilio', 'cautela')
 };
 const SO_AQUI: Readonly<Record<string, ReadonlySet<string>>> = {
-  contratos57: l('aparecer'), reality70: l('inscrever', 'aceitar'), circo71: l('entrar'), humor71: l('comecar', 'subir', 'estrada'), chef71: l('comecar', 'abrir')
+  contratos57: l('aparecer'), reality70: l('inscrever', 'aceitar'), circo71: l('entrar'), humor71: l('comecar', 'subir', 'estrada'), chef71: l('comecar', 'abrir'),
+  turma71: l('comecar', 'aluno', 'caso', 'jeito', 'jogo', 'espetaculo', 'recital'), forno71: l('comecar', 'aluno', 'fornada', 'sabado', 'provar'),
+  escritorio71: l('pegar', 'passo', 'mesa')
 };
 const OQUE_SO_AQUI: Readonly<Record<string, ReadonlySet<string>>> = {
   visibilidade: l('evento', 'projeto', 'politica'), alianca: l('formar', 'cumprir'),

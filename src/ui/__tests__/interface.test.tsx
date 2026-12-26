@@ -215,7 +215,7 @@ describe('interface', () => {
     expect(within(aba).getAllByText(/descanso/).length).toBeGreaterThan(0);
   });
 
-  it('trabalho: as portas de trabalho aparecem com o motivo, e a carreira é contada em palavras', () => {
+  it('trabalho: as portas de trabalho aparecem com o motivo, e a carreira é contada em palavras', async () => {
     adultaSalva(v => {
       v.educacao.escolaridade = 'medio';
       contratar(v, criarRng(2), ocupacao('assistente_adm'));
@@ -227,6 +227,8 @@ describe('interface', () => {
     resolverMomentos();
     fireEvent.click(screen.getAllByRole('button', { name: 'Carreira' })[0]);
     divisao('Trabalho');
+    // VIDA 71: o escritório tem tela própria; a estrada fica na parte "O emprego".
+    fireEvent.click(await screen.findByRole('tab', { name: /^O emprego/ }, { timeout: 60000 }));
     // Estrada e próximo passo, em frases — nunca "nível 2" ou "sênior" por conta do número interno (Carreira · Agora).
     expect(within(screen.getByRole('main')).getAllByText(/anos em escritório|Começando em escritório|Um ano em escritório/).length).toBeGreaterThan(0);
     expect(within(screen.getByRole('main')).queryByText(/nível \d/i)).toBeNull();
