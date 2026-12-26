@@ -48,7 +48,7 @@ export function forcaDoSetor(municipioId: string, setor: Setor, ano: number): nu
     case 'esporte':
       return grande ? 1.3 : p === 'capital' ? 1.1 : p === 'polo' ? 0.9 : 0.6;
     case 'saude': case 'educacao': case 'comercio': case 'alimentacao': case 'beleza': case 'cuidado':
-    case 'manutencao': case 'construcao': case 'transporte': case 'seguranca': case 'administrativo':
+    case 'manutencao': case 'construcao': case 'transporte': case 'seguranca': case 'administrativo': case 'patrimonio':
       return 1;
   }
 }

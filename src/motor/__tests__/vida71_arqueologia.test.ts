@@ -156,3 +156,9 @@ describe('o tempo passa', () => {
     const ids: string[] = []; let y = VIDAS.casal(); for (let n = 0; n < 6; n++) { y.arqueologia71 = { ...estadoArq71(y), exp: undefined, feitas: [] }; y = aceita(y); const c = exp(y).casa?.id; y = structuredClone(y); if (c) { expect(ids).not.toContain(c); ids.push(c); } y.t += 24; } expect(ids.length).toBeGreaterThan(1);
   });
 });
+
+describe('o emprego tem a cara do ofício', () => {
+  it('quem contrata é museu, instituto ou empresa de escavação, nunca escola', () => {
+    for (const s of [1, 2, 3, 4, 5, 6, 7, 8]) expect(arq(s).trabalho.atual!.empregador).toMatch(/museu|arqueologia|escavaç/i);
+  });
+});

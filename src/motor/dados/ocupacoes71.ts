@@ -11,7 +11,7 @@ import type { Curso } from './cursos';
 import type { Ocupacao } from './ocupacoes';
 
 export const DEGRAUS_ARQ71 = ['ajudante_escavacao', 'arqueologo', 'arqueologo_coord', 'arqueologo_missao', 'diretor_museu'] as const;
-const a = (x: Omit<Ocupacao, 'trilha' | 'setor' | 'carga' | 'contrato'>): Ocupacao => ({ ...x, trilha: 'arqueologia', setor: 'educacao', carga: 'integral', contrato: 'clt' });
+const a = (x: Omit<Ocupacao, 'trilha' | 'setor' | 'carga' | 'contrato'>): Ocupacao => ({ ...x, trilha: 'arqueologia', setor: 'patrimonio', carga: 'integral', contrato: 'clt' });
 const FORMACAO = { area: ['arqueologia', 'historia'] as Ocupacao['area'], nivelCurso: 'superior' as const, escolaridade: 'superior' as const };
 
 export const OCUPACOES_71: Ocupacao[] = [

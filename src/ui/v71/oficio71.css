@@ -97,4 +97,4 @@
 .cena71 > svg { flex: none; }
 .cena71 p { margin: 2px 0 0; }
 @media (min-width: 760px) { .duas71 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } .grade71 { margin: 0; } }
-.linhas71 .linha70__acoes button { min-height: 44px; }
+#root .linhas71.linhas71 .linha70__acoes .botao, #root .segue71.segue71.segue71 .botao { min-height: 44px; }

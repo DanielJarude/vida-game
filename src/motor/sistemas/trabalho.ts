@@ -1165,7 +1165,7 @@ export function horizonte(v: Vida): string | undefined {
   const acima = degrausAcima(oc);
   // VIDA 70: na investigação, o passo seguinte é da pessoa (abrir o escritório), não uma promoção.
   if (oc.id === 'detetive_particular') return 'O próximo passo é abrir o seu próprio escritório, na parte dos casos, quando tiver experiência e dinheiro.';
-  if (!acima.length && oc.trilha === 'arqueologia' && oc.nivel < 5) return 'O próximo degrau vem das expedições: as que dão certo estão em A expedição, na parte Carreira.'; // VIDA 71
+  if (!acima.length && oc.trilha === 'arqueologia' && oc.nivel < 5) return 'O próximo degrau depende das expedições que derem certo. Veja a parte Carreira, ao lado de A expedição.'; // VIDA 71
   if (!acima.length) return oc.nivel >= 4 ? 'É o topo do que essa carreira costuma oferecer.' : 'Não há cargo acima deste nesse tipo de trabalho. Crescer é mudar de área, estudar ou trabalhar por conta.';
   return proximoPasso(v)?.resumo;
 }

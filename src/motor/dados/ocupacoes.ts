@@ -45,7 +45,9 @@ import type { EspecialidadeMedica } from './especialidades';
 export type Setor =
   | 'comercio' | 'alimentacao' | 'beleza' | 'cuidado' | 'transporte' | 'logistica' | 'industria'
   | 'construcao' | 'manutencao' | 'agro' | 'saude' | 'educacao' | 'tecnologia' | 'criativo'
-  | 'comunicacao' | 'esporte' | 'seguranca' | 'publico' | 'financas' | 'juridico' | 'administrativo' | 'engenharia';
+  | 'comunicacao' | 'esporte' | 'seguranca' | 'publico' | 'financas' | 'juridico' | 'administrativo' | 'engenharia'
+  /** VIDA 71: museus e escavações. */
+  | 'patrimonio';
 
 export type Licenca = 'crm' | 'oab' | 'crea' | 'coren' | 'crp' | 'cnh' | 'cro' | 'crefito' | 'crf' | 'crmv' | 'creci' | 'crc'
   // VIDA 66: o serviço social, a biologia e as licenças de voo (as mesmas de `sistemas/habilitacoes`).
@@ -631,7 +633,7 @@ export const ROTULO_SETOR: Record<Setor, string> = {
   comercio: 'comércio', alimentacao: 'alimentação', beleza: 'beleza', cuidado: 'cuidado', transporte: 'transporte', logistica: 'logística',
   industria: 'indústria', construcao: 'construção', manutencao: 'manutenção', agro: 'agro', saude: 'saúde', educacao: 'educação',
   tecnologia: 'tecnologia', criativo: 'arte e criação', comunicacao: 'comunicação', esporte: 'esporte', seguranca: 'segurança',
-  publico: 'serviço público', financas: 'finanças', juridico: 'direito', administrativo: 'escritório', engenharia: 'engenharia'
+  publico: 'serviço público', financas: 'finanças', juridico: 'direito', administrativo: 'escritório', engenharia: 'engenharia', patrimonio: 'museus e patrimônio'
 };
 
 /** Ocupações típicas dos pais por classe — para gerar a família de origem. */
