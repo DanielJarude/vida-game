@@ -37,7 +37,7 @@ export const oficioDoCirco71 = (v: Vida): boolean => /^circo_/.test(v.trabalho.a
 export const circoNaCidade71 = (v: Vida): boolean => rngDe(v.id, 'circo71', v.moradia.municipioId, Math.floor(v.t / 12)).chance(0.36);
 /** Quem vive do palco, da lona ou da cozinha de outra pessoa: o Trabalho vem em partes do ofício. */
 /** O trabalho que dura (`v71/escritorio71`): a carteira, o projeto, o dinheiro dos outros, o caso. Os ofícios de cada pacote. */
-export const OFICIOS_LONGOS71 = new Set(['corretor_imoveis', 'representante', 'jovem_aprendiz', 'estagio_adm', 'recepcionista', 'aux_adm', 'assistente_adm', 'analista_adm', 'analista_rh', 'coordenador_adm', 'gerente_adm', 'escriturario_banco', 'gerente_banco', 'analista_financeiro']);
+export const OFICIOS_LONGOS71 = new Set(['corretor_imoveis', 'representante', 'jovem_aprendiz', 'estagio_adm', 'recepcionista', 'aux_adm', 'assistente_adm', 'analista_adm', 'analista_rh', 'coordenador_adm', 'gerente_adm', 'escriturario_banco', 'gerente_banco', 'analista_financeiro', 'auditor_fiscal', 'analista_judiciario', 'pesquisador_instituto']);
 export const portaEscritorio71 = (v: Vida): boolean => { const e = v.trabalho.atual; return !!e && !v.justica?.prisao && !e.posAposentadoria && !e.formacaoAte && OFICIOS_LONGOS71.has(e.ocupacaoId); };
 export const palcoDoOficio71 = (v: Vida): boolean => portaEscritorio71(v) || !v.justica?.prisao && idade(v) >= 18 && (portaArqueologia71(v) || portaAgencia71(v) || oficioDoHumor71(v) || oficioDoCirco71(v) || (v.trabalho.atual?.ocupacaoId === 'chef' && !!casaDoChef71(v)?.startsWith('emp:')));
 export const portaCirco71 = (v: Vida): boolean => !v.justica?.prisao && (oficioDoCirco71(v) || (idade(v) >= 18 && idade(v) <= 55 && circoNaCidade71(v)));
