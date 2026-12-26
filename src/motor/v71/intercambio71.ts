@@ -16,6 +16,7 @@ import { clamp, rngDe } from '../rng';
 import { escrever, filhos, idade, idadePessoa, irmaos, lembrarCom, moraCom, parceiro, vinculosVivos } from '../nucleo';
 import { flex, listaNatural } from '../texto';
 import { anoDe } from '../tempo';
+import { temAcesso } from '../eras/base/contexto';
 import { bloqueio, PERMITIDO, podeTentar, type Veredito } from '../plausibilidade';
 import { cidadesDoPais, municipio } from '../dados/lugares';
 import { criarPessoa, vincular } from '../pessoas';
@@ -149,12 +150,17 @@ export function objetos71(v: Vida, d: Destino71): Objeto71[] {
 export const noExterior71 = (v: Vida): { a: AnoFora71; d: Destino71 } | undefined => { const a = fora71(v), d = a ? destino71(a.dest) : undefined; return a && d ? { a, d } : undefined; };
 /** O quanto você é da casa: o laço com os adultos de lá. */
 export const casaDeLa71 = (v: Vida, a: AnoFora71): number => { const xs = a.gente.slice(0, 2).map(id => v.vinculos[id]?.proximidade).filter((x): x is number => x !== undefined); return xs.length ? Math.round(xs.reduce((s, x) => s + x, 0) / xs.length) : 0; };
+/** Como se fala com quem está longe: carta, depois o telefone de quem tem telefone, depois o vídeo de quem tem rede. */
+export const meioFora71 = (v: Vida): 'carta' | 'telefone' | 'video' => { const ano = anoDe(v.t); return ano < 1975 || !temAcesso(v, 'telefone_fixo') && !temAcesso(v, 'celular') ? 'carta' : ano < 2008 || !temAcesso(v, 'internet') ? 'telefone' : 'video'; };
+/** Até o fim dos anos 60, os programas levavam os estudantes de navio (docs/notas/FONTES-71-jovem.md). */
+export const DE_NAVIO71 = 1970;
+const semAviao = (v: Vida, t: string): string => (anoDe(v.t) >= DE_NAVIO71 ? t : t.replace(/No aeroporto pequeno/g, 'Na estação pequena').replace(/No aeroporto/g, 'Na estação').replace(/do aeroporto/g, 'da estação').replace(/Você treinou no avião/g, 'Você treinou no navio').replace(/o painel dos voos/g, 'o quadro dos horários').replace(/Dezesseis horas de cuidado/g, 'Duas semanas de cuidado').replace(/há vinte horas/g, 'desde ontem'));
 export const frase71 = (v: Vida, a: AnoFora71, texto: string): string => {
   const n = (k: number) => v.pessoas[a.gente[k]]?.nome ?? 'a casa', c = cuidam71(v)[0];
-  return cap71(texto.replace(/\{m\}/g, n(0)).replace(/\{p\}/g, n(1)).replace(/\{f\}/g, n(2)).replace(/\{x\}/g, n(3)).replace(/\{o\}/g, flex(v.eu.tratamento ?? v.eu.genero, 'o', 'a', 'e')).replace(/\{eu\}/g, v.eu.nome).replace(/\{terra\}/g, municipio(v.moradia.municipioId).nome)
+  return cap71(semAviao(v, texto).replace(/\{m\}/g, n(0)).replace(/\{p\}/g, n(1)).replace(/\{f\}/g, n(2)).replace(/\{x\}/g, n(3)).replace(/\{o\}/g, flex(v.eu.tratamento ?? v.eu.genero, 'o', 'a', 'e')).replace(/\{eu\}/g, v.eu.nome).replace(/\{terra\}/g, municipio(v.moradia.municipioId).nome)
     .replace(/(^|[.!?] )\{cria\}/g, (_m, x: string) => `${x}${c ? cap71(chama71(v, c)) : 'Quem ficou'}`).replace(/de \{cria\}/g, c ? `de ${chama71(v, c)}`.replace(/^de o /, 'do ').replace(/^de a /, 'da ') : 'de casa').replace(/\{cria\}/g, c ? chama71(v, c) : 'quem ficou'));
 };
-export const cenaDe71 = (d: Destino71, id: string): Cena71 | undefined => (d.porta.id === id ? d.porta : d.adeus.id === id ? d.adeus : d.cenas.find(c => c.id === id));
+export const cenaDe71 = (d: Destino71, id: string): Cena71 | undefined => (d.porta.id === id ? d.porta : d.antes?.porta.id === id ? d.antes.porta : d.adeus.id === id ? d.adeus : d.cenas.find(c => c.id === id));
 export interface VistaCena71 { c: Cena71; s: string; p: string; quem: Pessoa | undefined; L: number; bem: boolean; ops: (OpFora71 & { sobre: string })[]; feita?: AnoFora71['feitas'][number] }
 export function cenaAgora71(v: Vida): VistaCena71 | undefined {
   const x = noExterior71(v), c = x ? cenaDe71(x.d, x.a.cenas[x.a.et]) : undefined;
@@ -168,8 +174,8 @@ export interface Livre71 { id: string; r: string; sobre: string; ef: EfFora71; l
 export function livres71(v: Vida): Livre71[] {
   const x = noExterior71(v);
   if (!x) return [];
-  const { a, d } = x, ano = anoDe(v.t), n = (k: number) => v.pessoas[a.gente[k]]?.nome ?? '', cs = cuidam71(v), c = cs[0], ja = new Set(a.livre.map(l => l.oque)), et = a.et;
-  const meio = ano < 1975 ? 'carta' : ano < 2008 ? 'telefone' : 'video';
+  const { a, d } = x, n = (k: number) => v.pessoas[a.gente[k]]?.nome ?? '', cs = cuidam71(v), c = cs[0], ja = new Set(a.livre.map(l => l.oque)), et = a.et;
+  const meio = meioFora71(v);
   const menor = irmaos(v).find(p => p.vivo && idadePessoa(v, p) <= 11 && moraCom(v).includes(p)), bicho = vinculosVivos(v).find(y => y.p.especie && y.vin.convivio.includes('casa'))?.p, amigo = (v.jovem71?.turma ?? []).map(y => v.pessoas[y.id]).find(p => p?.vivo);
   // As notícias de casa saem da casa: quem ficou nela, e não outra pessoa.
   const noticias = [
@@ -201,7 +207,7 @@ export const conviteAberto71 = conviteDe;
 export function impedimento71(v: Vida): Veredito {
   if (idade(v) >= 18 && filhos(v).some(p => p.vivo && idadePessoa(v, p) < 18 && v.vinculos[p.id].convivio.includes('casa'))) return bloqueio('incompativel', 'Com filho pequeno em casa, não dá para passar um ano fora.');
   if (v.processos.some(g => g.tipo === 'gestacao' && g.gestanteId === 'eu')) return bloqueio('incompativel', 'Com um bebê a caminho, isso fica para depois.');
-  if (v.jovem71?.fest && v.jovem71.fest.t === v.t && v.jovem71.fest.fase !== 'fim' && v.jovem71.fest.inscrito) return bloqueio('incompativel', 'O festival é este ano, e a turma conta com você. Primeiro, o palco.');
+  if (v.jovem71?.fest && v.jovem71.fest.t === v.t && v.jovem71.fest.fase !== 'fim' && v.jovem71.fest.inscrito) return bloqueio('incompativel', 'A apresentação é este ano, e a turma conta com você. Primeiro, o palco.');
   return assinatura71(v);
 }
 export function dispIntercambio71(v: Vida, op: OpIntercambio71): Veredito {
@@ -245,7 +251,7 @@ function aplicar(v: Vida, a: AnoFora71, d: Destino71, e: EfFora71, q?: number): 
   if (e.sau) a.sau = clamp(a.sau + e.sau);
 }
 function sorteiaCenas(v: Vida, d: Destino71): string[] {
-  const r = rngDe(v.id, 'fora71', d.id, v.t), ano = anoDe(v.t), livres = d.cenas.filter(c => ano >= (c.desde ?? 0)), out: (string | undefined)[] = [d.porta.id, undefined, undefined, undefined, d.adeus.id];
+  const r = rngDe(v.id, 'fora71', d.id, v.t), ano = anoDe(v.t), livres = d.cenas.filter(c => ano >= (c.desde ?? 0)), out: (string | undefined)[] = [(d.antes && ano < d.antes.ate ? d.antes.porta : d.porta).id, undefined, undefined, undefined, d.adeus.id];
   const cabe = (k: number) => livres.filter(c => (!c.em || c.em.includes(k)) && !out.includes(c.id));
   for (const k of [1, 2, 3].sort((x, y) => cabe(x).length - cabe(y).length)) { const xs = cabe(k); out[k] = xs.length ? r.pick(xs).id : ''; }
   return out.map(x => x ?? '');
@@ -339,8 +345,8 @@ function voltarDe(v: Vida, cedo: boolean): string {
   for (const t of v.jovem71?.turma ?? []) mexe(v, t.id, -4);
   const lingua = sabia ? 'Voltou com outro sotaque.' : a.L >= 60 ? `Voltou falando ${d.lingua}.` : a.L >= 35 ? `Voltou entendendo ${d.lingua}, se falarem devagar.` : `De ${d.lingua}, voltou com umas trinta palavras, todas de comida.`;
   const perdeu = Object.values(v.pessoas).find(p => !p.vivo && p.tMorte !== undefined && p.tMorte > a.t && !p.especie && ['mae', 'pai', 'avo', 'irmao', 'meio_irmao'].includes(v.vinculos[p.id]?.parentesco ?? ''));
-  const texto = cedo ? `Voltou de ${d.cidade} antes da hora, em ${meses71(d)[a.et].toLowerCase()}. ${quem ? `${quem.nome} levou você ao aeroporto e não perguntou por quê.` : 'Ninguém perguntou por quê.'} ${lingua}`
-    : `Voltou de um ano em ${d.cidade}. ${casa >= 62 ? `Na casa de ${v.pessoas[a.gente[0]].nome}, a sua cadeira continua no lugar.` : quem ? `${quem.nome} é quem ficou desse ano.` : ''} ${lingua}${perdeu ? ` ${perdeu.nome} morreu enquanto você estava fora: a notícia chegou por telefone, num corredor.` : ''}`;
+  const texto = cedo ? `Voltou de ${d.cidade} antes da hora, em ${meses71(d)[a.et].toLowerCase()}. ${quem ? `${quem.nome} levou você ${anoDe(v.t) < DE_NAVIO71 ? 'à estação' : 'ao aeroporto'} e não perguntou por quê.` : 'Ninguém perguntou por quê.'} ${lingua}`
+    : `Voltou de um ano em ${d.cidade}. ${casa >= 62 ? `Na casa de ${v.pessoas[a.gente[0]].nome}, a sua cadeira continua no lugar.` : quem ? `${quem.nome} é quem ficou desse ano.` : ''} ${lingua}${perdeu ? ` ${perdeu.nome} morreu enquanto você estava fora: a notícia chegou ${meioFora71(v) === 'carta' ? 'por telegrama, e o papel tinha onze palavras' : 'por telefone, num corredor'}.` : ''}`;
   escrever(v, { texto: texto.replace(/\s+/g, ' '), relevancia: 'marco', tema: 'lugar', tom: cedo ? 'neutro' : 'bom', pessoas: quem ? [quem.id] : [] });
   return cedo ? 'Na chegada, a sua rua parecia menor, e exatamente do tamanho certo.' : texto;
 }
@@ -373,9 +379,9 @@ export function formasDoFilho71(v: Vida, p: Pessoa, d: Destino71): { id: 'conta'
   ];
 }
 function ctxFilho(v: Vida, f: FilhoFora71): CtxFilho71 {
-  const p = v.pessoas[f.id], d = destino71(f.dest)!, ano = anoDe(v.t), casa = moraCom(v), par = parceiro(v)?.p, o = outroGenitor(v, p);
+  const p = v.pessoas[f.id], d = destino71(f.dest)!, casa = moraCom(v), par = parceiro(v)?.p, o = outroGenitor(v, p);
   const velho = casa.find(q => !q.especie && q.id !== par?.id && idadePessoa(v, q) >= 70);
-  return { v, f: dita71(v, p), d, onde: d.cidade, meio: ano < 1975 ? 'carta' : ano < 2008 ? 'telefone' : 'video', n: f.contatos.length, la: f.la, irmaos: filhos(v).filter(q => q.id !== p.id && q.vivo && !!q.nome && casa.includes(q) && idadePessoa(v, q) >= 5).map(q => dita71(v, q)), velho: velho ? dita71(v, velho) : undefined, bicho: vinculosVivos(v).find(q => q.p.especie && q.vin.convivio.includes('casa'))?.p, outro: o ? dita71(v, o) : undefined, parceiro: par ? dita71(v, par) : undefined, t: p.temperamento, paga: f.paga };
+  return { v, f: dita71(v, p), d, onde: d.cidade, meio: meioFora71(v), n: f.contatos.length, la: f.la, irmaos: filhos(v).filter(q => q.id !== p.id && q.vivo && !!q.nome && casa.includes(q) && idadePessoa(v, q) >= 5).map(q => dita71(v, q)), velho: velho ? dita71(v, velho) : undefined, bicho: vinculosVivos(v).find(q => q.p.especie && q.vin.convivio.includes('casa'))?.p, outro: o ? dita71(v, o) : undefined, parceiro: par ? dita71(v, par) : undefined, t: p.temperamento, paga: f.paga };
 }
 export function contatoAgora71(v: Vida): { item: FilhoFora71['contatos'][number]; c: CtxFilho71; t: string; p: string; sinais: string[]; ops: OpFilho71[] } | undefined {
   const f = v.intercambio71?.filho, item = f?.contatos.find(x => !x.feito);
@@ -394,9 +400,9 @@ function mandarFilho(v: Vida, op: Extract<OpIntercambio71, { acao: 'filho_mandar
   x.filho = f;
   for (let k = 0; k < 3; k++) { const c = ctxFilho(v, f), s = sortear71(v, 'filhofora', CONTATOS71.filter(y => !f.contatos.some(z => z.id === y.id)), c, rngDe(v.id, 'fora71', 'contato', p.id, k)); if (s) f.contatos.push({ id: s.id }); }
   mexe(v, p.id, op.paga === 'metade' ? 5 : 6);
-  lembrarCom(v, p.id, op.paga === 'bolsa' ? 'Você me levou ao aeroporto e ficou até o avião sumir.' : 'O ano fora foi presente seu.', 'apoio', 3);
+  lembrarCom(v, p.id, op.paga === 'bolsa' ? (anoDe(v.t) < DE_NAVIO71 ? 'Você me levou ao porto e ficou até o navio sumir.' : 'Você me levou ao aeroporto e ficou até o avião sumir.') : 'O ano fora foi presente seu.', 'apoio', 3);
   escrever(v, { texto: `${p.nome} foi passar um ano em ${d.cidade}, ${nomeDoPais(d.pais)}, na casa de ${la[0]} e ${la[1]}.`, relevancia: 'biografia', tema: 'filhos', tom: 'bom', pessoas: [p.id] });
-  return `${p.nome} passou pela fila sem olhar para trás. No último portão, olhou.`;
+  return anoDe(v.t) < DE_NAVIO71 ? `${p.nome} subiu a escada do navio sem olhar para trás. No último degrau, olhou.` : `${p.nome} passou pela fila sem olhar para trás. No último portão, olhou.`;
 }
 function voltaDoFilho(v: Vida, cedo = false): void {
   const x = v.intercambio71!, f = x.filho!, p = v.pessoas[f.id];

@@ -17,6 +17,8 @@ export interface Destino71 {
   casa: [{ g: Genero; idade: number; faz: string }, { g: Genero; idade: number; faz: string }, { g: Genero; idade: number; faz: string }];
   x: Genero; porque: string; janela: 'neve' | 'chuva' | 'sol' | 'monte';
   porta: Cena71; cenas: Cena71[]; adeus: Cena71;
+  /** A porta de antes de um costume existir: vale até o ano. */
+  antes?: { ate: number; porta: Cena71 };
 }
 const op = (id: string, r: string, bem: string, mal: string, eb: EfFora71, em: EfFora71, tb: string, tm = tb, se?: string): OpFora71 => ({ id, r, bem, mal, eb, em, tb, tm, ...(se ? { se } : {}) });
 
@@ -99,6 +101,9 @@ export const DESTINOS71: Destino71[] = [
   { id: 'freiburg', pais: 'DE', cidade: 'Freiburg im Breisgau', lingua: 'alemão', preco: 47000, frio: true, janela: 'chuva', x: 'masculino',
     casa: [{ g: 'feminino', idade: 63, faz: 'Viúva, afina pianos' }, { g: 'masculino', idade: 66, faz: 'O vizinho de cima, que janta aqui às quartas' }, { g: 'masculino', idade: 19, faz: 'O neto, que está aprendendo padaria' }],
     porque: 'Uma casa pequena, silenciosa e cheia de regras com motivo',
+    antes: { ate: 1990, porta: { id: 'de_porta_antes', q: 0, s: 'Sapato~18 aqui . Casaco~34 ali , guarda-chuva~46 lá , e este gancho~58 é só~34 para a chave~40 do porão~66 .', p: '{m} mostrou quatro ganchos na parede antes de mostrar o seu quarto.', ops: [
+      op('anotar', 'Desenhar os ganchos no caderno', 'Um para cada coisa', 'Os ganchos você entendeu', { casa: 8, l: 2 }, { casa: 7, l: 2 }, '{m} corrigiu o desenho. O do porão ficava mais alto. Você soube ali que vocês iam se dar bem.'),
+      op('sorrir', 'Concordar e resolver depois', 'Você decora com o tempo', 'Serve para quase tudo', { casa: 3 }, { casa: 1 }, 'No primeiro sábado, o seu casaco apareceu dobrado em cima da cama, com um bilhete educado.')] } },
     porta: { id: 'de_porta', q: 0, s: 'Sapato~18 aqui . Vidro~36 ali , papel~24 lá , e este balde~58 é só~34 para o que apodrece~70 .', p: '{m} mostrou quatro lixeiras de cores diferentes antes de mostrar o seu quarto.', ops: [
       op('anotar', 'Desenhar as lixeiras no caderno', 'Uma cor para cada coisa', 'As cores você entendeu', { casa: 8, l: 2 }, { casa: 7, l: 2 }, '{m} corrigiu o desenho. O balde era mais verde. Você soube ali que vocês iam se dar bem.'),
       op('sorrir', 'Concordar e resolver depois', 'Você decora com o tempo', 'Serve para quase tudo', { casa: 3 }, { casa: 1 }, 'No primeiro sábado, {m} devolveu uma casca de banana à sua mesa, com um bilhete educado.')] },
@@ -106,7 +111,7 @@ export const DESTINOS71: Destino71[] = [
       { id: 'de_meia', q: 2, em: [1, 3], s: 'Meia~34 três quer dizer~28 duas~24 e trinta~38 . Não três e trinta~38 . Todo mundo erra~46 uma vez~32 .', p: 'Combinaram de se ver na praça às "meia três". {f} disse isso com farinha até o cotovelo, e saiu.', ops: [
         op('duas', 'Chegar às duas e meia', 'Meia hora para as três', 'Chegar cedo não ofende ninguém', { ami: 7, casa: 7, l: 4 }, { ami: 6, casa: 6, l: 4 }, '{f} chegou no mesmo segundo que você. Vocês apertaram a mão, como dois relógios.'),
         op('tres', 'Chegar às três e meia', 'Você confundiu na última hora', 'Meia, três: três e meia', { casa: -2, l: 3 }, { casa: 1, l: 4 }, '{f} tinha esperado uma hora, sentado, com dois pães. O seu estava frio, e era o melhor pão da sua vida.')] },
-      { id: 'de_domingo', q: 1, em: [1, 2, 3], s: 'Domingo~20 é silêncio~36 . Nem martelo~60 , nem vidro~36 no lixo~44 , nem samba~10 .', p: 'Domingo, dez da manhã. {p} desceu do andar de cima de gravata e falou da porta, baixinho.', ops: [
+      { id: 'de_domingo', q: 1, em: [1, 2, 3], desde: 1980, s: 'Domingo~20 é silêncio~36 . Nem martelo~60 , nem vidro~36 no lixo~44 , nem samba~10 .', p: 'Domingo, dez da manhã. {p} desceu do andar de cima de gravata e falou da porta, baixinho.', ops: [
         op('andar', 'Convidar {p} para andar na floresta', 'É o que se faz no domingo', 'Ele estava de gravata: parecia convite', { casa: 11, l: 5 }, { casa: 10, l: 5 }, 'Foram onze quilômetros. {p} sabia o nome de cada árvore e esperou você repetir todos.'),
         op('fone', 'Pôr os fones e dançar sem barulho', 'Samba silencioso', 'Ele fez um gesto de volume', { casa: 5, sau: -4 }, { casa: 4, sau: -4 }, 'O chão rangeu no ritmo. {p} contou depois que acompanhou com o pé, em segredo.'),
         op('vidro', 'Levar as garrafas para a rua, já que é cedo', 'Você esqueceu do vidro', 'Alguma coisa sobre vidro', { casa: -6 }, { casa: -4, l: 3 }, 'Cada garrafa ecoou no quarteirão inteiro. Seis janelas se abriram. Você aprendeu a palavra "domingo".')] },

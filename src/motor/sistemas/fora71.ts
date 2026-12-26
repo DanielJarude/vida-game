@@ -18,7 +18,7 @@ export const jaFoi71 = (v: Vida): boolean => !!v.intercambio71?.feitos.length ||
 /** A regra única: quem pode receber um convite agora. Na escola (15 a 17) ou na faculdade (18 a 28), uma vez na vida. */
 export function podeIntercambio71(v: Vida): boolean {
   const i = idade(v), m = v.educacao.matricula;
-  if (v.morte || v.justica?.prisao || v.viagem70?.atual || v.era || anoDe(v.t) < DESDE_INTERCAMBIO71 || jaFoi71(v) || v.intercambio71?.atual) return false;
+  if (v.morte || v.justica?.prisao || v.viagem70?.atual || anoDe(v.t) < DESDE_INTERCAMBIO71 || jaFoi71(v) || v.intercambio71?.atual) return false;
   if (i >= 15 && i <= 17) return !!v.educacao.basica && !v.educacao.evadiu;
   return i >= 18 && i <= 28 && !!m && !m.trancado && m.mesesRestantes > 6;
 }
@@ -39,7 +39,7 @@ export function convidar71(v: Vida, via: Via71): boolean {
 /** Um filho que pode ir: 15 a 17 anos, na escola, em casa, e que ainda não foi (nem o convite antigo já o mandou). */
 export function filhoPode71(v: Vida, p: Pessoa | undefined): boolean {
   const vin = p ? v.vinculos[p.id] : undefined;
-  if (!p?.vivo || !vin || (vin.parentesco !== 'filho' && vin.parentesco !== 'enteado') || v.justica?.prisao || v.era || anoDe(v.t) < DESDE_INTERCAMBIO71) return false;
+  if (!p?.vivo || !vin || (vin.parentesco !== 'filho' && vin.parentesco !== 'enteado') || v.justica?.prisao || anoDe(v.t) < DESDE_INTERCAMBIO71) return false;
   const i = idadePessoa(v, p), x = v.intercambio71;
   if (i < 15 || i > 17 || !vin.convivio.includes('casa') || p.vida?.parouDeEstudar) return false;
   return !x?.filho && !x?.foram?.includes(p.id) && v.fatos[`fora71_${p.id}`] === undefined;

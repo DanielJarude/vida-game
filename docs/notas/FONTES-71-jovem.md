@@ -9,6 +9,38 @@ O que aparece na tela ou decide quando algo existe, e de onde veio. O resto dos 
 | Quem mora nos EUA vai para outros países | A partir de 1950 | AFS, "Americans Abroad": https://afs.org/timeline/ |
 | Trocas entre países que não os EUA | A partir de 1971 (programas multinacionais) | https://afs.org/category/history/ |
 
+## A adolescência em outra época
+
+| No jogo | Regra | Fonte |
+|---|---|---|
+| Canto coletivo nas escolas do Brasil, com grandes concentrações | 1933 a 1950 | Decreto dos anos 30 e as concentrações: https://repositorio.unesp.br/bitstreams/a9312b08-9f4d-4161-a84f-af5015624a3d/download e https://www.eca.usp.br/acervo/producao-academica/002869105.pdf |
+| Escola de moças e escola de rapazes no Brasil | A lei de 1942 recomendava escolas só femininas e mandava separar as classes (art. 25) | https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-4244-9-abril-1942-414155-publicacaooriginal-1-pe.html |
+| Escolas separadas na Inglaterra até os anos 60 | Mista no jogo a partir de 1965, com a reorganização | https://sesc.hist.cam.ac.uk/2018/05/29/counting-co-education/ |
+| Alemanha: mista no leste desde 1945; no oeste, nos anos 50 e 60 | 1945 e 1960 | https://www.pedocs.de/volltexte/2025/31169/pdf/DDS_1993_1_Kraul_Wirrer_Die_Einfuehrung_der_Koedukation.pdf e https://www.pedocs.de/volltexte/2015/10440/pdf/ZfPaed_1995_1_Kuehn_Maedchenbildung_in_der_DDR.pdf |
+| As voltas na praça (footing) | Brasil, 1910 a 1962 | https://seer.assis.unesp.br/index.php/pem/article/download/3844/2957/14988 |
+| Mutirão para barrear a casa, com comida e festa de agradecimento | Brasil rural, até 1968 | https://www.maxwell.vrac.puc-rio.br/12874/12874_3.PDF (a festa é a comida e a bebida de quem agradece; a dança é do jogo) |
+| Menores na fábrica, a greve de 1917 e a idade mínima em discussão | Fiscal até 1942; greve de 1917 a 1919 | https://www12.senado.leg.br/noticias/especiais/arquivo-s/ha-100-anos-greve-geral-parou-sao-paulo |
+| Circo: água para os bichos em troca de entrada | 1900 a 1955 | https://www.thehenryford.org/collections/explore/artifact/343848?AssetId=THF256032 |
+| Televisão na casa do vizinho | Brasil, 1953 a 1974 | https://www12.senado.leg.br/radio/1/noticia/2020/09/17/os-70-anos-da-tv-no-brasil |
+| Televisão na rua, com a luta | Japão, 1953 a 1960 | https://the-shashi.com/tse/9404/decisions/street-tv-1953/ |
+| Livros escolares riscados com tinta | Japão, 1945 e 1946 | https://www.japantimes.co.jp/news/2015/03/28/national/media-national/postwar-education-vexing-crossroads |
+| Alunos mandados às fábricas o ano inteiro | Japão, 1944 e 1945 | https://www.mext.go.jp/b_menu/hakusho/html/others/detail/1317399.htm |
+| Um briquete por aluno | Alemanha, 1945 a 1949 | https://www.berliner-kurier.de/article/berlin-1947-die-stadt-der-winter-und-der-tod-2109575 |
+| Organização da juventude obrigatória e reuniões do grupo | Alemanha, 1939 a 1944 | https://encyclopedia.ushmm.org/content/en/article/hitler-youth-2 |
+| Pacotes do oeste para o leste | Alemanha, 1955 a 1988 | https://en.wikipedia.org/wiki/Westpaket |
+| Crianças da cidade com etiqueta, em casas do interior | Inglaterra, 1939 a 1941 | https://history.blog.gov.uk/2019/08/30/child-evacuees-in-the-second-world-war-operation-pied-piper-at-80/ |
+| Doce racionado, com cupons | Inglaterra, 1942 a 1952 (fora 1949, quando parou por uns meses) | https://api.parliament.uk/historic-hansard/written-answers/1953/feb/10/sweets-ration |
+| Coleta de metal pelas escolas | Estados Unidos, 1942 a 1944 | https://www.nps.gov/articles/000/material-drives-on-the-world-war-ii-home-front.htm |
+| Baile de meias no ginásio | Estados Unidos, 1945 a 1964 | https://en.wikipedia.org/wiki/Sock_hop |
+| Treino de se abaixar na escola | Estados Unidos, 1951 a 1962 | https://www.history.com/news/duck-cover-drills-cold-war-arms-race |
+| O "assalto", festa em casa: comida delas, bebida deles | Argentina, 1958 a 1978 (as fontes falam mais dos anos 70) | https://billiken.lat/interesante/por-que-se-le-decia-asalto-a-una-juntada-adolescente/ |
+| Cartas e chocolates da escola para os soldados | Argentina, 1982 | https://www.lacapital.com.ar/educacion/voces-y-recuerdos-docentes-tiempos-la-guerra-n10012044/amp |
+| Violão, tábua de lavar e baixo de caixote | Inglaterra, 1956 a 1960 | https://en.wikipedia.org/wiki/Skiffle |
+| Orelhão e ficha | Brasil, 1974 a 1997 | https://www.nsctotal.com.br/noticias/orelhao-cartao-telefonico-e-cair-a-ficha-o-brasil-de-um-tempo-sem-celular |
+| O estudante de intercâmbio ia de navio | Até 1969 | https://afs.org/2020/01/13/archives-transportation/ |
+
+As demais datas de guerra, rádio, televisão, telefone, luz e fita são as que o jogo já tinha (`eras/base` e os pacotes dos países).
+
 ## O que é simplificação, e não fato
 
 - As datas são de programas, não de cada país: não achamos quando cada par de países começou. O jogo usa o ano do tipo de programa.
@@ -16,3 +48,7 @@ O que aparece na tela ou decide quando algo existe, e de onde veio. O resto dos 
 - Preços são de jogo e seguem o custo da cidade.
 - A hora de voltar é da casa ou do acolhimento, nunca uma lei. No acolhimento, a tela não cita artigo nem prazo legal.
 - O frio de 25 negativos em Rimouski e o fio de aquecer o motor são costume comum de inverno canadense, usados como cena.
+- Sala mista ou separada: o jogo usa um ano por país. Na vida real variava de escola para escola. Japão mista desde 1947, Argentina desde 1965 e escola pequena de interior sempre mista são regra de jogo, sem fonte própria na nota.
+- A régua do colarinho, os quatro dedos da saia, o caderno de perguntas, o querosene, o correio elegante e a conta do barracão são costumes conhecidos usados como cena; os anos em que aparecem são aproximados.
+- O nome da festa em que a turma toca (sarau, recital, concerto, ato, quermesse) é do jogo. Em guerra, e na escola de interior antes de 1930, não há festa.
+- A máquina de discos da lanchonete (1946 a 1972) e o meio turno depois da aula, em casa apertada, são cena de época, sem fonte própria.
