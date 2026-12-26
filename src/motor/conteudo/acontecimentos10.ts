@@ -42,6 +42,7 @@ import { reacaoDaParceriaAMudanca } from '../sistemas/convivio';
 import { lesionar, machucarNaBriga } from '../sistemas/lesoes';
 import { palavrasDoEsporte } from '../sistemas/esportes129';
 import { dinheiro as fmt } from '../texto';
+import { noTrabalho } from '../sistemas/ambiente';
 import { seguranca } from '../sistemas/dinheiro';
 
 /** O preço de uma coisa no custo de vida de onde se mora (ECO-02: nunca reais fixos). */
@@ -805,9 +806,9 @@ export const ACONTECIMENTOS_10: Conteudo[] = [
   },
   {
     id: 'trab10_esquema', tipo: 'decisao', peso: 1.5, idade: [22, 66], tema: 'trabalho', repetir: undefined,
-    quando: c => { const e = emprego(c); return !!e && (ocupacaoOuNula(e.ocupacaoId)?.nivel ?? 0) >= 2 && livre(c) && !c.v.caminhos.envolvimento; },
+    quando: c => { const e = emprego(c); return !!e && noTrabalho(c.v, 'organizacao', 'escritorio') && (ocupacaoOuNula(e.ocupacaoId)?.nivel ?? 0) >= 2 && livre(c) && !c.v.caminhos.envolvimento; },
     titulo: 'O que você viu',
-    texto: () => 'Nos relatórios do setor, os números não fecham: alguém está desviando dinheiro da empresa há meses. Pelo jeito, gente de cima.',
+    texto: c => `Nos relatórios do setor, os números não fecham: alguém está desviando dinheiro ${c.v.trabalho.atual?.contrato === 'servidor' ? 'público' : 'da empresa'} há meses. Pelo jeito, gente de cima.`,
     opcoes: [
       { id: 'denunciar', texto: 'Levar ao canal de denúncias, com o que encontrou', comportamento: { coragem: 2 },
         consequencia: () => 'A investigação demora; o que volta disso (reconhecimento ou troco) vem depois.',

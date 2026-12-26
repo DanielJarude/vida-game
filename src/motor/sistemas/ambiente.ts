@@ -91,6 +91,8 @@ export function ambienteDoTrabalho(v: Vida): Set<Ambiente> {
   out.add('organizacao');
   out.add('colegas');
   doOficio(oc, out);
+  // VIDA 71: juiz, promotor e defensor decidem por conta própria: há corregedoria, não há chefe que manda mensagem às dez da noite.
+  if (['magistratura', 'ministerio_publico', 'defensoria'].includes(oc.trilha)) { out.delete('chefia'); out.delete('escritorio'); }
   return out;
 }
 
