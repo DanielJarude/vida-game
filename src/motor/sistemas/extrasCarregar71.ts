@@ -12,3 +12,4 @@ import '../v71/inventor71';
 import '../v71/restauro71';
 import '../v71/parque71';
 import '../v71/reality71';
+import '../v71/bater71';
