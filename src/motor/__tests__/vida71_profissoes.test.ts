@@ -171,6 +171,11 @@ describe('as artes e quem trabalha por conta', () => {
     const agenda = (seg: number) => { const v = em('criador_conteudo'); v.trabalho.atual!.clientela = 45; v.trabalho.atual!.desempenho = 70; if (seg) v.redes = { contas: { youtube: { plataforma: 'youtube', seguidores: seg, credibilidade: 70, tInicio: v.t - 60, nicho: 'viagem' } } } as never; for (let k = 0; k < 6 && v.trabalho.atual; k++) { v.t += 12; processarTrabalho(v, criarRng(30 + k)); } return v.trabalho.atual?.clientela ?? 0; };
     expect(agenda(0)).toBeLessThan(25); expect(agenda(3_000_000)).toBeGreaterThan(65);
   });
+  it('quem pesca, planta ou trabalha por conta atravessa os primeiros anos, mesmo na crise', () => {
+    const ficam = (id: string, crise: boolean) => Array.from({ length: 30 }, (_, s) => { const v = em(id, 0); v.id = `ini${s}`; if (crise) v.economia = { ...v.economia!, fase: 'crise' }; const oc = ocupacao(id); if (oc.habilidade) saber(v, oc.habilidade.dominio, oc.habilidade.minimo + 5); for (let k = 0; k < 3 && v.trabalho.atual; k++) { v.t += 12; processarTrabalho(v, criarRng(s * 50 + k + 7)); } return !!v.trabalho.atual; }).filter(Boolean).length;
+    for (const id of ['pescador', 'agronomo_consultor', 'produtor_rural']) expect(ficam(id, false), id).toBeGreaterThan(21);
+    for (const id of ['encanador', 'manicure', 'cabeleireiro']) expect(ficam(id, true), id).toBeGreaterThan(18);
+  });
   it('um livro de cada vez, nos dois painéis de quem escreve', () => {
     const A = { tipo: 'personalizar', op: { o: 'arte42', acao: 'comecar', tipo: 'livro' } } as never, B = { tipo: 'personalizar', op: { o: 'obra53', acao: 'comecar', tipo: 'livro' } } as never;
     const v = em('escritor'); v.financas.conta = 200000; expect(podeTentar(disponibilidade(v, A))).toBe(true); expect(podeTentar(disponibilidade(v, B))).toBe(true);

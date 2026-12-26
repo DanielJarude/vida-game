@@ -866,12 +866,17 @@ function ajustarSalarioCheio(v: Vida, r: Rng, e: Emprego, oc: Ocupacao): void {
 }
 
 function processarClientela(v: Vida, r: Rng, e: Emprego, oc: Ocupacao): boolean {
-  const hab = oc.habilidade ? habilidade(v, oc.habilidade.dominio) : 55;
+  // VIDA 71: nos ofícios da terra e do mar, que pedem pouco para começar, saber o básico já segura os compradores.
+  const daTerra = oc.setor === 'agro';
+  const hab = oc.habilidade ? habilidade(v, oc.habilidade.dominio) + (daTerra ? Math.max(0, 55 - oc.habilidade.minimo) : 0) : 55;
   const exp = experienciaNaTrilha(v, oc.trilha) / 12;
-  const setor = forcaDoSetor(e.municipioId, oc.setor, anoDe(v.t));
-  const porte = nivelDeOferta(e.municipioId);
+  // VIDA 71: quem planta, pesca ou assessora fazenda vende para a região: a força do agro DENTRO da cidade acabava com o ofício em dois
+  // anos (de cada cinco pescadores, um chegava ao sexto). E a crise tira freguês de quem tem: quem começa com dez não perde oito.
+  const setor = daTerra ? Math.max(1, forcaDoSetor(e.municipioId, oc.setor, anoDe(v.t))) : forcaDoSetor(e.municipioId, oc.setor, anoDe(v.t));
+  const porte = daTerra ? 1.5 : nivelDeOferta(e.municipioId);
+  const fase = ajusteClientela(v), daFase = fase < 0 ? fase * Math.min(1, (e.clientela ?? 20) / 40) : fase;
   const delta = (hab - 50) / 12 + Math.min(4, exp / 3) + v.personalidade.tracos.sociabilidade / 40 + (setor - 1) * 8 + (porte - 1.5) * 1.5
-    + ajusteClientela(v) - Math.max(0, (e.clientela ?? 0) - 70) / 6 + r.normal() * 6 + 1 + deltaDeFreguesia(e, hab)
+    + daFase - Math.max(0, (e.clientela ?? 0) - 70) / 6 + r.normal() * 6 + 1 + deltaDeFreguesia(e, hab)
     + (v.mundo14?.efeitos?.clientela ?? 0) + (mundoNoSetor(v, oc.setor) - 1) * 20; // VIDA 14: a pandemia, o setor em alta
   // VIDA 71: o trabalho do criador de conteúdo segue o público dele: sem conta nenhuma, a agenda lotava com os anos; com um milhão, podia sumir.
   const doPublico = oc.id === 'criador_conteudo' ? clamp((Math.log10(Math.max(1, ...contasAtivas(v).map(publicoReal))) - 2.5) * 20, 5, 95) : undefined;
@@ -881,7 +886,7 @@ function processarClientela(v: Vida, r: Rng, e: Emprego, oc: Ocupacao): boolean 
   // REWORK 11 · ATR-01: o "salário" de quem atua são os trabalhos miúdos (aula, leitura, dublagem, locução), com teto na
   // tabela; a renda de verdade é o cachê de cada produção (`audiovisual`).
   if (oc.trilha === 'cena') e.salario = Math.min(e.salario, tetoDosTrabalhosMiudos(v, oc));
-  if (e.clientela <= 6 && v.t - e.tInicio >= 24 && !trabalhoAndando71(v, e, oc)) {
+  if (e.clientela <= (daTerra ? 3 : 6) && v.t - e.tInicio >= 24 && !trabalhoAndando71(v, e, oc) && !(oc.id === 'produtor_rural' && v.caminhos.rural)) {
     escrever(v, { texto: `O trabalho como ${nomeOcupacao(v, oc)} foi minguando até não pagar mais as contas.`, relevancia: 'biografia', tema: 'trabalho', tom: 'ruim' });
     marcar(v, 'demissao', `Parou de trabalhar como ${nomeOcupacao(v, oc)}: faltou freguesia.`, 2, { trilha: oc.trilha, ocupacaoId: oc.id });
     encerrarEmprego(v, 'falta de clientela');
