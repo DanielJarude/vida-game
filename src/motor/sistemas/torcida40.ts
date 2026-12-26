@@ -32,6 +32,7 @@ import { PRIMEIRA_ORGANIZADA40, TORCIDAS_REAIS40, nomeGenerico40, type TorcidaRe
 import { contarBriga60, linhaDaBriga60 } from './briga60';
 
 import { CARGOS40 } from '../dados40/cargosTorcida40';
+import { naEstrada70 } from './estrada70';
 export { CARGOS40 };
 /** A reputação lá dentro para cada cargo (o presidente é eleito: a reputação só abre a candidatura). */
 const LIMIAR = [0, 15, 32, 52, 70, 80];
@@ -418,14 +419,15 @@ export function anoDaTorcida40(v: Vida): void {
   // VIDA 40.3: na torcida pequena, todo mundo se conhece — sobe-se mais rápido; na grande, o caminho é mais longo.
   const porteDoGrupo = t.generica ? undefined : dadosDoGrupo40(t.clube, t.nome)?.porte;
   const folga = porteDoGrupo === 'pequena' ? -8 : porteDoGrupo === 'grande' ? 4 : 0;
-  if (t.cargo < 4 && t.reputacao >= LIMIAR[t.cargo + 1] + (t.cargo + 1 >= 2 ? folga : 0) && anos >= 1) {
+  const longe = naEstrada70(v); // VIDA 71: de longe não se sobe de cargo nem se está na conversa
+  if (!longe && t.cargo < 4 && t.reputacao >= LIMIAR[t.cargo + 1] + (t.cargo + 1 >= 2 ? folga : 0) && anos >= 1) {
     t.cargo++; t.tCargo = v.t;
     const texto = `Na ${t.nome}, você passou a ${nomeDoCargo40(t)}.`;
     escrever(v, { texto, relevancia: t.cargo >= 3 ? 'biografia' : 'cotidiano', tema: 'lazer', tom: 'bom' });
     nota(t, `Passou a ${nomeDoCargo40(t)}.`, v.t);
   }
   // VIDA 40.3: as outras organizadas do mesmo clube — a disputa pelo espaço atrás do gol, a aliança no clássico.
-  const irmas = t.generica ? [] : gruposDoClube40(t.clube, t.pais, ano).filter(x => x.nome !== t.nome);
+  const irmas = longe || t.generica ? [] : gruposDoClube40(t.clube, t.pais, ano).filter(x => x.nome !== t.nome);
   if (irmas.length && t.cargo >= 2) {
     const outra = irmas[r.int(0, irmas.length - 1)];
     const x = r.next();

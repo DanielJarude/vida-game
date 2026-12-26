@@ -4,6 +4,8 @@
 import type { Vida } from '../../tipos';
 import { idade, seusFilhos71 } from '../../nucleo';
 import { anoDe } from '../../tempo';
+import { formatarDinheiroCheio } from '../../mundo/moeda';
+import { paisDaVida } from '../../mundo/vida';
 import { nomeLugar } from '../../dados/lugares';
 import { balanco } from '../../sistemas/dinheiro';
 import { trajetoriasDaVida } from '../../sistemas/legado';
@@ -36,11 +38,12 @@ export function vidaParaLer57(v: Vida): VidaLida57 {
   const fita = escolhidos.map(e => [Math.min(morte, Math.max(nasc, anoDe(e.t))), cortar(e.texto, 150)] as [number, string]);
   const trajetorias = [...trajetoriasDaVida(v)].sort((a, b) => ((b as unknown as { peso?: number }).peso ?? 0) - ((a as unknown as { peso?: number }).peso ?? 0)).slice(0, 6).sort((a, b) => a.de - b.de)
     .map(t => [cortar(t.titulo, 60), cortar(t.periodo, 24), cortar(t.resumo, 220)] as [string, string, string]);
+  const deixou = Math.round(v.morte ? herancaDoFim(v).liquido : balanco(v).liquido), pais = paisDaVida(v);
   const d = v.desafio57;
   return {
     v: 1, nome: cortar(`${v.eu.nome} ${v.eu.sobrenome}`.trim(), 80), nasc, morte, idade: idade(v), causa: cortar(v.morte?.causa ?? '', 160),
     natal: cortar(nomeLugar(v.eu.municipioNatal), 80), fim: cortar(nomeLugar(v.moradia.municipioId), 80),
-    deixou: Math.round(v.morte ? herancaDoFim(v).liquido : balanco(v).liquido), filhos: seusFilhos71(v).length, trajetorias, fita,
+    deixou, ...(pais !== 'BR' ? { valor: formatarDinheiroCheio(deixou, pais) } : {}), filhos: seusFilhos71(v).length, trajetorias, fita,
     ...(v.dev57 ? { dev: 1 as const } : {}), ...(v.rapido57 && v.rapido57.anos > 0 ? { rapida: 1 as const } : {}),
     ...(d ? { desafio: { semana: d.semana, objetivo: d.objetivo, ok: cumpriuObjetivo57(v, d.objetivo as Objetivo57) ? 1 as const : 0 as const } } : {})
   };

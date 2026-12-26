@@ -9,11 +9,11 @@ import { calcularHeranca } from '../sistemas/partilha';
 import type { Genero, Imovel, Parentesco, Pessoa, Vida, Vinculo } from '../tipos';
 
 /** Uma vida adulta, sem romance nem trabalho, morando por conta própria. */
-export function adulto(i: number, o: { semente?: number; genero?: Genero; municipioId?: string } = {}): Vida {
+export function adulto(i: number, o: { semente?: number; genero?: Genero; municipioId?: string; /** Nascer numa época. */ ano?: number } = {}): Vida {
   let s = o.semente ?? 11;
-  const municipioId = o.municipioId ?? 'recife-pe';
-  let v = viverAte(nova({ semente: s, genero: o.genero ?? 'feminino', municipioId }), i);
-  while (v.morte) v = viverAte(nova({ semente: ++s, genero: o.genero ?? 'feminino', municipioId }), i);
+  const municipioId = o.municipioId ?? 'recife-pe', era = o.ano ? { ano: o.ano, era: true } : {};
+  let v = viverAte(nova({ semente: s, genero: o.genero ?? 'feminino', municipioId, ...era }), i);
+  while (v.morte) v = viverAte(nova({ semente: ++s, genero: o.genero ?? 'feminino', municipioId, ...era }), i);
   v.momento = null;
   v.caminhos.pendente = undefined;
   for (const vin of Object.values(v.vinculos)) if (vin.romance) vin.romance = undefined;

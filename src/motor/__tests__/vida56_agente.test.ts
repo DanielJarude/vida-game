@@ -226,6 +226,7 @@ describe('VIDA 56 · o agente de jogadores', () => {
 
 import { agenciadosNoClube56, sincronizarAgenciadosNoClube56 } from '../v56/empresario/agente56';
 import { AO_MONTAR_ELENCO43 } from '../v43/tecnico/tecnico43';
+import { daVidaParaClube } from '../mundo/moeda';
 import type { Tec43 } from '../v43/tipos43';
 
 let guardada56: Vida | undefined;
@@ -245,6 +246,10 @@ describe('VIDA 56 · os agenciados no elenco do seu clube (pendência da 54)', (
     const no = v.clube20!.elenco.find(e => e.id === `ag54_${j.id}`)!;
     expect(no.nome).toBe(j.nome);
     expect(no.forca).toBe(j.forca);
+    // VIDA 71: no Brasil a folha do clube é a do contrato; fora, o contrato (moeda da vida) entra em valor de tabela, uma vez.
+    expect(no.salario).toBe(j.salario * 12);
+    const fora = structuredClone(v); fora.moradia.municipioId = 'pt:lisboa'; sincronizarAgenciadosNoClube56(fora); sincronizarAgenciadosNoClube56(fora);
+    const la = fora.clube20!.elenco.find(e => e.id === `ag54_${j.id}`)!.salario; expect(la).not.toBe(j.salario * 12); expect(la).toBe(Math.round(daVidaParaClube(j.salario * 12, 'PT')));
     // De novo: não duplica, e acompanha a força.
     j.forca += 3;
     expect(sincronizarAgenciadosNoClube56(v)).toEqual([]);

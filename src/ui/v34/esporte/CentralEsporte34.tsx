@@ -5,7 +5,7 @@
  * embaixo as portas para começar outro (comprar um clube, fundar um time, montar ou comprar uma organização de e-sports).
  * Dentro de um time, a trilha "← Todos os times" volta e os outros times ficam a um toque.
  */
-import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ReactElement } from 'react';
 import type { Vida } from '../../../motor/tipos';
 import type { Acao } from '../../../motor/acoes';
 import { idade } from '../../../motor/nucleo';
@@ -18,11 +18,14 @@ import { dinheiroDoClubeCurto as dinheiroCurto } from '../../apresentar';
 import { Escudo30, registrarIdentidades33 } from '../../v30/escudos/Escudo30';
 import { Clube20 } from '../../v20/clubes/Clube20';
 import { Socio41, VirarSocio41 } from '../../v41/Clube41';
+import { naEstrada70 } from '../../../motor/sistemas/estrada70';
 import { socioAtivo41 } from '../../../motor/v41/clube/socio41';
 import { CartaoEquipe32, FundarTime32 } from '../../v32/esporte/Esporte32';
 import OrgEsports31, { Distintivo31 } from '../../v31/esports/OrgEsports31';
 import { Trilha34 } from './NavTime34';
 import './central34.css';
+
+const Socio71 = lazy(() => import('../../v71/DeLonge71').then(m => ({ default: m.Socio71 })));
 
 type Agir = (a: Acao) => boolean;
 type Vista34 = 'inicio' | 'futebol' | 'esports' | 'fundar' | 'socio' | `quadra:${string}`;
@@ -82,7 +85,7 @@ export default function CentralEsporte34({ vida, agir }: { vida: Vida; agir: Agi
         {vista === 'esports' && <OrgEsports31 vida={vida} agir={agir} />}
         {vista === 'fundar' && <FundarTime32 vida={vida} agir={agir} />}
         {/* VIDA 53: ser sócio tem a sua porta (antes, só dentro de "Comprar um clube", abaixo da vitrine de compra). */}
-        {vista === 'socio' && (socioAtivo41(vida) ? <Socio41 vida={vida} agir={agir} /> : <VirarSocio41 vida={vida} agir={agir} />)}
+        {vista === 'socio' && (naEstrada70(vida) ? <Suspense fallback={null}><Socio71 vida={vida} agir={agir} /></Suspense> : socioAtivo41(vida) ? <Socio41 vida={vida} agir={agir} /> : <VirarSocio41 vida={vida} agir={agir} />)}
         {equipe && <CartaoEquipe32 vida={vida} agir={agir} e={equipe} />}
       </div>
     );

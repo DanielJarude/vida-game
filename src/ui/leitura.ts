@@ -10,7 +10,10 @@ import type { Pessoa, Vida, Vinculo } from '../motor/tipos';
 import { idade, idadeAoMorrer, idadePessoa, moraCom, vinculosVivos } from '../motor/nucleo';
 import { anoDe, MESES, mesDe } from '../motor/tempo';
 import { flex, listaNatural } from '../motor/texto';
+import { paisDaVida } from '../motor/mundo/vida';
+import { DIVORCIO_INSTITUIDO } from '../motor/eras/base/leis';
 import { moradores70 } from '../motor/sistemas/divide70';
+import { estrada70, semCasa70 } from '../motor/sistemas/estrada70';
 import { municipio } from '../motor/dados/lugares';
 import { colegaDeEquipe, descricaoOrigem } from '../motor/sistemas/social';
 import { gestacaoEmCurso } from '../motor/sistemas/familia';
@@ -350,6 +353,8 @@ export function situacaoAfetiva(v: Vida): string | null {
     const falecido = Object.values(v.vinculos).filter(x => x.romance?.fim === 'morte').map(x => v.pessoas[x.pessoaId]).sort((a, b) => (b.tMorte ?? 0) - (a.tMorte ?? 0))[0];
     return `${flex(g, 'viúvo', 'viúva', 'viúve')}${falecido ? ` de ${falecido.nome}, desde ${anoDe(falecido.tMorte ?? v.t)}` : ''}`;
   }
+  // VIDA 71: no Brasil de antes de dezembro de 1977 não havia divórcio, só o desquite.
+  if (e === 'divorciado' && v.era && v.t < DIVORCIO_INSTITUIDO && paisDaVida(v) === 'BR') return flex(g, 'desquitado', 'desquitada', 'desquitade');
   if (e === 'divorciado') return flex(g, 'divorciado', 'divorciada', 'divorciade');
   if (e === 'separado') return flex(g, 'separado', 'separada', 'separade');
   return i >= 18 ? flex(g, 'solteiro', 'solteira', 'solteire') : null;
@@ -498,6 +503,10 @@ export function sinaisSociais(v: Vida, limite = MAX_SINAIS): Sinal[] {
 
 /** Quem mora com você, em palavras curtas. */
 export function emCasa(v: Vida): { texto: string; pessoas: Pessoa[] } {
+  if (semCasa70(v)) {
+    const vao = estrada70(v)!.quem.map(id => v.pessoas[id]).filter(p => p?.vivo);
+    return { texto: vao.length ? `Na estrada com ${listaNatural(vao.map(p => p.nome))}.` : `Você viaja sozinh${flex(v.eu.tratamento ?? v.eu.genero, 'o', 'a', 'e')}.`, pessoas: vao };
+  }
   const junto = moraCom(v).filter(p => p.nome);
   // VIDA 66: na república (ou dividindo o aluguel) não se mora sozinho, mesmo sem ninguém do seu círculo na casa.
   if (junto.length === 0 && (v.moradia.tipo === 'republica' || moradores70(v).length)) return { texto: moradores70(v).length ? `Você divide ${v.moradia.tipo === 'republica' ? 'a república' : 'a casa'} com ${listaNatural(moradores70(v).map(p => p.nome))}.` : 'Você divide a casa, numa república.', pessoas: [] };

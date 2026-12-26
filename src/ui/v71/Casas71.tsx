@@ -210,7 +210,7 @@ function OAno({ vida, agir, a, abrirPessoa }: P & { a?: Arco71 }) {
   const casos = casosNaTela71(vida).filter(k => !k.ex || !a || k.ex.id === a.ex), ex = a && vida.pessoas[a.ex], pr = a?.processo;
   const itens = [
     ...(a && ex && pr ? [{
-      id: `proc-${pr.t}`, titulo: `${ex.nome} foi à Justiça pela semana das crianças`, sobre: 'Sem resposta, o juiz decide na virada do ano',
+      id: `proc-${pr.t}`, titulo: `${ex.nome} foi à Justiça pela semana ${menores71(vida, a).length > 1 ? 'das crianças' : `de ${menores71(vida, a)[0].nome}`}`, sobre: 'Sem resposta, o juiz decide na virada do ano',
       corpo: <><p>O que {ex.nome} pede:</p><ul className="lista71">{frasesDaSemana71(vida, a, pr.pede).map(x => <li key={x}>{x}.</li>)}</ul></>,
       opcoes: [
         { id: 'aceitar', rotulo: 'Aceitar o que pede', efeito: 'A semana muda, sem audiência. O clima melhora', acao: A({ acao: 'processo', ex: a.ex, como: 'aceitar' }) },
@@ -283,10 +283,10 @@ function QuemMora({ vida, a, abrirPessoa }: { vida: Vida; a?: Arco71; abrirPesso
   const lista = (xs: [Pessoa, string][]) => <ul className="linhas70">{xs.map(([p, s]) => <Linha70 key={p.id} vida={vida} p={p} abrir={abrirPessoa} sub={s} />)}</ul>;
   return (
     <>
-      <section><h3>Na sua casa</h3>{ca.length ? lista(ca) : <p>Você e as crianças.</p>}
+      <section><h3>Na sua casa</h3><p>{listaNatural(['Você', ...cs.filter(x => x.n >= 4).map(x => x.F)])}.</p>{ca.length > 0 && lista(ca)}
         {deFora.length > 0 && par && <p className="nota">{par.nome} tem {listaNatural(deFora.map(f => `${f.nome}, de ${anos(Math.floor((vida.t - f.tNasc) / 12))}`))}. {vida.vinculos[par.id].convivio.includes('casa') ? '' : `Se vocês forem morar juntos, ${deFora.length > 1 ? 'eles vêm' : `${deFora[0].nome} vem`} também.`}</p>}
       </section>
-      {c && <section><h3>Na casa de {c.X}</h3>{lista(la)}<p className="nota">{c.quartosEx === 1 ? 'Um quarto só: as crianças dormem na sala.' : c.apertadoLa ? 'Dois quartos: as crianças dividem um.' : 'As crianças têm quarto lá.'}{a?.bicho && vida.pessoas[a.bicho]?.vivo ? ` ${vida.pessoas[a.bicho].nome} vai e volta com elas.` : ''}</p></section>}
+      {c && <section><h3>Na casa de {c.X}</h3>{lista(la)}<p className="nota">{c.quartosEx === 1 ? `Um quarto só: ${cs.length > 1 ? 'as crianças dormem' : `${c.F} dorme`} na sala.` : c.apertadoLa ? 'Dois quartos: as crianças dividem um.' : `${nomes(cs.map(x => x.f))} ${cs.length > 1 ? 'têm' : 'tem'} quarto lá.`}{a?.bicho && vida.pessoas[a.bicho]?.vivo ? ` ${vida.pessoas[a.bicho].nome} vai e volta junto.` : ''}</p></section>}
       {!!x?.antigos.length && <details className="detalhes"><summary>Outros combinados que já acabaram ({x.antigos.length})</summary><ul>{x.antigos.map((q, k) => <li key={k}>{q.texto}</li>)}</ul></details>}
     </>
   );
@@ -304,7 +304,7 @@ export function Casas71({ vida, agir, abrirPessoa }: P) {
   return (
     <section className="painel71" aria-label="Duas casas">
       {as.length > 1 && <div className="pilulas71" role="group" aria-label="Com quem">{as.map(x => <Pilula key={x.ex} on={x.ex === a.ex} onClick={() => setQual(x.ex)}>{vida.pessoas[x.ex].nome}: {nomes(menores71(vida, x))}</Pilula>)}</div>}
-      {a.suspensa ? <p>Você está em regime de prisão: as crianças ficam com {vida.pessoas[a.ex].nome} até a sua saída.</p> : (
+      {a.suspensa ? <p>Você está em regime de prisão: {nomes(menores71(vida, a))} {menores71(vida, a).length > 1 ? 'ficam' : 'fica'} com {vida.pessoas[a.ex].nome} até a sua saída.</p> : (
         <Partes67 chave="casas71" rotulo="As duas casas" padrao={a.resp || !pendentes ? 'semana' : 'ano'} partes={[
           { id: 'ano', rotulo: 'O ano', oque: 'O que pede decisão, a conversa, o que cada um diz', conta: pendentes || undefined, ver: () => <OAno key={a.ex} vida={vida} agir={agir} a={a} abrirPessoa={abrirPessoa} /> },
           { id: 'semana', rotulo: 'A semana', oque: 'Onde cada um dorme', ver: () => <Semana key={a.ex} vida={vida} agir={agir} a={a} p={p} mexer={mexer} dia={dia} verDia={setDia} /> },
