@@ -142,7 +142,7 @@ export function filaAgora64(v: Vida): ItemFila64[] {
   // VIDA 71: o cliente do ateliê, enquanto nada andou no ano. Depois do primeiro passo, o aviso sai.
   const at = portaAtelie71(v) && v.atelie71?.oc === v.trabalho.atual?.ocupacaoId ? v.atelie71 : undefined;
   if (at && !at.andou && (at.obra || at.pedidos.length)) {
-    const nome = at.clientes[(at.obra ?? at.pedidos[0]).c]?.g.nome;
+    const quem = (at.obra ?? at.pedidos[0]).c, nome = at.clientes.find(c => c.k === quem)?.g.nome;
     if (nome) out.push({ id: 'atelie71', area: 'Carreira', titulo: at.obra ? `A encomenda de ${nome} espera a próxima decisão` : `${nome} quer encomendar com você`, detalhe: 'No seu trabalho.', peso: at.obra ? 58 : 50, destino: { tipo: 'ir', aba: 'trabalho' } });
   }
 
