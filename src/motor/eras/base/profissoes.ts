@@ -141,8 +141,16 @@ export function cursoExisteAgora(id: string): boolean {
   const t = mesHistoricoCorrente();
   if (t === null) return id !== CURSO_NORMAL;
   const pais = paisHistoricoCorrente();
+  if (id === CURSO_NORMAL && (pais !== 'BR' || anoDe(t) > CURSOS_NO_TEMPO[CURSO_NORMAL].ate!)) return false;
   return anoDe(t) >= ((pais !== 'BR' ? pacoteDaEra(pais)?.cursos?.[id] : undefined) ?? CURSOS_NO_TEMPO[id]?.desde ?? -Infinity);
 }
+/** VIDA 71: o nome do curso no mês corrente (o da formação de um parente, por exemplo). */
+export function nomeDoCursoAgora(id: string, nome: string): string {
+  const t = mesHistoricoCorrente(), a = t === null ? undefined : CURSOS_NO_TEMPO[id]?.antes;
+  return a && anoDe(t!) <= a.ate ? a.nome : nome;
+}
+/** VIDA 71: o professor do primário saía da escola normal. */
+export const daEscolaNormal = (ocupacaoId: string): boolean => DO_MAGISTERIO.has(ocupacaoId) && mesHistoricoCorrente() !== null && cursoExisteAgora(CURSO_NORMAL);
 /**
  * VIDA 71: antes de existir a faculdade da área, quem exercia vinha da escola de nível médio: o professor primário, do curso
  * normal; o contador, do curso comercial. Vale só na vida de época brasileira. Devolve se essa formação basta para a vaga.

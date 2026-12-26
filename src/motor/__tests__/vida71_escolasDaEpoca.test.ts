@@ -36,7 +36,7 @@ const SO_DEPOIS: [RegExp, number][] = [
   [/Publicidade/i, 1950], [/curso de Psicologia|^Psicologia/i, 1950], [/olimpíada de matemática/i, 1977], [/cursinho/i, 1950], [/not?as? de corte|(abaixo|perto|longe) do corte|\(corte ~/i, 1969],
   [/vestibular/i, 1915], [/\bEnem\b|\bSisu\b|ProUni|\bFIES\b/i, 1998], [/empresa júnior/i, 1988], [/escola (municipal|estadual)\b/i, 1972], [/ensino fundamental/i, 1997],
   [/autoescola/i, 1998], [/\bDetran\b/, 1966], [/Aeronáutica|Força Aérea/, 1941], [/cartão de crédito|cheque especial|dívida do cartão|fatura do cartão/i, 1968], [/cadastro de devedores/i, 1955],
-  [/recicláve/i, 1990], [/\b(júnior|pleno|plena|sênior)\b/i, 1980], [/operador[a]? de (produção|caixa)/i, 1980], [/analista|telemarketing|aplicativo/i, 1950], [/do fundamental/i, 1997],
+  [/Magistério|do software|Sistemas/, 1970], [/recicláve/i, 1990], [/\b(júnior|pleno|plena|sênior)\b/i, 1980], [/operador[a]? de (produção|caixa)/i, 1980], [/analista|telemarketing|aplicativo/i, 1950], [/do fundamental/i, 1997],
   [/Paulo Freire|Darcy Ribeiro/, 1998], [/Chico Mendes/, 1989], [/Zumbi dos Palmares/, 1997], [/Nise da Silveira/, 2000]
 ];
 const escola = (v: Vida): string => instituicaoAtual(v)?.nome ?? '';
@@ -65,7 +65,7 @@ function varrer(onde: string, v: Vida): void {
     if (ano >= 1915) expect(ops.some(o => o.curso.nivel === 'superior'), `${ano} ${onde}: a faculdade continua aberta`).toBe(true);
     expect(ops.some(o => o.curso.nivel === 'tecnico'), `${ano} ${onde}: o ofício continua aberto`).toBe(true);
   }
-  conferir(`${onde} gente`, ano, Object.values(v.pessoas).filter(p => p.vivo).map(p => p.ocupacao));
+  conferir(`${onde} gente`, ano, Object.values(v.pessoas).filter(p => p.vivo).flatMap(p => [p.ocupacao, p.formacao]));
   conferir(`${onde} carteira`, ano, [h.a, h.escola, h.naEscola, h.frase]);
   conferir(`${onde} dívida`, ano, [...v.financas.dividas.map(d => nomeDaDivida71(v, d.descricao)), ...Object.values(credito71(v)).flatMap(x => (typeof x === 'string' ? [x.replace('cadastro de devedores', '')] : Array.isArray(x) ? x : [x('$ 10')])), ...[v.financas.extrato, v.financas.extratoAberto].flatMap(e => e?.linhas.map(l => l.rotulo) ?? [])]);
   conferir(`${onde} farda`, ano, [nomeDaForca(forcaProvavel(v))]);

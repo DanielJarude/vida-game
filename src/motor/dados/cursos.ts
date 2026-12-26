@@ -176,6 +176,8 @@ export function curso(id: string): Curso {
 }
 export const cursoOuNulo = (id: string) => POR_ID.get(id);
 const POR_NOME = new Map(CURSOS.map(c => [c.nome, c]));
+// VIDA 71: os nomes que os mesmos cursos tinham (a formação de um parente guarda o nome da época).
+for (const [nome, id] of [['Curso normal (professor primário)', 'tec_normal'], ['Curso comercial (guarda-livros)', 'tec_contabilidade']]) POR_NOME.set(nome, POR_ID.get(id)!);
 /** Curso pelo nome (as pessoas da família guardam o nome do curso que fizeram). O nome pode ser o do país (a norma
  *  brasileira entre parênteses só no Brasil): a busca ignora o parêntese final. */
 const semParentese = (x: string) => x.replace(/ \([^)]*\)$/, '');

@@ -7,7 +7,8 @@
  * cachorro no quintal. Tudo isso é coerente com a classe e o lugar.
  */
 
-import { CURSOS } from './dados/cursos';
+import { CURSO_NORMAL, cursoExisteAgora, daEscolaNormal, nomeDoCursoAgora } from './eras/base/profissoes';
+import { CURSOS, curso } from './dados/cursos';
 import { oficioNoLugar59 } from './sistemas/oficioNoLugar59';
 import { derivarPredisposicoes } from './sistemas/pessoa';
 import { predisposicoesDosAtributos, type Atributo } from './sistemas/predisposicao';
@@ -196,10 +197,12 @@ function empregarPai(v: Vida, r: Rng, p: Pessoa, classe: Classe, municipioId: st
   // judiciário) tem a formação dele — antes, sem `formacao`, a ficha e a carreira dos NPCs não concordavam com o cargo.
   if (!p.formacao && (oc.area || oc.escolaridade === 'superior')) {
     const nivel = oc.nivelCurso ?? (oc.escolaridade === 'superior' ? 'superior' : undefined);
-    const c = CURSOS.find(x => (!oc.area || oc.area.includes(x.area)) && (!nivel || x.nivel === nivel)) ?? (oc.area ? CURSOS.find(x => oc.area!.includes(x.area)) : undefined);
+    // VIDA 71: só um curso que existia; o professor do primário vem da escola normal.
+    const cursos = CURSOS.filter(x => cursoExisteAgora(x.id));
+    const c = daEscolaNormal(oc.id) ? curso(CURSO_NORMAL) : cursos.find(x => (!oc.area || oc.area.includes(x.area)) && (!nivel || x.nivel === nivel)) ?? (oc.area ? cursos.find(x => oc.area!.includes(x.area)) : undefined);
     // REWORK 10.6: o NOME do curso (como o tipo pede e como os filhos guardam) — antes, o id ('eng_civil'), que nenhuma
     // leitura reconhecia (a ficha, a herança da área, a coerência entre formação e cargo).
-    if (c) p.formacao = c.nome;
+    if (c) p.formacao = nomeDoCursoAgora(c.id, c.nome);
   }
 }
 

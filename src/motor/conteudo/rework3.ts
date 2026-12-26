@@ -7,6 +7,7 @@
  * existiam para outro rumo. Anos tranquilos continuam permitidos.
  */
 
+import { cursoExisteAgora } from '../eras/base/profissoes';
 import { emAnos } from '../texto';
 import { procuraComoSeNada } from '../sistemas/magoas';
 import { regrasDaVida } from '../mundo/regras';
@@ -44,8 +45,8 @@ const asVezes = (c: Ctx, chave: string, p: number) => rngDe(c.v.id, chave, c.v.t
 const CONTINUA: Record<string, string> = { computacao: 'computacao', eletrotecnica: 'eng_eletrica', mecanica: 'eng_mecanica', edificacoes: 'eng_civil', automacao: 'eng_controle', administracao: 'administracao', agro: 'agronomia', logistica: 'administracao', enfermagem: 'enfermagem' };
 function graduacaoDaArea(area: string): string | undefined {
   const id = CONTINUA[area];
-  if (id && cursoOuNulo(id)?.nivel === 'superior') return id;
-  return CURSOS.find(c => c.nivel === 'superior' && c.area === area && c.corte > 0)?.id;
+  if (id && cursoExisteAgora(id) && cursoOuNulo(id)?.nivel === 'superior') return id;
+  return CURSOS.find(c => cursoExisteAgora(c.id) && c.nivel === 'superior' && c.area === area && c.corte > 0)?.id;
 }
 
 /** Uma vaga técnica da área, ao alcance (para a porta que o fim do técnico abre). */
