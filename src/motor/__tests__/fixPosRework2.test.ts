@@ -220,8 +220,8 @@ describe('relações: conhecer não é virar amigo', () => {
     }
   });
   it('o colega pode dar o primeiro passo (um chamado): aceitar é o gesto; ignorar deixa passar', () => {
-    let achou = false;
-    for (let s = 1; s <= 30 && !achou; s++) {
+    let achou = false; // raro de propósito: cerca de 3 em 100 anos (medido na 71); para na primeira vez
+    for (let s = 1; s <= 200 && !achou; s++) {
       let { v, p } = comColega(s);
       for (const x of Object.values(v.vinculos)) if (x.pessoaId !== p.id && !x.parentesco) x.convivio = [];
       v = transacao(v, x => { x.t += 12; x.rng = s * 131; }).vida;

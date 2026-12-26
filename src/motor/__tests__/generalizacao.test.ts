@@ -372,7 +372,7 @@ describe('G · política: o nome famoso abre a porta e amplia o risco — não g
 
 describe('H · militar: postos, guarnições e momentos de farda (não de combate)', () => {
   it('ingresso → guarnição → transferência → os dois lugares no histórico; o momento é de apoio, não de guerra', () => {
-    let v = transacao(vinte(), (x, r) => { contratar(x, r, ocupacao('sargento'), 'concurso'); x.trabalho.atual!.formacaoAte = undefined; }).vida;
+    let v = transacao(vinte(), (x, r) => { x.caminhos.militar = undefined; /* quem já serviu guarda a guarnição de antes */ contratar(x, r, ocupacao('sargento'), 'concurso'); x.trabalho.atual!.formacaoAte = undefined; }).vida;
     const m0 = v.caminhos.militar!;
     expect(m0.guarnicoes?.length).toBe(1);
     const destino = ['manaus-am', 'porto-alegre-rs', 'recife-pe'].find(d => d !== m0.guarnicao)!;

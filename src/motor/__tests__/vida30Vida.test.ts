@@ -56,7 +56,7 @@ describe('VIDA 30 · §4 cada cena cabe na idade e resolve', () => {
 
 describe('VIDA 30 · §5 a família do par e a sua', () => {
   it('conhecer a família: familiares com jeito próprio, impressões diferentes, memória com peso, o par sente', () => {
-    const v = adulto(27, { semente: 71 });
+    const v = adulto(27, { semente: 71 }); v.ocorrencias = v.ocorrencias.filter(o => !o.id.startsWith('rel30_')); // só vem uma vez na vida: a base pode já ter tido
     const { p } = comParceiro(v, { estagio: 'namoro', anos: 1 });
     expect(abrir(v, 'rel30_familia_par', { par: p.id })).toBe(true);
     expect(v.momento!.texto).toMatch(/almoço de domingo/);
