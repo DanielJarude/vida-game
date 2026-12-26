@@ -7,7 +7,7 @@ import { criarRng } from '../rng';
 import { anoDe } from '../tempo';
 import type { Empresa, Vida } from '../tipos';
 import { contasDoAno, empresas, ofertasDeParticipacao, planoDeAbertura, processarEmpresas } from '../sistemas/empresas';
-import { caixaDoParque71, climasDoAno71, existe71, funciona71, ler71, livre71, melhorLote71, ORDEM71, PECAS_PARQUE71, somarAno71, temporadaViva71, u71, zona71, type Clima71, type Parque71 } from '../sistemas/parqueConta71';
+import { caixaDoParque71, climasDoAno71, existe71, funciona71, ler71, livre71, melhorLote71, ORDEM71, PECAS_PARQUE71, somarAno71, tamanho71, temporadaViva71, u71, zona71, type Clima71, type Parque71 } from '../sistemas/parqueConta71';
 import { ctxP71, leitura71, nomeDaSemana71, origemP71, relatoDoAno71, situacao71, textoDaQueixa71, valor71, type OpParque71, type Tipo71 } from '../v71/parque71';
 import { RELATO71, SITUACOES_P71 } from '../v71/dados/parque71';
 import { adulto, comFilho, comParceiro, comParente, pessoaNova } from './cenarios';
@@ -88,18 +88,19 @@ describe('o parque de diversões', () => {
     expect(esperas58(v).some(x => x.id.startsWith('parque71:'))).toBe(false);
   });
 
-  it('dá para viver do parque, sem virar mina de dinheiro; e dá para perder', () => {
-    const linhas: string[] = [], bons: number[] = [], maus: number[] = [];
-    for (const [nome, joga] of [['atento', (v: Vida) => temporada(v)], ['cuidar', (v: Vida) => faz(v, { acao: 'ano', jeito: 'cuidar' })], ['crescer', (v: Vida) => faz(v, { acao: 'ano', jeito: 'crescer' })], ['guardar', (v: Vida) => faz(v, { acao: 'ano', jeito: 'guardar' })]] as [string, (v: Vida) => Vida][])
-      for (const sem of nome === 'atento' ? [7, 21] : [7, 21, 33]) {
-        let v = dono(35, { semente: sem }); if (nome === 'atento') emp(v).gestao = { quem: 'propria', tInicio: v.t }; const pos = emp(v).investido, anos: number[] = []; let tirou = 0;
-        for (let k = 0; k < 10 && emp(v)?.estado !== 'encerrada'; k++) { v = virar(joga(v)); const e = emp(v); if (!e) break; anos.push(Math.round(e.ultimo!.resultado / 1000)); tirou += e.ultimo!.distribuido; }
-        const e = emp(v), rende = e ? (tirou + e.caixa) / pos / 10 : -1; linhas.push(`${nome} ${sem}: ${anos.join(' ')} | tirou ${Math.round(tirou / 1000)} caixa ${Math.round((e?.caixa ?? 0) / 1000)} rep ${e?.reputacao} itens ${e ? P(v).itens.length : 0} rende/ano ${rende.toFixed(2)}`);
-        (nome === 'atento' || nome === 'crescer' ? bons : maus).push(rende);
+  it('dá para viver do parque, sem virar mina de dinheiro: 12 anos, com os brinquedos já descontados', () => {
+    const linhas: string[] = [], rende: Record<string, number[]> = { atento: [], crescer: [], cuidar: [] };
+    for (const [nome, joga] of [['atento', (v: Vida) => temporada(v)], ['crescer', (v: Vida) => faz(v, { acao: 'ano', jeito: 'crescer' })], ['cuidar', (v: Vida) => faz(v, { acao: 'ano', jeito: 'cuidar' })]] as [string, (v: Vida) => Vida][])
+      for (const [semente, municipioId] of [[7, 'sao-paulo-sp'], [33, 'recife-pe'], [5, 'santos-sp'], [12, 'curitiba-pr']] as [number, string][]) {
+        let v = dono(35, { semente, municipioId }); if (nome === 'atento') emp(v).gestao = { quem: 'propria', tInicio: v.t }; const pos = emp(v).investido, id = emp(v).id; let tirou = 0;
+        const vivo = () => empresas(v).find(e => e.id === id && e.estado !== 'encerrada');
+        for (let k = 0; k < 12 && vivo(); k++) { v = virar(joga(v)); tirou += vivo()?.ultimo?.distribuido ?? 0; }
+        const e = vivo(), r = e ? (tirou + e.caixa - pos) / pos / 12 : -1; rende[nome].push(r); linhas.push(`${nome} ${municipioId}: ${Math.round(r * 100)}% ao ano`);
       }
-    if (process.env.VER71) console.log(linhas.join('\n'));
-    const m = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
-    expect(m(bons), linhas.join('\n')).toBeGreaterThan(0.08); expect(m(bons), linhas.join('\n')).toBeLessThan(0.8); expect(m(maus)).toBeLessThan(m(bons));
+    const m = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length, d = linhas.join('\n');
+    expect(m(rende.atento), d).toBeGreaterThan(0.12); expect(m(rende.atento), d).toBeLessThan(0.3); expect(Math.max(...rende.atento), d).toBeLessThan(0.42);
+    expect(Math.min(...rende.crescer), d).toBeGreaterThan(-0.05); expect(m(rende.crescer), d).toBeLessThan(m(rende.atento) / 2); expect(m(rende.cuidar), d).toBeLessThan(m(rende.crescer));
+    expect(tamanho71(12) - tamanho71(11)).toBeGreaterThan(2 * (tamanho71(7) - tamanho71(6)));
   }, 120_000);
 
   it('quebra como empresa e leva só o que é do parque', () => {
