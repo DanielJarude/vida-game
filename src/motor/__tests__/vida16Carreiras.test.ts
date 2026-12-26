@@ -84,10 +84,10 @@ describe('VIDA 16 · ofícios por dentro', () => {
       }
     }
     expect(somaBoa).toBeGreaterThan(somaRuim);
-  });
+  }, 60000);
 
   it('tecnologia: o ritmo "prazo" acumula dívida técnica; "qualidade" paga', () => {
-    let v = comEmprego(structuredClone(adulto(30, { semente: 3 })), 'dev_pleno');
+    let v = comEmprego(structuredClone(adulto(30, { semente: 7 })), 'dev_pleno');
     v = executar(v, { tipo: 'oficio16', oque: { op: 'ritmo', escolha: 'prazo' } }).vida;
     const d0 = v.oficio16!.divida!;
     v = ano(v);

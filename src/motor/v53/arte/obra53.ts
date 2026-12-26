@@ -121,11 +121,11 @@ export function proximoDegrau53(v: Vida, x: Obra53): { nome: string; falta: stri
   const d = esc[x.degrau + 1];
   if (!d) return undefined;
   const nome = d.nome(v, x);
-  if (x.perfil === 'orquestra') return { nome, falta: `Passar no concurso interno (${sucessos(x) >= d.feitos ? 'você já tem temporadas para tentar' : `${d.feitos - sucessos(x)} temporada(s) bem-feita(s) a mais ajudam`}).` };
+  if (x.perfil === 'orquestra') return { nome, falta: `Passar no concurso interno (${sucessos(x) >= d.feitos ? 'você já tem temporadas para tentar' : d.feitos - sucessos(x) === 1 ? 'mais uma temporada bem-feita ajuda' : `mais ${d.feitos - sucessos(x)} temporadas bem-feitas ajudam`}).` };
   if (x.perfil === 'visual' && x.degrau === 2) return { nome, falta: 'Abrir o estúdio (uma ação, com custo).' };
   const faltam = Math.max(0, d.feitos - sucessos(x));
-  if (x.perfil === 'danca' && x.degrau === 2) return { nome, falta: faltam ? `Mais ${faltam} temporada(s) bem-sucedida(s) e trinta anos (ou o corpo pedir).` : idade(v) >= 30 ? 'Pronto: a próxima temporada boa leva você à coreografia.' : 'Os trinta anos.' };
-  return { nome, falta: faltam ? `Mais ${faltam} obra(s) que deem certo.` : 'Pronto: a próxima obra boa leva você lá.' };
+  if (x.perfil === 'danca' && x.degrau === 2) return { nome, falta: faltam ? `${faltam === 1 ? 'Mais uma temporada boa' : `Mais ${faltam} temporadas boas`} e trinta anos (ou o corpo pedir).` : idade(v) >= 30 ? 'Pronto: a próxima temporada boa leva você à coreografia.' : 'Os trinta anos.' };
+  return { nome, falta: faltam ? `${faltam === 1 ? 'Mais uma obra que dê certo' : `Mais ${faltam} obras que deem certo`}.` : 'Pronto: a próxima obra boa leva você lá.' };
 }
 
 function subir(v: Vida, x: Obra53, quanto = 1): void {
@@ -226,7 +226,7 @@ export const PROJETOS53: Record<Perfil53, TipoProjeto53[]> = {
         { id: 'rapido', rotulo: 'Escrever de uma vez, no embalo', sobre: 'Sai rápido; sai cru.', q: 4, risco: 8, texto: 'Seis meses de madrugada. O livro saiu inteiro — e com as costuras aparecendo.' },
         { id: 'oficina', rotulo: 'Levar a uma oficina de escrita', sobre: 'Outros olhos; custa a mensalidade.', q: 10, custo: 1, texto: 'A oficina leu cada capítulo. Doeu; melhorou.' }
       ] },
-      { titulo: 'O agente ou a editora', texto: (_v, _x, p) => (p.recusas ? `${p.recusas} recusa(s) até aqui. A próxima porta:` : 'O manuscrito pronto. Agora, quem vai querer?'), escolhas: [
+      { titulo: 'O agente ou a editora', texto: (_v, _x, p) => (p.recusas ? `${p.recusas === 1 ? 'Uma recusa' : `${p.recusas} recusas`} até aqui. A próxima porta:` : 'O manuscrito pronto. Agora, quem vai querer?'), escolhas: [
         { id: 'grande', rotulo: 'Mandar às editoras grandes', sobre: 'A vitrine maior — e as recusas mais secas.', passa: (v, x, p) => clamp((p.qualidade - 45) / 60 + sucessos(x) * 0.08 + hab(v, x) / 400, 0.05, 0.85), marca: 'a editora grande', texto: 'Uma editora grande respondeu: "queremos publicar".', naoPassou: 'A resposta veio em três linhas: "não se encaixa no nosso catálogo".' },
         { id: 'agente', rotulo: 'Procurar um agente literário', sobre: 'O agente fica com uma parte; abre portas.', cabe: v => anoV(v) >= 1990, passa: (_v, _x, p) => clamp((p.qualidade - 35) / 60, 0.1, 0.8), marca: 'um agente', q: 4, texto: 'O agente leu num fim de semana e ligou na segunda: "vamos vender esse livro".', naoPassou: 'O agente disse que gostou, mas "o mercado está difícil".' },
         { id: 'pequena', rotulo: 'Uma editora pequena, independente', sobre: 'Aceitam mais fácil; vendem menos.', passa: () => 0.75, marca: 'uma editora pequena', q: -2, texto: 'A editora pequena aceitou. Tiragem de mil exemplares.', naoPassou: 'Até a editora pequena passou. Disseram para voltar com outro.' },

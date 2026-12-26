@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import '../../motor/sistemas/extrasCarregar53';
 import '../../motor/sistemas/extrasCarregar70';
 import '../../motor/sistemas/extrasCarregar71';
 import { executar } from '../../motor/acoes';
@@ -31,9 +32,9 @@ describe('VIDA 71 · bater na porta', () => {
     expect(ultima.fatos['bater71_escritor']).toBe(ultima.t);
     expect(screen.queryByRole('button', { name: /Mandar o original às editoras/ })).toBeNull();
   });
-  it.each(['escritor', 'musico_orquestra', 'bailarino'])('%s: o painel do trabalho não mede freguesia nem diz "por conta própria" a quem tem casa', id => {
+  it.each(['escritor', 'musico_orquestra', 'bailarino'])('%s: o painel do trabalho não mede freguesia e diz o próximo passo', id => {
     const v = quemEscreve(84); v.trabalho.atual = undefined; contratar(v, criarRng(1), ocupacao(id), 'oportunidade');
-    const { container } = render(<Trabalho vida={v} agir={() => true} irPara={() => {}} parte={'emprego' as never} />);
+    const { container } = render(<Trabalho vida={v} agir={() => true} irPara={() => {}} parte="agora" />);
     const painel = container.querySelector('.painel--freguesia'); expect(painel).not.toBeNull();
     expect(painel!.textContent).not.toMatch(/pouca|Formalização|é o topo|undefined|NaN/); expect(painel!.textContent).toMatch(/próximo passo/);
   });

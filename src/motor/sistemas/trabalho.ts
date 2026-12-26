@@ -1032,7 +1032,7 @@ function demissao(v: Vida, r: Rng, e: Emprego, oc: Ocupacao): boolean {
 }
 
 /** VIDA 71: a trilha que não tem o nível do meio, ou que muda de vínculo no passo de cima; antes, a tela dizia que não havia cargo acima. */
-const PASSO_SEM_MEIO71: Record<string, string> = { cozinheiro: 'chef', aux_creche: 'professor_infantil', trabalhador_rural: 'operador_maquinas' };
+const PASSO_SEM_MEIO71: Record<string, string> = { cozinheiro: 'chef', aux_creche: 'professor_infantil' };
 
 /**
  * O próximo degrau da trilha (quando existe). Promoção nunca leva para uma

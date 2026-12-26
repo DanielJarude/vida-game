@@ -73,7 +73,8 @@ describe('as portas próprias', () => {
 });
 
 describe('os degraus', () => {
-  it.each([['cozinheiro', 'chef'], ['aux_creche', 'professor_infantil'], ['trabalhador_rural', 'operador_maquinas']])('de %s se chega a %s', (de, para) => {
+  it('o trabalhador rural sabe que operar máquina é outra vaga', () => { expect(horizonte(em('trabalhador_rural'))).toMatch(/outra vaga/); });
+  it.each([['cozinheiro', 'chef'], ['aux_creche', 'professor_infantil']])('de %s se chega a %s', (de, para) => {
     expect(degrausAcima(ocupacao(de)).map(x => x.id)).toEqual([para]);
     expect(horizonte(em(de)) ?? '').not.toMatch(/Não há cargo acima/);
   });

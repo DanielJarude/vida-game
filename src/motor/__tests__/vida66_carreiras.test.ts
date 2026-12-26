@@ -29,7 +29,7 @@ beforeAll(async () => { await carregarMundo(); definirPaisCorrente('BR'); });
 
 let base: Vida | undefined;
 const novo = () => structuredClone(base ??= adulto(36, { semente: 66, municipioId: 'sao-paulo-sp' }));
-const noAno = (v: Vida, a: number) => { const i = v.t - v.eu.tNasc; v.t = a * 12 + 3; v.eu.tNasc = v.t - i; return v; };
+const noAno = (v: Vida, a: number) => { delete v.vistos53; const i = v.t - v.eu.tNasc; v.t = a * 12 + 3; v.eu.tNasc = v.t - i; return v; };
 function em(id: string, a = 2020): Vida { const v = noAno(novo(), a); contratar(v, rngDe('t66', id, a), ocupacao(id), 'oportunidade'); return v; }
 
 describe('VIDA 66 · a porta e a escada', () => {
