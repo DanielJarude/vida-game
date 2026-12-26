@@ -80,7 +80,7 @@ function Pedidos({ vida, agir, a, of }: T) {
     {a.pedidos.map(p => { const c = clienteA71(a, p.c)!, e = encomendaA71(of, p.id)!, por = clienteA71(a, c.por), da = pessoaDoCliente71(vida, c); return <section key={p.id} className="bl71 pedido71">
       <div className="cena70"><RostoC vida={vida} c={c} t={60} /><div><h4>{nomeDoTrabalho71(vida, a, p)}</h4><small>{c.g.nome}, {idadeDoCliente71(vida, c)} anos{c.n ? '. Já é cliente' : por && !da ? `. Veio por ${por.g.nome}` : ''}</small></div></div>
       <p>{fala71(vida, a, p, e.x)}</p>
-      <BotaoAcao vida={vida} agir={agir} acao={A({ acao: 'aceitar', id: p.id })}><b>Aceitar</b><small>Paga {dinheiroCheio(pagamento71(vida, e))}, na entrega{daCasa71(vida.trabalho.atual!.ocupacaoId) ? '. A casa fica com a parte dela' : ''}</small></BotaoAcao>
+      <div className="opcoes68"><BotaoAcao vida={vida} agir={agir} acao={A({ acao: 'aceitar', id: p.id })}><b>Aceitar</b><small>Paga {dinheiroCheio(pagamento71(vida, e))}, na entrega{daCasa71(vida.trabalho.atual!.ocupacaoId) ? '. A casa fica com a parte dela' : ''}</small></BotaoAcao></div>
     </section>; })}
   </div></section>;
 }
@@ -108,7 +108,7 @@ function Rumo({ vida, agir, a, of }: T) {
       {([['Quatro roupas bem-feitas', 'Depois delas, dá para escolher a sua marca.', a.feitos.filter(f => quao71(f.nota) < 2).length >= 4], ['Doze peças suas', 'A primeira arara com o seu nome.', moda >= 1], ['A segunda coleção', 'Trinta peças, e gente para costurar com você.', moda >= 2], ['O desfile', 'Onze minutos, quatrocentas cadeiras.', moda >= 3]] as const).map(([t, s, ok]) => <li key={t} className={ok ? 'feito' : undefined}><b>{t}{ok && <span className="sr-only"> (feito)</span>}</b><small>{s}</small></li>)}
     </ul>{moda > 0 && <p className="nota">O seu preço subiu {moda * 8}% com isso.</p>}</Bloco71>}
     {TEM_CADEIRA71.has(of.id) && !daCasa71(oc) && <Cadeira vida={vida} agir={agir} a={a} of={of} />}
-    {daCasa71(oc) && <Bloco71 t="Sair por conta própria"><p>Aqui, parte do que você faz fica com a casa. Quem gosta do seu trabalho iria com você.</p><BotaoAcao vida={vida} agir={agir} acao={A({ acao: 'por_conta' })}><b>Trabalhar por conta</b><small>Sem salário fixo: a renda passa a vir da freguesia</small></BotaoAcao></Bloco71>}
+    {daCasa71(oc) && <Bloco71 t="Sair por conta própria"><p>Aqui, parte do que você faz fica com a casa. Quem gosta do seu trabalho iria com você.</p><div className="opcoes68"><BotaoAcao vida={vida} agir={agir} acao={A({ acao: 'por_conta' })}><b>Trabalhar por conta</b><small>Sem salário fixo: a renda passa a vir da freguesia</small></BotaoAcao></div></Bloco71>}
   </>;
 }
 
