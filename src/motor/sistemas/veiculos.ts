@@ -82,7 +82,8 @@ export function valorDeMercadoDoVeiculo(v: Vida, b: Veiculo): number {
   const m = modeloVeiculo(b.modeloId);
   const onde = ondeEsta(v, b);
   const conv = converterEntrePaises(1, paisDaCidade(onde), paisDaVida(v));
-  if (m.segmento === 'classico') return Math.round(valorDeClassico(v, precoNovoDoVeiculo(b), b.estado, onde) * conv / 100) * 100;
+  if (b.restauro71?.aberto !== undefined) return b.restauro71.aberto; // VIDA 71: em pedaços, vale o que pagam pelas caixas
+  if (m.segmento === 'classico') return Math.round(valorDeClassico(v, precoNovoDoVeiculo(b), b.estado, onde) * (b.restauro71?.fator ?? 1) * conv / 100) * 100;
   const novo = precoNovoLocal(v, b);
   const anos = anosDoVeiculo(v, b);
   const lim = versaoVeiculo(b.versaoId)?.limitada;
@@ -213,6 +214,7 @@ export function processarVeiculos(v: Vida, r: Rng): void {
     const novo = precoNovoLocal(v, b);
     // Vale o que um igual, da mesma idade e estado, vale no mercado (REWORK 12: no mercado de onde ele está).
     b.valor = valorDeMercadoDoVeiculo(v, b);
+    if (b.restauro71?.aberto !== undefined) continue; // VIDA 71: em obra, não roda, não gasta e não quebra
     const revisado = b.tRevisao !== undefined && v.t - b.tRevisao <= 12;
     // O clássico roda pouco (é passeio de domingo): gasta devagar.
     const gasto = m.segmento === 'classico' ? 2 : (m.categoria === 'bicicleta' ? 4 : 5) + (anos > 8 ? 2 : 0);
@@ -321,6 +323,7 @@ export const custoDeRestaurar = (v: Vida, b: Veiculo) => Math.round(precoNovoDoV
 
 export function disponibilidadeVeiculo(v: Vida, b: Veiculo | undefined, oque: AcaoVeiculo): { ok: boolean; motivo?: string; resgate?: Veredito['resgate'] } {
   if (!b) return { ok: false, motivo: 'Veículo não encontrado.' };
+  if (b.restauro71?.aberto !== undefined && oque !== 'trazer') return { ok: false, motivo: 'Está em obra, desmontado.' };
   switch (oque) {
     case 'consertar':
       if (!b.problema) return { ok: false, motivo: 'Não há nada para consertar.' };
@@ -357,6 +360,7 @@ export function disponibilidadeVeiculo(v: Vida, b: Veiculo | undefined, oque: Ac
     case 'restaurar':
       if (modeloVeiculo(b.modeloId).segmento !== 'classico') return { ok: false, motivo: 'Restauração é coisa de clássico.' };
       if (b.estado >= 88) return { ok: false, motivo: 'Já está impecável.' };
+      if (b.estado < 60 && !b.local) return { ok: false, motivo: 'Neste estado, só desmontando: comece a obra em “Um antigo para restaurar”.' };
       if (b.problema) return { ok: false, motivo: 'Primeiro, o conserto.' };
       return okDePagar(v, custoDeRestaurar(v, b), 'A restauração custa');
   }
@@ -401,7 +405,7 @@ export function executarVeiculo(v: Vida, b: Veiculo, oque: AcaoVeiculo): string 
       v.financas.conta -= t.custo;
       const de = ondeEsta(v, b);
       b.local = undefined;
-      b.parado = false;
+      b.parado = b.restauro71?.aberto !== undefined;
       (b.historia ??= []).push({ t: v.t, texto: `Trazid${gv(b, 'o', 'a')} de ${nomeDoMunicipio(de)}${t.internacional ? ', com frete e nacionalização' : ''} (${fmt(t.custo)}).` });
       return `${cap(textoVeiculo(b))} chegou${t.internacional ? ', nacionalizad' + gv(b, 'o', 'a') : ''}. ${fmt(t.custo)} ${t.internacional ? 'entre frete, documentos e imposto' : 'de transporte'}.`;
     }

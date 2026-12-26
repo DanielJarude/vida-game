@@ -25,7 +25,7 @@ const POR_TIPO: Record<string, Familia57> = {
   transportadora: 'transporte', empresa_onibus: 'transporte', padaria: 'comida', mercado: 'loja', farmacia: 'loja', posto: 'combustivel', bar: 'comida', pet_shop: 'loja', autoescola: 'servico',
   agencia_viagens: 'hospedagem', revenda_veiculos: 'veiculos', confeccao: 'industria',
   // as empresas de público (`dados/empresas`)
-  restaurante: 'comida', clinica: 'saude', academia: 'servico', hotel: 'hospedagem', loja: 'loja', museu: 'cultura', zoologico: 'cultura', agroindustria: 'campo', laticinio: 'campo',
+  restaurante: 'comida', clinica: 'saude', academia: 'servico', hotel: 'hospedagem', loja: 'loja', museu: 'cultura', zoologico: 'cultura', parque: 'cultura', agroindustria: 'campo', laticinio: 'campo',
   // os ramos grandes (`dados/empresas129`)
   tecnologia: 'online', construtora: 'obra', industria: 'industria', montadora: 'veiculos', banco: 'financa', aerea: 'transporte', aeroespacial: 'industria', semicondutores: 'industria', energia: 'combustivel', infraestrutura: 'obra'
 };

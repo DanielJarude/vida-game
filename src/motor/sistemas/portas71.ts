@@ -41,6 +41,6 @@ export const portaCirco71 = (v: Vida): boolean => !v.justica?.prisao && (oficioD
 export const portaArqueologia71 = (_v: Vida): boolean => false;
 export const portaAgencia71 = (_v: Vida): boolean => false;
 export const portaInventor71 = (_v: Vida): boolean => false;
-export const portaRestauro71 = (_v: Vida): boolean => false;
+export const portaRestauro71 = (v: Vida): boolean => idade(v) >= 18 && !v.justica?.prisao;
 export const portaParque71 = (_v: Vida): boolean => false;
 export const portaReality71 = (_v: Vida): boolean => false;
