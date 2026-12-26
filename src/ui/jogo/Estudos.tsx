@@ -31,7 +31,7 @@ import { materiasExtremas } from '../../motor/sistemas/frentes';
 import { podeTentar } from '../../motor/plausibilidade';
 import { anoDe } from '../../motor/tempo';
 import { BotaoAcao, Folio, Linha, Secao } from '../comum';
-import { cursoExiste } from '../../motor/eras/base/profissoes';
+import { cursoExiste, ocupacaoExisteAgora } from '../../motor/eras/base/profissoes';
 import { falaDoExame } from '../../motor/eras/base/ensino71';
 import { textoDaEpoca } from '../../motor/eras/base/anacronismos';
 import { alvosDoEnem, cursosAgrupados, cursosParaVoce, pontuarCursos } from '../../motor/sistemas/relevancia';
@@ -650,7 +650,7 @@ function Estudo({ vida, agir }: Props) {
 function portasDoCurso(v: Vida, cursoId: string): string {
   const c = cursoOuNulo(cursoId);
   if (!c) return '';
-  const ocs = OCUPACOES.filter(oc => oc.area && (oc.area.includes(c.area as never)) && !oc.experiencia && oc.contrato !== 'estagio' && !oc.entrada).slice(0, 3);
+  const ocs = OCUPACOES.filter(oc => ocupacaoExisteAgora(oc.id) && oc.area && (oc.area.includes(c.area as never)) && !oc.experiencia && oc.contrato !== 'estagio' && !oc.entrada).slice(0, 3);
   if (!ocs.length) return c.descricao;
   return `Abre portas como: ${ocs.map(oc => nomeOcupacao(v, oc)).join(', ')}.`;
 }

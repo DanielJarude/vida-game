@@ -25,6 +25,7 @@
  * sequência do gerador principal.
  */
 
+import { ocupacaoExisteAgora } from '../eras/base/profissoes';
 import { nomeDaMateria } from '../mundo/materias';
 import { educacaoDoPais } from '../mundo/vida';
 import { textoLocal } from '../mundo/locais';
@@ -573,7 +574,7 @@ export function aoConcluir(v: Vida, ambiente: string | undefined, instituicao: s
     if (!ambiente || vin.ambiente !== ambiente) continue;
     vin.formacao = { papel: 'colega', instituicao, ...(area ? { area } : {}), tFim: v.t };
     if (area && idadePessoa(v, p) >= 19 && (p.ocupacao === 'estudante' || !p.ocupacao)) {
-      const opcoes = OCUPACOES.filter(o => o.area?.includes(area as never) && o.nivel <= 3 && o.contrato !== 'estagio' && !o.concurso);
+      const opcoes = OCUPACOES.filter(o => ocupacaoExisteAgora(o.id) && o.area?.includes(area as never) && o.nivel <= 3 && o.contrato !== 'estagio' && !o.concurso);
       if (opcoes.length) {
         const oc = opcoes[Math.floor(hash(`${p.id}:carreira`) * opcoes.length) % opcoes.length];
         p.ocupacaoId = oc.id;

@@ -32,6 +32,7 @@
  */
 
 import { ocupacaoExisteAgora } from '../eras/base/profissoes';
+import { nomesDoOficio } from '../eras/base/oficios71';
 import { paisCorrente } from '../mundo/moeda';
 import { perfilPenal } from '../mundo/justicaPorPais';
 import { paisDoCatalogo } from '../mundo/registro';
@@ -551,6 +552,9 @@ export const OCUPACOES: readonly Ocupacao[] = [
   // VIDA 57 · fase 5: os donos dos doze ramos novos (`dados57/ramos57`): abre-se o negócio, não se candidata.
   ...DONOS57.map(d => o({ id: d.id, nome: d.nome, trilha: d.trilha, setor: d.setor, nivel: 4, salario: d.salario, contrato: 'autonomo', carga: 'integral', idadeMin: 21, experiencia: 24, entrada: 'negocio', oferta: 0, estresse: 4, jornada: 'longa', promocao: 'clientela' } as O))
 ];
+
+// VIDA 71: o nome do ofício é o do ano da vida (o catador de papel, o operário); na vida de hoje, o do catálogo.
+for (const x of OCUPACOES) { const hoje = x.nome; Object.defineProperty(x, 'nome', { enumerable: true, configurable: true, get: () => nomesDoOficio(x.id, hoje) }); }
 
 const POR_ID = new Map(OCUPACOES.map(x => [x.id, x]));
 export function ocupacao(id: string): Ocupacao {

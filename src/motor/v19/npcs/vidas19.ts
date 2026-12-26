@@ -34,6 +34,7 @@
  * próximo (no máximo 3 por ano); o resto fica na trajetória da pessoa (a ficha e a rede mostram).
  */
 
+import { ocupacaoExisteAgora } from '../../eras/base/profissoes';
 import { clamp, rngDe, type Rng } from '../../rng';
 import type { Pessoa, Vida, Vinculo, TipoTrajetoria, Entrada } from '../../tipos';
 import type { Laco19, Meta19, Npc19, Posse19 } from '../../dados19/tipos';
@@ -452,7 +453,7 @@ function carreira(v: Vida, r: Rng, p: Pessoa, vin: Vinculo, n: Npc19, cota: Cota
   if (!r.chance(amb)) return;
   const oc = p.ocupacaoId ? ocupacaoOuNula(p.ocupacaoId) : undefined;
   const esc = p.vida?.escolaridade ?? 'medio';
-  const acima = oc ? OCUPACOES.filter(o => o.trilha === oc.trilha && o.nivel === oc.nivel + 1 && o.idadeMin <= i && !o.concurso && o.contrato !== 'eletivo' && o.contrato !== 'militar' && (!o.escolaridade || esc === 'superior' || (o.escolaridade !== 'superior'))) : [];
+  const acima = oc ? OCUPACOES.filter(o => ocupacaoExisteAgora(o.id) && o.trilha === oc.trilha && o.nivel === oc.nivel + 1 && o.idadeMin <= i && !o.concurso && o.contrato !== 'eletivo' && o.contrato !== 'militar' && (!o.escolaridade || esc === 'superior' || (o.escolaridade !== 'superior'))) : [];
   marcar(n, 'subiu', v);
   if (acima.length) {
     const nova = acima[Math.floor(r.next() * acima.length)];
