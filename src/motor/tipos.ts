@@ -1312,6 +1312,8 @@ export interface Veiculo {
   seguro66?: import('./v66/dinheiro/regras66').Seguro66;
   /** VIDA 66: anunciado para alugar por temporada (o acerto vem na virada do ano). */
   temporada66?: import('./v66/dinheiro/regras66').Temporada66;
+  /** VIDA 71: em obra (`aberto`: o que valem as peças) ou já restaurado (`fator` entra no valor de mercado). */
+  restauro71?: { aberto?: number; ano?: number; nota?: number; lugar?: number; fator?: number; quem?: string[]; achado?: string; para?: string };
 }
 
 export interface Imovel {

@@ -1,0 +1,57 @@
+/* VIDA 71 · o antigo em obra e o parque de diversões. Só tokens: vale no claro e no escuro. */
+.cena71 { display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto var(--space-3); border-radius: 14px; overflow: hidden; }
+.saldo71 { align-items: flex-end; }
+.saldo71 small { display: block; font-size: 0.875rem; color: var(--tinta-2); }
+.saldo71 b { line-height: 1.3; }
+.dir71 { flex: none; text-align: right; white-space: nowrap; }
+.topo71 { scroll-margin-top: 84px; }
+.bloco71 { margin: var(--space-4) 0; }
+.bloco71 > h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 0 var(--space-2); font-size: 1.125rem; }
+.bloco71 > h3 small { font-size: 0.875rem; font-weight: 400; color: var(--tinta-2); white-space: nowrap; }
+.bloco71 h4 { margin: var(--space-3) 0 var(--space-2); font-size: 1rem; }
+.bloco71 > p { max-width: 64ch; }
+.valor71 { font-size: 1.125rem; color: var(--tinta); font-variant-numeric: tabular-nums; }
+.historia71 { display: flex; gap: 12px; align-items: flex-start; margin-bottom: var(--space-3); }
+.historia71 p { margin: 0; max-width: 62ch; }
+.historia71 > svg, .historia71 > .retrato { flex: none; border-radius: 50%; }
+.fala71 { margin: var(--space-2) 0; padding-left: 12px; border-left: 4px solid var(--tom); }
+.tres71, .grade71 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin: var(--space-2) 0 var(--space-3); }
+.quatro71 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: var(--space-3); }
+.cartao71 { display: grid; gap: 2px; align-content: start; min-width: 0; min-height: 56px; padding: 10px 12px; border: 0; border-radius: 10px; background: var(--superficie); color: var(--tinta); box-shadow: inset 0 0 0 1px var(--fio-forte); font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.cartao71:hover:not(:disabled) { background: color-mix(in oklab, var(--tom, var(--acao)) 8%, var(--superficie)); }
+.cartao71[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--tom, var(--acao)); background: color-mix(in oklab, var(--tom, var(--acao)) 10%, var(--superficie)); }
+.cartao71:disabled { cursor: default; box-shadow: inset 0 0 0 1px var(--fio); }
+.cartao71 b { font-weight: 600; line-height: 1.3; }
+.cartao71 small { font-size: 0.875rem; line-height: 1.35; color: var(--tinta-2); }
+.cartao71 meter { width: 100%; height: 8px; margin-top: 4px; }
+.fora71 { display: grid; align-content: center; gap: 2px; min-height: 56px; padding: 8px 0 8px 12px; border-left: 4px solid var(--tom); }
+.fora71 small { font-size: 0.875rem; line-height: 1.4; color: var(--tinta-2); }
+.pistas71 { list-style: none; margin: var(--space-3) 0; padding: 0; }
+.pistas71 li { padding: 6px 0; border-top: 1px solid var(--fio); }
+.pistas71 li:first-child { border-top: 0; }
+.cores71 { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-bottom: var(--space-3); }
+.cores71 button { display: grid; justify-items: center; align-content: start; gap: 4px; min-height: 76px; padding: 8px 4px; border: 0; border-radius: 10px; background: var(--superficie); color: var(--tinta); box-shadow: inset 0 0 0 1px var(--fio); font: inherit; font-size: 0.875rem; line-height: 1.25; text-align: center; cursor: pointer; }
+.cores71 button[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--tom, var(--acao)); font-weight: 600; }
+.cores71 i { width: 34px; height: 34px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .3); }
+.painel71 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 4px 28px; margin-bottom: var(--space-3); }
+.pisar71 { display: flex; align-items: center; gap: 12px; }
+.bat71 { display: flex; gap: 4px; width: 132px; margin: 0; padding: 4px; border-radius: 6px; box-shadow: inset 0 0 0 2px var(--fio-forte); }
+.bat71 i { flex: 1; height: 24px; border-radius: 3px; background: color-mix(in oklab, var(--tinta) 10%, var(--superficie)); }
+.bat71 .on { background: var(--bom); }
+.roda71 { display: flex; flex-wrap: wrap; gap: 8px; margin: var(--space-3) 0; }
+.notas71 { margin: var(--space-2) 0; }
+.notas71 > div { display: grid; grid-template-columns: minmax(0, 1fr) 132px; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--fio); }
+.notas71 > div:first-child { border-top: 0; }
+.notas71 dt b, .notas71 dt small { display: block; }
+.notas71 dt small { font-size: 0.875rem; color: var(--tinta-2); }
+.notas71 dd { display: flex; align-items: center; gap: 8px; margin: 0; }
+.notas71 meter { flex: 1; min-width: 0; height: 10px; }
+.treme71 { animation: treme71 .16s linear infinite alternate; }
+@keyframes treme71 { from { translate: 0 0; } to { translate: .4px -.7px; } }
+.fumo71 circle { animation: fumo71 1.8s ease-out infinite; }
+.fumo71 circle:nth-child(2) { animation-delay: .4s; }
+.fumo71 circle:nth-child(3) { animation-delay: .8s; }
+@keyframes fumo71 { from { opacity: .85; } to { opacity: .1; translate: -8px -10px; } }
+@media (min-width: 760px) { .quatro71 { grid-template-columns: repeat(4, minmax(0, 1fr)); } .quatro71--tres { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .treme71, .fumo71 circle { animation: none; } }
+.sem-aviso71 .avisos { display: none; }

@@ -20,6 +20,7 @@ import { useState, type ReactNode } from 'react';
 import type { Acao } from '../../motor/acoes';
 import type { Colecionavel, Empresa, TipoEmpresa, Veiculo, Vida } from '../../motor/tipos';
 import { idade } from '../../motor/nucleo';
+import { portaRestauro71 } from '../../motor/sistemas/portas71';
 import { anoDe } from '../../motor/tempo';
 import { municipio } from '../../motor/dados/lugares';
 import { guardadoLonge, nomeComCor, ondeEsta, custoDeTrazer } from '../../motor/sistemas/veiculos';
@@ -55,6 +56,8 @@ const GaragemVisual = sobDemanda(() => import('./Garagem129').then(m => m.Garage
 /** VIDA 12.9: a gestão ativa, o fundar/comprar das grandes e o raio-x financeiro (pacote à parte). */
 // VIDA 43: o ano da empresa (os marcos, a gente, a escada) para quem manda nela.
 const Empresa43 = sobDemanda(() => import('../v43/Empresa43').then(m => m.Empresa43));
+// VIDA 71: o antigo em obra.
+const Restauro71 = sobDemanda(() => import('../v71/Restauro71').then(m => m.Restauro71));
 // VIDA 66: os caminhões e os ônibus na garagem.
 const GaragemDePesados66 = sobDemanda(() => import('../v66/Pesados66').then(m => m.GaragemDePesados66));
 const PainelDaEmpresa129 = sobDemanda(() => import('./Empresas129').then(m => m.PainelDaEmpresa129));
@@ -241,6 +244,8 @@ function Garagem({ vida, agir, abrir }: Props) {
   const lojas = (['concessionaria', 'usados', 'motos', 'colecionador', 'nautica', 'aeroclube'] as const).filter(l => lojaNaCidade(vida.moradia.municipioId, l));
   const nomeLoja = { concessionaria: 'Concessionária', usados: 'Usados', motos: 'Motos e bicicletas', colecionador: 'Garagem de colecionador', nautica: 'Náutica', aeroclube: 'Aeroclube' } as const;
   return (
+    <>
+    {portaRestauro71(vida) && <Restauro71 vida={vida} agir={agir} />}
     <Secao titulo="Garagem">
       {/* VIDA 18: o showroom vazio — as vagas pintadas no chão, esperando (e as lojas logo abaixo). */}
       {!lista.length && !pesados57(vida).length && <div className="gar161-vazia">
@@ -269,6 +274,7 @@ function Garagem({ vida, agir, abrir }: Props) {
         </div>
       )}
     </Secao>
+    </>
   );
 }
 
