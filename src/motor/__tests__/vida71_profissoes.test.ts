@@ -186,6 +186,11 @@ describe('as artes e quem trabalha por conta', () => {
     const parado = CAMINHOS.find(x => x.id === 'car_estagnacao')!; const cabe = (id: string) => { const w = em(id); w.trabalho.atual!.tInicio = w.trabalho.atual!.tPosto = w.t - 120; return parado.quando!({ v: w } as never); };
     expect(cabe('escritor')).toBe(false); expect(cabe('bailarino')).toBe(false); expect(cabe('caixa')).toBe(true);
   });
+  it('a demissão paga o que a lei da época mandava: 1930, 1946, 1975 e 2010', () => {
+    const sai = (ano: number) => { for (let s = 0; s < 400; s++) { const v = em('caixa', 0); v.id = `dem${s}`; const i = v.t - v.eu.tNasc; v.t = ano * 12 + 6; v.eu.tNasc = v.t - i; Object.assign(v.trabalho.atual!, { tInicio: v.t - 36, tPosto: v.t - 36, desempenho: 20, contrato: 'clt' }); v.trabalho.seguroDesemprego = undefined; processarTrabalho(v, criarRng(s)); if (!v.trabalho.atual) return { v, lei: JSON.stringify(v.financas).match(/Rescisão: ([^"]*)/)?.[1] }; } throw new Error('ninguém saiu'); };
+    expect(sai(1930).lei).toBe(undefined); expect(sai(1946).lei).toMatch(/tempo de casa/); expect(sai(1975).lei).toMatch(/FGTS/);
+    expect(sai(1946).v.trabalho.seguroDesemprego).toBe(undefined); expect(sai(1975).v.trabalho.seguroDesemprego).toBe(undefined); expect(!!sai(2010).v.trabalho.seguroDesemprego).toBe(true);
+  });
   it('um livro de cada vez, nos dois painéis de quem escreve', () => {
     const A = { tipo: 'personalizar', op: { o: 'arte42', acao: 'comecar', tipo: 'livro' } } as never, B = { tipo: 'personalizar', op: { o: 'obra53', acao: 'comecar', tipo: 'livro' } } as never;
     const v = em('escritor'); v.financas.conta = 200000; expect(podeTentar(disponibilidade(v, A))).toBe(true); expect(podeTentar(disponibilidade(v, B))).toBe(true);

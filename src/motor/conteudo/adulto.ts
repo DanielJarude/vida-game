@@ -62,7 +62,7 @@ export const ADULTO: Conteudo[] = [
       if (e.equipe) { const ant = e.equipe.chefeId; if (ant && c.v.vinculos[ant]) c.v.vinculos[ant].convivio = c.v.vinculos[ant].convivio.filter(x => x !== 'trabalho'); e.equipe.chefeId = chefe.id; }
       const jeito = bom
         ? c.r.pick(['passou a elogiar em público e cobrar em particular', 'chegou ouvindo todo mundo antes de mudar qualquer coisa', 'brigou pela equipe na primeira reunião com a diretoria'])
-        : c.r.pick(['chegou mudando tudo e desconfiando de todo mundo', 'começou a mandar mensagem às dez da noite', 'passou a controlar o horário de almoço no relógio']);
+        : c.r.pick(['chegou mudando tudo e desconfiando de todo mundo', anoDe(c.v.t) >= 2009 ? 'começou a mandar mensagem às dez da noite' : anoDe(c.v.t) >= 1975 ? 'começou a telefonar para a casa dos outros às dez da noite' : 'começou a mandar recado à casa dos outros às dez da noite', 'passou a controlar o horário de almoço no relógio']);
       return {
         texto: `${chefe.nome} assumiu a chefia do setor e ${jeito}.`,
         relevancia: 'cotidiano', efeito: () => { e.desempenho += bom ? 5 : -5; estresse(c, bom ? -2 : 6); }
@@ -92,7 +92,7 @@ export const ADULTO: Conteudo[] = [
       const par = P.conjuge(c.v)[0];
       const topa = par ? parceriaTopa(c) : true;
       const filhosEscola = Object.values(c.v.vinculos).some(x => x.parentesco === 'filho' && x.convivio.includes('casa'));
-      return `Uma empresa de ${destino.nome} ofereceu um cargo melhor, com salário uns 30% maior. Seria preciso mudar de cidade em poucos meses.${par ? (topa ? ` ${par.nome} topa ir${filhosEscola ? ', mesmo com as crianças mudando de escola' : ''}.` : ` ${par.nome} não quer sair da cidade: ${par.renda > 0 ? `o trabalho ${par.genero === 'feminino' ? 'dela' : par.genero === 'masculino' ? 'dele' : 'delu'} está aqui` : 'a família e a vida estão aqui'}.`) : ''}`;
+      return `Uma empresa de outra cidade, ${destino.nome}, ofereceu um cargo melhor, com salário uns 30% maior. Seria preciso mudar de cidade em poucos meses.${par ? (topa ? ` ${par.nome} topa ir${filhosEscola ? ', mesmo com as crianças mudando de escola' : ''}.` : ` ${par.nome} não quer sair da cidade: ${par.renda > 0 ? `o trabalho ${par.genero === 'feminino' ? 'dela' : par.genero === 'masculino' ? 'dele' : 'delu'} está aqui` : 'a família e a vida estão aqui'}.`) : ''}`;
     },
     papeis: {},
     opcoes: [
