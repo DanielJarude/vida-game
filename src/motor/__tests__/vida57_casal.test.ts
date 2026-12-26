@@ -61,7 +61,7 @@ describe('VIDA 57 · o combinado da casa', () => {
   });
 
   it('cada combinado muda a conta do mês, e o efeito é dito antes', () => {
-    const { v } = casal(5811);
+    const { v } = casal(5811), antes = structuredClone(v.casal57);
     const valor = (c: Contas57) => entradaDoPar(executar(v, P({ acao: 'contas', valor: c })).vida);
     const prop = valor('proporcional'), meio = valor('meio'), eu = valor('eu'), par = valor('par');
     expect(eu).toBe(0);
@@ -75,8 +75,8 @@ describe('VIDA 57 · o combinado da casa', () => {
     expect(efeitoDasContas57(v, 'par')).toMatch(/a tensão sobe 6 por ano/);
     expect(efeitoDasContas57(v, 'proporcional')).not.toMatch(/tensão/);
     expect(efeitoDaCasa57(v, 'par')).toMatch(/a tensão sobe 6 por ano/);
-    // Dizer o efeito não muda a vida.
-    expect(v.casal57).toBeUndefined();
+    // Dizer o efeito não muda a vida (que pode já ter uma conversa de casal em aberto).
+    expect(v.casal57).toEqual(antes);
     const feito = executar(v, P({ acao: 'contas', valor: 'meio' })).vida;
     expect(casal57De(feito)).toMatchObject({ contas: 'meio' });
     expect(disponibilidade(feito, P({ acao: 'contas', valor: 'meio' })).grau).toBe('incompativel');

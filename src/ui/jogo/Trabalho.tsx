@@ -371,7 +371,7 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {modo === 'base' && div && <p className="ligacao-caminho"><span>A base, os treinos e a peneira estão em Esporte, arte e fé.</span> <button type="button" className="link" onClick={() => irPara('outros_caminhos')}>Ir para Esporte, arte e fé →</button></p>}
         {modo === 'militar' && <PainelFarda vida={vida} />}
         {(modo === 'servidor' || modo === 'docente') && <PainelCarreiraPublica vida={vida} />}
-        {doEmprego && (modo === 'empregado' || modo === 'saude' || modo === 'seguranca' || modo === 'aprendiz' || modo === 'estagio' || modo === 'formacao') && <PainelEstrada vida={vida} />}
+        {doEmprego && (modo === 'empregado' || modo === 'saude' || modo === 'seguranca' || modo === 'aprendiz' || modo === 'estagio' || modo === 'formacao') && (palco ? <details className="ainda68"><summary>A escada do cargo e o que falta para o próximo</summary><PainelEstrada vida={vida} /></details> : <PainelEstrada vida={vida} />)}
         {pol && modo === 'politica' && !div && <PainelPolitico vida={vida} principal />}
         {pol && modo === 'politica' && div && <p className="ligacao-caminho"><span>O mandato, a agenda política e as eleições estão em Vida pública.</span> <button type="button" className="link" onClick={() => irPara('vida_publica')}>Ir para Vida pública →</button></p>}
         {e && empregoAcademico(vida) === e && <PainelAcademia vida={vida} />}
