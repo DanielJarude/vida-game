@@ -66,6 +66,7 @@ import { artigoDoClube, clubePorNome } from '../dados/clubes';
 import { PARTE_DA_COMISSAO, salarioDoTecnicoDeClube } from '../dados/mercadosDoFutebol';
 import { flex, ge } from '../texto';
 import { anoDe } from '../tempo';
+import { mesHistoricoCorrente } from '../eras/base/moedas';
 import { abalar } from './abalo';
 import { NOME_FORCA, OCUPACOES_DAS_FORCAS, nomeDoPosto } from '../dados/forcas';
 import { pertoDaAgua } from '../dados/lugares';
@@ -130,8 +131,15 @@ const EMPREGADORES: Record<string, string[]> = {
 const SO_POR_CONCURSO = new Set(['a rede municipal de ensino', 'a prefeitura', 'a Unidade Básica de Saúde']);
 /** Quem trabalha por conta não trabalha "numa empresa": o lugar dele é a própria freguesia. */
 const DE_QUEM_E_POR_CONTA = /^(por |a própria|a internet|feiras|bares|os aplicativos)/;
-function empregadoresPrivados(trilha: string, porConta = false): string[] {
-  const todos = EMPREGADORES[trilha] ?? ['uma empresa'];
+/** VIDA 71: o empregador que só passou a existir depois não contrata antes (anos aproximados, para vidas históricas). */
+const EMPREGADOR_DESDE: Record<string, number> = {
+  'uma startup': 1999, 'um banco digital': 2014, 'uma empresa de software': 1975, 'uma consultoria de tecnologia': 1970, 'os aplicativos': 2014, 'um portal de notícias': 1996, 'a internet': 1996,
+  'um shopping': 1966, 'um supermercado': 1953, 'uma rede de academias': 1985, 'uma academia': 1960, 'uma rede de clínicas': 1970, 'uma rede de salões': 1980, 'uma farmácia de rede': 1970, 'um pronto-atendimento': 1970,
+  'um centro de distribuição': 1980, 'uma empresa de logística': 1985, 'uma consultoria ambiental': 1986, 'uma organização social': 1990, 'um centro universitário': 1997, 'uma incorporadora': 1964
+};
+const existeNaEpoca = (x: string): boolean => { const m = mesHistoricoCorrente(); return m === null || anoDe(m) >= (EMPREGADOR_DESDE[x] ?? -Infinity); };
+export function empregadoresPrivados(trilha: string, porConta = false): string[] {
+  const todos = (EMPREGADORES[trilha] ?? ['uma empresa']).filter(existeNaEpoca);
   if (porConta) { const proprios = todos.filter(x => DE_QUEM_E_POR_CONTA.test(x)); return proprios.length ? proprios : ['por conta própria']; }
   const livres = todos.filter(x => !SO_POR_CONCURSO.has(x) && !DE_QUEM_E_POR_CONTA.test(x));
   return livres.length ? livres : ['uma empresa'];
