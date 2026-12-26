@@ -38,6 +38,7 @@ import { regrasDaVida } from '../../mundo/regras';
 import { coisa } from '../../dados/coisas';
 import { lancar } from '../../sistemas/extrato';
 import { moraComFamiliaDeOrigem } from '../../sistemas/domicilio';
+import { DESASTRE71, perigosDaCidade71 } from '../../sistemas/perigos71';
 
 export const ANO_FUTURO14 = 2026;
 const MAX_EVENTOS = 120;
@@ -233,8 +234,14 @@ function futuro(v: Vida, m: Mundo14, ano: number, pais: string, ec: Pick<AnoEcon
   // O desastre no país (às vezes, na região de casa).
   if (sorteados < 2 && r.chance(0.06)) {
     const perigos: Perigo[] = PERIGOS_DO_PAIS[pais] ?? ['enchente', 'calor', 'seca'];
-    const p = r.pick(perigos);
-    const aqui = r.chance(0.35);
+    let p = r.pick(perigos);
+    let aqui = r.chance(0.35);
+    // VIDA 71: na região de casa, só o que a cidade conhece (terremoto não chega a Belém).
+    if (aqui) {
+      const daqui = perigosDaCidade71(v.moradia.municipioId);
+      if (!daqui.length) aqui = false;
+      else if (!daqui.includes(p)) p = rngDe(v.id, 'desastre71', ano).pick(daqui);
+    }
     const regiao = nomeDaDivisao(municipio(v.moradia.municipioId));
     const [titulo, longe, perto] = TEXTO_PERIGO[p];
     novos.push({ ev: evento(ano, `desastre_${p}`, 'desastre', titulo, aqui ? `${regiao}: ${perto}` : longe.replace('{no}', 'em outra parte do país'), { escopo: aqui ? 'regiao' : 'pais', lugar: aqui ? regiao : undefined, mods: aqui ? { contratacao: 0.01, setores: { construcao: 1.15, manutencao: 1.08 } } : { setores: { construcao: 1.04 } } }, aqui ? 1 : 0), relevancia: aqui ? 'biografia' : 'cotidiano', tom: 'ruim' });
@@ -331,7 +338,8 @@ function aplicarImediato(v: Vida, m: Mundo14, n: Novo, ec?: Pick<AnoEconomico, '
     if (velhos.length) ev.efeito = juntar(ev.efeito, `${velhos.length === 1 ? 'Um aparelho seu ficou' : `${velhos.length} aparelhos seus ficaram`} ultrapassado${velhos.length === 1 ? '' : 's'}: vale${velhos.length === 1 ? '' : 'm'} menos e dura${velhos.length === 1 ? '' : 'm'} menos.`);
   }
   // O desastre na região de casa: o susto e o conserto (de quem tem casa própria para consertar).
-  if (ev.escopo === 'regiao' && ev.tipo === 'desastre') {
+  // VIDA 71: quando a travessia abre, a conta da casa é a dela.
+  if (ev.escopo === 'regiao' && ev.tipo === 'desastre' && !DESASTRE71.abrir?.(v, chave.replace('desastre_', '') as Perigo, { regiao: true })) {
     v.mente.estresse = clamp(v.mente.estresse + 5);
     if (idade(v) >= 18 && !moraComFamiliaDeOrigem(v) && v.financas.conta > 0) {
       const custo = Math.min(Math.round(v.financas.conta), Math.round(1200 * economiaLocal(v.moradia.municipioId).custo / 10) * 10);

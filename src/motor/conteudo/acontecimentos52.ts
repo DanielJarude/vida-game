@@ -20,6 +20,7 @@ import { municipio } from '../dados/lugares';
 import { temAcesso } from '../eras/base/contexto';
 import { flex } from '../texto';
 import type { Vida } from '../tipos';
+import { houveDesastre71 } from '../sistemas/perigos71';
 
 const nome = (c: Ctx, papel: string) => c.p[papel]?.nome ?? '';
 const ele = (c: Ctx, papel: string) => flex(c.p[papel]?.genero ?? 'masculino', 'ele', 'ela', 'elu');
@@ -167,7 +168,7 @@ export const ACONTECIMENTOS_52: Conteudo[] = [
     quando: c => cid(c.v).regiao === 'Nordeste' && interior(c.v) && ano(c) < 2015,
     narrar: c => ({ texto: v52(c, 'seca', ['No ano da seca, a água chegava em carro-pipa e a família guardava cada balde. Banho era de caneca.', 'A cisterna nova no quintal mudou a vida da casa: pela primeira vez, a água da chuva durou até o fim do ano.']), relevancia: 'biografia', efeito: () => estresse(c, 2) }) },
   { id: 'v52_enchente_casa', tipo: 'acontecimento', idade: [5, 14], tema: 'casa',
-    quando: c => simples(c.v) && cidadeGrande(c.v),
+    quando: c => simples(c.v) && cidadeGrande(c.v) && !houveDesastre71(c.v, 8),
     narrar: c => ({ texto: v52(c, 'enchente', ['Na enchente daquele verão, a água entrou em casa até a altura do joelho. Os móveis subiram em tijolos; os brinquedos, não.', 'Passou uma noite na escola do bairro, que virou abrigo, depois que a rua alagou.']), relevancia: 'biografia', tom: 'ruim', efeito: () => estresse(c, 4) }), peso: 0.6 },
   { id: 'v52_queimou_mao', tipo: 'acontecimento', idade: [5, 10], tema: 'saude',
     narrar: c => ({ texto: v52(c, 'queimou', ['Encostou a mão na panela quente e aprendeu, de uma vez, o que "não mexe" queria dizer.', 'Queimou o braço no escapamento da moto do vizinho. A marca ficou por anos.']), relevancia: 'cotidiano', efeito: () => saude(c, -1) }), peso: 0.4 },

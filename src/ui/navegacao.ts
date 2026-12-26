@@ -45,7 +45,7 @@ export type Aba = Area | SecaoVida | SecaoTempo | ParteCaminhos | 'estudos' | 'f
   /** VIDA 67: as partes que ganharam endereço (a política, o esporte, o estresse, a torcida…). */
   | 'politica' | 'esporte' | 'pistas' | 'arte' | 'fe' | 'estresse' | 'praticas' | 'calendario' | 'torcida' | 'samba' | 'tiro' | 'casa_por_dentro' | 'garagem' | 'empresas' | 'fama'
   /** VIDA 70: as partes novas com endereço. */
-  | 'casa_dividida' | 'casa_equipe' | 'grande_viagem' | 'brincar' | 'contas' | 'processos';
+  | 'casa_dividida' | 'casa_equipe' | 'casa_desastre' | 'grande_viagem' | 'brincar' | 'contas' | 'processos';
 
 export interface Lugar {
   area: Area;
@@ -87,7 +87,7 @@ const SUBS67: Partial<Record<Aba, Lugar>> = {
   estresse: { area: 'tempo', aba: 'semana', sub: 'carga' }, praticas: { area: 'tempo', aba: 'semana', sub: 'praticas' }, calendario: { area: 'tempo', aba: 'semana', sub: 'calendario' },
   torcida: { area: 'tempo', aba: 'clubes', sub: 'torcida' }, samba: { area: 'tempo', aba: 'clubes', sub: 'samba' }, tiro: { area: 'tempo', aba: 'clubes', sub: 'tiro' },
   fama: { area: 'voce', voce: 'fama' },
-  casa_dividida: { area: 'vida', secao: 'casa', sub: 'divide' }, casa_equipe: { area: 'vida', secao: 'casa', sub: 'equipe' }, grande_viagem: { area: 'vida', secao: 'viagens', sub: 'grande' }, brincar: { area: 'tempo', aba: 'atividades', sub: 'brincar' },
+  casa_dividida: { area: 'vida', secao: 'casa', sub: 'divide' }, casa_equipe: { area: 'vida', secao: 'casa', sub: 'equipe' }, casa_desastre: { area: 'vida', secao: 'casa', sub: 'desastre' }, grande_viagem: { area: 'vida', secao: 'viagens', sub: 'grande' }, brincar: { area: 'tempo', aba: 'atividades', sub: 'brincar' },
   contas: { area: 'vida', secao: 'dinheiro', sub: 'contas' }, processos: { area: 'vida', secao: 'dinheiro', sub: 'justica' }, conquistas: { area: 'linha', historia: 'biografia', sub: 'conquistas' },
   casa_por_dentro: { area: 'vida', secao: 'casa', sub: 'dentro' }, garagem: { area: 'vida', secao: 'pertences', patrimonio: 'garagem' }, empresas: { area: 'vida', secao: 'pertences', patrimonio: 'empresas' }
 };
@@ -95,7 +95,7 @@ const SUBS67: Partial<Record<Aba, Lugar>> = {
 export const ROTULO_DA_PARTE67: Record<string, string> = {
   concursos: 'Concursos', politica: 'Política', carreiras: 'Carreiras públicas', esporte: 'Esporte', pistas: 'E-sports e pistas', arte: 'Arte e universidade', fe: 'Vida religiosa',
   carga: 'Carga e estresse', praticas: 'O que você pratica', calendario: 'Calendário', torcida: 'Torcida', samba: 'Escola de samba', tiro: 'Clube de tiro', dentro: 'Por dentro',
-  divide: 'Quem divide', equipe: 'Quem trabalha aqui', grande: 'A grande viagem', brincar: 'Brincar', contas: 'As contas', justica: 'Justiça', conquistas: 'Conquistas', ajudar: 'Ajudar a cidade'
+  divide: 'Quem divide', equipe: 'Quem trabalha aqui', desastre: 'O desastre', grande: 'A grande viagem', brincar: 'Brincar', contas: 'As contas', justica: 'Justiça', conquistas: 'Conquistas', ajudar: 'Ajudar a cidade'
 };
 /** A seção a que uma parte pertence (a chave em que a parte aberta fica guardada). */
 export const chaveDaParte67 = (l: Lugar): string | undefined => l.divisao ?? l.aba ?? l.secao ?? l.historia;

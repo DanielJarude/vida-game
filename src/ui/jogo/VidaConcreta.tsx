@@ -30,6 +30,7 @@ import type { Acao } from '../../motor/acoes';
 import { idade } from '../../motor/nucleo';
 import { anoDe } from '../../motor/tempo';
 import { portaCasa70, portaPadrao70 } from '../../motor/sistemas/portas70';
+import { portaDesastre71 } from '../../motor/sistemas/portas71';
 import { independencia } from '../../motor/sistemas/independencia';
 import { contribuicaoEsperada, leituraDaOrigem, MOTIVOS_DE_AJUDA, necessidadeDe, ROTULO_MOTIVO, principal, mesadaDaFamilia, recursosDaFamilia } from '../../motor/sistemas/origem';
 import { rendaPropriaMensal } from '../../motor/sistemas/dinheiro';
@@ -60,6 +61,7 @@ const Justica14 = sobDemanda(() => import('../v14/justica/Justica14').then(m => 
 /** VIDA 70: a casa dividida e quem trabalha nela. */
 const Casa70 = sobDemanda(() => import('../v70/Casa70').then(m => m.Casa70));
 const Padrao70 = sobDemanda(() => import('../v70/Padrao70').then(m => m.Padrao70));
+const Desastre71 = sobDemanda(() => import('../v71/Desastre71').then(m => m.Desastre71));
 /** VIDA 18: o campo (as propriedades rurais) num pacote à parte. */
 const Campo18 = sobDemanda(() => import('../v18/campo/Campo18').then(m => m.Campo18));
 /** REWORK 12.4: a personalização mora num pacote à parte (carrega quando a tela aparece). */
@@ -97,7 +99,9 @@ export function VidaConcreta({ vida, agir, secao, irSecao, irPara, abrirPessoa }
               </> }] : []),
               // VIDA 70: quem divide a casa e quem trabalha nela.
               ...(portaCasa70(vida) ? [{ id: 'divide' as const, rotulo: 'Quem divide', oque: 'Os quartos, os combinados, as contas da casa dividida', ver: () => <Casa70 vida={vida} agir={agir} abrirPessoa={abrirPessoa} /> }] : []),
-              ...(portaPadrao70(vida) ? [{ id: 'equipe' as const, rotulo: 'Quem trabalha aqui', oque: 'As pessoas que cuidam da casa, os salários, os pedidos', ver: () => <Padrao70 vida={vida} agir={agir} abrirPessoa={abrirPessoa} /> }] : [])
+              ...(portaPadrao70(vida) ? [{ id: 'equipe' as const, rotulo: 'Quem trabalha aqui', oque: 'As pessoas que cuidam da casa, os salários, os pedidos', ver: () => <Padrao70 vida={vida} agir={agir} abrirPessoa={abrirPessoa} /> }] : []),
+              // VIDA 71: o desastre de perto; sem nenhum, o seguro e o preparo da casa.
+              ...(portaDesastre71(vida) ? [{ id: 'desastre' as const, rotulo: vida.desastre71?.atual ? 'O desastre' : 'Riscos e seguro', oque: 'O que fazer agora, a volta para casa, o seguro, o preparo', ver: () => <Desastre71 vida={vida} agir={agir} abrirPessoa={abrirPessoa} /> }] : [])
             ]} />
           </div>
         )}
