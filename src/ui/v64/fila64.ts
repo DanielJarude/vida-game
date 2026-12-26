@@ -93,7 +93,7 @@ export function filaAgora64(v: Vida): ItemFila64[] {
     out.push({
       id: e.id, area: e.onde.split(' › ')[0], titulo: e.titulo, peso: qual === 'crise' ? 96 : 92, tom: 'alerta',
       prazo: qual === 'crise' ? `até o fim de ${anoDe(v.t) + 1}` : qual === 'berco' ? `até o fim de ${anoDe(v.t)}` : undefined,
-      destino: qual ? { tipo: 'inline', qual } : { tipo: 'ir', aba: e.id.startsWith('reality70') || (e.id.startsWith('dir71') && v.trabalho.atual?.ocupacaoId !== 'diretor_cinema') || (e.id.startsWith('humor71') && !/^humorista/.test(v.trabalho.atual?.ocupacaoId ?? '')) ? 'arte' : e.id.startsWith('desastre71') ? 'casa_desastre' : /^(estrada|rival66|unidade66|pedido66|detetive70|humor71|circo71|ator71|dir71|agencia71|arqueologia71|chef71:emp)/.test(e.id) ? 'trabalho' : e.id.startsWith('inventor71') ? 'oficina' : e.id.startsWith('jovem71') ? 'turma71' : e.id.startsWith('fora71') ? 'intercambio71' : /^(contrato66|vago66|chef71:casa|parque71)/.test(e.id) ? 'pertences' : 'pessoas' }
+      destino: qual ? { tipo: 'inline', qual } : { tipo: 'ir', aba: e.id.startsWith('reality70') || (e.id.startsWith('dir71') && v.trabalho.atual?.ocupacaoId !== 'diretor_cinema') || (e.id.startsWith('humor71') && !/^humorista/.test(v.trabalho.atual?.ocupacaoId ?? '')) ? 'arte' : e.id.startsWith('desastre71') ? 'casa_desastre' : /^(estrada|rival66|unidade66|pedido66|detetive70|humor71|circo71|ator71|dir71|agencia71|investigar71|arqueologia71|chef71:emp)/.test(e.id) ? 'trabalho' : e.id.startsWith('inventor71') ? 'oficina' : e.id.startsWith('jovem71') ? 'turma71' : e.id.startsWith('fora71') ? 'intercambio71' : /^(contrato66|vago66|chef71:casa|parque71)/.test(e.id) ? 'pertences' : 'pessoas' }
     });
   }
 

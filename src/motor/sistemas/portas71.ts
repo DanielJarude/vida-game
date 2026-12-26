@@ -38,7 +38,7 @@ export const oficioDoCirco71 = (v: Vida): boolean => /^circo_/.test(v.trabalho.a
 /** O circo não passa todo ano: um ano em cada três, mais ou menos, e sempre o mesmo ano para a mesma cidade desta vida. */
 export const circoNaCidade71 = (v: Vida): boolean => rngDe(v.id, 'circo71', v.moradia.municipioId, Math.floor(v.t / 12)).chance(0.36);
 /** Quem vive do palco, da lona ou da cozinha de outra pessoa: o Trabalho vem em partes do ofício. */
-export const palcoDoOficio71 = (v: Vida): boolean => !v.justica?.prisao && (oficioDoAtor71(v) || oficioDoDiretor71(v)) || !v.justica?.prisao && idade(v) >= 18 && (portaArqueologia71(v) || portaAgencia71(v) || oficioDoHumor71(v) || oficioDoCirco71(v) || (v.trabalho.atual?.ocupacaoId === 'chef' && !!casaDoChef71(v)?.startsWith('emp:')));
+export const palcoDoOficio71 = (v: Vida): boolean => !v.justica?.prisao && (oficioDoAtor71(v) || oficioDoDiretor71(v)) || !v.justica?.prisao && idade(v) >= 18 && (portaArqueologia71(v) || portaAgencia71(v) || portaInvestigar71(v) || oficioDoHumor71(v) || oficioDoCirco71(v) || (v.trabalho.atual?.ocupacaoId === 'chef' && !!casaDoChef71(v)?.startsWith('emp:')));
 export const portaCirco71 = (v: Vida): boolean => !v.justica?.prisao && (oficioDoCirco71(v) || (idade(v) >= 18 && idade(v) <= 55 && circoNaCidade71(v)));
 /** Quem vive de atuar, do teatro de bairro ao nome conhecido. */
 export const oficioDoAtor71 = (v: Vida): boolean => /^ator/.test(v.trabalho.atual?.ocupacaoId ?? '');
@@ -56,6 +56,14 @@ export function portasDoOficio71(v: Vida): { ok: boolean; texto: string }[] {
 export const portaAtor71 = (v: Vida): boolean => !oficioDoAtor71(v) && !!v.ator71 && (v.ator71.em.length > 0 || v.ator71.casos.length > 0 || !!v.ator71.mirim || !!v.caminhos.audiovisual?.contratos.some(c => c.status === 'proposta'));
 export const portaArqueologia71 = (v: Vida): boolean => ['ajudante_escavacao', 'arqueologo', 'arqueologo_coord', 'arqueologo_missao', 'diretor_museu'].includes(v.trabalho.atual?.ocupacaoId ?? '');
 export const portaAgencia71 = (v: Vida): boolean => v.trabalho.atual?.ocupacaoId === 'detetive_agencia';
+/** O plantão da estrada, da guarda e da prisão. */
+export const oficioDoPlantao71 = (v: Vida): 'prf' | 'gcm' | 'pen' | undefined => { const e = v.trabalho.atual; return !e || v.justica?.prisao || (e.formacaoAte && v.t < e.formacaoAte) ? undefined : e.ocupacaoId === 'policial_rodoviario' ? 'prf' : e.ocupacaoId === 'guarda_municipal' ? 'gcm' : e.ocupacaoId === 'policial_penal' ? 'pen' : undefined; };
+/** Quem é da polícia e tem trabalho em andamento: a pasta, a bancada ou a escala. */
+export const portaInvestigar71 = (v: Vida): boolean => portaInquerito71(v) || portaLaudo71(v) || !!oficioDoPlantao71(v);
+/** Quem faz laudo: a perícia oficial. */
+export const portaLaudo71 = (v: Vida): boolean => !v.justica?.prisao && v.trabalho.atual?.ocupacaoId === 'perito_criminal' && !(v.trabalho.atual.formacaoAte && v.t < v.trabalho.atual.formacaoAte);
+/** Quem investiga: investigador e delegado no Brasil; fora dele, a polícia do país, depois da academia. */
+export const portaInquerito71 = (v: Vida): boolean => !v.justica?.prisao && ['policial_civil', 'delegado', 'policial', 'sargento_policia', 'inspetor_policia', 'comissario_policia'].includes(v.trabalho.atual?.ocupacaoId ?? '') && !(v.trabalho.atual?.formacaoAte && v.t < v.trabalho.atual.formacaoAte);
 /** A oficina: qualquer adulto (com algum incômodo em casa, um projeto aberto ou uma invenção na estante a tela tem o que mostrar). */
 export const portaInventor71 = (v: Vida): boolean => v.t - v.eu.tNasc >= 18 * 12;
 export const portaRestauro71 = (v: Vida): boolean => idade(v) >= 18 && !v.justica?.prisao;
