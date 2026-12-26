@@ -244,6 +244,7 @@ export function Jogo({ c }: { c: ControleVida }) {
   const noLugar68: NoLugar68 = {
     capturar: () => { avisoAntes68.current = c.aviso; setCapturando(true); },
     soltar: () => { setCapturando(false); if (capturando) c.fecharResultado(); },
+    largar: () => setCapturando(false),
     saida: capturando ? c.resultado ?? (vida.desfecho13 || c.aviso === avisoAntes68.current ? null : c.aviso) : null
   };
   if (vida.morte) return <Fim vida={vida} c={c} />;

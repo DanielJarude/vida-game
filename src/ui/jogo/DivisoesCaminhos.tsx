@@ -131,6 +131,7 @@ export function OutrosCaminhosDaVida({ vida, agir, irPara }: { vida: Vida; agir:
   const construindo = useMemo(() => emConstrucao(vida, disponibilidade).filter(c => c.id === 'esporte' || c.id === 'arte' || c.id === 'academia'), [vida]);
   const grupo = useMemo(() => acoesDasTrajetorias(vida, disponibilidade).find(g => g.id === 'grupo'), [vida]);
   const arte = vida.caminhos.arte;
+  const programa = !!vida.reality70?.temporada || !!vida.reality71 || !!vida.reality70?.convite;
   // REWORK 10.6 · C4: a carreira já começada vem primeiro, como "Em andamento" — nunca no meio das portas de quem começa.
   // REWORK 11 · Fase B: a carreira (com contrato ou sem) MORA em Trabalho; aqui fica a linha da situação, lida do mesmo
   // lugar (`situacaoProfissional`), e a ligação — que agora leva a uma tela que mostra a carreira (antes, o atleta sem
@@ -184,10 +185,12 @@ export function OutrosCaminhosDaVida({ vida, agir, irPara }: { vida: Vida; agir:
       {(vida.trabalho.atual?.ocupacaoId === 'piloto_corrida' || vida.trabalho.atual?.ocupacaoId === 'jogador_esports') && <p className="ligacao-caminho"><span>{vida.trabalho.atual.ocupacaoId === 'piloto_corrida' ? 'A equipe, o campeonato e as corridas' : 'A organização, o time e os campeonatos'} estão em Trabalho.</span> <button type="button" className="link" onClick={() => irPara('trabalho')}>Ir para Trabalho →</button></p>}
         </> },
         { id: 'arte' as const, rotulo: 'Arte e universidade', oque: 'A banda, o grupo, o palco; a pesquisa e a docência', ver: () => <>
+      {/* Quem está dentro do programa (ou com o convite na mão) vê o programa primeiro. */}
+      {programa && portaReality70(vida) && <Suspense fallback={null}><Reality70 vida={vida} agir={agir} /></Suspense>}
       {portaHumor71(vida) && !oficioDoHumor71(vida) && <Suspense fallback={null}><Humor71 vida={vida} agir={agir} /></Suspense>}
       {(oficioDoHumor71(vida) || oficioDoCirco71(vida)) && <p className="ligacao-caminho"><span>{oficioDoCirco71(vida) ? 'A lona, a trupe e as praças' : 'O caderno e as noites de humor'} estão em Trabalho.</span> <button type="button" className="link" onClick={() => irPara('trabalho')}>Ir para Trabalho →</button></p>}
       {portaCirco71(vida) && !oficioDoCirco71(vida) && <Suspense fallback={null}><Circo71 vida={vida} agir={agir} /></Suspense>}
-      {portaReality70(vida) && (vida.reality70 || !naEstrada70(vida)) && <Suspense fallback={null}><Reality70 vida={vida} agir={agir} /></Suspense>}
+      {!programa && portaReality70(vida) && (vida.reality70 || !naEstrada70(vida)) && <Suspense fallback={null}><Reality70 vida={vida} agir={agir} /></Suspense>}
       <PortasAbertas vida={vida} agir={agir} filtro={o => ['banda', 'grupo'].includes(o.tipo)} titulo="Portas da arte" />
       {arte?.ativo && modo !== 'artista' && (
         <section className="divisao__secao paralelo" aria-label={arte.nome}>

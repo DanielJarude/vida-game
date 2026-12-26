@@ -83,6 +83,8 @@ export function Resultado({ titulo, texto, aoFechar, vida, pessoaId, mudancas, d
   const urgentes = desfecho?.urgentes ?? 0;
   const etapa = !!vida?.momento;
   const esperado = desfecho?.esperado ?? [];
+  // O que o resultado já disse não se repete logo abaixo.
+  const novas = (mudancas ?? []).filter(x => x.trim() !== texto.trim());
   return (
     <Folha rotulo={`Resultado: ${titulo}`} aoFechar={aoFechar} fechavel papel>
       <div className="momento momento--resultado">
@@ -109,10 +111,10 @@ export function Resultado({ titulo, texto, aoFechar, vida, pessoaId, mudancas, d
             {desfecho!.deltas!.map((x, k) => <li key={k} className={`desfecho__mexeu desfecho__mexeu--${x.tom}`}><span aria-hidden>{x.tom === 'bom' ? '▲' : '▼'}</span> {x.texto}</li>)}
           </ul>
         )}
-        {mudancas && mudancas.length > 0 && (
+        {novas.length > 0 && (
           <div className="mudancas">
             <p className="mudancas__titulo">O que mudou na sua vida</p>
-            <ul>{mudancas.map((x, k) => <li key={k}>{x}</li>)}</ul>
+            <ul>{novas.map((x, k) => <li key={k}>{x}</li>)}</ul>
           </div>
         )}
         {esperado.length > 0 && (

@@ -3,15 +3,15 @@ import { useContext, useEffect, useRef, useState, type MouseEvent, type ReactNod
 import type { Acao } from '../../motor/acoes';
 import type { Vida } from '../../motor/tipos';
 import { BotaoAcao } from '../comum';
-import { ResultadoNoLugar68 } from '../v68/contexto68';
+import { ResultadoNoLugar68, useNoAr68 } from '../v68/contexto68';
 
 /** `agir` que guarda a resposta do motor na própria tela, em vez da folha por cima. */
 export function useNoLugar71(agir: (a: Acao) => boolean): { agirAqui: (a: Acao) => boolean; texto?: string } {
-  const lugar = useContext(ResultadoNoLugar68), [n, setN] = useState(0), [texto, setTexto] = useState<string>();
-  useEffect(() => { if (!n) return; setTexto(lugar?.saida?.texto); lugar?.soltar(); /* só quando uma ação aconteceu */ }, [n]); // eslint-disable-line react-hooks/exhaustive-deps
+  const lugar = useContext(ResultadoNoLugar68), noAr = useNoAr68(lugar), [n, setN] = useState(0), [texto, setTexto] = useState<string>();
+  useEffect(() => { if (!n) return; setTexto(lugar?.saida?.texto); noAr.current = false; lugar?.soltar(); /* só quando uma ação aconteceu */ }, [n]); // eslint-disable-line react-hooks/exhaustive-deps
   // O mesmo texto não aparece duas vezes: enquanto ele está aqui, o aviso que flutua fica escondido.
   useEffect(() => { if (!n) return; const b = document.body.classList; b.add('sem-aviso71'); const t = setTimeout(() => b.remove('sem-aviso71'), 7500); return () => { clearTimeout(t); b.remove('sem-aviso71'); }; }, [n]);
-  return { texto, agirAqui: a => { lugar?.capturar(); const deu = agir(a); if (!deu) lugar?.soltar(); else setN(x => x + 1); return deu; } };
+  return { texto, agirAqui: a => { lugar?.capturar(); const deu = agir(a); if (!deu) lugar?.soltar(); else { noAr.current = true; setN(x => x + 1); } return deu; } };
 }
 export interface Op71 { id: string; r: string; ef?: ReactNode; acao: Acao; antes?: ReactNode }
 export const Opcoes71 = ({ vida, agir, ops }: { vida: Vida; agir: (a: Acao) => boolean; ops: Op71[] }) => (

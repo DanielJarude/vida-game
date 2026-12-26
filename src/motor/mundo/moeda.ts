@@ -79,6 +79,12 @@ export function converterEntrePaises(valor: number, de: string, para: string): n
   if (moedaDoPais(de) === moedaDoPais(para)) return valor * fatorDoPais(de) / fatorDoPais(para);
   return valor * precosDoPais(de) / precosDoPais(para);
 }
+/**
+ * Clube, time e organização de e-sports têm contas próprias, no real das tabelas deles, seja qual for o país. Só na tela e
+ * na conta da pessoa o valor vira a moeda da vida, uma vez, pelo câmbio de mercado (e a mudança de país não mexe no clube).
+ */
+export const doClubeParaVida = (valor: number, pais = corrente) => converterEntrePaises(valor, 'BR', pais);
+export const daVidaParaClube = (valor: number, pais = corrente) => converterEntrePaises(valor, pais, 'BR');
 /** Os dois países usam a mesma moeda (o euro, o dólar americano...). */
 export const mesmaMoeda = (a: string, b: string) => a === b || moedaDoPais(a) === moedaDoPais(b);
 

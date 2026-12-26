@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import type { Vida } from '../../motor/tipos';
 import { Subnav } from '../comum';
-import { dinheiroCurto } from '../apresentar';
+import { dinheiroDoClubeCurto as dinheiroCurto } from '../apresentar';
 import { anoDe } from '../../motor/tempo';
 import { relatorioDoClube64 } from '../../motor/v64/contasDoClube64';
 import { ligaDe, vagasContinentais } from '../../motor/sistemas/ligas';

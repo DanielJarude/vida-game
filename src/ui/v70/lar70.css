@@ -10,6 +10,7 @@ button.linha70__a:hover b { text-decoration: underline; text-underline-offset: 3
 .linha70__t b { display: block; line-height: 1.3; font-weight: 600; }
 .linha70__t small { display: block; color: var(--tinta-2); font-size: 0.875rem; line-height: 1.35; }
 .linha70__acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+#root .linha70__acoes .botao { min-height: 44px; }
 .medida70 { display: block; margin-top: 5px; }
 .medida70 meter { width: 100%; max-width: 220px; height: 8px; }
 .diario70 h3 { margin: var(--space-5) 0 var(--space-2); }
