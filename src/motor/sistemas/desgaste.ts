@@ -30,13 +30,19 @@ export function familiaLiga55(v: Vida, vin: Vinculo): void {
   if (vin.proximidade >= 45 && vin.tensao < 40 && !vin.ruptura && vin.distancia === undefined && v.t - vin.tUltimoContato >= 12) vin.tUltimoContato = v.t - 6;
 }
 
+/**
+ * VIDA 71: o ano anda doze meses de uma vez, então o que se fez no ano que acabou está a exatos doze meses. Com "menos de
+ * doze", a mensagem mandada pelo jogador nunca contava, e a amizade esfriava como se ninguém tivesse falado.
+ */
+const noAnoQuePassou = (t: number | undefined, v: Vida) => t !== undefined && v.t - t <= 12;
+
 /** O quanto a proximidade muda num ano sem convivência (negativo: esfria). */
 export function desgasteSemConvivio(v: Vida, p: Pessoa, vin: Vinculo): number {
   const outraCidade = p.municipioId !== v.moradia.municipioId;
   const semContato = v.t - vin.tUltimoContato;
-  let d = semContato < 12 ? -2 : outraCidade ? -11 : -6;
-  if (recente(vin.digital?.mensagem, v, 12)) d = Math.max(d, outraCidade ? -3 : -2);
-  else if (recente(vin.digital?.reacao, v, 12)) d = Math.max(d, outraCidade ? -7 : -4);
+  let d = semContato <= 12 ? -2 : outraCidade ? -11 : -6;
+  if (noAnoQuePassou(vin.digital?.mensagem, v)) d = Math.max(d, outraCidade ? -3 : -2);
+  else if (noAnoQuePassou(vin.digital?.reacao, v)) d = Math.max(d, outraCidade ? -7 : -4);
   const anos = (v.t - vin.tInicio) / 12;
   const historia = vin.historia.reduce((s, h) => s + (h.peso ?? 1), 0);
   let f = anos < 3 ? 1.3 : anos >= 10 || historia >= 12 ? 0.55 : anos >= 5 ? 0.8 : 1;
@@ -48,5 +54,5 @@ export function desgasteSemConvivio(v: Vida, p: Pessoa, vin: Vinculo): number {
 
 /** Só reagir, sem conversar: o contato existe, mas a intimidade (a confiança) diminui um pouco. */
 export function soReacao(v: Vida, vin: Vinculo): boolean {
-  return recente(vin.digital?.reacao, v, 12) && !recente(vin.digital?.mensagem, v, 12) && v.t - vin.tUltimoContato >= 12;
+  return noAnoQuePassou(vin.digital?.reacao, v) && !noAnoQuePassou(vin.digital?.mensagem, v) && v.t - vin.tUltimoContato > 12;
 }
