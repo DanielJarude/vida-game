@@ -51,7 +51,7 @@ export interface Filme71 {
   prod: Gente70; a?: Principal71; dias: DiaFeito71[]; nd: number; mont: DiaFeito71[]; nm: number;
   /** O ano em que o próximo passo começa e o último em que o filme andou. */ de: number; mexeu: number; ini: number; dito?: string; deles?: true;
 }
-export interface FilmeFeito71 { titulo: string; ano: number; curto: boolean; crit: number; pub: number; dc: string; dp: string; caixa: number; custo: number; premio?: string; a?: Principal71 }
+export interface FilmeFeito71 { titulo: string; ano: number; curto: boolean; crit: number; pub: number; dc: string; dp: string; caixa: number; custo: number; premio?: string; /** Por que concorreu, ou não. */ pr?: string; a?: Principal71 }
 export interface CasoAbertoD71 { id: string; q?: string; op?: number; texto?: string }
 export interface Dir71 { desde: number; n: number; filme?: Filme71; feitos: FilmeFeito71[]; /** Os curtas de antes do ofício (entram na obra quando ele começa). */ curtas: Feito53[]; assist: number; assistAno?: number; casos: CasoAbertoD71[]; arte?: number; porta?: number; /** As histórias já contadas. */ hist?: string[] }
 type Onde = 'festival' | 'salas' | 'clube' | 'tv' | 'rede';
@@ -157,6 +157,20 @@ export function estreias71(v: Vida, m: Filme71): SalaVista71[] {
   if (a >= (m.tam === 'curto' ? 2006 : 2015)) o.push({ id: 'rede', r: m.tam === 'curto' ? 'Pôr na internet, de graça' : 'Numa plataforma', ef: m.tam === 'curto' ? 'Pode ser visto por ninguém ou por muita gente' : 'Paga na hora; ninguém sabe quantos viram' });
   return o;
 }
+/** O filme em si, sem a sorte da estreia: o que foi escolhido e quem dirige. */
+export const obraDoFilme71 = (v: Vida, m: Filme71): number => m.arte + tecnica(v) / 5;
+export const chanceDeDirecao71 = (n: number, curto: boolean): { indica: number; vence: number } => (curto
+  ? { indica: clamp((n - 48) / 70, 0, 0.6), vence: clamp((n - 40) / 100, 0.05, 0.6) } : { indica: clamp((n - 72) / 60, 0, 0.45), vence: clamp((n - 78) / 70, 0, 0.35) });
+/** Por que o filme concorreu, ou não: os dias e o corte que mais pesaram, pelo nome. */
+function porQueDoFilme71(v: Vida, m: Filme71, onde: Onde, crit: number, levou: boolean, qual: string | undefined, doPublico: boolean): string {
+  if (doPublico) return 'O voto foi de quem pagou ingresso.';
+  if (onde !== 'festival') return anoDe(v.t) < 1932 ? 'Ainda não havia festival onde concorrer.' : 'Não concorreu: não passou por festival.';
+  const banco = [...DIAS71, ...DIAS_HIST71, ...DIAS_LUGAR71, ...MONTAGEM71], q = casaPraVer(v, m), feitos = [...m.dias, ...m.mont].flatMap(x => { const c = banco.find(y => y.id === x.id), o = c?.ops[x.op ?? -1]; return c && o ? [{ t: D(v, m, c.t, c.hist ? quemDoDia(v, m, c) : q).replace(/^"|"$/g, ''), n: x.ok === false ? -2 : o.arte }] : []; }).sort((x, y) => y.n - x.n);
+  const bom = feitos[0], ruim = feitos[feitos.length - 1];
+  if (qual) return `${levou ? 'Ganhou' : 'Concorreu, sem ganhar'}. ${bom && bom.n >= 3 ? `O que mais pesou foi "${bom.t}".` : 'O que mais pesou foi o roteiro.'}`;
+  const f = [m.deles && 'o corte não foi seu', m.verba < m.orc * 0.85 && 'faltou dinheiro, e dá para ver', ruim && ruim.n < 0 && `"${ruim.t}" custou caro à obra`, !!feitos.length && (!bom || bom.n < 4) && 'nenhum dia de filmagem arriscou muito'].filter(Boolean) as string[];
+  return f.length ? `Não concorreu: ${f.slice(0, 2).join(', e ')}.` : crit < 2 ? 'Não concorreu. O júri viu e não se convenceu.' : 'Podia ter concorrido. Naquele ano, escolheram outros.';
+}
 function estrear(v: Vida, d: Dir71, m: Filme71, onde: Onde, r: Rng): string {
   const a = anoDe(v.t), curto = m.tam === 'curto', nome = nomePor(v, 'arte'), deg = degrauDoCinema71(v);
   const qc = m.arte / 100 + tecnica(v) / 500 + (onde === 'festival' ? 0.03 : 0) + r.normal() * 0.09, qp = m.pub / 100 + nome / 500 + (onde === 'salas' || onde === 'tv' ? 0.05 : onde === 'festival' ? -0.05 : 0) + (qc >= 0.8 ? 0.06 : 0) + r.normal() * 0.13;
@@ -166,19 +180,23 @@ function estrear(v: Vida, d: Dir71, m: Filme71, onde: Onde, r: Rng): string {
   // A conta: o que a bilheteria deixou para quem fez, e a sua parte (quem pagou recebe primeiro).
   const rende = curto ? [0, 0.05, 0.15, 0.4][pub] : [0.08, 0.35, 0.95, 2.2][pub] * (onde === 'festival' ? 0.8 : 1), caixa = Math.round(m.orc * rende / 10) * 10;
   const parte = m.manda >= 0.5 ? 0.06 : m.meu > 0 || m.divida ? 0.5 : 0.16, meu = Math.round((caixa * parte + (onde === 'rede' && !curto ? m.orc * 0.05 : 0)) / 10) * 10;
-  const premio = onde === 'festival' && crit >= 2 && r.chance(crit === 3 ? 0.32 : 0.08) ? (curto ? 'o prêmio de melhor curta do festival' : crit === 3 && deg >= 2 && r.chance(0.35) ? 'o prêmio de direção num festival internacional' : a >= 1950 ? 'o prêmio de direção do festival' : 'a medalha do festival') : pub === 3 && !curto && r.chance(0.3) ? 'o prêmio do público' : undefined;
+  // VIDA 71: o prêmio lê o filme (o roteiro, o elenco, os dias, o corte), não a sorte da noite. Curta tem festival pequeno; o
+  // longa concorre ao grande; o do público é de quem encheu a sala.
+  const obra = obraDoFilme71(v, m), k = chanceDeDirecao71(obra, curto), grande = onde === 'festival' && !curto, lembrado = onde === 'festival' && crit >= 2 && r.chance(k.indica), levou = lembrado && r.chance(k.vence);
+  const qual = !lembrado ? undefined : curto ? 'o prêmio de melhor curta do festival' : deg >= 2 && r.chance(0.35) ? 'o prêmio de direção num festival internacional' : a >= 1950 ? 'o prêmio de direção do festival' : 'a medalha do festival';
+  const doPublico = !lembrado && pub === 3 && !curto && r.chance(0.3), premio = levou ? qual : doPublico ? 'o prêmio do público' : undefined, pr = porQueDoFilme71(v, m, onde, crit, levou, qual, doPublico);
   const res: Feito53['resultado'] = crit + pub >= 4 || crit === 3 ? 'sucesso' : crit + pub >= 2 ? 'morno' : 'fracasso';
-  const texto = `"${m.titulo}" estreou${onde === 'festival' ? ' num festival' : onde === 'tv' ? ' na televisão' : onde === 'rede' ? (curto ? ' na internet' : ' numa plataforma') : onde === 'clube' ? '' : ' nos cinemas'}${premio ? ` e levou ${premio}` : ''}. ${dc} ${dp}`;
+  const texto = `"${m.titulo}" estreou${onde === 'festival' ? ' num festival' : onde === 'tv' ? ' na televisão' : onde === 'rede' ? (curto ? ' na internet' : ' numa plataforma') : onde === 'clube' ? '' : ' nos cinemas'}${premio ? ` e levou ${premio}` : qual ? ` e concorreu ${qual.replace(/^o /, 'ao ').replace(/^a /, 'à ')}` : ''}. ${dc} ${dp}`;
   const resto = meu * 0.4, smv = sm44(v, 1), feito: Feito53 = { titulo: m.titulo, tipo: 'filme', ano: a, resultado: res, texto: `${dc} ${dp}`, ...(resto / 3 >= smv * 0.1 ? { renda: Math.round(resto / 3 / smv * 10) / 10, ate: a + 3 } : {}), ...(premio ? { premio } : {}) };
   if (meu > 0) { const ja = feito.renda ? Math.round(meu * 0.6) : meu; v.financas.conta += ja; lancar(v, `Bilheteria: ${m.titulo}`, 'renda', ja); }
   if (dirige71(v)) { const x = obra53De(v)!; x.feitos.push(feito); x.livro.push({ ano: a, texto }); if (!curto) x.rumo = pub > crit ? 'blockbuster' : 'autor'; }
   else d.curtas.push(feito);
-  registrarNoCurriculo(v, { tipo: (curto ? 'curta' : 'filme') as ItemCurriculo['tipo'], titulo: m.titulo, papel: 'direção', onde: 'o seu filme', repercussao: crit, publico: pub, porte: curto ? 0 : deg >= 3 ? 3 : 2, ...(premio ? { premio: { nome: premio, venceu: true, categoria: 'Direção', edicao: a, obra: m.titulo, alcance: /internacional/.test(premio) ? 'internacional' as const : 'nacional' as const } } : {}) });
-  somarAoNome(v, 'arte', (curto ? 0.5 : 1) * (crit * 1.1 + pub * 1.5) + (premio ? 2 : 0));
+  registrarNoCurriculo(v, { tipo: (curto ? 'curta' : 'filme') as ItemCurriculo['tipo'], titulo: m.titulo, papel: 'direção', onde: 'o seu filme', repercussao: crit, publico: pub, porte: curto ? 0 : deg >= 3 ? 3 : 2, ...(premio || qual ? { premio: { nome: (premio ?? qual)!, venceu: !!premio, categoria: doPublico ? 'Voto popular' : 'Direção', edicao: a, obra: m.titulo, alcance: !grande || doPublico ? 'local' as const : /internacional/.test(qual ?? '') ? 'internacional' as const : 'nacional' as const } } : {}) });
+  somarAoNome(v, 'arte', (curto ? 0.5 : 1) * (crit * 1.1 + pub * 1.5) + (premio ? 2 : qual && grande ? 1 : 0));
   humor70(v, { feliz: res === 'sucesso' ? 7 : res === 'morno' ? 2 : -5, estresse: -4 });
   const A = m.a;
   if (A) { A.laco = clamp(A.laco + (crit >= 2 ? 8 : crit === 0 ? -4 : 2)); if (A.pid) laco70(v, A.pid, crit >= 2 ? 5 : 1); const c = colegaDe71(v, A.cid); if (c) { c.laco = clamp(c.laco + 5); c.n++; } }
-  d.feitos = [...d.feitos, { titulo: m.titulo, ano: a, curto, crit, pub, dc, dp, caixa, custo: Math.round(m.orc), ...(premio ? { premio } : {}), ...(A ? { a: A } : {}) }].slice(-40);
+  d.feitos = [...d.feitos, { titulo: m.titulo, ano: a, curto, crit, pub, dc, dp, caixa, custo: Math.round(m.orc), pr, ...(premio ? { premio } : {}), ...(A ? { a: A } : {}) }].slice(-40);
   d.filme = undefined; d.n++; d.arte = undefined; d.porta = undefined;
   escrever(v, { texto, relevancia: res === 'sucesso' || premio ? 'marco' : 'biografia', tema: 'trabalho', tom: res === 'fracasso' ? 'ruim' : 'bom' });
   if (dirige71(v)) subirSeDer53(v);

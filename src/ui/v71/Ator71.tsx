@@ -7,6 +7,7 @@ import { dinheiro, contrair } from '../../motor/texto';
 import {
   casosAtor71, cena71, colegaDe71, contratoDe, dizerCena71, escrito71, grudou71, idadeDoColega71, opcoesDaCena71, preparos71, rotuloDoTipo71, viveDaCena71, type Ator71 as EstadoA, type EmCena71, type OpAtor71
 } from '../../motor/v71/ator71';
+import { premioGrande71 } from '../../motor/sistemas/producoes';
 import { JEITOS71 } from '../../motor/v71/dados/cenasAtor71';
 import { ASSINAR71 } from '../../motor/v71/dados/casosMirim71';
 import { MIRIM71 } from '../../motor/v71/dados/estreias71';
@@ -99,11 +100,11 @@ function Fora({ vida, agir, a, abrirPessoa }: T & { abrirPessoa?: (id: string) =
 }
 
 function Carreira({ vida, a }: Omit<T, 'agir'>) {
-  const cv = vida.caminhos.curriculo ?? [], premios = cv.filter(x => x.premio?.venceu), preso = grudou71(a), f = [...(a?.feitos ?? [])].reverse(), [pg, setPg] = useState(0), lista = f.slice(pg * 3, pg * 3 + 3), x = viveDaCena71(vida) && artistaAtivo42(vida)?.ling === 'cena' ? art42De(vida) : undefined, esc = x ? escadaDaArte42(vida, x) : [], falta = esc.find(e => !e.feito);
+  const cv = vida.caminhos.curriculo ?? [], grandes = cv.filter(x => x.premio?.venceu && premioGrande71(x.premio)).length, pequenos = cv.filter(x => x.premio?.venceu).length - grandes, indicado = cv.filter(x => x.premio && !x.premio.venceu).length, preso = grudou71(a), f = [...(a?.feitos ?? [])].reverse(), [pg, setPg] = useState(0), lista = f.slice(pg * 3, pg * 3 + 3), x = viveDaCena71(vida) && artistaAtivo42(vida)?.ling === 'cena' ? art42De(vida) : undefined, esc = x ? escadaDaArte42(vida, x) : [], falta = esc.find(e => !e.feito);
   return <>
-    <p>{cv.length ? `${cv.length} ${cv.length === 1 ? 'trabalho' : 'trabalhos'}${premios.length ? `, ${premios.length} ${premios.length === 1 ? 'prêmio' : 'prêmios'}` : ''}.` : 'Ainda nenhum trabalho no currículo.'}{preso ? ` Quando leem "${rotuloDoTipo71(vida, preso).replace(/^(o|a) /, '')}" num roteiro, pensam em você. Recusar um desses, ou aceitar outra coisa, desgruda.` : ''}</p>
+    <p>{cv.length ? `${cv.length} ${cv.length === 1 ? 'trabalho' : 'trabalhos'}${[grandes && `${grandes} ${grandes === 1 ? 'prêmio grande' : 'prêmios grandes'}`, pequenos && `${pequenos} ${pequenos === 1 ? 'prêmio pequeno' : 'prêmios pequenos'}`, indicado && `${indicado} ${indicado === 1 ? 'indicação' : 'indicações'}`].filter(Boolean).map(x => `, ${x}`).join('')}.` : 'Ainda nenhum trabalho no currículo.'}{preso ? ` Quando leem "${rotuloDoTipo71(vida, preso).replace(/^(o|a) /, '')}" num roteiro, pensam em você. Recusar um desses, ou aceitar outra coisa, desgruda.` : ''}</p>
     {falta && <p className="nota">O próximo degrau: {falta.nome.toLowerCase()}. {falta.falta}</p>}
-    {lista.length > 0 && <ul className="caderno71">{lista.map(e => <li key={`${e.t}${e.titulo}`} className="feito71"><b>{e.titulo}, {anoDe(e.t)}</b><small>{e.personagem}. Crítica {NIVEL[e.critica]}, público {['ausente', 'morno', 'bom', 'grande'][e.publico]}</small><span>{e.dc} {e.dp}</span></li>)}</ul>}
+    {lista.length > 0 && <ul className="caderno71">{lista.map(e => <li key={`${e.t}${e.titulo}`} className="feito71"><b>{e.titulo}, {anoDe(e.t)}</b><small>{e.personagem}. Crítica {NIVEL[e.critica]}, público {['ausente', 'morno', 'bom', 'grande'][e.publico]}</small><span>{e.dc} {e.dp}</span>{e.pr && <small className="pr71">{e.pr}</small>}</li>)}</ul>}
     {f.length > 3 && <div className="lh71"><button type="button" className="botao botao--secundario" onClick={() => setPg((pg + 1) % Math.ceil(f.length / 3))}>Mais antigos ({pg + 1} de {Math.ceil(f.length / 3)})</button></div>}
     <Bloco71 t="O dinheiro"><DinheiroDaCena71 vida={vida} /></Bloco71>
     {(a?.rec.length ?? 0) > 0 && <Diario70 titulo="Os papéis que você não quis" itens={[...a!.rec].reverse().slice(0, 3).map(r => ({ t: r.t, texto: vida.t - r.t < 12 ? `"${r.titulo}" ficou com ${r.quem}.` : `"${r.titulo}" ficou com ${r.quem}. ${r.deu ? 'Deu muito certo.' : 'Pouca gente viu.'}` }))} />}

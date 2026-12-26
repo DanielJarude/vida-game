@@ -16,7 +16,8 @@ import { casasDoTipo } from '../sistemas/midias71';
 import { emProducao, novaProposta } from '../sistemas/audiovisual';
 import { tituloNovo } from '../sistemas/producoes';
 import { art42De, escolhasDaData42 } from '../v42/arte/arte42';
-import { casosAtor71, cena71, contratoDe, dizerCena71, escrito71, grudou71, opcoesDaCena71, preparos71 } from '../v71/ator71';
+import { premioGrande71, chancesDoPremio71 } from '../sistemas/producoes';
+import { casosAtor71, cena71, contratoDe, dizerCena71, entrega71, porQueDoPremio71, escrito71, grudou71, opcoesDaCena71, preparos71 } from '../v71/ator71';
 import { bolsas71, casosDiretor71, diaPendente71, diaVisto71, dirige71, elencos71, estreias71, historias71, type Filme71 } from '../v71/diretor71';
 import { fatos71 } from '../v71/dados/contexto71';
 import { PREPAROS71 } from '../v71/dados/papeis71';
@@ -146,5 +147,41 @@ describe('VIDA 71 · dirigir', () => {
     const v = quem(38, 'BR', 1978, 41); emprego(v, 'diretor_cinema');
     v.obra53 = { oc: 'diretor_cinema', perfil: 'cinema', desde: 1970, ano: 1978, degrau: 2, feitos: [], feitasNoAno: {}, etapasNoAno: 0, livro: [], projeto: { tipo: 'filme', titulo: 'Asfalto', etapa: 3, qualidade: 61, risco: 10, gasto: 0, recusas: 0, inicio: 1977, marcas: [] } };
     umAno(v); expect(v.dir71!.filme).toMatchObject({ titulo: 'Asfalto', passo: 'filmagem' }); expect(v.obra53!.projeto).toBeUndefined(); expect(diaVisto71(v, v.dir71!.filme!)).toBeTruthy();
+  });
+});
+
+describe('VIDA 71 · os prêmios leem a entrega', () => {
+  it('o papel bem feito vale muito mais que o feito no automático, e a tela diz por quê', () => {
+    for (let s = 0; s < 6; s++) {
+      const v = ator(28, 'BR', 1996, 900 + s, 62), id = assinar(v, 'filme'), em = v.ator71!.em.find(e => e.cid === id)!, nada = entrega71(v, em);
+      expect(nada.n).toBeLessThan(35); expect(nada.falta.join()).toMatch(/preparo/);
+      limpo(porQueDoPremio71(v, em, undefined, 1), 'não'); expect(porQueDoPremio71(v, em, undefined, 1)).toMatch(/^Não concorreu/);
+      const p = preparos71(v, em).find(x => x.casa); if (p) em.prep = p.p.id;
+      const antes = entrega71(v, em).n;
+      const c = CENAS71.find(q => q.onde.includes('set') && q.ops.some(o => o.crit >= 0.18))!, op = c.ops.findIndex(o => o.crit >= 0.18);
+      em.cenas = Array.from({ length: em.nc }, () => ({ id: c.id, op, ok: true }));
+      const depois = entrega71(v, em); expect(depois.n).toBeGreaterThan(antes + 25); expect(depois.n).toBeGreaterThan(nada.n + 25);
+      expect(depois.bom.length).toBeGreaterThan(0);
+      for (const venceu of [true, false]) limpo(porQueDoPremio71(v, em, { nome: 'a Mostra Nacional de Cinema', venceu, categoria: 'Melhor ator', alcance: 'nacional' }, 3), 'pr');
+    }
+  });
+  it('sem entrega não há prêmio grande; o pequeno é mais fácil; a chance só cresce com a entrega', () => {
+    expect(chancesDoPremio71(50, true)).toEqual({ indica: 0, vence: 0 });
+    for (let e = 0; e < 100; e += 5) for (const g of [true, false]) { const a = chancesDoPremio71(e, g), b = chancesDoPremio71(e + 5, g); expect(b.indica).toBeGreaterThanOrEqual(a.indica); expect(b.vence).toBeGreaterThanOrEqual(a.vence); expect(chancesDoPremio71(e, false).indica).toBeGreaterThanOrEqual(chancesDoPremio71(e, true).indica); }
+    expect(premioGrande71({ alcance: 'local' })).toBe(false); expect(premioGrande71({ alcance: 'nacional', categoria: 'Voto popular' })).toBe(false); expect(premioGrande71({ alcance: 'nacional' })).toBe(true);
+  });
+  it('a tela diz o que a cena vale para a crítica, e a escolha segura não se vende como a melhor', () => {
+    const v = ator(28, 'BR', 1996, 950, 62), id = assinar(v, 'teatro'), em = v.ator71!.em.find(e => e.cid === id)!; let marca = 0, nada = 0;
+    for (const c of CENAS71) { em.cenas = [{ id: c.id }]; for (const o of opcoesDaCena71(v, em)) { const cr = c.ops[o.op].crit; if (cr >= 0.14) { marca++; expect(o.ef).toMatch(/pode marcar/); } if (/ninguém vai lembrar/.test(o.ef)) { nada++; expect(cr).toBeLessThanOrEqual(0.02); } } }
+    expect(marca).toBeGreaterThan(20); expect(nada).toBeGreaterThan(5);
+  });
+  it('quem atuou criança tem, aos 16, uma porta para continuar', () => {
+    let portas = 0, convites = 0;
+    for (let s = 0; s < 5; s++) {
+      const v = limpa(vidaEm(15, 'BR', 1996, 980 + s)); garantirFrente(v, 'teatro').habilidade = 55;
+      v.ator71 = { desde: v.t - 60, gente: [], em: [], tipos: [], feitos: [{ t: v.t - 48, titulo: 'O Quintal', personagem: 'Bia', tp: 'filho', tipo: 'novela', critica: 2, publico: 2, dc: 'x', dp: 'y', d: '', c: '' }], rec: [], casos: [], seq: 1 };
+      for (let k = 0; k < 4 && !v.morte; k++) { umAno(v); for (const c of casosAtor71(v)) if (c.id.startsWith('p_')) { portas++; limpo(c.x, c.id); limpo(c.t, c.id); expect(agirEm(v, { o: 'ator71', acao: 'caso', id: c.id, op: 0 }).ok).toBe(true); if (v.caminhos.audiovisual?.contratos.some(x => x.status === 'proposta')) convites++; } }
+    }
+    expect(portas).toBeGreaterThan(4); expect(convites).toBeGreaterThan(4);
   });
 });
