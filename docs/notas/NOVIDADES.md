@@ -26,6 +26,11 @@ precache como todo o resto. Quem chega pela primeira vez não recebe notas de um
 3. Rode `npx vitest run src/ui/__tests__/rework106.test.tsx` (as versões não se repetem; nenhuma nota fica vazia).
 4. No relatório do pacote, cite a versão cadastrada.
 
+## VIDA 71 · juventude, desastres, profissões com história e oito Vidas Desafio novas
+
+Versão `71` em `src/ui/novidadesVersao.ts` (`VERSAO_ATUAL`) e no alto de `NOTAS` em `src/ui/novidades.ts`. Relatório:
+`docs/VIDA71-REPORT.md`.
+
 ## VIDA 39 · preconceito do dia a dia por país e respostas que mostram o efeito
 
 Versão `39` em `src/ui/novidadesVersao.ts` (`VERSAO_ATUAL`) e `NOTAS[0]` em `src/ui/novidades.ts`. Relatório:

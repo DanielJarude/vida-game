@@ -4,12 +4,13 @@
  */
 import type { Vida } from '../../tipos';
 import { lancar } from '../../sistemas/extrato';
-import { sm44 } from '../../v44/criacao/criacao44';
+import { paisDaVida } from '../../mundo/vida';
+import { salarioMinimoDoPais } from '../../mundo/economia';
 
 export function rendaDasObras71(v: Vida, ano: number): void {
   const obras = [...(v.passado55?.obras ?? []), ...(v.obra53 ? [v.obra53] : [])];
   const rendas = obras.flatMap(o => o.feitos).filter(f => f.renda && f.ate && f.ate >= ano && f.ano < ano);
-  const total = sm44(v, rendas.reduce((s, f) => s + (f.renda ?? 0), 0));
+  const total = Math.round(salarioMinimoDoPais(paisDaVida(v)) * rendas.reduce((s, f) => s + (f.renda ?? 0), 0));
   if (total <= 0) return;
   v.financas.conta += total;
   lancar(v, rendas.length === 1 ? `Direitos: ${rendas[0].titulo}` : 'Direitos das obras', 'renda', total);
