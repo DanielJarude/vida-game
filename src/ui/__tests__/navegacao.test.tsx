@@ -155,6 +155,8 @@ describe('"eu quero fazer X — onde começo?" (o mapa de intenções, com cliqu
     dividir_casa: /O que há em casa|Quem mora com você|Quem paga a casa/, funcionarios: /O que há em casa|Quem mora com você|Quem paga a casa/, grande_viagem: /grande viagem|Carregando/i, brincar: /Hobbies/,
     festa: /Família|Amigos|Perto|Gente da sua vida/, album_familia: /Álbum da família/, origem: /Família|Amigos|Perto|Gente da sua vida/, lista_vida: /Objetivos/, autobiografia: /Diário/, memoria: /Corpo|Saúde/,
     detetive: /Procurar trabalho|Vagas|vagas/, reality: /Arte|arte/,
+    // VIDA 71.
+    turma: /Hobbies/, intercambio: /Formação|Oportunidades/,
     // VIDA 57 · fase 3: os sistemas que a busca não achava.
     agencia: /Negócio próprio/, aposentadoria: /Por onde você passou|Para se aposentar/, sindicato: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/, reitoria: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/, hospital_direcao: /No dia a dia do trabalho|O que dá para fazer agora|A sua situação agora|Procurar outro caminho/,
     astronauta: /Procurar trabalho|Vagas|vagas/, fama: /No mundo|Fama|fama/, comprar: /Compras|Lojas|Concessionária|Loja/, garagem: /Garagem|Nada seu ainda|Patrimônio/, patrimonio: /A família|O dinheiro/,

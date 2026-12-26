@@ -1,0 +1,76 @@
+/* VIDA 71 · a adolescência e o intercâmbio. Só tokens do jogo: vale no claro e no escuro. */
+.jovem71 { display: grid; gap: var(--space-4); min-width: 0; }
+.jovem71 > * { min-width: 0; }
+.jovem71 p { overflow-wrap: anywhere; }
+.jovem71 .dito71 { margin: 0; padding: 12px 14px; border-left: 3px solid var(--tom); background: var(--veu-1); line-height: 1.45; }
+.linha71 { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid var(--fio); border-radius: 10px; background: var(--superficie); }
+.linha71 + .linha71 { margin-top: 8px; }
+.linha71 > svg { flex: none; }
+.linha71 > div { flex: 1; min-width: 0; }
+.linha71 b, .linha71 small { display: block; line-height: 1.35; }
+.linha71 small { color: var(--tinta-2); font-size: 0.875rem; }
+.barra71 { height: 8px; margin-top: 8px; border-radius: 999px; background: var(--veu-1); border: 1px solid var(--fio); overflow: hidden; }
+.barra71 > i { display: block; height: 100%; background: var(--tom); }
+
+.patio71 { position: relative; height: 270px; max-width: 560px; width: 100%; margin: 0 auto; border: 1px solid var(--fio); border-radius: 12px; overflow: hidden; }
+.patio71 > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.patio71__q { position: absolute; translate: -50% -50%; display: grid; justify-items: center; line-height: 1.2; font-size: 0.875rem; transition: left 0.4s, top 0.4s; }
+.patio71__q b { position: relative; max-width: 110px; margin-top: -4px; padding: 1px 7px; border-radius: 8px; background: var(--superficie); overflow-wrap: anywhere; text-align: center; font-weight: 600; }
+.patio71__q--longe { opacity: 0.68; }
+@media (prefers-reduced-motion: reduce) { .patio71__q { transition: none; } }
+
+.gente71 { list-style: none; margin: 0; padding: 0; }
+.gente71 > li { border-top: 1px solid var(--fio); }
+.gente71 > li:first-child { border-top: 0; }
+.gente71__um { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 0; border: 0; background: none; color: var(--tinta); font: inherit; text-align: left; }
+button.gente71__um { cursor: pointer; }
+button.gente71__um:hover { background: var(--veu-1); }
+.gente71__um > svg, .gente71__um > .retrato { flex: none; }
+.gente71__um > span { flex: 1; min-width: 0; line-height: 1.35; }
+.gente71__um b, .gente71__um small { display: block; overflow-wrap: anywhere; }
+.gente71__um small { color: var(--tinta-2); font-size: 0.875rem; }
+
+.palco71 { position: relative; max-width: 560px; width: 100%; margin: 0 auto var(--space-3); border-radius: 12px; overflow: hidden; color: #fff; }
+.palco71__luz { position: absolute; inset: 0; width: 100%; height: 100%; }
+.palco71__g { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 16px 6px 10px; }
+.palco71__g > * { display: grid; justify-items: center; align-content: start; gap: 4px; min-height: 44px; padding: 8px 2px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; font-size: 0.875rem; text-align: center; overflow-wrap: anywhere; line-height: 1.2; }
+.palco71__g > button { cursor: pointer; }
+.palco71__g [aria-pressed='true'] { box-shadow: inset 0 0 0 3px #ffd97a; }
+.palco71__g small { padding: 1px 6px; border-radius: 6px; background: rgb(20 14 30 / 0.72); color: #fff; font-size: 0.8125rem; }
+
+.escolhe71 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 0 0 var(--space-3); padding: 0; border: 0; min-width: 0; }
+.escolhe71 legend { padding: 0 0 6px; color: var(--tinta-2); }
+.escolhe71 > button { display: block; min-height: 48px; padding: 10px 12px; border: 1px solid var(--fio-forte); border-radius: 8px; background: var(--superficie); color: var(--tinta); font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; line-height: 1.3; }
+.escolhe71 > button b, .escolhe71 > button small { display: block; }
+.escolhe71 > button b { font-weight: 600; }
+.escolhe71 > button small { color: var(--tinta-2); font-size: 0.8125rem; margin-top: 2px; }
+.escolhe71 > button[aria-pressed='true'] { border-color: var(--tom); box-shadow: inset 0 0 0 1px var(--tom); background: color-mix(in oklab, var(--tom) 12%, var(--superficie)); }
+.escolhe71 > button:disabled { opacity: 0.55; cursor: default; }
+
+.falas71 { display: flex; align-items: flex-start; gap: 14px; }
+.falas71 > svg, .falas71 > .retrato { flex: none; }
+.falas71 > div { flex: 1; min-width: 0; }
+.falas71 small { display: block; color: var(--tinta-2); font-size: 0.9375rem; line-height: 1.4; }
+.ouve71 { margin: 6px 0 0; font-size: 1.1875rem; line-height: 1.65; }
+.palavra71 { white-space: nowrap; }
+.borrao71 { position: relative; display: inline-block; height: 0.82em; vertical-align: -0.06em; border-radius: 5px; overflow: hidden; background: repeating-linear-gradient(115deg, color-mix(in oklab, var(--tom) 62%, var(--superficie)) 0 4px, color-mix(in oklab, var(--tom) 34%, var(--superficie)) 4px 8px); }
+.borrao71 > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.quarto71 { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; border-radius: 12px; }
+.tresna71 { display: flex; flex-wrap: wrap; gap: 14px 18px; margin: 0 0 var(--space-3); }
+.tresna71 > div { flex: 1 1 88px; min-width: 0; display: grid; justify-items: center; text-align: center; gap: 2px; line-height: 1.3; }
+.tresna71 small { color: var(--tinta-2); font-size: 0.8125rem; }
+.meses71 { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; }
+.meses71 li { padding-top: 8px; border-top: 4px solid var(--fio); color: var(--tinta-2); font-size: 0.8125rem; text-align: center; }
+.meses71 .meses71__foi { border-color: color-mix(in oklab, var(--tom) 45%, var(--fio)); }
+.meses71 [aria-current] { border-color: var(--tom); color: var(--tinta); font-weight: 600; }
+.video71 { display: grid; justify-items: center; gap: 8px; padding: 18px 16px 14px; border-radius: 12px; background: #1f2a38; color: #fff; text-align: center; }
+.video71 p { margin: 0; font-size: 1.0625rem; line-height: 1.45; max-width: 38ch; }
+.video71--carta { background: #fffbe9; color: #2b2413; border: 1px solid #d8cc9c; }
+.sinais71 { margin: 0 0 var(--space-3); padding-left: 20px; list-style: disc; }
+.sinais71 li { padding: 3px 0; line-height: 1.4; }
+.diario71 { list-style: none; margin: 0; padding: 0; }
+.diario71 li { padding: 10px 0; border-top: 1px solid var(--fio); line-height: 1.45; overflow-wrap: anywhere; }
+.diario71 li:first-child { border-top: 0; }
+.diario71 b { display: block; font-weight: 600; }
+.botoes71 { display: flex; flex-wrap: wrap; gap: 8px; margin-top: var(--space-3); }
+#root .jovem71 .abas67__item { min-height: 44px; }

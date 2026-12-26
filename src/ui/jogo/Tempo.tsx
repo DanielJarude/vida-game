@@ -57,6 +57,7 @@ const Viagens14 = sobDemandaV14(() => import('../v14/viagens/Viagens14').then(m 
 const Viagens57 = sobDemandaV14(() => import('../v57/Viagens57').then(m => m.Viagens57));
 const Viagem70 = sobDemandaV14(() => import('../v70/Viagem70').then(m => m.Viagem70));
 const Infancia70 = sobDemandaV14(() => import('../v70/Infancia70').then(m => m.Infancia70));
+const Jovem71 = sobDemandaV14(() => import('../v71/Jovem71').then(m => m.Jovem71));
 const Programas14 = sobDemandaV14(() => import('../v14/conquistas/Programas14').then(m => m.Programas14));
 import { RedesSociais } from './Redes';
 import { SECOES_TEMPO, type SecaoTempo } from '../navegacao';
@@ -72,6 +73,7 @@ const Calendario = sobDemanda(() => import('./Calendario').then(m => m.Calendari
 import { Agenda } from './Agenda';
 import { LeituraDaRotina, tituloDaRotina } from './Rotina';
 import { portaInfancia70, portaViagem70 } from '../../motor/sistemas/portas70';
+import { portaJovem71 } from '../../motor/sistemas/portas71';
 import { avaliarRotina } from '../../motor/sistemas/avaliacaoDaRotina';
 import { Passaporte161 } from '../v16/areas/Capas161';
 import { SemanaEmTiras } from '../v17/areas/Capas17';
@@ -386,8 +388,9 @@ export function Tempo({ vida, agir, irPara, aba: abaDeFora, irAba, abrirPessoa }
             {fazer()}
         </>}
         {/* VIDA 70: a criança abre em Brincar; os hobbies ficam ao lado. */}
-        {aba === 'atividades' && <Partes67 chave="atividades" rotulo="Partes de Hobbies" padrao={portaInfancia70(vida) ? 'brincar' : 'hobbies'} partes={[
+        {aba === 'atividades' && <Partes67 chave="atividades" rotulo="Partes de Hobbies" padrao={portaInfancia70(vida) ? 'brincar' : portaJovem71(vida) ? 'turma' : 'hobbies'} partes={[
           ...(portaInfancia70(vida) ? [{ id: 'brincar' as const, rotulo: 'Brincar', oque: 'A turma, o clubinho, as figurinhas', ver: () => <Infancia70 vida={vida} agir={agir} abrirPessoa={abrirPessoa} /> }] : []),
+          ...(portaJovem71(vida) ? [{ id: 'turma' as const, rotulo: 'A turma', oque: 'Os amigos, a hora de voltar, o festival', ver: () => <Jovem71 vida={vida} agir={agir} abrirPessoa={abrirPessoa} /> }] : []),
           { id: 'hobbies' as const, rotulo: 'Hobbies', oque: 'O que você faz e o que dá para começar', ver: () => <><Passeios67 vida={vida} agir={agir} />{fazer()}</> }
         ]} />}
         {/* VIDA 70: Sair e ver gente em partes (antes, quatro telas seguidas). */}

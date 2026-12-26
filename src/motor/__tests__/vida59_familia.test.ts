@@ -85,13 +85,13 @@ describe('VIDA 59 · a família da casa que tem', () => {
     expect([...desfechos].sort()).toEqual(['medicina', 'odontologia', 'recusou']);
   }, 60000);
 
-  it('o intercâmbio custa o que diz e não volta a ser oferecido', () => {
+  it('o folheto do intercâmbio abre o convite do filho sem cobrar (VIDA 71) e não volta a ser oferecido', () => {
     const v = casa(45, RICA);
     const f = comFilho(v, 16, { casa: true });
-    const conta = v.financas.conta, antes = f.p.vida!.aptidao;
-    escolher('fil59_intercambio', v, 'semestre');
-    expect(conta - v.financas.conta).toBeGreaterThan(10_000);
-    expect(f.p.vida!.aptidao).toBeCloseTo(Math.min(1, antes + 0.08), 5);
+    const conta = v.financas.conta;
+    escolher('fil59_intercambio', v, 'ver');
+    expect(v.financas.conta).toBe(conta);
+    expect(v.intercambio71!.conviteFilho!.id).toBe(f.p.id);
     expect(preparar(conteudoPorId('fil59_intercambio') as Decisao, v, criarRng(1))).toBeNull();
   });
 
