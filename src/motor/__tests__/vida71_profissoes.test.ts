@@ -4,6 +4,10 @@ import '../sistemas/extrasCarregar42';
 import '../sistemas/extrasCarregar53';
 import '../sistemas/extrasCarregar57';
 import '../sistemas/extrasCarregar71';
+import { leiDaDemissao71 } from '../sistemas/leiDaDemissao71';
+import { perfilDoPais } from '../mundo/registro';
+import { comecarProjeto42, opcoesDaEtapa42 } from '../v42/arte/projeto42';
+import { art42De } from '../v42/arte/arte42';
 import { CAMINHOS } from '../conteudo/caminhos';
 import { carregarMundo } from '../mundo/carregar';
 import { adulto } from './cenarios';
@@ -106,7 +110,7 @@ describe('a cena certa para o ofício', () => {
     expect(cenas(em('eletricista'))).toContain('obr125_calote_aut');
   });
   it('nenhum emprego comum fica sem cena do ofício', () => {
-    const proprias = ['espaco', 'magistratura', 'ministerio_publico', 'defensoria', 'inteligencia'];
+    const proprias = ['espaco', 'magistratura', 'ministerio_publico', 'defensoria', 'inteligencia', 'arqueologia'];
     const sem = OCUPACOES.filter(o => !o.foraDe && !o.paises && !o.formacaoInicial && !['estagio', 'eletivo'].includes(o.contrato) && o.entrada !== 'negocio' && !proprias.includes(o.trilha))
       .filter(o => { const v = em(o.id), t = trajetoriaDeSituacao(v); return (t === 'emprego' || t === 'autonomo') && !cenas(v).length; });
     expect(sem.map(o => o.id)).toEqual([]);
@@ -186,15 +190,24 @@ describe('as artes e quem trabalha por conta', () => {
     const parado = CAMINHOS.find(x => x.id === 'car_estagnacao')!; const cabe = (id: string) => { const w = em(id); w.trabalho.atual!.tInicio = w.trabalho.atual!.tPosto = w.t - 120; return parado.quando!({ v: w } as never); };
     expect(cabe('escritor')).toBe(false); expect(cabe('bailarino')).toBe(false); expect(cabe('caixa')).toBe(true);
   });
+  it('a lei da demissão em cada época e país: a multa do fundo muda em 1988, e nada é afirmado sem data', async () => {
+    await carregarMundo();
+    const pais = (id: string) => perfilDoPais(id).trabalho; const L = (id: string, ano: number, anos = 10) => leiDaDemissao71(id, pais(id), ano, anos);
+    expect(Math.round(L('BR', 1980).meses * 100)).toBe(1056); expect(Math.round(L('BR', 1995).meses * 100)).toBe(1344); expect(L('BR', 1950).meses).toBe(10); expect(L('BR', 1920).meses).toBe(0);
+    for (const [id, antes, depois] of [['PT', 1970, 1980], ['US', 1930, 1950], ['GB', 1905, 1930], ['FR', 1950, 1965], ['ES', 1955, 1970], ['AR', 1985, 1995], ['TR', 1990, 2010]] as const) { expect(L(id, antes).seguro, id).toBe(undefined); expect(!!L(id, depois).seguro, id).toBe(true); }
+    for (const id of ['PT', 'CL', 'KR', 'ZA']) { expect(L(id, 1950).nome).toBe('acerto de contas'); expect(L(id, 1950).meses).toBe(1); expect(L(id, 2020).nome).toBe(pais(id).rescisao.nome); }
+    expect(L('US', 1950).meses).toBe(0);
+  });
   it('a demissão paga o que a lei da época mandava: 1930, 1946, 1975 e 2010', () => {
     const sai = (ano: number) => { for (let s = 0; s < 400; s++) { const v = em('caixa', 0); v.id = `dem${s}`; const i = v.t - v.eu.tNasc; v.t = ano * 12 + 6; v.eu.tNasc = v.t - i; Object.assign(v.trabalho.atual!, { tInicio: v.t - 36, tPosto: v.t - 36, desempenho: 20, contrato: 'clt' }); v.trabalho.seguroDesemprego = undefined; processarTrabalho(v, criarRng(s)); if (!v.trabalho.atual) return { v, lei: JSON.stringify(v.financas).match(/Rescisão: ([^"]*)/)?.[1] }; } throw new Error('ninguém saiu'); };
     expect(sai(1930).lei).toBe(undefined); expect(sai(1946).lei).toMatch(/tempo de casa/); expect(sai(1975).lei).toMatch(/FGTS/);
     expect(sai(1946).v.trabalho.seguroDesemprego).toBe(undefined); expect(sai(1975).v.trabalho.seguroDesemprego).toBe(undefined); expect(!!sai(2010).v.trabalho.seguroDesemprego).toBe(true);
   });
-  it('um livro de cada vez, nos dois painéis de quem escreve', () => {
+  it('quem escreve ou dança tem uma obra só: começa na do ofício, e o livro que já andava no painel antigo ainda se termina', () => {
     const A = { tipo: 'personalizar', op: { o: 'arte42', acao: 'comecar', tipo: 'livro' } } as never, B = { tipo: 'personalizar', op: { o: 'obra53', acao: 'comecar', tipo: 'livro' } } as never;
-    const v = em('escritor'); v.financas.conta = 200000; expect(podeTentar(disponibilidade(v, A))).toBe(true); expect(podeTentar(disponibilidade(v, B))).toBe(true);
-    expect(podeTentar(disponibilidade(executar(v, A).vida, B))).toBe(false); expect(podeTentar(disponibilidade(executar(v, B).vida, A))).toBe(false);
+    const v = em('escritor'); v.financas.conta = 200000; expect(podeTentar(disponibilidade(v, A))).toBe(false); expect(podeTentar(disponibilidade(v, B))).toBe(true);
+    comecarProjeto42(v, art42De(v)!, 'livro', 'O antigo'); expect(podeTentar(disponibilidade(v, B))).toBe(false);
+    const et = opcoesDaEtapa42('livro', 0, 2022)[0].id; expect(podeTentar(disponibilidade(v, { tipo: 'personalizar', op: { o: 'arte42', acao: 'etapa', escolha: et } } as never))).toBe(true);
   });
   it('a bolsa de pesquisa acaba no prazo, não "mingua"', () => { for (let s = 0; s < 30; s++) { const v = em('pesquisador', 0); v.t += 12; processarTrabalho(v, criarRng(s)); expect(v.trabalho.atual, String(s)).toBeDefined(); } });
   it('o degrau de quem vive de encomenda aumenta a renda, e o aumento fica no ano seguinte', () => {

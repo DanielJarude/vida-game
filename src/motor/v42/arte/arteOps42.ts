@@ -8,6 +8,7 @@ import { registrarGanchoDoAno39 } from '../../sistemas/ganchosDoAno39';
 import { emProducao, receberDaCena71 } from '../../sistemas/audiovisual';
 import type { Art42, TipoProjeto42 } from '../tipos42';
 import { ano42, anoQueFecha42, anoTemporada42, feitaNoAno } from '../comum42';
+import { obraUnica71 } from '../../v53/arte/tiposObra53';
 import { art42De, artistaAtivo42, anoDoGrupoArte42, escolhasDaData42, fazerData42, fazerGrupoArte42, type AcaoGrupoArte42 } from './arte42';
 import { etapasPorAno71, papelAPreparar71, PROJETO_DA_LINGUAGEM42, abandonarProjeto42, comecarProjeto42, custoBase42, etapaAtual42, etapasNoAno42, fazerEtapa42, opcoesDaEtapa42, type Linguagem42 } from './projeto42';
 
@@ -41,6 +42,7 @@ export function disponibilidadeArte42(v: Vida, op: OpArte42): Veredito {
       return PERMITIDO;
     }
     case 'comecar': {
+      if (obraUnica71(v)) return bloqueio('incompativel', 'A obra se começa na parte "A obra" do seu ofício.');
       if (x.projeto) return bloqueio('incompativel', 'Um projeto de cada vez: termine (ou engavete) o atual.');
       // VIDA 71: o livro (ou a temporada) do ofício e o daqui são o mesmo tempo de trabalho: dava para escrever dois livros juntos.
       if ((op.tipo === 'livro' || op.tipo === 'espetaculo') && v.obra53?.projeto && v.obra53.oc === v.trabalho.atual?.ocupacaoId) return bloqueio('incompativel', `"${v.obra53.projeto.titulo}" ainda está em curso: termine antes.`);

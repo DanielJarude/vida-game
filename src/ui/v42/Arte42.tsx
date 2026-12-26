@@ -11,6 +11,7 @@ import { ano42, anoTemporada42, MES42 } from '../../motor/v42/comum42';
 import { ROTULO_GRUPO_ARTE42, art42De, artistaAtivo42, escadaDaArte42, escolhasDaData42, nomeDaLinguagem42, publicoDe42, regrasDaArte42, type AcaoGrupoArte42 } from '../../motor/v42/arte/arte42';
 import { ETAPAS42, etapasPorAno71, NOME_DO_PROJETO42, custoBase42, etapaAtual42, etapasNoAno42, opcoesDaEtapa42, type Linguagem42 } from '../../motor/v42/arte/projeto42';
 import { lancamentos55, viverDaArte55 } from '../../motor/v55/arte/arte55';
+import { obraUnica71 } from '../../motor/v53/arte/tiposObra53';
 import { projetosPossiveis42 } from '../../motor/v42/arte/arteOps42';
 import type { Art42, Projeto42 } from '../../motor/v42/tipos42';
 import { Escada42, Grupo42, LinhaDoAno42, Livro42View, Medidor42, Mesa42, P42, cap42, type Agir } from './Comum42';
@@ -180,6 +181,30 @@ function Carreira({ vida, x, agir }: { vida: Vida; x: Art42; agir: Agir }) {
       )}
     </div>
   );
+}
+
+/** VIDA 71: as partes que a obra do ofício não tinha (as datas do ano, a gente da editora ou da companhia, a mesa, os anos), para quem escreve ou dança ter um painel só. */
+export type ParteDaArte71 = 'agenda' | 'projeto' | 'grupo' | 'mesa' | 'livro';
+export function abasDaArte71(vida: Vida): { id: ParteDaArte71; rotulo: string; conta?: number }[] {
+  const x = obraUnica71(vida) && artistaAtivo42(vida)?.oficio === 'principal' ? art42De(vida) : undefined;
+  if (!x) return [];
+  const mesa = (vida.c42?.mesa ?? []).filter(s => s.area === 'arte').length;
+  return [
+    { id: 'agenda', rotulo: `A agenda ${x.ano}`, conta: x.datas.filter(d => !d.feito).length || undefined },
+    ...(x.projeto ? [{ id: 'projeto' as const, rotulo: `${cap42(NOME_DO_PROJETO42[x.projeto.tipo])} já começado` }] : []),
+    ...(mesa ? [{ id: 'mesa' as const, rotulo: 'A mesa', conta: mesa }] : []),
+    { id: 'grupo', rotulo: x.linguagem === 'danca' ? 'A companhia' : 'A editora' },
+    ...(x.livro.length ? [{ id: 'livro' as const, rotulo: 'Os anos' }] : [])
+  ];
+}
+export function ParteArte71({ vida, agir, parte }: { vida: Vida; agir: Agir; parte: ParteDaArte71 }) {
+  const a = artistaAtivo42(vida), x = a ? art42De(vida) : undefined;
+  if (!a || !x) return null;
+  if (parte === 'agenda') return <Agenda vida={vida} agir={agir} x={x} ling={a.ling} />;
+  if (parte === 'projeto') return <Projeto vida={vida} agir={agir} x={x} ling={a.ling} />;
+  if (parte === 'grupo') return <GrupoArte vida={vida} agir={agir} x={x} ling={a.ling} />;
+  if (parte === 'mesa') return <Mesa42 vida={vida} agir={agir} area="arte" />;
+  return <><Livro42View livro={x.livro} vazio="O livro começa quando o primeiro ano fechar." />{x.projetos.length > 0 && <Feitos x={x} />}</>;
 }
 
 export function Arte42({ vida, agir }: { vida: Vida; agir: Agir }) {
