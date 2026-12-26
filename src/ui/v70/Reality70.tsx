@@ -40,7 +40,7 @@ export function Reality70({ vida, agir }: P & { abrirPessoa?: (id: string) => vo
     <section className="divisao__secao" aria-label="Reality show" id="reality70">
       <h2 className="secao-fio">{novo ? FORMATOS70[novo.f].nome : t ? FORMATOS70[t.formato].nome : 'Reality show'}</h2>
       {novo && <Reality71 vida={vida} agir={agir} />}
-      {novo && !novo.fim ? null : curso ? <Semana key={`${curso.n}-${curso.semana}-${curso.fase}`} vida={vida} agir={agir} t={curso} /> : <><Fim vida={vida} /><Depois vida={vida} agir={agir} /><Porta vida={vida} agir={agir} /></>}
+      {novo && !novo.fim ? null : curso ? <Semana key={`${curso.n}-${curso.semana}-${curso.fase}`} vida={vida} agir={agir} t={curso} /> : <><Fim vida={vida} /><Depois vida={vida} agir={agir} />{!novo && <Porta vida={vida} agir={agir} />}</>}
     </section>
   );
 }

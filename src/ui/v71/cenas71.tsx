@@ -6,7 +6,7 @@ import { TRECHOS71 } from '../../motor/v71/realityMusica71';
 import type { Tres71 } from '../../motor/v71/dados/cozinha71dados';
 
 export const palavra71 = (n: number, a: string, b: string, c: string) => (n < 30 ? a : n < 60 ? b : c);
-export const ETAPA_COR71 = ['var(--info, #2f6db0)', 'var(--tom)', 'var(--bom)'];
+export const ETAPA_COR71 = ['var(--tom)', '#d98324', 'var(--bom)'];
 
 export function Bancada71({ tempo, pede, cor, total }: { tempo: Tres71; pede: Tres71; cor: string; total: number }) {
   const dF = tempo[1] - pede[1], pedacos = Math.max(1, Math.min(9, Math.round((tempo[0] / pede[0]) * 7))), verdes = Math.max(0, Math.min(8, Math.round((tempo[2] / pede[2]) * 7)));

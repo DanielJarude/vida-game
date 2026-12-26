@@ -8,7 +8,6 @@ import type { Acao } from '../../motor/acoes';
 import type { Genero, Vida } from '../../motor/tipos';
 import { idade } from '../../motor/nucleo';
 import { paisDaVida } from '../../motor/mundo/vida';
-import { FORMATOS70 } from '../../motor/v70/dados/reality70dados';
 import { rosto70 } from '../../motor/v70/dados/molde70';
 import type { OpReality71, Reality71 as Temporada } from '../../motor/v71/reality71';
 import { depois71, dizerFora71, lista71, nome71, vivos71, type Comum71, type Gente71 } from '../../motor/v71/reality71base';
@@ -47,7 +46,7 @@ const Rosto = ({ vida, t, g, tam }: { vida: Vida; t: Comum71; g: Gente71; tam: n
 const Eu = ({ vida, tam }: { vida: Vida; tam: number }) => <Retrato especie={undefined} visual={vida.eu.visual} genero={vida.eu.genero} idade={idade(vida)} semente="eu" tamanho={tam} rotulo="Você" />;
 const Cara = ({ vida, t, id, tam }: { vida: Vida; t: Comum71; id: string; tam: number }) => { const g = t.elenco.find(p => p.id === id); return g ? <Rosto vida={vida} t={t} g={g} tam={tam} /> : <Eu vida={vida} tam={tam} />; };
 const Bloco = ({ t, extra, children }: { t?: string; extra?: ReactNode; children: ReactNode }) => <section className="bloco71">{(t || extra) && <header>{t && <h3>{t}</h3>}{extra}</header>}{children}</section>;
-const Alto = ({ a, b }: { a: string; b: string }) => <div className="saldo70 alto71"><span>{a}</span><b>{b}</b></div>;
+const Alto = ({ a, b }: { a: string; b: string }) => <div className="saldo70 alto71"><span>{a}</span>{b && <b>{b}</b>}</div>;
 const Grade = ({ children, uma }: { children: ReactNode; uma?: boolean }) => <div className={`opcoes68${uma ? ' opcoes71--uma' : ''}`}>{children}</div>;
 function Op({ vida, agir, r, ef, acao, rosto }: P & { r: string; ef?: ReactNode; acao: Acao; rosto?: ReactNode }) {
   return <BotaoAcao vida={vida} agir={agir} acao={acao}>{rosto ? <span className="comrosto71">{rosto}<span><b>{r}</b>{ef && <small>{ef}</small>}</span></span> : <><b>{r}</b>{ef && <small>{ef}</small>}</>}</BotaoAcao>;
@@ -77,7 +76,7 @@ function DeFora({ vida, agir, t }: P & { t: Temporada }) {
   if (!d) return <Segue vida={vida} agir={agir} acao={A({ acao: 'correr' })}>Seguir</Segue>;
   const p = vida.pessoas[t.fora!.p ?? ''], antes = d.caso.onde === 'antes';
   return <>
-    <Alto a={antes ? 'Antes de entrar' : 'Chegou de fora'} b={FORMATOS70[t.f].nome} />
+    <Alto a={antes ? 'Antes de entrar' : 'Chegou de fora'} b="" />
     <Bloco t={d.dizer(d.caso.t)}>
       <div className="cena-p71">{p && <Retrato visual={p.visual} genero={p.genero} idade={Math.floor((vida.t - p.tNasc) / 12)} semente={p.id} especie={p.especie} tamanho={72} rotulo={p.nome} />}<p>{d.dizer(d.caso.x)}</p></div>
       {t.fora!.feito ? <><p className="dito71" role="status">{t.fora!.feito}</p><Segue vida={vida} agir={agir} acao={A({ acao: 'depois' })}>{antes ? 'Entrar no programa' : 'Voltar ao programa'}</Segue></>
@@ -109,7 +108,7 @@ const ETAPAS = [['Preparo', 'Cortar, temperar, deixar pronto'], ['Fogo', 'Nem me
 function Cozinha({ vida, agir, t }: P & { t: Coz71 }) {
   const N = noite71(t), diz = dizNoite71(vida, t), p = pratoAtual71(vida, t), vs = vivos71(t);
   return <>
-    <Alto a={`Noite ${t.r + 1} de 4: ${N.t}`} b={`${pes(vs.length + 1)} na cozinha`} />
+    <Alto a={`Noite ${t.r + 1} de 4: ${N.t}`} b={`${vs.length + 1} na disputa`} />
     <Passos70 passos={['Prato', 'Relógio', 'Imprevisto', 'Jurados']} atual={{ fora: 0, dupla: 0, prato: 0, tempo: 1, caso: 2, notas: 3, fim: 3 }[t.fase]} />
     {t.fase === 'dupla' && <Bloco t="A dupla"><p>{diz} Com quem você divide a bancada?</p><Grade>{vs.map(q => <Op key={q.id} vida={vida} agir={agir} r={q.nome} ef={<>{RIVAIS71[q.tipo].diz}.{q.conf < 35 ? ' Não confia em você: ajuda pela metade.' : ''}</>} rosto={<Rosto vida={vida} t={t} g={q} tam={52} />} acao={coz({ acao: 'dupla', quem: q.id })} />)}</Grade></Bloco>}
     {t.fase === 'prato' && <>
@@ -239,7 +238,7 @@ function Musica({ vida, agir, t }: P & { t: Mus71 }) {
 function Cantar({ vida, agir, t, titulo, bot, antes, dupla }: P & { t: Mus71; titulo: string; bot: string; antes: ReactNode; dupla?: Gente71 }) {
   const [m, setM] = useState<number | null>(null), [curva, setCurva] = useState<Curva71>([1, 1, 1, 1]), [jeito, setJeito] = useState<Jeito71 | ''>('');
   const tem = folego71(t), gasto = somaDaCurva71(curva), tec = t.jurados.find(j => j.id === t.tecnico);
-  if (m === null) return <>{antes}<Bloco t={titulo} extra={<small>Cada música, uma vez só</small>}><div className="escolhas71">{t.musicas.map((_, k) => k).filter(k => !t.usadas.includes(k)).map(k => { const M = musica71(t, k); return <button type="button" key={k} onClick={() => { setM(k); setCurva([1, 1, 1, 1]); }}><b>{M.n}</b><small>{M.g}. Agrada {lista71((Object.keys(M.pub) as Pub71[]).map(x => PUBLICO[x]))}</small></button>; })}</div></Bloco></>;
+  if (m === null) return <>{antes}<Bloco t={titulo} extra={<small>Cada música, uma vez só</small>}><div className="escolhas71">{t.musicas.map((_, k) => k).filter(k => !t.usadas.includes(k)).map(k => { const M = musica71(t, k); return <button type="button" key={k} onClick={() => { setM(k); setCurva([1, 1, 1, 1]); }}><b>{M.n}</b><small>{M.g[0].toUpperCase() + M.g.slice(1)}. Agrada {lista71((Object.keys(M.pub) as Pub71[]).map(x => PUBLICO[x]))}</small></button>; })}</div></Bloco></>;
   const M = musica71(t, m);
   return <><Palco71 curva={curva} falhas={[]} {...(t.fase === 'audicao' ? { viradas: [] } : {})} {...(t.tecnico ? { guia: M.pede } : {})} rotulo={`A curva da sua voz em ${M.n}: ${curva.map((n, k) => `${TRECHOS71[k]} ${NIVEIS[n - 1][1]}`).join(', ')}.`} />
     <Bloco t={`"${M.n}"`} extra={<button type="button" className="ficha71" onClick={() => setM(null)}>Trocar de música</button>}>

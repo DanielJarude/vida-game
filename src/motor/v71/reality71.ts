@@ -50,6 +50,8 @@ function correr(v: Vida, t: Reality71): string {
 }
 export function resto71(v: Vida, t: Reality71): string { let s = ''; for (let k = 0; k < 24 && !t.fim; k++) s = correr(v, t); return t.fim?.texto ?? s; }
 
+/** Dentro do programa, a tela já conta o que houve: o aviso por cima taparia os botões. */
+function gestoReality71(v: Vida, op: OpReality71): string { const s = fazerReality71(v, op); return ['correr', 'resto', 'apos'].includes(op.acao) ? s : ''; }
 export function fazerReality71(v: Vida, op: OpReality71): string {
   if (op.acao === 'apos') return fazerDepois71(v, v.reality71!, op.id, op.op);
   const t = emCurso71(v)!;
@@ -64,7 +66,7 @@ export function fazerReality71(v: Vida, op: OpReality71): string {
     default: return '';
   }
 }
-registrarExtra38(['reality71'], (v, op) => dispReality71(v, op as unknown as OpReality71), (v, op) => fazerReality71(v, op as unknown as OpReality71));
+registrarExtra38(['reality71'], (v, op) => dispReality71(v, op as unknown as OpReality71), (v, op) => gestoReality71(v, op as unknown as OpReality71));
 
 ABRIR71.cozinha = (v, famoso, w) => { v.reality71 = abrirCozinha71(v, famoso, w); };
 ABRIR71.ilha = (v, famoso, w) => { v.reality71 = abrirIlha71(v, famoso, w); };
