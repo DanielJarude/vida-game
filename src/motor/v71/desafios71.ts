@@ -167,7 +167,7 @@ const PASSOS: Partial<Record<DesafioId70, Passo71d[]>> = {
     } },
     { id: 'terreno', quando: (v, e) => passou(v, e) >= 1 && passou(v, e) <= 3 && v.moradia.tipo !== 'propria', t: () => 'A prefeitura dá um terreno alto, longe da escola. Ou uma indenização, que não paga uma casa.', ops: (v, e) => [
       { id: 'mutirao', r: 'Pegar o terreno e levantar em mutirão', ef: 'Falta pagar o material; a casa fica pronta em dois anos, se a obra não parar', e: { custo: 3500, estresse: 10 }, faz: () => { e.obra = v.t + 24; }, t: 'Vinte e duas pessoas num domingo. A parede saiu torta e ninguém desfez.' },
-      { id: 'dinheiro', r: 'Pegar o dinheiro', ef: 'Ajuda na entrada de uma casa', e: { custo: -48000 }, t: 'O cheque veio num envelope com janela. Você guardou o envelope também.' },
+      { id: 'dinheiro', r: 'Pegar o dinheiro', ef: 'Ajuda na entrada de uma casa', e: { custo: -56000 }, t: 'O cheque veio num envelope com janela. Você guardou o envelope também.' },
       { id: 'justica', r: 'Entrar na justiça por um valor justo', ef: 'Leva perto de três anos, e pode não dar em nada', e: { custo: 700, estresse: 4 }, t: 'O processo tem quatro volumes e um nome: o seu.' }] },
     { id: 'carne', quando: (v, e) => passou(v, e) >= 1 && v.financas.negativado && v.financas.dividas.some(d => d.descricao === CARNE71), t: () => 'O carnê da cozinha nova continua chegando. A cozinha foi embora com a água.', ops: v => {
       const d = v.financas.dividas.find(x => x.descricao === CARNE71)!, u = preco70(v, 1000) / 1000;

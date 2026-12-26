@@ -152,7 +152,7 @@ export function montar71(v: Vida, r: Rng, e: Estado, d: Desafio70): void {
       abrirEmpresa(v, 'parque', false);
       const m = v.financas.empresas![0] as Empresa, p = m?.setor?.parque71; if (!p) { e.alvo = NAO_COUBE71; break; }
       v.biografia.pop(); v.financas.conta = Math.max(20000, Math.min(60000, guarda));
-      m.nome = 'Parque Lombardi'; m.estado = 'operando'; m.investido = 0; m.reputacao = 38; m.qualidade = 30; m.caixa = Math.round(150000 * u71(v, m) / 1000) * 1000;
+      m.nome = 'Parque Lombardi'; m.estado = 'operando'; m.investido = 0; m.reputacao = 38; m.qualidade = 30; m.caixa = Math.round(130000 * u71(v, m) / 1000) * 1000;
       p.desde = v.t; p.origem = 'irmao71'; p.quem = q.id; p.linhas = 4; p.preco = 15; p.equipe = 4;
       p.itens = [{ id: 1, t: 'carrossel', x: 2, y: 2, d: 44 }, { id: 2, t: 'roda', x: 0, y: 0, d: 92, lacrado: true }, { id: 3, t: 'bate', x: 4, y: 0, d: 88, lacrado: true }, { id: 4, t: 'barcas', x: 0, y: 3, d: 84, lacrado: true }, { id: 5, t: 'sombra', x: 3, y: 1, d: 0 }, { id: 6, t: 'banheiro', x: 2, y: 0, d: 0 }, { id: 7, t: 'lanche', x: 4, y: 2, d: 0 }]; p.prox = 8;
       e.alvo = m.id;
