@@ -232,13 +232,18 @@ export function gerenteJoga71(v: Vida, e: Empresa, jeito: Jeito71, mao: number, 
     // O básico que falta, e o brinquedo novo quando a ordem é crescer.
     const quer = 1 + Math.floor(p.itens.filter(i => PECAS_PARQUE71[i.t].atrai).length / 6);
     for (const [x] of VALE) { const c = PECAS_PARQUE71[x].preco; if (p.itens.filter(i => i.t === x).length < quer && jeito !== 'guardar' && caixa() > c + custo() * 1.5) { const l = melhorLote71(p, x, e.reputacao); if (l) { montar71(p, t, x, l.x, l.y); nota(`montou:${x}`); } } }
-    if (jeito === 'crescer' && !t.notas.some(x => x.startsWith('novo:'))) {
-      const pode = ORDEM71.filter(x => PECAS_PARQUE71[x].atrai && existe71(x, ano) && !p.itens.some(i => i.t === x) && caixa() > PECAS_PARQUE71[x].preco * 1.05 + custo() * 2.2).map(x => ({ x, g: ganho(x) })).filter(y => y.g > PECAS_PARQUE71[y.x].preco * 0.16).sort((a, b) => b.g - a.g);
+    // O freio: com brinquedo lacrado, fama no chão ou caixa no vermelho, primeiro arruma a casa. O segundo do ano, só enquanto o parque não se paga, e sem pôr o capital inteiro num brinquedo. Parque de até quatro não se paga: ali a reserva é menor.
+    const tem = p.itens.filter(i => PECAS_PARQUE71[i.t].atrai).length, novos = t.notas.filter(x => x.startsWith('novo:')).length;
+    const freio = e.anosNoVermelho > 0 || p.itens.some(i => i.lacrado) || (tem >= 3 && e.reputacao < 38);
+    if (jeito === 'crescer' && !freio && novos < (tem < 3 ? 2 : 1)) {
+      const pode = ORDEM71.filter(x => PECAS_PARQUE71[x].atrai && existe71(x, ano) && !p.itens.some(i => i.t === x) && caixa() > PECAS_PARQUE71[x].preco * (tem < 3 ? 1.8 : 1.05) + custo() * (tem < 5 ? 2.2 : 9)).map(x => ({ x, g: ganho(x) })).filter(y => y.g > PECAS_PARQUE71[y.x].preco * (tem < 3 ? 0.04 : 0.16)).sort((a, b) => b.g - a.g);
       for (const { x } of pode) { const l = melhorLote71(p, x, e.reputacao); if (l) { montar71(p, t, x, l.x, l.y); nota(`novo:${x}`); break; } }
     }
     for (const i of [...p.itens].sort((a, b) => b.d - a.d)) {
       if (!PECAS_PARQUE71[i.t].atrai) continue;
-      const corte = jeito === 'guardar' ? 75 : 58, viu = r.chance(clamp(mao + (jeito === 'cuidar' ? 28 : 18), 20, 98) / 100), c = custoRevisao71(i, true);
+      const corte = jeito === 'guardar' ? 75 : 58, chance = clamp(mao + (jeito === 'cuidar' ? 28 : 18), 20, 98);
+      // Perto de parar, o rangido se ouve da bilheteria; depois de um susto na temporada, ninguém deixa passar o segundo.
+      const viu = r.chance((jeito === 'guardar' ? chance : t.paradas ? 98 : i.d >= 68 ? Math.max(90, chance) : chance) / 100), c = custoRevisao71(i, true);
       const parado = i.lacrado && !p.itens.some(o => PECAS_PARQUE71[o.t].atrai && !o.lacrado); // revisão não espera: pode ir um pouco no vermelho
       if ((i.lacrado || (i.d >= corte && viu)) && (parado || caixa() > c - 40000)) { t.consertos += c; i.d = 4; if (i.lacrado) i.lacrado = undefined; else i.fechado = true; nota(`revisou:${i.t}`); }
     }
@@ -256,7 +261,8 @@ export function fecharAnoDoParque71(v: Vida, e: Empresa): void {
   const p = e.setor?.parque71; if (!p) return;
   if (p.temp?.paga) p.temp = undefined;
   if (p.temp && p.temp.k >= SEMANAS_DO_ANO71) return;
-  gerenteJoga71(v, e, p.jeito ?? 'cuidar', e.gestao.competencia ?? 50, rngDe(v.id, e.id, 'gerente71', p.n));
+  // Sem ordem nenhuma, quem foi contratado monta o parque; quem toca por conta própria não acorda com brinquedo que não pediu.
+  gerenteJoga71(v, e, p.jeito ?? (e.gestao.quem === 'contratada' && !p.temp ? 'crescer' : 'cuidar'), e.gestao.competencia ?? 50, rngDe(v.id, e.id, 'gerente71', p.n));
 }
 /** A conta para `contasDoAno`: a temporada fechada ou, numa simulação, a que quem gerencia faria (sem mexer na empresa). */
 export function contaDoParque71(v: Vida, e: Empresa): ContaDoParque71 {

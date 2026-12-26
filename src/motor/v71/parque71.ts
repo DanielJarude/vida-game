@@ -235,6 +235,18 @@ function fechar(v: Vida, e: Empresa, t: Temporada71, o: OpP71 | undefined): void
   t.fase = 'conta';
 }
 
+/** Antes de o caixa virar: mais um ano igual ao último, e ele acaba. Some quando a temporada nova começa. */
+export function aperto71(e: Empresa): string | undefined {
+  const p = parqueDe71(e), r = e.ultimo?.resultado ?? 0;
+  if (!p || e.papel === 'investidor' || temporadaViva71(p) || r >= 0 || e.caixa < 0 || e.caixa >= -r * 1.6) return undefined;
+  return `o último ano levou ${fmt(-r)}, e o caixa tem ${fmt(e.caixa)}`;
+}
+ESPERAS58.push(v => {
+  if (v.justica?.prisao) return undefined;
+  const e = empresasAtivas(v).find(x => aperto71(x)), p = parqueDe71(e);
+  // O modo rápido para uma vez a cada quatro temporadas de aperto; o Hoje mostra enquanto durar.
+  return e && p ? { id: `parque71cx:${e.id}:${Math.floor(p.n / 4)}`, titulo: `${maiuscula(e.nome)}: ${aperto71(e)}`, onde: 'Patrimônio › Empresas' } : undefined;
+});
 ESPERAS58.push(v => {
   if (v.justica?.prisao) return undefined;
   const e = empresasAtivas(v).find(x => { const t = temporadaViva71(parqueDe71(x)); return x.papel !== 'investidor' && !longe71(v, x) && t && t.modo === 'semanas' && t.fase !== 'fim'; });
