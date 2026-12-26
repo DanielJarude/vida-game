@@ -389,7 +389,7 @@ export function leituraDoTrabalho(v: Vida): LeituraTrabalho {
       return { modo, titulo, frases, onde: u ? `Sem clube (último: ${u.clube})` : 'Sem clube', vinculo: 'sem contrato' };
     }
     else if (modo === 'base' && v.caminhos.esporte) { titulo = `Na base ${doClube(v.caminhos.esporte.clube)}`; frases.push('Treino quase todo dia. Quase ninguém da base vira profissional — e quem vira, vira cedo.'); }
-    else if (modo === 'estudante') { titulo = 'Estudando'; { const lei = regrasDaVida(v).trabalho; frases.push(idade(v) < lei.minima && lei.aprendiz ? `Antes dos ${lei.minima}, só como ${lei.aprendiz.nome}.` : 'Dá para começar como aprendiz ou estagiário, sem largar a escola.'); } }
+    else if (modo === 'estudante') { titulo = 'Estudando'; { const lei = regrasDaVida(v).trabalho; frases.push(idade(v) < lei.minima && lei.aprendiz ? `Antes dos ${lei.minima}, só como ${lei.aprendiz.nome}.` : idade(v) < lei.minima ? `O primeiro emprego vem aos ${lei.minima}.` : !lei.aprendiz && v.era ? 'Dá para trabalhar sem largar a escola.' : 'Dá para começar como aprendiz ou estagiário, sem largar a escola.'); } }
     else if (modo === 'negocio') {
       const n = negocioAberto(v)!;
       titulo = n.nome;

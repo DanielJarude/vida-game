@@ -132,7 +132,14 @@ export function regrasDoLugar(l: Lugar): RegrasLegais {
 }
 
 /** As regras do lugar onde a pessoa MORA. */
-export const regrasDaVida = (v: Vida): RegrasLegais => regrasDoLugar(lugarDe(v.moradia.municipioId));
+export const regrasDaVida = (v: Vida): RegrasLegais => {
+  const r = regrasDoLugar(lugarDe(v.moradia.municipioId));
+  // VIDA 71: numa vida de época no Brasil, o programa de aprendiz só existe depois da Lei 10.097, de dezembro de 2000, e o documento
+  // de quem dirige é "a carteira de motorista" até o Código de Trânsito de 1997 (as idades seguem as do jogo).
+  const ano = Math.floor(v.t / 12);
+  if (!v.era || ano >= 2001 || r.trabalho.aprendiz?.nome !== 'jovem aprendiz') return r;
+  return { ...r, trabalho: { ...r.trabalho, aprendiz: undefined }, ...(ano < 1998 ? { direcao: { ...r.direcao, nome: 'carteira de motorista' } } : {}) };
+};
 
 /** Com que idade se dirige SOZINHO aqui (a provisória, se houver; senão a plena). */
 export const idadeParaDirigir = (r: RegraDeDirecao) => r.provisoria?.idade ?? r.plena;

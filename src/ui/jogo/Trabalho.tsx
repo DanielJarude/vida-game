@@ -1686,7 +1686,7 @@ export function TrabalhoAindaNao({ vida, compacto }: { vida: Vida; irPara: (a: A
   const quem = responsaveis(vida).filter(x => x.p.renda > 0 || x.p.ocupacao);
   return (
     <div className="trabalho trabalho--crianca">
-      <Folio compacto={compacto} kicker={<><span className="folio__area">Trabalho</span> · ainda não</>} titulo={i < 10 ? 'Trabalho é coisa dos adultos da casa' : 'O trabalho ainda não é seu'} lede={(() => { const lei = regrasDaVida(vida).trabalho; return lei.aprendiz ? `Antes dos ${lei.aprendiz.idade} anos, trabalhar é proibido. Aos ${lei.aprendiz.idade}, abre a porta do ${lei.aprendiz.nome}; aos ${lei.minima}, o primeiro emprego e os bicos.` : `Aqui, trabalhar é proibido antes dos ${lei.minima} anos; aí vêm o primeiro emprego de meio período e os bicos.`; })()} />
+      <Folio compacto={compacto} kicker={<><span className="folio__area">Trabalho</span> · ainda não</>} titulo={i < 10 ? 'Trabalho é coisa dos adultos da casa' : 'O trabalho ainda não é seu'} lede={(() => { const lei = regrasDaVida(vida).trabalho; return lei.aprendiz ? `Antes dos ${lei.aprendiz.idade} anos, trabalhar é proibido. Aos ${lei.aprendiz.idade}, abre a porta do ${lei.aprendiz.nome}; aos ${lei.minima}, o primeiro emprego e os bicos.` : vida.era ? `Aqui, contratam a partir dos ${lei.minima} anos; aí vêm o primeiro emprego de meio período e os bicos.` : `Aqui, trabalhar é proibido antes dos ${lei.minima} anos; aí vêm o primeiro emprego de meio período e os bicos.`; })()} />
       <Secao titulo="Quem sustenta a casa">
         {quem.length ? (
           <ul className="formacao-lista">

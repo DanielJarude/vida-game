@@ -82,13 +82,16 @@ export function educacaoDaVida(v: Vida) {
  * VIDA 55: a entrada na universidade no Brasil de cada época. Antes do Enem (1998), o vestibular; o Enem só passou a distribuir
  * vagas com o Sisu (2010); o ProUni é de 2005; o crédito, do Crédito Educativo (1976) ao FIES (1999). Antes disso, nada disso havia.
  */
+const ETAPAS_BR = () => perfilDoPais(PAIS_PADRAO).educacao.etapas;
 function educacaoBR55(ano: number) {
   return {
     ...(ano < 1998 ? { exame: { nome: 'vestibular', artigo: 'o' as const } } : {}),
     sistemaDeVagas: 'a classificação no vestibular',
     ...(ano < 2005 ? { bolsa: undefined } : {}),
     credito: ano >= 1999 ? { nome: 'FIES', teto: 3 } : ano >= 1976 ? { nome: 'Crédito Educativo', teto: 3 } : undefined,
-    ...(ano < 2004 ? { cotas: false } : {})
+    ...(ano < 2004 ? { cotas: false } : {}),
+    // VIDA 71: o ginásio e o colegial (1942), o 1º e o 2º grau (Lei 5.692/1971), antes do fundamental e do médio da LDB (1996).
+    ...(ano < 1997 ? { etapas: { ...ETAPAS_BR(), ...(ano < 1931 ? { fundamental: 'ginásio', medio: 'curso preparatório' } : ano < 1942 ? { fundamental: 'ginásio', medio: 'curso complementar' } : ano < 1972 ? { fundamental: 'ginásio', medio: 'colegial' } : { fundamental: '1º grau', medio: '2º grau' }) } } : {})
   };
 }
 

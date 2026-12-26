@@ -192,7 +192,7 @@ export function elegibilidade(v: Vida, oc: Ocupacao, via: ViaDeEntrada = 'curric
   // A idade de trabalhar é a do lugar (`mundo/regras`): no Brasil, 16 — e o jovem aprendiz a partir dos 14.
   const lei = regrasDaVida(v).trabalho;
   const antes = lei.aprendiz?.idade ?? lei.minima;
-  if (i < antes) return bloqueio('ilegal', `Aqui, trabalho é proibido antes dos ${antes} anos.`);
+  if (i < antes) return bloqueio('ilegal', v.era && !lei.aprendiz ? `Você ainda não tem idade: aqui, contratam a partir dos ${antes} anos.` : `Aqui, trabalho é proibido antes dos ${antes} anos.`);
   if (oc.contrato === 'aprendiz' && !lei.aprendiz) return bloqueio('impossivel', 'Aqui não há programa de aprendiz para quem ainda estuda.');
   if (i < lei.minima && oc.contrato !== 'aprendiz') return bloqueio('ilegal', `Entre ${antes} e ${lei.minima - 1} anos, só como ${lei.aprendiz?.nome ?? 'aprendiz'}.`);
   if (i < oc.idadeMin) return bloqueio(oc.idadeMin <= 18 ? 'ilegal' : 'requisito', `Exige ${oc.idadeMin} anos.`);

@@ -21,6 +21,7 @@ import { disciplinasDoAno, gradeDoCurso, registrarAnoLetivo, registrosDoCurso } 
 import { falaALingua, perfilDaVida } from '../mundo/vida';
 import { textoLocal } from '../mundo/locais';
 import { paisCorrente } from '../mundo/moeda';
+import { mesHistoricoCorrente } from '../eras/base/moedas';
 import { perfilDoPais, temPerfil } from '../mundo/registro';
 import { salarioMinimoDoPais } from '../mundo/economia';
 import { doPrograma, educacaoDaVida, oPrograma, paisDaVida } from '../mundo/vida';
@@ -78,6 +79,7 @@ export const ROTULO_ESCOLARIDADE: Record<Escolaridade, string> = {
 export function rotuloEscolaridade(v: Vida, e: Escolaridade): string {
   const ed = educacaoDaVida(v);
   if (e === 'fundamental') return ed.fundamental.completo;
+  if (e === 'fundamental_incompleto' && v.era && ed.pais === 'BR' && Math.floor(v.t / 12) < 1972) return 'primário';
   if (e === 'fundamental_incompleto') return `${ed.fundamental.nome} incomplet${ed.fundamental.o.startsWith('a ') ? 'a' : 'o'}`;
   if (e === 'medio') return ed.medio.completo;
   if (e === 'medio_incompleto') return `${ed.medio.nome} incomplet${ed.medio.o.startsWith('a ') ? 'a' : 'o'}`;
@@ -94,11 +96,26 @@ export function redeParaCasa(v: Vida): 'publica' | 'privada' {
   return pc > 2600 ? 'privada' : 'publica';
 }
 
-export function rotuloSerie(b: EscolaBasica, pais = paisCorrente()): string {
+/**
+ * VIDA 71: o nome da série no Brasil de cada época (fontes em docs/notas/FONTES-71-jovem.md). O jogo conta nove anos de fundamental
+ * e três de médio; aqui eles ganham o nome que tinham: primário e ginásio, depois 1º e 2º grau, depois a série que começava aos sete.
+ */
+function serieAntigaBR(b: Pick<EscolaBasica, 'etapa' | 'serie'>, ano: number): string | undefined {
+  if (b.etapa === 'medio') return ano < 1931 ? `${b.serie}º ano do curso preparatório` : ano < 1942 ? `${b.serie}º ano do curso complementar` : ano < 1972 ? `${b.serie}ª série do colegial` : ano < 1997 ? `${b.serie}ª série do 2º grau` : undefined;
+  if (ano < 1972) return b.serie <= 5 ? `${b.serie}º ano primário` : ano < 1942 ? `${b.serie - 5}º ano do ginásio` : `${b.serie - 5}ª série do ginásio`;
+  if (ano < 2010) return b.serie === 1 ? 'classe de alfabetização' : `${b.serie - 1}ª série do ${ano < 1997 ? '1º grau' : 'fundamental'}`;
+  return undefined;
+}
+/** "a 1ª série", "o 8º ano": o artigo do nome da série. */
+export const artigoSerie = (rotulo: string): 'a' | 'o' => (/ª|^classe/.test(rotulo) ? 'a' : 'o');
+
+export function rotuloSerie(b: EscolaBasica, pais = paisCorrente(), t = mesHistoricoCorrente()): string {
   // Os nomes das etapas são do país (o "fundamental" e o "ensino médio" do Brasil; a "primária" e a "secundária" alhures).
   const e = perfilDoPais(temPerfil(pais) ? pais : 'BR').educacao.etapas;
   if (b.etapa === 'creche') return 'creche';
   if (b.etapa === 'pre') return 'pré-escola';
+  const antiga = t !== null && pais === 'BR' ? serieAntigaBR(b, Math.floor(t / 12)) : undefined;
+  if (antiga) return antiga;
   if (b.etapa === 'medio') return e.serieMedio === 'série' ? `${b.serie}ª série do ${e.medio}` : `${b.serie}º ano do ${e.medio}`;
   return `${b.serie}º ano do ${e.fundamental}`;
 }
@@ -275,7 +292,7 @@ export function processarEscola(v: Vida, r: Rng, presenca = 1, estudo = 1, cansa
   // onde se avança por etapas. Antes, uma adulta seguia "repetindo o 4º ano" ano após ano, com "colegas cada vez mais novos".
   if (!b.eja && b.reprovacoes >= 2 && ((b.etapa !== 'medio' && i >= 15) || (b.etapa === 'medio' && i >= 18))) {
     b.eja = true;
-    escrever(v, { texto: `Com ${i} anos ${b.etapa === 'medio' && rotuloSerie(b).includes('série') ? 'na' : 'no'} ${rotuloSerie(b)}, foi para ${textoLocal(v, 'eja')}, à noite: turma de gente de todas as idades, avançando por etapas.`, relevancia: 'biografia', tema: 'escola' });
+    escrever(v, { texto: `Com ${i} anos ${artigoSerie(rotuloSerie(b)) === 'a' ? 'na' : 'no'} ${rotuloSerie(b)}, foi para ${textoLocal(v, 'eja')}, à noite: turma de gente de todas as idades, avançando por etapas.`, relevancia: 'biografia', tema: 'escola' });
   }
   // Reprovação: nunca no 1º ano (progressão continuada), mais comum no fundamental II e médio. Na EJA, rara (as etapas são mais curtas).
   const reprova = b.serie > 1 && (b.eja ? b.desempenho < 26 && r.chance(0.3) : b.desempenho < 38 && r.chance(b.desempenho < 28 ? 0.7 : 0.35));
@@ -290,9 +307,9 @@ export function processarEscola(v: Vida, r: Rng, presenca = 1, estudo = 1, cansa
   if (reprova) {
     b.reprovacoes += 1;
     escrever(v, {
-      texto: b.eja ? `Ficou mais um semestre na mesma etapa ${textoLocal(v, 'eja').replace(/^o /, 'do ').replace(/^a /, 'da ')}${b.reprovacoes >= 4 ? ' — o cansaço do dia pesava na aula da noite' : ''}.` : b.reprovacoes === 1 ? `Repetiu ${b.etapa === 'medio' && rotuloSerie(b).includes('série') ? 'a' : 'o'} ${rotuloSerie(b)}.`
-        : b.reprovacoes === 2 ? `Repetiu de ano pela segunda vez, agora ${b.etapa === 'medio' && rotuloSerie(b).includes('série') ? 'na' : 'no'} ${rotuloSerie(b)}.`
-          : `${b.reprovacoes}ª reprovação: ${b.etapa === 'medio' && rotuloSerie(b).includes('série') ? 'a' : 'o'} ${rotuloSerie(b)} de novo, com colegas cada vez mais novos.`,
+      texto: b.eja ? `Ficou mais um semestre na mesma etapa ${textoLocal(v, 'eja').replace(/^o /, 'do ').replace(/^a /, 'da ')}${b.reprovacoes >= 4 ? ' — o cansaço do dia pesava na aula da noite' : ''}.` : b.reprovacoes === 1 ? `Repetiu ${artigoSerie(rotuloSerie(b)) === 'a' ? 'a' : 'o'} ${rotuloSerie(b)}.`
+        : b.reprovacoes === 2 ? `Repetiu de ano pela segunda vez, agora ${artigoSerie(rotuloSerie(b)) === 'a' ? 'na' : 'no'} ${rotuloSerie(b)}.`
+          : `${b.reprovacoes}ª reprovação: ${artigoSerie(rotuloSerie(b)) === 'a' ? 'a' : 'o'} ${rotuloSerie(b)} de novo, com colegas cada vez mais novos.`,
       relevancia: b.eja ? 'cotidiano' : 'biografia', tema: 'escola', tom: 'ruim'
     });
     abalar(v, 'a repetência', -6, 3);
@@ -379,7 +396,7 @@ export function trocarDeSistemaEscolar(v: Vida, dePais: string, paraPais: string
   // Chegar no meio do caminho, numa língua nova, pesa nas notas do primeiro ano (a adaptação devolve).
   if (lingua) b.desempenho = clamp(b.desempenho - 14);
   else b.desempenho = clamp(b.desempenho - 4);
-  const etapa = b.etapa === 'creche' || b.etapa === 'pre' ? 'a educação infantil' : `${b.etapa === 'medio' ? 'a' : 'o'} ${rotuloSerie(b, paraPais)}`;
+  const etapa = b.etapa === 'creche' || b.etapa === 'pre' ? 'a educação infantil' : `${artigoSerie(rotuloSerie(b, paraPais))} ${rotuloSerie(b, paraPais)}`;
   escrever(v, { texto: `Na escola nova, ${b.rede === 'publica' ? ed.etapas.publica[b.etapa === 'medio' ? 'medio' : b.etapa === 'creche' ? 'creche' : 'fundamental'] : 'uma escola particular'}, entrou ${etapa.replace(/^o /, 'no ').replace(/^a /, 'na ')}${lingua ? ', numa língua que ainda não era a sua' : ''}.`, relevancia: 'biografia', tema: 'escola', tom: lingua ? 'ruim' : 'neutro' });
 }
 
@@ -390,7 +407,7 @@ export function largarEscola(v: Vida): void {
   if (b.etapa !== 'creche' && b.etapa !== 'pre') registrarAnoLetivo(v, { nivel: 'escola', instituicao: instituicaoAtual(v)?.nome ?? (b.rede === 'privada' ? 'Escola particular' : 'Escola pública'), rotulo: rotuloSerie(b), pais: paisDaVida(v), disciplinas: [], situacao: 'abandonado' });
   v.educacao.evadiu = true;
   v.educacao.basica = undefined;
-  escrever(v, { texto: `Largou a escola ${b.etapa === 'medio' && rotuloSerie(b).includes('série') ? 'na' : 'no'} ${rotuloSerie(b)}.`, relevancia: 'marco', tema: 'escola', tom: 'ruim', escolha: true });
+  escrever(v, { texto: `Largou a escola ${artigoSerie(rotuloSerie(b)) === 'a' ? 'na' : 'no'} ${rotuloSerie(b)}.`, relevancia: 'marco', tema: 'escola', tom: 'ruim', escolha: true });
 }
 
 /** Voltar a estudar (EJA / supletivo) depois de ter largado. */
