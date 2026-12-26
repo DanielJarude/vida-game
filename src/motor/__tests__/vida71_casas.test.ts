@@ -8,6 +8,9 @@ import { filhos, idadePessoa, seusFilhos71 } from '../nucleo';
 import { interpretar } from '../save';
 import { calcularHeranca } from '../sistemas/partilha';
 import { orcamento } from '../sistemas/dinheiro';
+import { contratar } from '../sistemas/trabalho';
+import { ocupacao } from '../dados/ocupacoes';
+import { rngDe } from '../rng';
 import { esperas58 } from '../sistemas/ganchos58';
 import { noitesComVoce71, outrosLados71, pensoes71 } from '../sistemas/pensao71';
 import { portaCasas71 } from '../sistemas/portas71';
@@ -145,7 +148,7 @@ describe('VIDA 71 · cada vida, a sua situação', () => {
     ['outra cidade do estado', () => separados({ cidadeEx: 'caruaru-pe' }), ['chegada'], ['caderno', 'visita_curta', 'plantao_la', 'febre_la', 'bicho']],
     ['outro país', () => separados({ cidadeEx: 'pt:lisboa' }), ['longe_voz', 'fala_diferente'], ['chegada', 'remedio', 'regras', 'recado', 'visita_curta']],
     ['traição sua, filho de dez', () => separados({ quem: 'ela', traicao: true, anos: 1 }), ['culpa'], ['traido']],
-    ['avó por perto', () => { const s = separados(); const { p } = comParente(s.v, 'mae', 63, 'feminino'); p.saude = 80; return s; }, ['avo_ajuda'], ['longe_voz']],
+    ['avó por perto', () => { const s = separados(); const { p } = comParente(s.v, 'mae', 63, 'feminino'); p.saude = 80; contratar(s.v, rngDe(s.v.id, 'avo'), ocupacao('analista_adm'), 'oportunidade'); return s; }, ['avo_ajuda'], ['longe_voz']],
     ['dois ex', () => { const s = separados(); const { p: b, vin } = comParceiro(s.v, { anos: 4 }); vin.romance = { ...vin.romance!, estagio: 'ex', fim: 'termino', tEstagio: s.v.t - 24 }; vin.convivio = []; const f = comFilho(s.v, 3, { outroId: b.id, casa: true }).p; f.nome = 'Bento'; return s; }, ['dois_ex'], ['longe_voz']]
   ];
   it('onze vidas, onze conjuntos diferentes; o impossível não aparece', () => {
