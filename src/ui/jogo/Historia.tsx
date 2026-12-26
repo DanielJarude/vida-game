@@ -68,7 +68,7 @@ export function Historia({ vida, marca, parte, irParte, irPara, abrirPessoa, ano
       {/* VIDA 64: o Hoje em três tempos, cada um rotulado: Agora (decidir, no máximo três), O ano que passou e Horizonte (só o escolhido). */}
       {fila && <section className="pede-voce hoje31__lado" aria-label="O que pede você">{fila}</section>}
       <div role="tabpanel" id="historia-painel" aria-labelledby={`historia-aba-${parte}`} className="hoje31__corpo">
-        {vida.desafio70 && <FaixaDesafio70 vida={vida} />}
+        {vida.desafio70 && <FaixaDesafio70 vida={vida} agir={agir} />}
         {anoQuePassou && <section className="ano64" aria-label="O ano que passou"><h2 className="secao__titulo">O ano que passou</h2>{anoQuePassou}</section>}
         <h2 className="secao__titulo historia__recente">Os últimos anos</h2>
         <LinhaDaVida vida={vida} marca={marca} abrirPessoa={abrirPessoa} compacta={{ anos: ANOS_NO_AGORA, aoVerTudo: () => irParte('biografia') }} />

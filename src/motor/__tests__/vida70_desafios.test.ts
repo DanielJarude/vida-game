@@ -1,6 +1,7 @@
 /** VIDA 70 · as Vidas Desafio: cada uma monta a situação que promete; cumprir marca na hora; a peça só vende a quem liberou. */
 import '../sistemas/extrasCarregar38';
 import '../sistemas/extrasCarregar70';
+import '../sistemas/extrasCarregar71';
 import { describe, expect, it } from 'vitest';
 import { DESAFIOS70, PECAS70, pecasValidas70 } from '../dados/desafios70';
 import { montarDesafio70 } from '../v70/desafios70';
@@ -15,6 +16,7 @@ import { ofertasDaLoja } from '../sistemas/lojas';
 import { ESTABELECIMENTOS } from '../dados/lojas';
 import { versaoVeiculo } from '../dados/bens';
 import { itemEstilo } from '../dados/estilo';
+import { coisa } from '../dados/coisas';
 import type { Vida } from '../tipos';
 
 const viver = (v: Vida): Vida => { for (let k = 0; k < 12 && v.momento && !v.morte; k++) v = executar(v, { tipo: 'decidir', opcaoId: (v.momento.opcoes.find(o => !o.bloqueio) ?? v.momento.opcoes[0]).id }).vida; return v; };
@@ -53,7 +55,7 @@ describe('VIDA 70 · as vidas desafio', () => {
     v.exclusivos70 = ['ex70_cometa', 'ex70_retalhos'];
     expect(temCarro()).toBe(1); expect(temRoupa()).toBe(true); expect(itemDeEstiloAVenda(v, 'ex70_constelacao')).toBe(false);
     expect(ofertasDeVeiculos(v, 'concessionaria').map(o => o.versaoId + o.preco).slice(0, antes.length)).toEqual(antes);
-    for (const p of PECAS70) expect(p.tipo === 'carro' ? versaoVeiculo(p.id) : itemEstilo(p.id), p.id).toBeTruthy();
+    for (const p of PECAS70) expect(p.tipo === 'carro' || p.tipo === 'moto' ? versaoVeiculo(p.id) : p.tipo === 'instrumento' || p.tipo === 'casa' ? coisa(p.id) : itemEstilo(p.id), p.id).toBeTruthy();
     expect(pecasValidas70(['ex70_cometa', 'nada', 3, 'ex70_cometa'])).toEqual(['ex70_cometa']);
   });
 });

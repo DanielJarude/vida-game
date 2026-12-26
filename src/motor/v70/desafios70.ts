@@ -19,7 +19,9 @@ import { entrarNaBase, profissionalizar } from '../sistemas/esporte';
 import { clubesNaDivisao } from '../sistemas/ligas';
 import { parcelaPrice } from '../sistemas/dinheiro';
 import { paisesVisitados70 } from '../sistemas/verificar70';
+import { montar71, NAO_COUBE71, serve71 } from '../v71/desafiosMontar71';
 import { novaPropriedade, povoar, valorDaPropriedade } from '../v18/rural/fazenda18';
+import { ganchosEmOrdemFixa71 } from '../sistemas/ganchosDoAno39';
 
 export const ANO_DO_DESAFIO70 = 2026;
 
@@ -30,29 +32,30 @@ const viver = (v: Vida): Vida => {
 /** O que o piloto não pode ter feito, para a situação caber. */
 function serve(v: Vida, d: Desafio70): boolean {
   if (v.morte || v.justica?.prisao || v.justica?.processo) return false;
+  if (d.nova) return serve71(v, d.id);
   const jovem = d.id !== 'fazenda' && d.id !== 'estrada';
   return !jovem || (!filhos(v).length && parceiro(v)?.vin.romance?.estagio !== 'casamento');
 }
-function perder(v: Vida, p: Pessoa, anos: number): void {
+export function perder(v: Vida, p: Pessoa, anos: number): void {
   p.vivo = false; p.tMorte = Math.max(p.tNasc + 12, v.t - anos * 12);
   const x = v.vinculos[p.id];
   if (x) x.convivio = [];
 }
-function solteiro(v: Vida): void { for (const x of Object.values(v.vinculos)) if (x.romance) { x.romance = undefined; x.convivio = x.convivio.filter(c => c !== 'casa'); } }
-function divida(v: Vida, saldo: number, jurosMes: number, prazo: number, descricao: string, tipo: Divida['tipo'], bemId?: string): void {
+export function solteiro(v: Vida): void { for (const x of Object.values(v.vinculos)) if (x.romance) { x.romance = undefined; x.convivio = x.convivio.filter(c => c !== 'casa'); } }
+export function divida(v: Vida, saldo: number, jurosMes: number, prazo: number, descricao: string, tipo: Divida['tipo'], bemId?: string): void {
   v.financas.dividas.push({ id: `d${v.seq++}`, tipo, saldo, jurosMes, parcela: Math.round(parcelaPrice(saldo, jurosMes, prazo)), descricao, tInicio: v.t, prazo, ...(bemId ? { bemId } : {}) });
 }
-function semTrabalho(v: Vida): void { v.trabalho.atual = undefined; v.trabalho.desempregadoDesde = v.t; v.educacao.matricula = undefined; }
+export function semTrabalho(v: Vida): void { v.trabalho.atual = undefined; v.trabalho.desempregadoDesde = v.t; v.educacao.matricula = undefined; }
 /** O trabalho de antes, no lugar do que o piloto tiver feito nesses anos (a experiência vai junto). */
-function trabalhou(v: Vida, id: string, empregador: string, tInicio: number, tFim: number, motivo: string): void {
+export function trabalhou(v: Vida, id: string, empregador: string, tInicio: number, tFim: number, motivo: string): void {
   const oc = ocupacaoOuNula(id);
   if (!oc) return;
   v.trabalho.historico = [...v.trabalho.historico.filter(e => e.tFim <= tInicio || e.tInicio >= tFim), { ocupacaoId: id, empregador, salario: oc.salario, tInicio, tFim, desempenho: 60, contrato: oc.contrato, municipioId: v.moradia.municipioId, carga: 'integral' as const, motivo }].sort((a, b) => a.tInicio - b.tInicio);
   v.trabalho.experiencia[oc.trilha] = Math.max(v.trabalho.experiencia[oc.trilha] ?? 0, tFim - tInicio);
 }
-function morar(v: Vida, m: Vida['moradia']): void { v.moradia = m; for (const x of Object.values(v.vinculos)) if (m.tipo !== 'propria') x.convivio = x.convivio.filter(c => c !== 'casa'); }
-const contar = (v: Vida, texto: string, tema: Parameters<typeof escrever>[1]['tema'], pessoas?: string[]) => escrever(v, { texto, relevancia: 'marco', tema, ...(pessoas ? { pessoas } : {}) });
-function crianca(v: Vida, r: Rng, i: number, genero: Pessoa['genero'], outro?: string): Pessoa {
+export function morar(v: Vida, m: Vida['moradia']): void { v.moradia = m; for (const x of Object.values(v.vinculos)) if (m.tipo !== 'propria') x.convivio = x.convivio.filter(c => c !== 'casa'); }
+export const contar = (v: Vida, texto: string, tema: Parameters<typeof escrever>[1]['tema'], pessoas?: string[]) => escrever(v, { texto, relevancia: 'marco', tema, ...(pessoas ? { pessoas } : {}) });
+export function crianca(v: Vida, r: Rng, i: number, genero: Pessoa['genero'], outro?: string): Pessoa {
   const p = criarPessoa(v, r, { idade: i, genero, municipioId: v.moradia.municipioId, sobrenome: v.eu.sobrenome });
   p.genitores = ['eu', ...(outro ? [outro] : [])];
   const x = vincular(v, p, { parentesco: 'filho', origem: 'familia', proximidade: 70, convivio: i < 20 ? ['casa'] : [] });
@@ -65,7 +68,8 @@ function montar(v: Vida, d: Desafio70): void {
   v.momento = null; v.caminhos.pendente = undefined; v.caminhos.processo = undefined; v.fila = [];
   const e: NonNullable<Vida['desafio70']> = { id: d.id, desde: v.t };
   if (d.id !== 'primeira') { v.financas.dividas = []; v.financas.negativado = false; }
-  switch (d.id) {
+  if (d.nova) montar71(v, r, e, d);
+  else switch (d.id) {
     case 'primeira': break;
     case 'garagem': {
       const f = garantirFrente(v, 'musica'); f.habilidade = Math.max(f.habilidade, 48); f.interesse = 85; f.meses = Math.max(f.meses, 48);
@@ -143,7 +147,7 @@ function montar(v: Vida, d: Desafio70): void {
       contar(v, 'Aposentou-se numa terça. Na quarta, o motor do motorhome velho pegou de primeira.', 'trabalho'); break;
     }
   }
-  v.desafio70 = e;
+  if (e.alvo !== NAO_COUBE71) v.desafio70 = e;
 }
 
 export interface Passo70 { anos: number; de: number }
@@ -152,9 +156,11 @@ export function* montagem70(id: string, memoria?: string[]): Generator<Passo70, 
   const d = desafio70(id) ?? DESAFIOS70[0];
   for (let k = 0; k < 24; k++) {
     let v = viver(criarVida({ nome: d.nome, sobrenome: d.sobrenome, genero: d.genero, municipioId: d.municipioId, classe: d.classe, ano: ANO_DO_DESAFIO70 - d.idade, semente: d.semente + k * 97, ...(memoria?.length ? { memoria } : {}) }));
-    while (idade(v) < d.idade && !v.morte) { v = viver(avancarAno(v).vida); yield { anos: idade(v), de: d.idade }; }
+    while (idade(v) < d.idade && !v.morte) { ganchosEmOrdemFixa71(true); try { v = viver(avancarAno(v).vida); } finally { ganchosEmOrdemFixa71(false); } yield { anos: idade(v), de: d.idade }; }
     if (!serve(v, d)) continue;
     v = structuredClone(v); montar(v, d);
+    // VIDA 71: a situação não coube nesta vida (faltou o avô, a cidade não recebe): tenta a próxima.
+    if (!v.desafio70) continue;
     return v;
   }
   throw new Error(`desafio70: nenhuma semente serviu para ${d.id}.`);

@@ -332,7 +332,10 @@ export const VERSOES_EXCLUSIVAS70: readonly VersaoVeiculo[] = [
   { ...EX70, id: 'ex70_cometa', classe: 'carro_luxo', modelo: 'Cometa 58', dica: 'carro com cúpula de vidro', preco: 420000, artigo: 'o', lugares: 4, forma: 'esportivo' },
   { ...EX70, id: 'ex70_jatoba', classe: 'picape_grande', modelo: 'Caminhonete Jatobá', dica: 'picape com carroceria de madeira', preco: 260000, artigo: 'a', forma: 'picape' },
   { ...EX70, id: 'ex70_casinha', classe: 'motorhome', modelo: 'Casinha sobre Rodas', dica: 'casa com chaminé e horta no teto', preco: 380000, artigo: 'a', lugares: 4, forma: 'motorhome' },
-  { ...EX70, id: 'ex70_estereo', classe: 'utilitario', modelo: 'Van Estéreo', dica: 'van com dezesseis caixas de som', preco: 310000, artigo: 'a', lugares: 5, forma: 'suv_grande' }
+  { ...EX70, id: 'ex70_estereo', classe: 'utilitario', modelo: 'Van Estéreo', dica: 'van com dezesseis caixas de som', preco: 310000, artigo: 'a', lugares: 5, forma: 'suv_grande' },
+  { ...EX70, id: 'ex71_relampago', classe: 'carro_luxo', modelo: 'Relâmpago 33', dica: 'carro de 1933 com o motor à mostra', preco: 540000, artigo: 'o', lugares: 2, forma: 'esportivo' },
+  { ...EX70, id: 'ex71_garca', classe: 'utilitario', modelo: 'Carro Anfíbio Garça', dica: 'carro que também navega', preco: 480000, artigo: 'o', lugares: 5, forma: 'suv_grande' },
+  { ...EX70, id: 'ex71_chaleira', classe: 'moto_grande', modelo: 'Triciclo Chaleira', dica: 'triciclo a vapor', preco: 96000, artigo: 'o', lugares: 2 }
 ];
 export const VERSOES_VEICULO: readonly VersaoVeiculo[] = [...VERSOES_EXCLUSIVAS70, ...VERSOES_DE_ANTES, ...VERSOES_VEICULO_129, ...VERSOES_MOTOS_CLASSICAS, ...VERSOES_DA_EPOCA, ...VERSOES_DA_EPOCA_MUNDO, ...VERSOES_21, ...VERSOES_36, ...VERSOES_66];
 export const VERSOES_ATUAIS: readonly VersaoVeiculo[] = VERSOES_VEICULO.filter(x => !x.epoca && !x.exclusivo70);

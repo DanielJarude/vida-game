@@ -50,7 +50,7 @@ export interface Temporada71 {
   /** A situação da semana: o id, quem da vida entrou nela e o que se respondeu. */
   ev?: { id: string; q?: string; op?: string }; extra?: EvParque71; avisos: string[];
   /** Em dinheiro de base: consertos; obras menos o que se vendeu; ingresso antecipado; empréstimo (o que ainda se deve). */
-  consertos: number; obras: number; antec?: { v: number; faltam: number }; emp?: number; pegou?: boolean; paradas: number;
+  consertos: number; obras: number; antec?: { v: number; faltam: number }; emp?: number; pegou?: boolean; paradas: number; /** Quantas vezes um brinquedo parou com gente nele nesta temporada (não zera com a multa). */ acid?: number;
   jeito?: Jeito71; notas: string[]; antes: number;
   /** O ano já entrou na conta da empresa. */
   paga?: boolean;
@@ -59,7 +59,7 @@ export interface Parque71 {
   desde: number; origem: string; quem?: string; linhas: number; itens: Item71[]; prox: number; preco: number; equipe: number;
   /** Temporadas fechadas; a última em que chegou brinquedo; quantas vezes cada um da equipe já foi trocado. */
   n: number; novo: number; eq: [number, number, number]; jeito?: Jeito71; temp?: Temporada71;
-  hist: { t: number; vis: number; res: number }[];
+  hist: { t: number; vis: number; res: number; acid?: number }[];
 }
 export const SEM_EV71: EvParque71 = { vis: 1, ale: 0, caixa: 0, rep: 0 };
 export const SEMANAS_DO_ANO71 = 5;
@@ -179,7 +179,7 @@ export function fecharSemana71(v: Vida, e: Empresa, ev: EvParque71): Fechou71 {
     if (!PECAS_PARQUE71[i.t].atrai) continue;
     i.fechado = undefined;
     if (r.filas[i.id] === undefined) continue;
-    if (i.d >= 75) { i.lacrado = true; t.paradas++; rep -= 9; parou.push(i); }
+    if (i.d >= 75) { i.lacrado = true; t.paradas++; t.acid = (t.acid ?? 0) + 1; rep -= 9; parou.push(i); }
     i.d = Math.round(lim(i.d + 8 + Math.min(12, r.filas[i.id] / 6)));
   }
   if (parou.length && t.paradas >= 2) { multa = 25000; rep -= 8; t.paradas = 0; }
@@ -274,7 +274,7 @@ export function contaDoParque71(v: Vida, e: Empresa): ContaDoParque71 {
 export function virarAnoDoParque71(v: Vida, e: Empresa): void {
   const p = e.setor!.parque71!, t = p.temp!; if (t.paga) return;
   const c = somarAno71(v, e);
-  p.hist = [...p.hist, { t: v.t, vis: c.publico, res: Math.round((e.historico ?? [])[(e.historico ?? []).length - 1] ?? 0) }].slice(-10);
+  p.hist = [...p.hist, { t: v.t, vis: c.publico, res: Math.round((e.historico ?? [])[(e.historico ?? []).length - 1] ?? 0), ...(t.acid ? { acid: t.acid } : {}) }].slice(-10);
   p.n++; t.paga = true; t.emp = undefined;
   for (const i of p.itens) { i.fechado = undefined; if (PECAS_PARQUE71[i.t].atrai) i.d = Math.min(96, i.d + 5); }
   const br = p.itens.filter(i => PECAS_PARQUE71[i.t].atrai);

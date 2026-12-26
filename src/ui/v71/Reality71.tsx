@@ -195,22 +195,24 @@ function Ilha({ vida, agir, t }: P & { t: Mata71 }) {
   </>;
 }
 function Campo({ vida, agir, t }: P & { t: Mata71 }) {
+  const [tribo, setTribo] = useState(false);
   const L = LUGARES71[t.lugar], o = oficio71(vida, t), T = (que: Parameters<typeof ilha>[0] extends infer X ? X extends { acao: 'tarefa'; que: infer Q } ? Q : never : never) => ilha({ acao: 'tarefa', que });
   return <>
     <Bloco t="O que você faz" extra={<small>{t.ac > 0 ? `${t.ac} ${t.ac > 1 ? 'tarefas' : 'tarefa'} antes da noite` : 'Anoiteceu'}</small>}>
-      {t.aviso[0] && <p className="dito71" role="status">{t.aviso[0]}</p>}<p className="nota">{CEU71[clima71(t)]}.</p>
-      {t.ac > 0 ? <Grade>
-        <Op vida={vida} agir={agir} r="Buscar água" ef={`Enche boa parte do balde. ${cansa71(vida, t)}`} acao={T('agua')} />
-        <Op vida={vida} agir={agir} r={t.fogo > 0 ? 'Juntar lenha' : 'Acender o fogo'} ef={t.fogo > 0 ? `O fogo dura a noite. ${cansa71(vida, t)}` : `Ferve a água e junta as pessoas. ${cansa71(vida, t)}`} acao={T('fogo')} />
-        <Op vida={vida} agir={agir} r={L.pesca} ef={L.comida[0] < 10 ? `Pode vir muito ou nada. ${cansa71(vida, t)}` : `Quase sempre vem alguma coisa. ${cansa71(vida, t)}`} acao={T('pescar')} />
-        <Op vida={vida} agir={agir} r="Reforçar o abrigo" ef={`Protege da chuva e do vento. ${cansa71(vida, t)}`} acao={T('abrigo')} />
-        <Op vida={vida} agir={agir} r="Dormir um pouco" ef={t.en < 45 ? 'Recupera o corpo' : 'Recupera o corpo; os outros reparam'} acao={T('dormir')} />
-        {!t.amuleto && <Op vida={vida} agir={agir} r="Procurar o amuleto" ef="Livra você de um conselho. 38% de achar." acao={T('amuleto')} />}
+      {t.aviso[0] && <p className="dito71" role="status">{t.aviso[0]}</p>}<p className="nota">{CEU71[clima71(t)]}.{t.ac > 0 && !tribo && ` Cada trabalho ${cansa71(vida, t).toLowerCase()}`}</p>
+      {t.ac > 0 && <div className="modos71" role="group" aria-label="Trabalho ou conversa"><button type="button" className="ficha71" aria-pressed={!tribo} onClick={() => setTribo(false)}>Trabalhar</button><button type="button" className="ficha71" aria-pressed={tribo} onClick={() => setTribo(true)}>Falar com a tribo</button></div>}
+      {t.ac > 0 ? !tribo && <div className="opcoes68 tarefas71">
+        <Op vida={vida} agir={agir} r="Buscar água" ef="Enche boa parte do balde" acao={T('agua')} />
+        <Op vida={vida} agir={agir} r={t.fogo > 0 ? 'Juntar lenha' : 'Acender o fogo'} ef={t.fogo > 0 ? 'O fogo dura a noite' : 'Ferve a água e junta as pessoas'} acao={T('fogo')} />
+        <Op vida={vida} agir={agir} r={L.pesca} ef={L.comida[0] < 10 ? 'Pode vir muito ou nada' : 'Quase sempre vem alguma coisa'} acao={T('pescar')} />
+        <Op vida={vida} agir={agir} r="Reforçar o abrigo" ef="Protege da chuva e do vento" acao={T('abrigo')} />
+        <Op vida={vida} agir={agir} r="Dormir um pouco" ef={t.en < 45 ? 'Recupera o corpo' : 'Recupera; os outros reparam'} acao={T('dormir')} />
+        {!t.amuleto && <Op vida={vida} agir={agir} r="Procurar o amuleto" ef="Livra de um conselho. 38% de achar" acao={T('amuleto')} />}
         {o && !t.feitas.includes('oficio') && <Op vida={vida} agir={agir} r={o.r} ef={o.ef} acao={T('oficio')} />}
-      </Grade> : <Segue vida={vida} agir={agir} acao={ilha({ acao: 'noite' })}>Deixar a noite cair</Segue>}
+      </div> : <Segue vida={vida} agir={agir} acao={ilha({ acao: 'noite' })}>Deixar a noite cair</Segue>}
       {t.amuleto && <p className="nota">Você tem o amuleto, {L.amuleto}. Ninguém sabe.</p>}
     </Bloco>
-    {t.ac > 0 && <Bloco t={t.junta ? 'A tribo' : 'A sua tribo'} extra={<small>Conversar gasta uma tarefa</small>}>{tribo71(t).map(q => { const a = t.ali.includes(q.id); return <div className="pes71 pes71--acao" key={q.id}><Rosto vida={vida} t={t} g={q} tam={48} /><span><b>{q.nome}</b><small>{TIPOS71I[q.tipo].s}. {a ? 'Vota com você' : q.conf >= PARA_ALIAR71 ? 'Confia em você' : q.conf < 36 ? 'Votaria em você' : 'Não decidiu'}</small><Medida70 valor={q.conf} rotulo={`Quanto ${q.nome} confia em você`} /></span>{!a && <BotaoAcao vida={vida} agir={agir} acao={ilha(q.conf >= PARA_ALIAR71 ? { acao: 'aliar', quem: q.id } : { acao: 'conversar', quem: q.id })}>{q.conf >= PARA_ALIAR71 ? 'Aliar' : 'Conversar'}<span className="so-leitor71"> com {q.nome}</span></BotaoAcao>}</div>; })}</Bloco>}
+    {t.ac > 0 && tribo && <Bloco t={t.junta ? 'A tribo' : 'A sua tribo'} extra={<small>Conversar gasta uma tarefa</small>}>{tribo71(t).map(q => { const a = t.ali.includes(q.id); return <div className="pes71 pes71--acao" key={q.id}><Rosto vida={vida} t={t} g={q} tam={48} /><span><b>{q.nome}</b><small>{TIPOS71I[q.tipo].s}. {a ? 'Vota com você' : q.conf >= PARA_ALIAR71 ? 'Confia em você' : q.conf < 36 ? 'Votaria em você' : 'Não decidiu'}</small><Medida70 valor={q.conf} rotulo={`Quanto ${q.nome} confia em você`} /></span>{!a && <BotaoAcao vida={vida} agir={agir} acao={ilha(q.conf >= PARA_ALIAR71 ? { acao: 'aliar', quem: q.id } : { acao: 'conversar', quem: q.id })}>{q.conf >= PARA_ALIAR71 ? 'Aliar' : 'Conversar'}<span className="so-leitor71"> com {q.nome}</span></BotaoAcao>}</div>; })}</Bloco>}
   </>;
 }
 function Conselho({ vida, agir, t }: P & { t: Mata71 }) {

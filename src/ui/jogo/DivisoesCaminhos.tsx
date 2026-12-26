@@ -201,8 +201,9 @@ export function OutrosCaminhosDaVida({ vida, agir, irPara }: { vida: Vida; agir:
       )}
       <EmConstrucao vida={vida} lista={construindo.filter(c => c.id !== 'esporte')} agir={agir} ir={ir} />
       <Devolutivas vida={vida} tipos={['arte']} />
-      <OutrosCaminhos vida={vida} agir={agir} irPara={irPara} ir={ir} ids={['arte', 'academia']} titulo="Arte e universidade: como cada um começa" />
-      <CurriculoArtistico vida={vida} agir={agir} />
+      {/* VIDA 71: no meio de um programa a tela é dele; os começos e o currículo voltam quando ele acaba. */}
+      {!(vida.reality71 && !vida.reality71.fim) && <><OutrosCaminhos vida={vida} agir={agir} irPara={irPara} ir={ir} ids={['arte', 'academia']} titulo="Arte e universidade: como cada um começa" />
+      <CurriculoArtistico vida={vida} agir={agir} /></>}
         </> },
         ...(i >= 14 ? [{ id: 'fe' as const, rotulo: 'Vida religiosa', oque: 'Os caminhos da sua tradição', ver: () => <>
       {/* VIDA 16: a vida religiosa (os caminhos da sua tradição; a carreira, para quem segue uma). */}

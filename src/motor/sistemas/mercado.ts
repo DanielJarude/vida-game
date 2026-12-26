@@ -335,7 +335,7 @@ export function ofertasDeVeiculos(v: Vida, lugar: OfertaVeiculo['lugar']): Ofert
     out.push({ id: `ve-${lugar}-${ano}-${k++}`, lugar, modeloId: m.id, versaoId: x.id, usado: true, anoFabricacao: ano - anos, preco, estado, historico, cor: '', corNome: '' });
   };
   // VIDA 70: a peça que uma Vida Desafio liberou, no fim da concessionária (não mexe na sorte das outras ofertas).
-  const exclusivos70 = () => { if (lugar === 'concessionaria') for (const x of VERSOES_EXCLUSIVAS70) if (v.exclusivos70?.includes(x.id)) novo(x); };
+  const exclusivos70 = () => { if (v.exclusivos70?.length && (lugar === 'concessionaria' || lugar === 'motos')) for (const x of VERSOES_EXCLUSIVAS70) if (v.exclusivos70.includes(x.id) && (modeloVeiculo(x.classe).categoria === 'moto') === (lugar === 'motos')) novo(x); };
   const daCategoria = (f: (m: ModeloVeiculo) => boolean) => locais.filter(x => f(modeloVeiculo(x.classe)));
   if (lugar === 'concessionaria') {
     const f = combustaoNoFuturo55(ano);

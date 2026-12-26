@@ -88,6 +88,7 @@ export function filaAgora64(v: Vida): ItemFila64[] {
 
   // O que espera resposta e vence sozinho: o jogo para nele no modo rápido, e o Hoje o põe no alto.
   for (const e of esp) {
+    if (e.id.startsWith('desafio71')) continue; // VIDA 71: a faixa da Vida Desafio, no mesmo Hoje, já traz a conversa inteira
     const qual = e.id.startsWith('crise59') ? 'crise' : e.id.startsWith('casal') ? 'casal' : e.id.startsWith('familia') ? 'familia' : e.id.startsWith('berco') ? 'berco' : undefined;
     out.push({
       id: e.id, area: e.onde.split(' › ')[0], titulo: e.titulo, peso: qual === 'crise' ? 96 : 92, tom: 'alerta',

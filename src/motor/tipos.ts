@@ -4384,7 +4384,7 @@ export interface Vida {
   lista70?: import('./v70/lista70').Lista70;
   livro70?: import('./v70/livro70').Livro70;
   /** VIDA 70: o desafio que esta vida cumpre (`desafios70`) e as peças exclusivas que ela pode comprar (copiadas do aparelho). */
-  desafio70?: { id: string; desde: number; cumprido?: number; perdido?: number; /** O bem ou a pessoa de que o desafio trata. */ alvo?: string; /** O ponto de partida (a dívida, os países já vistos). */ base?: number };
+  desafio70?: { id: string; desde: number; cumprido?: number; perdido?: number; /** VIDA 71: as conversas já respondidas, o quanto os pais se falam, os anos vividos da invenção, a obra do mutirão. */ passos?: Record<string, { op: string; t: number; texto: string }>; tom?: number; anos?: number; obra?: number; /** O bem ou a pessoa de que o desafio trata. */ alvo?: string; /** O ponto de partida (a dívida, os países já vistos). */ base?: number };
   exclusivos70?: string[];
   /** VIDA 71: cada mecânica nova guarda o seu estado aqui (`v71/<nome>`); o parque mora na empresa. */
   jovem71?: import('./v71/jovem71').Jovem71;

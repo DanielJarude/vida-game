@@ -43,7 +43,7 @@ function joga(v: Vida, qual: (n: number) => number, ouvir = false): Vida {
 
 describe('O intercâmbio', () => {
   it('os oito destinos existem no mundo e têm cenas inteiras, entendendo ou não', () => {
-    expect(DESTINOS71).toHaveLength(8);
+    expect(DESTINOS71).toHaveLength(9);
     const v = pronto(), ids: string[] = [];
     for (const d of DESTINOS71) {
       expect(cidadesDoPais(d.pais).some(m => m.nome === d.cidade), d.cidade).toBe(true);
