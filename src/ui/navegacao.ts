@@ -45,7 +45,9 @@ export type Aba = Area | SecaoVida | SecaoTempo | ParteCaminhos | 'estudos' | 'f
   /** VIDA 67: as partes que ganharam endereço (a política, o esporte, o estresse, a torcida…). */
   | 'politica' | 'esporte' | 'pistas' | 'arte' | 'fe' | 'estresse' | 'praticas' | 'calendario' | 'torcida' | 'samba' | 'tiro' | 'casa_por_dentro' | 'garagem' | 'empresas' | 'fama'
   /** VIDA 70: as partes novas com endereço. */
-  | 'casa_dividida' | 'casa_equipe' | 'grande_viagem' | 'brincar' | 'contas' | 'processos';
+  | 'casa_dividida' | 'casa_equipe' | 'grande_viagem' | 'brincar' | 'contas' | 'processos'
+  /** VIDA 71 */
+  | 'oficina';
 
 export interface Lugar {
   area: Area;
@@ -87,7 +89,7 @@ const SUBS67: Partial<Record<Aba, Lugar>> = {
   estresse: { area: 'tempo', aba: 'semana', sub: 'carga' }, praticas: { area: 'tempo', aba: 'semana', sub: 'praticas' }, calendario: { area: 'tempo', aba: 'semana', sub: 'calendario' },
   torcida: { area: 'tempo', aba: 'clubes', sub: 'torcida' }, samba: { area: 'tempo', aba: 'clubes', sub: 'samba' }, tiro: { area: 'tempo', aba: 'clubes', sub: 'tiro' },
   fama: { area: 'voce', voce: 'fama' },
-  casa_dividida: { area: 'vida', secao: 'casa', sub: 'divide' }, casa_equipe: { area: 'vida', secao: 'casa', sub: 'equipe' }, grande_viagem: { area: 'vida', secao: 'viagens', sub: 'grande' }, brincar: { area: 'tempo', aba: 'atividades', sub: 'brincar' },
+  casa_dividida: { area: 'vida', secao: 'casa', sub: 'divide' }, casa_equipe: { area: 'vida', secao: 'casa', sub: 'equipe' }, grande_viagem: { area: 'vida', secao: 'viagens', sub: 'grande' }, brincar: { area: 'tempo', aba: 'atividades', sub: 'brincar' }, oficina: { area: 'tempo', aba: 'atividades', sub: 'oficina' },
   contas: { area: 'vida', secao: 'dinheiro', sub: 'contas' }, processos: { area: 'vida', secao: 'dinheiro', sub: 'justica' }, conquistas: { area: 'linha', historia: 'biografia', sub: 'conquistas' },
   casa_por_dentro: { area: 'vida', secao: 'casa', sub: 'dentro' }, garagem: { area: 'vida', secao: 'pertences', patrimonio: 'garagem' }, empresas: { area: 'vida', secao: 'pertences', patrimonio: 'empresas' }
 };
@@ -95,7 +97,7 @@ const SUBS67: Partial<Record<Aba, Lugar>> = {
 export const ROTULO_DA_PARTE67: Record<string, string> = {
   concursos: 'Concursos', politica: 'Política', carreiras: 'Carreiras públicas', esporte: 'Esporte', pistas: 'E-sports e pistas', arte: 'Arte e universidade', fe: 'Vida religiosa',
   carga: 'Carga e estresse', praticas: 'O que você pratica', calendario: 'Calendário', torcida: 'Torcida', samba: 'Escola de samba', tiro: 'Clube de tiro', dentro: 'Por dentro',
-  divide: 'Quem divide', equipe: 'Quem trabalha aqui', grande: 'A grande viagem', brincar: 'Brincar', contas: 'As contas', justica: 'Justiça', conquistas: 'Conquistas', ajudar: 'Ajudar a cidade'
+  divide: 'Quem divide', equipe: 'Quem trabalha aqui', grande: 'A grande viagem', brincar: 'Brincar', oficina: 'A oficina', contas: 'As contas', justica: 'Justiça', conquistas: 'Conquistas', ajudar: 'Ajudar a cidade'
 };
 /** A seção a que uma parte pertence (a chave em que a parte aberta fica guardada). */
 export const chaveDaParte67 = (l: Lugar): string | undefined => l.divisao ?? l.aba ?? l.secao ?? l.historia;
@@ -264,7 +266,7 @@ export const GRUPOS_DE_INTENCAO: { id: GrupoDeIntencao; rotulo: string; oque: st
 ];
 export const GRUPO_DA_INTENCAO: Record<string, GrupoDeIntencao> = {
   // VIDA 70
-  dividir_casa: 'casa', funcionarios: 'casa', grande_viagem: 'casa', brincar: 'lazer', festa: 'pessoas', album_familia: 'pessoas', origem: 'pessoas', lista_vida: 'historia', autobiografia: 'historia', memoria: 'corpo', detetive: 'trabalho', reality: 'lazer',
+  dividir_casa: 'casa', funcionarios: 'casa', grande_viagem: 'casa', brincar: 'lazer', oficina: 'lazer', festa: 'pessoas', album_familia: 'pessoas', origem: 'pessoas', lista_vida: 'historia', autobiografia: 'historia', memoria: 'corpo', detetive: 'trabalho', arqueologia: 'trabalho', reality: 'lazer',
   // VIDA 57
   agencia: 'esporte', fama: 'lazer', comprar: 'dinheiro', garagem: 'dinheiro', estrada: 'trabalho', patrimonio: 'dinheiro', aposentadoria: 'trabalho', astronauta: 'trabalho', carnaval: 'lazer', sindicato: 'trabalho',
   reitoria: 'trabalho', hospital_direcao: 'trabalho', justica: 'publica', cidade: 'casa', cartao: 'historia', salvar: 'historia',
@@ -453,13 +455,15 @@ export const MAPA_DE_INTENCOES: Intencao[] = [
   { id: 'funcionarios', quero: 'Contratar gente para a casa', lugar: { area: 'vida', secao: 'casa' }, la: 'Dinheiro e lugares · Casa · Quem trabalha aqui: quem você emprega, quanto custa por mês, como anda', chaves: 'empregada motorista jardineiro cozinheira segurança funcionario padrao de vida', tipo: 'fazer' },
   { id: 'grande_viagem', quero: 'Fazer uma grande viagem', lugar: { area: 'vida', secao: 'viagens', sub: 'grande' }, la: 'Dinheiro e lugares · Viagens · A grande viagem: vários países num ano só, com rota e gente junto', chaves: 'volta ao mundo mochilao ano sabatico motorhome estrada', tipo: 'fazer' },
   { id: 'brincar', quero: 'Brincar com a turma da rua', lugar: { area: 'tempo', aba: 'atividades' }, la: 'Semana · Hobbies · Brincar (dos 3 aos 12 anos): a turma, o clubinho, as figurinhas', chaves: 'infancia clubinho figurinhas amigo imaginario crianca', tipo: 'fazer' },
+  { id: 'oficina', quero: 'Inventar alguma coisa, ter uma oficina', lugar: { area: 'tempo', aba: 'atividades', sub: 'oficina' }, la: 'Semana · Hobbies · A oficina (a partir dos 18): um incômodo da sua casa vira projeto, prova, patente e mercado', chaves: 'inventor invencao inventar patente prototipo oficina', tipo: 'fazer' },
   { id: 'festa', quero: 'Organizar uma festa', lugar: { area: 'pessoas' }, la: 'Pessoas · Festas: o motivo, os convidados, as mesas e o dia', chaves: 'festa casamento aniversario convidados debutante bodas', tipo: 'fazer' },
   { id: 'album_familia', quero: 'Ver a árvore e o álbum da família', lugar: { area: 'pessoas' }, la: 'Pessoas · Álbum da família: a árvore, os objetos, as fotos e as vidas de antes', chaves: 'arvore genealogica album fotos antepassados linhagem', tipo: 'ver' },
   { id: 'origem', quero: 'Procurar a minha origem', lugar: { area: 'pessoas' }, la: 'Pessoas · A sua origem: a pergunta em casa, os papéis, o exame de DNA e o encontro', chaves: 'adocao adotado dna pais biologicos meio-irmao', tipo: 'fazer' },
   { id: 'lista_vida', quero: 'Escrever a lista antes de morrer', lugar: { area: 'voce', voce: 'objetivos' }, la: 'Eu · Objetivos · Antes de morrer (a partir dos 60, ou com doença grave)', chaves: 'lista desejos bucket velhice', tipo: 'fazer' },
   { id: 'autobiografia', quero: 'Escrever a minha autobiografia', lugar: { area: 'linha', historia: 'agora' }, la: 'Hoje · Diário · A sua história (a partir dos 60): os capítulos, os nomes e a editora', chaves: 'livro memorias escrever publicar', tipo: 'fazer' },
   { id: 'memoria', quero: 'Cuidar da memória que falha', lugar: { area: 'voce', voce: 'saude' }, la: 'Eu · Saúde, ou a ficha da pessoa: o que decidir cedo e o que ajuda a lembrar. Dá para desligar no Menu', chaves: 'esquecer alzheimer demencia memoria', tipo: 'acompanhar' },
-  { id: 'detetive', quero: 'Trabalhar como detetive', lugar: { area: 'caminhos', divisao: 'trabalho', parte: 'oportunidades', explorar: 'vagas' }, la: 'Começar: Carreira · Estudos (o curso de investigador particular) e Procurar trabalho. Os casos ficam em Carreira · Trabalho', chaves: 'investigador particular casos pistas crime', tipo: 'fazer' },
+  { id: 'detetive', quero: 'Trabalhar como detetive', lugar: { area: 'caminhos', divisao: 'trabalho', parte: 'oportunidades', explorar: 'vagas' }, la: 'Começar: Carreira · Estudos (o curso de investigador particular) e Procurar trabalho. Os casos ficam em Carreira · Trabalho', chaves: 'investigador particular casos pistas crime agencia equipe', tipo: 'fazer' },
+  { id: 'arqueologia', quero: 'Trabalhar com arqueologia', lugar: { area: 'caminhos', divisao: 'trabalho', parte: 'oportunidades', explorar: 'vagas' }, la: 'Começar: Carreira · Estudos (o curso de Arqueologia ou o de História) e Procurar trabalho. As expedições ficam em Carreira · Trabalho', chaves: 'arqueologo escavacao expedicao sitio museu historia', tipo: 'fazer' },
   { id: 'reality', quero: 'Entrar num reality show', lugar: { area: 'caminhos', divisao: 'outros', sub: 'arte' }, la: 'Carreira · Esporte, arte e fé · Arte: a inscrição, a casa, as provas e a votação', chaves: 'reality big brother televisao fama confinamento', tipo: 'fazer' },
   { id: 'estrada', quero: 'Trabalhar com caminhão, van ou ônibus próprio', lugar: { area: 'caminhos', divisao: 'trabalho', parte: 'oportunidades', explorar: 'negocio' }, la: 'Começar: Carreira · Trabalho · Procurar trabalho, em Negócio próprio. Quem já vive da estrada a encontra em Agora: o veículo de trabalho, a habilitação C, D e E, o frete com a conta antes, a revisão', chaves: 'estrada caminhao caminhoneiro carreta truck toco frete carga onibus van micro-onibus fretamento transporte escolar excursao categoria c d e habilitacao de caminhao pedagio diesel tacografo boleia', tipo: 'fazer' },
   // VIDA 66: comprar um caminhão só para ter.
