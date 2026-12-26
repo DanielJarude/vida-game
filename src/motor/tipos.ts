@@ -3338,7 +3338,7 @@ export interface Caminhos {
    */
   curriculo?: ItemCurriculo[];
   /** Audiovisual (FIX 3.1): o agente e os contratos (propostas, produções, o que foi feito). */
-  audiovisual?: { agente?: AgenteArtistico; contratos: ContratoAV[] };
+  audiovisual?: { agente?: AgenteArtistico; contratos: ContratoAV[]; /** VIDA 71: o que os trabalhos de cena pagaram, ano a ano (a tela lê daqui; o extrato, das mesmas linhas). */ anos71?: { ano: number; trabalhos: number; bruto: number; custos: number; liquido: number }[] };
   /**
    * Objetivos perseguidos: o que a pessoa tenta e retenta (o mestrado, a
    * peneira, o concurso). Memória de intenção, não lista de tarefas
@@ -4399,6 +4399,7 @@ export interface Vida {
   inventor71?: import('./v71/inventor71').Inventor71;
   restauro71?: import('./v71/restauro71').Restauro71;
   reality71?: import('./v71/reality71').Reality71;
+  amigos71?: import('./sistemas/amigos71').Amigos71;
   /** VIDA 57 · fase 18: a vida nasceu do desafio da semana (a semana e o objetivo): `v57/link/desafio57`. */
   desafio57?: { semana: string; objetivo: string };
   /** VIDA 57 · fase 19: a vida andou no modo rápido (quantos anos e quantas paradas): `v57/rapido/rapido57`. */

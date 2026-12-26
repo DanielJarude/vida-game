@@ -20,7 +20,7 @@ const obrasNo = (v: Vida, oc: string) => (v.obra53?.oc === oc ? v.obra53.feitos.
 
 export const IDADE_CINEMA55: [number, number] = [20, 62];
 const DE_CENA = ['serie', 'novela', 'filme', 'curta', 'teatro'];
-export const trabalhosDeCena55 = (v: Vida) => (v.caminhos.curriculo ?? []).filter(x => DE_CENA.includes(x.tipo)).length;
+export const trabalhosDeCena55 = (v: Vida) => (v.caminhos.curriculo ?? []).filter(x => DE_CENA.includes(x.tipo) && x.papel !== 'direção').length;
 export const livros55 = (v: Vida) => (v.obra53?.perfil === 'escrita' ? v.obra53.feitos.filter(f => f.resultado !== 'fracasso').length : 0);
 
 /** Por qual porta esta vida pode ser chamada para dirigir (nenhuma: ninguém liga ainda). */

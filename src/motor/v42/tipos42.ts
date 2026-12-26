@@ -189,6 +189,8 @@ export interface ContratoArte42 {
   /** Quanto a casa manda no trabalho (0 nada · 1 tudo). */
   controle: number;
   adiantamento: number;
+  /** VIDA 71: o contrato fixo de elenco paga por ano. */
+  fixo?: number;
 }
 
 export interface Art42 {

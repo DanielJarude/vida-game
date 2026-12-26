@@ -19,6 +19,10 @@ import { celularNaEpoca } from '../eras/base/contexto';
 import { clamp, rngDe, type Rng } from '../rng';
 import type { ContratoAV, ItemCurriculo, Vida } from '../tipos';
 import { anoDe } from '../tempo';
+import { nomeDoAnuncio, premioDaTela } from './midias71';
+import { SINOPSES71 } from './sinopses71';
+import { paisDaVida } from '../mundo/vida';
+import { sortearNome } from '../dados/nomes';
 
 type Tipo = ItemCurriculo['tipo'];
 
@@ -30,7 +34,13 @@ const TITULOS_TELA = ['Horizonte Partido', 'Os Herdeiros da Serra', 'Pelas Marge
 const NUCLEOS = ['Casa', 'Rua', 'Noite', 'Ilha', 'Ponte', 'Fronteira', 'Estação', 'Herança', 'Varanda', 'Cidade', 'Serra', 'Margem', 'Promessa', 'Memória', 'Travessia', 'Fábrica', 'Colheita', 'Janela', 'Viagem', 'Sombra'];
 const COMPLEMENTOS = ['do Sul', 'Vazia', 'de Vidro', 'das Águas', 'sem Nome', 'de Outubro', 'dos Ventos', 'Partida', 'de Sal', 'do Meio-Dia', 'Esquecida', 'dos Outros', 'de Fogo', 'Distante', 'do Avesso', 'Calada'];
 const ARTIGO: Record<string, string> = { Casa: 'A', Rua: 'A', Noite: 'A', Ilha: 'A', Ponte: 'A', Fronteira: 'A', Estação: 'A', Herança: 'A', Varanda: 'A', Cidade: 'A', Serra: 'A', Margem: 'A', Promessa: 'A', Memória: 'A', Travessia: 'A', Fábrica: 'A', Colheita: 'A', Janela: 'A', Viagem: 'A', Sombra: 'A' };
-const PRODUTOS = ['uma rede de farmácias', 'um banco digital', 'uma marca de refrigerante', 'um supermercado da região', 'uma loja de eletrodomésticos', 'uma operadora de celular', 'uma montadora', 'uma marca de cosméticos'];
+/** VIDA 71: o que se anuncia em cada época (o banco digital de 1988 e a montadora de 1932 saíram): [produto, desde, até]. */
+const PRODUTOS: [string, number, number][] = [
+  ['uma rede de farmácias', 1935, 9999], ['uma farmácia do centro', 0, 1950], ['um banco digital', 2015, 9999], ['um banco', 1920, 9999], ['uma marca de refrigerante', 1930, 9999],
+  ['um supermercado da região', 1958, 9999], ['um armazém de secos e molhados', 0, 1955], ['uma loja de eletrodomésticos', 1950, 9999], ['uma operadora de celular', 1999, 9999],
+  ['uma montadora', 1957, 9999], ['uma marca de cosméticos', 1920, 9999], ['um sabão em pó', 1955, 9999], ['um sabonete', 0, 1975], ['uma pomada para dor', 0, 1995], ['uma marca de café', 0, 9999],
+  ['uma caderneta de poupança', 1968, 1995], ['uma marca de jeans', 1970, 9999], ['um curso de inglês', 1965, 9999], ['um aplicativo de entrega', 2014, 9999], ['uma marca de sandálias', 1962, 9999]
+];
 
 /** Os títulos que esta carreira já viveu ou recebeu (o currículo e as propostas). */
 export function titulosJaVistos(v: Vida): Set<string> {
@@ -43,10 +53,16 @@ export function titulosJaVistos(v: Vida): Set<string> {
  */
 export function tituloNovo(v: Vida, tipo: Tipo, salt: string): string {
   const r = rngDe(v.id, 'titulo', tipo, v.t, salt, v.caminhos.curriculo?.length ?? 0);
-  if (tipo === 'publicidade') return `Comercial de ${r.pick(celularNaEpoca(v) ? PRODUTOS : PRODUTOS.filter(p => !/celular|digital/.test(p)))}`;
+  if (tipo === 'publicidade') {
+    // O produto que ainda não passou por esta carreira vem antes (o mesmo refrigerante não volta três anos seguidos).
+    const a = anoDe(v.t), feitos = (v.caminhos.curriculo ?? []).filter(x => x.tipo === 'publicidade').slice(-8).map(x => x.titulo);
+    const daEpoca = PRODUTOS.filter(([p, de, ate]) => a >= de && a <= ate && (celularNaEpoca(v) || !/celular|digital|aplicativo/.test(p))).map(([p]) => `${nomeDoAnuncio(v)} de ${p}`);
+    const novos = daEpoca.filter(t => !feitos.includes(t));
+    return r.pick(novos.length ? novos : daEpoca);
+  }
   const vistos = titulosJaVistos(v);
   const lista = (tipo === 'serie' || tipo === 'novela' || tipo === 'filme' || tipo === 'curta') ? TITULOS_TELA : TITULOS_PECA;
-  const livres = lista.filter(t => !vistos.has(t));
+  const livres = lista.filter(t => !vistos.has(t) && (paisDaVida(v) === 'BR' || !/Farinha|Rota 116|Palmeiras/.test(t)));
   if (livres.length && r.chance(0.6)) return r.pick(livres);
   for (let k = 0; k < 40; k++) {
     const n = r.pick(NUCLEOS);
@@ -65,23 +81,6 @@ const GENEROS: Partial<Record<Tipo, string[]>> = {
   teatro: ['drama', 'comédia', 'musical', 'tragédia'],
   curta: ['drama', 'experimental', 'comédia']
 };
-const SINOPSES: Record<string, string[]> = {
-  drama: ['Uma família se reencontra depois de uma perda e descobre o que cada um escondia.', 'Dois irmãos disputam a herança de um pai que nunca disse o que queria.', 'Uma professora tenta salvar a escola do bairro do fechamento.'],
-  'comédia romântica': ['Dois vizinhos que se detestam precisam dividir a mesma reforma.', 'Uma noiva foge do próprio casamento e acaba presa numa cidade pequena.'],
-  'drama de época': ['Numa fazenda do começo do século, uma herdeira enfrenta a família para mandar no que é seu.', 'Uma companhia de teatro atravessa o país num tempo em que a arte era censurada.'],
-  suspense: ['Um desaparecimento numa cidade pequena expõe o que todos sabiam e calavam.', 'Uma testemunha passa a ser seguida depois de um depoimento.'],
-  'drama policial': ['Uma delegada investiga um caso que envolve a própria família.', 'Uma equipe de investigação persegue uma rede de fraudes dentro da prefeitura.'],
-  comédia: ['Uma família de golpistas atrapalhados tenta dar o último golpe.', 'Um restaurante à beira da falência contrata o pior chef da cidade.'],
-  'drama médico': ['Os residentes de um hospital público vivem um ano de plantões, perdas e escolhas.'],
-  'ficção científica': ['Numa cidade onde a memória pode ser vendida, uma mulher descobre que a sua foi.'],
-  'drama juvenil': ['O último ano de uma turma de escola, entre o vestibular, a primeira paixão e o que não se diz em casa.'],
-  aventura: ['Uma expedição pelo interior atrás de um mapa deixado por um avô desaparecido.'],
-  romance: ['Dois desconhecidos dividem um trem por uma noite inteira e uma vida depois.'],
-  biografia: ['A vida de uma cantora do rádio que o país esqueceu.'],
-  musical: ['Uma escola de samba prepara o desfile que pode tirá-la da segunda divisão.'],
-  tragédia: ['Uma rainha descobre que o próprio filho conspira contra ela.'],
-  experimental: ['Um dia inteiro numa fila, contado por quem espera.']
-};
 const PERSONAGENS_F = ['Helena', 'Marta', 'Celina', 'Joana', 'Íris', 'Lúcia', 'Dora', 'Vera', 'Rita', 'Glória', 'Sônia', 'Clara'];
 const PERSONAGENS_M = ['Augusto', 'Raul', 'Tomás', 'Otávio', 'Caetano', 'Bento', 'Joel', 'Vicente', 'Davi', 'Hélio', 'Severino', 'Leonel'];
 
@@ -96,8 +95,12 @@ export interface FichaDaProducao { producaoId: string; genero?: string; sinopse?
 export function fichaDaProducao(v: Vida, tipo: Tipo, titulo: string, id: string): FichaDaProducao {
   const r = rngDe(v.id, 'ficha', id, titulo);
   const genero = GENEROS[tipo] ? r.pick(GENEROS[tipo]!) : undefined;
-  const sinopse = genero ? r.pick(SINOPSES[genero] ?? SINOPSES.drama) : undefined;
-  const personagem = tipo === 'publicidade' ? undefined : r.pick(v.eu.genero === 'feminino' ? PERSONAGENS_F : v.eu.genero === 'masculino' ? PERSONAGENS_M : [...PERSONAGENS_F, ...PERSONAGENS_M]);
+  // VIDA 71: a história cabe na época e no país, e não repete a das últimas propostas; a personagem tem nome do lugar.
+  const pais = paisDaVida(v), ja = new Set((v.caminhos.audiovisual?.contratos ?? []).map(c => c.sinopse));
+  const cabem = (SINOPSES71[genero ?? 'drama'] ?? SINOPSES71.drama).filter(s => anoDe(v.t) >= (s[1] ?? 0) && (!s[2] || pais === 'BR')).map(s => s[0]), novas = cabem.filter(s => !ja.has(s));
+  const sinopse = genero ? r.pick(novas.length ? novas : cabem) : undefined;
+  const g = v.eu.genero === 'masculino' || v.eu.genero === 'feminino' ? v.eu.genero : r.chance(0.5) ? 'feminino' : 'masculino';
+  const personagem = tipo === 'publicidade' ? undefined : pais === 'BR' ? r.pick(g === 'feminino' ? PERSONAGENS_F : PERSONAGENS_M) : sortearNome(r, g, anoDe(v.t) - 35, pais);
   return { producaoId: id, ...(genero ? { genero } : {}), ...(sinopse ? { sinopse } : {}), ...(personagem ? { personagem } : {}) };
 }
 
@@ -126,11 +129,11 @@ export function continuacaoPossivel(v: Vida, tipos: Tipo[], r: Rng): { titulo: s
 export interface PremioIdentificado { nome: string; venceu: boolean; categoria?: string; edicao?: number; obra?: string; alcance?: 'local' | 'nacional' | 'internacional' }
 
 /** As premiações (fictícias) de cada tipo de obra, pelo porte da produção (o alcance cresce com ele). */
-function premiacaoDe(tipo: Tipo, porte: number): { nome: string; alcance: 'local' | 'nacional' | 'internacional' } | undefined {
+function premiacaoDe(v: Vida, tipo: Tipo, porte: number): { nome: string; alcance: 'local' | 'nacional' | 'internacional' } | undefined {
   if (tipo === 'teatro') return porte >= 2 ? { nome: 'o Prêmio Ribalta de teatro', alcance: 'nacional' } : { nome: 'o prêmio de teatro da cidade', alcance: 'local' };
   if (tipo === 'filme') return porte >= 3 ? { nome: 'o Festival Internacional do Atlântico', alcance: 'internacional' } : { nome: 'a Mostra Nacional de Cinema', alcance: 'nacional' };
   if (tipo === 'curta') return { nome: 'o Festival de Curtas da capital', alcance: 'local' };
-  if (tipo === 'serie' || tipo === 'novela') return { nome: 'o Troféu Antena (televisão e streaming)', alcance: 'nacional' };
+  if (tipo === 'serie' || tipo === 'novela') return { nome: premioDaTela(v), alcance: 'nacional' };
   return undefined;
 }
 
@@ -146,7 +149,7 @@ export function categoriaDoPremio(tipo: Tipo, papel: string, genero: string, rev
 
 /** A indicação (e, mais raro, o prêmio): nasce da repercussão, do papel, do porte e do ano — com nome, categoria e edição. */
 export function premioDoTrabalho(v: Vida, c: Pick<ContratoAV, 'tipo' | 'papel' | 'porte' | 'titulo'>, repercussao: number, habilidade: number, r: Rng | undefined, publico = 0): PremioIdentificado | undefined {
-  const p = premiacaoDe(c.tipo, c.porte);
+  const p = premiacaoDe(v, c.tipo, c.porte);
   if (!p || !r) return undefined;
   const imp = importanciaDoPapel(c.papel);
   // VIDA 55 · item 94: casa cheia também dá prêmio, o do voto popular, para quem carregou a produção. A crítica não precisa gostar.

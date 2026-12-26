@@ -22,6 +22,7 @@ import { circuloDe, ehDescendente, estadoCivil, filhosEmComum, importancia, pape
 import { pesoDoLuto } from '../motor/sistemas/luto';
 import { lutoDe } from '../motor/sistemas/rede';
 import { anosJuntos59 } from '../motor/sistemas/anos59';
+import { semNoticia71 } from '../motor/sistemas/amigos71';
 import { ehAmizade, estadoDaRelacao, porqueDaRelacao } from '../motor/sistemas/lacos';
 
 export type Par = { p: Pessoa; vin: Vinculo };
@@ -425,9 +426,11 @@ export const MAX_SINAIS = 3;
  * O que, na vida social, pede atenção agora — não uma lista das mesmas pessoas da tela Pessoas, mas o que mudou ou
  * está pendurado. Uma situação por pessoa (a mais séria), no máximo `MAX_SINAIS`. Cada uma EXPIRA pela própria janela
  * (o chamado respondido sai; o bebê nasce; o contato retomado apaga o "sem se falarem"; o luto de anos atrás não volta).
+ * VIDA 71: `juntos` tira daqui quem só está sem notícia sua: essa gente vem num cartão só (`Amigos71`), com um botão para todos.
  */
-export function sinaisSociais(v: Vida, limite = MAX_SINAIS): Sinal[] {
+export function sinaisSociais(v: Vida, limite = MAX_SINAIS, juntos = false): Sinal[] {
   const out: Sinal[] = [];
+  const noCartao = new Set(juntos ? semNoticia71(v).map(x => x.p.id) : []);
   const gest = gestacaoEmCurso(v);
   if (gest?.descoberta) {
     const quem = gest.gestanteId === 'eu' ? `Você está esperando ${oQueVem70(v, gest)}` : `${v.pessoas[gest.gestanteId]?.nome ?? ''} está esperando ${oQueVem70(v, gest)}`;
@@ -446,7 +449,7 @@ export function sinaisSociais(v: Vida, limite = MAX_SINAIS): Sinal[] {
     const chamadoQuePede = !!vin.chamado && vin.chamado.tipo !== 'convite' && vin.chamado.tipo !== 'aproximacao'
       && !(vin.chamado.tipo === 'reclamacao' && vin.tUltimoContato >= vin.chamado.t)
       && !(vin.chamado.tipo === 'apoio' && (vin.chamado.assunto === 'fase' || !vin.chamado.assunto) && v.mente.felicidade >= 55);
-    if (vin.chamado && chamadoQuePede) {
+    if (vin.chamado && chamadoQuePede && !(noCartao.has(p.id) && vin.chamado.tipo === 'reclamacao')) {
       const urg = CHAMADO_URGENTE.has(vin.chamado.tipo) || vin.chamado.assunto === 'app16';
       const sit = situacaoDoChamado(v, p, vin, vin.chamado);
       out.push({ pessoaId: p.id, texto: sit.texto, porque: sit.porque, noCelular: true, peso: urg ? 96 : 62 + importancia(v, p, vin) / 5, escopo: urg ? 'global' : 'pessoas', tipo: urg ? 'urgente' : 'oportunidade' });
@@ -457,7 +460,7 @@ export function sinaisSociais(v: Vida, limite = MAX_SINAIS): Sinal[] {
     if (!chamadoQuePede) {
       const anosSem = Math.floor((v.t - vin.tUltimoContato) / 12);
       const msg = (v.celular15?.msgs ?? []).filter(m => m.de === p.id && !m.resposta && ((m.tipo === 'saudade' && anosSem >= 1) || (m.tipo === 'parceiro' && (vin.romance?.envolvimento ?? 60) < 50))).sort((a, b) => b.t - a.t)[0];
-      if (msg && v.t - msg.t <= 12) {
+      if (msg && v.t - msg.t <= 12 && !(noCartao.has(p.id) && msg.tipo === 'saudade')) {
         const sit = msg.tipo === 'saudade' ? { texto: `${p.nome} sente a sua falta.`, porque: `Faz ${anos(anosSem)} sem vocês se verem direito.`, tipo: 'oportunidade' as const }
           : { texto: `${p.nome} quer um tempo a dois.`, porque: 'O envolvimento anda esfriando, e a sugestão ainda não teve resposta.', tipo: 'importante' as const };
         out.push({ pessoaId: p.id, texto: sit.texto, porque: sit.porque, noCelular: true, peso: 40 + importancia(v, p, vin) / 5, escopo: 'pessoas', tipo: sit.tipo });
@@ -484,13 +487,14 @@ export function sinaisSociais(v: Vida, limite = MAX_SINAIS): Sinal[] {
     if (!chamadoQuePede && papel === 'parceiro' && (vin.romance?.envolvimento ?? 50) < 42 && vin.tensao < 55) out.push({ pessoaId: p.id, texto: `${p.nome} anda distante.`, porque: 'O envolvimento esfriou: a relação pede atitude.', peso: 50 + imp / 5, escopo: 'pessoas', tipo: 'importante' });
     // VIDA 16: a confiança abalada (uma descoberta, uma mentira) é crise mesmo sem briga à vista.
     if (!chamadoQuePede && papel === 'parceiro' && vin.confianca < 38) out.push({ pessoaId: p.id, texto: `A confiança de ${p.nome} em você está abalada.`, porque: v.fatos['app16_descobertas'] ? 'Desde o aplicativo de namoro, as coisas não voltaram ao lugar.' : 'Algo quebrou entre vocês e ainda não foi consertado.', peso: 60 + imp / 5, escopo: 'pessoas', tipo: 'urgente' });
-    // VIDA 16: a amizade que esfria antes de virar silêncio (1–2 anos sem contato, com quem era próximo).
-    if (!chamadoQuePede && (papel === 'amigo_proximo' || papel === 'amigo') && vin.proximidade >= 40) {
+    // VIDA 16: a amizade que esfria antes de virar silêncio. VIDA 71: só depois de um ano INTEIRO sem contato (o ano anda
+    // doze meses de uma vez: com 1, o aviso voltava todo ano até para quem tinha acabado de receber notícia).
+    if (!noCartao.has(p.id) && !chamadoQuePede && (papel === 'amigo_proximo' || papel === 'amigo') && vin.proximidade >= 40) {
       const anosSem = (v.t - vin.tUltimoContato) / 12;
-      if (anosSem >= 1 && anosSem < 3) out.push({ pessoaId: p.id, texto: `A amizade com ${p.nome} está esfriando.`, porque: `A última conversa foi em ${anoDe(vin.tUltimoContato)}.`, peso: 30 + imp / 5, escopo: 'pessoas', tipo: 'oportunidade' });
+      if (anosSem >= 2 && anosSem < 3) out.push({ pessoaId: p.id, texto: `A amizade com ${p.nome} está esfriando.`, porque: `A última conversa foi em ${anoDe(vin.tUltimoContato)}.`, peso: 30 + imp / 5, escopo: 'pessoas', tipo: 'oportunidade' });
     }
     const semContato = Math.floor((v.t - vin.tUltimoContato) / 12);
-    if (!chamadoQuePede && semContato >= 3 && semContato <= 15 && (papel === 'amigo_proximo' || papel === 'filho' || papel === 'genitor' || papel === 'irmao')) {
+    if (!noCartao.has(p.id) && !chamadoQuePede && semContato >= 3 && semContato <= 15 && (papel === 'amigo_proximo' || papel === 'filho' || papel === 'genitor' || papel === 'irmao')) {
       // Contexto importa: o pai que nunca esteve por perto não é o amigo próximo esquecido.
       const nuncaProximos = (papel === 'genitor' || papel === 'irmao') && (vin.presenca ?? 50) < 30 && vin.proximidade < 45;
       if (!nuncaProximos) out.push({ pessoaId: p.id, texto: `${p.nome} — ${anos(semContato)} sem se falarem.`, porque: 'Dá para retomar: uma mensagem já é um começo.', peso: 26 + imp / 5 - semContato, escopo: 'pessoas', tipo: 'oportunidade' });

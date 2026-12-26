@@ -18,3 +18,11 @@ Consulta em 25/12/2026, só com termos gerais. Foram lidos os trechos devolvidos
 - O disco de humor gravado ao vivo (1955 a 1984) e o programa de rádio (até 1954).
 - Salários, cachês, bilheteria e chance de queda são calibração do jogo.
 - Não há número com animais em época nenhuma, além da pomba da mágica. É escolha do jogo, não retrato histórico.
+
+## Ator e diretor de cinema (VIDA 71)
+
+Regra do jogo em `src/motor/sistemas/midias71.ts` (o que existe em cada época e país). São aproximações de conhecimento geral, sem fonte consultada nesta rodada; servem para evitar anacronismo, não para datar com precisão:
+
+- a televisão, a novela diária, o canal pago e a plataforma de vídeo entram por ano e por país, como está no arquivo;
+- os nomes de emissoras, produtoras, plataformas, festivais e prêmios são inventados ou genéricos (o Kikito, que é real, saiu);
+- a estatal brasileira de cinema (Embrafilme) funcionou de 1969 a 1990, e a Lei do Audiovisual é de 1993: por isso a captação muda nesses anos.
