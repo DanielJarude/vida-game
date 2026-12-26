@@ -996,6 +996,9 @@ function trabalhoAndando71(v: Vida, e: Emprego, oc: Ocupacao): boolean {
   if (oc.id === 'empresario_atletas') return !!v.emp54?.carteira.some(a => !a.saiu);
   // Quem trabalha por conta e está no meio da história de um aluno ou de um freguês (já decidiu algo, e há pouco) não fica sem ofício.
   if (e.contrato === 'autonomo' && [v.turma71, v.forno71].some(h => h?.fios.some(f => f.k > 0 && v.t - f.tp <= 12))) return true;
+  // Uma encomenda na mesa, ou uma entregue nos últimos três anos: quem tem cliente com nome não fica sem ofício.
+  const at = v.atelie71;
+  if (at?.oc === oc.id && (at.obra || at.feitos.some(f => v.t - f.t <= 36))) return true;
   const x = v.obra53;
   if (!x || x.oc !== oc.id || oc.trilha === 'cena') return false;
   const a = anoDe(v.t);

@@ -19,4 +19,5 @@ import '../v71/bater71';
 import '../v71/amigos71';
 import '../v71/turma71';
 import '../v71/forno71';
+import '../v71/atelie71';
 import '../v71/desafios71';

@@ -30,6 +30,7 @@ import { anoTemporada42, nome42 } from '../../v42/comum42';
 import { sm44 } from '../../v44/criacao/criacao44';
 import { rendaDasObras71 } from './cinema71';
 import { GANCHO_DA_OBRA71, rendaDeClientela } from '../../sistemas/trabalho';
+import { DO_ATELIE71 } from '../../sistemas/portas71';
 import { subirPublico } from '../../sistemas/palco';
 import { ocupacao } from '../../dados/ocupacoes';
 import { PERFIL_DA_OC53, type Feito53, type Obra53, type Perfil53, type Projeto53 } from './tiposObra53';
@@ -309,7 +310,7 @@ export const PROJETOS53: Record<Perfil53, TipoProjeto53[]> = {
   }],
   visual: [
     {
-      id: 'encomenda', nome: 'Uma encomenda grande', sobre: 'Um cliente, um prazo, um trabalho com o seu nome.', renda: 0, anosDeRenda: 0, fama: 0.4,
+      id: 'encomenda', nome: 'Uma encomenda grande', sobre: 'Um cliente, um prazo, um trabalho com o seu nome.', cabe: (_v, x) => !DO_ATELIE71.has(x.oc), renda: 0, anosDeRenda: 0, fama: 0.4,
       titulo: (v, x, r) => { const e = pick(r, (ENCOMENDAS[x.oc] ?? ENCOMENDAS.designer).filter(y => !y.desde || anoV(v) >= y.desde)); return { titulo: e.titulo, quem: e.cliente }; },
       etapas: [
         { titulo: 'A proposta', texto: (_v, _x, p) => `${p.titulo}, para ${p.quem}. Quanto cobrar?`, escolhas: [
@@ -477,6 +478,15 @@ function concluir(v: Vida, x: Obra53, t: TipoProjeto53, r: Rng): string {
   escrever(v, { texto, relevancia: resultado === 'sucesso' || premio ? 'marco' : 'biografia', tema: 'trabalho', tom: resultado === 'fracasso' ? 'ruim' : 'bom' });
   talvezSubir(v, x);
   return texto;
+}
+
+/** VIDA 71: a peça que saiu do ateliê (`v71/atelie71`) entra no portfólio e conta para os degraus dele. O dinheiro e o ânimo já foram de lá. */
+export function entregarNoPortfolio71(v: Vida, p: { titulo: string; quem: string; resultado: Feito53['resultado']; texto: string }): void {
+  const x = obra53De(v);
+  if (!x || x.perfil !== 'visual') return;
+  x.feitos.push({ titulo: `${p.titulo}, para ${p.quem}`, tipo: 'encomenda', ano: ano(v), resultado: p.resultado, texto: p.texto });
+  if (p.resultado !== 'fracasso') somarAoNome(v, 'arte', p.resultado === 'sucesso' ? 0.4 : 0.15);
+  talvezSubir(v, x);
 }
 
 function premioDe(v: Vida, x: Obra53, r: Rng): string {

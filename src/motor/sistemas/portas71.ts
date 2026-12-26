@@ -31,6 +31,9 @@ export function casaDoChef71(v: Vida): string | undefined {
   return e ? e.id : v.trabalho.atual?.ocupacaoId === 'chef' ? `emp:${v.trabalho.atual.tPosto ?? v.trabalho.atual.tInicio}` : undefined;
 }
 export const portaChef71 = (v: Vida): boolean => !!casaDoChef71(v);
+/** Quem vive de cliente com nome (`v71/atelie71`): a tatuagem, o desenho, a foto, o artesanato, a beleza e a costura. */
+export const DO_ATELIE71: ReadonlySet<string> = new Set(['tatuador', 'ilustrador', 'fotografo', 'fotografo_estudio', 'artesao', 'cabeleireiro', 'cabeleireiro_salao', 'barbeiro', 'manicure', 'manicure_salao', 'costureiro', 'costureiro_piloto']);
+export const portaAtelie71 = (v: Vida): boolean => idade(v) >= 18 && !v.justica?.prisao && !v.morte && !fora71(v) && DO_ATELIE71.has(v.trabalho.atual?.ocupacaoId ?? '');
 /** O palco: Carreira · Arte para quem começa ou faz nas horas vagas; Carreira · Trabalho para quem vive disso. */
 export const portaHumor71 = (v: Vida): boolean => idade(v) >= 18 && !v.justica?.prisao;
 export const oficioDoHumor71 = (v: Vida): boolean => /^humorista/.test(v.trabalho.atual?.ocupacaoId ?? '');
@@ -46,7 +49,7 @@ export type OfForno71 = 'fogao' | 'pao' | 'bolo';
 const OF_FORNO71: Readonly<Record<string, OfForno71>> = { cozinheiro: 'fogao', padeiro: 'pao', confeiteiro: 'bolo', confeiteiro_padaria: 'bolo' };
 export const ofForno71 = (v: Vida): OfForno71 | undefined => (v.justica?.prisao ? undefined : OF_FORNO71[v.trabalho.atual?.ocupacaoId ?? '']);
 /** Quem vive do palco, da lona ou da cozinha de outra pessoa: o Trabalho vem em partes do ofício. */
-export const palcoDoOficio71 = (v: Vida): boolean => !v.justica?.prisao && (oficioDoAtor71(v) || oficioDoDiretor71(v)) || !v.justica?.prisao && idade(v) >= 18 && (portaArqueologia71(v) || portaAgencia71(v) || portaInvestigar71(v) || oficioDoHumor71(v) || oficioDoCirco71(v) || (v.trabalho.atual?.ocupacaoId === 'chef' && !!casaDoChef71(v)?.startsWith('emp:')) || !!ofTurma71(v) || !!ofForno71(v));
+export const palcoDoOficio71 = (v: Vida): boolean => !v.justica?.prisao && (oficioDoAtor71(v) || oficioDoDiretor71(v)) || !v.justica?.prisao && idade(v) >= 18 && (portaArqueologia71(v) || portaAgencia71(v) || portaInvestigar71(v) || oficioDoHumor71(v) || oficioDoCirco71(v) || (v.trabalho.atual?.ocupacaoId === 'chef' && !!casaDoChef71(v)?.startsWith('emp:')) || !!ofTurma71(v) || !!ofForno71(v) || portaAtelie71(v));
 export const portaCirco71 = (v: Vida): boolean => !v.justica?.prisao && (oficioDoCirco71(v) || (idade(v) >= 18 && idade(v) <= 55 && circoNaCidade71(v)));
 /** Quem vive de atuar, do teatro de bairro ao nome conhecido. */
 export const oficioDoAtor71 = (v: Vida): boolean => /^ator/.test(v.trabalho.atual?.ocupacaoId ?? '');
