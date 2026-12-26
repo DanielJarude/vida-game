@@ -4,6 +4,8 @@ import { oportunidadesAbertas } from '../sistemas/mercados';
 import { artigoSerie, rotuloEscolaridade, rotuloSerie } from '../sistemas/escola';
 import { educacaoDaVida, entrarNaVida } from '../mundo/vida';
 import { regrasDaVida } from '../mundo/regras';
+import { textoDaEpoca } from '../eras/base/anacronismos';
+import { descricaoDaRotina, modeloRotina, nomeDaRotina } from '../sistemas/rotinas';
 import type { EscolaBasica, Vida } from '../tipos';
 import { jovem71 } from './vida71_jovemAjuda';
 
@@ -39,4 +41,13 @@ describe('A escola e o aprendiz de cada época', () => {
     }
     expect(regrasDaVida(jovem71(14, { semente: 3 })).trabalho.aprendiz?.nome).toBe('jovem aprendiz');
   }, 120000);
+  it('textos do Hoje e das atividades: objetos do tempo em 1926, e a vida de hoje fica igual', () => {
+    const v = em(1926), h = jovem71(14, { semente: 3 });
+    const x = modeloRotina('clube_ciencias')!, z = modeloRotina('xadrez')!;
+    expect(nomeDaRotina(v, x)).toBe('Clube de ciências'); expect(descricaoDaRotina(v, z)).not.toMatch(/online/);
+    expect(textoDaEpoca(v, 'A excursão ao planetário.')).toBe('A excursão ao museu.');
+    expect(textoDaEpoca(v, 'Em casa: o tênis. A resposta é sua.')).toBe('Em casa: o sapato. A resposta é sua.');
+    entrarNaVida(h); expect(nomeDaRotina(h, x)).toBe('Clube de ciências e robótica'); expect(descricaoDaRotina(h, z)).toMatch(/online/);
+    expect(regrasDaVida(v).direcao.nome).toBe('carteira de motorista'); entrarNaVida(h); expect(regrasDaVida(h).direcao.nome).toBe('CNH');
+  });
 });

@@ -38,7 +38,7 @@ import type { Aba, ParteCaminhos } from '../navegacao';
 import { analisarEntrada, notaDaBaseCom } from '../../motor/sistemas/compromissos';
 import { historiaDaFormacao } from '../../motor/sistemas/vidaEstudantil';
 import { novaMatricula, opcoesDeCurso as opcoesDosCursos } from '../../motor/sistemas/escola';
-import { descricaoDaRotina, modeloRotina, nivelDa, nivelModelo } from '../../motor/sistemas/rotinas';
+import { descricaoDaRotina, modeloRotina, nomeDaRotina, nivelDa, nivelModelo } from '../../motor/sistemas/rotinas';
 import { NOME_FOCO } from '../../motor/sistemas/concurso';
 import type { FocoConcurso } from '../../motor/tipos';
 import { instituicaoAtual, leituraDasVivencias, pessoasDaFormacao, ROTINA_DA_OFERTA, VIVENCIA_DA_ROTINA } from '../../motor/sistemas/formacao';
@@ -73,7 +73,7 @@ function rotuloDaVia(vida: Vida, via: string): string {
 }
 /** A etapa concluída, como a biografia a registrou (com o nome do país onde foi): "Terminou o fundamental e começou..." → "Fundamental completo". */
 function etapaConcluida(texto: string): string | undefined {
-  const m = /^Terminou (o|a) (.+?) e começou/.exec(texto) ?? /^Concluiu (o|a) (.+?)( —| n[oa] | em |,|\.|$)/.exec(texto);
+  const m = /^Terminou (o|a) (.+?) e começou/.exec(texto) ?? /^Concluiu (o|a) (.+?)( —| n[oa] | em | com | entre | aos | por | raspando|,|\.|$)/.exec(texto);
   return m ? `${m[2].charAt(0).toUpperCase()}${m[2].slice(1)} ${m[1] === 'a' ? 'completa' : 'completo'}` : undefined;
 }
 
@@ -221,7 +221,7 @@ function OLugar({ vida, agir, abrirPessoa, irPara }: { vida: Vida; agir: (a: Aca
               const ultimo = viv?.marcos?.[viv.marcos.length - 1];
               return (
                 <li key={m.id} className={`atividade-formacao${faz ? ' atividade-formacao--ativa' : ''}`}>
-                  <div className="atividade-formacao__texto"><strong>{m.nome}</strong><span>{estado ? `Agora: ${estado}.` : descricaoDaRotina(vida, m)}</span>{ultimo && <span className="nota">{anoDe(ultimo.t)} · {ultimo.texto}</span>}</div>
+                  <div className="atividade-formacao__texto"><strong>{nomeDaRotina(vida, m)}</strong><span>{estado ? `Agora: ${estado}.` : descricaoDaRotina(vida, m)}</span>{ultimo && <span className="nota">{anoDe(ultimo.t)} · {ultimo.texto}</span>}</div>
                   {faz
                     ? <BotaoAcao vida={vida} acao={{ tipo: 'rotina', id: m.id, ativa: false }} agir={agir} variante="discreto">Parar</BotaoAcao>
                     : <BotaoAcao vida={vida} acao={{ tipo: 'rotina', id: m.id, ativa: true, nivel: 1 }} agir={agir} variante="secundario" semAviso>Entrar</BotaoAcao>}

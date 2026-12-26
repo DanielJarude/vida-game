@@ -29,8 +29,9 @@ const REGRAS: Regra[] = [
   ] },
   { quando: antesNoBrasil(2000), trocas: [[/jovem aprendiz/g, 'aprendiz'], [/Jovem aprendiz/g, 'Aprendiz']] },
   // VIDA 71: o que sobrou no Hoje e na Biografia de vidas de 1926, 1945 e 1965 (os anos são aproximações do uso corrente).
-  { quando: antes(1980), trocas: [[/um fone dividido/g, 'um segredo dividido'], [/uma horta vertical de garrafa/g, 'uma horta em latas de óleo'], [/Documentário sobre você, versão de 30 segundos\. Segue o link\./g, 'Um filme sobre você, em um rolo só. Traga a pipoca.']] },
+  { quando: antes(1980), trocas: [[/um fone dividido/g, 'um segredo dividido'], [/Clube de ciências e robótica/g, 'Clube de ciências'], [/olimpíada, robô de sucata/g, 'experiências, coleção de insetos'], [/uma horta vertical de garrafa/g, 'uma horta em latas de óleo'], [/Documentário sobre você, versão de 30 segundos\. Segue o link\./g, 'Um filme sobre você, em um rolo só. Traga a pipoca.']] },
   { quando: antesNoBrasil(1966), trocas: [[/No shopping, o segurança/g, 'Na loja de departamentos, o vigia']] },
+  { quando: antes(1996), trocas: [[/partidas online/g, 'partidas no clube']] },
   { quando: antesNoBrasil(1957), trocas: [[/ao planetário/g, 'ao museu']] },
   { quando: antes(1970), trocas: [[/um outdoor/g, 'um cartaz de rua']] },
   { quando: antes(1960), menos: /quartel|soldado|marcha|pelotão/i, trocas: [[/\ba mochila\b/g, 'a pasta'], [/\bA mochila\b/g, 'A pasta'], [/\bna mochila\b/g, 'na pasta'], [/\bda mochila\b/g, 'da pasta']] },
