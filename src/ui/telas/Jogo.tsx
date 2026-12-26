@@ -301,7 +301,7 @@ export function Jogo({ c }: { c: ControleVida }) {
           {area === 'voce' && inicio.voce && <EuInicio31 vida={vida} irParte={p => { setParteVoce(p); sairDoInicio('voce'); }} irPara={ir} />}
           {area === 'voce' && !inicio.voce && <Voce vida={vida} agir={c.agir} irPara={ir} abrirPessoa={abrirPessoa} parte={parteVoce} irParte={setParteVoce} />}
           {area === 'pessoas' && inicio.pessoas && !pessoaAberta && <PessoasInicio31 vida={vida} abrir={focar} irParte={p => { setPartePessoas(p); sairDoInicio('pessoas'); }} irPara={ir} />}
-          {area === 'pessoas' && (!inicio.pessoas || pessoaAberta) && <Pessoas vida={vida} agir={c.agir} aberta={pessoaAberta} abrir={focar} parte={partePessoas} irParte={setPartePessoas} />}
+          {area === 'pessoas' && (!inicio.pessoas || pessoaAberta) && <Pessoas vida={vida} agir={c.agir} aberta={pessoaAberta} abrir={focar} parte={partePessoas} irParte={p => { setPartePessoas(p); sairDoInicio('pessoas'); }} />}
           {area === 'caminhos' && <PaginaCaminhos vida={vida} agir={c.agir} irPara={ir} abrirPessoa={abrirPessoa} divisao={divisao} irDivisao={(d, p) => irLugar({ area: 'caminhos', divisao: d, parte: p })} parte={parte} irParte={p => irLugar({ area: 'caminhos', divisao, parte: p })} explorar={explorar} aoExplorar={setExplorar} abrirConvite={setConvite} aoVoltar={voltar67(() => setDivisao('inicio'))} />}
           {area === 'tempo' && semanaNoInicio && <SemanaInicio31 vida={vida} irPara={ir} />}
           {area === 'tempo' && !semanaNoInicio && <Tempo vida={vida} agir={c.agir} irPara={ir} aba={abaTempo} irAba={a => ir(a)} abrirPessoa={abrirPessoa} />}

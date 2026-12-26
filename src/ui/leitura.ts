@@ -10,6 +10,8 @@ import type { Pessoa, Vida, Vinculo } from '../motor/tipos';
 import { idade, idadeAoMorrer, idadePessoa, moraCom, vinculosVivos } from '../motor/nucleo';
 import { anoDe, MESES, mesDe } from '../motor/tempo';
 import { flex, listaNatural } from '../motor/texto';
+import { paisDaVida } from '../motor/mundo/vida';
+import { DIVORCIO_INSTITUIDO } from '../motor/eras/base/leis';
 import { moradores70 } from '../motor/sistemas/divide70';
 import { municipio } from '../motor/dados/lugares';
 import { colegaDeEquipe, descricaoOrigem } from '../motor/sistemas/social';
@@ -350,6 +352,8 @@ export function situacaoAfetiva(v: Vida): string | null {
     const falecido = Object.values(v.vinculos).filter(x => x.romance?.fim === 'morte').map(x => v.pessoas[x.pessoaId]).sort((a, b) => (b.tMorte ?? 0) - (a.tMorte ?? 0))[0];
     return `${flex(g, 'viúvo', 'viúva', 'viúve')}${falecido ? ` de ${falecido.nome}, desde ${anoDe(falecido.tMorte ?? v.t)}` : ''}`;
   }
+  // VIDA 71: no Brasil de antes de dezembro de 1977 não havia divórcio, só o desquite.
+  if (e === 'divorciado' && v.era && v.t < DIVORCIO_INSTITUIDO && paisDaVida(v) === 'BR') return flex(g, 'desquitado', 'desquitada', 'desquitade');
   if (e === 'divorciado') return flex(g, 'divorciado', 'divorciada', 'divorciade');
   if (e === 'separado') return flex(g, 'separado', 'separada', 'separade');
   return i >= 18 ? flex(g, 'solteiro', 'solteira', 'solteire') : null;

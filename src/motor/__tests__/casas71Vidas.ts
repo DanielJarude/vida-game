@@ -2,9 +2,9 @@
 import type { Genero, Pessoa, Vida } from '../tipos';
 import { adulto, comFilho, comParceiro, sozinho } from './cenarios';
 
-export interface O { idade?: number; eu?: Genero; ex?: Genero; filhos?: [number, Genero, boolean][]; ocup?: string; renda?: number; cidadeEx?: string; semente?: number; quem?: 'jogador' | 'ela'; traicao?: boolean; anos?: number; municipioId?: string }
+export interface O { idade?: number; eu?: Genero; ex?: Genero; filhos?: [number, Genero, boolean][]; ocup?: string; renda?: number; cidadeEx?: string; semente?: number; quem?: 'jogador' | 'ela'; traicao?: boolean; anos?: number; municipioId?: string; ano?: number }
 export function separados(o: O = {}): { v: Vida; ex: Pessoa; fs: Pessoa[] } {
-  const v = structuredClone(adulto(o.idade ?? 38, { semente: o.semente ?? 11, genero: o.eu ?? 'feminino', municipioId: o.municipioId }));
+  const v = structuredClone(adulto(o.idade ?? 38, { semente: o.semente ?? 11, genero: o.eu ?? 'feminino', municipioId: o.municipioId, ano: o.ano }));
   sozinho(v);
   v.justica = undefined; v.financas.conta = 60000; v.financas.dividas = []; v.casas71 = undefined;
   const { p: ex, vin } = comParceiro(v, { genero: o.ex ?? 'masculino', anos: 12 });

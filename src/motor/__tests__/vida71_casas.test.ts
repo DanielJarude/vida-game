@@ -23,6 +23,7 @@ import { crencaDe } from '../v14/crencas/crencas';
 import { adulto, comFilho, comParceiro, comParente, sozinho } from './cenarios';
 import { separados, type O } from './casas71Vidas';
 import { responderTudo } from './ajuda';
+import { situacaoAfetiva } from '../../ui/leitura';
 
 const reabrirVida = (v: Vida): Vida => { const r = interpretar(JSON.stringify(v)); if (r.tipo !== 'ok') throw new Error('save'); return r.vida; };
 const A = (op: OpCasas71): Acao => ({ tipo: 'personalizar', op } as Acao);
@@ -257,6 +258,9 @@ describe('VIDA 71 · os anos', () => {
     const s = com(v, x => { x.justica = { prisao: { regime: 'fechado' } } as never; anoDasCasas71(x); });
     expect(s.casas71!.arcos[0].suspensa).toBe('prisao');
     s.justica = undefined; anoDasCasas71(s); expect(s.casas71!.arcos[0].suspensa).toBeUndefined();
+  });
+  it('antes do divórcio, quem se separou é desquitado; hoje, divorciado', () => {
+    expect(situacaoAfetiva(separados({ ano: 1930 }).v)).toBe('desquitada'); expect(situacaoAfetiva(separados().v)).toBe('divorciada');
   });
   it('mudar de cidade troca a semana por fins de semana ou férias, e diz', () => {
     const { v, ex, fs } = separados(); anoDasCasas71(v);
