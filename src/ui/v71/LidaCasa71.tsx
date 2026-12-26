@@ -24,7 +24,7 @@ export function TelaLidaCasa71({ vida, agir, extras = [] }: P71 & { extras?: Ext
   const l = vida.lida71?.casa, of = l?.of ?? lidaDeCasa71(vida) ?? 'dom';
   return <Partes67 chave="lidacasa71" nivel={3} rotulo="Partes do trabalho" padrao="casa" partes={[
     { id: 'casa' as const, rotulo: DIZ[of][0], oque: 'Quem mora ali e o que o ano pede', conta: capCasa71(vida) ? 1 : 0, ver: () => <Casa vida={vida} agir={agir} of={of} /> },
-    ...(l && l.hist.length > 0 ? [{ id: 'antes' as const, rotulo: 'Casas de antes', oque: 'As portas por onde você passou', ver: () => <Antes vida={vida} l={l} /> }] : []),
+    ...(l && l.hist.length > 0 ? [{ id: 'antes' as const, rotulo: l.feitas.length ? 'Casas de antes' : 'O caderno', oque: 'As portas por onde você passou', ver: () => <Antes vida={vida} l={l} /> }] : []),
     ...extras
   ]} />;
 }
@@ -55,5 +55,5 @@ const papel = (x: string, i: number) => (x === 'bebê' && i >= 2 ? 'criança' : 
 const cor = (id: string) => [...id].reduce((s, x) => s + x.charCodeAt(0), 0) % 5;
 function Antes({ vida, l }: { vida: P71['vida']; l: LidaCasa71 }) {
   return <>{l.feitas.length > 0 && <Bloco71 titulo="Casas em que você trabalhou"><ul className="lista71">{[...l.feitas].reverse().map(f => { const d = casaDosOutros71(f.id)!; return <li key={`${f.id}${f.t}`}><RostoG71 vida={vida} g={f.g.a} chave={`casa-${f.id}-a-0`} t={48} /><span><b>{d.nome}, até {anoDe(f.t)}</b><small>{falaCasa71(vida, f.bom ? d.bom : d.mau, f.g)}</small></span></li>; })}</ul></Bloco71>}
-    <Caderno71 nome="O seu caderno" hist={l.hist} /></>;
+    <Caderno71 nome="O seu caderno" hist={l.hist} aberto /></>;
 }

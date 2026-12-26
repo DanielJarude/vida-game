@@ -16,4 +16,4 @@ export const Situacao71 = ({ vida, agir, d, fim, diz, fala, acao }: { vida: Vida
     {!fim && <Botoes71 vida={vida} agir={agir} ops={d.ops} diz={diz} fala={fala} acao={acao} />}</Bloco71>
 );
 export const Noticias71 = ({ l }: { l: string[] }) => (l.length ? <Bloco71 titulo="Notícias do ano"><ul className="conclui70">{l.map((x, k) => <li key={k}>{x}</li>)}</ul></Bloco71> : null);
-export const Caderno71 = ({ nome, hist }: { nome: string; hist: { t: number; texto: string }[] }): ReactNode => (hist.length ? <details className="detalhes"><summary>{nome}</summary><ul className="conclui70">{hist.map((h, k) => <li key={k}><b>{anoDe(h.t)}.</b> {h.texto}</li>)}</ul></details> : null);
+export const Caderno71 = ({ nome, hist, aberto }: { nome: string; hist: { t: number; texto: string }[]; aberto?: boolean }): ReactNode => (hist.length ? <details className="detalhes" open={aberto}><summary>{nome}</summary><ul className="conclui70">{hist.map((h, k) => <li key={k}><b>{anoDe(h.t)}.</b> {h.texto}</li>)}</ul></details> : null);
