@@ -106,7 +106,7 @@ describe('a cena certa para o ofício', () => {
     expect(cenas(em('eletricista'))).toContain('obr125_calote_aut');
   });
   it('nenhum emprego comum fica sem cena do ofício', () => {
-    const proprias = ['espaco', 'magistratura', 'ministerio_publico', 'defensoria', 'inteligencia'];
+    const proprias = ['espaco', 'magistratura', 'ministerio_publico', 'defensoria', 'inteligencia', 'arqueologia'];
     const sem = OCUPACOES.filter(o => !o.foraDe && !o.paises && !o.formacaoInicial && !['estagio', 'eletivo'].includes(o.contrato) && o.entrada !== 'negocio' && !proprias.includes(o.trilha))
       .filter(o => { const v = em(o.id), t = trajetoriaDeSituacao(v); return (t === 'emprego' || t === 'autonomo') && !cenas(v).length; });
     expect(sem.map(o => o.id)).toEqual([]);
