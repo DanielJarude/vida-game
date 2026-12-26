@@ -97,6 +97,8 @@ export function capitalizar(s: string): string {
  * "em" + "o trabalho" = "no trabalho"). Sem artigo, a preposição fica solta ("de uma fase difícil").
  */
 export function comPreposicao(p: 'de' | 'em' | 'por', s: string): string {
+  if (s.startsWith('a Lojas ')) return comPreposicao(p, `a rede ${s.slice(2)}`); // o emprego guardado antes da VIDA 71
+  if (p === 'em' && s.startsWith('por ')) return s; // "por conta própria", e não "em por conta própria"
   const m = /^(o|a|os|as) /.exec(s);
   if (!m) return `${p} ${s}`;
   const art = m[1];

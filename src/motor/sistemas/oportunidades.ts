@@ -245,7 +245,7 @@ export function processarOportunidades(v: Vida, r: Rng): void {
             `Um headhunter ligou: ${quem} procura alguém ${cargo} — e o seu nome apareceu em mais de uma conversa. Ainda não é proposta: é um convite para entrevista.`,
             `Quem já foi seu chefe agora está ${na} e quer levar você junto, ${cargo}: ${valor} por mês. O salário é maior; o risco também.`,
             `Do outro lado da rua, ${quem} fez as contas: oferece ${melhor.id !== oc.id ? `o cargo de ${nomeOcupacao(v, melhor)}` : 'a mesma função'} e ${valor} por mês — um salário que a sua empresa não cobriria.`,
-            `Um cliente que conhece o seu trabalho levou o seu nome ${org.nome.match(/^(Colégio|Escritório|Hospital|Centro|Instituto|Mercado|Restaurante|Jornal|Estúdio|Banco)\b/) ? 'ao' : 'à'} ${org.nome}: a proposta veio por escrito, ${cargo}, ${valor} por mês.`
+            `Um cliente que conhece o seu trabalho levou o seu nome ${comArtigo(org.nome).replace(/^o /, 'ao ').replace(/^a /, 'à ')}: a proposta veio por escrito, ${cargo}, ${valor} por mês.`
           ][k];
           novaOportunidade(v, formal
             ? { tipo: 'proposta', ocupacaoId: melhor.id, meses: 12, chave: 'proposta', bonus: 0.18, titulo: `Proposta ${daOrganizacao(org.nome)}`, texto, empregador: org.nome, orgId: org.id, salario, formal: true }
@@ -445,7 +445,7 @@ function entradaPelaPessoa(v: Vida, ocupacaoId: string): Ocupacao | undefined {
 
 const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 /** "da Nexa Sistemas", "do Hospital Âmbar". */
-const daOrganizacao = (nome: string) => `${comArtigo(nome).startsWith('o ') ? 'do' : 'da'} ${nome}`;
+const daOrganizacao = (nome: string) => `d${comArtigo(nome)}`;
 
 /** A comissão técnica de clube (auxiliar, treinador de goleiros, preparador): o empregador é um CLUBE. O técnico principal fica fora: tem mercado próprio (`tecnico`). */
 export function ehDaComissao(oc: Ocupacao): boolean {

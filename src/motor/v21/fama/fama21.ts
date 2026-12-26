@@ -117,7 +117,7 @@ export function processarFama21(v: Vida): void {
   // Os anos no ofício de agora (a moção fala do trabalho, não da casa).
   const anos = v.trabalho.atual ? Math.floor((v.t - v.trabalho.atual.tInicio) / 12) : 0;
   const opcoes = [
-    ...(!recente('radio') ? ['radio'] : []),
+    ...(!recente('radio') && o ? ['radio'] : []),
     ...(!recente('escola') && o ? ['escola'] : []),
     ...(!recente('mocao') && lo.valor >= 55 && anos >= 15 ? ['mocao'] : []),
     ...(!recente('freguesia') && v.trabalho.atual && o?.contrato === 'autonomo' ? ['freguesia'] : [])

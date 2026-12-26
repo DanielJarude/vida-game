@@ -37,7 +37,8 @@ import { novaOportunidade } from './oportunidades';
 import { chefiaAtual, temChefia } from './profissao';
 import { emRecessao } from '../nucleo';
 import { economiaLocal } from '../dados/lugares';
-import { dinheiro } from '../texto';
+import { dinheiro, flex, ge } from '../texto';
+import { outroLugar71 } from './equipe';
 import { ocupacao, ocupacaoOuNula } from '../dados/ocupacoes';
 import { TRILHAS_ARTISTICAS } from './trabalho';
 import { liquido, salarioLocal } from './renda';
@@ -162,7 +163,7 @@ function anoNoTrabalho(v: Vida, r: Rng, pode: () => boolean, conta: () => void):
     if (semEscritorio) return;
     e.clima = Math.round(clamp((e.clima ?? 50) - 10));
     v.mente.estresse = clamp(v.mente.estresse + 4);
-    noticia(v, 'trabalho', `${e.empregador.replace(/^./, c => c.toUpperCase())} anunciou uma reorganização: setores juntados, metas novas, gente demitida em outros andares. Ninguém dormiu bem naquela semana.`, { tom: 'ruim', relevancia: 'biografia' });
+    noticia(v, 'trabalho', `${e.empregador.replace(/^./, c => c.toUpperCase())} anunciou uma reorganização: setores juntados, metas novas, gente ${e.contrato === 'servidor' ? 'transferida' : 'demitida'} em outros andares. Ninguém dormiu bem naquela semana.`, { tom: 'ruim', relevancia: 'biografia' });
     conta();
     return;
   }
@@ -174,11 +175,11 @@ function anoNoTrabalho(v: Vida, r: Rng, pode: () => boolean, conta: () => void):
     if (sai) {
       c.vin.ambiente = undefined;
       c.vin.convivio = c.vin.convivio.filter(x => x !== 'trabalho');
-      const paraOnde = esporte ? 'outro clube' : palco ? 'outro trabalho, longe do grupo' : 'outra empresa';
+      const paraOnde = esporte ? 'outro clube' : palco ? 'outro trabalho, longe do grupo' : outroLugar71(e);
       garantirVida(c.p).trajetoria.push({ t: v.t, texto: esporte ? 'Foi negociado com outro clube.'.replace('negociado', flexo(c.p, 'negociado', 'negociada')) : `Saiu para ${paraOnde}.`, tipo: 'trabalho' });
       noticia(v, 'trabalho', esporte ? `${c.p.nome} foi ${flexo(c.p, 'negociado', 'negociada')} com outro clube${c.vin.proximidade >= 45 ? '. A despedida foi no vestiário, com a camisa autografada por todo mundo' : ''}.`
         : palco ? `${c.p.nome} deixou o grupo${c.vin.proximidade >= 45 ? '. A última noite juntos terminou num bar, com promessa de voltar a tocar um dia' : ''}.`
-          : `${c.p.nome} pediu as contas: foi para outra empresa${c.vin.proximidade >= 45 ? '. A despedida foi no bar da esquina, e prometeram não sumir' : ''}.`, { pessoas: [c.p.id] });
+          : `${c.p.nome} ${e.contrato === 'servidor' || e.contrato === 'militar' ? 'pediu transferência' : 'pediu as contas'}: foi para ${paraOnde}${c.vin.proximidade >= 45 ? '. A despedida foi no bar da esquina, e prometeram não sumir' : ''}.`, { pessoas: [c.p.id] });
       if (c.vin.proximidade >= 45) lembrarCom(v, c.p.id, `Trabalharam juntos até a saída para ${paraOnde}.`, 'trabalho', 1);
     } else {
       c.p.renda = Math.round(c.p.renda * 1.18);
@@ -186,7 +187,7 @@ function anoNoTrabalho(v: Vida, r: Rng, pode: () => boolean, conta: () => void):
       // A régua: quem trabalha bem e vê o outro subir sente — e quem é amigo, comemora.
       if (c.vin.proximidade >= 50) { c.vin.proximidade = clamp(c.vin.proximidade + 3); lembrarCom(v, c.p.id, `Comemoraram a promoção de ${c.p.nome}.`, 'trabalho', 1); }
       else if (e.desempenho >= 65) v.mente.estresse = clamp(v.mente.estresse + 2);
-      noticia(v, 'trabalho', `${c.p.nome} foi ${flexo(c.p, 'promovido', 'promovida')}. ${c.vin.proximidade >= 50 ? 'Você foi ' + 'dos primeiros a dar os parabéns.' : e.desempenho >= 65 ? 'Você ficou pensando no que falta para a sua vez.' : 'A equipe ganhou outra chefia intermediária.'}`, { pessoas: [c.p.id] });
+      noticia(v, 'trabalho', `${c.p.nome} foi ${flexo(c.p, 'promovido', 'promovida')}. ${c.vin.proximidade >= 50 ? `Você foi ${flex(ge(v), 'um dos primeiros', 'uma das primeiras')} a dar os parabéns.` : e.clientela !== undefined || v.caminhos.esporte?.fase === 'profissional' ? 'A notícia correu entre os conhecidos do trabalho.' : e.desempenho >= 65 ? 'Você ficou pensando no que falta para a sua vez.' : 'A equipe ganhou outra chefia intermediária.'}`, { pessoas: [c.p.id] });
     }
   }
 }

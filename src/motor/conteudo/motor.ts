@@ -40,7 +40,7 @@ const aposentadoPelaRecusa64 = (v: Vida, c: Conteudo): boolean => c.tipo === 'de
  * com gente envolvida (o ex que volta, a traição que se repete, o pedido de sempre): o texto diz que não é a primeira vez.
  */
 function memoriaDoCiclo64(v: Vida, d: Conteudo, ctx: Ctx): string {
-  if (recusasDe64(v, d.id) > 0) return ' Você já disse não a isso antes; o assunto voltou.';
+  if (recusasDe64(v, d.id) > 0 && d.id !== 'car_situacao') return ' Você já disse não a isso antes; o assunto voltou.';
   if (d.tipo !== 'decisao' || d.repetir === undefined || !Object.keys(ctx.p).length || TEMAS_SEM_RECUSA64.includes(d.tema) || DE_ROTINA64.test(d.id)) return '';
   const antes = v.ocorrencias.filter(o => o.id === d.id && o.t < v.t - 11);
   // VIDA 66: "DE NOVO?" POR PESSOA — se já foi com ela, a frase diz o ano e o que você respondeu; se foi com outra, diz com quem.

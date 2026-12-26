@@ -291,7 +291,7 @@ function marcosDosDados(v: Vida, ano: number, novos: Novo[]): void {
   }
   for (const f of FAMILIAS) {
     if (f.automacao?.desde === ano) novos.push({ ev: evento(ano, `automacao_${f.id}`, 'trabalho', `Automação: ${f.nome}`, TEXTO_AUTOMACAO[f.id] ?? `A automação chegou a ${f.nome}.`, { marco: true, efeito: 'Daqui em diante, menos vagas e mais risco de corte para quem tem carteira nessa área, ano após ano.' }), relevancia: fam === f.id ? 'biografia' : 'oculto', tom: 'neutro' });
-    if (f.expansao?.desde === ano) novos.push({ ev: evento(ano, `expansao_${f.id}`, 'trabalho', `Em alta: ${f.nome}`, TEXTO_EXPANSAO[f.id] ?? `${f.nome} passou a contratar mais.`, { marco: true, efeito: 'Daqui em diante, mais vagas nessa área, ano após ano.' }), relevancia: fam === f.id ? 'biografia' : 'oculto', tom: 'bom' });
+    if (f.expansao?.desde === ano) novos.push({ ev: evento(ano, `expansao_${f.id}`, 'trabalho', `Em alta: ${f.nome}`, TEXTO_EXPANSAO[f.id] ?? `${f.nome.charAt(0).toUpperCase()}${f.nome.slice(1)}: a área passou a contratar mais.`, { marco: true, efeito: 'Daqui em diante, mais vagas nessa área, ano após ano.' }), relevancia: fam === f.id ? 'biografia' : 'oculto', tom: 'bom' });
   }
 }
 
