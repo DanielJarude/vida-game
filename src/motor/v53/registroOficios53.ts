@@ -17,7 +17,7 @@ const MODULOS_PROPRIOS: Record<string, string[]> = {
   midia_esportiva: ['a mídia (v30/oficio)'], midia_esports: ['a mídia (v30/oficio)'], analise_esportiva: ['a comissão (v30/oficio)'], comissao_esports: ['a comissão (v30/oficio)'],
   gestao_esportiva: ['a gestão (v30/oficio)'], pilotagem: ['a formação de pilotos (v30/oficio, v20/automobilismo)'],
   cena: ['o palco (v42/arte)'], musica: ['o palco (v42/arte)'], danca: ['a obra (v53/arte)'], orquestra: ['a obra (v53/arte)'],
-  literatura: ['a obra (v53/arte)'], imagem: ['a obra (v53/arte)'], ilustracao: ['a obra (v53/arte)'], design: ['a obra (v53/arte)'], artesanato: ['a obra (v53/arte)'],
+  literatura: ['a obra (v53/arte)'], imagem: ['a obra (v53/arte)', 'os clientes (v71/atelie71)'], ilustracao: ['a obra (v53/arte)', 'os clientes (v71/atelie71)'], design: ['a obra (v53/arte)'], artesanato: ['a obra (v53/arte)', 'os clientes (v71/atelie71)'], beleza: ['os clientes e a cadeira (v71/atelie71)'], costura: ['os clientes (v71/atelie71)'],
   conteudo: ['as redes (v30/fama)'], comunicacao: ['o jornalismo (v16/oficios16b)'],
   medicina: ['o plantão (v16/oficios)', 'a direção do hospital (v56/hospital)'], enfermagem: ['a escala (v16/oficios16b)', 'a direção do hospital (v56/hospital)'], psicologia: ['os pacientes (v16/oficios16b)'], contabil: ['a carteira (v16/oficios16b)'],
   direito: ['os processos (v16/oficios)'], educacao: ['as turmas (v16/oficios)'], docencia_superior: ['as turmas (v16/oficios)', 'a reitoria (v56/reitoria)'], academia: ['a vida acadêmica (sistemas/paralelas)', 'a reitoria (v56/reitoria)'],

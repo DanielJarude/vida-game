@@ -986,6 +986,9 @@ function emAtividadeNaTela71(v: Vida, oc: Ocupacao): boolean {
 function trabalhoAndando71(v: Vida, e: Emprego, oc: Ocupacao): boolean {
   if (oc.duracao || oc.trilha === 'esports' || oc.trilha === 'automobilismo') return true;
   if (oc.id === 'empresario_atletas') return !!v.emp54?.carteira.some(a => !a.saiu);
+  // Uma encomenda na mesa, ou uma entregue nos últimos três anos: quem tem cliente com nome não fica sem ofício.
+  const at = v.atelie71;
+  if (at?.oc === oc.id && (at.obra || at.feitos.some(f => v.t - f.t <= 36))) return true;
   const x = v.obra53;
   if (!x || x.oc !== oc.id || oc.trilha === 'cena') return false;
   const a = anoDe(v.t);

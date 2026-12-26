@@ -3,9 +3,10 @@
  * o cardápio, a trupe); depois "O emprego" (o crachá, os casos, o que falta) e "Dia a dia" (o que dá para fazer, a trajetória).
  */
 import type { ReactNode } from 'react';
-import { oficioDoCirco71, oficioDoHumor71, portaAgencia71, portaArqueologia71 } from '../../motor/sistemas/portas71';
+import { oficioDoCirco71, oficioDoHumor71, portaAgencia71, portaArqueologia71, portaAtelie71 } from '../../motor/sistemas/portas71';
 import { Detetive70 } from '../v70/Detetive70';
 import { Arqueologia71 } from './Arqueologia71';
+import { Atelie71 } from './Atelie71';
 import { Chef71 } from './Chef71';
 import { Circo71 } from './Circo71';
 import { Humor71 } from './Humor71';
@@ -18,6 +19,6 @@ export function Palco71({ vida, agir, ver }: P71 & { ver: (p: Extra71) => ReactN
     { id: 'emprego', rotulo: emp ? 'O emprego' : 'O ofício', oque: 'O contrato e o que o ano pediu', conta: casos, ver: () => ver('emprego') },
     { id: 'dia', rotulo: 'Dia a dia', oque: 'O que dá para fazer, e por onde você passou', ver: () => ver('dia') }
   ];
-  const T = oficioDoHumor71(vida) ? Humor71 : oficioDoCirco71(vida) ? Circo71 : portaArqueologia71(vida) ? Arqueologia71 : portaAgencia71(vida) ? Detetive70 : Chef71;
+  const T = portaAtelie71(vida) ? Atelie71 : oficioDoHumor71(vida) ? Humor71 : oficioDoCirco71(vida) ? Circo71 : portaArqueologia71(vida) ? Arqueologia71 : portaAgencia71(vida) ? Detetive70 : Chef71;
   return <T vida={vida} agir={agir} extras={extras} />;
 }
