@@ -62,6 +62,8 @@ const Sindicato56 = sobDemandaCampeonato(() => import('../v56/Sindicato56').then
 const Detetive70 = sobDemandaCampeonato(() => import('../v70/Detetive70').then(m => m.Detetive70));
 /** VIDA 71: as noites do humorista. */
 const Humor71 = sobDemandaCampeonato(() => import('../v71/Humor71').then(m => m.Humor71));
+/** VIDA 71: o circo, a estrada e o número. */
+const Circo71 = sobDemandaCampeonato(() => import('../v71/Circo71').then(m => m.Circo71));
 /** VIDA 71: a cozinha de quem é chef no emprego (a do dono fica na página da empresa). */
 const Chef71 = sobDemandaCampeonato(() => import('../v71/Chef71').then(m => m.Chef71));
 /** VIDA 66: a porta da agência, em Procurar trabalho · Negócio próprio. */
@@ -279,6 +281,7 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {/^(juiz|promotor|desembargador|procurador_justica|defensor)/.test(vida.trabalho.atual?.ocupacaoId ?? '') && <Justica54 vida={vida} agir={agir} />}
         {ocupacaoOuNula(vida.trabalho.atual?.ocupacaoId ?? '')?.trilha === 'investigacao' && na('dia') && <Detetive70 vida={vida} agir={agir} />}
         {oficioDoHumor71(vida) && na('dia') && <Humor71 vida={vida} agir={agir} />}
+        {oficioDoCirco71(vida) && na('dia') && <Circo71 vida={vida} agir={agir} />}
         {vida.trabalho.atual?.ocupacaoId === 'chef' && casaDoChef71(vida)?.startsWith('emp:') && na('dia') && <Chef71 vida={vida} agir={agir} />}
         {vida.trabalho.atual?.ocupacaoId === 'professor_univ' && <Reitoria56 vida={vida} agir={agir} />}
         {vida.trabalho.atual && ['medico', 'medico_hospital', 'cirurgiao', 'enfermeiro', 'enfermeiro_chefe'].includes(vida.trabalho.atual.ocupacaoId) && <Hospital56 vida={vida} agir={agir} />}
