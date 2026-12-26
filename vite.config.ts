@@ -233,6 +233,8 @@ export default defineConfig({
           if (/[\\/]src[\\/]motor[\\/](v59[\\/]|sistemas[\\/]extrasCarregar59\.ts)/.test(id)) return 'motor-extras59';
           // VIDA 69: só o `extrasCarregar69` e as telas importam `v69/`. O "E se?" chama o motor inteiro: pacote próprio, no topo.
           if (/[\\/]src[\\/]motor[\\/](v69[\\/]|sistemas[\\/]extrasCarregar69\.ts)/.test(id)) return 'motor-extras69';
+          // VIDA 71: a montagem das Vidas Desafio chama a da 71 e é chamada por ela: fica lá, para os dois pacotes não fecharem ciclo.
+          if (/[\\/]src[\\/]motor[\\/]v70[\\/]desafios70\.ts/.test(id)) return 'motor-extras71';
           // VIDA 70: o mesmo molde da 69 (só o `extrasCarregar70` e as telas sob demanda importam `v70/`).
           // O livro e as conquistas leem os pacotes de cima (o ofício, os objetivos, o legado) e só as telas os chamam.
           if (/[\\/]src[\\/]motor[\\/](sistemas[\\/](livroDaVida70|conquistas70)|v55[\\/]legado[\\/]fim55)\.ts/.test(id)) return 'motor-livro70';
