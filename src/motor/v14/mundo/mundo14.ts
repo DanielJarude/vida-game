@@ -220,7 +220,7 @@ function futuro(v: Vida, m: Mundo14, ano: number, pais: string, ec: Pick<AnoEcon
     novos.push({ ev: evento(ano, 'pandemia', 'pandemia', 'Pandemia', r.pick([
       'Um vírus respiratório novo correu o planeta em poucas semanas. Fronteiras fechadas, aulas pela tela, máscara no rosto de novo.',
       'Uma gripe nova, das fortes, virou pandemia. Os aeroportos fecharam, os hospitais lotaram e as cidades se recolheram por meses.'
-    ]), { mods: { demissao: k(1.6), contratacao: r3(-0.1 * forca), clientela: Math.round(-10 * forca), setores: { alimentacao: k(0.6), beleza: k(0.6), comercio: k(0.8), esporte: k(0.6), transporte: k(0.8), saude: k(1.25), tecnologia: k(1.15), logistica: k(1.15) }, ramos: { restaurante: k(0.6), hotel: k(0.45), academia: k(0.55), museu: k(0.45), zoologico: k(0.6), estudio: k(0.75), loja: k(0.8), aerea: k(0.45), online: k(1.3), clinica: k(1.1), tecnologia: k(1.1) } } }), relevancia: 'biografia', tom: 'ruim' });
+    ]), { mods: { demissao: k(1.6), contratacao: r3(-0.1 * forca), clientela: Math.round(-10 * forca), setores: { alimentacao: k(0.6), beleza: k(0.6), comercio: k(0.8), esporte: k(0.6), transporte: k(0.8), saude: k(1.25), tecnologia: k(1.15), logistica: k(1.15) }, ramos: { restaurante: k(0.6), hotel: k(0.45), academia: k(0.55), museu: k(0.45), zoologico: k(0.6), parque: k(0.4), estudio: k(0.75), loja: k(0.8), aerea: k(0.45), online: k(1.3), clinica: k(1.1), tecnologia: k(1.1) } } }), relevancia: 'biografia', tom: 'ruim' });
     sorteados++;
   }
   const pandemia = sorteados > 0 && novos.some(n => n.ev.tipo === 'pandemia');

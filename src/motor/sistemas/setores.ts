@@ -23,6 +23,7 @@
  * com o caixa da empresa. Os sorteios são derivados (`rngDe`): o acaso do resto da vida não muda.
  */
 
+import { parqueInicial71 } from './parqueConta71';
 import type { AnimalDoZoo, Empresa, Nivel3, ObraDoMuseu, ProfissionalChave, SetorDaEmpresa, Vida } from '../tipos';
 import type { Rng } from '../rng';
 import { clamp, rngDe } from '../rng';
@@ -61,6 +62,7 @@ export function garantirSetor(v: Vida, e: Empresa): SetorDaEmpresa {
   const s = (e.setor ??= {});
   const r = rngDe(v.id, e.id, 'setor');
   switch (e.tipo) {
+    case 'parque': s.parque71 ??= parqueInicial71(v, e); break;
     case 'restaurante':
       s.restaurante ??= { conceito: e.preco === 'alto' ? 'especializado' : e.preco === 'popular' ? 'popular' : 'familiar', culinaria: r.pick(CULINARIAS).id, ingredientes: 2, fornecedor: 'atacado', pratos: [], ambiente: 55, atendimento: 55, prestigio: 20 };
       break;
@@ -1120,6 +1122,7 @@ export function alertasDaEmpresa(v: Vida, e: Empresa): string[] {
   if (e.estado === 'em_crise') out.push('caixa no vermelho');
   if (e.estado === 'interditada') out.push('interditada');
   if (e.fachada && e.fachada.tFim === undefined) out.push('ligada a um negócio por fora');
+  if (s.parque71?.itens.some(i => i.lacrado)) out.push('brinquedo lacrado');
   if (s.restaurante && (s.restaurante.nota ?? 5) < 3) out.push(`nota ${(s.restaurante.nota ?? 0).toFixed(1)}`);
   if (s.hotel && (s.hotel.ocupacao ?? 1) < 0.45) out.push(`ocupação ${Math.round((s.hotel.ocupacao ?? 0) * 100)}%`);
   if (s.clinica && s.clinica.conformidade < 50) out.push('conformidade sanitária baixa');

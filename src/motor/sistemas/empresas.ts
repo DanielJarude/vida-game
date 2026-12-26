@@ -22,6 +22,7 @@ import { escrever, idade, marcarFato, temFato } from '../nucleo';
 import { anoDe } from '../tempo';
 import { dinheiro as fmt } from '../texto';
 import { economiaLocal, municipio, paisDaCidade, pertoDaAgua } from '../dados/lugares';
+import { contaDoParque71, fecharAnoDoParque71, temporadaViva71, u71, virarAnoDoParque71 } from './parqueConta71';
 import { GESTORES, NOMES_DE_EMPRESA, TIPOS_DE_EMPRESA, tipoDeEmpresa, type TipoDeEmpresa } from '../dados/empresas';
 import { nomeDeEmpresa13, nomesEmUso13 } from './empresas13';
 import { converterEntrePaises } from '../mundo/moeda';
@@ -87,7 +88,7 @@ export function doRamo(v: Vida, tipo: TipoEmpresa): boolean {
 }
 
 /** A competência de quem toca (0..100). A própria cresce com os anos; a do gestor contratado é a que ele tem. */
-const COMPLEXIDADE: Partial<Record<TipoEmpresa, number>> = { hotel: 12, zoologico: 14, clinica: 10, museu: 8, restaurante: 4 };
+const COMPLEXIDADE: Partial<Record<TipoEmpresa, number>> = { hotel: 12, zoologico: 14, clinica: 10, museu: 8, parque: 8, restaurante: 4 };
 
 export function competenciaDaGestao(v: Vida, e: Empresa): number {
   if (e.gestao.quem === 'contratada') return e.gestao.competencia ?? 50;
@@ -126,7 +127,7 @@ export function custosFixos(v: Vida, e: Empresa): { rotulo: string; valor: numbe
   // As instalações estão contadas na unidade de onde a vida está; a conta do ano é feita nos preços da cidade da empresa.
   const k = conversao(v, e);
   out.push({ rotulo: 'Manutenção das instalações', valor: e.ativos / k * t.manutencao });
-  if (e.gestao.quem === 'contratada' && e.gestao.salario) out.push({ rotulo: 'Gestor contratado', valor: e.gestao.salario * 12 * s });
+  if (e.gestao.quem === 'contratada' && e.gestao.salario) out.push({ rotulo: 'Gestor contratado', valor: e.gestao.salario * (e.setor?.parque71 ? 5 : 12) * s }); // VIDA 71: no parque, só nos meses da temporada
   if (t.responsavel && !(e.gestao.quem === 'propria' && v.trabalho.atual && t.responsavel.ocupacao.test(v.trabalho.atual.ocupacaoId))) out.push({ rotulo: `${t.responsavel.rotulo.charAt(0).toUpperCase()}${t.responsavel.rotulo.slice(1)}`, valor: t.responsavel.salario * 12 * s });
   if (e.acervo) out.push({ rotulo: 'Conservação do acervo', valor: e.acervo.valor / k * 0.025 });
   if (e.zoo && !e.setor?.zoo) out.push({ rotulo: 'Alimentação, veterinária e recintos', valor: e.zoo.recintos * 95000 * c * (0.7 + e.zoo.bemEstar / 170) + (e.zoo.conservacao ? 600000 * c : 0) });
@@ -246,7 +247,7 @@ export function ofertasDeParticipacao(v: Vida): OfertaDeParticipacao[] {
   const out: OfertaDeParticipacao[] = [];
   const usados = nomesEmUso13(v);
   for (let k = 0; k < 2; k++) {
-    const t = r.pick(TIPOS_DE_EMPRESA.filter(x => x.id !== 'zoologico' && x.id !== 'museu'));
+    const t = r.pick(TIPOS_DE_EMPRESA.filter(x => x.id !== 'zoologico' && x.id !== 'museu' && x.id !== 'parque'));
     const base = t.capital * Math.pow(custoLocal(onde), 1.2) * (0.9 + r.next() * 0.8);
     // VIDA 14: os sorteios antigos do histórico continuam (descartados) para o resto da oferta sair igual; o histórico
     // agora é o da PRÓPRIA empresa simulada (antes era inventado e não batia com o que ela rendia: o bug da revenda).
@@ -322,6 +323,12 @@ export function contasDoAno(v: Vida, e: Empresa, r: Rng): ResultadoDoAno {
     const fixos = custosFixos(v, e).reduce((s, x) => s + x.valor, 0) * (e.estado === 'abrindo' ? 0.35 : 0.8);
     return { publico: 0, receita: 0, custos: Math.round(fixos), apoio: 0, imposto: 0, resultado: -Math.round(fixos) };
   }
+  // VIDA 71: o parque só tem uma conta, a da temporada (as cinco semanas e os fins de semana do resto do ano).
+  if (e.setor?.parque71) {
+    const p = contaDoParque71(v, e), receita = p.receita * c, custos = custosFixos(v, e).reduce((s, x) => s + x.valor, 0) + p.custos * c, lucro = receita - custos;
+    const imposto = lucro > 0 ? Math.min(lucro * 0.24 + receita * 0.03, lucro * 0.45) : 0;
+    return { publico: p.publico, receita: Math.round(receita), custos: Math.round(custos), apoio: 0, imposto: Math.round(imposto), resultado: Math.round(lucro - imposto) };
+  }
   // A capacidade cresce com a equipe (a clínica atende o que os profissionais dão conta; a academia, o que a sala comporta).
   const ef = efeitosDoSetor(v, e);
   const teto = t.capacidade * e.unidades * Math.min(1.3, 0.55 + 0.45 * e.equipe / (t.equipe * e.unidades)) * ef.capacidade;
@@ -360,12 +367,14 @@ function processarEmpresa(v: Vida, e: Empresa, r: Rng): void {
   // Quem se mudou não toca de longe: a gestão passa a alguém contratado (a empresa fica onde está).
   if (e.gestao.quem === 'propria' && e.municipioId !== v.moradia.municipioId) empresasNaMudanca(v, v.moradia.municipioId);
   garantirSetor(v, e);
+  if (e.setor?.parque71) fecharAnoDoParque71(v, e); // VIDA 71: o que faltou da temporada, quem gerencia jogou
   const k = conversao(v, e);
   const contas = contasDoAno(v, e, r);
   const resultado = Math.round(contas.resultado * k);
   // O caixa no vermelho paga juros (o cheque especial da empresa).
   if (e.caixa < 0) e.caixa = Math.round(e.caixa * 1.12);
   e.caixa += resultado;
+  if (e.setor?.parque71) e.caixa -= Math.round(contaDoParque71(v, e).capital * u71(v, e)); // VIDA 71: a obra do ano sai uma vez, aqui
   let nota: string | undefined;
   if (e.estado === 'abrindo') {
     e.estado = 'operando';
@@ -417,6 +426,7 @@ function processarEmpresa(v: Vida, e: Empresa, r: Rng): void {
   else { e.anosNoVermelho = 0; if (e.estado === 'em_crise') e.estado = 'operando'; }
   e.historico = [...(e.historico ?? []), resultado].slice(-6);
   e.ultimo = { t: v.t, publico: contas.publico, receita: Math.round(contas.receita * k), custos: Math.round(contas.custos * k), apoio: contas.apoio ? Math.round(contas.apoio * k) : undefined, imposto: Math.round(contas.imposto * k), resultado, distribuido, nota };
+  if (e.setor?.parque71) virarAnoDoParque71(v, e);
   avaliar(v, e);
   GANCHOS_EMPRESA.depois?.(v, e, contas, caixaAntes);
   if (e.anosNoVermelho >= 3 && e.caixa < -contas.custos * k * 0.5) falir(v, e);
@@ -475,12 +485,12 @@ export function falir(v: Vida, e: Empresa): void {
   e.estado = 'encerrada';
   e.tFim = v.t;
   e.avaliacao = 0;
-  if (sobra < 0 && e.papel !== 'investidor') {
+  if (sobra < 0 && e.papel !== 'investidor' && e.tipo !== 'parque') { // VIDA 71: o parque leva só o que é dele
     const aval = Math.round(-sobra * e.parte * 0.5 / 100) * 100;
     v.financas.dividas.push({ id: `d${v.seq++}`, tipo: 'acordo', saldo: aval, jurosMes: 0.012, parcela: Math.max(200, Math.round(aval / 48)), descricao: `Aval da falência: ${e.nome}`, tInicio: v.t, prazo: 48 });
   }
   (e.historia ??= []).push({ t: v.t, texto: 'Faliu.' });
-  escrever(v, { texto: `${e.nome} faliu, depois de ${emAnos(Math.max(1, Math.round((v.t - e.tInicio) / 12)))}. ${e.papel === 'investidor' ? 'A parte que era sua virou nada.' : sobra < 0 ? 'O que o leilão não cobriu, uma parte ficou com você, parcelada.' : 'O leilão das instalações pagou as contas.'}`, relevancia: 'marco', tema: 'trabalho', tom: 'ruim' });
+  escrever(v, { texto: `${e.nome} faliu, depois de ${emAnos(Math.max(1, Math.round((v.t - e.tInicio) / 12)))}. ${e.papel === 'investidor' ? 'A parte que era sua virou nada.' : sobra < 0 && e.tipo === 'parque' ? 'Os brinquedos saíram em carretas. A dívida ficou com o parque.' : sobra < 0 ? 'O que o leilão não cobriu, uma parte ficou com você, parcelada.' : 'O leilão das instalações pagou as contas.'}`, relevancia: 'marco', tema: 'trabalho', tom: 'ruim' });
 }
 
 /* -------------------------------------------------------------- Decisões */
@@ -527,6 +537,10 @@ export function disponibilidadeEmpresa(v: Vida, e: Empresa | undefined, d: Decis
   if (!e || e.estado === 'encerrada') return { ok: false, motivo: 'Essa empresa não existe mais.' };
   if (e.papel === 'investidor' && d !== 'vender') return { ok: false, motivo: 'Investidor não decide: só recebe e pode vender a parte.' };
   if (v.anoAtual.acoes.includes(`empresa:${e.id}:${d}`)) return { ok: false, motivo: 'Já decidido este ano.' };
+  if (e.setor?.parque71) {
+    if (['melhorar', 'expandir', 'contratar', 'cortar', 'preco_popular', 'preco_medio', 'preco_alto'].includes(d)) return { ok: false, motivo: 'No parque, isso se decide no mapa.' };
+    if (['vender', 'vender_parte', 'encerrar'].includes(d) && temporadaViva71(e.setor.parque71)) return { ok: false, motivo: 'A temporada deste ano já começou. As contas fecham no fim do ano, e aí dá para vender.' };
+  }
   const longe = e.municipioId !== v.moradia.municipioId;
   const pagar = (x: number, oque: string) => (e.caixa >= x ? { ok: true } : okDePagar(v, x - Math.max(0, e.caixa), oque));
   switch (d) {

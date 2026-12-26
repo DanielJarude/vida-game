@@ -1574,6 +1574,8 @@ export interface RegistroDePecaUnica {
 export type TipoEmpresa = 'restaurante' | 'clinica' | 'academia' | 'estudio' | 'hotel' | 'loja' | 'museu' | 'zoologico'
   /** VIDA 19: as empresas do campo (`motor/v19/agro`): beneficiam o que a terra produz. */
   | 'agroindustria' | 'laticinio'
+  /** VIDA 71: o parque de diversões (`sistemas/parqueConta71`, `v71/parque71`). */
+  | 'parque'
   /** VIDA 12.9: os ramos de porte médio, grande e bilionário (`dados/empresas129`, `sistemas/empresas129`). */
   | 'tecnologia' | 'construtora' | 'industria' | 'montadora' | 'banco' | 'aerea' | 'aeroespacial' | 'semicondutores' | 'energia' | 'infraestrutura';
 /** O que a pessoa É na empresa: dona (toda), sócia (uma parte, com voz) ou investidora (parte pequena, sem gestão). */
@@ -1847,6 +1849,8 @@ export interface ObraDoMuseu {
 }
 
 export interface SetorDaEmpresa {
+  /** VIDA 71: o mapa, a equipe e a temporada do parque de diversões. */
+  parque71?: import('./sistemas/parqueConta71').Parque71;
   /** O gestor contratado decide o dia a dia do ramo (o dono decide só o grande). */
   delegar?: boolean;
   /** 0..100: o quanto a cidade lembra da casa (a divulgação; cai sozinha). */
