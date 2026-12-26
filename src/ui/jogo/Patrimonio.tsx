@@ -61,7 +61,8 @@ const Empresa43 = sobDemanda(() => import('../v43/Empresa43').then(m => m.Empres
 /** VIDA 71: a noite do restaurante de quem é dono. */
 const Chef71 = sobDemanda(() => import('../v71/Chef71').then(m => m.Chef71));
 // VIDA 71: o antigo em obra e o parque de diversões.
-const Restauro71 = sobDemanda(() => import('../v71/Restauro71').then(m => m.Restauro71));
+// O restauro só baixa depois da garagem: os dois juntos atrasavam os carros na tela (medido: 0,7 s → 1 s).
+const Restauro71 = sobDemanda(() => GaragemVisual.precarregar().catch(() => undefined).then(() => import('../v71/Restauro71')).then(m => m.Restauro71));
 const Parque71 = sobDemanda(() => import('../v71/Parque71').then(m => m.Parque71));
 // VIDA 66: os caminhões e os ônibus na garagem.
 const GaragemDePesados66 = sobDemanda(() => import('../v66/Pesados66').then(m => m.GaragemDePesados66));

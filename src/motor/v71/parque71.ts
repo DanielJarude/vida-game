@@ -10,6 +10,7 @@ import { clamp, rngDe } from '../rng';
 import { bloqueio, PERMITIDO, type Veredito } from '../plausibilidade';
 import { anoDe } from '../tempo';
 import { dinheiro as fmt } from '../texto';
+import { mae, pai } from '../nucleo';
 import { sortearNome } from '../dados/nomes';
 import { municipio } from '../dados/lugares';
 import { registrarExtra38 } from '../sistemas/extras38';
@@ -49,8 +50,8 @@ export function leitura71(v: Vida, e: Empresa): Leitura71 {
 export const custoDaSemana71 = (l: Leitura71, t?: Temporada71): number => l.folha + l.fixo + Math.min(EMPRESTIMO71.parcela, t?.emp ?? 0);
 /** Quem trabalha no parque, sempre os mesmos enquanto ficarem. */
 export function equipe71(v: Vida, e: Empresa): { mec: Gente71; bil: Gente71; ani: Gente71; ger?: Gente71 } {
-  const p = parqueDe71(e)!, pais = municipio(e.municipioId).pais;
-  const g = (k: 0 | 1 | 2): Gente71 => { const r = rngDe(v.id, e.id, 'gente71', k, p.eq[k]), f = r.chance(0.5); return { n: sortearNome(r, f ? 'feminino' : 'masculino', anoDe(p.desde) - r.int(22, 48), pais).split(' ')[0], f }; };
+  const p = parqueDe71(e)!, pais = municipio(e.municipioId).pais, daCasa = new Set([mae(v)?.nome, pai(v)?.nome].map(x => x?.split(' ')[0]));
+  const g = (k: 0 | 1 | 2): Gente71 => { const r = rngDe(v.id, e.id, 'gente71', k, p.eq[k]), f = r.chance(0.5); const nasc = anoDe(p.desde) - r.int(22, 48); let n = ''; for (let j = 0; j < 6 && (!n || daCasa.has(n)); j++) n = sortearNome(r, f ? 'feminino' : 'masculino', nasc, pais).split(' ')[0]; return { n, f }; };
   const nome = e.gestao.quem === 'contratada' ? (e.gestao.nome ?? '').split(' ')[0] : '';
   return { mec: g(0), bil: g(1), ani: g(2), ...(nome && !/^a$/i.test(nome) ? { ger: { n: nome, f: /a$/.test(nome) } } : {}) };
 }
@@ -89,12 +90,14 @@ export function situacao71(v: Vida, e: Empresa): SituacaoNaTela71 | undefined {
   return { id: s.id, texto: s.t(c), q, ops: ops.map(o => ({ ...o, ef: dizerEfeito71(c, o.e) })), op: ops.find(o => o.id === t.ev!.op) };
 }
 const NQ = (q: Queixa71) => { const x = q.t ? PECAS_PARQUE71[q.t] : undefined; return x ? `${x.art} ${x.n.toLowerCase()}` : ''; };
+/** Por que não há brinquedo aberto: o lacre, a escolha de quem manda ou o tempo. */
+const fechados71 = (e: Empresa) => { const xs = (parqueDe71(e)?.itens ?? []).filter(i => PECAS_PARQUE71[i.t].atrai); return xs.length && xs.every(i => i.lacrado) ? 'Todos os brinquedos estão lacrados. Só abrem depois da revisão.' : xs.length && xs.every(i => i.lacrado || i.fechado) ? 'Nenhum brinquedo está aberto: os que não têm lacre estão fechados por você.' : 'Com este tempo, não há brinquedo aberto.'; };
 const comDe = (x: string) => (x.startsWith('o ') ? `do ${x.slice(2)}` : `da ${x.slice(2)}`);
 export function textoDaQueixa71(v: Vida, e: Empresa, q: Queixa71): string {
   const n = NQ(q);
   return ({
     fila: `Fila de ${q.n} minutos: ${n.slice(2)}.`, sol: `Fila no sol, sem árvore ao lado: ${n.slice(2)}.`, barulho: `O barulho da montanha-russa assusta as crianças ${comDe(n)}.`, giro: `Comida e giro não combinam. A lanchonete está ao lado ${comDe(n)}.`,
-    longe: `O banheiro fica longe ${comDe(n)}.`, fechado: 'Com este tempo, não há brinquedo aberto.', sembanheiro: 'Não há banheiro no parque.', semcomida: 'Não há o que comer.', colado: 'A lanchonete está colada no banheiro.',
+    longe: `O banheiro fica longe ${comDe(n)}.`, fechado: fechados71(e), sembanheiro: 'Não há banheiro no parque.', semcomida: 'Não há o que comer.', colado: 'A lanchonete está colada no banheiro.',
     caro: `Ingresso caro para o que o parque tem. Por aqui, uns ${R(v, e, q.n ?? 0)}.`, equipe: `${q.n === 1 ? 'Falta 1 pessoa' : `Faltam ${q.n} pessoas`} na equipe. As filas andam devagar.`, velho: `Faz ${q.n} anos que não chega brinquedo novo.`
   } as Record<Queixa71['k'], string>)[q.k];
 }
@@ -110,7 +113,7 @@ export function relatoDoAno71(t: Temporada71): string[] {
 }
 const JEITOS71: { id: Jeito71; r: string; ef: string }[] = [
   { id: 'cuidar', r: 'Cuidar do que existe', ef: 'Revisa cedo, preço justo, equipe completa' },
-  { id: 'crescer', r: 'Pôr um brinquedo novo', ef: 'Compra o maior que o caixa aguentar, se aguentar' },
+  { id: 'crescer', r: 'Pôr um brinquedo novo', ef: 'Compra o que mais rende, se o caixa aguentar' },
   { id: 'guardar', r: 'Gastar o mínimo', ef: 'Gasta menos agora; brinquedo e público sentem' }
 ];
 /** O que cada ordem para o ano faz neste parque de agora. */
