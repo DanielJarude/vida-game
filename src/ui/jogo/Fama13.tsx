@@ -13,6 +13,7 @@ import { USOS } from '../../motor/sistemas/visibilidade';
 import { leituraDaFama13, marcosDaFama13, ROTULO_ORIGEM, tomDoMarco13 } from '../../motor/sistemas/reconhecimento13';
 import { BotaoAcao, Dado } from '../comum';
 import { dinheiroCurto } from '../apresentar';
+import { bloqueioDaEstrada70, naEstrada70 } from '../../motor/sistemas/estrada70';
 import { anoDe } from '../../motor/tempo';
 import './fama13.css';
 import { Manchete161 } from '../v16/areas/Capas161';
@@ -61,7 +62,8 @@ export function Fama13({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean 
   const nome = leituraDoNome(vida);
   const marcos = marcosDaFama13(vida).filter(m => m.tipo !== 'causa').slice(-10).reverse();
   // Só o que cabe ao tamanho do nome: o bloqueado por "o público ainda não conhece você o bastante" não vira parede de botões mortos.
-  const usos = USOS.filter(u => { const d = disponibilidade(vida, { tipo: 'visibilidade', oque: u.id }); return d.grau !== 'impossivel' && !(d.grau === 'requisito' && /conhecer você/.test(d.motivo ?? '')); });
+  const longe = naEstrada70(vida); // VIDA 71: de longe, só o que se faz por telefone
+  const usos = USOS.filter(u => { const d = disponibilidade(vida, { tipo: 'visibilidade', oque: u.id }); return d.grau !== 'impossivel' && !(longe && bloqueioDaEstrada70(vida, { tipo: 'visibilidade', oque: u.id })) && !(d.grau === 'requisito' && /conhecer você/.test(d.motivo ?? '')); });
   const seta = l.tendencia === 'subindo' ? '↑ subindo' : l.tendencia === 'caindo' ? '↓ caindo' : '— estável';
   return (
     <div className="fama13">
@@ -131,6 +133,7 @@ export function Fama13({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean 
         return (
           <section className="fama13__bloco fama22__agenda" aria-labelledby="fama22-agenda">
             <h3 id="fama22-agenda" className="voce-subtitulo">Convites deste ano</h3>
+            {longe && <p className="nota">Você está longe: só chegam os convites que cabem num telefonema.</p>}
             {convites.length ? <ul className="fama22__convites">
               {convites.map(c => (
                 <li key={c.id} className="fama22__convite" data-convite={c.tpl}>

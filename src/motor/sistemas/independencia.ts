@@ -13,6 +13,7 @@ import type { Vida } from '../tipos';
 import { escrever, idade, parceiro, temFato, marcarFato } from '../nucleo';
 import { moraComFamiliaDeOrigem } from './domicilio';
 import { ajudaMensalDaFamilia, contribuicaoEmCasa, contribuicaoEsperada, responsaveis } from './origem';
+import { semCasa70 } from './estrada70';
 import { custoDoEstudo } from './custoDoEstudo';
 import { rendaPropriaMensal } from './dinheiro';
 import { marcar } from './marcas';
@@ -68,6 +69,7 @@ export function independencia(v: Vida): LeituraDaIndependencia {
     else if (juntos) { fase = 'com_parceria'; texto = `Mora com ${par!.p.nome}: a casa e as contas são divididas.`; }
     else { fase = 'independente'; texto = renda > 0 ? `As contas são todas suas: aluguel, mercado, luz — e o que sobrar.` : `Mora por conta própria, sem renda: vivendo do que guardou.`; }
   }
+  if (semCasa70(v)) return { fase, palavra: 'Sem casa até a volta', texto: 'As chaves foram entregues: não há aluguel. A viagem paga a cama e a comida.' };
   return { fase, palavra: PALAVRA[fase], texto };
 }
 

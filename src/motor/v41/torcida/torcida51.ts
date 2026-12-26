@@ -27,6 +27,7 @@ import { divisaoDoClube, tabelaDaUltimaTemporada } from '../../sistemas/ligas';
 import { torcidaAtiva40, type Torcida40 } from '../../sistemas/torcida40';
 import { registrarExtra38 } from '../../sistemas/extras38';
 import { registrarGanchoDoAno39 } from '../../sistemas/ganchosDoAno39';
+import { naEstrada70 } from '../../sistemas/estrada70';
 import { brigar41, grupoBanido41, jogosDoAno41, momentoDoClube51, regimeTorcida41, s51De, t41De, type Momento51, type RegimeTorcida41, type Rival41, type T41, type TipoAla41, type TipoMarca41 } from './torcida41';
 import { ESPERA_MIN53, sortear53 } from '../../v53/vistos53';
 
@@ -645,7 +646,7 @@ function virar51(v: Vida, t: Torcida40, x: T41): void {
   if (s.ano === undefined || s.ano === ano) { s.ano ??= ano; return; }
   const c = contexto51(v, t);
   for (const a of s.abertas) {
-    if (a.feita) continue;
+    if (a.feita || naEstrada70(v)) continue; // VIDA 71: quem está longe não é cobrado pelo que não viu
     const sit = SITUACOES51.find(y => y.id === a.id);
     const txt = sit?.ignorar?.(c);
     if (txt && sit) { s.hist.push({ ano: s.ano, titulo: sit.titulo, escolha: 'sem resposta', texto: txt }); dia(c, txt); }

@@ -23,6 +23,9 @@ import {
   NOME_POSICAO_13, POSICOES_13, produtoDoSetor13, produtoPadrao13, produtoPequeno13, produtosDoSetor13, produtosPequenos13,
   type Posicionamento13, type ProdutoDoSetor13, type ProdutoPequeno13
 } from '../dados/produtos13';
+import { sortearSobrenome } from '../dados/nomes';
+import { paisDaCidade } from '../dados/lugares';
+import { RAIZES_FORA71, RAIZES_NEUTRAS71, SO_DAQUI71 } from '../v71/dados/nomesFora71';
 import { FUNDOS_13, MARCAS_13, PADROES_GRANDES_13, PADROES_PEQUENOS_13, PECAS_13, RAIZES_13, SOBRENOMES_13 } from '../dados/nomes13';
 
 /* ================================================================ Nomes */
@@ -74,17 +77,20 @@ const repete = (nome: string) => { const ws = semAcento(nome).split(/[^a-z0-9]+/
 /**
  * Um nome de empresa do ramo e do porte, que não se confunde com nenhum dos `usados`. `r` é o gerador de quem chama (um
  * derivado: o nome não mexe no acaso de mais nada). `sobrenome`: a empresa pode levar o da família de quem funda.
+ * VIDA 71: `pais`: lá fora, as raízes e os sobrenomes do país (neutras, onde não há lista); no Brasil, tudo como era.
  */
-export function nomeDeEmpresa13(r: Rng, tipo: TipoEmpresa, porte: PorteDoSetor, usados: readonly string[], sobrenome?: string): string {
+export function nomeDeEmpresa13(r: Rng, tipo: TipoEmpresa, porte: PorteDoSetor, usados: readonly string[], sobrenome?: string, pais = 'BR'): string {
   const pecas = PECAS_13[tipo] ?? PECAS_13.industria!;
-  const proprias = pecas.raizes ?? [];
+  const fora = pais !== 'BR', doPais = RAIZES_FORA71[pais];
+  const proprias = fora ? (pecas.raizes ?? []).filter(x => !SO_DAQUI71.has(x)) : pecas.raizes ?? [];
+  const geral = () => (!fora ? r.pick(RAIZES_13) : doPais && r.chance(0.7) ? r.pick(doPais) : r.pick(RAIZES_NEUTRAS71));
   const tentar = (): string => {
     const x = r.next();
     // Metade das vezes uma raiz do próprio ramo; a outra metade, uma geral (lugares, bichos, astros).
-    const raiz = proprias.length && r.chance(0.45) ? r.pick(proprias) : r.pick(RAIZES_13);
+    const raiz = proprias.length && r.chance(fora ? 0.25 : 0.45) ? r.pick(proprias) : geral();
     const soPrefixo = /^(da|do|das|dos|de) /.test(raiz);
     if (sobrenome && x < 0.12) return r.pick(pecas.familia).replace('{sobrenome}', sobrenome);
-    if (x < 0.22) return r.pick(pecas.familia).replace('{sobrenome}', r.pick(SOBRENOMES_13));
+    if (x < 0.22) return r.pick(pecas.familia).replace('{sobrenome}', sobrenomeAoAcaso13(r, pais));
     if ((porte === 'grande' || porte === 'gigante') && x < 0.36 && !soPrefixo) return r.pick(PADROES_GRANDES_13).replace('{raiz}', raiz);
     if (porte === 'pequeno' && x < 0.3 && !soPrefixo) return r.pick(PADROES_PEQUENOS_13).replace('{raiz}', raiz);
     if (soPrefixo || x < 0.6) return `${r.pick(pecas.prefixos)} ${raiz}`;
@@ -94,20 +100,21 @@ export function nomeDeEmpresa13(r: Rng, tipo: TipoEmpresa, porte: PorteDoSetor, 
   for (let k = 0; k < 80; k++) {
     const n = tentar();
     ultimo = n;
-    if (!repete(n) && !usados.some(u => nomesConfundem13(n, u))) return n;
+    if (!repete(n) && !usados.some(u => nomesConfundem13(n, u) || (fora && nomesConfundem13(u, n)))) return n;
   }
   return `${ultimo} ${usados.length + 2}`;
 }
 
 /** Um fundo, uma gestora, um grupo de investidores com nome. */
-export function nomeDeFundo13(r: Rng, usados: readonly string[]): string {
+export function nomeDeFundo13(r: Rng, usados: readonly string[], pais = 'BR'): string {
+  const raizes = pais === 'BR' ? FUNDOS_13.raiz : RAIZES_NEUTRAS71;
   for (let k = 0; k < 40; k++) {
-    const n = `${r.pick(FUNDOS_13.raiz)} ${r.pick(FUNDOS_13.sufixo)}`;
-    if (!usados.some(u => nomesConfundem13(n, u))) return n;
+    const n = `${r.pick(raizes)} ${r.pick(FUNDOS_13.sufixo)}`;
+    if (!usados.some(u => nomesConfundem13(n, u) || (pais !== 'BR' && nomesConfundem13(u, n)))) return n;
   }
-  return `${r.pick(FUNDOS_13.raiz)} ${r.pick(FUNDOS_13.sufixo)} ${usados.length + 2}`;
+  return `${r.pick(raizes)} ${r.pick(FUNDOS_13.sufixo)} ${usados.length + 2}`;
 }
-export const sobrenomeAoAcaso13 = (r: Rng) => r.pick(SOBRENOMES_13);
+export const sobrenomeAoAcaso13 = (r: Rng, pais = 'BR') => (pais === 'BR' ? r.pick(SOBRENOMES_13) : sortearSobrenome(r, pais));
 
 /** O nome de uma linha nova: o produto e uma marca que a empresa ainda não usa ("Salgadinho Crocante", "SUV Jaguara", "Satélite Iara-2"). */
 export function nomeDaLinha13(r: Rng, prod: Pick<ProdutoDoSetor13, 'curto' | 'marcas'>, usados: readonly string[]): string {
@@ -131,7 +138,7 @@ export function rivaisDe13(v: Vida, e: Empresa): string[] {
   const r = rngDe(e.id, 'rivais13');
   const usados = nomesEmUso13(v);
   const out: string[] = [];
-  for (let k = 0; k < 3; k++) out.push(nomeDeEmpresa13(r, e.tipo, porteDoTipo(e.tipo), [...usados, ...out]));
+  for (let k = 0; k < 3; k++) out.push(nomeDeEmpresa13(r, e.tipo, porteDoTipo(e.tipo), [...usados, ...out], undefined, paisDaCidade(e.municipioId)));
   return out;
 }
 export function garantirRivais13(v: Vida, e: Empresa): string[] {
@@ -144,7 +151,7 @@ export function trocarRival13(v: Vida, e: Empresa, saiu: string): void {
   if (!e.corp) return;
   const resto = (e.corp.rivais ?? []).filter(x => x !== saiu);
   const r = rngDe(e.id, 'rivais13', v.t, resto.length);
-  resto.push(nomeDeEmpresa13(r, e.tipo, porteDoTipo(e.tipo), [...nomesEmUso13(v), ...resto, saiu]));
+  resto.push(nomeDeEmpresa13(r, e.tipo, porteDoTipo(e.tipo), [...nomesEmUso13(v), ...resto, saiu], undefined, paisDaCidade(e.municipioId)));
   e.corp.rivais = resto;
 }
 
