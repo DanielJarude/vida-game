@@ -208,12 +208,14 @@ export function ParteArte71({ vida, agir, parte }: { vida: Vida; agir: Agir; par
 }
 
 export function Arte42({ vida, agir }: { vida: Vida; agir: Agir }) {
-  const [parte, setParte] = useState<Parte>('agenda');
+  // VIDA 71: quem vive de atuar tem a agenda, o elenco e a mesa em Convites e Fora de cena; aqui fica a peça própria e a escada.
+  const ator = /^ator/.test(vida.trabalho.atual?.ocupacaoId ?? '');
+  const [parte, setParte] = useState<Parte>(ator ? 'projeto' : 'agenda');
   const a = artistaAtivo42(vida);
   const x = a ? art42De(vida) : undefined;
   if (!a || !x) return null;
   const abertos = (vida.c42?.mesa ?? []).filter(s => s.area === 'arte').length;
-  const itens: { id: Parte; rotulo: string; conta?: number }[] = [
+  const todos: { id: Parte; rotulo: string; conta?: number }[] = [
     { id: 'agenda', rotulo: `A agenda ${x.ano}`, conta: x.datas.filter(d => !d.feito).length },
     { id: 'projeto', rotulo: x.projeto ? `${cap42(NOME_DO_PROJETO42[x.projeto.tipo])}` : 'O projeto' },
     { id: 'grupo', rotulo: a.ling === 'musica' ? 'A banda' : a.ling === 'danca' ? 'A companhia' : a.ling === 'escrita' ? 'A editora' : 'O elenco' },
@@ -221,6 +223,7 @@ export function Arte42({ vida, agir }: { vida: Vida; agir: Agir }) {
     { id: 'mesa', rotulo: 'A mesa', conta: abertos },
     { id: 'livro', rotulo: 'Os anos' }
   ];
+  const itens = ator ? todos.filter(t => !['agenda', 'grupo', 'mesa'].includes(t.id)) : todos;
   return (
     <section className="art42" aria-labelledby="art42-titulo">
       <h3 id="art42-titulo" className="subtitulo">A arte a fundo · {nomeDaLinguagem42(a.ling)}</h3>

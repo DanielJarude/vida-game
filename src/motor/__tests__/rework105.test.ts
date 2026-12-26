@@ -526,7 +526,7 @@ describe('EVT-05 / EVT-07 / CAR-11 · cenas de carreira, títulos e memória', (
     let cont: ReturnType<typeof continuacaoPossivel>;
     v = em(v, x => { x.caminhos.curriculo = [{ t: x.t - 24, tipo: 'serie', titulo: 'Rota Norte', papel: 'protagonista', repercussao: 3, producaoId: 'av9' }]; });
     for (let k = 0; k < 20 && !cont!; k++) cont = continuacaoPossivel(v, ['serie'], r);
-    expect(cont!.titulo).toBe('Rota Norte — 2ª temporada');
+    expect(cont!.titulo).toBe('Rota Norte, 2ª temporada');
   });
   it('a vida nova lembra o que as duas anteriores viveram (e pesa menos)', () => {
     const v = nova({ semente: 77, memoria: ['bb_primeira_palavra', 'cena_dificil'] });

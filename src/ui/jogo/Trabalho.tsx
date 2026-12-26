@@ -81,7 +81,7 @@ const Obra53 = sobDemandaCampeonato(() => import('../v53/Obra53').then(m => m.Ob
 const Astro53 = sobDemandaCampeonato(() => import('../v53/Fase7v53').then(m => m.Astro53));
 const Campanha43 = sobDemandaCampeonato(() => import('../v43/Campanha43').then(m => m.Campanha43));
 const Empresa43 = sobDemandaCampeonato(() => import('../v43/Empresa43').then(m => m.Empresa43));
-import { CampoDoAtleta, ClaqueteDoAtor, PalcoDoMusico, PlenarioDoPolitico, PranchetaDoTecnico } from './CarreirasEspeciais';
+import { CampoDoAtleta, PalcoDoMusico, PlenarioDoPolitico, PranchetaDoTecnico } from './CarreirasEspeciais';
 import { PERFIL_DA_OC53 } from '../../motor/v53/arte/tiposObra53';
 import { habilitacaoDaVida } from '../../motor/sistemas/autoescola';
 import { regrasDaVida } from '../../motor/mundo/regras';
@@ -151,7 +151,6 @@ import { Catalogo, type ItemCatalogo } from './Catalogo';
 import { leituraDasTrajetorias } from '../../motor/sistemas/paralelas';
 import { VagasDeCarreira } from '../v27/VagasDeCarreira';
 import { leituraDoCurriculo } from '../../motor/sistemas/cena';
-import { contaDoContrato, impactoDoContrato, NOME_DO_TIPO } from '../../motor/sistemas/audiovisual';
 import { empregoAcademico, leituraAcademica } from '../../motor/sistemas/academia';
 import type { Aba, ParteCaminhos } from '../navegacao';
 import { areaProfissional } from '../../motor/dados/areasProfissionais';
@@ -159,7 +158,7 @@ import { vagaDaOrganizacao } from '../../motor/sistemas/organizacoes';
 import { vagasAcima } from '../../motor/sistemas/relevancia';
 import { trajetoriaDeAreas } from '../../motor/sistemas/areasDoOficio';
 import { portasDeOutroRumo66, viveDaEstrada66 } from '../../motor/v66/rumo66';
-import { casaDoChef71, oficioDoCirco71, oficioDoHumor71 } from '../../motor/sistemas/portas71';
+import { casaDoChef71, oficioDoAtor71, oficioDoCirco71, oficioDoDiretor71, oficioDoHumor71, portasDoOficio71 } from '../../motor/sistemas/portas71';
 import { mesaDaCarreira64 } from '../v64/fila64';
 
 interface Props { vida: Vida; agir: (a: Acao) => boolean; irPara: (a: Aba) => void }
@@ -191,7 +190,8 @@ const KICKER: Partial<Record<ModoTrabalho, string>> = {
 // VIDA 13 · Ações: o governo do país (`pres_*`, da Presidência 12.9) também é vida pública — antes, os verbos da presidenta
 // ficavam em Trabalho, embaixo do aviso "o mandato está em Vida pública", e a Vida pública mostrava só três ações.
 /** VIDA 53: as ações que moram dentro de um painel temático (e não na lista genérica). */
-const doPainel53 = (x: AcaoProfissional) => x.id.startsWith('banco_');
+/** VIDA 71: idem para os testes, as propostas e o agente (Convites) de quem vive de atuar. */
+const doPainel53 = (x: AcaoProfissional, vida: Vida) => x.id.startsWith('banco_') || (oficioDoAtor71(vida) && (x.id === 'audicao' || x.id.startsWith('av_')));
 export const ehAcaoPublica = (x: AcaoProfissional) => x.id.startsWith('pol_') || x.id.startsWith('pres_') || x.id === 'concursos';
 
 /**
@@ -329,17 +329,15 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {doEmprego && modo === 'artista' && vida.caminhos.arte?.ativo && <Renomear vida={vida} agir={agir} alvo="grupo" atual={vida.caminhos.arte.nome} rotulo={`Dar outro nome a ${vida.caminhos.arte.nome}`} />}
         {/* REWORK 10.5 · UX-19: a atuação tem um painel só, do primeiro teste ao ator conhecido (antes: a freguesia do autônomo, e depois a escada de cargos do empregado). */}
         {/* REWORK 11.5 · UI-01: a cabeça de cada carreira especial, com o lugar dela (o set, o palco, o campo, a prancheta). */}
-        {modo === 'artista' && e && ocupacaoOuNula(e.ocupacaoId)?.trilha === 'cena' && <ClaqueteDoAtor vida={vida} />}
         {modo === 'artista' && e && ['musica', 'orquestra'].includes(ocupacaoOuNula(e.ocupacaoId)?.trilha ?? '') && <PalcoDoMusico vida={vida} />}
         {atleta && na('jogos') && <CampoDoAtleta vida={vida} />}
-        {e && PERFIL_DA_OC53[e.ocupacaoId] && !(doEmprego && obraUnica71(vida)) && <Obra53 vida={vida} agir={agir} />}
+        {e && PERFIL_DA_OC53[e.ocupacaoId] && !oficioDoDiretor71(vida) && !(doEmprego && obraUnica71(vida)) && <Obra53 vida={vida} agir={agir} />}
         {e?.ocupacaoId === 'astronauta' && <Astro53 vida={vida} agir={agir} />}
         {modo === 'tecnico' && na('time') && <PranchetaDoTecnico vida={vida} agir={agir} acoes={[...acoes.agora, ...acoes.mais].filter(x => x.id.startsWith('banco_')) as AcaoProfissional[]} ir={ir} />}
         {modo === 'tecnico' && na('ano') && vida.caminhos.tecnico?.passagens.some(x => x.selecao && x.ate === undefined) && <Selecao53 vida={vida} agir={agir} />}
         {pol && modo === 'politica' && !div && <PlenarioDoPolitico vida={vida} agir={agir} />}
         {pol && modo === 'politica' && !div && <Campanha43 vida={vida} agir={agir} />}
-        {modo === 'artista' && e && ocupacaoOuNula(e.ocupacaoId)?.trilha === 'cena' ? <PainelCena vida={vida} />
-          : (modo === 'autonomo' || modo === 'informal' || modo === 'plataforma' || modo === 'artista') && (!palco || doEmprego) && !oficioDoCirco71(vida) && !oficioDoHumor71(vida) && e?.ocupacaoId !== 'diretor_cinema' && <PainelFreguesia vida={vida} />}
+        {(modo === 'autonomo' || modo === 'informal' || modo === 'plataforma' || modo === 'artista') && (!palco || doEmprego) && !oficioDoCirco71(vida) && !oficioDoHumor71(vida) && !oficioDoAtor71(vida) && !oficioDoDiretor71(vida) && <PainelFreguesia vida={vida} />}
         {(modo === 'rural' || modo === 'pesca') && <PainelCampo vida={vida} />}
         {atleta && na('ficha') && <PainelAtleta vida={vida} />}
         {atleta && na('ficha') && <Portoes57 vida={vida} area="Esporte" titulo="O que falta para a seleção" />}
@@ -374,7 +372,7 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {na('dia') && (() => {
           const publicaPrincipal = !div && (modo === 'politica' || modo === 'servidor');
           // VIDA 53: o que mora num painel (os verbos do banco, na prancheta) não aparece de novo aqui.
-          const principais = (publicaPrincipal ? acoes.agora : acoes.agora.filter(x => !ehAcaoPublica(x))).filter(x => !doPainel53(x));
+          const principais = (publicaPrincipal ? acoes.agora : acoes.agora.filter(x => !ehAcaoPublica(x))).filter(x => !doPainel53(x, vida));
           const publicas = publicaPrincipal ? [] : acoes.agora.filter(ehAcaoPublica);
           if (div) return (
             <>
@@ -397,7 +395,7 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {/* VIDA 53: a conta e a lista usam as mesmas ações filtradas (antes, "Mais ações (0)" abria vazio), e a saída
             da vida pública ("Renunciar") mora em Vida pública. */}
         {na('dia') && (() => {
-          const mais = (div ? acoes.mais.filter(x => !ehAcaoPublica(x)) : acoes.mais).filter(x => !doPainel53(x));
+          const mais = (div ? acoes.mais.filter(x => !ehAcaoPublica(x)) : acoes.mais).filter(x => !doPainel53(x, vida));
           const saidas = div ? acoes.saidas.filter(x => !ehAcaoPublica(x)) : acoes.saidas;
           return (mais.length > 0 || saidas.length > 0) && <Mais mais={mais} saidas={saidas} agir={agir} ir={ir} />;
         })()}
@@ -662,75 +660,6 @@ function PainelFreguesia({ vida }: { vida: Vida }) {
       {vida.caminhos.palco && <PalcoDoAno vida={vida} />}
       <p className="nota">{estradaNaArea(vida)}</p>
     </section>
-  );
-}
-
-/**
- * REWORK 10.5 · UX-19 — A CARREIRA DE ATUAÇÃO, sempre na mesma ordem: o resumo (o degrau, o nome, os prêmios, o
- * currículo), o que está em produção, as propostas, o agente e o dinheiro do ano. A carreira cresce (o degrau muda, as
- * produções crescem), mas a tela continua a mesma — não parece outro sistema quando o ator vira ator conhecido.
- */
-function PainelCena({ vida }: { vida: Vida }) {
-  const e = vida.trabalho.atual!;
-  const oc = ocupacao(e.ocupacaoId);
-  const av = vida.caminhos.audiovisual;
-  const producao = (av?.contratos ?? []).filter(c => c.status === 'em_producao');
-  const propostas = (av?.contratos ?? []).filter(c => c.status === 'proposta');
-  const premios = (vida.caminhos.curriculo ?? []).filter(x => x.premio?.venceu).length;
-  const indicacoes = (vida.caminhos.curriculo ?? []).filter(x => x.premio && !x.premio.venceu).length;
-  const cv = leituraDoCurriculo(vida);
-  const nome = leituraDoNome(vida);
-  const anos = Math.max(0, Math.floor((vida.t - e.tInicio) / 12));
-  return (
-    <section className="painel painel--cena" aria-label="A carreira de atuação">
-      <h3 className="painel-cena__titulo">A carreira</h3>
-      <dl className="dados">
-        <Dado rotulo="Hoje">{cap(nomeOcupacao(vida, oc))}{anos ? `, há ${anos} ${anos === 1 ? 'ano' : 'anos'}` : ''}</Dado>
-        <Dado rotulo="Currículo">{cv.palavra} · {(vida.caminhos.curriculo ?? []).length} {(vida.caminhos.curriculo ?? []).length === 1 ? 'trabalho' : 'trabalhos'}</Dado>
-        <Dado rotulo="Para o público">{nome ? nome.palavra : 'ainda pouco conhecido'}</Dado>
-        <Dado rotulo="Prêmios">{premios ? `${premios} ${premios === 1 ? 'prêmio' : 'prêmios'}` : 'nenhum ainda'}{indicacoes ? ` · ${indicacoes} ${indicacoes === 1 ? 'indicação' : 'indicações'}` : ''}</Dado>
-        <Dado rotulo="Agente">{av?.agente ? `${av.agente.nome} · ${['', 'agência pequena', 'agência média', 'agência grande'][av.agente.rede]}, ${Math.round(av.agente.comissao * 100)}%` : 'sem agente (testes menores, sem comissão)'}</Dado>
-      </dl>
-      <h3 className="painel-cena__titulo">Em produção</h3>
-      {producao.length ? (
-        <ul className="painel-cena__lista">{producao.map(c => <li key={c.id}><strong>"{c.titulo}"</strong> <span className="nota">{c.papel} · {c.casa} · até {anoDe(c.tFim ?? vida.t)}</span></li>)}</ul>
-      ) : <p className="nota">Nada em produção agora.</p>}
-      <h3 className="painel-cena__titulo">Propostas</h3>
-      {propostas.length ? (
-        <ul className="painel-cena__propostas">
-          {propostas.map(c => (
-            <li key={c.id} className="ficha-papel" data-proposta={c.id}>
-              <p className="ficha-papel__titulo"><strong>"{c.titulo}"</strong>{c.convite ? <span className="ficha-papel__selo"> convite direto</span> : null}{c.continuacaoDe ? <span className="ficha-papel__selo"> continuação</span> : null}</p>
-              <dl className="ficha-papel__dados">
-                <div><dt>Produção</dt><dd>{NOME_DO_TIPO[c.tipo] ?? c.tipo}{c.genero ? ` · ${c.genero}` : ''} · {c.casa}</dd></div>
-                {c.sinopse && <div><dt>Sinopse</dt><dd>{c.sinopse}</dd></div>}
-                <div><dt>O papel</dt><dd>{c.papel}{c.personagem ? ` — ${c.personagem}` : ''}</dd></div>
-                <div><dt>Tempo</dt><dd>{c.meses ? `${c.meses} ${c.meses === 1 ? 'mês' : 'meses'}${c.integral ? ', dedicação integral' : ', em parte da semana'}` : 'um dia de gravação'}</dd></div>
-                <div><dt>Cachê</dt><dd>{contaDoContrato(c)}</dd></div>
-                <div><dt>Na carreira</dt><dd>{impactoDoContrato(c)}</dd></div>
-              </dl>
-            </li>
-          ))}
-        </ul>
-      ) : <p className="nota">Nenhuma proposta aberta. Testes de elenco (e, com nome e prêmios, convites diretos) trazem as próximas.</p>}
-      {propostas.length > 0 && <p className="nota">Aceitar, pedir mais ou recusar: em "O que dá para fazer agora".</p>}
-      <h3 className="painel-cena__titulo">O dinheiro</h3>
-      <DinheiroDaCena vida={vida} />
-    </section>
-  );
-}
-
-/** VIDA 71: o que os trabalhos pagaram, ano a ano (a mesma linha que entra no extrato), e o que os serviços miúdos rendem por mês. */
-function DinheiroDaCena({ vida }: { vida: Vida }) {
-  const anos = [...(vida.caminhos.audiovisual?.anos71 ?? [])].slice(-4).reverse();
-  const e = vida.trabalho.atual;
-  return (
-    <>
-      {anos.length ? (
-        <ul className="painel-cena__lista">{anos.map(a => <li key={a.ano}><strong>{a.ano}: {fmtDinheiro(a.liquido)}</strong> <span className="nota">{a.trabalhos} {a.trabalhos === 1 ? 'pagamento' : 'pagamentos'} · {fmtDinheiro(a.bruto)} no contrato{a.custos ? `, ${fmtDinheiro(a.custos)} de agente, sala e despesas` : ''}</span></li>)}</ul>
-      ) : <p className="nota">Nenhum cachê ainda. O contrato paga no fim da produção; o comercial, na hora.</p>}
-      {e && <p className="nota">Entre um trabalho e outro, os serviços miúdos (aula, locução, figuração) rendem uns {fmtDinheiro(e.salario)} por mês.</p>}
-    </>
   );
 }
 
@@ -1371,7 +1300,7 @@ function Vagas({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
 /** VIDA 55: as profissões que só chegam por convite ou seleção dizem a porta delas (a ficha mostrava a da família: "iniciação científica" para o astronauta). */
 const FALTA_DA_PORTA55: Record<string, { como: string; faltam: (v: Vida) => Falta55[] }> = {
   astronauta: { como: 'pela seleção da agência espacial do país, que abre de tempos em tempos. Quem cabe nela fica sabendo no ano.', faltam: faltaParaOEspaco55 },
-  diretor_cinema: { como: 'pelo convite de um produtor, a quem já tem estrada no palco, na imagem ou no livro.', faltam: faltaParaDirigir55 }
+  diretor_cinema: { como: 'pelos seus curtas, pela faculdade ou por um set de assistente (Carreira › Esporte, arte e fé). O convite de um produtor também chega, a quem tem estrada no palco, na imagem ou no livro.', faltam: v => [...portasDoOficio71(v), ...faltaParaDirigir55(v).slice(1).map((f, k) => (k ? f : { ...f, texto: `Ou, por convite: ${f.texto.charAt(0).toLowerCase()}${f.texto.slice(1)}` }))] }
 };
 
 /** O catálogo inteiro (terceira camada): todas as ocupações, por família, com o que falta em cada uma. */

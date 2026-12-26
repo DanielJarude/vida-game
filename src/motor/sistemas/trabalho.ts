@@ -855,6 +855,8 @@ function ajustarSalario(v: Vida, r: Rng, e: Emprego, oc: Ocupacao): void {
     return;
   }
   ajustarSalarioCheio(v, r, e, oc);
+  // VIDA 71: quem está fazendo o próprio filme pega poucos comerciais (o ano seguinte volta ao piso da tabela).
+  if (oc.id === 'diretor_cinema' && v.dir71?.filme) e.salario = Math.round(Math.min(e.salario, salarioLocal(oc, e.municipioId)) * 0.65 / 10) * 10;
 }
 
 function ajustarSalarioCheio(v: Vida, r: Rng, e: Emprego, oc: Ocupacao): void {
@@ -880,6 +882,11 @@ function ajustarSalarioCheio(v: Vida, r: Rng, e: Emprego, oc: Ocupacao): void {
   if (e.salario > teto) e.salario = Math.round(Math.max(teto, e.salario * 0.995) / 10) * 10;
 }
 
+/** VIDA 71: os meses do último ano com contrato de cena em curso. */
+function mesesEmCena71(v: Vida): number {
+  return (v.caminhos.audiovisual?.contratos ?? []).reduce((n, c) => n + (c.tInicio === undefined || c.status === 'proposta' ? 0 : Math.max(0, Math.min(v.t, c.tFim ?? v.t) - Math.max(v.t - 12, c.tInicio))), 0);
+}
+
 function processarClientela(v: Vida, r: Rng, e: Emprego, oc: Ocupacao): boolean {
   // VIDA 71: nos ofícios da terra e do mar, que pedem pouco para começar, saber o básico já segura os compradores.
   const daTerra = oc.setor === 'agro';
@@ -900,7 +907,8 @@ function processarClientela(v: Vida, r: Rng, e: Emprego, oc: Ocupacao): boolean 
   if (!trabalhoDePalco(v)) e.salario = rendaDeClientela(v, oc, e.clientela, e);
   // REWORK 11 · ATR-01: o "salário" de quem atua são os trabalhos miúdos (aula, leitura, dublagem, locução), com teto na
   // tabela; a renda de verdade é o cachê de cada produção (`audiovisual`).
-  if (oc.trilha === 'cena') e.salario = Math.min(e.salario, tetoDosTrabalhosMiudos(v, oc));
+  // VIDA 71: e quem passou meses em cartaz ou em set não deu aula nem fez locução nesses meses.
+  if (oc.trilha === 'cena') e.salario = Math.round(Math.min(e.salario, tetoDosTrabalhosMiudos(v, oc)) * 0.75 * (1 - 0.6 * Math.min(1, mesesEmCena71(v) / 12)) / 10) * 10;
   if (e.clientela <= (daTerra ? 3 : 6) && v.t - e.tInicio >= 24 && !trabalhoAndando71(v, e, oc) && !(oc.id === 'produtor_rural' && v.caminhos.rural)) {
     escrever(v, { texto: `O trabalho como ${nomeOcupacao(v, oc)} foi minguando até não pagar mais as contas.`, relevancia: 'biografia', tema: 'trabalho', tom: 'ruim' });
     marcar(v, 'demissao', `Parou de trabalhar como ${nomeOcupacao(v, oc)}: faltou freguesia.`, 2, { trilha: oc.trilha, ocupacaoId: oc.id });
@@ -974,7 +982,7 @@ export function protegidoPeloSindicato56(v: Vida, e: Emprego): boolean {
 
 /** VIDA 71: o papel assinado, a obra dos últimos dois anos (quem atua) ou dos últimos cinco (quem dirige) seguram o ofício. */
 function emAtividadeNaTela71(v: Vida, oc: Ocupacao): boolean {
-  if (oc.id === 'diretor_cinema') return !!v.obra53?.projeto || !!v.obra53?.feitos.some(f => anoDe(v.t) - f.ano <= 5) || (v.trabalho.atual ? v.t - v.trabalho.atual.tInicio < 60 : false);
+  if (oc.id === 'diretor_cinema') return !!v.dir71?.filme || !!v.obra53?.projeto || !!v.obra53?.feitos.some(f => anoDe(v.t) - f.ano <= 5) || (v.trabalho.atual ? v.t - v.trabalho.atual.tInicio < 60 : false);
   if (oc.trilha !== 'cena') return false;
   return !!v.caminhos.audiovisual?.contratos.some(c => c.status === 'em_producao') || !!v.caminhos.curriculo?.some(c => c.tipo !== 'publicidade' && c.tipo !== 'edital' && v.t - c.t < 24);
 }

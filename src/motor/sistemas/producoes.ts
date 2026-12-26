@@ -106,10 +106,12 @@ export function fichaDaProducao(v: Vida, tipo: Tipo, titulo: string, id: string)
 
 /* ------------------------------------------------------------ Continuações */
 
+/** O nome da obra sem o que diz que é continuação (o travessão é dos saves de antes da 71). */
+const baseDoTitulo = (t: string) => t.replace(/( — .*|, \d+ª temporada| \(remontagem\))$/, '');
 /**
  * A continuação legítima: a segunda temporada da série que repercutiu, a sequência do filme, a remontagem da peça —
  * só de um trabalho que esta carreira FEZ, que repercutiu, há poucos anos, e que ainda não teve continuação. O título
- * diz o que é ("— 2ª temporada"), e a ficha aponta para a original.
+ * diz o que é (", 2ª temporada"), e a ficha aponta para a original.
  */
 export function continuacaoPossivel(v: Vida, tipos: Tipo[], r: Rng): { titulo: string; de: ItemCurriculo; numero: number } | undefined {
   const cv = v.caminhos.curriculo ?? [];
@@ -117,10 +119,10 @@ export function continuacaoPossivel(v: Vida, tipos: Tipo[], r: Rng): { titulo: s
     && !cv.some(y => y.continuacaoDe !== undefined && y.continuacaoDe === (x.producaoId ?? x.titulo)) && !(v.caminhos.audiovisual?.contratos ?? []).some(c => c.continuacaoDe === (x.producaoId ?? x.titulo)));
   if (!cands.length || !r.chance(0.35)) return undefined;
   const de = r.pick(cands);
-  const anteriores = cv.filter(y => y.titulo.startsWith(de.titulo.replace(/ — .*$/, ''))).length;
+  const anteriores = cv.filter(y => y.titulo.startsWith(baseDoTitulo(de.titulo))).length;
   const numero = anteriores + 1;
-  const base = de.titulo.replace(/ — .*$/, '').replace(/ \d+$/, '');
-  const titulo = de.tipo === 'serie' ? `${base} — ${numero}ª temporada` : de.tipo === 'filme' ? `${base} ${numero}` : `${base} — remontagem`;
+  const base = baseDoTitulo(de.titulo).replace(/ \d+$/, '');
+  const titulo = de.tipo === 'serie' ? `${base}, ${numero}ª temporada` : de.tipo === 'filme' ? `${base} ${numero}` : `${base} (remontagem)`;
   return { titulo, de, numero };
 }
 
