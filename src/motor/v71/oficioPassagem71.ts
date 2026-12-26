@@ -197,9 +197,9 @@ export const CASOS_PASSAGEM71: ModeloCaso48[] = [
     ['Chamar mais um e dividir', 'Meia geladeira cada um. A melhor metade é a companhia.', { din: 0.08, estresse: -1 }],
     ['Desmontar lá em cima', 'Desceu em onze viagens leves.', { din: 0.12, estresse: 3 }],
     ['Descer sem ajuda', 'Cinco andares, um degrau de cada vez.', { din: 0.18, saude: -5 }]]),
-  caso('catador', 'carta', 'A caixa de cartas', 'No meio do papelão há uma caixa de sapatos com cartas de amor de quarenta anos, amarradas por data. No quilo, valem centavos.', [
+  caso('catador', 'carta', 'A caixa de cartas', 'No meio do papelão há uma caixa de sapatos com cartas de amor de quarenta anos atrás, amarradas por data. No quilo, valem centavos.', [
     ['Procurar o remetente', 'O endereço ainda existia. Quem abriu a porta reconheceu a fita.', { rep: 3, estresse: -5 }],
-    ['Ficar com elas', 'Você lê uma por noite. Já está em 1961.', { estresse: -4 }],
+    ['Ficar com elas', 'Você lê uma por noite. Já está no terceiro ano.', { estresse: -4 }],
     ['Pesar com o resto', 'O resto pesou igual.', { din: 0.01, estresse: 4 }]], { desde: 2001 }),
   caso('catador', 'balanca', 'O preço do ferro-velho', 'O dono do depósito baixou o preço da latinha pela terceira vez no mês. Diz que é "o mercado". O mercado comprou um carro novo.', [
     ['Juntar material com outros e vender direto', 'Um mês de quintal cheio e vizinho bravo.', { din: 0.4, estresse: 4, rep: 2 }],

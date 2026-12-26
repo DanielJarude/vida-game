@@ -96,7 +96,7 @@ registrarGanchoAntesDoAno43(v => {
   if (l.mun !== v.moradia.municipioId) { const p = l.p.nome, f = l.feitos, h = l.hist, d = l.desde, t = l.turno; abrir(v); const n = L(v)!; Object.assign(n, { feitos: f, hist: h, desde: d, turno: t }); n.ult = [`Cidade nova, outro molho de chaves. ${p} mandou o caderno antigo pelo correio.`]; return; }
   const u: string[] = [];
   if (l.chama && !l.chama.foi) for (const x of chamados71l(v)) { u.push(falaPredio71(v, x.k.sem, x.m.g)); x.m.cap += 1; }
-  if (l.sit && !l.sit.fim) u.push(falaPredio71(v, `${sitPredio71(v)?.t}: {p} resolveu e contou a história do jeito de sempre, com aumentos.`));
+  if (l.sit && !l.sit.fim) u.push(falaPredio71(v, `${sitPredio71(v)?.t}. Sem você, {p} resolveu e conta a história até hoje, com exageros.`));
   for (const m of [...l.gente]) { m.g.idade += 1; if (m.cap >= 3) u.push(fechar(v, m)); }
   for (const f of l.feitos) if (f.bom && !f.voltou && v.t - f.t >= 48 && !u.some(x => x.startsWith('Notícia'))) { f.voltou = true; f.g.idade += Math.round((v.t - f.t) / 12); u.push(`Notícia de quem passou por aqui. ${falaPredio71(v, conhecido71(f.id)!.volta, f.g)}`); sentirLida71(v, { fel: 4 }, ''); }
   const novo = (i: number) => gentil71(v, rngDe(v.id, 'troca-lida71', v.t, i), i, new Set([v.eu.nome, l.p.nome, l.c.nome]));
