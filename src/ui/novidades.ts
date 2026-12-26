@@ -26,6 +26,43 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '71',
+    data: '2026-12-26',
+    titulo: 'A turma, o ano fora, a água na rua, seis ofícios para jogar e as profissões refeitas',
+    novidades: [
+      'A adolescência ganhou jogo: a turma, a hora de voltar para casa, o festival, e as coisas do seu tempo.',
+      'Intercâmbio: um ano em outro país, com família anfitriã, língua, saudade e volta.',
+      'Duas casas: a semana dos filhos depois da separação, o acordo, o juiz e os filhos de quem você ama.',
+      'Desastres: enchente, vendaval, fogo, terremoto e outros, só onde acontecem de verdade. O que decidir depende da sua casa e de quem mora nela.',
+      'Chef: a cozinha, o cardápio, a equipe e a noite de casa cheia.',
+      'Humorista: as piadas saem da sua vida, dos seus parentes e dos seus empregos.',
+      'Circo: a trupe, o número, a estrada e a rede embaixo.',
+      'Arqueologia: escavar um sítio, decidir onde cavar e contar o que se achou.',
+      'Agência de detetives: contratar, dividir os casos e responder pelo nome da casa.',
+      'Inventor: um incômodo de casa que vira projeto, protótipo e patente.',
+      'Restaurar carros e motos antigos: achar, desmontar, escolher a peça e levar ao encontro.',
+      'Parque de diversões: comprar um e tocar semana a semana ou o ano de uma vez.',
+      'Reality: três programas novos, a ilha, a cozinha e a música.',
+      'Oito Vidas Desafio novas, com oito peças exclusivas.',
+      'Ator e diretor de cinema refeitos: o papel e o filme se jogam do teste à estreia, dirigir não depende de convite, e a criança pode atuar com a autorização de quem cuida.',
+      'Mais jogo em muitas profissões: polícia, perícia, oficina, estrada, obra, tatuagem, fotografia, costura, salão, academia, aulas, padaria, escritório, banco e imóveis.'
+    ],
+    melhorias: [
+      'Amizades: um cartão só reúne quem anda sem notícia, um botão manda mensagem a todos, e dá para manter contato todo ano.',
+      'Escritor, comissão técnica, comentarista, narrador e criador de conteúdo têm um caminho para tentar entrar, com a chance na tela.',
+      'Vidas antigas mais fiéis: a escola, os cursos, a carteira de motorista, as Forças Armadas, os empregadores e os ofícios de cada época.',
+      'Quem mora fora do Brasil vê os valores na moeda de lá.',
+      'O app avisa quando sai uma versão nova.'
+    ],
+    correcoes: [
+      'Livro, disco e exposição paravam de pagar quando você mudava de trabalho.',
+      'Alguns aumentos sumiam na virada do ano.',
+      'Quem trabalhava por conta própria perdia quase toda a freguesia numa crise.',
+      'Tatuador, fotógrafo e outros recebiam ações de músico.',
+      'A mesma vida podia sair diferente conforme a internet. Agora sai igual para todos.'
+    ]
+  },
+  {
     versao: '70',
     data: '2026-12-25',
     titulo: 'Vidas Desafio, o Livro da vida, detetive, reality show e muita coisa nova em casa e na família',
