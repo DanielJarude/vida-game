@@ -39,8 +39,8 @@ export function Reality70({ vida, agir }: P & { abrirPessoa?: (id: string) => vo
   return (
     <section className="divisao__secao" aria-label="Reality show" id="reality70">
       <h2 className="secao-fio">{novo ? FORMATOS70[novo.f].nome : t ? FORMATOS70[t.formato].nome : 'Reality show'}</h2>
-      {novo && <Reality71 vida={vida} agir={agir} />}
-      {novo && !novo.fim ? null : curso ? <Semana key={`${curso.n}-${curso.semana}-${curso.fase}`} vida={vida} agir={agir} t={curso} /> : <><Fim vida={vida} /><Depois vida={vida} agir={agir} />{!novo && <Porta vida={vida} agir={agir} />}</>}
+      {novo && <Reality71 vida={vida} agir={agir} {...(novo.fim ? { sobra: sobra71(vida, agir) } : {})} />}
+      {novo ? null : curso ? <Semana key={`${curso.n}-${curso.semana}-${curso.fase}`} vida={vida} agir={agir} t={curso} /> : <><Fim vida={vida} /><Depois vida={vida} agir={agir} /><Porta vida={vida} agir={agir} /></>}
     </section>
   );
 }
@@ -172,14 +172,26 @@ function Fim({ vida }: { vida: Vida }) {
   return <section aria-label="Como terminou"><p className="fala70" role="status">{t.fim.texto}</p><h3>O que mudou</h3><ul className="conclui70">{t.fim.mudou.map(m => <li key={m}>{m}</li>)}</ul><Registro t={t} /></section>;
 }
 function Depois({ vida, agir }: P) {
-  const u = ultima70(vida), ps = propostas70(vida), ficam = (vida.reality70?.ficou ?? []).filter(f => !f.feito);
+  const u = ultima70(vida);
   if (!u) return null;
   return <>
-    {!vida.reality70?.temporada?.fim && !vida.reality71 && <p>Em {u.ano}, você ficou em {u.lugar}º lugar entre {u.de} pessoas no "{FORMATOS70[u.formato].nome}" e recebeu {dinheiroCheio(u.ganho)}.</p>}
-    {ps.length > 0 && <Decisoes68 vida={vida} agir={agir} titulo="A fama depois" itens={ps.map(({ p, feito }) => ({ id: `${p.id}-${vida.t}`, titulo: p.t, sobre: 'Vale até o fim do ano', corpo: <p>{p.x}</p>, ...(feito ? { feito } : {}), opcoes: p.ops.map((o, k) => ({ id: String(k), rotulo: o.r, efeito: efeitoProposta70(vida, o), acao: A({ acao: 'proposta', id: p.id, op: k }) })) }))} />}
-    {ficam.length > 0 && <section><h3>Quem fica na sua vida</h3><ul className="linhas70">{ficam.map(f => <li key={f.chave} className="linha70">
-      <div className="linha70__a"><Rosto vida={vida} chave={f.chave} g={f} t={44} /><span className="linha70__t"><b>{f.nome}</b><small>{f.como === 'amigo' ? 'Confiou em você até o fim' : 'Saiu de lá sem falar com você'}</small></span></div>
-      <div className="linha70__acoes"><BotaoAcao vida={vida} agir={agir} acao={A({ acao: 'vida', chave: f.chave, sim: true })}>{f.como === 'amigo' ? 'Manter a amizade' : 'Responder na imprensa'}</BotaoAcao><BotaoAcao vida={vida} agir={agir} acao={A({ acao: 'vida', chave: f.chave, sim: false })} variante="discreto">Deixar para lá</BotaoAcao></div>
-    </li>)}</ul></section>}
+    {!vida.reality70?.temporada?.fim && <p>Em {u.ano}, você ficou em {u.lugar}º lugar entre {u.de} pessoas no "{FORMATOS70[u.formato].nome}" e recebeu {dinheiroCheio(u.ganho)}.</p>}
+    <Propostas vida={vida} agir={agir} />
+    <QuemFica vida={vida} agir={agir} />
   </>;
 }
+const ficam70 = (v: Vida) => (v.reality70?.ficou ?? []).filter(f => !f.feito);
+const itensDaFama = (vida: Vida): Decisao68[] => propostas70(vida).map(({ p, feito }) => ({ id: `${p.id}-${vida.t}`, titulo: p.t, sobre: 'Vale até o fim do ano', corpo: <p>{p.x}</p>, ...(feito ? { feito } : {}), opcoes: p.ops.map((o, k) => ({ id: String(k), rotulo: o.r, efeito: efeitoProposta70(vida, o), acao: A({ acao: 'proposta', id: p.id, op: k }) })) }));
+function Propostas({ vida, agir }: P) {
+  const itens = itensDaFama(vida);
+  return itens.length > 0 ? <Decisoes68 vida={vida} agir={agir} titulo="A fama depois" itens={itens} /> : null;
+}
+function QuemFica({ vida, agir }: P) {
+  const ficam = ficam70(vida);
+  return ficam.length > 0 ? <section><h3>Quem fica na sua vida</h3><ul className="linhas70">{ficam.map(f => <li key={f.chave} className="linha70">
+      <div className="linha70__a"><Rosto vida={vida} chave={f.chave} g={f} t={44} /><span className="linha70__t"><b>{f.nome}</b><small>{f.como === 'amigo' ? 'Confiou em você até o fim' : 'Saiu de lá sem falar com você'}</small></span></div>
+      <div className="linha70__acoes"><BotaoAcao vida={vida} agir={agir} acao={A({ acao: 'vida', chave: f.chave, sim: true })}>{f.como === 'amigo' ? 'Manter a amizade' : 'Responder na imprensa'}</BotaoAcao><BotaoAcao vida={vida} agir={agir} acao={A({ acao: 'vida', chave: f.chave, sim: false })} variante="discreto">Deixar para lá</BotaoAcao></div>
+    </li>)}</ul></section> : null;
+}
+/** VIDA 71: o mesmo depois, repartido nas abas do programa novo. */
+const sobra71 = (vida: Vida, agir: P['agir']) => ({ propostas: itensDaFama(vida), ficam: <QuemFica vida={vida} agir={agir} />, gente: ficam70(vida).length });
