@@ -43,7 +43,7 @@ import { idade } from '../../motor/nucleo';
 import { anoDe } from '../../motor/tempo';
 import { ocupacaoOuNula } from '../../motor/dados/ocupacoes';
 import { Cracha15 } from '../v15/carreira/Cracha15';
-import { lazy as lazy16, Suspense as Suspense16 } from 'react';
+import { lazy as lazy16, Suspense as Suspense16, useEffect as useEffect16 } from 'react';
 const Guia26 = lazy16(() => import('../v26/guia/Guia26'));
 const PosCarreira26 = lazy16(() => import('../v26/guia/Guia26').then(m => ({ default: m.PosCarreira26 })));
 const Oficio16 = lazy16(() => import('../v16/oficios/Oficio16'));
@@ -268,6 +268,12 @@ export function PaginaCaminhos({ vida, agir, irPara, abrirPessoa, divisao = 'ini
   const rotulo = DIVISOES_CAMINHOS.find(x => x.id === divisao)!.rotulo;
   // VIDA 68: as divisões ficam à vista também na página inicial (com "Início" aberta).
   const abas = <Abas67 nivel={1} papel="paginas" classe="divisoes-caminhos" rotulo="Divisões de Carreira" itens={DIVISOES_CAMINHOS.filter(x => x.id !== 'inicio' && (x.id !== 'submundo' || submundoVisivel(vida) || divisao === 'submundo'))} atual={divisao === 'inicio' ? INICIO68 as DivisaoCaminhos : divisao} aoMudar={d => irDivisao(d)} />;
+  // VIDA 71: o trabalho de quem tem tela própria. Enquanto ela chega, o dia a dia já está à vista (nunca uma página vazia).
+  const temPalco = !!palcoDoOficio71(vida);
+  useEffect16(() => { if (temPalco) void import('../v71/Palco71').catch(() => undefined); }, [temPalco]);
+  const partePalco = (qual: 'emprego' | 'dia') => <>{qual === 'emprego' && <><Cracha15 vida={vida} /><Suspense16 fallback={null}><Oficio16 vida={vida} agir={agir} /></Suspense16><Suspense16 fallback={null}><Oficio48 vida={vida} agir={agir} /></Suspense16></>}
+              <div className="lado-caminho lado-caminho--trabalho" data-lado="trabalho"><Trabalho vida={vida} agir={agir} irPara={irPara} parte={parte} explorar={explorar} aoExplorar={aoExplorar} divisao palco={qual} /></div>
+              {qual === 'dia' && <><LigacoesDaDivisao vida={vida} divisao="trabalho" irPara={irPara} /><Ligacoes67 vida={vida} onde="trabalho" irPara={irPara} /></>}</>;
   return (
     <div className={`pagina-caminhos pagina-caminhos--${divisao}`}>
       {divisao === 'inicio' && abas}
@@ -290,9 +296,7 @@ export function PaginaCaminhos({ vida, agir, irPara, abrirPessoa, divisao = 'ini
             {(divisao === 'estudos' || divisao === 'trabalho') && <Indice67 chave={`${divisao}:${parte}`} />}
             {divisao === 'estudos' && parte === 'desenvolvimento' && <DesenvolvimentoReal vida={vida} lado="estudos" />}
             {/* VIDA 15: o crachá da carreira (o atleta, o médico, o empresário, o político, o artista — ou o emprego). */}
-            {palco && <Suspense16 fallback={null}><Palco71 vida={vida} agir={agir} ver={qual => <>{qual === 'emprego' && <><Cracha15 vida={vida} /><Suspense16 fallback={null}><Oficio16 vida={vida} agir={agir} /></Suspense16><Suspense16 fallback={null}><Oficio48 vida={vida} agir={agir} /></Suspense16></>}
-              <div className="lado-caminho lado-caminho--trabalho" data-lado="trabalho"><Trabalho vida={vida} agir={agir} irPara={irPara} parte={parte} explorar={explorar} aoExplorar={aoExplorar} divisao palco={qual} /></div>
-              {qual === 'dia' && <><LigacoesDaDivisao vida={vida} divisao="trabalho" irPara={irPara} /><Ligacoes67 vida={vida} onde="trabalho" irPara={irPara} /></>}</>} /></Suspense16>}
+            {palco && <Suspense16 fallback={partePalco('dia')}><Palco71 vida={vida} agir={agir} ver={partePalco} /></Suspense16>}
             {divisao === 'trabalho' && parte === 'agora' && !palco && <Cracha15 vida={vida} />}
             {/* VIDA 16.1: a carteirinha de estudante (a formação de agora, os diplomas, o histórico). */}
             {divisao === 'estudos' && parte === 'agora' && idade(vida) >= 6 && <Carteirinha161 vida={vida} formacao={situacaoAtual(vida).find(x => x.lado === 'formacao')} />}

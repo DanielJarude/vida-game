@@ -205,3 +205,5 @@
 #root .trabalho :is(.jus54, .v56) > .dec68 { margin: var(--space-3) 0 var(--space-5); }
 #root .trabalho .camada--agora { display: grid; gap: var(--space-5); grid-template-columns: minmax(0, 1fr); }
 #root .cracha15 ~ .lado-caminho--trabalho .folio--oficio + * { margin-top: var(--space-3); }
+#root .recolhido71 > summary { padding: 6px 0; }
+#root .recolhido71 > summary small { display: block; font-size: .8125rem; font-weight: 400; color: var(--tinta-2); }

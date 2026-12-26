@@ -36,6 +36,8 @@ export function passarA71(v: Vida, antes: Vida, herdeiroId: string, nomeMorto: s
   v.turma71 = undefined;
   v.forno71 = undefined;
   v.atelie71 = undefined;
+  // O trabalho de anos, a freguesia e as pessoas dele eram de quem trabalhava.
+  v.escritorio71 = undefined;
 }
 /** A licença assinada continua pagando à família até a proteção vencer. O projeto na bancada e a fábrica de casa terminam com quem os fazia. */
 function invencoesHerdadas71(antes: Vida, nome: string, t: number): Vida['inventor71'] {

@@ -17,6 +17,7 @@ import '../v71/parque71';
 import '../v71/reality71';
 import '../v71/bater71';
 import '../v71/amigos71';
+import '../v71/escritorio71';
 import '../v71/turma71';
 import '../v71/forno71';
 import '../v71/atelie71';

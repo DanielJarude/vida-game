@@ -70,3 +70,9 @@ export const PERFIL_DA_OC53: Record<string, Perfil53> = {
   designer: 'visual', diretor_arte: 'visual', ilustrador: 'visual', tatuador: 'visual', fotografo: 'visual', fotografo_estudio: 'visual',
   produtor_audiovisual: 'visual', artesao: 'visual', diretor_cinema: 'cinema'
 };
+
+/** VIDA 71: quem vive de escrever ou de dançar tem uma obra só, a do ofício: o livro não se começa em dois lugares. */
+export const obraUnica71 = (v: { trabalho: { atual?: { ocupacaoId: string } } }): boolean => {
+  const p = v.trabalho.atual && PERFIL_DA_OC53[v.trabalho.atual.ocupacaoId];
+  return p === 'escrita' || p === 'danca';
+};

@@ -12,9 +12,10 @@ import {
 } from '../../motor/v53/arte/obra53';
 import type { Obra53 } from '../../motor/v53/arte/tiposObra53';
 import { Escada42, P42, type Agir } from '../v42/Comum42';
+import { ParteArte71, abasDaArte71, type ParteDaArte71 } from '../v42/Arte42';
 import '../v42/vida42.css';
 
-type Parte = 'obra' | 'escada' | 'feitos';
+type Parte = 'obra' | 'escada' | 'feitos' | ParteDaArte71;
 const OP = (op: Record<string, unknown>) => P42({ o: 'obra53', ...op });
 const RES: Record<string, string> = { sucesso: 'deu certo', morno: 'morno', fracasso: 'não aconteceu' };
 
@@ -91,7 +92,7 @@ function Decisoes({ vida, agir, x }: { vida: Vida; agir: Agir; x: Obra53 }) {
 }
 
 export function Obra53({ vida, agir }: { vida: Vida; agir: Agir }) {
-  const [parte, setParte] = useState<Parte>('obra');
+  const [pedida, setParte] = useState<Parte>('obra');
   const oc = vida.trabalho.atual?.ocupacaoId;
   const x = oc && PERFIL_DA_OC53[oc] ? obra53De(vida) : undefined;
   if (!x) return null;
@@ -99,11 +100,15 @@ export function Obra53({ vida, agir }: { vida: Vida; agir: Agir }) {
   const esc = ESCADA53[x.perfil];
   const ano = x.ano;
   const rendas = x.feitos.filter(f => f.renda && f.ate && f.ate >= ano);
+  const daArte = abasDaArte71(vida);
   const itens: { id: Parte; rotulo: string; conta?: number }[] = [
     { id: 'obra', rotulo: x.projeto ? `A obra · ${x.projeto.titulo}` : 'A obra', conta: x.projeto ? 1 : undefined },
+    ...daArte,
     { id: 'escada', rotulo: 'A escada' },
     { id: 'feitos', rotulo: 'O que ficou', conta: x.feitos.length || undefined }
   ];
+  // A parte que deixou de existir (a mesa vazia, o projeto antigo terminado) volta para a obra.
+  const parte = itens.some(i => i.id === pedida) ? pedida : 'obra';
   return (
     <section className="tec43" aria-labelledby="obra53-titulo">
       <h3 id="obra53-titulo" className="subtitulo">{NOME_PERFIL53[x.perfil]} · {nomeDoDegrau53(vida, x)}</h3>
@@ -116,6 +121,7 @@ export function Obra53({ vida, agir }: { vida: Vida; agir: Agir }) {
       <Subnav rotulo="Partes da obra" prefixo="obra53" itens={itens} atual={parte} aoMudar={setParte} />
       <div id="obra53-painel" role="tabpanel" aria-labelledby={`obra53-aba-${parte}`}>
         {parte === 'obra' && (<><ObraEmCurso vida={vida} agir={agir} x={x} /><Decisoes vida={vida} agir={agir} x={x} /></>)}
+        {daArte.some(a => a.id === parte) && <ParteArte71 vida={vida} agir={agir} parte={parte as ParteDaArte71} />}
         {parte === 'escada' && (
           <Escada42
             degraus={esc.map((d, k) => ({ nome: d.nome(vida, x), feito: k <= x.degrau, ...(k === x.degrau + 1 && prox ? { falta: prox.falta } : {}) }))}

@@ -4411,6 +4411,7 @@ export interface Vida {
   turma71?: import('./v71/turma71').Turma71;
   forno71?: import('./v71/forno71').Forno71;
   atelie71?: import('./v71/atelie71').Atelie71;
+  escritorio71?: import('./v71/escritorio71').Escritorio71;
   /** VIDA 57 · fase 18: a vida nasceu do desafio da semana (a semana e o objetivo): `v57/link/desafio57`. */
   desafio57?: { semana: string; objetivo: string };
   /** VIDA 57 · fase 19: a vida andou no modo rápido (quantos anos e quantas paradas): `v57/rapido/rapido57`. */
