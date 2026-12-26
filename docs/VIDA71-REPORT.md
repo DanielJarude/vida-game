@@ -1,0 +1,52 @@
+# VIDA 71 — relatório
+
+RASCUNHO de 26/12/2026: os números da verificação e o que os agentes ainda conferem entram no fim. Só consta o que foi feito e rodado.
+
+## 1. Escopo
+Quinze frentes aprovadas pelo usuário em 25/12/2026, com prévia navegável aprovada no mesmo dia. Durante a implantação ele pediu mais três coisas: ator e diretor de cinema (frente 16), os mesmos problemas em outras profissões (frente 17) e o fim do aviso repetido de amizade esfriando. Decisões e a regra principal (nada genérico nem repetido) em `docs/VIDA71-PLANO.md`.
+
+## 2. O que mudou
+### 2.1 Vida pessoal (`motor/v71/{jovem71,intercambio71,casas71,desastre71}`)
+Adolescência com turma e coisas da época; o ano fora; as duas casas, com acordo, juiz e enteados; o desastre de perto, com decisões que dependem da casa, de quem mora nela, do país e do ano. Desastre não mata.
+
+### 2.2 Carreiras (`motor/v71/{chef71,humor71,circo71,arqueologia71,agencia71}`)
+Chef, humorista, circo, arqueologia e a agência de detetives.
+
+### 2.3 Projetos e posses (`motor/v71/{inventor71,restauro71,parque71}`)
+Inventor (uma invenção por ano), restauro de carros e motos do catálogo e o parque de diversões, semana a semana ou o ano de uma vez.
+
+### 2.4 Reality, desafios e aparelho (`motor/v71/{reality71,desafios71}`, `ui/pwa`)
+Três programas novos; oito Vidas Desafio e oito peças; cópia de tudo num arquivo; aviso de versão nova no app.
+
+### 2.5 Ator e diretor (`motor/v71/{ator71,diretor71}`)
+Vinte defeitos corrigidos; o papel e o filme se jogam; três portas para dirigir sem convite; ator mirim.
+
+### 2.6 Profissões
+Exame de 97 trilhas em `docs/notas/vida71-estudo/exame-profissoes.md`: portas de entrada, ações de outro ofício, dinheiro que sumia, ofício que acabava com trabalho andando, cenas e datas. Jogo novo para as mais fracas: ver a lista final.
+
+### 2.7 Amizades (`sistemas/amigos71`, `v71/amigos71`)
+Um cartão, um botão para todos e contato de todo ano. A mensagem do ano passa a contar na virada.
+
+### 2.8 Épocas, moeda e nomes
+Escola, cursos, carteira, Forças Armadas, dívida, empregadores e nomes de ofício conforme o ano; valores na moeda da vida; clubes fora do Brasil; `vida71_reaisFixos` impede "R$" escrito à mão.
+
+## 3. Achado e corrigido no caminho
+- A mesma semente dava vidas diferentes conforme a ordem em que a rede entregava os pacotes.
+- O parque quebrava em 8% das vidas com a gerência e em todas as que ficavam sem ordem.
+- Um humorista que mudava de emprego com um caso aberto derrubava a lista de casos.
+- Quem dividia a casa era contado errado até o ano seguinte quando alguém saía no fim da virada.
+- Faltar trabalho miúdo encerrava a carreira do diretor no meio de uma filmagem.
+- Um filme deixado seis anos sem andar se perde, de propósito, com texto.
+
+## 4. Verificação
+A PREENCHER: suíte completa, tipos, build, navegador, medidas.
+
+## 5. Limites conhecidos
+- "Cuidar" de um parque com um brinquedo só fecha no vermelho todo ano; a tela avisa.
+- O exame das profissões usou uma vida por trilha: mostra defeito, não média.
+- Parte das datas e dos nomes de ofício antigos é aproximada; está marcada em `docs/notas/FONTES-71-*.md`.
+- Idade mínima de trabalho: 16 anos em todas as épocas (pergunta em aberto para o usuário).
+A COMPLETAR.
+
+## 6. Teste local
+A PREENCHER.

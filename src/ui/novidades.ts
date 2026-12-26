@@ -44,6 +44,7 @@ export const NOTAS: NotaDeVersao[] = [
       'Parque de diversões: comprar um e tocar semana a semana ou o ano de uma vez.',
       'Reality: três programas novos, a ilha, a cozinha e a música.',
       'Oito Vidas Desafio novas, com oito peças exclusivas.',
+      'Cópia de tudo: as vidas, as peças exclusivas e a estante num arquivo só, para trocar de aparelho sem perder nada.',
       'Ator e diretor de cinema refeitos: o papel e o filme se jogam do teste à estreia, dirigir não depende de convite, e a criança pode atuar com a autorização de quem cuida.',
       'Mais jogo em muitas profissões: polícia, perícia, oficina, estrada, obra, tatuagem, fotografia, costura, salão, academia, aulas, padaria, escritório, banco e imóveis.'
     ],
