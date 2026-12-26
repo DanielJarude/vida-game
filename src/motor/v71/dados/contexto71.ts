@@ -24,7 +24,7 @@ const FORA = new Set(['comedia', 'circo', 'palco']);
 const idF = (p: { ocupacaoId: string }) => { const o = ocupacaoOuNula(p.ocupacaoId); return o ? familiaDaTrilha(o.trilha).id : 'outra'; };
 
 export function fatos71(v: Vida): Fatos71 {
-  const r = retrato71(v), fem = v.eu.genero === 'feminino', par = parceiro(v), e = v.trabalho.atual, irs = irmaos(v), fs = filhos(v);
+  const r = retrato71(v), fem = v.eu.genero === 'feminino', par = parceiro(v), e = v.trabalho.atual, irs = irmaos(v), fs = filhos(v).filter(p => p.nome);
   const of = (x: { ocupacaoId: string; contrato: string; tInicio: number }, fim: number, demitido = false): Oficio71 => {
     const o = ocupacaoOuNula(x.ocupacaoId);
     return { familia: idF(x), nome: o ? o.nome[fem ? 1 : 0] : 'outra coisa', anos: Math.max(0, Math.floor((fim - x.tInicio) / 12)), empregado: ['clt', 'servidor'].includes(x.contrato), demitido };
@@ -44,3 +44,5 @@ export function fatos71(v: Vida): Fatos71 {
 }
 export const NOME_ESPECIE71 = (e?: Especie): string => (e === 'cachorro' ? 'cachorro' : e === 'gato' ? 'gato' : e === 'papagaio' ? 'papagaio' : e === 'peixe' || e === 'betta' ? 'peixe' : e === 'jabuti' ? 'jabuti' : 'bicho');
 export const idadeDe71 = (f: Fatos71, p: Pessoa): number => idadePessoa(f.v, p);
+/** Os nomes que já têm dono nesta vida: quem chega de fora não repete o do pai nem o do vizinho. */
+export const nomesDaVida71 = (v: Vida): Set<string> => new Set([v.eu.nome, ...Object.values(v.vinculos).filter(x => x.parentesco || x.proximidade >= 45).map(x => v.pessoas[x.pessoaId]?.nome ?? '')]);
