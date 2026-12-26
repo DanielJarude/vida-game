@@ -108,4 +108,10 @@ describe('a conta', () => {
     const a = rodar(true), b = rodar(false); console.log('chef jogando bem', a, 'ao acaso', b);
     expect(a.est).toBeGreaterThanOrEqual(8); expect(b.est).toBeLessThanOrEqual(2);
   }, 600000);
+  it('ao acaso, com o guia sempre vindo, a estrela quase não sai', () => {
+    let vis = 0, est = 0; const qs: number[] = [];
+    for (let s = 0; s < 60 && vis < 30; s++) { const v = chefe(limpa(adulto(30, { semente: 700 + s }))); montar(v, false);
+      for (let a = 0; a < 2 && chefDe71(v); a++) { if (a) v.chef71!.rep = Math.max(60, v.chef71!.rep); casos(v, false); for (const d of [0, 1]) { noite(v, d, false); const g = v.chef71!.ultimo!.guia; if (g) { vis++; est += +g.estrela; qs.push(Math.round(g.visita.q)); } } if (!a) umAno(v); } }
+    console.log('guia ao acaso', { vis, est, qs: qs.sort((x, y) => x - y).join(' ') }); expect(vis).toBeGreaterThanOrEqual(25); expect(est).toBeLessThanOrEqual(3);
+  }, 600000);
 });

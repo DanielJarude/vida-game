@@ -1,4 +1,5 @@
 /** VIDA 71 · as peças comuns do humor, do restaurante e do circo (só desenho). */
+import type { Parte67 } from '../v67/Partes67';
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { Acao } from '../../motor/acoes';
 import type { Vida } from '../../motor/tipos';
@@ -26,6 +27,9 @@ export const Opcoes71 = ({ vida, agir, itens }: P71 & { itens: { id: string; r: 
   <div className="opcoes68">{itens.map(x => <BotaoAcao key={x.id} vida={vida} agir={agir} acao={acao71(x.op)}><b>{x.r}</b>{x.ef && <small>{x.ef}</small>}</BotaoAcao>)}</div>
 );
 /** Fase nova começa à vista: rola até o alto do bloco quando a chave muda. */
+/** O que o Trabalho acrescenta às partes do ofício. */
+export type Extra71 = 'emprego' | 'dia';
+export type Extras71 = Parte67<Extra71>[];
 export function useTopo71<T extends HTMLElement>(chave: string) {
   const ref = useRef<T>(null), antes = useRef(chave);
   useEffect(() => { if (antes.current !== chave) { antes.current = chave; const y = ref.current?.getBoundingClientRect().top; if (y !== undefined && (y < 0 || y > innerHeight * 0.6)) ref.current?.scrollIntoView?.({ block: 'start' }); } }, [chave]);

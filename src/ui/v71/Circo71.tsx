@@ -17,7 +17,7 @@ import { Decisoes68 } from '../v68/Decisoes68';
 import { ListaDeAcoes68 } from '../v68/Acoes68';
 import { Diario70, Medida70, Passos70 } from '../v70/pecasLar70';
 import '../v70/casos70.css';
-import { acao71, Bloco71, RostoG71, useTopo71, type P71 } from './pecasPalco71';
+import { acao71, Bloco71, RostoG71, useTopo71, type Extras71, type P71 } from './pecasPalco71';
 import { Caixa71, Lona71, Trapezio71, type Paisagem71 } from './LonaPalco71';
 
 type SemO<T> = T extends OpCirco71 ? Omit<T, 'o'> : never;
@@ -31,7 +31,7 @@ function Escolha({ vida, agir, o, r, ef }: P71 & { o: SemO<OpCirco71>; r: string
   return <BotaoAcao vida={vida} agir={agir} acao={A(o)}><b>{r}</b><small>{ef}</small></BotaoAcao>;
 }
 
-export function Circo71({ vida, agir }: P71) {
+export function Circo71({ vida, agir, extras = [] }: P71 & { extras?: Extras71 }) {
   const h = circoDe71(vida);
   if (!portaCirco71(vida)) return null;
   if (!h) return <section className="palco71" aria-label="O circo"><Bloco71 t="O circo está na cidade">
@@ -42,7 +42,8 @@ export function Circo71({ vida, agir }: P71) {
   return <div className="palco71"><Partes67 chave="circo71" rotulo="Partes da vida no circo" padrao="estrada" nivel={3} partes={[
     { id: 'estrada' as const, rotulo: 'A estrada', oque: 'As praças do ano', conta: Math.max(0, h.rota.length - h.vez), ver: () => <Estrada vida={vida} agir={agir} h={h} /> },
     { id: 'trupe' as const, rotulo: 'A trupe', oque: 'Quem viaja com você', ver: () => <Trupe vida={vida} h={h} /> },
-    { id: 'carreira' as const, rotulo: 'Carreira', oque: 'O seu lugar no circo', ver: () => <Carreira vida={vida} agir={agir} h={h} /> }
+    { id: 'carreira' as const, rotulo: 'Carreira', oque: 'O seu lugar no circo', ver: () => <Carreira vida={vida} agir={agir} h={h} /> },
+    ...extras
   ]} /></div>;
 }
 

@@ -13,6 +13,10 @@ import { garantirSetor } from '../../motor/sistemas/setores';
 import { dispCirco71 } from '../../motor/v71/circo71';
 import { Chef71 } from '../v71/Chef71';
 import { Circo71 } from '../v71/Circo71';
+import { Palco71 } from '../v71/Palco71';
+import { Oficio48 } from '../v44/Oficio48';
+import { ofi48De } from '../../motor/v44/oficio/oficio48';
+import { palcoDoOficio71 } from '../../motor/sistemas/portas71';
 import { precarregar } from '../App';
 
 afterEach(cleanup);
@@ -51,5 +55,11 @@ describe('VIDA 71 · as telas do palco', () => {
     const t2 = render(<Palco v0={r.vida} T={Chef71} />);
     for (let k = 0; k < 40 && ultima.chef71!.noite; k++) { limpo(t2.container); const b = t2.container.querySelector<HTMLButtonElement>('.opcoes68 button:not(:disabled)'); if (ultima.chef71!.noite!.ev && b) fireEvent.click(b); else { const m = [...t2.container.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')].filter(x => /Soltar os pratos|Deixar todos|Esperar a próxima/i.test(x.textContent ?? '')); expect(m.length, t2.container.textContent ?? '').toBeGreaterThan(0); fireEvent.click(m[m.length - 1]); } }
     expect(ultima.chef71!.noite).toBeUndefined(); limpo(t2.container);
+  });
+  it('o Trabalho do chef empregado: uma fila só de partes, e os colegas são a equipe da cozinha', () => {
+    const v = limpa(adulto(34, { semente: 22 })); emprego(v, 'chef'); limpa(v); const w = executar(v, { tipo: 'personalizar', op: { o: 'chef71', acao: 'comecar' } as never }).vida, h = w.chef71!, o = ofi48De(w)!;
+    expect(palcoDoOficio71(w)).toBe(true); expect(o.colegas.map(c => c.nome)).toEqual([h.manda!, h.eq.a.g, h.eq.b.g, h.eq.c.g].map(g => `${g.nome} ${g.sobrenome}`));
+    const { container } = render(<Palco71 vida={w} agir={() => true} ver={p => (p === 'emprego' ? <Oficio48 vida={w} agir={() => true} /> : <p>dia</p>)} />);
+    parte(/^O emprego/); expect(container.textContent).toMatch(/O que a casa pede/); expect(container.textContent).not.toMatch(/Os colegas|por dentro/); limpo(container);
   });
 });

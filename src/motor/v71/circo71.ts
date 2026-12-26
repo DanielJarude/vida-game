@@ -12,7 +12,7 @@
  */
 import type { Pessoa, Vida } from '../tipos';
 import { clamp, rngDe } from '../rng';
-import { escrever, idade } from '../nucleo';
+import { escrever, idade, idadePessoa } from '../nucleo';
 import { anoDe } from '../tempo';
 import { dinheiro as fmt } from '../texto';
 import { bloqueio, PERMITIDO, type Veredito } from '../plausibilidade';
@@ -65,12 +65,12 @@ export const NOME_TRUPE71: Record<Trupe71, [string, string]> = { t: ['trapezista
 export function dizerC71(v: Vida, h: Circo71, x: string, q?: Pessoa): string {
   const g: Record<string, Gente70> = { ...h.g, v: { nome: v.eu.nome, sobrenome: '', genero: v.eu.genero, idade: 0 } };
   if (q) g.q = { nome: q.nome, sobrenome: q.sobrenome, genero: q.genero, idade: 0 };
-  let t = dizer70(x.replace(/\{idp\}/g, String(idadeTrupe71(v, h, 'p'))).replace(/\{idv\}/g, String(idade(v))), { gente: g, ano: anoDe(v.t) });
+  let t = dizer70(x.replace(/\{idp\}/g, String(idadeTrupe71(v, h, 'p'))).replace(/\{idv\}/g, String(idade(v))).replace(/\{idq\}/g, q ? String(idadePessoa(v, q)) : ''), { gente: g, ano: anoDe(v.t) });
   if (/\{p\}/.test(x) && /\{m\}/.test(x) && h.g.p.genero === 'feminino' && h.g.m.genero === 'feminino') t = t.replace('com os dois', 'com as duas').replace('ideia dos dois', 'ideia das duas');
   if (v.eu.genero === 'feminino' && h.g.t.genero === 'feminino') t = t.replace('Vocês dois sabem', 'Vocês duas sabem');
   return t;
 }
-const ctxCirco = (v: Vida, h: Circo71, f = fatos71(v)): CtxCirco71 => ({ f, conf: h.c, idP: idadeTrupe71(v, h, 'p'), anos: Math.floor((v.t - h.desde) / 12), treT: h.treT, dono: v.trabalho.atual?.ocupacaoId === 'circo_dono', ferida: engessado71(v, h), lona: h.lona, pais: paisDaVida(v) });
+const ctxCirco = (v: Vida, h: Circo71, f = fatos71(v)): CtxCirco71 => ({ f, conf: h.c, idP: idadeTrupe71(v, h, 'p'), anos: Math.floor((v.t - h.desde) / 12), treT: h.treT, dono: v.trabalho.atual?.ocupacaoId === 'circo_dono', ferida: engessado71(v, h), semT: !!h.semTrapezio, idT: idadeTrupe71(v, h, 't'), idM: idadeTrupe71(v, h, 'm'), lona: h.lona, pais: paisDaVida(v) });
 
 /* ------------------------------------------------------------------ o ano: a rota e o acampamento */
 
@@ -96,7 +96,7 @@ function abrirAno(v: Vida, h: Circo71): void {
 }
 function abrirCaso(v: Vida, h: Circo71): void {
   const f = fatos71(v), c = ctxCirco(v, h, f), r = rngDe(v.id, 'casocirco71', h.n);
-  const x = sortear71(v, 'circo', CASOS_CIRCO71.filter(y => (!y.quando || y.quando(c)) && !h.casos.some(z => z.id === y.id)).flatMap(y => { const ps = y.p?.(c).filter((p): p is Pessoa => !!p?.vivo); return y.p && !ps!.length ? [] : [{ id: y.id, peso: y.peso, regra: { espera: y.espera, unica: y.unica }, q: ps?.[v.t % ps.length] }]; }), c, r);
+  const x = sortear71(v, 'circo', CASOS_CIRCO71.filter(y => (!y.quando || y.quando(c)) && !h.casos.some(z => z.id === y.id)).flatMap(y => { const ps = y.p?.(c).filter((p): p is Pessoa => !!p?.vivo); return y.p && !ps!.length ? [] : [{ id: y.id, peso: y.peso, regra: y.volta ? { espera: y.volta } : { unica: true }, q: ps?.[v.t % ps.length] }]; }), c, r);
   h.casos = x ? [{ id: x.id, ...(x.q ? { q: x.q.id } : {}) }] : [];
 }
 /** O valor do circo, dito na moeda de hoje. */
@@ -169,7 +169,8 @@ function puxa(olhos: Record<Olhar71, number>, p: Olhar71, k: number): Record<Olh
 
 /* ------------------------------------------------------------------ a bilheteria */
 
-export const exige71 = (h: Circo71): number => (praca71(h)?.exige ?? 70) + 6 + Math.min(8, Math.floor(h.feitos.length / 3));
+/** Quanto aplauso põe a casa de pé. O trapézio promete mais do que a caixa, e a plateia sabe. */
+export const exige71 = (h: Circo71): number => (praca71(h)?.exige ?? 70) + 6 + (h.trap ? 24 : 0) + Math.min(8, Math.floor(h.feitos.length / 3));
 function encerrar(v: Vida, h: Circo71): string {
   const t = h.trap, m = h.mag, p = praca71(h)!, apl = t?.apl ?? m!.apl, caiu = t?.fim === 'queda', visto = m?.fim === 'visto', ex = exige71(h), ok = apl >= ex && !visto && !caiu, r = rngDe(v.id, 'bilheteria71', h.n);
   const rasgo = h.lona < 40 && r.chance(0.5), lot = lim(h.gente - (rasgo ? 15 : 0)), bil = Math.round(lot * 60 * (ok ? 1.5 : visto ? 0.45 : caiu ? 0.6 : apl > ex * 0.6 ? 0.9 : 0.6));

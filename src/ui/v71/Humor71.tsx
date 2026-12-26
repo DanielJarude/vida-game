@@ -16,30 +16,32 @@ import { Decisoes68 } from '../v68/Decisoes68';
 import { ListaDeAcoes68 } from '../v68/Acoes68';
 import { Diario70, Linha70, Medida70, Passos70 } from '../v70/pecasLar70';
 import '../v70/casos70.css';
-import { acao71, Bloco71, Opcoes71, RostoG71, useTopo71, type P71 } from './pecasPalco71';
+import { acao71, Bloco71, Opcoes71, RostoG71, useTopo71, type Extras71, type P71 } from './pecasPalco71';
 import { Plateia71 } from './Plateia71';
 
 const op = (x: OpHumor71 extends infer T ? T extends OpHumor71 ? Omit<T, 'o'> : never : never) => ({ o: 'humor71', ...x } as OpHumor71);
 const A = (x: Parameters<typeof op>[0]) => acao71(op(x));
 const vezes = (n: number, um: string, mais: string) => `${n} ${n === 1 ? um : mais}`;
 
-export function Humor71({ vida, agir, abrirPessoa }: P71 & { abrirPessoa?: (id: string) => void }) {
+export function Humor71({ vida, agir, abrirPessoa, extras = [] }: P71 & { abrirPessoa?: (id: string) => void; extras?: Extras71 }) {
   const h = vida.humor71;
   const f = useMemo(() => fatos71(vida), [vida]);
   if (!portaHumor71(vida)) return null;
-  if (!h) return (
+  const convite = (
     <section className="palco71" aria-label="O palco do humor"><Bloco71 t="Fazer rir">
       <p>{anoDe(vida.t) >= 1985 ? 'Há palco aberto na cidade: três piadas, um microfone e gente que não veio por sua causa.' : 'Procuram quem faça rir entre um número e outro.'} As piadas saem da sua vida.</p>
       <BotaoAcao vida={vida} agir={agir} acao={A({ acao: 'comecar' })}>Pôr o nome na lista</BotaoAcao>
     </Bloco71></section>
   );
+  if (!h) return extras.length ? <div className="palco71"><Partes67 chave="humor71" rotulo="Partes da vida de humorista" padrao="noites" nivel={3} partes={[{ id: 'noites' as const, rotulo: 'As noites', oque: 'O primeiro palco', ver: () => convite }, ...extras]} /></div> : convite;
   const casos = casosHumor71(vida, f), livres = h.livres, abertas = h.datas.filter(d => d.nota === undefined).length + (h.show ? 1 : 0);
   if (h.show) return <div className="palco71"><Noite vida={vida} agir={agir} h={h} f={f} /></div>;
   return <div className="palco71">
     <Partes67 chave="humor71" rotulo="Partes da vida de humorista" padrao="noites" nivel={3} partes={[
       { id: 'noites' as const, rotulo: 'As noites', oque: 'As datas do ano e a ordem das piadas', conta: abertas, ver: () => <Noites vida={vida} agir={agir} h={h} f={f} /> },
       { id: 'casa' as const, rotulo: 'Em casa', oque: 'O caderno e quem aparece nele', conta: casos.filter(c => !c.feito).length, ver: () => <EmCasa vida={vida} agir={agir} h={h} f={f} abrirPessoa={abrirPessoa} livres={livres} /> },
-      { id: 'carreira' as const, rotulo: 'Carreira', oque: 'Os degraus e o seu nome', ver: () => <Carreira vida={vida} agir={agir} h={h} /> }
+      { id: 'carreira' as const, rotulo: 'Carreira', oque: 'Os degraus e o seu nome', ver: () => <Carreira vida={vida} agir={agir} h={h} /> },
+      ...extras
     ]} />
   </div>;
 }
@@ -54,10 +56,12 @@ function marcas(h: EstadoH, f: Fatos71, c: Caderno71): string {
 function Noites({ vida, agir, h, f }: T) {
   const [qual, setQual] = useState<number | null>(null);
   const livre = h.datas.map((d, k) => ({ d, k })).filter(x => x.d.nota === undefined), k = livre.some(x => x.k === qual) ? qual! : livre[livre.length - 1]?.k;
-  const topo = useTopo71<HTMLDivElement>(String(h.n));
+  const [seguiu, setSeguiu] = useState(-1), topo = useTopo71<HTMLDivElement>(`${h.n}${seguiu}`);
+  // Uma coisa por vez: primeiro como foi, depois a próxima ordem.
+  if (h.ultimo && k !== undefined && seguiu !== h.n) return <div ref={topo}><Depois vida={vida} agir={agir} h={h} f={f} /><button type="button" className="botao botao--primario" onClick={() => setSeguiu(h.n)}>Preparar a próxima noite</button></div>;
   return <div ref={topo}>
     {h.ano && <p className="aviso70">{h.ano}</p>}
-    {h.ultimo && <Depois vida={vida} agir={agir} h={h} f={f} />}
+    {h.ultimo && k === undefined && <Depois vida={vida} agir={agir} h={h} f={f} />}
     {livre.length > 1 && <div className="fichas71" role="group" aria-label="As datas do ano">{livre.map(x => <button type="button" key={x.k} aria-pressed={x.k === k} onClick={() => setQual(x.k)}>{x.d.nome}</button>)}</div>}
     {k !== undefined ? <Ordem key={`${h.n}-${k}`} vida={vida} agir={agir} h={h} f={f} k={k} /> : <p className="nota">As noites deste ano já foram. {viveDoHumor71(vida) ? 'O resto da agenda corre sozinho.' : 'No ano que vem chamam de novo.'}</p>}
   </div>;
@@ -66,7 +70,7 @@ function Noites({ vida, agir, h, f }: T) {
 function Ordem({ vida, agir, h, f, k }: T & { k: number }) {
   const d = h.datas[k], s = sala71(d.s), cad = h.caderno.filter(c => vale71(f, c)), [ids, setIds] = useState<string[]>([]), temas = TEMAS71.filter(t => cad.some(c => piada71(c.k)!.tema === t));
   const [filtro, setFiltro] = useState<string>('Todas'), [pg, setPg] = useState(0), quem = presente71(vida, d);
-  const vis = cad.filter(c => filtro === 'Todas' || piada71(c.k)!.tema === filtro), pags = Math.ceil(vis.length / 4), p1 = Math.min(pg, Math.max(0, pags - 1)), paga = cache71(vida, s), falta = s.quer - ids.length;
+  const vis = cad.filter(c => filtro === 'Todas' || piada71(c.k)!.tema === filtro), pags = Math.ceil(vis.length / 3), p1 = Math.min(pg, Math.max(0, pags - 1)), paga = cache71(vida, s), falta = s.quer - ids.length;
   const alterna = (c: string) => setIds(l => l.includes(c) ? l.filter(x => x !== c) : l.length < s.quer ? [...l, c] : l);
   return <>
     <div className="duas71">

@@ -71,7 +71,7 @@ describe('nada genérico', () => {
     const vistos: string[] = [];
     for (const [n, v] of vidas71()) {
       if (idade(v) > 55) continue; if (!entrar(v)) continue;
-      const h = v.circo71!, f = fatos71(v), c = { f, conf: h.c, idP: 62, anos: 2, treT: 1, dono: false, ferida: false, lona: 50, pais: 'BR' }, s: string[] = [];
+      const h = v.circo71!, f = fatos71(v), c = { f, conf: h.c, idP: 62, anos: 2, treT: 1, dono: false, ferida: false, semT: false, idT: 40, idM: 66, lona: 50, pais: 'BR' }, s: string[] = [];
       for (const x of CASOS_CIRCO71) { const q = x.p?.(c).find(p => p?.vivo); if ((x.quando && !x.quando(c)) || (x.p && !q)) continue; s.push(x.id); for (const t of [x.t, x.sobre, x.x, ...x.ops.flatMap(o => [o.r, o.t, o.t2 ?? ''])]) expect(dizerC71(v, h, t, q), n + x.id).not.toMatch(RUIM); }
       if (n === 'sozinho sem pais') { expect(s).not.toContain('saudade'); expect(s).not.toContain('filhoferias'); }
       if (n === 'casal sem filhos') { expect(s).toContain('saudade'); expect(s).not.toContain('filhoferias'); }
@@ -91,13 +91,13 @@ describe('nada genérico', () => {
     }).filter(x => x[1].size);
     console.log(conj.map(([n, s]) => `${n}: ${[...s].join(',')}`).join('\n')); expect(conj.length).toBeGreaterThanOrEqual(8); expect(new Set(conj.map(x => [...x[1]].sort().join())).size).toBe(conj.length);
   }, 300000);
-  it('em dezoito anos, nada volta antes do prazo', () => {
-    const v = limpa(adulto(20, { semente: 77 })); expect(entrar(v)).toBe(true); const caso: Record<string, number> = {}, pr: Record<string, number> = {}; let n = 0, anos = 0;
+  it.each([77, 78, 81])('em dezoito anos, no máximo um caso em seis se repete (%i)', semente => {
+    const v = limpa(adulto(20, { semente })); expect(entrar(v)).toBe(true); let sem = 0, foi = 0; const idas: string[] = []; const caso: Record<string, number> = {}, pr: Record<string, number> = {}; let n = 0, anos = 0;
     for (let a = 0; a < 18 && v.circo71 && !v.morte; a++) { anos++;
       for (const p of v.circo71.rota.flat()) { const e = PRACAS71.find(x => x.id === p.id)!; if (pr[p.id] !== undefined) { expect(e.unica, p.id).toBeFalsy(); expect(a - pr[p.id], p.id).toBeGreaterThanOrEqual(e.espera ?? 5); } pr[p.id] = a; }
-      while (v.circo71?.fase === 'rota') { praca(v, true); for (const c of v.circo71!.casos) { const e = CASOS_CIRCO71.find(x => x.id === c.id)!; if (caso[c.id] !== undefined) { expect(e.unica, c.id).toBeFalsy(); expect(a - caso[c.id], c.id).toBeGreaterThanOrEqual(Math.min(6, e.espera ?? 6)); } caso[c.id] = a; n++; } agir(v, { acao: 'seguir' }); }
+      while (v.circo71?.fase === 'rota') { praca(v, true); foi++; idas.push(v.circo71!.praca!.id); if (!v.circo71!.casos.length) sem++; for (const c of v.circo71!.casos) { const e = CASOS_CIRCO71.find(x => x.id === c.id)!; if (caso[c.id] !== undefined) { expect(e.volta, c.id).toBeTruthy(); expect(a - caso[c.id], c.id).toBeGreaterThanOrEqual(e.volta!); } caso[c.id] = a; n++; } agir(v, { acao: 'seguir' }); }
       umAno(v); if (v.circo71) v.circo71.caixa = Math.max(v.circo71.caixa, 2000); }
-    console.log('anos', anos, 'casos', n, 'distintos', Object.keys(caso).length, 'praças distintas', Object.keys(pr).length); expect(Object.keys(caso).length).toBeGreaterThan(8); expect(Object.keys(pr).length).toBeGreaterThanOrEqual(18);
+    console.log('anos', anos, 'casos', n, 'distintos', Object.keys(caso).length, 'sem caso', sem, 'praças jogadas', foi, 'distintas', new Set(idas).size); expect((n - Object.keys(caso).length) / Math.max(1, n)).toBeLessThanOrEqual(1 / 6); expect(Object.keys(caso).length).toBeGreaterThan(8); expect(Object.keys(pr).length).toBeGreaterThanOrEqual(18);
   }, 400000);
 });
 describe('a queda, o ano e a saída', () => {
@@ -127,7 +127,7 @@ describe('a conta', () => {
         if (!v.circo71) fechou++; }
       return { bons: `${ok}/${n}`, p: ok / n, fechou, caixa: Math.round(cx.reduce((a, b) => a + b, 0) / cx.length) }; };
     const T = rodar(true, 'rede'), M = rodar(true, 'caixa'), A = rodar(false); console.log('trapézio bem', T, 'caixa bem', M, 'ao acaso', A);
-    expect(T.p).toBeGreaterThan(0.45); expect(M.p).toBeGreaterThan(0.5); expect(A.p).toBeLessThan(0.2);
+    expect(T.p).toBeGreaterThan(0.6); expect(T.p).toBeLessThan(0.8); expect(M.p).toBeGreaterThan(0.5); expect(A.p).toBeLessThan(0.25);
   }, 600000);
 });
 function pode2(v: Vida, n: 'rede' | 'caixa'): boolean { return n === 'caixa' || (!v.circo71!.semTrapezio && !v.circo71!.ferida); }

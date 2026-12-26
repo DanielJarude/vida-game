@@ -17,7 +17,7 @@ import { Partes67 } from '../v67/Partes67';
 import { Decisoes68 } from '../v68/Decisoes68';
 import { Medida70 } from '../v70/pecasLar70';
 import '../v70/casos70.css';
-import { acao71, Bloco71, Opcoes71, RostoG71, useTopo71, type P71 } from './pecasPalco71';
+import { acao71, Bloco71, Opcoes71, RostoG71, useTopo71, type Extras71, type P71 } from './pecasPalco71';
 import { Salao71 } from './Salao71';
 
 type SemO<T> = T extends OpChef71 ? Omit<T, 'o'> : never;
@@ -29,29 +29,32 @@ const comida = (x: number) => (x >= 80 ? 'memorável' : x >= 72 ? 'muito boa' : 
 const tempo = (h: EstadoC, d?: number) => { const t = d === undefined ? '' : h.datas[d]?.tipo; return t === 'chuva' ? 'chuva' as const : t === 'nevasca' ? 'neve' as const : 'lua' as const; };
 type T = P71 & { h: EstadoC };
 
-export function Chef71({ vida, agir }: P71) {
+export function Chef71({ vida, agir, extras = [] }: P71 & { extras?: Extras71 }) {
   const h = chefDe71(vida);
   if (!portaChef71(vida)) return null;
-  if (!h) return <section className="palco71" aria-label="A cozinha"><Bloco71 t="Comandar uma noite">
+  const convite = <section className="palco71" aria-label="A cozinha"><Bloco71 t="Comandar uma noite">
     <p>{empresa71(vida) ? `${cap70(nomeDaCasa71(vida))} abre toda noite sem você na cozinha. Dá para entrar, montar o cardápio e dizer quem faz qual mesa.` : 'A cozinha é sua, a casa não. Você monta o cardápio e diz quem faz qual mesa.'}</p>
     <BotaoAcao vida={vida} agir={agir} acao={A({ acao: 'comecar' })}>Entrar na cozinha</BotaoAcao></Bloco71></section>;
+  if (!h) return extras.length ? <div className="palco71"><Partes67 chave="chef71" rotulo="Partes do restaurante" padrao="hoje" nivel={3} partes={[{ id: 'hoje' as const, rotulo: 'A noite', oque: 'A primeira noite', ver: () => convite }, ...extras]} /></div> : convite;
   if (h.noite) return <div className="palco71"><Noite key={`${h.n}-${h.noite.leva}-${h.noite.ev ?? ''}`} vida={vida} agir={agir} h={h} /></div>;
   const casos = casosChef71(vida, h);
   return <div className="palco71"><Partes67 chave="chef71" rotulo="Partes do restaurante" padrao="hoje" nivel={3} partes={[
     { id: 'hoje' as const, rotulo: 'A noite', oque: 'Antes de abrir, e a próxima noite', conta: h.datas.filter(d => d.nota === undefined).length, ver: () => <Hoje vida={vida} agir={agir} h={h} casos={casos} /> },
     { id: 'cardapio' as const, rotulo: 'Cardápio', oque: 'Os três pratos', ver: () => <Cardapio vida={vida} agir={agir} h={h} /> },
     { id: 'equipe' as const, rotulo: 'Equipe', oque: 'Quem está com você', ver: () => <Equipe vida={vida} h={h} /> },
-    { id: 'guia' as const, rotulo: 'Guia', oque: 'A estrela e o que já escreveram', ver: () => <Guia vida={vida} h={h} /> }
+    { id: 'guia' as const, rotulo: 'Guia', oque: 'A estrela e o que já escreveram', ver: () => <Guia vida={vida} h={h} /> },
+    ...extras
   ]} /></div>;
 }
 
 const postoDe = (h: EstadoC) => (p: number): Posto71 => cozinha71(h.coz).bases[h.pratos[p].b].posto;
 function Hoje({ vida, agir, h, casos }: T & { casos: ReturnType<typeof casosChef71> }) {
   const [qual, setQual] = useState<number | null>(null), livres = h.datas.map((d, k) => ({ d, k })).filter(x => x.d.nota === undefined), k = livres.some(x => x.k === qual) ? qual! : livres[0]?.k, z = cozinha71(h.coz);
-  const topo = useTopo71<HTMLDivElement>(String(h.n)), fraco = h.pratos.map((p, i) => ({ p, i, n: notaPrato71(z, p) })).sort((a, b) => a.n - b.n)[0], cheia = k === undefined ? 0 : chegam71(vida, h, k).reduce((a, b) => a + b, 0);
+  const [seguiu, setSeguiu] = useState(-1), topo = useTopo71<HTMLDivElement>(`${h.n}${seguiu}`), fraco = h.pratos.map((p, i) => ({ p, i, n: notaPrato71(z, p) })).sort((a, b) => a.n - b.n)[0], cheia = k === undefined ? 0 : chegam71(vida, h, k).reduce((a, b) => a + b, 0);
+  if (h.ultimo && k !== undefined && seguiu !== h.n) return <div ref={topo}><Depois vida={vida} h={h} u={h.ultimo} /><button type="button" className="botao botao--primario" onClick={() => setSeguiu(h.n)}>Preparar a próxima noite</button></div>;
   return <div ref={topo}>
     {h.ano && <p className="aviso70">{h.ano}</p>}
-    {h.ultimo && <Depois vida={vida} h={h} u={h.ultimo} />}
+    {h.ultimo && k === undefined && <Depois vida={vida} h={h} u={h.ultimo} />}
     <Decisoes68 vida={vida} agir={agir} titulo="Antes de abrir" itens={casos.map(c => ({ id: `${c.id}-${vida.t}`, titulo: c.t, sobre: c.sobre, corpo: <p>{c.x}</p>, ...(c.feito ? { feito: c.feito } : {}), opcoes: c.ops.map(o => ({ id: String(o.op), rotulo: o.r, efeito: o.ef, acao: A({ acao: 'caso', id: c.id, op: o.op }) })) }))} />
     {k === undefined ? <p className="nota">As duas noites deste ano já foram. Até o ano que vem, a casa anda com o que você montou.</p> : <>
       {livres.length > 1 && <div className="fichas71" role="group" aria-label="As noites do ano">{livres.map(x => <button type="button" key={x.k} aria-pressed={x.k === k} onClick={() => setQual(x.k)}>{tipo71(x.d.tipo).t}</button>)}</div>}
