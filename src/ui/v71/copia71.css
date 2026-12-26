@@ -19,4 +19,5 @@
 .gavetas71 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; list-style: none; margin: var(--space-3) 0; padding: 0; }
 .gavetas71 li { display: grid; justify-items: center; align-content: start; gap: 3px; min-height: 142px; padding: 10px 4px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--fio); text-align: center; line-height: 1.3; overflow-wrap: anywhere; }
 .gavetas71--chega { box-shadow: inset 0 0 0 2px var(--bom) !important; } .gavetas71--sai { box-shadow: inset 0 0 0 2px var(--ruim) !important; }
-#root .copia71 button, .copia71 [role='tab'] { min-height: 44px; }
+/* As abas e o botão discreto têm regra própria com o mesmo peso: a classe repetida vence. */
+#root .copia71.copia71.copia71 button { min-height: 44px; }

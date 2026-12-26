@@ -107,6 +107,6 @@ export const OFICIOS71I: { id: string; cabe: (c: CtxSit71) => boolean; r: string
   { id: 'terra', cabe: c => c.setor === 'agro', r: 'Procurar raiz e folha de comer', ef: 'Comida certa, sem depender do mar', e: { comida: 28, en: -9 }, txt: 'Você voltou com os braços cheios de coisas que os outros chamam de mato.' },
   { id: 'cozinha', cabe: c => c.cozinha >= 35 && c.fogo > 0 && c.comida >= 15, r: 'Cozinhar para todos', ef: 'Gasta um pouco da comida; o acampamento gosta', e: { comida: -6, todos: 8, en: 3 }, txt: 'Caldo quente. Alguém disse que lembrava a avó, e ninguém riu.' },
   { id: 'aula', cabe: c => ['educacao', 'comunicacao', 'criativo'].includes(c.setor ?? '') && c.fogo > 0, r: 'Contar histórias na fogueira', ef: 'O acampamento e o público gostam', e: { todos: 6, pub: 4 }, txt: 'Você parou na melhor parte. Amanhã tem mais, e agora precisam de você amanhã.' },
-  { id: 'nado', cabe: c => c.nada >= 40, r: 'Mergulhar atrás de lagosta', ef: 'Mais comida que na linha. Cansa mais.', e: { comida: 34, en: -14 }, txt: 'Duas lagostas e um arranhão. Valeu o arranhão.' },
-  { id: 'conserto', cabe: c => c.manual >= 40, r: 'Trançar uma rede', ef: 'Comida para esta noite e as próximas', e: { comida: 24, en: -7 }, txt: 'A rede tem um buraco. Os peixes inteligentes já sabem onde.' }
+  { id: 'nado', cabe: c => c.nada >= 30, r: 'Mergulhar atrás de lagosta', ef: 'Mais comida que na linha; o acampamento gosta', e: { comida: 34, en: -11, todos: 3 }, txt: 'Duas lagostas e um arranhão. Valeu o arranhão.' },
+  { id: 'conserto', cabe: c => c.manual >= 30, r: 'Trançar uma rede', ef: 'Comida para esta noite e as próximas', e: { comida: 24, en: -7 }, txt: 'A rede tem um buraco. Os peixes inteligentes já sabem onde.' }
 ];

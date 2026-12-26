@@ -34,7 +34,8 @@ describe('VIDA 71 · a tela do reality', () => {
       expect(JSON.stringify(ultima.reality71), `parou em ${t.fase}`).not.toBe(antes);
     }
     expect(ultima.reality71!.fim).toBeTruthy(); expect(fases.size).toBeGreaterThanOrEqual(3);
-    expect(screen.getByText('O que mudou')).toBeTruthy(); expect(screen.getAllByText('Depois do programa').length).toBe(1); expect(container.textContent).not.toMatch(/undefined|NaN|[{}—]/);
+    const limpo = () => expect(container.textContent).not.toMatch(/undefined|NaN|[{}—]/), aba = (n: RegExp) => fireEvent.click(screen.getByRole('tab', { name: n }));
+    expect(screen.queryByText('O que mudou')).toBeNull(); limpo(); aba(/^O que fica/); expect(screen.getByText('O que mudou')).toBeTruthy(); limpo(); aba(/^As propostas/); expect(screen.getAllByText('Depois do programa').length).toBe(1); limpo();
     fireEvent.click(container.querySelector<HTMLButtonElement>('.dec68 .opcoes68 .botao:not(:disabled)')!); expect(ultima.reality71!.fim!.depois.some(d => d.op !== undefined)).toBe(true);
   });
 });

@@ -21,6 +21,26 @@ export interface Mata71 extends Comum71 {
 }
 const MED = ['agua', 'fogo', 'comida', 'abrigo', 'en'] as const;
 
+/** O que a vida da pessoa leva para a ilha: o corpo (forma, saúde e idade), a água, as mãos (com o ofício) e quanto cada tarefa cansa. */
+export interface Preparo71 { corpo: number; nada: number; mao: number; cansa: number }
+export function preparo71(v: Vida, oc?: string): Preparo71 {
+  const o = oc ? ocupacaoOuNula(oc) : undefined, corpo = clamp(Math.round(v.corpo.forma * 0.6 + v.corpo.saude * 0.3 + 10 - Math.max(0, idade(v) - 42) * 0.8));
+  const mao = Math.max(habilidade(v, 'manual'), ['construcao', 'manutencao', 'engenharia', 'agro'].includes(o?.setor ?? '') ? 55 : 0);
+  return { corpo, nada: habilidade(v, 'natacao'), mao, cansa: Math.max(0.8, Math.min(1.4, 0.95 - (corpo - 60) * 0.009)) };
+}
+const gasta = (v: Vida, t: Mata71, n: number) => -Math.round(n * preparo71(v, t.oc).cansa);
+/** Quem faz bem feito é notado: a confiança que o trabalho traz. */
+const notam = (n: number) => (n >= 25 ? 2 : 0);
+export const cansa71 = (v: Vida, t: Mata71): string => { const c = preparo71(v, t.oc).cansa; return c < 0.86 ? 'Cansa pouco.' : c > 1.14 ? 'Cansa muito.' : 'Cansa.'; };
+/** Em uma linha, na chegada: o que ajuda e o que atrapalha. */
+export function bagagem71(v: Vida, t: Mata71): string[] {
+  const p = preparo71(v, t.oc), x: string[] = [];
+  x.push(p.corpo >= 72 ? 'O seu corpo aguenta bem: cada tarefa cansa menos.' : p.corpo < 48 ? `${idade(v) >= 60 ? 'A idade pesa' : v.corpo.saude < 50 ? 'A saúde pesa' : 'Falta preparo'}: cada tarefa cansa mais.` : 'O seu corpo aguenta o normal.');
+  if (p.nada >= 30) x.push('Você nada bem: traz mais comida do mar e leva vantagem nas provas de água.'); else if (p.nada < 15) x.push('Você quase não nada: do mar vem menos, e prova de água vai ser difícil.');
+  if (p.mao >= 30) x.push('Você sabe usar as mãos: fogo e abrigo rendem mais, e os outros reparam.');
+  return x;
+}
+
 export function abrirIlha71(v: Vida, famoso: boolean, trabalho: { oc?: string; tipo: string }): Mata71 {
   const c = comum71(v, 'ilha', famoso, trabalho, Array.from({ length: 7 }, () => ''), [40, 52]), r = rng71(v, c, 'abrir'), vi = vistas71(v);
   const tipos = tirar71(r, Object.keys(TIPOS71I), 7, x => `it:${x}`, vi), lugar = tirar71(r, Object.keys(LUGARES71), 1, x => `il:${x}`, vi)[0], bolsa = [...LUGARES71[lugar].climas];
@@ -28,7 +48,7 @@ export function abrirIlha71(v: Vida, famoso: boolean, trabalho: { oc?: string; t
   const provas = [...tirar71(r, PROVAS71.filter(p => p.grupo), 2, p => `ip:${p.id}`, vi), ...tirar71(r, PROVAS71.filter(p => !p.grupo), 3, p => `ip:${p.id}`, vi)].map(p => p.id);
   lembrar71(v, [...tipos.map(x => `it:${x}`), `il:${lugar}`, ...provas.map(p => `ip:${p}`)]);
   const elenco = c.elenco.map((p, k): Gente71 => ({ ...p, tipo: tipos[k], conf: k < 3 ? p.conf + 2 : p.conf - 7 }));
-  const t: Mata71 = { ...c, elenco, fase: 'fora', r: 0, ac: 3, lugar, climas, provas, agua: 45, fogo: 0, comida: 40, abrigo: 10, en: clamp(Math.round(80 + (v.corpo.forma - 50) * 0.12)), outra: elenco.slice(3).map(p => p.id), junta: false, ali: [], amuleto: false, vitorias: 0, imune: '', feitas: [], aviso: [], votos: [], sai: '', juri: [] };
+  const t: Mata71 = { ...c, elenco, fase: 'fora', r: 0, ac: 3, lugar, climas, provas, agua: 45, fogo: 0, comida: 40, abrigo: 10, en: clamp(Math.round(80 + (preparo71(v, trabalho.oc).corpo - 60) * 0.3), 45, 100), outra: elenco.slice(3).map(p => p.id), junta: false, ali: [], amuleto: false, vitorias: 0, imune: '', feitas: [], aviso: [], votos: [], sai: '', juri: [] };
   if (!chamarFora71(v, t, 'antes')) comecarVolta(t);
   return t;
 }
@@ -43,17 +63,20 @@ export const clima71 = (t: Mata71): Clima71 => t.climas[Math.min(t.r, 4)];
 export const prova71 = (t: Mata71): Prova71i => PROVAS71.find(p => p.id === t.provas[Math.min(t.r, 4)])!;
 /** Quem está no mesmo fogo que você. */
 export const tribo71 = (t: Mata71): Gente71[] => vivos71(t).filter(p => !t.outra.includes(p.id));
-const laco = (v: Vida, t: Mata71, a: string, b: string) => rngDe(v.id, 'r71laco', t.n, t.ano, a, b).int(38, 70);
+const laco = (v: Vida, t: Mata71, a: string, b: string) => rngDe(v.id, 'r71laco', t.n, t.ano, a, b).int(50, 76);
 const todos = (t: Mata71, n: number) => { for (const p of tribo71(t)) confia71(p, n); };
 export function ctxSit71(v: Vida, t: Mata71, k?: Gente71): CtxSit71 {
   const oc = t.oc ? ocupacaoOuNula(t.oc) : undefined;
   return { r: t.r, lugar: t.lugar, clima: clima71(t), agua: t.agua, fogo: t.fogo, comida: t.comida, abrigo: t.abrigo, en: t.en, junta: t.junta, gente: tribo71(t).length + 1, alianca: t.ali.length > 0, amuleto: t.amuleto, tipoK: k?.tipo ?? '', confK: k?.conf ?? 50, aliadoK: !!k && t.ali.includes(k.id), idade: idade(v), ...(oc ? { setor: oc.setor, trilha: oc.trilha } : {}), nada: habilidade(v, 'natacao'), manual: habilidade(v, 'manual'), cozinha: habilidade(v, 'cozinha'), filhos: filhos(v).some(p => p.vivo), medida: 0 };
 }
 export const oficio71 = (v: Vida, t: Mata71) => { const c = ctxSit71(v, t); return OFICIOS71I.find(o => o.cabe(c)); };
+const sabe71 = (v: Vida, t: Mata71, p: Prova71i): number => Math.max(...FORCA71[p.forca].ajuda.map(x => habilidade(v, x)), p.forca === 'mao' ? preparo71(v, t.oc).mao : 0);
+/** Como a pessoa chega à prova de hoje. */
+export const jeito71 = (v: Vida, t: Mata71): string => { const p = prova71(t), n = sabe71(v, t, p); return n >= 30 ? 'e nisso você vai bem' : n < 15 ? 'e isso não é o seu forte' : 'e você se vira'; };
 export function chance71(v: Vida, t: Mata71, d: number): number {
-  const p = prova71(t), sabe = Math.max(...FORCA71[p.forca].ajuda.map(x => habilidade(v, x))), corpo = p.forca === 'cabeca' || p.forca === 'mao' ? 0 : (v.corpo.forma - 50) * 0.12 - Math.max(0, idade(v) - 50) * 0.3;
+  const p = prova71(t), sabe = sabe71(v, t, p), corpo = p.forca === 'cabeca' || p.forca === 'mao' ? 0 : (preparo71(v, t.oc).corpo - 60) * 0.25;
   const forte = t.junta ? tribo71(t).reduce((s, x) => s + TIPOS71I[x.tipo].forte, 0) / Math.max(1, tribo71(t).length) : 0;
-  return clamp(Math.round((t.junta ? 0 : 24) + t.en * 0.36 + (sabe - 15) * 0.16 + corpo - forte + d), 5, 92);
+  return clamp(Math.round((t.junta ? -5 : 18) + t.en * 0.36 + (sabe - 20) * PESO_SABER + corpo - forte + d), 5, 92);
 }
 const dizer = (t: Mata71, x: string) => cap70(x.replace(/\{k\}/g, nome71(t, t.sit?.k ?? '')));
 const QUE: [keyof EfSit71, string][] = [['agua', 'água'], ['fogo', 'fogo'], ['comida', 'comida'], ['abrigo', 'abrigo'], ['en', 'corpo']];
@@ -77,6 +100,7 @@ export function sitAtual71(v: Vida, t: Mata71): { t: string; x: string; ops: { k
 
 export type OpIlha71 = { acao: 'tarefa'; que: Tarefa71 } | { acao: 'conversar' | 'aliar'; quem: string } | { acao: 'sit'; op: number } | { acao: 'noite' } | { acao: 'irprova' } | { acao: 'prova'; como: 'tudo' | 'calma' | 'poupar' } | { acao: 'conselho' } | { acao: 'votar'; quem: string; usa: boolean } | { acao: 'adiante' } | { acao: 'juri'; tom: 'assume' | 'agradece' | 'acusa' };
 const NAO = bloqueio('impossivel', 'Agora não.');
+const PESO_SABER = 0.22;
 export const PARA_ALIAR71 = 58;
 export function podeIlha71(v: Vida, t: Mata71, op: OpIlha71): Veredito {
   const da = (id: string) => tribo71(t).find(p => p.id === id);
@@ -111,7 +135,7 @@ export function fazerIlha71(v: Vida, t: Mata71, op: OpIlha71): string {
   t.passo++;
   switch (op.acao) {
     case 'tarefa': return tarefa(v, t, op.que);
-    case 'conversar': confia71(de71(t, op.quem), 16); return gastou(v, t, `Você e ${nome71(t, op.quem)} conversaram até a maré subir.`);
+    case 'conversar': confia71(de71(t, op.quem), 14); return gastou(v, t, `Você e ${nome71(t, op.quem)} conversaram até a maré subir.`);
     case 'aliar': t.ali.push(op.quem); confia71(de71(t, op.quem), 8); return gastou(v, t, `Aliança com ${nome71(t, op.quem)}, selada com meia caneca de água.`);
     case 'sit': {
       const o = SITUACOES71I.find(x => x.id === t.sit!.id)!.ops[op.op], b = o.sorte ? (rng71(v, t, 'sit').chance(o.sorte.p) ? o.sorte.bem : o.sorte.mal) : { e: o.e ?? {}, txt: o.txt ?? '' };
@@ -140,16 +164,16 @@ function gastou(v: Vida, t: Mata71, texto: string): string {
   return texto;
 }
 function tarefa(v: Vida, t: Mata71, que: Tarefa71): string {
-  const L = LUGARES71[t.lugar], r = rng71(v, t, 'tarefa', que), mao = Math.round(habilidade(v, 'manual') * 0.1);
+  const L = LUGARES71[t.lugar], r = rng71(v, t, 'tarefa', que), q = preparo71(v, t.oc), mao = Math.round(q.mao * 0.18), c = (n: number) => gasta(v, t, n);
   t.feitas.push(que);
   switch (que) {
-    case 'agua': mexe(t, { agua: L.agua, en: -10 }); return gastou(v, t, 'Você voltou com o balde quase cheio.');
-    case 'fogo': { const novo = t.fogo <= 0; mexe(t, novo ? { fogo: 50 + mao, en: -9, todos: 6 } : { fogo: 36, en: -9 }); return gastou(v, t, novo ? 'Quarenta minutos de graveto. Quando pegou, até a câmera gritou.' : 'Lenha seca empilhada até a cintura.'); }
-    case 'pescar': { const n = r.int(L.comida[0], L.comida[1]) + Math.round(habilidade(v, 'natacao') * 0.06); mexe(t, { comida: n, en: -9 }); return gastou(v, t, n > 36 ? 'O bastante para dois jantares. Você chegou andando devagar, para todos verem.' : n > 18 ? 'O jantar está garantido, sem sobremesa.' : 'Cabia tudo na palma da mão.'); }
-    case 'abrigo': mexe(t, { abrigo: 32 + mao, en: -11 }); return gastou(v, t, `Mais uma camada de ${L.folha}. Já dá para chamar de teto.`);
+    case 'agua': mexe(t, { agua: L.agua + Math.round((q.corpo - 60) * 0.2), en: c(10), todos: q.corpo >= 72 ? 2 : 0 }); return gastou(v, t, 'Você voltou com o balde quase cheio.');
+    case 'fogo': { const novo = t.fogo <= 0; mexe(t, novo ? { fogo: 46 + mao, en: c(9), todos: 5 + notam(q.mao) } : { fogo: 34 + mao, en: c(9) }); return gastou(v, t, novo ? 'Quarenta minutos de graveto. Quando pegou, até a câmera gritou.' : 'Lenha seca empilhada até a cintura.'); }
+    case 'pescar': { const n = r.int(L.comida[0], L.comida[1]) + Math.round((q.nada - 15) * 0.18); mexe(t, { comida: Math.max(2, n), en: c(9), todos: notam(q.nada) }); return gastou(v, t, n > 36 ? 'O bastante para dois jantares. Você chegou andando devagar, para todos verem.' : n > 18 ? 'O jantar está garantido, sem sobremesa.' : 'Cabia tudo na palma da mão.'); }
+    case 'abrigo': mexe(t, { abrigo: 28 + mao, en: c(11), todos: notam(q.mao) }); return gastou(v, t, `Mais uma camada de ${L.folha}. Já dá para chamar de teto.`);
     case 'dormir': { const cansado = t.en < 45; mexe(t, { en: 26, ...(cansado ? {} : { todos: -4 }) }); return gastou(v, t, cansado ? 'Você dormiu duas horas e acordou gente.' : 'Você dormiu. Ouviu cochichos e fingiu que não.'); }
-    case 'amuleto': { const ok = r.chance(0.38); if (ok) t.amuleto = true; mexe(t, { en: -5, todos: -2 }); return gastou(v, t, ok ? `Embaixo de uma pedra torta: ${L.amuleto}. O amuleto é seu, e ninguém sabe.` : 'Três buracos no chão e nada dentro.'); }
-    case 'oficio': { const o = oficio71(v, t)!; mexe(t, o.e); return gastou(v, t, o.txt); }
+    case 'amuleto': { const ok = r.chance(0.38); if (ok) t.amuleto = true; mexe(t, { en: c(5), todos: -2 }); return gastou(v, t, ok ? `Embaixo de uma pedra torta: ${L.amuleto}. O amuleto é seu, e ninguém sabe.` : 'Três buracos no chão e nada dentro.'); }
+    case 'oficio': { const o = oficio71(v, t)!; mexe(t, { ...o.e, ...(o.e.en && o.e.en < 0 ? { en: c(-o.e.en) } : {}) }); return gastou(v, t, o.txt); }
     default: return '';
   }
 }
@@ -177,7 +201,7 @@ function provar(v: Vida, t: Mata71, como: 'tudo' | 'calma' | 'poupar'): string {
     return mostra(`Você soltou primeiro, com cara de pena. ${nome71(t, t.imune)} está imune.`);
   }
   const d = como === 'tudo' ? 16 : como === 'poupar' ? -14 : 0, ganhou = r.next() * 100 < chance71(v, t, d), dito = como === 'tudo' ? 'Você foi até o fim da força.' : como === 'calma' ? 'Você dosou.' : 'Você ficou atrás.';
-  t.en = clamp(t.en - (como === 'tudo' ? 20 : como === 'calma' ? 8 : 2), 4, 100);
+  t.en = clamp(t.en - (como === 'poupar' ? 2 : -gasta(v, t, como === 'tudo' ? 20 : 8)), 4, 100);
   if (!t.junta) {
     if (!ganhou) { t.imune = ''; anota71(t, `${P.t}: derrota.`); return mostra(`${dito} Não bastou. Hoje a sua tribo vai ao conselho.`); }
     const s = r.pick(t.outra); t.outra = t.outra.filter(q => q !== s); de71(t, s)!.fora = t.r + 1; t.imune = 'tribo'; todos(t, 5); publico71(t, 2); anota71(t, `${P.t}: vitória. ${nome71(t, s)} saiu da outra tribo.`);
@@ -191,7 +215,7 @@ function votar(v: Vida, t: Mata71, alvo: string, usa: boolean): string {
   const r = rng71(v, t, 'voto', alvo), gente = tribo71(t), casa = [...gente.map(p => p.id), 'eu'], votos = [{ de: 'eu', em: alvo }];
   for (const p of gente) {
     const pode = casa.filter(x => x !== p.id && x !== t.imune), aliado = t.ali.includes(p.id);
-    const nota = (x: string) => (x === 'eu' ? p.conf - t.vitorias * 5 + (aliado ? 22 : 0) : laco(v, t, p.id, x)) + (r.next() * 18 - 9);
+    const nota = (x: string) => (x === 'eu' ? p.conf - t.vitorias * 9 + (aliado ? 22 : 0) : laco(v, t, p.id, x)) + (r.next() * 18 - 9);
     votos.push({ de: p.id, em: aliado && p.id !== alvo ? alvo : pode.map(x => ({ x, n: nota(x) })).sort((a, b) => a.n - b.n)[0].x });
   }
   const conta: Record<string, number> = {};
@@ -221,7 +245,7 @@ export const jurados71 = (t: Mata71): Gente71[] => t.elenco.filter(p => p.fora !
 function julgar(v: Vida, t: Mata71, tom: 'assume' | 'agradece' | 'acusa'): string {
   const r = rng71(v, t, 'juri', tom), fin = ['eu', ...tribo71(t).map(p => p.id)];
   t.juri = jurados71(t).map(p => {
-    const nota = (x: string) => (x === 'eu' ? p.conf + (t.pub - 50) * 0.1 + (tom === 'assume' ? (t.vitorias + t.ali.length) * 6 : tom === 'agradece' ? 8 : p.conf > 50 ? 10 : -14) : laco(v, t, p.id, x)) + (r.next() * 20 - 10);
+    const nota = (x: string) => (x === 'eu' ? p.conf + (t.pub - 50) * 0.1 + (tom === 'assume' ? (t.vitorias + t.ali.length) * 5 : tom === 'agradece' ? 8 : p.conf > 50 ? 10 : -14) : laco(v, t, p.id, x) + 7) + (r.next() * 20 - 10);
     return { q: p.id, em: fin.map(x => ({ x, n: nota(x) })).sort((a, b) => b.n - a.n)[0].x };
   });
   const n = (x: string) => t.juri.filter(j => j.em === x).length, ord = [...fin].sort((a, b) => n(b) - n(a) || (a === 'eu' ? -1 : b === 'eu' ? 1 : 0)), lugar = ord.indexOf('eu') + 1;

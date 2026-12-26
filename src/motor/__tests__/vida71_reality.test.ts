@@ -21,7 +21,7 @@ import { CASOS_VIDA71 } from '../v71/dados/vidaNoReality71';
 import { casoAtual71 } from '../v71/realityCozinha71';
 import { IMPREVISTOS71, JURADOS71, NOITES71, RIVAIS71 } from '../v71/dados/cozinha71dados';
 import { PAISES_COM_PRATOS71, pratoDe71 } from '../v71/dados/pratos71';
-import { oficio71, sitAtual71, type Mata71 } from '../v71/realityIlha71';
+import { bagagem71, chance71, oficio71, preparo71, sitAtual71, type Mata71 } from '../v71/realityIlha71';
 import { PROVAS71, SITUACOES71I } from '../v71/dados/ilha71dados';
 import { gesto } from './jogadorReality71';
 import { DEPOIS71 } from '../v71/dados/depois71';
@@ -105,10 +105,24 @@ describe('a vida entra no programa', () => {
   });
 });
 
+/** A habilidade da medida; na ilha ela é a vida ativa inteira: nado, mãos, fôlego e forma. */
+function preparar(v: Vida, f: Programa71, h: number): void { for (const d of f === 'ilha' ? ['natacao', 'manual', 'atletismo'] as const : [DOM[f]]) garantirFrente(v, d).habilidade = h; if (f === 'ilha') v.corpo.forma = 35 + h / 2; }
+describe('a ilha lê o corpo e o ofício', () => {
+  it('forma, idade, saúde, nado e mãos mudam o cansaço, a chance e o que a tela diz', () => {
+    const faz = (m: (v: Vida) => void) => { const v = base(77, 34); v.corpo.forma = 55; m(v); const w = entrar(v, 'ilha'); return { v: w, t: w.reality71 as Mata71 }; };
+    const comum = faz(() => {}), forte = faz(v => preparar(v, 'ilha', 75)), idosa = faz(v => { v.eu.tNasc = v.t - 68 * 12; v.corpo.saude = 45; }), obra = faz(v => { contratar(v, rngDe('o'), ocupacao('pedreiro'), 'curriculo'); });
+    expect(preparo71(forte.v).cansa).toBeLessThan(preparo71(comum.v).cansa); expect(preparo71(idosa.v).cansa).toBeGreaterThan(preparo71(comum.v).cansa); expect(forte.t.en).toBeGreaterThan(idosa.t.en);
+    const agua = PROVAS71.find(p => p.forca === 'agua')!.id; for (const x of [comum, forte, idosa]) { x.t.provas = [agua]; x.t.en = 80; }
+    expect(chance71(forte.v, forte.t, 0)).toBeGreaterThan(chance71(comum.v, comum.t, 0) + 10); expect(chance71(idosa.v, idosa.t, 0)).toBeLessThan(chance71(comum.v, comum.t, 0));
+    expect(preparo71(obra.v, obra.t.oc).mao).toBeGreaterThanOrEqual(55); expect(new Set([comum, forte, idosa, obra].map(x => bagagem71(x.v, x.t).join())).size).toBe(4);
+  });
+});
+
 describe('o equilíbrio', () => {
   it('quem lê a tela vence perto de 4 em 10 com habilidade média; ao acaso, quase nunca; a habilidade ajuda sem decidir', () => {
-    const N = 90, bases = [1, 2, 3, 4, 5, 6].map(k => base(100 + k)), taxa = (f: Programa71, bem: boolean, h: number) => { let n = 0, soma = 0; for (let s = 1; s <= N; s++) { const v = structuredClone(bases[s % 6]); v.id = `eq${s}`; garantirFrente(v, DOM[f]).habilidade = h; const w = entrar(v, f), r = rngDe('eq71', s, String(bem)); for (let g = 0; g < 200 && !w.reality71!.fim; g++) fazerReality71(w, { o: 'reality71', ...gesto(w, w.reality71!, bem, r) } as OpReality71); if (w.reality71!.fim!.lugar === 1) n++; soma += w.reality71!.fim!.lugar; } return { v: n / N, m: +(soma / N).toFixed(1) }; };
+    const N = 90, bases = [1, 2, 3, 4, 5, 6].map(k => base(100 + k)), taxa = (f: Programa71, bem: boolean, h: number) => { let n = 0, soma = 0; for (let s = 1; s <= N; s++) { const v = structuredClone(bases[s % 6]); v.id = `eq${s}`; preparar(v, f, h); const w = entrar(v, f), r = rngDe('eq71', s, String(bem)); for (let g = 0; g < 200 && !w.reality71!.fim; g++) fazerReality71(w, { o: 'reality71', ...gesto(w, w.reality71!, bem, r) } as OpReality71); if (w.reality71!.fim!.lugar === 1) n++; soma += w.reality71!.fim!.lugar; } return { v: n / N, m: +(soma / N).toFixed(1) }; };
     const m = Object.fromEntries(FS.map(f => [f, { acaso: taxa(f, false, 25), zero: taxa(f, true, 0), media: taxa(f, true, 30), alta: taxa(f, true, 75) }])); console.log(JSON.stringify(m));
     for (const f of FS) { expect(m[f].acaso.v, `${f} acaso`).toBeLessThanOrEqual(0.12); expect(m[f].media.v, `${f} media`).toBeGreaterThanOrEqual(0.25); expect(m[f].media.v, `${f} media`).toBeLessThanOrEqual(0.55); expect(m[f].alta.v, `${f} alta`).toBeLessThanOrEqual(0.8); }
+    expect(m.ilha.alta.v).toBeGreaterThan(m.ilha.media.v + 0.05);
   }, 120000);
 });
