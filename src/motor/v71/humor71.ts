@@ -149,7 +149,7 @@ export function casosHumor71(v: Vida, f = fatos71(v)): CasoNaTela71[] {
   const h = v.humor71;
   return (h?.casos ?? []).flatMap(a => {
     const c = CASOS_H71.find(x => x.id === a.id), p = a.p ? v.pessoas[a.p] : undefined, k = h!.caderno.find(x => x.k === a.k);
-    if (!c || (a.p && !p?.vivo && !a.texto) || (c.k && !k && !a.texto)) return [];
+    if (!c || (a.p && !p?.vivo && !a.texto) || (c.k && !k && !a.texto) || (a.id === 'patrao' && !f.agora && !a.texto)) return [];
     const x: C71 = { f, h: h!, p, k };
     return [{ id: a.id, t: nomes(x, c.t), sobre: nomes(x, c.sobre), x: a.texto ? '' : nomes(x, c.x(x)), p, ...(a.texto ? { feito: a.texto } : {}), ops: c.ops.map((s, op) => ({ s, op })).filter(({ s }) => !s.se || s.se(x)).map(({ s, op }) => ({ op, r: nomes(x, s.r), ef: efeito(v, x, s) })) }];
   });

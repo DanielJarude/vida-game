@@ -110,6 +110,10 @@ describe('fora do palco', () => {
     const todos = new Set([...vistos.values()].flatMap(s => [...s])); console.log('casos vistos:', todos.size, [...vistos].map(([n, s]) => `${n}: ${[...s].join(',')}`).join('\n'));
     expect(todos.size).toBeGreaterThanOrEqual(15); expect(vistos.get('sozinho sem pais')!.has('maequer')).toBe(false); expect(vistos.get('sozinho sem pais')!.has('repete')).toBe(false);
   }, 240000);
+  it('quem deixa o emprego no meio do ano não fica com o caso do trabalho aberto', () => {
+    const v = vidas()[7][1]; agir(v, { acao: 'comecar' }); v.humor71!.casos = [{ id: 'patrao' }];
+    expect(casosHumor71(v).map(c => c.id)).toEqual(['patrao']); v.trabalho.atual = undefined as never; expect(casosHumor71(v)).toEqual([]);
+  }, 60000);
   it('uma vida longa não repete o mesmo caso antes do prazo', () => {
     const v = vidas()[3][1]; agir(v, { acao: 'comecar' }); const quando: Record<string, number> = {};
     for (let a = 0; a < 22 && v.humor71 && !v.morte; a++) { for (const c of v.humor71.casos) { const e = CASOS_H71.find(x => x.id === c.id)!; if (quando[c.id] !== undefined) { expect(e.unica, c.id).toBeFalsy(); expect(a - quando[c.id], c.id).toBeGreaterThanOrEqual(Math.min(6, e.espera ?? 6)); } quando[c.id] = a; } jogarAno(v, true); umAno(v); }
