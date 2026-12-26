@@ -30,6 +30,7 @@ import { educacaoDoPais } from '../mundo/vida';
 import { textoLocal } from '../mundo/locais';
 import { capitalizar } from '../texto';
 import { rngDe } from '../rng';
+import { escolaMasculina, nomeDaEscolaNaEpoca } from '../eras/base/escolas71';
 import type { MarcoDeFormacao, Pessoa, TipoVivencia, Vida, Vivencia } from '../tipos';
 import { escrever, idade, idadePessoa, lembrarCom, marcarFato, temFato, vinculosVivos } from '../nucleo';
 import { cursoOuNulo, ROTULO_AREA, type AreaFormacao } from '../dados/cursos';
@@ -123,16 +124,71 @@ const NOME_OFERTA: Record<OfertaFormacao, string> = {
 };
 
 /** Os nomes das instituições públicas do país onde fica a escola (`mundo/vida.educacaoDaVida`, a mesma tabela). */
-const inst = (municipioId: string) => { const p = paisDaCidade(municipioId); return (perfilDoPais(temPerfil(p) ? p : 'BR').educacao.instituicoes ?? INSTITUICOES_GENERICAS); };
+const inst = (v: Vida, municipioId: string) => { const p = paisDaCidade(municipioId), ano = Math.floor(v.t / 12); if (v.era && p === 'BR' && ano < 2010) return educacaoDoPais(p, ano).inst; return (perfilDoPais(temPerfil(p) ? p : 'BR').educacao.instituicoes ?? INSTITUICOES_GENERICAS); };
 const INSTITUICOES_GENERICAS = { universidade: 'a universidade pública', tecnico: 'a escola técnica pública', livre: 'um curso gratuito de formação profissional', escolaFundamental: 'escola pública', escolaMedio: 'escola secundária pública', nomeEscolaFundamental: 'Escola Pública', nomeEscolaMedio: 'Escola Secundária' };
 
-function descrever(tipo: TipoInstituicao, publica: boolean, ofertas: OfertaFormacao[], municipioId: string, etapa?: string): string {
+/** "Uma escola municipal de bairro", "O grupo escolar da cidade", "Um ginásio estadual de bairro". */
+function escolaPublicaEm(i: { escolaFundamental: string; escolaGinasio?: string; escolaMedio: string }, etapa: string | undefined, pequena: boolean): string {
+  const nome = etapa === 'medio' ? i.escolaMedio : etapa === 'fundamental2' ? i.escolaGinasio ?? i.escolaFundamental : i.escolaFundamental;
+  const m = escolaMasculina(nome);
+  return etapa === 'medio' ? `${m ? 'Um' : 'Uma'} ${nome}` : pequena ? `${m ? 'O' : 'A'} ${nome} da cidade` : `${m ? 'Um' : 'Uma'} ${nome} de bairro`;
+}
+
+type GrupoBasico = 'fund1' | 'fund2' | 'medio';
+/** O nome de sempre (a vida de hoje; e a escola que um save de época já mostrava): o hash da vida escolhe na lista inteira. */
+function nomeDeHoje(v: Vida, cidade: string, rede: 'publica' | 'privada', g: GrupoBasico, chave: string, i: { nomeEscolaFundamental: string; nomeEscolaMedio: string }): string {
+  const k = Math.floor(hash(`${v.id}:${chave}:nome`) * 1000);
+  const brasil = paisDaCidade(cidade) === 'BR';
+  // A escola pública brasileira tem patrono (Castro Alves, Cecília Meireles); fora, o jogo não inventa homenagem: um número.
+  if (rede === 'privada') return brasil ? PARTICULARES[k % PARTICULARES.length] : PARTICULARES_UNIVERSAIS[k % PARTICULARES_UNIVERSAIS.length];
+  return `${g === 'medio' ? i.nomeEscolaMedio : i.nomeEscolaFundamental} ${brasil ? PATRONOS[k % PATRONOS.length] : `nº ${(k % 40) + 1}`}`;
+}
+const chaveDaEscola = (cidade: string, rede: string, g: string) => `escola:${cidade}:${rede}:${g === 'medio' ? 'medio' : 'fund'}`;
+
+/** VIDA 71 · o nome da escola: na vida de época brasileira, o que ficou fixado ao entrar (ou o da época); senão, o de sempre. */
+function nomeDaEscola(v: Vida, cidade: string, rede: 'publica' | 'privada', g: GrupoBasico, chave: string): string {
+  if (!v.era || paisDaCidade(cidade) !== 'BR') return nomeDeHoje(v, cidade, rede, g, chave, inst(v, cidade));
+  const ano = Math.floor(v.t / 12), guardadas = v.educacao.escolas ?? {};
+  const guardada = guardadas[`${chave}:${g}`];
+  if (guardada) return guardada;
+  // A partir de 1972, o 1º grau inteiro é na mesma escola: quem já estava nela continua.
+  const antes = g === 'fund2' && ano >= 1972 ? guardadas[`${chave}:fund1`] : undefined;
+  if (antes && !/^Grupo/.test(antes)) return antes;
+  return nomeDaEscolaNaEpoca(ano, g, rede === 'privada', x => hash(`${v.id}:${chave}:${x}`), PARTICULARES);
+}
+
+/** Fixa o nome da escola de agora: o patrono não muda porque o ano virou. */
+function fixarEscola71(v: Vida): void {
+  const b = v.educacao.basica;
+  if (!v.era || !b || v.educacao.evadiu || paisDaCidade(v.moradia.municipioId) !== 'BR') return;
+  const g = grupoEscolar(b.etapa);
+  if (g === 'infantil') return;
+  const chave = chaveDaEscola(v.moradia.municipioId, b.rede, g);
+  (v.educacao.escolas ??= {})[`${chave}:${g}`] ??= nomeDaEscola(v, v.moradia.municipioId, b.rede, g as GrupoBasico, chave);
+}
+
+/** Save de época feito antes do VIDA 71: a escola onde a pessoa estuda fica com o nome que já tinha. */
+export function normalizarEscolas71(v: Vida): void {
+  if (!v.era || v.educacao.escolas) return;
+  const b = v.educacao.basica, cidade = v.moradia.municipioId;
+  const escolas: Record<string, string> = v.educacao.escolas = {};
+  if (!b || v.educacao.evadiu || paisDaCidade(cidade) !== 'BR') return;
+  const g = grupoEscolar(b.etapa);
+  if (g === 'infantil') return;
+  const chave = chaveDaEscola(cidade, b.rede, g);
+  const nome = nomeDeHoje(v, cidade, b.rede, g as GrupoBasico, chave, perfilDoPais('BR').educacao.instituicoes!);
+  escolas[`${chave}:${g}`] = nome;
+  // A mesma escola valia do 1º ao 9º ano: os anos finais continuam nela.
+  if (g === 'fund1') escolas[`${chave}:fund2`] = nome;
+}
+
+function descrever(v: Vida, tipo: TipoInstituicao, publica: boolean, ofertas: OfertaFormacao[], municipioId: string, etapa?: string): string {
   const m = municipio(municipioId);
   const destaque = ofertas.filter(o => o !== 'grupo_estudos').slice(0, 3).map(o => NOME_OFERTA[o]);
   const lista = destaque.length > 1 ? `${destaque.slice(0, -1).join(', ')} e ${destaque[destaque.length - 1]}` : destaque[0] ?? '';
   const abre = tipo === 'infantil' ? (publica ? 'Uma escola pública de educação infantil' : 'Uma escolinha particular')
-    : tipo === 'escola' ? (publica ? (etapa === 'medio' ? `Uma ${inst(municipioId).escolaMedio}` : m.perfil === 'pequena' ? `A ${inst(municipioId).escolaFundamental} da cidade` : `Uma ${inst(municipioId).escolaFundamental} de bairro`) : 'Um colégio particular')
-      : tipo === 'if' ? `Um campus d${inst(municipioId).tecnico.replace(/^(o|a) /, (x: string) => (x === 'o ' ? 'o ' : 'a '))}, de dia inteiro`
+    : tipo === 'escola' ? (publica ? escolaPublicaEm(inst(v, municipioId), etapa, m.perfil === 'pequena') : 'Um colégio particular')
+      : tipo === 'if' ? `Um campus d${inst(v, municipioId).tecnico.replace(/^(o|a) /, (x: string) => (x === 'o ' ? 'o ' : 'a '))}, de dia inteiro`
         : tipo === 'universidade' ? 'Uma universidade pública' : tipo === 'faculdade' ? 'Uma faculdade particular'
           : tipo === 'ead' ? 'Um curso a distância: aula no celular, prova no polo' : tipo === 'tecnico' ? 'Uma escola técnica' : tipo === 'pos' ? 'Uma pós-graduação' : 'Um curso livre';
   if (tipo === 'infantil') return `${abre}: brincar, cantar, aprender a esperar a vez.`;
@@ -157,19 +213,17 @@ export function instituicaoAtual(v: Vida): Instituicao | undefined {
       const m = municipio(cidade);
       const brasil = paisDaCidade(cidade) === 'BR';
       const nome = tec?.nome ?? (brasil ? `Instituto Federal, campus ${m.perfil === 'pequena' ? 'da região' : m.nome}` : `Escola técnica pública de ${m.nome}`);
-      return { chave, ambiente, tipo: 'if', nome, rotulo: 'Escola técnica', descricao: descrever('if', true, ofertas, cidade), ofertas, municipioId: cidade, publica: true, area: c?.area };
+      return { chave, ambiente, tipo: 'if', nome, rotulo: 'Escola técnica', descricao: descrever(v, 'if', true, ofertas, cidade), ofertas, municipioId: cidade, publica: true, area: c?.area };
     }
     if (g === 'infantil') {
       const chave = `${ambiente}`;
-      return { chave, ambiente, tipo: 'infantil', nome: b.etapa === 'creche' ? (b.rede === 'publica' ? capitalizar(educacaoDoPais(paisDaCidade(cidade)).etapas.publica.creche.replace(/^(o|a) /, '')) : 'Creche particular') : (b.rede === 'publica' ? 'Escola de educação infantil' : 'Escolinha particular'), rotulo: 'Escola', descricao: descrever('infantil', b.rede === 'publica', [], cidade), ofertas: [], municipioId: cidade, publica: b.rede === 'publica' };
+      return { chave, ambiente, tipo: 'infantil', nome: b.etapa === 'creche' ? (b.rede === 'publica' ? capitalizar((v.era && paisDaCidade(cidade) === 'BR' ? educacaoDoPais('BR', Math.min(2009, Math.floor(v.t / 12))) : educacaoDoPais(paisDaCidade(cidade))).etapas.publica.creche.replace(/^(o|a) /, '')) : 'Creche particular') : (b.rede === 'publica' ? 'Escola de educação infantil' : 'Escolinha particular'), rotulo: 'Escola', descricao: descrever(v, 'infantil', b.rede === 'publica', [], cidade), ofertas: [], municipioId: cidade, publica: b.rede === 'publica' };
     }
     // Do 1º ao 9º ano, a escola municipal é uma; o médio, estadual, é outra.
-    const chave = `escola:${cidade}:${b.rede}:${g === 'medio' ? 'medio' : 'fund'}`;
-    const k = Math.floor(hash(`${v.id}:${chave}:nome`) * 1000);
-    // A escola pública brasileira tem patrono (Castro Alves, Cecília Meireles); fora, o jogo não inventa homenagem: um número.
-    const nome = b.rede === 'privada' ? (paisDaCidade(cidade) === 'BR' ? PARTICULARES[k % PARTICULARES.length] : PARTICULARES_UNIVERSAIS[k % PARTICULARES_UNIVERSAIS.length]) : paisDaCidade(cidade) === 'BR' ? `${g === 'medio' ? inst(cidade).nomeEscolaMedio : inst(cidade).nomeEscolaFundamental} ${PATRONOS[k % PATRONOS.length]}` : `${g === 'medio' ? inst(cidade).nomeEscolaMedio : inst(cidade).nomeEscolaFundamental} nº ${(k % 40) + 1}`;
+    const chave = chaveDaEscola(cidade, b.rede, g);
+    const nome = nomeDaEscola(v, cidade, b.rede, g as GrupoBasico, chave);
     const ofertas = perfil(v, chave, g === 'fund1' ? 'fund1' : 'escola', b.rede === 'publica', cidade).filter(o => o !== 'gremio' || g !== 'fund1').filter(o => o !== 'parceria' || g === 'medio');
-    return { chave, ambiente, tipo: 'escola', nome, rotulo: 'Escola', descricao: descrever('escola', b.rede === 'publica', ofertas, cidade, b.etapa), ofertas, municipioId: cidade, publica: b.rede === 'publica' };
+    return { chave, ambiente, tipo: 'escola', nome, rotulo: 'Escola', descricao: descrever(v, 'escola', b.rede === 'publica', ofertas, cidade, b.etapa), ofertas, municipioId: cidade, publica: b.rede === 'publica' };
   }
   const m = v.educacao.matricula;
   if (m && !m.trancado) {
@@ -185,7 +239,7 @@ export function instituicaoAtual(v: Vida): Instituicao | undefined {
       : tipo === 'ead' ? 'Curso a distância' : tipo === 'tecnico' ? 'Curso técnico' : tipo === 'livre' ? 'Curso'
         : c.nivel === 'mestrado' ? 'Mestrado' : c.nivel === 'doutorado' ? 'Doutorado' : c.nivel === 'residencia' ? 'Residência' : 'Especialização';
     const nome = m.instituicao.charAt(0).toUpperCase() + m.instituicao.slice(1);
-    return { chave, ambiente: m.modalidade === 'presencial' ? `faculdade:${m.cursoId}:${m.tInicio}` : undefined, tipo, nome, rotulo, descricao: descrever(tipo, m.rede === 'publica', ofertas, m.municipioId), ofertas, municipioId: m.municipioId, publica: m.rede === 'publica', area };
+    return { chave, ambiente: m.modalidade === 'presencial' ? `faculdade:${m.cursoId}:${m.tInicio}` : undefined, tipo, nome, rotulo, descricao: descrever(v, tipo, m.rede === 'publica', ofertas, m.municipioId), ofertas, municipioId: m.municipioId, publica: m.rede === 'publica', area };
   }
   return undefined;
 }
@@ -409,6 +463,7 @@ export function processarFormacao(v: Vida): void {
  * aula de música particular, o futebol da rua) continua; o histórico fica.
  */
 export function ajustarAoLugarDeFormacao(v: Vida): ReturnType<typeof instituicaoAtual> {
+  fixarEscola71(v);
   const inst = instituicaoAtual(v);
   for (const rot of [...v.rotinas]) {
     if (!DE_FORMACAO.has(rot.id)) continue;

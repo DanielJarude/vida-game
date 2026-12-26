@@ -197,7 +197,7 @@ export interface PerfilEducacional {
    * S, a escola estadual). Ausente: os nomes pelo que são ("a universidade
    * pública", "a escola técnica pública").
    */
-  instituicoes?: { universidade: string; tecnico: string; livre: string; escolaFundamental: string; escolaMedio: string; nomeEscolaFundamental: string; nomeEscolaMedio: string };
+  instituicoes?: { universidade: string; tecnico: string; livre: string; escolaFundamental: string; /** VIDA 71: os anos finais, quando eram noutra escola (o ginásio). */ escolaGinasio?: string; escolaMedio: string; nomeEscolaFundamental: string; nomeEscolaMedio: string };
   /** O sistema que distribui as vagas públicas pela nota, quando tem nome próprio (no Brasil, o SISU). */
   sistemaDeVagas?: string;
   /** Reserva de vagas por renda/escola pública. */

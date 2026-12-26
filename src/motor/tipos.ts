@@ -938,6 +938,8 @@ export interface Educacao {
   historicoAcademico?: RegistroAcademico[];
   escolaridade: Escolaridade;
   basica?: EscolaBasica;
+  /** VIDA 71: o nome de cada escola desta vida de época (chave da instituição + etapa), fixado ao entrar. Ausente na vida de hoje. */
+  escolas?: Record<string, string>;
   /** Largou a escola básica sem concluir. */
   evadiu: boolean;
   matricula?: Matricula;

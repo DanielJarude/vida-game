@@ -13,6 +13,7 @@
 import { epocaNaFaculdade } from '../eras/base/sociedade4';
 import { COTAS_DESDE, cursoExiste, nomeDoCursoNoAno, viaExiste } from '../eras/base/profissoes';
 import { textoDaEpoca } from '../eras/base/anacronismos';
+import { escolaMasculina } from '../eras/base/escolas71';
 import { esperadoNaSerie, MATERIAS } from '../dados/frentes';
 import { nomeDaMateria } from '../mundo/materias';
 import { quemOferece } from './ensinoTecnico';
@@ -124,9 +125,12 @@ function escola(v: Vida, rede: 'publica' | 'privada', etapa: EscolaBasica['etapa
   const m = municipio(v.moradia.municipioId);
   if (rede === 'privada') return etapa === 'medio' ? 'um colégio particular' : 'uma escola particular';
   const ed = educacaoDaVida(v);
-  if (etapa === 'medio') return `a ${ed.inst.escolaMedio} do bairro`;
+  // VIDA 71: o nome da época (o grupo escolar, o ginásio) traz o próprio gênero.
+  const nome = etapa === 'medio' ? ed.inst.escolaMedio : etapa === 'fundamental2' ? ed.inst.escolaGinasio ?? ed.inst.escolaFundamental : ed.inst.escolaFundamental;
+  const a = escolaMasculina(nome) ? 'o' : 'a';
+  if (etapa === 'medio') return `${a} ${nome} do bairro`;
   if (etapa === 'creche') return ed.etapas.publica.creche;
-  return m.perfil === 'pequena' ? `a ${ed.inst.escolaFundamental} da cidade` : `a ${ed.inst.escolaFundamental} do bairro`;
+  return m.perfil === 'pequena' ? `${a} ${nome} da cidade` : `${a} ${nome} do bairro`;
 }
 
 /* ------------------------------------------------------------ Desempenho */
@@ -700,7 +704,7 @@ export function em(instituicao: string): string {
   if (instituicao.startsWith('um ')) return 'num ' + instituicao.slice(3);
   // VIDA 12.9: o nome próprio de uma instituição real ("Universidade de São Paulo", "Instituto Tecnológico...").
   if (/^(Universidade|Faculdade|Pontifícia|Fundação|Escola)\b/.test(instituicao)) return 'na ' + instituicao;
-  if (/^(Instituto|Centro)\b/.test(instituicao)) return 'no ' + instituicao;
+  if (/^(Instituto|Centro)\b/.test(instituicao) || escolaMasculina(instituicao)) return 'no ' + instituicao;
   return 'em ' + instituicao;
 }
 

@@ -321,6 +321,7 @@ export function criarVida(o: OpcoesCriacao): Vida {
       ...(paisNatal === 'DE' ? { partilha: rngDe(`${o.semente}`, 'era-partilha').next() } : {})
     } } : {})
   };
+  if (v.era) v.educacao.escolas = {}; // VIDA 71: os nomes das escolas da época (`formacao`)
   // A moeda e o salário mínimo do texto de nascimento são os do mês em que se nasce (a vida contemporânea, a de sempre).
   if (v.era) entrarNaVida(v); else definirMesHistorico(null);
   v.eu.visual = o.visual ?? v.eu.visual;
