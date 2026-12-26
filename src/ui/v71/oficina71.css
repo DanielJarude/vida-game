@@ -63,3 +63,4 @@
 .pede71 { margin-top: var(--space-3); padding: 14px 16px; border-radius: 14px; background: var(--superficie); box-shadow: inset 0 0 0 1px var(--fio); }
 .pede71 > h4 { margin: 0; font-size: 0.875rem; font-weight: 400; color: var(--tinta-2); }
 .pede71 > .pede71__t { margin: 2px 0 0; font-weight: 600; }
+.ofi71 .topo71 p + .opcoes68, .ofi71 .topo71 .opcoes68 + .nota { margin-top: var(--space-3); }

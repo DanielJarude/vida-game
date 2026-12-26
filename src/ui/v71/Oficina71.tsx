@@ -1,5 +1,5 @@
 /** VIDA 71 · a tela do serviço na mão: o carro no elevador, as provas, o palpite, a peça, a entrega, e quem volta. */
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { Vida } from '../../motor/tipos';
 import { anoDe } from '../../motor/tempo';
 import { disponibilidade } from '../../motor/acoes';
@@ -11,10 +11,12 @@ import { caso71, chegada71, fim71, oficina71De, passo71, podeRumo71, provaDita71
 import { BotaoAcao } from '../comum';
 import { IlustracaoVeiculo } from '../ilustracao/veiculos';
 import { Decisoes68 } from '../v68/Decisoes68';
+import { Partes67, type Parte67 } from '../v67/Partes67';
 import { Rosto70 } from '../v70/pecasLar70';
 import { A, Pede71, Rosto, type P71 } from './pecasOficina71';
 import { Linha71, Viagem71 } from './OficinaEstrada71';
 import { ObraEmAndamento71 } from './OficinaObra71';
+import type { Oficio71 } from './pecasPalco71';
 import { Bloco71, useFoco71, useNoLugar71 } from './pecas71';
 import './posses71.css';
 import './oficina71.css';
@@ -31,7 +33,18 @@ const PORTA: Record<Fam71, [string, string, string]> = {
 const ESPERA: Record<Fam71, string> = { carro: 'A oficina espera você', caminhao: 'No posto da reta', onibus: 'Na garagem', marceneiro: 'Na marcenaria', pedreiro: 'Fora da obra', eletricista: 'Entre um chamado e outro', encanador: 'Entre um chamado e outro' };
 const NADA: Record<Fam71, string> = { carro: 'Este ano, só revisão e troca de óleo.', caminhao: 'Este ano, só frete comum.', onibus: 'Este ano, só rostos novos.', marceneiro: 'Este ano, só conserto de gaveta.', pedreiro: 'Este ano, só reboco e remendo.', eletricista: 'Este ano, só tomada e lâmpada.', encanador: 'Este ano, só torneira pingando.' };
 
-export function Oficina71({ vida, agir }: P71) {
+type Extra = Parte67<Oficio71>;
+const PARTE: Record<Fam71, [rotulo: string, oque: string]> = { carro: ['Os carros', 'O que está no elevador'], caminhao: ['As viagens', 'A carga e o caminho'], onibus: ['Os passageiros', 'Quem subiu este ano'], marceneiro: ['As encomendas', 'A visita, o preço e a peça'], pedreiro: ['As obras', 'A visita, o preço e a obra'], eletricista: ['Os chamados', 'A visita, o preço e o conserto'], encanador: ['Os chamados', 'A visita, o preço e o conserto'] };
+
+/** No Trabalho, o serviço é a primeira parte; o caso da estrada à espera abre a dele. */
+export function Oficina71({ vida, agir, extras = [] }: P71 & { extras?: Extra[] }) {
+  const f = familiaOficina71(vida) ?? 'carro', ver = (): ReactNode => <Servicos vida={vida} agir={agir} />;
+  if (!extras.length) return ver();
+  const espera = extras.some(x => x.id === 'estrada' && x.conta) && !caso71(vida) ? 'estrada' as const : 'servico' as const;
+  return <Partes67<Extra['id'] | 'servico'> chave="ofi71" rotulo="Partes do seu trabalho" padrao={espera} nivel={3} partes={[{ id: 'servico', rotulo: PARTE[f][0], oque: PARTE[f][1], ver }, ...extras]} />;
+}
+
+function Servicos({ vida, agir }: P71) {
   const o = oficina71De(vida), foco = useFoco71();
   if (!o) { const [t, x, b] = PORTA[familiaOficina71(vida) ?? 'carro']; return <Bloco71 titulo={t}><p>{x}</p>
     <BotaoAcao vida={vida} agir={agir} acao={A({ acao: 'comecar' })} variante="principal">{b}</BotaoAcao></Bloco71>; }
@@ -101,8 +114,8 @@ function Servico({ vida, agir, o }: P71 & { o: Ofi }) {
 
 function Rumo({ vida, agir, o }: P71 & { o: Ofi }) {
   const l = RUMOS71(vida); if (!l.length) return null;
-  const a = l.find(x => x.id === o.rumo), v = podeRumo71(vida, o), pode = podeTentar(v);
-  return <details className="detalhes abre71" open={pode && !a}><summary>O seu rumo{a ? `: ${a.nome.toLowerCase()}` : ''}</summary>
+  const a = l.find(x => x.id === o.rumo), v = podeRumo71(vida, o), pode = podeTentar(v), livre = !caso71(vida) && !(o.serv ?? o.via ?? o.obra ?? o.bus); // com serviço na mão, o rumo espera fechado
+  return <details className="detalhes abre71" open={pode && !a && livre}><summary>O seu rumo{a ? `: ${a.nome.toLowerCase()}` : pode ? ': já dá para escolher' : ''}</summary>
     {a && <p>{a.oque}</p>}
     {pode ? <><p>{a ? 'Se quiser mudar, o que chega muda também.' : 'Já dá para escolher no que ser bom. Isso muda o que chega.'}</p><div className="opcoes68">{l.filter(x => x.id !== o.rumo).map(x => <BotaoAcao key={x.id} vida={vida} agir={agir} acao={A({ acao: 'rumo', r: x.id })}><b>{x.nome}</b><small>{x.oque}</small></BotaoAcao>)}</div></> : <p className="nota">{a ? '' : `${l.map(x => x.nome).join(', ')}. `}{v.motivo}</p>}
   </details>;

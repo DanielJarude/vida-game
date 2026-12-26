@@ -38,7 +38,7 @@ export const oficioDoCirco71 = (v: Vida): boolean => /^circo_/.test(v.trabalho.a
 /** O circo não passa todo ano: um ano em cada três, mais ou menos, e sempre o mesmo ano para a mesma cidade desta vida. */
 export const circoNaCidade71 = (v: Vida): boolean => rngDe(v.id, 'circo71', v.moradia.municipioId, Math.floor(v.t / 12)).chance(0.36);
 /** Quem vive do palco, da lona ou da cozinha de outra pessoa: o Trabalho vem em partes do ofício. */
-export const palcoDoOficio71 = (v: Vida): boolean => !v.justica?.prisao && (oficioDoAtor71(v) || oficioDoDiretor71(v)) || !v.justica?.prisao && idade(v) >= 18 && (portaArqueologia71(v) || portaAgencia71(v) || portaInvestigar71(v) || oficioDoHumor71(v) || oficioDoCirco71(v) || (v.trabalho.atual?.ocupacaoId === 'chef' && !!casaDoChef71(v)?.startsWith('emp:')));
+export const palcoDoOficio71 = (v: Vida): boolean => !v.justica?.prisao && (oficioDoAtor71(v) || oficioDoDiretor71(v) || !!familiaOficina71(v)) || !v.justica?.prisao && idade(v) >= 18 && (portaArqueologia71(v) || portaAgencia71(v) || portaInvestigar71(v) || oficioDoHumor71(v) || oficioDoCirco71(v) || (v.trabalho.atual?.ocupacaoId === 'chef' && !!casaDoChef71(v)?.startsWith('emp:')));
 export const portaCirco71 = (v: Vida): boolean => !v.justica?.prisao && (oficioDoCirco71(v) || (idade(v) >= 18 && idade(v) <= 55 && circoNaCidade71(v)));
 /** Quem vive de atuar, do teatro de bairro ao nome conhecido. */
 export const oficioDoAtor71 = (v: Vida): boolean => /^ator/.test(v.trabalho.atual?.ocupacaoId ?? '');

@@ -31,8 +31,8 @@ export function ObraEmAndamento71({ vida, agir, o }: P71 & { o: Ofi }) {
   return <section className="bloco71 topo71"><h3 tabIndex={-1}><span>{d.t}</span></h3>
     <div className="duas71 duas71--ofi"><div>
       <Cena of={d.of} k={ETAPA[s.et]} />
-      <div className="quem71"><Rosto vida={vida} g={s.g} /><p><b>{s.g.nome}, {s.g.idade} anos, {d.oficio}</b>{visita && <><br />{d.chega.replace(/\{c\}/g, s.g.nome)}</>}</p></div>
-      {visita && <p className="fala71">“{d.fala}”</p>}
+      <div className="quem71"><Rosto vida={vida} g={s.g} /><p><b>{s.g.nome}, {s.g.idade} anos, {d.oficio}</b>{visita && !s.feitos.length && <><br />{d.chega.replace(/\{c\}/g, s.g.nome)}</>}</p></div>
+      {visita && !s.feitos.length && <p className="fala71">“{d.fala}”</p>}
       {s.feitos.length > 0 && s.et !== 'fim' && <ul className="pistas71 pistas71--ofi">{s.feitos.map(n => <li key={n}><b>{d.olhar[n][0].replace(/\{c\}/g, s.g.nome)}</b>{olhado71(vida, s, n)}</li>)}</ul>}
     </div><div>
       {visita && <>

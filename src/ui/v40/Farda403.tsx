@@ -14,16 +14,16 @@ import {
   corpAtual403, emFormacao403, enviosPossiveis403, estado403, unidadeAtual403, missoesDaUnidade403, nomeCorporacao403, nomeUnidade403, palavraDoRisco403, preferencia403, unidadesDaCorp403
 } from '../../motor/v40/farda/farda403';
 
-type Props = { vida: Vida; agir: (a: Acao) => boolean };
+type Props = { vida: Vida; agir: (a: Acao) => boolean; /** VIDA 71: a escolha da Força vem fechada (no Trabalho em partes). */ fechada?: boolean };
 const P = (op: Extract<Acao, { tipo: 'personalizar' }>['op']): Acao => ({ tipo: 'personalizar', op });
 const FORCAS: Forca[] = ['exercito', 'marinha', 'aeronautica'];
 const maiuscula = (s: string) => s.replace(/^./, c => c.toUpperCase());
 
-function EscolhaDaForca({ vida, agir }: Props) {
+function EscolhaDaForca({ vida, agir, fechada }: Props) {
   const pais = paisDaCidade(vida.moradia.municipioId).toUpperCase();
   const pref = preferencia403(vida);
   return (
-    <details className="farda403__forca" open={!pref}>
+    <details className="farda403__forca" open={!pref && !fechada}>
       <summary>Se for servir: {pref ? maiuscula(nomeDaForca(pref, pais)) : 'qual Força?'}</summary>
       <p className="nota">A escolha vale para o alistamento e para o concurso de carreira (escola de sargentos, academia).</p>
       <ul className="farda403__cartoes">
@@ -39,12 +39,12 @@ function EscolhaDaForca({ vida, agir }: Props) {
   );
 }
 
-export function Farda403({ vida, agir }: Props) {
+export function Farda403({ vida, agir, fechada }: Props) {
   const corp = corpAtual403(vida);
   const i = idade(vida);
   const m = vida.caminhos.militar;
   const querServir = i >= 15 && i <= 30 && (vida.caminhos.concurso?.foco === 'policial' || (i >= 17 && i <= 20) || m?.quadro === 'temporario');
-  if (!corp) return querServir ? <section className="farda403" aria-label="A escolha da Força"><EscolhaDaForca vida={vida} agir={agir} /></section> : null;
+  if (!corp) return querServir ? <section className="farda403" aria-label="A escolha da Força"><EscolhaDaForca vida={vida} agir={agir} fechada={fechada} /></section> : null;
   const f = estado403(vida);
   const u = unidadeAtual403(vida);
   const nomeCorp = nomeCorporacao403(vida, corp);

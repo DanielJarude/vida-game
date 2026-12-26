@@ -166,13 +166,13 @@ export function Sindicato56({ vida, agir }: { vida: Vida; agir: Agir }) {
               if (a === 'diretor' || a === 'presidente') return (['situacao', 'oposicao'] as const).map(al => (
                 <li key={a + al}>
                   <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'sindicato56', acao: 'subir', id: a, escolha: al })}>{a === 'presidente' ? 'Encabeçar' : 'Entrar n'}{a === 'presidente' ? ' ' : ''}a chapa da {al === 'situacao' ? 'situação' : 'oposição'}</BotaoAcao>
-                  <small>{falta.length ? `Falta: ${falta.join('; ')}.` : `Pede o apoio de ${x.alas.find(y => y.id === al)!.lider} (${a === 'presidente' ? 'firme' : 'ao menos morno'}). A eleição é no fim de ${x.eleicaoEm}.`}</small>
+                  {!falta.length && <small>{`Pede o apoio de ${x.alas.find(y => y.id === al)!.lider} (${a === 'presidente' ? 'firme' : 'ao menos morno'}). A eleição é no fim de ${x.eleicaoEm}.`}</small>}
                 </li>
               ));
               return (
                 <li key={a}>
                   <BotaoAcao vida={vida} agir={agir} acao={P({ o: 'sindicato56', acao: 'subir', id: a })}>{a === 'delegado' ? 'Ser delegado de base do setor' : 'Aceitar a cadeira na federação'}</BotaoAcao>
-                  <small>{falta.length ? `Falta: ${falta.join('; ')}.` : a === 'delegado' ? 'Os colegas do setor escolhem, de mão levantada.' : 'A sua voz passa a pesar nas mesas do estado.'}</small>
+                  {!falta.length && <small>{a === 'delegado' ? 'Os colegas do setor escolhem, de mão levantada.' : 'A sua voz passa a pesar nas mesas do estado.'}</small>}
                 </li>
               );
             })}
