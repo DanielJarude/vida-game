@@ -21,6 +21,7 @@ import { parcelaPrice } from '../sistemas/dinheiro';
 import { paisesVisitados70 } from '../sistemas/verificar70';
 import { montar71, NAO_COUBE71, serve71 } from '../v71/desafiosMontar71';
 import { novaPropriedade, povoar, valorDaPropriedade } from '../v18/rural/fazenda18';
+import { ganchosEmOrdemFixa71 } from '../sistemas/ganchosDoAno39';
 
 export const ANO_DO_DESAFIO70 = 2026;
 
@@ -155,7 +156,7 @@ export function* montagem70(id: string, memoria?: string[]): Generator<Passo70, 
   const d = desafio70(id) ?? DESAFIOS70[0];
   for (let k = 0; k < 24; k++) {
     let v = viver(criarVida({ nome: d.nome, sobrenome: d.sobrenome, genero: d.genero, municipioId: d.municipioId, classe: d.classe, ano: ANO_DO_DESAFIO70 - d.idade, semente: d.semente + k * 97, ...(memoria?.length ? { memoria } : {}) }));
-    while (idade(v) < d.idade && !v.morte) { v = viver(avancarAno(v).vida); yield { anos: idade(v), de: d.idade }; }
+    while (idade(v) < d.idade && !v.morte) { ganchosEmOrdemFixa71(true); try { v = viver(avancarAno(v).vida); } finally { ganchosEmOrdemFixa71(false); } yield { anos: idade(v), de: d.idade }; }
     if (!serve(v, d)) continue;
     v = structuredClone(v); montar(v, d);
     // VIDA 71: a situação não coube nesta vida (faltou o avô, a cidade não recebe): tenta a próxima.

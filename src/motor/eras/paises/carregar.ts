@@ -30,6 +30,8 @@ export function carregarEra(pais: string): Promise<void> {
 /** Todos os países com época. Devolve os que faltaram. */
 export async function carregarEras(): Promise<string[]> {
   const ids = Object.keys(PACOTES);
-  const r = await Promise.allSettled(ids.map(carregarEra));
+  await Promise.allSettled(ids.map(i => PACOTES[i]())); // VIDA 71: baixa tudo junto e registra sempre na mesma ordem
+  const r: PromiseSettledResult<void>[] = [];
+  for (const i of ids) r.push(...await Promise.allSettled([carregarEra(i)]));
   return ids.filter((_, i) => r[i].status === 'rejected');
 }

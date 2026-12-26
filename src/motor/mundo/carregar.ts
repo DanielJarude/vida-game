@@ -42,6 +42,12 @@ export function carregarRegiao(r: RegiaoMundial): Promise<void> {
 export async function carregarMundo(): Promise<RegiaoMundial[]> {
   const regioes = Object.keys(PACOTES) as RegiaoMundial[];
   // ERAS v3: os pacotes de época dos países vêm junto (pequenos; o service worker os guarda para jogar sem internet).
-  const [r] = await Promise.all([Promise.allSettled(regioes.map(carregarRegiao)), carregarEras().catch(() => [])]);
+  // VIDA 71: os arquivos chegam na ordem da rede; os países entram SEMPRE na ordem daqui. A lista de países vive nos sorteios, e
+  // sem isto a mesma semente dava uma vida em cada aparelho.
+  const eras = carregarEras().catch(() => []);
+  await Promise.allSettled(regioes.map(r => PACOTES[r]!()));
+  const r: PromiseSettledResult<void>[] = [];
+  for (const x of regioes) r.push(...await Promise.allSettled([carregarRegiao(x)]));
+  await eras;
   return regioes.filter((_, i) => r[i].status === 'rejected');
 }
