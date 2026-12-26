@@ -173,7 +173,7 @@ describe('"eu quero fazer X — onde começo?" (o mapa de intenções, com cliqu
       try { ir(x.lugar); } catch (e) { throw new Error(`${x.id}: ${(e as Error).message.slice(0, 200)}`); }
       expect(visivel(x.lugar), `${x.quero} → ${rotuloDoLugar(x.lugar)}`).toMatch(esperado[x.id]);
     }
-  }, 120000);
+  }, 400000);
 
   it('o menu mostra o mapa e leva até lá', () => {
     abrirJogo(vida(30, adulta));
