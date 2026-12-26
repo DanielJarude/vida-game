@@ -38,6 +38,7 @@ import { regrasDaVida } from '../../mundo/regras';
 import { coisa } from '../../dados/coisas';
 import { lancar } from '../../sistemas/extrato';
 import { moraComFamiliaDeOrigem } from '../../sistemas/domicilio';
+import { DESASTRE71, nomeDaTempestade71, perigosDaCidade71, perigosDoPais71 } from '../../sistemas/perigos71';
 
 export const ANO_FUTURO14 = 2026;
 const MAX_EVENTOS = 120;
@@ -220,7 +221,7 @@ function futuro(v: Vida, m: Mundo14, ano: number, pais: string, ec: Pick<AnoEcon
     novos.push({ ev: evento(ano, 'pandemia', 'pandemia', 'Pandemia', r.pick([
       'Um vírus respiratório novo correu o planeta em poucas semanas. Fronteiras fechadas, aulas pela tela, máscara no rosto de novo.',
       'Uma gripe nova, das fortes, virou pandemia. Os aeroportos fecharam, os hospitais lotaram e as cidades se recolheram por meses.'
-    ]), { mods: { demissao: k(1.6), contratacao: r3(-0.1 * forca), clientela: Math.round(-10 * forca), setores: { alimentacao: k(0.6), beleza: k(0.6), comercio: k(0.8), esporte: k(0.6), transporte: k(0.8), saude: k(1.25), tecnologia: k(1.15), logistica: k(1.15) }, ramos: { restaurante: k(0.6), hotel: k(0.45), academia: k(0.55), museu: k(0.45), zoologico: k(0.6), estudio: k(0.75), loja: k(0.8), aerea: k(0.45), online: k(1.3), clinica: k(1.1), tecnologia: k(1.1) } } }), relevancia: 'biografia', tom: 'ruim' });
+    ]), { mods: { demissao: k(1.6), contratacao: r3(-0.1 * forca), clientela: Math.round(-10 * forca), setores: { alimentacao: k(0.6), beleza: k(0.6), comercio: k(0.8), esporte: k(0.6), transporte: k(0.8), saude: k(1.25), tecnologia: k(1.15), logistica: k(1.15) }, ramos: { restaurante: k(0.6), hotel: k(0.45), academia: k(0.55), museu: k(0.45), zoologico: k(0.6), parque: k(0.4), estudio: k(0.75), loja: k(0.8), aerea: k(0.45), online: k(1.3), clinica: k(1.1), tecnologia: k(1.1) } } }), relevancia: 'biografia', tom: 'ruim' });
     sorteados++;
   }
   const pandemia = sorteados > 0 && novos.some(n => n.ev.tipo === 'pandemia');
@@ -232,12 +233,19 @@ function futuro(v: Vida, m: Mundo14, ano: number, pais: string, ec: Pick<AnoEcon
   }
   // O desastre no país (às vezes, na região de casa).
   if (sorteados < 2 && r.chance(0.06)) {
-    const perigos: Perigo[] = PERIGOS_DO_PAIS[pais] ?? ['enchente', 'calor', 'seca'];
-    const p = r.pick(perigos);
-    const aqui = r.chance(0.35);
+    const casa = municipio(v.moradia.municipioId), doPais = perigosDoPais71(pais, casa.pais === pais ? casa.uf : undefined);
+    const perigos: Perigo[] = doPais?.length ? doPais : PERIGOS_DO_PAIS[pais] ?? ['enchente', 'calor'];
+    let p = r.pick(perigos);
+    let aqui = r.chance(0.35);
+    // VIDA 71: na região de casa, só o que a cidade conhece (terremoto não chega a Belém).
+    if (aqui) {
+      const daqui = perigosDaCidade71(v.moradia.municipioId);
+      if (!daqui.length) aqui = false;
+      else if (!daqui.includes(p)) p = rngDe(v.id, 'desastre71', ano).pick(daqui);
+    }
     const regiao = nomeDaDivisao(municipio(v.moradia.municipioId));
     const [titulo, longe, perto] = TEXTO_PERIGO[p];
-    novos.push({ ev: evento(ano, `desastre_${p}`, 'desastre', titulo, aqui ? `${regiao}: ${perto}` : longe.replace('{no}', 'em outra parte do país'), { escopo: aqui ? 'regiao' : 'pais', lugar: aqui ? regiao : undefined, mods: aqui ? { contratacao: 0.01, setores: { construcao: 1.15, manutencao: 1.08 } } : { setores: { construcao: 1.04 } } }, aqui ? 1 : 0), relevancia: aqui ? 'biografia' : 'cotidiano', tom: 'ruim' });
+    novos.push({ ev: evento(ano, `desastre_${p}`, 'desastre', titulo, aqui ? `${regiao}: ${perto}` : longe.replace('furacão', nomeDaTempestade71(pais).nome).replace('{no}', 'em outra parte do país'), { escopo: aqui ? 'regiao' : 'pais', lugar: aqui ? regiao : undefined, mods: aqui ? { contratacao: 0.01, setores: { construcao: 1.15, manutencao: 1.08 } } : { setores: { construcao: 1.04 } } }, aqui ? 1 : 0), relevancia: aqui ? 'biografia' : 'cotidiano', tom: 'ruim' });
     sorteados++;
   }
   // O desastre do outro lado do mundo (o que mexe aqui: a fábrica de peças parada).
@@ -247,7 +255,7 @@ function futuro(v: Vida, m: Mundo14, ano: number, pais: string, ec: Pick<AnoEcon
     const [titulo, longe] = TEXTO_PERIGO[p];
     let lugar = onde;
     try { lugar = noPais(onde); } catch { lugar = 'do outro lado do mundo'; }
-    novos.push({ ev: evento(ano, `longe_${p}_${onde}`, 'desastre', titulo, longe.replace('{no}', lugar) + (mods ? ' Fábricas de lá pararam, e o efeito chegou às prateleiras daqui.' : ''), { escopo: 'exterior', lugar: lugar.replace(/^(n[oa]s?|em) /, ''), ...(mods ? { mods } : {}) }), relevancia: mods ? 'cotidiano' : 'oculto', tom: 'ruim' });
+    novos.push({ ev: evento(ano, `longe_${p}_${onde}`, 'desastre', titulo, longe.replace('furacão', nomeDaTempestade71(onde).nome).replace('{no}', lugar) + (mods ? ' Fábricas de lá pararam, e o efeito chegou às prateleiras daqui.' : ''), { escopo: 'exterior', lugar: lugar.replace(/^(n[oa]s?|em) /, ''), ...(mods ? { mods } : {}) }), relevancia: mods ? 'cotidiano' : 'oculto', tom: 'ruim' });
     sorteados++;
   }
   // O cenário internacional: acordos, taxas, guerras e pazes (sem repetir o mesmo em oito anos).
@@ -331,7 +339,8 @@ function aplicarImediato(v: Vida, m: Mundo14, n: Novo, ec?: Pick<AnoEconomico, '
     if (velhos.length) ev.efeito = juntar(ev.efeito, `${velhos.length === 1 ? 'Um aparelho seu ficou' : `${velhos.length} aparelhos seus ficaram`} ultrapassado${velhos.length === 1 ? '' : 's'}: vale${velhos.length === 1 ? '' : 'm'} menos e dura${velhos.length === 1 ? '' : 'm'} menos.`);
   }
   // O desastre na região de casa: o susto e o conserto (de quem tem casa própria para consertar).
-  if (ev.escopo === 'regiao' && ev.tipo === 'desastre') {
+  // VIDA 71: quando a travessia abre, a conta da casa é a dela.
+  if (ev.escopo === 'regiao' && ev.tipo === 'desastre' && !DESASTRE71.abrir?.(v, chave.replace('desastre_', '') as Perigo, { regiao: true })) {
     v.mente.estresse = clamp(v.mente.estresse + 5);
     if (idade(v) >= 18 && !moraComFamiliaDeOrigem(v) && v.financas.conta > 0) {
       const custo = Math.min(Math.round(v.financas.conta), Math.round(1200 * economiaLocal(v.moradia.municipioId).custo / 10) * 10);

@@ -118,6 +118,7 @@ const EMPREGADORES: Record<string, string[]> = {
   aviacao_cabine: ['uma companhia aérea', 'uma empresa aérea regional'], aviacao_voo: ['o aeroclube', 'uma companhia aérea', 'uma empresa aérea regional'], trilhos: ['a companhia do metrô', 'a companhia de trens'],
   turismo: ['por conta própria'], eventos: ['uma produtora de eventos', 'um centro de convenções', 'uma casa de festas'], bar: ['um bar do centro', 'um bar de hotel', 'uma casa noturna'],
   bombeiro_civil: ['um shopping', 'uma fábrica', 'uma empresa de brigadas'], dublagem: ['por conta própria'], servico_social: ['um hospital', 'uma organização social', 'uma empresa'], biologia: ['uma consultoria ambiental', 'um jardim botânico', 'uma concessionária de energia'],
+  comedia: ['a própria agenda'], circo: ['um circo de passagem'],
   investigacao: ['uma agência de detetives', 'uma agência de investigação particular'],
   // VIDA 54: a Justiça e a agência de atletas.
   magistratura: ['o Tribunal de Justiça'], ministerio_publico: ['o Ministério Público'], defensoria: ['a Defensoria Pública'], agente_esportivo: ['a própria agência']
@@ -942,6 +943,8 @@ export function protegidoPeloSindicato56(v: Vida, e: Emprego): boolean {
 function demissao(v: Vida, r: Rng, e: Emprego, oc: Ocupacao): boolean {
   // Atleta não sai em "corte de pessoal": o contrato tem prazo e acaba na renovação (`esporte`).
   if (oc.trilha === 'atleta') return false;
+  // VIDA 71: o circo não faz corte de pessoal: ou a lona segue, ou fecha para todos (`v71/circo71`).
+  if (oc.trilha === 'circo') return false;
   // VIDA 56: o dirigente sindical não pode ser demitido, do registro da candidatura até um ano depois do mandato (CLT, art. 543, § 3º).
   if (protegidoPeloSindicato56(v, e)) return false;
   const i = idade(v);
@@ -1156,12 +1159,13 @@ export function horizonte(v: Vida): string | undefined {
     const c = e.clientela;
     const fam = familiaDaTrilha(oc.trilha);
     if (fam.id === 'rural') return c < 20 ? 'A produção ainda mal paga os custos.' : c < 45 ? 'A produção vem rendendo mais a cada safra.' : c < 70 ? 'Já tem compradores certos para o que produz.' : 'A produção paga bem: comprador disputa o que sai da terra.';
-    if (fam.progressao === 'arte') return c < 20 ? 'Os trabalhos ainda são poucos: cada convite conta.' : c < 45 ? 'Os trabalhos vêm aparecendo, devagar.' : c < 70 ? 'Já tem quem chame você de novo.' : 'Não falta trabalho: a agenda está cheia.';
+    if (fam.progressao === 'arte' || fam.id === 'comedia') return c < 20 ? 'Os trabalhos ainda são poucos: cada convite conta.' : c < 45 ? 'Os trabalhos vêm aparecendo, devagar.' : c < 70 ? 'Já tem quem chame você de novo.' : 'Não falta trabalho: a agenda está cheia.';
     return c < 20 ? 'A freguesia ainda é pouca: cada cliente conta.' : c < 45 ? 'A freguesia vem crescendo, devagar.' : c < 70 ? 'Já tem clientela fiel.' : 'Não falta trabalho: a agenda está cheia.';
   }
   const acima = degrausAcima(oc);
   // VIDA 70: na investigação, o passo seguinte é da pessoa (abrir o escritório), não uma promoção.
   if (oc.id === 'detetive_particular') return 'O próximo passo é abrir o seu próprio escritório, na parte dos casos, quando tiver experiência e dinheiro.';
+  if (oc.trilha === 'circo' && oc.nivel < 4) return 'O próximo passo sai da estrada: as praças e a trupe estão logo acima.';
   if (!acima.length) return oc.nivel >= 4 ? 'É o topo do que essa carreira costuma oferecer.' : 'Não há cargo acima deste nesse tipo de trabalho. Crescer é mudar de área, estudar ou trabalhar por conta.';
   return proximoPasso(v)?.resumo;
 }

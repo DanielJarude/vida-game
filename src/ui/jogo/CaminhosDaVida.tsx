@@ -49,6 +49,9 @@ const PosCarreira26 = lazy16(() => import('../v26/guia/Guia26').then(m => ({ def
 const Oficio16 = lazy16(() => import('../v16/oficios/Oficio16'));
 // VIDA 48: as profissões comuns por dentro (a mesa do ano, a escada e os colegas).
 const Oficio48 = lazy16(() => import('../v44/Oficio48'));
+/** VIDA 71: humorista, gente de circo e chef empregado têm o Trabalho numa fila só de partes. */
+const Palco71 = lazy16(() => import('../v71/Palco71').then(m => ({ default: m.Palco71 })));
+import { palcoDoOficio71 } from '../../motor/sistemas/portas71';
 import { Trajetoria31 } from '../v31/trajetoriaSobDemanda';
 import { doClube } from '../../motor/dados/clubes';
 import { nomeOcupacao } from '../../motor/sistemas/trabalho';
@@ -260,6 +263,7 @@ interface Props {
 
 export function PaginaCaminhos({ vida, agir, irPara, abrirPessoa, divisao = 'inicio', irDivisao = () => {}, parte, irParte, explorar, aoExplorar, abrirConvite, aoVoltar }: Props) {
   const i = idade(vida);
+  const palco = divisao === 'trabalho' && parte === 'agora' && palcoDoOficio71(vida);
   const rotulo = DIVISOES_CAMINHOS.find(x => x.id === divisao)!.rotulo;
   // VIDA 68: as divisões ficam à vista também na página inicial (com "Início" aberta).
   const abas = <Abas67 nivel={1} papel="paginas" classe="divisoes-caminhos" rotulo="Divisões de Carreira" itens={DIVISOES_CAMINHOS.filter(x => x.id !== 'inicio' && (x.id !== 'submundo' || submundoVisivel(vida) || divisao === 'submundo'))} atual={divisao === 'inicio' ? INICIO68 as DivisaoCaminhos : divisao} aoMudar={d => irDivisao(d)} />;
@@ -285,23 +289,26 @@ export function PaginaCaminhos({ vida, agir, irPara, abrirPessoa, divisao = 'ini
             {(divisao === 'estudos' || divisao === 'trabalho') && <Indice67 chave={`${divisao}:${parte}`} />}
             {divisao === 'estudos' && parte === 'desenvolvimento' && <DesenvolvimentoReal vida={vida} lado="estudos" />}
             {/* VIDA 15: o crachá da carreira (o atleta, o médico, o empresário, o político, o artista — ou o emprego). */}
-            {divisao === 'trabalho' && parte === 'agora' && <Cracha15 vida={vida} />}
+            {palco && <Suspense16 fallback={null}><Palco71 vida={vida} agir={agir} ver={qual => <>{qual === 'emprego' && <><Cracha15 vida={vida} /><Suspense16 fallback={null}><Oficio16 vida={vida} agir={agir} /></Suspense16><Suspense16 fallback={null}><Oficio48 vida={vida} agir={agir} /></Suspense16></>}
+              <div className="lado-caminho lado-caminho--trabalho" data-lado="trabalho"><Trabalho vida={vida} agir={agir} irPara={irPara} parte={parte} explorar={explorar} aoExplorar={aoExplorar} divisao palco={qual} /></div>
+              {qual === 'dia' && <><LigacoesDaDivisao vida={vida} divisao="trabalho" irPara={irPara} /><Ligacoes67 vida={vida} onde="trabalho" irPara={irPara} /></>}</>} /></Suspense16>}
+            {divisao === 'trabalho' && parte === 'agora' && !palco && <Cracha15 vida={vida} />}
             {/* VIDA 16.1: a carteirinha de estudante (a formação de agora, os diplomas, o histórico). */}
             {divisao === 'estudos' && parte === 'agora' && idade(vida) >= 6 && <Carteirinha161 vida={vida} formacao={situacaoAtual(vida).find(x => x.lado === 'formacao')} />}
             {/* VIDA 16: a pasta do ofício (direito, docência, tecnologia) — os casos, as turmas, o projeto do ano. */}
-            {divisao === 'trabalho' && parte === 'agora' && <Suspense16 fallback={null}><Oficio16 vida={vida} agir={agir} /></Suspense16>}
-            {divisao === 'trabalho' && parte === 'agora' && <Suspense16 fallback={null}><Oficio48 vida={vida} agir={agir} /></Suspense16>}
+            {divisao === 'trabalho' && parte === 'agora' && !palco && <Suspense16 fallback={null}><Oficio16 vida={vida} agir={agir} /></Suspense16>}
+            {divisao === 'trabalho' && parte === 'agora' && !palco && <Suspense16 fallback={null}><Oficio48 vida={vida} agir={agir} /></Suspense16>}
             {divisao === 'trabalho' && parte === 'desenvolvimento' && <DesenvolvimentoReal vida={vida} lado="trabalho" />}
             {/* VIDA 26: as portas do depois da competição também moram onde se procura trabalho. */}
             {divisao === 'trabalho' && parte === 'oportunidades' && <Suspense16 fallback={null}><PosCarreira26 vida={vida} agir={agir} /></Suspense16>}
             {divisao === 'estudos'
               ? <div className="lado-caminho lado-caminho--formacao" data-lado="formacao"><Estudos vida={vida} agir={agir} irPara={irPara} abrirPessoa={abrirPessoa} parte={parte} divisao explorar={explorar} aoExplorar={aoExplorar} /></div>
-              : <div className="lado-caminho lado-caminho--trabalho" data-lado="trabalho">{i >= 14 || vida.trabalho.historico.length > 0
+              : palco ? null : <div className="lado-caminho lado-caminho--trabalho" data-lado="trabalho">{i >= 14 || vida.trabalho.historico.length > 0
                 ? <Trabalho vida={vida} agir={agir} irPara={irPara} parte={parte} explorar={explorar} aoExplorar={aoExplorar} divisao />
                 : parte === 'agora' ? <TrabalhoAindaNao vida={vida} irPara={irPara} compacto /> : null}</div>}
             <p className="caminhos__vazio nota">{VAZIO[parte]}</p>
-            <LigacoesDaDivisao vida={vida} divisao={divisao} irPara={irPara} />
-            {divisao === 'trabalho' && parte === 'agora' && <Ligacoes67 vida={vida} onde="trabalho" irPara={irPara} />}
+            {!palco && <LigacoesDaDivisao vida={vida} divisao={divisao} irPara={irPara} />}
+            {divisao === 'trabalho' && parte === 'agora' && !palco && <Ligacoes67 vida={vida} onde="trabalho" irPara={irPara} />}
             </Dentro67>
           </div>
           <Seguir67 itens={PARTES_DA_DIVISAO[divisao]} atual={parte} aoMudar={irParte} />

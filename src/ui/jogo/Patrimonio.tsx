@@ -20,6 +20,7 @@ import { useState, type ReactNode } from 'react';
 import type { Acao } from '../../motor/acoes';
 import type { Colecionavel, Empresa, TipoEmpresa, Veiculo, Vida } from '../../motor/tipos';
 import { idade } from '../../motor/nucleo';
+import { portaRestauro71 } from '../../motor/sistemas/portas71';
 import { anoDe } from '../../motor/tempo';
 import { municipio } from '../../motor/dados/lugares';
 import { guardadoLonge, nomeComCor, ondeEsta, custoDeTrazer } from '../../motor/sistemas/veiculos';
@@ -34,6 +35,7 @@ import { NOME_PRECO_EMPRESA, TIPOS_DE_EMPRESA, tipoDeEmpresa } from '../../motor
 import { setorGrande } from '../../motor/dados/empresas129';
 import { lojaNaCidade } from '../../motor/sistemas/mercado';
 import { leituraDoNegocio, negocioAberto, valorDoNegocio } from '../../motor/sistemas/negocio';
+import { caixaDoParque71 } from '../../motor/sistemas/parqueConta71';
 import { contaDaPonte55 } from '../../motor/v55/ponte/ponte55';
 import { BotaoAcao, Secao, Subnav, type ItemDeSubnav } from '../comum';
 import { consumirAbaEmpresas } from '../v31/destinoPatrimonio';
@@ -47,6 +49,7 @@ import { Evolucao } from './material/Desenhos';
 import type { QualLugar } from './material/Lugares';
 import '../patrimonio.css';
 import { sobDemanda } from '../util/sobDemanda';
+import { casaDoChef71 } from '../../motor/sistemas/portas71';
 
 /** REWORK 12.4: a personalização mora num pacote à parte (carrega quando a tela aparece). */
 const OrganizarObjetos = sobDemanda(() => import('./Personalizar').then(m => m.OrganizarObjetos));
@@ -55,6 +58,12 @@ const GaragemVisual = sobDemanda(() => import('./Garagem129').then(m => m.Garage
 /** VIDA 12.9: a gestão ativa, o fundar/comprar das grandes e o raio-x financeiro (pacote à parte). */
 // VIDA 43: o ano da empresa (os marcos, a gente, a escada) para quem manda nela.
 const Empresa43 = sobDemanda(() => import('../v43/Empresa43').then(m => m.Empresa43));
+/** VIDA 71: a noite do restaurante de quem é dono. */
+const Chef71 = sobDemanda(() => import('../v71/Chef71').then(m => m.Chef71));
+// VIDA 71: o antigo em obra e o parque de diversões.
+// O restauro só baixa depois da garagem: os dois juntos atrasavam os carros na tela (medido: 0,7 s → 1 s).
+const Restauro71 = sobDemanda(() => GaragemVisual.precarregar().catch(() => undefined).then(() => import('../v71/Restauro71')).then(m => m.Restauro71));
+const Parque71 = sobDemanda(() => import('../v71/Parque71').then(m => m.Parque71));
 // VIDA 66: os caminhões e os ônibus na garagem.
 const GaragemDePesados66 = sobDemanda(() => import('../v66/Pesados66').then(m => m.GaragemDePesados66));
 const PainelDaEmpresa129 = sobDemanda(() => import('./Empresas129').then(m => m.PainelDaEmpresa129));
@@ -241,6 +250,8 @@ function Garagem({ vida, agir, abrir }: Props) {
   const lojas = (['concessionaria', 'usados', 'motos', 'colecionador', 'nautica', 'aeroclube'] as const).filter(l => lojaNaCidade(vida.moradia.municipioId, l));
   const nomeLoja = { concessionaria: 'Concessionária', usados: 'Usados', motos: 'Motos e bicicletas', colecionador: 'Garagem de colecionador', nautica: 'Náutica', aeroclube: 'Aeroclube' } as const;
   return (
+    <>
+    {portaRestauro71(vida) && <Restauro71 vida={vida} agir={agir} />}
     <Secao titulo="Garagem">
       {/* VIDA 18: o showroom vazio — as vagas pintadas no chão, esperando (e as lojas logo abaixo). */}
       {!lista.length && !pesados57(vida).length && <div className="gar161-vazia">
@@ -269,6 +280,7 @@ function Garagem({ vida, agir, abrir }: Props) {
         </div>
       )}
     </Secao>
+    </>
   );
 }
 
@@ -461,7 +473,7 @@ function AbrirOuComprar({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean
 
 const ESTADO_EMPRESA: Record<Empresa['estado'], string> = { abrindo: 'em obra', operando: 'funcionando', em_crise: 'no vermelho', interditada: 'interditada', encerrada: 'encerrada' };
 
-type AbaEmp49 = 'resumo' | 'ano' | 'dentro' | 'decidir' | 'gente' | 'historia';
+type AbaEmp49 = 'resumo' | 'ano' | 'dentro' | 'decidir' | 'gente' | 'historia' | 'cozinha' | 'parque';
 
 /**
  * Uma empresa. VIDA 49: tudo num cartão só, com abas (a mesma barra dos times): o resumo, o ano (os marcos), o negócio por
@@ -493,18 +505,22 @@ function CartaoEmpresa({ vida, agir, e }: { vida: Vida; agir: (a: Acao) => boole
   const g = setorGrande(e.tipo);
   const u = e.ultimo;
   const [saida, setSaida] = useState(false);
-  const [aba, setAba] = useState<AbaEmp49>('resumo');
+  const [aba, setAba] = useState<AbaEmp49>(e.setor?.parque71 && e.papel !== 'investidor' ? 'parque' : 'resumo');
   const fem = vida.eu.genero === 'feminino';
   const decidir = (d: DecisaoEmpresa, rotulo: string, variante: 'secundario' | 'discreto' = 'discreto') => <BotaoAcao key={d} vida={vida} acao={{ tipo: 'empresa', empresaId: e.id, decisao: d }} agir={agir} variante={variante} ocultarBloqueado>{rotulo}</BotaoAcao>;
   const custo = (d: DecisaoEmpresa) => dinheiroCurto(custoDaDecisao(vida, e, d));
   const manda = e.papel !== 'investidor' && e.estado !== 'encerrada';
   const temAno = e.papel !== 'investidor' && (e.estado === 'operando' || e.estado === 'em_crise' || e.estado === 'interditada');
-  const temDentro = !!e.setor && !g;
+  const parque = !!e.setor?.parque71 && e.papel !== 'investidor' && e.estado !== 'encerrada'; // VIDA 71
+  const caixa = parque ? caixaDoParque71(vida, e) : e.caixa;
+  const temDentro = !!e.setor && !g && !e.setor.parque71;
   const itens: ItemNav34<AbaEmp49>[] = [
+    ...(parque ? [{ id: 'parque' as const, rotulo: 'O parque', grupo: 'Visão geral' }] : []),
     { id: 'resumo', rotulo: 'Resumo', grupo: 'Visão geral' },
     ...(temAno ? [{ id: 'ano' as const, rotulo: 'O ano', grupo: 'Visão geral' }] : []),
     ...(temDentro ? [{ id: 'dentro' as const, rotulo: 'Por dentro', grupo: 'Visão geral' }] : []),
-    ...(manda ? [{ id: 'decidir' as const, rotulo: 'Decidir', grupo: 'Gestão' }] : []),
+    ...(casaDoChef71(vida) === e.id ? [{ id: 'cozinha' as const, rotulo: 'Uma noite na cozinha', grupo: 'Visão geral' }] : []),
+    ...(manda && !parque ? [{ id: 'decidir' as const, rotulo: 'Decidir', grupo: 'Gestão' }] : []),
     { id: 'gente', rotulo: g ? 'Presidência e diretoria' : 'Gestão e diretoria', grupo: 'Gestão' },
     { id: 'historia', rotulo: 'Números e história', grupo: 'Gestão' }
   ];
@@ -518,12 +534,13 @@ function CartaoEmpresa({ vida, agir, e }: { vida: Vida; agir: (a: Acao) => boole
         <span className={`pat-empresa__estado pat-empresa__estado--${e.estado}`}>{ESTADO_EMPRESA[e.estado]}</span>
       </header>
       <NavTime34 rotulo={`A empresa ${e.nome}`} atual={aba} mudar={setAba} itens={itens} />
+      {aba === 'parque' && parque && <div className="pat-empresa__aba"><Parque71 vida={vida} agir={agir} e={e} /></div>}
       {aba === 'resumo' && (
         <div className="pat-empresa__aba">
           {!g && <dl className="objeto__numeros">
             <div><dt>A sua parte vale</dt><dd>{dinheiroCurto(valorDaParte(e))}</dd></div>
             <div><dt>Você pôs</dt><dd>{dinheiroCurto(e.investido)}</dd></div>
-            <div><dt>Caixa da empresa</dt><dd className={e.caixa < 0 ? 'perda' : undefined}>{e.caixa < 0 ? '− ' : ''}{dinheiroCurto(Math.abs(e.caixa))}</dd></div>
+            <div><dt>Caixa da empresa</dt><dd className={caixa < 0 ? 'perda' : undefined}>{caixa < 0 ? '− ' : ''}{dinheiroCurto(Math.abs(caixa))}</dd></div>
             {u && <div><dt>{cap(t.publicoNome[1])} no ano</dt><dd>{u.publico.toLocaleString('pt-BR')}</dd></div>}
             {u && <div><dt>Receita</dt><dd>{dinheiroCurto(u.receita)}</dd></div>}
             {u && <div><dt>Custos</dt><dd>{dinheiroCurto(u.custos)}</dd></div>}
@@ -536,10 +553,12 @@ function CartaoEmpresa({ vida, agir, e }: { vida: Vida; agir: (a: Acao) => boole
           {e.acervo && !e.setor?.museu && <p className="nota">Acervo: {e.acervo.pecas} peças, uns {dinheiroCurto(e.acervo.valor)}; conservação {e.acervo.conservacao >= 70 ? 'em dia' : e.acervo.conservacao >= 45 ? 'atrasada' : 'em risco'}{e.acervo.exposicao && vida.t - (e.acervo.tExposicao ?? 0) < 12 ? '; exposição temporária em cartaz' : ''}.</p>}
           {e.zoo && !e.setor?.zoo && <p className="nota">{e.zoo.recintos} recintos, {e.zoo.especies} espécies. Bem-estar animal {e.zoo.bemEstar >= 75 ? 'bom' : e.zoo.bemEstar >= 55 ? 'aceitável' : 'abaixo do exigido'}; licença {e.zoo.licenca ? 'em dia' : 'suspensa'}{e.zoo.conservacao ? '; no programa de conservação' : ''}.</p>}
           {u?.nota && <p className="nota">{u.nota}</p>}
+          {parque && <div className="grupo-acoes grupo-acoes--linha">{decidir('distribuir', 'Tirar o lucro todo ano')}{decidir('reinvestir', 'Deixar o lucro no parque')}{decidir('aportar', `Pôr dinheiro seu (${custo('aportar')})`)}</div>}
           <PainelDaEmpresa129 vida={vida} agir={agir} e={e} parte="resumo" />
         </div>
       )}
       {aba === 'ano' && temAno && <div className="pat-empresa__aba"><Empresa43 vida={vida} agir={agir} chave={`emp:${e.id}`} /></div>}
+      {aba === 'cozinha' && casaDoChef71(vida) === e.id && <div className="pat-empresa__aba"><Chef71 vida={vida} agir={agir} /></div>}
       {aba === 'dentro' && temDentro && <div className="pat-empresa__aba"><PainelDoRamo vida={vida} agir={agir} e={e} parte="retrato" /></div>}
       {aba === 'decidir' && manda && (
         <div className="pat-empresa__aba">

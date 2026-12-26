@@ -21,7 +21,9 @@ import { clamp, rngDe } from '../rng';
 import { escrever, idade, marcarFato, temFato } from '../nucleo';
 import { anoDe } from '../tempo';
 import { dinheiro as fmt } from '../texto';
+import { sortearNome, sortearSobrenome } from '../dados/nomes';
 import { economiaLocal, municipio, paisDaCidade, pertoDaAgua } from '../dados/lugares';
+import { contaDoParque71, fecharAnoDoParque71, temporadaViva71, u71, virarAnoDoParque71 } from './parqueConta71';
 import { GESTORES, NOMES_DE_EMPRESA, TIPOS_DE_EMPRESA, tipoDeEmpresa, type TipoDeEmpresa } from '../dados/empresas';
 import { nomeDeEmpresa13, nomesEmUso13 } from './empresas13';
 import { converterEntrePaises } from '../mundo/moeda';
@@ -87,7 +89,7 @@ export function doRamo(v: Vida, tipo: TipoEmpresa): boolean {
 }
 
 /** A competência de quem toca (0..100). A própria cresce com os anos; a do gestor contratado é a que ele tem. */
-const COMPLEXIDADE: Partial<Record<TipoEmpresa, number>> = { hotel: 12, zoologico: 14, clinica: 10, museu: 8, restaurante: 4 };
+const COMPLEXIDADE: Partial<Record<TipoEmpresa, number>> = { hotel: 12, zoologico: 14, clinica: 10, museu: 8, parque: 8, restaurante: 4 };
 
 export function competenciaDaGestao(v: Vida, e: Empresa): number {
   if (e.gestao.quem === 'contratada') return e.gestao.competencia ?? 50;
@@ -126,7 +128,7 @@ export function custosFixos(v: Vida, e: Empresa): { rotulo: string; valor: numbe
   // As instalações estão contadas na unidade de onde a vida está; a conta do ano é feita nos preços da cidade da empresa.
   const k = conversao(v, e);
   out.push({ rotulo: 'Manutenção das instalações', valor: e.ativos / k * t.manutencao });
-  if (e.gestao.quem === 'contratada' && e.gestao.salario) out.push({ rotulo: 'Gestor contratado', valor: e.gestao.salario * 12 * s });
+  if (e.gestao.quem === 'contratada' && e.gestao.salario) out.push({ rotulo: 'Gestor contratado', valor: e.gestao.salario * (e.setor?.parque71 ? 5 : 12) * s }); // VIDA 71: no parque, só nos meses da temporada
   if (t.responsavel && !(e.gestao.quem === 'propria' && v.trabalho.atual && t.responsavel.ocupacao.test(v.trabalho.atual.ocupacaoId))) out.push({ rotulo: `${t.responsavel.rotulo.charAt(0).toUpperCase()}${t.responsavel.rotulo.slice(1)}`, valor: t.responsavel.salario * 12 * s });
   if (e.acervo) out.push({ rotulo: 'Conservação do acervo', valor: e.acervo.valor / k * 0.025 });
   if (e.zoo && !e.setor?.zoo) out.push({ rotulo: 'Alimentação, veterinária e recintos', valor: e.zoo.recintos * 95000 * c * (0.7 + e.zoo.bemEstar / 170) + (e.zoo.conservacao ? 600000 * c : 0) });
@@ -180,12 +182,15 @@ function novaEmpresa(v: Vida, tipo: TipoEmpresa, comSocio: boolean, id: string):
  * Um gestor para contratar: a competência é sorteada (e só se mostra com o tempo); quem é melhor cobra mais — e
  * o gerente de um estúdio não ganha o que ganha o diretor de um hotel (o salário segue o porte do negócio).
  */
-export function gestorNovo(v: Vida, id: string, n: number, tipo?: TipoEmpresa): { nome: string; competencia: number; salario: number } {
+export function gestorNovo(v: Vida, id: string, n: number, tipo?: TipoEmpresa, onde = v.moradia.municipioId): { nome: string; competencia: number; salario: number } {
   const r = rngDe(v.id, id, 'gestor', n, v.t);
   const competencia = Math.round(clamp(55 + r.normal() * 16, 15, 92));
   const [m, f] = r.pick(GESTORES);
   const escala = clamp(Math.sqrt(tipoDeEmpresa(tipo ?? 'loja').capital / 1e6), 0.45, 2.5);
-  return { nome: r.chance(0.5) ? m : f, competencia, salario: Math.round((6000 + competencia * 100) * escala / 100) * 100 };
+  // VIDA 71: fora do Brasil, quem gerencia o parque tem nome do lugar.
+  const pais = municipio(onde).pais, homem = r.chance(0.5), r2 = rngDe(v.id, id, 'gestor71', n);
+  const deLa = tipo === 'parque' && pais !== 'BR' ? `${sortearNome(r2, homem ? 'masculino' : 'feminino', anoDe(v.t) - r2.int(28, 55), pais).split(' ')[0]} ${sortearSobrenome(r2, pais)}` : '';
+  return { nome: deLa || (homem ? m : f), competencia, salario: Math.round((6000 + competencia * 100) * escala / 100) * 100 };
 }
 
 export function abrirEmpresa(v: Vida, tipo: TipoEmpresa, comSocio: boolean): string {
@@ -246,7 +251,7 @@ export function ofertasDeParticipacao(v: Vida): OfertaDeParticipacao[] {
   const out: OfertaDeParticipacao[] = [];
   const usados = nomesEmUso13(v);
   for (let k = 0; k < 2; k++) {
-    const t = r.pick(TIPOS_DE_EMPRESA.filter(x => x.id !== 'zoologico' && x.id !== 'museu'));
+    const t = r.pick(TIPOS_DE_EMPRESA.filter(x => x.id !== 'zoologico' && x.id !== 'museu' && x.id !== 'parque'));
     const base = t.capital * Math.pow(custoLocal(onde), 1.2) * (0.9 + r.next() * 0.8);
     // VIDA 14: os sorteios antigos do histórico continuam (descartados) para o resto da oferta sair igual; o histórico
     // agora é o da PRÓPRIA empresa simulada (antes era inventado e não batia com o que ela rendia: o bug da revenda).
@@ -322,6 +327,12 @@ export function contasDoAno(v: Vida, e: Empresa, r: Rng): ResultadoDoAno {
     const fixos = custosFixos(v, e).reduce((s, x) => s + x.valor, 0) * (e.estado === 'abrindo' ? 0.35 : 0.8);
     return { publico: 0, receita: 0, custos: Math.round(fixos), apoio: 0, imposto: 0, resultado: -Math.round(fixos) };
   }
+  // VIDA 71: o parque só tem uma conta, a da temporada (as cinco semanas e os fins de semana do resto do ano).
+  if (e.setor?.parque71) {
+    const p = contaDoParque71(v, e), receita = p.receita * c, custos = custosFixos(v, e).reduce((s, x) => s + x.valor, 0) + p.custos * c, lucro = receita - custos;
+    const imposto = lucro > 0 ? Math.min(lucro * 0.24 + receita * 0.03, lucro * 0.45) : 0;
+    return { publico: p.publico, receita: Math.round(receita), custos: Math.round(custos), apoio: 0, imposto: Math.round(imposto), resultado: Math.round(lucro - imposto) };
+  }
   // A capacidade cresce com a equipe (a clínica atende o que os profissionais dão conta; a academia, o que a sala comporta).
   const ef = efeitosDoSetor(v, e);
   const teto = t.capacidade * e.unidades * Math.min(1.3, 0.55 + 0.45 * e.equipe / (t.equipe * e.unidades)) * ef.capacidade;
@@ -360,12 +371,14 @@ function processarEmpresa(v: Vida, e: Empresa, r: Rng): void {
   // Quem se mudou não toca de longe: a gestão passa a alguém contratado (a empresa fica onde está).
   if (e.gestao.quem === 'propria' && e.municipioId !== v.moradia.municipioId) empresasNaMudanca(v, v.moradia.municipioId);
   garantirSetor(v, e);
+  if (e.setor?.parque71) fecharAnoDoParque71(v, e); // VIDA 71: o que faltou da temporada, quem gerencia jogou
   const k = conversao(v, e);
   const contas = contasDoAno(v, e, r);
   const resultado = Math.round(contas.resultado * k);
   // O caixa no vermelho paga juros (o cheque especial da empresa).
   if (e.caixa < 0) e.caixa = Math.round(e.caixa * 1.12);
   e.caixa += resultado;
+  if (e.setor?.parque71) e.caixa -= Math.round(contaDoParque71(v, e).capital * u71(v, e)); // VIDA 71: a obra do ano sai uma vez, aqui
   let nota: string | undefined;
   if (e.estado === 'abrindo') {
     e.estado = 'operando';
@@ -380,7 +393,7 @@ function processarEmpresa(v: Vida, e: Empresa, r: Rng): void {
   // na sua conta. O capital que se pôs para abrir não volta como "lucro": só o que a empresa ganhou.
   let distribuido = 0;
   e.retido = (e.retido ?? 0) + resultado;
-  const reserva = contas.custos * k / 6;
+  const reserva = contas.custos * k / (e.setor?.parque71 ? 3 : 6); // VIDA 71: a temporada do parque começa antes de o dinheiro entrar
   if (e.distribuir && e.caixa > reserva && e.retido > 0 && e.estado === 'operando') {
     distribuido = Math.round(Math.min(e.caixa - reserva, e.retido) * 0.8);
     e.retido -= distribuido;
@@ -417,6 +430,7 @@ function processarEmpresa(v: Vida, e: Empresa, r: Rng): void {
   else { e.anosNoVermelho = 0; if (e.estado === 'em_crise') e.estado = 'operando'; }
   e.historico = [...(e.historico ?? []), resultado].slice(-6);
   e.ultimo = { t: v.t, publico: contas.publico, receita: Math.round(contas.receita * k), custos: Math.round(contas.custos * k), apoio: contas.apoio ? Math.round(contas.apoio * k) : undefined, imposto: Math.round(contas.imposto * k), resultado, distribuido, nota };
+  if (e.setor?.parque71) virarAnoDoParque71(v, e);
   avaliar(v, e);
   GANCHOS_EMPRESA.depois?.(v, e, contas, caixaAntes);
   if (e.anosNoVermelho >= 3 && e.caixa < -contas.custos * k * 0.5) falir(v, e);
@@ -475,12 +489,12 @@ export function falir(v: Vida, e: Empresa): void {
   e.estado = 'encerrada';
   e.tFim = v.t;
   e.avaliacao = 0;
-  if (sobra < 0 && e.papel !== 'investidor') {
+  if (sobra < 0 && e.papel !== 'investidor' && e.tipo !== 'parque') { // VIDA 71: o parque leva só o que é dele
     const aval = Math.round(-sobra * e.parte * 0.5 / 100) * 100;
     v.financas.dividas.push({ id: `d${v.seq++}`, tipo: 'acordo', saldo: aval, jurosMes: 0.012, parcela: Math.max(200, Math.round(aval / 48)), descricao: `Aval da falência: ${e.nome}`, tInicio: v.t, prazo: 48 });
   }
   (e.historia ??= []).push({ t: v.t, texto: 'Faliu.' });
-  escrever(v, { texto: `${e.nome} faliu, depois de ${emAnos(Math.max(1, Math.round((v.t - e.tInicio) / 12)))}. ${e.papel === 'investidor' ? 'A parte que era sua virou nada.' : sobra < 0 ? 'O que o leilão não cobriu, uma parte ficou com você, parcelada.' : 'O leilão das instalações pagou as contas.'}`, relevancia: 'marco', tema: 'trabalho', tom: 'ruim' });
+  escrever(v, { texto: `${e.nome} faliu, depois de ${emAnos(Math.max(1, Math.round((v.t - e.tInicio) / 12)))}. ${e.papel === 'investidor' ? 'A parte que era sua virou nada.' : sobra < 0 && e.tipo === 'parque' ? 'Os brinquedos saíram em carretas. A dívida ficou com o parque.' : sobra < 0 ? 'O que o leilão não cobriu, uma parte ficou com você, parcelada.' : 'O leilão das instalações pagou as contas.'}`, relevancia: 'marco', tema: 'trabalho', tom: 'ruim' });
 }
 
 /* -------------------------------------------------------------- Decisões */
@@ -527,6 +541,10 @@ export function disponibilidadeEmpresa(v: Vida, e: Empresa | undefined, d: Decis
   if (!e || e.estado === 'encerrada') return { ok: false, motivo: 'Essa empresa não existe mais.' };
   if (e.papel === 'investidor' && d !== 'vender') return { ok: false, motivo: 'Investidor não decide: só recebe e pode vender a parte.' };
   if (v.anoAtual.acoes.includes(`empresa:${e.id}:${d}`)) return { ok: false, motivo: 'Já decidido este ano.' };
+  if (e.setor?.parque71) {
+    if (['melhorar', 'expandir', 'contratar', 'cortar', 'preco_popular', 'preco_medio', 'preco_alto'].includes(d)) return { ok: false, motivo: 'No parque, isso se decide no mapa.' };
+    if (['vender', 'vender_parte', 'encerrar'].includes(d) && temporadaViva71(e.setor.parque71)) return { ok: false, motivo: 'A temporada deste ano já começou. As contas fecham no fim do ano, e aí dá para vender.' };
+  }
   const longe = e.municipioId !== v.moradia.municipioId;
   const pagar = (x: number, oque: string) => (e.caixa >= x ? { ok: true } : okDePagar(v, x - Math.max(0, e.caixa), oque));
   switch (d) {
@@ -578,7 +596,7 @@ export function decidirEmpresa(v: Vida, e: Empresa, d: DecisaoEmpresa): string {
       hist('Você assumiu a gestão.');
       return `O dia a dia é seu: algumas noites e os sábados. ${doRamo(v, e.tipo) ? 'Quem é do ramo sabe onde aperta.' : 'Sem ser do ramo, o começo ensina — e custa.'}`;
     case 'contratar_gestor': {
-      const g = gestorNovo(v, e.id, (e.historia ?? []).length, e.tipo);
+      const g = gestorNovo(v, e.id, (e.historia ?? []).length, e.tipo, e.municipioId);
       e.gestao = { quem: 'contratada', ...g, tInicio: v.t };
       hist(`Contratou ${g.nome} para a gestão.`);
       return `${g.nome} assume a gestão por ${fmt(Math.round(g.salario * salarioLocal(e.municipioId)))} por mês. Se é bom, o tempo vai dizer.`;
@@ -697,7 +715,7 @@ export const valorCedidoAoMuseu = (v: Vida, e: Empresa) => (v.financas.colecao ?
 export function empresasNaMudanca(v: Vida, destinoId: string): void {
   for (const e of empresasAtivas(v)) {
     if (e.municipioId === destinoId || e.gestao.quem !== 'propria') continue;
-    const g = gestorNovo(v, e.id, 99, e.tipo);
+    const g = gestorNovo(v, e.id, 99, e.tipo, e.municipioId);
     e.gestao = { quem: 'contratada', ...g, tInicio: v.t };
     (e.historia ??= []).push({ t: v.t, texto: `Com a mudança, a gestão passou a ${g.nome}.` });
   }

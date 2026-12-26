@@ -788,7 +788,7 @@ export function disponibilidadeEmpresa129(v: Vida, e: Empresa | undefined, oque:
       if (oque === 'linha') return { ok: false, motivo: 'Na empresa pequena, crescer é abrir outra unidade.' };
       const l = lancamentoPequeno(e, alvo);
       if (!l) return { ok: false, motivo: 'Projeto desconhecido.' };
-      if (e.tipo === 'museu' || e.tipo === 'zoologico') return { ok: false, motivo: 'Não se aplica a esta casa.' };
+      if (e.tipo === 'museu' || e.tipo === 'zoologico' || e.tipo === 'parque') return { ok: false, motivo: 'Não se aplica a esta casa.' };
       const igual = (p: ProjetoDaEmpresa) => (l.produto ? (p.produto ?? produtoPequenoDoProjeto13(e.tipo, p)?.id) === l.produto : p.item === l.item && !p.produto);
       if ((e.projetos ?? []).some(p => igual(p) && (p.estado === 'ativo' || p.estado === 'desenvolvimento'))) return { ok: false, motivo: 'Já existe: já está no ar ou sendo preparado.' };
       if ((e.projetos ?? []).filter(p => p.estado === 'ativo' || p.estado === 'desenvolvimento').length >= 2 + e.unidades) return { ok: false, motivo: `Já são ${2 + e.unidades} produtos e serviços novos para ${e.unidades > 1 ? `${e.unidades} unidades` : 'uma unidade'}: mais um dispersa a equipe. Descontinue um antes.` };
@@ -1490,7 +1490,7 @@ export function projetosPossiveis(v: Vida, e: Empresa): { id: string; nome: stri
     const k = kDe(v);
     return produtosDoSetor13(s.id).map(prod => { const it = itemEfetivo13(s.itens.find(i => i.id === prod.item)!, prod); return { id: prod.id, nome: prod.nome, descricao: prod.descricao, custo: r1000(it.capex * k), meses: it.meses, receita: r1000(it.receita * k), risco: it.fatal ? (it.fatal >= 0.04 ? 'alto (pode fracassar)' : 'médio') : it.risco >= 0.2 ? 'médio' : 'baixo', familia: prod.familia }; });
   }
-  if (e.tipo === 'museu' || e.tipo === 'zoologico') return [];
+  if (e.tipo === 'museu' || e.tipo === 'zoologico' || e.tipo === 'parque') return [];
   const proprios = produtosPequenos13(e.tipo);
   const base = proprios.length ? [...proprios.map(x => ({ id: x.id, nome: x.nome, descricao: x.descricao, meses: x.meses })), ...PROJETOS_PEQUENOS.filter(pp => pp.id !== 'produto').map(pp => ({ id: pp.id, nome: pp.nome[e.tipo] ?? pp.nome.padrao, descricao: pp.descricao, meses: pp.meses }))]
     : PROJETOS_PEQUENOS.map(pp => ({ id: pp.id, nome: pp.nome[e.tipo] ?? pp.nome.padrao, descricao: pp.descricao, meses: pp.meses }));
@@ -1520,7 +1520,7 @@ export function catalogoDeProdutos13(v: Vida, e: Empresa): { familia: string; pr
 
 export interface ProdutoPequenoNoCatalogo13 { id: string; nome: string; descricao: string; publico: string; posicionamento: string; custo: number; meses: number; ganho: number; variavel: number; concorrencia: string; potencial: string; jaTem: boolean }
 export function catalogoPequeno13(v: Vida, e: Empresa): ProdutoPequenoNoCatalogo13[] {
-  if (setorDe(e) || e.tipo === 'museu' || e.tipo === 'zoologico') return [];
+  if (setorDe(e) || e.tipo === 'museu' || e.tipo === 'zoologico' || e.tipo === 'parque') return [];
   const vivos = (e.projetos ?? []).filter(p => p.estado === 'ativo' || p.estado === 'desenvolvimento');
   return produtosPequenos13(e.tipo).map(x => ({ id: x.id, nome: x.nome, descricao: x.descricao, publico: x.publico, posicionamento: NOME_POSICAO_13[x.pos], custo: custoEmpresa129(v, e, 'projeto', x.id), meses: x.meses, ganho: x.ganho, variavel: x.variavel ?? 1,
     concorrencia: ['', 'quase nenhuma', 'pouca', 'normal', 'forte', 'feroz'][x.conc], potencial: x.cresc >= 0.03 ? 'cresce' : x.cresc > 0 ? 'cresce devagar' : 'estável', jaTem: vivos.some(p => (p.produto ?? produtoPequenoDoProjeto13(e.tipo, p)?.id) === x.id) }));

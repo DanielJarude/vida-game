@@ -60,30 +60,36 @@ describe('persistência na interface', () => {
   });
 });
 
-describe('exportar e importar (auditoria do PWA)', () => {
+describe('trazer o arquivo de uma vida (VIDA 71: pela Cópia de tudo)', () => {
+  const irParaTrazer = async () => {
+    fireEvent.click(screen.getByRole('button', { name: /Cópia de tudo/ }));
+    fireEvent.click(await screen.findByRole('tab', { name: 'Trazer' }));
+  };
   it('um arquivo inválido mostra o erro e não mexe na vida salva nem na tela', async () => {
-    const v = comNome(adulto(30), 'Clara');
-    salvar(v);
+    salvar(comNome(adulto(30), 'Clara'));
     const antes = localStorage.getItem(CHAVE_SAVE);
     render(<App />);
-    importarArquivo('{"formato":"vida-save","vida":{"versao":999}}');
+    await irParaTrazer();
+    importarArquivo('{"formato":"vida-save","vida":{"versao":999,"eu":{}}}');
     expect((await screen.findByRole('alert')).textContent).toMatch(/versão mais nova/);
     importarArquivo('alert(1)');
-    expect((await screen.findByRole('alert')).textContent).toMatch(/não é um JSON válido/);
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/não é uma cópia do VIDA/));
     expect(localStorage.getItem(CHAVE_SAVE)).toBe(antes);
+    fireEvent.click(screen.getByRole('button', { name: '← Início' }));
     expect(screen.getByRole('button', { name: /Continuar a vida de Clara/ })).toBeTruthy();
   });
 
-  it('um arquivo válido pede confirmação e só então substitui (a vida de antes fica no anterior)', async () => {
+  it('um arquivo válido vai para um espaço vazio e não tira a vida que já estava', async () => {
     salvar(comNome(adulto(30), 'Clara'));
     render(<App />);
-    importarArquivo(exportarVida(comNome(adulto(40, { semente: 7 }), 'Joana')));
-    expect(await screen.findByText(/A vida de Joana/)).toBeTruthy();
-    expect(screen.getByText(/Isso substitui a vida salva agora \(Clara/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Importar e continuar essa vida' }));
+    await irParaTrazer();
+    importarArquivo(exportarVida({ ...comNome(adulto(40, { semente: 7 }), 'Joana'), id: 'outra-vida' }));
+    expect(await screen.findByText(/Joana .*, 40 anos/, { selector: 'b' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Trazer' }));
+    expect(await screen.findByRole('heading', { name: 'Pronto' })).toBeTruthy();
     const r = ler();
-    expect(r.tipo === 'ok' && r.vida.eu.nome).toBe('Joana');
-    expect((JSON.parse(localStorage.getItem(CHAVES_LOCAIS.anterior)!) as Vida).eu.nome).toBe('Clara');
+    expect(r.tipo === 'ok' && r.vida.eu.nome).toBe('Clara');
+    expect((await screen.findAllByText(/Joana, 40/)).length).toBeGreaterThan(0);
   });
 });
 

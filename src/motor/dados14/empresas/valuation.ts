@@ -19,7 +19,7 @@
 
 /** Múltiplos do lucro das empresas pequenas (o que um comprador paga por um ano do lucro normal). */
 export const MULTIPLO_PEQUENA_14: Record<string, number> = {
-  restaurante: 3, loja: 3.5, academia: 4.5, estudio: 3.5, clinica: 5.5, hotel: 6, museu: 3, zoologico: 3
+  restaurante: 3, loja: 3.5, academia: 4.5, estudio: 3.5, clinica: 5.5, hotel: 6, museu: 3, zoologico: 3, parque: 3
 };
 
 /** Quanto do valor de operação um comprador aceita pagar por empresa com N anos de resultados conhecidos. */

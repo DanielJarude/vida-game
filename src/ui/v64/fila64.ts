@@ -19,6 +19,8 @@ import { agendaDaSemana } from '../../motor/sistemas/agenda';
 import { sinaisSociais } from '../leitura';
 import { provaDoAno64 } from '../../motor/v64/enem64';
 import { ativos54, empresario54De } from '../../motor/v54/empresario/empresario54';
+import { fora71, podeIntercambio71 } from '../../motor/sistemas/fora71';
+import { portaJovem71 } from '../../motor/sistemas/portas71';
 import { estrada70 } from '../../motor/sistemas/estrada70';
 import { leituraDaSeguranca } from '../leituraMaterial';
 import { dinheiroCurto } from '../apresentar';
@@ -89,7 +91,7 @@ export function filaAgora64(v: Vida): ItemFila64[] {
     out.push({
       id: e.id, area: e.onde.split(' › ')[0], titulo: e.titulo, peso: qual === 'crise' ? 96 : 92, tom: 'alerta',
       prazo: qual === 'crise' ? `até o fim de ${anoDe(v.t) + 1}` : qual === 'berco' ? `até o fim de ${anoDe(v.t)}` : undefined,
-      destino: qual ? { tipo: 'inline', qual } : { tipo: 'ir', aba: /^(estrada|rival66|unidade66|pedido66|detetive70)/.test(e.id) ? 'trabalho' : e.id.startsWith('reality70') ? 'arte' : /^(contrato66|vago66)/.test(e.id) ? 'pertences' : 'pessoas' }
+      destino: qual ? { tipo: 'inline', qual } : { tipo: 'ir', aba: e.id.startsWith('reality70') || (e.id.startsWith('humor71') && !/^humorista/.test(v.trabalho.atual?.ocupacaoId ?? '')) ? 'arte' : e.id.startsWith('desastre71') ? 'casa_desastre' : /^(estrada|rival66|unidade66|pedido66|detetive70|humor71|circo71|chef71:emp)/.test(e.id) ? 'trabalho' : e.id.startsWith('jovem71') ? 'turma71' : e.id.startsWith('fora71') ? 'intercambio71' : /^(contrato66|vago66|chef71:casa)/.test(e.id) ? 'pertences' : 'pessoas' }
     });
   }
 
@@ -115,6 +117,21 @@ export function filaAgora64(v: Vida): ItemFila64[] {
       destino: { tipo: 'acao', acao: { tipo: 'enem' }, rotulo: `Fazer ${prova.nome} de ${prova.ano}` }
     });
   }
+
+  // VIDA 71: a adolescência, o ano fora e o filho que foi. Sem resposta, o ano resolve.
+  const fora = fora71(v), jv = v.jovem71, fx = v.intercambio71;
+  if (fora) { if (!fora.pronto && !esp.some(e => e.id.startsWith('fora71'))) out.push({ id: 'fora71', area: 'Estudos', titulo: 'Você está no intercâmbio', detalhe: 'A casa de lá espera a sua resposta.', peso: 84, destino: { tipo: 'ir', aba: 'intercambio71' } }); }
+  else {
+    if (fx?.convite && podeIntercambio71(v)) out.push({ id: 'convite71', area: 'Estudos', titulo: 'O convite para um ano fora', detalhe: 'Falta escolher o país, quem paga e a mala.', prazo: `até o fim de ${anoDe(v.t)}`, peso: 80, destino: { tipo: 'ir', aba: 'intercambio71' } });
+    if (portaJovem71(v) && jv && jv.fim === undefined && !esp.some(e => e.id.startsWith('jovem71'))) {
+      const fest = jv.fest?.t === v.t && jv.fest.fase !== 'fim' ? jv.fest : undefined, n = jv.hoje?.t === v.t ? jv.hoje.casos.filter(c => !c.feito).length : 0;
+      if (fest) out.push({ id: 'jovem71', area: 'Semana', titulo: fest.inscrito === undefined ? 'A inscrição do festival fecha hoje' : 'As semanas até o festival', peso: 78, destino: { tipo: 'ir', aba: 'turma71' } });
+      else if (n) out.push({ id: 'jovem71', area: 'Semana', titulo: n === 1 ? 'A turma espera uma resposta' : 'Duas coisas aconteceram com você', peso: 66, destino: { tipo: 'ir', aba: 'turma71' } });
+    }
+  }
+  const noticia = fx?.filho && v.pessoas[fx.filho.id]?.vivo ? fx.filho.contatos.some(c => !c.feito) : false;
+  if (noticia) out.push({ id: 'filho71', area: 'Pessoas', titulo: `Chegou notícia de ${v.pessoas[fx!.filho!.id].nome}`, detalhe: 'Do ano fora. Está na ficha.', peso: 74, destino: { tipo: 'ir', aba: 'pessoas' } });
+  if (fx?.conviteFilho && v.pessoas[fx.conviteFilho.id]?.vivo) out.push({ id: 'convite_filho71', area: 'Pessoas', titulo: `O folheto de ${v.pessoas[fx.conviteFilho.id].nome} está na mesa`, detalhe: 'O ano fora se decide na ficha.', peso: 73, destino: { tipo: 'ir', aba: 'pessoas' } });
 
   // VIDA 70: a grande viagem, a casa dividida e quem trabalha em casa. Não param o modo rápido: sem resposta, o ano resolve.
   const viagem = estrada70(v);

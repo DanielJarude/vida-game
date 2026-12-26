@@ -2,6 +2,8 @@ import { defineConfig } from 'vite';
 import { configDefaults } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { existsSync, readFileSync } from 'node:fs';
+import { versaoDoApk71 } from './scripts/build/versaoDoApk71.mjs';
 
 type InfoDeModulo = { importedIds: readonly string[] } | null;
 const BASE = new Map<string, boolean>();
@@ -46,6 +48,16 @@ export default defineConfig({
   base: './',
   plugins: [
     react(),
+    // VIDA 71: `versao.json`, o que o app Android pergunta ao site. `apk` é a versão de dentro do APK publicado (lida do
+    // próprio arquivo): enquanto o APK novo não estiver junto, o aviso não chama ninguém para um arquivo velho.
+    {
+      name: 'vida-versao71', apply: 'build',
+      generateBundle() {
+        const versao = /VERSAO_ATUAL = '([\d.]+)'/.exec(readFileSync('src/ui/novidadesVersao.ts', 'utf8'))?.[1];
+        const apk = existsSync('public/android/vida.apk') ? versaoDoApk71(readFileSync('public/android/vida.apk')) : null;
+        this.emitFile({ type: 'asset', fileName: 'versao.json', source: JSON.stringify({ versao, ...(apk ? { apk } : {}) }) });
+      }
+    },
     // PWA offline (docs/notas/PWA-OFFLINE.md). `generateSW`: o service worker é só precache + navegação — nada de
     // lógica própria que justificasse escrever um (injectManifest). O registro é nosso (ui/pwa/registrar.ts):
     // silencioso, fora de iframes (itch.io) e com AVISO de versão nova ('prompt') — nunca recarrega no meio de um ano.
@@ -80,6 +92,7 @@ export default defineConfig({
         // TUDO o que o build gera entra no precache — o app, cada pacote sob demanda (o motor e os que vierem), o
         // CSS, as fontes e os ícones: depois da primeira visita, uma vida inteira roda sem rede.
         globPatterns: ['**/*.{js,css,html,woff2,woff,ttf,png,svg,jpg,jpeg,webp,ico,json}'],
+        globIgnores: ['versao.json'],
         // Os pacotes do motor ficam perto do limite de aviso (800 kB): folga para eles e para os catálogos novos.
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: 'index.html',

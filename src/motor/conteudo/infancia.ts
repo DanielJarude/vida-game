@@ -18,6 +18,7 @@ import type { Conteudo } from './base';
 import * as P from './papeis';
 import { art, dinheiro, estresse, fato, feliz, forma, gp, prox, saude, tensao, local } from './efeitos';
 import { idadePessoa } from '../nucleo';
+import { DESASTRE71 } from '../sistemas/perigos71';
 import { cidadesGrandesLonge, temFesta } from './local';
 import { paisDaVida } from '../mundo/vida';
 
@@ -347,8 +348,9 @@ export const INFANCIA: Conteudo[] = [
   },
   {
     id: 'inf_enchente', tipo: 'acontecimento', idade: [3, 70], tema: 'lugar',
-    quando: c => ['vulneravel', 'trabalhadora'].includes(c.v.origem.classe) && c.v.moradia.padrao <= 2 && c.v.moradia.tipo !== 'propria',
-    narrar: c => ({ texto: 'Uma chuva de verão alagou a rua e a água entrou em casa. O sofá e a geladeira foram para o lixo.', relevancia: 'biografia', tom: 'ruim', efeito: () => { estresse(c, 8); if (c.idade >= 18 && c.v.moradia.tipo !== 'pais') dinheiro(c, -local(c, 2500)); } })
+    quando: c => ['vulneravel', 'trabalhadora'].includes(c.v.origem.classe) && c.v.moradia.padrao <= 2 && c.v.moradia.tipo !== 'propria' && (!DESASTRE71.podeNaRua || DESASTRE71.podeNaRua(c.v)),
+    // VIDA 71: a chuva abre a travessia (`v71/desastre71`), e o que se perde depende do que se faz.
+    narrar: c => ({ texto: 'Uma chuva de verão alagou a rua, e a água começou a subir em frente de casa.', relevancia: 'biografia', tom: 'ruim', efeito: () => { estresse(c, 8); DESASTRE71.abrir?.(c.v, 'enchente', {}); } })
   }
 ];
 

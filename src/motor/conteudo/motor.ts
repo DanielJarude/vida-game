@@ -13,6 +13,7 @@ import { aplicarPersonalidade } from '../personalidade';
 import { clamp, rngDe } from '../rng';
 import { nomear, rotuloDoAcontecido55 } from '../sistemas/extrato';
 import { cabeNaEstrada70 } from '../sistemas/estrada70';
+import { calada71 } from '../sistemas/fora71';
 import { DECISOES_DE_CONTRATO, registrarDecisaoDeCarreira, trajetoriaDeSituacao } from '../sistemas/situacoes';
 
 const POR_ID = new Map<string, Conteudo>();
@@ -71,6 +72,7 @@ export function preparar(c: Conteudo, v: Vida, r: Rng): Ctx | null {
   const i = idade(v);
   if (i < c.idade[0] || i > c.idade[1]) return null;
   if (!cabeNaEstrada70(v, c.tema)) return null; // VIDA 70: na grande viagem, o que é de casa e do trabalho espera
+  if (calada71(v, c.id)) return null; // VIDA 71: a adolescência jogada já conta isso
   if (!noEscopo(c.escopo, lugarDe(v.moradia.municipioId))) return null;
   if (aposentadoPelaRecusa64(v, c)) return null;
   const ult = ultimaOcorrencia(v, c.id);
@@ -350,7 +352,7 @@ export function orcamentoDeDecisoes(v: Vida): number {
 export function prepararCom(c: Conteudo, v: Vida, r: Rng, papeis: Record<string, string>): Ctx | null {
   const i = idade(v);
   if (v.morte || i < c.idade[0] || i > c.idade[1]) return null;
-  if (!cabeNaEstrada70(v, c.tema)) return null;
+  if (!cabeNaEstrada70(v, c.tema) || calada71(v, c.id)) return null;
   if (!noEscopo(c.escopo, lugarDe(v.moradia.municipioId))) return null;
   if (aposentadoPelaRecusa64(v, c)) return null;
   const ult = ultimaOcorrencia(v, c.id);

@@ -116,6 +116,13 @@ export const TIPOS_DE_EMPRESA: readonly TipoDeEmpresa[] = [
     variavel: 0.06, outros: 0.08, ponto: 0, equipe: 110, salario: 4200, manutencao: 0.05, ciclo: 0.8, turismo: true, apoio: 0.12, obra: true, cidadeGrande: true,
     doRamo: /veterin|biolog|zootec|tratador/, publicoNome: ['visitante', 'visitantes']
   },
+  // VIDA 71: o ano do parque sai da temporada (`sistemas/parqueConta71`), não de `publico` e `ticket`: aqui eles só dão a ideia do tamanho.
+  {
+    id: 'parque', nome: 'um parque de diversões', rotulo: 'Parque de diversões', artigo: 'o', descricao: 'Um terreno, um brinquedo velho e espaço para muitos outros. Você monta o mapa, cuida das filas e abre os portões cinco semanas por ano: uma por uma, ou todas de uma vez com quem gerencia.',
+    capital: 390000, ativos: 0.14, publico: 11000, capacidade: 60000, ticket: { popular: 25, medio: 35, alto: 60 }, procura: { popular: 1.2, medio: 1, alto: 0.6 },
+    variavel: 0, outros: 0, ponto: 14000, equipe: 1, salario: 2600, manutencao: 0.04, ciclo: 1, turismo: true,
+    doRamo: /mecanic|eletric|engenheir|recreador|animador|palhaco|magico|artista_circense/, publicoNome: ['visitante', 'visitantes']
+  },
   // VIDA 19 — as empresas do campo. Compram a matéria-prima (o leite, o café, a fruta, a cana) e vendem o produto
   // beneficiado; quem tem a terra que produz a matéria-prima vende para a própria empresa pelo preço de mercado (a fazenda
   // conta a venda uma vez; a empresa conta a compra uma vez) e ganha no frete curto e na origem (`v19/agro`).
@@ -147,6 +154,7 @@ export const NOMES_DE_EMPRESA: Record<TipoEmpresa, string[]> = {
   hotel: ['Hotel {sobrenome}', 'Grande Hotel do Centro', 'Hotel Mirante', 'Pousada do Porto'],
   loja: ['Loja {sobrenome}', 'Empório da Rua', 'Casa & Cia', 'Vitrine'],
   museu: ['Museu {sobrenome}', 'Instituto {sobrenome} de Arte', 'Museu da Cidade', 'Casa da Memória'],
+  parque: ['Parque {sobrenome}', 'Parque da Alegria', 'Luna Parque', 'Parque das Luzes'],
   zoologico: ['Parque Zoológico {sobrenome}', 'Zoológico da Serra', 'Parque da Fauna', 'Bioparque'],
   agroindustria: ['Agroindustrial {sobrenome}', 'Sabor do Campo', 'Grão de Ouro', 'Engenho {sobrenome}'],
   laticinio: ['Laticínios {sobrenome}', 'Leite da Serra', 'Queijaria do Vale', 'Laticínio Boa Vista'],

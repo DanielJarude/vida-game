@@ -328,7 +328,7 @@ const empConc = (c: Ctx): Empresa | undefined =>
 const capDe = (c: Ctx, e: Empresa) => capitalDaUnidade(e) * conversao(c.v, e) * e.unidades;
 const r1000 = (x: number) => Math.max(1000, Math.round(x / 1000) * 1000);
 const custoEmp = (c: Ctx, e: Empresa, x: number) => (e.caixa >= x ? true : custa(c, x - Math.max(0, e.caixa)));
-const atracao = (e: Empresa) => e.tipo === 'museu' || e.tipo === 'zoologico';
+const atracao = (e: Empresa) => e.tipo === 'museu' || e.tipo === 'zoologico' || e.tipo === 'parque';
 
 const EMP_CONCORRENTE: Conteudo = {
   id: 'emp53_concorrente', tipo: 'decisao', idade: [18, 95], tema: 'trabalho', prioritario: true, prioridade: 2, repetir: 4,

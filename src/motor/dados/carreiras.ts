@@ -158,7 +158,13 @@ export const FAMILIAS: readonly FamiliaCarreira[] = [
   // VIDA 70: o detetive particular (os casos em `v70/detetive70`).
   F({ id: 'investigacao', nome: 'investigação particular', trilhas: ['investigacao'], progressao: 'clientela', entrada: 'uma vaga de ajudante numa agência, ficha limpa e, depois, o curso',
     degraus: ['ajudante de agência', 'detetive com curso', 'escritório próprio', 'agência com equipe'], renda: 'variavel', desgaste: { cabeca: 0.4, noite: 0.35, longe: 0.2 }, sentido: ['humanas'],
-    custoAutonomo: { valor: 450, rotulo: 'Sala, telefone e gasolina' }, saidas: ['vigilancia', 'comunicacao', 'administrativo'] })
+    custoAutonomo: { valor: 450, rotulo: 'Sala, telefone e gasolina' }, saidas: ['vigilancia', 'comunicacao', 'administrativo'] }),
+  // VIDA 71: o humor (as noites em `v71/humor71`).
+  F({ id: 'comedia', nome: 'humor', trilhas: ['comedia'], progressao: 'clientela', entrada: 'um palco aberto, um caderno e a primeira noite ruim',
+    degraus: ['palco aberto', 'festas e eventos', 'turnê', 'a gravação'], renda: 'projeto', desgaste: { noite: 0.5, cabeca: 0.3, longe: 0.3 }, sentido: ['teatro', 'escrita'],
+    custoAutonomo: { valor: 220, rotulo: 'Transporte, roupa e divulgação' }, saidas: ['comunicacao', 'educacao', 'comercio'] }),
+  F({ id: 'circo', nome: 'circo', trilhas: ['circo'], progressao: 'clientela', entrada: 'o circo passa na cidade, e você pede para ir junto',
+    degraus: ['aprendiz', 'o nome no cartaz', 'a própria lona'], renda: 'estavel', desgaste: { corpo: 0.6, longe: 0.6 }, sentido: ['teatro', 'comunidade'], saidas: ['eventos', 'educacao', 'comercio'] })
 ];
 
 const POR_TRILHA = new Map<string, FamiliaCarreira>();

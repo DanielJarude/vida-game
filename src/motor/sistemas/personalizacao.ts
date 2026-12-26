@@ -352,6 +352,7 @@ export function disponibilidadePersonalizar(v: Vida, op: OpPersonalizar): Veredi
       if (!b) return bloqueio('impossivel', 'Esse veículo não é mais seu.');
       if (i < 18) return bloqueio('impossivel', 'A partir dos 18.');
       if (b.bloqueio) return bloqueio('incompativel', 'Bloqueado pela Justiça.');
+      if (b.restauro71?.aberto !== undefined) return bloqueio('incompativel', 'Está em obra, desmontado.');
       const cat = modeloVeiculo(b.modeloId).categoria;
       const o = opcaoDaPeca(cat, op.peca, op.opcao);
       if (!o) return bloqueio('impossivel', 'Essa peça não existe neste veículo.');
