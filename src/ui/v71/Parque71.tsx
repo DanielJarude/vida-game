@@ -9,7 +9,7 @@ import {
   type Item71, type Parque71 as Estado, type Temporada71, type Tipo71
 } from '../../motor/sistemas/parqueConta71';
 import {
-  antecipado71, custoDaSemana71, equipe71, jeitos71, leitura71, longe71, nomeDaSemana71, origemP71, relatoDoAno71, situacao71, temporadaDaqui71, textoDaQueixa71, valor71, type OpParque71
+  antecipado71, aperto71, custoDaSemana71, equipe71, jeitos71, leitura71, longe71, nomeDaSemana71, origemP71, relatoDoAno71, situacao71, temporadaDaqui71, textoDaQueixa71, valor71, type OpParque71
 } from '../../motor/v71/parque71';
 import { custoLocal, custosFixos } from '../../motor/sistemas/empresas';
 import { BotaoAcao } from '../comum';
@@ -41,7 +41,7 @@ const Cab = ({ vida, e, titulo, sub }: { vida: Vida; e: Empresa; titulo: string;
 
 /* ------------------------------------------------------------------ o ano: como vai ser */
 function Escolha({ vida, agir, e, p, A }: C) {
-  const g = equipe71(vida, e).ger, ult = p.hist[p.hist.length - 1], l = leitura71(vida, e), longe = longe71(vida, e);
+  const g = equipe71(vida, e).ger, ult = p.hist[p.hist.length - 1], l = leitura71(vida, e), longe = longe71(vida, e), aperto = aperto71(e);
   return <>
     <Cab vida={vida} e={e} titulo={p.n ? `Temporada ${p.n + 1}` : 'A primeira temporada'} sub={`Cinco semanas: ${temporadaDaqui71(e)}`} />
     <Mapa71 p={p} l={{ ...l, filas: {} }} clima="sol" nome={curto(e)} seco={seco(e)} cheio={false} />
@@ -49,6 +49,7 @@ function Escolha({ vida, agir, e, p, A }: C) {
     <Bloco71 titulo="Como vai ser este ano?">
       <Opcoes71 vida={vida} agir={agir} ops={[...(longe ? [] : [{ id: 's', r: 'Semana a semana, com você', ef: 'Monta, conserta, põe preço e responde ao que acontece. O que faltar no fim do ano fica com quem está lá', acao: A({ acao: 'semanas' }) }]),
         ...jeitos71(e).map(j => ({ id: j.id, r: `O ano todo com ${g?.n ?? 'quem gerencia'}: ${j.r.charAt(0).toLowerCase()}${j.r.slice(1)}`, ef: j.ef, acao: A({ acao: 'ano', jeito: j.id }) }))]} />
+      {aperto && <p className="nota">Mais um ano assim e o caixa acaba: {aperto}. {p.itens.filter(i => PC[i.t].atrai).length < 3 ? 'Com menos de três brinquedos, a bilheteria não paga a folha.' : 'Dá para vender um brinquedo parado, pôr dinheiro seu na empresa ou trocar quem gerencia.'}</p>}
       {longe && <p className="nota">O parque fica em outra cidade: daqui, só deixando o ano com quem gerencia.</p>}
       {p.n - p.novo >= 3 && <p className="nota">Faz {p.n - p.novo} temporadas que não chega brinquedo novo, e o público já conhece todos.</p>}
     </Bloco71>
