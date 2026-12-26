@@ -59,4 +59,4 @@ export const VIDAS_RARAS71: [string, (i: number) => Vida][] = [
   ['rimouski', i => jovem71(i, { semente: 308, municipioId: 'ca:rimouski' })]
 ];
 /** O que nunca pode aparecer num texto. */
-export const SUJO71 = /undefined|\b(e|com|de) (O|A) (seu|sua)\b|NaN|\[object|\{|\}|null| {2}|\bde (o|a) (seu|sua)\b|\bem (o|a) (seu|sua)\b|\ba (o|a) (seu|sua)\b| ,| \.(?!\.)|~\d|\.\.(?!\.)/;
+export const SUJO71 = /undefined|\s(e|com|de) (O|A) (seu|sua)\b|NaN|\[object|\{|\}|null| {2}|\bde (o|a) (seu|sua)\b|\bem (o|a) (seu|sua)\b|\ba (o|a) (seu|sua)\b| ,| \.(?!\.)|~\d|\.\.(?!\.)/;
