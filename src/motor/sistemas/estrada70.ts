@@ -41,7 +41,8 @@ const SO_DE_LONGE: Readonly<Record<string, ReadonlySet<string>>> = {
   partido41: l('coletar_redes', 'passar_presidencia', 'expulsar', 'ficar', 'exilio', 'cautela')
 };
 const SO_AQUI: Readonly<Record<string, ReadonlySet<string>>> = {
-  contratos57: l('aparecer'), reality70: l('inscrever', 'aceitar'), circo71: l('entrar'), humor71: l('comecar', 'subir', 'estrada'), chef71: l('comecar', 'abrir')
+  contratos57: l('aparecer'), reality70: l('inscrever', 'aceitar'), circo71: l('entrar'), humor71: l('comecar', 'subir', 'estrada'), chef71: l('comecar', 'abrir'),
+  turma71: l('comecar', 'aluno', 'caso', 'jeito', 'jogo', 'espetaculo', 'recital'), forno71: l('comecar', 'aluno', 'fornada', 'sabado', 'provar')
 };
 const OQUE_SO_AQUI: Readonly<Record<string, ReadonlySet<string>>> = {
   visibilidade: l('evento', 'projeto', 'politica'), alianca: l('formar', 'cumprir'),

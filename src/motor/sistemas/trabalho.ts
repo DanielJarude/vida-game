@@ -994,6 +994,8 @@ function emAtividadeNaTela71(v: Vida, oc: Ocupacao): boolean {
 function trabalhoAndando71(v: Vida, e: Emprego, oc: Ocupacao): boolean {
   if (oc.duracao || oc.trilha === 'esports' || oc.trilha === 'automobilismo') return true;
   if (oc.id === 'empresario_atletas') return !!v.emp54?.carteira.some(a => !a.saiu);
+  // Quem trabalha por conta e está no meio da história de um aluno ou de um freguês (já decidiu algo, e há pouco) não fica sem ofício.
+  if (e.contrato === 'autonomo' && [v.turma71, v.forno71].some(h => h?.fios.some(f => f.k > 0 && v.t - f.tp <= 12))) return true;
   const x = v.obra53;
   if (!x || x.oc !== oc.id || oc.trilha === 'cena') return false;
   const a = anoDe(v.t);
