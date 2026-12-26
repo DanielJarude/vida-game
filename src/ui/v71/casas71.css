@@ -46,5 +46,5 @@ h3 + .crianca71 { border-top: 0; padding-top: 0; }
 .longe71 { margin: 0 0 var(--space-3); padding: 0; border: 0; min-width: 0; }
 .longe71 legend { padding: 0; margin-bottom: 6px; font-weight: 600; }
 .longe71 label { display: grid; gap: 4px; max-width: 360px; font-size: 0.9375rem; }
-.longe71 select { min-height: 44px; font: inherit; }
+.longe71 select { min-height: 44px; padding: 0 10px; border: 1px solid var(--tinta-3); border-radius: 10px; background: var(--superficie); color: var(--tinta); font: inherit; }
 .papelzinho71 { display: block; width: 94%; max-width: 420px; height: auto; margin: var(--space-4) auto; border-radius: 3px; background: #fffdf4; box-shadow: 0 2px 8px rgb(0 0 0 / 0.28); rotate: -1deg; }
