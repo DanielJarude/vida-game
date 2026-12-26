@@ -60,6 +60,8 @@ const Reitoria56 = sobDemandaCampeonato(() => import('../v56/Reitoria56').then(m
 const Sindicato56 = sobDemandaCampeonato(() => import('../v56/Sindicato56').then(m => m.Sindicato56));
 /** VIDA 70: os casos do detetive particular. */
 const Detetive70 = sobDemandaCampeonato(() => import('../v70/Detetive70').then(m => m.Detetive70));
+/** VIDA 71: as expedições de arqueologia. */
+const Arqueologia71 = sobDemandaCampeonato(() => import('../v71/Arqueologia71').then(m => m.Arqueologia71));
 /** VIDA 71: as noites do humorista. */
 const Humor71 = sobDemandaCampeonato(() => import('../v71/Humor71').then(m => m.Humor71));
 /** VIDA 71: o circo, a estrada e o número. */
@@ -280,7 +282,8 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {na('dia') && idade(vida) >= 21 && <Empresario54 vida={vida} agir={agir} />}
         {/* VIDA 68: a mesa da Justiça, da universidade e do hospital também vem antes da ficha. */}
         {/^(juiz|promotor|desembargador|procurador_justica|defensor)/.test(vida.trabalho.atual?.ocupacaoId ?? '') && <Justica54 vida={vida} agir={agir} />}
-        {ocupacaoOuNula(vida.trabalho.atual?.ocupacaoId ?? '')?.trilha === 'investigacao' && na('dia') && <Detetive70 vida={vida} agir={agir} />}
+        {!palco && ocupacaoOuNula(vida.trabalho.atual?.ocupacaoId ?? '')?.trilha === 'investigacao' && na('dia') && <Detetive70 vida={vida} agir={agir} />}
+        {!palco && ocupacaoOuNula(vida.trabalho.atual?.ocupacaoId ?? '')?.trilha === 'arqueologia' && na('dia') && <Arqueologia71 vida={vida} agir={agir} />}
         {!palco && oficioDoHumor71(vida) && na('dia') && <Humor71 vida={vida} agir={agir} />}
         {!palco && oficioDoCirco71(vida) && na('dia') && <Circo71 vida={vida} agir={agir} />}
         {!palco && vida.trabalho.atual?.ocupacaoId === 'chef' && casaDoChef71(vida)?.startsWith('emp:') && na('dia') && <Chef71 vida={vida} agir={agir} />}
@@ -332,7 +335,7 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {pol && modo === 'politica' && !div && <PlenarioDoPolitico vida={vida} agir={agir} />}
         {pol && modo === 'politica' && !div && <Campanha43 vida={vida} agir={agir} />}
         {modo === 'artista' && e && ocupacaoOuNula(e.ocupacaoId)?.trilha === 'cena' ? <PainelCena vida={vida} />
-          : (modo === 'autonomo' || modo === 'informal' || modo === 'plataforma' || modo === 'artista') && !oficioDoCirco71(vida) && !oficioDoHumor71(vida) && e?.ocupacaoId !== 'diretor_cinema' && <PainelFreguesia vida={vida} />}
+          : (modo === 'autonomo' || modo === 'informal' || modo === 'plataforma' || modo === 'artista') && (!palco || doEmprego) && !oficioDoCirco71(vida) && !oficioDoHumor71(vida) && e?.ocupacaoId !== 'diretor_cinema' && <PainelFreguesia vida={vida} />}
         {(modo === 'rural' || modo === 'pesca') && <PainelCampo vida={vida} />}
         {atleta && na('ficha') && <PainelAtleta vida={vida} />}
         {atleta && na('ficha') && <Portoes57 vida={vida} area="Esporte" titulo="O que falta para a seleção" />}

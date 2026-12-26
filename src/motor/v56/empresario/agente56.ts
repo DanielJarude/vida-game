@@ -27,6 +27,7 @@ import { anoDe } from '../../tempo';
 import { dinheiro as fmt } from '../../texto';
 import { bloqueio, PERMITIDO, type Veredito } from '../../plausibilidade';
 import { paisDaVida } from '../../mundo/vida';
+import { daVidaParaClube } from '../../mundo/moeda';
 import { pagar, vereditoDePagar } from '../../sistemas/dinheiro';
 import { registrarExtra38 } from '../../sistemas/extras38';
 import { registrarGanchoDoAno39 } from '../../sistemas/ganchosDoAno39';
@@ -436,10 +437,11 @@ export function sincronizarAgenciadosNoClube56(v: Vida): string[] {
   }
   for (const j of agenciadosNoClube56(v, c.nome)) {
     const id = `ag54_${j.id}`;
-    const ja = c.elenco.find(e => e.id === id);
-    if (ja) { ja.forca = j.forca; ja.potencial = Math.max(j.forca, j.pot); ja.salario = j.salario * 12; ja.contratoAte = j.ate; continue; }
+    // O contrato do agenciado está no dinheiro da vida; a folha do clube, no de tabela.
+    const ja = c.elenco.find(e => e.id === id), salario = Math.round(daVidaParaClube(j.salario * 12, paisDaVida(v)));
+    if (ja) { ja.forca = j.forca; ja.potencial = Math.max(j.forca, j.pot); ja.salario = salario; ja.contratoAte = j.ate; continue; }
     if (dentro.includes(j.id)) continue;
-    c.elenco.push({ id, nome: j.nome, tNasc: j.nasc * 12, pos: SETOR20[j.pos], forca: j.forca, potencial: Math.max(j.forca, j.pot), salario: j.salario * 12, contratoAte: j.ate });
+    c.elenco.push({ id, nome: j.nome, tNasc: j.nasc * 12, pos: SETOR20[j.pos], forca: j.forca, potencial: Math.max(j.forca, j.pot), salario, contratoAte: j.ate });
     dentro.push(j.id);
     novos.push(j.nome);
   }

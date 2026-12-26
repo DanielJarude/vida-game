@@ -180,7 +180,7 @@ export const ACONTECIMENTOS_18: Conteudo[] = [
     titulo: 'A estrada da comunidade',
     texto: c => { const p = todasAsPropriedades(c.v).find(x => x.p.uso === 'producao')!.p; return `Os vizinhos da estrada de ${p.nome} se juntaram para cascalhar o caminho antes das chuvas: a prefeitura entra com a máquina, cada propriedade com a sua parte. Na última chuva, o caminhão do leite atolou duas vezes.`; },
     opcoes: [
-      { id: 'entrar', texto: 'Entrar com a sua parte (uns R$ 6.000)', disponivel: c => c.v.financas.conta >= 6000, comportamento: { empatia: 1 },
+      { id: 'entrar', texto: () => `Entrar com a sua parte (uns ${fmt(6000)})`, disponivel: c => c.v.financas.conta >= 6000, comportamento: { empatia: 1 },
         consequencia: () => 'O cascalho chega também às estradas internas: na chuva, a colheita sai.',
         resolver: c => ({ texto: 'O cascalho chegou em setembro. Na primeira chuva, o caminhão passou sem atolar — e a máquina da prefeitura aproveitou e cascalhou as suas estradas internas.', memoria: null, efeito: () => { tirar(c, 6000, 'Estrada da comunidade (a sua parte)'); const x = todasAsPropriedades(c.v).find(y => y.p.uso === 'producao'); if (x && !x.p.estruturas.some(e => e.id === 'estradas')) x.p.estruturas.push({ id: 'estradas', n: 1, t: c.v.t }); c.v.fatos['rural29_ajudou'] = c.v.t; } }) },
       { id: 'nao', texto: 'Ficar de fora', resolver: c => ({ texto: 'Você ficou de fora. A estrada foi cascalhada até a sua porteira — e parou ali.', memoria: null, efeito: () => { c.v.fatos['rural29_recusou'] = c.v.t; } }) }

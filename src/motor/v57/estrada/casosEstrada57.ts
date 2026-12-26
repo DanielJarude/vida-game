@@ -4,6 +4,7 @@
  * do risco quando há risco. Só dados: quem aplica é `estrada57`, pela mão `Mao57`.
  */
 import type { Rng } from '../../rng';
+import { dinheiro } from '../../texto';
 
 /** O que um caso pode fazer (a mão do motor). Os valores em dinheiro são reais e ditos no texto da saída. */
 export interface Mao57 {
@@ -35,7 +36,7 @@ export interface CasoEstrada57 {
   o: SaidaCaso57[];
 }
 
-const R = (n: number) => `R$ ${Math.round(n).toLocaleString('pt-BR')}`;
+const R = dinheiro;
 const pc = (c: CtxCaso57, f: number) => Math.round(c.bruto * f / 10) * 10;
 const S = (id: string, r: string, e: string | ((c: CtxCaso57) => string), fazer: SaidaCaso57['fazer']): SaidaCaso57 => ({ id, r, e: typeof e === 'string' ? () => e : e, fazer });
 
@@ -45,26 +46,26 @@ export const CASOS_ESTRADA57: CasoEstrada57[] = [
     x: () => 'Três dias parado na fila para descarregar. O pátio não tem sombra nem banheiro, e o contrato não fala em estadia.',
     o: [
       S('cobrar', 'Cobrar a estadia de quem contratou', c => `Metade de chance de receber ${R(pc(c, 0.05))} a mais; na outra metade, nada muda e o cliente fica contrariado.`, (m, _c, r) => { if (r.chance(0.5)) { m.frete(0.05); return 'A estadia veio na nota, depois de duas ligações.'; } return 'Disseram que estadia não estava combinada. Você descarregou e foi embora.'; }),
-      S('esperar', 'Esperar calado', 'Custa R$ 330 de comida e de banho pagos no pátio. Sem risco.', m => { m.dinheiro(-330); m.estresse(4); return 'Três dias de cadeira de praia ao lado do pneu. A carga desceu na quarta de manhã.'; }),
-      S('despachante', 'Pagar o despachante que "agiliza"', 'Custa R$ 400. Descarrega no mesmo dia.', m => { m.dinheiro(-400); return 'O caminhão entrou por outro portão. Ninguém explicou, e você não perguntou.'; })
+      S('esperar', 'Esperar calado', () => `Custa ${R(330)} de comida e de banho pagos no pátio. Sem risco.`, m => { m.dinheiro(-330); m.estresse(4); return 'Três dias de cadeira de praia ao lado do pneu. A carga desceu na quarta de manhã.'; }),
+      S('despachante', 'Pagar o despachante que "agiliza"', () => `Custa ${R(400)}. Descarrega no mesmo dia.`, m => { m.dinheiro(-400); return 'O caminhão entrou por outro portão. Ninguém explicou, e você não perguntou.'; })
     ] },
   { id: 'e57_serra', para: 'carga', cargas: ['eletronicos', 'seca', 'frigorifica', 'combustivel'], t: 'A serra à noite',
     x: () => 'O posto avisou pelo rádio: nesta semana roubaram dois caminhões na serra, depois de escurecer. Você chega lá às oito da noite.',
     o: [
-      S('posto', 'Dormir no posto com vigia e subir de manhã', 'Custa R$ 300 de pátio e de atraso. Sem risco.', m => { m.dinheiro(-300); return 'Você subiu a serra com sol. Passou pelo lugar onde os outros foram parados.'; }),
+      S('posto', 'Dormir no posto com vigia e subir de manhã', () => `Custa ${R(300)} de pátio e de atraso. Sem risco.`, m => { m.dinheiro(-300); return 'Você subiu a serra com sol. Passou pelo lugar onde os outros foram parados.'; }),
       S('seguir', 'Subir à noite para ganhar o prazo', c => `Três em quatro: chega antes e recebe ${R(pc(c, 0.05))} de prêmio. Uma em quatro: a carga é levada, e o frete não é pago.`, (m, _c, r) => { if (r.chance(0.75)) { m.frete(0.05); return 'A serra estava vazia. Você entregou com meio dia de folga.'; } m.frete(-1); m.estresse(18); return 'Dois carros fecharam o caminhão na terceira curva. Deixaram você no acostamento, sem a carga e sem o celular.'; }),
-      S('comboio', 'Esperar outros caminhões e subir em comboio', 'Custa R$ 220 de espera. O risco cai para quase nada.', m => { m.dinheiro(-220); return 'Subiram seis juntos, de farol alto. Ninguém parou.'; })
+      S('comboio', 'Esperar outros caminhões e subir em comboio', () => `Custa ${R(220)} de espera. O risco cai para quase nada.`, m => { m.dinheiro(-220); return 'Subiram seis juntos, de farol alto. Ninguém parou.'; })
     ] },
   { id: 'e57_balanca', para: 'carga', t: 'O peso a mais',
     x: () => 'Na hora de carregar, o encarregado oferece pôr mais carga do que o caminhão pode levar. "Todo mundo leva."',
     o: [
-      S('levar', 'Levar o excesso', c => `Paga ${R(pc(c, 0.08))} a mais. Uma em três: a balança está aberta, e a multa de R$ 1.500 é sua. Gasta mais pneu e mais motor.`, (m, _c, r) => { m.frete(0.08); m.pneus(-5); m.motor(-3); if (r.chance(0.33)) { m.dinheiro(-1500); return 'A balança estava aberta. Multa, e duas horas descarregando o excesso no pátio.'; } return 'A balança estava fechada. O caminhão subiu a serra gemendo.'; }),
+      S('levar', 'Levar o excesso', c => `Paga ${R(pc(c, 0.08))} a mais. Uma em três: a balança está aberta, e a multa de ${R(1500)} é sua. Gasta mais pneu e mais motor.`, (m, _c, r) => { m.frete(0.08); m.pneus(-5); m.motor(-3); if (r.chance(0.33)) { m.dinheiro(-1500); return 'A balança estava aberta. Multa, e duas horas descarregando o excesso no pátio.'; } return 'A balança estava fechada. O caminhão subiu a serra gemendo.'; }),
       S('recusar', 'Levar só o que o caminhão pode', 'Nada muda. O encarregado reclama.', () => 'Você carregou o peso certo. O encarregado anotou alguma coisa na prancheta.')
     ] },
   { id: 'e57_chapa', para: 'carga', cargas: ['seca', 'hortifruti', 'mudanca', 'frigorifica'], t: 'A descarga',
     x: () => 'O cliente não tem ninguém para descarregar. Na esquina, três homens esperam serviço: os chapas.',
     o: [
-      S('chapa', 'Pagar os chapas', 'Custa R$ 350. Descarrega em duas horas.', m => { m.dinheiro(-350); return 'Em duas horas o baú estava vazio. Um deles conhecia a cidade inteira e ensinou o caminho de volta.'; }),
+      S('chapa', 'Pagar os chapas', () => `Custa ${R(350)}. Descarrega em duas horas.`, m => { m.dinheiro(-350); return 'Em duas horas o baú estava vazio. Um deles conhecia a cidade inteira e ensinou o caminho de volta.'; }),
       S('sozinho', 'Descarregar sozinho', 'Não custa dinheiro. Custa as costas e o dia.', m => { m.estresse(6); m.saude(-2); return 'Você descarregou sozinho até escurecer. As costas avisaram por uma semana.'; })
     ] },
   { id: 'e57_sem_dormir', para: 'carga', ate: 2011, t: 'O prazo e o sono',
@@ -76,26 +77,26 @@ export const CASOS_ESTRADA57: CasoEstrada57[] = [
   { id: 'e57_descanso', para: 'carga', desde: 2012, t: 'A hora de parar',
     x: c => `O cliente quer a carga amanhã cedo. ${c.br ? 'A lei manda parar onze horas a cada dia, e o tacógrafo registra tudo.' : 'A regra de descanso manda parar, e o registrador marca tudo.'}`,
     o: [
-      S('rodar', 'Rodar direto', c => `Recebe ${R(pc(c, 0.06))} de prêmio. Uma em três: a fiscalização lê o tacógrafo, e a multa de R$ 1.200 é sua. Uma em oito: o sono vence.`, (m, c, r) => { if (r.chance(0.125)) { m.frete(-0.5); m.quebrar(c.revisao * 2.5); m.saude(-10); return 'Você cochilou numa reta. O caminhão saiu da pista devagar, e isso salvou a sua vida.'; } m.frete(0.06); if (r.chance(0.33)) { m.dinheiro(-1200); return 'Entregou no prazo. No posto fiscal, leram o disco: multa por jornada.'; } return 'Entregou no prazo. O corpo cobrou no dia seguinte.'; }),
+      S('rodar', 'Rodar direto', c => `Recebe ${R(pc(c, 0.06))} de prêmio. Uma em três: a fiscalização lê o tacógrafo, e a multa de ${R(1200)} é sua. Uma em oito: o sono vence.`, (m, c, r) => { if (r.chance(0.125)) { m.frete(-0.5); m.quebrar(c.revisao * 2.5); m.saude(-10); return 'Você cochilou numa reta. O caminhão saiu da pista devagar, e isso salvou a sua vida.'; } m.frete(0.06); if (r.chance(0.33)) { m.dinheiro(-1200); return 'Entregou no prazo. No posto fiscal, leram o disco: multa por jornada.'; } return 'Entregou no prazo. O corpo cobrou no dia seguinte.'; }),
       S('parar', 'Parar as onze horas', 'Perde o prêmio. Sem risco, e sem multa.', () => 'Você parou. O cliente reclamou ao telefone e recebeu a carga à tarde.')
     ] },
   { id: 'e57_casa', para: 'carga', t: 'A data em casa',
     x: () => 'A rota passa a cento e vinte quilômetros de casa, justo no dia de uma data da família. Desviar custa diesel e meio dia.',
     o: [
-      S('desviar', 'Desviar e passar em casa', 'Custa R$ 600 de diesel e de atraso. Faz bem a você e a quem espera.', m => { m.dinheiro(-600); m.feliz(6); m.estresse(-4); return 'Você estacionou o caminhão na rua de casa e ficou até a hora do bolo.'; }),
+      S('desviar', 'Desviar e passar em casa', () => `Custa ${R(600)} de diesel e de atraso. Faz bem a você e a quem espera.`, m => { m.dinheiro(-600); m.feliz(6); m.estresse(-4); return 'Você estacionou o caminhão na rua de casa e ficou até a hora do bolo.'; }),
       S('ligar', 'Ligar do posto', 'Não custa nada. A saudade pesa.', m => { m.estresse(3); m.feliz(-3); return 'Você ligou do posto, com o barulho da pista atrás. Cantaram os parabéns pelo telefone.'; })
     ] },
   { id: 'e57_paralisacao', para: 'carga', desde: 2018, ate: 2018, br: true, t: 'A paralisação',
     x: () => 'Maio de 2018. Os caminhoneiros pararam o país por causa do preço do diesel. Há bloqueio na estrada à frente, e a sua carga tem prazo.',
     o: [
       S('parar', 'Parar junto', c => `O frete atrasa dez dias: você perde ${R(pc(c, 0.3))}. Fica entre os seus.`, (m) => { m.frete(-0.3); m.feliz(3); return 'Dez dias de acostamento, panela coletiva e rádio ligado. Quando abriu, o governo tinha prometido o piso do frete.'; }),
-      S('furar', 'Tentar passar', 'Recebe o frete inteiro. Uma em três: o caminhão é apedrejado, e o conserto de R$ 2.500 é seu.', (m, _c, r) => { if (r.chance(0.33)) { m.dinheiro(-2500); m.estresse(10); return 'Passou, com o para-brisa quebrado e o retrovisor pendurado.'; } m.estresse(5); return 'Passou de madrugada, por uma estrada de terra. Ninguém viu.'; })
+      S('furar', 'Tentar passar', () => `Recebe o frete inteiro. Uma em três: o caminhão é apedrejado, e o conserto de ${R(2500)} é seu.`, (m, _c, r) => { if (r.chance(0.33)) { m.dinheiro(-2500); m.estresse(10); return 'Passou, com o para-brisa quebrado e o retrovisor pendurado.'; } m.estresse(5); return 'Passou de madrugada, por uma estrada de terra. Ninguém viu.'; })
     ] },
   { id: 'e57_tacografo', para: 'carga', desde: 1998, br: true, t: 'O tacógrafo vencido',
     x: () => 'A aferição do tacógrafo venceu no mês passado. Regularizar toma uma manhã; a fiscalização na divisa é certa em alguns dias e ausente em outros.',
     o: [
-      S('aferir', 'Aferir antes de sair', 'Custa R$ 280. Sem risco.', m => { m.dinheiro(-280); return 'Selo novo no aparelho. Na divisa, o fiscal olhou e mandou seguir.'; }),
-      S('seguir', 'Seguir assim', 'Uma em três: multa de R$ 900.', (m, _c, r) => { if (r.chance(0.33)) { m.dinheiro(-900); return 'O fiscal pediu o certificado. Multa.'; } return 'A divisa estava sem fiscal.'; })
+      S('aferir', 'Aferir antes de sair', () => `Custa ${R(280)}. Sem risco.`, m => { m.dinheiro(-280); return 'Selo novo no aparelho. Na divisa, o fiscal olhou e mandou seguir.'; }),
+      S('seguir', 'Seguir assim', () => `Uma em três: multa de ${R(900)}.`, (m, _c, r) => { if (r.chance(0.33)) { m.dinheiro(-900); return 'O fiscal pediu o certificado. Multa.'; } return 'A divisa estava sem fiscal.'; })
     ] },
   { id: 'e57_pneu', para: 'carga', t: 'O pneu no acostamento',
     x: () => 'Um pneu estourou no meio do nada. O estepe está careca. O borracheiro mais perto cobra o que quer.',
@@ -107,20 +108,20 @@ export const CASOS_ESTRADA57: CasoEstrada57[] = [
   { id: 'e57_passageiro_mal', para: 'gente', t: 'O passageiro passou mal',
     x: () => 'No meio do caminho, um passageiro idoso ficou pálido e parou de responder direito. O hospital mais perto fica a quarenta quilômetros, fora da rota.',
     o: [
-      S('desviar', 'Desviar para o hospital', 'Custa R$ 300 de diesel e de atraso. Os outros esperam.', m => { m.dinheiro(-300); m.feliz(3); return 'Você deixou o senhor no pronto-socorro e esperou a filha chegar. O resto do grupo não reclamou.'; }),
+      S('desviar', 'Desviar para o hospital', () => `Custa ${R(300)} de diesel e de atraso. Os outros esperam.`, m => { m.dinheiro(-300); m.feliz(3); return 'Você deixou o senhor no pronto-socorro e esperou a filha chegar. O resto do grupo não reclamou.'; }),
       S('seguir', 'Seguir até o destino', 'Não custa nada. Três em dez: era grave, e o peso é seu.', (m, _c, r) => { if (r.chance(0.3)) { m.estresse(14); m.feliz(-6); return 'No destino, a ambulância já esperava. O senhor ficou internado. A família perguntou por que não pararam antes.'; } return 'Era pressão baixa. No destino, ele já pedia café.'; })
     ] },
   { id: 'e57_lotacao', para: 'gente', t: 'Mais gente do que lugares',
     x: () => 'Apareceram mais passageiros do que poltronas. Dizem que vão em pé, sem problema, e pagam.',
     o: [
-      S('levar', 'Levar em pé', c => `Paga ${R(pc(c, 0.08))} a mais. Uma em quatro: fiscalização, e a multa de R$ 1.200 é sua.`, (m, _c, r) => { m.frete(0.08); if (r.chance(0.25)) { m.dinheiro(-1200); return 'O posto da polícia rodoviária contou as cabeças. Multa, e os de pé desceram ali mesmo.'; } return 'Foram em pé, segurando nos bancos. Ninguém parou o veículo.'; }),
+      S('levar', 'Levar em pé', c => `Paga ${R(pc(c, 0.08))} a mais. Uma em quatro: fiscalização, e a multa de ${R(1200)} é sua.`, (m, _c, r) => { m.frete(0.08); if (r.chance(0.25)) { m.dinheiro(-1200); return 'O posto da polícia rodoviária contou as cabeças. Multa, e os de pé desceram ali mesmo.'; } return 'Foram em pé, segurando nos bancos. Ninguém parou o veículo.'; }),
       S('sentado', 'Só quem tem lugar', 'Nada muda.', () => 'Você fechou a porta com todo mundo sentado. Os que ficaram reclamaram na calçada.')
     ] },
   { id: 'e57_licenca', para: 'gente', cargas: ['turismo', 'fretamento', 'romaria'], t: 'A autorização de viagem',
     x: () => 'A autorização para fretamento entre cidades venceu. Tirar outra custa e demora uma semana; a viagem é depois de amanhã.',
     o: [
-      S('tirar', 'Pagar a taxa de urgência', 'Custa R$ 900. Sem risco.', m => { m.dinheiro(-900); return 'O papel saiu na véspera. Ficou no porta-luvas, e ninguém pediu para ver.'; }),
-      S('sem', 'Viajar sem o papel', 'Uma em três: o veículo é retido, a multa é de R$ 3.000 e o frete não é pago.', (m, _c, r) => { if (r.chance(0.33)) { m.dinheiro(-3000); m.frete(-1); m.estresse(12); return 'A fiscalização parou o veículo na saída da cidade. Os passageiros voltaram de táxi, por sua conta.'; } return 'Ninguém parou. Você tirou o papel na semana seguinte.'; })
+      S('tirar', 'Pagar a taxa de urgência', () => `Custa ${R(900)}. Sem risco.`, m => { m.dinheiro(-900); return 'O papel saiu na véspera. Ficou no porta-luvas, e ninguém pediu para ver.'; }),
+      S('sem', 'Viajar sem o papel', () => `Uma em três: o veículo é retido, a multa é de ${R(3000)} e o frete não é pago.`, (m, _c, r) => { if (r.chance(0.33)) { m.dinheiro(-3000); m.frete(-1); m.estresse(12); return 'A fiscalização parou o veículo na saída da cidade. Os passageiros voltaram de táxi, por sua conta.'; } return 'Ninguém parou. Você tirou o papel na semana seguinte.'; })
     ] },
   { id: 'e57_crianca', para: 'gente', cargas: ['escolar'], t: 'A criança que ninguém buscou',
     x: () => 'Última parada da tarde. A casa está fechada, e ninguém atende o telefone. A menina de sete anos olha para você.',
@@ -131,7 +132,7 @@ export const CASOS_ESTRADA57: CasoEstrada57[] = [
   { id: 'e57_ar', para: 'gente', desde: 1990, t: 'O ar-condicionado parou',
     x: () => 'Verão, estrada, e o ar-condicionado parou na segunda hora de viagem. As janelas não abrem.',
     o: [
-      S('consertar', 'Parar numa oficina de beira de estrada', 'Custa R$ 1.200 e duas horas.', m => { m.dinheiro(-1200); return 'Duas horas de sombra de posto. O ar voltou, e a viagem seguiu.'; }),
+      S('consertar', 'Parar numa oficina de beira de estrada', () => `Custa ${R(1200)} e duas horas.`, m => { m.dinheiro(-1200); return 'Duas horas de sombra de posto. O ar voltou, e a viagem seguiu.'; }),
       S('seguir', 'Seguir com as saídas de teto abertas', c => `Não custa agora. Os passageiros pedem desconto: você devolve ${R(pc(c, 0.05))}.`, m => { m.frete(-0.05); return 'Chegaram suados e irritados. Você devolveu parte da passagem sem discutir.'; })
     ] },
   { id: 'e57_assalto_estrada', para: 'gente', cargas: ['turismo', 'rodoviaria', 'linha'], t: 'A parada da madrugada',
@@ -162,7 +163,7 @@ export const CASOS_ESTRADA57: CasoEstrada57[] = [
   { id: 'e57_passagem', para: 'emp_onibus', t: 'A senhora sem a passagem',
     x: () => 'Uma senhora sobe com a sacola da feira e diz baixo que só tem dinheiro para o remédio. A câmera filma a roleta.',
     o: [
-      S('pagar', 'Pagar a passagem dela do seu bolso', 'Custa R$ 6.', m => { m.dinheiro(-6); m.feliz(3); return 'Você passou o seu cartão. Ela desceu no posto de saúde e acenou da calçada.'; }),
+      S('pagar', 'Pagar a passagem dela do seu bolso', () => `Custa ${R(6)}.`, m => { m.dinheiro(-6); m.feliz(3); return 'Você passou o seu cartão. Ela desceu no posto de saúde e acenou da calçada.'; }),
       S('cobrar', 'Explicar que não pode', 'Segue a regra.', m => { m.feliz(-2); return 'Ela desceu no ponto seguinte, sem discutir.'; })
     ] },
   { id: 'e57_jornada', para: 'emp_caminhao', t: 'A entrega para ontem',
@@ -174,7 +175,7 @@ export const CASOS_ESTRADA57: CasoEstrada57[] = [
   { id: 'e57_nota', para: 'emp_caminhao', t: 'A nota que não bate',
     x: () => 'A nota fiscal diz uma coisa; o que puseram no baú é outra. O encarregado diz para não se preocupar: "é só levar".',
     o: [
-      S('levar', 'Levar', 'Uma em quatro: a fiscalização abre o baú, você passa a noite explicando e paga R$ 800 de despesas.', (m, _c, r) => { m.desempenho(2); if (r.chance(0.25)) { m.dinheiro(-800); m.estresse(14); return 'Abriram o baú na barreira. Quem assinava a carga era você.'; } return 'A carga chegou. Ninguém abriu o baú.'; }),
+      S('levar', 'Levar', () => `Uma em quatro: a fiscalização abre o baú, você passa a noite explicando e paga ${R(800)} de despesas.`, (m, _c, r) => { m.desempenho(2); if (r.chance(0.25)) { m.dinheiro(-800); m.estresse(14); return 'Abriram o baú na barreira. Quem assinava a carga era você.'; } return 'A carga chegou. Ninguém abriu o baú.'; }),
       S('recusar', 'Só sair com a nota certa', 'A empresa atrasa a carga e reclama. Você dorme tranquilo.', m => { m.desempenho(-3); return 'Refizeram a nota, contrariados. Você saiu quatro horas depois.'; })
     ] }
 ];

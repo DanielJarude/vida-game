@@ -47,12 +47,12 @@ const st = (v: Vida): Velhice57 => (v.velhice57 ??= { rotina: [] });
 export interface Rotina57 { id: Ocupacao57; nome: string; oQue: string; efeito: string; custo: number; renda: number; saude: number; forma: number; humor: number; estresse: number }
 export const ROTINAS57: Rotina57[] = [
   { id: 'neto', nome: 'Ficar com o neto', oQue: 'Três tardes por semana, a casa cheia.', efeito: 'Proximidade +6 com o neto e +3 com o pai ou a mãe dele; humor +3; estresse +1.', custo: 0, renda: 0, saude: 0, forma: 0, humor: 3, estresse: 1 },
-  { id: 'bico', nome: 'Um bico', oQue: 'Um trabalho de meio período, do que você sabe fazer.', efeito: 'R$ 9.600 por ano; humor +1; estresse +3; a partir dos 75, saúde −1.', custo: 0, renda: 9600, saude: 0, forma: 0, humor: 1, estresse: 3 },
-  { id: 'viagem', nome: 'Viajar', oQue: 'Uma viagem por ano, na baixa temporada.', efeito: 'R$ 6.000 por ano; humor +5; estresse −2; com par, proximidade +3.', custo: 6000, renda: 0, saude: 0, forma: 0, humor: 5, estresse: -2 },
+  { id: 'bico', nome: 'Um bico', oQue: 'Um trabalho de meio período, do que você sabe fazer.', get efeito() { return `${dinheiro(9600)} por ano; humor +1; estresse +3; a partir dos 75, saúde −1.`; }, custo: 0, renda: 9600, saude: 0, forma: 0, humor: 1, estresse: 3 },
+  { id: 'viagem', nome: 'Viajar', oQue: 'Uma viagem por ano, na baixa temporada.', get efeito() { return `${dinheiro(6000)} por ano; humor +5; estresse −2; com par, proximidade +3.`; }, custo: 6000, renda: 0, saude: 0, forma: 0, humor: 5, estresse: -2 },
   { id: 'igreja', nome: 'A igreja', oQue: 'O culto ou a missa, o grupo, a quermesse.', efeito: 'Humor +2; estresse −3; gente conhecida toda semana.', custo: 0, renda: 0, saude: 0, forma: 0, humor: 2, estresse: -3 },
-  { id: 'clube', nome: 'O clube', oQue: 'A hidroginástica, o baralho, o baile.', efeito: 'R$ 1.800 por ano; forma +3; saúde +1; humor +2.', custo: 1800, renda: 0, saude: 1, forma: 3, humor: 2, estresse: 0 },
+  { id: 'clube', nome: 'O clube', oQue: 'A hidroginástica, o baralho, o baile.', get efeito() { return `${dinheiro(1800)} por ano; forma +3; saúde +1; humor +2.`; }, custo: 1800, renda: 0, saude: 1, forma: 3, humor: 2, estresse: 0 },
   { id: 'horta', nome: 'A horta', oQue: 'O canteiro no quintal, a terra debaixo da unha.', efeito: 'Forma +2; saúde +1; estresse −3.', custo: 0, renda: 0, saude: 1, forma: 2, humor: 0, estresse: -3 },
-  { id: 'estudo', nome: 'Voltar a estudar', oQue: 'Um curso por ano: idioma, história, informática.', efeito: 'R$ 2.400 por ano; humor +3; estresse +1.', custo: 2400, renda: 0, saude: 0, forma: 0, humor: 3, estresse: 1 },
+  { id: 'estudo', nome: 'Voltar a estudar', oQue: 'Um curso por ano: idioma, história, informática.', get efeito() { return `${dinheiro(2400)} por ano; humor +3; estresse +1.`; }, custo: 2400, renda: 0, saude: 0, forma: 0, humor: 3, estresse: 1 },
   { id: 'voluntariado', nome: 'O voluntariado', oQue: 'Duas manhãs por semana onde precisam de gente.', efeito: 'Humor +4; estresse +1; a cidade passa a conhecer você.', custo: 0, renda: 0, saude: 0, forma: 0, humor: 4, estresse: 1 }
 ];
 export const rotinaDe57 = (id: Ocupacao57) => ROTINAS57.find(r => r.id === id)!;

@@ -7,6 +7,7 @@ import type { Vida } from '../tipos';
 import { desafio70, type Desafio70 } from '../dados/desafios70';
 import { curso } from '../dados/cursos';
 import { escrever, idade } from '../nucleo';
+import { dinheiro } from '../texto';
 import { paisesVisitados70, temDiploma70, ultimoCrime70 } from './verificar70';
 
 export interface AndaDesafio70 { d: Desafio70; feito: boolean; perdido: boolean; /** 0 a 1. */ quanto: number; onde: string; prazo: string }
@@ -14,7 +15,6 @@ export interface AndaDesafio70 { d: Desafio70; feito: boolean; perdido: boolean;
 /** As dívidas de banco que contam na fazenda: trocar uma por outra não quita. */
 const deBanco = (v: Vida) => v.financas.dividas.filter(d => d.tipo !== 'financiamento_veiculo' && d.tipo !== 'fies').reduce((s, d) => s + Math.max(0, d.saldo), 0);
 const anos = (n: number) => `${n} ${n === 1 ? 'ano' : 'anos'}`;
-const reais = (n: number) => `R$ ${Math.round(n).toLocaleString('pt-BR')}`;
 
 export function andamento70(v: Vida): AndaDesafio70 | undefined {
   const e = v.desafio70, d = desafio70(e?.id);
@@ -29,7 +29,7 @@ export function andamento70(v: Vida): AndaDesafio70 | undefined {
       return r(temDiploma70(v, 'superior'), i >= 27, naFaculdade ? 0.7 : v.educacao.escolaridade === 'medio' ? 0.5 : Math.min(0.45, (i - 12) / 14), naFaculdade ? 'Na faculdade' : 'Ainda sem faculdade', ate(27));
     }
     case 'garagem': { const n = Math.round(v.notoriedade?.valor ?? 0); return r(n >= 38, i >= 32, n / 38, n < 8 ? 'Quase ninguém conhece você' : n < 25 ? 'Conhecem você na cidade' : 'O nome já passa da sua cidade', ate(32)); }
-    case 'zero': { const n = Math.max(0, v.financas.conta); return r(v.moradia.tipo === 'propria', i >= 35, n / 60000, `${reais(n)} guardados`, ate(35)); }
+    case 'zero': { const n = Math.max(0, v.financas.conta); return r(v.moradia.tipo === 'propria', i >= 35, n / 60000, `${dinheiro(n)} guardados`, ate(35)); }
     case 'herdeira': return r(tem(e.alvo) && passou >= 8, !tem(e.alvo), passou / 8, tem(e.alvo) ? (passou < 1 ? 'A casa acabou de ficar com você' : `A casa é sua há ${anos(passou)}`) : 'A casa foi embora', `Faltam ${anos(Math.max(0, 8 - passou))}`);
     case 'recomeco': {
       const f = e.alvo ? v.pessoas[e.alvo] : undefined, vin = e.alvo ? v.vinculos[e.alvo] : undefined;
@@ -44,7 +44,7 @@ export function andamento70(v: Vida): AndaDesafio70 | undefined {
     case 'fazenda': {
       const s = deBanco(v), z = e.base ?? 1, b = v.financas.bens.find(x => x.id === e.alvo);
       const gado = b && 'rural' in b ? (b.rural?.rebanhos ?? []).reduce((n, x) => n + x.cabecas, 0) : 0;
-      return r(tem(e.alvo) && s < 1 && gado >= 100, !tem(e.alvo) || passou >= 5, 1 - s / z, tem(e.alvo) ? (s < 1 ? (gado >= 100 ? 'A dívida acabou' : `A dívida acabou, mas faltam vacas no pasto (${gado} de 100)`) : `Faltam ${reais(s)}`) : 'A terra foi vendida', `Faltam ${anos(Math.max(0, 5 - passou))}`);
+      return r(tem(e.alvo) && s < 1 && gado >= 100, !tem(e.alvo) || passou >= 5, 1 - s / z, tem(e.alvo) ? (s < 1 ? (gado >= 100 ? 'A dívida acabou' : `A dívida acabou, mas faltam vacas no pasto (${gado} de 100)`) : `Faltam ${dinheiro(s)}`) : 'A terra foi vendida', `Faltam ${anos(Math.max(0, 5 - passou))}`);
     }
     case 'estrada': { const n = paisesVisitados70(v).length - (e.base ?? 0); return r(n >= 10, i >= 70, n / 10, `${n} ${n === 1 ? 'país' : 'países'} de dez`, ate(70)); }
   }

@@ -46,7 +46,9 @@ import type { EspecialidadeMedica } from './especialidades';
 export type Setor =
   | 'comercio' | 'alimentacao' | 'beleza' | 'cuidado' | 'transporte' | 'logistica' | 'industria'
   | 'construcao' | 'manutencao' | 'agro' | 'saude' | 'educacao' | 'tecnologia' | 'criativo'
-  | 'comunicacao' | 'esporte' | 'seguranca' | 'publico' | 'financas' | 'juridico' | 'administrativo' | 'engenharia';
+  | 'comunicacao' | 'esporte' | 'seguranca' | 'publico' | 'financas' | 'juridico' | 'administrativo' | 'engenharia'
+  /** VIDA 71: museus e escavações. */
+  | 'patrimonio';
 
 export type Licenca = 'crm' | 'oab' | 'crea' | 'coren' | 'crp' | 'cnh' | 'cro' | 'crefito' | 'crf' | 'crmv' | 'creci' | 'crc'
   // VIDA 66: o serviço social, a biologia e as licenças de voo (as mesmas de `sistemas/habilitacoes`).
@@ -606,11 +608,12 @@ export const AFINS: Record<string, string[]> = {
   estrada: ['logistica', 'transporte'], transporte: ['estrada'],
   comedia: ['cena', 'comunicacao', 'conteudo'], circo: ['cena', 'danca', 'eventos'],
   investigacao: ['policia_civil', 'vigilancia', 'comunicacao', 'pericia'],
+  arqueologia: ['pesquisa', 'educacao', 'turismo'],
   bar: ['alimentacao'], eventos: ['comunicacao', 'administrativo'], bombeiro_civil: ['vigilancia', 'bombeiro'], dublagem: ['cena'], servico_social: ['cuidado', 'saude_publica'], turismo: ['atendimento', 'idiomas'], biologia: ['pesquisa', 'agro']
 };
 
 export const ROTULO_TRILHA: Record<string, string> = {
-  politica: 'vida política', espaco: 'o espaço', investigacao: 'investigação particular', comedia: 'humor', circo: 'circo',
+  politica: 'vida política', espaco: 'o espaço', investigacao: 'investigação particular', comedia: 'humor', circo: 'circo', arqueologia: 'arqueologia',
   informal: 'trabalho de rua', cuidado: 'cuidado de pessoas', transporte: 'aplicativos', estrada: 'direção profissional', beleza: 'beleza',
   comercio: 'comércio', vendas: 'vendas', alimentacao: 'cozinha', confeitaria: 'confeitaria', administrativo: 'escritório',
   contabil: 'contabilidade', logistica: 'logística', ti: 'tecnologia', dados: 'dados', enfermagem: 'enfermagem', radiologia: 'radiologia',
@@ -635,7 +638,7 @@ export const ROTULO_SETOR: Record<Setor, string> = {
   comercio: 'comércio', alimentacao: 'alimentação', beleza: 'beleza', cuidado: 'cuidado', transporte: 'transporte', logistica: 'logística',
   industria: 'indústria', construcao: 'construção', manutencao: 'manutenção', agro: 'agro', saude: 'saúde', educacao: 'educação',
   tecnologia: 'tecnologia', criativo: 'arte e criação', comunicacao: 'comunicação', esporte: 'esporte', seguranca: 'segurança',
-  publico: 'serviço público', financas: 'finanças', juridico: 'direito', administrativo: 'escritório', engenharia: 'engenharia'
+  publico: 'serviço público', financas: 'finanças', juridico: 'direito', administrativo: 'escritório', engenharia: 'engenharia', patrimonio: 'museus e patrimônio'
 };
 
 /** Ocupações típicas dos pais por classe — para gerar a família de origem. */

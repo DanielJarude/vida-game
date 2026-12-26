@@ -91,6 +91,12 @@ export const dinheiroDoClube = (v: number): string => formatarDinheiro(Math.roun
 /** Por alto, para a fala ("uns R$ 18 mil", "uns € 3 mil"). */
 export const dinheiroCurto = (v: number): string => formatarDinheiroCurto(v);
 
+/** Por alto e por extenso, para tetos e regras ("R$ 81 mil", "R$ 4,8 milhões", "€ 1 milhão"). */
+export const dinheiroPorExtenso = (v: number): string => formatarDinheiroCurto(v).replace(/,0 (mi|bi|tri)$/, ' $1').replace(/ (mi|bi|tri)$/, (_m, u: string, i: number, s: string) => {
+  const um = /(^|\s)1(,\d)?$/.test(s.slice(0, i));
+  return ` ${u === 'tri' ? 'trilh' : u === 'bi' ? 'bilh' : 'milh'}${um ? 'ão' : 'ões'}`;
+});
+
 export function capitalizar(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }

@@ -16,6 +16,8 @@ export interface VidaLida57 {
   natal: string;
   fim: string;
   deixou: number;
+  /** O que deixou, já escrito na moeda de onde morava (só fora do Brasil). */
+  valor?: string;
   filhos: number;
   /** As trajetórias: título, período e resumo. */
   trajetorias: [string, string, string][];
@@ -89,6 +91,7 @@ export function conferirVidaLida57(x: unknown): VidaLida57 | undefined {
   const nasc = numero(o.nasc, 1000, 3000), morte = numero(o.morte, 1000, 3200), idade = numero(o.idade, 0, 130);
   const deixou = numero(o.deixou, -1e13, 1e13), filhos = numero(o.filhos, 0, 60);
   if (nome === undefined || !nome.trim() || causa === undefined || natal === undefined || fim === undefined || nasc === undefined || morte === undefined || idade === undefined || deixou === undefined || filhos === undefined) return undefined;
+  const valor = texto(o.valor, 40)?.trim();
   if (morte < nasc || !Array.isArray(o.trajetorias) || !Array.isArray(o.fita) || o.trajetorias.length > 8 || o.fita.length > 40) return undefined;
   const trajetorias: [string, string, string][] = [];
   for (const t of o.trajetorias) { if (!Array.isArray(t) || t.length !== 3) return undefined; const a = texto(t[0], 80), b = texto(t[1], 30), c = texto(t[2], 320); if (a === undefined || b === undefined || c === undefined) return undefined; trajetorias.push([a, b, c]); }
@@ -101,7 +104,7 @@ export function conferirVidaLida57(x: unknown): VidaLida57 | undefined {
     if (semana === undefined || objetivo === undefined || (d.ok !== 0 && d.ok !== 1)) return undefined;
     desafio = { semana, objetivo, ok: d.ok };
   }
-  return { v: 1, nome, nasc: Math.round(nasc), morte: Math.round(morte), idade: Math.round(idade), causa, natal, fim, deixou: Math.round(deixou), filhos: Math.round(filhos), trajetorias, fita, ...(o.dev === 1 ? { dev: 1 as const } : {}), ...(o.rapida === 1 ? { rapida: 1 as const } : {}), ...(desafio ? { desafio } : {}) };
+  return { v: 1, nome, nasc: Math.round(nasc), morte: Math.round(morte), idade: Math.round(idade), causa, natal, fim, deixou: Math.round(deixou), ...(valor ? { valor } : {}), filhos: Math.round(filhos), trajetorias, fita, ...(o.dev === 1 ? { dev: 1 as const } : {}), ...(o.rapida === 1 ? { rapida: 1 as const } : {}), ...(desafio ? { desafio } : {}) };
 }
 
 /* ------------------------------------------------------------------ o endereço */

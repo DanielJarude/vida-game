@@ -78,6 +78,7 @@ export const INDICADORES21: Record<string, Indicador21[]> = {
   circo: [I('pracas', 'praças', { ano: 14, marcos: M2 })],
   comedia: [I('noites', 'noites de palco', { mes: 6, marcos: M2 })],
   investigacao: [I('diligencias', 'diligências feitas', { mes: 9, marcos: M2 })],
+  arqueologia: [I('quadriculas', 'quadrículas escavadas', { mes: 3, marcos: M2 })],
   // VIDA 66
   aviacao_cabine: [I('voos', 'voos', { mes: 38, marcos: M3 })], aviacao_voo: [I('horas', 'horas de voo', { mes: 65, marcos: M3 })], trilhos: [I('viagens', 'viagens da linha', { mes: 130, marcos: M3 })],
   turismo: [I('grupos', 'grupos guiados', { mes: 11, marcos: M2 })], eventos: [I('eventos', 'eventos produzidos', { mes: 3, marcos: M1 })], bar: [I('drinques', 'drinques servidos', { mes: 1400, marcos: [10000, 100000, 500000] })],

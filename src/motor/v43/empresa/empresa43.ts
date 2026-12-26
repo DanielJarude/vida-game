@@ -17,7 +17,7 @@
 import type { Empresa, Negocio, Vida } from '../../tipos';
 import { clamp, rngDe, type Rng } from '../../rng';
 import { escrever } from '../../nucleo';
-import { dinheiro } from '../../texto';
+import { dinheiro, dinheiroPorExtenso } from '../../texto';
 import { habilidade } from '../../sistemas/frentes';
 import { contaDeContratar55, contratarFuncionario, donoIntegral, negocioAberto, pagarPeloCaixa, tetoDoMovimento } from '../../sistemas/negocio';
 import { paisDaVida } from '../../mundo/vida';
@@ -314,13 +314,13 @@ export function fecharLivroEmp43(v: Vida, ano: number): void {
 const TETOS43 = [81_000, 360_000, 4_800_000, 300_000_000];
 
 export const ESCADA43 = (ano: number, pais: string): { nome: string; sobre: string }[] => {
-  const br = pais === 'BR';
+  const br = pais === 'BR', [mei, micro, pequena, media] = TETOS43.map(dinheiroPorExtenso);
   return [
-    { nome: br && ano >= 2009 ? 'Microempreendedor individual (MEI)' : 'Por conta própria', sobre: br && ano >= 2009 ? 'Até R$ 81 mil por ano, um funcionário, imposto fixo por mês.' : 'Pequeno, informal ou de firma individual.' },
-    { nome: br && ano >= 1984 ? 'Microempresa (ME)' : 'Pequena firma', sobre: 'Até R$ 360 mil por ano de faturamento.' },
-    { nome: br && ano >= 1996 ? 'Empresa de pequeno porte (EPP)' : 'Firma estabelecida', sobre: 'Até R$ 4,8 milhões por ano.' },
-    { nome: 'Média empresa', sobre: 'Até R$ 300 milhões por ano: diretoria, auditoria, banco de investimento ligando.' },
-    { nome: 'Grande empresa (S.A.)', sobre: 'Acima de R$ 300 milhões: conselho, balanço publicado, o mercado olhando.' }
+    { nome: br && ano >= 2009 ? 'Microempreendedor individual (MEI)' : 'Por conta própria', sobre: br && ano >= 2009 ? `Até ${mei} por ano, um funcionário, imposto fixo por mês.` : 'Pequeno, informal ou de firma individual.' },
+    { nome: br && ano >= 1984 ? 'Microempresa (ME)' : 'Pequena firma', sobre: `Até ${micro} por ano de faturamento.` },
+    { nome: br && ano >= 1996 ? 'Empresa de pequeno porte (EPP)' : 'Firma estabelecida', sobre: `Até ${pequena} por ano.` },
+    { nome: 'Média empresa', sobre: `Até ${media} por ano: diretoria, auditoria, banco de investimento ligando.` },
+    { nome: 'Grande empresa (S.A.)', sobre: `Acima de ${media}: conselho, balanço publicado, o mercado olhando.` }
   ];
 };
 

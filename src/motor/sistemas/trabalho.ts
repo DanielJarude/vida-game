@@ -121,6 +121,7 @@ const EMPREGADORES: Record<string, string[]> = {
   bombeiro_civil: ['um shopping', 'uma fábrica', 'uma empresa de brigadas'], dublagem: ['por conta própria'], servico_social: ['um hospital', 'uma organização social', 'uma empresa'], biologia: ['uma consultoria ambiental', 'um jardim botânico', 'uma concessionária de energia'],
   comedia: ['a própria agenda'], circo: ['um circo de passagem'],
   investigacao: ['uma agência de detetives', 'uma agência de investigação particular'],
+  arqueologia: ['um museu de arqueologia', 'um instituto de arqueologia', 'uma empresa de escavações'],
   // VIDA 54: a Justiça e a agência de atletas.
   magistratura: ['o Tribunal de Justiça'], ministerio_publico: ['o Ministério Público'], defensoria: ['a Defensoria Pública'], agente_esportivo: ['a própria agência']
 };
@@ -657,6 +658,8 @@ function clientelaInicial(v: Vida, oc: Ocupacao): number {
  * emprego em mãos, entram o ritmo, o preço e o que foi investido no trabalho.
  */
 export function rendaDeClientela(v: Vida, oc: Ocupacao, clientela: number, e?: Emprego): number {
+  // VIDA 71: o dono da agência com caixa próprio vive da retirada que escolheu (`v71/agencia71`).
+  if (oc.id === 'detetive_agencia' && v.agencia71) return v.agencia71.ret;
   const ref = salarioLocal(oc, v.moradia.municipioId);
   return Math.round(ref * (0.4 + clientela / 100 * 1.05) * fatorDeFreguesia(e) / 10) * 10;
 }
@@ -1177,6 +1180,7 @@ export function horizonte(v: Vida): string | undefined {
   const acima = degrausAcima(oc);
   // VIDA 70: na investigação, o passo seguinte é da pessoa (abrir o escritório), não uma promoção.
   if (oc.id === 'detetive_particular') return 'O próximo passo é abrir o seu próprio escritório, na parte dos casos, quando tiver experiência e dinheiro.';
+  if (!acima.length && oc.trilha === 'arqueologia' && oc.nivel < 5) return 'O próximo degrau depende das expedições que derem certo. Veja a parte Carreira, ao lado de A expedição.'; // VIDA 71
   if (oc.trilha === 'circo' && oc.nivel < 4) return 'O próximo passo sai da estrada: as praças e a trupe estão logo acima.';
   if (!acima.length) return oc.nivel >= 4 ? 'É o topo do que essa carreira costuma oferecer.' : 'Não há cargo acima deste nesse tipo de trabalho. Crescer é mudar de área, estudar ou trabalhar por conta.';
   return proximoPasso(v)?.resumo;
