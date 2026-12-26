@@ -12,6 +12,7 @@
  */
 import type { Pessoa, Temperamento, Vida, Vinculo } from '../../tipos';
 import { clamp, rngDe } from '../../rng';
+import { fracao71 } from '../../sistemas/pensao71';
 import { escrever, filhos, idadePessoa, lembrarCom } from '../../nucleo';
 import { flex } from '../../texto';
 import { moraJunto } from '../../sistemas/vinculos';
@@ -35,7 +36,7 @@ export const IDADES_FASE44: Record<Fase44, string> = { bebe: '0 a 2 anos', peque
 export function criados44(v: Vida): Pessoa[] {
   return filhos(v).filter(p => !p.especie && p.nome && (idadePessoa(v, p) <= 17 || v.vp44?.cria[p.id]));
 }
-export const emCriacao44 = (v: Vida, p: Pessoa) => !p.especie && !!p.nome && p.vivo && idadePessoa(v, p) <= 17 && !!v.vinculos[p.id] && (v.vinculos[p.id].parentesco === 'filho' || v.vinculos[p.id].parentesco === 'enteado');
+export const emCriacao44 = (v: Vida, p: Pessoa) => !p.especie && !!p.nome && p.vivo && idadePessoa(v, p) <= 17 && !!v.vinculos[p.id] && (v.vinculos[p.id].parentesco === 'filho' || (v.vinculos[p.id].parentesco === 'enteado' && v.vinculos[p.id].convivio.includes('casa')));
 
 /* ------------------------------------------------------------------ o jeito */
 
@@ -359,7 +360,7 @@ export function cria44De(v: Vida, p: Pessoa): Cria44 | undefined {
     c.ano = ano;
     revelarJeito(c, idade);
     for (const f of AO_ANO_CRIA44) f(v, p, c, idade, ano);
-    c.marcos = marcosDoAno44(v, p, c, ano, idade, moraJunto(v.vinculos[p.id]));
+    c.marcos = marcosDoAno44(v, p, c, ano, idade, moraJunto(v.vinculos[p.id]) || fracao71(v, p.id) >= 0.4);
     for (const m of c.marcos) c.vistos[m.tipo] = ano;
   }
   return c;

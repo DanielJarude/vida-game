@@ -243,52 +243,23 @@ describe('VIDA 57 · os casos do casal', () => {
 });
 
 describe('VIDA 57 · a guarda na separação', () => {
-  const separados = (semente: number, casaDoFilho: boolean) => {
-    const { v, parId } = casal(semente);
-    let filhoId = '';
-    const comFilhos = com(v, x => { const f = comFilho(x, 8, { outroId: parId, casa: true }); filhoId = f.p.id; x.casal57 = { par: parId }; });
-    const sep = com(comFilhos, x => {
-      const vin = x.vinculos[parId];
-      vin.romance = { ...vin.romance!, estagio: 'ex', fim: 'divorcio', tEstagio: x.t };
-      vin.convivio = [];
-      if (!casaDoFilho) { x.vinculos[filhoId].convivio = []; x.fatos[`guarda_outro_${filhoId}`] = x.t; }
-      x.t += 12; viradaDoCasal57(x);
-    });
-    return { v: sep, parId, filhoId };
-  };
-
-  it('depois da separação com filho menor, a guarda fica por decidir, com a pensão dita em reais', () => {
-    const { v, filhoId } = separados(5840, false);
-    const m = casoDoCasal57(v)!;
-    expect(m).toMatchObject({ id: 'guarda', tipo: 'guarda' });
-    expect(m.saidas.map(s => s.id)).toEqual(['acordo', 'pedir']);
-    expect(m.saidas[0].efeito).toMatch(/Você paga cerca de R\$\s?[\d.]+ por mês por filho/);
-    expect(m.saidas[1].efeito).toMatch(/em cada dez pedidos como o seu são atendidos/);
-    expect(orcamento(v).saidas.some(l => /Pensão dos filhos que moram com o outro lado/.test(l.rotulo))).toBe(true);
-    let ganhou = 0;
-    for (let s = 0; s < 200; s++) {
-      const d = executar(com(v, x => { x.id = `guarda${s}`; }), P({ acao: 'caso', saida: 'pedir' })).vida;
-      expect(d.financas.conta).toBe(v.financas.conta - 9000);
-      expect(d.casal57?.guarda).toBeUndefined();
-      if (d.vinculos[filhoId].convivio.includes('casa')) { ganhou++; expect(d.fatos[`guarda_outro_${filhoId}`]).toBeUndefined(); expect(orcamento(d).saidas.some(l => /Pensão dos filhos que moram com o outro lado/.test(l.rotulo))).toBe(false); }
+  // VIDA 71: a decisão única de guarda (acordo, pedir, ceder) saiu daqui. A semana de cada filho, o juiz e a pensão moram em
+  // Pessoas · Duas casas (`v71/casas71`, com o teste em vida71_casas). O que continua valendo: o casal não abre mais nada, e a
+  // pensão de quem ficou sem o filho em casa continua no orçamento, uma vez só.
+  it('separar com filho menor não abre decisão no casal, e a pensão sai uma vez só do orçamento', () => {
+    for (const comigo of [true, false]) {
+      const { v, parId } = casal(5840);
+      const sep = com(v, x => {
+        const f = comFilho(x, 8, { outroId: parId, casa: comigo }).p;
+        x.vinculos[parId].romance = { ...x.vinculos[parId].romance!, estagio: 'ex', fim: 'divorcio', tEstagio: x.t };
+        x.vinculos[parId].convivio = [];
+        if (!comigo) x.fatos[`guarda_outro_${f.id}`] = x.t;
+        x.casal57 = { par: parId }; x.t += 12; viradaDoCasal57(x);
+      });
+      expect(casoDoCasal57(sep)).toBeUndefined();
+      expect(sep.casal57?.guarda).toBeUndefined();
+      expect(orcamento(sep).saidas.filter(l => /Pensão dos filhos que moram com o outro lado/.test(l.rotulo))).toHaveLength(comigo ? 0 : 1);
     }
-    console.log(`[VIDA 57 · casal] pediu a guarda: ganhou em ${ganhou} de 200`);
-    expect(ganhou).toBeGreaterThan(70);
-    expect(ganhou).toBeLessThan(150);
-  });
-
-  it('quem ficou com o filho pode ceder a guarda: ele vai morar lá e a pensão passa a sair da sua conta', () => {
-    const { v, filhoId } = separados(5841, true);
-    expect(casoDoCasal57(v)!.saidas.map(s => s.id)).toEqual(['acordo', 'ceder']);
-    const cedeu = executar(v, P({ acao: 'caso', saida: 'ceder' })).vida;
-    expect(cedeu.vinculos[filhoId].convivio).not.toContain('casa');
-    expect(cedeu.fatos[`guarda_outro_${filhoId}`]).toBe(v.t);
-    expect(orcamento(cedeu).saidas.some(l => /Pensão dos filhos que moram com o outro lado/.test(l.rotulo))).toBe(true);
-    expect(casoDoCasal57(cedeu)).toBeUndefined();
-    // Sem filho menor em comum, não há guarda por decidir.
-    const { v: semFilho, parId } = casal(5842);
-    const sep = com(com(semFilho, x => { x.casal57 = { par: parId }; }), x => { x.vinculos[parId].romance = { ...x.vinculos[parId].romance!, estagio: 'ex', fim: 'divorcio', tEstagio: x.t }; x.t += 12; viradaDoCasal57(x); });
-    expect(sep.casal57).toBeUndefined();
   });
 });
 
