@@ -15,7 +15,7 @@ export const encomendaA71 = (of: Oficio71 | undefined, id: string): Encomenda71 
 export const TEM_CADEIRA71 = new Set(['cabeleireiro', 'barbeiro', 'manicure']);
 
 /** Quantos anos esperam as voltas em que alguém cresceu (as outras, três). */
-export const ANOS_DA_VOLTA71: Readonly<Record<string, number>> = { rabisco: 9, formatura: 19, brinquedo: 9, medo: 7, primeiro: 16, raio: 8, adolescente: 4, quinze: 8, teatro: 18, brigados: 4, noiva: 5, berco: 4, doenca: 1, fabrica: 4, entrevista: 5, importante: 5 };
+export const ANOS_DA_VOLTA71: Readonly<Record<string, number>> = { rabisco: 9, formatura: 19, brinquedo: 9, medo: 7, primeiro: 16, raio: 8, adolescente: 4, quinze: 8, teatro: 18, brigados: 4, noiva: 5, alfabeto: 11, bebe: 16, figurinhas: 9, berco: 4, doenca: 1, fabrica: 4, entrevista: 5, importante: 5 };
 /** As voltas em que quem encomendou já não está. */
 export const DESPEDIDA71: ReadonlySet<string> = new Set(['sextas']);
 

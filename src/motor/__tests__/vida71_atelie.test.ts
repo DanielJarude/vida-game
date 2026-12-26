@@ -88,7 +88,7 @@ describe('VIDA 71 · os textos', () => {
 
 describe('VIDA 71 · vinte anos de ofício', () => {
   for (const of of OFICIOS_A71) it(`${of.id}: anos cheios, textos diferentes, renda que fecha`, () => {
-    const ms = [0, 1].map(k => k + (of.id === 'fotografo' ? 1 : 0)).map(k => jogar(mostrador(of.ocs[0], 700 + k * 13), of.ocs[0], 20, k, k));
+    const ms = of.estilos.map((_, k) => k).map(k => jogar(mostrador(of.ocs[0], 700 + k * 13), of.ocs[0], 20, k, k));
     const linha = ms.map(m => `${m.estilo}: ${m.anos}a vazios ${m.vazios} entregas ${m.entregas} distintos ${Math.round(new Set(m.textos).size / m.textos.length * 100)}% renda ${(1 + m.ganho / m.salario).toFixed(2)}`);
     console.log(`MEDIDA ${of.id} | ${linha.join(' | ')}`);
     for (const m of ms) {
@@ -97,7 +97,7 @@ describe('VIDA 71 · vinte anos de ofício', () => {
       expect(new Set(m.textos).size / m.textos.length).toBeGreaterThanOrEqual(0.85);
     }
     expect(ms.reduce((s, m) => s + m.ganho / m.salario, 0) / ms.length).toBeLessThanOrEqual(0.3);
-  }, 400000);
+  }, 900000);
   it('oito vidas diferentes recebem trabalhos diferentes', () => {
     for (const of of OFICIOS_A71) {
       const seqs = vidas71().slice(0, 8).map(([, v], k) => { v.eu.tNasc = Math.min(v.eu.tNasc, v.t - 22 * 12); emprego(v, of.ocs[0]); v.trabalho.atual!.clientela = 45; return jogar(v, of.ocs[0], 3, k).opcoes.slice(0, 4).join(','); });
