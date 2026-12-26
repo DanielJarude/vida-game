@@ -60,6 +60,8 @@ const Reitoria56 = sobDemandaCampeonato(() => import('../v56/Reitoria56').then(m
 const Sindicato56 = sobDemandaCampeonato(() => import('../v56/Sindicato56').then(m => m.Sindicato56));
 /** VIDA 70: os casos do detetive particular. */
 const Detetive70 = sobDemandaCampeonato(() => import('../v70/Detetive70').then(m => m.Detetive70));
+/** VIDA 71: as noites do humorista. */
+const Humor71 = sobDemandaCampeonato(() => import('../v71/Humor71').then(m => m.Humor71));
 /** VIDA 66: a porta da agência, em Procurar trabalho · Negócio próprio. */
 const Porta54 = sobDemandaCampeonato(() => import('../v54/Empresario54').then(m => m.Porta54));
 const Estrada57 = sobDemandaCampeonato(() => import('../v57/Estrada57').then(m => m.Estrada57));
@@ -148,6 +150,7 @@ import { vagaDaOrganizacao } from '../../motor/sistemas/organizacoes';
 import { vagasAcima } from '../../motor/sistemas/relevancia';
 import { trajetoriaDeAreas } from '../../motor/sistemas/areasDoOficio';
 import { portasDeOutroRumo66, viveDaEstrada66 } from '../../motor/v66/rumo66';
+import { oficioDoCirco71, oficioDoHumor71 } from '../../motor/sistemas/portas71';
 import { mesaDaCarreira64 } from '../v64/fila64';
 
 interface Props { vida: Vida; agir: (a: Acao) => boolean; irPara: (a: Aba) => void }
@@ -273,6 +276,7 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {/* VIDA 68: a mesa da Justiça, da universidade e do hospital também vem antes da ficha. */}
         {/^(juiz|promotor|desembargador|procurador_justica|defensor)/.test(vida.trabalho.atual?.ocupacaoId ?? '') && <Justica54 vida={vida} agir={agir} />}
         {ocupacaoOuNula(vida.trabalho.atual?.ocupacaoId ?? '')?.trilha === 'investigacao' && na('dia') && <Detetive70 vida={vida} agir={agir} />}
+        {oficioDoHumor71(vida) && na('dia') && <Humor71 vida={vida} agir={agir} />}
         {vida.trabalho.atual?.ocupacaoId === 'professor_univ' && <Reitoria56 vida={vida} agir={agir} />}
         {vida.trabalho.atual && ['medico', 'medico_hospital', 'cirurgiao', 'enfermeiro', 'enfermeiro_chefe'].includes(vida.trabalho.atual.ocupacaoId) && <Hospital56 vida={vida} agir={agir} />}
         {vida.trabalho.atual?.ocupacaoId === 'jogador_esports' && <Esporte42 vida={vida} agir={agir} />}
@@ -321,7 +325,7 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {pol && modo === 'politica' && !div && <PlenarioDoPolitico vida={vida} agir={agir} />}
         {pol && modo === 'politica' && !div && <Campanha43 vida={vida} agir={agir} />}
         {modo === 'artista' && e && ocupacaoOuNula(e.ocupacaoId)?.trilha === 'cena' ? <PainelCena vida={vida} />
-          : (modo === 'autonomo' || modo === 'informal' || modo === 'plataforma' || modo === 'artista') && <PainelFreguesia vida={vida} />}
+          : (modo === 'autonomo' || modo === 'informal' || modo === 'plataforma' || modo === 'artista') && !oficioDoCirco71(vida) && !oficioDoHumor71(vida) && <PainelFreguesia vida={vida} />}
         {(modo === 'rural' || modo === 'pesca') && <PainelCampo vida={vida} />}
         {atleta && na('ficha') && <PainelAtleta vida={vida} />}
         {atleta && na('ficha') && <Portoes57 vida={vida} area="Esporte" titulo="O que falta para a seleção" />}

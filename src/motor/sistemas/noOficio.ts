@@ -91,7 +91,7 @@ export function verbosDoOficio(v: Vida): VerboDoOficio[] {
   // REWORK 10.5 · CAR-13: quem atua não "divulga no bairro" nem atende "o cliente exigente" (o vocabulário da freguesia).
   // REWORK 11 · MUS-10: nem quem toca, dança ou escreve "divulga no bairro" ou atende "o cliente exigente".
   const arte = modo === 'artista' ? ARTE_DO_VERBO[ocupacaoOuNula(e.ocupacaoId)?.trilha ?? ''] : undefined;
-  if (POR_CONTA.has(modo) && e.clientela !== undefined && ocupacaoOuNula(e.ocupacaoId)?.trilha !== 'cena' && !arte) {
+  if (POR_CONTA.has(modo) && e.clientela !== undefined && !['cena', 'comedia', 'circo'].includes(ocupacaoOuNula(e.ocupacaoId)?.trilha ?? '') && !arte) {
     add({ oque: 'divulgar', rotulo: contaAtiva(v, 'instagram') ? 'Divulgar o trabalho (no boca a boca e no Instagram)' : 'Divulgar o trabalho no bairro', porque: `Uns ${preco(v, 250)} em material; cliente novo vem de quem ouviu falar.` });
     add({ oque: 'caprichar', rotulo: 'Caprichar num trabalho difícil (o cliente exigente)', porque: 'Cliente exigente satisfeito indica outros. Cansa.' });
   }
