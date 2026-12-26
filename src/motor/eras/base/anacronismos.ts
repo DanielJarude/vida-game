@@ -28,6 +28,14 @@ const REGRAS: Regra[] = [
     [/se é para mandar foto do bolo/g, 'se é para guardar um pedaço do bolo'], [/grupo de mensagens/g, 'grupo de amigos'], [/com emoji/g, 'com um desenho no canto']
   ] },
   { quando: antesNoBrasil(2000), trocas: [[/jovem aprendiz/g, 'aprendiz'], [/Jovem aprendiz/g, 'Aprendiz']] },
+  // VIDA 71: o que sobrou no Hoje e na Biografia de vidas de 1926, 1945 e 1965 (os anos são aproximações do uso corrente).
+  { quando: antes(1980), trocas: [[/um fone dividido/g, 'um segredo dividido'], [/uma horta vertical de garrafa/g, 'uma horta em latas de óleo'], [/Documentário sobre você, versão de 30 segundos\. Segue o link\./g, 'Um filme sobre você, em um rolo só. Traga a pipoca.']] },
+  { quando: antesNoBrasil(1966), trocas: [[/No shopping, o segurança/g, 'Na loja de departamentos, o vigia']] },
+  { quando: antesNoBrasil(1957), trocas: [[/ao planetário/g, 'ao museu']] },
+  { quando: antes(1970), trocas: [[/um outdoor/g, 'um cartaz de rua']] },
+  { quando: antes(1960), menos: /quartel|soldado|marcha|pelotão/i, trocas: [[/\ba mochila\b/g, 'a pasta'], [/\bA mochila\b/g, 'A pasta'], [/\bna mochila\b/g, 'na pasta'], [/\bda mochila\b/g, 'da pasta']] },
+  { quando: antes(1955), trocas: [[/^O tênis\. Você/g, 'O sapato. Você'], [/^Em casa: o tênis\./g, 'Em casa: o sapato.']] },
+  { quando: sem('tv'), trocas: [[/com a novela ao fundo/g, 'com a conversa ao fundo']] },
   { quando: antesNoBrasil(1998), trocas: [[/\bo ENEM\b/g, 'o vestibular'], [/\bO ENEM\b/g, 'O vestibular'], [/\bENEM\b/g, 'vestibular']] },
   { quando: antesNoBrasil(1955), trocas: [[/no cadastro de devedores/g, 'no caderno dos maus pagadores'], [/do cadastro de devedores/g, 'do caderno dos maus pagadores'], [/para o cadastro de devedores/g, 'para o caderno dos maus pagadores'], [/o cadastro de devedores/g, 'o caderno dos maus pagadores']] },
   { quando: antesNoBrasil(1956), trocas: [[/A fatura do cartão/g, 'A conta no armazém'], [/a fatura do cartão/g, 'a conta no armazém']] },

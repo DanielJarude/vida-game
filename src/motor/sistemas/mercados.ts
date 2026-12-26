@@ -28,6 +28,7 @@
 
 import type { Emprego, Oportunidade, TipoOportunidade, Vida } from '../tipos';
 import { ocupacaoOuNula, type Ocupacao } from '../dados/ocupacoes';
+import { regrasDaVida } from '../mundo/regras';
 
 export type Mercado = 'emprego' | 'servico_publico' | 'esporte' | 'arte' | 'academia' | 'negocio' | 'autonomo' | 'militar' | 'politica' | 'rural';
 
@@ -81,6 +82,8 @@ export function oportunidadeCoerente(v: Vida, o: Pick<Oportunidade, 'tipo'> & Pa
   if (o.tipo === 'proposta' && o.ocupacaoId === 'tecnico_futebol' && !o.empregador) return 'O comando técnico recebe proposta de clube com nome (na carreira de técnico), não recado genérico.';
   // VIDA 65: quem já é jovem aprendiz (ou já está no mesmo cargo) não recebe a vaga de aprendiz de novo.
   if (o.tipo === 'aprendiz' && v.trabalho.atual && (v.trabalho.atual.contrato === 'aprendiz' || v.trabalho.atual.ocupacaoId === o.ocupacaoId)) return 'Você já trabalha como aprendiz: a vaga não se repete.';
+  // VIDA 71: a vaga de aprendiz que um save de época guardou de antes da lei (2000) some da lista.
+  if (o.tipo === 'aprendiz' && !regrasDaVida(v).trabalho.aprendiz) return 'Aqui não há programa de aprendiz para quem ainda estuda.';
   const m = mercadoDoTrabalho(v);
   if (o.tipo === 'proposta') return m === 'emprego' ? true : motivoDoMercado(m);
   if (m && MERCADOS_PROPRIOS.includes(m)) return motivoDoMercado(m);

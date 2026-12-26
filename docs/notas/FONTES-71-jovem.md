@@ -41,6 +41,16 @@ O que aparece na tela ou decide quando algo existe, e de onde veio. O resto dos 
 
 As demais datas de guerra, rádio, televisão, telefone, luz e fita são as que o jogo já tinha (`eras/base` e os pacotes dos países).
 
+## O nome da série e o aprendiz (Brasil)
+
+| No jogo | Anos | Fonte |
+|---|---|---|
+| Primário, depois ginásio e curso complementar | 1931 a 1941 | Decreto 19.890/1931, arts. 2º a 4º (na lei, "fundamental" de cinco anos e "complementar" de dois): https://www2.camara.leg.br/legin/fed/decret/1930-1939/decreto-19890-18-abril-1931-504631-publicacaooriginal-141245-pe.html |
+| Ginásio (quatro séries) e colegial (três séries) | 1942 a 1971 | Decreto-Lei 4.244/1942, arts. 3º, 4º, 11, 14 e 15: https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-4244-9-abril-1942-414155-publicacaooriginal-1-pe.html |
+| 1º grau (oito anos, a partir dos sete) e 2º grau | 1972 a 1996 | Lei 5.692/1971, arts. 18, 19 e 22: https://www2.camara.leg.br/legin/fed/lei/1970-1979/lei-5692-11-agosto-1971-357752-publicacaooriginal-1-pl.html |
+| Fundamental em séries, até virar nove anos | 1997 a 2009 | Lei 11.274/2006, prazo até 2010: https://planalto.gov.br/ccivil_03/_Ato2004-2006/2006/Lei/L11274.htm |
+| Jovem aprendiz | 2001 em diante | Lei 10.097, de 19 de dezembro de 2000: https://planalto.gov.br/ccivil_03/leis/L10097.htm |
+
 ## O que é simplificação, e não fato
 
 - As datas são de programas, não de cada país: não achamos quando cada par de países começou. O jogo usa o ano do tipo de programa.
@@ -52,3 +62,4 @@ As demais datas de guerra, rádio, televisão, telefone, luz e fita são as que 
 - A régua do colarinho, os quatro dedos da saia, o caderno de perguntas, o querosene, o correio elegante e a conta do barracão são costumes conhecidos usados como cena; os anos em que aparecem são aproximados.
 - O nome da festa em que a turma toca (sarau, recital, concerto, ato, quermesse) é do jogo. Em guerra, e na escola de interior antes de 1930, não há festa.
 - A máquina de discos da lanchonete (1946 a 1972) e o meio turno depois da aula, em casa apertada, são cena de época, sem fonte própria.
+- O jogo conta doze anos de escola em todas as épocas (nove e três). O nome muda; a conta, não. "Curso preparatório" antes de 1931, o 5º ano primário, "classe de alfabetização" para quem tem seis anos e o terceiro ano do complementar são encaixe do jogo.

@@ -367,7 +367,7 @@ export function caminhosPossiveis(v: Vida, disp: Disp): CaminhoPossivel[] {
     const conta = !!e && (e.contrato === 'autonomo' || e.contrato === 'informal') && e.clientela !== undefined;
     out.push({
       id: 'por_conta', titulo: 'Trabalhar por conta própria',
-      como: 'Um ofício (curso curto ou mão boa) → os primeiros clientes (conhecidos, indicação) → freguesia que cresce → MEI, preço, agenda. Sem patrão, sem salário fixo.',
+      como: `Um ofício (curso curto ou mão boa) → os primeiros clientes (conhecidos, indicação) → freguesia que cresce → ${v.era && anoDe(v.t) < 2009 ? '' : 'MEI, '}preço, agenda. Sem patrão, sem salário fixo.`,
       agora: conta ? 'Você trabalha por conta.' : 'Os ofícios por conta estão nas vagas, marcados "por conta própria".',
       estado: conta ? 'aqui' : 'pronto',
       passo: conta ? undefined : { rotulo: 'Ver os trabalhos por conta', ir: 'explorar' }

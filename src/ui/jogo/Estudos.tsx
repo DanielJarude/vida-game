@@ -24,7 +24,7 @@ import { OCUPACOES, ocupacaoOuNula } from '../../motor/dados/ocupacoes';
 import { nomeLugar } from '../../motor/dados/lugares';
 import { consequenciasDaMudanca } from '../../motor/sistemas/processos';
 import { nomeOcupacao, porContaPropria } from '../../motor/sistemas/trabalho';
-import { areaDaPos, melhorNotaRecente, nomeDaFormacao, nomeDaMatricula, notasDaqui, rotuloEscolaridade, rotuloSerie, temCota, temEscolaridade, NOME_MATERIA } from '../../motor/sistemas/escola';
+import { areaDaPos, artigoSerie, melhorNotaRecente, nomeDaFormacao, nomeDaMatricula, notasDaqui, rotuloEscolaridade, rotuloSerie, temCota, temEscolaridade, NOME_MATERIA } from '../../motor/sistemas/escola';
 import { educacaoDaVida, perfilDaVida } from '../../motor/mundo/vida';
 import { textoLocal } from '../../motor/mundo/locais';
 import { materiasExtremas } from '../../motor/sistemas/frentes';
@@ -303,7 +303,7 @@ function TrajetoriaDeEstudo({ vida }: { vida: Vida }) {
   for (const c of e.concluidos) passado.push({ ano: anoDe(c.tFim), texto: c.nome });
   // O histórico por país: onde estudou antes de mudar de país (e até onde), nos nomes daquele sistema.
   for (const h of e.historicoEscolar ?? []) {
-    const ate = h.etapa && h.serie !== undefined ? `, até ${h.etapa === 'creche' ? 'a creche' : h.etapa === 'pre' ? 'a pré-escola' : `${h.etapa === 'medio' ? 'a' : 'o'} ${rotuloSerie({ etapa: h.etapa, serie: h.serie, rede: 'publica', desempenho: 50, reprovacoes: 0 }, h.pais)}`}` : '';
+    const ate = h.etapa && h.serie !== undefined ? `, até ${h.etapa === 'creche' ? 'a creche' : h.etapa === 'pre' ? 'a pré-escola' : (x => `${artigoSerie(x)} ${x}`)(rotuloSerie({ etapa: h.etapa, serie: h.serie, rede: 'publica', desempenho: 50, reprovacoes: 0 }, h.pais, vida.era ? h.ate : null))}` : '';
     passado.push({ ano: anoDe(h.ate), texto: `Estudou ${noPais(h.pais)}${ate}` });
   }
   passado.sort((a, b) => a.ano - b.ano);

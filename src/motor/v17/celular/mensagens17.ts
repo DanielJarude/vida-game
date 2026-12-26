@@ -359,7 +359,7 @@ export function opcoes17(v: Vida, m: Msg15): OpcaoMsg17[] {
     op('engracada', 'Tentar arrancar uma risada'),
     op('evasiva', 'Responder por alto')];
   if (sit === 'brincadeira_aposta') return [op('provocar', 'Aceitar a aposta'), op('engracada', 'Rir e devolver a provocação'), op('evasiva', 'Deixar no visto')];
-  if (sit.startsWith('brincadeira')) return [op('engracada', 'Rir junto'), op('carinhosa', 'Responder com carinho'), op('evasiva', 'Mandar só um emoji')];
+  if (sit.startsWith('brincadeira')) return [op('engracada', 'Rir junto'), op('carinhosa', 'Responder com carinho'), op('evasiva', v.era && anoDe(v.t) < 2011 ? 'Responder com uma palavra só' : 'Mandar só um emoji')];
   if (sit === 'paquera_segue') return [
     op('marcar', 'Marcar o encontro', exclusivo ? { grau: 'irregular', motivo: `Você está com ${par!.p.nome}.` } : pagar(120, 'O encontro custa uns')),
     op('adiar', 'Pedir mais um tempo'),
