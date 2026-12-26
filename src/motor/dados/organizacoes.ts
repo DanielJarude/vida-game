@@ -30,5 +30,7 @@ export const FORMATOS: Record<string, string[]> = {
   administrativo: ['{R} Serviços', '{S} Consultoria', '{R} Gestão'],
   manutencao: ['{R} Manutenção', 'Oficina {S}', '{S} Reparos'],
   esporte: ['Academia {R}', 'Clube {R}', 'Arena {R}'],
+  // VIDA 71: quem emprega na arqueologia.
+  patrimonio: ['Museu {S}', 'Instituto {R} de Arqueologia', 'Museu de {C}', '{R} Arqueologia'],
   publico: ['a prefeitura de {C}']
 };

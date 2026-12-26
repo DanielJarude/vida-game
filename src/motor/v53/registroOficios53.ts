@@ -27,7 +27,7 @@ const MODULOS_PROPRIOS: Record<string, string[]> = {
   espaco: ['o astronauta (v53/espaco)'], arbitragem: ['o apito (v53/oficio/oficio53b)'], educacao_fisica: ['as situações do emprego (sistemas/situacoes)'],
   comedia: ['as noites do humorista (v71/humor71)'],
   circo: ['a temporada do circo (v71/circo71)'],
-  investigacao: ['os casos do detetive (v70/detetive70)'],
+  investigacao: ['os casos do detetive (v70/detetive70)'], arqueologia: ['as expedições (v71/arqueologia71)'],
   // VIDA 54: a Justiça e o empresário de atletas, cada um no seu módulo.
   magistratura: ['a mesa da Justiça (v54/justica)'], ministerio_publico: ['a mesa da Justiça (v54/justica)'], defensoria: ['a mesa da Justiça (v54/justica)'],
   agente_esportivo: ['a agência de atletas (v54/empresario)', 'a sede, a equipe e o plano de cada atleta (v56/empresario)']
