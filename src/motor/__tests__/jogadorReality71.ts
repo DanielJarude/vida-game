@@ -40,7 +40,8 @@ function naIlha(v: Vida, t: Mata71, bem: boolean, r: Rng): Extract<OpReality71, 
       if (!bem) { const q = pega(r, g); return r.chance(0.3) && q ? (q.conf >= 58 && !t.ali.includes(q.id) ? { acao: 'aliar', quem: q.id } : { acao: 'conversar', quem: q.id }) : { acao: 'tarefa', que: pega(r, ['agua', 'fogo', 'pescar', 'abrigo', 'dormir'] as const) }; }
       const alia = [...g].sort((a, b) => b.conf - a.conf).find(q => q.conf >= 58 && !t.ali.includes(q.id)); if (alia) return { acao: 'aliar', quem: alia.id };
       if (t.fogo <= 0) return { acao: 'tarefa', que: 'fogo' }; if (t.agua < 28) return { acao: 'tarefa', que: 'agua' }; if (t.comida < 18) return { acao: 'tarefa', que: 'pescar' }; if (t.en < 40) return { acao: 'tarefa', que: 'dormir' };
-      if (oficio71(v, t) && !t.feitas.includes('oficio')) return { acao: 'tarefa', que: 'oficio' };
+      const of = oficio71(v, t);
+      if (of && !t.feitas.includes('oficio') && !((of.e.comida ?? 0) > 0 && t.comida >= 45)) return { acao: 'tarefa', que: 'oficio' };
       const perto = [...g].filter(q => !t.ali.includes(q.id)).sort((a, b) => b.conf - a.conf)[0]; if (perto) return { acao: 'conversar', quem: perto.id };
       return { acao: 'tarefa', que: t.abrigo < 55 ? 'abrigo' : 'fogo' };
     }

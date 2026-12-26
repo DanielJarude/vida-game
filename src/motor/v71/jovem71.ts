@@ -24,11 +24,12 @@ import { registrarExtra38 } from '../sistemas/extras38';
 import { registrarGanchoDoAno39 } from '../sistemas/ganchosDoAno39';
 import { ESPERAS58 } from '../sistemas/ganchos58';
 import { fora71 } from '../sistemas/fora71';
+import { paisDaVida } from '../mundo/vida';
 import { gastar70, preco70 } from '../v70/efeitos70';
 import { sortear71 } from './retrato71';
 import { cap71, chama71, ctxJ71, cuidam71, dita71, horaDe71, lar71, MARCAS_J71, type CtxJ71, type EfeitoJ71, type MarcaJ71, type Mentira71, type OpcaoJ71, type SituacaoJ71, type TipoJ71 } from './dados/jovemBase71';
 import { SITUACOES_J71 } from './dados/jovemCasos71';
-import { ajudaEmCasa71, ATOS71, conjunto71, GESTOS71, JEITOS_J71, jeitoJ71, MUSICAS71, ondeEnsaia71, ondeToca71, sabe71, saida71, SHOW71, type Ato71, type CtxPalco71, type Gesto71 } from './dados/jovemTurma71';
+import { ajudaEmCasa71, ATOS71, conjunto71, festa71, GESTOS71, JEITOS_J71, jeitoJ71, MUSICAS71, ondeEnsaia71, ondeToca71, recebe71, sabe71, saida71, SHOW71, tardes71, type Ato71, type CtxPalco71, type Festa71, type Gesto71 } from './dados/jovemTurma71';
 
 export interface CasoJ71 { id: string; a?: string; b?: string; feito?: { op: string; t: string; texto: string } }
 export type Show71 = 'otimo' | 'bom' | 'ruim' | 'plateia';
@@ -69,6 +70,8 @@ export type OpJovem71 =
   | { o: 'jovem71'; acao: 'foto'; com: string };
 
 export const SEMANAS71 = 8;
+/** A festa em que esta vida sobe ao palco (se a escola ficou para trás no meio, o nome continua o do festival). */
+export const festaDe71 = (v: Vida): Festa71 => festa71(contextoJ71(v)) ?? { o: 'o', curto: 'festival', nome: 'O festival', onde: 'na praça', premio: true };
 const jovem = (v: Vida) => idade(v) >= 13 && idade(v) <= 17;
 const naEscola = (v: Vida) => !!v.educacao.basica && !v.educacao.evadiu;
 
@@ -94,9 +97,12 @@ function juntar(v: Vida, j: Jovem71): Pessoa[] {
     .sort((x, y) => (daInfancia.has(y.p.id) ? 30 : 0) + y.vin.proximidade - (daInfancia.has(x.p.id) ? 30 : 0) - x.vin.proximidade || (x.p.id < y.p.id ? -1 : 1));
   // Sempre sobra um lugar para alguém que acabou de chegar.
   for (const x of serve) if (j.turma.length + chegam.length < 3) chegam.push(x.p);
+  const separada = naEscola(v) && !contextoJ71(v).mista;
   while (j.turma.length + chegam.length < 4) {
-    const onde = naEscola(v) ? 'escola' as const : v.trabalho.atual ? 'trabalho' as const : 'vizinhanca' as const;
-    const p = criarPessoa(v, r, { idade: Math.max(13, Math.min(18, i + r.int(-1, 1))), municipioId: v.moradia.municipioId, ocupacao: onde === 'escola' ? 'estudante' : undefined });
+    // Escola só de moças ou só de rapazes: metade da turma vem de lá, a outra metade vem da rua.
+    const deLa = separada && [...j.turma.map(x => v.pessoas[x.id]), ...chegam].filter(p => p?.genero === v.eu.genero).length >= 2;
+    const onde = naEscola(v) && !deLa ? 'escola' as const : separada ? 'vizinhanca' as const : v.trabalho.atual ? 'trabalho' as const : 'vizinhanca' as const;
+    const p = criarPessoa(v, r, { ...(separada && v.eu.genero !== 'nao_binario' ? { genero: deLa ? (v.eu.genero === 'feminino' ? 'masculino' as const : 'feminino' as const) : v.eu.genero } : {}), idade: Math.max(13, Math.min(18, i + r.int(-1, 1))), municipioId: v.moradia.municipioId, ocupacao: onde === 'escola' ? 'estudante' : undefined });
     const vin = vincular(v, p, { origem: onde, proximidade: r.int(28, 44), convivio: [onde], estagio: 'colega' });
     if (onde === 'vizinhanca') vin.ambiente = `vizinhanca:${v.moradia.municipioId}:${v.moradia.tInicio}`;
     chegam.push(p);
@@ -118,8 +124,8 @@ export function gostaveis71(v: Vida): Pessoa[] {
 }
 const QUEM: SituacaoJ71 = {
   id: 'amor_quem', tipo: 'amor', peso: 3, quando: c => gostaveis71(c.v).length > 0, t: () => 'Você anda olhando para alguém',
-  p: c => (c.escola ? 'Aconteceu na aula de química, sem nenhum experimento.' : c.trabalho ? 'Aconteceu na hora do almoço, com a marmita aberta.' : 'Aconteceu na rua de sempre, num dia igual aos outros.'),
-  ops: c => [...gostaveis71(c.v).map((p): OpcaoJ71 => { const d = dita71(c.v, p), perto = c.v.vinculos[p.id].proximidade; return { id: p.id, r: p.nome, ef: { feliz: 3 }, sobre: perto >= 60 ? `${d.Ele} sempre esteve ali` : perto >= 42 ? `${d.Ele} riu de uma coisa que você disse` : `${d.Ele} ainda não sabe direito o seu nome`, t: `Você escreveu "${p.nome}" na última página de um caderno e depois colou um adesivo por cima.` }; }),
+  p: c => (c.escola ? !c.mista ? 'Aconteceu na calçada, na saída da escola, com a rua inteira passando no meio.' : c.ano < 1945 ? 'Aconteceu no recreio, na fila da bica.' : 'Aconteceu na aula de química, sem nenhum experimento.' : c.trabalho ? 'Aconteceu na hora do almoço, com a marmita aberta.' : 'Aconteceu na rua de sempre, num dia igual aos outros.'),
+  ops: c => [...gostaveis71(c.v).map((p): OpcaoJ71 => { const d = dita71(c.v, p), perto = c.v.vinculos[p.id].proximidade; return { id: p.id, r: p.nome, ef: { feliz: 3 }, sobre: perto >= 60 ? `${d.Ele} sempre esteve ali` : perto >= 42 ? `${d.Ele} riu de uma coisa que você disse` : `${d.Ele} ainda não sabe direito o seu nome`, t: `Você escreveu "${p.nome}" na última página de um caderno e depois ${c.ano < 1970 ? 'virou o caderno de cabeça para baixo' : 'colou um adesivo por cima'}.` }; }),
     { id: 'ninguem', r: 'Ninguém, por enquanto', ef: { estr: -2 }, t: 'Você olhou em volta com calma. Ninguém. Que alívio.' }]
 };
 const TODAS: readonly SituacaoJ71[] = [...SITUACOES_J71, QUEM];
@@ -127,11 +133,13 @@ export const situacaoJ71 = (id: string): SituacaoJ71 | undefined => TODAS.find(s
 
 function novoCaso(v: Vida, tipos?: TipoJ71[], fora: readonly string[] = []): CasoJ71 | undefined {
   const turma = turmaJ71(v).map(x => x.p), c = contextoJ71(v), r = rngDe(v.id, 'jovem71', 'caso', v.t, v.jovem71?.fest?.sem ?? 0, fora.length, tipos?.join() ?? '');
-  const cabe = TODAS.filter(s => (!tipos || tipos.includes(s.tipo)) && !fora.includes(s.id) && (s.n ?? 0) <= turma.length && (!s.quem || s.quem(c).length > 0));
+  // Na escola separada, quem está na sala com você é do mesmo gênero: a turma da rua fica fora das cenas de aula.
+  const daSala = c.escola && !c.mista ? turma.filter(p => p.genero === v.eu.genero) : turma, quais = (s: SituacaoJ71) => (s.tipo === 'escola' && v.eu.genero !== 'nao_binario' ? daSala : turma);
+  const cabe = TODAS.filter(s => (!tipos || tipos.includes(s.tipo)) && !fora.includes(s.id) && (s.n ?? 0) <= quais(s).length && (!s.quem || s.quem(c).length > 0));
   const s = sortear71(v, 'jovem', cabe, c, r);
   if (!s) return undefined;
-  const a = s.quem ? r.pick(s.quem(c)) : (s.n ?? 0) >= 1 || s.id === 'volta_mentira' ? r.pick(turma) : undefined;
-  const b = (s.n ?? 0) >= 2 ? r.pick(turma.filter(p => p.id !== a?.id)) : undefined;
+  const a = s.quem ? r.pick(s.quem(c)) : (s.n ?? 0) >= 1 || s.id === 'volta_mentira' ? r.pick(quais(s)) : undefined;
+  const b = (s.n ?? 0) >= 2 ? r.pick(quais(s).filter(p => p.id !== a?.id)) : undefined;
   return { id: s.id, ...(a ? { a: a.id } : {}), ...(b ? { b: b.id } : {}) };
 }
 /** A situação ainda cabe (a vida pode ter mudado no meio do ano)? */
@@ -222,7 +230,7 @@ function abrirSemana(v: Vida, f: Festival71): void {
 const comecarFestival = (v: Vida, j: Jovem71) => { j.festT = v.t; j.hoje = undefined; j.fest = { t: v.t, sem: 1, fase: 'semana', pronta: 12, pontos: 0, atos: [], diario: [] }; };
 /** O ano do festival: 15 ou 16, sempre o mesmo para a mesma vida. */
 export const anoDoFestival71 = (v: Vida): number => 15 + (rngDe(v.id, 'jovem71', 'festival').chance(0.5) ? 0 : 1);
-const cabeFestival = (v: Vida, j: Jovem71) => j.festT === undefined && naEscola(v) && !fora71(v) && idade(v) >= anoDoFestival71(v) && idade(v) <= 16 && turmaJ71(v).length >= 4;
+const cabeFestival = (v: Vida, j: Jovem71) => j.festT === undefined && !!festa71(contextoJ71(v)) && !fora71(v) && idade(v) >= anoDoFestival71(v) && idade(v) <= 16 && turmaJ71(v).length >= 4;
 
 export function palco71(v: Vida): CtxPalco71 {
   const f = v.jovem71!.fest!, c = contextoJ71(v), banda = f.banda?.p ?? [], falta = banda.map(id => v.pessoas[id]).find(p => p && (v.vinculos[p.id]?.proximidade ?? 0) < 32);
@@ -237,7 +245,7 @@ function proximoAto(v: Vida, f: Festival71): void {
   if (a) f.atos.push({ id: a.id });
 }
 export const ato71 = (v: Vida): { a: Ato71; c: CtxPalco71 } | undefined => { const f = festival71(v), k = f?.atos[f.atos.length - 1]; const a = f?.fase === 'palco' && k && !k.op ? ATOS71.find(x => x.id === k.id) : undefined; return a ? { a, c: palco71(v) } : undefined; };
-const media = (v: Vida, f: Festival71) => { const j = v.jovem71!, inst = conjunto71(anoDe(f.t)).i; return f.banda ? f.banda.p.reduce((s, id, k) => s + sabe71(v, id, inst[k].id, j.turma.find(x => x.id === id)?.jeito), 0) / f.banda.p.length : 0; };
+const media = (v: Vida, f: Festival71) => { const j = v.jovem71!, inst = conjunto71(anoDe(f.t), paisDaVida(v)).i; return f.banda ? f.banda.p.reduce((s, id, k) => s + sabe71(v, id, inst[k].id, j.turma.find(x => x.id === id)?.jeito), 0) / f.banda.p.length : 0; };
 /** O que falta para um ensaio, ou por que não dá. */
 export function ensaio71(v: Vida): { ganho: number; meio: boolean; falta?: Pessoa; briga: boolean; veredito: Veredito } {
   const j = v.jovem71!, f = j.fest!, p = palco71(v), h = p.hora, falta = p.falta?.p, meio = p.toco && h !== undefined && h > 0 && h <= 20;
@@ -249,11 +257,11 @@ function fecharFestival(v: Vida, j: Jovem71, f: Festival71): void {
   if (!f.banda) f.show = 'plateia';
   else { const nota = f.pronta + f.pontos + (media(v, f) - 45) * 0.35 - (MUSICAS71[f.banda.mus].pede - 44) * 0.5 + (f.banda.mus === 'nossa' && f.pronta >= 60 ? 14 : 0) + r.int(-4, 4); f.show = nota >= 78 ? 'otimo' : nota >= 48 ? 'bom' : 'ruim'; }
   j.show = f.show; f.fase = 'fim';
-  const cj = conjunto71(anoDe(f.t)), outros = (f.banda?.p ?? []).filter(id => id !== 'eu' && v.pessoas[id]?.vivo);
-  const texto = f.show === 'plateia' ? `Viu o festival ${c.pequena ? 'da praça' : 'da escola'} da plateia, com a turma. Alguém tocou mal, e vocês aplaudiram de pé.` : `Tocou no festival com ${listaNatural(outros.map(id => v.pessoas[id].nome))}, ${ondeToca71(c)}. ${SHOW71[f.show](c)}`.replace(/^Tocou/, f.banda!.p.includes('eu') ? 'Tocou' : 'Pôs a banda no palco');
+  const cj = conjunto71(anoDe(f.t), paisDaVida(v)), fe = festaDe71(v), outros = (f.banda?.p ?? []).filter(id => id !== 'eu' && v.pessoas[id]?.vivo);
+  const texto = f.show === 'plateia' ? `Viu ${fe.nome.charAt(0).toLowerCase()}${fe.nome.slice(1)} da plateia, com a turma. Alguém tocou mal, e vocês aplaudiram de pé.` : `Tocou n${fe.o} ${fe.curto} com ${listaNatural(outros.map(id => v.pessoas[id].nome))}, ${ondeToca71(c)}. ${SHOW71[f.show](c)}`.replace(/^Tocou/, f.banda!.p.includes('eu') ? 'Tocou' : 'Pôs a banda no palco');
   const d = { otimo: 8, bom: 5, ruim: 3, plateia: 2 }[f.show];
   v.mente.felicidade = clamp(v.mente.felicidade + d);
-  for (const id of outros) { perto(v, id, d); lembrarCom(v, id, `Fizeram ${cj.nome} do festival.`, 'amizade', f.show === 'ruim' ? 2 : 3); }
+  for (const id of outros) { perto(v, id, d); lembrarCom(v, id, `Fizeram ${cj.nome} d${fe.o} ${fe.curto}.`, 'amizade', f.show === 'ruim' ? 2 : 3); }
   if (f.banda?.p.includes('eu')) praticar(v, r, 'musica', 0.8);
   escrever(v, { texto, relevancia: 'biografia', tema: 'amizade', tom: 'bom', pessoas: outros });
   f.diario = [texto]; f.caso = undefined;
@@ -310,11 +318,11 @@ export function dispJovem71(v: Vida, op: OpJovem71): Veredito {
 }
 
 function gesto(v: Vida, j: Jovem71, g: Gesto71): string {
-  const am = j.amor!, p = v.pessoas[am.id], d = dita71(v, p), vin = v.vinculos[p.id], [pts, texto] = jeitoJ71(j.turma.find(x => x.id === p.id)?.jeito ?? '').amor[g], longe = vin.proximidade < 38;
+  const am = j.amor!, p = v.pessoas[am.id], d = dita71(v, p), vin = v.vinculos[p.id], [pts, texto] = recebe71(j.turma.find(x => x.id === p.id)?.jeito ?? '', g, d, contextoJ71(v)), longe = vin.proximidade < 38;
   am.gestos.push(g);
   perto(v, p.id, pts ? 6 + pts * 3 : -4);
   if (!longe) am.passo += pts;
-  const t = longe && pts ? `${p.nome} agradeceu com educação. Vocês mal se conhecem, e deu para sentir.` : texto(d);
+  const t = longe && pts ? `${p.nome} agradeceu com educação. Vocês mal se conhecem, e deu para sentir.` : texto;
   if (am.passo >= 3 || am.gestos.length >= 3) {
     const quer = am.passo >= 3 && podeTerRomance(v, p, vin) && interesseInicial(v, p) + (vin.proximidade - 45) * 0.5 >= 38;
     if (quer) {
@@ -339,7 +347,7 @@ export function fazerJovem71(v: Vida, op: OpJovem71): string {
     const novos = juntar(v, j);
     if (primeira) escrever(v, { texto: `A turma da adolescência: ${listaNatural(turmaJ71(v).map(x => x.p.nome))}.`, relevancia: 'biografia', tema: 'amizade', tom: 'bom', pessoas: turmaJ71(v).map(x => x.p.id) });
     abrirAno(v, j);
-    return `${listaNatural(novos.map(p => p.nome))}. ${novos.length > 1 ? 'Ninguém escolheu ninguém. Foi a mesa que sobrou.' : 'Sentou perto e ficou.'}`;
+    return `${listaNatural(novos.map(p => p.nome))}. ${novos.length > 1 ? `Ninguém escolheu ninguém. Foi ${naEscola(v) ? (anoDe(v.t) < 1950 ? 'o banco' : 'a mesa') : 'a esquina'} que sobrou.` : 'Sentou perto e ficou.'}`;
   }
   const j = v.jovem71!, f = festival71(v);
   const anota = (t: string) => { if (f) f.diario = [t, ...f.diario].slice(0, 8); return t; };
@@ -364,7 +372,7 @@ export function fazerJovem71(v: Vida, op: OpJovem71): string {
       f!.banda = { p: [...op.p], mus: op.mus }; f!.fase = 'semana';
       for (const id of op.p) if (id !== 'eu') perto(v, id, 4);
       if (fora && fora !== 'eu') perto(v, fora, -11);
-      return anota(fora === 'eu' || !fora ? 'Inscrição entregue. Você ficou com o som, o cartaz e as brigas, que é o trabalho mais difícil.' : `Inscrição entregue. ${v.pessoas[fora].nome} disse que tudo bem, com uma voz que não era de tudo bem.`);
+      return anota(fora === 'eu' || !fora ? `Inscrição entregue. Você ficou com ${anoDe(v.t) < 1950 ? 'as cadeiras' : 'o som'}, o cartaz e as brigas, que é o trabalho mais difícil.` : `Inscrição entregue. ${v.pessoas[fora].nome} disse que tudo bem, com uma voz que não era de tudo bem.`);
     }
     case 'ato': {
       if (!f!.banda) { fecharFestival(v, j, f!); return f!.diario[0]; }
@@ -377,7 +385,7 @@ export function fazerJovem71(v: Vida, op: OpJovem71): string {
     case 'foto': {
       j.foto = { t: v.t, com: op.com };
       const p = v.pessoas[op.com], cria = cuidam71(v).some(x => x.id === op.com), esc = naEscola(v) || v.fatos['concluiu_medio'] !== undefined;
-      const texto = !p ? (esc ? 'Na foto da formatura, você está sem ninguém do lado, com o canudo de papelão vazio e um sorriso inteiro.' : 'Na última noite da turma, você tirou a foto dos outros. Dá para ver o seu dedo no canto.')
+      const texto = !p ? (esc ? 'Na foto da formatura, você está sem ninguém do lado, com o canudo de papelão vazio e um sorriso inteiro.' : anoDe(v.t) < 1955 ? 'Na última noite da turma, o fotógrafo da praça juntou todo mundo. Você saiu na ponta, meio fora do papel.' : 'Na última noite da turma, você tirou a foto dos outros. Dá para ver o seu dedo no canto.')
         : cria ? `Na foto ${esc ? 'da formatura' : 'dos dezessete'}, ${chama71(v, p)} segura o seu braço com as duas mãos, como quem segura uma coisa que vai embora.`
           : `Na foto ${esc ? 'da formatura' : 'da última noite da turma'}, você e ${p.nome} saíram de olhos fechados. Ficou sendo a oficial.`;
       if (p) { perto(v, p.id, 8); lembrarCom(v, p.id, esc ? 'Na foto da formatura, um do lado do outro.' : 'Na foto dos dezessete anos.', 'antigo', 3); }
@@ -395,7 +403,7 @@ export function fazerJovem71(v: Vida, op: OpJovem71): string {
 function tarde(v: Vida, j: Jovem71, op: Extract<OpJovem71, { acao: 'tarde' }>): string {
   const c = contextoJ71(v), f = festival71(v), r = rngDe(v.id, 'jovem71', 'tarde', v.t, f?.sem ?? 0);
   switch (op.oque) {
-    case 'gente': { const x = turmaJ71(v).find(y => y.p.id === op.com)!; aplicarJ71(v, j, { a: 10, feliz: 2 }, op.com); return r.pick(jeitoJ71(x.jeito).tarde(dita71(v, x.p))); }
+    case 'gente': { const x = turmaJ71(v).find(y => y.p.id === op.com)!; aplicarJ71(v, j, { a: 10, feliz: 2 }, op.com); return r.pick(tardes71(x.jeito, dita71(v, x.p), c.ano)); }
     case 'gesto': return gesto(v, j, op.gesto);
     case 'estudar': aplicarJ71(v, j, { nota: 5, estr: 1 }); return r.pick([`Você estudou ${c.casa.quartos >= 2 ? 'com a porta fechada' : 'na mesa da cozinha, entre duas panelas'}. Entendeu a parte que tinha pulado em março.`, 'Você fez os exercícios do fim do capítulo, os difíceis. Errou três e descobriu por quê.', c.menores[0] ? `Você explicou a matéria para ${c.menores[0].p.nome}, que não entendeu nada. Você, sim.` : 'Você leu em voz alta, andando. No terceiro parágrafo, fez sentido.']);
     case 'casa': { const x = ajudaEmCasa71(c)!; aplicarJ71(v, j, x.ef, c.outro?.id); return x.t; }
@@ -463,7 +471,7 @@ function volta(v: Vida, j: Jovem71): void {
   const p = quem.find(x => x.id === j.foto?.com) ?? (quem.length ? r.pick(quem) : undefined);
   if (!p) return;
   const anos = Math.floor((v.t - j.desde) / 12), t = j.foto?.com === p.id ? `${p.nome} mandou a foto dos dezessete anos, vocês dois de olhos fechados. Atrás, a lápis: "ainda não abri".`
-    : j.show && j.show !== 'plateia' ? `${p.nome} contou o festival para um grupo de desconhecidos. ${j.show === 'ruim' ? 'Na versão de hoje, o palco pegou fogo.' : 'Na versão de hoje, vocês ganharam.'}`
+    : j.show && j.show !== 'plateia' ? `${p.nome} contou a noite em que vocês tocaram para um grupo de desconhecidos. ${j.show === 'ruim' ? 'Na versão de hoje, o palco pegou fogo.' : 'Na versão de hoje, vocês ganharam.'}`
       : `${p.nome} encontrou você por acaso e começou a conversa pelo meio, como se ela tivesse parado ontem.`;
   j.voltou = v.t; perto(v, p.id, 9); v.mente.felicidade = clamp(v.mente.felicidade + 4);
   lembrarCom(v, p.id, 'Relembraram a turma dos dezessete.', 'antigo', 2);
@@ -471,7 +479,7 @@ function volta(v: Vida, j: Jovem71): void {
 }
 registrarGanchoDoAno39(v => anoDoJovem71(v));
 // O modo rápido só para no festival em que você se inscreveu: as situações comuns passam sozinhas.
-ESPERAS58.push(v => { const f = festival71(v); return f?.inscrito && jovem(v) && !fora71(v) ? { id: `jovem71_${f.t}`, titulo: f.fase === 'palco' ? 'É o dia do festival' : `Faltam ${SEMANAS71 - f.sem} semanas para o festival`, onde: 'Semana › Hobbies › A turma' } : undefined; });
+ESPERAS58.push(v => { const f = festival71(v); return f?.inscrito && jovem(v) && !fora71(v) ? { id: `jovem71_${f.t}`, titulo: f.fase === 'palco' ? `É o dia d${festaDe71(v).o} ${festaDe71(v).curto}` : `Faltam ${SEMANAS71 - f.sem} semanas para ${festaDe71(v).o} ${festaDe71(v).curto}`, onde: 'Semana › Hobbies › A turma' } : undefined; });
 
 export { ajudaEmCasa71, conjunto71, GESTOS71, habilidade, horaDe71, jeitoJ71, lar71, MARCAS_J71, MUSICAS71, ondeEnsaia71, ondeToca71, podeTentar, sabe71, saida71, SHOW71 };
 export type { Gesto71, OpcaoJ71 };

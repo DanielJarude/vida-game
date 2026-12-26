@@ -32,11 +32,11 @@ button.gente71__um:hover { background: var(--veu-1); }
 
 .palco71 { position: relative; max-width: 560px; width: 100%; margin: 0 auto var(--space-3); border-radius: 12px; overflow: hidden; color: #fff; }
 .palco71__luz { position: absolute; inset: 0; width: 100%; height: 100%; }
-.palco71__g { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 16px 6px 10px; }
-.palco71__g > * { display: grid; justify-items: center; align-content: start; gap: 4px; min-height: 44px; padding: 8px 2px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; font-size: 0.875rem; text-align: center; overflow-wrap: anywhere; line-height: 1.2; }
+.palco71__g { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 16px 4px 10px; }
+.palco71__g > * { display: grid; justify-items: center; align-content: start; gap: 4px; min-height: 44px; padding: 8px 0; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; font-size: 0.875rem; text-align: center; overflow-wrap: anywhere; line-height: 1.2; }
 .palco71__g > button { cursor: pointer; }
 .palco71__g [aria-pressed='true'] { box-shadow: inset 0 0 0 3px #ffd97a; }
-.palco71__g small { padding: 1px 6px; border-radius: 6px; background: rgb(20 14 30 / 0.72); color: #fff; font-size: 0.8125rem; }
+.palco71__g small { padding: 1px 3px; letter-spacing: -0.01em; border-radius: 6px; background: rgb(20 14 30 / 0.72); color: #fff; font-size: 0.8125rem; }
 
 .escolhe71 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 0 0 var(--space-3); padding: 0; border: 0; min-width: 0; }
 .escolhe71 legend { padding: 0 0 6px; color: var(--tinta-2); }

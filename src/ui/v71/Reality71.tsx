@@ -13,15 +13,16 @@ import type { OpReality71, Reality71 as Temporada } from '../../motor/v71/realit
 import { depois71, dizerFora71, lista71, nome71, vivos71, type Comum71, type Gente71 } from '../../motor/v71/reality71base';
 import { casoAtual71, dizNoite71, falaDoJurado71, noite71, pede71, pratoAtual71, pratos71, type Coz71 } from '../../motor/v71/realityCozinha71';
 import { JURADOS71, RIVAIS71, type Tres71 } from '../../motor/v71/dados/cozinha71dados';
-import { chance71, clima71, dia71, jurados71, oficio71, PARA_ALIAR71, prova71, sitAtual71, tribo71, type Mata71 } from '../../motor/v71/realityIlha71';
+import { bagagem71, cansa71, chance71, clima71, dia71, jeito71, jurados71, oficio71, PARA_ALIAR71, prova71, sitAtual71, tribo71, type Mata71 } from '../../motor/v71/realityIlha71';
 import { CEU71, FORCA71, LUGARES71, TIPOS71I } from '../../motor/v71/dados/ilha71dados';
 import { curvaQueCabe71, ensaios71, folego71, limpo71, musica71, somaDaCurva71, TRECHOS71, volta71, type Jeito71, type Mus71 } from '../../motor/v71/realityMusica71';
 import { RIVAIS71M, TECNICOS71, type Curva71, type Pub71 } from '../../motor/v71/dados/musica71dados';
 import { Retrato } from '../avatar/Retrato';
 import { BotaoAcao } from '../comum';
-import { Decisoes68 } from '../v68/Decisoes68';
+import { Decisoes68, type Decisao68 } from '../v68/Decisoes68';
 import { ResultadoNoLugar68 } from '../v68/contexto68';
 import { Medida70, Passos70 } from '../v70/pecasLar70';
+import { Partes67 } from '../v67/Partes67';
 import { Acampamento71, Bancada71, ETAPA_COR71, Palco71, palavra71 } from './cenas71';
 import './reality71.css';
 
@@ -57,11 +58,13 @@ const Fila = ({ children }: { children: ReactNode }) => <div className="fila71">
 
 /* ------------------------------------------------------------------ a moldura */
 
-export function Reality71({ vida, agir: fora }: P) {
+/** O que a VIDA 70 cuida depois de qualquer programa: as propostas da fama e quem pode ficar na vida. */
+export interface Sobra71 { propostas: Decisao68[]; ficam: ReactNode; gente: number }
+export function Reality71({ vida, agir: fora, sobra }: P & { sobra?: Sobra71 }) {
   const t = vida.reality71, agir = useNoLugar(fora), alto = useRef<HTMLDivElement>(null), etapa = t ? `${t.f}-${t.fase}-${t.r}` : '', antes = useRef(etapa);
   useEffect(() => { if (antes.current !== etapa) { antes.current = etapa; alto.current?.scrollIntoView?.({ block: 'start' }); } }, [etapa]);
   if (!t) return null;
-  if (t.fim) return <Fim vida={vida} agir={fora} t={t} />;
+  if (t.fim) return <Fim vida={vida} agir={fora} t={t} sobra={sobra} />;
   return <div className="reality71" ref={alto}>
     {t.fase === 'fora' ? <DeFora vida={vida} agir={agir} t={t} /> : t.f === 'cozinha' ? <Cozinha vida={vida} agir={agir} t={t} /> : t.f === 'ilha' ? <Ilha vida={vida} agir={agir} t={t} /> : <Musica vida={vida} agir={agir} t={t} />}
     <details className="mais71"><summary>O programa até aqui</summary>
@@ -85,15 +88,26 @@ function DeFora({ vida, agir, t }: P & { t: Temporada }) {
   </>;
 }
 
-function Fim({ vida, agir, t }: P & { t: Temporada }) {
-  const f = t.fim!, xs = depois71(vida, t);
+/** Três partes, para nenhuma passar de três telas: como terminou, o que fica na vida e o que pede resposta. */
+function Fim({ vida, agir, t, sobra }: P & { t: Temporada; sobra?: Sobra71 }) {
+  const f = t.fim!;
+  const itens: Decisao68[] = [...depois71(vida, t).map(x => ({ id: `d71-${t.n}-${x.id}`, titulo: x.t, corpo: <p>{x.x}</p>, ...(x.feito ? { feito: x.feito } : {}), opcoes: x.ops.map(o => ({ id: String(o.k), rotulo: o.r, efeito: o.efeito, acao: A({ acao: 'apos', id: x.id, op: o.k }) })) })), ...(sobra?.propostas ?? [])], pedem = itens.filter(x => !x.feito).length;
   return <div className="reality71">
-    <div className="cena-p71"><Eu vida={vida} tam={96} /><div><h3>{f.lugar === 1 ? 'Você venceu' : `${f.lugar}º lugar entre ${f.de}`}</h3><p role="status">{f.texto}</p></div></div>
-    {t.f === 'ilha' && t.juri.length > 0 && <Bloco t="Os votos do júri"><Fila>{t.juri.map(v => <div key={v.q}><Cara vida={vida} t={t} id={v.q} tam={52} /><b>{nome71(t, v.q)}</b><small>votou em {nome71(t, v.em)}</small></div>)}</Fila></Bloco>}
-    {t.f !== 'ilha' && t.fase === 'fim' && <Placar vida={vida} t={t} />}
-    <Decisoes68 vida={vida} agir={agir} titulo="Depois do programa" itens={xs.map(x => ({ id: `d71-${t.n}-${x.id}`, titulo: x.t, corpo: <p>{x.x}</p>, ...(x.feito ? { feito: x.feito } : {}), opcoes: x.ops.map(o => ({ id: String(o.k), rotulo: o.r, efeito: o.efeito, acao: A({ acao: 'apos', id: x.id, op: o.k }) })) }))} />
-    <h3>O que mudou</h3><ul className="conclui70">{f.mudou.map(m => <li key={m}>{m}</li>)}</ul>
-    <details className="mais71"><summary>Como foi a temporada</summary><ul>{t.log.map((l, k) => <li key={k}>{l}</li>)}</ul></details>
+    <Partes67 nivel={3} chave={`fim71-${t.n}`} rotulo="Depois do programa" padrao="resultado" partes={[
+      { id: 'resultado' as const, rotulo: 'O resultado', ver: () => <>
+        <div className="cena-p71"><Eu vida={vida} tam={96} /><div><h3>{f.lugar === 1 ? 'Você venceu' : `${f.lugar}º lugar entre ${f.de}`}</h3><p role="status">{f.texto}</p></div></div>
+        {t.f === 'ilha' && t.juri.length > 0 && <Bloco t="Os votos do júri"><Fila>{t.juri.map(v => <div key={v.q}><Cara vida={vida} t={t} id={v.q} tam={52} /><b>{nome71(t, v.q)}</b><small>votou em {nome71(t, v.em)}</small></div>)}</Fila></Bloco>}
+        {t.f !== 'ilha' && t.fase === 'fim' && <Placar vida={vida} t={t} />}
+        <details className="mais71"><summary>Como foi a temporada</summary><ul>{t.log.map((l, k) => <li key={k}>{l}</li>)}</ul></details>
+      </> },
+      { id: 'vida' as const, rotulo: 'O que fica', ...(sobra?.gente ? { conta: sobra.gente } : {}), ver: () => <>
+        <h3>O que mudou</h3><ul className="conclui70">{f.mudou.map(m => <li key={m}>{m}</li>)}</ul>
+        {sobra?.ficam}
+      </> },
+      ...(itens.length ? [{ id: 'propostas' as const, rotulo: 'As propostas', ...(pedem ? { conta: pedem } : {}), ver: () => <>
+        <Decisoes68 vida={vida} agir={agir} titulo="Depois do programa" itens={itens} />
+      </> }] : [])
+    ]} />
   </div>;
 }
 function Placar({ vida, t }: { vida: Vida; t: Coz71 | Mus71 }) {
@@ -159,12 +173,12 @@ function Ilha({ vida, agir, t }: P & { t: Mata71 }) {
   return <>
     <Alto a={`Dia ${dia71(t)} de 15`} b={t.junta ? `Uma tribo só, ${pes(gente.length + 1)}` : `Sua tribo: ${gente.length + 1}. A outra: ${t.outra.length}`} />
     <Acampamento71 m={t} />
-    {t.r === 0 && t.fase === 'campo' && t.ac === 3 && <p><b>{L.t}.</b> {L.s}</p>}
+    {t.r === 0 && t.fase === 'campo' && t.feitas.length === 0 && t.ac === 3 && <><p><b>{L.t}.</b> {L.s}</p><p className="nota">{bagagem71(vida, t).join(' ')}</p></>}
     {['campo', 'sit', 'noite', 'prova'].includes(t.fase) && <Medidas itens={med} />}
     {t.fase === 'sit' && s && <Bloco t={s.t}><div className="cena-p71"><Cara vida={vida} t={t} id={t.sit!.k} tam={60} /><p>{s.x}</p></div><Grade>{s.ops.map(o => <Op key={o.k} vida={vida} agir={agir} r={o.r} ef={o.ef} acao={ilha({ acao: 'sit', op: o.k })} />)}</Grade></Bloco>}
     {t.fase === 'campo' && <Campo vida={vida} agir={agir} t={t} />}
     {t.fase === 'noite' && <Bloco t="A noite"><ul className="conclui70">{t.aviso.map(a => <li key={a}>{a}</li>)}</ul><Segue vida={vida} agir={agir} acao={ilha({ acao: 'irprova' })}>Ir para a prova</Segue></Bloco>}
-    {t.fase === 'prova' && <Bloco t={pv.t}><p>{pv.s} Aqui {FORCA71[pv.forca].diz}.</p><Grade>
+    {t.fase === 'prova' && <Bloco t={pv.t}><p>{pv.s} Aqui {FORCA71[pv.forca].diz}, {jeito71(vida, t)}.</p><Grade>
       <Op vida={vida} agir={agir} r="Dar tudo" ef={`Chance de ${chance71(vida, t, 16)}%. Cansa muito.`} acao={ilha({ acao: 'prova', como: 'tudo' })} />
       <Op vida={vida} agir={agir} r="Ir no ritmo" ef={`Chance de ${chance71(vida, t, 0)}%. Cansa pouco.`} acao={ilha({ acao: 'prova', como: 'calma' })} />
       <Op vida={vida} agir={agir} r={t.junta ? 'Soltar logo, com cara de pena' : 'Deixar os outros na frente'} ef={t.junta ? 'Sem chance hoje. Ninguém vê você como ameaça.' : `Chance de ${chance71(vida, t, -14)}%. Você se poupa.`} acao={ilha({ acao: 'prova', como: 'poupar' })} />
@@ -186,10 +200,10 @@ function Campo({ vida, agir, t }: P & { t: Mata71 }) {
     <Bloco t="O que você faz" extra={<small>{t.ac > 0 ? `${t.ac} ${t.ac > 1 ? 'tarefas' : 'tarefa'} antes da noite` : 'Anoiteceu'}</small>}>
       {t.aviso[0] && <p className="dito71" role="status">{t.aviso[0]}</p>}<p className="nota">{CEU71[clima71(t)]}.</p>
       {t.ac > 0 ? <Grade>
-        <Op vida={vida} agir={agir} r="Buscar água" ef="Enche boa parte do balde. Cansa." acao={T('agua')} />
-        <Op vida={vida} agir={agir} r={t.fogo > 0 ? 'Juntar lenha' : 'Acender o fogo'} ef={t.fogo > 0 ? 'O fogo dura a noite' : 'Ferve a água e junta as pessoas'} acao={T('fogo')} />
-        <Op vida={vida} agir={agir} r={L.pesca} ef={L.comida[0] < 10 ? 'Pode vir muito ou nada' : 'Quase sempre vem alguma coisa'} acao={T('pescar')} />
-        <Op vida={vida} agir={agir} r="Reforçar o abrigo" ef="Protege da chuva e do vento" acao={T('abrigo')} />
+        <Op vida={vida} agir={agir} r="Buscar água" ef={`Enche boa parte do balde. ${cansa71(vida, t)}`} acao={T('agua')} />
+        <Op vida={vida} agir={agir} r={t.fogo > 0 ? 'Juntar lenha' : 'Acender o fogo'} ef={t.fogo > 0 ? `O fogo dura a noite. ${cansa71(vida, t)}` : `Ferve a água e junta as pessoas. ${cansa71(vida, t)}`} acao={T('fogo')} />
+        <Op vida={vida} agir={agir} r={L.pesca} ef={L.comida[0] < 10 ? `Pode vir muito ou nada. ${cansa71(vida, t)}` : `Quase sempre vem alguma coisa. ${cansa71(vida, t)}`} acao={T('pescar')} />
+        <Op vida={vida} agir={agir} r="Reforçar o abrigo" ef={`Protege da chuva e do vento. ${cansa71(vida, t)}`} acao={T('abrigo')} />
         <Op vida={vida} agir={agir} r="Dormir um pouco" ef={t.en < 45 ? 'Recupera o corpo' : 'Recupera o corpo; os outros reparam'} acao={T('dormir')} />
         {!t.amuleto && <Op vida={vida} agir={agir} r="Procurar o amuleto" ef="Livra você de um conselho. 38% de achar." acao={T('amuleto')} />}
         {o && !t.feitas.includes('oficio') && <Op vida={vida} agir={agir} r={o.r} ef={o.ef} acao={T('oficio')} />}

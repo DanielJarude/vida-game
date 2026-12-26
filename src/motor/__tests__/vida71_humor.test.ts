@@ -130,11 +130,11 @@ describe('o ano e o ofício', () => {
 describe('a conta', () => {
   it('quem lê a sala vai muito melhor do que quem sorteia', () => {
     const rodar = (bem: boolean) => { const todas: number[] = [], niveis: number[] = []; let grav = 0;
-      for (let s = 0; s < 14; s++) { const v = limpa(adulto(26, { semente: 300 + s })); if (s % 2) comParceiro(v, { idade: 27, estagio: 'morando_junto', anos: 3 }); if (s % 3 === 0) comFilho(v, 6, { casa: true }); agir(v, { acao: 'comecar' });
+      for (let s = 0; s < 42; s++) { const v = limpa(adulto(26, { semente: 300 + s })); if (s % 2) comParceiro(v, { idade: 27, estagio: 'morando_junto', anos: 3 }); if (s % 3 === 0) comFilho(v, 6, { casa: true }); agir(v, { acao: 'comecar' });
         for (let a = 0; a < 14 && v.humor71 && !v.morte; a++) { todas.push(...jogarAno(v, bem)); if (a < 13) { umAno(v); } }
         if (v.humor71) { niveis.push(nivelHumor71(v.humor71)); grav += v.humor71.gravou.filter(g => g.nota >= 62).length; } }
-      const m = todas.reduce((a, b) => a + b, 0) / todas.length; return { m: Math.round(m), boas: (todas.filter(n => n >= 70).length / todas.length).toFixed(2), niveis, grav }; };
+      const m = todas.reduce((a, b) => a + b, 0) / todas.length; return { m, boas: (todas.filter(n => n >= 70).length / todas.length).toFixed(2), niveis, grav }; };
     const a = rodar(true), b = rodar(false); console.log('jogando bem', a, 'ao acaso', b);
     expect(a.m).toBeGreaterThan(b.m + 8); expect(a.niveis.filter(n => n >= 3).length).toBeGreaterThan(b.niveis.filter(n => n >= 3).length + 2); expect(a.grav).toBeGreaterThan(b.grav);
-  }, 400000);
+  }, 900000);
 });

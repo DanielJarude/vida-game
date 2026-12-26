@@ -83,12 +83,15 @@ describe('nada genérico', () => {
     const l = [...vistos.values()].map(s => [...s].sort().join()); expect(new Set(l).size).toBeGreaterThanOrEqual(8);
   }, 180000);
   it('em vinte anos, nenhum caso volta antes do prazo, e a casa muda de gente', () => {
-    const v = chefe(limpa(adulto(26, { semente: 21 }))), quando: Record<string, number> = {}, gente = new Set<string>(); let n = 0;
-    for (let a = 0; a < 20 && chefDe71(v) && !v.morte; a++) {
+    // Na casa própria e com o caixa em dia: a demissão do ano (4,5% e mais) e a falência não são assunto daqui.
+    const v = limpa(adulto(26, { semente: 21 })), quando: Record<string, number> = {}, gente = new Set<string>(); let n = 0, anos = 0;
+    comRestaurante(v); expect(agir(v, { acao: 'comecar' }).ok).toBe(true);
+    for (let a = 0; a < 20 && chefDe71(v) && !v.morte; a++, anos++) {
+      v.financas.empresas!.find(e => e.id === 'emp-teste')!.caixa = 60000;
       const h = v.chef71!; gente.add(h.eq.a.g.nome + h.eq.a.t0); for (const c of h.casos) { const e = CASOS_CHEF71.find(x => x.id === c.id)!; if (quando[c.id] !== undefined) { expect(e.unica, c.id).toBeFalsy(); expect(a - quando[c.id], c.id).toBeGreaterThanOrEqual(Math.min(5, e.espera ?? 5)); } quando[c.id] = a; n++; }
       casos(v, true); noite(v, 0, true); umAno(v);
     }
-    console.log('casos em', v.chef71 ? 'vinte anos' : 'menos', n, 'distintos', Object.keys(quando).length, 'veteranos', gente.size); expect(Object.keys(quando).length).toBeGreaterThan(7);
+    expect(anos).toBe(20); console.log('casos em vinte anos', n, 'distintos', Object.keys(quando).length, 'veteranos', gente.size); expect(Object.keys(quando).length).toBeGreaterThan(7);
   }, 300000);
 });
 describe('o ano', () => {
