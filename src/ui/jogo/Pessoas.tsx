@@ -31,7 +31,9 @@ const Laco44 = sobDemanda(() => import('../v44/Laco44').then(m => m.Laco44));
 // VIDA 70: os gêmeos, a busca pela origem e o álbum da família.
 const Gemeos70 = sobDemanda(() => import('../v70/Gemeos70').then(m => m.Gemeos70));
 const Origem70 = sobDemanda(() => import('../v70/Origem70').then(m => m.Origem70));
+const FilhoFora71 = sobDemanda(() => import('../v71/Intercambio71').then(m => m.FilhoFora71)); // VIDA 71
 const Album70 = sobDemanda(() => import('../v70/Album70').then(m => m.Album70));
+import { filhoPode71 } from '../../motor/sistemas/fora71';
 import { oQueVem70 } from '../../motor/sistemas/gemeos70base';
 import { Estrela } from './Atalhos';
 import { textoLocal } from '../../motor/mundo/locais';
@@ -685,6 +687,7 @@ function FichaPessoa({ vida, p, vin, agir, aoFechar }: { vida: Vida; p: Pessoa; 
           {p.vivo && papel === 'parceiro' && parceiro(vida)?.p.id === p.id && <Casal57 vida={vida} agir={agir} />}
           {/* VIDA 57 · fase 13: o filho adulto (o que faz, onde mora, com quem vive, o que lembra de você). */}
           {p.vivo && vin.parentesco === 'filho' && <FilhoAdulto57 vida={vida} p={p} />}
+          {p.vivo && (vida.intercambio71?.filho?.id === p.id || filhoPode71(vida, p)) && <FilhoFora71 vida={vida} agir={agir} p={p} />}
           {p.vivo && papel === 'parceiro' && <PlanejarCasamento vida={vida} p={p} vin={vin} agir={agir} />}
           {p.vivo && papel === 'parceiro' && vin.romance?.estagio === 'casamento' && <LuaDeMel vida={vida} agir={agir} />}
           {esperando && gest && <p className="ficha__nota">{oQueVem70(vida, gest) === 'gêmeos' ? 'Gêmeos' : 'Um bebê'} a caminho — o parto é previsto para {MESES[mesDe(gest.tParto)]} de {anoDe(gest.tParto)}.</p>}

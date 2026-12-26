@@ -14,7 +14,7 @@
 import type { Conteudo, Ctx } from './base';
 import type { Pessoa, Vida } from '../tipos';
 import * as P from './papeis';
-import { custa, dinheiro, feliz, gp, local, prox, tensao, envolvimento } from './efeitos';
+import { custa, dinheiro, gp, local, prox, tensao, envolvimento } from './efeitos';
 import { filhos, idadePessoa, vinculosVivos } from '../nucleo';
 import { clamp } from '../rng';
 import { dinheiro as moeda, flex } from '../texto';
@@ -23,6 +23,7 @@ import { CURSOS_NPC } from '../sistemas/filhos';
 import { escalaDaCasa58, faixaDaCasa58 } from '../sistemas/posse58';
 import { salarioMinimoDoPais } from '../mundo/economia';
 import { paisDaVida } from '../mundo/vida';
+import { cabeConviteDoFilho71, convidarFilho71, negarFilho71 } from '../sistemas/fora71';
 import { abrirConta59, contasDaFamilia59, PRECO_DA_CONTA59 } from '../sistemas/familiaDaCasa59';
 
 const redondo = (x: number) => (x >= 100000 ? Math.round(x / 10000) * 10000 : Math.round(x / 1000) * 1000);
@@ -140,20 +141,17 @@ export const ACONTECIMENTOS_59_FAMILIA: Conteudo[] = [
     ]
   },
   {
+    // VIDA 71: o folheto do filho abre o intercâmbio dele (na ficha do filho). O país e quem paga se decidem lá.
     id: 'fil59_intercambio', tipo: 'decisao', idade: [32, 90], tema: 'filhos', repetir: 0,
     papeis: { filho: P.filhoEmCasa(15, 17) },
-    quando: c => faixaDaCasa58(c.v) >= 2 && !visto(c, 'fil59_intercambio') && !c.p.filho.vida?.parouDeEstudar,
+    quando: c => faixaDaCasa58(c.v) >= 2 && !visto(c, 'fil59_intercambio') && cabeConviteDoFilho71(c.v, c.p.filho),
     titulo: c => `O intercâmbio de ${c.p.filho.nome}`,
-    texto: c => `${c.p.filho.nome} chegou da escola com o folheto de uma agência: um semestre ou um ano letivo em outro país, morando com uma família de lá. Deixou o folheto em cima da mesa, do seu lado.`,
+    texto: c => `${c.p.filho.nome} chegou da escola com um folheto: um ano em outro país, morando com uma família de lá. Deixou o folheto em cima da mesa, do seu lado.`,
     opcoes: [
-      { id: 'semestre', texto: c => `Pagar um semestre fora (${moeda(local(c, 30000))})`, disponivel: c => custa(c, local(c, 30000), 'A conta não cobre o intercâmbio.'),
-        consequencia: c => `${moeda(local(c, 30000))} saem da conta. ${c.p.filho.nome} passa seis meses fora e volta com outra língua: o jeito ${dele(c)} para o estudo sobe 0,08, e a proximidade sobe 4.`,
-        resolver: c => ({ texto: `${c.p.filho.nome} embarcou em agosto e voltou em fevereiro, mais alt${gp(c, 'filho', 'o', 'a', 'e')} e falando no telefone numa língua que você não entende.`, memoria: `Pagou seis meses de intercâmbio para ${c.p.filho.nome}.`, tom: 'bom', lembrar: ['filho', 'Os seis meses fora foram presente seu.', 'apoio'], efeito: () => { marcar(c, 'fil59_intercambio'); dinheiro(c, -local(c, 30000)); apt(c.p.filho, 0.08); prox(c, 'filho', 4); } }) },
-      { id: 'ano', texto: c => `Pagar o ano letivo inteiro (${moeda(local(c, 70000))})`, disponivel: c => (faixaDaCasa58(c.v) >= 3 ? custa(c, local(c, 70000), 'A conta não cobre o ano fora.') : false),
-        consequencia: c => `${moeda(local(c, 70000))} saem da conta. Um ano fora: o jeito ${dele(c)} para o estudo sobe 0,14 e a proximidade sobe 2 (um ano de casa sem ${c.p.filho.nome}, e a sua felicidade cai 2).`,
-        resolver: c => ({ texto: `Um ano inteiro de chamada de vídeo aos domingos. ${c.p.filho.nome} voltou com sotaque e com opinião sobre tudo.`, memoria: `Pagou um ano de intercâmbio para ${c.p.filho.nome}.`, tom: 'bom', lembrar: ['filho', 'O ano fora foi presente seu.', 'apoio'], efeito: () => { marcar(c, 'fil59_intercambio'); dinheiro(c, -local(c, 70000)); apt(c.p.filho, 0.14); prox(c, 'filho', 2); feliz(c, -2); } }) },
+      { id: 'ver', texto: 'Sentar e ver o folheto juntos', consequencia: c => `Abre o intercâmbio na ficha de ${c.p.filho.nome}: vocês escolhem o país e quem paga. Nada sai da conta agora.`,
+        resolver: c => ({ texto: `${c.p.filho.nome} já tinha marcado três países a lápis, e apagado um.`, memoria: null, efeito: () => { marcar(c, 'fil59_intercambio'); convidarFilho71(c.v, c.p.filho); } }) },
       { id: 'nao', texto: 'Dizer que agora não', consequencia: () => 'Nada sai da conta. A proximidade cai 2.',
-        resolver: c => ({ texto: `${c.p.filho.nome} guardou o folheto na mochila e não tocou mais no assunto.`, memoria: null, efeito: () => { marcar(c, 'fil59_intercambio'); prox(c, 'filho', -2); } }) }
+        resolver: c => ({ texto: `${c.p.filho.nome} guardou o folheto na mochila e não tocou mais no assunto.`, memoria: null, efeito: () => { marcar(c, 'fil59_intercambio'); negarFilho71(c.v, c.p.filho); prox(c, 'filho', -2); } }) }
     ]
   },
   {

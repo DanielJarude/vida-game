@@ -15,6 +15,7 @@ import type { Imovel, Vida } from '../tipos';
 import * as P from './papeis';
 import { cognicao, custa, dinheiro, estresse, feliz, local, prox, tensao } from './efeitos';
 import { clamp } from '../rng';
+import { cabeConvite71, convidar71, recusar71 } from '../sistemas/fora71';
 
 /** A família de origem consegue pagar uma coisa (pela classe e pela reserva da casa). */
 const familiaPaga = (c: Ctx, valor: number) => ['media', 'alta'].includes(c.v.origem.classe) || (c.v.origem.reserva ?? 0) >= valor * 3;
@@ -44,23 +45,18 @@ export const ACONTECIMENTOS_1241: Conteudo[] = [
 
   /* ================================================================ adolescência */
   {
+    // VIDA 71: o convite abre a tela do intercâmbio (destino, quem paga e mala são de lá). Nada é cobrado aqui.
     id: 'ado1241_intercambio', manual: true, tipo: 'decisao', idade: [15, 17], tema: 'escola', peso: 1,
     papeis: { adulto: P.genitorEmCasa },
-    quando: c => naEscola(c.v) && (familiaPaga(c, local(c, 30000)) || c.v.mente.cognicao >= 68),
-    titulo: 'Um semestre fora',
+    quando: c => naEscola(c.v) && cabeConvite71(c.v) && (familiaPaga(c, local(c, 30000)) || c.v.mente.cognicao >= 68),
+    titulo: 'Um ano fora',
     texto: c => familiaPaga(c, local(c, 30000))
-      ? `Uma agência passou na escola oferecendo intercâmbio: seis meses noutro país, morando com uma família. ${c.p.adulto.nome} disse que dá para pagar — se você quiser.`
-      : 'A escola abriu inscrição para uma bolsa de intercâmbio: seis meses noutro país, tudo pago, para quem tem boas notas. As suas dão.',
+      ? `Passaram na escola oferecendo intercâmbio: um ano noutro país, morando com uma família de lá. ${c.p.adulto.nome} leu o folheto duas vezes e disse que dá para conversar, se você quiser.`
+      : 'A escola abriu inscrição para intercâmbio: um ano noutro país, na casa de uma família. Há uma bolsa para quem tem boas notas. As suas dão para tentar.',
     opcoes: [
-      { id: 'ir', texto: c => (familiaPaga(c, local(c, 30000)) ? 'Ir (a família paga)' : 'Concorrer à bolsa'), comportamento: { coragem: 1, independencia: 1 },
-        resolver: c => {
-          const bolsa = !familiaPaga(c, local(c, 30000));
-          const passou = !bolsa || c.v.mente.cognicao + c.r.next() * 25 >= 82;
-          if (!passou) return { texto: 'A bolsa ficou com outra pessoa da escola. Você ficou — e guardou o formulário.', memoria: 'Concorreu a uma bolsa de intercâmbio na escola e não passou.', relevancia: 'biografia', tom: 'ruim', efeito: () => { feliz(c, -4); } };
-          return { texto: 'Seis meses de outra língua, outra comida, outra família. Voltou falando diferente — e vendo a sua cidade de fora.', memoria: bolsa ? 'Ganhou uma bolsa de intercâmbio e passou seis meses fora, na adolescência.' : 'Fez intercâmbio na adolescência: seis meses noutro país.', relevancia: 'marco', tom: 'bom',
-            efeito: () => { if (!bolsa) pagaFamilia(c, local(c, 30000)); feliz(c, 6); c.v.fatos['fez_intercambio'] = c.v.t; prox(c, 'adulto', -2); } };
-        } },
-      { id: 'ficar', texto: 'Ficar: a turma, a casa, o último ano aqui', resolver: c => ({ texto: 'Você ficou. Às vezes pensa em como teria sido.', memoria: null, efeito: () => { prox(c, 'adulto', 2); } }) }
+      { id: 'ir', texto: 'Trazer o folheto para casa', consequencia: () => 'Abre o intercâmbio em Carreira, Formação: você escolhe o país, quem paga e a mala. Nada é pago agora.', comportamento: { coragem: 1, independencia: 1 },
+        resolver: c => ({ texto: 'Você leu o folheto no caminho de casa e quase passou da sua porta.', memoria: null, efeito: () => { convidar71(c.v, 'escola'); } }) },
+      { id: 'ficar', texto: 'Ficar: a turma, a casa, o último ano aqui', resolver: c => ({ texto: 'Você ficou. Às vezes pensa em como teria sido.', memoria: null, efeito: () => { prox(c, 'adulto', 2); recusar71(c.v); } }) }
     ]
   },
   {

@@ -19,6 +19,7 @@ import { anoDe } from '../tempo';
 import { municipio } from '../dados/lugares';
 import { temAcesso } from '../eras/base/contexto';
 import { flex } from '../texto';
+import { cabeConvite71, convidar71 } from '../sistemas/fora71';
 import type { Vida } from '../tipos';
 
 const nome = (c: Ctx, papel: string) => c.p[papel]?.nome ?? '';
@@ -342,8 +343,8 @@ export const ACONTECIMENTOS_52: Conteudo[] = [
     quando: c => naEscola(c.v) && (c.v.educacao.basica?.desempenho ?? 0) >= 65 && simples(c.v) && ano(c) >= 1980,
     narrar: c => ({ texto: v52(c, 'escola_tecnica', ['Passou na prova da escola técnica federal. A família comemorou como se fosse faculdade.', 'Estudou seis meses para a prova da escola técnica e ficou na lista de espera. Chamaram em março.']), relevancia: 'biografia', tom: 'bom', efeito: () => { cognicao(c, 2); feliz(c, 4); } }) },
   { id: 'v52_intercambio', tipo: 'acontecimento', idade: [15, 17], tema: 'lugar',
-    quando: c => c.v.origem.classe === 'alta' && ano(c) >= 1980,
-    narrar: c => ({ texto: v52(c, 'intercambio', ['Passou seis meses de intercâmbio em outro país, numa família que comia jantar às seis da tarde.', 'O intercâmbio de um mês virou a história que você contou pelo resto do ensino médio.']), relevancia: 'biografia', efeito: () => { cognicao(c, 2); feliz(c, 3); } }) },
+    quando: c => c.v.origem.classe === 'alta' && cabeConvite71(c.v),
+    narrar: c => ({ texto: v52(c, 'intercambio', ['Num almoço de domingo, a conversa foi parar em passar um ano fora. Quando você viu, havia um folheto do lado do seu prato.', 'Alguém da sua turma voltou de um ano fora com outro jeito de rir. Você pediu o endereço do programa.']), relevancia: 'cotidiano', efeito: () => { convidar71(c.v, 'escola'); } }) },
   { id: 'v52_primeira_cerveja', tipo: 'acontecimento', idade: [14, 17], tema: 'lazer', papeis: { primo: fixo(P.qualquer(P.tioOuPrimo, P.amigo)) },
     narrar: c => ({ texto: v52(c, 'cerveja', [`A primeira cerveja foi escondida, num churrasco da família, com ${nome(c, 'primo')}. Achou amarga e fingiu que gostou.`, `Bebeu demais numa festa e passou mal no banheiro. ${nome(c, 'primo')} segurou o seu cabelo e o segredo.`]), relevancia: 'cotidiano', efeito: () => prox(c, 'primo', 4) }), peso: 0.6 },
   { id: 'v52_militancia_escola', tipo: 'acontecimento', idade: [14, 17], tema: 'escola',

@@ -64,6 +64,8 @@ export function capitulos70(v: Vida): Capitulo70[] {
     const ids = e.turma.map(x => x.id).filter(x => conhecida(v, x));
     out.push({ chave: 'infancia', titulo: 'A turma da rua', texto: `${listaNatural(ids.map(x => v.pessoas[x].nome))}. ${e.clube ? 'O clubinho, a senha e o que juramos não contar.' : 'O que fizemos e o que não contamos em casa.'}`, t: e.desde, tom: 'bom', pessoas: ids });
   } else out.push({ chave: 'infancia', titulo: existeMunicipio(v.eu.municipioNatal) ? `Os primeiros anos em ${municipio(v.eu.municipioNatal).nome}` : 'Os primeiros anos', texto: 'A casa, a rua e as vozes na cozinha.', t: nasc, tom: 'neutro', pessoas: [] });
+  const j71 = v.jovem71; // VIDA 71: a turma da adolescência
+  if (j71?.turma.length && j71.fim !== undefined) { const ids = j71.turma.map(x => x.id).filter(x => conhecida(v, x)); if (ids.length) out.push({ chave: 'jovem71', titulo: 'Os dezessete anos', texto: `${listaNatural(ids.map(x => v.pessoas[x].nome))}. ${j71.show && j71.show !== 'plateia' ? 'O festival, contado por quem estava no palco.' : 'A hora de voltar, e as vezes em que não voltamos.'}`, t: j71.desde, tom: 'bom', pessoas: ids }); }
   for (const x of [...trajetoriasDaVida(v)].sort((a, b) => b.peso - a.peso).slice(0, 2)) out.push({ chave: `traj:${x.id}`, titulo: x.titulo, texto: curto(x.resumo), t: x.de * 12, tom: 'bom', pessoas: [] });
   // Os dias marcantes: os mais fortes, sem repetir o tipo mais de duas vezes.
   const tipos: Record<string, number> = {}, vistas = new Set<string>();
