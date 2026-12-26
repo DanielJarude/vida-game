@@ -9,7 +9,7 @@ import { rngDe } from '../rng';
 import { enteadosDaCasa71, outrosLados71 } from './pensao71';
 
 /** Tempo livre · A turma: dos 13 aos 17, livre e em casa. */
-export const portaJovem71 = (v: Vida): boolean => idade(v) >= 13 && idade(v) <= 17 && !v.justica?.prisao && !v.era && !v.morte && !fora71(v);
+export const portaJovem71 = (v: Vida): boolean => idade(v) >= 13 && idade(v) <= 17 && !v.justica?.prisao && !v.morte && !fora71(v);
 /** Carreira · Formação: o ano fora (o convite, a ida, ou a possibilidade de pedir). */
 export const portaIntercambio71 = (v: Vida): boolean => !!fora71(v) || podeIntercambio71(v);
 /** Quem tem filho menor com alguém de outra casa, ou mora com os filhos de quem ama. */

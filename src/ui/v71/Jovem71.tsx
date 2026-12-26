@@ -4,10 +4,11 @@ import type { Acao } from '../../motor/acoes';
 import type { Pessoa, Vida } from '../../motor/tipos';
 import { idade, idadePessoa } from '../../motor/nucleo';
 import { anoDe } from '../../motor/tempo';
+import { paisDaVida } from '../../motor/mundo/vida';
 import { cap71, chama71, cuidam71, dita71, horaT71, type CtxJ71 } from '../../motor/v71/dados/jovemBase71';
 import { nivel71 } from '../../motor/v71/dados/jovemTurma71';
 import {
-  ajudaEmCasa71, ato71, casosDoAno71, confianca71, conjunto71, contextoJ71, dizerJ71, ensaio71, festival71, GESTOS71, horaDe71, jeitoJ71, MARCAS_J71, MUSICAS71, ondeEnsaia71, sabe71, saida71, SEMANAS71, turmaJ71, verCaso71,
+  ajudaEmCasa71, ato71, casosDoAno71, confianca71, conjunto71, contextoJ71, dizerJ71, ensaio71, festaDe71, festival71, GESTOS71, horaDe71, jeitoJ71, MARCAS_J71, MUSICAS71, ondeEnsaia71, sabe71, saida71, SEMANAS71, turmaJ71, verCaso71,
   type Festival71, type Gesto71, type Vista71
 } from '../../motor/v71/jovem71';
 import { Retrato } from '../avatar/Retrato';
@@ -68,7 +69,7 @@ const DESENHOS: Record<string, ReactNode> = {
 };
 const desenhoDe = (i: { id: string; canta?: true }) => DESENHOS[i.canta ? 'voz' : /bat|ritmo|tambor|pandeiro|surdo|perc|caixa/.test(i.id) ? 'tambor' : /flauta|gaita|sanfona|sopro|trompete|teclad|piano/.test(i.id) ? 'sopro' : 'corda'];
 function Palco71({ vida, f, p, sel, tocar, luz = 0 }: { vida: Vida; f: Festival71; p: string[]; sel?: number; tocar?: (k: number) => void; luz?: number }) {
-  const inst = conjunto71(anoDe(f.t)).i;
+  const inst = conjunto71(anoDe(f.t), paisDaVida(vida)).i;
   return (
     <div className="palco71">
       <svg className="palco71__luz" viewBox="0 0 340 170" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h340v170H0z" fill="#241d33" />{[40, 128, 212, 300].map((x, k) => k < luz && <path key={x} d={`M${x} 0L${x - 48} 170H${x + 48}Z`} fill={['#ffd97a', '#ff9ec2', '#8fd3ff', '#b8f29b'][k]} opacity=".3" />)}<path d="M0 138h340v32H0z" fill="#5b4030" /></svg>
@@ -82,7 +83,7 @@ function Palco71({ vida, f, p, sel, tocar, luz = 0 }: { vida: Vida; f: Festival7
 }
 
 function Formar({ vida, agir, f }: P & { f: Festival71 }) {
-  const t = turmaJ71(vida), inst = conjunto71(anoDe(f.t)).i, c = contextoJ71(vida), todos = ['eu', ...t.map(x => x.p.id)], jeito = (id: string) => t.find(x => x.p.id === id)?.jeito;
+  const t = turmaJ71(vida), inst = conjunto71(anoDe(f.t), paisDaVida(vida)).i, c = contextoJ71(vida), todos = ['eu', ...t.map(x => x.p.id)], jeito = (id: string) => t.find(x => x.p.id === id)?.jeito;
   // Começa com quem toca melhor cada coisa: dá para entregar assim, ou mexer.
   const [p, setP] = useState<string[]>(() => { const usados = new Set<string>(); return inst.map(i => { const id = todos.filter(x => !usados.has(x)).sort((a, b) => sabe71(vida, b, i.id, jeito(b)) - sabe71(vida, a, i.id, jeito(a)))[0]; usados.add(id); return id; }); });
   const [sel, setSel] = useState(0), [mus, setMus] = useState<'cover' | 'nossa'>('cover');
@@ -97,7 +98,7 @@ function Formar({ vida, agir, f }: P & { f: Festival71 }) {
       <fieldset className="escolhe71"><legend>A música</legend>
         {(['cover', 'nossa'] as const).map(k => <button type="button" key={k} aria-pressed={mus === k} onClick={() => setMus(k)}><b>{MUSICAS71[k].t(c)}</b><small>{MUSICAS71[k].s}</small></button>)}
       </fieldset>
-      {fora.length > 0 && <p className="nota">{fora[0] === 'eu' ? 'Você fica fora do palco e cuida do som, do cartaz e das brigas.' : `${nome(fora[0])} fica de fora e vai se lembrar disso.`}</p>}
+      {fora.length > 0 && <p className="nota">{fora[0] === 'eu' ? `Você fica fora do palco e cuida ${c.ano < 1950 ? 'das cadeiras' : 'do som'}, do cartaz e das brigas.` : `${nome(fora[0])} fica de fora e vai se lembrar disso.`}</p>}
       <BotaoAcao vida={vida} agir={agir} acao={op({ acao: 'banda', p, mus })} variante="principal">Entregar a inscrição</BotaoAcao>
     </Secao>
   );
@@ -136,11 +137,11 @@ function Tarde({ vida, agir, f }: P & { f?: Festival71 }) {
 }
 
 function NoFestival({ vida, agir, f }: P & { f: Festival71 }) {
-  const c = contextoJ71(vida);
+  const c = contextoJ71(vida), fe = festaDe71(vida);
   if (f.fase === 'formar') return <Formar vida={vida} agir={agir} f={f} />;
   if (f.fase === 'palco') {
     const a = ato71(vida);
-    if (!f.banda || !a) return <Secao titulo="Hoje é o festival"><p>Você está na plateia, com a turma. Alguém guardou um lugar com o casaco.</p><BotaoAcao vida={vida} agir={agir} acao={op({ acao: 'ato', op: 'ver' })} variante="principal">Ver as bandas</BotaoAcao></Secao>;
+    if (!f.banda || !a) return <Secao titulo={`Hoje é ${fe.o} ${fe.curto}`}><p>Você está na plateia, com a turma. Alguém guardou um lugar com o casaco.</p><BotaoAcao vida={vida} agir={agir} acao={op({ acao: 'ato', op: 'ver' })} variante="principal">{c.ano < 1961 ? 'Ver as apresentações' : 'Ver as bandas'}</BotaoAcao></Secao>;
     const antes = f.atos.filter(x => x.texto).slice(-1)[0]?.texto;
     return <>
       <Palco71 vida={vida} f={f} p={f.banda.p} luz={f.atos.length + 1} />
@@ -149,7 +150,7 @@ function NoFestival({ vida, agir, f }: P & { f: Festival71 }) {
     </>;
   }
   if (f.sem === 1 && f.inscrito === undefined) return (
-    <Secao titulo={`O festival ${c.pequena ? 'da praça' : 'da escola'}`}>
+    <Secao titulo={fe.nome}>
       <p>{turmaJ71(vida)[0]?.p.nome} pôs o seu nome na lista antes de perguntar. A inscrição fecha hoje. São oito semanas até lá, e só acontece uma vez.</p>
       <ListaDeAcoes68 vida={vida} agir={agir} itens={[
         { id: 'sim', rotulo: 'Entrar com a turma', sobre: 'Você monta o conjunto, ensaia nas tardes e decide no palco', acao: op({ acao: 'inscrever', vai: true }) },
@@ -158,7 +159,7 @@ function NoFestival({ vida, agir, f }: P & { f: Festival71 }) {
   );
   const caso = verCaso71(vida, f.caso), pede = f.banda ? MUSICAS71[f.banda.mus].pede : 0, falta = SEMANAS71 - f.sem;
   return <>
-    <div className="linha71"><div><b>{falta === 1 ? 'O festival é na semana que vem' : `Faltam ${falta} semanas para o festival`}</b>
+    <div className="linha71"><div><b>{falta === 1 ? `${cap71(fe.o)} ${fe.curto} é na semana que vem` : `Faltam ${falta} semanas para ${fe.o} ${fe.curto}`}</b>
       {f.banda ? <><small>A música está {f.pronta >= pede ? 'pronta' : f.pronta >= pede - 20 ? 'quase lá' : 'crua'}</small><div className="barra71" aria-hidden="true"><i style={{ width: `${Math.min(100, (f.pronta / pede) * 100)}%` }} /></div></> : <small>Você vai ver da plateia.</small>}</div></div>
     {caso && <Decisoes68 key={`s${f.sem}`} vida={vida} agir={agir} titulo="Nesta semana" itens={[cartao(vida, caso, `s${f.sem}-`)]} />}
     {(!caso || caso.caso.feito) && <Tarde key={f.sem} vida={vida} agir={agir} f={f} />}
@@ -176,7 +177,7 @@ function Foto({ vida, agir }: P) {
 
 function Agora({ vida, agir, abrirPessoa }: P) {
   const j = vida.jovem71;
-  if (!j || !turmaJ71(vida).length) return <Secao titulo="A turma"><p>{vida.educacao.basica ? 'Na hora do intervalo, sobrou lugar numa mesa.' : vida.trabalho.atual ? 'Na saída do serviço, tem sempre um grupo na mesma esquina.' : 'Tem gente da sua idade na rua de baixo, quase toda tarde.'}</p><BotaoAcao vida={vida} agir={agir} acao={op({ acao: 'comecar' })} variante="principal">Chegar perto</BotaoAcao></Secao>;
+  if (!j || !turmaJ71(vida).length) return <Secao titulo="A turma"><p>{vida.educacao.basica ? (anoDe(vida.t) < 1950 ? 'No recreio, sobrou lugar num banco do pátio.' : 'Na hora do intervalo, sobrou lugar numa mesa.') : vida.trabalho.atual ? 'Na saída do serviço, tem sempre um grupo na mesma esquina.' : 'Tem gente da sua idade na rua de baixo, quase toda tarde.'}</p><BotaoAcao vida={vida} agir={agir} acao={op({ acao: 'comecar' })} variante="principal">Chegar perto</BotaoAcao></Secao>;
   const f = festival71(vida), c = contextoJ71(vida), casos = casosDoAno71(vida), show = j.fest?.fase === 'fim' && j.fest.t === vida.t ? j.fest : undefined;
   if (f) return <><NoFestival vida={vida} agir={agir} abrirPessoa={abrirPessoa} f={f} />{f.fase === 'semana' && f.inscrito !== undefined && <Horas c={c} />}{f.diario.length > 0 && f.fase !== 'palco' && <Secao titulo="Até aqui"><ul className="diario71">{f.diario.slice(0, 4).map(x => <li key={x}>{x}</li>)}</ul></Secao>}</>;
   return <>
@@ -200,7 +201,7 @@ function EmCasa({ vida }: P) {
   const c = contextoJ71(vida), j = vida.jovem71!, conf = confianca71(vida), cs = cuidam71(vida);
   return <>
     <Horas c={c} />
-    {cs.length > 0 && <ul className="gente71">{cs.slice(0, 2).map(p => { const x = vida.vinculos[p.id]?.confianca ?? conf; return <li key={p.id}><span className="gente71__um"><Rosto71 vida={vida} p={p} t={48} /><span><b>{cap71(chama71(vida, p))}</b><small>{x < 25 ? 'Confere a mochila e o bolso' : x < 45 ? 'Pergunta com quem, onde e até que horas' : x < 65 ? 'Pergunta com quem' : x < 82 ? 'Dorme antes de você chegar, ou finge bem' : 'Pede a sua opinião sobre as coisas da casa'}</small></span></span></li>; })}</ul>}
+    {cs.length > 0 && <ul className="gente71">{cs.slice(0, 2).map(p => { const x = vida.vinculos[p.id]?.confianca ?? conf; return <li key={p.id}><span className="gente71__um"><Rosto71 vida={vida} p={p} t={48} /><span><b>{cap71(chama71(vida, p))}</b><small>{x < 25 ? (c.ano < 1965 ? 'Confere o bolso e o barro do sapato' : 'Confere a mochila e o bolso') : x < 45 ? 'Pergunta com quem, onde e até que horas' : x < 65 ? 'Pergunta com quem' : x < 82 ? 'Dorme antes de você chegar, ou finge bem' : 'Pede a sua opinião sobre as coisas da casa'}</small></span></span></li>; })}</ul>}
     <Secao titulo="O que acham que aconteceu">{j.mentiras.length ? <ul className="diario71">{j.mentiras.map(m => <li key={m.disse}><b>{cap71(m.disse)}</b>A verdade: {m.verdade}.</li>)}</ul> : <p>A verdade. Você não está escondendo nada.</p>}</Secao>
     {j.marcas.length > 0 && <Secao titulo="O que vai com você"><ul className="diario71">{j.marcas.map(m => <li key={m.id}>{MARCAS_J71[m.id]}</li>)}</ul></Secao>}
   </>;
@@ -210,7 +211,7 @@ export function Jovem71(p: P) {
   const i = idade(p.vida);
   if (i < 13 || i > 17) return null;
   const comecou = !!p.vida.jovem71 && turmaJ71(p.vida).length > 0;
-  const partes: Parte67<string>[] = [{ id: 'agora', rotulo: festival71(p.vida) ? 'O festival' : 'Agora', ver: () => <Agora {...p} /> },
+  const partes: Parte67<string>[] = [{ id: 'agora', rotulo: festival71(p.vida) ? `${cap71(festaDe71(p.vida).o)} ${festaDe71(p.vida).curto}` : 'Agora', ver: () => <Agora {...p} /> },
     ...(comecou ? [{ id: 'turma', rotulo: 'A turma', ver: () => <Turma {...p} /> }, { id: 'casa', rotulo: 'A confiança', ver: () => <EmCasa {...p} /> }] : [])];
   return <div className="jovem71"><Partes67 chave="jovem71" rotulo="A turma" partes={partes} padrao="agora" nivel={3} /></div>;
 }
