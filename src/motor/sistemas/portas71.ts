@@ -36,11 +36,12 @@ export const oficioDoCirco71 = (v: Vida): boolean => /^circo_/.test(v.trabalho.a
 /** O circo não passa todo ano: um ano em cada três, mais ou menos, e sempre o mesmo ano para a mesma cidade desta vida. */
 export const circoNaCidade71 = (v: Vida): boolean => rngDe(v.id, 'circo71', v.moradia.municipioId, Math.floor(v.t / 12)).chance(0.36);
 /** Quem vive do palco, da lona ou da cozinha de outra pessoa: o Trabalho vem em partes do ofício. */
-export const palcoDoOficio71 = (v: Vida): boolean => !v.justica?.prisao && idade(v) >= 18 && (oficioDoHumor71(v) || oficioDoCirco71(v) || (v.trabalho.atual?.ocupacaoId === 'chef' && !!casaDoChef71(v)?.startsWith('emp:')));
+export const palcoDoOficio71 = (v: Vida): boolean => !v.justica?.prisao && idade(v) >= 18 && (portaArqueologia71(v) || portaAgencia71(v) || oficioDoHumor71(v) || oficioDoCirco71(v) || (v.trabalho.atual?.ocupacaoId === 'chef' && !!casaDoChef71(v)?.startsWith('emp:')));
 export const portaCirco71 = (v: Vida): boolean => !v.justica?.prisao && (oficioDoCirco71(v) || (idade(v) >= 18 && idade(v) <= 55 && circoNaCidade71(v)));
-export const portaArqueologia71 = (_v: Vida): boolean => false;
-export const portaAgencia71 = (_v: Vida): boolean => false;
-export const portaInventor71 = (_v: Vida): boolean => false;
+export const portaArqueologia71 = (v: Vida): boolean => ['ajudante_escavacao', 'arqueologo', 'arqueologo_coord', 'arqueologo_missao', 'diretor_museu'].includes(v.trabalho.atual?.ocupacaoId ?? '');
+export const portaAgencia71 = (v: Vida): boolean => v.trabalho.atual?.ocupacaoId === 'detetive_agencia';
+/** A oficina: qualquer adulto (com algum incômodo em casa, um projeto aberto ou uma invenção na estante a tela tem o que mostrar). */
+export const portaInventor71 = (v: Vida): boolean => v.t - v.eu.tNasc >= 18 * 12;
 export const portaRestauro71 = (v: Vida): boolean => idade(v) >= 18 && !v.justica?.prisao;
 export const portaParque71 = (_v: Vida): boolean => false;
 export const portaReality71 = (_v: Vida): boolean => false;

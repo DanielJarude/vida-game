@@ -70,6 +70,7 @@ function perguntaAtual(c: Ctx): Pergunta | undefined {
 }
 
 const CENARIO: Partial<Record<Setor, string>> = {
+  patrimonio: 'A reserva de um museu, entre caixas de cacos com etiqueta.',
   comercio: 'Uma sala nos fundos da loja, entre caixas de estoque.',
   alimentacao: 'Uma mesa do salão vazio, antes do movimento do almoço.',
   beleza: 'Uma cadeira do salão, entre um cliente e outro.',

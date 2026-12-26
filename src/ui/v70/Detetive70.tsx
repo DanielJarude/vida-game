@@ -19,8 +19,12 @@ import { Partes67 } from '../v67/Partes67';
 import { Decisoes68, type Decisao68 } from '../v68/Decisoes68';
 import { ListaDeAcoes68 } from '../v68/Acoes68';
 import { acao70, Medida70 } from './pecasLar70';
+import { sobDemanda } from '../util/sobDemanda';
+import type { Extras71 } from '../v71/pecasPalco71';
 import './casos70.css';
 
+/** VIDA 71: a equipe, o caixa e a rodada do ano, no último degrau. */
+const Agencia71 = sobDemanda(() => import('../v71/Agencia71').then(m => m.Agencia71));
 type P = { vida: Vida; agir: (a: Acao) => boolean };
 const A = (op: OpDetetive70 extends infer T ? T extends OpDetetive70 ? Omit<T, 'o'> : never : never) => acao70({ o: 'detetive70', ...op } as OpDetetive70);
 const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
@@ -30,15 +34,17 @@ function Rosto({ vida, g, chave, t }: { vida: Vida; g: Gente70; chave: string; t
 }
 const papel = (c: Caso70, k: string) => { const s = historia70(c.id)?.suspeitos.find(x => x.k === k), f = c.gente[k]?.genero === 'feminino'; return s ? cap(s.papel[f ? 1 : 0]) : ''; };
 
-export function Detetive70({ vida, agir }: P & { abrirPessoa?: (id: string) => void }) {
+export function Detetive70({ vida, agir, extras = [] }: P & { abrirPessoa?: (id: string) => void; /** VIDA 71: o que o Trabalho acrescenta às partes. */ extras?: Extras71 }) {
   if (degrau70(vida) < 0) return null;
   const portas = curtos70(vida), d = estado70(vida), aberto = !!d.caso && !d.caso.fim;
   const conta = (aberto || oferta70(vida) ? 1 : 0) + portas.filter(x => !x.feito).length;
   return (
     <Partes67 chave="detetive70" rotulo="Partes do trabalho de detetive" padrao="casos" nivel={3} partes={[
       { id: 'casos' as const, rotulo: 'Casos', oque: 'O caso do ano e quem bate à porta', conta, ver: () => <><OCaso vida={vida} agir={agir} /><NaPorta vida={vida} agir={agir} /></> },
+      ...(degrau70(vida) === 3 ? [{ id: 'agencia' as const, rotulo: 'Agência', oque: 'A equipe, os casos do ano dela e o caixa', conta: (vida.agencia71?.ev ? 1 : 0) + (vida.agencia71?.grande?.pronto ? 1 : 0) || undefined, ver: () => <Agencia71 vida={vida} agir={agir} /> }] : []),
       { id: 'escritorio' as const, rotulo: 'Escritório', oque: 'Quem ajuda você e o ano no papel', ver: () => <Escritorio vida={vida} agir={agir} /> },
-      { id: 'carreira' as const, rotulo: 'Carreira', oque: 'Os degraus e o seu nome na praça', ver: () => <Carreira vida={vida} agir={agir} /> }
+      { id: 'carreira' as const, rotulo: 'Carreira', oque: 'Os degraus e o seu nome na praça', ver: () => <Carreira vida={vida} agir={agir} /> },
+      ...extras
     ]} />
   );
 }
@@ -165,7 +171,7 @@ function Carreira({ vida, agir }: P) {
     </ol>
     {g > 0 && g < 3 && <ListaDeAcoes68 vida={vida} agir={agir} itens={[g === 1
       ? { id: 'esc', rotulo: 'Abrir o próprio escritório', sobre: `Custa ${dinheiroCheio(custoDoPasso70(vida))}. Os casos pagam inteiro a você, e o aluguel da sala também é seu`, acao: A({ acao: 'escritorio' }) }
-      : { id: 'ag', rotulo: 'Montar uma agência com equipe', sobre: `Custa ${dinheiroCheio(custoDoPasso70(vida))}. Dois casos grandes por ano e dois dias a mais em cada um`, acao: A({ acao: 'agencia' }) }]} />}
+      : { id: 'ag', rotulo: 'Montar uma agência com equipe', sobre: `Custa ${dinheiroCheio(custoDoPasso70(vida))}. Dois casos por ano para você, dois dias a mais em cada um, e uma equipe com casos e caixa próprios`, acao: A({ acao: 'agencia' }) }]} />}
     {d.feitos.length > 0 && <section><h3>Casos de antes</h3><ul className="conclui70">{[...d.feitos].reverse().slice(0, 8).map((f, k) => <li key={k}>{f.titulo} ({anoDe(f.t)}): {{ certo: 'resolvido', escapou: 'escapou por falta de prova', errado: 'você acusou a pessoa errada', largou: 'ficou sem resposta' }[f.como]}</li>)}</ul></section>}
   </>;
 }
