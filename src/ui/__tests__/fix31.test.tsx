@@ -15,6 +15,7 @@ import { contratar } from '../../motor/sistemas/trabalho';
 import { ocupacao } from '../../motor/dados/ocupacoes';
 import type { Vida } from '../../motor/tipos';
 import { Trabalho } from '../jogo/Trabalho';
+import { Palco71 } from '../v71/Palco71';
 import { Estudos } from '../jogo/Estudos';
 import { transacao } from '../../motor/nucleo';
 import { garantirFrente } from '../../motor/sistemas/frentes';
@@ -68,13 +69,14 @@ describe('Trabalho: a proposta, a conta e o agente', () => {
       contratar(x, criarRng(2), ocupacao('ator'), 'convite');
     });
     const w = transacao(v, x => { x.caminhos.audiovisual = { contratos: [], agente: { nome: 'Regina Prado', rede: 2, comissao: 0.15, tInicio: x.t } }; novaProposta(x, { tipo: 'novela', porte: 2, papel: 'coadjuvante', casa: 'uma emissora de TV aberta', titulo: 'Sol de Inverno' }); }).vida;
-    render(<Trabalho vida={w} agir={() => true} irPara={() => {}} />);
-    expect(screen.getAllByRole('button', { name: /Aceitar: coadjuvante na novela "Sol de Inverno"/ }).length).toBeGreaterThan(0);
+    // VIDA 71: quem atua tem a tela em partes; a proposta e o agente moram em Convites.
+    render(<Palco71 vida={w} agir={() => true} ver={() => null} />);
+    expect(document.querySelector('[data-proposta]')!.textContent).toContain('Sol de Inverno');
+    expect(screen.getAllByRole('button', { name: /^Aceitar/ }).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/bruto − R\$ .* do agente .* líquido/).length).toBeGreaterThan(0);
-    expect(screen.getAllByRole('button', { name: /Pedir mais pelo papel/ }).length).toBeGreaterThan(0);
-    // Dispensar o agente é uma saída: fica em "Mais ações", com o custo e o efeito ditos.
-    for (const b of screen.getAllByRole('button', { name: /^Mais ações/ })) fireEvent.click(b);
-    expect(screen.getAllByRole('button', { name: /Dispensar Regina Prado/ }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('button', { name: /^Pedir mais/ }).length).toBeGreaterThan(0);
+    // Deixar o agente é uma saída, com o custo e o efeito ditos.
+    expect(screen.getAllByRole('button', { name: /Deixar Regina Prado/ }).length).toBeGreaterThan(0);
   });
 
   it('a tenista profissional vê circuito, ranking e prêmio − custos (e nenhum "contrato")', () => {

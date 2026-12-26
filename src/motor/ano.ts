@@ -86,6 +86,7 @@ import { processarNegocio } from './sistemas/negocio';
 import { processarOportunidades } from './sistemas/oportunidades';
 import { rodarGanchosAntesDoAno43, rodarGanchosDoAno39 } from './sistemas/ganchosDoAno39';
 import { naEstrada70 } from './sistemas/estrada70';
+import { contarQuemDivide71 } from './sistemas/divide70';
 import { conhecerGente, envelhecerConhecidos, limparApertos, processarSocial, recalcularConvivio } from './sistemas/social';
 import { processarRomance, surgirInteresse } from './sistemas/romance';
 import { processarIniciativas } from './sistemas/iniciativas';
@@ -414,6 +415,7 @@ function viverAno(v: Vida, r: Rng): void {
   if (foto && idade(v) >= 4) foto.rotina = { faixa: faixaDaSemana(v), estresse: Math.round(v.mente.estresse), conflitos: agendaDoAno.conflitos.filter(c => c.perda >= 0.05).length, ...(agendaDoAno.conflitos.some(c => c.perda >= 0.05) ? { bateu55: agendaDoAno.conflitos.filter(c => c.perda >= 0.05).sort((a, b) => b.perda - a.perda)[0].texto } : {}), ...(estudaAgora(v) ? { postura: v.educacao.postura, ...(v.educacao.postura === 'dedicada' ? { estudo: Math.round(estudoDoAno * 100) / 100 } : {}) } : {}) };
   // As horas extras valiam para ESTE ano (semana, cabeça, sobrecarga, desempenho); no próximo, é outra escolha.
   v.trabalho.horasExtras = false;
+  contarQuemDivide71(v);
   fotografar(v);
 
   const causa = morreEsteAno(v, r);

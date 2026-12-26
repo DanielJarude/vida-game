@@ -2960,6 +2960,9 @@ export interface ContratoAV {
   convite?: boolean;
   /** REWORK 10.5 · CAR-11: a continuação de uma produção que a carreira fez (a temporada, a sequência, a remontagem). */
   continuacaoDe?: string;
+  /** VIDA 71: que pessoa é a escrita (o tipo que gruda, `v71/dados/papeis71`) e se o trabalho é longe de casa. */
+  tp71?: string;
+  longe71?: true;
 }
 
 export interface ItemCurriculo {
@@ -4394,6 +4397,9 @@ export interface Vida {
   chef71?: import('./v71/chef71').Chef71;
   humor71?: import('./v71/humor71').Humor71;
   circo71?: import('./v71/circo71').Circo71;
+  /** VIDA 71: quem atua (o papel em curso, quem dirige e contracena, as estreias) e quem dirige (o filme em curso e os feitos). */
+  ator71?: import('./v71/ator71').Ator71;
+  dir71?: import('./v71/diretor71').Dir71;
   arqueologia71?: import('./v71/arqueologia71').Arqueologia71;
   agencia71?: import('./v71/agencia71').Agencia71;
   inventor71?: import('./v71/inventor71').Inventor71;

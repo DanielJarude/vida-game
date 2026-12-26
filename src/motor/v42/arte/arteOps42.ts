@@ -5,7 +5,7 @@ import type { Vida } from '../../tipos';
 import { bloqueio, PERMITIDO, type Veredito } from '../../plausibilidade';
 import { registrarExtra38 } from '../../sistemas/extras38';
 import { registrarGanchoDoAno39 } from '../../sistemas/ganchosDoAno39';
-import { emProducao, receberDaCena71 } from '../../sistemas/audiovisual';
+import { receberDaCena71 } from '../../sistemas/audiovisual';
 import type { Art42, TipoProjeto42 } from '../tipos42';
 import { ano42, anoQueFecha42, anoTemporada42, feitaNoAno } from '../comum42';
 import { art42De, artistaAtivo42, anoDoGrupoArte42, escolhasDaData42, fazerData42, fazerGrupoArte42, type AcaoGrupoArte42 } from './arte42';
@@ -18,11 +18,9 @@ export type OpArte42 =
   | { o: 'arte42'; acao: 'abandonar' }
   | { o: 'arte42'; acao: 'grupo'; grupo: AcaoGrupoArte42; alvo?: string };
 
-/** Os projetos que cabem na linguagem: o próprio (o álbum, a peça, o espetáculo, o livro) e, na atuação, o papel da produção. */
-export function projetosPossiveis42(v: Vida, ling: Linguagem42): TipoProjeto42[] {
-  const l: TipoProjeto42[] = [PROJETO_DA_LINGUAGEM42[ling]];
-  if (ling === 'cena' && emProducao(v).length) l.push('papel');
-  return l;
+/** Os projetos que cabem na linguagem: o próprio (o álbum, a peça, o espetáculo, o livro) (o papel de uma produção mora em `v71/ator71`). */
+export function projetosPossiveis42(_v: Vida, ling: Linguagem42): TipoProjeto42[] {
+  return [PROJETO_DA_LINGUAGEM42[ling]];
 }
 
 export function disponibilidadeArte42(v: Vida, op: OpArte42): Veredito {

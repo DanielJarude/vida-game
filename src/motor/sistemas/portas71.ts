@@ -6,6 +6,8 @@ import type { Vida } from '../tipos';
 import { fora71, podeIntercambio71 } from './fora71';
 import { idade, parceiro } from '../nucleo';
 import { rngDe } from '../rng';
+import { anoDe } from '../tempo';
+import { cursoExiste } from '../eras/base/profissoes';
 import { enteadosDaCasa71, outrosLados71 } from './pensao71';
 
 /** Tempo livre · A turma: dos 13 aos 17, livre e em casa. */
@@ -39,8 +41,22 @@ export const oficioDoCirco71 = (v: Vida): boolean => /^circo_/.test(v.trabalho.a
 /** O circo não passa todo ano: um ano em cada três, mais ou menos, e sempre o mesmo ano para a mesma cidade desta vida. */
 export const circoNaCidade71 = (v: Vida): boolean => rngDe(v.id, 'circo71', v.moradia.municipioId, Math.floor(v.t / 12)).chance(0.36);
 /** Quem vive do palco, da lona ou da cozinha de outra pessoa: o Trabalho vem em partes do ofício. */
-export const palcoDoOficio71 = (v: Vida): boolean => !v.justica?.prisao && idade(v) >= 18 && (portaAtelie71(v) || portaArqueologia71(v) || portaAgencia71(v) || oficioDoHumor71(v) || oficioDoCirco71(v) || (v.trabalho.atual?.ocupacaoId === 'chef' && !!casaDoChef71(v)?.startsWith('emp:')));
+export const palcoDoOficio71 = (v: Vida): boolean => !v.justica?.prisao && (oficioDoAtor71(v) || oficioDoDiretor71(v)) || !v.justica?.prisao && idade(v) >= 18 && (portaAtelie71(v) || portaArqueologia71(v) || portaAgencia71(v) || oficioDoHumor71(v) || oficioDoCirco71(v) || (v.trabalho.atual?.ocupacaoId === 'chef' && !!casaDoChef71(v)?.startsWith('emp:')));
 export const portaCirco71 = (v: Vida): boolean => !v.justica?.prisao && (oficioDoCirco71(v) || (idade(v) >= 18 && idade(v) <= 55 && circoNaCidade71(v)));
+/** Quem vive de atuar, do teatro de bairro ao nome conhecido. */
+export const oficioDoAtor71 = (v: Vida): boolean => /^ator/.test(v.trabalho.atual?.ocupacaoId ?? '');
+export const oficioDoDiretor71 = (v: Vida): boolean => v.trabalho.atual?.ocupacaoId === 'diretor_cinema';
+/** Dirigir começa perto do palco, do set, da câmera, do livro ou de um curso; o filme em curso segue com quem o começou. */
+export const portaCinema71 = (v: Vida): boolean => !v.justica?.prisao && idade(v) >= 15 && (oficioDoDiretor71(v) || !!v.dir71 || (anoDe(v.t) >= 1912 && (!!v.caminhos.frentes.teatro || !!v.caminhos.frentes.fotografia || (v.caminhos.curriculo ?? []).length > 0 || oficioDoAtor71(v) || /^(fotografo|produtor_audiovisual|escritor)/.test(v.trabalho.atual?.ocupacaoId ?? '') || v.educacao.concluidos.some(c => ['cinema', 'artes_cenicas', 'tec_audiovisual'].includes(c.cursoId ?? '')))));
+export const cursou71 = (v: Vida): boolean => v.educacao.concluidos.some(c => ['cinema', 'artes_cenicas', 'tec_audiovisual'].includes(c.cursoId ?? ''));
+/** O que abre o ofício de dirigir, sem esperar convite. */
+export function portasDoOficio71(v: Vida): { ok: boolean; texto: string }[] {
+  const d = v.dir71, c = d?.curtas ?? [], bons = c.filter(f => f.resultado !== 'fracasso').length, // Quem dirigiu a montagem da companhia (a situação do palco) já sentou nessa cadeira uma vez.
+  sets = (d?.assist ?? 0) + ((v.caminhos.situacoes ?? []).some(s => s.id === 'cena_dirigir' && s.intencao !== 'recusar') ? 1 : 0);
+  return [{ ok: bons >= 2, texto: `Dois curtas que deram certo (você tem ${bons})` }, ...(cursou71(v) || ['cinema', 'artes_cenicas', 'tec_audiovisual'].some(c => cursoExiste(v, c)) ? [{ ok: cursou71(v) && bons >= 1, texto: `ou um curso de cinema, artes cênicas ou audiovisual e um curta (${cursou71(v) ? 'curso feito' : 'sem o curso'})` }] : []), { ok: sets >= 2 && c.length >= 1, texto: `ou dois sets como assistente e um curta (você tem ${sets})` }];
+}
+/** Em Carreira · Arte: quem atua sem viver disso (o elenco amador, a criança do teatro). */
+export const portaAtor71 = (v: Vida): boolean => !oficioDoAtor71(v) && !!v.ator71 && (v.ator71.em.length > 0 || v.ator71.casos.length > 0 || !!v.ator71.mirim || !!v.caminhos.audiovisual?.contratos.some(c => c.status === 'proposta'));
 export const portaArqueologia71 = (v: Vida): boolean => ['ajudante_escavacao', 'arqueologo', 'arqueologo_coord', 'arqueologo_missao', 'diretor_museu'].includes(v.trabalho.atual?.ocupacaoId ?? '');
 export const portaAgencia71 = (v: Vida): boolean => v.trabalho.atual?.ocupacaoId === 'detetive_agencia';
 /** A oficina: qualquer adulto (com algum incômodo em casa, um projeto aberto ou uma invenção na estante a tela tem o que mostrar). */

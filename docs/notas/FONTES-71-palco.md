@@ -26,3 +26,11 @@ Regra do jogo em `src/motor/sistemas/midias71.ts` (o que existe em cada época e
 - a televisão, a novela diária, o canal pago e a plataforma de vídeo entram por ano e por país, como está no arquivo;
 - os nomes de emissoras, produtoras, plataformas, festivais e prêmios são inventados ou genéricos (o Kikito, que é real, saiu);
 - a estatal brasileira de cinema (Embrafilme) funcionou de 1969 a 1990, e a Lei do Audiovisual é de 1993: por isso a captação muda nesses anos.
+
+## Atuar e dirigir, parte 2 (sem consulta nova: aproximações)
+
+- Cursos: o ano em que cada curso passa a existir é o de `eras/base/profissoes` (Cinema 1965, Artes Cênicas 1948, técnico de audiovisual 1970, e o que cada país sobrepõe).
+- Criança em cena: antes de 1990 o limite de horas é um combinado com a casa; a partir daí o texto diz que é lei. A data é a do Estatuto da Criança e do Adolescente (Brasil); noutros países a regra é mais antiga, e o texto não a cita.
+- O dinheiro guardado até os 18 anos é uma escolha do jogo, não uma regra de cada país.
+- Dias de filmagem por época: cinema mudo até 1931 e som a partir de 1929 (as duas coisas convivem), película racionada de 1939 a 1947, cor ou preto e branco de 1950 a 1975.
+- Cachês, orçamentos e bilheteria: calibrados pela medida do jogo (salários mínimos do ano), não por tabela de sindicato.

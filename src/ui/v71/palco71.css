@@ -103,3 +103,20 @@
 @media (prefers-reduced-motion: no-preference) { .voa71 { animation: voa71 0.5s ease-out; } }
 @media (prefers-reduced-motion: reduce) { .bal71 { transition: none; } }
 @keyframes voa71 { from { translate: -70px 10px; rotate: -40deg; } }
+/* Atuar e dirigir */
+#root .papel71 { gap: 6px; margin: 0 0 14px; }
+.papel71 > b { font-size: 1.375rem; }
+.papel71 > span { color: var(--tinta71b); }
+.papel71 p { margin: 4px 0 0; }
+.papel71 .de71 { padding-top: 8px; border-top: 1px solid #d9cfa8; font-style: italic; }
+.dupla71 { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 4px; }
+.dupla71 > div { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.dupla71 .retrato, .elenco71 .retrato { flex: none; border-radius: 50%; }
+.dupla71 small { display: block; color: var(--tinta-2); font-size: 0.8125rem; }
+.elenco71 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.elenco71 > div { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.elenco71 > div > .acao { flex: 1; min-width: 0; margin: 0; }
+.elenco71 b, .elenco71 small { display: block; }
+#root .elenco71 .botao { width: 100%; text-align: left; }
+.caderno71 .feito71 { display: grid; gap: 4px; align-content: start; padding: 12px 14px; border: 1px solid var(--fio); border-radius: 10px; background: var(--superficie); }
+ul.caderno71 { list-style: none; margin: 12px 0; padding: 0; }
