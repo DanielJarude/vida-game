@@ -29,6 +29,9 @@ export function entraram70(v: Vida): string[] {
 }
 export const moradores70 = (v: Vida): Pessoa[] => entraram70(v).filter(id => !porqueSaiu70(v, id)).map(id => v.pessoas[id]);
 
+/** VIDA 71: quem casou, mudou ou brigou no fim da virada já não divide a casa este ano (a despedida é contada no ano seguinte). */
+export function contarQuemDivide71(v: Vida): void { if (v.moradia.tipo === 'aluguel' && mesmaCasa70(v)) v.moradia.divide = moradores70(v).length || undefined; }
+
 /** Quantos quartos sobram para gente de fora (o seu não conta; no máximo três moradores além de você). */
 export function quartosParaDividir70(v: Vida): number {
   if (v.moradia.tipo === 'republica') return 3;

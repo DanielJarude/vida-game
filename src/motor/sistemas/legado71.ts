@@ -22,6 +22,8 @@ export function passarA71(v: Vida, antes: Vida, herdeiroId: string, nomeMorto: s
   v.chef71 = undefined;
   v.humor71 = undefined;
   v.circo71 = undefined;
+  v.ator71 = undefined;
+  v.dir71 = undefined;
   v.arqueologia71 = undefined;
   // A agência fecha com quem era dono; o que havia no caixa é da família.
   v.agencia71 = undefined;

@@ -392,7 +392,7 @@ export function Tempo({ vida, agir, irPara, aba: abaDeFora, irAba, abrirPessoa }
         {aba === 'atividades' && <Partes67 chave="atividades" rotulo="Partes de Hobbies" padrao={portaInfancia70(vida) ? 'brincar' : portaJovem71(vida) ? 'turma' : 'hobbies'} partes={[
           ...(portaInfancia70(vida) ? [{ id: 'brincar' as const, rotulo: 'Brincar', oque: 'A turma, o clubinho, as figurinhas', ver: () => <Infancia70 vida={vida} agir={agir} abrirPessoa={abrirPessoa} /> }] : []),
           ...(portaJovem71(vida) ? [{ id: 'turma' as const, rotulo: 'A turma', oque: 'Os amigos, a hora de voltar, o festival', ver: () => <Jovem71 vida={vida} agir={agir} abrirPessoa={abrirPessoa} /> }] : []),
-          { id: 'hobbies' as const, rotulo: 'Hobbies', oque: 'O que você faz e o que dá para começar', ver: () => <><Passeios67 vida={vida} agir={agir} />{fazer()}</> },
+          { id: 'hobbies' as const, rotulo: 'O que fazer', oque: 'O que você faz e o que dá para começar', ver: () => <><Passeios67 vida={vida} agir={agir} />{fazer()}</> },
           // VIDA 71: a oficina do inventor.
           ...(portaInventor71(vida) ? [{ id: 'oficina' as const, rotulo: 'A oficina', oque: 'Um incômodo de casa que vira invenção', conta: vida.inventor71?.feitos.some(f => f.ev) ? 1 : undefined, ver: () => <Inventor71 vida={vida} agir={agir} /> }] : [])
         ]} />}
