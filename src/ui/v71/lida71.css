@@ -1,0 +1,48 @@
+/* VIDA 71 · a lida: a fachada da casa, o painel do prédio, o horizonte do ano. */
+.lida71 > section, .lida71 > article { margin: var(--space-3) 0; }
+.lida71 .fim71 { padding: 12px 14px; border-radius: 10px; background: color-mix(in oklab, var(--tom, #4d7a5a) 14%, var(--superficie)); line-height: 1.45; }
+.lida71 p { max-width: 66ch; line-height: 1.45; }
+.lida71 .opcoes68 { align-items: stretch; }
+
+/* A casa: a cor da parede é de cada uma. */
+[data-cor='0'] { --parede: #e9c46a; --porta: #7a3b1d; } [data-cor='1'] { --parede: #a9cdb8; --porta: #234a3a; } [data-cor='2'] { --parede: #e8a598; --porta: #5c1f2b; } [data-cor='3'] { --parede: #a8c4e0; --porta: #1f3a5f; } [data-cor='4'] { --parede: #ddd3bd; --porta: #6b2f45; }
+.fachada71 { position: relative; padding: 34px 16px 16px; border-radius: 4px 4px 14px 14px; background: var(--parede); color: #241c12; }
+.fachada71::before { content: ''; position: absolute; inset: 0 0 auto; height: 18px; border-radius: 4px 4px 0 0; background: repeating-linear-gradient(90deg, var(--porta) 0 18px, color-mix(in oklab, var(--porta) 78%, #fff) 18px 36px); }
+#root .fachada71 h3, #root .fachada71 p { color: inherit; margin: 0 0 12px; }
+#root .fachada71 p { margin: 14px 0 0; }
+.janelas71 { list-style: none; display: flex; flex-wrap: wrap; gap: 12px 18px; margin: 0; padding: 0; }
+.janelas71 li { flex: 1 1 88px; max-width: 150px; }
+.janelas71 li > span { display: block; width: 76px; padding: 6px 6px 0; border: 4px solid #fffaf0; border-bottom-width: 9px; background: #35495a; line-height: 0; }
+.janelas71 b, .janelas71 small { display: block; } .janelas71 b { margin-top: 6px; }
+#root .janelas71 small { color: #3d3120; font-size: 0.875rem; line-height: 1.3; }
+.portas71 { display: grid; gap: 14px; }
+.porta71 { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 14px; padding: 14px; border-radius: 12px; background: var(--parede); color: #241c12; }
+.porta71 > i { position: relative; height: 104px; align-self: end; border-radius: 28px 28px 0 0; background: var(--porta); box-shadow: 0 0 0 4px #fffaf0; }
+.porta71 > i::after { content: ''; position: absolute; right: 9px; top: 58px; width: 8px; height: 8px; border-radius: 50%; background: #f2c14e; }
+#root .porta71 h4, #root .porta71 p { color: inherit; margin: 0 0 8px; } #root .porta71 h4 { font-size: 1.125rem; }
+
+/* O prédio: a placa do interfone, com a luz de quem chama. */
+.painel71 { padding: 16px; border-radius: 14px; background: linear-gradient(#3b4148, #2a2f35); color: #f2f3f1; --tinta: #f2f3f1; --tinta-2: #d3d8d9; --text-primary: #f2f3f1; --text-secondary: #d3d8d9; box-shadow: inset 0 0 0 2px #707a82; }
+.painel71--vig { background: linear-gradient(#22324a, #182335); } .painel71--lim { background: linear-gradient(#2f4a4b, #203435); }
+#root .painel71 h3, #root .painel71 p, #root .painel71 small { color: inherit; }
+#root .painel71 .fim71 { background: #f4f1e6; color: #23272b; }
+.chamado71 { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgb(255 255 255 / 0.28); }
+.chamado71 header { display: flex; align-items: center; gap: 10px; }
+.chamado71 header i { width: 14px; height: 14px; border-radius: 50%; background: #ffb02e; box-shadow: 0 0 0 4px rgb(255 176 46 / 0.28); }
+.chamado71 header b { font-size: 1.25rem; } .chamado71 header b::first-letter { text-transform: uppercase; }
+.chamado71 header time { margin-left: auto; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.lida71 .ao71 { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; margin: 10px 0; }
+.lida71 .ao71 svg { border-radius: 50%; } .lida71 .ao71 small { display: block; font-size: 0.875rem; }
+
+/* O ano: o mar ou a leira embaixo do céu. */
+.horizonte71 { overflow: hidden; border-radius: 14px; background: #f6d9a8; color: #2b2010; }
+.horizonte71 svg { display: block; width: 100%; height: 92px; }
+.horizonte71--pes { background: #cfe5ea; color: #10303c; } .horizonte71--pes .h1 { fill: #5f9fae; } .horizonte71--pes .h2 { fill: #2f7285; } .horizonte71--pes .h3 { fill: #7a2b1c; }
+.horizonte71--rur .h1 { fill: #9bb069; } .horizonte71--rur .h2 { fill: #8a5a34; } .horizonte71--rur .h3 { fill: #5f7d35; }
+.horizonte71 > div { padding: 12px 16px 14px; background: #fff7e6; } .horizonte71--pes > div { background: #eef7f8; }
+#root .horizonte71 h3, #root .horizonte71 li, #root .horizonte71 p { color: inherit; } #root .horizonte71 h3 { margin: 0 0 6px; } #root .horizonte71 p { margin: 8px 0 0; font-size: 0.875rem; }
+.horizonte71 ul { margin: 0; padding-left: 18px; line-height: 1.45; } .horizonte71 li + li { margin-top: 6px; }
+.campo71 { padding: 16px; border-radius: 6px 14px 14px 6px; border-left: 12px solid #7a4a24; background: #f5efdc; color: #2a2413; --superficie: #fffdf6; --tinta: #2a2413; --tinta-2: #54492c; --tinta-3: #54492c; --fio: #b6a878; --text-primary: #2a2413; --text-secondary: #54492c; --text-muted: #54492c; }
+#root .campo71 h3, #root .campo71 h4, #root .campo71 p, #root .campo71 small { color: inherit; } #root .campo71 h4 { margin: 16px 0 8px; font-size: 1.0625rem; }
+.campo71__cava { padding: 12px 14px; background: #dfe6c6; border-radius: 8px; }
+@media (min-width: 720px) { .portas71 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
