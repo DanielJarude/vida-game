@@ -238,6 +238,8 @@ export default defineConfig({
           if (/[\\/]src[\\/]motor[\\/](sistemas[\\/](livroDaVida70|conquistas70)|v55[\\/]legado[\\/]fim55)\.ts/.test(id)) return 'motor-livro70';
           if (/[\\/]src[\\/]motor[\\/](v70[\\/]|sistemas[\\/]extrasCarregar70\.ts)/.test(id)) return 'motor-extras70';
           // VIDA 71: `extrasTodos71` importa todos os pacotes de conteúdo; fora daqui cairia em `motor` e a abertura baixaria tudo.
+          // VIDA 71: o ambiente do trabalho é lido pelos dados, pela carreira e pelos acontecimentos; em `motor-textos`, trazia 800 KB à abertura.
+          if (/[\\/]src[\\/]motor[\\/]sistemas[\\/]ambiente\.ts/.test(id)) return 'motor-dados';
           // VIDA 71: duas folhas que o motor básico lê ficam com quem as usa; dentro de `motor-extras71`, puxariam o pacote
           // inteiro (e, por ele, quase todo o jogo) para a abertura.
           if (/[\\/]src[\\/]motor[\\/]v71[\\/]desafiosLer71\.ts/.test(id)) return 'motor';
@@ -290,7 +292,7 @@ export default defineConfig({
           // textos locais) vão para um pacote próprio, ABAIXO dos textos: eles só importam sistemas e dados; os textos os
           // importam. Sem ciclo, e o pacote dos textos volta a ter folga sem aumentar o limite.
           if (/[\\/]src[\\/]motor[\\/]conteudo[\\/](base|efeitos|papeis|local|narracao|margem|submundo|aliancas|possibilidades|acontecimentos[a-zA-Z0-9]*)\.ts/.test(id)) return 'motor-acontecimentos';
-          if (/[\\/]src[\\/]motor[\\/](conteudo[\\/]|sistemas[\\/](entrevista|cuidados|usos|busca|estilo|independencia|pausa|ambiente|empregabilidade|interacoes|experiencias|autoria|gestos|pertences|presentes|vidaEstudantil|estetica|conversas|conflitos)\.ts)/.test(id)) return 'motor-textos';
+          if (/[\\/]src[\\/]motor[\\/](conteudo[\\/]|sistemas[\\/](entrevista|cuidados|usos|busca|estilo|independencia|pausa|empregabilidade|interacoes|experiencias|autoria|gestos|pertences|presentes|vidaEstudantil|estetica|conversas|conflitos)\.ts)/.test(id)) return 'motor-textos';
           // VIDA 32: o dia a dia do técnico (só as ações e a prancheta o chamam) vai com as ações — o pacote `motor` não cresce.
           if (/[\\/]src[\\/]motor[\\/](ano\.ts|acoes\.ts|fachada\.ts|sistemas[\\/]relevancia\.ts|sistemas[\\/]desfecho13\.ts|sistemas[\\/]acoesDoTecnico32\.ts)/.test(id)) return 'motor-conteudo';
           // REWORK 3: o que só a camada de cima usa (salvar, nascer, as ações de cuidado, de estilo, de busca, a
