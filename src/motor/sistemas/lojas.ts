@@ -13,7 +13,7 @@ import { temAcesso } from '../eras/base/contexto';
 import type { Vida } from '../tipos';
 import { economiaLocal, municipio, nivelDeOferta } from '../dados/lugares';
 import { paisDoCatalogo, existePais } from '../mundo/registro';
-import { COISAS, coisa, type Coisa } from '../dados/coisas';
+import { COISAS, COISAS_EXCLUSIVAS71, coisa, type Coisa } from '../dados/coisas';
 import { ITENS_ESTILO, itemEstilo, type ItemEstilo } from '../dados/estilo';
 import { segmentoDaMarca } from './perfilDaMarca';
 import { ESTABELECIMENTOS, FATOR_FAIXA, FATOR_FAIXA_LUXO, FATOR_ULTRALUXO, MARCAS, estabelecimento, marca as marcaPorId, type CategoriaDeProduto, type Estabelecimento, type Marca, type Mercado } from '../dados/lojas';
@@ -120,6 +120,7 @@ export function ofertasDaLoja(v: Vida, lojaId: string): Oferta[] {
       const marcas = MARCAS.filter(m => marcaExisteNoAno(v, m.id) && e.faixas.includes(m.faixa) && marcaFaz(m, p, cat) && (e.tipo === 'online' ? (m.online ? lojaId === 'aliexpress' || lojaId === 'amazon' : true) : !m.online && (!m.mercados || m.mercados.includes(mer))));
       for (const m of marcas) out.push({ produto: p, marca: m.id, preco: precoNaLoja(v, p, m.id, lojaId), importado: e.tipo === 'online' && (m.online || (!!m.mercados && !m.mercados.includes(mer))) });
     }
+    if (v.exclusivos70?.length && e.tipo !== 'online') for (const c of COISAS_EXCLUSIVAS71) if (v.exclusivos70.includes(c.id) && categoriaDaCoisa(c) === cat) { const p = { tipo: 'coisa' as const, id: c.id }; out.push({ produto: p, preco: precoNaLoja(v, p, undefined, lojaId) }); }
     // VIDA 70: a peça que uma Vida Desafio liberou: sem marca, no fim da vitrine das lojas de rua.
     if (v.exclusivos70?.length && e.tipo !== 'online') for (const it of ITENS_ESTILO) if (it.exclusivo70 && categoriaDoItem(it) === cat && itemDeEstiloAVenda(v, it.id)) { const p = { tipo: 'item' as const, id: it.id }; out.push({ produto: p, preco: precoNaLoja(v, p, undefined, lojaId) }); }
   }

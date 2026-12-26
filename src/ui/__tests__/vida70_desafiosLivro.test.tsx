@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '../../motor/sistemas/extrasCarregar38';
 import '../../motor/sistemas/extrasCarregar70';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { adulto } from '../../motor/__tests__/cenarios';
 import { livroDaVida70, CAPITULOS_NO_MAXIMO70 } from '../../motor/sistemas/livroDaVida70';
@@ -14,12 +14,13 @@ import { ROSTOS70 } from '../v70/rostosDesafio70';
 import { DESAFIOS70 } from '../../motor/dados/desafios70';
 import { montarDesafio70 } from '../../motor/v70/desafios70';
 import { Vidas } from '../telas/Vidas';
+import { carregarMotor } from '../motor';
 import type { ControleVida } from '../useVida';
 
 beforeEach(() => localStorage.clear());
 afterEach(cleanup);
 const vida = () => adulto(40, { semente: 7070 });
-const controle = (x: object = {}) => ({ estatisticas: { vidasJogadas: 0, totalAnosVividos: 0, maiorIdade: 0, maiorPatrimonio: 0, historico: [] }, salva: null, espaco: 1, pronto: true, setTela: vi.fn(), comecarDesafio70: vi.fn(async () => true), ...x }) as unknown as ControleVida;
+const controle = (x: object = {}) => ({ estatisticas: { vidasJogadas: 0, totalAnosVividos: 0, maiorIdade: 0, maiorPatrimonio: 0, historico: [] }, salva: null, espaco: 1, espacos: [null, null, null], escolherEspaco: vi.fn(), pronto: true, setTela: vi.fn(), comecarDesafio70: vi.fn(async () => true), ...x }) as unknown as ControleVida;
 
 describe('VIDA 70 · desbloqueios', () => {
   it('a peça liberada fica guardada, uma vez só, e sobrevive ao registro de outra vida', () => {
@@ -31,21 +32,25 @@ describe('VIDA 70 · desbloqueios', () => {
   });
 });
 describe('VIDA 70 · a tela das Vidas Desafio', () => {
-  it('mostra as oito, abre uma e começa', () => {
+  it('mostra as primeiras, abre uma e começa', () => {
     const c = controle(); render(<Desafios70 c={c} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'As primeiras' }));
     const b = screen.getAllByRole('button').filter(x => x.closest('.desafios70__lista'));
     expect(b).toHaveLength(8);
     fireEvent.click(b[0]);
-    fireEvent.click(screen.getByRole('button', { name: 'Começar esta vida' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Viver esta vida' }));
     expect(c.comecarDesafio70).toHaveBeenCalledTimes(1);
   });
   it('avisa quando a vida do espaço vai ser substituída', () => {
-    render(<Desafios70 c={controle({ salva: { nome: 'Rita', morta: false } })} />);
+    render(<Desafios70 c={controle({ salva: { nome: 'Rita', idade: 30, morta: false }, espacos: [null, { nome: 'Bia', idade: 9 }, { nome: 'Léo', idade: 40 }] })} />);
     fireEvent.click(screen.getAllByRole('button').filter(x => x.closest('.desafios70__lista'))[0]);
-    expect(document.body.textContent).toContain('substitui Rita');
+    fireEvent.click(screen.getByRole('button', { name: 'Viver esta vida' }));
+    expect(document.body.textContent).toContain('Começar na Vida 1 apaga a vida que está lá.'); expect(document.body.textContent).toContain('Rita');
   });
 });
 describe('VIDA 70 · os rostos dos desafios', () => {
+  // VIDA 71: com o motor inteiro, como na tela (os sistemas extras e os países mudam a vida que se monta).
+  beforeAll(async () => { await carregarMotor(); });
   it('a lista mostra o rosto de quem se vai jogar', () => {
     for (const d of DESAFIOS70) expect(ROSTOS70[d.id].visual, d.id).toEqual(montarDesafio70(d.id).eu.visual);
   });

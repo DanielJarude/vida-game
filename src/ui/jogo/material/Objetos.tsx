@@ -11,9 +11,11 @@ import { Ilustracao, valida } from '../../ilustracao/nucleo';
 import { amostraDoObjeto } from '../../ilustracao/objetos';
 import { comEstiloDaMarca } from '../../ilustracao/estiloDeMarca';
 import { estiloDaMarca } from '../../../motor/sistemas/perfilDaMarca';
+import { DesenhoExclusivo70, desenhado70 } from '../../ilustracao/exclusivos70';
 
 /** 12.8: com `marca`, o desenho leva o acabamento dela (o metal, o volume, o filete) — o mesmo produto, outra marca. */
 export const DesenhoObjeto = memo(function DesenhoObjeto({ coisaId, cor, tamanho = 48, rotulo, marca }: { coisaId: string; cor?: string; tamanho?: number; rotulo?: string; marca?: string }) {
+  if (desenhado70(coisaId)) return <DesenhoExclusivo70 id={coisaId} largura={tamanho} rotulo={rotulo ?? coisaId} className="desenho-objeto" />;
   const c = valida(cor, valida(variantesDaCoisa(coisaId)[0]?.cor, '#a49a8c'));
   const estilo = marca ? estiloDaMarca(marca) : undefined;
   const a = comEstiloDaMarca(amostraDoObjeto(coisaId, c), estilo, `${coisaId}|${c}`);

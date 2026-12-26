@@ -195,6 +195,31 @@ export const DESTINOS71: Destino71[] = [
       op('buzina', 'Pedir para ela buzinar', 'As crianças estão esperando isso', 'É a palavra que você sabe', { casa: 9 }, { casa: 8 }, 'Ela buzinou durante um minuto inteiro. {p} ouviu, do lado direito.'),
       op('abraco', 'Abraçar', 'Ela não esperava', 'Não precisa de palavra', { casa: 9 }, { casa: 8 }, 'Cheirava a lã e a óleo de motor. Você ia sentir esse cheiro de novo, anos depois, numa rua qualquer.')] } },
 
+  { id: 'belfast', pais: 'GB', cidade: 'Belfast', lingua: 'inglês', preco: 56000, frio: true, janela: 'chuva', x: 'masculino',
+    casa: [{ g: 'feminino', idade: 49, faz: 'Enfermeira da noite, dona do repolho' }, { g: 'masculino', idade: 58, faz: 'Marido dela, motorista de ônibus, canta alto' }, { g: 'feminino', idade: 14, faz: 'A filha, toca violão com três cordas' }],
+    porque: 'Chuva todo dia, repolho quase todo dia e alguém cantando na cozinha',
+    porta: { id: 'ie_porta', q: 0, s: 'Você está~18 pingando~52 . Entre~24 , sente~30 , coma~26 . Depois~30 você diz~22 o seu nome~16 .', p: '{m} abriu a porta de uniforme e com uma colher na mão. O cheiro era de repolho.', ops: [
+      op('sentar', 'Sentar e comer molhad{o} mesmo', 'Foi a ordem que ela deu', 'A cadeira já estava puxada', { casa: 9 }, { casa: 7 }, 'Você comeu tudo. {m} entendeu que você amava repolho, e essa conta você paga até junho.'),
+      op('nome', 'Dizer o nome primeiro', 'É o que se faz em casa', 'Uma palavra você reconheceu', { casa: 4, l: 2 }, { casa: 5, l: 2 }, '{p} repetiu o seu nome cantando. Ficou outro nome, e pegou.')] },
+    cenas: [
+      { id: 'ie_repolho', q: 0, em: [1, 2, 3], s: 'Mais~20 um pouco~26 ? Você come~26 tão~38 bem~18 . Fiz~36 o dobro~58 por sua causa~48 .', p: 'É a quarta noite seguida. {m} está de pé ao lado do seu prato, com a panela no quadril.', ops: [
+        op('verdade', 'Dizer que não gosta de repolho', 'Ela dobrou a receita', 'Já dura quatro dias', { casa: 11, l: 5 }, { casa: 8, l: 6 }, '{m} ficou séria e chamou {p}. Os dois também não gostavam: cada um fazia pelo outro, há vinte anos.'),
+        op('comer', 'Estender o prato', 'Ela está tão contente', 'Ela sorriu, você sorriu', { casa: 8 }, { casa: 7 }, 'Você recebeu a panela inteira. {f} chorou de rir dentro do guardanapo.'),
+        op('receita', 'Cozinhar arroz e feijão amanhã', 'Em troca, por um dia', 'Mostrar é mais fácil que explicar', { casa: 13, sau: -8 }, { casa: 13, sau: -8 }, '{p} repetiu três vezes. {f} anotou "feijao" no caderno, sem acento e com um desenho.', undefined, 'receita')] },
+      { id: 'ie_tempo', q: 3, em: [1, 3], s: 'Lindo~28 dia , não ? Parou~40 há quase~42 dez minutos~26 . Vista~50 o calção~62 .', p: 'O céu está cinza e o vento empurra as gaivotas para trás. {x} bateu no vidro com uma toalha no pescoço.', ops: [
+        op('mar', 'Ir ao mar com ele', 'Para eles, isso é verão', 'Ele tem uma toalha sobrando', { ami: 12, sau: -4 }, { ami: 10, sau: -3 }, 'A água estava a onze graus. Você aprendeu uma palavra nova em cada passo, nenhuma para dizer na mesa.'),
+        op('areia', 'Ficar na areia segurando as toalhas', 'Alguém precisa', 'Você preferiu não descobrir', { ami: 6 }, { ami: 6 }, 'Uma senhora de oitenta anos passou por você correndo, de maiô, e desejou coragem.')] },
+      { id: 'ie_violao', q: 2, em: [2, 3], s: 'Falta~34 corda~54 , não falta~34 música~22 . Bata~46 o pé~30 , que o resto~44 vem .', p: '{f} está na escada com um violão velho no colo. Sobraram três cordas, e ela espera por você.', ops: [
+        op('bater', 'Bater o pé e cantar junto', 'É só isso que ela pediu', 'Ela já está batendo o dela', { casa: 11, sau: -4 }, { casa: 10, sau: -4 }, 'Na terceira música, {p} apareceu cantando a letra errada com muita certeza.'),
+        op('som', 'Buscar o que você trouxe', 'Agora são dois instrumentos', 'Ela apontou para o seu quarto', { casa: 15, sau: -7 }, { casa: 14, sau: -7 }, 'Vocês inventaram uma música de duas línguas. O refrão é "chuva", que todo mundo entendia.', undefined, 'som'),
+        op('cordas', 'Comprar as cordas que faltam', 'Falta mesmo', 'Três buracos vazios se entendem', { casa: 12 }, { casa: 11 }, 'Ela trocou as cordas sem falar. Depois tocou baixinho, e {m} desceu a escada para ouvir.')] },
+      { id: 'ie_onibus', q: 1, em: [1, 2, 3], s: 'Neste ônibus~20 todo mundo canta~26 . Quem não sabe~20 a letra~42 , paga~34 a passagem~40 .', p: 'Você entrou no ônibus de {p} sem querer. Ele fechou a porta, olhou pelo espelho e esperou.', ops: [
+        op('brasil', 'Cantar uma da sua terra', 'Essa letra você sabe', 'O ônibus inteiro está olhando', { casa: 12, sau: -6, l: 2 }, { casa: 12, sau: -6, l: 3 }, 'No segundo refrão, dois bancos do fundo já cantavam os sons, sem as palavras. {p} perdeu uma parada.'),
+        op('pagar', 'Pagar a passagem', 'É o que ele disse', 'Ele falou em pagar', { casa: 5 }, { casa: 5 }, '{p} devolveu a moeda no jantar, embrulhada na letra da música, para você estudar.')] }],
+    adeus: { id: 'ie_adeus', q: 2, s: 'Vou~22 afinar~58 errado~38 . Aí~30 você tem que voltar~26 para arrumar~40 .', p: 'A mala não fecha, e {f} não sai do quarto. Quando sai, traz o violão e não olha para você.', ops: [
+      op('promessa', 'Prometer que volta para afinar', 'Ela vai cobrar', 'Você entendeu "voltar"', { casa: 12 }, { casa: 10 }, 'Ela desafinou uma corda na sua frente, devagar, e trancou a porta para mais ninguém arrumar.'),
+      op('piada', 'Fazer uma piada e abraçar rápido', 'Assim ninguém chora', 'Abraço todo mundo entende', { casa: 8 }, { casa: 8 }, 'Funcionou até a escada do avião.')] } },
+
   { id: 'brasil', pais: 'BR', cidade: 'Ilhéus', lingua: 'português', preco: 30000, sul: true, janela: 'sol', x: 'feminino',
     casa: [{ g: 'feminino', idade: 41, faz: 'Costura, vende bolo e sabe de tudo' }, { g: 'masculino', idade: 68, faz: 'O pai dela, barqueiro' }, { g: 'masculino', idade: 16, faz: 'Joga bola, toca pandeiro e chega atrasado' }],
     porque: 'Uma casa que recebe sem perguntar até quando',

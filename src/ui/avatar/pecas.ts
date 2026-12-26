@@ -38,7 +38,7 @@ export interface ModelagemCima {
   carcela?: number; bolsoPeito?: boolean; barraDupla?: boolean; cava?: 'funda'; alcas?: 'finas' | 'nadador'; logoPeito?: boolean; friso?: string;
 }
 /** VIDA 22 · o ACABAMENTO que a marca dá (1 econômico … 6 exclusivo): o premium e o luxo têm pesponto de contraste, etiqueta e caimento mais justo; o econômico, caimento mais solto e sem arremate. */
-export interface Acabamento { acabamento?: number; /** VIDA 70: o desenho próprio de uma peça exclusiva. */ arte70?: 'retalhos' | 'camisa10' | 'estrelas' }
+export interface Acabamento { acabamento?: number; /** VIDA 70: o desenho próprio de uma peça exclusiva. */ arte70?: 'retalhos' | 'camisa10' | 'estrelas' | 'metades' | 'sol' }
 export type ModeloDeVestido = 'evase' | 'rodado' | 'coluna' | 'sereia' | 'baile' | 'imperio';
 export interface ModelagemCasaco { modelo?: 'perfecto' | 'trucker' | 'acinturado' | 'trespassado' | 'reto' | 'anoraque'; capuz?: boolean; cinto?: boolean; punhoElastico?: boolean; cordao?: boolean; bolsosFaca?: boolean }
 
@@ -56,7 +56,7 @@ export type Peca =
   | { parte: 'pulso'; forma: 'analogico' | 'digital' | 'smart'; pulseira: string; caixa: string; mostrador: string; caixaForma?: 'redonda' | 'quadrada' | 'tonel'; raio?: number; correia?: 'couro' | 'metal' | 'borracha' | 'malha'; luneta?: string; sub?: number; botoes?: boolean; indices?: boolean }
   | { parte: 'pulseira'; cor: string; grossa?: boolean; contas?: string[]; tipo?: 'couro_trancado' | 'elos_finos' | 'grumet' }
   | { parte: 'anel'; cor: string; pedra?: string; tipo?: 'largo_polido' | 'largo_escovado' | 'cabochao' | 'solitario' }
-  | { parte: 'pescoco'; cor: string; grossa?: boolean; contas?: string[]; pingente?: string; cruz?: boolean; tipo?: 'fina' | 'grossa' | 'gargantilha' | 'guias' | 'perolas' | 'diamantes' | 'medalha' }
+  | { parte: 'pescoco'; cor: string; grossa?: boolean; contas?: string[]; pingente?: string; cruz?: boolean; arte70?: 'sol'; tipo?: 'fina' | 'grossa' | 'gargantilha' | 'guias' | 'perolas' | 'diamantes' | 'medalha' }
   /** VIDA 17: a bolsa (cruzada no peito, na mão, nas costas, na cintura). */
   | { parte: 'bolsa'; forma: 'transversal' | 'tote' | 'mochila' | 'pochete' | 'clutch'; cor: string; alca?: string; ferragem?: string };
 
@@ -214,7 +214,9 @@ export const PECAS: Record<string, Peca | Conjunto> = {
   ex70_vagalume: { parte: 'pes', forma: 'tenis_cano', cor: '#20264a', sola: '#d6ff4f', detalhe: '#d6ff4f' },
   ex70_constelacao: { parte: 'inteira', forma: 'vestido', comprimento: 'longo', cor: '#171c45', manga: 'sem', gola: 'v', modelo: 'baile', cinto: '#e9d28a', arte70: 'estrelas' },
   ex70_retalhos: { parte: 'casaco', forma: 'jaqueta', comprimento: 'cintura', cor: '#26345f', cor2: '#e0b34a', ziper: true, gola: 'alta', modelo: 'reto', punhoElastico: true, arte70: 'retalhos' },
-  ex70_camisa10: { parte: 'casaco', forma: 'jaqueta', comprimento: 'cintura', cor: '#d9a520', cor2: '#fff3c4', ziper: true, gola: 'alta', modelo: 'reto', punhoElastico: true, ribana: true, faixas: true, arte70: 'camisa10' }
+  ex70_camisa10: { parte: 'casaco', forma: 'jaqueta', comprimento: 'cintura', cor: '#d9a520', cor2: '#fff3c4', ziper: true, gola: 'alta', modelo: 'reto', punhoElastico: true, ribana: true, faixas: true, arte70: 'camisa10' },
+  ex71_metades: { parte: 'casaco', forma: 'jaqueta', comprimento: 'quadril', cor: '#2f5f94', cor2: '#f0b64a', ziper: true, gola: 'camisa', modelo: 'reto', arte70: 'metades' },
+  ex71_sol: { parte: 'pescoco', cor: '#e9c46a', grossa: true, pingente: '#d9803c', arte70: 'sol' }
 };
 
 const ehPeca = (x: Peca | Conjunto): x is Peca => 'parte' in x;

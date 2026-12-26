@@ -54,6 +54,12 @@ export interface Coisa {
   edicao?: string;
 }
 
+/** VIDA 71: as coisas das Vidas Desafio. Fora de `COISAS`: nenhuma lista as mostra antes de a peça ser liberada. */
+export const COISAS_EXCLUSIVAS71: readonly Coisa[] = [
+  { id: 'ex71_postal', nome: 'Violão Cartão-Postal', artigo: 'o', loja: 'instrumentos', preco: 6800, vida: 40, idadeMin: 8, descricao: 'Cada selo no tampo é de um lugar.', ajuda: { musica: 0.3, tocar_na_noite: 0.2 } },
+  { id: 'ex71_dragao', nome: 'Fogão Dragão', artigo: 'o', loja: 'casa', preco: 62000, vida: 40, idadeMin: 18, nivel: 5, descricao: 'Seis bocas, uma cauda e um forno que ruge.', ajuda: { cozinhar: 0.18, encomendas: 0.1 }, eletro: true, daCasa: true },
+  { id: 'ex71_gigante', nome: 'Abajur Roda-Gigante', artigo: 'o', loja: 'casa', preco: 5600, vida: 40, idadeMin: 18, nivel: 4, descricao: 'Gira devagar e acende uma cabine por vez.', lazer: 1, daCasa: true }
+];
 export const COISAS: readonly Coisa[] = [
   // ------------------------------------------------------------ eletrônicos
   { id: 'celular_simples', nome: 'celular simples', artigo: 'o', loja: 'eletronicos', preco: 900, vida: 3, idadeMin: 10, descricao: 'Mensagem, mapa, foto do dia. Faz o básico e trava no resto.', lazer: 0.5 },
@@ -223,7 +229,7 @@ export const COISAS: readonly Coisa[] = [
   ...COISAS_DE_EXPOR
 ];
 
-const POR_ID = new Map(COISAS.map(c => [c.id, c]));
+const POR_ID = new Map([...COISAS, ...COISAS_EXCLUSIVAS71].map(c => [c.id, c]));
 /** ERAS HISTÓRICAS: numa vida histórica, a coisa vem com o nome e a descrição da época (`eras/base/coisas`). */
 export const coisa = (id: string): Coisa | undefined => {
   const c = POR_ID.get(id);

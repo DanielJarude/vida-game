@@ -50,6 +50,8 @@ const maior = (c: CtxP71): Tipo71 | undefined => (['russa', 'torre', 'troncos', 
 export interface OrigemP71 { id: string; quem?: (v: Vida) => Pessoa | undefined; cabe?: (v: Vida, m: string, ano: number) => boolean; peso: number; t: (v: Vida, velho: string, q?: Pessoa) => string }
 const dali = (v: Vida, p?: Pessoa) => (p && p.vivo && p.municipioId === v.moradia.municipioId ? p : undefined);
 export const ORIGENS_P71: OrigemP71[] = [
+  // A Vida Desafio "O parque enferrujado": nunca sorteada.
+  { id: 'irmao71', cabe: () => false, peso: 0, t: (_v, b, p) => `${p ? `${p.nome}, seu irmão, deixou` : 'Seu irmão deixou'} o parque fechado há nove anos. No dia em que você achou a chave, só um brinquedo ainda girava: ${b}.` },
   { id: 'infancia', cabe: (v, m) => v.eu.municipioNatal === m, peso: 4, t: (_v, b) => `Você veio aqui em criança, quando o parque era de outra gente. Fechou, e o mato cresceu. No meio dele ficou um brinquedo: ${b}.` },
   { id: 'pais', quem: v => [mae(v), pai(v)].find((p): p is Pessoa => !!p?.vivo), cabe: (v, m) => v.eu.municipioNatal === m, peso: 4, t: (v, b, p) => `${Cap(quem71(v, p!))} conta que ganhou um prêmio neste terreno, na barraca de argolas. A barraca sumiu. Sobrou um brinquedo: ${b}.` },
   { id: 'par', quem: v => dali(v, parceiro(v)?.p), peso: 4, t: (_v, b, p) => `Quem viu a placa de venda foi ${p!.nome}, da janela da condução. No terreno tinha um brinquedo coberto por uma lona: ${b}.` },

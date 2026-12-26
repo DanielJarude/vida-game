@@ -3,6 +3,7 @@ import { BaixarApp } from './BaixarApp';
 import { modoDev57 } from '../v57/modoDev57';
 import type { ControleVida } from '../useVida';
 import { SeletorTema } from '../SeletorTema';
+import { DESAFIOS70 } from '../../motor/dados/desafios70';
 
 const Dev57 = lazy(() => import('../v57/Dev57'));
 
@@ -59,7 +60,7 @@ export function Inicio({ c }: { c: ControleVida }) {
             )}
             <button type="button" className={`botao ${c.salva ? 'botao--secundario' : 'botao--principal'}`} onClick={() => c.setTela('criacao')}>Nascer de novo</button>
             {/* VIDA 70: as Vidas Desafio (no lugar do desafio da semana). */}
-            <button type="button" className="botao botao--secundario" onClick={() => c.setTela('desafios')}>Vidas Desafio{est.desbloqueios?.length ? ` (${est.desbloqueios.length} de 8 cumpridas)` : ''}</button>
+            <button type="button" className="botao botao--secundario" onClick={() => c.setTela('desafios')}>Vidas Desafio{est.desbloqueios?.length ? ` (${est.desbloqueios.length} de ${DESAFIOS70.length} cumpridas)` : ''}</button>
             {c.salva && !c.salva.morta && <p className="nota" data-substitui56>Nascer de novo na Vida {c.espaco} substitui {c.salva.nome}. {c.espacos.some((x, k) => !x && k !== c.espaco - 1) ? 'Para guardar as duas, escolha antes um espaço vazio.' : 'Os três espaços estão ocupados.'}</p>}
             {est.vidasJogadas > 0 && <button type="button" className="botao botao--discreto" onClick={() => c.setTela('vidas')}>Vidas passadas ({est.vidasJogadas})</button>}
             {/* VIDA 71: guardar tudo num arquivo ou trazer de outro aparelho (inclui o arquivo de uma vida só). */}

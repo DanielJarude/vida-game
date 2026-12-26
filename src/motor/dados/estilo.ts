@@ -335,7 +335,9 @@ export const ITENS_ESTILO: readonly ItemEstilo[] = [
   { id: 'ex70_vagalume', nome: 'Tênis Vaga-lume', categoria: 'roupa', lugar: 'pes', preco: 1900, nivel: 4, exclusivo70: true, estilos: ['streetwear', 'esportivo'], ocasioes: ['dia', 'festa'], descricao: 'A sola acende a cada passo.' },
   { id: 'ex70_constelacao', nome: 'Vestido Constelação', categoria: 'roupa', lugar: 'corpo', preco: 28000, luxo: true, nivel: 6, exclusivo70: true, visual: { roupa: 'elegante' }, estilos: ['luxuoso', 'elegante'], ocasioes: ['evento', 'festa'], descricao: 'Azul da noite, bordado com o céu de uma data só.' },
   { id: 'ex70_retalhos', nome: 'Jaqueta de Retalhos', categoria: 'roupa', lugar: 'casaco', preco: 3400, nivel: 4, exclusivo70: true, estilos: ['alternativo', 'vintage', 'streetwear'], ocasioes: ['dia', 'festa', 'encontro'], descricao: 'Cada pedaço veio de um lugar.' },
-  { id: 'ex70_camisa10', nome: 'Jaqueta Camisa 10', categoria: 'roupa', lugar: 'casaco', preco: 8900, luxo: true, nivel: 5, exclusivo70: true, estilos: ['esportivo', 'streetwear', 'luxuoso'], ocasioes: ['dia', 'festa', 'evento'], descricao: 'Dourada, com o número no peito.' }
+  { id: 'ex70_camisa10', nome: 'Jaqueta Camisa 10', categoria: 'roupa', lugar: 'casaco', preco: 8900, luxo: true, nivel: 5, exclusivo70: true, estilos: ['esportivo', 'streetwear', 'luxuoso'], ocasioes: ['dia', 'festa', 'evento'], descricao: 'Dourada, com o número no peito.' },
+  { id: 'ex71_metades', nome: 'Casaco Duas Metades', categoria: 'roupa', lugar: 'casaco', preco: 4200, nivel: 4, exclusivo70: true, estilos: ['alternativo', 'vintage', 'streetwear'], ocasioes: ['dia', 'encontro', 'festa'], descricao: 'Um lado de cada casa, uma chave bordada em cada bolso.' },
+  { id: 'ex71_sol', nome: 'Colar do Sol de Barro', categoria: 'acessorio', lugar: 'joia', preco: 14500, luxo: true, nivel: 5, exclusivo70: true, visual: { joia: 'corrente' }, estilos: ['alternativo', 'elegante', 'vintage'], ocasioes: ['evento', 'encontro', 'festa'], descricao: 'Cópia de uma peça que sorri há mil anos.' }
 ];
 
 /**

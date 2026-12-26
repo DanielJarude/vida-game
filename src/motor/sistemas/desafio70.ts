@@ -8,6 +8,7 @@ import { desafio70, type Desafio70 } from '../dados/desafios70';
 import { curso } from '../dados/cursos';
 import { escrever, idade } from '../nucleo';
 import { paisesVisitados70, temDiploma70, ultimoCrime70 } from './verificar70';
+import { lerDesafio71 } from '../v71/desafiosLer71';
 
 export interface AndaDesafio70 { d: Desafio70; feito: boolean; perdido: boolean; /** 0 a 1. */ quanto: number; onde: string; prazo: string }
 
@@ -47,6 +48,8 @@ export function andamento70(v: Vida): AndaDesafio70 | undefined {
       return r(tem(e.alvo) && s < 1 && gado >= 100, !tem(e.alvo) || passou >= 5, 1 - s / z, tem(e.alvo) ? (s < 1 ? (gado >= 100 ? 'A dívida acabou' : `A dívida acabou, mas faltam vacas no pasto (${gado} de 100)`) : `Faltam ${reais(s)}`) : 'A terra foi vendida', `Faltam ${anos(Math.max(0, 5 - passou))}`);
     }
     case 'estrada': { const n = paisesVisitados70(v).length - (e.base ?? 0); return r(n >= 10, i >= 70, n / 10, `${n} ${n === 1 ? 'país' : 'países'} de dez`, ate(70)); }
+    // VIDA 71: as oito das frentes novas.
+    default: { const x = lerDesafio71(v, e, d.id, i, passou); return r(x.feito, x.perdido, x.quanto, x.onde, x.prazo ?? ate(x.ate ?? 99)); }
   }
 }
 
