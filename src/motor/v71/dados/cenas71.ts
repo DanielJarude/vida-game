@@ -112,6 +112,12 @@ export const CENAS71: readonly Cena71[] = [
       { rotulo: 'Pedir uma hora para tirar os seus', sobre: 'O chefe entende, a escala não', conto: `Você chegou com uma hora de atraso e trabalhou até o dia seguinte. ${c.par!.nome} guardou um prato coberto com outro.`, e: { a: 5, estresse: 5 } },
       { rotulo: 'Ir agora', sobre: `${c.par!.nome} dá conta da casa`, conto: `Você tirou gente de onze casas naquele plantão. Da sua, quem tirou tudo foi ${c.par!.nome}.`, e: { a: -5, feliz: 5, estresse: 6 }, min: 8 }
     ] },
+  { id: 'h_liga_sem_par', em: ['agua', 'fogo', 'tremor', 'vento'], fase: 'hora', peso: 6, curta: true, quando: c => c.oficio === 'resgate' && !c.crianca && !c.par,
+    titulo: () => 'Chamaram você para o serviço', texto: c => `O quartel e o batalhão chamam todo mundo. Você é ${c.trabalho}, e a sua casa também está no caminho. ${c.R.bichos[0] ? `${c.R.bichos[0].nome} já entendeu que você vai sair.` : c.R.so ? 'Se você for, a casa fica sem ninguém.' : 'Quem mora com você parou para ouvir.'}`,
+    ops: c => [
+      { rotulo: 'Pedir uma hora para arrumar a casa', sobre: 'O chefe entende, a escala não', conto: 'Você subiu o que deu para cima dos armários e chegou com uma hora de atraso. Trabalhou até a tarde seguinte com a chave de casa no bolso.', e: { estresse: 6 }, min: 5 },
+      { rotulo: 'Ir agora', sobre: c.R.so ? 'A casa que espere' : 'Em casa vão ter de se virar', conto: 'Você tirou gente de onze casas naquela noite. Na sua, só pensou quando alguém perguntou onde você morava.', e: { feliz: 5, estresse: 7 }, min: 8 }
+    ] },
   { id: 'h_liga_hospital', em: ['agua', 'fogo', 'vento'], fase: 'hora', peso: 16, curta: true, quando: c => c.oficio === 'saude' && !c.crianca,
     titulo: () => 'O plantão está sem ninguém', texto: c => `Quem devia render o plantão não consegue atravessar a cidade. Pedem que você, ${c.trabalho}, vá antes que a rua feche.`,
     ops: c => [
