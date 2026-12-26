@@ -21,5 +21,5 @@
 .acoes71f .acao { margin: 0; }
 .duasm71 .medida70 { margin: 2px 0 0; } .duasm71 .medida70 meter { max-width: none; }
 /* O botão de duas linhas fora da grade de opções, e o toque de 44 px dos discretos. */
-.palco71 .acao > .botao > small { display: block; margin-top: 2px; font-weight: 400; }
+.palco71 .acao > .botao > span > small { display: block; margin-top: 2px; font-weight: 400; }
 #root .palco71 .caderno71 .botao, #root .palco71 .acoes71f .botao { min-height: 44px; }

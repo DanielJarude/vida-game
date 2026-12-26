@@ -28,7 +28,7 @@ export function Turma71({ vida, agir, extras = [] }: P71 & { extras?: Extras71 }
     ...(h ? [
       { id: 'ano' as const, rotulo: t.ano, oque: t.oque, conta: h.ano.feito ? 0 : 1, ver: () => <OAno key={h.ano.t} vida={vida} agir={agir} h={h} /> },
       { id: 'rumo' as const, rotulo: 'O rumo', oque: 'Com quem você trabalha', ver: () => <Rumo71 vida={vida} agir={agir} h={h} cfg={cfg!} op={id => op({ acao: 'rumo', id })}
-        porta={of === 'bola' ? <p className="nota71f">Com três anos de escolinha, um clube já aceita você na comissão técnica. As vagas aparecem em Procurar emprego.</p> : undefined}>
+        porta={of === 'bola' ? <p className="nota71f">Com três anos de escolinha, um clube já aceita você na comissão técnica. As vagas aparecem em Procurar trabalho.</p> : undefined}>
         {h.feitos.length > 0 && <Bloco71 t={{ treino: '', danca: 'Os seus espetáculos', musica: 'Os seus recitais', bola: 'Os campeonatos' }[of]}><ul className="falas71">{h.feitos.slice(0, 6).map(x => <li key={x.ano}><b>{x.ano}</b>: {x.t}{of === 'bola' ? '' : x.n >= 80 ? ', com a plateia de pé' : x.n >= 62 ? ', bem aplaudido' : ', com palmas curtas'}</li>)}</ul></Bloco71>}
       </Rumo71> }
     ] : []),
