@@ -142,7 +142,7 @@ describe('oito casas, oito conversas', () => {
 describe('do convite à sala', () => {
   it('os onze sítios jogados até o fim, um por um', () => {
     for (const S of SITIOS71) {
-      let v = S.ate ? antiga(S.desde + 4) : arq(8); if (!S.ate) comParceiro(v); const bens = v.financas.bens.length; v.arqueologia71 = { ...estadoArq71(v), feitas: [] }; v = structuredClone(v);
+      let v = S.ate ? antiga(S.desde + 1) : arq(8); if (!S.ate) comParceiro(v); const bens = v.financas.bens.length; v.arqueologia71 = { ...estadoArq71(v), feitas: [] }; v = structuredClone(v);
       if (!ofertasArq71(v).some(s => s.id === S.id)) v.arqueologia71!.feitas = SITIOS71.filter(s => s.id !== S.id).map(s => ({ s: s.id, t: v.t - 60, bem: false, conf: 40, hist: 0, sala: [], tem: {}, temas: 0, gasto: 0, verba: 'edital' as const }));
       const n = v.arqueologia71!.feitas.length; v = escava(prepara(aceita(v, S.id), 'rico')); expect(Object.keys(exp(v).tem).length, S.id).toBeGreaterThanOrEqual(4); expect(pecaDe71(exp(v))).toBeTruthy(); expect(esperas58(v).some(e => e.id.startsWith('arqueologia71'))).toBe(true);
       v = termina(v, ['perto', 'dois', 'capital']); const f = v.arqueologia71!.feitas; expect(f, S.id).toHaveLength(n + 1); expect(v.arqueologia71!.exp).toBeUndefined(); expect(f[n].bem, `${S.id} ${JSON.stringify([f[n].hist, f[n].conf, f[n].temas])}`).toBe(true);
