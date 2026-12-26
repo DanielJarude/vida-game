@@ -32,6 +32,8 @@ export interface Cena71 extends Caso71<Ctx71> {
 const f = (p: Pessoa, m: string, fem: string) => flex(p.genero, m, fem);
 const N = (c: Ctx71, p: Pessoa) => Quem71(c.v, p), n = (c: Ctx71, p: Pessoa) => quem71(c.v, p);
 const anos = (c: Ctx71, p: Pessoa) => idadePessoa(c.v, p);
+/** Aconteceu com a casa deitada? Sem hora conhecida, não se diz. */
+const naCama = (c: Ctx71) => c.cama;
 const SAIU: readonly Forma71[] = ['agua', 'tremor', 'vento', 'fogo'];
 const gelado = (c: Ctx71): Pessoa | 'eu' | undefined => (c.v.corpo.condicoes.some(k => k.id === 'diabetes' && k.tratando) ? 'eu' : c.R.mora.find(m => m.p.condicoes?.some(k => k.id === 'diabetes' && k.tratando))?.p);
 const doGelado = (c: Ctx71): Pessoa | undefined => { const g = gelado(c); return g === 'eu' ? undefined : g; };
@@ -54,11 +56,11 @@ export const CENAS71: readonly Cena71[] = [
       { rotulo: `Deitar por cima de ${f(c.velho!, 'ele', 'ela')}`, sobre: 'Os cacos ficam nas suas costas', conto: `Você fez de telhado até passar. "Sai de cima, que eu ainda respiro", disse ${n(c, c.velho!)}.`, e: { a: 8, saude: -7 } },
       { rotulo: 'Travesseiro na cabeça e esperar no batente', sobre: 'O melhor que se faz em cinco segundos', conto: `${N(c, c.velho!)} segurou o travesseiro no rosto com as duas mãos. Sobraram poeira, susto e um corte na testa.`, e: { a: 2, estresse: 8 } }
     ] },
-  { id: 's_escola', em: ['tremor'], fase: 'inicio', peso: 4, quando: c => !c.crianca && c.criancas.some(p => anos(c, p) >= 6), a: c => c.criancas.find(p => anos(c, p) >= 6),
-    titulo: () => 'Os primeiros segundos', texto: c => { const p = c.criancas.find(k => anos(c, k) >= 6)!; return `O chão treme às onze da manhã. ${p.nome} está na escola, do outro lado do bairro, e a rua já é uma buzina só.`; },
+  { id: 's_escola', em: ['tremor'], fase: 'inicio', peso: 4, quando: c => !c.crianca && c.aula && c.criancas.some(p => anos(c, p) >= 6), a: c => c.criancas.find(p => anos(c, p) >= 6),
+    titulo: () => 'Os primeiros segundos', texto: c => { const p = c.criancas.find(k => anos(c, k) >= 6)!; return `O chão treme ${c.hora === 'manha' ? 'no meio da manhã' : 'no começo da tarde'}. ${p.nome} está na escola, do outro lado do bairro, e a rua já é uma buzina só.`; },
     ops: c => { const p = c.criancas.find(k => anos(c, k) >= 6)!; return [
       { rotulo: 'Correr até a escola', sobre: 'Quarenta minutos a pé, com fio caído no caminho', conto: `A turma inteira estava sentada no pátio, em fila. ${p.nome} ficou ${f(p, 'bravo', 'brava')} porque você chegou chorando.`, e: { a: 7, estresse: 6 }, min: 40, pronto: p.id },
-      { rotulo: 'Confiar no plano da escola', sobre: 'As crianças ficam no pátio até alguém buscar', conto: `A professora fez a chamada três vezes. ${p.nome} chegou às cinco da tarde no carro de outra família, contando tudo ao mesmo tempo.`, e: { estresse: 11 }, pronto: p.id }
+      { rotulo: 'Confiar no plano da escola', sobre: 'As crianças ficam no pátio até alguém buscar', conto: `A professora fez a chamada três vezes. ${p.nome} chegou no fim do dia no carro de outra família, contando tudo ao mesmo tempo.`, e: { estresse: 11 }, pronto: p.id }
     ]; } },
   { id: 's_plantao', em: ['tremor'], fase: 'inicio', peso: 5, quando: c => c.oficio === 'saude' && !c.crianca,
     titulo: () => 'Os primeiros segundos, no trabalho', texto: c => `Você está no plantão. O soro balança nos suportes, e a ala inteira olha para ${eu71(c, 'o único', 'a única')} de uniforme no corredor.`,
@@ -71,43 +73,46 @@ export const CENAS71: readonly Cena71[] = [
     titulo: () => 'Os primeiros segundos', texto: c => `No ${c.andar}º andar o tremor é diferente: o prédio vai e volta, como árvore. A porta do apartamento bate sozinha.`,
     ops: c => [
       { rotulo: 'Ficar embaixo da mesa até parar', sobre: 'O certo para quem mora no alto', conto: 'Você contou até noventa agarrando o pé da mesa. A estante caiu, e o prédio ficou.', e: { estresse: 6 } },
-      { rotulo: `Descer os ${c.andar} andares correndo`, sobre: 'Na escada, todo mundo teve a mesma ideia', conto: 'A escada era um rio de pijama. Você chegou embaixo com um pé de sapato e o joelho ralado.', e: { saude: -7, estresse: 4 }, min: 10 }
+      { rotulo: `Descer os ${c.andar} andares correndo`, sobre: 'Na escada, todo mundo teve a mesma ideia', conto: `${naCama(c) ? 'A escada era um rio de pijama.' : 'A escada era um rio de gente.'} Você chegou embaixo com um pé de sapato e o joelho ralado.`, e: { saude: -7, estresse: 4 }, min: 10 }
     ] },
   { id: 's_so', em: ['tremor'], fase: 'inicio', peso: 3, quando: c => c.R.so && !c.crianca,
-    titulo: () => 'Os primeiros segundos', texto: c => `São quatro da manhã. A cama anda. ${c.R.bichos[0] ? `${c.R.bichos[0].nome} sumiu embaixo do guarda-roupa, e não` : 'Não'} há ninguém para você chamar pelo nome.`,
-    ops: () => [
+    titulo: () => 'Os primeiros segundos', texto: c => `${naCama(c) ? `${c.hora === 'noite' ? 'Você mal tinha deitado' : c.hora === 'manha' ? 'O dia mal clareou' : 'É madrugada'}. A cama anda.` : 'O copo anda sozinho em cima da mesa, e a mesa vai atrás.'} ${c.R.bichos[0] ? `${c.R.bichos[0].nome} sumiu embaixo do guarda-roupa, e não` : 'Não'} há ninguém para você chamar pelo nome.`,
+    ops: c => (naCama(c) ? [
       { rotulo: 'Rolar para o lado da cama e proteger a cabeça', sobre: 'Entre a cama e a parede', conto: 'O guarda-roupa caiu sobre a cama vazia. Você ouviu tudo do chão, com o travesseiro na cabeça.', e: { estresse: 7 } },
       { rotulo: 'Procurar o interruptor e o chinelo', sobre: 'A luz já foi; o vidro está no chão', conto: 'A luz não acendeu, e você achou o vidro com o pé. Foi mancando que chegou à calçada.', e: { saude: -6, estresse: 6 } }
-    ] },
+    ] : [
+      { rotulo: 'Entrar embaixo da mesa e segurar o pé dela', sobre: 'Se ela andar, você vai junto', conto: 'A mesa andou um metro, com você embaixo. O armário da cozinha caiu bem no lugar da cadeira.', e: { estresse: 7 } },
+      { rotulo: 'Correr para desligar o fogão', sobre: 'Cinco passos por baixo do armário', conto: 'Você desligou o fogo e ganhou uma frigideira no ombro. A casa não queimou, e só você sabe por quê.', e: { saude: -6, estresse: 5 } }
+    ]) },
   { id: 's_crianca', em: ['tremor'], fase: 'inicio', peso: 8, quando: c => c.crianca && !!c.responsavel, a: c => c.responsavel,
     titulo: () => 'O chão se mexeu', texto: c => `O chão faz um barulho de caminhão e os quadros dançam. ${N(c, c.responsavel!)} grita o seu nome da cozinha.`,
     ops: c => [
       { rotulo: 'Entrar embaixo da mesa, como na escola', sobre: 'A cabeça entre os joelhos', conto: `Você ficou embaixo da mesa contando em voz alta. ${N(c, c.responsavel!)} chegou no quarenta e dois e contou o resto com você.`, e: { a: 5, estresse: 4 } },
       { rotulo: `Correr para ${n(c, c.responsavel!)}`, sobre: 'O corredor tem vidro no chão', conto: `Você correu descalço por cima do que era a cristaleira. ${N(c, c.responsavel!)} tirou o caquinho do seu pé na calçada, com a pinça da vizinha.`.replace('descalço', eu71(c, 'descalço', 'descalça')), e: { a: 6, saude: -4 } },
-      ...(c.R.bichos[0] ? [{ rotulo: `Pegar ${c.R.bichos[0].nome}`, sobre: 'Primeiro quem não entende o que é isso', conto: `Você saiu de casa com ${c.R.bichos[0].nome} apertado contra o peito, e só soltou à noite.`, e: { feliz: 4, estresse: 5 } as Efeito70, pronto: c.R.bichos[0].id }] : [])
+      ...(c.R.bichos[0] ? [{ rotulo: `Pegar ${c.R.bichos[0].nome}`, sobre: 'Primeiro quem não entende o que é isso', conto: `Você saiu de casa com ${c.R.bichos[0].nome} apertado contra o peito, e só soltou no dia seguinte.`, e: { feliz: 4, estresse: 5 } as Efeito70, pronto: c.R.bichos[0].id }] : [])
     ] },
   { id: 's_pequeno', em: ['tremor'], fase: 'inicio', peso: 5, quando: c => !c.crianca && c.criancas.some(p => anos(c, p) < 6), a: c => c.criancas.find(p => anos(c, p) < 6),
-    titulo: () => 'Os primeiros segundos', texto: c => { const p = c.criancas.find(k => anos(c, k) < 6)!; return `${p.nome} está no tapete, com os blocos, e ri: acha que é a casa brincando. Atrás ${f(p, 'dele', 'dela')}, a estante começa a andar.`; },
+    titulo: () => 'Os primeiros segundos', texto: c => { const p = c.criancas.find(k => anos(c, k) < 6)!; return naCama(c) ? `${p.nome} acordou com a cama andando e ri: acha que é a casa brincando. Do lado, a estante começa a andar também.` : `${p.nome} está no tapete, com os blocos, e ri: acha que é a casa brincando. Atrás ${f(p, 'dele', 'dela')}, a estante começa a andar.`; },
     ops: c => { const p = c.criancas.find(k => anos(c, k) < 6)!; return [
-      { rotulo: 'Segurar a estante com as costas', sobre: 'Ela pesa mais do que você', conto: `Os livros caíram nos seus ombros, um por um. ${p.nome} continuou sentad${f(p, 'o', 'a')} no tapete, contando.`, e: { a: 5, saude: -6 } },
-      { rotulo: `Arrancar ${p.nome} do tapete e rolar para a mesa`, sobre: 'A estante cai, a mesa aguenta', conto: `A estante cobriu o tapete inteiro. Embaixo da mesa, ${p.nome} perguntou pelos blocos.`, e: { a: 4, estresse: 7 } },
+      { rotulo: 'Segurar a estante com as costas', sobre: 'Ela pesa mais do que você', conto: `Os livros caíram nos seus ombros, um por um. ${p.nome} continuou sentad${f(p, 'o', 'a')} ${naCama(c) ? 'na cama' : 'no tapete'}, contando.`, e: { a: 5, saude: -6 } },
+      { rotulo: `Arrancar ${p.nome} ${naCama(c) ? 'da cama' : 'do tapete'} e rolar para baixo da mesa`, sobre: 'A estante cai, a mesa aguenta', conto: `A estante cobriu ${naCama(c) ? 'a cama inteira' : 'o tapete inteiro'}. Embaixo da mesa, ${p.nome} perguntou pelos brinquedos.`, e: { a: 4, estresse: 7 } },
       { rotulo: 'Chamar como se fosse brincadeira', sobre: 'Quem não se assusta corre mais depressa', conto: `"Quem chega primeiro na mesa?" ${p.nome} ganhou. A estante chegou em segundo.`, e: { a: 6, estresse: 4 } }
     ]; } },
   { id: 's_par', em: ['tremor'], fase: 'inicio', peso: 2, quando: c => !!c.par && !c.crianca, a: c => c.par,
     titulo: () => 'Os primeiros segundos', texto: c => `A janela estala e ${c.par!.nome} já está de pé, com a mão na maçaneta da rua. Do lado de fora caem telhas.`,
     ops: c => [
-      { rotulo: `Puxar ${c.par!.nome} para dentro`, sobre: 'Lá fora chove telha', conto: `Uma telha se partiu no degrau onde ${c.par!.nome} ia pisar. Vocês ficaram abraçados no batente até o chão desistir.`, e: { a: 6, estresse: 5 } },
-      { rotulo: 'Sair os dois correndo para o meio da rua', sobre: 'Dez passos embaixo do beiral', conto: `Vocês atravessaram de mãos dadas. ${c.par!.nome} levou um arranhão no ombro e o conta até hoje como se fosse medalha.`, e: { a: 3, saude: -5 } }
+      { rotulo: `Puxar ${c.par!.nome} para dentro`, sobre: 'Lá fora chove telha', conto: `Uma telha se partiu no degrau onde ${c.par!.nome} ia pisar. Vocês se abraçaram embaixo do batente até o chão desistir.`, e: { a: 6, estresse: 5 } },
+      { rotulo: 'Correr de mãos dadas para o meio da rua', sobre: 'Dez passos embaixo do beiral', conto: `Vocês só pararam no meio da rua, sem soltar as mãos. ${c.par!.nome} levou um arranhão no ombro e o conta até hoje como se fosse medalha.`, e: { a: 3, saude: -5 } }
     ] },
 
   /* ---------------------------------------------------------------- na hora: a água, o vento, o fogo, o tremor */
-  { id: 'h_liga_trabalho', em: ['agua', 'fogo', 'tremor', 'vento'], fase: 'hora', peso: 4, curta: true, quando: c => c.oficio === 'resgate' && !c.crianca && !!c.par, a: c => c.par,
+  { id: 'h_liga_trabalho', em: ['agua', 'fogo', 'tremor', 'vento'], fase: 'hora', peso: 16, curta: true, quando: c => c.oficio === 'resgate' && !c.crianca && !!c.par, a: c => c.par,
     titulo: () => 'Chamaram você para o serviço', texto: c => `O quartel e o batalhão chamam todo mundo. Você é ${c.trabalho}, e a sua casa também está no caminho. ${c.par!.nome} ouviu a chamada inteira.`,
     ops: c => [
-      { rotulo: 'Pedir uma hora para tirar os seus', sobre: 'O chefe entende, a escala não', conto: `Você chegou com uma hora de atraso e trabalhou até a tarde seguinte. ${c.par!.nome} guardou um prato coberto com outro.`, e: { a: 5, estresse: 5 } },
-      { rotulo: 'Ir agora', sobre: `${c.par!.nome} dá conta da casa`, conto: `Você tirou gente de onze casas naquela noite. Da sua, quem tirou tudo foi ${c.par!.nome}.`, e: { a: -5, feliz: 5, estresse: 6 }, min: 8 }
+      { rotulo: 'Pedir uma hora para tirar os seus', sobre: 'O chefe entende, a escala não', conto: `Você chegou com uma hora de atraso e trabalhou até o dia seguinte. ${c.par!.nome} guardou um prato coberto com outro.`, e: { a: 5, estresse: 5 } },
+      { rotulo: 'Ir agora', sobre: `${c.par!.nome} dá conta da casa`, conto: `Você tirou gente de onze casas naquele plantão. Da sua, quem tirou tudo foi ${c.par!.nome}.`, e: { a: -5, feliz: 5, estresse: 6 }, min: 8 }
     ] },
-  { id: 'h_liga_hospital', em: ['agua', 'fogo', 'vento'], fase: 'hora', peso: 4, curta: true, quando: c => c.oficio === 'saude' && !c.crianca,
+  { id: 'h_liga_hospital', em: ['agua', 'fogo', 'vento'], fase: 'hora', peso: 16, curta: true, quando: c => c.oficio === 'saude' && !c.crianca,
     titulo: () => 'O plantão está sem ninguém', texto: c => `Quem devia render o plantão não consegue atravessar a cidade. Pedem que você, ${c.trabalho}, vá antes que a rua feche.`,
     ops: c => [
       { rotulo: 'Ir e ficar o tempo que for', sobre: 'Trinta horas de pé', conto: 'Foram trinta horas. Você almoçou às quatro da manhã, um pão com ovo cortado em três.', e: { feliz: 5, estresse: 9, saude: -4 }, min: 8 },
@@ -143,27 +148,27 @@ export const CENAS71: readonly Cena71[] = [
     titulo: c => `A mochila de ${c.criancas[0].nome}`, texto: c => { const p = c.criancas[0]; return `${p.nome}, ${anos(c, p)} anos, arrumou a própria mochila: um dinossauro, três pedras, o pijama e nenhum sapato.`; },
     ops: c => { const p = c.criancas[0]; return [
       { rotulo: 'Trocar uma pedra pelo sapato, com negociação', sobre: 'Duas pedras ficam', conto: `Ficou decidido que duas pedras eram essenciais. O sapato foi no pé.`, e: { a: 4 }, min: 4 },
-      { rotulo: 'Deixar do jeito que está e pôr o sapato na sua', sobre: 'Cada um leva o que precisa', conto: `No abrigo, o dinossauro dormiu entre vocês dois. ${p.nome} deu uma das pedras para uma criança que não tinha trazido nada.`, e: { a: 6 }, min: 1 },
+      { rotulo: 'Deixar do jeito que está e pôr o sapato na sua', sobre: 'Cada um leva o que precisa', conto: `No abrigo, o dinossauro dormiu no meio do colchão. ${p.nome} deu uma das pedras para uma criança que não tinha trazido nada.`, e: { a: 6 }, min: 1 },
       { rotulo: 'Esvaziar tudo e pôr roupa', sobre: 'Prático. Vai ter choro', conto: `A mochila foi cheia de roupa seca, e ${p.nome} foi calad${f(p, 'o', 'a')}.`, e: { a: -4 }, min: 3 }
     ]; } },
   { id: 'h_dono_casa', em: ['agua', 'fogo', 'vento'], fase: 'hora', peso: 3, curta: true, quando: c => c.inquilino && !c.crianca && c.R.idade >= 18,
     titulo: () => 'A dona da casa quer notícias', texto: c => `A dona do imóvel${c.celular ? ' liga' : ' manda um recado'}: quer que você salve os armários dela antes das suas coisas. "Estão no contrato."`,
     ops: () => [
-      { rotulo: 'Salvar primeiro o que é seu', sobre: 'Os armários são dela, a noite é sua', conto: 'Você respondeu que faria o possível, e o possível começou pelas suas coisas.', e: { estresse: 2 } },
+      { rotulo: 'Salvar primeiro o que é seu', sobre: 'Os armários são dela, a pressa é sua', conto: 'Você respondeu que faria o possível, e o possível começou pelas suas coisas.', e: { estresse: 2 } },
       { rotulo: 'Tirar as gavetas dela também', sobre: 'Dez minutos que valem no acerto', conto: 'As gavetas subiram. No mês seguinte, ela descontou metade do aluguel sem você pedir.', e: { custo: -700 }, min: 10 }
     ] },
   { id: 'h_rel', em: ['agua', 'fogo'], fase: 'hora', peso: 5, curta: true, quando: c => (c.v.reliquias69 ?? []).some(r => !r.com && r.vendida === undefined && r.donos[0]?.nome !== c.v.eu.nome) && ![...(c.x?.levou ?? []), ...(c.x?.alto ?? [])].some(k => k.startsWith('r:')) && !c.crianca,
-    titulo: () => 'Faltou uma coisa', texto: c => { const r = c.v.reliquias69!.find(k => !k.com && k.vendida === undefined && k.donos[0]?.nome !== c.v.eu.nome)!; return `Já na porta, você lembra: ${RELIQUIAS69[r.tipo].artigo} ${r.nome} está na gaveta. Passou por ${r.donos.length} ${r.donos.length > 1 ? 'pessoas' : 'pessoa'} antes desta noite.`; },
+    titulo: () => 'Faltou uma coisa', texto: c => { const r = c.v.reliquias69!.find(k => !k.com && k.vendida === undefined && k.donos[0]?.nome !== c.v.eu.nome)!; return `Já na porta, você lembra: ${RELIQUIAS69[r.tipo].artigo} ${r.nome} está na gaveta. Passou por ${r.donos.length} ${r.donos.length > 1 ? 'pessoas' : 'pessoa'} antes de chegar a você.`; },
     ops: c => { const r = c.v.reliquias69!.find(k => !k.com && k.vendida === undefined && k.donos[0]?.nome !== c.v.eu.nome)!; return [
-      { rotulo: 'Voltar para buscar', sobre: 'Cabe no bolso', conto: `Você voltou pela casa escura contando os passos. ${r.nome.charAt(0).toUpperCase()}${r.nome.slice(1)}: no bolso.`, e: { feliz: 6 }, min: 6, salva: `r:${r.id}` },
+      { rotulo: 'Voltar para buscar', sobre: 'Cabe no bolso', conto: `Você voltou contando os passos. ${r.nome.charAt(0).toUpperCase()}${r.nome.slice(1)}: no bolso.`, e: { feliz: 6 }, min: 6, salva: `r:${r.id}` },
       { rotulo: 'Pôr na prateleira mais alta e sair', sobre: 'Vai ter de confiar na prateleira', conto: 'Você deixou no alto do armário, embrulhado numa meia, e desceu sem olhar para trás.', e: { estresse: 4 }, min: 2, salva: `+r:${r.id}` }
     ]; } },
   { id: 'h_viz_so', em: ['agua', 'fogo', 'vento', 'tremor'], fase: 'hora', peso: 3, curta: true, quando: c => !!c.viz && c.x?.vizTipo === 0 && !c.x.vizAjuda, 
-    titulo: c => `A luz de ${c.viz!.nome}`, texto: c => `Na casa ao lado há uma vela acesa. ${c.viz!.nome}, ${anos(c, c.viz!)} anos, mora só, e da janela faz sinal de que está tudo bem. Não está.`,
+    titulo: c => `A janela de ${c.viz!.nome}`, texto: c => `${c.viz!.nome}, ${anos(c, c.viz!)} anos, mora só na casa ao lado e, da janela, faz sinal de que está tudo bem. Não está.`,
     ops: c => [
       { rotulo: 'Ir buscar', sobre: 'Uma pessoa a mais no seu passo', conto: `${c.viz!.nome} trancou a porta duas vezes, por hábito, e segurou no seu braço até o fim da rua.`, e: { feliz: 5 }, min: 12, viz: 2 },
       { rotulo: 'Avisar quem passa ajudando', sobre: 'Leva um minuto; alguém leva o resto', conto: `Você parou o primeiro que passou e só soltou a manga dele quando ${c.viz!.nome} já estava dentro.`, e: {}, min: 3, viz: 1 },
-      { rotulo: 'Fazer sinal de volta e cuidar do seu', sobre: 'Há muito para fazer aqui', conto: `Você fez sinal de volta. Mais tarde, soube que levaram ${c.viz!.nome} pela janela, de camisola.`.replace('de camisola', f(c.viz!, 'de pijama', 'de camisola')), e: { feliz: -5 } }
+      { rotulo: 'Fazer sinal de volta e cuidar do seu', sobre: 'Há muito para fazer aqui', conto: `Você fez sinal de volta. Mais tarde, soube que levaram ${c.viz!.nome} pela janela, com a roupa do corpo.`, e: { feliz: -5 } }
     ] },
   { id: 'h_viz_mae', em: ['agua', 'fogo', 'vento'], fase: 'hora', peso: 3, curta: true, quando: c => !!c.viz && c.x?.vizTipo === 1 && !c.x.vizAjuda,
     titulo: c => `${c.viz!.nome} e três crianças`, texto: c => `${c.viz!.nome} bate na sua porta com um filho no colo e dois pela mão. ${c.carro ? `Olha para ${c.carro} e não pede.` : 'Não tem carro, e você também não.'}`,
@@ -174,7 +179,7 @@ export const CENAS71: readonly Cena71[] = [
   { id: 'h_viz_novo', em: ['agua', 'fogo', 'vento'], fase: 'hora', peso: 2, curta: true, quando: c => !!c.viz && c.x?.vizTipo === 2 && !c.x.vizAjuda,
     titulo: c => `${c.viz!.nome} chegou há uma semana`, texto: c => `${c.viz!.nome} ainda tem as caixas da mudança fechadas e pergunta, da calçada, se aqui é sempre assim.`,
     ops: c => [
-      { rotulo: 'Ajudar a subir as caixas', sobre: 'Quinze minutos por quem você nem conhece', conto: `Uma caixa dizia "importante", e era de enfeite de Natal. Vocês riram pela primeira vez naquela noite.`, e: { feliz: 5 }, min: 15, viz: 3 },
+      { rotulo: 'Ajudar a subir as caixas', sobre: 'Quinze minutos por quem você nem conhece', conto: `Uma caixa dizia "importante", e era de enfeite de Natal. Vocês riram pela primeira vez naquele dia.`, e: { feliz: 5 }, min: 15, viz: 3 },
       { rotulo: c.antes ? 'Contar até onde veio da outra vez' : 'Dizer o que você sabe da rua', sobre: 'O aviso também ajuda', conto: `${c.viz!.nome} ouviu, olhou para as caixas e começou pela cozinha.`, e: {}, min: 3, viz: 1 }
     ] },
   { id: 'h_gado', em: ['agua', 'fogo'], fase: 'hora', peso: 6, curta: true, quando: c => c.sitio && c.gado > 0 && !c.crianca && !c.x?.prontos.includes('gado'),
@@ -434,7 +439,7 @@ export const CENAS71: readonly Cena71[] = [
   { id: 'a_crianca_abrigo', em: SAIU, fase: 'fora', peso: 8, quando: c => c.crianca, a: c => c.responsavel,
     titulo: () => 'Dormir longe do quarto', texto: c => `${deFora(c) ? `Na casa de ${c.acolhe!.nome}` : 'No ginásio'}, a luz do corredor fica acesa a noite toda. ${c.responsavel ? `${N(c, c.responsavel)} finge que dorme.` : ''}`,
     ops: c => [
-      { rotulo: c.responsavel ? `Fingir também, e segurar a mão ${f(c.responsavel, 'dele', 'dela')}` : 'Contar as luzes do teto', sobre: 'Ninguém precisa falar', conto: 'Os dois fingiram tão bem que dormiram.', e: { a: 7, estresse: -4 } },
+      { rotulo: c.responsavel ? `Fingir também, e segurar a mão ${f(c.responsavel, 'dele', 'dela')}` : 'Contar as luzes do teto', sobre: 'Ninguém precisa falar', conto: 'Fingiu-se tão bem naquele quarto que todo mundo dormiu.', e: { a: 7, estresse: -4 } },
       { rotulo: 'Perguntar se a casa vai continuar sua', sobre: 'A pergunta que está em todo mundo', conto: c.responsavel ? `${N(c, c.responsavel)} demorou para responder. "A casa é onde a gente estiver", disse, e você achou que era conversa de adulto. Depois, não.` : 'A moça do abrigo disse que ia descobrir. Voltou com um chocolate, que não era resposta e ajudou.', e: { a: 5 } }
     ] },
   { id: 'a_trab', em: SAIU, fase: 'fora', peso: 3, quando: c => !c.crianca && !!c.v.trabalho.atual && c.oficio !== 'resgate' && c.oficio !== 'saude',

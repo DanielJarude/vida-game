@@ -38,7 +38,7 @@ import { regrasDaVida } from '../../mundo/regras';
 import { coisa } from '../../dados/coisas';
 import { lancar } from '../../sistemas/extrato';
 import { moraComFamiliaDeOrigem } from '../../sistemas/domicilio';
-import { DESASTRE71, perigosDaCidade71 } from '../../sistemas/perigos71';
+import { DESASTRE71, nomeDaTempestade71, perigosDaCidade71, perigosDoPais71 } from '../../sistemas/perigos71';
 
 export const ANO_FUTURO14 = 2026;
 const MAX_EVENTOS = 120;
@@ -233,7 +233,8 @@ function futuro(v: Vida, m: Mundo14, ano: number, pais: string, ec: Pick<AnoEcon
   }
   // O desastre no país (às vezes, na região de casa).
   if (sorteados < 2 && r.chance(0.06)) {
-    const perigos: Perigo[] = PERIGOS_DO_PAIS[pais] ?? ['enchente', 'calor', 'seca'];
+    const casa = municipio(v.moradia.municipioId), doPais = perigosDoPais71(pais, casa.pais === pais ? casa.uf : undefined);
+    const perigos: Perigo[] = doPais?.length ? doPais : PERIGOS_DO_PAIS[pais] ?? ['enchente', 'calor'];
     let p = r.pick(perigos);
     let aqui = r.chance(0.35);
     // VIDA 71: na região de casa, só o que a cidade conhece (terremoto não chega a Belém).
@@ -244,7 +245,7 @@ function futuro(v: Vida, m: Mundo14, ano: number, pais: string, ec: Pick<AnoEcon
     }
     const regiao = nomeDaDivisao(municipio(v.moradia.municipioId));
     const [titulo, longe, perto] = TEXTO_PERIGO[p];
-    novos.push({ ev: evento(ano, `desastre_${p}`, 'desastre', titulo, aqui ? `${regiao}: ${perto}` : longe.replace('{no}', 'em outra parte do país'), { escopo: aqui ? 'regiao' : 'pais', lugar: aqui ? regiao : undefined, mods: aqui ? { contratacao: 0.01, setores: { construcao: 1.15, manutencao: 1.08 } } : { setores: { construcao: 1.04 } } }, aqui ? 1 : 0), relevancia: aqui ? 'biografia' : 'cotidiano', tom: 'ruim' });
+    novos.push({ ev: evento(ano, `desastre_${p}`, 'desastre', titulo, aqui ? `${regiao}: ${perto}` : longe.replace('furacão', nomeDaTempestade71(pais).nome).replace('{no}', 'em outra parte do país'), { escopo: aqui ? 'regiao' : 'pais', lugar: aqui ? regiao : undefined, mods: aqui ? { contratacao: 0.01, setores: { construcao: 1.15, manutencao: 1.08 } } : { setores: { construcao: 1.04 } } }, aqui ? 1 : 0), relevancia: aqui ? 'biografia' : 'cotidiano', tom: 'ruim' });
     sorteados++;
   }
   // O desastre do outro lado do mundo (o que mexe aqui: a fábrica de peças parada).
@@ -254,7 +255,7 @@ function futuro(v: Vida, m: Mundo14, ano: number, pais: string, ec: Pick<AnoEcon
     const [titulo, longe] = TEXTO_PERIGO[p];
     let lugar = onde;
     try { lugar = noPais(onde); } catch { lugar = 'do outro lado do mundo'; }
-    novos.push({ ev: evento(ano, `longe_${p}_${onde}`, 'desastre', titulo, longe.replace('{no}', lugar) + (mods ? ' Fábricas de lá pararam, e o efeito chegou às prateleiras daqui.' : ''), { escopo: 'exterior', lugar: lugar.replace(/^(n[oa]s?|em) /, ''), ...(mods ? { mods } : {}) }), relevancia: mods ? 'cotidiano' : 'oculto', tom: 'ruim' });
+    novos.push({ ev: evento(ano, `longe_${p}_${onde}`, 'desastre', titulo, longe.replace('furacão', nomeDaTempestade71(onde).nome).replace('{no}', lugar) + (mods ? ' Fábricas de lá pararam, e o efeito chegou às prateleiras daqui.' : ''), { escopo: 'exterior', lugar: lugar.replace(/^(n[oa]s?|em) /, ''), ...(mods ? { mods } : {}) }), relevancia: mods ? 'cotidiano' : 'oculto', tom: 'ruim' });
     sorteados++;
   }
   // O cenário internacional: acordos, taxas, guerras e pazes (sem repetir o mesmo em oito anos).

@@ -49,6 +49,12 @@ export function perigosDaCidade71(municipioId: string): Perigo[] {
     return 'litoral' in o ? o.litoral.includes(m.uf) && !!m.litoral : (o as readonly string[]).includes(m.uf);
   });
 }
+/** O que acontece neste país fora da divisão `menos` (a região de casa): serve à notícia "em outra parte do país". */
+export function perigosDoPais71(pais: string, menos?: string): Perigo[] | undefined {
+  const p = PERIGOS_POR_LUGAR[pais];
+  if (!p) return undefined;
+  return (Object.keys(p) as Perigo[]).filter(k => { const o = p[k]!; return o === true || o === '~' || ('litoral' in o ? o.litoral : (o as readonly string[])).some(d => d !== menos); });
+}
 /** Como se chama a tempestade grande em cada canto. */
 export function nomeDaTempestade71(pais: string): { nome: string; o: 'o' } {
   return { o: 'o', nome: ['JP', 'CN', 'KR', 'PH'].includes(pais) ? 'tufão' : ['IN', 'AU'].includes(pais) ? 'ciclone' : 'furacão' };

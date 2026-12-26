@@ -8,6 +8,18 @@ import type { Perigo } from '../../dados14/mundo/catalogo';
 export interface DesastreReal71 { id: string; pais: string; /** Divisões ou nomes de cidade atingidas. */ onde: readonly string[]; ano: number; mes: number; perigo: Perigo; titulo: string; fato: string; era?: string }
 const d = (id: string, pais: string, onde: string, ano: number, mes: number, perigo: Perigo, titulo: string, fato: string, era?: string): DesastreReal71 => ({ id, pais, onde: onde.split('|'), ano, mes, perigo, titulo, fato, ...(era ? { era } : {}) });
 
+/**
+ * Em que parte do dia foi, quando o fato (ou a era) diz. `aula`: caiu em hora e dia de escola aberta;
+ * `cama`: a cidade dormia (de madrugada, sempre). Sem linha aqui, a hora
+ * não é conhecida, e nenhuma cena a menciona.
+ */
+export type Periodo71 = 'madrugada' | 'manha' | 'tarde' | 'noite';
+export const HORA_REAL71: Readonly<Record<string, { h: Periodo71; aula?: true; cama?: true }>> = {
+  mx85: { h: 'manha' }, ath99: { h: 'tarde' }, irp80: { h: 'noite' }, klm86: { h: 'noite' }, zag20: { h: 'manha', cama: true }, nor94: { h: 'madrugada' }, vlp06: { h: 'noite' }, cl10: { h: 'madrugada' },
+  lim40: { h: 'manha', aula: true }, lim74: { h: 'manha', aula: true }, man16: { h: 'noite' }, per99: { h: 'tarde' }, kin07: { h: 'tarde' }, aga60: { h: 'noite', cama: true }, hoc04: { h: 'madrugada' }, cai92: { h: 'tarde', aula: true },
+  hok18: { h: 'madrugada' }, guj01: { h: 'manha' }, izm99: { h: 'madrugada' }, gaz23: { h: 'madrugada' }, ras90: { h: 'madrugada' }, yog06: { h: 'manha' }, bag90: { h: 'tarde' }, que35: { h: 'madrugada' },
+  abb05: { h: 'manha', aula: true }, chc11: { h: 'tarde', aula: true }, kan23: { h: 'manha' }, han95: { h: 'madrugada' }, lis67: { h: 'madrugada' }, ham62: { h: 'noite' }
+};
 export const DESASTRES_REAIS71: readonly DesastreReal71[] = [
   d('br1915', 'BR', 'CE|RN|PB|PE|PI', 1915, 3, 'seca', 'A seca de 1915', '', 'seca_1915'),
   d('br1932', 'BR', 'CE|RN|PB|PE|PI', 1932, 4, 'seca', 'A seca de 1932', '', 'seca_1932'),

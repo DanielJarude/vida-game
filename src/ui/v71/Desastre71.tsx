@@ -34,7 +34,7 @@ function Travessia({ vida, agir }: P) {
   const etapas = ['agua', 'tremor', 'vento', 'fogo'].includes(x.forma) ? ['A hora', ...(x.fase === 'dias' || x.forma === 'vento' ? ['Os dias'] : []), ...(x.forma === 'vento' && x.saida !== 'carro' ? [] : x.saida === 'cima' ? [] : ['Fora de casa']), 'A volta'] : [];
   const atual = etapas.indexOf({ hora: 'A hora', dias: 'Os dias', fora: 'Fora de casa', volta: 'A volta' }[x.fase]);
   const numero = x.curta ? titulo71(vida) : hora ? relogio(c) : dias ? `${NOME_DO_TURNO71(x.forma)} ${x.turno + 1} de ${TURNOS71(c)}` : x.fase === 'fora' ? 'Fora de casa' : 'A volta';
-  const estado = x.curta ? '' : hora ? situacao(c) : dias ? (x.feitosNoTurno >= 2 ? 'O dia já rendeu o que podia' : `Dá para mais ${2 - x.feitosNoTurno === 1 ? 'uma coisa' : 'duas coisas'}`) : '';
+  const estado = x.curta ? '' : hora ? situacao(c) : dias ? (x.feitosNoTurno >= 2 ? `O ${NOME_DO_TURNO71(x.forma).toLowerCase()} já rendeu o que podia` : `Dá para mais ${2 - x.feitosNoTurno === 1 ? 'uma coisa' : 'duas coisas'}`) : '';
   // Uma decisão nova começa pela pergunta: se o título ficou atrás do relógio (ou fora da tela), a página vai até ele.
   const chave = `${x.fase}|${x.turno}|${cena?.id ?? ''}|${passo?.id ?? ''}|${dias && x.feitosNoTurno >= 2}`, antes = useRef(chave), relogioEl = useRef<HTMLDivElement>(null), decisao = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -64,10 +64,10 @@ function Travessia({ vida, agir }: P) {
 function abertura(c: Ctx71): string {
   const so = c.R.so;
   return ({
-    agua: so ? 'Chove desde ontem, e o rio saiu do lugar. A casa é sua para salvar, e só sua.' : 'Chove desde ontem, e o rio saiu do lugar.',
+    agua: so ? 'A água já tomou o começo da rua e continua subindo. A casa é sua para salvar, e só sua.' : 'A água já tomou o começo da rua e continua subindo.',
     ilhado: `A água tomou a rua. No ${c.andar}º andar o chão está seco, e o prédio inteiro ficou sem saída.`,
-    tremor: 'O chão se mexeu sem avisar ninguém.', vento: 'Ainda faz sol. O aviso diz que é por pouco tempo.', fogo: 'O céu ficou cor de laranja às duas da tarde.',
-    fumaca: 'O fogo está longe. A fumaça, não.', calor: 'Faz uma semana que ninguém dorme direito.', seca: 'A torneira tossiu, cuspiu ar e parou.'
+    tremor: 'O chão se mexeu sem avisar ninguém.', vento: 'Ainda faz sol. O aviso diz que é por pouco tempo.', fogo: 'O céu ficou cor de laranja, e a cinza chegou antes do fogo.',
+    fumaca: 'O fogo está longe. A fumaça, não.', calor: 'Faz dias que ninguém dorme direito.', seca: 'A torneira tossiu, cuspiu ar e parou.'
   })[c.x!.forma];
 }
 function relogio(c: Ctx71): string {
