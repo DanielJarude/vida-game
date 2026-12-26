@@ -51,10 +51,13 @@ import { naturezaDaOportunidade, ROTULO_NATUREZA } from '../../motor/sistemas/in
 import type { Objetivo } from '../../motor/tipos';
 import { HistoricoEscolar } from './HistoricoAcademico';
 import { sobDemanda } from '../util/sobDemanda';
+import { portaIntercambio71 } from '../../motor/sistemas/portas71';
+import { fora71 } from '../../motor/sistemas/fora71';
 import '../estudos129.css';
 
 // VIDA 12.9 · Estudos: o curso em andamento e a entrada por instituição (pacote sob demanda — `Faculdade129`).
 const MinhaFaculdade129 = sobDemanda(() => import('./Faculdade129').then(m => m.MinhaFaculdade129));
+const Intercambio71 = sobDemanda(() => import('../v71/Intercambio71').then(m => m.Intercambio71)); // VIDA 71
 const Ingresso129 = sobDemanda(() => import('./Faculdade129').then(m => m.Ingresso129));
 /** Para a tela abrir sem "Carregando…" (o `precarregar` do App chama). */
 // VIDA 46: a faculdade por dentro (a travessia: a entrada, os anos, a turma, a saída e o que se leva).
@@ -132,6 +135,9 @@ export function Estudos({ vida, agir, irPara, abrirPessoa, parte, explorar, aoEx
           formação que já é sua, o que ficou, a história de cada escola) — antes, a história vinha antes do agora. */}
       {/* REWORK 10.6 · C2: primeiro a situação (a formação, o próximo marco) e as ações principais — antes, "entrar na
           faculdade" morava dentro de um catálogo na terceira aba, depois de rolar a preparação. */}
+      {/* VIDA 71: o ano fora (ou o convite) vem antes de tudo; em Oportunidades, dá para pedir. */}
+      {em('agora') && (fora71(vida) || (portaIntercambio71(vida) && vida.intercambio71?.convite)) && <Intercambio71 vida={vida} agir={agir} abrirPessoa={abrirPessoa} />}
+      {parte === 'oportunidades' && portaIntercambio71(vida) && !fora71(vida) && <Intercambio71 vida={vida} agir={agir} abrirPessoa={abrirPessoa} pedir />}
       {parte === 'agora' && <MinhaFormacao vida={vida} irPara={irPara} />}
       {(parte === 'agora' || parte === 'oportunidades') && <VagaAprovada vida={vida} agir={agir} />}
       {parte === 'oportunidades' && explorar === 'faculdade' && <EntrarNaFaculdade vida={vida} agir={agir} voltar={() => aoExplorar?.(undefined)} irBolsas={() => aoExplorar?.('bolsas')} />}

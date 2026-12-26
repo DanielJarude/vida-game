@@ -397,6 +397,8 @@ export function terminar(v: Vida, p: Pessoa, vin: Vinculo, quem: 'jogador' | 'el
 
 /** Separação de quem morava junto: partilha, casa e filhos. */
 function dividirVida(v: Vida, p: Pessoa, era: string): void {
+  // VIDA 71: o enteado vai embora com o pai ou a mãe dele (o parentesco fica: é quem foi).
+  for (const { p: x, vin } of vinculosVivos(v)) if (vin.parentesco === 'enteado' && x.genitores?.includes(p.id) && p.vivo) { vin.convivio = vin.convivio.filter(c => c !== 'casa'); x.municipioId = p.municipioId; }
   // Filhos menores: ficam com quem gestou na maioria das vezes.
   for (const { p: filho, vin } of vinculosVivos(v)) {
     if (vin.parentesco !== 'filho' || idadePessoa(v, filho) >= 18) continue;

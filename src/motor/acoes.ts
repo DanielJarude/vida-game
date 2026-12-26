@@ -711,6 +711,7 @@ export function disponibilidade(v: Vida, a: Acao): Veredito {
       if (!b) return bloqueio('impossivel', 'Bem não encontrado.');
       if (i < maioridade(v)) return bloqueio('ilegal', 'Exige maioridade.');
       if (b.bloqueio) return bloqueio('ilegal', 'Bloqueado pela Justiça enquanto o processo corre: não se vende.');
+      if (b.tipo === 'veiculo' && b.restauro71?.aberto !== undefined) return bloqueio('incompativel', 'Está em obra, desmontado. Dá para vender as peças pela obra.');
       const d = v.financas.dividas.find(x => x.bemId === b.id);
       const vale = b.tipo === 'veiculo' ? valorDeVenda(b, v) : valorDeVendaImovel(b);
       if (d && d.saldo > vale + disponivel(v)) return bloqueio('requisito', `A venda (${fmt(vale)}) não cobre o que falta do financiamento (${fmt(d.saldo)}).`);

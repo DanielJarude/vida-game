@@ -69,9 +69,11 @@ const ANO = (v: Vida) => { let x = avancarAno(v).vida; for (let k = 0; k < 12 &&
 describe('empresas vivas: cada ramo é um negócio diferente', () => {
   it('os oito tipos existem, têm estado próprio, indicadores próprios e pelo menos três decisões que não são as dos outros', () => {
     // VIDA 19: as empresas do campo (agroindústria, laticínio) entram na mesma régua: estado, indicadores e decisões próprios.
-    expect(TIPOS_DE_EMPRESA.map(t => t.id).sort()).toEqual(['academia', 'agroindustria', 'clinica', 'estudio', 'hotel', 'laticinio', 'loja', 'museu', 'restaurante', 'zoologico']);
+    expect(TIPOS_DE_EMPRESA.map(t => t.id).sort()).toEqual(['academia', 'agroindustria', 'clinica', 'estudio', 'hotel', 'laticinio', 'loja', 'museu', 'parque', 'restaurante', 'zoologico']);
+    // VIDA 71: o parque de diversões decide no mapa e na temporada (`vida71_parque.test.ts`), não na lista do ramo.
+    const doRamo = TIPOS_DE_EMPRESA.filter(t => t.id !== 'parque');
     const rotulos = new Map<string, string>();
-    for (const t of TIPOS_DE_EMPRESA) {
+    for (const t of doRamo) {
       const v = operando(comEmpresa(t.id));
       const e = emp(v);
       const s = garantirSetor(v, e);
@@ -80,7 +82,7 @@ describe('empresas vivas: cada ramo é um negócio diferente', () => {
       expect(ids.size, t.id).toBeGreaterThanOrEqual(3);
       rotulos.set(t.id, indicadoresDoSetor(v, e).map(x => x.rotulo).join('|'));
     }
-    expect(new Set(rotulos.values()).size).toBe(TIPOS_DE_EMPRESA.length);
+    expect(new Set(rotulos.values()).size).toBe(doRamo.length);
   });
 
   it('restaurante: cobrar caro e servir com insumo ruim derruba a nota e a procura; insumo excelente melhora a nota e come a margem', () => {

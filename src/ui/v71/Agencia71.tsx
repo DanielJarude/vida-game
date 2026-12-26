@@ -4,7 +4,7 @@ import type { Acao } from '../../motor/acoes';
 import type { Vida } from '../../motor/tipos';
 import { anoDe } from '../../motor/tempo';
 import { paisDaVida } from '../../motor/mundo/vida';
-import { candidatos71, capitulo71, EQUIPE_MAX71, eventoAg71, falta71, finais71, folhaAno71, grandeNaPorta71, HABS71, oQueFalta71, PRAZO71, RETIRADAS71, salaAno71, textoCaso71, textoGrande71, time71, type Agencia71 as Ag, type Membro71, type OpAgencia71 } from '../../motor/v71/agencia71';
+import { candidatos71, capitulo71, EQUIPE_MAX71, eventoAg71, falta71, finais71, folhaAno71, grandeNaPorta71, HABS71, oQueFalta71, PRAZO71, prazoGrande71, RETIRADAS71, salaAno71, textoCaso71, textoGrande71, time71, type Agencia71 as Ag, type Membro71, type OpAgencia71 } from '../../motor/v71/agencia71';
 import { casoAno71, grande71, MANIAS71, type Hab71 } from '../../motor/v71/dados/agencia71dados';
 import { preco70 } from '../../motor/v70/efeitos70';
 import { dizer70, rosto70 } from '../../motor/v70/dados/molde70';
@@ -34,6 +34,7 @@ export function Agencia71({ vida, agir }: P) {
     <BotaoAcao vida={vida} agir={agir} acao={A({ acao: 'abrir' })} variante="principal">Abrir o caixa, com {dinheiroCheio(preco70(vida, 20000))} seus</BotaoAcao></section>;
   return <>
     <Placar70 itens={[{ rotulo: 'No caixa', valor: dinheiroCheio(a.caixa), tom: a.caixa < 0 ? 'ruim' : undefined }, { rotulo: 'Sai por ano', valor: dinheiroCheio(folhaAno71(a) + salaAno71(vida) + a.ret * 12) }, { rotulo: 'Na equipe', valor: `${a.eq.length} de ${EQUIPE_MAX71}` }]} />
+    <Prazo vida={vida} a={a} />
     <Chegou vida={vida} agir={agir} a={a} />
     {a.rodou ? <Ultimo a={a} titulo="Como foi o ano da agência" /> : <><Rodada key={`${vida.t}-${a.eq.length}`} vida={vida} agir={agir} a={a} />{a.ult.length > 0 && <details className="detalhes"><summary>Como foi o ano passado</summary><Lista l={a.ult} /></details>}</>}
     <CasoGrande vida={vida} agir={agir} a={a} />
@@ -43,6 +44,17 @@ export function Agencia71({ vida, agir }: P) {
 }
 const Lista = ({ l }: { l: string[] }) => <ul className="conclui70">{l.map((x, k) => <li key={k}>{x}</li>)}</ul>;
 const Ultimo = ({ a, titulo }: { a: Ag; titulo: string }) => <section className="bloco71"><h3>{titulo}</h3><Lista l={a.ult} /><p className="nota">A próxima rodada chega no ano que vem.</p></section>;
+
+const anos = (n: number) => (n === 1 ? '1 ano' : `${n} anos`), caps = (n: number) => (n === 1 ? '1 capítulo' : `${n} capítulos`);
+/** O prazo do caso grande, à vista antes de acabar: quanto falta e o que fazer. */
+function Prazo({ vida, a }: { vida: Vida; a: Ag }) {
+  const p = prazoGrande71(vida), d = a.grande && grande71(a.grande.id); if (!p || !d || !p.aperta) return null;
+  const quem = a.grande!.gente.x.nome;
+  const [t, s] = p.folga < 0 ? [`${d.nome}: não dá mais tempo`, `${p.faltam === 1 ? 'Falta' : 'Faltam'} ${caps(p.faltam)}, e ${p.rodadas === 0 ? 'o prazo acaba agora' : `só ${p.rodadas === 1 ? 'resta' : 'restam'} ${anos(p.rodadas)}`}. No fim de ${p.fim}, ${quem} vem buscar a caixa. A equipe rende mais nos casos do ano.`]
+    : p.rodadas === 1 ? [`${d.nome}: este é o último ano`, `Falta 1 capítulo. Se ele não fechar na rodada de ${p.fim}, ${quem} leva a caixa embora. Mande para o caso grande quem sabe o que falta.`]
+    : [`${d.nome}: o prazo acaba em ${p.fim}`, `${p.faltam === 1 ? 'Falta' : 'Faltam'} ${caps(p.faltam)} e ${p.rodadas === 1 ? 'resta' : 'restam'} ${anos(p.rodadas)}. ${p.folga === 0 ? 'Nenhum ano pode falhar daqui em diante' : p.folga === 1 ? 'Só um ano pode falhar' : `Até ${p.folga} anos podem falhar`}. ${a.rodou ? 'Na próxima rodada, mande' : 'Mande'} gente para o caso grande.`];
+  return <section className="prazo71" role="note"><b>{t}</b><p>{s}</p></section>;
+}
 
 function Chegou({ vida, agir, a }: P & { a: Ag }) {
   const e = eventoAg71(vida), g = a.grande, d = g && grande71(g.id), itens: Decisao68[] = [];
@@ -82,20 +94,20 @@ function CasoGrande({ vida, agir, a }: P & { a: Ag }) {
   if (n) return <section className="caso71 caso71--grande"><h3>Um caso grande na porta: {n.nome}</h3><p>{dizer70(n.abre, { gente: { x: { nome: 'Quem trouxe', sobrenome: '', genero: 'masculino', idade: 60 } }, ano: anoDe(vida.t) }).replace(/Quem trouxe(?! )/g, 'quem trouxe')}</p><p className="nota">São quatro capítulos, um por ano no máximo, e {PRAZO71} anos de prazo.</p><BotaoAcao vida={vida} agir={agir} acao={A({ acao: 'grande' })} variante="principal">Aceitar o caso grande</BotaoAcao></section>;
   return <>
     {g && d && <section><h3>{d.nome}</h3><p>{textoGrande71(vida, g, d.abre)}</p><Passos70 passos={d.caps.map(c => c.t)} atual={g.cap} />
-      <ul className="cortica71">{d.abertura.map(([t, s]) => <li key={t} className="cartao71"><b>{textoGrande71(vida, g, t)}</b>{textoGrande71(vida, g, s)}</li>)}{g.cartas.map(([c, o]) => { const x = d.caps[c].ops[o].c; return <li key={c} className={`cartao71${x[2] ? ` cartao71--${x[2]}` : ''}`}><b>{textoGrande71(vida, g, x[0])}</b>{textoGrande71(vida, g, x[1])}</li>; })}</ul>
-      <p className="nota">{g.provas === 0 ? 'Nenhuma prova forte ainda.' : g.provas === 1 ? 'Uma prova forte. Sozinha, cai.' : `${g.provas} provas fortes. Uma segura a outra.`} Prazo: até {anoDe(g.t) + PRAZO71}.</p></section>}
+      <details className="detalhes"><summary>A cortiça, com {d.abertura.length + g.cartas.length} papéis</summary><ul className="cortica71">{d.abertura.map(([t, s]) => <li key={t} className="cartao71"><b>{textoGrande71(vida, g, t)}</b>{textoGrande71(vida, g, s)}</li>)}{g.cartas.map(([c, o]) => { const x = d.caps[c].ops[o].c; return <li key={c} className={`cartao71${x[2] ? ` cartao71--${x[2]}` : ''}`}><b>{textoGrande71(vida, g, x[0])}</b>{textoGrande71(vida, g, x[1])}</li>; })}</ul></details>
+      <p className="nota">{g.provas === 0 ? 'Nenhuma prova forte ainda.' : g.provas === 1 ? 'Uma prova forte. Sozinha, cai.' : `${g.provas} provas fortes. Uma segura a outra.`} O prazo vai até o fim de {prazoGrande71(vida)?.fim}.</p></section>}
     {a.grandes.length > 0 && <details className="detalhes"><summary>Os casos grandes de antes</summary>{[...a.grandes].reverse().map(x => <p key={x.id}><b>{grande71(x.id)?.nome}, {anoDe(x.t)}.</b> {x.texto}</p>)}</details>}
   </>;
 }
 
 const sabe = (h: Hab71) => HABS71.map((n, k) => `${n.toLowerCase()} ${h[k]}`).join(', ').replace(/^./, c => c.toUpperCase());
 function Equipe({ vida, agir, a }: P & { a: Ag }) {
-  const vagas = EQUIPE_MAX71 - a.eq.length, l = vagas ? candidatos71(vida) : [];
-  return <section className="bloco71"><h3>A equipe</h3>
+  const vagas = EQUIPE_MAX71 - a.eq.length, l = vagas ? candidatos71(vida) : [], [aberta] = useState(a.eq.length < 2);
+  return <details className="detalhes" open={aberta}><summary>A equipe: você e mais {a.eq.length}</summary>
     <ul className="linhas70 linhas71"><li className="linha70"><div className="linha70__a"><Eu vida={vida} t={44} /><span className="linha70__t"><b>Você</b><small>Rua 2, papel 2, conversa 2. {a.eu.cans >= 3 ? 'Sem folga há três anos.' : ''}</small></span></div></li>
       {a.eq.map(m => <li key={m.id} className="linha70"><div className="linha70__a"><RostoM vida={vida} m={m} t={44} /><span className="linha70__t"><b>{m.g.nome}</b><small>{sabe(m.hab)}. {MANIAS71.find(x => x.id === m.mania)?.txt}</small><small>{m.conf >= 70 ? 'Confia em você' : m.conf >= 45 ? 'Trabalha bem com você' : 'Anda de cara fechada'}{m.cans >= 3 ? ', e precisa de folga' : ''}. {dinheiroCheio(m.sal)} por ano.</small></span></div><div className="linha70__acoes"><BotaoAcao vida={vida} agir={agir} acao={A({ acao: 'dispensar', id: m.id })} variante="discreto">Dispensar <span className="sr-only">{m.g.nome}</span></BotaoAcao></div></li>)}</ul>
     {vagas > 0 && <details className="detalhes" open={a.eq.length < 2}><summary>{vagas === 1 ? 'Há uma mesa vazia' : `Há ${vagas} mesas vazias`}: quem aceitaria</summary><ul className="linhas70 linhas71">{l.map(c => <li key={c.id} className="linha70"><div className="linha70__a"><RostoM vida={vida} m={c} t={44} /><span className="linha70__t"><b>{c.g.nome}</b><small>{c.de}.</small><small>{sabe(c.hab)}. {MANIAS71.find(x => x.id === c.mania)?.txt}</small></span></div><div className="linha70__acoes"><BotaoAcao vida={vida} agir={agir} acao={A({ acao: 'contratar', id: c.id })}>Contratar por {dinheiroCheio(c.sal)} ao ano</BotaoAcao></div></li>)}</ul></details>}
-  </section>;
+  </details>;
 }
 
 function Contas({ vida, agir, a }: P & { a: Ag }) {

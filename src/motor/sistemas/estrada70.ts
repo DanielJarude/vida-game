@@ -5,10 +5,12 @@
 import type { Vida } from '../tipos';
 import type { NaEstrada70 } from '../v70/viagem70';
 import { bloqueio, type Veredito } from '../plausibilidade';
+import { fora71 } from './fora71';
 
 /** A viagem em curso (a que ainda não terminou, com você livre para estar nela). */
 export const estrada70 = (v: Vida): NaEstrada70 | undefined => (v.viagem70?.atual && !v.justica?.prisao ? v.viagem70.atual : undefined);
-export const naEstrada70 = (v: Vida): boolean => !!estrada70(v);
+/** Longe de casa: na grande viagem ou no ano de intercâmbio (VIDA 71). */
+export const naEstrada70 = (v: Vida): boolean => !!estrada70(v) || !!fora71(v);
 
 /** Do conteúdo do ano, só o que alcança quem está longe: as mortes, as perdas e os nascimentos. */
 const CHEGA_LONGE: ReadonlySet<string> = new Set(['perda', 'morte', 'nascimento']);
@@ -28,12 +30,14 @@ export function bloqueioDaEstrada70(v: Vida, a: { tipo: string; op?: unknown }):
   if (!naEstrada70(v)) return undefined;
   const op = a.op as { o?: string; acao?: string } | undefined;
   const aqui = PEDEM_ESTAR_AQUI.has(a.tipo) || (a.tipo === 'personalizar' && !!op?.o && (OPS_AQUI.has(op.o) || (op.o === 'viagem57' && op.acao === 'ir')));
-  return aqui ? bloqueio('incompativel', 'Você está na estrada: isso espera a volta.') : undefined;
+  return aqui ? bloqueio('incompativel', fora71(v) ? 'Você está fora, no intercâmbio: isso espera a volta.' : 'Você está na estrada: isso espera a volta.') : undefined;
 }
 
 /** Com quem ficou, da estrada só cabe telefonar e escrever. */
 const POR_TELEFONE: ReadonlySet<string> = new Set(['conversar', 'desabafar', 'desculpas', 'contar_verdade', 'ligar', 'ligar_par', 'chamado_sim', 'chamado_nao', 'reconciliar', 'apoiar', 'aconselhar', 'ex_conversar', 'ex_filhos', 'terminar', 'duvidas', 'afastar', 'perguntar_vida', 'agradecer_professor', 'futuro_casal', 'dinheiro_casal', 'carinho']);
 export function interacaoNaEstrada70(v: Vida, id: string, interacao: string): Veredito | undefined {
+  const f = fora71(v);
+  if (f) return f.gente.includes(id) || POR_TELEFONE.has(interacao) ? undefined : bloqueio('incompativel', 'De tão longe, só por telefone ou por carta.');
   const e = estrada70(v);
   if (!e || e.quem.includes(id) || POR_TELEFONE.has(interacao)) return undefined;
   return bloqueio('incompativel', 'Da estrada, só por telefone ou por carta.');

@@ -2,7 +2,7 @@
  * VIDA 57 · fase 12: a relação longa na tela. A TRILHA (as fases com nome e ano: a linha fica tracejada enquanto durar
  * a crise e volta a ser inteira no recomeço), O COMBINADO (quem paga as contas, quem cuida da casa: a escolha de hoje
  * marcada, o efeito de cada uma dito antes, e o aviso enquanto o combinado pesar de um lado só), A CRISE com as quatro
- * saídas, e o caso por decidir (ou a guarda, depois da separação).
+ * saídas, e o caso por decidir.
  */
 import type { Acao } from '../../motor/acoes';
 import type { Vida } from '../../motor/tipos';
@@ -25,7 +25,7 @@ export function cenaDoCasal57(vida: Vida): { fase?: Fase57; trilha: Fase57[]; em
   return { ...(f ? { fase: f.fase } : {}), trilha: f?.trilha.map(t => t.fase) ?? [], emCrise: !!casal57De(vida)?.crise, ...(contasDeHoje57(vida) ? { contas: contasDeHoje57(vida), casa: casaDeHoje57(vida) } : {}), pesa: peso.noPar.length ? 'par' : peso.emVoce.length ? 'voce' : 'ninguem', ...(caso ? { caso: caso.id } : {}) };
 }
 
-/** Só o que espera resposta (a crise, o caso, a guarda): para o alto da tela Pessoas. */
+/** Só o que espera resposta (a crise, o caso): para o alto da tela Pessoas. */
 export function PendenciasDoCasal57({ vida, agir }: { vida: Vida; agir: Agir }) {
   const caso = casoDoCasal57(vida);
   const x = casal57De(vida);
@@ -96,7 +96,7 @@ export function Casal57({ vida, agir }: { vida: Vida; agir: Agir }) {
 
       {x?.crise && <Crise vida={vida} agir={agir} />}
       {x?.recomeco !== undefined && !x.crise && vida.t - x.recomeco < 36 && <p className="casal57__bom">Vocês atravessaram a crise em {anoDe(x.recomeco)}.</p>}
-      {caso && caso.tipo === 'caso' && <Caso vida={vida} agir={agir} />}
+      {caso && <Caso vida={vida} agir={agir} />}
 
       {contas && casa && (
         <div className="casal57__combinado" data-pesa57={cena.pesa}>

@@ -4,9 +4,9 @@ import type { Dominio } from '../../tipos';
 export type Formato70 = 'casa' | 'ilha' | 'cozinha' | 'musica' | 'casais';
 export const FORMATOS70: Record<Formato70, { nome: string; desde: number; lugar: string; sobre: string; provas: string[]; dominio?: Dominio }> = {
   casa: { nome: 'Porta Trancada', desde: 2001, lugar: 'casa', sobre: 'Uma casa sem relógio e com câmeras em todo canto', provas: ['resistencia', 'memoria', 'sorte', 'quiz', 'equilibrio', 'labirinto'] },
-  ilha: { nome: 'Maré Alta', desde: 2002, lugar: 'ilha', sobre: 'Uma praia, pouco arroz e muita prova física', provas: ['nado', 'fogo', 'resistencia', 'equilibrio', 'labirinto', 'sorte'] },
-  musica: { nome: 'Primeira Nota', desde: 2003, lugar: 'casa', sobre: 'Todo mundo mora junto e canta para o público', provas: ['canto', 'palco', 'memoria', 'quiz', 'canto'], dominio: 'musica' },
-  cozinha: { nome: 'Fogo Baixo', desde: 2010, lugar: 'cozinha', sobre: 'Panela, cronômetro e um jurado que não sorri', provas: ['prato', 'caixa', 'prato', 'memoria', 'servico'], dominio: 'cozinha' },
+  ilha: { nome: 'Maré Alta', desde: 2002, lugar: 'ilha', sobre: 'Quinze dias num lugar sem nada, em duas tribos que se votam', provas: ['nado', 'fogo', 'resistencia', 'equilibrio', 'labirinto', 'sorte'] },
+  musica: { nome: 'Primeira Nota', desde: 2003, lugar: 'casa', sobre: 'Cadeiras de costas, uma batalha e o voto do público', provas: ['canto', 'palco', 'memoria', 'quiz', 'canto'], dominio: 'musica' },
+  cozinha: { nome: 'Fogo Baixo', desde: 2010, lugar: 'cozinha', sobre: 'Quatro noites, um relógio e a dupla de jurados que ninguém escolhe', provas: ['prato', 'caixa', 'prato', 'memoria', 'servico'], dominio: 'cozinha' },
   casais: { nome: 'Dois na Chuva', desde: 2012, lugar: 'pousada', sobre: 'Solteiros formam duplas sorteadas e competem juntos', provas: ['dupla', 'equilibrio', 'quiz', 'labirinto', 'dupla'] }
 };
 

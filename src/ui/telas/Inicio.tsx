@@ -2,7 +2,6 @@ import { lazy, Suspense } from 'react';
 import { BaixarApp } from './BaixarApp';
 import { modoDev57 } from '../v57/modoDev57';
 import type { ControleVida } from '../useVida';
-import { ImportarVida } from './ImportarVida';
 import { SeletorTema } from '../SeletorTema';
 
 const Dev57 = lazy(() => import('../v57/Dev57'));
@@ -63,7 +62,8 @@ export function Inicio({ c }: { c: ControleVida }) {
             <button type="button" className="botao botao--secundario" onClick={() => c.setTela('desafios')}>Vidas Desafio{est.desbloqueios?.length ? ` (${est.desbloqueios.length} de 8 cumpridas)` : ''}</button>
             {c.salva && !c.salva.morta && <p className="nota" data-substitui56>Nascer de novo na Vida {c.espaco} substitui {c.salva.nome}. {c.espacos.some((x, k) => !x && k !== c.espaco - 1) ? 'Para guardar as duas, escolha antes um espaço vazio.' : 'Os três espaços estão ocupados.'}</p>}
             {est.vidasJogadas > 0 && <button type="button" className="botao botao--discreto" onClick={() => c.setTela('vidas')}>Vidas passadas ({est.vidasJogadas})</button>}
-            <ImportarVida c={c} />
+            {/* VIDA 71: guardar tudo num arquivo ou trazer de outro aparelho (inclui o arquivo de uma vida só). */}
+            <button type="button" className="botao botao--discreto" onClick={() => c.setTela('copia')}>Cópia de tudo: guardar ou trazer</button>
           </div>}
           {/* VIDA 57 · fase 4: o modo dev, só com ?dev=1 no endereço. */}
           {modoDev57() && <Suspense fallback={null}><Dev57 c={c} /></Suspense>}
@@ -71,7 +71,7 @@ export function Inicio({ c }: { c: ControleVida }) {
         </div>
         <SeletorTema compacto />
         <BaixarApp />
-        <p className="inicio__rodape">Um simulador de vida nascido no Brasil — e agora com o mundo inteiro por onde viver. Tudo fica salvo neste aparelho, e funciona sem internet depois da primeira visita — e dá para levar uma vida para outro aparelho, exportando e importando o arquivo.</p>
+        <p className="inicio__rodape">Um simulador de vida nascido no Brasil — e agora com o mundo inteiro por onde viver. Tudo fica salvo neste aparelho, e funciona sem internet depois da primeira visita — e dá para levar tudo para outro aparelho com a Cópia de tudo.</p>
       </section>
     </div>
   );

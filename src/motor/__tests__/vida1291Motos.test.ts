@@ -154,7 +154,10 @@ describe('valorização, compra e venda', () => {
     expect(b.versaoId).toBe(o.versaoId);
     expect(b.historia![0].texto).toContain(o.historico!);
     // Restaurar é coisa de clássico: a moto clássica pode (se não estiver impecável).
+    // VIDA 71: abaixo de 60 ele vai para a obra, desmontado (`vida71_restauro.test.ts`).
     b.estado = 50;
+    expect(pode(v, { tipo: 'veiculo', bemId: b.id, oque: 'restaurar' })).toBe(false);
+    b.estado = 70;
     expect(pode(v, { tipo: 'veiculo', bemId: b.id, oque: 'restaurar' })).toBe(true);
     // Vende: a conta sobe pelo valor de venda.
     const conta = v.financas.conta, vale = valorDeVenda(b, v);

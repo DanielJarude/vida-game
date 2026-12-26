@@ -12,6 +12,7 @@ import type { Vida } from '../../tipos';
 import { clamp, rngDe } from '../../rng';
 import { flex } from '../../texto';
 import { cursoOuNulo } from '../../dados/cursos';
+import { cabeConvite71, convidar71, recusar71 } from '../../sistemas/fora71';
 import { anoTemporada42 } from '../../v42/comum42';
 import { sm44 } from '../criacao/criacao44';
 import type { Travessia44 } from '../tipos44';
@@ -90,12 +91,13 @@ export const MODELOS_FAC44: ModeloTrav44[] = [
       { id: 'fazer', rotulo: `Fazer a parte ${membro(t, 'festa')?.genero === 'feminino' ? 'dela' : 'dele'} e calar`, sobre: 'Nota boa, madrugada perdida.', ef: { estudo: 6, turma: 2 }, efeito: v => { desempenho(v, 2); }, padrao: true },
       { id: 'tirar', rotulo: 'Tirar o nome do trabalho', sobre: `${nomeDo(t, 'festa')} não esquece.`, ef: { estudo: 2, turma: -8 }, grupo: { papel: 'festa', d: -20 } }
     ] },
-  { tipo: 'intercambio', de: 2, ate: 4, unico: true, quando: v => anoTemporada42(v) >= 1988 && v.financas.conta >= sm44(v, 14),
-    titulo: () => 'Um semestre fora', intro: () => 'Abriram vagas para um semestre numa universidade de fora. A bolsa cobre a mensalidade; a vida lá, não.',
+  // VIDA 71: aceitar abre o intercâmbio (país, quem paga, mala); o dinheiro sai lá.
+  { tipo: 'intercambio', de: 2, ate: 4, unico: true, quando: v => cabeConvite71(v),
+    titulo: () => 'Um ano fora', intro: () => 'Abriram vagas para um ano numa universidade de fora, morando com uma família. A bolsa cobre a mensalidade; a vida lá, não.',
     escolhas: v => [
-      { id: 'ir', rotulo: 'Ir', sobre: 'Outra língua, outra cidade, você sozinho(a) dando conta.', ef: { mundo: 18, rumo: 6, turma: -6 }, grupo: { d: -6 }, custo: sm44(v, 10) },
-      { id: 'ficar', rotulo: 'Ficar', sobre: 'A turma, a cidade, o caminho de sempre.', ef: { turma: 3 }, padrao: true }
-    ].map(e => ({ ...e, sobre: e.sobre.replace('sozinho(a)', eu(v, 'sozinho', 'sozinha')) })) },
+      { id: 'ir', rotulo: 'Pegar o formulário', sobre: `Outra língua, outra cidade, você ${eu(v, 'sozinho', 'sozinha')} dando conta. O resto se decide em Formação.`, ef: { mundo: 8, rumo: 3 }, efeito: (v2, _t, simulado) => { if (!simulado) convidar71(v2, 'faculdade'); } },
+      { id: 'ficar', rotulo: 'Ficar', sobre: 'A turma, a cidade, o caminho de sempre.', ef: { turma: 3 }, efeito: (v2, _t, simulado) => { if (!simulado) recusar71(v2); }, padrao: true }
+    ] },
   { tipo: 'estagio', de: 3, ate: 6, unico: true,
     titulo: () => 'O estágio', intro: () => 'Duas propostas de estágio: uma paga bem e não tem nada a ver com o curso; a outra é na área e paga quase nada.',
     escolhas: () => [

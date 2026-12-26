@@ -19,6 +19,7 @@ import { ListaDeAcoes68 } from '../v68/Acoes68';
 import { Partes67 } from '../v67/Partes67';
 import { Passos70, Placar70, Rosto70 } from '../v70/pecasLar70';
 import { Barranco71, Icone71, icone71, Paisagem71, Vitrine71 } from './Desenhos71';
+import type { Extras71 } from './pecasPalco71';
 import './oficio71.css';
 
 type P = { vida: Vida; agir: (a: Acao) => boolean };
@@ -28,13 +29,14 @@ const Cara = ({ S, k, g, t = 44 }: { S: Sitio71; k: string; g: Gente70; t?: numb
 const doLugar = (S: Sitio71, k: string): Gente70 => { const [nome, genero, idade] = S.nomes[k]; return { nome, sobrenome: '', genero, idade }; };
 const plural = (n: number, a: string, b: string) => `${n} ${n === 1 ? a : b}`;
 
-export function Arqueologia71({ vida, agir }: P) {
+export function Arqueologia71({ vida, agir, extras = [] }: P & { extras?: Extras71 }) {
   if (degrauArq71(vida) < 0) return null;
   const x = vida.arqueologia71?.exp, S = x && sitio71(x.s), n = x ? Object.keys(x.tem).length : 0;
   return <Partes67 chave="arqueologia71" nivel={3} rotulo="Partes da arqueologia" padrao="expedicao" partes={[
     { id: 'expedicao' as const, rotulo: 'A expedição', ver: () => (x && S ? <Expedicao vida={vida} agir={agir} x={x} S={S} /> : <Convites vida={vida} agir={agir} />) },
     ...(x && S && x.et ? [{ id: 'caderno' as const, rotulo: 'Caderno de campo', conta: n || undefined, ver: () => <Caderno vida={vida} x={x} S={S} /> }] : []),
-    { id: 'carreira' as const, rotulo: 'Carreira', ver: () => <Carreira vida={vida} agir={agir} /> }
+    { id: 'carreira' as const, rotulo: 'Carreira', ver: () => <Carreira vida={vida} agir={agir} /> },
+    ...extras
   ]} />;
 }
 

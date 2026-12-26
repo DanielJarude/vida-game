@@ -161,7 +161,13 @@ export const FAMILIAS: readonly FamiliaCarreira[] = [
     custoAutonomo: { valor: 450, rotulo: 'Sala, telefone e gasolina' }, saidas: ['vigilancia', 'comunicacao', 'administrativo'] }),
   // VIDA 71: as expedições em `v71/arqueologia71`.
   F({ id: 'arqueologia', nome: 'arqueologia', trilhas: ['arqueologia'], progressao: 'empresa', entrada: 'uma vaga de ajudante de escavação ou o curso de Arqueologia; o de História também vale',
-    degraus: ['balde e peneira', 'a primeira escavação própria', 'coordenação', 'chefia de missão', 'direção de museu'], renda: 'projeto', desgaste: { corpo: 0.35, longe: 0.5 }, sentido: ['humanas'], saidas: ['educacao', 'pesquisa', 'turismo'] })
+    degraus: ['balde e peneira', 'a primeira escavação própria', 'coordenação', 'chefia de missão', 'direção de museu'], renda: 'projeto', desgaste: { corpo: 0.35, longe: 0.5 }, sentido: ['humanas'], saidas: ['educacao', 'pesquisa', 'turismo'] }),
+  // VIDA 71: o humor (as noites em `v71/humor71`).
+  F({ id: 'comedia', nome: 'humor', trilhas: ['comedia'], progressao: 'clientela', entrada: 'um palco aberto, um caderno e a primeira noite ruim',
+    degraus: ['palco aberto', 'festas e eventos', 'turnê', 'a gravação'], renda: 'projeto', desgaste: { noite: 0.5, cabeca: 0.3, longe: 0.3 }, sentido: ['teatro', 'escrita'],
+    custoAutonomo: { valor: 220, rotulo: 'Transporte, roupa e divulgação' }, saidas: ['comunicacao', 'educacao', 'comercio'] }),
+  F({ id: 'circo', nome: 'circo', trilhas: ['circo'], progressao: 'clientela', entrada: 'o circo passa na cidade, e você pede para ir junto',
+    degraus: ['aprendiz', 'o nome no cartaz', 'a própria lona'], renda: 'estavel', desgaste: { corpo: 0.6, longe: 0.6 }, sentido: ['teatro', 'comunidade'], saidas: ['eventos', 'educacao', 'comercio'] })
 ];
 
 const POR_TRILHA = new Map<string, FamiliaCarreira>();

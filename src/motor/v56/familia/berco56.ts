@@ -27,6 +27,7 @@ import {
 import { contratar } from '../../sistemas/trabalho';
 import { moraComFamiliaDeOrigem } from '../../sistemas/domicilio';
 import { dinheiro as fmt } from '../../texto';
+import { cabeConvite71, convidar71, recusar71 } from '../../sistemas/fora71';
 import type { OpBerco56 } from '../ops56';
 
 export interface EstadoBerco56 {
@@ -167,11 +168,11 @@ export const CASOS_BERCO56: CasoBerco56[] = [
       s('negociar', 'Negociar: seguranças à distância, sem terno', 'Meio-termo. Depende de convencer os seus pais.', c => { if (c.r.chance(0.6)) { casa(c, 2); sente(c, 'a liberdade combinada', 2); return 'Eles passaram a andar a trinta metros, de camiseta. Dava para fingir que não existiam.'; } casa(c, -3, 4); return 'Não houve acordo. "Quando você tiver filhos, vai entender."'; }),
       s('fugir', 'Escapar deles de vez em quando', 'Liberdade de verdade. Risco de verdade.', c => { if (c.r.chance(0.2)) { sente(c, 'o susto', -12, 10); casa(c, -6, 12); return 'Num sábado, um carro te seguiu por dez quadras. Não era nada, ou não foi desta vez. Você nunca mais escapou.'; } sente(c, 'as fugas', 6); casa(c, -4, 6); return 'Pela porta da cozinha, de boné. Foram as melhores tardes daquele ano. Em casa, ficaram sabendo de todas.'; })
     ] },
-  { id: 'r_intercambio', quem: ABASTADOS, de: 15, ate: 16, quando: v => !!v.educacao.basica, titulo: 'O ano fora',
+  { id: 'r_intercambio', quem: ABASTADOS, de: 15, ate: 16, quando: v => cabeConvite71(v), titulo: 'O ano fora',
     texto: () => 'A família oferece um ano de intercâmbio: outro país, outra língua, tudo pago.',
     saidas: () => [
-      s('ir', 'Ir', 'Uma língua a mais e um ano longe de todo mundo que você conhece.', c => { reserva(c, -90000); nota(c, 4); sente(c, 'o ano fora', 6, 3); c.v.fatos['berco56_intercambio'] = c.v.t; return 'Você voltou falando outra língua e sabendo lavar a própria roupa. Metade dos amigos daqui tinha mudado de turma.'; }, true),
-      s('ficar', 'Ficar', 'Os amigos, o time, a vida que já existe.', c => { sente(c, 'ficar', 2); return 'Você ficou. Às vezes pensa em quem teria sido lá.'; })
+      s('ir', 'Querer ir', 'O convite abre em Carreira, Formação: falta escolher o país e fechar a mala.', c => { convidar71(c.v, 'escola'); return 'Você passou a noite girando o globo da estante com o dedo.'; }, true),
+      s('ficar', 'Ficar', 'Os amigos, o time, a vida que já existe.', c => { sente(c, 'ficar', 2); recusar71(c.v); return 'Você ficou. Às vezes pensa em quem teria sido lá.'; })
     ] },
   { id: 'r_festa', quem: RICOS, de: 16, ate: 17, titulo: 'O cartão sem limite',
     texto: () => 'Você tem um cartão que nunca recusa. A turma descobriu. As noites ficaram longas, e a conta é sempre sua.',

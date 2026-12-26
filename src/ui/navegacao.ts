@@ -45,8 +45,12 @@ export type Aba = Area | SecaoVida | SecaoTempo | ParteCaminhos | 'estudos' | 'f
   /** VIDA 67: as partes que ganharam endereço (a política, o esporte, o estresse, a torcida…). */
   | 'politica' | 'esporte' | 'pistas' | 'arte' | 'fe' | 'estresse' | 'praticas' | 'calendario' | 'torcida' | 'samba' | 'tiro' | 'casa_por_dentro' | 'garagem' | 'empresas' | 'fama'
   /** VIDA 70: as partes novas com endereço. */
-  | 'casa_dividida' | 'casa_equipe' | 'grande_viagem' | 'brincar' | 'contas' | 'processos'
-  /** VIDA 71 */
+  | 'casa_dividida' | 'casa_equipe' | 'casa_desastre' | 'grande_viagem' | 'brincar' | 'contas' | 'processos'
+  /** VIDA 71: a semana das crianças entre as duas casas. */
+  | 'duas_casas'
+  /** VIDA 71: a adolescência e o ano fora. */
+  | 'turma71' | 'intercambio71'
+  /** VIDA 71: a oficina do inventor. */
   | 'oficina';
 
 export interface Lugar {
@@ -64,6 +68,8 @@ export interface Lugar {
   explorar?: 'vagas' | 'concursos' | 'negocio' | 'faculdade' | 'bolsas';
   /** REWORK 10 · UX-13: em Você, a parte do retrato (Resumo, Saúde, Habilidades, Aparência, No mundo). */
   voce?: 'resumo' | 'saude' | 'habilidades' | 'aparencia' | 'gostos' | 'objetivos' | 'fama' | 'mundo';
+  /** VIDA 71: em Pessoas, a parte que abre. */
+  pessoas?: 'casas';
   /** REWORK 10: na História, a parte (o Agora ou a Biografia). */
   historia?: 'agora' | 'biografia';
   /** VIDA 64: em Eu · Aparência, a categoria que abre (tatuagens, cabelo…): a busca por "tatuagem" cai na aba Tatuagens. */
@@ -89,15 +95,17 @@ const SUBS67: Partial<Record<Aba, Lugar>> = {
   estresse: { area: 'tempo', aba: 'semana', sub: 'carga' }, praticas: { area: 'tempo', aba: 'semana', sub: 'praticas' }, calendario: { area: 'tempo', aba: 'semana', sub: 'calendario' },
   torcida: { area: 'tempo', aba: 'clubes', sub: 'torcida' }, samba: { area: 'tempo', aba: 'clubes', sub: 'samba' }, tiro: { area: 'tempo', aba: 'clubes', sub: 'tiro' },
   fama: { area: 'voce', voce: 'fama' },
-  casa_dividida: { area: 'vida', secao: 'casa', sub: 'divide' }, casa_equipe: { area: 'vida', secao: 'casa', sub: 'equipe' }, grande_viagem: { area: 'vida', secao: 'viagens', sub: 'grande' }, brincar: { area: 'tempo', aba: 'atividades', sub: 'brincar' }, oficina: { area: 'tempo', aba: 'atividades', sub: 'oficina' },
+  casa_dividida: { area: 'vida', secao: 'casa', sub: 'divide' }, casa_equipe: { area: 'vida', secao: 'casa', sub: 'equipe' }, casa_desastre: { area: 'vida', secao: 'casa', sub: 'desastre' }, grande_viagem: { area: 'vida', secao: 'viagens', sub: 'grande' }, brincar: { area: 'tempo', aba: 'atividades', sub: 'brincar' }, oficina: { area: 'tempo', aba: 'atividades', sub: 'oficina' },
+  turma71: { area: 'tempo', aba: 'atividades', sub: 'turma' },
   contas: { area: 'vida', secao: 'dinheiro', sub: 'contas' }, processos: { area: 'vida', secao: 'dinheiro', sub: 'justica' }, conquistas: { area: 'linha', historia: 'biografia', sub: 'conquistas' },
+  duas_casas: { area: 'pessoas', pessoas: 'casas' },
   casa_por_dentro: { area: 'vida', secao: 'casa', sub: 'dentro' }, garagem: { area: 'vida', secao: 'pertences', patrimonio: 'garagem' }, empresas: { area: 'vida', secao: 'pertences', patrimonio: 'empresas' }
 };
 /** O nome das partes que um destino pode pedir (o mesmo da aba). */
 export const ROTULO_DA_PARTE67: Record<string, string> = {
   concursos: 'Concursos', politica: 'Política', carreiras: 'Carreiras públicas', esporte: 'Esporte', pistas: 'E-sports e pistas', arte: 'Arte e universidade', fe: 'Vida religiosa',
   carga: 'Carga e estresse', praticas: 'O que você pratica', calendario: 'Calendário', torcida: 'Torcida', samba: 'Escola de samba', tiro: 'Clube de tiro', dentro: 'Por dentro',
-  divide: 'Quem divide', equipe: 'Quem trabalha aqui', grande: 'A grande viagem', brincar: 'Brincar', oficina: 'A oficina', contas: 'As contas', justica: 'Justiça', conquistas: 'Conquistas', ajudar: 'Ajudar a cidade'
+  divide: 'Quem divide', equipe: 'Quem trabalha aqui', desastre: 'O desastre', grande: 'A grande viagem', brincar: 'Brincar', turma: 'A turma', oficina: 'A oficina', contas: 'As contas', justica: 'Justiça', conquistas: 'Conquistas', ajudar: 'Ajudar a cidade'
 };
 /** A seção a que uma parte pertence (a chave em que a parte aberta fica guardada). */
 export const chaveDaParte67 = (l: Lugar): string | undefined => l.divisao ?? l.aba ?? l.secao ?? l.historia;
@@ -107,6 +115,7 @@ export function resolverDestino(d: Aba): Lugar {
   if (s67) return { ...s67 };
   if (d === 'estudos' || d === 'formacao') return { area: 'caminhos', divisao: 'estudos', parte: 'agora', foco: 'formacao' };
   if (d === 'trabalho') return { area: 'caminhos', divisao: 'trabalho', parte: 'agora', foco: 'trabalho' };
+  if (d === 'intercambio71') return { area: 'caminhos', divisao: 'estudos', parte: 'agora', foco: 'formacao' };
   if (d === 'cursos') return { area: 'caminhos', divisao: 'estudos', parte: 'oportunidades', foco: 'formacao' };
   // REWORK 10.6 · C2: "Entrar na faculdade" e "Bolsas e auxílios" abrem direto o lugar (Carreira · Estudos · Cursos e faculdade).
   if (d === 'faculdade' || d === 'bolsas') return { area: 'caminhos', divisao: 'estudos', parte: 'oportunidades', foco: 'formacao', explorar: d };
@@ -265,8 +274,10 @@ export const GRUPOS_DE_INTENCAO: { id: GrupoDeIntencao; rotulo: string; oque: st
   { id: 'historia', rotulo: 'História, avisos e o jogo', oque: 'A biografia, as conquistas, os convites com prazo, as cores do jogo' }
 ];
 export const GRUPO_DA_INTENCAO: Record<string, GrupoDeIntencao> = {
+  // VIDA 71
+  turma: 'lazer', intercambio: 'estudos',
   // VIDA 70
-  dividir_casa: 'casa', funcionarios: 'casa', grande_viagem: 'casa', brincar: 'lazer', oficina: 'lazer', festa: 'pessoas', album_familia: 'pessoas', origem: 'pessoas', lista_vida: 'historia', autobiografia: 'historia', memoria: 'corpo', detetive: 'trabalho', arqueologia: 'trabalho', reality: 'lazer',
+  dividir_casa: 'casa', funcionarios: 'casa', grande_viagem: 'casa', brincar: 'lazer', oficina: 'lazer', festa: 'pessoas', album_familia: 'pessoas', duas_casas: 'pessoas', origem: 'pessoas', lista_vida: 'historia', autobiografia: 'historia', memoria: 'corpo', detetive: 'trabalho', arqueologia: 'trabalho', reality: 'lazer',
   // VIDA 57
   agencia: 'esporte', fama: 'lazer', comprar: 'dinheiro', garagem: 'dinheiro', estrada: 'trabalho', patrimonio: 'dinheiro', aposentadoria: 'trabalho', astronauta: 'trabalho', carnaval: 'lazer', sindicato: 'trabalho',
   reitoria: 'trabalho', hospital_direcao: 'trabalho', justica: 'publica', cidade: 'casa', cartao: 'historia', salvar: 'historia',
@@ -454,9 +465,12 @@ export const MAPA_DE_INTENCOES: Intencao[] = [
   { id: 'dividir_casa', quero: 'Dividir a casa com amigos', lugar: { area: 'vida', secao: 'casa' }, la: 'Dinheiro e lugares · Casa · Quem divide (a partir dos 18, em república ou aluguel com quarto sobrando): chamar gente, as contas, a louça e as conversas', chaves: 'república dividir aluguel quarto amigos morar colega', tipo: 'fazer' },
   { id: 'funcionarios', quero: 'Contratar gente para a casa', lugar: { area: 'vida', secao: 'casa' }, la: 'Dinheiro e lugares · Casa · Quem trabalha aqui: quem você emprega, quanto custa por mês, como anda', chaves: 'empregada motorista jardineiro cozinheira segurança funcionario padrao de vida', tipo: 'fazer' },
   { id: 'grande_viagem', quero: 'Fazer uma grande viagem', lugar: { area: 'vida', secao: 'viagens', sub: 'grande' }, la: 'Dinheiro e lugares · Viagens · A grande viagem: vários países num ano só, com rota e gente junto', chaves: 'volta ao mundo mochilao ano sabatico motorhome estrada', tipo: 'fazer' },
+  { id: 'turma', quero: 'Sair com a turma, tocar no festival, namorar na adolescência', lugar: { area: 'tempo', aba: 'atividades' }, la: 'Semana · Hobbies · A turma (dos 13 aos 17 anos): os amigos, a hora de voltar, o festival', chaves: 'adolescencia adolescente banda castigo primeiro amor paquera festa formatura', tipo: 'fazer' },
+  { id: 'intercambio', quero: 'Fazer intercâmbio, passar um ano na casa de uma família de fora', lugar: { area: 'caminhos', divisao: 'estudos', parte: 'oportunidades' }, la: 'Carreira · Formação · Oportunidades: "Um ano fora" (dos 15 aos 17 na escola, ou na faculdade até os 28). O de um filho fica na ficha dele', chaves: 'exterior ano fora familia anfitria outra lingua folheto', tipo: 'fazer' },
   { id: 'brincar', quero: 'Brincar com a turma da rua', lugar: { area: 'tempo', aba: 'atividades' }, la: 'Semana · Hobbies · Brincar (dos 3 aos 12 anos): a turma, o clubinho, as figurinhas', chaves: 'infancia clubinho figurinhas amigo imaginario crianca', tipo: 'fazer' },
   { id: 'oficina', quero: 'Inventar alguma coisa, ter uma oficina', lugar: { area: 'tempo', aba: 'atividades', sub: 'oficina' }, la: 'Semana · Hobbies · A oficina (a partir dos 18): um incômodo da sua casa vira projeto, prova, patente e mercado', chaves: 'inventor invencao inventar patente prototipo oficina', tipo: 'fazer' },
   { id: 'festa', quero: 'Organizar uma festa', lugar: { area: 'pessoas' }, la: 'Pessoas · Festas: o motivo, os convidados, as mesas e o dia', chaves: 'festa casamento aniversario convidados debutante bodas', tipo: 'fazer' },
+  { id: 'duas_casas', quero: 'Combinar a semana dos filhos com o ex', lugar: { area: 'pessoas', pessoas: 'casas' }, la: 'Pessoas · Duas casas: onde cada um dorme, a pensão, as datas e a Justiça', chaves: 'guarda pensao separacao divorcio ex enteado juiz visita semana filhos duas casas', tipo: 'fazer' },
   { id: 'album_familia', quero: 'Ver a árvore e o álbum da família', lugar: { area: 'pessoas' }, la: 'Pessoas · Álbum da família: a árvore, os objetos, as fotos e as vidas de antes', chaves: 'arvore genealogica album fotos antepassados linhagem', tipo: 'ver' },
   { id: 'origem', quero: 'Procurar a minha origem', lugar: { area: 'pessoas' }, la: 'Pessoas · A sua origem: a pergunta em casa, os papéis, o exame de DNA e o encontro', chaves: 'adocao adotado dna pais biologicos meio-irmao', tipo: 'fazer' },
   { id: 'lista_vida', quero: 'Escrever a lista antes de morrer', lugar: { area: 'voce', voce: 'objetivos' }, la: 'Eu · Objetivos · Antes de morrer (a partir dos 60, ou com doença grave)', chaves: 'lista desejos bucket velhice', tipo: 'fazer' },

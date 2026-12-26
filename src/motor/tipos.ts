@@ -1312,6 +1312,8 @@ export interface Veiculo {
   seguro66?: import('./v66/dinheiro/regras66').Seguro66;
   /** VIDA 66: anunciado para alugar por temporada (o acerto vem na virada do ano). */
   temporada66?: import('./v66/dinheiro/regras66').Temporada66;
+  /** VIDA 71: em obra (`aberto`: o que valem as peças) ou já restaurado (`fator` entra no valor de mercado). */
+  restauro71?: { aberto?: number; ano?: number; nota?: number; lugar?: number; fator?: number; quem?: string[]; achado?: string; para?: string };
 }
 
 export interface Imovel {
@@ -1572,6 +1574,8 @@ export interface RegistroDePecaUnica {
 export type TipoEmpresa = 'restaurante' | 'clinica' | 'academia' | 'estudio' | 'hotel' | 'loja' | 'museu' | 'zoologico'
   /** VIDA 19: as empresas do campo (`motor/v19/agro`): beneficiam o que a terra produz. */
   | 'agroindustria' | 'laticinio'
+  /** VIDA 71: o parque de diversões (`sistemas/parqueConta71`, `v71/parque71`). */
+  | 'parque'
   /** VIDA 12.9: os ramos de porte médio, grande e bilionário (`dados/empresas129`, `sistemas/empresas129`). */
   | 'tecnologia' | 'construtora' | 'industria' | 'montadora' | 'banco' | 'aerea' | 'aeroespacial' | 'semicondutores' | 'energia' | 'infraestrutura';
 /** O que a pessoa É na empresa: dona (toda), sócia (uma parte, com voz) ou investidora (parte pequena, sem gestão). */
@@ -1845,6 +1849,8 @@ export interface ObraDoMuseu {
 }
 
 export interface SetorDaEmpresa {
+  /** VIDA 71: o mapa, a equipe e a temporada do parque de diversões. */
+  parque71?: import('./sistemas/parqueConta71').Parque71;
   /** O gestor contratado decide o dia a dia do ramo (o dono decide só o grande). */
   delegar?: boolean;
   /** 0..100: o quanto a cidade lembra da casa (a divulgação; cai sozinha). */

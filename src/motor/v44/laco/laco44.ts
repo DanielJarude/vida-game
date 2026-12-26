@@ -14,7 +14,7 @@
  */
 import type { Pessoa, Vida, Vinculo } from '../../tipos';
 import { rngDe } from '../../rng';
-import { escrever, filhos, idade, idadePessoa, irmaos, lembrarCom, pais, parceiro } from '../../nucleo';
+import { escrever, filhos, idade, idadePessoa, irmaos, lembrarCom, pais, parceiro, seusFilhos71 } from '../../nucleo';
 import { flex } from '../../texto';
 import { mesDe } from '../../tempo';
 import { moraJunto } from '../../sistemas/vinculos';
@@ -130,7 +130,7 @@ export interface ModeloVontade44 {
 }
 
 const rom = (vin: Vinculo) => vin.romance!;
-const temFilhosComigo = (v: Vida) => filhos(v).length > 0;
+const temFilhosComigo = (v: Vida) => seusFilhos71(v).length > 0;
 
 export const VONTADES44: ModeloVontade44[] = [
   /* --- o par --- */

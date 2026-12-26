@@ -12,7 +12,7 @@
  */
 import type { Genero, Pessoa, Vida } from '../tipos';
 import { clamp, rngDe, type Rng } from '../rng';
-import { escrever, filhos, idade, idadePessoa, irmaos, lembrarCom, pais, parceiro } from '../nucleo';
+import { escrever, idade, idadePessoa, irmaos, lembrarCom, pais, parceiro, seusFilhos71 } from '../nucleo';
 import { emAnos, flex, listaNatural } from '../texto';
 import { anoDe } from '../tempo';
 import { bloqueio, PERMITIDO, type Veredito } from '../plausibilidade';
@@ -359,7 +359,7 @@ function reagirAoFilho(v: Vida, id: string, reacao: 'ajudar' | 'contar' | 'esper
   return `${p.nome} disse "tudo bem" e fechou a porta do quarto. Vai procurar do mesmo jeito.`;
 }
 function anoDosFilhos(v: Vida): void {
-  for (const f of filhos(v)) {
+  for (const f of seusFilhos71(v)) {
     if (!f.vivo || (v.fatos[`adotado_${f.id}`] === undefined && !f.adotado70)) continue;
     const b = v.origem70?.filhos?.[f.id], r = rngDe(v.id, 'origem70', 'filho', f.id, v.t);
     if (!b) {

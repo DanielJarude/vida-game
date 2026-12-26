@@ -7,12 +7,13 @@
  * lembrava de uma vida para a outra), e o que as vidas anteriores viram pesa muito menos.
  */
 import type { Pessoa, Vida, Vinculo } from '../tipos';
-import { filhos, idade, idadePessoa } from '../nucleo';
+import { filhos, idade, idadePessoa, seusFilhos71 } from '../nucleo';
 import { flex } from '../texto';
 import { moraJunto } from '../sistemas/vinculos';
 import { sm44 } from '../v44/criacao/criacao44';
 import { VONTADES44, type ModeloVontade44, type Resposta44 } from '../v44/laco/laco44';
 import { anoDe } from '../tempo';
+import { cabeConviteDoFilho71, convidarFilho71, negarFilho71 } from '../sistemas/fora71';
 
 const o = (p: Pessoa, m: string, f: string) => flex(p.genero, m, f, m);
 const ele = (p: Pessoa) => o(p, 'ele', 'ela');
@@ -71,7 +72,7 @@ const PAR: ModeloVontade44[] = [
       R('respeitar', 'Dizer que respeita, mas não vai', `${p.nome} entende, com um fio de saudade.`, true, { conf: 3, prox: -1 }),
       R('ironizar', 'Fazer piada', `${p.nome} não ri.`, false, { tensao: 10, conf: -6 }, { ferida: true })
     ] },
-  { tipo: 'p65_segundo_filho', para: ['par'], volta: 8, quando: (v, p, vin) => filhos(v).length === 1 && ip(v, p) <= 42 && rom(vin).planoFilhos !== 'tentando',
+  { tipo: 'p65_segundo_filho', para: ['par'], volta: 8, quando: (v, p, vin) => seusFilhos71(v).length === 1 && ip(v, p) <= 42 && rom(vin).planoFilhos !== 'tentando',
     titulo: () => 'Um irmão para o primeiro', intro: (_v, p) => `${p.nome} olhou o filho brincando sozinho no tapete e falou baixinho: "e se ele tivesse um irmão?"`,
     respostas: (_v, p) => [
       R('sim', 'Vamos tentar', 'A casa vai ficar mais cheia.', true, { prox: 6, conf: 4 }, { efeito: (_v2, _p, vin) => { rom(vin).planoFilhos = 'tentando'; } }),
@@ -286,12 +287,11 @@ const FILHO_CRIANCA: ModeloVontade44[] = [
       R('tempo', 'Pedir um tempo para entender, mas ficar por perto', 'Honesto. Pode ser dolorido.', true, { conf: 3, prox: 2, tensao: 3 }),
       R('negar', 'Dizer que é uma fase', `${p.nome} recua. E decide não contar mais nada.`, false, { conf: -12, tensao: 10 }, { ferida: true })
     ] },
-  { tipo: 'k65_intercambio', para: ['filho'], volta: 9, unica: true, quando: (v, p) => ip(v, p) >= 15 && ip(v, p) <= 17 && v.financas.conta >= sm44(v, 8),
+  { tipo: 'k65_intercambio', para: ['filho'], volta: 9, unica: true, quando: (v, p) => cabeConviteDoFilho71(v, p),
     titulo: () => 'Um ano em outro país', intro: (_v, p) => `${p.nome} passou numa seleção de intercâmbio: um ano fora, com família anfitriã. A vaga é de vocês dois: dinheiro e coragem.`,
-    respostas: (v, p) => [
-      R('ir', 'Pagar e deixar ir', 'A casa fica mais quieta, a criança volta maior.', true, { prox: 5, conf: 9 }, { custo: sm44(v, 7) }),
-      R('curto', 'Trocar por um curso de férias', 'Um mês só.', true, { conf: 4 }, { custo: sm44(v, 1.5) }),
-      R('nao', 'Dizer que é longe demais', `${p.nome} não esquece a vaga.`, false, { tensao: 6, conf: -3 })
+    respostas: (_v, p) => [
+      R('ir', 'Sentar para escolher o país', `Abre o intercâmbio na ficha de ${p.nome}. Nada é pago agora.`, true, { prox: 2, conf: 4 }, { efeito: (v2, p2) => { convidarFilho71(v2, p2); } }),
+      R('nao', 'Dizer que é longe demais', `${p.nome} não esquece a vaga.`, false, { tensao: 6, conf: -3 }, { efeito: (v2, p2) => { negarFilho71(v2, p2); } })
     ] },
   { tipo: 'k65_carteira', para: ['filho'], volta: 7, unica: true, quando: (v, p) => ip(v, p) >= 17 && ip(v, p) <= 17 && v.moradia.tipo !== undefined,
     titulo: () => 'A vontade de dirigir', intro: (_v, p) => `${p.nome} está a meses de poder tirar a habilitação e já pergunta se pode treinar no estacionamento do mercado, num domingo.`,

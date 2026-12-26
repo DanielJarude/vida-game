@@ -98,3 +98,6 @@
 .cena71 p { margin: 2px 0 0; }
 @media (min-width: 760px) { .duas71 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } .grade71 { margin: 0; } }
 #root .linhas71.linhas71 .linha70__acoes .botao, #root .segue71.segue71.segue71 .botao { min-height: 44px; }
+/* O prazo do caso grande, quando aperta. */
+.prazo71 { margin: 0 0 var(--space-3); padding: 12px 14px; border: 2px solid var(--ruim); border-radius: 10px; }
+#root .prazo71 p { margin: 4px 0 0; }

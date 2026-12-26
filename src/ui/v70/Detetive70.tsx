@@ -20,6 +20,7 @@ import { Decisoes68, type Decisao68 } from '../v68/Decisoes68';
 import { ListaDeAcoes68 } from '../v68/Acoes68';
 import { acao70, Medida70 } from './pecasLar70';
 import { sobDemanda } from '../util/sobDemanda';
+import type { Extras71 } from '../v71/pecasPalco71';
 import './casos70.css';
 
 /** VIDA 71: a equipe, o caixa e a rodada do ano, no último degrau. */
@@ -33,7 +34,7 @@ function Rosto({ vida, g, chave, t }: { vida: Vida; g: Gente70; chave: string; t
 }
 const papel = (c: Caso70, k: string) => { const s = historia70(c.id)?.suspeitos.find(x => x.k === k), f = c.gente[k]?.genero === 'feminino'; return s ? cap(s.papel[f ? 1 : 0]) : ''; };
 
-export function Detetive70({ vida, agir }: P & { abrirPessoa?: (id: string) => void }) {
+export function Detetive70({ vida, agir, extras = [] }: P & { abrirPessoa?: (id: string) => void; /** VIDA 71: o que o Trabalho acrescenta às partes. */ extras?: Extras71 }) {
   if (degrau70(vida) < 0) return null;
   const portas = curtos70(vida), d = estado70(vida), aberto = !!d.caso && !d.caso.fim;
   const conta = (aberto || oferta70(vida) ? 1 : 0) + portas.filter(x => !x.feito).length;
@@ -42,7 +43,8 @@ export function Detetive70({ vida, agir }: P & { abrirPessoa?: (id: string) => v
       { id: 'casos' as const, rotulo: 'Casos', oque: 'O caso do ano e quem bate à porta', conta, ver: () => <><OCaso vida={vida} agir={agir} /><NaPorta vida={vida} agir={agir} /></> },
       ...(degrau70(vida) === 3 ? [{ id: 'agencia' as const, rotulo: 'Agência', oque: 'A equipe, os casos do ano dela e o caixa', conta: (vida.agencia71?.ev ? 1 : 0) + (vida.agencia71?.grande?.pronto ? 1 : 0) || undefined, ver: () => <Agencia71 vida={vida} agir={agir} /> }] : []),
       { id: 'escritorio' as const, rotulo: 'Escritório', oque: 'Quem ajuda você e o ano no papel', ver: () => <Escritorio vida={vida} agir={agir} /> },
-      { id: 'carreira' as const, rotulo: 'Carreira', oque: 'Os degraus e o seu nome na praça', ver: () => <Carreira vida={vida} agir={agir} /> }
+      { id: 'carreira' as const, rotulo: 'Carreira', oque: 'Os degraus e o seu nome na praça', ver: () => <Carreira vida={vida} agir={agir} /> },
+      ...extras
     ]} />
   );
 }

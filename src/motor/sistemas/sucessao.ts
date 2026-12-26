@@ -336,6 +336,11 @@ export function partilhar(v: Vida, d: DecisoesDeHeranca = {}): Partilha {
     const id = `empresa:${e.id}`;
     if (e.sucessor40 && !atribuicoes[id] && quinhoes.has(e.sucessor40) && inv.some(x => x.id === id)) atribuicoes[id] = e.sucessor40;
   }
+  // VIDA 71: o carro restaurado e prometido em vida vai para quem ouviu a promessa, se couber na parte dessa pessoa.
+  for (const b of v.financas.bens) {
+    const para = b.tipo === 'veiculo' ? b.restauro71?.para : undefined, q = para ? quinhoes.get(para) : undefined, item = inv.find(x => x.id === b.id);
+    if (q && item && !atribuicoes[b.id] && item.valor + Object.entries(atribuicoes).filter(([, p]) => p === para).reduce((t, [id]) => t + (inv.find(x => x.id === id)?.valor ?? 0), 0) <= q.valor) atribuicoes[b.id] = para!;
+  }
   for (const [bemId, pessoaId] of Object.entries(atribuicoes)) {
     const item = inv.find(x => x.id === bemId);
     if (!item || item.tipo === 'dinheiro' || item.tipo === 'aplicacao') continue;

@@ -5,6 +5,7 @@ import '../sistemas/extrasCarregar71';
 import { adulto, comFilho, comParceiro, comParente, pessoaNova, sozinho } from './cenarios';
 import { responderTudo } from './ajuda';
 import type { Vida } from '../tipos';
+import { anoDe } from '../tempo';
 import { criarRng, rngDe } from '../rng';
 import { avancarAno } from '../ano';
 import { disponibilidade, executar } from '../acoes';
@@ -16,7 +17,7 @@ import { vincular } from '../pessoas';
 import { passarA71 } from '../sistemas/legado71';
 import { esperas58 } from '../sistemas/ganchos58';
 import { DEGRAUS70, livroAtual70, oferta70 } from '../v70/detetive70';
-import { candidatos71, eventoAg71, falta71, finais71, folhaAno71, grandeNaPorta71, pressoes71, salaAno71, textoCaso71, textoGrande71, time71, type Agencia71 } from '../v71/agencia71';
+import { candidatos71, eventoAg71, falta71, finais71, folhaAno71, grandeNaPorta71, prazoGrande71, pressoes71, salaAno71, textoCaso71, textoGrande71, time71, type Agencia71 } from '../v71/agencia71';
 import { casoAno71, CASOS_DO_ANO71, grande71, GRANDES71 } from '../v71/dados/agencia71dados';
 
 const op = (o: object) => ({ tipo: 'personalizar', op: { o: 'agencia71', ...o } } as never);
@@ -139,6 +140,22 @@ describe('os casos grandes', () => {
       g.cap = 3; g.pronto = true; g.provas = 3; const forte = finais71(w).map(f => f.ef).join(); g.provas = 0; expect(finais71(w).map(f => f.ef).join()).not.toBe(forte);
       const x = agir(w, { acao: 'cap', op: 0 }); expect(x.agencia71!.grande).toBeUndefined(); expect(x.agencia71!.grandes.slice(-1)[0].bom).toBe(1);
     }
+  });
+  it('o prazo avisa antes de vencer, na conta certa, e vence no ano que disse', () => {
+    let v = abre(VIDAS.soComAmigo()); v.t += 12; v = agir(v, { acao: 'grande' }); const t0 = v.t, g = () => v.agencia71!.grande;
+    const aviso = () => esperas58(v).find(e => e.id.startsWith('agencia71:prazo')); const limpa = () => { v.agencia71!.ev = undefined; };
+    limpa(); expect(prazoGrande71(v)).toMatchObject({ rodadas: 8, faltam: 4, folga: 4, aperta: false }); expect(aviso()).toBeUndefined(); const fim = prazoGrande71(v)!.fim, vistos: string[] = [];
+    // Ninguém vai ao caso grande: o ano roda só com os casos pequenos.
+    for (let n = 0; n < 12 && g(); n++) {
+      limpa(); const p = prazoGrande71(v)!; expect(p.fim).toBe(fim); expect(p.rodadas).toBe(8 - n); expect(p.aperta).toBe(p.folga <= 1);
+      const e = aviso(); if (e) { vistos.push(e.id); expect(e.titulo).toMatch(new RegExp(String(fim))); expect(e.titulo).not.toMatch(/undefined|—/); }
+      v = agir(v, { acao: 'rodar', onde: { eu: 'c0' } }); limpa(); expect(aviso()).toBeUndefined(); expect(prazoGrande71(v)!.rodadas).toBe(7 - n); v.agencia71!.caixa = 300000; v = ano(v);
+    }
+    expect((v.t - t0) / 12).toBe(8); expect(anoDe(v.t) - 1).toBe(fim); expect(vistos).toHaveLength(2); expect(new Set(vistos).size).toBe(2); expect(v.agencia71!.grandes).toHaveLength(1);
+    // Com o último capítulo pela frente, o último ano tem o seu aviso, e quem fecha a tempo decide o final.
+    let w = abre(VIDAS.soComAmigo()); w.t += 12; w = agir(w, { acao: 'grande' }); w.agencia71!.ev = undefined; w.agencia71!.grande!.cap = 3; w.agencia71!.grande!.t = w.t - 84;
+    expect(prazoGrande71(w)).toMatchObject({ rodadas: 1, faltam: 1, folga: 0, aperta: true, fim: anoDe(w.t) }); expect(esperas58(w).find(e => e.id.endsWith(':fim'))?.titulo).toMatch(/último ano/);
+    w.agencia71!.grande!.pronto = true; expect(prazoGrande71(w)!.aperta).toBe(false); expect(esperas58(w).find(e => e.id.includes(':cap:'))).toBeTruthy();
   });
   it('há casos bastantes para quem nunca mora com ninguém', () => expect(CASOS_DO_ANO71.filter(c => !c.quem && !c.quando).length).toBeGreaterThanOrEqual(33));
 });

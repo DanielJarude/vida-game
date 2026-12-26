@@ -602,13 +602,14 @@ export const AFINS: Record<string, string[]> = {
   reparos: ['manutencao', 'ti'], costura: ['artesanato', 'industria'], vigilancia: ['guarda', 'predial', 'exercito_praca'], penal: ['guarda', 'vigilancia'],
   pm_oficial: ['pm'], exercito_sargento: ['exercito_praca'], exercito_oficial: ['exercito_sargento'], pesquisa: ['academia'], academia: ['pesquisa', 'educacao', 'docencia_superior'], docencia_superior: ['academia', 'educacao'],
   estrada: ['logistica', 'transporte'], transporte: ['estrada'],
+  comedia: ['cena', 'comunicacao', 'conteudo'], circo: ['cena', 'danca', 'eventos'],
   investigacao: ['policia_civil', 'vigilancia', 'comunicacao', 'pericia'],
   arqueologia: ['pesquisa', 'educacao', 'turismo'],
   bar: ['alimentacao'], eventos: ['comunicacao', 'administrativo'], bombeiro_civil: ['vigilancia', 'bombeiro'], dublagem: ['cena'], servico_social: ['cuidado', 'saude_publica'], turismo: ['atendimento', 'idiomas'], biologia: ['pesquisa', 'agro']
 };
 
 export const ROTULO_TRILHA: Record<string, string> = {
-  politica: 'vida política', espaco: 'o espaço', investigacao: 'investigação particular', arqueologia: 'arqueologia',
+  politica: 'vida política', espaco: 'o espaço', investigacao: 'investigação particular', comedia: 'humor', circo: 'circo', arqueologia: 'arqueologia',
   informal: 'trabalho de rua', cuidado: 'cuidado de pessoas', transporte: 'aplicativos', estrada: 'direção profissional', beleza: 'beleza',
   comercio: 'comércio', vendas: 'vendas', alimentacao: 'cozinha', confeitaria: 'confeitaria', administrativo: 'escritório',
   contabil: 'contabilidade', logistica: 'logística', ti: 'tecnologia', dados: 'dados', enfermagem: 'enfermagem', radiologia: 'radiologia',

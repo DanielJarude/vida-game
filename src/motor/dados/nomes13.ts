@@ -134,6 +134,7 @@ export const PECAS_13: Partial<Record<TipoEmpresa, PecasDoRamo13>> = {
     familia: ['Loja {sobrenome}', 'Casa {sobrenome}', 'Magazine {sobrenome}']
   },
   museu: { sufixos: ['Museu', 'Instituto Cultural'], prefixos: ['Museu', 'Instituto', 'Casa da Memória'], raizes: ['da Cidade', 'do Patrimônio'], familia: ['Museu {sobrenome}', 'Instituto {sobrenome} de Arte'] },
+  parque: { sufixos: ['Parque', 'Parque de Diversões'], prefixos: ['Parque', 'Luna Parque', 'Parque de Diversões'], raizes: ['da Alegria', 'das Luzes', 'do Carrossel', 'da Colina', 'do Trevo', 'Girassol'], familia: ['Parque {sobrenome}', 'Diversões {sobrenome}'] },
   zoologico: { sufixos: ['Bioparque', 'Zoológico'], prefixos: ['Parque Zoológico', 'Bioparque', 'Zoológico'], raizes: ['da Serra', 'da Fauna', 'das Araras'], familia: ['Parque Zoológico {sobrenome}'] }
 };
 

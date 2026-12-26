@@ -21,7 +21,7 @@ import { economiaLocal, paisDaCidade } from '../dados/lugares';
 import { clamp, rngDe } from '../rng';
 import type { Imovel, Pessoa, Processo, Vida } from '../tipos';
 import {
-  emRecessao, escrever, filhos, idade, idadePessoa, irmaos, lembrarCom, marcarFato, novoId, pais, parceiro, temFato, vinculosVivos, foraDaParceria } from '../nucleo';
+  emRecessao, escrever, seusFilhos71, idade, idadePessoa, irmaos, lembrarCom, marcarFato, novoId, pais, parceiro, temFato, vinculosVivos, foraDaParceria } from '../nucleo';
 import { ancestralidadeDe, misturar, tradicaoDoFilho } from './identidade';
 import { criarPessoa, vincular, visualHerdado } from '../pessoas';
 import { generoDaDupla70, minutos70, quaisSao70, sabeQueSaoDois70, segundoGemeo70, sortearGemeos70 } from './gemeos70base';
@@ -472,7 +472,7 @@ export function processarGestacoes(v: Vida, r: Rng): Pessoa | null {
     g.descoberta = true;
     const quemGesta = g.gestanteId === 'eu' ? 'Você está grávid' + flex(ge(v), 'o', 'a', 'e') : `${outro?.nome ?? 'Sua parceira'} está grávida`;
     // "De novo" é de gravidez: filho que chegou por adoção não conta.
-    const jaTem = filhos(v).some(f => !temFato(v, `adotado_${f.id}`));
+    const jaTem = seusFilhos71(v).some(f => !temFato(v, `adotado_${f.id}`));
     const ultrassom = sabeQueSaoDois70(v, g) ? ` No ultrassom, o médico passou o aparelho de novo para ter certeza: são dois${g.identicos ? ', idênticos' : ''}.` : '';
     escrever(v, {
       t: g.tConcepcao + 2,
@@ -549,7 +549,7 @@ export function registrarNascimento(v: Vida, bebe: Pessoa, nome: string): void {
   bebe.nome = nome;
   bebe.municipioNatal ??= v.moradia.municipioId;
   const mes = MESES[mesDe(bebe.tNasc)];
-  const primeiro = filhos(v).filter(f => f.id !== bebe.id).length === 0;
+  const primeiro = seusFilhos71(v).filter(f => f.id !== bebe.id).length === 0;
   // REWORK 11.5 · REL-21: o registro diz quem a família conhece como o outro genitor (a parceria que reconhece).
   const outroId = bebe.reconhecidoPor ?? bebe.genitores?.find(x => x !== 'eu');
   const outro = outroId ? v.pessoas[outroId] : undefined;
@@ -572,7 +572,7 @@ export function registrarNascimento(v: Vida, bebe: Pessoa, nome: string): void {
 /** VIDA 70: o registro dos dois de uma vez (a Linha da Vida, os avós e a parceria lembram um nascimento só, com os dois nomes). */
 export function registrarGemeos70(v: Vida, a: Pessoa, b: Pessoa, nomeA: string, nomeB: string): void {
   const mes = MESES[mesDe(a.tNasc)], nomes = `${nomeA} e ${nomeB}`;
-  const primeiro = filhos(v).filter(f => f.id !== a.id && f.id !== b.id).length === 0;
+  const primeiro = seusFilhos71(v).filter(f => f.id !== a.id && f.id !== b.id).length === 0;
   a.nome = nomeA; b.nome = nomeB;
   for (const x of [a, b]) x.municipioNatal ??= v.moradia.municipioId;
   const outroId = a.reconhecidoPor ?? a.genitores?.find(x => x !== 'eu');
@@ -610,7 +610,7 @@ function criarNomeBebe(r: Rng, g: 'masculino' | 'feminino', ano: number): string
  * Ninguém fica sabendo da verdade sem uma causa (o caso descoberto, a semelhança, a conversa).
  */
 export function processarPaternidade(v: Vida): void {
-  for (const f of filhos(v)) {
+  for (const f of seusFilhos71(v)) {
     const quem = f.reconhecidoPor;
     if (!quem || !v.pessoas[quem]?.vivo || (f.origemSabida ?? []).includes(quem)) continue;
     if (v.fatos[`paternidade_duvida:${f.id}`] !== undefined && v.t - v.fatos[`paternidade_duvida:${f.id}`] < 36) continue;

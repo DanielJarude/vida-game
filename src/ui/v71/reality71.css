@@ -1,0 +1,40 @@
+/* VIDA 71 · os três programas novos do reality. Só tokens: vale no claro e no escuro. */
+.reality71 { scroll-margin-top: 128px; }
+.reality71 .cena71 { display: block; width: 100%; max-width: 620px; height: auto; margin: 12px auto 16px; border-radius: 12px; }
+.alto71 b { text-align: right; } .alto71 span { min-width: 0; }
+.bloco71 { margin: 0 0 var(--space-4); padding: 16px; border-radius: 14px; background: var(--superficie); }
+.bloco71 > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin: 0 0 10px; }
+.reality71 .bloco71 h3 { margin: 0; font-size: 1.125rem; line-height: 1.3; }
+.bloco71 > p { margin: 0 0 12px; } .bloco71 > :last-child { margin-bottom: 0; }
+.reality71 small { font-size: 0.875rem; line-height: 1.4; color: var(--tinta-2); font-weight: 400; }
+.reality71 svg { flex: none; } .fila71 svg, .pes71 > svg, .placar71 svg, .votos71 svg, .cena-p71 > svg, .comrosto71 > svg { border-radius: 50%; }
+.cena-p71 { display: flex; align-items: center; gap: 14px; margin: 0 0 12px; } .cena-p71 p, .cena-p71 h3 { margin: 0; }
+#root .opcoes71--uma { grid-template-columns: 1fr; }
+.comrosto71 { display: flex; align-items: center; gap: 12px; } .comrosto71 > span { display: grid; gap: 2px; }
+#root .reality71 .aperta71 { display: block; color: var(--ruim); font-weight: 600; } #root .opcoes68 small > span { display: block; }
+#root .reality71 .bom71 { color: var(--bom); font-weight: 600; } #root .reality71 .ruim71 { color: var(--ruim); font-weight: 600; }
+.dois71 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.pes71 { display: flex; align-items: center; gap: 12px; padding: 8px 0; } .pes71 > span { flex: 1; min-width: 0; display: grid; gap: 1px; } .pes71--acao { border-top: 1px solid var(--fio); } header + .pes71--acao { border-top: 0; } .pes71 .acao { margin: 0; }
+.fila71 { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 12px 8px; margin: 4px 0 12px; } .fila71 > div { display: grid; justify-items: center; align-content: start; text-align: center; line-height: 1.3; }
+.segue71 { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: flex-end; gap: 8px; margin: 14px 0 0; } .segue71 .acao { margin: 0; } #root .segue71 .botao { min-height: 46px; }
+.passo71 { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; padding: 10px 0; border-top: 1px solid var(--fio); } header + .passo71 { border-top: 0; }
+.passo71__t small { display: block; } .passo71__t i { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 3px; } .passo71 > small { grid-column: 1 / -1; }
+.passo71__c { display: flex; align-items: center; gap: 6px; } #root .passo71__c .botao { min-width: 46px; min-height: 46px; padding: 0; font-size: 1.25rem; justify-content: center; } .passo71__c b { min-width: 34px; text-align: center; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+.placar71 { list-style: none; margin: 4px 0 12px; padding: 0; } .placar71 li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 0; border-top: 1px solid var(--fio); } .placar71 li:first-child { border-top: 0; }
+.placar71 li > b { min-width: 62px; } .placar71 li > b:nth-of-type(2) { min-width: 40px; text-align: right; font-variant-numeric: tabular-nums; } .placar71 .medida70 { flex: 1 1 60px; margin: 0; } .placar71 .medida70 meter { max-width: none; } .placar71 li > small { flex-basis: 100%; text-align: right; }
+.placar71 .eu71 { margin-inline: -8px; padding-inline: 8px; border-radius: 8px; background: color-mix(in oklab, var(--tom) 10%, var(--superficie)); }
+.medes71 { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 12px 16px; margin: var(--space-3) 0 var(--space-4); } .medes71 dt { display: flex; justify-content: space-between; gap: 6px; font-weight: 600; font-size: 0.9375rem; } .medes71 dd { margin: 0; }
+.reality71 .dito71 { margin: 0 0 12px; padding: 10px 14px; border-left: 4px solid var(--tom); border-radius: 0 10px 10px 0; background: color-mix(in oklab, var(--tom) 9%, var(--superficie)); }
+.votos71 { list-style: none; margin: 0 0 12px; padding: 0; } .votos71 li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--fio); animation: voto71 0.4s both; } .votos71 li:first-child { border: 0; } .votos71 span { flex: 1; } .votos71 b { font-size: 1.125rem; }
+@keyframes voto71 { from { opacity: 0; translate: 0 8px; } }
+.trecho71 { display: grid; gap: 6px; padding: 10px 0; border-top: 1px solid var(--fio); } .trecho71 > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.reality71 .ficha71 { min-height: 44px; padding: 8px 14px; border: 1px solid var(--fio-forte); border-radius: 22px; background: var(--superficie); color: var(--tinta); font: inherit; font-size: 0.9375rem; line-height: 1.25; cursor: pointer; } .reality71 .ficha71[aria-pressed='true'] { border-color: var(--tom); box-shadow: inset 0 0 0 1px var(--tom); background: color-mix(in oklab, var(--tom) 10%, var(--superficie)); font-weight: 600; } .reality71 .ficha71:disabled { opacity: 0.45; cursor: default; } .reality71 .ficha71:focus-visible { outline: 2px solid var(--tom); outline-offset: 2px; }
+.bloco71 > .ficha71 { margin: 0 0 12px; }
+.escolhas71 { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); } .escolhas71 button { display: grid; gap: 2px; min-height: 56px; padding: 10px 14px; border: 0; border-radius: 10px; background: var(--superficie); color: var(--tinta); font: inherit; text-align: left; box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--tom) 45%, var(--fio)); cursor: pointer; } .escolhas71 button:hover { background: color-mix(in oklab, var(--tom) 8%, var(--superficie)); }
+.onda71 { stroke-dasharray: 900; animation: onda71 1.2s ease-out both; } @keyframes onda71 { from { stroke-dashoffset: 900; } }
+.mais71 { margin: 18px 0; } .mais71 summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; } .mais71 ul { margin: 0 0 12px; padding: 0; list-style: none; } .mais71 li { padding: 6px 0; border-top: 1px solid var(--fio); color: var(--tinta-2); } .mais71 li:first-child { border-top: 0; }
+.so-leitor71 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (min-width: 700px) { .trecho71 { grid-template-columns: 110px minmax(0, 1fr); align-items: center; } .trecho71 > small { grid-column: 2; } }
+@media (prefers-reduced-motion: reduce) { .onda71, .votos71 li { animation: none; } }
+#root .reality71 .botao { min-height: 44px; } #root .reality71 .passos70 li { font-size: 0.8125rem; }
+@media (max-width: 520px) { #root .reality71 .passos70 li:not([aria-current]) { font-size: 0; } }

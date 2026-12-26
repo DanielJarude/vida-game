@@ -48,7 +48,7 @@ import { economiaLocal } from '../dados/lugares';
 import { precoDaEpoca } from '../eras/base/economia';
 import { modeloMoradia } from '../dados/bens';
 import { curso } from '../dados/cursos';
-import { SALARIO_MINIMO } from './renda';
+import { fracao71, pensoes71 } from './pensao71';
 import { custosDoTrabalho } from './carreira';
 import { moraComFamiliaDeOrigem, rendaDosOutros } from './domicilio';
 import { dinheiro as fmt, flex } from '../texto';
@@ -171,23 +171,8 @@ function entradasProprias(v: Vida): LinhaRazao[] {
 /** Renda própria mensal (trabalho, aposentadoria, bolsa, patrimônio): o que é seu, sem parceria nem mesada. */
 export const rendaPropriaMensal = (v: Vida) => entradasProprias(v).reduce((s, l) => s + l.valor, 0);
 
-/** Pensão que o outro genitor paga pelos filhos que moram com você. */
-function pensaoRecebida(v: Vida): LinhaRazao[] {
-  const out: LinhaRazao[] = [];
-  const porGenitor = new Map<string, number>();
-  for (const fl of filhos(v)) {
-    if (idadePessoa(v, fl) >= 18 || !v.vinculos[fl.id].convivio.includes('casa')) continue;
-    const outro = fl.genitores?.find(g => g !== 'eu');
-    const p = outro ? v.pessoas[outro] : undefined;
-    if (!p || !p.vivo || v.vinculos[p.id]?.convivio.includes('casa') || p.renda <= 0) continue;
-    porGenitor.set(p.id, (porGenitor.get(p.id) ?? 0) + 1);
-  }
-  for (const [id, n] of porGenitor) {
-    const p = v.pessoas[id];
-    out.push({ rotulo: `Pensão que ${p.nome} paga pelos filhos`, valor: Math.round(Math.max(SALARIO_MINIMO * 0.3 * n, p.renda * Math.min(0.3, 0.15 * n)) / 10) * 10, grupo: 'renda', de: 'familia' });
-  }
-  return out;
-}
+/** Pensão que o outro genitor paga pelos filhos que moram com você (a conta mora em `sistemas/pensao71`). */
+const pensaoRecebida = (v: Vida): LinhaRazao[] => pensoes71(v, 0).recebe.map(r => ({ rotulo: `Pensão que ${v.pessoas[r.ex].nome} paga pelos filhos`, valor: r.valor, grupo: 'renda', de: 'familia' }));
 
 export function orcamento(v: Vida, estiloForcado?: EstiloDeVida): Orcamento {
   const f = v.financas;
@@ -222,8 +207,7 @@ export function orcamento(v: Vida, estiloForcado?: EstiloDeVida): Orcamento {
       const pequenos = ficou.filter(p => idadePessoa(v, p) < 18).length, parSemRenda = parDaqui && ficou.includes(parDaqui.p) && parDaqui.p.renda <= 0;
       sai('O que você manda para quem ficou', (pequenos * 700 + (parSemRenda ? 1100 : 0)) * c, 'filhos');
     }
-    const deFora = filhos(v).filter(p => idadePessoa(v, p) < 18 && !v.vinculos[p.id].convivio.includes('casa') && v.vinculos[p.id].parentesco === 'filho').length;
-    sai('Pensão dos filhos que moram com o outro lado', deFora * SALARIO_MINIMO * 0.3, 'filhos');
+    sai('Pensão dos filhos que moram com o outro lado', pensoes71(v, propria, true).paga, 'filhos');
     comuns(v, (rotulo, valor, grupo) => { if (!['transporte', 'lazer', 'educacao'].includes(grupo)) sai(rotulo, valor, grupo); }, c, naFamilia);
     return fechar(v, arranjo, entradas, saidas);
   }
@@ -269,7 +253,8 @@ export function orcamento(v: Vida, estiloForcado?: EstiloDeVida): Orcamento {
   }
   const junto = moraCom(v);
   const adultos = 1 + junto.filter(p => idadePessoa(v, p) >= 18).length;
-  const criancas = junto.filter(p => idadePessoa(v, p) < 18).length;
+  // VIDA 71: quem divide a semana entre duas casas come aqui só nas noites daqui.
+  const criancas = junto.filter(p => idadePessoa(v, p) < 18).reduce((s, p) => s + fracao71(v, p.id), 0) + filhos(v).filter(p => idadePessoa(v, p) < 18 && !v.vinculos[p.id].convivio.includes('casa')).reduce((s, p) => s + fracao71(v, p.id), 0);
   const contas = CONTAS_DA_CASA * Math.sqrt(estilo.basico) * (mor.tipo === 'republica' ? 0.4 : parte);
   // ERAS HISTÓRICAS: a comida do mercado pelo preço relativo da época (IPCA, alimentação e bebidas; 1 na contemporânea).
   sai('Mercado, luz, água e internet', (MERCADO_POR_ADULTO * estilo.basico * (adultos + criancas * 0.6) * (v.era ? precoDaEpoca('alimentacao') : 1) + contas) * c, 'casa');
@@ -279,8 +264,9 @@ export function orcamento(v: Vida, estiloForcado?: EstiloDeVida): Orcamento {
   let escola = 0;
   for (const fl of filhos(v)) {
     const idF = idadePessoa(v, fl);
-    if (idF >= 18 || !v.vinculos[fl.id].convivio.includes('casa')) continue;
-    criacao += (idF < 3 ? 700 : idF < 6 ? 480 : idF < 15 ? 430 : 560) * c;
+    if (idF >= 18) continue;
+    criacao += (idF < 3 ? 700 : idF < 6 ? 480 : idF < 15 ? 430 : 560) * c * fracao71(v, fl.id);
+    if (!v.vinculos[fl.id].convivio.includes('casa')) continue;
     if (idF >= 2 && temFato(v, 'filhos_escola_privada')) escola += 1300 * c * (v.era ? precoDaEpoca('educacao') : 1);
   }
   sai('Criação dos filhos: roupa, material, remédio, o que crescer pede', criacao, 'filhos');
@@ -308,12 +294,7 @@ export function orcamento(v: Vida, estiloForcado?: EstiloDeVida): Orcamento {
   if (daFamilia > 0) entradas.push({ rotulo: 'Ajuda da família (enquanto estuda)', valor: daFamilia, grupo: 'renda', de: 'familia' });
 
   // Pensão dos filhos que não moram junto.
-  let pensao = 0;
-  for (const fl of filhos(v)) {
-    if (idadePessoa(v, fl) >= 18 || v.vinculos[fl.id].convivio.includes('casa') || v.vinculos[fl.id].parentesco !== 'filho') continue;
-    pensao += Math.max(SALARIO_MINIMO * 0.3, propria * 0.15);
-  }
-  sai('Pensão dos filhos que moram com o outro lado', Math.min(pensao, propria * 0.45), 'filhos');
+  sai('Pensão dos filhos que moram com o outro lado', pensoes71(v, propria).paga, 'filhos');
 
   comuns(v, sai, c, false);
   // Plano de saúde de quem é casado inclui a parceria.

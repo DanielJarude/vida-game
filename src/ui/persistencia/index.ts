@@ -21,7 +21,7 @@
  *     uma versão; ver docs/notas/PWA-OFFLINE.md).
  */
 
-import { abrirBanco, armazemIndexado, armazemLocal, CHAVE_ESPACO, chaveLocalDoEspaco, ESPACOS, espacoValido, type Armazem, type Gaveta } from './armazens';
+import { abrirBanco, armazemIndexado, armazemLocal, CHAVE_ESPACO, chaveLocalDoEspaco, ESPACOS, espacoValido, type Armazem, type Escrita71, type Gaveta } from './armazens';
 
 /** O que a interface precisa para abrir o jogo: os dois saves (o atual e o de antes) e o placar. */
 export interface Carga {
@@ -33,6 +33,9 @@ export interface Carga {
   /** O save do localStorage foi copiado agora e não abriu: o texto foi guardado no backup. */
   migracaoInvalida?: string;
 }
+
+/** VIDA 71: o que havia antes de uma cópia entrar (só o que ela mudou). `extra` é de quem chama (a estante, as preferências). */
+export interface AntesDaCopia71 { em: string; espacos: { n: number; principal: string | null; anterior: string | null }[]; estatisticas?: string | null; /** As estatísticas que a troca escreveu: se já mudaram (um prêmio, uma vida que terminou), desfazer não mexe nelas. */ estatDepois?: string | null; extra?: string }
 
 /** Diz por que um save não abre (null = abre). É o motor quem sabe — a interface o passa para cá. */
 export type Validador = (bruto: string) => string | null;
@@ -251,6 +254,75 @@ export class Persistencia {
     const a = this.armazem;
     if (a?.sincrono) return a.gravar(g, bruto).catch(() => undefined);
     return this.enfileirar(arm => arm.gravar(g, bruto)).catch(() => undefined);
+  }
+
+  /** VIDA 71: o save e o anterior de cada espaço, para a cópia de tudo. Falha se não der para ler (nunca finge vazio). */
+  gavetasDosEspacos71(): Promise<{ principal: string | null; anterior: string | null }[]> {
+    return this.enfileirar(a => Promise.all(ESPACOS.map(async n => ({ principal: await a.lerDoEspaco('principal', n), anterior: await a.lerDoEspaco('anterior', n) }))));
+  }
+
+  /**
+   * VIDA 71: põe vidas nos espaços (e as estatísticas juntadas) de uma vez, guardando antes o que havia. Tudo na mesma
+   * transação, e relido no fim: se algo faltar ou não couber, nada muda e a promessa falha.
+   */
+  trazerCopia71(vidas: { n: number; bruto: string }[], estatisticas: string | undefined, extra?: string): Promise<void> {
+    if (vidas.some(x => !espacoValido(x.n)) || new Set(vidas.map(x => x.n)).size !== vidas.length) return Promise.reject(new Error('Espaço inválido.'));
+    return this.enfileirar(async a => {
+      const espacos = await Promise.all(vidas.map(async x => ({ n: x.n, principal: await a.lerDoEspaco('principal', x.n), anterior: await a.lerDoEspaco('anterior', x.n) })));
+      const antes: AntesDaCopia71 = { em: new Date().toISOString(), espacos, ...(estatisticas !== undefined ? { estatisticas: await a.ler('estatisticas'), estatDepois: estatisticas } : {}), ...(extra ? { extra } : {}) };
+      const xs: Escrita71[] = [{ g: 'antesDaCopia', n: 1, bruto: JSON.stringify(antes) }];
+      for (const x of vidas) {
+        const havia = espacos.find(e => e.n === x.n)!;
+        // Num espaço vazio, um anterior perdido não pode ficar por trás da vida que chega.
+        xs.push({ g: 'anterior', n: x.n, bruto: havia.principal }, { g: 'principal', n: x.n, bruto: x.bruto });
+      }
+      if (estatisticas !== undefined) xs.push({ g: 'estatisticas', n: 1, bruto: estatisticas });
+      await this.trocar71(a, xs);
+    });
+  }
+
+  /** VIDA 71: o que a última cópia substituiu (null se não há volta). */
+  antesDaCopia71(): Promise<AntesDaCopia71 | null> {
+    return this.enfileirar(async a => {
+      const t = await a.ler('antesDaCopia');
+      try { const d = t === null ? null : JSON.parse(t) as AntesDaCopia71; return d && Array.isArray(d.espacos) ? d : null; } catch { return null; }
+    }).catch(() => null);
+  }
+
+  /** VIDA 71: devolve o que havia antes da cópia. O que estava agora troca de lugar com aquilo: desfazer também se desfaz. */
+  desfazerCopia71(extraDeAgora?: string): Promise<AntesDaCopia71 | null> {
+    return this.enfileirar(async a => {
+      const t = await a.ler('antesDaCopia');
+      if (t === null) return null;
+      const d = JSON.parse(t) as AntesDaCopia71;
+      const estat = await a.ler('estatisticas'), mexe = d.estatisticas !== undefined && estat === (d.estatDepois ?? null);
+      const espacos = await Promise.all(d.espacos.map(async x => ({ n: x.n, principal: await a.lerDoEspaco('principal', x.n), anterior: await a.lerDoEspaco('anterior', x.n) })));
+      const agora: AntesDaCopia71 = { em: new Date().toISOString(), espacos, ...(mexe ? { estatisticas: estat, estatDepois: d.estatisticas } : {}), ...(extraDeAgora ? { extra: extraDeAgora } : {}) };
+      const xs: Escrita71[] = [{ g: 'antesDaCopia', n: 1, bruto: JSON.stringify(agora) }];
+      for (const x of d.espacos) xs.push({ g: 'principal', n: x.n, bruto: x.principal }, { g: 'anterior', n: x.n, bruto: x.anterior });
+      if (mexe) xs.push({ g: 'estatisticas', n: 1, bruto: d.estatisticas! });
+      await this.trocar71(a, xs);
+      return d;
+    });
+  }
+
+  /** Escreve tudo, relê e confere; se o que ficou não é o que se escreveu, devolve o que havia. */
+  private async trocar71(a: Armazem, xs: Escrita71[]): Promise<void> {
+    const havia = await Promise.all(xs.map(async x => ({ ...x, bruto: await a.lerDoEspaco(x.g, x.n) })));
+    await a.escreverTudo(xs);
+    const ficou = await Promise.all(xs.map(x => a.lerDoEspaco(x.g, x.n)));
+    if (ficou.some((t, k) => t !== xs[k].bruto)) { await a.escreverTudo(havia); throw new Error('A gravação não conferiu.'); }
+    const e = xs.find(x => x.g === 'estatisticas');
+    if (e) this.estatisticasEmMemoria = e.bruto;
+    this.podeHaverVolta71 = true;
+  }
+
+  private podeHaverVolta71 = true;
+  /** VIDA 71: um ano foi vivido: a volta da cópia deixa de existir (libera o espaço). Só escreve na primeira vez. */
+  esquecerAntesDaCopia71(): void {
+    if (!this.podeHaverVolta71) return;
+    this.podeHaverVolta71 = false;
+    void this.gravarGaveta('antesDaCopia', null);
   }
 
   /** Espera tudo o que está na fila ser gravado (ou falhar). Nunca rejeita. */

@@ -134,6 +134,15 @@ export function time71(a: Agencia71, onde: string, noite?: boolean): Time71 {
 export const falta71 = (pede: Hab71, tem: Hab71, antes: Hab71 = [0, 0, 0]): number => pede.reduce((s, n, k) => s + Math.max(0, n - tem[k] - antes[k]), 0);
 export const oQueFalta71 = (pede: Hab71, tem: Hab71, antes: Hab71 = [0, 0, 0]): string => pede.map((n, k) => (n - tem[k] - antes[k] > 0 ? HABS71[k].toLowerCase() : '')).filter(Boolean).join(' e ');
 export const capitulo71 = (a: Agencia71) => (a.grande && !a.grande.pronto ? grande71(a.grande.id)?.caps[a.grande.cap] : undefined);
+/**
+ * O prazo do caso grande: cada virada de ano gasta uma rodada, e cada capítulo pede ao menos uma. `folga` é quantas rodadas
+ * ainda podem falhar; abaixo de zero, não cabe mais.
+ */
+export function prazoGrande71(v: Vida): { fim: number; rodadas: number; faltam: number; folga: number; aperta: boolean } | undefined {
+  const a = v.agencia71, g = a?.grande; if (!a || !g) return undefined;
+  const viradas = Math.max(0, Math.ceil((g.t + PRAZO71 * 12 - v.t) / 12)), rodadas = Math.max(0, viradas - (a.rodou ? 1 : 0)), faltam = 4 - g.cap - (g.pronto ? 1 : 0);
+  return { fim: anoDe(v.t) + Math.max(0, viradas - 1), rodadas, faltam, folga: rodadas - faltam, aperta: faltam > 0 && (rodadas - faltam <= 1 || rodadas <= 2) };
+}
 export const salaAno71 = (v: Vida): number => custosDoTrabalho({ ...v, agencia71: undefined }).filter(x => !/Anuidade|DAS|Guia/.test(x.rotulo)).slice(0, 1).reduce((s, x) => s + x.valor * 12, 0);
 export const folhaAno71 = (a: Agencia71): number => a.eq.reduce((s, m) => s + m.sal, 0);
 const membro = (a: Agencia71, id?: string) => a.eq.find(m => m.id === id);
@@ -374,5 +383,9 @@ registrarGanchoAntesDoAno43(v => {
 ESPERAS58.push(v => {
   const a = v.agencia71; if (!a || !dono(v) || v.justica?.prisao) return undefined;
   const e = eventoAg71(v); if (e) return { id: `agencia71:${a.ev!.id}:${a.n}`, titulo: e.titulo, onde: 'Trabalho › Agência' };
-  return a.grande?.pronto ? { id: `agencia71:cap:${a.grande.id}:${a.grande.cap}`, titulo: `${grande71(a.grande.id)?.nome}: um capítulo fechou`, onde: 'Trabalho › Agência' } : undefined;
+  if (a.grande?.pronto) return { id: `agencia71:cap:${a.grande.id}:${a.grande.cap}`, titulo: `${grande71(a.grande.id)?.nome}: um capítulo fechou`, onde: 'Trabalho › Agência' };
+  // O prazo apertou, e a rodada deste ano ainda não saiu: avisa uma vez por folga, e outra no último ano.
+  const p = prazoGrande71(v); if (!p || !p.aperta || a.rodou || p.folga < 0) return undefined;
+  const nome = grande71(a.grande!.id)?.nome, caps = p.faltam === 1 ? 'falta o último capítulo' : `faltam ${p.faltam} capítulos`;
+  return { id: `agencia71:prazo:${a.grande!.id}:${p.rodadas === 1 ? 'fim' : p.folga}`, titulo: p.rodadas === 1 ? `${nome}: é o último ano para fechar` : `${nome}: ${caps}, e o prazo acaba em ${p.fim}`, onde: 'Trabalho › Agência' };
 });

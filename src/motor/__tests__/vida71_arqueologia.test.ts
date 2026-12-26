@@ -1,12 +1,14 @@
-/** VIDA 71 · a arqueologia: oito casas, oito conversas antes de partir; os oito sítios jogados até o fim; a peça nunca vira posse; o tempo resolve sozinho. */
+/** VIDA 71 · a arqueologia: oito casas, oito conversas antes de partir; os onze sítios jogados até o fim; a peça nunca vira posse; o tempo resolve sozinho. */
 import { beforeAll, describe, expect, it } from 'vitest';
 import '../sistemas/extrasCarregar70';
 import '../sistemas/extrasCarregar71';
 import { carregarMundo } from '../mundo/carregar';
 import { cidadesDoPais } from '../dados/lugares';
 import { adulto, comFilho, comParceiro, comParente, pessoaNova, sozinho } from './cenarios';
-import { responderTudo } from './ajuda';
+import { responderTudo, nova, viverAte } from './ajuda';
 import type { Vida } from '../tipos';
+import { carregarEras } from '../eras/paises/carregar';
+import { anoDe } from '../tempo';
 import { criarRng, rngDe } from '../rng';
 import { avancarAno } from '../ano';
 import { disponibilidade, executar } from '../acoes';
@@ -23,7 +25,7 @@ import { emQ71, SITIOS71, sitio71 } from '../v71/dados/sitios71';
 import { dizer70 } from '../v70/dados/molde70';
 import { DEGRAUS_ARQ71 } from '../dados/ocupacoes71';
 
-beforeAll(async () => { await carregarMundo(); }, 120000);
+beforeAll(async () => { await carregarMundo(); await carregarEras(); }, 120000);
 const op = (o: object) => ({ tipo: 'personalizar', op: { o: 'arqueologia71', ...o } } as never);
 const agir = (v: Vida, o: object) => executar(v, op(o)).vida;
 const pode = (v: Vida, o: object) => ['permitido', 'improvavel', 'irregular'].includes(disponibilidade(v, op(o)).grau);
@@ -33,6 +35,12 @@ const arq = (s: number, i = 38, degrau = 2, area: 'arqueologia' | 'historia' = '
   v.momento = null; delete (v as { fila?: unknown }).fila; v.financas.conta = 400000; v.trabalho.experiencia['arqueologia'] = 160;
   v.educacao.escolaridade = 'superior'; v.educacao.concluidos.push({ cursoId: area, nome: area, nivel: 'superior', area, tFim: v.t - 24, instituicao: 'x' } as never);
   contratar(v, rngDe(v.id, 'teste'), ocupacao(DEGRAUS_ARQ71[degrau]), 'oportunidade'); return v;
+};
+/** Quem já coordena, numa época. */
+const antiga = (anoV: number, s = 21): Vida => {
+  const v = viverAte(nova({ semente: s, municipioId: 'sao-paulo-sp', ano: anoV - 40, era: true }), 40); sozinho(v); v.momento = null; delete (v as { fila?: unknown }).fila; v.financas.conta = 400000; v.trabalho.experiencia['arqueologia'] = 160;
+  v.educacao.escolaridade = 'superior'; v.educacao.concluidos.push({ cursoId: 'historia', nome: 'História', nivel: 'superior', area: 'historia', tFim: v.t - 24, instituicao: 'x' } as never);
+  contratar(v, rngDe(v.id, 'teste'), ocupacao(DEGRAUS_ARQ71[2]), 'oportunidade'); return v;
 };
 const casa = (v: Vida, modeloId: string, tipo = 'aluguel') => { v.moradia = { ...v.moradia, tipo: tipo as never, modeloId }; return v; };
 const amigo = (v: Vida) => { const p = pessoaNova(v, 40, 'feminino'); vincular(v, p, { origem: 'trabalho', proximidade: 75, estagio: 'amigo' }); return p; };
@@ -70,8 +78,8 @@ function termina(v: Vida, dest: string[], certo = true): Vida {
 }
 
 describe('os sítios', () => {
-  it('oito lugares em sete países, sem duas coisas no mesmo quadrado e sem texto quebrado', () => {
-    expect(SITIOS71).toHaveLength(8); expect(new Set(SITIOS71.map(s => s.pais)).size).toBe(7);
+  it('onze lugares em dez países, sem duas coisas no mesmo quadrado e sem texto quebrado', () => {
+    expect(SITIOS71).toHaveLength(11); expect(new Set(SITIOS71.map(s => s.pais)).size).toBe(10);
     for (const S of SITIOS71) {
       const lugares = [...Object.values(S.ACH).map(a => `${a.q}-${a.c}`), ...Object.keys(S.FALSOS), `${S.esp.q}-${S.esp.c}`]; expect(new Set(lugares).size, S.id).toBe(lugares.length);
       for (const a of Object.values(S.ACH)) if (a.dur > 1) expect(a.mal, `${S.id} ${a.n}`).toBeTruthy();
@@ -81,6 +89,15 @@ describe('os sítios', () => {
       for (const y of [S.desde, 1961, 2026]) expect(dizer70(JSON.stringify(S).replace(/[{}](?![0-9])/g, m => (m === '{' ? '(' : ')')).replace(/\{(\d{4}\?[^)]*)\)/g, '{$1}'), { gente: {}, ano: y })).not.toMatch(/—|undefined|\{/);
       for (const e of [...S.esp.ops, ...S.meio.ops]) expect(e.msg !== undefined && e.log).toBeTruthy(); expect(S.esp.ops.some(e => e.dias <= 1 && !e.pede)).toBe(true);
     }
+  });
+});
+
+describe('a época dos sítios', () => {
+  const ids = (anoV: number, feitas: string[] = []) => { const v = antiga(anoV); v.arqueologia71 = { ...estadoArq71(v), feitas: feitas.map(s => ({ s, t: v.t - 60, bem: true, conf: 50, hist: 50, sala: [], tem: {}, temas: 0, gasto: 0, verba: 'edital' as const })) }; return ofertasArq71(v).map(s => s.id); };
+  it('de 1936 a 1965 há convite de fora; na guerra, não; e a carta de época não chega hoje', () => {
+    expect(ids(1937)).toEqual(['barra', 'brejo']); expect(ids(1942)).toEqual(['barra']); expect(ids(1942, ['barra'])).toEqual([]);
+    expect(new Set(ids(1956, ['barra', 'serra']))).toEqual(new Set(['brejo', 'cinza'])); expect(ids(1964, ['barra', 'serra', 'brejo', 'cinza'])).toEqual(['cais']);
+    const hoje = arq(8); for (const S of SITIOS71.filter(s => s.ate)) expect(anoDe(hoje.t)).toBeGreaterThan(S.ate!); expect(ofertasArq71(hoje).some(s => s.ate)).toBe(false);
   });
 });
 
@@ -123,10 +140,9 @@ describe('oito casas, oito conversas', () => {
 });
 
 describe('do convite à sala', () => {
-  it('os oito sítios jogados até o fim, um por um', () => {
-    const bens = VIDAS.casal().financas.bens.length;
+  it('os onze sítios jogados até o fim, um por um', () => {
     for (const S of SITIOS71) {
-      let v = arq(8); comParceiro(v); v.arqueologia71 = { ...estadoArq71(v), feitas: [] }; v = structuredClone(v);
+      let v = S.ate ? antiga(S.desde + 4) : arq(8); if (!S.ate) comParceiro(v); const bens = v.financas.bens.length; v.arqueologia71 = { ...estadoArq71(v), feitas: [] }; v = structuredClone(v);
       if (!ofertasArq71(v).some(s => s.id === S.id)) v.arqueologia71!.feitas = SITIOS71.filter(s => s.id !== S.id).map(s => ({ s: s.id, t: v.t - 60, bem: false, conf: 40, hist: 0, sala: [], tem: {}, temas: 0, gasto: 0, verba: 'edital' as const }));
       const n = v.arqueologia71!.feitas.length; v = escava(prepara(aceita(v, S.id), 'rico')); expect(Object.keys(exp(v).tem).length, S.id).toBeGreaterThanOrEqual(4); expect(pecaDe71(exp(v))).toBeTruthy(); expect(esperas58(v).some(e => e.id.startsWith('arqueologia71'))).toBe(true);
       v = termina(v, ['perto', 'dois', 'capital']); const f = v.arqueologia71!.feitas; expect(f, S.id).toHaveLength(n + 1); expect(v.arqueologia71!.exp).toBeUndefined(); expect(f[n].bem, `${S.id} ${JSON.stringify([f[n].hist, f[n].conf, f[n].temas])}`).toBe(true);

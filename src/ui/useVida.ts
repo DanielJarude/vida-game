@@ -26,8 +26,12 @@ import { persistenciaDoJogo, type Carga } from './persistencia';
 import { abrirSalva } from './persistencia/abrir';
 import { guardarLivro70 } from './persistencia/estante70';
 import { guardarPasso69 } from './persistencia/momentos69';
+import { desfazerCopia71, escreverCopia71, lerAqui71, lerPref71, trazerCopia71, type Conteudo71, type Copia71, type Plano71 } from './persistencia/copia71';
+import { aplicarTema, lerAparencia, resolverPaleta } from './tema';
+import { aplicarPreferencias, lerPreferencias } from './v38/acessibilidade';
+import { VERSAO_ATUAL } from './novidadesVersao';
 
-export type Tela = 'inicio' | 'criacao' | 'jogo' | 'vidas' | 'desafios';
+export type Tela = 'inicio' | 'criacao' | 'jogo' | 'vidas' | 'desafios' | 'copia';
 
 /**
  * Um aviso curto. `pessoaId`/`quem`: a interação a que ele pertence (REWORK 4 — o playtest viu "A conversa com
@@ -81,6 +85,8 @@ export function useVida() {
   /** VIDA 56 · fase 9: o espaço em uso (1 a 3) e o resumo da vida guardada em cada um. */
   const [espaco, setEspaco] = useState(1);
   const [espacos, setEspacos] = useState<(ResumoDoEspaco | null)[]>([null, null, null]);
+  /** VIDA 71: sobe quando os espaços mudaram por fora (a cópia de tudo): a vida salva é lida de novo. */
+  const [releitura71, setReleitura71] = useState(0);
   useEffect(() => { if (persist) setEspaco(persist.espacoAtual()); }, [persist]);
 
   useEffect(() => { sound.enabled = som; try { localStorage.setItem('VIDA_SOM', som ? '1' : '0'); } catch { /* sem armazenamento */ } }, [som]);
@@ -123,7 +129,7 @@ export function useVida() {
     if (ja) { abrir(ja); return () => { vivo = false; }; }
     void persist.carregar().then(c => { if (vivo) abrir(c); });
     return () => { vivo = false; };
-  }, [motor, persist, espaco]);
+  }, [motor, persist, espaco, releitura71]);
 
   /** VIDA 56 · fase 9: passa a jogar em outro espaço. A vida de agora fica gravada no dela; nada é apagado. */
   const escolherEspaco = useCallback((n: number) => {
@@ -156,7 +162,7 @@ export function useVida() {
     void persist.salvar(JSON.stringify(v)).then(ok => {
       if (ok || avisouFalhaAoSalvar.current) return;
       avisouFalhaAoSalvar.current = true;
-      setAvisoSave('Não foi possível salvar neste navegador (o espaço pode ter acabado). Exporte a vida num arquivo, pelo menu, para não perdê-la.');
+      setAvisoSave('Não foi possível salvar neste navegador (o espaço pode ter acabado). Guarde uma cópia de tudo num arquivo, pelo Menu, para não perder nada.');
     });
   }, [persist]);
 
@@ -172,6 +178,7 @@ export function useVida() {
       if (peca) { motor.registrarDesbloqueio70(peca, g70); if (g70.bruto !== null) void persist.salvarEstatisticas(g70.bruto); setEstatisticas(motor.lerEstatisticas(g70)); setPremio70(peca); }
     }
     nova = comPecas70(nova, motor.lerEstatisticas(gaveta(persist.estatisticas())).desbloqueios);
+    if (vida && nova.id === vida.id && nova.t >= vida.t + 12) persist.esquecerAntesDaCopia71();
     const { registrarVidaPassada, lerEstatisticas, idade, nomeLugar, descricaoEmprego, patrimonio, anoDe, paisDaCidade, vistosDaVida } = motor;
     setVida(nova);
     if (nova.morte) {
@@ -327,16 +334,6 @@ export function useVida() {
     }
   }, [vida, avisar, motor]);
 
-  /** Lê um arquivo e diz de quem é a vida (sem trocar nada ainda). */
-  const previaImportacao = useCallback((texto: string): { tipo: 'ok'; resumo: string } | { tipo: 'erro'; motivo: string } => {
-    if (!motor) return { tipo: 'erro', motivo: 'O jogo ainda está carregando.' };
-    const { importarVida, idade, nomeLugar, anoDe } = motor;
-    const r = importarVida(texto);
-    if (r.tipo !== 'ok') return { tipo: 'erro', motivo: r.tipo === 'invalido' ? r.motivo : 'O arquivo está vazio.' };
-    const v = r.vida;
-    return { tipo: 'ok', resumo: `A vida de ${v.eu.nome} ${v.eu.sobrenome}, ${idade(v)} anos, em ${nomeLugar(v.moradia.municipioId)}, no ano de ${anoDe(v.t)}.${r.migrado ? ' Veio de uma versão anterior do jogo e será convertida.' : ''}` };
-  }, [motor]);
-
   /** Importa (depois de confirmado): a vida do arquivo passa a ser a vida salva. */
   const importar = useCallback((texto: string): boolean => {
     if (!motor) return false;
@@ -349,6 +346,50 @@ export function useVida() {
     avisar(`A vida de ${r.vida.eu.nome} continua aqui.`, 'bom');
     return true;
   }, [aplicar, avisar, motor]);
+
+  /* VIDA 71 · a cópia de tudo. Ler nunca muda nada; trazer e desfazer fecham a vida aberta e releem o que ficou salvo. */
+  const lerTudo71 = useCallback(async (): Promise<Conteudo71 | null> => (motor && persist ? lerAqui71(motor, persist, salvaRef.current) : null), [motor, persist]);
+  const guardarTudo71 = useCallback(async (): Promise<boolean> => {
+    if (!motor || !persist) return false;
+    try {
+      const agora = new Date(), d = (n: number) => String(n).padStart(2, '0');
+      const url = URL.createObjectURL(new Blob([escreverCopia71(await lerAqui71(motor, persist, salvaRef.current), VERSAO_ATUAL, agora)], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `vida-copia-${agora.getFullYear()}-${d(agora.getMonth() + 1)}-${d(agora.getDate())}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 20000);
+      try { localStorage.setItem('VIDA_COPIA_EM', agora.toISOString()); } catch { /* sem armazenamento */ }
+      return true;
+    } catch { return false; }
+  }, [motor, persist]);
+  /** Depois de uma troca nos espaços: nada da vida que estava aberta pode ser gravado por cima do que chegou. */
+  const reler71 = useCallback(() => {
+    if (!motor || !persist) return;
+    salvaRef.current = null;
+    setVida(null); setSalva(null); setResultado(null); setAviso(null); setCarregado(false);
+    setEstatisticas(motor.lerEstatisticas(gaveta(persist.estatisticas())));
+    const a = lerAparencia();
+    aplicarTema(resolverPaleta(a), a);
+    aplicarPreferencias(lerPreferencias());
+    setSom(lerPref71().VIDA_SOM !== '0');
+    setReleitura71(n => n + 1);
+  }, [motor, persist]);
+  const trazerTudo71 = useCallback(async (aqui: Conteudo71, copia: Copia71, plano: Plano71): Promise<boolean> => {
+    if (!motor || !persist) return false;
+    try { await trazerCopia71(motor, persist, aqui, copia, plano); } catch { return false; }
+    reler71();
+    return true;
+  }, [motor, persist, reler71]);
+  const desfazerTudo71 = useCallback(async (): Promise<boolean> => {
+    if (!persist) return false;
+    try { if (!(await desfazerCopia71(persist))) return false; } catch { return false; }
+    reler71();
+    return true;
+  }, [persist, reler71]);
+  const haVolta71 = useCallback(async (): Promise<boolean> => !!(await persist?.antesDaCopia71()), [persist]);
 
   /** O destino do patrimônio (a partilha, dentro da regra do país): guardado na vida que terminou. */
   const decidirHeranca = useCallback((d: DecisoesDeHeranca) => {
@@ -401,8 +442,9 @@ export function useVida() {
       setAviso(x => (x?.pessoaId && x.pessoaId !== id ? null : x));
       setResultado(x => (x?.pessoaId && x.pessoaId !== id ? null : x));
     },
+    lerTudo71, guardarTudo71, trazerTudo71, desfazerTudo71, haVolta71, motor71: motor,
     premio70, fecharPremio70: () => setPremio70(null), comecarDesafio70,
-    marcaAno, som, setSom, nascer, continuar, avancar, passoRapido57, agir, recomecar, avisar, exportar, previaImportacao, importar, decidirHeranca, continuarComo, encerrar
+    marcaAno, som, setSom, nascer, continuar, avancar, passoRapido57, agir, recomecar, avisar, exportar, importar, decidirHeranca, continuarComo, encerrar
   };
 }
 

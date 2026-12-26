@@ -116,8 +116,9 @@ const ESPERA_ENTRE = 24;
 export function ofertasArq71(v: Vida): Sitio71[] {
   const a = v.arqueologia71, g = degrauArq71(v); if (g < 1 || a?.exp) return [];
   const u = a?.feitas[a.feitas.length - 1]; if (u && v.t - u.t < ESPERA_ENTRE) return [];
-  const ano = anoDe(v.t), pais = paisDaVida(v), feitos = new Set(a?.feitas.map(f => f.s));
-  const l = SITIOS71.filter(s => !feitos.has(s.id) && ano >= s.desde && (g >= 2 || s.porte === 1 || s.pais === pais));
+  // Entre 1939 e 1945 não se atravessa o mar para escavar: só há convite de dentro do país.
+  const ano = anoDe(v.t), pais = paisDaVida(v), guerra = ano >= 1939 && ano <= 1945, feitos = new Set(a?.feitas.map(f => f.s));
+  const l = SITIOS71.filter(s => !feitos.has(s.id) && ano >= s.desde && ano <= (s.ate ?? 9999) && !(guerra && s.pais !== pais) && (g >= 2 || s.porte === 1 || s.pais === pais));
   const k = (a?.feitas.length ?? 0), resto = l.filter(s => s.pais !== pais), giro = resto.map((_, i) => resto[(i + (k + v.eu.tNasc) % resto.length) % resto.length]);
   return [...l.filter(s => s.pais === pais), ...giro].slice(0, g >= 2 ? 2 : 1);
 }

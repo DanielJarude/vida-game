@@ -12,7 +12,8 @@
  *                  quatro saídas. Só depois desse ano o fim vem (antes, o casamento acabava no ano em que esfriava).
  *   os casos       o ciúme, a confiança e a vontade da outra pessoa: um a cada dois anos, nunca o mesmo em menos de
  *                  seis; cada saída diz o efeito antes.
- *   a guarda       na separação com filhos menores, a escolha: deixar como ficou, pedir a guarda, ceder.
+ *
+ * A guarda dos filhos saiu daqui na VIDA 71: a semana de cada um entre as duas casas é de `v71/casas71`.
  *
  * Estado: `v.casal57` (opcional). Números em `docs/VIDA57-FONTES.md`.
  */
@@ -24,10 +25,8 @@ import { dinheiro, flex } from '../../texto';
 import { bloqueio, PERMITIDO, type Veredito } from '../../plausibilidade';
 import { lancar } from '../../sistemas/extrato';
 import { rendaPropriaMensal } from '../../sistemas/dinheiro';
-import { SALARIO_MINIMO } from '../../sistemas/renda';
 import { terminar } from '../../sistemas/romance';
-import { filhosEmComum } from '../../sistemas/vinculos';
-import { CASAL57, FICHA57 } from '../../sistemas/ganchos57';
+import { CASAL57 } from '../../sistemas/ganchos57';
 import { registrarExtra38 } from '../../sistemas/extras38';
 import { registrarGanchoDoAno39 } from '../../sistemas/ganchosDoAno39';
 import { ESPERAS58 } from '../../sistemas/ganchos58';
@@ -55,7 +54,7 @@ export interface Casal57 {
   proximo?: number;
   /** A outra pessoa largou o emprego para tentar outra coisa: quando, e a renda de antes. */
   sonho?: { t: number; renda: number };
-  /** Depois da separação: a guarda por decidir (com quem era a relação). */
+  /** Até a VIDA 70, a guarda por decidir. Não é mais lida (`v71/casas71`); a virada apaga o que veio de um save antigo. */
   guarda?: { ex: string; t: number };
 }
 
@@ -69,7 +68,7 @@ const emComum = (estagio?: string) => estagio === 'morando_junto' || estagio ===
 function st(v: Vida, parId: string): Casal57 {
   const x = v.casal57;
   if (x && x.par === parId) return x;
-  return (v.casal57 = { par: parId, ...(x?.guarda ? { guarda: x.guarda } : {}) });
+  return (v.casal57 = { par: parId });
 }
 export const casal57De = (v: Vida): Casal57 | undefined => { const par = parceiro(v); return par && v.casal57?.par === par.p.id ? v.casal57 : undefined; };
 
@@ -337,43 +336,16 @@ export const CASOS_DO_CASAL57: CasoDef[] = [
     ] }
 ];
 
-/** Quanto se paga de pensão por filho que mora com o outro lado (a conta de `sistemas/dinheiro`). */
-const pensaoPorFilho = (v: Vida) => Math.round(Math.max(SALARIO_MINIMO * 0.3, rendaPropriaMensal(v) * 0.15) / 10) * 10;
-const ADVOGADO = 9000;
-const menoresCom = (v: Vida, exId: string) => filhosEmComum(v, exId).filter(f => f.vivo && idadePessoa(v, f) < 18);
-
-export interface CasoAberto57 { id: string; titulo: string; texto: string; saidas: Saida57[]; tipo: 'caso' | 'guarda' }
+export interface CasoAberto57 { id: string; titulo: string; texto: string; saidas: Saida57[]; tipo: 'caso' }
 export function casoDoCasal57(v: Vida): CasoAberto57 | undefined {
   const x = v.casal57;
   if (!x) return undefined;
-  if (x.guarda) {
-    const ex = v.pessoas[x.guarda.ex];
-    const menores = ex ? menoresCom(v, ex.id) : [];
-    if (!ex || !menores.length) return undefined;
-    const comigo = menores.filter(f => v.vinculos[f.id]?.convivio.includes('casa'));
-    const nomes = menores.map(f => f.nome).join(' e ');
-    const onde = comigo.length === menores.length ? 'com você' : comigo.length === 0 ? `com ${ex.nome}` : 'divididos entre as duas casas';
-    const saidas: Saida57[] = [{ id: 'acordo', texto: 'Deixar como ficou', efeito: comigo.length === menores.length ? `${nomes} ${menores.length === 1 ? 'mora' : 'moram'} com você, e ${ex.nome} paga a pensão.` : `${nomes} ${menores.length === 1 ? 'mora' : 'moram'} ${onde}. Você paga cerca de ${dinheiro(pensaoPorFilho(v))} por mês por filho que mora lá.` }];
-    if (comigo.length < menores.length) {
-      const chance = chanceDaGuarda(v, menores.filter(f => !comigo.includes(f)));
-      saidas.push({ id: 'pedir', texto: 'Pedir a guarda na Justiça', custo: ADVOGADO, efeito: `${dinheiro(ADVOGADO)} de advogado. ${emDez(chance)} pedidos como o seu são atendidos (pesa a proximidade com os filhos). Se for, eles vêm morar com você e a pensão passa a ser paga por ${ex.nome}.` });
-    }
-    if (comigo.length > 0) saidas.push({ id: 'ceder', texto: `Deixar a guarda com ${ex.nome}`, efeito: `Os filhos vão morar com ${ex.nome}. Você passa a pagar cerca de ${dinheiro(pensaoPorFilho(v))} por mês por filho.` });
-    return { id: 'guarda', tipo: 'guarda', titulo: 'A guarda dos filhos', texto: `Depois da separação de ${ex.nome}: ${nomes} ${menores.length === 1 ? 'está' : 'estão'} ${onde}.`, saidas };
-  }
   const par = parceiro(v);
   if (!x.caso || !par || par.p.id !== x.par) return undefined;
   const def = CASOS_DO_CASAL57.find(c => c.id === x.caso!.id);
   if (!def) return undefined;
   return { id: def.id, tipo: 'caso', titulo: def.titulo, texto: def.texto(par.p, v), saidas: def.saidas({ v, p: par.p, vin: par.vin, x }).map(({ id, texto, efeito, custo }) => ({ id, texto, efeito, ...(custo ? { custo } : {}) })) };
 }
-const emDez = (p: number) => { const n = Math.max(1, Math.min(9, Math.round(p * 10))); return `${['Um', 'Dois', 'Três', 'Quatro', 'Cinco', 'Seis', 'Sete', 'Oito', 'Nove'][n - 1]} em cada dez`; };
-function chanceDaGuarda(v: Vida, filhos: Pessoa[]): number {
-  const prox = filhos.reduce((s, f) => s + (v.vinculos[f.id]?.proximidade ?? 40), 0) / Math.max(1, filhos.length);
-  // Fase 17: a ficha que ainda pesa tira 15 pontos (o juiz da família lê).
-  return clamp(0.2 + prox / 200 - (v.justica?.prisao ? 0.3 : 0) - (FICHA57.ativa?.(v) ? 0.15 : 0), 0.1, 0.7);
-}
-
 /* ------------------------------------------------------------------ as ações */
 
 export function dispCasal57(v: Vida, op: OpCasal57): Veredito {
@@ -413,32 +385,6 @@ export function fazerCasal57(v: Vida, op: OpCasal57): string {
     const x = v.casal57!;
     const m = casoDoCasal57(v)!;
     const s = m.saidas.find(q => q.id === op.saida)!;
-    if (m.tipo === 'guarda') {
-      const ex = v.pessoas[x.guarda!.ex];
-      const menores = menoresCom(v, ex.id);
-      const r = rngDe(v.id, 'casal57:guarda', x.guarda!.t);
-      const fora = menores.filter(f => !v.vinculos[f.id]?.convivio.includes('casa'));
-      const chance = chanceDaGuarda(v, fora);
-      delete x.guarda;
-      if (!x.par) { const temMais = x.vistos && Object.keys(x.vistos).length; if (!temMais) v.casal57 = undefined; }
-      if (op.saida === 'pedir') {
-        gasto(v, 'Advogado (guarda dos filhos)', ADVOGADO);
-        if (r.chance(chance)) {
-          for (const f of fora) { const vin = v.vinculos[f.id]; if (!vin.convivio.includes('casa')) vin.convivio.push('casa'); f.municipioId = v.moradia.municipioId; delete v.fatos[`guarda_outro_${f.id}`]; }
-          escrever(v, { texto: `Pediu a guarda na Justiça e ganhou: ${fora.map(f => f.nome).join(' e ')} ${fora.length === 1 ? 'veio' : 'vieram'} morar com você.`, relevancia: 'marco', tema: 'familia', tom: 'bom', pessoas: fora.map(f => f.id), escolha: true });
-          return `O juiz deu a guarda a você. ${ex.nome} passa a pagar a pensão.`;
-        }
-        escrever(v, { texto: `Pediu a guarda dos filhos na Justiça e não levou. ${fora.map(f => f.nome).join(' e ')} ${fora.length === 1 ? 'segue' : 'seguem'} com ${ex.nome}.`, relevancia: 'biografia', tema: 'familia', tom: 'ruim', pessoas: fora.map(f => f.id), escolha: true });
-        return `O juiz manteve a guarda com ${ex.nome}. Você segue pagando a pensão e vendo os filhos nos fins de semana.`;
-      }
-      if (op.saida === 'ceder') {
-        const comigo = menores.filter(f => v.vinculos[f.id]?.convivio.includes('casa'));
-        for (const f of comigo) { const vin = v.vinculos[f.id]; vin.convivio = vin.convivio.filter(c => c !== 'casa'); f.municipioId = ex.municipioId; v.fatos[`guarda_outro_${f.id}`] = v.t; }
-        escrever(v, { texto: `Deixou a guarda com ${ex.nome}: ${comigo.map(f => f.nome).join(' e ')} ${comigo.length === 1 ? 'foi' : 'foram'} morar lá.`, relevancia: 'marco', tema: 'familia', tom: 'neutro', pessoas: comigo.map(f => f.id), escolha: true });
-        return `Os filhos foram morar com ${ex.nome}. A pensão entra na sua conta do mês.`;
-      }
-      return 'Ficou como estava.';
-    }
     const par = parceiro(v)!;
     const def = CASOS_DO_CASAL57.find(c => c.id === x.caso!.id)!;
     const r = rngDe(v.id, `casal57:${def.id}`, x.caso!.t);
@@ -486,15 +432,9 @@ export function viradaDoCasal57(v: Vida): void {
   const par = parceiro(v);
   const antes = v.casal57;
   const ano = anoDe(v.t);
-  // A relação acabou (ou é outra): se era vida em comum com filhos menores, a guarda fica por decidir.
-  if (antes && antes.par && (!par || par.p.id !== antes.par)) {
-    const vinEx = v.vinculos[antes.par];
-    const acabouAgora = vinEx?.romance?.estagio === 'ex' && v.t - vinEx.romance.tEstagio <= 12 && vinEx.romance.fim !== 'morte';
-    const guarda = acabouAgora && v.pessoas[antes.par]?.vivo && menoresCom(v, antes.par).length ? { ex: antes.par, t: v.t } : antes.guarda;
-    v.casal57 = guarda ? { par: '', guarda } : undefined;
-  }
-  // A guarda sem resposta em três anos fica como está.
-  if (v.casal57?.guarda && (v.t - v.casal57.guarda.t > 36 || !menoresCom(v, v.casal57.guarda.ex).length)) { delete v.casal57.guarda; if (!v.casal57.par) v.casal57 = undefined; }
+  // A relação acabou (ou é outra): o estado do casal termina com ela. A semana dos filhos é de `v71/casas71`.
+  if (antes && antes.par && (!par || par.p.id !== antes.par)) v.casal57 = undefined;
+  if (v.casal57?.guarda) { delete v.casal57.guarda; if (!v.casal57.par) v.casal57 = undefined; }
   if (!par || !emComum(par.vin.romance?.estagio)) return;
   const rom = par.vin.romance!;
   const x = st(v, par.p.id);
@@ -541,4 +481,4 @@ CASAL57.antesDeTerminar = antesDeTerminar57;
 CASAL57.parteDoPar = parteDoPar57;
 registrarExtra38(['casal57'], dispCasal57 as never, fazerCasal57 as never);
 registrarGanchoDoAno39(v => viradaDoCasal57(v));
-ESPERAS58.push(v => { const m = casoDoCasal57(v); return m ? { id: `casal:${m.id}:${v.casal57?.caso?.t ?? v.casal57?.guarda?.ex ?? ''}`, titulo: m.titulo, onde: 'Pessoas' } : undefined; });
+ESPERAS58.push(v => { const m = casoDoCasal57(v); return m ? { id: `casal:${m.id}:${v.casal57?.caso?.t ?? ''}`, titulo: m.titulo, onde: 'Pessoas' } : undefined; });

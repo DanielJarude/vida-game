@@ -23,6 +23,7 @@
  * com o caixa da empresa. Os sorteios são derivados (`rngDe`): o acaso do resto da vida não muda.
  */
 
+import { parqueInicial71 } from './parqueConta71';
 import type { AnimalDoZoo, Empresa, Nivel3, ObraDoMuseu, ProfissionalChave, SetorDaEmpresa, Vida } from '../tipos';
 import type { Rng } from '../rng';
 import { clamp, rngDe } from '../rng';
@@ -61,6 +62,7 @@ export function garantirSetor(v: Vida, e: Empresa): SetorDaEmpresa {
   const s = (e.setor ??= {});
   const r = rngDe(v.id, e.id, 'setor');
   switch (e.tipo) {
+    case 'parque': s.parque71 ??= parqueInicial71(v, e); break;
     case 'restaurante':
       s.restaurante ??= { conceito: e.preco === 'alto' ? 'especializado' : e.preco === 'popular' ? 'popular' : 'familiar', culinaria: r.pick(CULINARIAS).id, ingredientes: 2, fornecedor: 'atacado', pratos: [], ambiente: 55, atendimento: 55, prestigio: 20 };
       break;
@@ -425,7 +427,7 @@ function anoDoRestaurante(v: Vida, e: Empresa, r: Rng): string | undefined {
   (x.avaliacoes ??= []).push({ t: v.t, nota: n, texto: textoDaAvaliacao(e, n, r) });
   if (x.avaliacoes.length > 6) x.avaliacoes.splice(0, x.avaliacoes.length - 6);
   if (antes !== undefined && n <= antes - 0.8) nota = `As avaliações despencaram (${antes.toFixed(1)} → ${n.toFixed(1)}): ${x.avaliacoes[x.avaliacoes.length - 1].texto}`;
-  if (x.prestigio >= 80 && conc.exige >= 70 && !(e.historia ?? []).some(h => /guia/.test(h.texto))) {
+  if (v.chef71?.onde !== e.id && x.prestigio >= 80 && conc.exige >= 70 && !(e.historia ?? []).some(h => /guia/.test(h.texto))) {
     (e.historia ??= []).push({ t: v.t, texto: 'Entrou no guia gastronômico mais respeitado do país.' });
     escrever(v, { texto: `${e.nome} entrou no guia gastronômico mais respeitado do país. Lista de espera de semanas.`, relevancia: 'marco', tema: 'trabalho', tom: 'bom' });
     nota = 'Entrou no guia gastronômico: lista de espera de semanas.';
@@ -674,7 +676,7 @@ export function decisoesDoSetor(v: Vida, e: Empresa): DecisaoDoSetor[] {
     for (const n of [1, 2, 3] as Nivel3[]) add({ id: 'ingredientes', alvo: String(n), rotulo: `Ingredientes ${INGREDIENTES[n].nome}`, grupo: 'Insumo', custo: 0, atual: x.ingredientes === n });
     for (const f of Object.keys(FORNECEDORES) as (keyof typeof FORNECEDORES)[]) add({ id: 'fornecedor', alvo: f, rotulo: FORNECEDORES[f].nome, grupo: 'Fornecedor', custo: 0, descricao: FORNECEDORES[f].descricao, atual: x.fornecedor === f });
     add({ id: 'chef', rotulo: x.chef ? `Trocar o chef (${x.chef.nome})` : 'Contratar um chef', grupo: 'Cozinha e salão', custo: 0, descricao: 'O salário entra na folha; o talento só se vê com o tempo.' });
-    add({ id: 'prato', rotulo: 'Criar um prato da casa', grupo: 'Cozinha e salão', custo: 40000 * c, descricao: 'Pede um chef (ou você do ramo). Até três: cada um, um motivo para voltar.' });
+    if (v.chef71?.onde !== e.id) add({ id: 'prato', rotulo: 'Criar um prato da casa', grupo: 'Cozinha e salão', custo: 40000 * c, descricao: 'Pede um chef (ou você do ramo). Até três: cada um, um motivo para voltar.' });
     add({ id: 'salao', rotulo: 'Reformar o salão', grupo: 'Cozinha e salão', custo: 120000 * c * e.unidades });
     add({ id: 'atendimento', rotulo: 'Treinar e reforçar o atendimento', grupo: 'Cozinha e salão', custo: 50000 * c * e.unidades });
   } else if (s.hotel) {
@@ -1120,6 +1122,7 @@ export function alertasDaEmpresa(v: Vida, e: Empresa): string[] {
   if (e.estado === 'em_crise') out.push('caixa no vermelho');
   if (e.estado === 'interditada') out.push('interditada');
   if (e.fachada && e.fachada.tFim === undefined) out.push('ligada a um negócio por fora');
+  if (s.parque71?.itens.some(i => i.lacrado)) out.push('brinquedo lacrado');
   if (s.restaurante && (s.restaurante.nota ?? 5) < 3) out.push(`nota ${(s.restaurante.nota ?? 0).toFixed(1)}`);
   if (s.hotel && (s.hotel.ocupacao ?? 1) < 0.45) out.push(`ocupação ${Math.round((s.hotel.ocupacao ?? 0) * 100)}%`);
   if (s.clinica && s.clinica.conformidade < 50) out.push('conformidade sanitária baixa');
