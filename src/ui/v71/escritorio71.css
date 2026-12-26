@@ -1,0 +1,25 @@
+/* VIDA 71 · o trabalho que dura e a mesa do ofício. Só tokens: vale no claro e no escuro. */
+.obra71 { margin: var(--space-3) 0; }
+.obra71__cab { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+.obra71__cab > svg, .obra71__cab > .retrato { flex: none; border-radius: 50%; }
+.obra71__cab h3 { margin: 0; font-size: 1.1875rem; line-height: 1.25; }
+.obra71__cab small, .ofertas71 .bl71 > small { color: var(--tinta-2); font-size: 0.875rem; }
+.nivel71 { display: flex; align-items: center; gap: 10px; margin: 10px 0; font-size: 0.9375rem; }
+.nivel71 span { display: flex; gap: 4px; }
+.nivel71 i { width: 22px; height: 8px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--tinta-3); }
+.nivel71 i.on { background: var(--tom); box-shadow: none; }
+.palco71 .ofertas71 { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin: var(--space-3) 0; }
+.palco71 .ofertas71 .bl71 { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.palco71 .ofertas71 .bl71 > h3, .palco71 .ofertas71 .bl71 > p { margin: 0; }
+.palco71 .ofertas71 .acao { margin: 8px 0 0; }
+.mesa71 { margin: var(--space-4) 0; padding: 16px; border-radius: 14px; background: var(--superficie); box-shadow: 0 0 0 1px var(--fio); }
+.mesa71 > h3 { margin: 0 0 4px; font-size: 1.0625rem; }
+.mesa71 > p { margin: 0 0 10px; max-width: 66ch; }
+.mesa71__tem { margin: 0 0 6px; padding: 10px 12px 10px 28px; border-radius: 10px; background: color-mix(in oklab, var(--tom) 8%, var(--superficie)); font-size: 0.9375rem; line-height: 1.45; }
+.carta71 { min-width: 0; margin: 0; padding: 10px 0 0; border: 0; border-top: 1px solid var(--fio); }
+.carta71 legend { float: left; width: 100%; padding: 0; font-weight: 600; }
+.carta71 p { clear: both; margin: 0 0 8px; font-size: 0.9375rem; line-height: 1.4; }
+.carta71 .fichas71 { margin-bottom: 10px; }
+.gente71 { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.gente71 li { display: flex; gap: 10px; align-items: center; }
+.gente71 small { display: block; color: var(--tinta-2); font-size: 0.875rem; }
