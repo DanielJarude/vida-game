@@ -28,12 +28,13 @@ export const salario71 = (v: Vida): number => Math.max(300, v.trabalho.atual?.sa
 export const valor71 = (v: Vida, k: number): number => { const x = Math.abs(k) * salario71(v); const p = x >= 2000 ? 50 : 10; return Math.max(p, Math.round(x / p) * p); };
 export const porConta71 = (v: Vida): boolean => v.trabalho.atual?.clientela !== undefined;
 
-export function dizEf71(v: Vida, e: Ef71, quem?: string, unid: [string, string] = ['h', '']): string {
-  const out: string[] = [], s = (n: number) => (n > 0 ? 'sobe' : 'cai');
+export function dizEf71(v: Vida, e: Ef71, quem?: string, unid: [string, string, metade?: boolean] = ['h', '']): string {
+  // Na obra, duas decisões somam a duração: cada uma vale metade da conta.
+  const dura = (e.d ?? 0) * (unid[2] ? 2 : 1), out: string[] = [], s = (n: number) => (n > 0 ? 'sobe' : 'cai');
   if (e.k) out.push(e.k > 0 ? `Entram ${fmt(valor71(v, e.k))}` : `Saem do seu bolso ${fmt(valor71(v, e.k))}`);
-  if (e.d) out.push(e.d >= 85 ? 'dura muito' : e.d >= 60 ? 'deve durar' : e.d >= 40 ? 'pode voltar' : 'volta logo');
+  if (e.d) out.push(dura >= 85 ? 'dura muito' : dura >= 60 ? 'deve durar' : dura >= 40 ? 'pode voltar' : 'volta logo');
   if (e.fe) out.push('uma hora a mais em todo serviço, de agora em diante');
-  if (e.h) out.push(`${e.h > 0 ? 'gasta' : 'ganha'} ${Math.abs(e.h)} ${unid[0]}${Math.abs(e.h) > 1 ? unid[1] : ''}`);
+  if (e.h) out.push(`${e.h > 0 ? 'gasta' : 'ganha'} ${Math.abs(e.h)} ${unid[0].trim()}${Math.abs(e.h) > 1 ? unid[1] : ''}`);
   if (e.cg) out.push(e.cg > 0 ? 'a carga vai melhor' : 'a carga sofre');
   if (e.s) out.push(e.s > 0 ? `cansa como ${e.s} h de volante` : 'descansa um pouco');
   if (e.n) out.push(`${porConta71(v) ? 'a freguesia' : 'a sua nota no trabalho'} ${s(e.n)} ${Math.abs(e.n)}`);

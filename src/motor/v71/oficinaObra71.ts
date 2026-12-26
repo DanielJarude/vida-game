@@ -54,7 +54,7 @@ const combinado = (l: Op71[]): Op71[] => l.map(([a, e, b, c]) => [a, { ...e, ...
 const opsAgora = (s: Obra71): Op71[] => { const d = obra71(s.id)!; return s.et === 'obra' ? (s.preco === 3 ? combinado(d.surp[s.def].ops) : d.surp[s.def].ops) : d.acab.ops; };
 export function passoObra71(v: Vida, o: Oficina71): Passo71 | undefined {
   const s = o.obra, d = s && obra71(s.id); if (!s || !d || (s.et !== 'obra' && s.et !== 'acab')) return undefined;
-  return { chave: `${s.id}:${s.et}`, titulo: s.et === 'obra' ? (achou71(s) ? 'O que você já esperava' : 'O que a visita não mostrou') : 'Antes de entregar', texto: fala71(v, o, s.et === 'obra' ? d.surp[s.def].t : d.acab.t, s.g, s.q), ops: vista71(v, o, opsAgora(s), s.g, s.q, [' dia', 's']), g: s.g, q: viva70(v, s.q) };
+  return { chave: `${s.id}:${s.et}`, titulo: s.et === 'obra' ? (achou71(s) ? 'O que você já esperava' : 'O que a visita não mostrou') : 'Antes de entregar', texto: fala71(v, o, s.et === 'obra' ? d.surp[s.def].t : d.acab.t, s.g, s.q), ops: vista71(v, o, opsAgora(s), s.g, s.q, ['dia', 's', true]), g: s.g, q: viva70(v, s.q) };
 }
 export const prazoObra71 = (s: Obra71): { gastos: number; prometidos: number } => { const d = obra71(s.id)!; return { gastos: d.dias + s.soma, prometidos: d.dias + (s.preco !== undefined ? PRECOS[s.preco].folga : 0) }; };
 export function dispObra71(v: Vida, o: Oficina71, acao: 'olhar' | 'preco' | 'obra', n: number): Veredito {

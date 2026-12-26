@@ -79,7 +79,7 @@ function Servico({ vida, agir, o }: P71 & { o: Ofi }) {
   return <section className="bloco71 topo71"><h3 tabIndex={-1}><span>{c.t}</span></h3>
     <div className="duas71 duas71--ofi"><div>
       <Elevador o={o} vida={vida} />
-      <div className="quem71"><Rosto vida={vida} g={s.g} /><p><b>{c.quem}</b><br />{s.et === 'prova' ? c.chega : 'Espera perto da porta, de olho no carro.'}{s.et === 'prova' && c.indicou && <small>{c.indicou}</small>}</p></div>
+      <div className="quem71"><Rosto vida={vida} g={s.g} /><p><b>{c.quem}</b><br />{s.et === 'prova' ? c.chega : s.et === 'fim' ? 'Já foi embora, dirigindo.' : 'Espera perto da porta, de olho no carro.'}{s.et === 'prova' && c.indicou && <small>{c.indicou}</small>}</p></div>
       {s.et === 'prova' && <p className="fala71">“{c.fala}”</p>}
     </div><div>
       {s.et === 'prova' && <>

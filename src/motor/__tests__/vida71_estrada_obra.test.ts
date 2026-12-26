@@ -94,7 +94,7 @@ describe('VIDA 71 · a estrada, a linha e a obra', () => {
       for (let n = 0; n < x0.olha; n++) v = agir(v, { acao: 'olhar', n }); expect(pode(v, { acao: 'olhar', n: 3 })).toBe(false);
       const x = v.oficina71!.obra!, tem = precos71(v, x).some(p => p.n === 3); expect(tem).toBe(achou71(x)); if (tem) achados++;
       v = agir(v, { acao: 'preco', n: tem ? 3 : 0 });
-      const p1 = passoObra71(v, v.oficina71!)!; if (tem) expect(p1.ops.every(o => !(o.e.k && o.e.k < 0))).toBe(true);
+      const p1 = passoObra71(v, v.oficina71!)!; for (const y of p1.ops) if (y.e.d) expect(y.ef.toLowerCase(), y.rotulo).toContain(y.e.d >= 43 ? 'dura muito' : y.e.d >= 30 ? 'deve durar' : y.e.d >= 20 ? 'pode voltar' : 'volta logo'); if (tem) expect(p1.ops.every(o => !(o.e.k && o.e.k < 0))).toBe(true);
       v = agir(v, { acao: 'obra', n: p1.ops[0].i }); const conta = v.financas.conta; const p2 = passoObra71(v, v.oficina71!)!;
       const gasta = p2.ops[0].e.k ?? 0; v = agir(v, { acao: 'obra', n: p2.ops[0].i });
       const fim = v.oficina71!.obra!; expect(fim.et).toBe('fim'); if (gasta >= 0) expect(v.financas.conta).toBeGreaterThan(conta);

@@ -49,5 +49,5 @@ export const fala71 = (v: Vida, o: Oficina71, t: string, c?: Gente70, q?: string
 export const opsDe71 = (l: Op71[], c: Ctx71) => l.map((o, i) => ({ o, i })).filter(({ o }) => !o[3] || o[3](c));
 export interface OpVista71o { i: number; rotulo: string; ef: string; e: Ef71 }
 export interface Passo71 { chave: string; titulo: string; texto: string; ops: OpVista71o[]; g?: Gente70; q?: Pessoa }
-export const vista71 = (v: Vida, o: Oficina71, l: Op71[], c?: Gente70, q?: string, unid?: [string, string]): OpVista71o[] => opsDe71(l, ctx71(v, o)).map(({ o: x, i }) => ({ i, rotulo: fala71(v, o, x[0], c, q), ef: dizEf71(v, x[1], viva70(v, q)?.nome, unid), e: x[1] }));
+export const vista71 = (v: Vida, o: Oficina71, l: Op71[], c?: Gente70, q?: string, unid?: [string, string, boolean?]): OpVista71o[] => opsDe71(l, ctx71(v, o)).map(({ o: x, i }) => ({ i, rotulo: fala71(v, o, x[0], c, q), ef: dizEf71(v, x[1], viva70(v, q)?.nome, unid), e: x[1] }));
 

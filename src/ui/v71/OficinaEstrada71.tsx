@@ -71,7 +71,7 @@ export function Linha71({ vida, agir, o }: P71 & { o: Ofi }) {
   return <section className="bloco71 topo71"><h3 tabIndex={-1}><span>A gente da sua linha</span></h3>
     <div className="duas71 duas71--ofi"><div>
       <Onibus vida={vida} o={o} />
-      <p className="nota">Quem sobe depende de {LINHAS59[l.linha].nome} e de {ESCALAS59[l.escala].nome}. Se você pedir outra, no ano que vem entram outras pessoas.</p>
+      <p className="nota">Quem sobe depende d{LINHAS59[l.linha].nome} e d{ESCALAS59[l.escala].nome}. Se você pedir outra, no ano que vem entram outras pessoas.</p>
     </div><div>
       <Decisoes68 vida={vida} agir={agir} titulo="Passageiros" itens={itens} />
       {b.hoje.length > 0 && <><h4 className="linha-horas71">A viagem deste ano <span className="conta71">{b.min} min de atraso; a garagem aceita {FOLGA71}</span></h4>
