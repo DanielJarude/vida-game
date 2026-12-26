@@ -93,7 +93,7 @@ const cenaDe = (c: Ctx71): Cena71 | undefined => { const k = c.x?.cena ? CENAS71
 const semBolso = (c: Ctx71, e: Efeito70 = {}): Efeito70 => (c.R.idade < 18 && e.custo ? { ...e, custo: 0 } : e);
 /** O que muda nas reservas, em palavras. */
 function reservas(c: Ctx71, med: Med71 = {}): string {
-  const l = RESERVAS71[jogoDosDias71(c.x!.forma)].filter(k => med[k.id]).map(k => `${k.nome} ${med[k.id]! > 0 ? '+' : '−'}${Math.abs(med[k.id]!)}`);
+  const l = RESERVAS71[jogoDosDias71(c.x!.forma)].filter(k => med[k.id]).map((k, n) => `${n ? k.nome.charAt(0).toLowerCase() + k.nome.slice(1) : k.nome} ${med[k.id]! > 0 ? '+' : '−'}${Math.abs(med[k.id]!)}`);
   return l.length ? `${l.join('; ')}.` : '';
 }
 function efeitoDaCena(c: Ctx71, k: Cena71, o: OpCena71): string {

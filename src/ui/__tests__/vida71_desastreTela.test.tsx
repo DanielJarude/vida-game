@@ -19,6 +19,7 @@ function Palco({ v }: { v: Vida }) { const [vida, set] = useState(v); atual = vi
 const livres = () => [...document.querySelectorAll<HTMLButtonElement>('.desastre71 .acao button')].filter(b => !b.disabled);
 const limpo = () => { expect(document.body.textContent).not.toMatch(/undefined|NaN|\[object|\.\./); for (const b of document.querySelectorAll('button')) expect((b.textContent ?? '').trim()).not.toBe(''); };
 
+beforeAll(() => { window.scrollTo = () => undefined; });
 describe('a tela do desastre', () => {
   for (const nome of Object.keys(VIDAS)) it(`${nome}: do primeiro botão até "Passou"`, () => {
     const { v, perigo } = VIDAS[nome](); v.momento = null; DESASTRE71.abrir!(v, perigo, {});

@@ -51,8 +51,7 @@ function Travessia({ vida, agir }: P) {
     <div className="relogio71" ref={relogioEl}><div><b>{numero}</b>{estado && <span>{estado}</span>}</div>{ultimo ? <p role="status">{ultimo}</p> : <p>{abertura(c)}</p>}</div>
     <Cena71 x={x} medida={medida} rotulo={`${c.casa ? 'A sua casa' : `O seu prédio; você mora no ${c.andar ? `${c.andar}º andar` : 'térreo'}`}. ${estado || titulo71(vida)}`} l={{ casa: c.casa, andar: c.andar, dois: c.doisAndares, palafita: c.palafita, praia: c.praia, sitio: c.sitio, carro: !!c.carro, escura: !c.luz || x.feito.includes('chave') || dias }} />
     <Gente vida={vida} c={c} />
-    {dias && !x.curta && <Reservas c={c} />}
-    <div ref={decisao}>{cena ? <section aria-label="A decisão de agora"><h3>{cena.titulo}</h3><p>{cena.texto}</p>
+    <div ref={decisao}>{dias && !x.curta && <Reservas c={c} />}{cena ? <section aria-label="A decisão de agora"><h3>{cena.titulo}</h3><p>{cena.texto}</p>
       <ListaDeAcoes68 vida={vida} agir={agir} itens={cena.opcoes.map((o, k) => ({ id: `${cena.id}:${k}`, rotulo: o.rotulo, sobre: o.efeito, acao: A(`c:${k}`) }))} /></section>
       : hora ? <Hora vida={vida} agir={agir} c={c} />
         : dias ? <Dias vida={vida} agir={agir} c={c} />
