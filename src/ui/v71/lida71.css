@@ -3,6 +3,7 @@
 .lida71 .fim71 { padding: 12px 14px; border-radius: 10px; background: color-mix(in oklab, var(--tom, #4d7a5a) 14%, var(--superficie)); line-height: 1.45; }
 .lida71 p { max-width: 66ch; line-height: 1.45; }
 .lida71 .opcoes68 { align-items: stretch; }
+#root .lida71 article > p + .opcoes68 { margin-top: 12px; }
 
 /* A casa: a cor da parede é de cada uma. */
 [data-cor='0'] { --parede: #e9c46a; --porta: #7a3b1d; } [data-cor='1'] { --parede: #a9cdb8; --porta: #234a3a; } [data-cor='2'] { --parede: #e8a598; --porta: #5c1f2b; } [data-cor='3'] { --parede: #a8c4e0; --porta: #1f3a5f; } [data-cor='4'] { --parede: #ddd3bd; --porta: #6b2f45; }
@@ -12,7 +13,7 @@
 #root .fachada71 p { margin: 14px 0 0; }
 .janelas71 { list-style: none; display: flex; flex-wrap: wrap; gap: 12px 18px; margin: 0; padding: 0; }
 .janelas71 li { flex: 1 1 88px; max-width: 150px; }
-.janelas71 li > span { display: block; width: 76px; padding: 6px 6px 0; border: 4px solid #fffaf0; border-bottom-width: 9px; background: #35495a; line-height: 0; }
+.janelas71 li > span { display: block; box-sizing: border-box; width: 84px; padding: 6px 6px 0; border: 4px solid #fffaf0; border-bottom-width: 9px; background: #35495a; line-height: 0; }
 .janelas71 b, .janelas71 small { display: block; } .janelas71 b { margin-top: 6px; }
 #root .janelas71 small { color: #3d3120; font-size: 0.875rem; line-height: 1.3; }
 .portas71 { display: grid; gap: 14px; }
@@ -22,8 +23,8 @@
 #root .porta71 h4, #root .porta71 p { color: inherit; margin: 0 0 8px; } #root .porta71 h4 { font-size: 1.125rem; }
 
 /* O prédio: a placa do interfone, com a luz de quem chama. */
-.painel71 { padding: 16px; border-radius: 14px; background: linear-gradient(#3b4148, #2a2f35); color: #f2f3f1; --tinta: #f2f3f1; --tinta-2: #d3d8d9; --text-primary: #f2f3f1; --text-secondary: #d3d8d9; box-shadow: inset 0 0 0 2px #707a82; }
-.painel71--vig { background: linear-gradient(#22324a, #182335); } .painel71--lim { background: linear-gradient(#2f4a4b, #203435); }
+.painel71 { padding: 16px; border-radius: 14px; background: linear-gradient(#3b4148, #2a2f35); color: #f2f3f1; --superficie: #48515a; --fio: #8b969e; --tinta: #f2f3f1; --tinta-3: #d3d8d9; --text-muted: #d3d8d9; --tinta-2: #d3d8d9; --text-primary: #f2f3f1; --text-secondary: #d3d8d9; box-shadow: inset 0 0 0 2px #707a82; }
+.painel71--vig { background: linear-gradient(#22324a, #182335); --superficie: #324766; } .painel71--lim { background: linear-gradient(#2f4a4b, #203435); --superficie: #3f5f61; }
 #root .painel71 h3, #root .painel71 p, #root .painel71 small { color: inherit; }
 #root .painel71 .fim71 { background: #f4f1e6; color: #23272b; }
 .chamado71 { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgb(255 255 255 / 0.28); }
@@ -46,3 +47,5 @@
 #root .campo71 h3, #root .campo71 h4, #root .campo71 p, #root .campo71 small { color: inherit; } #root .campo71 h4 { margin: 16px 0 8px; font-size: 1.0625rem; }
 .campo71__cava { padding: 12px 14px; background: #dfe6c6; border-radius: 8px; }
 @media (min-width: 720px) { .portas71 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 720px) { .horizonte71 svg { height: 190px; } }
+#root .lida71 .fim71 { margin: 10px 0; }

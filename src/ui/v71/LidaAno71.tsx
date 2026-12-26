@@ -56,7 +56,7 @@ function Conselho({ vida, agir, l }: P71 & { l: LidaAno71 }) {
   return <article className="campo71"><h3>{d.nome}</h3>
     <div className="ao71"><RostoG71 vida={vida} g={p.g} chave={`prod-${p.t}-${p.g.nome}`} t={48} /><span><b>{p.g.nome} {p.g.sobrenome}</b><small>{confia(p.conf)}</small></span></div>
     <p>{falaAno71(vida, d.ve, p.g)}</p>
-    {k.cavou ? <p className="campo71__cava"><b>De perto:</b> {falaAno71(vida, d.cava, p.g)}</p> : k.op === undefined && <BotaoAcao vida={vida} agir={agir} acao={A({ acao: 'cavar' })}><b>Agachar e olhar de perto</b><small>Mostra a causa. O estresse sobe um pouco</small></BotaoAcao>}
+    {k.cavou ? <p className="campo71__cava"><b>De perto:</b> {falaAno71(vida, d.cava, p.g)}</p> : k.op === undefined && <div className="opcoes68"><BotaoAcao vida={vida} agir={agir} acao={A({ acao: 'cavar' })}><b>Agachar e olhar de perto</b><small>Mostra a causa. O estresse sobe um pouco</small></BotaoAcao></div>}
     <h4>{k.op === undefined ? 'O que você recomenda?' : 'Você recomendou'}</h4>
     {k.op === undefined ? <div className="opcoes68">{d.ops.map((o, op) => <BotaoAcao key={op} vida={vida} agir={agir} acao={A({ acao: 'indicar', op })}><b>{o[0]}</b></BotaoAcao>)}</div> : <p className="fim71">{d.ops[k.op][0]}. A resposta vem com a colheita, no ano que vem.</p>}
   </article>;
@@ -65,13 +65,13 @@ const confia = (x: number) => (x >= 75 ? 'Faz o que você diz antes de você ter
 function Gente({ vida, agir, l }: P71 & { l: LidaAno71 }) {
   return <>
     {l.of === 'agr' ? <>
-      <Bloco71 titulo="Os seus produtores" lado={l.certos + l.erros > 0 ? `${l.certos} de ${l.certos + l.erros} conselhos deram certo` : undefined}><ul className="lista71">{l.prods.map(p => <li key={`${p.t}${p.g.nome}`}><RostoG71 vida={vida} g={p.g} chave={`prod-${p.t}-${p.g.nome}`} t={48} /><span><b>{p.g.nome} {p.g.sobrenome}</b><small>{confia(p.conf)}. Desde {anoDe(p.t)}</small></span></li>)}</ul></Bloco71>
+      <Bloco71 titulo="Os seus produtores">{l.certos + l.erros > 0 && <p>{l.certos} de {l.certos + l.erros} conselhos deram certo.</p>}<ul className="lista71">{l.prods.map(p => <li key={`${p.t}${p.g.nome}`}><RostoG71 vida={vida} g={p.g} chave={`prod-${p.t}-${p.g.nome}`} t={48} /><span><b>{p.g.nome} {p.g.sobrenome}</b><small>{confia(p.conf)}. Desde {anoDe(p.t)}</small></span></li>)}</ul></Bloco71>
       <Bloco71 titulo={l.rumo ? `O seu caminho: ${RUMOS71[l.rumo][0].toLowerCase()}` : 'O seu caminho'}><p>{l.rumo ? 'Os recados que chegam são quase todos daí.' : 'Você atende de tudo. Escolher um caminho muda os recados que chegam.'}</p>
         <div className="opcoes68">{(Object.keys(RUMOS71) as Lavoura71['rumo'][]).filter(r => r !== l.rumo).map(r => <BotaoAcao key={r} vida={vida} agir={agir} acao={A({ acao: 'rumo', id: r })}><b>{RUMOS71[r][0]}</b><small>{RUMOS71[r][1]}</small></BotaoAcao>)}</div></Bloco71>
     </> : <Bloco71 titulo={l.of === 'pes' ? 'O barco' : 'A terra'}>
       <ul className="lista71"><li><RostoG71 vida={vida} g={l.c} chave={`chefelida-${l.c.nome}`} t={48} /><span><b>{l.c.nome} {l.c.sobrenome}</b><small>{l.of === 'pes' ? (l.firme ? 'Navega com você' : 'Mestre do barco') : l.of === 'rur' ? 'Dá o serviço' : ''}. {l.conf >= 75 ? 'Confia em você de olhos fechados' : l.conf >= 60 ? 'Confia em você' : l.conf >= 30 ? 'Ainda está medindo você' : 'Anda procurando outra pessoa'}</small></span></li></ul>
       {l.firme ? <p>{l.of === 'pes' ? 'O barco é seu. No tempo bom, a sua parte é maior.' : 'O combinado está no papel. O trabalho por dia rende mais.'}</p>
-        : <BotaoAcao vida={vida} agir={agir} acao={A({ acao: 'firmar' })}><b>{l.of === 'pes' ? `Comprar o barco velho de ${l.c.nome}` : 'Pedir o combinado no papel'}</b><small>{l.of === 'pes' ? `Custa ${dinheiro(emDinheiro71(vida, CUSTO_BARCO71))}. No tempo bom, a sua parte é maior` : 'O trabalho por dia passa a render mais'}</small></BotaoAcao>}
+        : <div className="opcoes68"><BotaoAcao vida={vida} agir={agir} acao={A({ acao: 'firmar' })}><b>{l.of === 'pes' ? `Comprar o barco velho de ${l.c.nome}` : 'Pedir o combinado no papel'}</b><small>{l.of === 'pes' ? `Custa ${dinheiro(emDinheiro71(vida, CUSTO_BARCO71))}. No tempo bom, a sua parte é maior` : 'O trabalho por dia passa a render mais'}</small></BotaoAcao></div>}
     </Bloco71>}
     <Caderno71 nome={l.of === 'pes' ? 'O caderno do mar' : l.of === 'agr' ? 'Os cadernos de campo' : 'O caderno da roça'} hist={l.hist} />
   </>;

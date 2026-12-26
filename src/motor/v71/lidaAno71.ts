@@ -123,8 +123,8 @@ export function fazerLidaAno71(v: Vida, op: OpLidaAno71): string {
 /** A colheita responde ao conselho; sem conselho, o produtor se vira. */
 function colher(v: Vida): string[] {
   const l = L(v)!, k = l.lav, d = lavoura71(k?.id); if (!k || !d) return []; const p = l.prods[k.p], u: string[] = []; p.n += 1;
-  if (k.op === undefined) { p.conf = clamp(p.conf - 6); return [`${d.nome}: ${p.g.nome} esperou o seu conselho e acabou seguindo o do vizinho.`]; }
-  const certo = k.op === d.certo; u.push(`${d.nome}: ${falaAno71(v, d.ops[k.op][1], p.g)}`);
+  if (k.op === undefined) { p.conf = clamp(p.conf - 6); return [`${d.nome}. ${p.g.nome} esperou o seu conselho e acabou seguindo o do vizinho.`]; }
+  const certo = k.op === d.certo; u.push(`${d.nome}. ${falaAno71(v, d.ops[k.op][1], p.g)}`);
   if (certo) { p.certos += 1; l.certos += 1; p.conf = clamp(p.conf + 14); sentirLida71(v, { des: 5, fel: 4, din: 0.15 }, `Safra de ${p.g.nome}`); } else { l.erros += 1; p.conf = clamp(p.conf - 13); sentirLida71(v, { des: -3, fel: -2, est: 3 }, ''); }
   if (p.conf <= 15) { u.push(`${p.g.nome} agradeceu e chamou outra pessoa. O recado de alguém novo ficou na sua mesa.`); l.prods = l.prods.filter(x => x !== p); }
   else if (p.certos === 3 && certo) { const s = `${p.g.nome} contou na cooperativa quem salvou a lavoura três vezes. Quando você entra, puxam uma cadeira.`; u.push(s); escrever(v, { texto: s, relevancia: 'biografia', tema: 'trabalho', tom: 'bom' }); }

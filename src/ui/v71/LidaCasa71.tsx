@@ -38,18 +38,20 @@ function Casa({ vida, agir, of }: P71 & { of: OfCasa71 }) {
   return <div className="lida71">
     <Noticias71 l={l.ult} />
     <article className="fachada71" data-cor={cor(h.id)} aria-label={d.nome}><h3>{d.nome}</h3>
-      <ul className="janelas71">{Object.entries(h.g).map(([k, g]) => <li key={k}><span><RostoG71 vida={vida} g={g} chave={`casa-${h.id}-${k}-${h.t}`} t={64} /></span><b>{g.nome}</b><small>{d.gente[k][g.genero === 'feminino' ? 1 : 0]}, {g.idade} {g.idade === 1 ? 'ano' : 'anos'}</small></li>)}</ul>
+      <ul className="janelas71">{Object.entries(h.g).map(([k, g]) => <li key={k}><span><RostoG71 vida={vida} g={g} chave={`casa-${h.id}-${k}-${h.t}`} t={64} /></span><b>{g.nome}</b><small>{papel(d.gente[k][g.genero === 'feminino' ? 1 : 0], g.idade)}, {g.idade} {g.idade === 1 ? 'ano' : 'anos'}</small></li>)}</ul>
       <p>{h.g.d.nome} {palavra(h.c, ['confere tudo o que você faz', 'ainda observa você', 'confia em você', 'deixou uma chave com você'])}. {h.g.a.nome} {palavra(h.p, ['mal olha para você', 'está se acostumando', 'procura você pela casa', 'pergunta a que horas você chega'])}.</p>
     </article>
-    <Bloco71 titulo={c ? fala(c.cap.t) : 'Este ano'}><Passos70 passos={d.caps.map((x, k) => (k <= h.cap ? fala(x.t) : `${k + 1}º ano`))} atual={h.cap} />
+    <Bloco71 titulo={c ? fala(c.cap.t) : 'Este ano'}><Passos70 passos={d.caps.map((_, k) => `${k + 1}º ano`)} atual={h.cap} />
       <div aria-live="polite">{h.log.length > 0 && <p className={h.feito ? 'fim71' : 'nota'}>{h.log[h.log.length - 1]}</p>}</div>
       {c ? <><p>{fala(c.cap.s)}</p><Botoes71 vida={vida} agir={um.agirAqui} ops={c.cap.ops} fala={fala} diz={e => dizCasa71(vida, e)} acao={k => A({ acao: 'cap', op: k })} /></> : <p>{h.cap >= 4 ? 'No fim do ano, vocês se despedem.' : 'A vida desta casa continua no ano que vem.'}</p>}</Bloco71>
     {s && <Situacao71 vida={vida} agir={um.agirAqui} d={s} fim={l.sit?.fim} fala={fala} diz={e => dizCasa71(vida, e)} acao={k => A({ acao: 'sit', op: k })} />}
-    {f && <Bloco71 titulo={`Falta acertar: ${f.nome}`}><p>{fala(f.falta)}</p>{h.cobrou
+    {f && <Bloco71 titulo={`Falta acertar: ${f.nome}`}><p>{fala(f.falta)}</p><div className="opcoes68">{h.cobrou
       ? <BotaoAcao vida={vida} agir={um.agirAqui} acao={A({ acao: 'orientar' })}><b>Procurar quem entende da lei</b><small>O dinheiro vem. A confiança de {h.g.d.nome} cai muito</small></BotaoAcao>
-      : <BotaoAcao vida={vida} agir={um.agirAqui} acao={A({ acao: 'cobrar' })}><b>{f.pede}</b><small>Quanto mais {h.g.d.nome} confia em você, maior a chance de um sim</small></BotaoAcao>}</Bloco71>}
+      : <BotaoAcao vida={vida} agir={um.agirAqui} acao={A({ acao: 'cobrar' })}><b>{f.pede}</b><small>Quanto mais {h.g.d.nome} confia em você, maior a chance de um sim</small></BotaoAcao>}</div></Bloco71>}
   </div>;
 }
+/** O bebê do anúncio cresce. */
+const papel = (x: string, i: number) => (x === 'bebê' && i >= 2 ? 'criança' : x);
 const cor = (id: string) => [...id].reduce((s, x) => s + x.charCodeAt(0), 0) % 5;
 function Antes({ vida, l }: { vida: P71['vida']; l: LidaCasa71 }) {
   return <>{l.feitas.length > 0 && <Bloco71 titulo="Casas em que você trabalhou"><ul className="lista71">{[...l.feitas].reverse().map(f => { const d = casaDosOutros71(f.id)!; return <li key={`${f.id}${f.t}`}><RostoG71 vida={vida} g={f.g.a} chave={`casa-${f.id}-a-0`} t={48} /><span><b>{d.nome}, até {anoDe(f.t)}</b><small>{falaCasa71(vida, f.bom ? d.bom : d.mau, f.g)}</small></span></li>; })}</ul></Bloco71>}
