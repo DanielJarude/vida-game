@@ -42,6 +42,8 @@ export function disponibilidadeArte42(v: Vida, op: OpArte42): Veredito {
     }
     case 'comecar': {
       if (x.projeto) return bloqueio('incompativel', 'Um projeto de cada vez: termine (ou engavete) o atual.');
+      // VIDA 71: o livro (ou a temporada) do ofício e o daqui são o mesmo tempo de trabalho: dava para escrever dois livros juntos.
+      if ((op.tipo === 'livro' || op.tipo === 'espetaculo') && v.obra53?.projeto && v.obra53.oc === v.trabalho.atual?.ocupacaoId) return bloqueio('incompativel', `"${v.obra53.projeto.titulo}" ainda está em curso: termine antes.`);
       if (!projetosPossiveis42(v, a.ling).includes(op.tipo)) return bloqueio('impossivel', op.tipo === 'papel' ? 'O papel é de uma produção em andamento — e não há nenhuma agora.' : 'Esse projeto não é da sua linguagem.');
       if (op.tipo === 'papel' && !papelAPreparar71(v, x)) return bloqueio('incompativel', 'Esse papel já foi preparado.');
       return PERMITIDO;

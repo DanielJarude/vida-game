@@ -1,14 +1,23 @@
 /** VIDA 71 · o exame das profissões: portas fechadas, degraus que a tela negava, cenas do ofício errado, textos e datas. */
 import { describe, expect, it } from 'vitest';
+import '../sistemas/extrasCarregar42';
+import '../sistemas/extrasCarregar53';
 import '../sistemas/extrasCarregar57';
 import '../sistemas/extrasCarregar71';
 import { adulto } from './cenarios';
-import { executar } from '../acoes';
+import { disponibilidade, executar } from '../acoes';
+import { acoesDoTrabalho } from '../sistemas/profissao';
+import { anoDe } from '../tempo';
 import { criarRng } from '../rng';
 import type { Dominio, Vida } from '../tipos';
+import { obra53De, fazerObra53, PROJETOS53 } from '../v53/arte/obra53';
+import { rendaDasObras71 } from '../v53/arte/cinema71';
+import { livrosPublicados70, premios70 } from '../sistemas/verificar70';
+import { livros55 } from '../v55/rumos/portas55';
+import { lancarObra } from '../sistemas/arte';
 import { OCUPACOES, ROTULO_TRILHA, ocupacao } from '../dados/ocupacoes';
-import { contratar, degrausAcima, horizonte, voceTem71 } from '../sistemas/trabalho';
-import { candidatosDoAno, trajetoriaDeSituacao } from '../sistemas/situacoes';
+import { contratar, degrausAcima, horizonte, processarTrabalho, voceTem71 } from '../sistemas/trabalho';
+import { CAUSAS71, candidatosDoAno, trajetoriaDeSituacao } from '../sistemas/situacoes';
 import { MODELOS_71 } from '../sistemas/situacoes71';
 import { garantirFrente } from '../sistemas/frentes';
 import { comArtigo, naOrganizacao } from '../sistemas/organizacoes';
@@ -82,6 +91,13 @@ describe('a cena certa para o ofício', () => {
   it('o professor particular não faz chamada; o criador de conteúdo não tem chefia que corta o texto', () => {
     expect(cenas(em('professor_musica')).filter(x => x.startsWith('doc_'))).toEqual([]); expect(cenas(em('criador_conteudo')).filter(x => x.startsWith('esc_'))).toEqual([]);
   });
+  it('a causa combina com o cliente; nutricionista e agente de saúde não rendem plantão', () => {
+    const v = em('advogado_jr'); v.trabalho.atual!.especialidade = 'Direito criminal';
+    for (let k = 0; k < 60; k++) { const m = candidatosDoAno(v, trajetoriaDeSituacao(v)!).find(x => x.m.id === 'dir_audiencia')?.m; expect(m).toBeDefined(); expect(JSON.stringify(m!.contexto!(v, criarRng(k)))).toMatch(/criminal.*(furto|motorista)/); }
+    expect(CAUSAS71.length).toBe(6);
+    for (const id of ['nutricionista', 'agente_saude', 'psicologo']) expect(cenas(em(id)), id).not.toContain('sau_plantao');
+    expect(cenas(em('tec_enfermagem'))).toContain('sau_plantao');
+  });
   it('o porteiro não leva calote de cliente de obra; o eletricista por conta leva', () => {
     expect(cenas(em('porteiro')).filter(x => x.startsWith('obr'))).toEqual([]);
     expect(cenas(em('eletricista'))).toContain('obr125_calote_aut');
@@ -120,12 +136,70 @@ describe('os textos', () => {
 });
 
 it('ninguém trabalha em "uma empresa" quando o ofício diz onde', () => {
-  for (const id of ['comentarista_esportivo', 'analista_desempenho', 'gerente_esportivo', 'analista_esports', 'aux_limpeza', 'astronauta', 'juiz_direito']) expect(em(id).trabalho.atual!.empregador, id).not.toMatch(/^uma empresa$|^o serviço público$/);
+  for (const id of ['comentarista_esportivo', 'analista_desempenho', 'gerente_esportivo', 'analista_esports', 'aux_limpeza', 'chefe_setor', 'astronauta', 'juiz_direito']) expect(em(id).trabalho.atual!.empregador, id).not.toMatch(/^uma empresa$|^o serviço público$/);
 });
 
 describe('a época', () => {
   it('em 1905 não há narrador de e-sports nem comentarista de rádio', () => {
     const v = nova('1905'); v.era = { pais: 'BR' } as never; v.t = v.t - 0; const ano = (1905 - 2024) * 12; v.t += ano;
     for (const id of ['caster_esports', 'comentarista_esportivo', 'comentarista_tv', 'analista_desempenho', 'policial_rodoviario', 'treinador_pilotos']) expect(ocupacaoAindaNaoExiste(v, id), id).toBeGreaterThan(1905);
+  });
+});
+
+describe('as artes e quem trabalha por conta', () => {
+  const livro = (v: Vida, r: 'sucesso' | 'fracasso' = 'sucesso', a = anoDe(v.t)) => { const x = obra53De(v)!; x.feitos.push({ titulo: `Livro ${x.feitos.length}`, tipo: 'livro', ano: a, resultado: r, texto: '', renda: 2, ate: a + 4, premio: 'um prêmio literário nacional' }); return x; };
+  const acoes = (v: Vida) => { const a = acoesDoTrabalho(v, disponibilidade); return [...a.agora, ...a.mais].map(x => x.id); };
+  const anos = (v: Vida, n: number, s = 0) => { let k = 0; for (; k < n && v.trabalho.atual; k++) { v.t += 12; processarTrabalho(v, criarRng(900 + s * 97 + k)); } return k; };
+
+  it.each(['tatuador', 'ilustrador', 'fotografo', 'produtor_audiovisual', 'dublador', 'criador_conteudo', 'produtor_musical', 'escritor'])('%s não sai em turnê nem faz temporada', id => {
+    const v = em(id); if (v.trabalho.atual!.clientela !== undefined) v.trabalho.atual!.clientela = 70;
+    for (const x of ['estrada', 'lancar', 'apresentar', 'pequeno', 'audicao']) expect(acoes(v), x).not.toContain(x);
+  });
+  it('os direitos do livro seguem pagando depois de trocar de trabalho', () => {
+    const v = em('escritor'); livro(v); v.trabalho.atual = undefined; contratar(v, criarRng(1), ocupacao('aux_adm'), 'curriculo');
+    v.t += 12; const antes = v.financas.conta; rendaDasObras71(v, anoDe(v.t)); expect(v.financas.conta).toBeGreaterThan(antes);
+    contratar(v, criarRng(2), ocupacao('ilustrador'), 'curriculo'); obra53De(v);
+    const c = v.financas.conta; rendaDasObras71(v, anoDe(v.t)); expect(v.financas.conta).toBeGreaterThan(c);
+    expect(livrosPublicados70(v)).toBe(1); expect(premios70(v)).toBe(1); expect(livros55(v)).toBe(1);
+  });
+  it('quem escreve e publica não perde o ofício no meio do livro; quem para de publicar, um dia, sim', () => {
+    for (let s = 0; s < 12; s++) { const v = em('escritor'); v.id = `esc${s}`; const x = obra53De(v)!; for (let k = 0; k < 20; k++) livro(v, 'sucesso', anoDe(v.t) + k); expect(anos(v, 20, s), String(s)).toBe(20); expect(x.oc).toBe('escritor'); }
+    const parados = Array.from({ length: 12 }, (_, s) => { const v = em('escritor'); v.id = `par${s}`; v.trabalho.atual!.desempenho = 40; let k = 0; for (; k < 40 && v.trabalho.atual; k++) { v.t += 12; processarTrabalho(v, criarRng(s * 100 + k)); } return k; });
+    expect(parados.some(k => k < 40)).toBe(true);
+  });
+  it('a agenda do criador de conteúdo segue o público dele', () => {
+    const agenda = (seg: number) => { const v = em('criador_conteudo'); v.trabalho.atual!.clientela = 45; v.trabalho.atual!.desempenho = 70; if (seg) v.redes = { contas: { youtube: { plataforma: 'youtube', seguidores: seg, credibilidade: 70, tInicio: v.t - 60, nicho: 'viagem' } } } as never; for (let k = 0; k < 6 && v.trabalho.atual; k++) { v.t += 12; processarTrabalho(v, criarRng(30 + k)); } return v.trabalho.atual?.clientela ?? 0; };
+    expect(agenda(0)).toBeLessThan(25); expect(agenda(3_000_000)).toBeGreaterThan(65);
+  });
+  it('um livro de cada vez, nos dois painéis de quem escreve', () => {
+    const A = { tipo: 'personalizar', op: { o: 'arte42', acao: 'comecar', tipo: 'livro' } } as never, B = { tipo: 'personalizar', op: { o: 'obra53', acao: 'comecar', tipo: 'livro' } } as never;
+    const v = em('escritor'); v.financas.conta = 200000; expect(podeTentar(disponibilidade(v, A))).toBe(true); expect(podeTentar(disponibilidade(v, B))).toBe(true);
+    expect(podeTentar(disponibilidade(executar(v, A).vida, B))).toBe(false); expect(podeTentar(disponibilidade(executar(v, B).vida, A))).toBe(false);
+  });
+  it('a bolsa de pesquisa acaba no prazo, não "mingua"', () => { for (let s = 0; s < 30; s++) { const v = em('pesquisador', 0); v.t += 12; processarTrabalho(v, criarRng(s)); expect(v.trabalho.atual, String(s)).toBeDefined(); } });
+  it('o degrau de quem vive de encomenda aumenta a renda, e o aumento fica no ano seguinte', () => {
+    const v = em('ilustrador'), w = structuredClone(v); obra53De(v)!.degrau = 2; obra53De(w);
+    for (const y of [v, w]) { y.trabalho.atual!.clientela = 50; y.t += 12; processarTrabalho(y, criarRng(4)); }
+    expect(v.trabalho.atual!.salario).toBeGreaterThan(w.trabalho.atual!.salario * 1.15);
+  });
+  it('sair da companhia corta a renda pela metade, e a volta não dobra o que já tinha voltado', () => {
+    const v = em('bailarino'); obra53De(v); const cheio = v.trabalho.atual!.salario;
+    fazerObra53(v, { o: 'obra53', acao: 'especial', id: 'independente' }); v.t += 12; processarTrabalho(v, criarRng(5));
+    expect(v.trabalho.atual!.salario).toBeLessThan(cheio * 0.8);
+    const x = obra53De(v)!; x.degrau = 3; for (let k = 0; k < 40 && x.vinculo !== 'companhia'; k++) { x.feitos.push({ titulo: 't' + k, tipo: 'temporada', ano: 1, resultado: 'fracasso', texto: '' }); fazerObra53(v, { o: 'obra53', acao: 'especial', id: 'companhia' }); }
+    expect(x.vinculo).toBe('companhia'); expect(v.trabalho.atual!.salario).toBeLessThan(cheio * 1.5);
+  });
+  it('Carreira diz o degrau da obra, no gênero certo, e não "é o topo" a quem acabou de entrar', () => {
+    const v = em('escritor'); v.eu.genero = 'feminino'; expect(horizonte(v)).toMatch(/autora inédita/i); expect(horizonte(v)).not.toMatch(/topo/);
+    expect(horizonte(em('bailarino'))).toMatch(/solista/i);
+  });
+  it('os títulos dos livros não voltam, e a encomenda respeita a época', () => {
+    const v = em('escritor'); const vistos = new Set<string>();
+    for (let k = 0; k < 30; k++) { const x = obra53De(v)!; const t = PROJETOS53.escrita[0].titulo(v, x, criarRng(k)).titulo; expect(vistos.has(t), t).toBe(false); vistos.add(t); x.feitos.push({ titulo: t, tipo: 'livro', ano: 2000, resultado: 'morno', texto: '' }); }
+    const d = em('designer'); const recuo = (anoDe(d.t) - 1955) * 12; d.t -= recuo; d.eu.tNasc -= recuo; const y = obra53De(d)!;
+    for (let k = 0; k < 40; k++) expect(PROJETOS53.visual[0].titulo(d, y, criarRng(k)).titulo).not.toBe('O site');
+  });
+  it('o livro que repercute não vira convite para subir ao palco', () => {
+    for (let k = 0; k < 25; k++) { const v = em('escritor'); v.t += k * 12; saber(v, 'escrita', 95); lancarObra(v, criarRng(k), { linguagem: 'escrita', critica: 0.4 }); expect(v.caminhos.oportunidades.some(o => o.tipo === 'edital_cultura')).toBe(false); }
   });
 });

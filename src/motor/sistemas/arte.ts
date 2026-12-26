@@ -13,6 +13,8 @@
 
 import { nomePor, somarAoNome } from './notoriedade';
 import { municipio } from '../dados/lugares';
+import { rendaDaEpocaDaqui71 } from '../eras/base/economia';
+import { paisDaVida } from '../mundo/vida';
 import type { Rng } from '../rng';
 import { ocupacaoOuNula } from '../dados/ocupacoes';
 import { clamp, rngDe } from '../rng';
@@ -240,7 +242,7 @@ export function lancarObra(v: Vida, r: Rng, ajuste?: AjusteDaObra42): Obra {
   const feitas = v.fatos['obras_lancadas'] ?? v.caminhos.obras?.length ?? 0;
   v.fatos['obras_lancadas'] = feitas + 1;
   const titulo = ajuste?.titulo ?? lista[(feitas + Math.floor(v.t / 12)) % lista.length];
-  const renda = Math.round([0, 1500, 6000, 22000][comercial] * Math.max(0.4, publico / 50) * (ajuste?.renda ?? 1) / 100) * 100;
+  const renda = Math.round([0, 1500, 6000, 22000][comercial] * Math.max(0.4, publico / 50) * (ajuste?.renda ?? 1) * rendaDaEpocaDaqui71(paisDaVida(v)) / 100) * 100;
   // A obra que marcou pode ser indicada (fictício, do universo desta vida): um prêmio da música independente, um prêmio literário.
   const nomePremio = d === 'musica' ? 'o prêmio da música independente' : d === 'escrita' ? 'um prêmio literário nacional' : d === 'teatro' ? 'o prêmio de teatro da cidade' : d === 'danca' ? 'o prêmio de dança da cidade' : 'o salão de artes da região';
   const premio = recepcao >= 3 && r.chance(0.45) ? { nome: nomePremio, venceu: r.chance(0.35) } : undefined;
@@ -272,7 +274,8 @@ export function lancarObra(v: Vida, r: Rng, ajuste?: AjusteDaObra42): Obra {
     marcar(v, 'conquista', tp, premio.venceu ? 3 : 2, { dominio: d });
   }
   // Quem repercute é chamado: um festival, um edital, uma casa maior (a porta abre; entrar é escolha).
-  if (recepcao >= 2 && (v.caminhos.ultimas['arte_convite'] === undefined || v.t - v.caminhos.ultimas['arte_convite'] >= 24)) {
+  // VIDA 71: o festival é de palco: quem lançou um livro ou uma foto era chamado para "uma apresentação" e subia ao palco como ator.
+  if (recepcao >= 2 && ['musica', 'teatro', 'danca'].includes(d) && (v.caminhos.ultimas['arte_convite'] === undefined || v.t - v.caminhos.ultimas['arte_convite'] >= 24)) {
     novaOportunidade(v, { tipo: 'edital_cultura', dominio: d, meses: 12, chave: 'arte_convite', titulo: 'Um convite', texto: `Depois de ${oque}, um festival da capital chamou para uma apresentação — cachê e público novo.` });
   }
   return o;

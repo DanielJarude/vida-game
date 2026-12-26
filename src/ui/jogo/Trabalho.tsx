@@ -630,6 +630,19 @@ function PainelFreguesia({ vida }: { vida: Vida }) {
   const f = familiaDaTrilha(ocupacao(e.ocupacaoId).trilha);
   const arte = f.progressao === 'arte';
   const p = vida.caminhos.arte;
+  // VIDA 71: o escritor, a bailarina da companhia e o músico da orquestra não têm freguesia: o medidor dizia "pouca" para sempre, e o servidor, "por conta própria".
+  if (e.clientela === undefined) return (
+    <section className="painel painel--freguesia" aria-label="O trabalho">
+      <p className="painel__frase">{horizonte(vida)}</p>
+      <dl className="dados">
+        <Dado rotulo="Onde">{e.empregador}</Dado>
+        <Dado rotulo="Por mês">{fmtDinheiro(e.salario)}</Dado>
+        {p?.ativo && <Dado rotulo={p.tipo === 'banda' ? 'A banda' : 'O grupo'}>{p.nome}</Dado>}
+      </dl>
+      {vida.caminhos.palco && <PalcoDoAno vida={vida} />}
+      <p className="nota">{estradaNaArea(vida)}</p>
+    </section>
+  );
   return (
     <section className="painel painel--freguesia" aria-label="A freguesia">
       <p className="painel__frase">{horizonte(vida)}</p>

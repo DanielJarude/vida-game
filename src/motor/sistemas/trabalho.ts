@@ -39,6 +39,7 @@ import type { Rng } from '../rng';
 import { pesoDaSaudeNoTrabalho } from './saude';
 import { pesoNoDesempenho } from './sobrecarga';
 import { trabalhoDePalco } from './palco';
+import { contasAtivas, publicoReal } from './redesBase';
 import { clamp, rngDe } from '../rng';
 import { areaParaTrilha, viveuAArea } from './areasDoOficio';
 import { areaProfissional } from '../dados/areasProfissionais';
@@ -115,7 +116,7 @@ const EMPREGADORES: Record<string, string[]> = {
   imagem: ['por encomenda', 'um estúdio de fotografia'], comunicacao: ['um portal de notícias', 'uma agência', 'um jornal da região'], conteudo: ['a internet'], literatura: ['uma editora'], musica: ['bares, festas e casamentos'],
   orquestra: ['a orquestra sinfônica'], cena: ['uma companhia de teatro'], danca: ['uma companhia de dança'], atleta: ['o clube'], treino: ['uma escolinha do bairro', 'um clube'], arbitragem: ['a federação'],
   vigilancia: ['uma empresa de segurança'], exercito_praca: ['o Exército'], exercito_sargento: ['o Exército'], exercito_oficial: ['o Exército'], pm: ['a Polícia Militar'], policia: ['a polícia'], bombeiro: ['o Corpo de Bombeiros'],
-  guarda: ['a prefeitura'], policia_civil: ['a Polícia Civil'], financas: ['um banco', 'uma corretora'], publico: ['a prefeitura'], judiciario: ['o Tribunal Regional'], fiscal: ['a Receita'],
+  guarda: ['a prefeitura'], policia_civil: ['a Polícia Civil'], financas: ['um banco', 'uma corretora'], publico: ['a prefeitura', 'uma secretaria do estado'], judiciario: ['o Tribunal Regional'], fiscal: ['a Receita'],
   // VIDA 66: as carreiras novas.
   aviacao_cabine: ['uma companhia aérea', 'uma empresa aérea regional'], aviacao_voo: ['o aeroclube', 'uma companhia aérea', 'uma empresa aérea regional'], trilhos: ['a companhia do metrô', 'a companhia de trens'],
   turismo: ['por conta própria'], eventos: ['uma produtora de eventos', 'um centro de convenções', 'uma casa de festas'], bar: ['um bar do centro', 'um bar de hotel', 'uma casa noturna'],
@@ -487,7 +488,7 @@ export function contratar(v: Vida, r: Rng, oc: Ocupacao, via = 'curriculo'): Emp
   if (eDasForcas(oc)) aoEntrarNasForcas(v, r, oc);
   const e: Emprego = {
     ocupacaoId: oc.id,
-    empregador: eDasForcas(oc) && v.caminhos.militar ? NOME_FORCA[v.caminhos.militar.forca] : oc.concurso || oc.trilha === 'espaco' || oc.trilha === 'inteligencia' ? orgaoDoConcurso(oc) : r.pick(outroLugar(oc.modalidade && oc.trilha === 'treino' && oc.nivel >= 4 ? ['um clube', 'uma equipe profissional'] : empregadoresPrivados(oc.trilha, oc.contrato === 'autonomo' || oc.contrato === 'informal'), anterior)),
+    empregador: eDasForcas(oc) && v.caminhos.militar ? NOME_FORCA[v.caminhos.militar.forca] : oc.concurso || oc.trilha === 'espaco' || oc.trilha === 'inteligencia' ? orgaoDoConcurso(oc) : r.pick(oc.id === 'produtor_musical' ? ['um estúdio alugado por hora'] : outroLugar(oc.modalidade && oc.trilha === 'treino' && oc.nivel >= 4 ? ['um clube', 'uma equipe profissional'] : empregadoresPrivados(oc.trilha, oc.contrato === 'autonomo' || oc.contrato === 'informal'), anterior)),
     contrato: oc.contrato,
     // ERAS v4: a diferença de salário que a lei da época permitia (a "taxa feminina", antes das leis de salário igual).
     salario: clientela !== undefined ? rendaDeClientela(v, oc, clientela) : (r.next(), daVaga), // o sorteio antigo é gasto, para o resto do acaso não mudar
@@ -659,9 +660,12 @@ function clientelaInicial(v: Vida, oc: Ocupacao): number {
  * Renda de quem trabalha por conta: da freguesia, não do cargo. Com o
  * emprego em mãos, entram o ritmo, o preço e o que foi investido no trabalho.
  */
+/** VIDA 71: o que a obra (`v53/arte/obra53`) diz ao trabalho: a frase do próximo passo e o preço de quem já tem nome. */
+export const GANCHO_DA_OBRA71: { horizonte?: (v: Vida) => string | undefined; preco?: (v: Vida, oc: string) => number } = {};
+
 export function rendaDeClientela(v: Vida, oc: Ocupacao, clientela: number, e?: Emprego): number {
   const ref = salarioLocal(oc, v.moradia.municipioId);
-  return Math.round(ref * (0.4 + clientela / 100 * 1.05) * fatorDeFreguesia(e) / 10) * 10;
+  return Math.round(ref * (0.4 + clientela / 100 * 1.05) * fatorDeFreguesia(e) * (GANCHO_DA_OBRA71.preco?.(v, oc.id) ?? 1) / 10) * 10;
 }
 
 /** REWORK 11 · ATR-01: o teto do que os trabalhos miúdos de quem atua rendem por mês (a tabela do lugar, com o ritmo). */
@@ -869,13 +873,15 @@ function processarClientela(v: Vida, r: Rng, e: Emprego, oc: Ocupacao): boolean 
   const delta = (hab - 50) / 12 + Math.min(4, exp / 3) + v.personalidade.tracos.sociabilidade / 40 + (setor - 1) * 8 + (porte - 1.5) * 1.5
     + ajusteClientela(v) - Math.max(0, (e.clientela ?? 0) - 70) / 6 + r.normal() * 6 + 1 + deltaDeFreguesia(e, hab)
     + (v.mundo14?.efeitos?.clientela ?? 0) + (mundoNoSetor(v, oc.setor) - 1) * 20; // VIDA 14: a pandemia, o setor em alta
-  e.clientela = Math.round(clamp((e.clientela ?? 20) + delta, 0, 100));
+  // VIDA 71: o trabalho do criador de conteúdo segue o público dele: sem conta nenhuma, a agenda lotava com os anos; com um milhão, podia sumir.
+  const doPublico = oc.id === 'criador_conteudo' ? clamp((Math.log10(Math.max(1, ...contasAtivas(v).map(publicoReal))) - 2.5) * 20, 5, 95) : undefined;
+  e.clientela = Math.round(clamp(doPublico !== undefined ? (e.clientela ?? 20) * 0.6 + doPublico * 0.4 + delta * 0.3 : (e.clientela ?? 20) + delta, 0, 100));
   // Quem vive do palco não ganha pela tabela de freguesia: a renda sai da agenda do ano (`palco`).
   if (!trabalhoDePalco(v)) e.salario = rendaDeClientela(v, oc, e.clientela, e);
   // REWORK 11 · ATR-01: o "salário" de quem atua são os trabalhos miúdos (aula, leitura, dublagem, locução), com teto na
   // tabela; a renda de verdade é o cachê de cada produção (`audiovisual`).
   if (oc.trilha === 'cena') e.salario = Math.min(e.salario, tetoDosTrabalhosMiudos(v, oc));
-  if (e.clientela <= 6 && v.t - e.tInicio >= 24) {
+  if (e.clientela <= 6 && v.t - e.tInicio >= 24 && !trabalhoAndando71(v, e, oc)) {
     escrever(v, { texto: `O trabalho como ${nomeOcupacao(v, oc)} foi minguando até não pagar mais as contas.`, relevancia: 'biografia', tema: 'trabalho', tom: 'ruim' });
     marcar(v, 'demissao', `Parou de trabalhar como ${nomeOcupacao(v, oc)}: faltou freguesia.`, 2, { trilha: oc.trilha, ocupacaoId: oc.id });
     encerrarEmprego(v, 'falta de clientela');
@@ -953,13 +959,27 @@ function emAtividadeNaTela71(v: Vida, oc: Ocupacao): boolean {
   return !!v.caminhos.audiovisual?.contratos.some(c => c.status === 'em_producao') || !!v.caminhos.curriculo?.some(c => c.tipo !== 'publicidade' && c.tipo !== 'edital' && v.t - c.t < 24);
 }
 
+/**
+ * VIDA 71: o trabalho andando segura o ofício, como em `emAtividadeNaTela71`: o livro, a temporada ou a encomenda em curso (até
+ * três anos parada), e, para quem não tem patrão, a obra dos últimos quatro anos. A bolsa com prazo acaba no prazo; o time e a
+ * equipe de corrida têm contrato próprio.
+ */
+function trabalhoAndando71(v: Vida, e: Emprego, oc: Ocupacao): boolean {
+  if (oc.duracao || oc.trilha === 'esports' || oc.trilha === 'automobilismo') return true;
+  if (oc.id === 'empresario_atletas') return !!v.emp54?.carteira.some(a => !a.saiu);
+  const x = v.obra53;
+  if (!x || x.oc !== oc.id || oc.trilha === 'cena') return false;
+  const a = anoDe(v.t);
+  return !!x.projeto && a - x.projeto.inicio <= 3 || e.contrato === 'autonomo' && x.feitos.some(f => f.resultado !== 'fracasso' && a - f.ano <= 4);
+}
+
 function demissao(v: Vida, r: Rng, e: Emprego, oc: Ocupacao): boolean {
   // Atleta não sai em "corte de pessoal": o contrato tem prazo e acaba na renovação (`esporte`).
   if (oc.trilha === 'atleta') return false;
   // VIDA 71: o circo não faz corte de pessoal: ou a lona segue, ou fecha para todos (`v71/circo71`).
   if (oc.trilha === 'circo') return false;
   // VIDA 71: quem está em cena, ou com um filme andando, não "mingua" no meio dele (`emAtividadeNaTela71`).
-  if (emAtividadeNaTela71(v, oc)) return false;
+  if (emAtividadeNaTela71(v, oc) || trabalhoAndando71(v, e, oc)) return false;
   // VIDA 56: o dirigente sindical não pode ser demitido, do registro da candidatura até um ano depois do mandato (CLT, art. 543, § 3º).
   if (protegidoPeloSindicato56(v, e)) return false;
   const i = idade(v);
@@ -1174,6 +1194,8 @@ export function horizonte(v: Vida): string | undefined {
   if (e.posAposentadoria) return 'Trabalho depois da aposentadoria: sem escada, pelo gosto ou pela conta.';
   if (oc.duracao && !eDasForcas(oc)) return `Contrato com prazo: termina por volta de ${anoDe(e.tInicio + oc.duracao)}. Depois, é outro edital, outra seleção.`;
   if (eDasForcas(oc)) return horizonteMilitar(v);
+  const daObra71 = GANCHO_DA_OBRA71.horizonte?.(v);
+  if (daObra71) return daObra71;
   if (e.contrato === 'servidor' && !degrausAcima(oc).some(d => d.contrato === 'servidor')) return 'A carreira anda pela tabela: progressão a cada três anos e adicional quando conclui pós, mestrado ou doutorado. Mudar de cargo é outro concurso.';
   if (e.clientela !== undefined) {
     const c = e.clientela;
