@@ -295,9 +295,9 @@ const FILHO_CRIANCA: ModeloVontade44[] = [
     ] },
   { tipo: 'k65_carteira', para: ['filho'], volta: 7, unica: true, quando: (v, p) => ip(v, p) >= 17 && ip(v, p) <= 17 && v.moradia.tipo !== undefined,
     titulo: () => 'A vontade de dirigir', intro: (_v, p) => `${p.nome} está a meses de poder tirar a habilitação e já pergunta se pode treinar no estacionamento do mercado, num domingo.`,
-    respostas: (_v, _pp) => [
+    respostas: (v, _pp) => [
       R('ensinar', 'Ensinar você mesmo, devagar', 'Os dois, e o carro, e muita paciência.', true, { prox: 8, conf: 6 }),
-      R('autoescola', 'Deixar com a autoescola', 'Mais seguro, mais impessoal.', true, { conf: 3 }),
+      R('autoescola', v.era && v.t < 1998 * 12 ? 'Pagar um professor de direção' : 'Deixar com a autoescola', 'Mais seguro, mais impessoal.', true, { conf: 3 }),
       R('depois', 'Dizer que espera a idade', 'Uma regra clara, e um suspiro.', false, { tensao: 2 })
     ] }
 ];

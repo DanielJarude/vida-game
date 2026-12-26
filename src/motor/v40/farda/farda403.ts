@@ -27,7 +27,7 @@ import { anoDe } from '../../tempo';
 import { dinheiro as fmt, flex } from '../../texto';
 import { economiaLocal, paisDaCidade } from '../../dados/lugares';
 import { ocupacaoOuNula } from '../../dados/ocupacoes';
-import { OCUPACOES_DAS_FORCAS, nomeDaForca } from '../../dados/forcas';
+import { OCUPACOES_DAS_FORCAS, forcaExisteAgora, nomeDaForca } from '../../dados/forcas';
 import { perfilDoPais, temPerfil } from '../../mundo/registro';
 import { abrirProcesso } from '../../sistemas/justica';
 import { machucarNaBriga } from '../../sistemas/lesoes';
@@ -159,6 +159,7 @@ export function disponibilidadeFarda403(v: Vida, op: OpFarda403): Veredito {
   if (v.justica?.prisao) return bloqueio('incompativel', 'Na prisão, não.');
   if (op.acao === 'forca') {
     if (!FORCAS.includes(op.forca)) return bloqueio('impossivel', 'Essa Força não existe.');
+    if (!forcaExisteAgora(op.forca)) return bloqueio('impossivel', 'Essa Força ainda não existe.');
     if (idade(v) < 14 || idade(v) > 35) return bloqueio('impossivel', 'É escolha de quem ainda vai servir.');
     const m = v.caminhos.militar;
     if (m && m.quadro !== 'temporario' && corpAtual403(v) === m.forca) return bloqueio('incompativel', `Você já é de carreira: ${nomeDaForca(m.forca, pais(v))}.`);

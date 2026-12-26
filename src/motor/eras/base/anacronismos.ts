@@ -43,7 +43,7 @@ const REGRAS: Regra[] = [
   { quando: antesNoBrasil(1969), trocas: [[/notas de corte/g, 'notas mínimas'], [/nota de corte/g, 'nota mínima']] },
   { quando: antesNoBrasil(2005), trocas: [[/olimpíada de matemática das escolas públicas/g, 'olimpíada de matemática']] },
   { quando: antesNoBrasil(1955), trocas: [[/no cadastro de devedores/g, 'no caderno dos maus pagadores'], [/do cadastro de devedores/g, 'do caderno dos maus pagadores'], [/para o cadastro de devedores/g, 'para o caderno dos maus pagadores'], [/o cadastro de devedores/g, 'o caderno dos maus pagadores']] },
-  { quando: antesNoBrasil(1956), trocas: [[/A fatura do cartão/g, 'A conta no armazém'], [/a fatura do cartão/g, 'a conta no armazém']] },
+  { quando: antesNoBrasil(1968), trocas: [[/A fatura do cartão/g, 'A conta no armazém'], [/a fatura do cartão/g, 'a conta no armazém']] },
   // VIDA 66: enquanto o celular é raridade, o do dia a dia (o da mesa, o do castigo) também é o telefone; a frase sobre TER um
   // (o primeiro, o comprado, o tijolão de quem pode) fica como está.
   { quando: v => tecnologia(v, 'celular') !== 'comum', menos: /primeiro celular|telefones? celular|celular (simples|bom|novo|de topo)|compr\S+ [^.]*celular|ganh\S+ [^.]*celular/i, trocas: [
@@ -93,7 +93,7 @@ const REGRAS: Regra[] = [
   { quando: (v: Vida, a: number) => a < (paisDaEpoca(v) === 'US' ? 1930 : paisDaEpoca(v) === 'BR' ? 1953 : 1955), trocas: [[/\bno supermercado\b/g, 'no armazém'], [/\bao supermercado\b/g, 'ao armazém'], [/\bdo supermercado\b/g, 'do armazém'], [/\bo supermercado\b/g, 'o armazém'], [/\bsupermercados?\b/g, 'armazém']] },
   { quando: sem('geladeira'), trocas: [[/O sofá e a geladeira/g, 'O sofá e o guarda-comida'], [/a geladeira tinha só água e um pote de margarina/g, 'o armário tinha só pão e um pote de banha'], [/na geladeira/g, 'no guarda-comida'], [/da geladeira/g, 'do guarda-comida'], [/\ba geladeira\b/g, 'o guarda-comida']] },
   { quando: antes(1966), trocas: [[/comendo miojo na panela/g, 'comendo pão com o que havia'], [/\bmiojo\b/g, 'sopa']] },
-  { quando: (v: Vida, a: number) => a < (paisDaEpoca(v) === 'US' ? 1950 : paisDaEpoca(v) === 'BR' ? 1956 : 1966), trocas: [[/no cartão de crédito/g, 'fiado'], [/cartão de crédito/g, 'caderneta de fiado'], [/no cartão/g, 'em dinheiro'], [/pagou no débito/g, 'pagou em dinheiro']] },
+  { quando: (v: Vida, a: number) => a < (paisDaEpoca(v) === 'US' ? 1950 : paisDaEpoca(v) === 'BR' ? 1968 : 1966), trocas: [[/no cartão de crédito/g, 'fiado'], [/cartão de crédito/g, 'caderneta de fiado'], [/no cartão/g, 'em dinheiro'], [/pagou no débito/g, 'pagou em dinheiro']] },
   { quando: antes(2008), trocas: [[/\baplicativos\b/g, 'programas'], [/\baplicativo\b/g, 'programa']] },
   { quando: sem('radio'), trocas: [[/rádio à noite/g, 'histórias à noite'], [/\brádio\b/g, 'jornal']] },
   { quando: antes(1925), trocas: [[/de ônibus/g, 'de bonde'], [/o ônibus/g, 'o bonde'], [/no ônibus/g, 'no bonde']] },

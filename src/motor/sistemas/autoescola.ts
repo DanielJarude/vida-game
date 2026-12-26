@@ -58,7 +58,9 @@ export function podeComecarCnh(v: Vida): Veredito {
 }
 
 /** Quem aplica a prova (no Brasil, "o Detran" → "do Detran"); sem nome no perfil, a prova é só "de direção". */
-const doTransito = (v: Vida) => { const t = perfilDaVida(v).cotidiano?.transito; return t ? t.replace(/^o /, 'do ').replace(/^a /, 'da ') : 'de direção'; };
+/** VIDA 71: os Detrans são do Código Nacional de Trânsito de 1966; antes, a prova fica sem o nome do órgão. */
+const orgaoDeTransito = (v: Vida) => (v.era && v.t < 1967 * 12 ? undefined : perfilDaVida(v).cotidiano?.transito);
+const doTransito = (v: Vida) => { const t = orgaoDeTransito(v); return t ? t.replace(/^o /, 'do ').replace(/^a /, 'da ') : 'de direção'; };
 const no = (t: string) => t.replace(/^o /, 'no ').replace(/^a /, 'na ');
 
 export type ProcessoCnh = Extract<Processo, { tipo: 'cnh' }>;
@@ -200,7 +202,7 @@ function desistir(v: Vida, p: ProcessoCnh): void {
   v.processos = v.processos.filter(x => x.id !== p.id);
   v.fatos['cnh_desistiu'] = v.t;
   v.fatos['cnh_desistencias'] = (v.fatos['cnh_desistencias'] ?? 0) + 1;
-  const t = perfilDaVida(v).cotidiano?.transito;
+  const t = orgaoDeTransito(v);
   // FIX pós-REWORK 4: desistir também é desta vida (onde emperrou, o que fica no lugar, quanto custou).
   const r = rngDe(v.id, 'cnh_desistiu', p.id);
   const onde = p.teoricaOk ? r.pick(['na prova prática', 'na baliza', 'no exame de rua']) : r.pick(['na teórica', 'nas perguntas da teórica']);

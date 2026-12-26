@@ -9,6 +9,7 @@
  * Quem tem emprego de motorista de caminhão por conta própria deixa de receber, nos meses de frete, o que ganharia
  * rodando para os outros: a conta do frete mostra essa linha, para o dinheiro não contar duas vezes.
  */
+import { regrasDaVida } from '../../mundo/regras';
 import type { Vida } from '../../tipos';
 import { clamp, rngDe, type Rng } from '../../rng';
 import { escrever, idade } from '../../nucleo';
@@ -94,7 +95,7 @@ export const chanceDaCat57 = (v: Vida) => clamp(0.65 + (v.mente.cognicao - 50) /
 /** O que falta para cada categoria, no formato do portão (fase 2): o que se tem e o que se pede, em número. */
 export function faltasDaCat57(v: Vida, c: Cat57): { o: string; tem?: number | string; precisa?: number | string; como?: string }[] {
   const k = CATEGORIA57[c], out: { o: string; tem?: number | string; precisa?: number | string; como?: string }[] = [];
-  if (!v.trabalho.licencas.includes('cnh')) out.push({ o: 'Carteira de motorista comum', como: 'tira-se na autoescola' });
+  if (!v.trabalho.licencas.includes('cnh')) out.push({ o: 'Carteira de motorista comum', como: v.era && !regrasDaVida(v).direcao.autoescolaObrigatoria ? 'tira-se com aulas de direção e a prova' : 'tira-se na autoescola' });
   if (idade(v) < k.idade) out.push({ o: 'Idade', tem: idade(v), precisa: k.idade });
   const m = mesesDeCarteira57(v);
   // A categoria D aceita um ano na C no lugar dos dois anos de carteira (CTB, art. 145).

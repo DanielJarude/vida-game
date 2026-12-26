@@ -36,7 +36,7 @@ import { clamp, hashMisturado } from '../rng';
 import type { CarreiraMilitar, Emprego, Especialidade, Forca, Vida } from '../tipos';
 import { escrever, idade, marcarFato, parceiro, temFato, somarExperiencia } from '../nucleo';
 import { ocupacao, type Ocupacao } from '../dados/ocupacoes';
-import { ESCOLA, ESPECIALIDADES, GUARNICOES, NOME_FORCA, SIGLA_DA, guarnicoesDoPais, temEscolasProprias } from '../dados/forcas';
+import { ESCOLA, ESPECIALIDADES, forcaExisteAgora, GUARNICOES, NOME_FORCA, SIGLA_DA, guarnicoesDoPais, temEscolasProprias } from '../dados/forcas';
 import { PAIS_PADRAO, perfilDoPais, temPerfil } from '../mundo/registro';
 import { codigoDoMunicipio, municipio, municipioDoCodigo, paisDaCidade, pertoDaAgua } from '../dados/lugares';
 import { marcar } from './marcas';
@@ -107,6 +107,10 @@ function hash(s: string): number {
  */
 export function forcaProvavel(v: Vida): Forca {
   if (v.caminhos.militar) return v.caminhos.militar.forca;
+  const f = forcaPorPerto(v);
+  return forcaExisteAgora(f) ? f : 'exercito'; // VIDA 71: antes de a Aeronáutica existir, a aviação era do Exército
+}
+function forcaPorPerto(v: Vida): Forca {
   // VIDA 40.3: a Força que a pessoa escolheu (Vida → Trabalho → "Se for servir").
   const pref = v.fatos['forca_pref403'];
   if (pref !== undefined) return (['exercito', 'marinha', 'aeronautica'] as Forca[])[pref] ?? 'exercito';
@@ -134,8 +138,10 @@ export function aoEntrarNasForcas(v: Vida, r: Rng, oc: Ocupacao): void {
   if (atual && atual.quadro === quadro) return;
   // Concurso de carreira é nacional (e a formação é longe de qualquer jeito): a Força é a do edital que se prestou.
   // VIDA 40.3: a Força escolhida vale no concurso (antes, o edital era sorteado); sem escolha, como antes.
-  const pref = v.fatos['forca_pref403'] !== undefined ? (['exercito', 'marinha', 'aeronautica'] as Forca[])[v.fatos['forca_pref403']] : undefined;
-  const forca = pref && quadro !== 'temporario' ? pref : atual?.forca && (quadro === 'temporario' || r.chance(0.6)) ? atual.forca : quadro === 'temporario' ? forcaProvavel(v) : (['exercito', 'exercito', 'exercito', 'aeronautica', 'aeronautica', 'marinha', 'marinha'] as Forca[])[r.int(0, 6)];
+  const pref0 = v.fatos['forca_pref403'] !== undefined ? (['exercito', 'marinha', 'aeronautica'] as Forca[])[v.fatos['forca_pref403']] : undefined;
+  const pref = pref0 && forcaExisteAgora(pref0) ? pref0 : undefined;
+  const deCarreira = (['exercito', 'exercito', 'exercito', 'aeronautica', 'aeronautica', 'marinha', 'marinha'] as Forca[]).filter(f => forcaExisteAgora(f));
+  const forca = pref && quadro !== 'temporario' ? pref : atual?.forca && (quadro === 'temporario' || r.chance(0.6)) ? atual.forca : quadro === 'temporario' ? forcaProvavel(v) : deCarreira[r.int(0, deCarreira.length - 1)];
   const escola = quadro === 'praca' ? ESCOLA[forca].pracas : quadro === 'oficial' ? ESCOLA[forca].oficiais : undefined;
   const guarnicao = escola && oc.formacaoInicial && oc.id !== 'aluno_oficial_tecnico' ? escola[1] : guarnicaoInicial(v, forca);
   v.caminhos.militar = {
