@@ -8,7 +8,7 @@ import type { Vida } from '../../motor/tipos';
 import type { Acao } from '../../motor/acoes';
 import { idade } from '../../motor/nucleo';
 import { anoDe, MESES, mesDe } from '../../motor/tempo';
-import { pedeCasas71 } from '../../motor/sistemas/portas71';
+import { ofForno71, ofTurma71, pedeCasas71 } from '../../motor/sistemas/portas71';
 import { esperas58 } from '../../motor/sistemas/ganchos58';
 import { oportunidadesAbertas } from '../../motor/sistemas/mercados';
 import { seguranca } from '../../motor/sistemas/dinheiro';
@@ -134,6 +134,10 @@ export function filaAgora64(v: Vida): ItemFila64[] {
   const noticia = fx?.filho && v.pessoas[fx.filho.id]?.vivo ? fx.filho.contatos.some(c => !c.feito) : false;
   if (noticia) out.push({ id: 'filho71', area: 'Pessoas', titulo: `Chegou notícia de ${v.pessoas[fx!.filho!.id].nome}`, detalhe: 'Do ano fora. Está na ficha.', peso: 74, destino: { tipo: 'ir', aba: 'pessoas' } });
   if (fx?.conviteFilho && v.pessoas[fx.conviteFilho.id]?.vivo) out.push({ id: 'convite_filho71', area: 'Pessoas', titulo: `O folheto de ${v.pessoas[fx.conviteFilho.id].nome} está na mesa`, detalhe: 'O ano fora se decide na ficha.', peso: 73, destino: { tipo: 'ir', aba: 'pessoas' } });
+
+  // VIDA 71: os alunos e quem pede na cozinha. Sem resposta, o ano resolve.
+  const oficio = ofTurma71(v) === v.turma71?.of && v.turma71 ? v.turma71 : v.forno71 && !v.forno71.dorme && v.forno71.of === ofForno71(v) ? v.forno71 : undefined, pedem = oficio?.fios.filter(x => v.t >= x.tp) ?? [];
+  if (pedem.length) out.push({ id: 'fio71', area: 'Carreira', titulo: pedem.length === 1 ? `${pedem[0].g.nome} espera a sua resposta` : `${pedem[0].g.nome} e ${pedem.length === 2 ? pedem[1].g.nome : `mais ${pedem.length - 1}`} esperam a sua resposta`, detalhe: 'No seu trabalho.', peso: 58, destino: { tipo: 'ir', aba: 'trabalho' } });
 
   // VIDA 70: a grande viagem, a casa dividida e quem trabalha em casa. Não param o modo rápido: sem resposta, o ano resolve.
   const viagem = estrada70(v);
