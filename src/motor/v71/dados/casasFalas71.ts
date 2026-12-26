@@ -38,7 +38,7 @@ export function motivos71(c: C71): [number, string][] {
     if (!v || v === 'nada') diz(-15, n >= 4 ? `${c.La} ainda sabe a minha idade?` : 'Você ainda sabe a minha idade?', `${F} não reconhece ${n >= 4 ? X : 'você'} na foto.`);
     else if (c.modo === 'fds') diz(v === 'quinze' ? 2 : v === 'todo' ? (i >= 12 ? -7 : -2) : -5, v === 'todo' ? 'A viagem come o meu sábado inteiro.' : v === 'quinze' ? 'De quinze em quinze dá tempo de ter saudade e de ter amigo.' : 'Um fim de semana por mês passa num dia.', `${F} dorme bem na estrada e mal quando chega.`);
     else diz(v === 'inteiras' ? (i >= 13 ? -6 : 1) : v === 'metade' ? 5 : -3, v === 'inteiras' ? 'Nas férias eu nunca estou aqui com os meus amigos.' : v === 'metade' ? 'Metade das férias lá, metade aqui. É o jeito.' : 'Quinze dias não dá nem para desfazer a mala.');
-    if (i >= 5) diz(c.tel ? 3 : -4, c.cel ? `Eu mostro o dente que caiu ${n >= 4 ? `para ${c.La}` : 'para você'} na tela.` : c.tel ? 'No telefone eu nunca sei o que contar primeiro.' : 'Eu guardo as cartas numa caixa de sapato.');
+    if (i >= 5) diz(c.tel ? 3 : -4, c.cel && c.ano >= 2010 ? (i <= 9 ? `Eu mostro o dente que caiu ${n >= 4 ? `para ${c.La}` : 'para você'} na tela.` : `Eu faço a lição com ${n >= 4 ? c.La : 'você'} na tela. Quase não se fala, e é bom.`) : c.tel ? 'No telefone eu nunca sei o que contar primeiro.' : 'Eu guardo as cartas numa caixa de sapato.');
   }
   if (c.mama === 'c' && c.modo === 'semana' && n < 6) diz(-10, '', `${F} ainda mama e passa mal as noites longe de você.`);
   if (c.mama === 'l' && c.modo === 'semana' && n > 1) diz(-10, '', `${F} ainda mama e passa mal as noites longe de ${X}.`);
@@ -47,8 +47,8 @@ export function motivos71(c: C71): [number, string][] {
   if (c.avo && c.avo.vivo && n >= 3 && i <= 12 && c.v.vinculos[c.avo.id]?.convivio.includes('casa')) diz(5, `${g(c.avo, 'O vô', 'A vó')} deixa a luz do corredor acesa para mim.`, `${c.avo.nome} faz ${F} dormir em cinco minutos.`);
   if (c.bebeEx && c.v.t - c.bebeEx.tNasc < 24 && n <= 5 && i >= 4) diz(-4, 'O bebê de lá chora a noite inteira.');
   if (c.enteado && i >= 5) diz(-2, `${c.enteado.nome} usa a minha prateleira.`);
-  if (c.tom >= 66) diz(9, 'Vocês riram no portão. Eu vi.', `As duas casas usam a mesma canção para ${F} dormir.`);
-  else if (c.tom < 36) diz(-12, i >= 10 ? 'No portão ninguém fala nada. Eu falo pelos dois.' : 'Por que vocês não falam um com o outro?', `${F} chora nas trocas. As trocas são rápidas demais.`);
+  if (c.tom >= 66) diz(9, c.modo === 'semana' ? 'Vocês riram no portão. Eu vi.' : 'Vocês riram no telefone. Eu ouvi.', `As duas casas usam a mesma canção para ${F} dormir.`);
+  else if (c.tom < 36) diz(-12, i >= 10 ? (c.modo === 'semana' ? 'No portão ninguém fala nada. Eu falo pelos dois.' : 'Quando o assunto é a viagem, sobra para mim avisar os dois.') : 'Por que vocês não falam um com o outro?', `${F} chora nas trocas. As trocas são rápidas demais.`);
   if (c.a.origem === 'juiz' && i >= 10 && c.v.t - c.a.tSemana < 24) diz(-5, 'Alguém que eu não conheço decidiu onde eu durmo.');
   if (c.a.origem === 'acordo' && c.v.t - c.a.tSemana < 24) diz(4, 'Vocês me contaram juntos. Achei melhor assim.', `Os dois contaram juntos, e ${F} riu dos dois.`);
   return out;
@@ -66,17 +66,17 @@ export const ASSUNTOS71: Assunto71[] = [
   { id: 'juiz', quando: c => c.a.origem === 'juiz' && c.v.t - c.a.tSemana < 48, titulo: () => 'O que o juiz decidiu',
     abre: () => 'Um papel me diz a hora de buscar a minha criança.', ouvir: () => 'O que você faria diferente?', pedir: () => 'O papel vale quando a gente não se entende. Vamos tentar sem ele.', cobrar: () => 'Foi você que preferiu assim.' },
   { id: 'plantao', quando: c => c.modo === 'semana' && c.plantaoEx.some(d => c.s[d] === 'l') && !c.avoEx && !c.parExMora, titulo: () => 'As noites de trabalho',
-    abre: c => `${c.F} já contou, não é? Eu não tenho com quem deixar.`, ouvir: () => 'Quais são as noites piores?', pedir: () => 'Nas noites de trabalho, deixa comigo. Eu devolvo outra.', cobrar: () => 'E eu fico sabendo por criança.' },
+    abre: c => (c.i >= 4 ? `${c.F} já contou, não é? Eu não tenho com quem deixar.` : 'Você já soube, não é? Eu não tenho com quem deixar.'), ouvir: () => 'Quais são as noites piores?', pedir: () => 'Nas noites de trabalho, deixa comigo. Eu devolvo outra.', cobrar: () => 'E eu fico sabendo por criança.' },
   { id: 'par', quando: c => !!c.parEx, titulo: c => `${c.parEx!.nome} e as crianças`,
     abre: c => `Vai falar de ${c.parEx!.nome}. Pode falar.`, ouvir: c => `Como ${c.F} se dá com ${g(c.parEx!, 'ele', 'ela')}?`, pedir: () => 'Quero ser a primeira pessoa a saber das coisas grandes, só isso.', cobrar: () => 'Foi rápido, hein.' },
   { id: 'par_meu', quando: c => !!c.par, titulo: c => `${c.par!.nome} e as crianças`,
-    abre: c => `${c.F} me falou de ${c.par!.nome}. ${c.F}, e não você.`, ouvir: () => 'O que você queria ter ouvido de mim?', pedir: c => `${c.par!.nome} não vai tomar o seu lugar. Queria que vocês se conhecessem.`, cobrar: () => 'Eu não preciso de autorização.' },
+    abre: c => (c.i >= 4 ? `${c.F} me falou de ${c.par!.nome}. ${c.F}, e não você.` : `Eu soube de ${c.par!.nome} pela vizinha. Pela vizinha, e não por você.`), ouvir: () => 'O que você queria ter ouvido de mim?', pedir: c => `${c.par!.nome} não vai tomar o seu lugar. Queria que vocês se conhecessem.`, cobrar: () => 'Eu não preciso de autorização.' },
   { id: 'escola', quando: c => c.menores.some(f => { const i = Math.floor((c.v.t - f.tNasc) / 12); return i >= 6 && i <= 16; }), titulo: () => 'As reuniões da escola',
     abre: () => 'Ninguém me avisou da reunião. A professora achou que eu não ligava.', ouvir: () => 'O que ela falou para você?', pedir: () => 'Uma reunião de cada um, e quem vai conta para o outro no mesmo dia.', cobrar: () => 'Estava na agenda. A agenda abre.' },
   { id: 'longe', quando: c => c.modo !== 'semana', titulo: () => 'A distância',
     abre: c => `Quando eu vejo ${c.F}, a primeira hora é para a gente se conhecer de novo.`, ouvir: () => 'E a última hora, como é?', pedir: () => 'Me diz as datas com três meses. Eu faço caber.', cobrar: () => 'Quem escolheu a cidade foi você.' },
   { id: 'pequeno', quando: c => c.menores.some(f => c.v.t - f.tNasc < 72), titulo: () => 'A hora de dormir',
-    abre: c => `${c.F} dorme às nove aí e às dez aqui. Eu sei. ${c.F} me lembra todo dia.`, ouvir: () => 'O que funciona aí?', pedir: () => 'Um horário só. O resto cada casa faz do seu jeito.', cobrar: () => 'Rotina não é castigo.' }
+    abre: c => { const p = c.menores[c.menores.length - 1]; return `${p.nome} dorme às oito aí e às nove aqui. Eu sei.${c.v.t - p.tNasc >= 36 ? ` ${p.nome} me lembra todo dia.` : ' O dia seguinte me lembra.'}`; }, ouvir: () => 'O que funciona aí?', pedir: () => 'Um horário só. O resto cada casa faz do seu jeito.', cobrar: () => 'Rotina não é castigo.' }
 ];
 /** A segunda parte da conversa sai do que houve entre os dois; a terceira, da criança. */
 export function segunda71(c: C71, calor: number): Omit<Assunto71, 'id' | 'quando' | 'titulo'> {

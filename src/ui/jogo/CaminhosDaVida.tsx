@@ -58,6 +58,7 @@ import { nomeOcupacao } from '../../motor/sistemas/trabalho';
 import { modoDoTrabalho } from '../../motor/sistemas/profissao';
 import { situacaoProfissional } from '../../motor/sistemas/situacaoProfissional';
 import { negocioAberto } from '../../motor/sistemas/negocio';
+import { regrasDaVida } from '../../motor/mundo/regras';
 import { nomeDaMatricula, rotuloSerie } from '../../motor/sistemas/escola';
 import { instituicaoAtual } from '../../motor/sistemas/formacao';
 import { DIVISOES_CAMINHOS, PARTES_DA_DIVISAO, type Aba, type DivisaoCaminhos, type ParteCaminhos } from '../navegacao';
@@ -164,7 +165,7 @@ export function estadoDaDivisao(v: Vida, d: Exclude<DivisaoCaminhos, 'inicio'>):
     return v.educacao.concluidos.length || v.educacao.escolaridade !== 'nenhuma' ? `Formação: ${rotuloEscolaridade(v, v.educacao.escolaridade)} — cursos ao alcance` : 'Sem estudar agora — cursos ao alcance';
   }
   if (d === 'trabalho') {
-    if (i < 14 && !v.trabalho.historico.length) return 'Trabalho só a partir dos 14 (como aprendiz)';
+    if (i < 14 && !v.trabalho.historico.length) return v.era && !regrasDaVida(v).trabalho.aprendiz ? `Trabalho só a partir dos ${regrasDaVida(v).trabalho.minima}` : 'Trabalho só a partir dos 14 (como aprendiz)';
     const e = v.trabalho.atual;
     if (modo === 'preso') return 'Cumprindo pena';
     if (e && modo !== 'politica') { const oc = ocupacaoOuNula(e.ocupacaoId); return `${oc ? cap(nomeOcupacao(v, oc)) : 'Trabalhando'} · desde ${anoDe(e.tInicio)}`; }

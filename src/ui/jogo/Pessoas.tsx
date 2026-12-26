@@ -35,6 +35,7 @@ const Origem70 = sobDemanda(() => import('../v70/Origem70').then(m => m.Origem70
 const FilhoFora71 = sobDemanda(() => import('../v71/Intercambio71').then(m => m.FilhoFora71)); // VIDA 71
 const Album70 = sobDemanda(() => import('../v70/Album70').then(m => m.Album70));
 const Casas71 = sobDemanda(() => import('../v71/Casas71').then(m => m.Casas71));
+const Amigos71 = sobDemanda(() => import('../v71/Amigos71').then(m => m.Amigos71));
 import { filhoPode71 } from '../../motor/sistemas/fora71';
 import { oQueVem70 } from '../../motor/sistemas/gemeos70base';
 import { Estrela } from './Atalhos';
@@ -139,7 +140,7 @@ export function Pessoas({ vida, agir, aberta, abrir, parte: parteDeFora, irParte
   const total = c.nucleo.length + c.familia.length + c.amigos.length + c.contexto.length;
   const vazio = !total;
   // VIDA 16: em Pessoas cabem mais (o painel de acompanhamento); fora daqui, só o urgente.
-  const sinais = sinaisSociais(vida, 6).filter(x => x.pessoaId && vida.pessoas[x.pessoaId]);
+  const sinais = sinaisSociais(vida, 6, true).filter(x => x.pessoaId && vida.pessoas[x.pessoaId]);
   const passado = new Set(c.passado.map(x => x.p.id));
   const todos = [...c.nucleo, ...c.familia, ...c.familiaExtensa, ...c.amigos, ...c.contexto, ...c.passado].filter((x, k, a) => a.findIndex(y => y.p.id === x.p.id) === k);
   const contagem = (f: FiltroDoAlbum) => todos.filter(x => noFiltro(vida, x, f, passado)).length;
@@ -195,6 +196,8 @@ export function Pessoas({ vida, agir, aberta, abrir, parte: parteDeFora, irParte
           </ul>
         </section>
       )}
+
+      {parte === 'circulo' && <Amigos71 vida={vida} agir={agir} abrirPessoa={id => abrir(id)} />}
 
       {filtros.length > 2 && (
         <div className="album__filtros" role="group" aria-label="Mostrar no álbum">

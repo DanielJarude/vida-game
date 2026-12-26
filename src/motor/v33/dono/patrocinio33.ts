@@ -13,6 +13,7 @@
  * apostas só depois da lei de 2018; corretora de criptomoedas entre 2018 e 2022; banco digital e delivery por aplicativo
  * depois de 2015). Todo sorteio vem de `rngDe` de quem chama: nada mexe na sequência da vida.
  */
+import { dinheiroDoClube as fmt } from '../../texto';
 import { clamp, type Rng } from '../../rng';
 
 export type Tipo33 = 'futebol' | 'quadra' | 'esports';
@@ -158,7 +159,7 @@ export function problemaComercial33(ctx: Contexto33, c: Comercial33 | undefined,
       if (contratoDaCota33(c, op.cota, ano)) return `A cota já tem contrato (${contratoDaCota33(c, op.cota, ano)!.marca}, até ${contratoDaCota33(c, op.cota, ano)!.ate}).`;
       if (buscasFeitas33(c, ano) >= buscasPorAno33(c)) return `Já foram ${buscasPorAno33(c)} buscas neste ano${c?.departamento ? '' : ' (um departamento comercial faz mais)'}.`;
       const custo = custoDaBusca33(ctx, c);
-      return caixa >= custo ? undefined : `A busca custa ${custo.toLocaleString('pt-BR')} (reuniões e apresentações); o caixa não tem.`;
+      return caixa >= custo ? undefined : `A busca custa ${fmt(custo)} (reuniões e apresentações); o caixa não tem.`;
     }
     case 'aceitar': case 'negociar': case 'recusar': {
       const o = c?.ofertas.find(x => x.id === op.id && x.ano === ano);
@@ -171,7 +172,7 @@ export function problemaComercial33(ctx: Contexto33, c: Comercial33 | undefined,
       const x = contratoDaCota33(c, op.cota, ano);
       if (!x) return 'Não há contrato nessa cota.';
       const multa = multaDeRompimento33(x, ano);
-      return caixa >= multa ? undefined : `A multa é de ${multa.toLocaleString('pt-BR')}; o caixa não tem.`;
+      return caixa >= multa ? undefined : `A multa é de ${fmt(multa)}; o caixa não tem.`;
     }
     case 'departamento': return (c?.departamento ?? 0) === op.nivel ? 'Já é assim.' : undefined;
   }
@@ -196,7 +197,7 @@ export function executarComercial33(ctx: Contexto33, c: Comercial33, op: OpComer
       c.contratos = c.contratos.filter(x => !(x.cota === o.cota && x.ate < ano));
       c.contratos.push({ cota: o.cota, marca: o.marca, setor: o.setor, valor: o.valor, desde: ano, ate: ano + o.anos - 1, rep: o.rep, ...(o.meta ? { meta: o.meta, bonus: o.bonus } : {}) });
       c.ofertas = c.ofertas.filter(x => x.cota !== o.cota);
-      c.hist.unshift({ ano, texto: `Contrato com ${o.marca} (${nomeDaCota33(ctx.tipo, o.cota).toLowerCase()}): ${o.valor.toLocaleString('pt-BR')} por ano até ${ano + o.anos - 1}.` });
+      c.hist.unshift({ ano, texto: `Contrato com ${o.marca} (${nomeDaCota33(ctx.tipo, o.cota).toLowerCase()}): ${fmt(o.valor)} por ano até ${ano + o.anos - 1}.` });
       if (c.hist.length > 20) c.hist.length = 20;
       return { texto: `${o.marca} fechou: ${nomeDaCota33(ctx.tipo, o.cota).toLowerCase()} até ${ano + o.anos - 1}.`, custo: 0, tom: 'bom' };
     }
@@ -205,7 +206,7 @@ export function executarComercial33(ctx: Contexto33, c: Comercial33, op: OpComer
       const p = clamp(0.35 + ctx.reputacao / 250 + c.departamento * 0.08, 0.15, 0.85);
       if (r.chance(p)) {
         o.valor = arred(o.valor * 1.15); if (o.bonus) o.bonus = arred(o.bonus * 1.15); o.negociada = true;
-        return { texto: `${o.marca} subiu a proposta: ${o.valor.toLocaleString('pt-BR')} por ano.`, custo: 0, tom: 'bom' };
+        return { texto: `${o.marca} subiu a proposta: ${fmt(o.valor)} por ano.`, custo: 0, tom: 'bom' };
       }
       c.ofertas = c.ofertas.filter(x => x.id !== o.id);
       return { texto: `${o.marca} não gostou da contraproposta e desistiu.`, custo: 0, tom: 'ruim' };
@@ -215,12 +216,12 @@ export function executarComercial33(ctx: Contexto33, c: Comercial33, op: OpComer
       const x = contratoDaCota33(c, op.cota, ano)!;
       const multa = multaDeRompimento33(x, ano);
       x.ate = ano - 1;
-      c.hist.unshift({ ano, texto: `Contrato com ${x.marca} rompido (multa de ${multa.toLocaleString('pt-BR')}).` });
+      c.hist.unshift({ ano, texto: `Contrato com ${x.marca} rompido (multa de ${fmt(multa)}).` });
       return { texto: `Contrato com ${x.marca} rompido: a cota está livre.`, custo: multa, tom: 'neutro' };
     }
     case 'departamento': {
       c.departamento = op.nivel;
-      return { texto: op.nivel ? `${DEPARTAMENTOS33[op.nivel]}: ${custoDoDepartamento33(ctx, op.nivel).toLocaleString('pt-BR')} por ano.` : 'O departamento comercial foi desfeito: as buscas voltam a ser com você.', custo: 0, tom: 'neutro' };
+      return { texto: op.nivel ? `${DEPARTAMENTOS33[op.nivel]}: ${fmt(custoDoDepartamento33(ctx, op.nivel))} por ano.` : 'O departamento comercial foi desfeito: as buscas voltam a ser com você.', custo: 0, tom: 'neutro' };
     }
   }
 }

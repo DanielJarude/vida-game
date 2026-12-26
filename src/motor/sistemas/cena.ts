@@ -14,7 +14,9 @@
  * do universo desta vida; as casas são genéricas (uma produtora, um canal).
  */
 
-import { agenteDe, cacheAudiovisual, contaDoContrato, intervaloDeTestes, novaProposta, porteMaximoDoTeste } from './audiovisual';
+import { agenteDe, cacheAudiovisual, contaDoContrato, intervaloDeTestes, novaProposta, porteMaximoDoTeste, receberDaCena71 } from './audiovisual';
+import { casasDoTipo, tiposDoPorte } from './midias71';
+import { lancar } from './extrato';
 import type { Rng } from '../rng';
 import { clamp } from '../rng';
 import type { Dominio, ItemCurriculo, Oportunidade, Vida } from '../tipos';
@@ -29,6 +31,7 @@ import { ocupacaoOuNula } from '../dados/ocupacoes';
 import { municipio, nivelDeOferta } from '../dados/lugares';
 import { bloqueio, PERMITIDO, type Veredito } from '../plausibilidade';
 import { anoDe } from '../tempo';
+import { paisDaVida } from '../mundo/vida';
 import { dinheiro as fmt } from '../texto';
 import { criarPessoa, vincular } from '../pessoas';
 import { capitalDoEstado } from './escola';
@@ -131,12 +134,6 @@ export const nivelDoCurriculo = (x: number) => (x < 0.08 ? 0 : x < 0.25 ? 1 : x 
 
 /* ------------------------------------------------------------ Nomes fictícios */
 
-export const CASAS: Record<ItemCurriculo['tipo'], string[]> = {
-  teatro: ['um teatro do centro', 'uma sala independente', 'o teatro municipal'], festival: ['um festival da capital'], publicidade: ['uma agência de publicidade'],
-  curta: ['uma produtora independente'], serie: ['uma plataforma de streaming', 'um canal por assinatura'], novela: ['uma emissora de TV aberta'], filme: ['uma produtora de cinema'],
-  show: ['uma casa de shows'], espetaculo: ['uma companhia de dança'], edital: ['um edital de cultura']
-};
-
 /** REWORK 10.5 · CAR-11: um título que esta carreira ainda não viveu (`producoes.tituloNovo`). */
 export function tituloFicticio(v: Vida, tipo: ItemCurriculo['tipo'], salt: string): string {
   return tituloNovo(v, tipo, salt);
@@ -162,6 +159,8 @@ export function disponibilidadeCena(v: Vida, oque: OqueCena): Veredito {
       return PERMITIDO;
     }
     case 'edital': {
+      // VIDA 71: em 1933 havia edital de cultura todo ano. A verba pública por concurso é do pós-guerra lá fora e dos anos 1970 aqui.
+      if (anoDe(v.t) < (paisDaVida(v) === 'BR' ? 1975 : 1946)) return bloqueio('impossivel', 'Ainda não há edital de cultura: o palco se paga com bilheteria e com quem empresta.');
       if (i < 18) return bloqueio('requisito', 'Editais de cultura pedem proponente maior de idade.');
       if (!v.caminhos.arte?.ativo && !trabalhaComArte(v)) return bloqueio('requisito', 'Um edital pede um projeto: um grupo em atividade ou uma carreira artística.');
       if (jaFezNoAno(v, 'cena_edital')) return bloqueio('incompativel', `O último edital foi em ${anoDe(v.fatos['cena_edital'])}: os editais abrem uma vez por ano.`);
@@ -218,10 +217,11 @@ export function executarCena(v: Vida, r: Rng, oque: OqueCena): { texto: string; 
       const custo = Math.round((d === 'musica' ? 600 : 1200) * (nivelDeOferta(v.moradia.municipioId) >= 2 ? 1.3 : 1) / 10) * 10;
       const saldo = bruto - custo;
       v.financas.conta += saldo;
+      if (d === 'teatro') receberDaCena71(v, bruto, custo, 'A sua temporada (bilheteria menos a sala)'); else lancar(v, 'A sua apresentação (bilheteria menos a sala)', 'renda', saldo);
       crescerPublico(v, [1, 3, 6, 10][repercussao]);
       const tipo: ItemCurriculo['tipo'] = d === 'musica' ? 'show' : d === 'danca' ? 'espetaculo' : 'teatro';
       const titulo = tituloFicticio(v, tipo, 'apresentar');
-      registrarNoCurriculo(v, { tipo, titulo, papel: p ? `com ${p.nome}` : d === 'musica' ? 'show próprio' : 'elenco', onde: `${CASAS[tipo][0]}, em ${cidade}`, repercussao, cache: Math.max(0, saldo) });
+      registrarNoCurriculo(v, { tipo, titulo, papel: p ? `com ${p.nome}` : d === 'musica' ? 'show próprio' : 'elenco', onde: `${casasDoTipo(v, tipo)[0]}, em ${cidade}`, repercussao, cache: Math.max(0, saldo) });
       const oque2 = d === 'musica' ? `um show ("${titulo}")` : d === 'danca' ? `o espetáculo "${titulo}"` : `uma temporada curta de "${titulo}"`;
       const dinheiroTxt = saldo >= 0 ? `sobrou ${fmt(saldo)}` : `a bilheteria não cobriu a sala: faltaram ${fmt(-saldo)}`;
       const texto = repercussao >= 3 ? `Fez ${oque2}${p ? ` com ${p.nome}` : ''}: casa cheia nas últimas sessões, gente comentando depois — ${dinheiroTxt}.`
@@ -246,6 +246,7 @@ export function executarCena(v: Vida, r: Rng, oque: OqueCena): { texto: string; 
         const verba = Math.round((15000 + cv * 30000 + pub * 200) / 1000) * 1000;
         const parte = Math.round(verba * 0.25 / 100) * 100;
         v.financas.conta += parte;
+        if (d === 'teatro') receberDaCena71(v, parte, 0, 'Edital de cultura: o seu cachê'); else lancar(v, 'Edital de cultura: o seu cachê', 'renda', parte);
         registrarNoCurriculo(v, { tipo: 'edital', titulo: `Edital de cultura: ${nomeProj}`, papel: 'proponente', onde: `${cidade}`, repercussao: 1, cache: parte });
         const obra = lancarObra(v, r);
         const texto = `O edital de cultura aprovou ${nomeProj}: ${fmt(verba)} para a montagem (${fmt(parte)} de cachê para você; o resto pagou equipe, sala e figurino). A estreia foi "${obra.titulo}".`;
@@ -266,14 +267,14 @@ export function executarCena(v: Vida, r: Rng, oque: OqueCena): { texto: string; 
       // Sem agente, novela e filme de estúdio não chamam (o porte para em 2); o trabalho que repercutiu abre um degrau.
       const repercutiu = v.fatos['av_repercutiu'] !== undefined && v.t - v.fatos['av_repercutiu'] <= 24 ? 0.15 : 0;
       const porte = Math.min(porteMaximoDoTeste(v), cv + noto / 100 + repercutiu >= 0.7 ? 3 : cv + noto / 100 + repercutiu >= 0.4 ? 2 : cv >= 0.12 ? 1 : 0) as 0 | 1 | 2 | 3;
-      const tipos: ItemCurriculo['tipo'][][] = [['teatro', 'curta'], ['teatro', 'curta', 'serie'], ['serie', 'filme', 'teatro'], ['novela', 'filme', 'serie']];
-      const tipo = r.pick(tipos[porte]);
+      // VIDA 71: só o que existe no ano e no país (`midias71`).
+      const tipo = r.pick(tiposDoPorte(v, porte));
       const exige = [52, 60, 68, 74][porte];
       // REWORK 11 · ATR-04: o teste reprova mais (73% de aprovação era fácil demais), sobretudo no começo: cada porte tem
       // mais concorrência; a técnica sobre o que a produção pede, o currículo e o prestígio pesam; o teto é 55%.
       const chance = clamp(0.12 + (h - exige) / 80 + cv * 0.1 + prestigioArtistico(v) * 0.12 - porte * 0.06, 0.03, 0.55);
       const titulo = tituloFicticio(v, tipo, 'audicao');
-      const onde = r.pick(CASAS[tipo]);
+      const onde = r.pick(casasDoTipo(v, tipo));
       const nomeTipo = { teatro: 'a montagem', curta: 'o curta', serie: 'a série', novela: 'a novela', filme: 'o filme', festival: 'o festival', publicidade: 'o comercial', show: 'o show', espetaculo: 'o espetáculo', edital: 'o projeto' }[tipo];
       if (r.chance(chance)) {
         const papel = papelPelaTrajetoria(v, r, h, exige);
@@ -305,13 +306,14 @@ export function executarCena(v: Vida, r: Rng, oque: OqueCena): { texto: string; 
       const tipo: ItemCurriculo['tipo'] = d === 'musica' ? 'show' : r.chance(0.6) ? 'publicidade' : 'curta';
       const titulo = d === 'musica' ? 'Casamento e festas' : tituloFicticio(v, tipo, 'pequeno');
       // Música de festa tem preço de mercado; o trabalho de tela, o cachê do audiovisual (a casa, o papel, o nome, o agente).
-      const av = d === 'musica' ? undefined : cacheAudiovisual(v, { tipo, porte: 0, papel: tipo === 'publicidade' ? 'elenco' : 'figuração', casa: CASAS[tipo][0], titulo });
+      const av = d === 'musica' ? undefined : cacheAudiovisual(v, { tipo, porte: 0, papel: tipo === 'publicidade' ? 'elenco' : 'figuração', casa: casasDoTipo(v, tipo)[0], titulo });
       const cache = av ? av.liquido : Math.round(900 * (0.8 + pub / 250 + h / 400) / 50) * 50;
       v.financas.conta += cache;
-      registrarNoCurriculo(v, { tipo, titulo, papel: d === 'musica' ? 'músico contratado' : tipo === 'publicidade' ? 'elenco' : 'figuração', onde: CASAS[tipo][0], repercussao: 0, cache: av?.bruto ?? cache });
+      if (av) receberDaCena71(v, av.bruto, av.comissao + av.despesas, 'Cachês de cena'); else lancar(v, 'Cachês de festas e casamentos', 'renda', cache);
+      registrarNoCurriculo(v, { tipo, titulo, papel: d === 'musica' ? 'músico contratado' : tipo === 'publicidade' ? 'elenco' : 'figuração', onde: casasDoTipo(v, tipo)[0], repercussao: 0, cache: av?.bruto ?? cache });
       crescerPublico(v, 1);
       const conta = av && av.comissao ? ` (${fmt(av.bruto)} bruto, ${fmt(av.comissao)} do agente)` : '';
-      const texto = d === 'musica' ? `Tocou em festas e casamentos por um cachê (${fmt(cache)}). Não é o palco dos sonhos; pagou as cordas novas.` : tipo === 'publicidade' ? `Fez ${titulo.toLowerCase()} (${fmt(cache)}${conta}). Três segundos de tela — mas é um trabalho no currículo.` : `Fez figuração no curta "${titulo}" (${fmt(cache)}${conta}). Poucas falas, muita espera, e alguns contatos.`;
+      const texto = d === 'musica' ? `Tocou em festas e casamentos por um cachê (${fmt(cache)}). Não é o palco dos sonhos; pagou as cordas novas.` : tipo === 'publicidade' ? `Fez um ${titulo.charAt(0).toLowerCase()}${titulo.slice(1)} (${fmt(cache)}${conta}). ${/rádio/.test(titulo) ? 'Vinte segundos de voz' : 'Três segundos de tela'}, e um trabalho no currículo.` : `Fez figuração no curta "${titulo}" (${fmt(cache)}${conta}). Poucas falas, muita espera, e alguns contatos.`;
       escrever(v, { texto, relevancia: 'cotidiano', tema: 'trabalho', escolha: true });
       return { texto, tom: 'neutro' };
     }
@@ -333,6 +335,7 @@ export function apresentarNoFestival(v: Vida, r: Rng, o: Oportunidade): { texto:
   const repercussao: ItemCurriculo['repercussao'] = q >= 0.6 ? 3 : q >= 0.48 ? 2 : q >= 0.34 ? 1 : 0;
   const cache = Math.max(800, Math.round(cacheDeApresentacao(v, d) * 1.5 / 100) * 100);
   v.financas.conta += cache;
+  if (d === 'teatro') receberDaCena71(v, cache, 0, 'Cachês de cena'); else lancar(v, 'Cachês de apresentações', 'renda', cache);
   crescerPublico(v, [1, 4, 8, 13][repercussao]);
   praticar(v, r, d, 0.15, 1);
   const capital = municipio(capitalDoEstado(v.moradia.municipioId)).nome;

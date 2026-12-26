@@ -29,6 +29,7 @@ export function passarA71(v: Vida, antes: Vida, herdeiroId: string, nomeMorto: s
   v.inventor71 = invencoesHerdadas71(antes, nomeMorto, v.t);
   v.restauro71 = restauroHerdado71(v, antes, herdeiroId);
   v.reality71 = undefined;
+  v.amigos71 = undefined;
 }
 /** A licença assinada continua pagando à família até a proteção vencer. O projeto na bancada e a fábrica de casa terminam com quem os fazia. */
 function invencoesHerdadas71(antes: Vida, nome: string, t: number): Vida['inventor71'] {

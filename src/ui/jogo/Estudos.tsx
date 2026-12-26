@@ -24,7 +24,7 @@ import { OCUPACOES, ocupacaoOuNula } from '../../motor/dados/ocupacoes';
 import { nomeLugar } from '../../motor/dados/lugares';
 import { consequenciasDaMudanca } from '../../motor/sistemas/processos';
 import { nomeOcupacao, porContaPropria } from '../../motor/sistemas/trabalho';
-import { areaDaPos, melhorNotaRecente, nomeDaFormacao, nomeDaMatricula, notasDaqui, rotuloEscolaridade, rotuloSerie, temCota, temEscolaridade, NOME_MATERIA } from '../../motor/sistemas/escola';
+import { areaDaPos, artigoSerie, melhorNotaRecente, nomeDaFormacao, nomeDaMatricula, notasDaqui, rotuloEscolaridade, rotuloSerie, temCota, temEscolaridade, NOME_MATERIA } from '../../motor/sistemas/escola';
 import { educacaoDaVida, perfilDaVida } from '../../motor/mundo/vida';
 import { textoLocal } from '../../motor/mundo/locais';
 import { materiasExtremas } from '../../motor/sistemas/frentes';
@@ -38,7 +38,7 @@ import type { Aba, ParteCaminhos } from '../navegacao';
 import { analisarEntrada, notaDaBaseCom } from '../../motor/sistemas/compromissos';
 import { historiaDaFormacao } from '../../motor/sistemas/vidaEstudantil';
 import { novaMatricula, opcoesDeCurso as opcoesDosCursos } from '../../motor/sistemas/escola';
-import { descricaoDaRotina, modeloRotina, nivelDa, nivelModelo } from '../../motor/sistemas/rotinas';
+import { descricaoDaRotina, modeloRotina, nomeDaRotina, nivelDa, nivelModelo } from '../../motor/sistemas/rotinas';
 import { NOME_FOCO } from '../../motor/sistemas/concurso';
 import type { FocoConcurso } from '../../motor/tipos';
 import { instituicaoAtual, leituraDasVivencias, pessoasDaFormacao, ROTINA_DA_OFERTA, VIVENCIA_DA_ROTINA } from '../../motor/sistemas/formacao';
@@ -73,7 +73,7 @@ function rotuloDaVia(vida: Vida, via: string): string {
 }
 /** A etapa concluída, como a biografia a registrou (com o nome do país onde foi): "Terminou o fundamental e começou..." → "Fundamental completo". */
 function etapaConcluida(texto: string): string | undefined {
-  const m = /^Terminou (o|a) (.+?) e começou/.exec(texto) ?? /^Concluiu (o|a) (.+?)( —| n[oa] | em |,|\.|$)/.exec(texto);
+  const m = /^Terminou (o|a) (.+?) e começou/.exec(texto) ?? /^Concluiu (o|a) (.+?)( —| n[oa] | em | com | entre | aos | por | raspando|,|\.|$)/.exec(texto);
   return m ? `${m[2].charAt(0).toUpperCase()}${m[2].slice(1)} ${m[1] === 'a' ? 'completa' : 'completo'}` : undefined;
 }
 
@@ -221,7 +221,7 @@ function OLugar({ vida, agir, abrirPessoa, irPara }: { vida: Vida; agir: (a: Aca
               const ultimo = viv?.marcos?.[viv.marcos.length - 1];
               return (
                 <li key={m.id} className={`atividade-formacao${faz ? ' atividade-formacao--ativa' : ''}`}>
-                  <div className="atividade-formacao__texto"><strong>{m.nome}</strong><span>{estado ? `Agora: ${estado}.` : descricaoDaRotina(vida, m)}</span>{ultimo && <span className="nota">{anoDe(ultimo.t)} · {ultimo.texto}</span>}</div>
+                  <div className="atividade-formacao__texto"><strong>{nomeDaRotina(vida, m)}</strong><span>{estado ? `Agora: ${estado}.` : descricaoDaRotina(vida, m)}</span>{ultimo && <span className="nota">{anoDe(ultimo.t)} · {ultimo.texto}</span>}</div>
                   {faz
                     ? <BotaoAcao vida={vida} acao={{ tipo: 'rotina', id: m.id, ativa: false }} agir={agir} variante="discreto">Parar</BotaoAcao>
                     : <BotaoAcao vida={vida} acao={{ tipo: 'rotina', id: m.id, ativa: true, nivel: 1 }} agir={agir} variante="secundario" semAviso>Entrar</BotaoAcao>}
@@ -303,7 +303,7 @@ function TrajetoriaDeEstudo({ vida }: { vida: Vida }) {
   for (const c of e.concluidos) passado.push({ ano: anoDe(c.tFim), texto: c.nome });
   // O histórico por país: onde estudou antes de mudar de país (e até onde), nos nomes daquele sistema.
   for (const h of e.historicoEscolar ?? []) {
-    const ate = h.etapa && h.serie !== undefined ? `, até ${h.etapa === 'creche' ? 'a creche' : h.etapa === 'pre' ? 'a pré-escola' : `${h.etapa === 'medio' ? 'a' : 'o'} ${rotuloSerie({ etapa: h.etapa, serie: h.serie, rede: 'publica', desempenho: 50, reprovacoes: 0 }, h.pais)}`}` : '';
+    const ate = h.etapa && h.serie !== undefined ? `, até ${h.etapa === 'creche' ? 'a creche' : h.etapa === 'pre' ? 'a pré-escola' : (x => `${artigoSerie(x)} ${x}`)(rotuloSerie({ etapa: h.etapa, serie: h.serie, rede: 'publica', desempenho: 50, reprovacoes: 0 }, h.pais, vida.era ? h.ate : null))}` : '';
     passado.push({ ano: anoDe(h.ate), texto: `Estudou ${noPais(h.pais)}${ate}` });
   }
   passado.sort((a, b) => a.ano - b.ano);

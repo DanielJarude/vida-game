@@ -17,7 +17,7 @@ import type { Vida } from '../tipos';
 import { sortearNome, sortearSobrenome } from '../dados/nomes';
 import { bloqueio, PERMITIDO, type Veredito } from '../plausibilidade';
 import { escrever } from '../nucleo';
-import { dinheiro as fmt } from '../texto';
+import { dinheiroDoClube as fmt } from '../texto';
 
 export type CargoClube40 = 'futebol' | 'medico' | 'base' | 'financeiro' | 'marketing';
 export type CargoOrg40 = 'desempenho' | 'saude' | 'academy' | 'comercial' | 'conteudo';

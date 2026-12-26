@@ -19,7 +19,8 @@ import { carregarMundo } from '../../../motor/mundo/carregar';
 import { nomeDoPais } from '../../../motor/mundo/registro';
 import { anoDe } from '../../../motor/tempo';
 import { BotaoAcao } from '../../comum';
-import { dinheiroCurto } from '../../apresentar';
+import { daVidaParaClube } from '../../../motor/mundo/moeda';
+import { dinheiroDoClubeCurto as dinheiroCurto } from '../../apresentar';
 import './clube20.css';
 import { idade } from '../../../motor/nucleo';
 import { existeMunicipio, municipio, nomeLugar, paisDaCidade } from '../../../motor/dados/lugares';
@@ -91,7 +92,7 @@ function ComprarClube({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }
   const todos = useMemo(() => clubesAVenda(vida), [vida, mundo]);
   const paises = useMemo(() => [...new Set(todos.map(c => c.pais))].sort((a, b) => nomeDoPais(a).localeCompare(nomeDoPais(b))), [todos]);
   const doPais = todos.filter(c => c.pais === pais);
-  const conta = vida.financas.conta;
+  const conta = daVidaParaClube(vida.financas.conta);
   const cabe = (c: { preco: number }) => conta >= Math.round(c.preco * 0.4);
   const lista = doPais
     .filter(c => (!div || c.divisao === div) && (!porte || c.porte === porte) && (!bolso || cabe(c)) && (!busca || `${c.nome} ${c.cidade}`.toLowerCase().includes(busca.toLowerCase())))

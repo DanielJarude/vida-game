@@ -9,6 +9,7 @@
  */
 import type { Dominio, Vida } from '../../tipos';
 import { idade } from '../../nucleo';
+import { regrasDaVida } from '../../mundo/regras';
 import { anoDe } from '../../tempo';
 import { contratoDaBase, divisaoDe, etapaNaBase, IDADE_AMADOR, MODALIDADES, MODALIDADES_AMADORAS, NOME_MOD } from '../../sistemas/esporte';
 import { janelaDaBase } from '../../sistemas/perseguir';
@@ -258,7 +259,7 @@ function trajetoProfissao(v: Vida | undefined, f: (typeof FAMILIAS)[number]): Tr
   const trilhaAtual = v?.trabalho.atual ? ocupacaoOuNula(v.trabalho.atual.ocupacaoId)?.trilha : undefined;
   const passou = !!v?.trabalho.historico.some(h => f.trilhas.includes(ocupacaoOuNula(h.ocupacaoId)?.trilha ?? ''));
   const [estado, porque]: [EstadoDoTrajeto, string] = trilhaAtual && f.trilhas.includes(trilhaAtual) ? ['andamento', 'É o seu trabalho agora.']
-    : passou ? ['encerrado', 'Você já trabalhou nisso.'] : i < 14 ? ['futuro', 'O trabalho começa a partir dos 14 (como aprendiz).'] : ['disponivel', 'Dá para tentar: cada vaga diz o que pede.'];
+    : passou ? ['encerrado', 'Você já trabalhou nisso.'] : i < 14 ? ['futuro', v?.era && !regrasDaVida(v).trabalho.aprendiz ? `O trabalho começa a partir dos ${regrasDaVida(v).trabalho.minima}.` : 'O trabalho começa a partir dos 14 (como aprendiz).'] : ['disponivel', 'Dá para tentar: cada vaga diz o que pede.'];
   const desgaste = Object.entries(f.desgaste).filter(([, x]) => (x ?? 0) >= 0.3).map(([k]) => DESGASTE[k]);
   return {
     id: `prof_${f.id}`, grupo: 'profissao', nome: f.nome.charAt(0).toUpperCase() + f.nome.slice(1), area: 'profissão', estado, porque,

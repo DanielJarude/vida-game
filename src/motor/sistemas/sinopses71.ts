@@ -1,0 +1,38 @@
+/** VIDA 71 · do que falam as produções: [texto, desde o ano, só no Brasil]. A mesma história não volta enquanto houver outra. */
+export type Sinopse71 = readonly [string, number?, true?];
+export const SINOPSES71: Record<string, readonly Sinopse71[]> = {
+  drama: [
+    ['Uma família se reencontra depois de uma perda e descobre o que cada um escondia.'], ['Dois irmãos disputam a herança de um pai que nunca disse o que queria.'], ['Uma professora tenta salvar a escola do bairro do fechamento.'],
+    ['Um homem volta da guerra e encontra outra pessoa sentada no seu lugar à mesa.', 1916], ['A última balsa do rio deixa de passar, e o barqueiro continua indo ao cais.'], ['Uma costureira descobre, no forro de um casaco, a carta que mudaria tudo.'],
+    ['Três gerações dividem uma cozinha pequena durante uma greve longa.'], ['Um relojoeiro que perde a vista ensina o ofício ao neto que não quer aprender.'], ['Uma enfermeira reconhece, no paciente do leito sete, quem a abandonou.'], ['O sítio vai virar represa, e cada um da família quer salvar uma coisa diferente.', 1950, true]
+  ],
+  'comédia romântica': [
+    ['Dois vizinhos que se detestam precisam dividir a mesma reforma.'], ['Uma noiva foge do próprio casamento e acaba presa numa cidade pequena.'], ['Dois padeiros rivais herdam, juntos, o mesmo forno.'], ['Uma carteira começa a responder às cartas de amor que não têm destinatário.'],
+    ['O advogado dos divórcios da cidade se apaixona pela casamenteira.'], ['Ela finge que sabe dançar, ele finge que sabe ensinar.'], ['Dois recém-separados alugam o mesmo quarto de praia, na mesma semana.', 1945], ['Um erro de cartório casa duas pessoas que nunca se viram.']
+  ],
+  'drama de época': [
+    ['Numa fazenda do começo do século, uma herdeira enfrenta a família para mandar no que é seu.', 1930], ['Uma companhia de teatro atravessa o país num tempo em que a arte era censurada.', 1950], ['Uma parteira guarda o segredo do nascimento de um barão.'], ['Dois amigos se veem em lados opostos de uma revolta de quartel.'],
+    ['Uma imigrante chega ao porto com o nome trocado e resolve ficar com ele.'], ['A filha do tipógrafo imprime, à noite, o que o pai se recusa a ler.'], ['Os barões do café perdem tudo numa semana, e a criadagem é a última a saber.', 1945, true]
+  ],
+  suspense: [
+    ['Um desaparecimento numa cidade pequena expõe o que todos sabiam e calavam.'], ['Uma testemunha passa a ser seguida depois de um depoimento.'], ['O novo inquilino recebe as cartas de quem morou ali, e responde.'], ['Num trem parado pela neve, falta um passageiro e sobra uma mala.'],
+    ['A telefonista ouve, por engano, a combinação de um crime.', 1930], ['Um tradutor percebe que o livro que traduz conta a sua própria semana.'], ['O zelador do museu nota que um quadro muda um pouco a cada noite.'], ['Uma babá aceita um emprego numa casa onde ninguém fala da criança anterior.']
+  ],
+  'drama policial': [
+    ['Uma investigação chega, pista por pista, à família de quem investiga.'], ['Uma equipe persegue uma rede de fraudes dentro da prefeitura.'], ['O caso mais antigo da delegacia ganha uma testemunha, trinta anos depois.'], ['Um policial recém-chegado descobre por que ninguém queria aquele posto.'],
+    ['Uma perita começa a duvidar do laudo que fez a sua carreira.', 1960], ['Dois investigadores que não se falam dividem o mesmo carro por um inverno.', 1930], ['Um advogado de porta de cadeia aceita defender quem o roubou.']
+  ],
+  comédia: [
+    ['Uma família de golpistas atrapalhados tenta dar o último golpe.'], ['Um restaurante à beira da falência contrata o pior chef da cidade.'], ['O velório errado recebe a família certa.'], ['Uma cidade inteira finge ser rica por um fim de semana.'], ['O substituto do padre não é padre, e as confissões já começaram.'],
+    ['Quatro aposentados resolvem assaltar o banco que perdeu as economias deles.', 1935], ['Um hotel vazio inventa hóspedes famosos para sair no jornal.'], ['O síndico some com o dinheiro do elevador, e o prédio descobre a escada.', 1950]
+  ],
+  'drama médico': [['Os residentes de um hospital público vivem um ano de plantões, perdas e escolhas.'], ['A única médica de uma ilha adia, mês a mês, a própria aposentadoria.'], ['Um cirurgião famoso passa a tremer da mão esquerda e só a instrumentadora sabe.'], ['Uma ala fechada é reaberta às pressas, com quem ninguém queria nos outros andares.'], ['Um hospital de campanha continua funcionando muito depois de o desastre sair do jornal.']],
+  'ficção científica': [['Numa cidade onde a memória pode ser vendida, uma mulher descobre que a sua foi.'], ['A tripulação acorda, e a nave tem um tripulante a mais.', 1955], ['O último faroleiro recebe sinais de um navio que ainda não foi construído.'], ['Um rádio velho começa a dar as notícias da semana que vem.', 1935], ['Todo mundo na cidade sonha o mesmo sonho, menos um menino.'], ['Uma empresa aluga dias da vida dos outros, com devolução garantida.', 1960]],
+  'drama juvenil': [['O último ano de uma turma de escola, entre as provas, a primeira paixão e o que não se diz em casa.'], ['Uma banda de garagem tem um só ensaio antes de alguém se mudar.', 1960], ['A menina nova da escola inventa uma vida, e a turma acredita.'], ['Dois irmãos passam o verão escondendo dos vizinhos que estão sozinhos em casa.'], ['O time da escola precisa vencer uma vez, uma única vez, antes de fechar.']],
+  aventura: [['Uma expedição atrás de um mapa deixado por um avô desaparecido.'], ['Um piloto de correio cai na serra com uma carta que não pode atrasar.', 1925], ['Contrabandistas e guardas precisam atravessar juntos a mesma enchente.'], ['Uma cartógrafa descobre uma ilha que alguém apagou dos mapas de propósito.'], ['O circo perde o elefante, e a cidade inteira sai atrás.'], ['Dois mergulhadores disputam o mesmo naufrágio.', 1955]],
+  romance: [['Dois desconhecidos dividem um trem por uma noite inteira e uma vida depois.'], ['Um afinador de pianos volta todo mês a uma casa onde ninguém toca.'], ['Ela lê em voz alta para ele; ele nunca contou que sabe ler.'], ['Duas pessoas casadas se encontram todo ano no mesmo dia, no mesmo banco.'], ['Um faroleiro e uma radioamadora se conhecem sem nunca se ver.', 1925]],
+  biografia: [['A vida de uma cantora que o país esqueceu.'], ['Os anos em que um pintor vendeu quadros assinados por outro.'], ['A enfermeira que escondeu quarenta crianças num porão.', 1948], ['O boxeador que perdeu de propósito, e o que fez com o dinheiro.', 1930], ['A primeira mulher a pilotar entre duas capitais, e quem disse que ela não foi.', 1940], ['O compositor que assinava os sambas dos outros, e o contrário.', 1950, true]],
+  musical: [['Uma escola de samba prepara o desfile que pode tirá-la da segunda divisão.', 1960, true], ['Uma fábrica em greve descobre que tem um coral.'], ['As vedetes de um teatro à beira da demolição ensaiam o último número.', 1925], ['Um pianista de cinema mudo aprende a falar.', 1931], ['Cinco garçons cantam para não pagar o aluguel do bar.']],
+  tragédia: [['Uma rainha descobre que o próprio filho conspira contra ela.'], ['Uma irmã enterra o irmão contra a ordem da cidade.'], ['Um general volta vitorioso para uma casa que não o esperava.'], ['Um pai pede aos filhos que digam o quanto o amam, e acredita na resposta errada.'], ['Um pescador faz uma promessa ao mar e tenta não cumprir.']],
+  experimental: [['Um dia inteiro numa fila, contado por quem espera.'], ['A mesma refeição, quatro vezes, com um prato a menos.'], ['Uma casa filmada só pelas portas.'], ['Um telefone toca numa praça vazia, e as pessoas atendem.', 1950], ['As mãos de uma rua: oito ofícios, nenhum rosto.'], ['Um homem ensaia, no espelho, uma conversa que não vai acontecer.']]
+};

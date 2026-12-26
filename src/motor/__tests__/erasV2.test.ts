@@ -5,10 +5,10 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { nova, viver } from './ajuda';
 import { carregarMundo } from '../mundo/carregar';
 import { entrarNaVida } from '../mundo/vida';
-import { formatarDinheiro } from '../mundo/moeda';
+import { formatarDinheiro, simboloDaMoeda } from '../mundo/moeda';
 import { interpretar } from '../save';
 import { anoDe, tDe } from '../tempo';
-import { definirMesHistorico, padraoEm } from '../eras/base/moedas';
+import { definirMesHistorico, PADROES_MONETARIOS_BR, padraoEm } from '../eras/base/moedas';
 import { fatorSalarial, precoRelativo, poderDeCompra, rendaDaEpoca } from '../eras/base/economia';
 import { partidosNoMes, sucessorNoMes } from '../eras/base/partidos';
 import { itemDeEstiloAVenda, ITENS_ESTILO_ERAS } from '../eras/base/moda';
@@ -162,6 +162,8 @@ describe('anos 1970', () => {
     const v = historica(1972);
     expect(v.era?.ano).toBe(1972);
     expect(padraoEm(tDe(1970, 2)).simbolo).toBe('NCr$');
+    // VIDA 71: o símbolo é procurado pelo código; dois padrões com o mesmo código trocavam NCr$ por Cr$ nos valores.
+    for (const p of PADROES_MONETARIOS_BR) expect(simboloDaMoeda(p.codigo), p.id).toBe(p.simbolo);
     expect(padraoEm(tDe(1970, 6)).simbolo).toBe('Cr$');
     entrarNaVida(v);
     expect(formatarDinheiro(1000)).toMatch(/^Cr\$/);

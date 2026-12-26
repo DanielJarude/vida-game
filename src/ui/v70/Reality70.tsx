@@ -83,10 +83,10 @@ function Semana({ vida, agir, t }: P & { t: Temporada70 }) {
       {!sozinha && <BotaoAcao vida={vida} agir={agir} acao={A({ acao: 'correr' })} variante="discreto">Deixar a semana correr</BotaoAcao>}
       <BotaoAcao vida={vida} agir={agir} acao={A({ acao: 'resto' })} variante="discreto">Ver como termina, sem jogar</BotaoAcao>
     </div>
-    <Registro t={t} />
+    <Registro t={t} n={4} />
   </>;
 }
-const Registro = ({ t }: { t: Temporada70 }) => t.log.length > 0 ? <section className="diario70"><h3>O que aconteceu</h3><ul>{t.log.slice(0, 7).map((l, k) => <li key={k}><span>Semana {l.s}</span> {l.texto}</li>)}</ul></section> : null;
+const Registro = ({ t, n = 7 }: { t: Temporada70; n?: number }) => t.log.length > 0 ? <section className="diario70"><h3>O que aconteceu</h3><ul>{t.log.slice(0, n).map((l, k) => <li key={k}><span>Semana {l.s}</span> {l.texto}</li>)}</ul></section> : null;
 
 function Prova({ vida, agir, t }: P & { t: Temporada70 }) {
   const p = PROVAS_70[t.prova], q = quemAjudar70(t), calma = chancesNaProva70(vida, t, 'calma'), tudo = chancesNaProva70(vida, t, 'tudo'), ajuda = chancesNaProva70(vida, t, 'ajudar');
@@ -150,7 +150,7 @@ function Casa({ vida, agir, t }: P & { t: Temporada70 }) {
     <section>
       <h3>{souLider ? 'Você é líder: quem vai para a votação do público?' : 'Seu voto'}</h3>
       <p className="nota">{souLider ? 'A casa escolhe a outra pessoa.' : `${casa.find(x => x.id === t.lider)?.nome} lidera e indica uma pessoa. A casa vota em outra. O público tira uma das duas.`}{t.energia > 0 ? ' Votar encerra a semana.' : ''}</p>
-      <ListaDeAcoes68 vida={vida} agir={agir} itens={casa.filter(x => x.id !== t.lider).map(x => ({ id: x.id, rotulo: `${souLider ? 'Indicar' : 'Votar em'} ${x.nome}`, sobre: x.alia ? 'É da sua aliança' : confiancaEmPalavras70(x.conf), acao: A({ acao: 'votar', quem: x.id }) }))} />
+      <div className="votos70"><ListaDeAcoes68 vida={vida} agir={agir} itens={casa.filter(x => x.id !== t.lider).map(x => ({ id: x.id, rotulo: `${souLider ? 'Indicar' : 'Votar em'} ${x.nome}`, sobre: x.alia ? 'É da sua aliança' : confiancaEmPalavras70(x.conf), acao: A({ acao: 'votar', quem: x.id }) }))} /></div>
     </section>
   </>;
 }

@@ -134,7 +134,7 @@ export function contexto71(v: Vida, a: Arco71, f: Pessoa): C71 {
   const daFamiliaDele = [...(ex.familia30?.ids ?? []), ...Object.values(v.vinculos).filter(x => x.parentesco === 'sogro').map(x => x.pessoaId)].map(id => v.pessoas[id]).filter(p => p?.vivo && p.municipioId === ex.municipioId && ex.tNasc - p.tNasc >= 192 && idadePessoa(v, p) < 82);
   const par = parceiro(v)?.p, parEx = ex.parceiroId ? v.pessoas[ex.parceiroId] : undefined, uniao = ex.npc19?.uniao?.tipo;
   const criancas = Object.values(v.pessoas).filter(p => p.vivo && !!p.nome && !p.especie && idadePessoa(v, p) < 18 && p.tNasc > a.desde);
-  const doenca = f.condicoes?.find(c => c.diagnosticada), igual = ex.genero === v.eu.genero, dele = flex(ex.genero, 'o pai', 'a mãe', ex.nome);
+  const doenca = f.condicoes?.find(c => c.diagnosticada && c.id !== 'coluna' && c.id !== 'dengue'), igual = ex.genero === v.eu.genero, dele = flex(ex.genero, 'o pai', 'a mãe', ex.nome);
   const quartosEx = quartosDoEx71(ex);
   return {
     v, a, ex, X: ex.nome, f, F: f.nome, i, menores, irmaos: menores.filter(x => x.id !== f.id), modo, perto: a.perto,
@@ -276,7 +276,7 @@ const custoDoAdvogado71 = (v: Vida) => preco70(v, 9000);
 /** Por que não há juiz para isto (ou nada, se há). */
 export function semJuiz71(v: Vida, a: Arco71): string | undefined {
   const ex = v.pessoas[a.ex], mesmo = ex.genero === v.eu.genero;
-  if (mesmo && (paisDaVida(v) === 'BR' ? v.t < UNIAO_ESTAVEL_MESMO_GENERO : casamentoImpedidoPelaLei(v, v.eu.genero, ex.genero))) return `A lei daqui ainda não reconhece vocês como família, e nem você nem ${ex.nome} quis pôr as crianças num processo assim.`;
+  if (mesmo && (paisDaVida(v) === 'BR' ? v.t < UNIAO_ESTAVEL_MESMO_GENERO : casamentoImpedidoPelaLei(v, v.eu.genero, ex.genero))) return `A lei daqui ainda não reconhece vocês como família, e nem você nem ${ex.nome} quis pôr ${menores71(v, a).length > 1 ? 'as crianças' : 'uma criança'} num processo assim.`;
   if (a.perto === 'pais') return `Com ${ex.nome} em ${nomeLugar(ex.municipioId)}, nenhum advogado daqui prometeu resultado.`;
   return undefined;
 }
@@ -285,11 +285,11 @@ function julgar(v: Vida, a: Arco71, meu: Proposta71, dele: Proposta71, advogado:
   const cs = menores71(v, a).map(f => contexto71(v, a, f)), c = cs[0], lei = leiDaGuarda71(paisDaVida(v), anoDe(v.t)), pesou: string[] = [];
   const prox = cs.reduce((s, x) => s + (v.vinculos[x.f.id]?.proximidade ?? 40), 0) / cs.length, comigo = cs.filter(x => mora(v, x.f.id)).length / cs.length;
   let p = 0.5 + (prox - 55) / 150 + (comigo - 0.5) * 0.24 + (advogado ? 0.08 : -0.12);
-  pesou.push(comigo >= 0.5 ? 'as crianças já moravam com você' : `as crianças já moravam com ${c.X}`);
+  pesou.push(`${cs.length > 1 ? 'as crianças já moravam' : `${c.F} já morava`} com ${comigo >= 0.5 ? 'você' : c.X}`);
   if (c.modo === 'semana' && c.plantaoEx.length && !c.avoEx && !c.parExMora) { p += 0.1; pesou.push(`as noites de trabalho de ${c.X}`); }
   if (c.modo === 'semana' && c.plantao.length && !c.avo && !c.par) { p -= 0.1; pesou.push('as suas noites de trabalho'); }
   if (FICHA57.ativa?.(v)) { p -= 0.15; pesou.push('a sua ficha'); }
-  if (c.apertado) { p -= 0.05; pesou.push('a sua casa sem quarto para elas'); }
+  if (c.apertado) { p -= 0.05; pesou.push('a sua casa de um quarto só'); }
   if (lei.culpa && c.culpa) { p += c.culpa === 'eu' ? -0.25 : 0.22; pesou.push(c.culpa === 'eu' ? 'a sua traição, que a lei da época conta contra você' : `a traição de ${c.X}`); }
   const favor = r.chance(clamp(p, 0.12, 0.88));
   const semana: Record<string, string> = {}, visita: Record<string, Visita71> = {};
@@ -436,7 +436,7 @@ function fazerCaso(v: Vida, id: string, fId: string, opcao: string): string {
   for (const g of c.menores) { const q = (g.id === f.id ? e.f ?? 0 : 0) + (e.todos ?? 0); if (q) a.bem[g.id] = clamp((a.bem[g.id] ?? 0) + q, -30, 30); }
   mexeTom(v, a.ex, e.tom ?? 0);
   laco70(v, f.id, e.laco); if (c.par) laco70(v, c.par.id, e.par);
-  gastar70(v, 'As crianças nas duas casas', preco70(v, e.custo ?? 0));
+  gastar70(v, `As duas casas de ${c.F}`, preco70(v, e.custo ?? 0));
   humor70(v, { feliz: e.feliz, estresse: e.estresse });
   if (e.x === 'quita') a.atraso = undefined; else if (e.x === 'folha') { a.dinheiro = 'folha'; a.atraso = undefined; } else if (e.x === 'bicho_vai') a.bicho = c.pet?.id; else if (e.x) mudarNoites(v, a, f, e.x);
   lembrarCom(v, f.id, depois, (e.f ?? 0) < 0 ? 'conflito' : 'casa', 1);
@@ -520,7 +520,7 @@ function agir(v: Vida, op: OpCasas71): string {
       }
       if (op.como === 'insistir') {
         aplicarSemana(v, a, r.pede, 'imposta'); mexeTom(v, a.ex, -14);
-        const texto = `Sem acordo com ${X}, a semana das crianças ficou como você quis. ${X} disse que não concorda.`;
+        const texto = `Sem acordo com ${X}, a semana ${fs.length > 1 ? 'das crianças' : `de ${fs[0].nome}`} ficou como você quis. ${X} disse que não concorda.`;
         escrever(v, { texto, relevancia: 'biografia', tema: 'familia', tom: 'ruim', pessoas: [a.ex, ...fs.map(f => f.id)], escolha: true }); anota(v, texto, a.ex);
         return texto;
       }
@@ -559,14 +559,16 @@ function agir(v: Vida, op: OpCasas71): string {
       a.conversa!.js += op.como;
       const c = conversa71(v, a)!;
       if (!c.fim) return c.falas[c.falas.length - 1].texto;
-      const texto = c.fim === 'acordo' ? `Você e ${X} se acertaram sobre isto: ${c.titulo.toLowerCase()}.` : c.fim === 'depois' ? `Você e ${X} conversaram sobre isto: ${c.titulo.toLowerCase()}. Não resolveram, e ninguém bateu a porta.` : `A conversa com ${X} acabou em porta batida.`;
+      // No meio da frase, só a primeira letra baixa, e nunca a de um nome.
+      const assuntoNoMeio = /^(par|par_meu)$/.test(a.conversa!.assunto) ? c.titulo : c.titulo.charAt(0).toLowerCase() + c.titulo.slice(1);
+      const texto = c.fim === 'acordo' ? `Você e ${X} se acertaram sobre isto: ${assuntoNoMeio}.` : c.fim === 'depois' ? `Você e ${X} conversaram sobre isto: ${assuntoNoMeio}. Não resolveram, e ninguém bateu a porta.` : `A conversa com ${X} acabou em porta batida.`;
       const noPortao = a.conversa!.onde === 'portao' && c.calor >= 3;
       mexeTom(v, a.ex, c.fim === 'acordo' ? 13 : c.fim === 'depois' ? 3 : -9);
       if (c.fim === 'acordo') { if (a.conversa!.assunto === 'atraso') a.atraso = undefined; if (a.origem === 'imposta') a.origem = 'acordo'; }
       if (noPortao) for (const f of fs) a.bem[f.id] = clamp((a.bem[f.id] ?? 0) - 6, -30, 30);
-      escrever(v, { texto: `${texto}${noPortao ? ' As crianças ouviram.' : ''}`, relevancia: 'cotidiano', tema: 'familia', tom: c.fim === 'porta' ? 'ruim' : c.fim === 'acordo' ? 'bom' : 'neutro', pessoas: [a.ex], escolha: true });
+      escrever(v, { texto: `${texto}${noPortao ? ` ${listaNatural(fs.map(f => f.nome))} ${fs.length > 1 ? 'ouviram' : 'ouviu'}.` : ''}`, relevancia: 'cotidiano', tema: 'familia', tom: c.fim === 'porta' ? 'ruim' : c.fim === 'acordo' ? 'bom' : 'neutro', pessoas: [a.ex], escolha: true });
       anota(v, texto, a.ex);
-      return `${texto}${noPortao ? ' As crianças ouviram.' : ''}`;
+      return `${texto}${noPortao ? ` ${listaNatural(fs.map(f => f.nome))} ${fs.length > 1 ? 'ouviram' : 'ouviu'}.` : ''}`;
     }
   }
 }
@@ -612,7 +614,7 @@ function datasDoAno(v: Vida, a: Arco71, r: Rng): void {
 
 function fechar(v: Vida, s: Casas71, a: Arco71, porque: 'cresceram' | 'morte' | 'voltaram' | 'sem'): void {
   const ex = v.pessoas[a.ex], nome = ex?.nome ?? 'Alguém', anos = Math.max(1, Math.round((v.t - a.desde) / 12)), tom = tomEmPalavras71(tom71(v, a.ex)).toLowerCase();
-  const texto = porque === 'cresceram' ? `As crianças cresceram. Foram ${anos} ${anos === 1 ? 'ano' : 'anos'} de duas casas com ${nome}, e terminou assim: ${tom}.` : porque === 'morte' ? `${nome} morreu, e a outra casa deixou de existir.` : porque === 'voltaram' ? `Você e ${nome} voltaram a morar juntos: uma casa só.` : `O combinado com ${nome} acabou.`;
+  const texto = porque === 'cresceram' ? `Ninguém mais precisa de semana combinada. Foram ${anos} ${anos === 1 ? 'ano' : 'anos'} de duas casas com ${nome}, e terminou assim: ${tom}.` : porque === 'morte' ? `${nome} morreu, e a outra casa deixou de existir.` : porque === 'voltaram' ? `Você e ${nome} voltaram a morar juntos: uma casa só.` : `O combinado com ${nome} acabou.`;
   s.arcos = s.arcos.filter(x => x !== a); s.casos = s.casos.filter(k => k.ex !== a.ex);
   s.antigos = [...s.antigos, { ex: a.ex, nome, de: a.desde, ate: v.t, texto }].slice(-6);
   if (porque === 'cresceram') escrever(v, { texto, relevancia: 'biografia', tema: 'familia', tom: tom71(v, a.ex) >= 52 ? 'bom' : 'neutro', pessoas: [a.ex] });
@@ -650,7 +652,7 @@ export function anoDasCasas71(v: Vida): void {
       delete a.suspensa;
       const modo = modoDe71(a.perto);
       for (const f of filhos) a.semana[f.id] = mora(v, f.id) ? a.semana[f.id] : modo === 'semana' ? 'llllccl' : 'lllllll';
-      if (filhos.some(f => !mora(v, f.id))) { a.origem = 'costume'; anota(v, `Você saiu da prisão. As crianças estavam com ${ex.nome}, e as visitas recomeçam aos poucos.`, ex.id); }
+      if (filhos.some(f => !mora(v, f.id))) { a.origem = 'costume'; anota(v, `Você saiu da prisão. ${filhos.length > 1 ? 'As crianças estavam' : `${filhos[0].nome} estava`} com ${ex.nome}, e as visitas recomeçam aos poucos.`, ex.id); }
     }
     // A distância mudou: a semana de antes já não cabe.
     const perto = perto71(v, ex);

@@ -21,7 +21,8 @@ import type { Identidade33 } from '../../../motor/v33/dono/identidade33';
 import { arquetipo, nomeDoArquetipo } from '../../../motor/sistemas/arquetipos';
 import { anoDe } from '../../../motor/tempo';
 import { BotaoAcao } from '../../comum';
-import { dinheiroCurto } from '../../apresentar';
+import { daMoedaLocal, daVidaParaClube, doClubeParaVida, emMoedaLocal } from '../../../motor/mundo/moeda';
+import { dinheiroDoClubeCurto as dinheiroCurto } from '../../apresentar';
 import { Escudo30, registrarIdentidades33 } from '../../v30/escudos/Escudo30';
 import { EditorIdentidade33, identidadeInicial33 } from '../../v33/dono/EditorIdentidade33';
 import { camisaDaIdentidade33, DesenhoCamisa33 } from '../../v33/dono/Camisa33';
@@ -110,7 +111,11 @@ function EscolhaDeEntrada({ vida, jogos, jogo, setJogo, regiao, setRegiao, modo,
 
 /* ------------------------------------------------------------------ sem organização: fundar ou comprar */
 
-const FAIXAS_PRECO = [{ id: 0, nome: 'Qualquer preço' }, { id: 1e6, nome: 'Até R$ 1 mi' }, { id: 5e6, nome: 'Até R$ 5 mi' }, { id: 20e6, nome: 'Até R$ 20 mi' }, { id: 60e6, nome: 'Até R$ 60 mi' }];
+/** Faixas redondas na moeda da vida, guardadas nas contas da organização (no Brasil: 1, 5, 20 e 60 milhões). */
+const faixasDePreco = () => [{ id: 0, nome: 'Qualquer preço' }, ...[1e6, 5e6, 20e6, 60e6].map(x => {
+  const local = emMoedaLocal(doClubeParaVida(x)), casa = 10 ** Math.floor(Math.log10(local)), redondo = Math.round(local / casa) * casa, id = daVidaParaClube(daMoedaLocal(redondo));
+  return { id, nome: `Até ${dinheiroCurto(id)}` };
+})];
 
 function SemOrg({ vida, agir }: { vida: Vida; agir: Agir }) {
   const ano = anoDe(vida.t);
@@ -138,7 +143,7 @@ function SemOrg({ vida, agir }: { vida: Vida; agir: Agir }) {
           <div className="org31__filtros">
             <label>Jogo <select value={jogo} onChange={e => { setJogo(e.target.value as JogoId | ''); setRegiao(''); setMostrar(24); }}><option value="">Todos</option>{jogos.map(j => <option key={j} value={j}>{nomeDoJogo(j, ano)}</option>)}</select></label>
             <label>Região <select value={regiao} onChange={e => { setRegiao(e.target.value); setMostrar(24); }}><option value="">Todas</option>{regioes.map(([n]) => <option key={n} value={n}>{n}</option>)}</select></label>
-            <label>Preço <select value={preco} onChange={e => setPreco(Number(e.target.value))}>{FAIXAS_PRECO.map(f => <option key={f.id} value={f.id}>{f.nome}</option>)}</select></label>
+            <label>Preço <select value={preco} onChange={e => setPreco(Number(e.target.value))}>{faixasDePreco().map(f => <option key={f.id} value={f.id}>{f.nome}</option>)}</select></label>
             <label>Buscar <input type="search" value={busca} onChange={e => setBusca(e.target.value)} placeholder="nome da organização" /></label>
           </div>
           <p className="nota">{lista.length} organizações com esses filtros (de {todas.length}).</p>

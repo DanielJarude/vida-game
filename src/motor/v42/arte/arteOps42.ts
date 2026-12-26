@@ -5,11 +5,11 @@ import type { Vida } from '../../tipos';
 import { bloqueio, PERMITIDO, type Veredito } from '../../plausibilidade';
 import { registrarExtra38 } from '../../sistemas/extras38';
 import { registrarGanchoDoAno39 } from '../../sistemas/ganchosDoAno39';
-import { emProducao } from '../../sistemas/audiovisual';
+import { emProducao, receberDaCena71 } from '../../sistemas/audiovisual';
 import type { Art42, TipoProjeto42 } from '../tipos42';
 import { ano42, anoQueFecha42, anoTemporada42, feitaNoAno } from '../comum42';
 import { art42De, artistaAtivo42, anoDoGrupoArte42, escolhasDaData42, fazerData42, fazerGrupoArte42, type AcaoGrupoArte42 } from './arte42';
-import { ETAPAS_POR_ANO42, PROJETO_DA_LINGUAGEM42, abandonarProjeto42, comecarProjeto42, custoBase42, etapaAtual42, etapasNoAno42, fazerEtapa42, opcoesDaEtapa42, type Linguagem42 } from './projeto42';
+import { etapasPorAno71, papelAPreparar71, PROJETO_DA_LINGUAGEM42, abandonarProjeto42, comecarProjeto42, custoBase42, etapaAtual42, etapasNoAno42, fazerEtapa42, opcoesDaEtapa42, type Linguagem42 } from './projeto42';
 
 export type OpArte42 =
   | { o: 'arte42'; acao: 'data'; id: string; escolha: string }
@@ -43,13 +43,13 @@ export function disponibilidadeArte42(v: Vida, op: OpArte42): Veredito {
     case 'comecar': {
       if (x.projeto) return bloqueio('incompativel', 'Um projeto de cada vez: termine (ou engavete) o atual.');
       if (!projetosPossiveis42(v, a.ling).includes(op.tipo)) return bloqueio('impossivel', op.tipo === 'papel' ? 'O papel é de uma produção em andamento — e não há nenhuma agora.' : 'Esse projeto não é da sua linguagem.');
-      if (op.tipo === 'papel' && x.projetos.some(p => p.tipo === 'papel' && p.producao === emProducao(v)[0]?.id)) return bloqueio('incompativel', 'Esse papel já foi preparado.');
+      if (op.tipo === 'papel' && !papelAPreparar71(v, x)) return bloqueio('incompativel', 'Esse papel já foi preparado.');
       return PERMITIDO;
     }
     case 'etapa': {
       const p = x.projeto;
       if (!p) return bloqueio('requisito', 'Comece um projeto antes.');
-      if (etapasNoAno42(p, ano) >= ETAPAS_POR_ANO42) return bloqueio('incompativel', 'Duas etapas por ano: o resto do tempo é para viver (e o trabalho amadurece).');
+      if (etapasNoAno42(p, ano) >= etapasPorAno71(p)) return bloqueio('incompativel', p.tipo === 'papel' ? 'As três etapas do papel já foram feitas neste ano.' : 'Duas etapas por ano: o resto do tempo é para viver (e o trabalho amadurece).');
       const ops = opcoesDaEtapa42(p.tipo, etapaAtual42(p), ano42(v));
       const o = ops.find(y => y.id === op.escolha);
       if (!o) return bloqueio('impossivel', 'Essa escolha não cabe nessa etapa (ou não existe na época).');
@@ -90,6 +90,8 @@ export function anoDaArte42(v: Vida): void {
     fecharLivroDaArte42(x, ano);
   }
   anoDoGrupoArte42(v, x, ano);
+  // VIDA 71: o contrato fixo de elenco paga o ano (era assinado e nunca mais pagava).
+  if (x.contrato?.fixo && ano42(v) <= x.contrato.ate + 1 && ano42(v) > x.contrato.desde) { v.financas.conta += x.contrato.fixo; receberDaCena71(v, x.contrato.fixo, 0, `Contrato com ${x.contrato.nome}`); }
   // O contrato vence: a casa decide (pela mesa) se renova; aqui só acaba.
   if (x.contrato && ano42(v) > x.contrato.ate) x.contrato = undefined;
 }

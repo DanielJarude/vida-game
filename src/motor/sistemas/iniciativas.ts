@@ -27,6 +27,7 @@ import { registrarAjudaDada, responsaveis } from './origem';
 import type { Rng } from '../rng';
 import { clamp } from '../rng';
 import type { Chamado, Pessoa, TipoChamado, Vida, Vinculo } from '../tipos';
+import { textoDaEpoca } from '../eras/base/anacronismos';
 import { escrever, idade, idadePessoa, lembrarCom, marcarFato, parceiro, temFato, vinculosVivos, foraDaParceria } from '../nucleo';
 import { arquivarChamado16 } from '../v16/celular/mensagens16';
 import { abalar } from './abalo';
@@ -453,7 +454,7 @@ function novaIniciativa(v: Vida, r: Rng): void {
   if (!x) return;
   // VIDA 17: o chamado é uma mensagem recebida — só chega se houver cota no ano (4 no total, todas as fontes).
   if (receber17(v, x.tipo === 'pedido_ajuda' || x.tipo === 'conversa_casal' ? 'alta' : 'normal') === undefined) return;
-  x.vin.chamado = { tipo: x.tipo, t: v.t, texto: x.texto, assunto: x.assunto };
+  x.vin.chamado = { tipo: x.tipo, t: v.t, texto: textoDaEpoca(v, x.texto), assunto: x.assunto };
   v.fatos[`chamado_${x.p.id}`] = v.t;
   if (x.tipo === 'interesse') x.vin.romance = { estagio: 'interesse', tEstagio: v.t, envolvimento: 58 };
   // Pedidos de ajuda entram na Linha da Vida como textura (o que se fez com eles é que marca).

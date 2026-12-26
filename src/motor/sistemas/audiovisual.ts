@@ -30,15 +30,17 @@ import { escrever, idade, lembrarCom, novoId } from '../nucleo';
 import { bloqueio, PERMITIDO, type Veredito } from '../plausibilidade';
 import { habilidade } from './frentes';
 import { marcar } from './marcas';
-import { CASAS, crescerPublico, linguagemEmCena, papelPelaTrajetoria, pesoDoCurriculo, prestigioArtistico, registrarNoCurriculo, trabalhaComArte } from './cena';
+import { crescerPublico, linguagemEmCena, papelPelaTrajetoria, pesoDoCurriculo, prestigioArtistico, registrarNoCurriculo, trabalhaComArte } from './cena';
 import { nivelDeOferta } from '../dados/lugares';
-import { dinheiro as fmt } from '../texto';
+import { contrair, dinheiro as fmt } from '../texto';
 import { anoDe } from '../tempo';
 import { criarPessoa, vincular } from '../pessoas';
 import { ocupacaoOuNula } from '../dados/ocupacoes';
 import { encerrarEmprego, registrarPosto } from './trabalho';
 import { pausarAtual, podePausar, TRILHAS_ARTISTICAS } from './paralelas';
 import { nomePor, somarAoNome } from './notoriedade';
+import { casasDoTipo, tiposDoPorte } from './midias71';
+import { lancar } from './extrato';
 import { continuacaoPossivel, fichaDaProducao, PESO_DO_PREMIO, premioDoTrabalho, textoDoPremio, tituloNovo } from './producoes';
 
 /* ------------------------------------------------------------ Estado */
@@ -49,6 +51,20 @@ export const propostasAbertas = (v: Vida) => (v.caminhos.audiovisual?.contratos 
 export const emProducao = (v: Vida) => (v.caminhos.audiovisual?.contratos ?? []).filter(c => c.status === 'em_producao');
 const LIMITE_CONTRATOS = 30;
 
+/**
+ * VIDA 71 · a fonte única do dinheiro de cena: quem paga (o contrato, a temporada, o comercial, o edital) já moveu a conta;
+ * aqui a linha entra no extrato e no ano de trabalho que a tela mostra. Antes, o cachê caía na conta sem nome, e o painel
+ * dizia "Ainda sem um ano de trabalhos contados" para sempre.
+ */
+export function receberDaCena71(v: Vida, bruto: number, custos: number, rotulo: string): void {
+  lancar(v, rotulo, 'renda', bruto - custos);
+  const a = audiovisual(v), ano = anoDe(v.t);
+  const l = (a.anos71 ??= []);
+  let x = l.find(y => y.ano === ano);
+  if (!x) { x = { ano, trabalhos: 0, bruto: 0, custos: 0, liquido: 0 }; l.push(x); if (l.length > 40) l.shift(); }
+  x.trabalhos++; x.bruto += Math.round(bruto); x.custos += Math.round(custos); x.liquido += Math.round(bruto - custos);
+}
+
 /* ------------------------------------------------------------ Cachê */
 
 /** O bruto de referência de cada tipo de produção (a produção inteira, papel coadjuvante, porte médio). */
@@ -57,7 +73,7 @@ const BASE_TIPO: Partial<Record<ItemCurriculo['tipo'], number>> = { publicidade:
 const PORTE = [0.55, 1, 1.7, 2.8];
 /** O orçamento da casa (a TV aberta paga mais que a produtora independente). */
 const CASA: Record<string, number> = {
-  'uma emissora de TV aberta': 1.3, 'uma plataforma de streaming': 1.2, 'um canal por assinatura': 0.9, 'uma produtora de cinema': 1,
+  'uma emissora de TV aberta': 1.3, 'um estúdio de cinema': 1.1, 'um coletivo de cinema': 0.5, 'uma plataforma de streaming': 1.2, 'um canal por assinatura': 0.9, 'uma produtora de cinema': 1,
   'uma produtora independente': 0.65, 'um teatro do centro': 0.9, 'uma sala independente': 0.7, 'o teatro municipal': 1.1, 'uma agência de publicidade': 1
 };
 const PAPEL = (papel: string) => (/protagonista|destaque/.test(papel) ? 2.4 : /coadjuvante/.test(papel) ? 1 : /apoio|elenco/.test(papel) ? 0.6 : /figura/.test(papel) ? 0.35 : 1);
@@ -107,7 +123,9 @@ export function novaProposta(v: Vida, o: { tipo: ItemCurriculo['tipo']; porte: 0
   const c = cacheAudiovisual(v, o);
   const id = novoId(v, 'av');
   // REWORK 10.5 · CAR-06: a ficha da produção (gênero, sinopse, a personagem) — fictícia, estável pelo id.
-  const ficha = fichaDaProducao(v, o.tipo, o.titulo, id);
+  // VIDA 71: a continuação é da mesma obra: a mesma história e a mesma personagem (a remontagem da tragédia virava comédia).
+  const nova = fichaDaProducao(v, o.tipo, o.titulo, id), antes = o.continuacaoDe ? (v.caminhos.audiovisual?.contratos ?? []).find(c => c.id === o.continuacaoDe) : undefined, cv = o.continuacaoDe ? (v.caminhos.curriculo ?? []).find(c => (c.producaoId ?? c.titulo) === o.continuacaoDe) : undefined;
+  const ficha = o.continuacaoDe ? { genero: antes?.genero ?? cv?.genero, sinopse: antes?.sinopse, personagem: antes?.personagem ?? cv?.personagem } : nova;
   const x: ContratoAV = { id, tipo: o.tipo, titulo: o.titulo, casa: o.casa, papel: o.papel, porte: o.porte, meses: DURACAO[o.tipo] ?? 1, integral: integralDe(o.tipo, o.porte), bruto: c.bruto, comissao: c.comissao, despesas: c.despesas, status: 'proposta', tProposta: v.t, pessoaId: o.pessoaId,
     ...(ficha.genero ? { genero: ficha.genero } : {}), ...(ficha.sinopse ? { sinopse: ficha.sinopse } : {}), ...(ficha.personagem ? { personagem: ficha.personagem } : {}), ...(o.convite ? { convite: true } : {}), ...(o.continuacaoDe ? { continuacaoDe: o.continuacaoDe } : {}) };
   const lista = audiovisual(v).contratos;
@@ -120,7 +138,7 @@ export const liquidoDe = (c: Pick<ContratoAV, 'bruto' | 'comissao' | 'despesas'>
 const NOME_TIPO: Partial<Record<ItemCurriculo['tipo'], string>> = { teatro: 'a montagem', curta: 'o curta', serie: 'a série', novela: 'a novela', filme: 'o filme', publicidade: 'o comercial' };
 /** "no curta", "na novela" (a preposição contraída com o artigo). */
 export const emTipo = (tipo: ItemCurriculo['tipo']) => (NOME_TIPO[tipo] ?? `o ${tipo}`).replace(/^o /, 'no ').replace(/^a /, 'na ');
-export const descricaoDoContrato = (c: ContratoAV) => `${c.papel} ${emTipo(c.tipo)} "${c.titulo}", de ${c.casa}`;
+export const descricaoDoContrato = (c: ContratoAV) => `${c.papel} ${emTipo(c.tipo)} "${c.titulo}", ${contrair(`de ${c.casa}`)}`;
 /** REWORK 10.5 · CAR-06: o que o trabalho pode fazer pela carreira (dito antes de aceitar, sem garantir nada). */
 export function impactoDoContrato(c: ContratoAV): string {
   const imp = /protagonista/.test(c.papel) ? 3 : /destaque|participação/.test(c.papel) ? 2 : /coadjuvante/.test(c.papel) ? 1 : 0;
@@ -148,6 +166,8 @@ export function disponibilidadeAV(v: Vida, oque: OqueAV, id?: string): Veredito 
     case 'aceitar_contrato': case 'recusar_contrato': case 'negociar_contrato':
       if (!c || c.status !== 'proposta') return bloqueio('incompativel', 'Essa proposta já não está na mesa.');
       if (oque === 'negociar_contrato' && c.negociado) return bloqueio('incompativel', 'Já houve contraproposta: agora é sim ou não.');
+      if (oque === 'aceitar_contrato' && emProducao(v).length >= 3) return bloqueio('incompativel', 'Três produções ao mesmo tempo é o que cabe num calendário: termine uma antes.');
+      if (oque === 'aceitar_contrato' && !c.integral && c.meses > 0 && emProducao(v).some(x => x.integral) && emProducao(v).length >= 2) return bloqueio('incompativel', 'A produção de dedicação integral já divide o ano com outro trabalho: mais um não cabe.');
       if (oque === 'aceitar_contrato' && emProducao(v).some(x => x.integral) && c.integral) return bloqueio('incompativel', 'Você já está numa produção de dedicação integral até ela acabar.');
       return PERMITIDO;
     case 'romper_contrato':
@@ -197,6 +217,8 @@ export function executarAV(v: Vida, r: Rng, oque: OqueAV, id?: string): { texto:
       // Romper custa: multa, a produção não esquece, e o trabalho não entra no currículo.
       const multa = Math.round(c!.bruto * 0.2 / 100) * 100;
       v.financas.conta -= multa;
+      lancar(v, 'Multa de contrato rompido', 'escolha', -multa);
+      GANCHOS_AV42.fim?.(v, c!.id);
       c!.status = 'rompido';
       if (v.caminhos.arte) v.caminhos.arte.publico = Math.max(0, v.caminhos.arte.publico - 3);
       escrever(v, { texto: `Rompeu o contrato de ${descricaoDoContrato(c!)} no meio da produção: ${fmt(multa)} de multa, e um nome a menos na lista de quem chama.`, relevancia: 'biografia', tema: 'trabalho', tom: 'ruim', escolha: true });
@@ -220,18 +242,20 @@ export function iniciarProducao(v: Vida, c: ContratoAV): string {
   if (c.meses === 0) { concluirProducao(v, c, undefined); return `Gravou ${descricaoDoContrato(c)}: ${contaDoContrato(c)}.`; }
   const texto = `Assinou para ${descricaoDoContrato(c)}: ${c.meses} ${c.meses === 1 ? 'mês' : 'meses'} de produção${c.integral ? ', dedicação integral' : ''}. ${contaDoContrato(c)}, ao fim.`;
   escrever(v, { texto, relevancia: c.porte >= 2 ? 'biografia' : 'cotidiano', tema: 'trabalho', tom: 'bom', escolha: true });
+  GANCHOS_AV42.comeco?.(v, c);
   return texto;
 }
 
 /** O trabalho feito: o líquido entra, a obra vai para o currículo, a repercussão mexe no que vem depois. */
 /** VIDA 42: o que a preparação, a filmagem e a divulgação somaram na crítica e no público do trabalho (pacote `motor-extras42`). */
-export const GANCHOS_AV42: { critica?: (v: Vida, id: string) => number; publico?: (v: Vida, id: string) => number } = {};
+export const GANCHOS_AV42: { critica?: (v: Vida, id: string) => number; publico?: (v: Vida, id: string) => number; /** VIDA 71: a produção começou (a agenda do ano muda) e acabou (o papel em preparo se fecha). */ comeco?: (v: Vida, c: ContratoAV) => void; fim?: (v: Vida, id: string) => void } = {};
 
 export function concluirProducao(v: Vida, c: ContratoAV, r: Rng | undefined): void {
   // Um trabalho termina uma vez só (o cachê e o currículo não se repetem).
   if (c.status === 'concluido') return;
   c.status = 'concluido';
   v.financas.conta += liquidoDe(c);
+  receberDaCena71(v, c.bruto, c.comissao + c.despesas, 'Cachês de cena');
   const h = habilidade(v, linguagemEmCena(v) ?? 'teatro');
   const sorte = r ? r.normal() * 0.12 : 0;
   const q = h / 100 * 0.5 + c.porte * 0.08 + (/protagonista|destaque/.test(c.papel) ? 0.08 : 0) + (GANCHOS_AV42.critica?.(v, c.id) ?? 0) + sorte;
@@ -265,6 +289,7 @@ export function concluirProducao(v: Vida, c: ContratoAV, r: Rng | undefined): vo
   if (pessoaCitavel(v, c.pessoaId)) lembrarCom(v, c.pessoaId!, `"${c.titulo}", juntos.`, 'trabalho', 1);
   const texto = `Terminou ${descricaoDoContrato(c)}: ${textoDaRecepcao(repercussao, publico)}. ${contaDoContrato(c)}.`;
   const melhor = Math.max(repercussao, publico);
+  GANCHOS_AV42.fim?.(v, c.id);
   escrever(v, { texto, relevancia: melhor >= 2 || c.porte >= 2 ? 'marco' : 'biografia', tema: 'trabalho', tom: melhor >= 1 ? 'bom' : undefined });
   if (melhor >= 2) { marcar(v, 'conquista', texto, melhor >= 3 ? 3 : 2, { dominio: 'teatro' }); }
   // O trabalho que o PÚBLICO viu abre o degrau dos testes seguintes (as produções chamam quem dá audiência).
@@ -322,7 +347,8 @@ export function degrauPorPrestigio(v: Vida): boolean {
   // O meio reconhece quem tem um trabalho que a crítica ou o público destacou (não só quem acumulou linhas no currículo).
   // REWORK 11.5 · ART-01: o degrau ficou mais raro (25 de 30 atores ativos chegavam a "conhecido" em 20 anos): pede um
   // trabalho que o público ou a crítica destacaram de verdade, mais prestígio, e a chance anual é menor.
-  const destaque = (v.caminhos.curriculo ?? []).some(x => x.premio || Math.max(x.repercussao, x.publico ?? 0) >= 4);
+  // VIDA 71: a régua pedia 4 numa nota que vai até 3, e só quem tinha prêmio ou indicação subia.
+  const destaque = (v.caminhos.curriculo ?? []).some(x => x.premio || Math.max(x.repercussao, x.publico ?? 0) >= 3);
   if (pres < 0.7 || !destaque || nomePor(v, 'arte') < 34 || habilidade(v, 'teatro') < 76) return false;
   if (!rngDe(v.id, 'av_degrau', v.t).chance(clamp(0.02 + (pres - 0.7) * 0.35, 0, 0.1))) return false;
   const oc = ocupacaoOuNula('ator_reconhecido');
@@ -352,15 +378,14 @@ function conviteDireto(v: Vida): void {
   if (!r.chance(clamp(-0.05 + pres * 0.6 + noto / 200, 0, 0.6))) return;
   const cont = continuacaoPossivel(v, ['serie', 'filme', 'teatro'], r);
   if (cont) {
-    const p = novaProposta(v, { tipo: cont.de.tipo, porte: (cont.de.porte ?? 2), papel: cont.de.papel, casa: cont.de.onde ?? r.pick(CASAS[cont.de.tipo]), titulo: cont.titulo, convite: true, continuacaoDe: cont.de.producaoId ?? cont.de.titulo });
+    const p = novaProposta(v, { tipo: cont.de.tipo, porte: (cont.de.porte ?? 2), papel: cont.de.papel, casa: cont.de.onde ?? r.pick(casasDoTipo(v, cont.de.tipo)), titulo: cont.titulo, convite: true, continuacaoDe: cont.de.producaoId ?? cont.de.titulo });
     escrever(v, { texto: `Chamaram de volta: ${descricaoDoContrato(p)} — a continuação de "${cont.de.titulo}" (${anoDe(cont.de.t)}), com o mesmo papel. ${contaDoContrato(p)}.`, relevancia: 'biografia', tema: 'trabalho', tom: 'bom' });
     return;
   }
   const porte = Math.min(porteMaximoDoTeste(v), pres >= 0.6 ? 3 : pres >= 0.35 ? 2 : 1) as 0 | 1 | 2 | 3;
-  const tipos: ItemCurriculo['tipo'][][] = [['teatro', 'curta'], ['teatro', 'curta', 'serie'], ['serie', 'filme', 'teatro'], ['novela', 'filme', 'serie']];
-  const tipo = r.pick(tipos[porte]);
+  const tipo = r.pick(tiposDoPorte(v, porte));
   const papel = papelPelaTrajetoria(v, r, habilidade(v, 'teatro'), [52, 60, 68, 74][porte]);
-  const p = novaProposta(v, { tipo, porte, papel, casa: r.pick(CASAS[tipo]), titulo: tituloNovo(v, tipo, 'convite'), convite: true });
+  const p = novaProposta(v, { tipo, porte, papel, casa: r.pick(casasDoTipo(v, tipo)), titulo: tituloNovo(v, tipo, 'convite'), convite: true });
   escrever(v, { texto: `Um convite direto, sem teste: ${descricaoDoContrato(p)}. ${contaDoContrato(p)}.`, relevancia: porte >= 2 ? 'biografia' : 'cotidiano', tema: 'trabalho', tom: 'bom' });
 }
 

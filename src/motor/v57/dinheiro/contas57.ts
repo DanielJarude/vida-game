@@ -16,6 +16,8 @@
  * Só lê a vida. Nada novo no save.
  */
 import type { Vida } from '../../tipos';
+import { doClubeParaVida } from '../../mundo/moeda';
+import { paisDaVida } from '../../mundo/vida';
 import { balanco, clubesDoPatrimonio57, pesadosDoPatrimonio57 } from '../../sistemas/dinheiro';
 import { totalAplicado } from '../../sistemas/investimentos';
 import { herancaDoFim } from '../../sistemas/sucessao';
@@ -55,7 +57,7 @@ export function contas57(v: Vida): Contas57 {
   for (const c of clubesDoPatrimonio57(v)) partes.push({ id: c.id, grupo: 'empresas', nome: c.nome, valor: Math.round(c.valor), onde: 'Esporte › Meus times' });
   const colecao = Math.round((f.colecao ?? []).reduce((s, c) => s + c.valor, 0));
   if (colecao > 0) partes.push({ id: 'colecao', grupo: 'colecao', nome: 'A coleção', valor: colecao, onde: 'Patrimônio › Coleção' });
-  if (v.clube20?.modo41 === 'presidente') aoLado.push({ id: 'clube', nome: `O caixa ${v.clube20.nome ? `de ${v.clube20.nome}` : 'do clube'}`, valor: Math.round(v.clube20.caixa), etiqueta: 'do clube', nota: 'Você preside; o clube é dos sócios.' });
+  if (v.clube20?.modo41 === 'presidente') aoLado.push({ id: 'clube', nome: `O caixa ${v.clube20.nome ? `de ${v.clube20.nome}` : 'do clube'}`, valor: Math.round(doClubeParaVida(v.clube20.caixa, paisDaVida(v))), etiqueta: 'do clube', nota: 'Você preside; o clube é dos sócios.' });
   const fam = fortunaDaFamilia56(v);
   const rec = fam ? recursosDaFamilia(v) : undefined;
   const reserva = rec?.existe ? rec.reserva : 0;

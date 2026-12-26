@@ -47,3 +47,10 @@ O usuário jogou a prévia, aprovou e mandou pôr no jogo. Publicar pede autoriz
 1. Desastre: evitar morte. 2. Entram todos os tipos de desastre, só onde fazem sentido (terremoto no Brasil não). 3. O juiz pode impor a semana. 4. O novo par pode chegar com filhos. 5. A queda sem rede pode encerrar a carreira, sem matar. 6. As piadas usam nomes e fatos da vida. 7. Carro antigo com os modelos que o jogo já tem, e motos clássicas também. 8. Parque nos dois modos: semana a semana ou o ano de uma vez. 9. Os três programas novos substituem o miolo antigo; a casa vigiada continua. 10. Os sete convites antigos de intercâmbio levam ao novo.
 
 **Regra principal, pedida por ele:** nada genérico nem repetido. Em desastre e em tudo o que é da vida, a situação e as opções dependem da pessoa: tipo e andar da casa, dona ou inquilina, com quem mora, idade, saúde e mobilidade de cada um, bichos, carro, objetos que tem, dinheiro, cidade, país e época.
+
+## Pedido durante a implantação (26/12/2026)
+Frente 16: carreiras de ator e de diretor de cinema, que o usuário sente "meio fracas e bugadas". Primeiro os defeitos (jogando seis carreiras inteiras), depois o reforço: o papel e o filme como algo que se joga, porta de entrada para dirigir sem depender de convite, uma fonte só de dinheiro e de nome.
+
+Frente 17 (pedido de 26/12/2026): examinar todas as profissões pelos mesmos problemas de ator e diretor (só entra por convite, não sobe, dinheiro errado, nada próprio para jogar, texto repetido) e corrigir. Tabela em `docs/notas/vida71-estudo/exame-profissoes.md`.
+
+Amizades (pedido de 26/12/2026): o aviso "a amizade está esfriando" cansava, um por um. Um cartão só, um botão para todos, contato de todo ano, e a mensagem do ano passa a contar na virada.

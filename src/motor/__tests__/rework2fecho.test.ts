@@ -196,7 +196,8 @@ describe('5. a procura de trabalho não converge para uma ocupação', () => {
   it('quem segue as sugestões da tela chega aos 38 em ocupações variadas (nenhuma concentra um terço)', () => {
     const conta: Record<string, number> = {};
     let n = 0;
-    for (let s = 1; s <= 24; s++) {
+    // VIDA 71: 48 vidas (eram 24): com 24, uma vida a mais numa ocupação já batia no limite. Em 96, a maior tem 23 a 24%.
+    for (let s = 1; s <= 48; s++) {
       const r = criarRng(s * 97);
       let v = nova({ semente: 900 + s * 7, genero: s % 2 ? 'feminino' : 'masculino', municipioId: ['recife-pe', 'sao-paulo-sp', 'belo-horizonte-mg', 'curitiba-pr'][s % 4] });
       const estuda = r.chance(0.5);
@@ -214,7 +215,7 @@ describe('5. a procura de trabalho não converge para uma ocupação', () => {
     expect(n).toBeGreaterThan(10);
     expect(maior / n).toBeLessThan(1 / 3);
     expect(Object.keys(conta).length).toBeGreaterThanOrEqual(7);
-  }, 60000);
+  }, 240000);
 });
 
 describe('6. adolescente sem dinheiro em casa: caminho de cuidado em saúde mental', () => {

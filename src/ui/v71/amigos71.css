@@ -1,0 +1,10 @@
+.amigos71 { margin-bottom: var(--space-6); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--superficie); display: flex; flex-direction: column; gap: var(--space-3); align-items: flex-start; }
+.amigos71 h2 { font-size: var(--type-lead, 1.1rem); margin: 0; }
+.amigos71 p { margin: 0; }
+.amigos71__nomes { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.amigos71__nomes .chip { min-height: 44px; }
+.amigos71__nomes .chip[aria-pressed="false"] { opacity: .7; text-decoration: line-through; }
+.amigos71 .acao .botao, .amigos71 .botao.botao { min-height: 44px; }
+.amigos71 details > * + * { margin-top: var(--space-3); }
+.amigos71 details { margin: 0; padding: 0; border: 0; }
+.amigos71 details summary { min-height: 44px; display: flex; align-items: center; }

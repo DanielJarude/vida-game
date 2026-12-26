@@ -30,6 +30,7 @@ import type { Acao } from '../../motor/acoes';
 import { idade } from '../../motor/nucleo';
 import { anoDe } from '../../motor/tempo';
 import { portaCasa70, portaPadrao70 } from '../../motor/sistemas/portas70';
+import { semCasa70 } from '../../motor/sistemas/estrada70';
 import { portaDesastre71 } from '../../motor/sistemas/portas71';
 import { independencia } from '../../motor/sistemas/independencia';
 import { contribuicaoEsperada, leituraDaOrigem, MOTIVOS_DE_AJUDA, necessidadeDe, ROTULO_MOTIVO, principal, mesadaDaFamilia, recursosDaFamilia } from '../../motor/sistemas/origem';
@@ -61,6 +62,8 @@ const Justica14 = sobDemanda(() => import('../v14/justica/Justica14').then(m => 
 /** VIDA 70: a casa dividida e quem trabalha nela. */
 const Casa70 = sobDemanda(() => import('../v70/Casa70').then(m => m.Casa70));
 const Padrao70 = sobDemanda(() => import('../v70/Padrao70').then(m => m.Padrao70));
+/** VIDA 71: quem entregou as chaves para viajar não tem casa até a volta. */
+const SemCasa71 = sobDemanda(() => import('../v71/SemCasa71').then(m => m.SemCasa71));
 const Desastre71 = sobDemanda(() => import('../v71/Desastre71').then(m => m.Desastre71));
 /** VIDA 18: o campo (as propriedades rurais) num pacote à parte. */
 const Campo18 = sobDemanda(() => import('../v18/campo/Campo18').then(m => m.Campo18));
@@ -79,7 +82,8 @@ export function VidaConcreta({ vida, agir, secao, irSecao, irPara, abrirPessoa }
       <Abas67 nivel={1} rotulo="Seções de Vida" itens={SECOES_VIDA.filter(s => s.id !== 'apostas' || idade(vida) >= 18 || secao === 'apostas').map(s => ({ ...s, icone: <IconeDaSecao161 s={s.id} /> }))} atual={secao} aoMudar={irSecao} idAba={id => `subnav-${id}`} idPainel={id => `secao-${id}`} />
       <div role="tabpanel" id={`secao-${secao}`} aria-labelledby={`subnav-${secao}`}>
         {secao !== 'casa' && <Indice67 chave={secao} />}
-        {secao === 'casa' && (
+        {secao === 'casa' && semCasa70(vida) && <div className="casa"><SemCasa71 vida={vida} irSecao={irSecao} abrirPessoa={abrirPessoa} /></div>}
+        {secao === 'casa' && !semCasa70(vida) && (
           <div className="casa">
             {/* VIDA 67: a casa em partes (antes, quase cinco telas seguidas). */}
             <Partes67 chave="casa" rotulo="Partes da Casa" padrao="lar" partes={[
@@ -160,7 +164,7 @@ function CabecaVida({ vida, secao, irSecao }: { vida: Vida; secao: SecaoVida; ir
   const liquido = i >= 12 ? balanco(vida).liquido : 0;
   const emCasaDosPais = vida.moradia.tipo === 'pais' || vida.moradia.tipo === 'parente';
   return (
-    <CabecaDaArea area="Dinheiro e lugares" kicker={nomeLugar(vida.moradia.municipioId)} titulo={SECOES_VIDA.find(x => x.id === secao)!.rotulo} linha={estadoDaSecao67(vida, secao)}
+    <CabecaDaArea area="Dinheiro e lugares" kicker={semCasa70(vida) ? 'Na estrada' : nomeLugar(vida.moradia.municipioId)} titulo={SECOES_VIDA.find(x => x.id === secao)!.rotulo} linha={estadoDaSecao67(vida, secao)}
       fatos={[
         ...(i >= 8 ? [{ rotulo: 'O dinheiro', valor: seg.palavra, tom: aperta ? 'ruim' as const : undefined }] : []),
         ...(i >= 12 && liquido !== 0 && secao === 'dinheiro' ? [{ rotulo: 'O que é seu', valor: dinheiroCurto(liquido), tom: liquido < 0 ? 'ruim' as const : undefined }] : []),

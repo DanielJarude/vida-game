@@ -106,3 +106,4 @@
 .abre71 > summary { justify-content: space-between; border-top: 1px solid var(--fio); color: var(--tinta); font-size: 1rem; font-weight: 600; cursor: pointer; }
 .abre71 > summary::after { content: ''; width: 9px; height: 9px; margin: 0 6px 4px 12px; flex: none; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .abre71[open] > summary::after { transform: rotate(225deg); margin-bottom: -4px; }
+.conta71 td { white-space: nowrap; }

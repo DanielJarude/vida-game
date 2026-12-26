@@ -53,7 +53,7 @@ export const PADROES_MONETARIOS_BR: readonly PadraoMonetario[] = [
   // novo do Decreto-Lei 1/1965, em circulação desde 13/02/1967 (NCr$ 1 = Cr$ 1.000).
   { id: 'reis', nome: 'mil-réis', plural: 'mil-réis', simbolo: 'Rs', codigo: 'BRR_REIS', desde: -Infinity, dataOficial: 'o tempo do Império', porReal: 2750 * 1000 * 1 * 1000 * 1000 * 1000 * 1000, formato: 'reis' },
   { id: 'cruzeiro42', nome: 'cruzeiro', plural: 'cruzeiros', simbolo: 'Cr$', codigo: 'BRZ', desde: t(1942, 10), dataOficial: '1º de novembro de 1942', porReal: 2750 * 1000 * 1 * 1000 * 1000 * 1000, troca: 'Cr$ 1 = 1$000 (um mil-réis)' },
-  { id: 'cruzeiro_novo', nome: 'cruzeiro novo', plural: 'cruzeiros novos', simbolo: 'NCr$', codigo: 'BRB', desde: t(1967, 1), dataOficial: '13 de fevereiro de 1967', porReal: 2750 * 1000 * 1 * 1000 * 1000, troca: 'NCr$ 1 = Cr$ 1.000' },
+  { id: 'cruzeiro_novo', nome: 'cruzeiro novo', plural: 'cruzeiros novos', simbolo: 'NCr$', codigo: 'BRB_NOVO', desde: t(1967, 1), dataOficial: '13 de fevereiro de 1967', porReal: 2750 * 1000 * 1 * 1000 * 1000, troca: 'NCr$ 1 = Cr$ 1.000' },
   { id: 'cruzeiro70', nome: 'cruzeiro', plural: 'cruzeiros', simbolo: 'Cr$', codigo: 'BRB', desde: t(1970, 4), dataOficial: '15 de maio de 1970', porReal: 2750 * 1000 * 1 * 1000 * 1000, troca: 'Cr$ 1 = NCr$ 1' },
   { id: 'cruzado', nome: 'cruzado', plural: 'cruzados', simbolo: 'Cz$', codigo: 'BRC', desde: t(1986, 2), dataOficial: '28 de fevereiro de 1986', porReal: 2750 * 1000 * 1 * 1000, troca: 'Cz$ 1 = Cr$ 1.000' },
   { id: 'cruzado_novo', nome: 'cruzado novo', plural: 'cruzados novos', simbolo: 'NCz$', codigo: 'BRN', desde: t(1989, 1), dataOficial: '16 de janeiro de 1989', porReal: 2750 * 1000 * 1, troca: 'NCz$ 1 = Cz$ 1.000' },

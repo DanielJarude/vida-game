@@ -18,7 +18,7 @@ import { passarA71 } from '../sistemas/legado71';
 import { esperas58 } from '../sistemas/ganchos58';
 import { retrato71 } from '../v71/retrato71';
 import { INVENTOS_71 } from '../v71/dados/inventos71';
-import { abertas71, ctx71, direitos71, evento71, mercados71, naoServe71, ofertas71, pecas71, provas71, PROVAS_ANO71, qualidade71, rendendo71, texto71, un71, venda71 } from '../v71/inventor71';
+import { abertas71, ctx71, direitos71, evento71, lancadaNoAno71, mercados71, naoServe71, ofertas71, pecas71, provas71, PROVAS_ANO71, qualidade71, rendendo71, texto71, un71, venda71 } from '../v71/inventor71';
 
 beforeAll(async () => { await carregarMundo(); await carregarEras(); }, 120000);
 const op = (o: object) => ({ tipo: 'personalizar', op: { o: 'inventor71', ...o } } as never);
@@ -45,9 +45,8 @@ const era = (ano: number, municipioId = 'recife-pe') => { const v = viverAte(nov
 
 describe('cada casa, um incômodo', () => {
   it('uma invenção lançada por ano; a gaveta não conta', () => {
-    // Uma vida com incômodos de sobra: gasta um, engaveta outro e ainda resta um terceiro.
-    const casa = Object.values(VIDAS).map(f => f()).find(x => ofertas71(x).length > 2)!; let v = inventar(casa, ofertas71(casa)[0].inv.id, 'venda'); const o = ofertas71(v)[0]; expect(o).toBeTruthy(); expect(pode(v, { acao: 'comecar', id: o.inv.id })).toBe(false);
-    v.t += 12; v = agir(v, { acao: 'comecar', id: ofertas71(v)[0].inv.id }); v = agir(v, { acao: 'gaveta' }); expect(pode(v, { acao: 'comecar', id: ofertas71(v)[0].inv.id })).toBe(true);
+    let v = inventar(VIDAS.avoEmCasa(), 'poltrona', 'venda'); const o = ofertas71(v)[0]; expect(o).toBeTruthy(); expect(pode(v, { acao: 'comecar', id: o.inv.id })).toBe(false);
+    v.t += 12; v = agir(v, { acao: 'comecar', id: ofertas71(v)[0].inv.id }); v = agir(v, { acao: 'gaveta' }); expect(v.inventor71!.feitos.slice(-1)[0].como).toBe('gaveta'); expect(lancadaNoAno71(v)).toBeUndefined();
   });
   it('dez vidas têm listas de problemas diferentes, e todas têm algum', () => {
     const l = Object.entries(VIDAS).map(([k, f]) => { const o = ofertas71(f()); expect(o.length, k).toBeGreaterThan(0); return o.map(x => `${x.inv.id}:${x.quem?.nome ?? ''}`).join(); });

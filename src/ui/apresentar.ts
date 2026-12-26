@@ -5,7 +5,7 @@
 
 import { situacaoProfissional } from '../motor/sistemas/situacaoProfissional';
 import { melhorAmigoId } from '../motor/sistemas/lacos';
-import { formatarDinheiroCurto } from '../motor/mundo/moeda';
+import { doClubeParaVida, formatarDinheiroCurto } from '../motor/mundo/moeda';
 import { nomeDoPais } from '../motor/mundo/registro';
 import { capituloDaVida } from '../motor/sistemas/vinculos';
 import type { Entrada, Pessoa, Vida, Vinculo } from '../motor/tipos';
@@ -13,6 +13,7 @@ import { idade, idadePessoa, moraCom, parceiro } from '../motor/nucleo';
 import { anoDe } from '../motor/tempo';
 import { flex, rotuloParentesco, listaNatural } from '../motor/texto';
 import { moradores70 } from '../motor/sistemas/divide70';
+import { semCasa70 } from '../motor/sistemas/estrada70';
 import { descreverEstagio } from '../motor/sistemas/romance';
 import { colegaDeEquipe, descricaoOrigem } from '../motor/sistemas/social';
 import { rotuloSerie } from '../motor/sistemas/escola';
@@ -185,6 +186,7 @@ export function rotuloDe(v: Vida, p: Pessoa, vin: Vinculo): string {
 /* -------------------------------------------------------------- Situação */
 
 export function ondeMora(v: Vida): string {
+  if (semCasa70(v)) return 'na estrada, sem casa até a volta';
   const m = v.moradia;
   const junto = moraCom(v).filter(p => !p.especie);
   const nomes = junto.map(p => {
@@ -271,6 +273,8 @@ export function palavraChance(c?: number): string {
 
 /** Por alto, na moeda do país onde a vida está ("R$ 12 mil", "€ 3 mil", "¥ 1,2 mi" — `motor/mundo/moeda`). */
 export const dinheiroCurto = (v: number) => formatarDinheiroCurto(v);
+/** VIDA 71: um valor das contas de um clube, time ou organização, na moeda da vida. */
+export const dinheiroDoClubeCurto = (v: number) => formatarDinheiroCurto(doClubeParaVida(v));
 
 export { idadePessoa, parceiro };
 

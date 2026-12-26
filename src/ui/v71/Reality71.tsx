@@ -20,7 +20,7 @@ import { RIVAIS71M, TECNICOS71, type Curva71, type Pub71 } from '../../motor/v71
 import { Retrato } from '../avatar/Retrato';
 import { BotaoAcao } from '../comum';
 import { Decisoes68, type Decisao68 } from '../v68/Decisoes68';
-import { ResultadoNoLugar68 } from '../v68/contexto68';
+import { ResultadoNoLugar68, useNoAr68 } from '../v68/contexto68';
 import { Medida70, Passos70 } from '../v70/pecasLar70';
 import { Partes67 } from '../v67/Partes67';
 import { Acampamento71, Bancada71, ETAPA_COR71, Palco71, palavra71 } from './cenas71';
@@ -38,9 +38,9 @@ const pes = (n: number) => `${n} ${n === 1 ? 'pessoa' : 'pessoas'}`;
 
 /** O resultado aparece na própria tela do programa: a folha por cima não abre. */
 function useNoLugar(agir: Agir): Agir {
-  const lugar = useContext(ResultadoNoLugar68), [n, setN] = useState(0);
-  useEffect(() => { if (n) lugar?.soltar(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [n]);
-  return a => { lugar?.capturar(); const deu = agir(a); if (deu) setN(x => x + 1); else lugar?.soltar(); return deu; };
+  const lugar = useContext(ResultadoNoLugar68), noAr = useNoAr68(lugar), [n, setN] = useState(0);
+  useEffect(() => { if (n) { noAr.current = false; lugar?.soltar(); } /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [n]);
+  return a => { lugar?.capturar(); const deu = agir(a); if (deu) { noAr.current = true; setN(x => x + 1); } else lugar?.soltar(); return deu; };
 }
 
 const Rosto = ({ vida, t, g, tam }: { vida: Vida; t: Comum71; g: Gente71; tam: number }) => <Retrato especie={undefined} visual={rosto70(`${vida.id}-r${t.n}-${t.ano}-${g.id}`, g.genero as Genero, paisDaVida(vida))} genero={g.genero} idade={g.idade} semente={`${vida.id}-r${t.n}-${t.ano}-${g.id}`} tamanho={tam} rotulo={g.nome} />;

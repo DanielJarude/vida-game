@@ -25,9 +25,9 @@
 import { CASAL57 } from './ganchos57';
 import { moradores70, suaParte70 } from './divide70';
 import { cuidaDe70 } from './equipe70';
-import { estrada70 } from './estrada70';
+import { estrada70, semCasa70 } from './estrada70';
 import { textoLocal } from '../mundo/locais';
-import { converterEntrePaises } from '../mundo/moeda';
+import { converterEntrePaises, doClubeParaVida } from '../mundo/moeda';
 import { paisDaPessoa, paisDaVida } from '../mundo/vida';
 import { salarioMinimoDoPais } from '../mundo/economia';
 import { perfilDaVida } from '../mundo/vida';
@@ -462,7 +462,9 @@ export function clubesDoPatrimonio57(v: Vida): { id: string; nome: string; valor
   for (const e of v.equipes32 ?? []) { const valor = Math.max(0, e.valor + e.caixa - e.divida); if (valor > 0) out.push({ id: `equipe:${e.id}`, nome: e.nome, valor }); }
   const o = v.orgEsports31;
   if (o) { const valor = Math.max(0, (o.valor ?? 0) + (o.caixa ?? 0) - (o.divida ?? 0)); if (valor > 0) out.push({ id: 'org31', nome: o.nome, valor }); }
-  return out;
+  // VIDA 71: as contas do clube são em real de tabela; no patrimônio, a moeda da vida.
+  const pais = paisDaVida(v);
+  return out.map(x => ({ ...x, valor: Math.round(doClubeParaVida(x.valor, pais)) }));
 }
 
 export function balanco(v: Vida): Balanco {
@@ -905,7 +907,7 @@ function cobrirRombo(v: Vida, r: Rng): void {
 
   // O que não coube em lugar nenhum vira atraso: parcelas e aluguel ficam devendo.
   const parceladas = f.dividas.filter(d => d.parcela > 0 && d.saldo > 0);
-  const aluguel = v.moradia.tipo === 'aluguel' || v.moradia.tipo === 'republica' ? v.moradia.aluguel : 0;
+  const aluguel = (v.moradia.tipo === 'aluguel' || v.moradia.tipo === 'republica') && !semCasa70(v) ? v.moradia.aluguel : 0;
   const obrigacoesMes = parceladas.reduce((s, d) => s + d.parcela, 0) + aluguel;
   if (obrigacoesMes > 0) {
     const meses = Math.min(12, Math.round(falta / obrigacoesMes * 10) / 10);
