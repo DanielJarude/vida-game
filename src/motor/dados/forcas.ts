@@ -29,6 +29,7 @@
 
 import type { Forca } from '../tipos';
 import { paisCorrente } from '../mundo/moeda';
+import { mesHistoricoCorrente, paisHistoricoCorrente } from '../eras/base/moedas';
 import { perfilDoPais, temPerfil } from '../mundo/registro';
 import { capitalDoPais, cidadesDoPais } from './lugares';
 
@@ -39,6 +40,16 @@ export function nomeDaForca(f: Forca, pais = paisCorrente()): string {
 }
 /** "do Exército", "da Armada da Colômbia". */
 export const daForca = (f: Forca, pais = paisCorrente()) => nomeDaForca(f, pais).replace(/^o /, 'do ').replace(/^a /, 'da ').replace(/^os /, 'dos ').replace(/^as /, 'das ');
+
+/**
+ * VIDA 71: a Força Aérea como Força própria tem data: no Brasil, janeiro de 1941 (Decreto-Lei 2.961); nos Estados Unidos, setembro de
+ * 1947; no Reino Unido, abril de 1918. Antes, quem voava era do Exército ou da Marinha. Nos países sem fonte vista, não muda.
+ */
+const AERONAUTICA_DESDE: Readonly<Record<string, number>> = { BR: 1941 * 12, US: 1947 * 12 + 8, GB: 1918 * 12 + 3 };
+export function forcaExisteAgora(f: Forca, pais = paisHistoricoCorrente()): boolean {
+  const t = mesHistoricoCorrente();
+  return f !== 'aeronautica' || t === null || t >= (AERONAUTICA_DESDE[pais.toUpperCase()] ?? -Infinity);
+}
 
 /** O nome da Força (lido do país da vida em processamento — quem lê `NOME_FORCA[f]` fala do país certo). */
 export const NOME_FORCA: Readonly<Record<Forca, string>> = {

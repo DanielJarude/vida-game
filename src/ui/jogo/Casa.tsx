@@ -33,6 +33,7 @@ import { NOME_FORMA } from '../../motor/dados/bens';
 import { Lugar, type QualLugar } from './material/Lugares';
 import { dinheiroCheio, dinheiroCurto, formaDoModelo, leituraDaSeguranca, leituraDoLar, leituraDosBens, type LeituraBem } from '../leituraMaterial';
 import '../material.css';
+import { credito71, nomeDaDivida71 } from '../../motor/eras/base/credito71';
 
 interface Props { vida: Vida; agir: (a: Acao) => boolean }
 
@@ -120,7 +121,7 @@ export function OQueTem({ vida, agir, abrir, semBens }: Props & { abrir: (l: Qua
   const deve = [
     { id: 'financiamentos', rotulo: 'Financiamentos', valor: b.financiamentos, tipo: 'financiamento' },
     { id: 'emprestimos', rotulo: 'Empréstimos', valor: b.emprestimos, tipo: 'parcela' },
-    { id: 'cartao', rotulo: 'Cartão, cobrança', valor: b.cartao, tipo: 'problema' }
+    { id: 'cartao', rotulo: credito71(vida).rotulo, valor: b.cartao, tipo: 'problema' }
   ].filter(x => x.valor > 0);
   const maior = Math.max(b.ativos, b.obrigacoes, 1);
   return (
@@ -175,8 +176,8 @@ export function OQueTem({ vida, agir, abrir, semBens }: Props & { abrir: (l: Qua
             {outras.map(d => (
               <li key={d.id} className={`divida divida--${d.tipo === 'cartao' ? 'problema' : (d.atraso ?? 0) > 0 ? 'atrasada' : 'em-dia'}`}>
                 <div>
-                  <strong>{d.descricao}</strong>
-                  <span>{d.tipo === 'cartao' ? `Rotativo: ${dinheiroCheio(d.saldo)} crescendo com juros${f.negativado ? ' de mora' : ' altos'}.` : `Faltam ${dinheiroCheio(d.saldo)} · ${dinheiroCheio(d.parcela)} por mês${(d.atraso ?? 0) > 0 ? ` · ${Math.ceil(d.atraso!)} ${Math.ceil(d.atraso!) === 1 ? 'mês' : 'meses'} em atraso` : ' · em dia'}.`}</span>
+                  <strong>{nomeDaDivida71(vida, d.descricao)}</strong>
+                  <span>{d.tipo === 'cartao' ? `${credito71(vida).aberto}: ${dinheiroCheio(d.saldo)} crescendo com juros${f.negativado ? ' de mora' : ' altos'}.` : `Faltam ${dinheiroCheio(d.saldo)} · ${dinheiroCheio(d.parcela)} por mês${(d.atraso ?? 0) > 0 ? ` · ${Math.ceil(d.atraso!)} ${Math.ceil(d.atraso!) === 1 ? 'mês' : 'meses'} em atraso` : ' · em dia'}.`}</span>
                 </div>
               </li>
             ))}

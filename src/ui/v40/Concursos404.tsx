@@ -13,6 +13,7 @@
  *
  * As contas são as de sempre (`sistemas/concurso`): nada aqui muda chance, edital ou preparo — só o que se vê e onde.
  */
+import { ocupacaoExisteAgora } from '../../motor/eras/base/profissoes';
 import { Abas67 } from '../v67/Abas67';
 import { Portoes57 } from '../v57/Portoes57';
 import { salarioAnunciado55 } from '../../motor/sistemas/trabalho';
@@ -183,7 +184,7 @@ function Edital({ vida, agir, oc }: { vida: Vida; agir: (a: Acao) => boolean; oc
 
 function Preparacao({ vida, agir, irPara }: { vida: Vida; agir: (a: Acao) => boolean; irPara: (a: Aba) => void }) {
   const pais = paisDaVida(vida);
-  const cargos = OCUPACOES.filter(oc => oc.concurso && existeNoPais(oc, pais) && FOCO_DO_CARGO[oc.id]);
+  const cargos = OCUPACOES.filter(oc => oc.concurso && ocupacaoExisteAgora(oc.id) && existeNoPais(oc, pais) && FOCO_DO_CARGO[oc.id]);
   const porArea = AREAS.filter(a => a.id !== 'todas').map(a => ({ ...a, cargos: cargos.filter(oc => FOCO_DO_CARGO[oc.id] === a.id) })).filter(a => a.cargos.length);
   return (
     <>

@@ -46,6 +46,7 @@ import type { Divida, EstiloDeVida, LinhaRazao, Pessoa, Rotina, Vida } from '../
 import { escrever, filhos, idade, idadePessoa, lembrarCom, marcarFato, moraCom, parceiro, temFato, vinculosVivos } from '../nucleo';
 import { economiaLocal } from '../dados/lugares';
 import { precoDaEpoca } from '../eras/base/economia';
+import { credito71, eDoDiaADia } from '../eras/base/credito71';
 import { modeloMoradia } from '../dados/bens';
 import { curso } from '../dados/cursos';
 import { fracao71, pensoes71 } from './pensao71';
@@ -751,7 +752,7 @@ export function processarDinheiro(v: Vida, r: Rng, ec?: AnoEconomico): void {
     // O pagamento abate primeiro os encargos: o principal só cai quando o saldo fica abaixo dele.
     if (d.principal !== undefined) d.principal = Math.min(d.principal, d.saldo);
   }
-  lancar(v, 'Pago no cartão e no cheque especial', 'divida', -pagoNoCartao);
+  lancar(v, credito71(v).pago, 'divida', -pagoNoCartao);
   const colchao = despesa;
   let quitado = 0;
   for (const d of [...f.dividas].sort((a, b) => b.jurosMes - a.jurosMes)) {
@@ -764,7 +765,7 @@ export function processarDinheiro(v: Vida, r: Rng, ec?: AnoEconomico): void {
   }
   lancar(v, 'Empréstimos adiantados com a sobra', 'divida', -quitado);
   const cartaoAberto = f.dividas.find(d => d.tipo === 'cartao' && d.saldo > 0);
-  if (cartaoAberto && pagoNoCartao === 0 && !f.negativado && i >= 18) negativar(v, 'A fatura do cartão ficou sem pagar e o nome foi parar no cadastro de devedores.');
+  if (cartaoAberto && pagoNoCartao === 0 && !f.negativado && i >= 18) negativar(v, credito71(v).semPagar);
   if (f.negativado && !f.dividas.some(d => d.saldo > 0 && (d.tipo === 'cartao' || d.tipo === 'emprestimo')) && obrigacoesAtrasadas(v) === 0) {
     f.negativado = false;
     delete v.fatos['negativado_desde'];
@@ -786,12 +787,7 @@ function narrarAperto(v: Vida): void {
     v.fatos['aperto_desde'] = v.t;
     const n = (v.fatos['apertos'] ?? 0) + 1;
     v.fatos['apertos'] = n;
-    const textos = [
-      'O dinheiro não fechava. Saíram o lazer, a marca boa do supermercado, o que dava para cortar.',
-      'De novo o mês maior que o salário: carne virou ovo, a assinatura de streaming foi cancelada.',
-      'Voltou o tempo das contas na ponta do lápis. Nada de pedir comida, nada de sair no fim de semana.',
-      'O aperto voltou. A lista do mercado encolheu e o cartão ficou na gaveta.'
-    ];
+    const textos = credito71(v).apertos;
     escrever(v, { texto: textos[(n - 1) % textos.length], relevancia: 'cotidiano', tema: 'dinheiro', tom: 'ruim' });
   }
   v.fatos['ultimo_aperto'] = v.t;
@@ -805,9 +801,9 @@ function quitada(v: Vida, d: Divida): void {
   } else if (d.tipo === 'financiamento_veiculo') {
     const vei = v.financas.bens.find(b => b.id === d.bemId);
     if (vei) (vei.historia ??= []).push({ t: v.t, texto: 'Última parcela paga.' });
-  } else if (d.tipo === 'cartao' && temFato(v, 'teve_divida_cartao') && d.descricao.startsWith('Cartão') && v.fatos['zerou_cartao'] !== v.t) {
+  } else if (d.tipo === 'cartao' && temFato(v, 'teve_divida_cartao') && eDoDiaADia(d.descricao) && v.fatos['zerou_cartao'] !== v.t) {
     v.fatos['zerou_cartao'] = v.t;
-    escrever(v, { texto: 'Conseguiu zerar a dívida do cartão.', relevancia: 'biografia', tema: 'dinheiro', tom: 'bom' });
+    escrever(v, { texto: credito71(v).zerou, relevancia: 'biografia', tema: 'dinheiro', tom: 'bom' });
   }
 }
 
@@ -886,19 +882,19 @@ function cobrirRombo(v: Vida, r: Rng): void {
   const noCredito = Math.round(Math.min(cabe, -f.conta));
   if (noCredito > 0) {
     if (!cartao) {
-      cartao = { id: `cartao${v.seq++}`, tipo: 'cartao', saldo: 0, jurosMes: 0.045, parcela: 0, descricao: 'Cartão e cheque especial', tInicio: v.t };
+      cartao = { id: `cartao${v.seq++}`, tipo: 'cartao', saldo: 0, jurosMes: 0.045, parcela: 0, descricao: credito71(v).descricao, tInicio: v.t };
       f.dividas.push(cartao);
     }
     const antes = cartao.saldo;
     cartao.principal = (cartao.principal ?? cartao.saldo) + noCredito;
     cartao.saldo += noCredito;
     f.conta += noCredito;
-    lancar(v, 'Coberto no cartão e no cheque especial (dívida nova)', 'divida', noCredito);
+    lancar(v, credito71(v).coberto, 'divida', noCredito);
     if (!temFato(v, 'teve_divida_cartao') && cartao.saldo >= 300) {
       marcarFato(v, 'teve_divida_cartao');
-      escrever(v, { texto: `As contas não fecharam e o buraco foi para o cartão de crédito: ${fmt(cartao.saldo)} rodando a juros altos.`, relevancia: 'biografia', tema: 'dinheiro', tom: 'ruim' });
+      escrever(v, { texto: credito71(v).comecou(fmt(cartao.saldo)), relevancia: 'biografia', tema: 'dinheiro', tom: 'ruim' });
     } else if (antes < 20000 && cartao.saldo >= 20000) {
-      escrever(v, { texto: `A dívida do cartão passou de ${fmt(20000)}. Os juros comem o salário antes dele chegar.`, relevancia: 'biografia', tema: 'dinheiro', tom: 'ruim' });
+      escrever(v, { texto: credito71(v).cresceu(fmt(20000)), relevancia: 'biografia', tema: 'dinheiro', tom: 'ruim' });
     }
   }
   if (f.conta >= 0) return;

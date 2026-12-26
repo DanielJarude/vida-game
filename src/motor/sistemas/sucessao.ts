@@ -1120,7 +1120,7 @@ function reconciliarParentescos(v: Vida, antigos: Vida['vinculos'], herdeiroId: 
 /* ------------------------------------------------------------ Formação e trabalho */
 
 function educacaoDe(v: Vida, h: Pessoa, i: number, aptidao: number): Vida['educacao'] {
-  const e: Vida['educacao'] = { escolaridade: 'nenhuma', evadiu: false, concluidos: [], enem: [], postura: 'normal', vivencias: [] };
+  const e: Vida['educacao'] = { escolaridade: 'nenhuma', evadiu: false, concluidos: [], enem: [], postura: 'normal', vivencias: [], ...(v.era ? { escolas: {} } : {}) };
   const desempenho = clamp(Math.round(58 + aptidao * 30));
   const rede: 'publica' | 'privada' = (classeNoNascimento(v, h.tNasc) === 'media' || classeNoNascimento(v, h.tNasc) === 'alta') ? 'privada' : 'publica';
   if (i < 18) {

@@ -14,6 +14,7 @@
  * sabendo: AUTONOMIA NÃO É OPACIDADE.
  */
 
+import { ocupacaoExisteAgora } from '../eras/base/profissoes';
 import { familiaLiga55 } from './desgaste';
 import { oficioNoLugar59 } from './oficioNoLugar59';
 import { fatorDoSuperior } from '../eras/base/sociedade';
@@ -100,7 +101,7 @@ export function empregarNaFormacao59(p: Pessoa, cursoNome: string): Ocupacao | u
 export function entradaDaFormacao(cursoNome?: string): Ocupacao | undefined {
   const c = cursoPorNome(cursoNome);
   if (!c) return undefined;
-  const lista = OCUPACOES.filter(oc => oc.area?.includes(c.area) && !oc.experiencia && !oc.concurso && !oc.entrada && oc.contrato !== 'estagio' && oc.contrato !== 'aprendiz'
+  const lista = OCUPACOES.filter(oc => ocupacaoExisteAgora(oc.id) && oc.area?.includes(c.area) && !oc.experiencia && !oc.concurso && !oc.entrada && oc.contrato !== 'estagio' && oc.contrato !== 'aprendiz'
     && ORDEM_NIVEL[oc.nivelCurso ?? 'livre'] <= ORDEM_NIVEL[c.nivel]);
   // VIDA 66: em eventos, a porta de entrada não pede formação (o cargo que pede já quer estrada).
   if (!lista.length && c.area === 'eventos') return ocupacao('assistente_eventos');

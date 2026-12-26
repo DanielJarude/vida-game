@@ -15,6 +15,7 @@
  *
  * Só lê a vida. Nada novo no save.
  */
+import { credito71 } from '../../eras/base/credito71';
 import type { Vida } from '../../tipos';
 import { doClubeParaVida } from '../../mundo/moeda';
 import { paisDaVida } from '../../mundo/vida';
@@ -63,7 +64,7 @@ export function contas57(v: Vida): Contas57 {
   const reserva = rec?.existe ? rec.reserva : 0;
   if (fam && reserva > 0) aoLado.push({ id: 'familia', nome: 'A fortuna da família', valor: reserva, etiqueta: 'da família', nota: 'É dos seus pais. Dela saem a mesada, o estudo e a ajuda; vira sua na herança.' });
   const dividas = [
-    { nome: 'Financiamentos', valor: Math.round(b.financiamentos) }, { nome: 'Empréstimos e acordos', valor: Math.round(b.emprestimos) }, { nome: 'Cartão e cheque especial', valor: Math.round(b.cartao) },
+    { nome: 'Financiamentos', valor: Math.round(b.financiamentos) }, { nome: 'Empréstimos e acordos', valor: Math.round(b.emprestimos) }, { nome: credito71(v).descricao, valor: Math.round(b.cartao) },
     { nome: 'Conta no vermelho', valor: Math.max(0, -b.conta) }, { nome: 'Aluguel atrasado', valor: Math.round((v.moradia.atraso ?? 0) * v.moradia.aluguel) }
   ].filter(d => d.valor > 0);
   return { partes, ativos: b.ativos, dividas, obrigacoes: b.obrigacoes, liquido: b.liquido, aoLado };

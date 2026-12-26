@@ -8,6 +8,8 @@
 
 import { definirMesHistorico } from '../eras/base/moedas';
 import { ladoNoMes, pacoteDaEra } from '../eras/base/pacote';
+import { escolaMasculina, escolaPublicaNoAno } from '../eras/base/escolas71';
+import { CORTE_DESDE, cursoGratuitoNoAno, escolaTecnicaNoAno, universidadeNoAno, VESTIBULAR_DESDE } from '../eras/base/ensino71';
 import { definirLugarDaHistoria } from '../eras/base/sociedade4';
 import type { Pessoa, Vida } from '../tipos';
 import { existeMunicipio, municipio, paisDaCidade } from '../dados/lugares';
@@ -83,15 +85,24 @@ export function educacaoDaVida(v: Vida) {
  * vagas com o Sisu (2010); o ProUni é de 2005; o crédito, do Crédito Educativo (1976) ao FIES (1999). Antes disso, nada disso havia.
  */
 const ETAPAS_BR = () => perfilDoPais(PAIS_PADRAO).educacao.etapas;
+/** VIDA 71: o grupo escolar e o ginásio, a escola de 1º e de 2º grau: a escola pública com o nome do ano. */
+function instituicoesBR71(ano: number) {
+  const hoje = perfilDoPais(PAIS_PADRAO).educacao.instituicoes!;
+  const f = escolaPublicaNoAno(ano, 'fund1'), g = escolaPublicaNoAno(ano, 'fund2'), m = escolaPublicaNoAno(ano, 'medio');
+  return { ...hoje, universidade: universidadeNoAno(ano), tecnico: escolaTecnicaNoAno(ano), livre: cursoGratuitoNoAno(ano), escolaFundamental: f.tipo, escolaGinasio: g.tipo, escolaMedio: m.tipo, nomeEscolaFundamental: f.nome, nomeEscolaMedio: m.nome };
+}
 function educacaoBR55(ano: number) {
+  const inst = instituicoesBR71(ano);
+  const comArtigo = (n: string) => `${escolaMasculina(n) ? 'o' : 'a'} ${n}`;
   return {
-    ...(ano < 1998 ? { exame: { nome: 'vestibular', artigo: 'o' as const } } : {}),
-    sistemaDeVagas: 'a classificação no vestibular',
+    instituicoes: inst,
+    ...(ano < 1998 ? { exame: { nome: ano < VESTIBULAR_DESDE ? 'exame de admissão' : 'vestibular', artigo: 'o' as const } } : {}),
+    sistemaDeVagas: ano < VESTIBULAR_DESDE ? 'a nota no exame de admissão' : ano < CORTE_DESDE ? 'a nota no vestibular' : 'a classificação no vestibular',
     ...(ano < 2005 ? { bolsa: undefined } : {}),
     credito: ano >= 1999 ? { nome: 'FIES', teto: 3 } : ano >= 1976 ? { nome: 'Crédito Educativo', teto: 3 } : undefined,
     ...(ano < 2004 ? { cotas: false } : {}),
     // VIDA 71: o ginásio e o colegial (1942), o 1º e o 2º grau (Lei 5.692/1971), antes do fundamental e do médio da LDB (1996).
-    ...(ano < 1997 ? { etapas: { ...ETAPAS_BR(), ...(ano < 1931 ? { fundamental: 'ginásio', medio: 'curso preparatório' } : ano < 1942 ? { fundamental: 'ginásio', medio: 'curso complementar' } : ano < 1972 ? { fundamental: 'ginásio', medio: 'colegial' } : { fundamental: '1º grau', medio: '2º grau' }) } } : {})
+    ...(ano < 1997 ? { etapas: { ...ETAPAS_BR(), publica: { creche: ano < 1972 ? 'a creche do bairro' : ETAPAS_BR().publica.creche, fundamental: comArtigo(inst.escolaFundamental), medio: comArtigo(inst.escolaMedio) }, ...(ano < 1931 ? { fundamental: 'ginásio', medio: 'curso preparatório' } : ano < 1942 ? { fundamental: 'ginásio', medio: 'curso complementar' } : ano < 1972 ? { fundamental: 'ginásio', medio: 'colegial' } : { fundamental: '1º grau', medio: '2º grau' }) } } : {})
   };
 }
 
@@ -128,7 +139,7 @@ export function educacaoDoPais(pais: string, anoBR?: number) {
     medio: formas(e.etapas.medio),
     /** O rótulo de cada via de ingresso (as ids `sisu`/`prouni`/`fies` são internas; o nome é do país). */
     via: {
-      sisu: e.ingresso === 'acesso_aberto' ? 'Universidade pública — matrícula aberta' : `Universidade pública — ${e.sistemaDeVagas ? e.sistemaDeVagas.replace(/^(o|a) /, '') : e.ingresso === 'candidatura' ? 'candidatura' : 'pela nota'}`,
+      sisu: e.ingresso === 'acesso_aberto' ? 'Universidade pública — matrícula aberta' : `${anoBR !== undefined && anoBR < 1934 ? 'Faculdade oficial' : 'Universidade pública'} — ${e.sistemaDeVagas ? e.sistemaDeVagas.replace(/^(o|a) /, '') : e.ingresso === 'candidatura' ? 'candidatura' : 'pela nota'}`,
       prouni: e.bolsa ? `${e.bolsa.nome} — bolsa` : 'Bolsa pública',
       fies: e.credito ? `${e.credito.nome} — crédito estudantil` : 'Crédito estudantil'
     },

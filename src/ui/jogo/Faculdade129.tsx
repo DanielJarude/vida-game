@@ -30,10 +30,12 @@ import { agendaDaSemana } from '../../motor/sistemas/agenda';
 import { consequenciasDaMudanca } from '../../motor/sistemas/processos';
 import {
   chanceDaDependencia129, custoDaDependencia129, dividaProporcional129, instituicaoDaMatricula129, leituraDoCurso129, limiteDeReprovacoes129,
-  nomeDaInstituicao129, ondeHa129, opcoes129, palavraSeletividade129, PALAVRA_TURNO_129, PROCESSOS_129, reprovadasDoUltimoAno129, ROTULO_TIPO_129,
+  nomeDaInstituicao129, ondeHaNaVida129, opcoes129, palavraSeletividade129, PALAVRA_TURNO_129, PROCESSOS_129, reprovadasDoUltimoAno129, ROTULO_TIPO_129,
   semestres129, trocasInternas129, type Opcao129, type Turno129
 } from '../../motor/sistemas/estudos129';
-import { paisDaVida } from '../../motor/mundo/vida';
+import { cursoExiste, nomeDoCursoNoAno } from '../../motor/eras/base/profissoes';
+import { falaDoExame } from '../../motor/eras/base/ensino71';
+import { textoDaEpoca } from '../../motor/eras/base/anacronismos';
 import { formatarDinheiroCheio } from '../../motor/mundo/moeda';
 import '../estudos129.css';
 
@@ -212,14 +214,14 @@ function perto(vida: Vida, municipioId: string): 0 | 1 | 2 {
 const ROTULO_PERTO = ['na sua cidade', 'no seu estado', 'outro estado · mudança'];
 
 export function Ingresso129({ vida, agir, troca = false }: { vida: Vida; agir: Agir; troca?: boolean }) {
-  const graduacoes = useMemo(() => CURSOS.filter(c => c.nivel === 'superior'), []);
+  // VIDA 71: só os cursos que existem no ano desta vida, com o nome do ano (a vida de hoje vê todos).
+  const graduacoes = useMemo(() => CURSOS.filter(c => c.nivel === 'superior' && cursoExiste(vida, c.id)).map(c => { const nome = nomeDoCursoNoAno(vida, c.id, c.nome); return nome === c.nome ? c : { ...c, nome }; }), [vida]);
   const objetivo = vida.educacao.objetivo?.cursoId;
   const [cursoId, setCursoId] = useState<string | undefined>(objetivo && graduacoes.some(c => c.id === objetivo) ? objetivo : undefined);
   const [busca, setBusca] = useState('');
   const [rede, setRede] = useState<'todas' | 'publica' | 'privada'>('todas');
   const [turno, setTurno] = useState<Turno129>('noite');
   const [todas, setTodas] = useState(false);
-  const pais = paisDaVida(vida);
   const lista = useMemo(() => {
     const q = busca.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
     const textoDe = (c: Curso) => `${c.nome} ${ROTULO_AREA[c.area as AreaFormacao] ?? ''} ${c.descricao}`;
@@ -239,7 +241,7 @@ export function Ingresso129({ vida, agir, troca = false }: { vida: Vida; agir: A
       <ul className="fac129-cursos" aria-label="As graduações">
         {lista.map(c => {
           const aberto = cursoId === c.id;
-          const n = new Set(ondeHa129(pais, c.id).map(x => x.inst.id)).size;
+          const n = new Set(ondeHaNaVida129(vida, c.id).map(x => x.inst.id)).size;
           return (
             <li key={c.id} className={`fac129-curso${aberto ? ' fac129-curso--aberto' : ''}`} data-curso129={c.id}>
               <button type="button" className="fac129-curso__cabeca" aria-expanded={aberto} onClick={() => setCursoId(aberto ? undefined : c.id)}>
@@ -272,7 +274,7 @@ function OndeEstudar129({ vida, agir, curso: c, troca, rede, setRede, turno, set
   const turnos = c.carga === 'integral' ? [] : (['manha', 'tarde', 'noite'] as const);
   return (
     <div className="fac129-onde">
-      <p className="fac129-onde__descricao">{c.descricao} Corte de referência no jogo: ~{c.corte} pontos (a instituição soma a sua disputa).</p>
+      <p className="fac129-onde__descricao">{textoDaEpoca(vida, c.descricao)} {falaDoExame('Corte de referência')} no jogo: ~{c.corte} pontos (a instituição soma a sua disputa).</p>
       {temCatalogo && (
         <div className="fac129-onde__filtros" role="group" aria-label="Filtrar as instituições">
           <span className="fac129__rotulo">2 · Onde</span>

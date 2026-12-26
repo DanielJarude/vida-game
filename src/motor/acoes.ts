@@ -6,6 +6,7 @@
  * para mostrar o motivo de um bloqueio; o motor revalida na execução.
  */
 
+import { credito71 } from './eras/base/credito71';
 import { CORPO57 } from './sistemas/ganchos57';
 import { socioPreferido59 } from './sistemas/familiaDaCasa59';
 import { disponibilidadeEquipe32, executarEquipe32 } from './v32/equipes/equipe32';
@@ -748,7 +749,7 @@ export function disponibilidade(v: Vida, a: Acao): Veredito {
     case 'amortizar': {
       const d = v.financas.dividas.find(x => x.id === a.dividaId);
       if (!d) return bloqueio('impossivel', 'Dívida não encontrada.');
-      if (d.tipo === 'cartao') return bloqueio('incompativel', 'O cartão se paga sozinho com o que sobra no ano.');
+      if (d.tipo === 'cartao') return bloqueio('incompativel', credito71(v).sozinha);
       if (!(a.valor > 0)) return bloqueio('requisito', 'Escolha um valor.');
       return vereditoDePagar(v, a.valor, 'Amortizar');
     }

@@ -85,7 +85,7 @@ export function fraseDeConclusao(v: Vida, c: Conclusao): string {
 function emInstituicao(nome: string): string {
   if (/^(a|o|as|os) /.test(nome)) return nome.replace(/^(a|o|as|os) /, (_, a: string) => `n${a} `);
   if (/^(Universidade|Faculdade|Escola|Universidad|Escuela|École|Fundação|Academia)/.test(nome)) return `na ${nome}`;
-  if (/^(Colégio|Instituto|Centro|Liceu|Ginásio|Colegio)/.test(nome)) return `no ${nome}`;
+  if (/^(Colégio|Instituto|Centro|Liceu|Ginásio|Grupo|Externato|Colegio)/.test(nome)) return `no ${nome}`;
   return `em ${nome}`;
 }
 

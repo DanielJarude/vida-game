@@ -25,6 +25,9 @@ import { cursoOuNulo, type Curso, type Materia } from '../dados/cursos';
 import { praticar } from './frentes';
 import { NOME_MATERIA, notaEsperadaArea, notasDaqui, AREAS_ENEM, temCota } from './escola';
 import { registrarDevolutiva } from './devolutivas';
+import { falaDoExame } from '../eras/base/ensino71';
+import { cursoExiste } from '../eras/base/profissoes';
+import { textoDaEpoca } from '../eras/base/anacronismos';
 import { anoDe } from '../tempo';
 import { bloqueio, PERMITIDO, type Veredito } from '../plausibilidade';
 
@@ -103,6 +106,7 @@ export function podeDefinirObjetivo(v: Vida, cursoId?: string): Veredito {
   if (idade(v) < 14) return bloqueio('impossivel', 'Ainda é cedo para escolher um curso.');
   const c = cursoOuNulo(cursoId);
   if (!c || c.nivel !== 'superior' || c.corte <= 0) return bloqueio('impossivel', `Esse curso não entra ${educacaoDaVida(v).pelo}.`);
+  if (!cursoExiste(v, cursoId)) return bloqueio('impossivel', 'Esse curso ainda não existe.');
   if (v.educacao.objetivo?.cursoId === cursoId) return bloqueio('incompativel', 'Esse já é o seu objetivo.');
   if (v.educacao.concluidos.some(x => x.cursoId === cursoId)) return bloqueio('incompativel', 'Você já se formou nesse curso.');
   if (v.educacao.matricula?.cursoId === cursoId) return bloqueio('incompativel', 'Você já está nesse curso.');
@@ -127,6 +131,9 @@ export function definirObjetivo(v: Vida, cursoId?: string): string {
 export type SituacaoVestibular = 'longe' | 'construcao' | 'perto' | 'no_corte';
 export const PALAVRA_SITUACAO: Record<SituacaoVestibular, string> = { longe: 'longe do corte', construcao: 'em construção', perto: 'perto do corte', no_corte: 'no corte' };
 const NIVEL_SITUACAO: Record<SituacaoVestibular, number> = { longe: 0, construcao: 1, perto: 2, no_corte: 3 };
+
+/** A situação com as palavras do ano (a nota mínima antes do vestibular classificatório). */
+export const palavraDaSituacao = (s: SituacaoVestibular): string => falaDoExame(PALAVRA_SITUACAO[s]);
 
 export interface Estimativa {
   curso: Curso;
@@ -200,7 +207,7 @@ export function estimativaParaCurso(v: Vida, c: Curso): Estimativa {
       ? `(${educacaoDaVida(v).No} de ${anoDe(dev.t)}, quem mais pesou foi ${nome(dev.fraca)} — rendeu abaixo do que a preparação indicava, foi o dia; pela preparação, continua sendo ${nome(fraca)}.)`
       : `(${educacaoDaVida(v).No} de ${anoDe(dev.t)}, quem mais pesou foi ${nome(dev.fraca)}; desde então a preparação mudou, e hoje é ${nome(fraca)} que mais pesa.)`);
   }
-  return { curso: c, nota, faixa: [nota - 30, nota + 30], corte, situacao, nivel: NIVEL_SITUACAO[situacao], fraca, ultima, frase: partes.join(' ') };
+  return { curso: c, nota, faixa: [nota - 30, nota + 30], corte, situacao, nivel: NIVEL_SITUACAO[situacao], fraca, ultima, frase: falaDoExame(partes.join(' ')) };
 }
 
 function ponderada(areas: Partial<Record<Materia, number>>, c: Curso): number {
@@ -211,7 +218,8 @@ function ponderada(areas: Partial<Record<Materia, number>>, c: Curso): number {
 }
 
 /** O que falta fazer, em palavras — o próximo passo da preparação. */
-export function proximoPassoVestibular(v: Vida, e: Estimativa): string {
+export const proximoPassoVestibular = (v: Vida, e: Estimativa): string => falaDoExame(textoDaEpoca(v, passoDaPreparacao(v, e)));
+function passoDaPreparacao(v: Vida, e: Estimativa): string {
   if (e.situacao === 'no_corte') return notasDaqui(v).some(x => x.t > v.t - 12) ? `A nota está no nível: é tentar a vaga ${educacaoDaVida(v).vagas === 'o SISU' ? 'pelo SISU' : 'pela nota'}.` : `No nível do corte: fazer ${educacaoDaVida(v).o} é o próximo passo (o dia ainda pesa).`;
   const cursinho = fazCursinho(v);
   const meses = mesesDePreparo(v);
@@ -252,7 +260,7 @@ export function devolutivaDoEnem(v: Vida, areas: Record<Materia, number>): Devol
     partes.push(antes ? (dif >= 15 ? `Desde ${educacaoDaVida(v).o} de ${anoDe(anterior.t)}, subiu ${dif} pontos.` : dif <= -15 ? `Desde ${educacaoDaVida(v).o} de ${anoDe(anterior.t)}, caiu ${-dif} pontos.` : `Desde ${educacaoDaVida(v).o} de ${anoDe(anterior.t)}, ficou onde estava.`) : '');
   }
   return registrarDevolutiva(v, {
-    tipo: 'vestibular', titulo: `${educacaoDaVida(v).nome} ${anoDe(v.t)} — ${c.nome}`, texto: partes.filter(Boolean).join(' '),
+    tipo: 'vestibular', titulo: `${educacaoDaVida(v).nome} ${anoDe(v.t)} — ${c.nome}`, texto: falaDoExame(partes.filter(Boolean).join(' ')),
     passou: nota >= corte, perto: nota < corte && situacao === 'perto', falta: nota >= corte ? undefined : 'preparo', nivel: NIVEL_SITUACAO[situacao],
     fraca, fracaPrevista
   });

@@ -33,6 +33,8 @@ import type { Matricula, NovoCompromisso, RegistroAcademico, Vida } from '../tip
 import { AREAS_ENEM, areaDaPos, em, fecharNoHistorico, ganchos129, nomeDaMatricula, notaEsperadaArea, notaParaCurso, opcoesDeCurso, requisitoDoCurso, temCota, tentarIngresso, novaMatricula, NOME_MATERIA, type OpcaoCurso } from './escola';
 import { registrarAnoLetivo, registrosDoCurso } from './historicoAcademico';
 import { pagar } from './dinheiro';
+import { anoDaEpocaBR, campusNaEpoca, CATALOGO_DESDE, processosNaEpoca } from '../eras/base/ensino71';
+import { cursoExiste, nomeDoCursoNoAno } from '../eras/base/profissoes';
 
 export type Turno129 = 'manha' | 'tarde' | 'noite' | 'integral';
 export const PALAVRA_TURNO_129: Record<Turno129, string> = { manha: 'manhã', tarde: 'tarde', noite: 'noite', integral: 'integral' };
@@ -180,6 +182,16 @@ export function ondeHa129(pais: string, cursoId: string): { inst: Instituicao129
   return out;
 }
 
+/**
+ * VIDA 71: as instituições do catálogo que existiam no ano desta vida. Vida de hoje: todas. Vida de época no Brasil: nenhuma
+ * antes de 1977 (ficam as vias gerais, com o nome da época); até 2009, as já fundadas, sem os campi que vieram depois.
+ */
+export function ondeHaNaVida129(v: Vida, cursoId: string): { inst: Instituicao129; campus: Campus129 }[] {
+  const todas = ondeHa129(paisDaVida(v), cursoId), ano = anoDaEpocaBR(v);
+  if (ano === undefined) return todas;
+  return ano < CATALOGO_DESDE || !cursoExiste(v, cursoId) ? [] : todas.filter(x => campusNaEpoca(ano, x.inst, x.campus));
+}
+
 /** A mensalidade de um curso numa instituição: a verificada, ou (sem ela) a genérica do curso na cidade. */
 export function mensalidade129(i: Instituicao129 | undefined, c: Curso, municipioId: string, campus?: Campus129): { valor: number; verificada?: Mensalidade129 } {
   if (i && ehPublica129(i)) return { valor: 0 };
@@ -194,24 +206,27 @@ export function mensalidade129(i: Instituicao129 | undefined, c: Curso, municipi
  * trocar de curso (a vaga nova só fecha o curso de agora quando a matrícula for confirmada).
  */
 export function opcoes129(v: Vida, cursoId: string, troca = false): Opcao129[] {
-  const c = cursoOuNulo(cursoId);
-  if (!c) return [];
+  const c0 = cursoOuNulo(cursoId);
+  if (!c0 || !cursoExiste(v, cursoId)) return [];
+  const nome = nomeDoCursoNoAno(v, cursoId, c0.nome);
+  const c = nome === c0.nome ? c0 : { ...c0, nome };
+  const ano71 = anoDaEpocaBR(v);
   const base = troca ? semMatricula(v) : v;
-  const pais = paisDaVida(v);
   const req = requisitoDoCurso(base, c);
   const out: Opcao129[] = [];
   const turnosDe = (cc: Curso, modalidade: 'presencial' | 'ead'): Turno129[] => (modalidade === 'ead' ? [] : cc.carga === 'integral' ? ['integral'] : ['manha', 'tarde', 'noite']);
-  const ondeHa = c.nivel === 'superior' ? ondeHa129(pais, c.id) : [];
+  const ondeHa = c.nivel === 'superior' ? ondeHaNaVida129(v, c.id) : [];
   const gen = genericas(base).filter(o => o.curso.id === c.id);
   const cota = temCota(v);
   for (const { inst, campus } of ondeHa) {
+    const processos: readonly Processo129[] = ano71 === undefined ? inst.ingresso : processosNaEpoca(ano71, inst.ingresso, ehPublica129(inst));
     const sel = seletividade129(inst);
     const tInst = turnosDaInstituicao129(inst, c);
     const publica = ehPublica129(inst);
     const mens = mensalidade129(inst, c, campus.municipioId, campus);
     const muda = campus.municipioId !== v.moradia.municipioId;
     const obsMuda = muda ? `Fica em ${nomeLugar(campus.municipioId)}: estudar lá é mudar de cidade.` : undefined;
-    for (const p of inst.ingresso) {
+    for (const p of processos) {
       const chave = `inst:${inst.id}:${campus.id}:${c.id}:${p}`;
       const modelo = PROCESSOS_129[p];
       if (!modelo) continue;

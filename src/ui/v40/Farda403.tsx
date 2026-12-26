@@ -7,7 +7,7 @@ import type { Forca, Vida } from '../../motor/tipos';
 import { idade } from '../../motor/nucleo';
 import { anoDe } from '../../motor/tempo';
 import { BotaoAcao } from '../comum';
-import { nomeDaForca } from '../../motor/dados/forcas';
+import { forcaExisteAgora, nomeDaForca } from '../../motor/dados/forcas';
 import { paisDaCidade } from '../../motor/dados/lugares';
 import { SOBRE_A_FORCA403 } from '../../motor/v40/farda/dadosFarda403';
 import {
@@ -27,7 +27,7 @@ function EscolhaDaForca({ vida, agir }: Props) {
       <summary>Se for servir: {pref ? maiuscula(nomeDaForca(pref, pais)) : 'qual Força?'}</summary>
       <p className="nota">A escolha vale para o alistamento e para o concurso de carreira (escola de sargentos, academia).</p>
       <ul className="farda403__cartoes">
-        {FORCAS.map(f => (
+        {FORCAS.filter(f => forcaExisteAgora(f)).map(f => (
           <li key={f} className={`farda403__cartao${pref === f ? ' farda403__cartao--atual' : ''}`}>
             <strong>{maiuscula(nomeDaForca(f, pais))}</strong>
             <span className="nota">{SOBRE_A_FORCA403[f]}</span>

@@ -22,6 +22,7 @@ import { pecasValidas70 } from './dados/desafios70';
 import { igualarTrisal69 } from './sistemas/combinados69';
 import { ALIMENTACOES24, composicaoValida, METODOS24, OBJETIVOS24, REGIOES24, REGIOES_DE_PELO24 } from './v24/corpo/corpo24';
 import { normalizarEra } from './eras/base/contexto';
+import { normalizarEscolas71 } from './sistemas/formacao';
 import { normalizarLocais } from './sistemas/personalizacao';
 import { sincronizarVisual } from './sistemas/estilo';
 import { indiceDoBairro } from './sistemas/mercado';
@@ -173,6 +174,7 @@ export function interpretar(bruto: string): Leitura {
   if (r.tipo === 'ok') { normalizarOficio16(r.vida); normalizarReligiao16(r.vida); }
   if (r.tipo === 'ok') { normalizarRural18(r.vida); normalizarApostas18(r.vida); }
   if (r.tipo === 'ok') normalizarEra(r.vida); // ERAS HISTÓRICAS (só confere a forma; saves antigos não ganham época)
+  if (r.tipo === 'ok') normalizarEscolas71(r.vida); // VIDA 71: a escola de um save de época continua com o nome que tinha
   return r;
 }
 

@@ -17,6 +17,7 @@ import { selosDoCelular64 } from './seloCelular64';
 import { esperando66, type Esperando66 } from '../v66/telas/esperando66';
 import { agendaDaSemana } from '../../motor/sistemas/agenda';
 import { sinaisSociais } from '../leitura';
+import { textoDaEpoca } from '../../motor/eras/base/anacronismos';
 import { provaDoAno64 } from '../../motor/v64/enem64';
 import { ativos54, empresario54De } from '../../motor/v54/empresario/empresario54';
 import { fora71, podeIntercambio71 } from '../../motor/sistemas/fora71';
@@ -112,7 +113,7 @@ export function filaAgora64(v: Vida): ItemFila64[] {
     const perto = prova.faltam <= 1;
     out.push({
       id: 'prova', area: 'Estudos', titulo: `Fazer ${prova.nome} de ${prova.ano}`,
-      detalhe: perto ? 'A prova é em novembro: é agora ou só no ano que vem.' : `A prova é em novembro (${prova.faltam} ${prova.faltam === 1 ? 'mês' : 'meses'}). Dá para fazer já; o cursinho e o estudo continuam valendo.`,
+      detalhe: perto ? 'A prova é em novembro: é agora ou só no ano que vem.' : `A prova é em novembro (${prova.faltam} ${prova.faltam === 1 ? 'mês' : 'meses'}). Dá para fazer já; ${textoDaEpoca(v, 'o cursinho')} e o estudo continuam valendo.`,
       prazo: `até dezembro de ${prova.ano}`, peso: perto ? 89 : 72, tom: perto ? 'alerta' : undefined,
       destino: { tipo: 'acao', acao: { tipo: 'enem' }, rotulo: `Fazer ${prova.nome} de ${prova.ano}` }
     });

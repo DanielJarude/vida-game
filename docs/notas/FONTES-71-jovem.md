@@ -51,6 +51,42 @@ As demais datas de guerra, rádio, televisão, telefone, luz e fita são as que 
 | Fundamental em séries, até virar nove anos | 1997 a 2009 | Lei 11.274/2006, prazo até 2010: https://planalto.gov.br/ccivil_03/_Ato2004-2006/2006/Lei/L11274.htm |
 | Jovem aprendiz | 2001 em diante | Lei 10.097, de 19 de dezembro de 2000: https://planalto.gov.br/ccivil_03/leis/L10097.htm |
 
+## A escola, a faculdade, o ofício e a dívida de cada época (Brasil)
+
+| No jogo | Anos | Fonte |
+|---|---|---|
+| Patrono de escola: só depois da morte | o ano seguinte | a página de cada nome na Wikipédia em português; Paulo Freire (1997): https://en.wikipedia.org/wiki/Paulo_Freire |
+| Zumbi dos Palmares como patrono | 1997 | Lei 9.315/1996: https://planalto.gov.br/ccivil_03/leis/L9315.htm |
+| Maria Quitéria como patrona | 1953, o centenário | https://planalto.gov.br/ccivil_03/leis/1950-1969/L1840.htm |
+| Dom Pedro II (o colégio volta a ter o nome) | 1911 | https://revistas.ufrj.br/index.php/rce/article/view/1549 |
+| Ginásio e colégio | 1942 | Decreto-Lei 4.244/1942: https://planalto.gov.br/ccivil_03/decreto-lei/1937-1946/del4244.htm |
+| Grupo escolar (1893) e escola normal, até a lei de 1971 | até 1971 | https://www.scielo.br/pdf/rbedu/n14/n14a05 |
+| Exame de admissão, depois vestibular | 1911 e 1915 | https://publicacoes.fcc.org.br/edusel/article/download/2592/2545 e https://www.cnnbrasil.com.br/educacao/conheca-quem-criou-o-vestibular-no-brasil/ |
+| Vestibular que classifica (antes, nota mínima) | Lei 5.540/1968 e Decreto 68.908/1971, art. 2 | https://planalto.gov.br/ccivil_03/leis/L5540.htm e https://planalto.gov.br/ccivil_03/decreto/1970-1979/D68908.htm |
+| Escola de aprendizes artífices (1909), liceu industrial (1937), escola técnica (1942) | 1910 a 1965 | https://www.gov.br/mec/pt-br/centrais-de-conteudo/eventos/educacaoprofissionaltecnologica/documentos/linhadotempo/@@download/file |
+| "Federal" no nome da universidade e da escola técnica | 1965 | Lei 4.759/1965: https://planalto.gov.br/ccivil_03/leis/1950-1969/L4759.htm |
+| Universidade no Rio: 1920, 1937 e 1965 | nomes da época | https://editora.ufrj.br/wp-content/uploads/livros/pdf/Universidade-do-Brasil-II.pdf e https://planalto.gov.br/ccivil_03/leis/1950-1969/L4831.htm |
+| Universidade de Minas Gerais | federalizada em 1949; UFMG em 1965 | https://www.ufmg.br/a-universidade/apresentacao/linha-do-tempo/ |
+| SENAI | 1942 | https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-4048-22-janeiro-1942-414390-publicacaooriginal-1-pe.html |
+| SENAC | 1946 | https://legis.senado.leg.br/norma/533658/publicacao/15774194 |
+| Fuvest | 1976, prova de 1977 | https://www.fuvest.br/acervo-institucional/ |
+| Comvest | 1986 | https://www2.unicamp.br/unicamp/unicamp_hoje/jornalPDF/ju334/pag06.pdf |
+| Vunesp | fundação criada em outubro de 1979 | https://www.al.sp.gov.br/spl/2011/12/Propositura/25044214_1061331_pl1199.doc |
+| Cursinho | 1950 | https://revista.fct.unesp.br/index.php/cpg/article/download/7412/5470/27022 |
+| Olimpíada de matemática | 1977 | https://agencia.fapesp.br/destaques-matematicos/6390 |
+| Iniciação científica | 1951 | https://www.gov.br/cnpq/pt-br/acesso-a-informacao/acoes-e-programas/premios/pict/historico/ |
+| Empresa júnior | 1988 | https://revistapesquisa.fapesp.br/wp-content/uploads/2013/10/68-73-empresa-jr-212.pdf |
+| Curso comercial | 1905 | Decreto 1.339/1905: https://www2.camara.leg.br/legin/fed/decret/1900-1909/decreto-1339-9-janeiro-1905-612623-publicacaooriginal-135659-pl.html |
+| Ciências Contábeis | 1945 | Decreto-Lei 7.988/1945: https://planalto.gov.br/ccivil_03/decreto-lei/1937-1946/Del7988.htm |
+| Autoescola obrigatória | janeiro de 1998 | https://www.correio24horas.com.br/colunistas/flavia-azevedo/autoescola-obrigatoria-um-sistema-milionario-que-o-brasil-esta-prestes-a-desmontar-0825 |
+| Departamentos de Trânsito dos estados na lei | 1966 | Lei 5.108/1966: https://planalto.gov.br/ccivil_03/leis/1950-1969/L5108.htm |
+| Ministério da Aeronáutica | janeiro de 1941 | Decreto-Lei 2.961/1941: https://planalto.gov.br/ccivil_03/decreto-lei/1937-1946/Del2961.htm |
+| Força Aérea dos Estados Unidos | setembro de 1947 | https://www.afhistory.af.mil/FAQs/Fact-Sheets/Article/458985 |
+| Força Aérea britânica | abril de 1918 | https://www.clemson.edu/business/departments/air-rotc/about/history.html |
+| Primeiro cartão (Diners, 1956) e cartão de banco (1968) | 1968 no uso comum | https://tribunademinas.com.br/colunas/maistendencias/este-foi-o-primeiro-cartao-de-credito-do-brasil |
+| Cadastro de devedores | 1955 | https://www.jornaldocomercio.com/especiais/cdl--65-anos/2025/08/1213698-linha-do-tempo-da-cdl-o-legado-para-o-varejo-gaucho.html |
+| Catador de papel, e as cooperativas de 1989 | até 1989 | https://scielo.br/pdf/sssoc/n106/n106a07.pdf |
+
 ## O que é simplificação, e não fato
 
 - As datas são de programas, não de cada país: não achamos quando cada par de países começou. O jogo usa o ano do tipo de programa.
@@ -63,3 +99,8 @@ As demais datas de guerra, rádio, televisão, telefone, luz e fita são as que 
 - O nome da festa em que a turma toca (sarau, recital, concerto, ato, quermesse) é do jogo. Em guerra, e na escola de interior antes de 1930, não há festa.
 - A máquina de discos da lanchonete (1946 a 1972) e o meio turno depois da aula, em casa apertada, são cena de época, sem fonte própria.
 - O jogo conta doze anos de escola em todas as épocas (nove e três). O nome muda; a conta, não. "Curso preparatório" antes de 1931, o 5º ano primário, "classe de alfabetização" para quem tem seis anos e o terceiro ano do complementar são encaixe do jogo.
+- Os nomes de ofício em `eras/base/oficios71` são uso corrente aproximado (operário, balconista, faxineiro, professora primária, vigia, fiscal de rendas). Só o do catador tem fonte na nota; o ano em que o do contador e o do professor mudam segue as leis de ensino da tabela.
+- O ano de Santos Dumont, de Carlos Drummond de Andrade e do Barão do Rio Branco como patronos não tem fonte vista. Colégio particular de nome moderno a partir de 1970 é aproximação.
+- "Faculdade oficial" antes de 1934, "Sistema S" só a partir de 1990, a faculdade de Letras e de licenciatura desde 1934 e os campi das federais fora da sede só a partir de 2010 são aproximações.
+- Antes da faculdade da área, o jogo aceita o curso normal para dar aula no primário (até 1996) e o curso comercial para a contabilidade (até 1944).
+- A idade mínima para trabalhar é a de hoje em todas as épocas: é regra do jogo.

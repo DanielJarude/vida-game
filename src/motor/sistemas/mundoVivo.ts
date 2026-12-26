@@ -23,6 +23,7 @@
  * no acaso do resto da vida.
  */
 
+import { ramosDeAgora } from '../eras/base/oficios71';
 import { procuraComoSeNada } from './magoas';
 import { rodizio53 } from '../v53/vistos53';
 import { clamp, rngDe, type Rng } from '../rng';
@@ -219,7 +220,7 @@ function acontecerCom(v: Vida, r: Rng, p: Pessoa, vin: Vinculo): boolean {
   // REWORK 9.7 · NPC-02: só quem trabalha "larga o emprego" para abrir um negócio — e o negócio vira o cargo e a renda
   // dele (antes, só o rótulo mudava: "dono de uma empresa de software" com o cargo de manicure e renda zero).
   if (amigo && ip >= 26 && ip <= 60 && p.renda > 0 && !p.ocupacao?.startsWith('dono') && !p.ocupacao?.startsWith('aposentad') && p.ocupacao !== 'estudante' && r.chance(0.025)) {
-    const ramo = r.pick(['uma lanchonete', 'uma oficina', 'um salão', 'uma loja de roupas', 'uma padaria', 'um estúdio de tatuagem', 'uma pequena empresa de software', 'uma academia de bairro']);
+    const ramo = r.pick(ramosDeAgora(['uma lanchonete', 'uma oficina', 'um salão', 'uma loja de roupas', 'uma padaria', 'um estúdio de tatuagem', 'uma pequena empresa de software', 'uma academia de bairro']));
     p.ocupacao = flexo(p, `dono de ${ramo}`, `dona de ${ramo}`);
     p.ocupacaoId = 'dono_comercio';
     p.renda = liquido(salarioLocal(ocupacao('dono_comercio'), p.municipioId, 0.7 + r.next() * 0.6), 'autonomo', paisDaCidade(p.municipioId));

@@ -135,10 +135,11 @@ export function regrasDoLugar(l: Lugar): RegrasLegais {
 export const regrasDaVida = (v: Vida): RegrasLegais => {
   const r = regrasDoLugar(lugarDe(v.moradia.municipioId));
   // VIDA 71: numa vida de época no Brasil, o programa de aprendiz só existe depois da Lei 10.097, de dezembro de 2000, e o documento
-  // de quem dirige é "a carteira de motorista" até o Código de Trânsito de 1997 (as idades seguem as do jogo).
+  // de quem dirige é "a carteira de motorista" até o Código de Trânsito de 1997 (as idades seguem as do jogo). A autoescola obrigatória
+  // e a permissão de um ano também são desse código, em vigor desde janeiro de 1998: antes, aulas de direção e a prova.
   const ano = Math.floor(v.t / 12);
   if (!v.era || ano >= 2001 || r.trabalho.aprendiz?.nome !== 'jovem aprendiz') return r;
-  return { ...r, trabalho: { ...r.trabalho, aprendiz: undefined }, ...(ano < 1998 ? { direcao: { ...r.direcao, nome: 'carteira de motorista' } } : {}) };
+  return { ...r, trabalho: { ...r.trabalho, aprendiz: undefined }, ...(ano < 1998 ? { direcao: { nome: 'carteira de motorista', plena: 18, autoescolaObrigatoria: false } } : {}) };
 };
 
 /** Com que idade se dirige SOZINHO aqui (a provisória, se houver; senão a plena). */
