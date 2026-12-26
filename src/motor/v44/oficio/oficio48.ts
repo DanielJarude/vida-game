@@ -133,7 +133,7 @@ export const CASOS48: ModeloCaso48[] = [
       { id: 'quieto', rotulo: 'Ficar quieto', sobre: `${nomeCol(o, 'parceiro', 'O colega')} entende. Ou não.`, colega: { papel: 'parceiro', d: -8 }, padrao: true },
       { id: 'indicar', rotulo: 'Indicar para outro emprego', sobre: 'Um telefonema que muda o mês de alguém.', colega: { papel: 'parceiro', d: 10 } }
     ] },
-  { tipo: 'chefe_novo', chefia: true, titulo: () => 'O chefe novo', intro: () => 'Trocaram a chefia. O novo chegou mudando tudo — e observando quem é quem.',
+  { tipo: 'chefe_novo', chefia: true, quando: v => !v.chef71?.manda, titulo: () => 'O chefe novo', intro: () => 'Trocaram a chefia. O novo chegou mudando tudo — e observando quem é quem.',
     respostas: (_v, o) => [
       { id: 'mostrar', rotulo: 'Mostrar serviço', sobre: 'O primeiro mês é a vitrine.', desemp: 6, estresse: 5, clima: 4 },
       { id: 'puxar', rotulo: 'Puxar o saco', sobre: `Funciona — e ${nomeCol(o, 'parceiro', 'a turma')} vê.`, clima: 8, colega: { papel: 'parceiro', d: -6 } },
@@ -294,6 +294,9 @@ export function ofi48De(v: Vida): Oficio48 | undefined {
     o = vp.ofi = { chave, familia: fam, ocupacaoId: e.ocupacaoId, ano: -1, casos: [], colegas: cols, rival: { nome: rival.nome, genero: rival.genero, desde: ano(v) }, vistos: {}, livro: [] };
   }
   o.familia = fam;
+  // VIDA 71: no emprego de chef, os colegas são a equipe da cozinha (e quem manda na casa), e não outras quatro pessoas.
+  const eq71 = e.ocupacaoId === 'chef' && v.chef71?.manda ? { chefe: v.chef71.manda, parceiro: v.chef71.eq.a.g, rival: v.chef71.eq.b.g, novato: v.chef71.eq.c.g } as Record<string, { nome: string; sobrenome: string; genero: 'masculino' | 'feminino' }> : undefined;
+  if (eq71) for (const g of o.colegas) { const x = eq71[g.papel]; if (x) { g.nome = `${x.nome} ${x.sobrenome}`; g.genero = x.genero; if (g.papel === 'rival' && o.rival && !o.rival.passou) { o.rival.nome = g.nome; o.rival.genero = g.genero; } } }
   const a = ano(v);
   if (o.ano !== a) {
     o.ano = a;

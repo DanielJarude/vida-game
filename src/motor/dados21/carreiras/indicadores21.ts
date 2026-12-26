@@ -75,6 +75,8 @@ export const INDICADORES21: Record<string, Indicador21[]> = {
   exercito_praca: [I('exercicios', 'exercícios de campo', { ano: 4, marcos: M1 })],
   exercito_sargento: [I('exercicios', 'exercícios de campo', { ano: 5, marcos: M1 }), I('instruidos', 'recrutas instruídos', { ano: 40, marcos: [100, 500, 1000] })],
   exercito_oficial: [I('missoes', 'missões comandadas', { ano: 3, marcos: M1 })],
+  circo: [I('pracas', 'praças', { ano: 14, marcos: M2 })],
+  comedia: [I('noites', 'noites de palco', { mes: 6, marcos: M2 })],
   investigacao: [I('diligencias', 'diligências feitas', { mes: 9, marcos: M2 })],
   // VIDA 66
   aviacao_cabine: [I('voos', 'voos', { mes: 38, marcos: M3 })], aviacao_voo: [I('horas', 'horas de voo', { mes: 65, marcos: M3 })], trilhos: [I('viagens', 'viagens da linha', { mes: 130, marcos: M3 })],

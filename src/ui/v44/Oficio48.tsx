@@ -21,11 +21,13 @@ export function Oficio48({ vida, agir }: { vida: Vida; agir: Agir }) {
   const e = vida.trabalho.atual;
   if (!o || !e) return null;
   const conta = conta48(vida);
+  // VIDA 71: a equipe do chef mora na parte "Equipe"; aqui fica só o que o emprego pede.
+  const chef71 = e.ocupacaoId === 'chef' && !!vida.chef71?.manda;
   const { degraus, falta } = escada48(vida);
   const sm = salarioMinimoDoPais(paisDaVida(vida));
   return (
     <section className="ofi48" aria-labelledby="ofi48-t">
-      <h3 id="ofi48-t" className="subtitulo">{NOME_FAMILIA48[o.familia] ?? 'O trabalho'}, por dentro</h3>
+      <h3 id="ofi48-t" className="subtitulo">{chef71 ? 'O que a casa pede' : `${NOME_FAMILIA48[o.familia] ?? 'O trabalho'}, por dentro`}</h3>
       <p className="nota44">{conta ? 'Por conta: a freguesia é o seu chefe.' : `${palavraDoClima48(e.clima ?? 50).charAt(0).toUpperCase()}${palavraDoClima48(e.clima ?? 50).slice(1)}.`}</p>
 
       <LugarDoOficio56 vida={vida} o={o} />
@@ -51,7 +53,7 @@ export function Oficio48({ vida, agir }: { vida: Vida; agir: Agir }) {
         </>
       )}
 
-      <h4 className="cria44__sub">{conta ? 'Quem anda com você' : 'Os colegas'}</h4>
+      {!chef71 && <><h4 className="cria44__sub">{conta ? 'Quem anda com você' : 'Os colegas'}</h4>
       <ul className="trav44__grupo">
         {o.colegas.map(g => (
           <li key={g.id} className="trav44__membro">
@@ -60,7 +62,7 @@ export function Oficio48({ vida, agir }: { vida: Vida; agir: Agir }) {
             <span className={`trav44__rel trav44__rel--${g.relacao >= 60 ? 'bom' : g.relacao < 30 ? 'ruim' : 'meio'}`}>{g.relacao >= 70 ? 'do seu lado' : g.relacao >= 55 ? 'parceria' : g.relacao < 30 ? 'contra você' : 'cordial'}</span>
           </li>
         ))}
-      </ul>
+      </ul></>}
 
       {o.livro.length > 0 && (
         <details className="cria44__anos">

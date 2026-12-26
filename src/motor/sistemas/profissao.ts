@@ -150,6 +150,7 @@ export const temRitmo = (v: Vida) => {
   const m = modoDoTrabalho(v);
   // REWORK 11: a bailarina da companhia e o músico da orquestra têm a escala da casa (não "aceitam todo trabalho").
   if (m === 'artista' && v.trabalho.atual?.clientela === undefined && v.trabalho.atual?.contrato !== 'autonomo') return false;
+  if (v.trabalho.atual?.ocupacaoId.startsWith('circo_')) return false;
   return RITMO_SALARIO.has(m) || RITMO_CLIENTELA.has(m);
 };
 
@@ -635,7 +636,8 @@ export function acoesDoTrabalho(v: Vida, disp: Disp): { agora: AcaoProfissional[
   // REWORK 11 · MUS-10 / COR-04: nem quem toca, dança ou escreve tem "freguesia" (preço de tabela, estrutura de atendimento):
   // o que muda a renda é o cachê da data, a obra e a agenda.
   if (modo === 'artista' && ARTE_DE_OFICIO.has(oc.trilha) && oc.trilha !== 'cena' && e.contrato === 'autonomo' && !e.mei) add({ id: 'mei', rotulo: 'Formalizar como MEI', porque: 'Nota fiscal para o contratante, INSS contando.', acao: { tipo: 'mei' }, peso: 1 });
-  if (POR_CONTA.has(modo) || (modo === 'artista' && !ARTE_DE_OFICIO.has(oc.trilha))) {
+  // VIDA 71: o circo e o humor não têm freguesia (preço, ferramenta, nota): a renda sai da lona e do caderno.
+  if (oc.trilha !== 'circo' && oc.trilha !== 'comedia' && (POR_CONTA.has(modo) || (modo === 'artista' && !ARTE_DE_OFICIO.has(oc.trilha)))) {
     const c = e.clientela ?? 0;
     if (c >= 62 && e.preco !== 'alto') add({ id: 'preco_alto', rotulo: 'Cobrar mais', porque: 'A agenda está cheia.', acao: P('preco', { valor: 'alto' }), peso: 5 });
     if (c < 28 && e.preco !== 'baixo') add({ id: 'preco_baixo', rotulo: 'Baixar o preço', porque: 'A freguesia anda pouca.', acao: P('preco', { valor: 'baixo' }), peso: 4 });

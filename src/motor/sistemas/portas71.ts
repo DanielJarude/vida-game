@@ -5,6 +5,7 @@
 import type { Vida } from '../tipos';
 import { fora71, podeIntercambio71 } from './fora71';
 import { idade, parceiro } from '../nucleo';
+import { rngDe } from '../rng';
 import { enteadosDaCasa71, outrosLados71 } from './pensao71';
 
 /** Tempo livre · A turma: dos 13 aos 17, livre e em casa. */
@@ -21,9 +22,22 @@ export const pedeCasas71 = (v: Vida): number => (portaCasas71(v) ? casosVivos71(
 export const temArco71 = (v: Vida, id: string): boolean => idade(v) >= 18 && outrosLados71(v).some(g => g.ex.id === id || g.filhos.some(f => f.id === id));
 /** Quando há uma travessia, quando já houve, ou quando a casa é por sua conta (o seguro e o preparo). */
 export const portaDesastre71 = (v: Vida): boolean => !!v.desastre71?.atual || !!v.desastre71?.passados.length || (v.t - v.eu.tNasc >= 216 && (v.moradia.tipo === 'propria' || v.moradia.tipo === 'aluguel'));
-export const portaChef71 = (_v: Vida): boolean => false;
-export const portaHumor71 = (_v: Vida): boolean => false;
-export const portaCirco71 = (_v: Vida): boolean => false;
+/** A cozinha que a pessoa comanda: o restaurante dela (o id da empresa) ou o emprego de chef (`emp:` + a entrada). */
+export function casaDoChef71(v: Vida): string | undefined {
+  if (v.justica?.prisao) return undefined;
+  const e = v.financas.empresas?.find(x => x.tipo === 'restaurante' && x.papel !== 'investidor' && !!x.setor?.restaurante && x.estado !== 'encerrada' && x.estado !== 'abrindo' && x.estado !== 'interditada');
+  return e ? e.id : v.trabalho.atual?.ocupacaoId === 'chef' ? `emp:${v.trabalho.atual.tPosto ?? v.trabalho.atual.tInicio}` : undefined;
+}
+export const portaChef71 = (v: Vida): boolean => !!casaDoChef71(v);
+/** O palco: Carreira · Arte para quem começa ou faz nas horas vagas; Carreira · Trabalho para quem vive disso. */
+export const portaHumor71 = (v: Vida): boolean => idade(v) >= 18 && !v.justica?.prisao;
+export const oficioDoHumor71 = (v: Vida): boolean => /^humorista/.test(v.trabalho.atual?.ocupacaoId ?? '');
+export const oficioDoCirco71 = (v: Vida): boolean => /^circo_/.test(v.trabalho.atual?.ocupacaoId ?? '');
+/** O circo não passa todo ano: um ano em cada três, mais ou menos, e sempre o mesmo ano para a mesma cidade desta vida. */
+export const circoNaCidade71 = (v: Vida): boolean => rngDe(v.id, 'circo71', v.moradia.municipioId, Math.floor(v.t / 12)).chance(0.36);
+/** Quem vive do palco, da lona ou da cozinha de outra pessoa: o Trabalho vem em partes do ofício. */
+export const palcoDoOficio71 = (v: Vida): boolean => !v.justica?.prisao && idade(v) >= 18 && (oficioDoHumor71(v) || oficioDoCirco71(v) || (v.trabalho.atual?.ocupacaoId === 'chef' && !!casaDoChef71(v)?.startsWith('emp:')));
+export const portaCirco71 = (v: Vida): boolean => !v.justica?.prisao && (oficioDoCirco71(v) || (idade(v) >= 18 && idade(v) <= 55 && circoNaCidade71(v)));
 export const portaArqueologia71 = (_v: Vida): boolean => false;
 export const portaAgencia71 = (_v: Vida): boolean => false;
 export const portaInventor71 = (_v: Vida): boolean => false;
