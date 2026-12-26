@@ -18,7 +18,7 @@ import { tituloNovo } from '../sistemas/producoes';
 import { art42De, escolhasDaData42 } from '../v42/arte/arte42';
 import { premioGrande71, chancesDoPremio71 } from '../sistemas/producoes';
 import { casosAtor71, cena71, contratoDe, dizerCena71, entrega71, porQueDoPremio71, escrito71, grudou71, opcoesDaCena71, preparos71 } from '../v71/ator71';
-import { bolsas71, casosDiretor71, diaPendente71, diaVisto71, dirige71, elencos71, estreias71, historias71, type Filme71 } from '../v71/diretor71';
+import { obraDoFilme71, bolsas71, casosDiretor71, diaPendente71, diaVisto71, dirige71, elencos71, estreias71, historias71, type Filme71 } from '../v71/diretor71';
 import { fatos71 } from '../v71/dados/contexto71';
 import { PREPAROS71 } from '../v71/dados/papeis71';
 import { CENAS71 } from '../v71/dados/cenasAtor71';
@@ -183,5 +183,20 @@ describe('VIDA 71 · os prêmios leem a entrega', () => {
       for (let k = 0; k < 4 && !v.morte; k++) { umAno(v); for (const c of casosAtor71(v)) if (c.id.startsWith('p_')) { portas++; limpo(c.x, c.id); limpo(c.t, c.id); expect(agirEm(v, { o: 'ator71', acao: 'caso', id: c.id, op: 0 }).ok).toBe(true); if (v.caminhos.audiovisual?.contratos.some(x => x.status === 'proposta')) convites++; } }
     }
     expect(portas).toBeGreaterThan(4); expect(convites).toBeGreaterThan(4);
+  });
+  it('a voz muda, e o menino continua com as duas ou dá um tempo; nos dois casos a porta se abre de novo aos 16', () => {
+    let vozes = 0, voltas = 0;
+    for (let s = 0; s < 4; s++) {
+      const v = limpa(vidaEm(11, 'BR', 1996, 970 + s)); v.eu.genero = 'masculino'; garantirFrente(v, 'teatro').habilidade = 55;
+      v.ator71 = { desde: v.t - 24, gente: [], em: [], tipos: [], feitos: [{ t: v.t - 12, titulo: 'O Quintal', personagem: 'Beto', tp: 'filho', tipo: 'novela', critica: 2, publico: 2, dc: 'x', dp: 'y', d: '', c: '' }], rec: [], casos: [], seq: 1 };
+      for (let k = 0; k < 9 && !v.morte; k++) { umAno(v); for (const c of casosAtor71(v)) { if (c.feito) continue; const voz = c.id === 'm_voz'; if (voz) vozes++; if (c.id === 'm_bola') { expect(c.ops[0].ef).toMatch(/perde força/); expect(c.ops[1].ef).toMatch(/ganha força/); } if (c.id.startsWith('p_')) voltas++; expect(agirEm(v, { o: 'ator71', acao: 'caso', id: c.id, op: voz ? s % 2 : 0 }).ok).toBe(true); if (voz && s % 2) expect(v.ator71!.parou).toBeDefined(); } }
+    }
+    expect(vozes).toBeGreaterThan(1); expect(voltas).toBeGreaterThan(2);
+  });
+  it('o filme também: os mesmos dias, com a melhor e a pior escolha, dão filmes muito diferentes', () => {
+    const v = ator(34, 'BR', 1996, 990, 62), ids = DIAS71.slice(0, 4).map(x => x.id), mt = MONTAGEM71.slice(0, 2).map(x => x.id);
+    const filme = (melhor: boolean, pago: number) => { const f = (b: readonly { id: string; ops: readonly { arte: number }[] }[], id: string) => { const l = b.find(x => x.id === id)!.ops.map((o, op) => ({ op, a: o.arte })).sort((x, y) => y.a - x.a); return { id, op: l[melhor ? 0 : l.length - 1].op, ok: true }; }; return { tam: 'longa', hist: HISTORIAS71[0].id, dias: ids.map(i => f(DIAS71, i)), nd: 4, mont: mt.map(i => f(MONTAGEM71, i)), nm: 2, pago } as unknown as Filme71; };
+    const bom = obraDoFilme71(v, filme(true, 1)), ruim = obraDoFilme71(v, filme(false, 0.65));
+    expect(bom).toBeGreaterThan(ruim + 30); expect(chancesDoPremio71(ruim, true).indica).toBe(0); expect(chancesDoPremio71(bom, true).vence).toBeGreaterThan(0.1);
   });
 });

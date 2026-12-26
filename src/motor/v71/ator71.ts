@@ -137,14 +137,15 @@ export function entrega71(v: Vida, em: EmCena71): Entrega71 {
   const pers = !p ? 0 : casa ? clamp(0.72 + p.crit, 0, 1) : p.serve.length ? 0.5 : 0.3;
   if (!p) falta.push('a personagem ficou sem preparo'); else if (casa) bom.push('a personagem veio da sua vida, e isso apareceu'); else falta.push('o que você emprestou à personagem não era bem o que ela pedia');
   const d = v.ator71?.gente.find(x => x.id === em.d)?.jeito;
-  const nota = (x: CenaFeita71) => { const o = cena71(x.id)?.ops[x.op ?? -1]; return !o ? 0 : !x.ok ? 0.12 : clamp(0.3 + o.crit * 3.3 + (d && o.g?.includes(d) ? 0.12 : 0) - (d && o.ng?.includes(d) ? 0.12 : 0), 0, 1); };
+  // Cada cena se mede pela melhor escolha que ela oferecia.
+  const nota = (x: CenaFeita71) => { const o = cena71(x.id)?.ops[x.op ?? -1]; return !o ? 0 : !x.ok ? 0.15 : clamp(0.2 + 0.75 * Math.max(0, o.crit) / Math.max(0.08, ...cena71(x.id)!.ops.map(y => y.crit)) + (d && o.g?.includes(d) ? 0.1 : 0) - (d && o.ng?.includes(d) ? 0.1 : 0), 0, 1); };
   const nc = Math.max(1, em.nc), feitas = em.cenas.filter(x => x.op !== undefined), cenas = feitas.reduce((s, x) => s + nota(x), 0) / nc, melhor = [...feitas].sort((a, b) => nota(b) - nota(a))[0], dizer = (x: CenaFeita71) => dizerCena71(v, em, cena71(x.id)!.t).replace(/^"|"$/g, '');
   if (feitas.length < nc) falta.push(feitas.length ? 'uma cena sua ficou no automático' : 'as suas cenas ficaram no automático');
   if (melhor && nota(melhor) >= 0.7) bom.push(`a cena "${dizer(melhor)}" ficou na conversa de quem viu`);
   const ruim = feitas.filter(x => !x.ok), segura = feitas.filter(x => x.ok && nota(x) < 0.45);
   if (ruim.length) falta.push(`a cena "${dizer(ruim[0])}" não saiu`); else if (segura.length) falta.push(`em "${dizer(segura[0])}" você foi pelo seguro`);
-  const e0 = antesCrit?.(v, em.cid) ?? 0, ensaio = clamp((e0 + 0.02) / 0.12, 0, 1);
-  if (ensaio >= 0.65) bom.push('o ensaio se via'); else if (ensaio < 0.3) falta.push('faltou ensaio');
+  const e0 = antesCrit?.(v, em.cid) ?? 0, vive = viveDaCena71(v), ensaio = vive ? clamp((e0 + 0.02) / 0.12, 0, 1) : 0.5;
+  if (ensaio >= 0.65) bom.push('o ensaio se via'); else if (vive && ensaio < 0.3) falta.push('faltou ensaio');
   const repete = grudou71(v.ator71) === em.tp;
   if (repete) falta.push('era mais um papel do mesmo tipo');
   return { n: clamp(Math.round(pers * 30 + cenas * 45 + ensaio * 15 + habilidade(v, 'teatro') / 10 - (repete ? 6 : 0))), bom, falta };
@@ -153,9 +154,9 @@ export function entrega71(v: Vida, em: EmCena71): Entrega71 {
 export function porQueDoPremio71(v: Vida, em: EmCena71, p: PremioIdentificado | undefined, repercussao: number): string {
   const e = entrega71(v, em), c = contratoDe(v, em), M = (s: string) => s.charAt(0).toUpperCase() + s.slice(1), nome = p?.nome.replace(/ \(.*\)$/, '') ?? '';
   if (p?.categoria === 'Voto popular') return `${p.venceu ? 'Ganhou' : 'Concorreu a'} o voto do público. A crítica não gostou tanto; quem pagou ingresso, sim.`.replace('Concorreu a o voto', 'Concorreu ao voto');
-  if (p) return `${p.venceu ? 'Ganhou' : 'Concorreu, sem ganhar'}: ${nome.replace(/^(o|a) /, '')}. ${e.bom.length ? `${M(e.bom.slice(0, 2).join(', e '))}.` : 'Foi um ano de poucos concorrentes.'}`;
+  if (p) return `${p.venceu ? 'Ganhou' : 'Concorreu, sem ganhar'}: ${nome.replace(/^(o|a) /, '')}. ${e.bom.length ? `${e.bom.slice(0, 2).map(M).join('. ')}.` : 'Foi um ano de poucos concorrentes.'}`;
   if (c && /elenco|figura/.test(c.papel)) return 'Papel pequeno quase nunca concorre a prêmio.';
-  if (e.falta.length && (repercussao < 2 || e.n < 70)) return `Não concorreu: ${e.falta.slice(0, 2).join(', e ')}.`;
+  if (e.falta.length && (repercussao < 2 || e.n < 70)) return `Não concorreu: ${e.falta.slice(0, 2).join('; ')}.`;
   return repercussao < 2 ? 'Não concorreu. Você fez a sua parte; a produção não ajudou.' : 'Podia ter concorrido. Naquele ano, lembraram de outros.';
 }
 
@@ -196,7 +197,7 @@ function dizMuda(v: Vida, m: MudaA71, q?: string, r?: string): string {
   if (m.laco && q) o.push(`o laço com ${q} ${s(m.laco, 'melhora', 'piora')}`);
   if (m.rival && r) o.push(`${r} ${s(m.rival, 'fica mais perto', 'fica mais longe')}`);
   if (m.nome) o.push(`seu nome ${s(m.nome, 'sobe', 'cai')}`);
-  if (m.crit) o.push('a próxima cena ganha força'); if (m.pub) o.push('o público vem mais');
+  if (m.crit) o.push(`a próxima cena ${s(m.crit, 'ganha', 'perde')} força`); if (m.pub) o.push(`o público vem ${s(m.pub, 'mais', 'menos')}`);
   if (m.tipo) o.push(s(m.tipo, 'o tipo gruda mais', 'o tipo começa a desgrudar'));
   if (m.escola) o.push(`as notas ${s(m.escola, 'sobem', 'caem')}`); if (m.parar) o.push('você para de atuar por uns anos'); if (m.convite) o.push('chega um convite');
   if (m.feliz) o.push(`o ânimo ${s(m.feliz, 'sobe', 'cai')}`); if (m.estresse) o.push(`o estresse ${s(m.estresse, 'sobe', 'cai')}`);

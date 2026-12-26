@@ -155,8 +155,8 @@ export function categoriaDoPremio(tipo: Tipo, papel: string, genero: string, rev
 export const premioGrande71 = (p?: Pick<PremioIdentificado, 'alcance' | 'categoria'>): boolean => !!p && p.alcance !== 'local' && p.categoria !== 'Voto popular';
 /** A chance de ser lembrado e, lembrado, de ganhar: só a entrega (0..100, `ator71.entrega71`) conta; aceitar mais papéis não. */
 export const chancesDoPremio71 = (entrega: number, grande: boolean, peso = 1): { indica: number; vence: number } => (grande
-  ? { indica: clamp((entrega - 66) / 60, 0, 0.45) * peso, vence: clamp((entrega - 72) / 70, 0, 0.35) }
-  : { indica: clamp((entrega - 35) / 85, 0, 0.6) * (0.5 + peso / 2), vence: clamp((entrega - 30) / 110, 0.05, 0.6) });
+  ? { indica: clamp((entrega - 66) / 30, 0, 0.6) * peso, vence: clamp((entrega - 68) / 30, 0, 0.5) }
+  : { indica: clamp((entrega - 30) / 60, 0, 0.75) * (0.5 + peso / 2), vence: clamp((entrega - 30) / 70, 0.05, 0.7) });
 
 /**
  * A indicação (e, mais raro, o prêmio). VIDA 71: nascia da habilidade, do porte e de um sorteio por contrato, e quem aceitava

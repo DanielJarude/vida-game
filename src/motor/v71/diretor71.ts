@@ -18,6 +18,7 @@ import { paisDaVida } from '../mundo/vida';
 import { ocupacao } from '../dados/ocupacoes';
 import { municipio } from '../dados/lugares';
 import { habilidade } from '../sistemas/frentes';
+import { chancesDoPremio71 } from '../sistemas/producoes';
 import { contratar } from '../sistemas/trabalho';
 import { lancar } from '../sistemas/extrato';
 import { nomePor, somarAoNome } from '../sistemas/notoriedade';
@@ -49,7 +50,7 @@ export interface Filme71 {
   orc: number; verba: number; meu: number; fundos: string[]; tent: string[]; tentAno: number; divida?: true;
   /** Quanto quem pagou manda no corte, 0..1. */ manda: number;
   prod: Gente70; a?: Principal71; dias: DiaFeito71[]; nd: number; mont: DiaFeito71[]; nm: number;
-  /** O ano em que o próximo passo começa e o último em que o filme andou. */ de: number; mexeu: number; ini: number; dito?: string; deles?: true;
+  /** O ano em que o próximo passo começa e o último em que o filme andou. */ de: number; mexeu: number; ini: number; dito?: string; deles?: true; /** Quanto do orçamento se juntou. */ pago?: number;
 }
 export interface FilmeFeito71 { titulo: string; ano: number; curto: boolean; crit: number; pub: number; dc: string; dp: string; caixa: number; custo: number; premio?: string; /** Por que concorreu, ou não. */ pr?: string; a?: Principal71 }
 export interface CasoAbertoD71 { id: string; q?: string; op?: number; texto?: string }
@@ -143,7 +144,7 @@ export interface DiaVisto71 { t: string; x: string; ops: { op: number; r: string
 export function diaVisto71(v: Vida, m: Filme71): DiaVisto71 | undefined {
   const c = diaPendente71(m), q = quemDoDia(v, m, c);
   if (!c) return undefined;
-  return { t: D(v, m, c.t, q), x: D(v, m, c.x, q), ops: c.ops.map((o, op) => { const p = chanceDoDia(v, m, o), s = (n: number, a: string, b: string) => (n > 0 ? a : b); const l = [p < 1 && `${Math.round(p * 100)}% de dar certo`, Math.abs(o.arte) >= 3 && s(o.arte, 'a obra ganha', 'a obra perde'), Math.abs(o.pub) >= 3 && s(o.pub, 'o público ganha', 'o público perde'), o.g && (o.g > 0 ? `custa ${fmt(Math.round(m.orc * o.g / 10) * 10)}` : 'economiza'), (o.cansa ?? 0) >= 3 && 'cansa'].filter(Boolean) as string[]; return { op, r: D(v, m, o.r, q), ef: l.length ? `${l.join('; ').charAt(0).toUpperCase()}${l.join('; ').slice(1)}` : 'Muda pouco' }; }) };
+  return { t: D(v, m, c.t, q), x: D(v, m, c.x, q), ops: c.ops.map((o, op) => { const p = chanceDoDia(v, m, o), s = (n: number, a: string, b: string) => (n > 0 ? a : b); const l = [p < 1 && `${Math.round(p * 100)}% de dar certo`, Math.abs(o.arte) >= 3 && s(o.arte, o.arte >= 6 ? 'a obra ganha muito' : 'a obra ganha', 'a obra perde'), Math.abs(o.pub) >= 3 && s(o.pub, 'o público ganha', 'o público perde'), o.g && (o.g > 0 ? `custa ${fmt(Math.round(m.orc * o.g / 10) * 10)}` : 'economiza'), (o.cansa ?? 0) >= 3 && 'cansa'].filter(Boolean) as string[]; return { op, r: D(v, m, o.r, q), ef: l.length ? `${l.join('; ').charAt(0).toUpperCase()}${l.join('; ').slice(1)}` : 'Muda pouco' }; }) };
 }
 
 /* ------------------------------------------------------------------ estreia */
@@ -158,18 +159,22 @@ export function estreias71(v: Vida, m: Filme71): SalaVista71[] {
   return o;
 }
 /** O filme em si, sem a sorte da estreia: o que foi escolhido e quem dirige. */
-export const obraDoFilme71 = (v: Vida, m: Filme71): number => m.arte + tecnica(v) / 5;
-export const chanceDeDirecao71 = (n: number, curto: boolean): { indica: number; vence: number } => (curto
-  ? { indica: clamp((n - 48) / 70, 0, 0.6), vence: clamp((n - 40) / 100, 0.05, 0.6) } : { indica: clamp((n - 72) / 60, 0, 0.45), vence: clamp((n - 78) / 70, 0, 0.35) });
+const diasDoFilme71 = () => [...DIAS71, ...DIAS_HIST71, ...DIAS_LUGAR71, ...MONTAGEM71];
+const notaDoDia71 = (x: DiaFeito71): number => { const c = diasDoFilme71().find(y => y.id === x.id), o = c?.ops[x.op ?? -1]; return !c || !o ? 0 : x.ok === false ? 0.15 : 0.2 + 0.8 * Math.max(0, o.arte) / Math.max(4, ...c.ops.map(y => y.arte)); };
+/** 0..100: os dias e o corte (55, cada um medido pela melhor escolha que oferecia), o roteiro (12), o elenco (8), o dinheiro (10), a técnica (15). */
+export function obraDoFilme71(v: Vida, m: Filme71): number {
+  const l = [...m.dias, ...m.mont], dias = l.reduce((s, x) => s + notaDoDia71(x), 0) / Math.max(1, m.nd + m.nm), arte: Partial<Record<TipoElenco71, number>> = { antes: 9, naoator: 9, novo: 7, familia: 6, famoso: 3, amigo: 3, voce: 4 };
+  return clamp(Math.round(dias * 55 + (HISTORIAS71.find(h => h.id === m.hist)?.arte ?? 10) / 16 * 12 + (m.a ? (arte[m.a.tipo] ?? 4) / 9 * 8 : 0) + clamp(((m.pago ?? 0.9) - 0.65) / 0.35, 0, 1) * 10 + tecnica(v) * 0.15 - (m.deles ? 8 : 0)));
+}
 /** Por que o filme concorreu, ou não: os dias e o corte que mais pesaram, pelo nome. */
 function porQueDoFilme71(v: Vida, m: Filme71, onde: Onde, crit: number, levou: boolean, qual: string | undefined, doPublico: boolean): string {
   if (doPublico) return 'O voto foi de quem pagou ingresso.';
   if (onde !== 'festival') return anoDe(v.t) < 1932 ? 'Ainda não havia festival onde concorrer.' : 'Não concorreu: não passou por festival.';
-  const banco = [...DIAS71, ...DIAS_HIST71, ...DIAS_LUGAR71, ...MONTAGEM71], q = casaPraVer(v, m), feitos = [...m.dias, ...m.mont].flatMap(x => { const c = banco.find(y => y.id === x.id), o = c?.ops[x.op ?? -1]; return c && o ? [{ t: D(v, m, c.t, c.hist ? quemDoDia(v, m, c) : q).replace(/^"|"$/g, ''), n: x.ok === false ? -2 : o.arte }] : []; }).sort((x, y) => y.n - x.n);
+  const banco = diasDoFilme71(), q = casaPraVer(v, m), feitos = [...m.dias, ...m.mont].flatMap(x => { const c = banco.find(y => y.id === x.id), o = c?.ops[x.op ?? -1]; return c && o ? [{ t: D(v, m, c.t, c.hist ? quemDoDia(v, m, c) : q).replace(/^"|"$/g, ''), n: x.ok === false ? -2 : o.arte }] : []; }).sort((x, y) => y.n - x.n);
   const bom = feitos[0], ruim = feitos[feitos.length - 1];
   if (qual) return `${levou ? 'Ganhou' : 'Concorreu, sem ganhar'}. ${bom && bom.n >= 3 ? `O que mais pesou foi "${bom.t}".` : 'O que mais pesou foi o roteiro.'}`;
-  const f = [m.deles && 'o corte não foi seu', m.verba < m.orc * 0.85 && 'faltou dinheiro, e dá para ver', ruim && ruim.n < 0 && `"${ruim.t}" custou caro à obra`, !!feitos.length && (!bom || bom.n < 4) && 'nenhum dia de filmagem arriscou muito'].filter(Boolean) as string[];
-  return f.length ? `Não concorreu: ${f.slice(0, 2).join(', e ')}.` : crit < 2 ? 'Não concorreu. O júri viu e não se convenceu.' : 'Podia ter concorrido. Naquele ano, escolheram outros.';
+  const f = [m.deles && 'o corte não foi seu', (m.pago ?? 1) < 0.85 && 'faltou dinheiro, e dá para ver', ruim && ruim.n < 0 && `"${ruim.t}" custou caro à obra`, !!feitos.length && (!bom || bom.n < 4) && 'nenhum dia de filmagem arriscou muito'].filter(Boolean) as string[];
+  return f.length ? `Não concorreu: ${f.slice(0, 2).join('; ')}.` : crit < 2 ? 'Não concorreu. O júri viu e não se convenceu.' : 'Podia ter concorrido. Naquele ano, escolheram outros.';
 }
 function estrear(v: Vida, d: Dir71, m: Filme71, onde: Onde, r: Rng): string {
   const a = anoDe(v.t), curto = m.tam === 'curto', nome = nomePor(v, 'arte'), deg = degrauDoCinema71(v);
@@ -182,7 +187,7 @@ function estrear(v: Vida, d: Dir71, m: Filme71, onde: Onde, r: Rng): string {
   const parte = m.manda >= 0.5 ? 0.06 : m.meu > 0 || m.divida ? 0.5 : 0.16, meu = Math.round((caixa * parte + (onde === 'rede' && !curto ? m.orc * 0.05 : 0)) / 10) * 10;
   // VIDA 71: o prêmio lê o filme (o roteiro, o elenco, os dias, o corte), não a sorte da noite. Curta tem festival pequeno; o
   // longa concorre ao grande; o do público é de quem encheu a sala.
-  const obra = obraDoFilme71(v, m), k = chanceDeDirecao71(obra, curto), grande = onde === 'festival' && !curto, lembrado = onde === 'festival' && crit >= 2 && r.chance(k.indica), levou = lembrado && r.chance(k.vence);
+  const obra = obraDoFilme71(v, m), k = chancesDoPremio71(obra, !curto, curto ? 1 : 0.7), grande = onde === 'festival' && !curto, lembrado = onde === 'festival' && crit >= 2 && r.chance(k.indica), levou = lembrado && r.chance(k.vence);
   const qual = !lembrado ? undefined : curto ? 'o prêmio de melhor curta do festival' : deg >= 2 && r.chance(0.35) ? 'o prêmio de direção num festival internacional' : a >= 1950 ? 'o prêmio de direção do festival' : 'a medalha do festival';
   const doPublico = !lembrado && pub === 3 && !curto && r.chance(0.3), premio = levou ? qual : doPublico ? 'o prêmio do público' : undefined, pr = porQueDoFilme71(v, m, onde, crit, levou, qual, doPublico);
   const res: Feito53['resultado'] = crit + pub >= 4 || crit === 3 ? 'sucesso' : crit + pub >= 2 ? 'morno' : 'fracasso';
@@ -323,6 +328,7 @@ export function fazerDir71(v: Vida, op: OpDir71): string {
     case 'fechar': {
       // Quem dirige também recebe: uma parte do dinheiro de fora, dita e uma vez só.
       const fora = Math.max(0, m!.verba - m!.meu), cache = m!.divida || m!.tam === 'curto' ? 0 : Math.round(Math.min(fora, m!.orc * 1.2) * 0.1 / 10) * 10, razao = clamp(m!.verba / m!.orc, 0.65, 2);
+      m!.pago = Math.round(razao * 100) / 100;
       if (cache) { m!.verba -= cache; v.financas.conta += cache; lancar(v, `Direção de "${m!.titulo}"`, 'renda', cache); }
       m!.arte += Math.round((razao - 1) * (razao < 1 ? 22 : 4)); m!.pub += Math.round((razao - 1) * 12);
       m!.passo = 'elenco'; m!.tent = []; m!.dito = undefined;
