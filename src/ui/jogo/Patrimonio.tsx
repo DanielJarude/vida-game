@@ -47,6 +47,7 @@ import { Evolucao } from './material/Desenhos';
 import type { QualLugar } from './material/Lugares';
 import '../patrimonio.css';
 import { sobDemanda } from '../util/sobDemanda';
+import { casaDoChef71 } from '../../motor/sistemas/portas71';
 
 /** REWORK 12.4: a personalização mora num pacote à parte (carrega quando a tela aparece). */
 const OrganizarObjetos = sobDemanda(() => import('./Personalizar').then(m => m.OrganizarObjetos));
@@ -55,6 +56,8 @@ const GaragemVisual = sobDemanda(() => import('./Garagem129').then(m => m.Garage
 /** VIDA 12.9: a gestão ativa, o fundar/comprar das grandes e o raio-x financeiro (pacote à parte). */
 // VIDA 43: o ano da empresa (os marcos, a gente, a escada) para quem manda nela.
 const Empresa43 = sobDemanda(() => import('../v43/Empresa43').then(m => m.Empresa43));
+/** VIDA 71: a noite do restaurante de quem é dono. */
+const Chef71 = sobDemanda(() => import('../v71/Chef71').then(m => m.Chef71));
 // VIDA 66: os caminhões e os ônibus na garagem.
 const GaragemDePesados66 = sobDemanda(() => import('../v66/Pesados66').then(m => m.GaragemDePesados66));
 const PainelDaEmpresa129 = sobDemanda(() => import('./Empresas129').then(m => m.PainelDaEmpresa129));
@@ -461,7 +464,7 @@ function AbrirOuComprar({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean
 
 const ESTADO_EMPRESA: Record<Empresa['estado'], string> = { abrindo: 'em obra', operando: 'funcionando', em_crise: 'no vermelho', interditada: 'interditada', encerrada: 'encerrada' };
 
-type AbaEmp49 = 'resumo' | 'ano' | 'dentro' | 'decidir' | 'gente' | 'historia';
+type AbaEmp49 = 'resumo' | 'ano' | 'dentro' | 'decidir' | 'gente' | 'historia' | 'cozinha';
 
 /**
  * Uma empresa. VIDA 49: tudo num cartão só, com abas (a mesma barra dos times): o resumo, o ano (os marcos), o negócio por
@@ -504,6 +507,7 @@ function CartaoEmpresa({ vida, agir, e }: { vida: Vida; agir: (a: Acao) => boole
     { id: 'resumo', rotulo: 'Resumo', grupo: 'Visão geral' },
     ...(temAno ? [{ id: 'ano' as const, rotulo: 'O ano', grupo: 'Visão geral' }] : []),
     ...(temDentro ? [{ id: 'dentro' as const, rotulo: 'Por dentro', grupo: 'Visão geral' }] : []),
+    ...(casaDoChef71(vida) === e.id ? [{ id: 'cozinha' as const, rotulo: 'Uma noite na cozinha', grupo: 'Visão geral' }] : []),
     ...(manda ? [{ id: 'decidir' as const, rotulo: 'Decidir', grupo: 'Gestão' }] : []),
     { id: 'gente', rotulo: g ? 'Presidência e diretoria' : 'Gestão e diretoria', grupo: 'Gestão' },
     { id: 'historia', rotulo: 'Números e história', grupo: 'Gestão' }
@@ -540,6 +544,7 @@ function CartaoEmpresa({ vida, agir, e }: { vida: Vida; agir: (a: Acao) => boole
         </div>
       )}
       {aba === 'ano' && temAno && <div className="pat-empresa__aba"><Empresa43 vida={vida} agir={agir} chave={`emp:${e.id}`} /></div>}
+      {aba === 'cozinha' && casaDoChef71(vida) === e.id && <div className="pat-empresa__aba"><Chef71 vida={vida} agir={agir} /></div>}
       {aba === 'dentro' && temDentro && <div className="pat-empresa__aba"><PainelDoRamo vida={vida} agir={agir} e={e} parte="retrato" /></div>}
       {aba === 'decidir' && manda && (
         <div className="pat-empresa__aba">
