@@ -22,7 +22,14 @@ Três programas novos; oito Vidas Desafio e oito peças; cópia de tudo num arqu
 Vinte defeitos corrigidos; o papel e o filme se jogam; três portas para dirigir sem convite; ator mirim.
 
 ### 2.6 Profissões
-Exame de 97 trilhas em `docs/notas/vida71-estudo/exame-profissoes.md`: portas de entrada, ações de outro ofício, dinheiro que sumia, ofício que acabava com trabalho andando, cenas e datas. Jogo novo para as mais fracas: ver a lista final.
+Exame de 97 trilhas em `docs/notas/vida71-estudo/exame-profissoes.md`: portas de entrada, ações de outro ofício, dinheiro que sumia, ofício que acabava com trabalho andando, cenas e datas. Jogo novo para as mais fracas, em sete famílias:
+- **Investigação** (`investigar71`): inquérito, plantão e laudo.
+- **Oficina, estrada e obra** (`oficina71`): mecânico, caminhoneiro, motorista de ônibus, marceneiro, pedreiro, eletricista e encanador.
+- **Ateliê** (`atelie71`): tatuador, fotógrafo, ilustrador, artesão, beleza e costura.
+- **Turma e cozinha** (`turma71`, `forno71`, motor comum em `fio71`): personal, dança, música, escolinha, cozinheiro, padeiro e confeiteiro.
+- **Escritório** (`escritorio71`): 17 ocupações em oito pacotes.
+- **A lida** (`lida71`): cuidado, prédio, pesca e campo.
+- **Ofícios de passagem** (`oficioPassagem71`): casos novos para loja, telemarketing, posto, logística, fábrica, entregas e rua.
 
 ### 2.7 Amizades (`sistemas/amigos71`, `v71/amigos71`)
 Um cartão, um botão para todos e contato de todo ano. A mensagem do ano passa a contar na virada.
@@ -36,6 +43,8 @@ Escola, cursos, carteira, Forças Armadas, dívida, empregadores e nomes de ofí
 - Um humorista que mudava de emprego com um caso aberto derrubava a lista de casos.
 - Quem dividia a casa era contado errado até o ano seguinte quando alguém saía no fim da virada.
 - Faltar trabalho miúdo encerrava a carreira do diretor no meio de uma filmagem.
+- Os avisos do escritório no Hoje levavam a Pessoas; o ateliê não avisava. Quem trabalha por conta perdia o ofício no meio de um trabalho.
+- O prêmio grande de cinema saía igual para quem jogava bem e para quem escolhia ao acaso.
 - Um filme deixado seis anos sem andar se perde, de propósito, com texto.
 
 ## 4. Verificação
@@ -46,7 +55,10 @@ A PREENCHER: suíte completa, tipos, build, navegador, medidas.
 - O exame das profissões usou uma vida por trilha: mostra defeito, não média.
 - Parte das datas e dos nomes de ofício antigos é aproximada; está marcada em `docs/notas/FONTES-71-*.md`.
 - Idade mínima de trabalho: 16 anos em todas as épocas (pergunta em aberto para o usuário).
-A COMPLETAR.
+- Prêmio grande (20 vidas por caminho, Brasil): ator 4 jogando bem e 0 ao acaso; diretor 1 e 0, abaixo da meta de 2 a 4 (a conta sobre as notas dá 2,2). O prêmio pequeno do ator ainda não separa quem joga bem (6 e 6).
+- "O sindicato" do filiado tem 3,08 alturas de celular; "O emprego" do assistente administrativo, 4,2.
+- Professores de tênis, natação, atletismo e lutas não ganharam jogo próprio.
+- Primeiro ano de emprego, 300 contratações: 17 demissões na 71 e 22 na 70.
 
 ## 6. Teste local
 A PREENCHER.

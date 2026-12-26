@@ -46,12 +46,18 @@ export const NOTAS: NotaDeVersao[] = [
       'Oito Vidas Desafio novas, com oito peças exclusivas.',
       'Cópia de tudo: as vidas, as peças exclusivas e a estante num arquivo só, para trocar de aparelho sem perder nada.',
       'Ator e diretor de cinema refeitos: o papel e o filme se jogam do teste à estreia, dirigir não depende de convite, e a criança pode atuar com a autorização de quem cuida.',
-      'Mais jogo em muitas profissões: polícia, perícia, oficina, estrada, obra, tatuagem, fotografia, costura, salão, academia, aulas, padaria, escritório, banco e imóveis.'
+      'Polícia, delegacia e perícia: o inquérito, o plantão e o laudo se jogam, com o caso até o fim.',
+      'Oficina, caminhão, ônibus, marcenaria e obra: descobrir o defeito, cuidar do prazo e conhecer quem está do outro lado.',
+      'Tatuagem, fotografia, ilustração, artesanato, costura e beleza: encomendas de clientes que voltam anos depois.',
+      'Academia, dança, música, escolinha, cozinha, padaria e confeitaria: alunos e fregueses com história.',
+      'Escritório, banco, imóveis, fiscalização e pesquisa: trabalhos que duram anos, com colegas de verdade.',
+      'Cuidar de idosos e crianças, portaria, vigilância, limpeza, pesca e campo também ganharam o seu dia a dia.'
     ],
     melhorias: [
       'Amizades: um cartão só reúne quem anda sem notícia, um botão manda mensagem a todos, e dá para manter contato todo ano.',
       'Escritor, comissão técnica, comentarista, narrador e criador de conteúdo têm um caminho para tentar entrar, com a chance na tela.',
       'Vidas antigas mais fiéis: a escola, os cursos, a carteira de motorista, as Forças Armadas, os empregadores e os ofícios de cada época.',
+      'A página do trabalho abre em partes curtas, e as abas ficaram maiores para o dedo.',
       'Quem mora fora do Brasil vê os valores na moeda de lá.',
       'O app avisa quando sai uma versão nova.'
     ],
@@ -60,6 +66,8 @@ export const NOTAS: NotaDeVersao[] = [
       'Alguns aumentos sumiam na virada do ano.',
       'Quem trabalhava por conta própria perdia quase toda a freguesia numa crise.',
       'Tatuador, fotógrafo e outros recebiam ações de músico.',
+      'Prêmio grande de cinema agora depende de como você atua ou dirige, e a estreia explica o porquê.',
+      'O aviso de um cliente ou caso do trabalho, no Hoje, leva direto ao lugar certo.',
       'A mesma vida podia sair diferente conforme a internet. Agora sai igual para todos.'
     ]
   },
