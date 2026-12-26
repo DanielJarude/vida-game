@@ -28,7 +28,6 @@ import { habilidade } from '../../sistemas/frentes';
 import { paisDaVida } from '../../mundo/vida';
 import { anoTemporada42, nome42 } from '../../v42/comum42';
 import { sm44 } from '../../v44/criacao/criacao44';
-import { registrarNoCurriculo } from '../../sistemas/cena';
 import { rendaDasObras71 } from './cinema71';
 import { GANCHO_DA_OBRA71, rendaDeClientela } from '../../sistemas/trabalho';
 import { subirPublico } from '../../sistemas/palco';
@@ -182,6 +181,7 @@ export interface TipoProjeto53 { id: string; nome: string; sobre: string; cabe?:
 const anoV = (v: Vida) => ano(v);
 const TITULOS_LIVRO = ['A casa do fim da rua', 'O verão das mangas', 'Os que ficaram', 'A última linha do trem', 'Água parada', 'O inventário', 'O quarto dos fundos', 'As cartas que não mandei', 'O mapa da cidade antiga', 'Sal'];
 const TITULOS_DANCA = ['Raiz', 'O corpo e a cidade', 'Giselle', 'O lago dos cisnes', 'Vento sul', 'Travessia', 'Chão batido', 'Silêncio'];
+const FILME_A = ['O fim', 'A volta', 'O silêncio', 'A casa', 'O inverno', 'A primeira noite', 'O caminho', 'A outra margem', 'O verão', 'A fila', 'O retrato', 'A promessa', 'O ensaio', 'A dívida', 'O recado'];
 const LIVRO_B = ['do meu avô', 'das duas irmãs', 'sem retrato', 'da estação velha', 'depois do jantar', 'da rua sem saída', 'de quem partiu', 'no fim de maio', 'da casa vazia', 'dos vizinhos', 'da costureira', 'em voz baixa'];
 /** VIDA 71: os dez títulos de livro e os oito de dança voltavam; agora só voltam quando acabam os que esta carreira não usou. */
 function tituloNovo71(v: Vida, x: Obra53, r: Rng, lista: string[], livro: boolean): string {
