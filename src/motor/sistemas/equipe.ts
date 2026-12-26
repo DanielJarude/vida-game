@@ -18,6 +18,7 @@ import { escrever, idadePessoa, lembrarCom } from '../nucleo';
 import { criarPessoa, vincular } from '../pessoas';
 import { ocupacaoOuNula } from '../dados/ocupacoes';
 import { ehCompetidor } from './mercados';
+import { noTrabalho } from './ambiente';
 
 const ambiente = (e: Emprego) => `trabalho:${e.empregador}:${e.tInicio}`;
 /** Quem tem equipe: empregos com chefia (não o autônomo, o mandato, o atleta, o bico). */
@@ -26,6 +27,8 @@ export function temEquipe(e?: Emprego): e is Emprego {
   const oc = ocupacaoOuNula(e.ocupacaoId);
   return !!oc && !ehCompetidor(oc) && oc.trilha !== 'politica';
 }
+/** Para onde vai quem sai: o servidor não vai para "outra empresa". */
+export const outroLugar71 = (e: Emprego) => (e.contrato === 'militar' ? 'outra unidade' : e.contrato === 'servidor' ? 'outro órgão' : 'outra empresa');
 const vivo = (v: Vida, id?: string) => !!id && !!v.pessoas[id]?.vivo && !!v.vinculos[id];
 
 function novoColega(v: Vida, e: Emprego, r: ReturnType<typeof rngDe>, papel: 'chefe' | 'colega' | 'subordinado'): Pessoa {
@@ -97,7 +100,7 @@ export function processarEquipe(v: Vida): void {
     if (saiu && v.vinculos[saiu.id]) { v.vinculos[saiu.id].convivio = v.vinculos[saiu.id].convivio.filter(c => c !== 'trabalho'); v.vinculos[saiu.id].ambiente = undefined; }
     const novo = novoColega(v, e, r, 'chefe');
     eq.chefeId = novo.id;
-    escrever(v, { texto: `${saiu ? `${saiu.nome} deixou a chefia; ` : ''}quem assumiu foi ${novo.nome}.${saiu && e.desempenho >= 70 ? ' Houve quem achasse que a vaga seria sua.' : ''}`, relevancia: 'cotidiano', tema: 'trabalho', pessoas: [novo.id] });
+    escrever(v, { texto: `${saiu ? `${saiu.nome} deixou a chefia; quem` : 'Quem'} assumiu${saiu ? '' : ' a chefia'} foi ${novo.nome}.${saiu && e.desempenho >= 70 ? ' Houve quem achasse que a vaga seria sua.' : ''}`, relevancia: 'cotidiano', tema: 'trabalho', pessoas: [novo.id] });
   }
   // Os colegas: um sai para outra empresa (e continua no mundo, como ex-colega).
   for (const id of [...eq.colegas]) {
@@ -108,7 +111,7 @@ export function processarEquipe(v: Vida): void {
       v.vinculos[id].convivio = v.vinculos[id].convivio.filter(c => c !== 'trabalho');
       if (eq.rivalId === id) delete eq.rivalId;
       if (eq.mentorId === id) delete eq.mentorId;
-      escrever(v, { texto: `${p.nome} saiu para outra empresa. ${v.vinculos[id].proximidade >= 45 ? 'Prometeram manter contato.' : `A mesa ${p.genero === 'feminino' ? 'dela' : 'dele'} ficou vazia por um mês.`}`, relevancia: 'cotidiano', tema: 'trabalho', pessoas: [id] });
+      escrever(v, { texto: `${p.nome} saiu para ${outroLugar71(e)}. ${v.vinculos[id].proximidade >= 45 ? 'Vocês prometeram manter contato.' : `${noTrabalho(v, 'escritorio') ? 'A mesa' : 'O lugar'} ${p.genero === 'feminino' ? 'dela' : 'dele'} ficou ${noTrabalho(v, 'escritorio') ? 'vazia' : 'vago'} por um mês.`}`, relevancia: 'cotidiano', tema: 'trabalho', pessoas: [id] });
     }
   }
   if (eq.colegas.length < 2) eq.colegas.push(novoColega(v, e, r, 'colega').id);

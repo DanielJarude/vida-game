@@ -27,7 +27,7 @@ import * as P from './papeis';
 import { custa, dinheiro, envolvimento, estresse, feliz, prox, tensao, local } from './efeitos';
 import { clamp } from '../rng';
 import { idadePessoa, lembrarCom, temFato, vinculosVivos } from '../nucleo';
-import { flex, listaNatural } from '../texto';
+import { comPreposicao, flex, listaNatural } from '../texto';
 import { perfilDaVida } from '../mundo/vida';
 import { previdencia } from './local';
 import { anoDe, idadeEm } from '../tempo';
@@ -56,6 +56,7 @@ const dele = (p: Pessoa) => flex(p.genero, 'dele', 'dela', 'delu');
 const o = (p: Pessoa) => flex(p.genero, 'o', 'a', 'e');
 const fmt = (n: number) => moeda(n);
 const minusc = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+const maiuscula71 = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const numero = (n: number) => (['nenhuma', 'uma', 'duas', 'três', 'quatro', 'cinco'][n] ?? String(n));
 
 /** Muda o vínculo com alguém que não está num papel da decisão. */
@@ -1156,7 +1157,7 @@ export const BIOGRAFIA: Conteudo[] = [
       const demissoes = c.v.caminhos.marcas.filter(x => x.tipo === 'demissao').length;
       const noPosto = anosDesde(c.v, e.tPosto ?? e.tInicio);
       const primeiro = c.v.caminhos.marcas.find(x => x.tipo === 'primeiro_emprego');
-      return `Somando tudo, são ${m.anos} anos de ${ROTULO_TRILHA[m.trilha] ?? 'trabalho'}${primeiro ? `, desde ${anoDe(primeiro.t)}` : ''}. ${promos ? `${promos === 1 ? 'Uma promoção' : `${numero(promos)} promoções`}${demissoes ? ` e ${demissoes === 1 ? 'uma demissão' : `${numero(demissoes)} demissões`}` : ''} no caminho. ` : demissoes ? `${demissoes === 1 ? 'Uma demissão' : `${numero(demissoes)} demissões`} no caminho. ` : ''}${noPosto >= 8 ? `No mesmo posto há ${noPosto} anos, em ${e.empregador}.` : `Hoje, em ${e.empregador}.`}`;
+      return `Somando tudo, são ${m.anos} anos de ${ROTULO_TRILHA[m.trilha] ?? 'trabalho'}${primeiro ? `, desde ${anoDe(primeiro.t)}` : ''}. ${promos ? `${promos === 1 ? 'Uma promoção' : `${maiuscula71(numero(promos))} promoções`}${demissoes ? ` e ${demissoes === 1 ? 'uma demissão' : `${numero(demissoes)} demissões`}` : ''} no caminho. ` : demissoes ? `${demissoes === 1 ? 'Uma demissão' : `${maiuscula71(numero(demissoes))} demissões`} no caminho. ` : ''}${noPosto >= 8 ? `No mesmo posto há ${noPosto} anos, ${comPreposicao('em', e.empregador)}.` : `Hoje, ${comPreposicao('em', e.empregador)}.`}`;
     },
     opcoes: [
       {

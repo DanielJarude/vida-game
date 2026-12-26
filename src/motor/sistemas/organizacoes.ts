@@ -50,8 +50,8 @@ export function guardarOrganizacao(v: Vida, o: Organizacao): void {
 
 export const organizacao = (v: Vida, id?: string): Organizacao | undefined => (id ? v.organizacoes?.[id] : undefined);
 
-const MASCULINOS = /^(Colégio|Escritório|Hospital|Centro|Instituto|Mercado|Restaurante|Bistrô|Jornal|Estúdio|Ateliê|Espaço|Studio|Lar|Clube|Banco)(?=\s|$)/;
+const MASCULINOS = /^(Colégio|Escritório|Hospital|Centro|Instituto|Mercado|Restaurante|Bistrô|Jornal|Estúdio|Ateliê|Espaço|Studio|Lar|Clube|Banco|Salão)(?=\s|$)/;
 /** "a Nexa Sistemas", "o Colégio Âmbar" — o empregador vai para as frases com artigo (como "uma empresa de software"). */
-export const comArtigo = (nome: string) => `${MASCULINOS.test(nome) ? 'o' : 'a'} ${nome}`;
+export const comArtigo = (nome: string) => `${MASCULINOS.test(nome) ? 'o' : /^Lojas /.test(nome) ? 'a rede' : 'a'} ${nome}`;
 /** "na Nexa Sistemas", "no Colégio Âmbar". */
-export const naOrganizacao = (nome: string) => `${MASCULINOS.test(nome) ? 'no' : 'na'} ${nome}`;
+export const naOrganizacao = (nome: string) => `n${comArtigo(nome)}`;

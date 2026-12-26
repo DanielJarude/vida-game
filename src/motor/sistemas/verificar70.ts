@@ -41,8 +41,10 @@ export const nomeLimpo70 = (v: Vida): boolean => !v.financas.negativado && !v.ju
 /* ---- a obra e o nome */
 export const titulosEsportivos70 = (v: Vida): number => (v.caminhos.palmares ?? []).filter(c => c.tipo === 'titulo').length;
 export const tituloEsportivo70 = (v: Vida): boolean => titulosEsportivos70(v) > 0;
-export const premios70 = (v: Vida): number => (v.caminhos.palmares ?? []).filter(c => c.tipo === 'premio').length + (v.caminhos.obras ?? []).filter(o => o.premio?.venceu).length + (v.obra53?.feitos ?? []).filter(f => !!f.premio).length;
-export const livrosPublicados70 = (v: Vida): number => (v.livro70?.livros ?? []).filter(l => l.situacao === 'publicado').length + (v.obra53?.perfil === 'escrita' ? v.obra53.feitos.filter(f => f.tipo !== 'memorias').length : 0) + (v.caminhos.obras ?? []).filter(o => o.linguagem === 'escrita').length;
+/** VIDA 71: as obras de agora e as dos ofícios de antes (quem trocava de trabalho perdia os livros e os prêmios desta conta). */
+const feitosDaObra71 = (v: Vida, perfil?: string) => [...(v.passado55?.obras ?? []), ...(v.obra53 ? [v.obra53] : [])].filter(o => !perfil || o.perfil === perfil).flatMap(o => o.feitos);
+export const premios70 = (v: Vida): number => (v.caminhos.palmares ?? []).filter(c => c.tipo === 'premio').length + (v.caminhos.obras ?? []).filter(o => o.premio?.venceu).length + feitosDaObra71(v).filter(f => !!f.premio).length;
+export const livrosPublicados70 = (v: Vida): number => (v.livro70?.livros ?? []).filter(l => l.situacao === 'publicado').length + feitosDaObra71(v, 'escrita').filter(f => f.tipo !== 'memorias').length + (v.caminhos.obras ?? []).filter(o => o.linguagem === 'escrita').length;
 export const notoriedade70 = (v: Vida): number => Math.round(v.notoriedade?.valor ?? 0);
 export const eleito70 = (v: Vida): boolean => (v.caminhos.politica?.historico ?? []).some(h => h.resultado === 'eleito');
 

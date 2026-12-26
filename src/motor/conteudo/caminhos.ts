@@ -366,11 +366,12 @@ export const CAMINHOS: Conteudo[] = [
       const e = c.v.trabalho.atual;
       if (!e || e.clientela !== undefined || e.posAposentadoria || e.formacaoAte || temFato(c.v, 'aceitou_estabilidade_' + e.ocupacaoId)) return false;
       const oc = ocupacao(e.ocupacaoId);
-      if (oc.promocao === 'antiguidade' || ehCompetidor(oc)) return false;
+      // VIDA 71: quem escreve, dança ou toca em orquestra não tem mesa nem crachá; a escada deles é a obra.
+      if (oc.promocao === 'antiguidade' || ehCompetidor(oc) || ['literatura', 'danca', 'orquestra'].includes(oc.trilha)) return false;
       return (c.v.t - (e.tPosto ?? e.tInicio)) >= 72;
     },
     titulo: c => `${Math.floor((c.v.t - (c.v.trabalho.atual!.tPosto ?? c.v.trabalho.atual!.tInicio)) / 12)} anos no mesmo lugar`,
-    texto: c => `Mesma mesa, mesmo crachá, ${nomeOcupacao(c.v, ocupacao(c.v.trabalho.atual!.ocupacaoId))} há anos. ${horizonte(c.v) ?? ''}`,
+    texto: c => `Os mesmos horários, o mesmo caminho até o trabalho: ${nomeOcupacao(c.v, ocupacao(c.v.trabalho.atual!.ocupacaoId))} há anos. ${horizonte(c.v) ?? ''}`,
     opcoes: [
       { id: 'estudar', texto: 'Voltar a estudar para destravar', comportamento: { disciplina: 1 },
         resolver: c => ({ texto: 'Você abriu o site de cursos numa noite de domingo e não fechou mais.', memoria: 'Decidiu voltar a estudar depois de anos parado no mesmo cargo.', relevancia: 'biografia', efeito: () => fato(c, 'plano_estudar') }) },

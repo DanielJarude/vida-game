@@ -40,7 +40,7 @@ function DuasCasas({ vida, a, p, dia }: { vida: Vida; a: Arco71; p: Proposta71; 
   const cima = (h: 'c' | 'l') => [...fs.filter(f => (p.semana[f.id] ?? a.semana[f.id])[dia] === h), ...(h === 'c' ? [c.bebeMeu, c.enteado] : [c.bebeEx]).filter((x): x is Pessoa => !!x)].slice(0, 3);
   const fora = !longe && c.plantaoEx.includes(dia), euFora = !longe && c.plantao.includes(dia);
   const baixo = (h: 'c' | 'l'): (Pessoa | 'eu')[] => (h === 'c' ? [...(euFora ? [] : ['eu' as const]), ...(meuPar ? [meuPar] : [])] : [...(fora ? [] : [ex]), ...(c.parExMora && c.parEx ? [c.parEx] : [])]);
-  const lugar = (q: Pessoa | 'eu', t: number) => (q === 'eu' ? <Retrato visual={vida.eu.visual} genero={vida.eu.genero} idade={idade(vida)} semente={vida.id} tamanho={t} rotulo="Você" /> : <Rosto70 vida={vida} p={q} t={t} />);
+  const lugar = (q: Pessoa | 'eu', t: number) => (q === 'eu' ? <Retrato especie={undefined} visual={vida.eu.visual} genero={vida.eu.genero} idade={idade(vida)} semente={vida.id} tamanho={t} rotulo="Você" /> : <Rosto70 vida={vida} p={q} t={t} />);
   const casa = (h: 'c' | 'l', x: number, cor: string, telha: string) => {
     const s = cima(h), b = baixo(h);
     return (
@@ -103,7 +103,7 @@ function Criancas({ vida, a, p, abrir }: { vida: Vida; a: Arco71; p?: Proposta71
         const s = sente71(vida, a, f, p, ditas), i = idadePessoa(vida, f);
         return (
           <div className="crianca71" key={f.id}>
-            <Retrato visual={f.visual} genero={f.genero} idade={i} semente={f.id} tamanho={48} rotulo={f.nome} />
+            <Retrato visual={f.visual} genero={f.genero} idade={i} semente={f.id} especie={f.especie} tamanho={48} rotulo={f.nome} />
             <div><b>{abrir ? <button type="button" className="nome71" onClick={() => abrir(f.id)}>{f.nome}</button> : f.nome}, {anos(i)}</b>{s.fala && (s.bebe ? <p>{s.fala}</p> : <q>{s.fala.replace(/^"|"$/g, '')}</q>)}<small>{s.como}</small></div>
           </div>
         );

@@ -30,7 +30,10 @@ import { anoTemporada42, nome42 } from '../../v42/comum42';
 import { dinheiro } from '../../texto';
 import { sm44 } from '../../v44/criacao/criacao44';
 import { registrarNoCurriculo } from '../../sistemas/cena';
-import { rendaDoCinema71 } from './cinema71';
+import { rendaDasObras71 } from './cinema71';
+import { GANCHO_DA_OBRA71, rendaDeClientela } from '../../sistemas/trabalho';
+import { subirPublico } from '../../sistemas/palco';
+import { ocupacao } from '../../dados/ocupacoes';
 import { PERFIL_DA_OC53, type Feito53, type Obra53, type Perfil53, type Projeto53 } from './tiposObra53';
 
 /* ------------------------------------------------------------------ quem tem obra */
@@ -78,22 +81,22 @@ export const ESCADA53: Record<Perfil53, Degrau53[]> = {
     { nome: v => g(v, 'Coreógrafo', 'Coreógrafa'), feitos: 8, sobre: 'Criar o que os outros dançam (a partir dos trinta, ou quando o corpo pedir).' }
   ],
   escrita: [
-    { nome: () => 'Autor inédito', feitos: 0, sobre: 'O manuscrito na gaveta.' },
+    { nome: v => g(v, 'Autor inédito', 'Autora inédita'), feitos: 0, sobre: 'O manuscrito na gaveta.' },
     { nome: () => 'O primeiro livro', feitos: 1, sobre: 'Um livro na livraria — e a pergunta: e o segundo?' },
-    { nome: () => 'Autor publicado', feitos: 3, sobre: 'A editora espera o próximo.' },
-    { nome: () => 'Autor premiado', feitos: 5, sobre: 'O nome na capa vende o livro.' }
+    { nome: v => g(v, 'Autor publicado', 'Autora publicada'), feitos: 3, sobre: 'A editora espera o próximo.' },
+    { nome: v => g(v, 'Autor premiado', 'Autora premiada'), feitos: 5, sobre: 'O nome na capa vende o livro.' }
   ],
   orquestra: [
-    { nome: () => 'Músico de fila', feitos: 0, sobre: 'Uma cadeira no naipe.' },
+    { nome: v => g(v, 'Músico de fila', 'Musicista de fila'), feitos: 0, sobre: 'Uma cadeira no naipe.' },
     { nome: () => 'Chefe de naipe', feitos: 2, sobre: 'O primeiro da sua família de instrumentos.' },
     { nome: () => 'Spalla', feitos: 4, sobre: 'O primeiro violino: a ponte entre o maestro e a orquestra.' },
     { nome: v => g(v, 'Maestro', 'Maestrina'), feitos: 7, sobre: 'A batuta.' }
   ],
   produtor: [
-    { nome: () => 'Produtor iniciante', feitos: 0, sobre: 'Um home studio e um artista que acredita em você.' },
-    { nome: () => 'Produtor de estúdio', feitos: 2, sobre: 'As gravadoras ligam.' },
-    { nome: () => 'Produtor de sucessos', feitos: 4, sobre: 'O seu nome no encarte vende.' },
-    { nome: () => 'Produtor consagrado', feitos: 7, sobre: 'Os artistas fazem fila.' }
+    { nome: v => g(v, 'Produtor iniciante', 'Produtora iniciante'), feitos: 0, sobre: 'Um home studio e um artista que acredita em você.' },
+    { nome: v => g(v, 'Produtor de estúdio', 'Produtora de estúdio'), feitos: 2, sobre: 'As gravadoras ligam.' },
+    { nome: v => g(v, 'Produtor de sucessos', 'Produtora de sucessos'), feitos: 4, sobre: 'O seu nome no encarte vende.' },
+    { nome: v => g(v, 'Produtor consagrado', 'Produtora consagrada'), feitos: 7, sobre: 'Os artistas fazem fila.' }
   ],
   visual: [
     { nome: () => 'O portfólio', feitos: 0, sobre: 'Os primeiros trabalhos, quase de graça, para ter o que mostrar.' },
@@ -118,11 +121,11 @@ export function proximoDegrau53(v: Vida, x: Obra53): { nome: string; falta: stri
   const d = esc[x.degrau + 1];
   if (!d) return undefined;
   const nome = d.nome(v, x);
-  if (x.perfil === 'orquestra') return { nome, falta: `Passar no concurso interno (${sucessos(x) >= d.feitos ? 'você já tem temporadas para tentar' : `${d.feitos - sucessos(x)} temporada(s) bem-feita(s) a mais ajudam`}).` };
+  if (x.perfil === 'orquestra') return { nome, falta: `Passar no concurso interno (${sucessos(x) >= d.feitos ? 'você já tem temporadas para tentar' : d.feitos - sucessos(x) === 1 ? 'mais uma temporada bem-feita ajuda' : `mais ${d.feitos - sucessos(x)} temporadas bem-feitas ajudam`}).` };
   if (x.perfil === 'visual' && x.degrau === 2) return { nome, falta: 'Abrir o estúdio (uma ação, com custo).' };
   const faltam = Math.max(0, d.feitos - sucessos(x));
-  if (x.perfil === 'danca' && x.degrau === 2) return { nome, falta: faltam ? `Mais ${faltam} temporada(s) bem-sucedida(s) e trinta anos (ou o corpo pedir).` : idade(v) >= 30 ? 'Pronto: a próxima temporada boa leva você à coreografia.' : 'Os trinta anos.' };
-  return { nome, falta: faltam ? `Mais ${faltam} obra(s) que deem certo.` : 'Pronto: a próxima obra boa leva você lá.' };
+  if (x.perfil === 'danca' && x.degrau === 2) return { nome, falta: faltam ? `${faltam === 1 ? 'Mais uma temporada boa' : `Mais ${faltam} temporadas boas`} e trinta anos (ou o corpo pedir).` : idade(v) >= 30 ? 'Pronto: a próxima temporada boa leva você à coreografia.' : 'Os trinta anos.' };
+  return { nome, falta: faltam ? `${faltam === 1 ? 'Mais uma obra que dê certo' : `Mais ${faltam} obras que deem certo`}.` : 'Pronto: a próxima obra boa leva você lá.' };
 }
 
 function subir(v: Vida, x: Obra53, quanto = 1): void {
@@ -131,7 +134,10 @@ function subir(v: Vida, x: Obra53, quanto = 1): void {
   x.degrau = Math.min(esc.length - 1, x.degrau + quanto);
   if (x.degrau === de) return;
   const e = v.trabalho.atual;
-  if (e) e.salario = Math.round(e.salario * 1.25);
+  // VIDA 71: para quem vive de encomenda, o aumento sumia na virada do ano (a renda é recalculada pela freguesia): o degrau traz
+  // gente nova, e o nome no mercado passa a contar no preço (`rendaDeClientela`).
+  if (e?.clientela !== undefined) { e.clientela = Math.round(subirPublico(e.clientela, 18)); e.salario = rendaDeClientela(v, ocupacao(e.ocupacaoId), e.clientela, e); }
+  else if (e) e.salario = Math.round(e.salario * 1.25);
   const nome = nomeDoDegrau53(v, x);
   x.livro.push({ ano: ano(v), texto: `Virou: ${nome.toLowerCase()}.` });
   escrever(v, { texto: `${nome}: ${esc[x.degrau].sobre.charAt(0).toLowerCase()}${esc[x.degrau].sobre.slice(1)}`, relevancia: 'marco', tema: 'trabalho', tom: 'bom' });
@@ -186,30 +192,41 @@ function tituloDeFilme71(v: Vida, x: Obra53, r: Rng): string {
   return livres.length ? pick(r, livres) : `Filme de ${ano(v)}`;
 }
 const TITULOS_DANCA = ['Raiz', 'O corpo e a cidade', 'Giselle', 'O lago dos cisnes', 'Vento sul', 'Travessia', 'Chão batido', 'Silêncio'];
+const LIVRO_B = ['do meu avô', 'das duas irmãs', 'sem retrato', 'da estação velha', 'depois do jantar', 'da rua sem saída', 'de quem partiu', 'no fim de maio', 'da casa vazia', 'dos vizinhos', 'da costureira', 'em voz baixa'];
+/** VIDA 71: os dez títulos de livro e os oito de dança voltavam; agora só voltam quando acabam os que esta carreira não usou. */
+function tituloNovo71(v: Vida, x: Obra53, r: Rng, lista: string[], livro: boolean): string {
+  const vistos = new Set([...x.feitos, ...(v.passado55?.obras ?? []).flatMap(o => o.feitos)].map(f => f.titulo));
+  const livres = lista.filter(t => !vistos.has(t));
+  if (livres.length) return pick(r, livres);
+  if (!livro) { const t = pick(r, lista); for (let k = 2; k < 40; k++) if (!vistos.has(`${t} (${k}ª montagem)`)) return `${t} (${k}ª montagem)`; return t; }
+  for (let k = 0; k < 60; k++) { const t = `${pick(r, FILME_A)} ${pick(r, LIVRO_B)}`; if (!vistos.has(t)) return t; }
+  return pick(r, lista);
+}
 const pick = <T,>(r: Rng, xs: T[]) => xs[r.int(0, xs.length - 1)];
 
-const ENCOMENDAS: Record<string, { titulo: string; cliente: string }[]> = {
-  designer: [{ titulo: 'A marca nova', cliente: 'uma padaria que virou rede' }, { titulo: 'O site', cliente: 'uma clínica' }, { titulo: 'A embalagem', cliente: 'uma marca de café' }],
+/** `desde`: o ano a partir do qual a encomenda existe (o site em 1955, a ONG em 1960). */
+const ENCOMENDAS: Record<string, { titulo: string; cliente: string; desde?: number }[]> = {
+  designer: [{ titulo: 'A marca nova', cliente: 'uma padaria que virou rede' }, { titulo: 'O site', cliente: 'uma clínica', desde: 1997 }, { titulo: 'O cartaz', cliente: 'um teatro' }, { titulo: 'A embalagem', cliente: 'uma marca de café' }],
   diretor_arte: [{ titulo: 'A campanha', cliente: 'um banco' }, { titulo: 'O filme publicitário', cliente: 'uma montadora' }, { titulo: 'A identidade', cliente: 'um festival' }],
   ilustrador: [{ titulo: 'O livro infantil', cliente: 'uma editora' }, { titulo: 'A capa', cliente: 'um romance' }, { titulo: 'O mural', cliente: 'uma escola' }],
   tatuador: [{ titulo: 'O fechamento de braço', cliente: 'um cliente fiel' }, { titulo: 'A cobertura', cliente: 'alguém que quer apagar um nome' }, { titulo: 'O desenho autoral', cliente: 'quem confia no seu traço' }],
   fotografo: [{ titulo: 'O casamento', cliente: 'um casal' }, { titulo: 'O ensaio de moda', cliente: 'uma marca' }, { titulo: 'A cobertura do evento', cliente: 'uma empresa' }],
   fotografo_estudio: [{ titulo: 'O catálogo', cliente: 'uma loja' }, { titulo: 'As fotos de formatura', cliente: 'uma escola' }],
-  produtor_audiovisual: [{ titulo: 'O clipe', cliente: 'uma banda' }, { titulo: 'O institucional', cliente: 'uma prefeitura' }, { titulo: 'O documentário curto', cliente: 'uma ONG' }],
+  produtor_audiovisual: [{ titulo: 'O clipe', cliente: 'uma banda', desde: 1982 }, { titulo: 'O institucional', cliente: 'uma prefeitura' }, { titulo: 'O documentário curto', cliente: 'uma ONG', desde: 1990 }, { titulo: 'O filme da festa da cidade', cliente: 'um clube' }],
   artesao: [{ titulo: 'A encomenda grande', cliente: 'uma loja de decoração' }, { titulo: 'A feira de artesanato', cliente: 'os turistas' }, { titulo: 'As lembranças do casamento', cliente: 'uma noiva' }]
 };
 
 export const PROJETOS53: Record<Perfil53, TipoProjeto53[]> = {
   escrita: [{
     id: 'livro', nome: 'Um livro', sobre: 'Do manuscrito à livraria: as recusas, a edição, o lançamento.', renda: 1.2, anosDeRenda: 4, fama: 1.5,
-    titulo: (_v, _x, r) => ({ titulo: pick(r, TITULOS_LIVRO) }),
+    titulo: (v, x, r) => ({ titulo: tituloNovo71(v, x, r, TITULOS_LIVRO, true) }),
     etapas: [
       { titulo: 'O manuscrito', texto: (_v, _x, p) => `"${p.titulo}" está na sua cabeça. Falta pôr no papel.`, escolhas: [
         { id: 'devagar', rotulo: 'Escrever devagar, reescrevendo', sobre: 'Melhor livro; um ano a mais de vida em cima dele.', q: 14, texto: 'Três versões. A terceira, enfim, era o livro.' },
         { id: 'rapido', rotulo: 'Escrever de uma vez, no embalo', sobre: 'Sai rápido; sai cru.', q: 4, risco: 8, texto: 'Seis meses de madrugada. O livro saiu inteiro — e com as costuras aparecendo.' },
         { id: 'oficina', rotulo: 'Levar a uma oficina de escrita', sobre: 'Outros olhos; custa a mensalidade.', q: 10, custo: 1, texto: 'A oficina leu cada capítulo. Doeu; melhorou.' }
       ] },
-      { titulo: 'O agente ou a editora', texto: (_v, _x, p) => (p.recusas ? `${p.recusas} recusa(s) até aqui. A próxima porta:` : 'O manuscrito pronto. Agora, quem vai querer?'), escolhas: [
+      { titulo: 'O agente ou a editora', texto: (_v, _x, p) => (p.recusas ? `${p.recusas === 1 ? 'Uma recusa' : `${p.recusas} recusas`} até aqui. A próxima porta:` : 'O manuscrito pronto. Agora, quem vai querer?'), escolhas: [
         { id: 'grande', rotulo: 'Mandar às editoras grandes', sobre: 'A vitrine maior — e as recusas mais secas.', passa: (v, x, p) => clamp((p.qualidade - 45) / 60 + sucessos(x) * 0.08 + hab(v, x) / 400, 0.05, 0.85), marca: 'a editora grande', texto: 'Uma editora grande respondeu: "queremos publicar".', naoPassou: 'A resposta veio em três linhas: "não se encaixa no nosso catálogo".' },
         { id: 'agente', rotulo: 'Procurar um agente literário', sobre: 'O agente fica com uma parte; abre portas.', cabe: v => anoV(v) >= 1990, passa: (_v, _x, p) => clamp((p.qualidade - 35) / 60, 0.1, 0.8), marca: 'um agente', q: 4, texto: 'O agente leu num fim de semana e ligou na segunda: "vamos vender esse livro".', naoPassou: 'O agente disse que gostou, mas "o mercado está difícil".' },
         { id: 'pequena', rotulo: 'Uma editora pequena, independente', sobre: 'Aceitam mais fácil; vendem menos.', passa: () => 0.75, marca: 'uma editora pequena', q: -2, texto: 'A editora pequena aceitou. Tiragem de mil exemplares.', naoPassou: 'Até a editora pequena passou. Disseram para voltar com outro.' },
@@ -229,7 +246,7 @@ export const PROJETOS53: Record<Perfil53, TipoProjeto53[]> = {
   }],
   danca: [{
     id: 'temporada', nome: 'A temporada', sobre: 'A audição, os ensaios, a estreia, a turnê.', renda: 0.6, anosDeRenda: 1, fama: 1,
-    titulo: (_v, _x, r) => ({ titulo: pick(r, TITULOS_DANCA) }),
+    titulo: (v, x, r) => ({ titulo: tituloNovo71(v, x, r, TITULOS_DANCA, false) }),
     etapas: [
       { titulo: 'O papel', texto: (_v, x, p) => (x.vinculo === 'independente' ? `"${p.titulo}" é um projeto seu: falta elenco, sala e dinheiro.` : `A companhia vai montar "${p.titulo}". A audição para os papéis é na semana que vem.`), escolhas: [
         { id: 'principal', rotulo: 'Disputar o papel principal', sobre: 'Se pegar, o espetáculo é seu. Se não, a fila de trás.', passa: (v, x) => clamp(0.25 + x.degrau * 0.18 + (hab(v, x) - 70) / 100, 0.1, 0.9), q: 8, texto: 'O papel é seu. A diretora disse só: "não me decepcione".', naoPassou: 'O papel ficou com a rival. Você dança no conjunto — e ensaia o principal por conta própria, por via das dúvidas.' },
@@ -237,7 +254,7 @@ export const PROJETOS53: Record<Perfil53, TipoProjeto53[]> = {
         { id: 'edital', rotulo: 'Inscrever o seu projeto num edital de dança', sobre: 'Independente: dinheiro público, se sair.', cabe: (v, x) => x.vinculo === 'independente' && anoV(v) >= 1990, passa: (_v, _x, p) => clamp(p.qualidade / 120, 0.2, 0.7), q: 6, custo: -3, texto: 'O edital saiu: dá para pagar a sala e os bailarinos por seis meses.', naoPassou: 'O edital não saiu. Vai ser com o dinheiro do bolso.' }
       ] },
       { titulo: 'Os ensaios', texto: () => 'Oito horas por dia de sala. O corpo dói em lugares que você não sabia que existiam.', escolhas: [
-        { id: 'tudo', rotulo: 'Ensaiar além do horário', sobre: 'O movimento fica perfeito. O corpo cobra (mais risco de lesão).', q: 12, risco: 10, texto: 'Você foi a última a sair da sala todos os dias.' },
+        { id: 'tudo', rotulo: 'Ensaiar além do horário', sobre: 'O movimento fica perfeito. O corpo cobra (mais risco de lesão).', q: 12, risco: 10, texto: 'Todo dia, a luz da sala só apagou depois de você.' },
         { id: 'fisio', rotulo: 'Ensaiar e pagar fisioterapia', sobre: 'Menos risco de lesão; custa.', q: 8, custo: 1, texto: 'Fisioterapia três vezes por semana. O corpo aguentou.' },
         { id: 'normal', rotulo: 'Cumprir o horário', sobre: 'O corpo agradece.', q: 4, texto: 'Ensaios no horário. Na estreia, alguns detalhes ainda escapavam.' }
       ] },
@@ -265,7 +282,7 @@ export const PROJETOS53: Record<Perfil53, TipoProjeto53[]> = {
         { id: 'paciencia', rotulo: 'Ter paciência', sobre: 'O resultado aparece.', q: 6, texto: 'Na quarta semana, a orquestra soava como uma só.' },
         { id: 'comissao', rotulo: 'Levar a queixa à comissão de músicos', sobre: 'O ambiente melhora — ou piora para você.', q: 2, risco: 3, texto: 'A comissão conversou com o maestro. Ele parou menos — e olhou mais para você.' }
       ] },
-      { titulo: 'O concerto', texto: (_v, _x, p) => `${p.titulo}. A sala está cheia; o concerto vai ao vivo no rádio.`, escolhas: [
+      { titulo: 'O concerto', texto: (v, _x, p) => `${p.titulo}. A sala está cheia${anoV(v) >= 1935 ? '; o concerto vai ao vivo no rádio' : ', com gente em pé no fundo'}.`, escolhas: [
         { id: 'entrega', rotulo: 'Tocar com tudo', sobre: 'A música pede.', q: 6, risco: 3, texto: 'No fim, o maestro apontou para você na hora do aplauso.' },
         { id: 'seguro', rotulo: 'Tocar seguro', sobre: 'Sem erro; sem brilho.', q: 2, texto: 'Correto, do primeiro ao último compasso.' }
       ] },
@@ -290,12 +307,12 @@ export const PROJETOS53: Record<Perfil53, TipoProjeto53[]> = {
         { id: 'casa', rotulo: 'O seu home studio', sobre: 'Mais tempo, menos dinheiro.', q: 6, cabe: v => anoV(v) >= 1995, texto: 'Três meses no seu quarto de gravação.' },
         { id: 'ao_vivo', rotulo: 'Gravar ao vivo, a banda junta', sobre: 'Energia; os erros ficam.', q: 7, risco: 5, texto: 'Ao vivo, numa tarde só. Os erros viraram charme.' }
       ] },
-      { titulo: 'A mixagem', texto: () => 'A gravadora quer a voz mais na frente e um remix para as pistas.', escolhas: [
-        { id: 'ceder', rotulo: 'Ceder à gravadora', sobre: 'Mais comercial.', q: 3, texto: 'A voz foi para a frente. O remix tocou nas festas.' },
+      { titulo: 'A mixagem', texto: v => (anoV(v) >= 1980 ? 'A gravadora quer a voz mais na frente e um remix para as pistas.' : 'A gravadora quer a voz mais na frente e a música mais curta, para caber no rádio.'), escolhas: [
+        { id: 'ceder', rotulo: 'Ceder à gravadora', sobre: 'Mais comercial.', q: 3, texto: 'A voz foi para a frente, e o disco tocou nas festas.' },
         { id: 'manter', rotulo: 'Manter o som que vocês criaram', sobre: 'Mais artístico; a gravadora pode segurar a divulgação.', q: 6, risco: 4, texto: 'O som ficou como vocês queriam.' }
       ] },
       { titulo: 'O lançamento', texto: (_v, _x, p) => `O disco de ${p.quem} sai.`, escolhas: [
-        { id: 'radio', rotulo: 'Pagar divulgação no rádio e nas plataformas', sobre: 'Aumenta a chance de estourar.', q: 6, custo: 2, texto: 'A música entrou nas listas.' },
+        { id: 'radio', rotulo: 'Pagar a divulgação do disco', sobre: 'Mais gente ouve; aumenta a chance de estourar.', q: 6, custo: 2, texto: 'A música entrou nas listas.' },
         { id: 'shows', rotulo: 'Deixar o artista divulgar nos shows', sobre: 'Devagar e de graça.', q: 2, texto: 'O disco foi crescendo de show em show.' }
       ] }
     ]
@@ -303,14 +320,14 @@ export const PROJETOS53: Record<Perfil53, TipoProjeto53[]> = {
   visual: [
     {
       id: 'encomenda', nome: 'Uma encomenda grande', sobre: 'Um cliente, um prazo, um trabalho com o seu nome.', renda: 0, anosDeRenda: 0, fama: 0.4,
-      titulo: (_v, x, r) => { const e = pick(r, ENCOMENDAS[x.oc] ?? ENCOMENDAS.designer); return { titulo: e.titulo, quem: e.cliente }; },
+      titulo: (v, x, r) => { const e = pick(r, (ENCOMENDAS[x.oc] ?? ENCOMENDAS.designer).filter(y => !y.desde || anoV(v) >= y.desde)); return { titulo: e.titulo, quem: e.cliente }; },
       etapas: [
         { titulo: 'A proposta', texto: (_v, _x, p) => `${p.titulo}, para ${p.quem}. Quanto cobrar?`, escolhas: [
           { id: 'caro', rotulo: 'Cobrar o que vale', sobre: 'Pode perder o cliente. Se fechar, paga bem.', passa: (v, x) => clamp(0.35 + x.degrau * 0.15 + (hab(v, x) - 60) / 100, 0.15, 0.9), custo: -4, texto: 'O cliente topou sem pechinchar.', naoPassou: 'O cliente achou caro e foi com outro. Na semana seguinte, outro apareceu.' },
           { id: 'justo', rotulo: 'Um preço de mercado', sobre: 'Fecha fácil.', custo: -2, texto: 'Fechado, com metade adiantada.' },
           { id: 'barato', rotulo: 'Fazer barato para o portfólio', sobre: 'Quase de graça — mas fica bonito no portfólio.', custo: -0.5, q: 6, texto: 'Barato, mas com liberdade total.' }
         ] },
-        { titulo: 'A criação', texto: () => 'O prazo é curto e o cliente manda áudio às onze da noite.', escolhas: [
+        { titulo: 'A criação', texto: v => `O prazo é curto, e o cliente ${anoV(v) >= 2013 ? 'manda áudio às onze da noite' : anoV(v) >= 1960 ? 'liga na hora do jantar' : 'aparece sem avisar no fim da tarde'}.`, escolhas: [
           { id: 'autoral', rotulo: 'Fazer do seu jeito', sobre: 'O trabalho fica com a sua cara. O cliente pode não gostar.', q: 12, risco: 8, texto: 'Você fez do seu jeito.' },
           { id: 'cliente', rotulo: 'Fazer exatamente o que o cliente pediu', sobre: 'O cliente fica feliz.', q: 4, texto: 'Exatamente o que ele pediu.' },
           { id: 'equipe', rotulo: 'Chamar um parceiro para ajudar', sobre: 'Divide o pagamento; entrega melhor.', q: 8, custo: 1, texto: 'Vocês dois viraram duas noites.' }
@@ -324,7 +341,7 @@ export const PROJETOS53: Record<Perfil53, TipoProjeto53[]> = {
     {
       id: 'exposicao', nome: 'A exposição', sobre: 'Uma mostra com o seu trabalho: a curadoria, a montagem, a abertura.', renda: 0.3, anosDeRenda: 2, fama: 1.2,
       cabe: (_v, x) => x.degrau >= 1 && ['ilustrador', 'fotografo', 'artesao', 'tatuador', 'designer', 'produtor_audiovisual'].includes(x.oc),
-      titulo: (_v, x, r) => ({ titulo: x.oc === 'fotografo' ? pick(r, ['Gente da rua', 'A cidade de madrugada', 'Retratos']) : pick(r, ['Traço', 'O que as mãos fazem', 'Caderno de viagem', 'Vinte anos de desenho']) }),
+      titulo: (_v, x, r) => ({ titulo: x.oc === 'fotografo' ? pick(r, ['Gente da rua', 'A cidade de madrugada', 'Retratos']) : pick(r, ['Traço', 'O que as mãos fazem', 'Caderno de viagem', 'Primeira gaveta']) }),
       etapas: [
         { titulo: 'O espaço', texto: () => 'Onde expor?', escolhas: [
           { id: 'galeria', rotulo: 'Propor a uma galeria', sobre: 'Prestígio, se aceitarem.', passa: (_v, x) => clamp(0.3 + x.degrau * 0.15, 0.2, 0.8), q: 8, texto: 'A galeria topou.', naoPassou: 'A galeria disse que a agenda está fechada por dois anos.' },
@@ -427,6 +444,8 @@ export function dispObra53(v: Vida, op: OpObra53): Veredito {
   if (!x) return bloqueio('requisito', 'Não há uma obra em curso nesta carreira.');
   if (op.acao === 'comecar') {
     if (x.projeto) return bloqueio('requisito', 'Já há uma obra em curso: termine antes de começar outra.');
+    const outro71 = v.c42?.art?.projeto;
+    if (outro71 && (x.perfil === 'escrita' && outro71.tipo === 'livro' || x.perfil === 'danca' && outro71.tipo === 'espetaculo')) return bloqueio('requisito', `"${outro71.titulo}" ainda está em curso: termine (ou engavete) antes.`);
     if (x.fimDoCorpo) return bloqueio('requisito', 'O corpo pediu uma decisão antes.');
     const t = projetosQueCabem53(v, x).find(y => y.id === op.tipo);
     return t ? PERMITIDO : bloqueio('requisito', 'Essa obra não cabe agora.');
@@ -549,6 +568,14 @@ function lesionar(v: Vida, x: Obra53, r: Rng): string {
   return grave ? 'Uma lesão séria: três meses fora.' : 'Uma lesão leve: duas semanas de gelo.';
 }
 
+/** VIDA 71: a metade do salário de quem saiu da companhia voltava sozinha no ano seguinte, e a volta dobrava o que já tinha voltado. */
+function faixaDaCompanhia71(e: NonNullable<Vida['trabalho']['atual']>): void {
+  if ((e.faixa ?? 1) > 0.5) return;
+  e.faixa = (e.faixa ?? 1) * 2;
+  if (e.faixa === 1) delete e.faixa;
+  e.salario = Math.round(e.salario * 2);
+}
+
 function especial(v: Vida, x: Obra53, id: string, r: Rng): string {
   x.feitasNoAno[id] = ano(v);
   const e = v.trabalho.atual!;
@@ -558,11 +585,11 @@ function especial(v: Vida, x: Obra53, id: string, r: Rng): string {
       x.livro.push({ ano: ano(v), texto: 'Prestou o concurso interno e não passou.' });
       return 'A banca escolheu outro candidato. O próximo concurso é no ano que vem.';
     }
-    case 'independente': x.feitasNoAno.vinculo = ano(v); x.vinculo = 'independente'; e.salario = Math.round(e.salario * 0.5); x.livro.push({ ano: ano(v), texto: 'Saiu da companhia para dançar por conta própria.' }); return 'Você saiu da companhia. A sala de ensaio agora é alugada por hora.';
+    case 'independente': x.feitasNoAno.vinculo = ano(v); x.vinculo = 'independente'; e.salario = Math.round(e.salario * 0.5); e.faixa = (e.faixa ?? 1) * 0.5; x.livro.push({ ano: ano(v), texto: 'Saiu da companhia para dançar por conta própria.' }); return 'Você saiu da companhia. A sala de ensaio agora é alugada por hora.';
     case 'companhia': {
       x.feitasNoAno.vinculo = ano(v);
       if (!r.chance(clamp(0.3 + x.degrau * 0.15 + (hab(v, x) - 70) / 80, 0.15, 0.85))) return 'A audição foi boa, mas a companhia escolheu alguém mais jovem.';
-      x.vinculo = 'companhia'; e.salario = Math.round(e.salario * 2); x.livro.push({ ano: ano(v), texto: 'Voltou a uma companhia.' }); return `${g(v, 'Aprovado', 'Aprovada')} na audição: salário fixo e o repertório da casa.`;
+      x.vinculo = 'companhia'; faixaDaCompanhia71(e); x.livro.push({ ano: ano(v), texto: 'Voltou a uma companhia.' }); return `${g(v, 'Aprovado', 'Aprovada')} na audição: salário fixo e o repertório da casa.`;
     }
     case 'coreografar': x.fimDoCorpo = undefined; x.degrau = 3; x.livro.push({ ano: ano(v), texto: `Parou de dançar e virou ${g(v, 'coreógrafo', 'coreógrafa')}.` }); escrever(v, { texto: `Você parou de dançar. Agora cria o que os outros dançam.`, relevancia: 'marco', tema: 'trabalho' }); return 'A primeira coreografia sua estreia no ano que vem.';
     case 'voltar': {
@@ -585,13 +612,9 @@ registrarExtra38(['obra53'], dispObra53 as never, fazerObra53 as never);
 registrarGanchoDoAno39((v: Vida) => {
   const x = v.obra53;
   const a = ano(v);
-  rendaDoCinema71(v, a);
+  rendaDasObras71(v, a);
   if (!x) return;
   if (v.trabalho.atual?.ocupacaoId !== x.oc) return;
-  // Os direitos (o livro, o filme, o disco do artista que estourou) seguem pagando.
-  const rendas = x.perfil === 'cinema' ? [] : x.feitos.filter(f => f.renda && f.ate && f.ate >= a && f.ano < a);
-  const total = rendas.reduce((s, f) => s + (f.renda ?? 0), 0);
-  if (total > 0) din(v, sm44(v, total), rendas.length === 1 ? `Direitos: ${rendas[0].titulo}` : 'Direitos das obras');
   // O estúdio próprio rende.
   if (x.estudio) din(v, sm44(v, 3), 'O estúdio');
   // A dança: o corpo cobra mesmo sem salto (a idade).
@@ -600,5 +623,16 @@ registrarGanchoDoAno39((v: Vida) => {
     if (r.chance(Math.max(0, idade(v) - 31) * 0.05)) { const t = lesionar(v, x, r); x.livro.push({ ano: a, texto: t }); escrever(v, { texto: t, relevancia: 'biografia', tema: 'saude', tom: 'ruim' }); }
   }
 });
+
+/* VIDA 71: a carreira anda por aqui, e a frase de Carreira dizia "é o topo" a quem ainda era do corpo de baile. */
+GANCHO_DA_OBRA71.horizonte = v => {
+  const e = v.trabalho.atual, x = v.obra53;
+  const perfil = e && PERFIL_DA_OC53[e.ocupacaoId];
+  if (!e || !perfil || !['danca', 'escrita', 'orquestra'].includes(perfil)) return undefined;
+  const y = x?.oc === e.ocupacaoId ? x : ({ oc: e.ocupacaoId, perfil, degrau: 0, feitos: [] } as unknown as Obra53);
+  const p = proximoDegrau53(v, y);
+  return p ? `Hoje: ${nomeDoDegrau53(v, y).toLowerCase()}. O próximo passo é ${p.nome.toLowerCase()}. ${p.falta}` : `Hoje: ${nomeDoDegrau53(v, y).toLowerCase()}, o alto dessa carreira.`;
+};
+GANCHO_DA_OBRA71.preco = (v, oc) => (v.obra53?.oc === oc && v.obra53.perfil !== 'cinema' ? 1 + v.obra53.degrau * 0.1 : 1);
 
 export const statusDaObra53 = (v: Vida) => { const x = obra53De(v); return x ? { perfil: x.perfil, degrau: nomeDoDegrau53(v, x), projeto: x.projeto?.titulo, feitos: x.feitos.length } : undefined; };

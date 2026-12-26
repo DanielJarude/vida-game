@@ -157,7 +157,7 @@ export const PROFISSAO: Conteudo[] = [
   {
     id: 'trab_conflito', tipo: 'decisao', idade: [18, 70], tema: 'trabalho', repetir: 4,
     peso: c => (climaDe(c.v.trabalho.atual) < 45 ? 4 : 1),
-    quando: c => { const e = c.v.trabalho.atual; return !!e && ['clt', 'servidor'].includes(e.contrato) && e.clientela === undefined && ocupacao(e.ocupacaoId).trilha !== 'atleta' && noTrabalho(c.v, 'chefia', 'colegas', 'organizacao'); },
+    quando: c => { const e = c.v.trabalho.atual; return !!e && ['clt', 'servidor'].includes(e.contrato) && e.clientela === undefined && !['atleta', 'magistratura', 'ministerio_publico', 'defensoria', 'inteligencia', 'espaco'].includes(ocupacao(e.ocupacaoId).trilha) && noTrabalho(c.v, 'chefia', 'colegas', 'organizacao'); },
     titulo: 'A discussão',
     texto: c => c.r.pick([
       `${quemChefia(c)} cobrou na frente de todo mundo um erro que não foi seu.`,

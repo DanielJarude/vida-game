@@ -24,7 +24,7 @@ import { ORDEM_NIVEL, ROTULO_AREA } from '../dados/cursos';
 import { familiaDaTrilha } from '../dados/carreiras';
 import { nivelDeOferta } from '../dados/lugares';
 import { habilidade } from './frentes';
-import { anosTxt, degrausAcima, experienciaNaTrilha, porContaPropria, titulacaoNaTrilha } from './trabalho';
+import { anosTxt, voceTem71, degrausAcima, experienciaNaTrilha, porContaPropria, titulacaoNaTrilha } from './trabalho';
 import { viveuAArea } from './areasDoOficio';
 
 export type Camada = 'trajetoria' | 'relacionada' | 'outra';
@@ -97,7 +97,7 @@ export function perfilParaVaga(v: Vida, oc: Ocupacao): PerfilVaga {
   const total = estrada + tit.meses;
   if (propria >= 12) fortes.push(`${anosTxt(propria)} de estrada em ${ROTULO_TRILHA[oc.trilha] ?? 'na área'}: ${PALAVRA_ESTRADA[estradaPalavra(propria)]}.`);
   else if (estrada > propria && estrada >= 12) fortes.push(`Experiência que se transfere: ${anosTxt(estrada - propria)} em áreas vizinhas contam aqui pela metade.`);
-  if (pede > 0 && total < pede) fracos.push(`Pedem ${anosTxt(pede)} de experiência na área; você tem ${anosTxt(total)}.`);
+  if (pede > 0 && total < pede) fracos.push(`Pedem ${anosTxt(pede)} de experiência na área; ${voceTem71(total)}.`);
   // O que a formação deixou (a mesma conta da seleção: `formacao.vivenciaQuePesa`).
   const viv = vivenciaQuePesa(v, oc);
   if (viv.texto) fortes.push(viv.texto);
@@ -160,7 +160,7 @@ export function motivoDaRejeicao(v: Vida, oc: Ocupacao, falta: string, mediaEntr
   const tem = experienciaNaTrilha(v, oc.trilha) + titulacaoNaTrilha(v, oc).meses;
   const formado = !oc.area || p.fortes.some(f => /formação|titulação/.test(f));
   if (falta === 'experiencia') {
-    if (mediaEntrevista >= 0.3) return `você foi bem na entrevista, mas a sua experiência na área ainda é pequena para a vaga (pediam ${anosTxt(pede)}; você tem ${anosTxt(tem)})`;
+    if (mediaEntrevista >= 0.3) return `você foi bem na entrevista, mas a sua experiência na área ainda é pequena para a vaga (pediam ${anosTxt(pede)}; ${voceTem71(tem)})`;
     return formado ? `seu currículo atende à formação, mas havia candidatos com mais experiência na área` : 'seguiram com alguém de mais experiência';
   }
   if (falta === 'formacao') return `buscavam alguém formado em ${(oc.area ?? []).filter(a => a !== 'qualquer').map(a => ROTULO_AREA[a]).join(' ou ') || 'a área da vaga'}`;

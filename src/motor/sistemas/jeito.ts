@@ -14,6 +14,7 @@
  */
 import type { Marco, Pessoa, Temperamento, TipoMarco, Vida, Vinculo } from '../tipos';
 import { hashMisturado } from '../rng';
+import { flex } from '../texto';
 
 /* ------------------------------------------------------------------ os traços */
 
@@ -219,6 +220,8 @@ export type PerfilDeChefe = 'exigente' | 'compreensivo' | 'injusto' | 'incentiva
 export const NOME_PERFIL_CHEFE: Record<PerfilDeChefe, string> = {
   exigente: 'exigente', compreensivo: 'compreensivo', injusto: 'injusto', incentivador: 'incentivador', autoritario: 'autoritário', desorganizado: 'desorganizado', neutro: 'sem grandes manias'
 };
+/** VIDA 71: o mesmo jeito, na concordância de quem chefia ("Rafaela, autoritária"). */
+export const nomePerfilChefe = (p: Pick<Pessoa, 'id' | 'temperamento' | 'genero'>): string => { const n = NOME_PERFIL_CHEFE[perfilDoChefe(p)]; return flex(p.genero, n, n.replace(/^(injust|autoritári|desorganizad|compreensiv)o$/, '$1a').replace('incentivador', 'incentivadora')); };
 /** O jeito de chefiar de alguém (do temperamento, estável): o que mais aparece, se aparece. */
 export function perfilDoChefe(p: Pick<Pessoa, 'id' | 'temperamento'>): PerfilDeChefe {
   const t = p.temperamento;

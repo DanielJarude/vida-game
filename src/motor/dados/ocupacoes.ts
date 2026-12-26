@@ -613,8 +613,8 @@ export const AFINS: Record<string, string[]> = {
 };
 
 export const ROTULO_TRILHA: Record<string, string> = {
-  politica: 'vida política', espaco: 'o espaço', investigacao: 'investigação particular', comedia: 'humor', circo: 'circo', arqueologia: 'arqueologia',
-  informal: 'trabalho de rua', cuidado: 'cuidado de pessoas', transporte: 'aplicativos', estrada: 'direção profissional', beleza: 'beleza',
+  politica: 'vida política', espaco: 'missões espaciais', esports: 'e-sports', automobilismo: 'automobilismo', inteligencia: 'inteligência', investigacao: 'investigação particular', comedia: 'humor', circo: 'circo', arqueologia: 'arqueologia',
+  informal: 'trabalho de rua', cuidado: 'cuidado de pessoas', transporte: 'corridas e entregas', estrada: 'direção profissional', beleza: 'beleza',
   comercio: 'comércio', vendas: 'vendas', alimentacao: 'cozinha', confeitaria: 'confeitaria', administrativo: 'escritório',
   contabil: 'contabilidade', logistica: 'logística', ti: 'tecnologia', dados: 'dados', enfermagem: 'enfermagem', radiologia: 'radiologia',
   saude_publica: 'saúde pública', medicina: 'medicina', psicologia: 'psicologia', nutricao: 'nutrição', fisioterapia: 'fisioterapia',

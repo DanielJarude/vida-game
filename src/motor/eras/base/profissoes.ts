@@ -61,6 +61,21 @@ export const OCUPACOES_DESDE: Readonly<Record<string, { desde: number; fonte: st
   jogador_futebol: { desde: 1933, fonte: 'O profissionalismo no futebol brasileiro: 1933 (antes, amador).' }, piloto_corrida: { desde: 1950, fonte: 'Primeiro campeonato mundial de Fórmula 1: 1950.' },
   tenista: { desde: 1968, fonte: 'A era aberta do tênis (1968): antes, o circuito principal era amador.' }, atleta: { desde: 1982, fonte: 'A IAAF admite atletas profissionais em 1982 (antes, o atletismo olímpico era amador).' },
   jogador_basquete: { desde: 1965, fonte: 'Aproximação: as ligas nacionais semiprofissionais.' }, jogador_esports: { desde: 2000, fonte: 'Aproximação.' },
+  // VIDA 71: as que o exame das profissões achou sem data (existiam em 1905).
+  analista_desempenho: { desde: 1995, fonte: 'Aproximação.' }, coordenador_analise: { desde: 2005, fonte: 'Aproximação.' }, analista_esports: { desde: 2008, fonte: 'Aproximação.' },
+  tecnico_esports: { desde: 2008, fonte: 'Aproximação.' }, gestor_esports: { desde: 2010, fonte: 'Aproximação.' }, caster_esports: { desde: 2005, fonte: 'Aproximação.' },
+  caster_esports_principal: { desde: 2010, fonte: 'Aproximação.' }, instrutor_pilotagem: { desde: 1955, fonte: 'Aproximação.' }, treinador_pilotos: { desde: 1970, fonte: 'Aproximação.' },
+  gerente_esportivo: { desde: 1975, fonte: 'Aproximação.' }, diretor_esportivo: { desde: 1950, fonte: 'Aproximação.' }, oficial_inteligencia: { desde: 1927, fonte: 'Aproximação: os primeiros serviços federais de informação, em 1927.' },
+  agente_campo: { desde: 1927, fonte: 'Aproximação.' }, chefe_estacao: { desde: 1927, fonte: 'Aproximação.' }, auxiliar_tecnico_basquete: { desde: 1935, fonte: 'Aproximação.' },
+  tecnico_basquete: { desde: 1930, fonte: 'Aproximação.' }, auxiliar_tecnico_volei: { desde: 1950, fonte: 'Aproximação.' }, tecnico_volei: { desde: 1945, fonte: 'Aproximação.' },
+  auxiliar_tecnico_futsal: { desde: 1960, fonte: 'Aproximação.' }, tecnico_futsal: { desde: 1955, fonte: 'Aproximação.' }, auxiliar_tecnico_natacao: { desde: 1935, fonte: 'Aproximação.' },
+  tecnico_natacao: { desde: 1920, fonte: 'Aproximação.' }, auxiliar_tecnico_atletismo: { desde: 1935, fonte: 'Aproximação.' }, tecnico_atletismo: { desde: 1920, fonte: 'Aproximação.' },
+  auxiliar_tecnico_lutas: { desde: 1935, fonte: 'Aproximação.' }, tecnico_lutas: { desde: 1920, fonte: 'Aproximação.' }, auxiliar_tecnico: { desde: 1930, fonte: 'Aproximação.' },
+  tecnico_futebol: { desde: 1915, fonte: 'Aproximação.' }, treinador_goleiros: { desde: 1960, fonte: 'Aproximação.' }, treinador_tenistas: { desde: 1930, fonte: 'Aproximação.' },
+  professor_tenis: { desde: 1910, fonte: 'Aproximação.' }, soldador: { desde: 1915, fonte: 'Aproximação.' }, tecnico_automacao: { desde: 1985, fonte: 'Aproximação.' },
+  tecnico_industrial: { desde: 1942, fonte: 'Aproximação: a lei orgânica do ensino industrial (1942).' }, estagio_adm: { desde: 1960, fonte: 'Aproximação.' }, eletricista_manutencao: { desde: 1910, fonte: 'Aproximação.' },
+  pesquisador: { desde: 1960, fonte: 'Aproximação.' }, corretor_imoveis: { desde: 1920, fonte: 'Aproximação.' }, estagio_eng: { desde: 1940, fonte: 'Aproximação.' },
+  comentarista_esportivo: { desde: 1932, fonte: 'Aproximação: as transmissões esportivas de rádio dos anos 1930.' }, comentarista_tv: { desde: 1951, fonte: 'Aproximação: a televisão no Brasil (1950).' }, policial_rodoviario: { desde: 1928, fonte: 'Aproximação: a Polícia de Estradas, criada em 1928.' },
   // As profissões que o jogo põe no futuro (`surge`): numa vida histórica, nunca antes do ano em que surgem.
   operador_drone: { desde: 2028, fonte: 'Profissão do futuro do jogo (dados/ocupacoes, surge).' }, tecnico_energia: { desde: 2032, fonte: 'Idem.' }, tecnico_sistemas_automatizados: { desde: 2034, fonte: 'Idem.' }
 };

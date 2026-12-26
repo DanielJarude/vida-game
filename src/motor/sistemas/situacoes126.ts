@@ -18,7 +18,7 @@ import type { Vida } from '../tipos';
 import { idade } from '../nucleo';
 import { ocupacaoOuNula } from '../dados/ocupacoes';
 import { habilidade } from './frentes';
-import { NOME_PERFIL_CHEFE, perfilDoChefe } from './jeito';
+import { nomePerfilChefe, perfilDoChefe } from './jeito';
 
 const F = (id: string, valor: number): Fator => ({ id, valor: Math.round(valor * 100) / 100 });
 type T = DesfechoModelo['texto'];
@@ -45,20 +45,20 @@ const anosDeCasa = (v: Vida) => (v.trabalho.atual ? (v.t - v.trabalho.atual.tIni
 export const TRILHAS_SEM_ESCRITORIO = ['limpeza', 'domestico', 'cuidado', 'transporte', 'estrada', 'posto', 'costura', 'confeitaria', 'reciclagem', 'veterinaria', 'educacao_fisica', 'seguranca_trabalho', 'alimentacao', 'beleza'];
 
 /** O chefe de agora (quando a equipe tem um, vivo). */
-const chefe = (v: Vida) => { const id = v.trabalho.atual?.equipe?.chefeId; const p = id ? v.pessoas[id] : undefined; return p?.vivo ? p : undefined; };
+const chefe = (v: Vida) => { const id = v.trabalho.atual?.equipe?.chefeId; const p = id ? v.pessoas[id] : undefined; return p?.vivo && !['magistratura', 'ministerio_publico', 'defensoria'].includes(trilha(v) ?? '') ? p : undefined; };
 const comChefe = (perfis: string[]) => (v: Vida) => { const c = chefe(v); return !!c && perfis.includes(perfilDoChefe(c)); };
 const nomeChefe = (v: Vida) => chefe(v)?.nome ?? 'a chefia';
 
 const BASE_126: ModeloSituacao[] = [
   /* ---------------------------------------------------------------- Limpeza */
-  { id: 'lim126_marmore', trajetoria: 'emprego', tema: 'lim_produto', recarga: 6, peso: PESO, cabe: naTrilha('limpeza', 'domestico'),
+  { id: 'lim126_marmore', trajetoria: 'emprego', tema: 'lim_produto', recarga: 6, peso: PESO, cabe: naTrilha('limpeza'),
     titulo: 'O produto errado',
     texto: () => 'O produto novo que mandaram usar mancha o piso de mármore da recepção. A supervisora quer tudo brilhando até as oito.',
     intencoes: [
       { id: 'avisar', texto: 'Parar e avisar antes de estragar mais', dica: 'Quem conhece o piso sabe.', risco: 0.3, fatores: v => [competencia(v), coragem(v)], desfechos: D('Trocaram o produto; a supervisora agradeceu na frente de todo mundo.', 'Trocaram o produto.', 'A supervisora achou que era desculpa para não terminar.', 'Levou a culpa pela mancha que já estava lá.', { otimo: { feito: 1, clima: 6 } }) },
       { id: 'terminar', texto: 'Terminar do jeito que mandaram', dica: 'Ordem é ordem.', risco: 0.4, fatores: v => [disciplina(v)], desfechos: D('Ninguém reparou nas manchas.', 'Terminou a tempo.', 'A mancha apareceu com a luz do dia.', 'Descontaram o piso do contrato da empresa — e de você ouviram.', { pessimo: { clima: -10 } }) }
     ] },
-  { id: 'lim126_achado', trajetoria: 'emprego', tema: 'lim_etica', recarga: 8, cabe: naTrilha('limpeza', 'domestico'),
+  { id: 'lim126_achado', trajetoria: 'emprego', tema: 'lim_etica', recarga: 8, cabe: naTrilha('limpeza'),
     titulo: 'O envelope no chão',
     texto: () => 'Debaixo de uma mesa, um envelope com dinheiro. Ninguém por perto; a câmera do corredor está quebrada há semanas.',
     intencoes: [
@@ -81,7 +81,7 @@ const BASE_126: ModeloSituacao[] = [
       { id: 'esperar', texto: 'Ficar observando e tentar a família de novo', dica: 'Às vezes é só uma noite ruim.', risco: 0.5, fatores: v => [competencia(v)], desfechos: D('Melhorou sozinha antes do amanhecer.', 'A família atendeu e decidiu levar de manhã.', 'Piorou; a ambulância veio de manhã.', 'Não deu tempo.', { pessimo: { estresse: 16 } }) }
     ] },
   /* ---------------------------------------------------------------- Transporte e estrada */
-  { id: 'tra126_passageiro', trajetoria: 'emprego', tema: 'tra_passageiro', recarga: 5, peso: PESO, cabe: naTrilha('transporte', 'estrada'),
+  { id: 'tra126_passageiro', trajetoria: 'emprego', tema: 'tra_passageiro', recarga: 5, peso: PESO, cabe: v => ['motorista_onibus', 'motorista_app'].includes(v.trabalho.atual?.ocupacaoId ?? ''),
     titulo: 'O passageiro que passou mal',
     texto: () => 'No meio do trajeto, um passageiro fica pálido e cai no banco. O próximo ponto é longe; o hospital, um desvio de quinze minutos.',
     intencoes: [
@@ -112,7 +112,7 @@ const BASE_126: ModeloSituacao[] = [
       { id: 'pences', texto: 'Ajustar só com pences por dentro', dica: 'Ninguém vai ver.', risco: 0.45, fatores: v => [competencia(v)], desfechos: D('Ninguém viu.', 'Ficou bom.', 'Marcou um pouco nas fotos.', 'A noiva viu nas fotos e reclamou com todo mundo.', { pessimo: { nome: -3 } }) }
     ] },
   /* ---------------------------------------------------------------- Confeitaria */
-  { id: 'con126_bolo', trajetoria: 'emprego', tema: 'con_encomenda', recarga: 5, peso: PESO, cabe: naTrilha('confeitaria', 'alimentacao'),
+  { id: 'con126_bolo', trajetoria: 'emprego', tema: 'con_encomenda', recarga: 5, peso: PESO, cabe: v => naTrilha('confeitaria')(v) || v.trabalho.atual?.ocupacaoId === 'padeiro',
     titulo: 'O bolo de três andares',
     texto: () => 'Uma encomenda de bolo de três andares para uma festa de quinze anos, com uma decoração que você nunca fez.',
     intencoes: [
@@ -178,14 +178,14 @@ const BASE_126: ModeloSituacao[] = [
   /* ---------------------------------------------------------------- O jeito do chefe (qualquer emprego com equipe) */
   { id: 'che126_exigente', trajetoria: 'emprego', tema: 'che_jeito', recarga: 6, peso: () => 1.3, cabe: comChefe(['exigente', 'autoritario']),
     titulo: v => `${nomeChefe(v)} quer mais`,
-    texto: v => `${nomeChefe(v)} — ${NOME_PERFIL_CHEFE[perfilDoChefe(chefe(v)!)]} — devolveu o seu trabalho pela terceira vez, na frente da equipe, com uma lista de correções.`,
+    texto: v => `${nomeChefe(v)}, ${nomePerfilChefe(chefe(v)!)} como sempre, devolveu o seu trabalho pela terceira vez, na frente da equipe, com uma lista de correções.`,
     intencoes: [
       { id: 'refazer', texto: 'Refazer tudo, melhor', dica: 'Quem é exigente respeita quem entrega.', risco: 0.3, fatores: v => [disciplina(v), competencia(v)], desfechos: D(v => `${nomeChefe(v)} não elogia — mas passou a mandar os trabalhos importantes para você.`, 'Aprovou, enfim.', 'Aprovou com mais uma ressalva; a semana acabou com você.', 'Deu errado de novo, e a fama ficou.', { otimo: { feito: 1, clima: 6 }, ruim: { estresse: 6 } }) },
       { id: 'conversar', texto: 'Pedir uma conversa a sós sobre o jeito de cobrar', dica: 'Pode virar respeito — ou marcação.', risco: 0.55, fatores: v => [coragem(v), social(v)], desfechos: D('A conversa mudou o tom; as correções passaram a vir por escrito, a sós.', 'Ouviu; mudou um pouco.', 'Ouviu e não mudou nada.', 'Virou marcação: tudo seu passou a ter problema.', { otimo: { clima: 8 }, pessimo: { clima: -12 } }) }
     ] },
   { id: 'che126_injusto', trajetoria: 'emprego', tema: 'che_jeito', recarga: 7, peso: () => 1.2, cabe: comChefe(['injusto']),
     titulo: 'O crédito que foi para outro',
-    texto: v => `Na reunião com a diretoria, ${nomeChefe(v)} apresentou o seu trabalho como se fosse de um colega preferido.`,
+    texto: v => `Na reunião do mês, ${nomeChefe(v)} apresentou o seu trabalho como se fosse de um colega preferido.`,
     intencoes: [
       { id: 'provas', texto: 'Mandar um e-mail com o histórico do trabalho, com cópia', dica: 'Fica registrado. Ele também registra.', risco: 0.55, fatores: v => [coragem(v), competencia(v)], desfechos: D('A diretoria viu quem fez — e passou a te chamar direto.', 'O crédito foi corrigido.', 'O clima com a chefia azedou de vez.', 'Ganhou fama de encrenqueiro.', { otimo: { feito: 1, nome: 3 }, ruim: { clima: -10 }, pessimo: { clima: -14 } }) },
       { id: 'engolir', texto: 'Deixar passar e procurar outra área', dica: 'Escolher as brigas.', risco: 0.2, fatores: v => [cabeca(v)], desfechos: D('Uma vaga em outra área apareceu meses depois.', 'Seguiu, mais atento.', 'Aconteceu de novo.', 'Aconteceu de novo, e você adoeceu de raiva.', { ruim: { estresse: 6 }, pessimo: { estresse: 12 } }) }
@@ -206,13 +206,13 @@ const BASE_126: ModeloSituacao[] = [
     ] },
   /* ---------------------------------------------------------------- A vaga disputada (um colega de verdade) */
   { id: 'col126_vaga', trajetoria: 'emprego', tema: 'col_vaga', recarga: 6, peso: () => 1.1,
-    cabe: v => !!v.trabalho.atual?.equipe?.colegas?.some(id => v.pessoas[id]?.vivo) && anosDeCasa(v) >= 2 && idade(v) >= 22,
-    contexto: v => { const id = v.trabalho.atual!.equipe!.colegas!.find(x => v.pessoas[x]?.vivo)!; return { colega: v.pessoas[id].nome }; },
+    cabe: v => !['magistratura', 'ministerio_publico', 'defensoria', 'inteligencia', 'espaco', 'bombeiro', 'pm', 'pm_oficial', 'policia', 'policia_civil', 'federal', 'penal', 'guarda'].includes(trilha(v) ?? '') && !!v.trabalho.atual?.equipe?.colegas?.some(id => v.pessoas[id]?.vivo) && anosDeCasa(v) >= 2 && idade(v) >= 22,
+    contexto: v => { const id = v.trabalho.atual!.equipe!.colegas!.find(x => v.pessoas[x]?.vivo)!; return { colega: v.pessoas[id].nome, dele: v.pessoas[id].genero === 'feminino' ? 'dela' : 'dele', o: v.pessoas[id].genero === 'feminino' ? 'a primeira' : 'o primeiro' }; },
     titulo: 'A vaga acima',
     texto: (_, d) => `Abriu uma vaga de coordenação, e só sobraram dois nomes: o seu e o de ${d.colega}. A decisão sai no mês que vem.`,
     intencoes: [
-      { id: 'mostrar', texto: 'Mostrar o seu trabalho, sem atropelar ninguém', dica: 'Quem decide vê os dois.', risco: 0.45, fatores: v => [competencia(v), social(v)], desfechos: D(v => `A vaga foi sua — e ${v.pessoas[v.trabalho.atual!.equipe!.colegas![0]]?.nome ?? 'o colega'} foi o primeiro a dar os parabéns.`, (_, d) => `A vaga foi de ${d.colega}, por pouco. Ficou combinado que a próxima é sua.`, (_, d) => `A vaga foi de ${d.colega}; você ficou sob a coordenação dele.`, (_, d) => `A vaga foi de ${d.colega}, e o clima entre vocês azedou.`, { otimo: { feito: 2, clima: 6 }, pessimo: { clima: -6 } }, { otimo: 'Ganhou a disputa por uma vaga de coordenação.' }) },
-      { id: 'apoiar', texto: (_, d) => `Apoiar ${d.colega} para a vaga`, dica: 'Generosidade também é estratégia.', risco: 0.2, fatores: v => [social(v)], desfechos: D((_, d) => `${d.colega} ficou com a vaga e levou você para o lado dele: a próxima é sua, de verdade.`, (_, d) => `${d.colega} agradeceu e não esqueceu.`, 'A chefia achou que você não tinha ambição.', (_, d) => `${d.colega} subiu e esqueceu quem ajudou.`, { otimo: { clima: 6 } }) }
+      { id: 'mostrar', texto: 'Mostrar o seu trabalho, sem atropelar ninguém', dica: 'Quem decide vê os dois.', risco: 0.45, fatores: v => [competencia(v), social(v)], desfechos: D((_, d) => `A vaga foi sua, e ${d.colega} foi ${d.o ?? 'o primeiro'} a dar os parabéns.`, (_, d) => `A vaga foi de ${d.colega}, por pouco. Ficou combinado que a próxima é sua.`, (_, d) => `A vaga foi de ${d.colega}; você ficou sob a coordenação ${d.dele ?? 'de quem ganhou'}.`, (_, d) => `A vaga foi de ${d.colega}, e o clima entre vocês azedou.`, { otimo: { feito: 2, clima: 6 }, pessimo: { clima: -6 } }, { otimo: 'Ganhou a disputa por uma vaga de coordenação.' }) },
+      { id: 'apoiar', texto: (_, d) => `Apoiar ${d.colega} para a vaga`, dica: 'Generosidade também é estratégia.', risco: 0.2, fatores: v => [social(v)], desfechos: D((_, d) => `${d.colega} ficou com a vaga e levou você junto: a próxima é sua, de verdade.`, (_, d) => `${d.colega} agradeceu e não esqueceu.`, 'A chefia achou que você não tinha ambição.', (_, d) => `${d.colega} subiu e esqueceu quem ajudou.`, { otimo: { clima: 6 } }) }
     ] },
 
   /* ---------------------------------------------------------------- Tênis: o profissional jovem */

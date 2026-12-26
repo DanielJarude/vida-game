@@ -12,6 +12,8 @@ import type { Desfecho, DesfechoModelo, Efeitos, Fator, ModeloSituacao } from '.
 import type { Vida } from '../tipos';
 import { clamp } from '../rng';
 import { idade } from '../nucleo';
+import { anoDe } from '../tempo';
+import { paisDaVida } from '../mundo/vida';
 import { ocupacaoOuNula } from '../dados/ocupacoes';
 import { habilidade } from './frentes';
 import { classificadoParaFinalNacional, registrarFinalNacional } from './esportes129';
@@ -42,9 +44,11 @@ const nivelEsp = (v: Vida) => v.caminhos.esporte?.nivel ?? 1;
 const convocadoNoAno = (v: Vida) => { const s = v.caminhos.esporte?.selecao; return s?.tUltima !== undefined && v.t - s.tUltima <= 12; };
 const anosDeCasa = (v: Vida) => (v.trabalho.atual ? (v.t - v.trabalho.atual.tInicio) / 12 : 0);
 const musico = (v: Vida) => trilha(v) === 'musica' || trilha(v) === 'orquestra';
-const POLICIA = ['pm', 'pm_oficial', 'policia', 'policia_civil', 'federal', 'pericia', 'guarda', 'penal'];
+const POLICIA = ['pm', 'pm_oficial', 'policia', 'policia_civil', 'federal', 'guarda'];
 const ESCRITORIO = ['administrativo', 'financas', 'contabil', 'logistica', 'atendimento'];
-const OBRA = ['eletrica', 'construcao', 'hidraulica', 'predial', 'manutencao', 'reparos'];
+const OBRA = ['eletrica', 'construcao', 'hidraulica', 'manutencao', 'reparos'];
+/** VIDA 71: o calote, a norma e o ajudante são de quem trabalha por conta (o empregado não cobra o cliente). */
+const porConta71 = (v: Vida) => v.trabalho.atual?.contrato === 'autonomo';
 const PESO = () => 1.6;
 
 const BASE_125: ModeloSituacao[] = [
@@ -415,28 +419,28 @@ const BASE_125: ModeloSituacao[] = [
     ] },
 
   /* ---------------------------------------------------------------- Obra e elétrica */
-  { id: 'obr125_calote', trajetoria: 'emprego', tema: 'obr_cliente', recarga: 4, peso: PESO, cabe: naTrilha(...OBRA),
+  { id: 'obr125_calote', trajetoria: 'emprego', tema: 'obr_cliente', recarga: 4, peso: PESO, cabe: v => naTrilha(...OBRA)(v) && porConta71(v),
     titulo: 'O cliente que não paga',
     texto: () => 'Serviço entregue há dois meses, e o cliente diz que "semana que vem acerta". A terceira semana que vem.',
     intencoes: [
       { id: 'cobrar', texto: 'Ir até lá cobrar', dica: 'Cara a cara costuma funcionar.', risco: 0.35, fatores: v => [social(v), coragem(v)], desfechos: D('Recebeu tudo e ainda ganhou outro serviço.', 'Recebeu parcelado.', 'Recebeu metade.', 'O cliente sumiu.', { otimo: { dinheiro: 1500 }, bom: { dinheiro: 800 }, ruim: { dinheiro: 400 } }) },
       { id: 'pequenas', texto: 'Entrar no juizado de pequenas causas', dica: 'Sem advogado, com paciência.', risco: 0.25, fatores: v => [disciplina(v)], desfechos: D('Ganhou e recebeu com correção.', 'Ganhou; recebeu depois de meses.', 'Ganhou e não recebeu.', 'O processo arquivou por falta de endereço.', { otimo: { dinheiro: 1600 }, bom: { dinheiro: 1200 } }) }
     ] },
-  { id: 'obr125_norma', trajetoria: 'emprego', tema: 'obr_norma', recarga: 6, cabe: naTrilha('eletrica', 'construcao', 'predial', 'manutencao'),
+  { id: 'obr125_norma', trajetoria: 'emprego', tema: 'obr_norma', recarga: 6, cabe: v => naTrilha('eletrica')(v) && porConta71(v) && anoDe(v.t) >= 2005 && paisDaVida(v) === 'BR',
     titulo: 'A norma',
     texto: () => 'Os clientes grandes passaram a exigir o certificado de segurança em eletricidade (NR-10) e o de trabalho em altura. O curso custa uma semana sem trabalhar.',
     intencoes: [
       { id: 'fazer', texto: 'Fazer os cursos', dica: 'Abre a porta das obras grandes.', risco: 0.15, fatores: v => [disciplina(v)], desfechos: D('Com o certificado, veio o contrato de manutenção de um prédio comercial.', 'Certificado na mão, clientes melhores.', 'O certificado ainda não trouxe nada.', 'Pagou o curso e perdeu dois serviços na semana.', { otimo: { dinheiro: 4000, feito: 1 }, bom: { dinheiro: -800 }, ruim: { dinheiro: -1200 }, pessimo: { dinheiro: -2000 } }) },
       { id: 'seguir', texto: 'Seguir com os clientes pequenos', dica: 'O que já funciona.', risco: 0.1, fatores: () => [], desfechos: D('Os clientes pequenos seguraram o ano.', 'Nada mudou.', 'Perdeu um cliente grande.', 'Perdeu os clientes grandes.', { otimo: { nome: 0 }, bom: { nome: 0 } }) }
     ] },
-  { id: 'obr125_ajudante', trajetoria: 'emprego', tema: 'obr_equipe', recarga: 5, cabe: v => naTrilha(...OBRA)(v) && idade(v) >= 26,
+  { id: 'obr125_ajudante', trajetoria: 'emprego', tema: 'obr_equipe', recarga: 5, cabe: v => naTrilha(...OBRA)(v) && idade(v) >= 26 && (porConta71(v) || v.trabalho.atual?.ocupacaoId === 'mestre_obras'),
     titulo: 'O ajudante',
     texto: () => 'Um rapaz do bairro pediu para trabalhar de ajudante. Esforçado, mas nunca segurou uma ferramenta.',
     intencoes: [
       { id: 'ensinar', texto: 'Levar e ensinar', dica: 'Mais lento hoje; mais forte amanhã.', risco: 0.3, fatores: v => [social(v), disciplina(v)], desfechos: D('Em um ano, ele fazia sozinho a metade do serviço.', 'Virou um bom ajudante.', 'Deu trabalho dobrado.', 'Ele aprendeu e abriu concorrência na rua de cima.', {}, { otimo: 'Ensinou o ofício a um rapaz do bairro, que virou braço direito.' }) },
       { id: 'recusar', texto: 'Recusar', dica: 'Sozinho, sem surpresas.', risco: 0.05, fatores: () => [], desfechos: D('Seguiu no seu ritmo.', 'Nada mudou.', 'Faltou braço num serviço grande.', 'Perdeu um serviço grande por falta de gente.', { otimo: { nome: 0 }, bom: { nome: 0 } }) }
     ] },
-  { id: 'obr125_choque', trajetoria: 'emprego', tema: 'obr_risco', recarga: 7, peso: () => 0.8, cabe: naTrilha('eletrica', 'manutencao', 'predial'),
+  { id: 'obr125_choque', trajetoria: 'emprego', tema: 'obr_risco', recarga: 7, peso: () => 0.8, cabe: naTrilha('eletrica', 'manutencao'),
     titulo: 'O quadro energizado',
     texto: () => 'O cliente jura que desligou o disjuntor geral. O quadro é velho, a etiqueta apagou, e o serviço precisa ficar pronto hoje.',
     intencoes: [

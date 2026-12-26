@@ -40,6 +40,7 @@ import type { Rng } from '../rng';
 import { pesoDaSaudeNoTrabalho } from './saude';
 import { pesoNoDesempenho } from './sobrecarga';
 import { trabalhoDePalco } from './palco';
+import { contasAtivas, publicoReal } from './redesBase';
 import { clamp, rngDe } from '../rng';
 import { areaParaTrilha, viveuAArea } from './areasDoOficio';
 import { areaProfissional } from '../dados/areasProfissionais';
@@ -64,7 +65,7 @@ import { atividadeJuridicaDe, chanceNoConcurso, defensoriaDesde, editalAberto } 
 import { clubeDaComissao } from './comissao';
 import { artigoDoClube, clubePorNome } from '../dados/clubes';
 import { PARTE_DA_COMISSAO, salarioDoTecnicoDeClube } from '../dados/mercadosDoFutebol';
-import { flex, ge } from '../texto';
+import { comPreposicao, flex, ge } from '../texto';
 import { anoDe } from '../tempo';
 import { mesHistoricoCorrente } from '../eras/base/moedas';
 import { abalar } from './abalo';
@@ -99,6 +100,8 @@ export const eDasForcas = (oc: Ocupacao) => OCUPACOES_DAS_FORCAS.has(oc.id);
 export const anosDeServicoMilitar = (v: Vida) => Math.floor([...MILITARES].reduce((s, t) => s + (v.trabalho.experiencia[t] ?? 0), 0) / 12);
 
 const EMPREGADORES: Record<string, string[]> = {
+  // VIDA 71: eram "uma empresa"
+  limpeza: ['uma empresa de limpeza', 'um condomínio comercial'], midia_esportiva: ['uma emissora', 'uma emissora esportiva'], analise_esportiva: ['um clube', 'uma equipe profissional'], gestao_esportiva: ['um clube'], comissao_esports: ['uma equipe de e-sports'],
   informal: ['por conta própria'], cuidado: ['uma família do bairro', 'uma casa de repouso'], transporte: ['os aplicativos'], estrada: ['uma transportadora', 'uma empresa de ônibus'],
   beleza: ['um salão do bairro', 'uma rede de salões'], comercio: ['um supermercado', 'uma loja de roupas', 'uma loja de departamento', 'uma farmácia de rede', 'uma loja de materiais de construção'],
   vendas: ['uma distribuidora', 'uma imobiliária'], alimentacao: ['um restaurante', 'uma lanchonete', 'uma padaria', 'um bar do centro'], confeitaria: ['por encomenda', 'uma padaria', 'uma confeitaria do bairro'],
@@ -115,7 +118,7 @@ const EMPREGADORES: Record<string, string[]> = {
   imagem: ['por encomenda', 'um estúdio de fotografia'], comunicacao: ['um portal de notícias', 'uma agência', 'um jornal da região'], conteudo: ['a internet'], literatura: ['uma editora'], musica: ['bares, festas e casamentos'],
   orquestra: ['a orquestra sinfônica'], cena: ['uma companhia de teatro'], danca: ['uma companhia de dança'], atleta: ['o clube'], treino: ['uma escolinha do bairro', 'um clube'], arbitragem: ['a federação'],
   vigilancia: ['uma empresa de segurança'], exercito_praca: ['o Exército'], exercito_sargento: ['o Exército'], exercito_oficial: ['o Exército'], pm: ['a Polícia Militar'], policia: ['a polícia'], bombeiro: ['o Corpo de Bombeiros'],
-  guarda: ['a prefeitura'], policia_civil: ['a Polícia Civil'], financas: ['um banco', 'uma corretora'], publico: ['a prefeitura'], judiciario: ['o Tribunal Regional'], fiscal: ['a Receita'],
+  guarda: ['a prefeitura'], policia_civil: ['a Polícia Civil'], financas: ['um banco', 'uma corretora'], publico: ['a prefeitura', 'uma secretaria do estado'], judiciario: ['o Tribunal Regional'], fiscal: ['a Receita'],
   // VIDA 66: as carreiras novas.
   aviacao_cabine: ['uma companhia aérea', 'uma empresa aérea regional'], aviacao_voo: ['o aeroclube', 'uma companhia aérea', 'uma empresa aérea regional'], trilhos: ['a companhia do metrô', 'a companhia de trens'],
   turismo: ['por conta própria'], eventos: ['uma produtora de eventos', 'um centro de convenções', 'uma casa de festas'], bar: ['um bar do centro', 'um bar de hotel', 'uma casa noturna'],
@@ -216,10 +219,10 @@ export function elegibilidade(v: Vida, oc: Ocupacao, via: ViaDeEntrada = 'curric
   // VIDA 57 · fase 17: a reabilitação reabre a porta (antes, um antecedente fechava para sempre), e o motivo diz a data.
   if (oc.idoneidade && via !== 'promocao' && (FICHA57.ativa ? FICHA57.ativa(v) : antecedenteAdulto(v))) { const ano = FICHA57.reabre?.(v); return bloqueio('requisito', `A investigação social pede ficha limpa: os antecedentes fecham esta porta${ano ? ` até a reabilitação, que pode ser pedida a partir de ${ano}` : ''}.`); }
   // VIDA 56: o cargo é de outro país (ou de outra família jurídica); a nomeação do juiz anglo-saxão pede anos de prática.
-  if (oc.praticaJuridica && via !== 'promocao' && atividadeJuridicaDe(v) < oc.praticaJuridica) return bloqueio('requisito', `A nomeação pede ${anosTxt(oc.praticaJuridica)} de prática jurídica depois de formado; você tem ${anosTxt(atividadeJuridicaDe(v))}.`);
+  if (oc.praticaJuridica && via !== 'promocao' && atividadeJuridicaDe(v) < oc.praticaJuridica) return bloqueio('requisito', `A nomeação pede ${anosTxt(oc.praticaJuridica)} de prática jurídica depois de formado; ${voceTem71(atividadeJuridicaDe(v))}.`);
   // VIDA 54: a Defensoria só existe no estado depois de criada; o juiz e o promotor pedem três anos de atividade jurídica (EC 45/2004).
   if (oc.trilha === 'defensoria' && !oc.foraDe && via !== 'promocao' && anoDe(v.t) < defensoriaDesde(municipio(v.moradia.municipioId).uf)) return bloqueio('impossivel', `Aqui a Defensoria Pública ainda não existe: o estado só a criou em ${defensoriaDesde(municipio(v.moradia.municipioId).uf)}.`);
-  if (oc.atividadeJuridica && via !== 'promocao' && anoDe(v.t) >= 2005 && atividadeJuridicaDe(v) < oc.atividadeJuridica) return bloqueio('requisito', `Desde a EC 45/2004, o concurso pede ${anosTxt(oc.atividadeJuridica)} de atividade jurídica depois de formado (advocacia, cargo em tribunal, delegacia); você tem ${anosTxt(atividadeJuridicaDe(v))}.`);
+  if (oc.atividadeJuridica && via !== 'promocao' && anoDe(v.t) >= 2005 && atividadeJuridicaDe(v) < oc.atividadeJuridica) return bloqueio('requisito', `Desde a EC 45/2004, o concurso pede ${anosTxt(oc.atividadeJuridica)} de atividade jurídica depois de formado (advocacia, cargo em tribunal, delegacia); ${voceTem71(atividadeJuridicaDe(v))}.`);
   if (oc.lugar === 'agua' && !pertoDaAgua(v.moradia.municipioId)) return bloqueio('requisito', `Não há mar nem rio de pesca por perto de ${municipio(v.moradia.municipioId).nome}.`);
 
   // VIDA 30 · §8: a proposta formal de quem contrata É a oportunidade concreta (antes, era lida como currículo e o "Aceitar" travava).
@@ -300,10 +303,10 @@ export function elegibilidade(v: Vida, oc: Ocupacao, via: ViaDeEntrada = 'curric
   const contando = tit.meses && tit.nome ? ` (contando ${tit.nome.startsWith('Especialização') ? 'a' : 'o'} ${tit.nome.charAt(0).toLowerCase() + tit.nome.slice(1)} como estrada)` : '';
   let chance = Math.min(0.95, chanceBase(v, oc, bonus) * (rara ? 0.45 : 1) * (vocacao ? 1.2 : 1));
   if (oc.experiencia && via !== 'promocao') {
-    if (exp < oc.experiencia / 2) return bloqueio('requisito', `Pedem ${anosTxt(oc.experiencia)} de experiência na área; você tem ${anosTxt(exp)}${contando}.`);
+    if (exp < oc.experiencia / 2) return bloqueio('requisito', `Pedem ${anosTxt(oc.experiencia)} de experiência na área; ${voceTem71(exp)}${contando}.`);
     if (exp < oc.experiencia) {
       chance *= 0.35;
-      return { grau: 'improvavel', chance, motivo: `Pedem ${anosTxt(oc.experiencia)} de experiência; você tem ${anosTxt(exp)}${contando}.` };
+      return { grau: 'improvavel', chance, motivo: `Pedem ${anosTxt(oc.experiencia)} de experiência; ${voceTem71(exp)}${contando}.` };
     }
   }
   if (via === 'promocao' && oc.experiencia && exp < oc.experiencia) return bloqueio('requisito', `Pede ${anosTxt(oc.experiencia)} de estrada na área.`);
@@ -350,7 +353,7 @@ export function requisitosDaVaga(v: Vida, oc: Ocupacao): { texto: string; ok: bo
   if (oc.experiencia) {
     const tit = oc.nivel <= 4 ? titulacaoNaTrilha(v, oc) : { meses: 0 };
     const exp = (oc.nivel >= 4 ? (v.trabalho.experiencia[oc.trilha] ?? 0) : experienciaNaTrilha(v, oc.trilha)) + tit.meses;
-    out.push({ texto: `${cap(anosTxt(oc.experiencia))} de experiência na área (você tem ${anosTxt(exp)})`, ok: exp >= oc.experiencia });
+    out.push({ texto: `${cap(anosTxt(oc.experiencia))} de experiência na área (${voceTem71(exp)})`, ok: exp >= oc.experiencia });
   }
   if (oc.forma) out.push({ texto: 'Teste físico e inspeção de saúde', ok: v.corpo.forma >= oc.forma && v.corpo.saude >= 55 && !v.corpo.condicoes.some(c => c.cronica && c.gravidade >= 2) });
   if (oc.idoneidade) out.push({ texto: 'Ficha limpa (investigação social)', ok: !(FICHA57.ativa ? FICHA57.ativa(v) : antecedenteAdulto(v)) });
@@ -394,6 +397,8 @@ export function titulacaoNaTrilha(v: Vida, oc: Ocupacao): { meses: number; nome?
   return melhor;
 }
 
+/** VIDA 71: "você tem nenhuma" de atividade jurídica ou de experiência não se diz. */
+export const voceTem71 = (meses: number): string => (meses > 0 ? `você tem ${anosTxt(meses)}` : 'você ainda não tem nada');
 export function anosTxt(meses: number): string {
   const a = Math.floor(meses / 12);
   if (a === 0) return meses === 0 ? 'nenhuma' : 'menos de um ano';
@@ -494,7 +499,7 @@ export function contratar(v: Vida, r: Rng, oc: Ocupacao, via = 'curriculo'): Emp
   if (eDasForcas(oc)) aoEntrarNasForcas(v, r, oc);
   const e: Emprego = {
     ocupacaoId: oc.id,
-    empregador: eDasForcas(oc) && v.caminhos.militar ? NOME_FORCA[v.caminhos.militar.forca] : oc.concurso ? orgaoDoConcurso(oc) : r.pick(outroLugar(oc.modalidade && oc.trilha === 'treino' && oc.nivel >= 4 ? ['um clube', 'uma equipe profissional'] : empregadoresPrivados(oc.trilha, oc.contrato === 'autonomo' || oc.contrato === 'informal'), anterior)),
+    empregador: eDasForcas(oc) && v.caminhos.militar ? NOME_FORCA[v.caminhos.militar.forca] : oc.concurso || oc.trilha === 'espaco' || oc.trilha === 'inteligencia' ? orgaoDoConcurso(oc) : r.pick(oc.id === 'produtor_musical' ? ['um estúdio alugado por hora'] : outroLugar(oc.modalidade && oc.trilha === 'treino' && oc.nivel >= 4 ? ['um clube', 'uma equipe profissional'] : empregadoresPrivados(oc.trilha, oc.contrato === 'autonomo' || oc.contrato === 'informal'), anterior)),
     contrato: oc.contrato,
     // ERAS v4: a diferença de salário que a lei da época permitia (a "taxa feminina", antes das leis de salário igual).
     salario: clientela !== undefined ? rendaDeClientela(v, oc, clientela) : (r.next(), daVaga), // o sorteio antigo é gasto, para o resto do acaso não mudar
@@ -607,6 +612,8 @@ function orgaoDoConcurso(oc: Ocupacao): string {
     policial_civil: 'a Polícia Civil', delegado: 'a Polícia Civil', aluno_pm: 'a Polícia Militar', aluno_policia: 'a polícia', aluno_bombeiro: 'o Corpo de Bombeiros',
     aluno_sargento: 'o Exército', cadete: 'o Exército', musico_orquestra: 'a orquestra sinfônica', professor_substituto: 'a rede pública de ensino',
     pesquisador_instituto: 'um instituto público de pesquisa', policial_penal: 'a Polícia Penal', perito_criminal: 'a Polícia Científica', policial_rodoviario: 'a Polícia Rodoviária Federal',
+    juiz_formacao: 'o Tribunal de Justiça', juiz_substituto: 'o Tribunal de Justiça', promotor_formacao: 'o Ministério Público', promotor_substituto: 'o Ministério Público', defensor_formacao: 'a Defensoria Pública', defensor: 'a Defensoria Pública',
+    assistente_social_publico: 'a prefeitura', oficial_inteligencia: 'o serviço de inteligência', agente_campo: 'o serviço de inteligência', chefe_estacao: 'o serviço de inteligência', astronauta: 'a agência espacial',
     aluno_oficial_pm: 'a Polícia Militar', aluno_oficial_tecnico: 'o Exército'
   } as Record<string, string>)[oc.id] ?? 'o serviço público';
 }
@@ -665,11 +672,14 @@ function clientelaInicial(v: Vida, oc: Ocupacao): number {
  * Renda de quem trabalha por conta: da freguesia, não do cargo. Com o
  * emprego em mãos, entram o ritmo, o preço e o que foi investido no trabalho.
  */
+/** VIDA 71: o que a obra (`v53/arte/obra53`) diz ao trabalho: a frase do próximo passo e o preço de quem já tem nome. */
+export const GANCHO_DA_OBRA71: { horizonte?: (v: Vida) => string | undefined; preco?: (v: Vida, oc: string) => number } = {};
+
 export function rendaDeClientela(v: Vida, oc: Ocupacao, clientela: number, e?: Emprego): number {
   // VIDA 71: o dono da agência com caixa próprio vive da retirada que escolheu (`v71/agencia71`).
   if (oc.id === 'detetive_agencia' && v.agencia71) return v.agencia71.ret;
   const ref = salarioLocal(oc, v.moradia.municipioId);
-  return Math.round(ref * (0.4 + clientela / 100 * 1.05) * fatorDeFreguesia(e) / 10) * 10;
+  return Math.round(ref * (0.4 + clientela / 100 * 1.05) * fatorDeFreguesia(e) * (GANCHO_DA_OBRA71.preco?.(v, oc.id) ?? 1) / 10) * 10;
 }
 
 /** REWORK 11 · ATR-01: o teto do que os trabalhos miúdos de quem atua rendem por mês (a tabela do lugar, com o ritmo). */
@@ -802,7 +812,7 @@ export function processarTrabalho(v: Vida, r: Rng): void {
     encerrarEmprego(v, 'fim do estágio');
     if (proximo && e.desempenho >= 55 && r.chance(0.5)) {
       const res = contratarComAnalise(v, r, proximo, 'estagio', { texto: `O estágio acabou em convite: ${nomeOcupacao(v, proximo)}.` });
-      if (res.emprego) escrever(v, { texto: `O estágio acabou em contratação: ${nomeOcupacao(v, proximo)} em ${res.emprego.empregador}.`, relevancia: 'marco', tema: 'trabalho', tom: 'bom' });
+      if (res.emprego) escrever(v, { texto: `O estágio acabou em contratação: ${nomeOcupacao(v, proximo)} ${comPreposicao('em', res.emprego.empregador)}.`, relevancia: 'marco', tema: 'trabalho', tom: 'bom' });
     } else {
       escrever(v, { texto: 'O estágio terminou junto com o curso, sem efetivação.', relevancia: 'biografia', tema: 'trabalho' });
     }
@@ -870,20 +880,27 @@ function ajustarSalarioCheio(v: Vida, r: Rng, e: Emprego, oc: Ocupacao): void {
 }
 
 function processarClientela(v: Vida, r: Rng, e: Emprego, oc: Ocupacao): boolean {
-  const hab = oc.habilidade ? habilidade(v, oc.habilidade.dominio) : 55;
+  // VIDA 71: nos ofícios da terra e do mar, que pedem pouco para começar, saber o básico já segura os compradores.
+  const daTerra = oc.setor === 'agro';
+  const hab = oc.habilidade ? habilidade(v, oc.habilidade.dominio) + (daTerra ? Math.max(0, 55 - oc.habilidade.minimo) : 0) : 55;
   const exp = experienciaNaTrilha(v, oc.trilha) / 12;
-  const setor = forcaDoSetor(e.municipioId, oc.setor, anoDe(v.t));
-  const porte = nivelDeOferta(e.municipioId);
+  // VIDA 71: quem planta, pesca ou assessora fazenda vende para a região: a força do agro DENTRO da cidade acabava com o ofício em dois
+  // anos (de cada cinco pescadores, um chegava ao sexto). E a crise tira freguês de quem tem: quem começa com dez não perde oito.
+  const setor = daTerra ? Math.max(1, forcaDoSetor(e.municipioId, oc.setor, anoDe(v.t))) : forcaDoSetor(e.municipioId, oc.setor, anoDe(v.t));
+  const porte = daTerra ? 1.5 : nivelDeOferta(e.municipioId);
+  const fase = ajusteClientela(v), daFase = fase < 0 ? fase * Math.min(1, (e.clientela ?? 20) / 40) : fase;
   const delta = (hab - 50) / 12 + Math.min(4, exp / 3) + v.personalidade.tracos.sociabilidade / 40 + (setor - 1) * 8 + (porte - 1.5) * 1.5
-    + ajusteClientela(v) - Math.max(0, (e.clientela ?? 0) - 70) / 6 + r.normal() * 6 + 1 + deltaDeFreguesia(e, hab)
+    + daFase - Math.max(0, (e.clientela ?? 0) - 70) / 6 + r.normal() * 6 + 1 + deltaDeFreguesia(e, hab)
     + (v.mundo14?.efeitos?.clientela ?? 0) + (mundoNoSetor(v, oc.setor) - 1) * 20; // VIDA 14: a pandemia, o setor em alta
-  e.clientela = Math.round(clamp((e.clientela ?? 20) + delta, 0, 100));
+  // VIDA 71: o trabalho do criador de conteúdo segue o público dele: sem conta nenhuma, a agenda lotava com os anos; com um milhão, podia sumir.
+  const doPublico = oc.id === 'criador_conteudo' ? clamp((Math.log10(Math.max(1, ...contasAtivas(v).map(publicoReal))) - 2.5) * 20, 5, 95) : undefined;
+  e.clientela = Math.round(clamp(doPublico !== undefined ? (e.clientela ?? 20) * 0.6 + doPublico * 0.4 + delta * 0.3 : (e.clientela ?? 20) + delta, 0, 100));
   // Quem vive do palco não ganha pela tabela de freguesia: a renda sai da agenda do ano (`palco`).
   if (!trabalhoDePalco(v)) e.salario = rendaDeClientela(v, oc, e.clientela, e);
   // REWORK 11 · ATR-01: o "salário" de quem atua são os trabalhos miúdos (aula, leitura, dublagem, locução), com teto na
   // tabela; a renda de verdade é o cachê de cada produção (`audiovisual`).
   if (oc.trilha === 'cena') e.salario = Math.min(e.salario, tetoDosTrabalhosMiudos(v, oc));
-  if (e.clientela <= 6 && v.t - e.tInicio >= 24) {
+  if (e.clientela <= (daTerra ? 3 : 6) && v.t - e.tInicio >= 24 && !trabalhoAndando71(v, e, oc) && !(oc.id === 'produtor_rural' && v.caminhos.rural)) {
     escrever(v, { texto: `O trabalho como ${nomeOcupacao(v, oc)} foi minguando até não pagar mais as contas.`, relevancia: 'biografia', tema: 'trabalho', tom: 'ruim' });
     marcar(v, 'demissao', `Parou de trabalhar como ${nomeOcupacao(v, oc)}: faltou freguesia.`, 2, { trilha: oc.trilha, ocupacaoId: oc.id });
     encerrarEmprego(v, 'falta de clientela');
@@ -961,13 +978,27 @@ function emAtividadeNaTela71(v: Vida, oc: Ocupacao): boolean {
   return !!v.caminhos.audiovisual?.contratos.some(c => c.status === 'em_producao') || !!v.caminhos.curriculo?.some(c => c.tipo !== 'publicidade' && c.tipo !== 'edital' && v.t - c.t < 24);
 }
 
+/**
+ * VIDA 71: o trabalho andando segura o ofício, como em `emAtividadeNaTela71`: o livro, a temporada ou a encomenda em curso (até
+ * três anos parada), e, para quem não tem patrão, a obra dos últimos quatro anos. A bolsa com prazo acaba no prazo; o time e a
+ * equipe de corrida têm contrato próprio.
+ */
+function trabalhoAndando71(v: Vida, e: Emprego, oc: Ocupacao): boolean {
+  if (oc.duracao || oc.trilha === 'esports' || oc.trilha === 'automobilismo') return true;
+  if (oc.id === 'empresario_atletas') return !!v.emp54?.carteira.some(a => !a.saiu);
+  const x = v.obra53;
+  if (!x || x.oc !== oc.id || oc.trilha === 'cena') return false;
+  const a = anoDe(v.t);
+  return !!x.projeto && a - x.projeto.inicio <= 3 || e.contrato === 'autonomo' && x.feitos.some(f => f.resultado !== 'fracasso' && a - f.ano <= 4);
+}
+
 function demissao(v: Vida, r: Rng, e: Emprego, oc: Ocupacao): boolean {
   // Atleta não sai em "corte de pessoal": o contrato tem prazo e acaba na renovação (`esporte`).
   if (oc.trilha === 'atleta') return false;
   // VIDA 71: o circo não faz corte de pessoal: ou a lona segue, ou fecha para todos (`v71/circo71`).
   if (oc.trilha === 'circo') return false;
   // VIDA 71: quem está em cena, ou com um filme andando, não "mingua" no meio dele (`emAtividadeNaTela71`).
-  if (emAtividadeNaTela71(v, oc)) return false;
+  if (emAtividadeNaTela71(v, oc) || trabalhoAndando71(v, e, oc)) return false;
   // VIDA 56: o dirigente sindical não pode ser demitido, do registro da candidatura até um ano depois do mandato (CLT, art. 543, § 3º).
   if (protegidoPeloSindicato56(v, e)) return false;
   const i = idade(v);
@@ -986,22 +1017,26 @@ function demissao(v: Vida, r: Rng, e: Emprego, oc: Ocupacao): boolean {
     // onde o contrato é "à vontade" (boa parte dos EUA), nada além do último salário.
     const lei = perfilDoPais(paisDaCidade(e.municipioId)).trabalho;
     const minimo = salarioMinimoDoPais(paisDaCidade(e.municipioId));
-    const fgts = Math.round(e.salario * lei.rescisao.mesesPorAno * anos);
-    const sd = lei.seguroDesemprego;
+    // VIDA 71: a lei de cada época no Brasil (docs/notas/FONTES-71-profissoes.md): nada até 1935, um mês por ano de casa até 1966,
+    // o FGTS a partir de 1967; o seguro-desemprego nasceu em 1986. Antes, quem era demitido em 1946 recebia os dois.
+    const br71 = paisDaCidade(e.municipioId) === 'BR', ano71 = anoDe(v.t);
+    const rescisao = br71 && ano71 < 1967 ? { nome: 'indenização por tempo de casa', mesesPorAno: ano71 < 1935 ? 0 : 1 } : lei.rescisao;
+    const fgts = Math.round(e.salario * rescisao.mesesPorAno * anos);
+    const sd = br71 && ano71 < 1986 ? undefined : lei.seguroDesemprego;
     // REWORK 9.7 · ECO-01: as parcelas acompanham o tempo de casa (antes, um ano de emprego em Portugal dava 11 meses de
     // seguro de uma vez, mesmo para quem era contratado no mês seguinte), e o piso é o da parcela, não um mínimo inteiro.
     const parcelas = sd ? Math.min(sd.meses, Math.max(1, Math.round(anos * 1.5))) : 0;
     const parcela = sd ? Math.round(Math.min(minimo * 1.48, Math.max(minimo * 0.6, e.salario * sd.reposicao))) : 0;
     v.financas.conta += fgts;
-    if (fgts > 0) lancar(v, `Rescisão: ${lei.rescisao.nome}`, 'renda', fgts);
+    if (fgts > 0) lancar(v, `Rescisão: ${rescisao.nome}`, 'renda', fgts);
     // REWORK 10 · ECO-03: o seguro vem em parcelas mensais, a partir do mês seguinte à demissão (que cai, em média, no
     // meio do ano — o mesmo meio ano do salário abaixo); quem paga as parcelas é `seguroDesemprego`, a cada ano.
     if (parcela > 0 && parcelas > 0) v.trabalho.seguroDesemprego = { parcela, restantes: parcelas, total: parcelas, tProxima: v.t - Math.min(6, Math.max(0, v.t - e.tInicio)) + 1 };
     const motivo = e.desempenho < 35 ? 'O desempenho vinha caindo.' : epoca > 0.2 && r.chance(0.6) ? 'A função vinha sendo automatizada.' : '';
-    escrever(v, { texto: e.desempenho < 35 ? `Foi ${flex(ge(v), 'demitido', 'demitida')} de ${e.empregador}, onde era ${nome}. ${motivo}` : `Foi ${flex(ge(v), 'demitido', 'demitida')} num corte de pessoal ${em(e.empregador)}, depois de ${tempo}.${motivo ? ' ' + motivo : ''}`, relevancia: 'marco', tema: 'trabalho', tom: 'ruim' });
+    escrever(v, { texto: e.desempenho < 35 ? `Foi ${flex(ge(v), 'demitido', 'demitida')} ${comPreposicao('de', e.empregador)}, onde era ${nome}. ${motivo}` : `Foi ${flex(ge(v), 'demitido', 'demitida')} num corte de pessoal ${em(e.empregador)}, depois de ${tempo}.${motivo ? ' ' + motivo : ''}`, relevancia: 'marco', tema: 'trabalho', tom: 'ruim' });
     // VIDA 55 · item 72: a comissão técnica não sai em "corte de pessoal": sai com o técnico.
     if (oc.trilha === 'treino' && e.clube && e.desempenho >= 35) { const u = v.biografia[v.biografia.length - 1]; if (u && /num corte de pessoal/.test(u.texto)) u.texto = `O técnico caiu ${em(e.empregador)}, e a comissão inteira saiu com ele: você também, depois de ${tempo}.`; }
-    marcar(v, 'demissao', `${flex(ge(v), 'Demitido', 'Demitida', 'Demitide')} de ${e.empregador} depois de ${anos} ${anos === 1 ? 'ano' : 'anos'}.`, anos >= 5 ? 3 : 2, { trilha: oc.trilha, ocupacaoId: oc.id });
+    marcar(v, 'demissao', `${flex(ge(v), 'Demitido', 'Demitida', 'Demitide')} ${comPreposicao('de', e.empregador)} depois de ${anos} ${anos === 1 ? 'ano' : 'anos'}.`, anos >= 5 ? 3 : 2, { trilha: oc.trilha, ocupacaoId: oc.id });
   } else {
     escrever(v, { texto: oc.id === 'diretor_cinema' ? `Cinco anos sem filme: as produtoras pararam de ligar, e o trabalho como ${nome} acabou sem ninguém dizer.` : oc.trilha === 'cena' ? `Dois anos sem papel: o trabalho como ${nome} minguou até acabar. O currículo continua valendo.` : `O trabalho como ${nome} minguou até acabar.`, relevancia: 'biografia', tema: 'trabalho', tom: 'ruim' });
   }
@@ -1014,6 +1049,9 @@ function demissao(v: Vida, r: Rng, e: Emprego, oc: Ocupacao): boolean {
   return true;
 }
 
+/** VIDA 71: a trilha que não tem o nível do meio, ou que muda de vínculo no passo de cima; antes, a tela dizia que não havia cargo acima. */
+const PASSO_SEM_MEIO71: Record<string, string> = { cozinheiro: 'chef', aux_creche: 'professor_infantil' };
+
 /**
  * O próximo degrau da trilha (quando existe). Promoção nunca leva para uma
  * ocupação que só se alcança por oportunidade (viver de música, jogar
@@ -1021,6 +1059,8 @@ function demissao(v: Vida, r: Rng, e: Emprego, oc: Ocupacao): boolean {
  * carreira que já é assim (soldado → cabo, tenente → capitão).
  */
 export function degrausAcima(oc: Ocupacao): Ocupacao[] {
+  const salto = PASSO_SEM_MEIO71[oc.id];
+  if (salto) return daTrilha(oc.trilha).filter(x => x.id === salto);
   return daTrilha(oc.trilha).filter(x => x.nivel === oc.nivel + 1 && !x.concurso
     // A vaga de uma área (segurança, produto) se alcança por candidatura, não pela escada — salvo dentro da mesma área (analista → cientista de dados).
     && (!x.areaProfissional || x.areaProfissional === oc.areaProfissional) && x.contrato !== 'estagio' && x.entrada !== 'negocio' && x.entrada !== 'eleicao' && !x.formacaoInicial
@@ -1151,7 +1191,7 @@ function progressaoDoServidor(v: Vida, e: Emprego, oc: Ocupacao): void {
   const teto = tetoSalarial(e);
   if (anos > 0 && anos % 3 === 0 && e.salario < teto) {
     e.salario = Math.round(Math.min(teto, e.salario * 1.035) / 10) * 10;
-    if (anos === 3) escrever(v, { texto: `Passou do estágio probatório: servidor${flex(ge(v), '', 'a', 'e')} estável, com a primeira progressão na carreira.`, relevancia: 'biografia', tema: 'trabalho', tom: 'bom' });
+    if (anos === 3) escrever(v, { texto: `Passou do ${perfilDaVida(v).trabalho.concurso ? 'estágio probatório' : 'período de experiência'}: servidor${flex(ge(v), '', 'a', 'e')} estável, com a primeira progressão na carreira.`, relevancia: 'biografia', tema: 'trabalho', tom: 'bom' });
   }
   const titulo = v.educacao.concluidos.filter(c => ['pos', 'mestrado', 'doutorado'].includes(c.nivel) && c.tFim >= v.t - 12 && c.tFim >= e.tInicio && !temFato(v, `titulacao_${c.cursoId}`)).pop();
   if (titulo) {
@@ -1177,7 +1217,9 @@ export function horizonte(v: Vida): string | undefined {
   if (e.posAposentadoria) return 'Trabalho depois da aposentadoria: sem escada, pelo gosto ou pela conta.';
   if (oc.duracao && !eDasForcas(oc)) return `Contrato com prazo: termina por volta de ${anoDe(e.tInicio + oc.duracao)}. Depois, é outro edital, outra seleção.`;
   if (eDasForcas(oc)) return horizonteMilitar(v);
-  if (e.contrato === 'servidor' && !degrausAcima(oc).some(d => d.contrato === 'servidor')) return 'A carreira anda pela tabela: progressão a cada três anos e adicional quando conclui pós, mestrado ou doutorado. Mudar de cargo é outro concurso.';
+  const daObra71 = GANCHO_DA_OBRA71.horizonte?.(v);
+  if (daObra71) return daObra71;
+  if (e.contrato === 'servidor' && !degrausAcima(oc).some(d => d.contrato === 'servidor')) return 'A carreira anda pela tabela: progressão a cada três anos e adicional quando conclui pós, mestrado ou doutorado. ' + (perfilDaVida(v).trabalho.concurso ? 'Mudar de cargo é outro concurso.' : 'Mudar de cargo é outra seleção.');
   if (e.clientela !== undefined) {
     const c = e.clientela;
     const fam = familiaDaTrilha(oc.trilha);
@@ -1190,6 +1232,10 @@ export function horizonte(v: Vida): string | undefined {
   if (oc.id === 'detetive_particular') return 'O próximo passo é abrir o seu próprio escritório, na parte dos casos, quando tiver experiência e dinheiro.';
   if (!acima.length && oc.trilha === 'arqueologia' && oc.nivel < 5) return 'O próximo degrau depende das expedições que derem certo. Veja a parte Carreira, ao lado de A expedição.'; // VIDA 71
   if (oc.trilha === 'circo' && oc.nivel < 4) return 'O próximo passo sai da estrada: as praças e a trupe estão logo acima.';
+  // VIDA 71: o degrau de cima às vezes é outra vaga (o fotógrafo do estúdio que passa a trabalhar por conta): a tela dizia que não havia nenhum.
+  const outra71 = acima.length ? undefined : daTrilha(oc.trilha).filter(x => x.nivel > oc.nivel && !x.concurso && !x.entrada && x.contrato !== 'estagio' && (!x.paises || !oc.paises) && x.modalidade === oc.modalidade).sort((a, b) => a.nivel - b.nivel)[0];
+  if (outra71) return `Aqui dentro não há promoção: o passo seguinte, ${nomeOcupacao(v, outra71)}, é outra vaga, e dá para se candidatar.`;
+  if (!acima.length && porContaPropria(oc)) return 'Por conta, o passo seguinte é seu: juntar mais trabalho, abrir um negócio ou mudar de área.';
   if (!acima.length) return oc.nivel >= 4 ? 'É o topo do que essa carreira costuma oferecer.' : 'Não há cargo acima deste nesse tipo de trabalho. Crescer é mudar de área, estudar ou trabalhar por conta.';
   return proximoPasso(v)?.resumo;
 }
@@ -1248,7 +1294,7 @@ export function proximoPasso(v: Vida): ProximoPasso | undefined {
     const exp = (x.nivel >= 4 ? (v.trabalho.experiencia[x.trilha] ?? 0) : experienciaNaTrilha(v, x.trilha)) + (x.nivel <= 4 ? titulacaoNaTrilha(v, x).meses : 0);
     const falta = Math.max(0, Math.ceil((x.experiencia - exp) / 12));
     const oque = farda ? `${anosTxt(x.experiencia)} de corporação` : `${anosTxt(x.experiencia)} de estrada na área`;
-    reqs.push({ tipo: farda ? 'servico' : 'experiencia', ok: falta === 0, ano: falta ? ano + falta : undefined, texto: falta === 0 ? `${cap(oque)}: cumprido (você tem ${anosTxt(exp)}).` : `${cap(oque)} — você tem ${anosTxt(exp)}; completa em ${ano + falta}.` });
+    reqs.push({ tipo: farda ? 'servico' : 'experiencia', ok: falta === 0, ano: falta ? ano + falta : undefined, texto: falta === 0 ? `${cap(oque)}: cumprido (${voceTem71(exp)}).` : `${cap(oque)} — ${voceTem71(exp)}; completa em ${ano + falta}.` });
   }
   // Tempo no posto atual.
   const noPosto = (v.t - (e.tPosto ?? e.tInicio)) / 12;

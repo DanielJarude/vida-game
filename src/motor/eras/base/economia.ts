@@ -183,6 +183,9 @@ export function rendaDaEpocaNoPais(pais: string): number {
   return pais === paisHistoricoCorrente() && ladoHistoricoCorrente() === 'leste' && p.divisao ? r * p.divisao.rendaLeste : r;
 }
 
+/** VIDA 71: o nível de renda da época onde se vive (o Brasil pelas séries dele, os outros pelo pacote; 1 na vida de hoje). */
+export const rendaDaEpocaDaqui71 = (pais: string): number => (pais === 'BR' ? rendaDaEpocaCorrente() : rendaDaEpocaNoPais(pais));
+
 /** O desemprego do ano no país (%), ou undefined sem dado. */
 export function desempregoDoAno(pais: string, ano: number): number | undefined {
   const p = pacoteDaEra(pais);

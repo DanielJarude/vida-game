@@ -30,6 +30,8 @@ import { anoDe } from '../tempo';
 import { nomePor } from './notoriedade';
 import { papelNaMusica } from './musica';
 import { economiaLocal } from '../dados/lugares';
+import { rendaDaEpocaDaqui71 } from '../eras/base/economia';
+import { paisDaVida } from '../mundo/vida';
 
 const custoLocal = (v: Vida) => economiaLocal(v.moradia.municipioId).custo;
 
@@ -101,7 +103,9 @@ export function cacheDeApresentacao(v: Vida, d: Dominio): number {
   // REWORK 11.5 · ART-03: a cauda do topo começa um pouco mais acima (17% dos músicos ativos tinham um ano de R$ 1 mi;
   // o grande sucesso continua possível, mais raro).
   const bruto = 330 * Math.exp(x / 16) * (x > 75 ? Math.exp((x - 75) / 14) : 1) * (ESCALA[d] ?? 0.3);
-  return Math.round(Math.min(TETO_DA_APRESENTACAO[d] ?? 25_000, bruto) / 100) * 100;
+  // VIDA 71: numa vida antiga, a renda da época (o cachê de 1930 era o de hoje; os salários em volta, os de 1930).
+  const epoca = rendaDaEpocaDaqui71(paisDaVida(v)), passo = epoca < 0.7 ? 10 : 100;
+  return Math.round(Math.min(TETO_DA_APRESENTACAO[d] ?? 25_000, bruto) * epoca / passo) * passo;
 }
 
 /** REWORK 11 · MUS-01: quantas datas um ano comum desse alcance teria (sem a sorte do ano): a régua da turnê. */

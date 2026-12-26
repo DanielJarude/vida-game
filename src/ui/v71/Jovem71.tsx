@@ -21,8 +21,8 @@ import './jovem71.css';
 type P = { vida: Vida; agir: (a: Acao) => boolean; abrirPessoa?: (id: string) => void };
 const op = (x: object): Acao => ({ tipo: 'personalizar', op: { o: 'jovem71', ...x } } as Acao);
 export const Rosto71 = ({ vida, p, t = 52, exp }: { vida: Vida; p?: Pessoa; t?: number; exp?: 'neutro' | 'bem' }) => (p
-  ? <Retrato visual={p.visual} genero={p.genero} idade={idadePessoa(vida, p)} semente={p.id} tamanho={t} rotulo={p.nome} expressao={exp} />
-  : <Retrato visual={vida.eu.visual} genero={vida.eu.genero} idade={idade(vida)} semente={vida.id} tamanho={t} rotulo="Você" expressao={exp} />);
+  ? <Retrato visual={p.visual} genero={p.genero} idade={idadePessoa(vida, p)} semente={p.id} especie={p.especie} tamanho={t} rotulo={p.nome} expressao={exp} />
+  : <Retrato especie={undefined} visual={vida.eu.visual} genero={vida.eu.genero} idade={idade(vida)} semente={vida.id} tamanho={t} rotulo="Você" expressao={exp} />);
 /** O que a escolha no palco faz com o show e com você: os mesmos números que o motor soma. */
 const dizAto = (c: CtxJ71, o: { pts: number; ef?: Parameters<typeof dizerJ71>[1]; sobre?: string }) => [o.sobre, o.pts >= 7 ? 'O show cresce' : o.pts >= 5 ? 'O show segue firme' : 'O show perde força', o.ef && dizerJ71(c, o.ef)].filter(Boolean).join('. ');
 const palavraPerto = (x: number) => (x >= 72 ? 'Vocês não se largam' : x >= 55 ? 'Perto de você' : x >= 38 ? 'Da turma' : 'Ainda longe');

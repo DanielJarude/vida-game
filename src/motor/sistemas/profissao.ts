@@ -667,7 +667,7 @@ export function acoesDoTrabalho(v: Vida, disp: Disp): { agora: AcaoProfissional[
   /* ---------------------------------------------- Arte (quando a arte é o trabalho principal) */
   // O grupo por fora e a arte em paralelo têm as ações no próprio lugar (`acoesDasTrajetorias`): nunca misturadas às do trabalho.
   // VIDA 71: quem dirige não tem "trabalho pequeno", turnê nem disco: o filme (roteiro, dinheiro, set, estreia) está no painel do cinema.
-  if (modo === 'artista' && oc.id !== 'diretor_cinema') for (const x of acoesArtisticas(v, i)) add(x);
+  if (modo === 'artista' && oc.id !== 'diretor_cinema' && !semPalco71(oc)) for (const x of acoesArtisticas(v, i)) add(x);
 
   /* ---------------------------------------------- Academia (docência e pesquisa) */
   if (OCUPACOES_ACADEMICAS.has(e.ocupacaoId)) for (const x of acoesAcademicas(v)) add(x);
@@ -703,11 +703,15 @@ export function acoesDoTrabalho(v: Vida, disp: Disp): { agora: AcaoProfissional[
     const cuidaAlguem = pequenos || vinculosVivos(v).some(x => x.vin.convivio.includes('casa') && ['mae', 'pai', 'avo', 'sogro'].includes(x.vin.parentesco ?? '') && idadePessoa(v, x.p) >= 75);
     add({ id: 'reduzir', rotulo: 'Reduzir a jornada para cuidar da família', porque: cuidaAlguem ? 'Quem mora com você precisa de tempo.' : undefined, acao: { tipo: 'cuidar_da_casa', intensidade: 'parcial' }, peso: cuidaAlguem ? 4 : 0 });
   }
-  if (!n && modo !== 'atleta' && modo !== 'politica') add({ id: 'sair', rotulo: modo === 'tecnico' ? 'Deixar a comissão técnica' : e.clientela !== undefined ? 'Parar com esse trabalho' : eDasForcas(oc) ? 'Deixar a Força' : e.contrato === 'servidor' ? 'Pedir exoneração' : 'Pedir demissão', acao: { tipo: 'pedir_demissao' }, peso: 0, saida: true });
+  if (!n && modo !== 'atleta' && modo !== 'politica') add({ id: 'sair', rotulo: modo === 'tecnico' ? 'Deixar a comissão técnica' : e.clientela !== undefined || e.contrato === 'autonomo' ? 'Parar com esse trabalho' : eDasForcas(oc) ? 'Deixar a Força' : e.contrato === 'servidor' ? 'Pedir exoneração' : 'Pedir demissão', acao: { tipo: 'pedir_demissao' }, peso: 0, saida: true });
   return separar(lista);
 }
 
 /** As ações da carreira artística (a obra, a estrada, o palco, os testes, o edital). */
+/** VIDA 71: o tatuador, a fotógrafa, o dublador e o produtor de discos recebiam "Cair na estrada (uma turnê)": quem não sobe ao palco tem a obra e a mesa do ofício. */
+const ARTE_SEM_PALCO71 = new Set(['ilustracao', 'imagem', 'artesanato', 'design', 'conteudo', 'dublagem', 'literatura']);
+const semPalco71 = (oc: Ocupacao | undefined): boolean => !!oc && (ARTE_SEM_PALCO71.has(oc.trilha) || oc.id === 'produtor_musical');
+
 function acoesArtisticas(v: Vida, i: number): AcaoProfissional[] {
   const P = (oque: OqueProfissao): Acao => ({ tipo: 'profissao', oque } as unknown as Acao);
   const Q = (oque: string): Acao => ({ tipo: 'perseguir', oque } as unknown as Acao);
@@ -792,7 +796,7 @@ export function acoesDasTrajetorias(v: Vida, disp: Disp): GrupoDeTrajetoria[] {
   }
   // O grupo de fora (a banda, o grupo de teatro) quando a arte não é o trabalho principal.
   const p = v.caminhos.arte;
-  if (p?.ativo && modo !== 'artista' && !(par && TRILHAS_ARTISTICAS.has(ocupacao(par.ocupacaoId).trilha)) && i >= 13) {
+  if (p?.ativo && (modo !== 'artista' || semPalco71(v.trabalho.atual ? ocupacaoOuNula(v.trabalho.atual.ocupacaoId) : undefined)) && !(par && TRILHAS_ARTISTICAS.has(ocupacao(par.ocupacaoId).trilha)) && i >= 13) {
     grupos.push({ id: 'grupo', titulo: `${p.nome} — ${p.tipo === 'banda' ? 'a banda' : 'o grupo'}, por fora`, subtitulo: 'A arte que corre ao lado do trabalho', acoes: filtrar([
       ...acoesArtisticas(v, i),
       { id: 'mostrar', rotulo: p.linguagem === 'musica' ? 'Mandar o material para produtores e festivais' : 'Fazer uma audição numa companhia', porque: 'Pedir para ser visto: o parecer diz o que faltou.', acao: { tipo: 'perseguir', oque: 'mostrar_trabalho' } as Acao, peso: 3 }

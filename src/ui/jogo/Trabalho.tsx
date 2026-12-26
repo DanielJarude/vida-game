@@ -105,7 +105,7 @@ import { rotuloEstrategia } from '../../motor/dados/negocios';
 import { leituraPolitica, naPolitica, nomeDaBandeira } from '../../motor/sistemas/politica';
 import { cumprindoInicial, duracaoEmPalavras, escadaMilitar, mesesDoInicial, perspectivasMilitares } from '../../motor/sistemas/militar';
 import { leituraDaEquipe, leituraDaReputacao } from '../../motor/sistemas/equipe';
-import { NOME_PERFIL_CHEFE, perfilDoChefe } from '../../motor/sistemas/jeito';
+import { nomePerfilChefe } from '../../motor/sistemas/jeito';
 import { caminhosPossiveis, emConstrucao, type CaminhoPossivel } from '../../motor/sistemas/caminhosDeVida';
 import { perfilParaVaga, type PerfilVaga } from '../../motor/sistemas/empregabilidade';
 import { BlocoDeVagas, CaminhosPossiveis, EmConstrucao, PerfilDaVaga, ProximoPassoPainel } from './Caminhos';
@@ -143,6 +143,8 @@ import { Retrato } from '../avatar/Retrato';
 import { idadePessoa } from '../../motor/nucleo';
 import { dinheiroCurto } from '../apresentar';
 import { ehPortaDeTrabalho, ObjetivosEmCurso, PortasAbertas } from './Estudos';
+import { ComoEntra71, PortasParaBater71 } from '../v71/Bater71';
+import { comoEntra71, portaPedida71 } from '../../motor/v71/bater71';
 import { CentralDeConcursos404 } from '../v40/Concursos404';
 import { Catalogo, type ItemCatalogo } from './Catalogo';
 import { leituraDasTrajetorias } from '../../motor/sistemas/paralelas';
@@ -408,6 +410,7 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
       {em('agora') && na('dia') && <EmParalelo vida={vida} agir={agir} irPara={irPara} modo={modo} divisao={div} />}
 
       {em('oportunidades') && !preso && <PortasAbertas vida={vida} agir={agir} filtro={ehPortaDeTrabalho} titulo="Portas de trabalho" />}
+      {em('oportunidades') && !preso && modo !== 'crianca' && <PortasParaBater71 vida={vida} agir={agir} />}
 
       {/* REWORK 10.5 · UX-17: o que está em andamento vem antes do que está aberto (a candidatura enviada, o concurso
           esperando o resultado, a seleção em curso) — antes, ficava espalhado pelo estado de cada vaga. */}
@@ -630,6 +633,19 @@ function PainelFreguesia({ vida }: { vida: Vida }) {
   const f = familiaDaTrilha(ocupacao(e.ocupacaoId).trilha);
   const arte = f.progressao === 'arte';
   const p = vida.caminhos.arte;
+  // VIDA 71: o escritor, a bailarina da companhia e o músico da orquestra não têm freguesia: o medidor dizia "pouca" para sempre, e o servidor, "por conta própria".
+  if (e.clientela === undefined) return (
+    <section className="painel painel--freguesia" aria-label="O trabalho">
+      <p className="painel__frase">{horizonte(vida)}</p>
+      <dl className="dados">
+        <Dado rotulo="Onde">{e.empregador}</Dado>
+        <Dado rotulo="Por mês">{fmtDinheiro(e.salario)}</Dado>
+        {p?.ativo && <Dado rotulo={p.tipo === 'banda' ? 'A banda' : 'O grupo'}>{p.nome}</Dado>}
+      </dl>
+      {vida.caminhos.palco && <PalcoDoAno vida={vida} />}
+      <p className="nota">{estradaNaArea(vida)}</p>
+    </section>
+  );
   return (
     <section className="painel painel--freguesia" aria-label="A freguesia">
       <p className="painel__frase">{horizonte(vida)}</p>
@@ -986,7 +1002,7 @@ function EquipeDoTrabalho({ vida }: { vida: Vida }) {
       <summary>{eq.length || !rep ? `A equipe (${eq.length} ${eq.length === 1 ? 'pessoa' : 'pessoas'})${rep ? ' e o seu nome na área' : ''}` : 'O seu nome na área'}</summary>
       {rep && <p className="equipe-trabalho__reputacao" data-reputacao={vida.trabalho.reputacao}><strong>Reputação:</strong> {rep}</p>}
       <ul className="equipe-trabalho__lista">
-        {eq.map(x => <li key={x.id}><strong>{x.nome}</strong> · {x.papel}{x.papel === 'chefia' && vida.pessoas[x.id] ? ` (${NOME_PERFIL_CHEFE[perfilDoChefe(vida.pessoas[x.id])]})` : ''}{x.tensao >= 55 ? ' · clima pesado' : x.proximidade >= 55 ? ' · se dão bem' : ''}</li>)}
+        {eq.map(x => <li key={x.id}><strong>{x.nome}</strong> · {x.papel}{x.papel === 'chefia' && vida.pessoas[x.id] ? ` (${nomePerfilChefe(vida.pessoas[x.id])})` : ''}{x.tensao >= 55 ? ' · clima pesado' : x.proximidade >= 55 ? ' · se dão bem' : ''}</li>)}
       </ul>
       {sancoes.length > 0 && <p className="nota">Na ficha deste emprego (administrativo, não é a Justiça): {sancoes.map(x => `${x.tipo === 'advertencia' ? 'advertência' : 'suspensão'} em ${anoDe(x.t)}`).join('; ')}.</p>}
     </details>
@@ -1368,14 +1384,15 @@ function CatalogoDeVagas({ vida, agir, atual }: { vida: Vida; agir: (a: Acao) =>
       motivo: perfil?.camada === 'trajetoria' ? perfil.porque : undefined,
       destaque: perfil?.camada === 'trajetoria',
       possivel: pode,
-      bloqueio: oc.entrada === 'oportunidade' ? 'Não se entra por currículo: chega por uma oportunidade concreta (convite, peneira, contrato). Em Caminhos de carreira, como cada uma começa.' : d.motivo,
+      bloqueio: oc.entrada === 'oportunidade' ? `Não se entra por currículo: ${portaPedida71(vida, oc.id)?.como ?? comoEntra71(oc.id) ?? 'chega por uma oportunidade concreta (convite, peneira, contrato). Em Caminhos de carreira, como cada uma começa.'}` : d.motivo,
       busca: `${ROTULO_TRILHA[oc.trilha] ?? ''} ${ROTULO_SETOR[oc.setor]} ${ROTULO_MODELO[modelo].curto}`,
       detalhe: (
         <div className="vaga-detalhe">
           <p className="modelo-trabalho"><strong>{ROTULO_MODELO[modelo].curto[0].toUpperCase() + ROTULO_MODELO[modelo].curto.slice(1)}.</strong> {ROTULO_MODELO[modelo].explica}</p>
           {FALTA_DA_PORTA55[oc.id]
             ? <><p><strong>Como se entra:</strong> {FALTA_DA_PORTA55[oc.id].como}</p><ul className="anuncio__requisitos" aria-label="O que você já tem e o que falta">{FALTA_DA_PORTA55[oc.id].faltam(vida).map((x, k) => <li key={k} className={`anuncio__req anuncio__req--${x.ok ? 'ok' : 'falta'}`}><span aria-hidden>{x.ok ? '✓' : '○'}</span><span>{x.texto}</span></li>)}</ul></>
-            : <p><strong>Como se entra:</strong> {f.entrada}.</p>}
+            : portaPedida71(vida, oc.id) ? <ComoEntra71 vida={vida} agir={agir} oc={oc.id} />
+            : <p><strong>Como se entra:</strong> {comoEntra71(oc.id) ?? `${f.entrada}.`}</p>}
           {acima.length > 0 && <p><strong>Para onde leva:</strong> {acima.join(', ')}.</p>}
           {f.degraus.length > 0 && !FALTA_DA_PORTA55[oc.id] && <p><strong>Como se cresce:</strong> {f.degraus.join(' → ')}.</p>}
           {(() => { const reqs = requisitosDaVaga(vida, oc); return reqs.length > 0 && <ul className="anuncio__requisitos" aria-label="Requisitos">{reqs.map((r, k) => <li key={k} className={r.ok ? 'anuncio__req anuncio__req--ok' : 'anuncio__req anuncio__req--falta'}><span aria-hidden>{r.ok ? '✓' : '✗'}</span><span className="sr-only">{r.ok ? 'Atende: ' : 'Falta: '}</span>{r.texto}</li>)}</ul>; })()}

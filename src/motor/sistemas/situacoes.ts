@@ -68,6 +68,8 @@ import { safrasAVenda18, venderSafras18 } from '../v18/rural/fazenda18';
 import { modelosComMemoria } from './situacoesMemoria';
 import { MODELOS_125 } from './situacoes125';
 import { MODELOS_126, TRILHAS_SEM_ESCRITORIO } from './situacoes126';
+import { noTrabalho } from './ambiente';
+import { MODELOS_71 } from './situacoes71';
 import { MODELOS_ESPORTS28 } from './situacoesEsports28';
 
 export type Trajetoria = 'futebol' | 'basquete' | 'tenis' | 'atleta' | 'esports' | 'tecnico' | 'medicina' | 'academia' | 'cena' | 'negocio' | 'autonomo' | 'emprego' | 'militar' | 'politica' | 'rural' | 'universidade';
@@ -199,7 +201,7 @@ export function textoDaSituacao(v: Vida, m: ModeloSituacao, d: Dados): string {
   if (d._antes === undefined) return corpo;
   const antes = [...(v.caminhos.situacoes ?? [])].reverse().find(x => x.id === m.id);
   // REWORK 10.5 · EVT-07: a cena que volta diz que volta (antes, só as que tinham um texto de retorno próprio).
-  if (!m.retorno) return antes ? `De novo, como em ${d._antes} (da outra vez: ${antes.texto.charAt(0).toLowerCase()}${antes.texto.slice(1).replace(/\.$/, '')}). ${corpo}` : corpo;
+  if (!m.retorno) return antes ? `De novo, como em ${d._antes} (da outra vez: ${minuscula71(v, antes.texto).replace(/\.$/, '')}). ${corpo}` : corpo;
   return antes ? `${m.retorno(v, d, antes)} ${corpo}` : corpo;
 }
 
@@ -234,6 +236,8 @@ export function trajetoriaDeSituacao(v: Vida): Trajetoria | undefined {
   if (politicaAtiva(v)) return 'politica';
   if (m === 'autonomo') return 'autonomo';
   if (m === 'emprego' || m === 'servico_publico') return 'emprego';
+  // VIDA 71: a PM e os bombeiros tinham cenas escritas (a ocorrência, a corregedoria) que nunca chegavam: o contrato militar deles não é o do Exército.
+  if (['pm', 'pm_oficial', 'bombeiro'].includes(oc.trilha) && !e.formacaoAte) return 'emprego';
   return undefined;
 }
 
@@ -846,20 +850,20 @@ const MODELOS_PROFISSOES: ModeloSituacao[] = [
       { id: 'improvisar', texto: 'Improvisar com outro fornecedor, mais caro', dica: 'A margem some; o cliente fica.', risco: 0.35, fatores: v => [leitura(v), coragem(v)], desfechos: D('Entregou na sexta, e ganhou um fornecedor melhor de quebra.', 'Entregou, sem lucro.', 'Entregou atrasado.', 'Não entregou, e perdeu o cliente.', { otimo: { dinheiro: 2000 }, bom: { dinheiro: -1500 }, ruim: { dinheiro: -3000 }, pessimo: { dinheiro: -6000 } }) },
       { id: 'avisar', texto: 'Avisar o cliente e remarcar', dica: 'Honesto; nem todo cliente espera.', risco: 0.25, fatores: v => [social(v)], desfechos: D('O cliente agradeceu a franqueza e esperou.', 'Remarcado.', 'O cliente aceitou de cara feia.', 'O cliente cancelou.', { pessimo: { dinheiro: -4000 } }) }
     ] },
-  { id: 'aut_cliente', trajetoria: 'autonomo', cabe: () => true,
+  { id: 'aut_cliente', trajetoria: 'autonomo', cabe: v => encomenda71(v) || v.trabalho.atual?.ocupacaoId === 'produtor_musical',
     titulo: 'Um cliente difícil', texto: () => 'Um cliente não aprova o serviço, pede para refazer pela terceira vez e ameaça não pagar.',
     intencoes: [
       { id: 'refazer', texto: 'Refazer mais uma vez', dica: 'Tempo seu, sem garantia.', risco: 0.25, fatores: v => [disciplina(v), competencia(v)], desfechos: D('Desta vez ele aprovou — e indicou você para dois amigos.', 'Aprovado. Pagou.', 'Pagou metade.', 'Não pagou nada e ainda falou mal de você no bairro.', { otimo: { dinheiro: 1500 }, pessimo: { dinheiro: -800 } }) },
       { id: 'cobrar', texto: 'Cobrar o combinado e encerrar', dica: 'Firmeza; ele pode sumir.', risco: 0.5, fatores: v => [coragem(v), social(v)], desfechos: D('Ele pagou, pediu desculpas e voltou meses depois.', 'Pagou, a contragosto.', 'Sumiu sem pagar.', 'Foi para as redes reclamar de você.', { pessimo: { imagem: 'polemica' } }) }
     ] },
-  { id: 'aut_orcamento', trajetoria: 'autonomo', cabe: () => true,
-    titulo: 'O serviço grande', texto: () => 'Um condomínio pede orçamento para um serviço grande: três semanas de trabalho, mais do que você costuma pegar sozinho.',
+  { id: 'aut_orcamento', trajetoria: 'autonomo', cabe: v => servicoDeObra71(v),
+    titulo: 'O serviço grande', texto: () => 'Um condomínio pede orçamento para um serviço grande: três semanas de trabalho, mais do que você costuma pegar sem ajuda.',
     intencoes: [
       { id: 'caro', texto: 'Cobrar o que vale, com folga', dica: 'Se fecharem, o mês vira o trimestre. Podem achar caro.', risco: 0.5, fatores: v => [competencia(v), coragem(v)], desfechos: D('Fecharam sem pechinchar — e o síndico indicou você para outros dois prédios.', 'Fecharam, depois de uma rodada de conversa.', 'Acharam caro e pegaram outro.', 'Acharam caro, pegaram outro — e o outro fez mal feito no seu nome, porque o síndico confundiu.', { otimo: { dinheiro: 9000 }, bom: { dinheiro: 5000 }, ruim: { nome: 0 }, pessimo: { nome: -1 } }, { otimo: 'Pegou o maior serviço da carreira por conta própria — e ele trouxe outros.' }) },
       { id: 'justo', texto: 'Cobrar o preço de sempre', dica: 'Mais chance de fechar. Menos margem.', risco: 0.2, fatores: v => [competencia(v), disciplina(v)], desfechos: D('Fechou, entregou no prazo, e o síndico virou freguês.', 'Fechou e entregou.', 'Fechou, mas o serviço deu mais trabalho que o previsto.', 'Fechou barato demais: três semanas para quase nada.', { otimo: { dinheiro: 5000 }, bom: { dinheiro: 3000 }, ruim: { dinheiro: 1000, estresse: 4 }, pessimo: { dinheiro: 300, estresse: 6 } }) },
       { id: 'parceiro', texto: 'Chamar um colega e dividir', dica: 'Dá conta do tamanho. Divide o lucro — e a responsabilidade.', risco: 0.35, fatores: v => [social(v), competencia(v)], desfechos: D('A dupla funcionou tão bem que virou parceria para outros serviços.', 'Dividiram o serviço e o dinheiro.', 'O colega atrasou a parte dele.', 'O colega fez mal feito, e o nome que o cliente lembra é o seu.', { otimo: { dinheiro: 4000 }, bom: { dinheiro: 2500 }, ruim: { dinheiro: 1500 }, pessimo: { dinheiro: 500 } }) }
     ] },
-  { id: 'aut_ferramenta', trajetoria: 'autonomo', peso: () => 0.8, cabe: v => (v.trabalho.atual?.estrutura ?? 0) < 2,
+  { id: 'aut_ferramenta', trajetoria: 'autonomo', peso: () => 0.8, cabe: v => comEquipamento71(v) && (v.trabalho.atual?.estrutura ?? 0) < 2,
     titulo: 'O equipamento', texto: () => 'O equipamento principal quebrou no meio de um serviço. Dá para consertar o velho, comprar um novo à vista ou parcelar um melhor.',
     intencoes: [
       { id: 'consertar', texto: 'Consertar o velho', dica: 'Barato. Pode quebrar de novo.', risco: 0.4, fatores: v => [F('sorte', 0), competencia(v)], desfechos: D('O conserto durou anos.', 'Voltou a funcionar.', 'Quebrou de novo no mês seguinte.', 'Quebrou de novo no meio de outro serviço, e o cliente foi embora.', { otimo: { dinheiro: -300 }, bom: { dinheiro: -400 }, ruim: { dinheiro: -900 }, pessimo: { dinheiro: -900, nome: -2 } }) },
@@ -913,14 +917,14 @@ const MODELOS_PROFISSOES: ModeloSituacao[] = [
       { id: 'esperar', texto: 'Esperar alguém resolver', dica: 'Não é com você — até ser.', risco: 0.35, fatores: v => [F('sorte', 0), clima(v)], desfechos: D('Outro resolveu, e ninguém cobrou nada de ninguém.', 'Resolveram.', 'Perguntaram por que ninguém fez nada.', 'Sobrou para você explicar por que não fez nada.', { otimo: { nome: 0 }, bom: { nome: 0 }, pessimo: { clima: -6 } }) }
     ] },
   { id: 'emp_credito', trajetoria: 'emprego', cabe: v => idade(v) >= 18 && deEscritorio126(v),
-    titulo: 'O crédito', texto: () => 'Na apresentação para a diretoria, um colega mostrou como dele o trabalho que você fez.',
+    titulo: 'O crédito', texto: v => `Na apresentação para a ${servidor71(v) ? 'direção do órgão' : 'diretoria'}, um colega mostrou como dele o trabalho que você fez.`,
     intencoes: [
       { id: 'confrontar', texto: 'Confrontar ali mesmo', dica: 'A verdade em público tem preço.', risco: 0.6, fatores: v => [coragem(v), social(v), competencia(v)], desfechos: D('Com dois detalhes que só quem fez sabia, a sala entendeu.', 'O constrangimento resolveu.', 'Pareceu ciúme.', 'A diretoria achou a cena feia — e lembrou de você por ela.', { otimo: { clima: 4 }, pessimo: { clima: -8 } }) },
       { id: 'chefia', texto: 'Falar com a chefia depois, com provas', dica: 'Mais lento; mais seguro.', risco: 0.3, fatores: v => [clima(v), disciplina(v)], desfechos: D('A chefia corrigiu na reunião seguinte, publicamente.', 'A chefia ouviu e passou a prestar atenção.', 'A chefia disse que "isso acontece".', 'A chefia ficou do lado do colega.', { otimo: { clima: 6 }, pessimo: { clima: -6 } }) },
       { id: 'deixar', texto: 'Deixar passar', dica: 'Paz agora; e depois?', risco: 0.15, fatores: () => [], desfechos: D('O colega, sem graça, passou a citar você.', 'Ficou por isso mesmo.', 'Aconteceu de novo.', 'Na reunião seguinte, o projeto já tinha o nome dele — e o mérito também.', { otimo: { nome: 1 }, bom: { nome: 0, estresse: 3 }, ruim: { estresse: 4 }, pessimo: { nome: -2, estresse: 6 } }) }
     ] },
   { id: 'emp_erro', trajetoria: 'emprego', cabe: v => deEscritorio126(v),
-    titulo: 'Um erro seu', texto: () => 'Você percebe um erro seu num relatório que já foi para o cliente. Ninguém notou — ainda.',
+    titulo: 'Um erro seu', texto: v => `Você percebe um erro seu ${servidor71(v) ? 'num processo que já seguiu para outro setor' : 'num relatório que já foi para o cliente'}. Ninguém notou — ainda.`,
     intencoes: [
       { id: 'admitir', texto: 'Avisar a chefia e corrigir', dica: 'Honesto. Pode custar um pouco.', risco: 0.2, fatores: v => [clima(v), competencia(v)], desfechos: D('A chefia elogiou a honestidade; o cliente nem se importou.', 'Corrigido, sem drama.', 'Uma bronca, e a correção.', 'O cliente cobrou caro, e a culpa ficou registrada.', { otimo: { clima: 5 }, pessimo: { clima: -5 } }) },
       { id: 'quieto', texto: 'Corrigir em silêncio', dica: 'Se ninguém notar, ótimo. Se notarem...', risco: 0.55, fatores: v => [leitura(v), F('sorte', 0)], desfechos: D('Corrigido sem ninguém saber.', 'Ninguém notou.', 'O cliente notou primeiro; deu trabalho explicar.', 'Descobriram — e o problema virou a omissão, não o erro.', { otimo: { nome: 0 }, bom: { nome: 0 }, pessimo: { clima: -10 } }) }
@@ -1557,25 +1561,47 @@ const MODELOS_FUTEBOL_MAIS: ModeloSituacao[] = [
 const trilhaAtual = (v: Vida) => { const e = v.trabalho.atual; return e ? ocupacaoOuNula(e.ocupacaoId)?.trilha : undefined; };
 const naTrilha = (...ts: string[]) => (v: Vida) => { const t = trilhaAtual(v); return !!t && ts.includes(t); };
 const DIREITO = ['direito', 'judiciario'];
-const DOCENCIA = ['educacao', 'docencia_superior', 'ensino_tecnico', 'idiomas', 'ensino_musica', 'ensino_danca'];
+const DOCENCIA = ['educacao', 'docencia_superior', 'ensino_tecnico'];
 const TECNOLOGIA = ['ti', 'dados', 'engenharia', 'eng_industrial', 'arquitetura', 'design', 'tecnico_industrial'];
 const SAUDE = ['enfermagem', 'fisioterapia', 'odontologia', 'psicologia', 'nutricao', 'farmacia', 'radiologia', 'saude_publica']; // VIDA 12.5: sem 'cuidado' (a diarista vivia plantão de hospital)
 const SEGURANCA = ['pm', 'pm_oficial', 'policia', 'policia_civil', 'bombeiro', 'guarda', 'penal', 'federal', 'pericia', 'vigilancia'];
 const BALCAO = ['comercio', 'atendimento', 'administrativo', 'logistica', 'vendas', 'financas', 'contabil', 'alimentacao', 'beleza'];
-const OBRA = ['construcao', 'eletrica', 'hidraulica', 'mecanica', 'marcenaria', 'manutencao', 'predial', 'reparos', 'industria'];
-const ESCRITA = ['literatura', 'comunicacao', 'conteudo'];
+const OBRA = ['construcao', 'eletrica', 'hidraulica', 'mecanica', 'marcenaria', 'manutencao', 'industria'];
+const ESCRITA = ['literatura', 'comunicacao'];
 /** VIDA 12.6: as cenas genéricas de escritório (o relatório, a diretoria) só para quem trabalha num. */
-const deEscritorio126 = (v: Vida) => !naTrilha(...TRILHAS_SEM_ESCRITORIO)(v);
+// VIDA 71: e só a quem de fato trabalha num (antes, o escritor e o operário também "apresentavam à diretoria"); a Justiça e a inteligência têm a própria mesa.
+const deEscritorio126 = (v: Vida) => noTrabalho(v, 'organizacao', 'escritorio') && !naTrilha(...TRILHAS_SEM_ESCRITORIO, 'magistratura', 'ministerio_publico', 'defensoria', 'inteligencia', 'espaco')(v);
+/** O serviço combinado, com material e orçamento (o condomínio não pede orçamento ao psicólogo nem ao árbitro). */
+const servicoDeObra71 = naTrilhaTardia(['construcao', 'eletrica', 'hidraulica', 'reparos', 'marcenaria', 'mecanica']);
+const encomenda71 = naTrilhaTardia(['construcao', 'eletrica', 'hidraulica', 'reparos', 'marcenaria', 'mecanica', 'arquitetura', 'ilustracao', 'imagem', 'costura', 'design']);
+const comEquipamento71 = naTrilhaTardia(['construcao', 'eletrica', 'hidraulica', 'reparos', 'marcenaria', 'mecanica', 'costura', 'imagem', 'confeitaria', 'artesanato']);
+function naTrilhaTardia(ts: string[]) { return (v: Vida) => { const e = v.trabalho.atual; const t = e ? ocupacaoOuNula(e.ocupacaoId)?.trilha : undefined; return !!t && ts.includes(t) && e!.ocupacaoId !== 'musico_noite'; }; }
+/** O nome de gente não perde a maiúscula ("da outra vez: Amanda agradeceu"). */
+function minuscula71(v: Vida, t: string) { const p = t.split(/[\s,.]/)[0]; return Object.values(v.pessoas).some(x => x.nome === p) ? t : t.charAt(0).toLowerCase() + t.slice(1); }
+const servidor71 = (v: Vida) => v.trabalho.atual?.contrato === 'servidor';
 /** As famílias que têm cenas próprias (a cadência do emprego sobe um pouco para elas: o ofício produz história). */
-export const TRILHAS_COM_OFICIO = new Set([...DIREITO, ...DOCENCIA, ...TECNOLOGIA, ...SAUDE, ...SEGURANCA, ...BALCAO, ...OBRA, ...ESCRITA, 'limpeza', 'domestico', 'cuidado', 'transporte', 'estrada', 'posto', 'costura', 'confeitaria', 'reciclagem', 'publico', 'fiscal', 'veterinaria', 'educacao_fisica', 'pesquisa', 'seguranca_trabalho']);
+export const TRILHAS_COM_OFICIO = new Set([...DIREITO, ...DOCENCIA, ...TECNOLOGIA, ...SAUDE, ...SEGURANCA, ...BALCAO, ...OBRA, ...ESCRITA, 'limpeza', 'domestico', 'cuidado', 'transporte', 'estrada', 'posto', 'costura', 'confeitaria', 'reciclagem', 'publico', 'fiscal', 'veterinaria', 'educacao_fisica', 'pesquisa', 'seguranca_trabalho',
+  // VIDA 71: as que ganharam cena própria (`situacoes71`)
+  'predial', 'reparos', 'informal', 'agro', 'pesca', 'trilhos', 'aviacao_cabine', 'aviacao_voo', 'bar', 'eventos', 'turismo', 'dublagem', 'bombeiro_civil', 'treino', 'pilotagem', 'arbitragem', 'midia_esports', 'artesanato', 'ilustracao', 'orquestra', 'analise_esportiva', 'gestao_esportiva', 'comissao_esports', 'agente_esportivo', 'conteudo', 'ensino_musica', 'ensino_danca', 'servico_social', 'biologia', 'imagem']);
 const anosNoEmprego = (v: Vida) => { const e = v.trabalho.atual; return e ? (v.t - e.tInicio) / 12 : 0; };
 const area = (v: Vida) => v.trabalho.atual?.especialidade;
 const PESO_OFICIO = () => 1.8;
 
+/** VIDA 71: a causa e o cliente saíam de sorteios separados ("Causa direito criminal: uma costureira demitida sem acerto"). */
+export const CAUSAS71: [RegExp, string, string[]][] = [
+  [/trabalh/i, 'trabalhista', ['uma costureira demitida sem acerto', 'um garçom que nunca viu as horas extras']],
+  [/fam[ií]lia/i, 'de família', ['um casal brigando pela guarda', 'dois irmãos que não se falam desde o inventário']],
+  [/consum/i, 'do consumidor', ['uma cliente cobrada três vezes pela mesma geladeira', 'um pequeno comerciante cobrado em dobro']],
+  [/previd|p[uú]blic|tribut/i, 'contra o governo', ['uma aposentada com o benefício cortado', 'um feirante multado por um alvará que tinha']],
+  [/crim|penal/i, 'criminal', ['um rapaz acusado de um furto que diz não ter cometido', 'um motorista que bateu e ficou para socorrer']],
+  [/empres|contrat|civil|imobili|digital/i, 'de contrato', ['um dono de oficina que pagou por uma máquina que não veio', 'dois sócios que abriram a empresa num aperto de mão']]
+];
+const causaDeHoje71 = (v: Vida, r: Rng) => { const c = CAUSAS71.find(([re]) => re.test(String(area(v) ?? ''))) ?? r.pick(CAUSAS71.filter(x => x[1] !== 'criminal')); return { causa: c[1], cliente: r.pick(c[2]) }; };
+
 const MODELOS_OFICIO: ModeloSituacao[] = [
   /* --------------------------------------------------------------- Direito */
   { id: 'dir_audiencia', trajetoria: 'emprego', tema: 'dir_caso', peso: PESO_OFICIO, cabe: naTrilha(...DIREITO),
-    contexto: (v, r) => ({ causa: area(v) ? String(area(v)).toLowerCase() : r.pick(['trabalhista', 'de família', 'do consumidor', 'contratual']), cliente: r.pick(['uma costureira demitida sem acerto', 'um casal brigando pela guarda', 'um pequeno comerciante cobrado em dobro', 'uma aposentada com o benefício cortado']) }),
+    contexto: (v, r) => causaDeHoje71(v, r),
     titulo: 'A audiência', texto: (_v, d) => `Causa ${d.causa}: ${d.cliente}. Na porta da sala, o advogado do outro lado oferece um acordo menor do que vocês pediram — e pequeno demais para ser recusado sem pensar.`,
     intencoes: [
       { id: 'acordo', texto: 'Levar o acordo ao cliente e recomendar', dica: 'Certo e rápido. Menor do que o direito.', risco: 0.15, fatores: v => [competencia(v), social(v)], desfechos: D('O cliente saiu aliviado — e indicou você para dois conhecidos.', 'Acordo fechado. Ninguém saiu feliz, ninguém saiu sem nada.', 'O cliente aceitou e reclamou depois.', 'O cliente achou que você vendeu a causa e trocou de advogado.', { otimo: { feito: 1, clima: 3 }, pessimo: { clima: -4 } }) },
@@ -1636,7 +1662,7 @@ const MODELOS_OFICIO: ModeloSituacao[] = [
       { id: 'esperar', texto: 'Esperar a moda passar', dica: 'Às vezes passa.', risco: 0.4, fatores: () => [F('sorte', 0)], desfechos: D('Passou mesmo. Quem correu, correu à toa.', 'Ninguém cobrou.', 'Você ficou para trás nos projetos novos.', 'O próximo projeto grande foi para quem estudou.', { ruim: { nome: -1 }, pessimo: { nome: -3 } }) }
     ] },
   /* ---------------------------------------------------- Saúde (não médica) */
-  { id: 'sau_plantao', trajetoria: 'emprego', tema: 'sau_turno', peso: PESO_OFICIO, cabe: naTrilha(...SAUDE),
+  { id: 'sau_plantao', trajetoria: 'emprego', tema: 'sau_turno', peso: PESO_OFICIO, cabe: naTrilha('enfermagem', 'radiologia', 'fisioterapia', 'farmacia'),
     titulo: 'O turno que não acaba', texto: () => 'Fim do seu turno. A pessoa que viria render você avisou que não vem, e há pacientes que não podem esperar.',
     intencoes: [
       { id: 'ficar', texto: 'Ficar mais um turno', dica: 'Os pacientes agradecem. O corpo, não.', risco: 0.45, fatores: v => [F('fôlego', (v.corpo.saude - 60) / 80), cabeca(v)], desfechos: D('Uma paciente que você acompanhou naquela madrugada voltou meses depois só para agradecer.', 'A noite passou sem drama.', 'Saiu sem saber o próprio nome.', 'No cansaço, um erro pequeno — que a chefia anotou.', { otimo: { feito: 1, humor: 6, estresse: 4 }, bom: { estresse: 5 }, ruim: { estresse: 8 }, pessimo: { estresse: 9, clima: -5 } }, { otimo: 'Ficou um turno a mais num plantão sem substituto — e uma paciente voltou para agradecer.' }) },
@@ -1650,7 +1676,7 @@ const MODELOS_OFICIO: ModeloSituacao[] = [
       { id: 'protocolo', texto: 'Seguir o protocolo: carta e registro', dica: 'Correto e frio.', risco: 0.15, fatores: v => [disciplina(v)], desfechos: D('A carta funcionou.', 'Registrado.', 'Sem resposta.', 'Meses depois, ele voltou pior.', { pessimo: { humor: -4 } }) }
     ] },
   /* ---------------------------------------------------- Segurança pública */
-  { id: 'seg_ocorrencia', trajetoria: 'emprego', tema: 'seg_rua', peso: PESO_OFICIO, cabe: naTrilha(...SEGURANCA),
+  { id: 'seg_ocorrencia', trajetoria: 'emprego', tema: 'seg_rua', peso: PESO_OFICIO, cabe: v => naTrilha(...SEGURANCA)(v) && !naTrilha('bombeiro', 'pericia', 'penal', 'vigilancia')(v),
     contexto: (_v, r) => ({ onde: r.pick(['uma briga de família que a vizinhança ouviu', 'uma discussão de trânsito que começou a juntar gente', 'um homem transtornado na porta de um posto de saúde']) }),
     titulo: 'A ocorrência', texto: (_v, d) => `O chamado é ${d.onde}. Quando você chega, a situação ainda pode ir para qualquer lado.`,
     intencoes: [
@@ -1658,7 +1684,7 @@ const MODELOS_OFICIO: ModeloSituacao[] = [
       { id: 'protocolo', texto: 'Seguir o protocolo à risca', dica: 'O previsto. Nem sempre o melhor.', risco: 0.25, fatores: v => [disciplina(v), competencia(v)], desfechos: D('Protocolo cumprido, ocorrência encerrada, relatório elogiado.', 'Encerrada.', 'Cumpriu o protocolo e criou um ressentimento na vizinhança.', 'O protocolo não previa aquilo — e alguém se machucou.', { pessimo: { estresse: 10 } }) },
       { id: 'apoio', texto: 'Pedir apoio e esperar', dica: 'Mais gente, mais segurança. Mais tempo.', risco: 0.2, fatores: v => [clima(v)], desfechos: D('O apoio chegou a tempo e tudo terminou bem.', 'Tudo bem.', 'O apoio demorou; o chamado virou reclamação.', 'Enquanto esperava, a situação piorou.', { pessimo: { estresse: 8 } }) }
     ] },
-  { id: 'seg_colega', trajetoria: 'emprego', tema: 'seg_etica', peso: PESO_OFICIO, recarga: 8, cabe: v => naTrilha(...SEGURANCA)(v) && anosNoEmprego(v) >= 2,
+  { id: 'seg_colega', trajetoria: 'emprego', tema: 'seg_etica', peso: PESO_OFICIO, recarga: 8, cabe: v => naTrilha(...SEGURANCA)(v) && !naTrilha('bombeiro', 'pericia')(v) && anosNoEmprego(v) >= 2,
     titulo: 'O colega que passou do limite', texto: () => 'Você viu um colega de turno passar do limite com alguém detido. Ninguém mais viu — ou todo mundo fingiu não ver.',
     intencoes: [
       { id: 'corregedoria', texto: 'Levar à corregedoria', dica: 'O certo, com preço alto dentro da corporação.', risco: 0.5, fatores: v => [coragem(v), disciplina(v)], desfechos: D('A apuração andou, e outros colegas, aliviados, confirmaram o que você viu.', 'Abriram apuração.', 'A apuração não deu em nada — e o turno passou a evitar você.', 'Transferiram você para longe de casa, "por necessidade do serviço".', { otimo: { humor: 4 }, ruim: { clima: -6, estresse: 6 }, pessimo: { clima: -10, estresse: 10 } }, { otimo: 'Denunciou um colega que passou do limite — e a apuração andou.' }) },
@@ -1666,7 +1692,7 @@ const MODELOS_OFICIO: ModeloSituacao[] = [
       { id: 'calar', texto: 'Ficar calado', dica: 'A paz do turno. E a sua cabeça?', risco: 0.25, fatores: () => [], desfechos: D('Nada aconteceu.', 'Nada aconteceu — por fora.', 'Você pensa nisso mais do que gostaria.', 'Aconteceu de novo, pior, e você sabia.', { otimo: { nome: 0 }, bom: { estresse: 3 }, ruim: { estresse: 6 }, pessimo: { estresse: 10, humor: -6 } }) }
     ] },
   /* --------------------------------------------- Balcão, escritório, comércio */
-  { id: 'bal_cliente', trajetoria: 'emprego', tema: 'bal_publico', peso: PESO_OFICIO, cabe: naTrilha(...BALCAO.filter(t => !['financas', 'contabil', 'administrativo'].includes(t))),
+  { id: 'bal_cliente', trajetoria: 'emprego', tema: 'bal_publico', peso: PESO_OFICIO, cabe: v => naTrilha(...BALCAO.filter(t => !['financas', 'contabil', 'administrativo', 'logistica', 'vendas'].includes(t)))(v) && !['aux_cozinha', 'cozinheiro', 'padeiro', 'chef'].includes(v.trabalho.atual!.ocupacaoId),
     titulo: 'O cliente furioso', texto: () => 'Um cliente começa a gritar no meio de todo mundo: o problema é real, mas não foi você quem causou.',
     intencoes: [
       { id: 'resolver', texto: 'Resolver no seu limite, ali mesmo', dica: 'Você pode passar da sua alçada.', risco: 0.4, fatores: v => [social(v), cabeca(v), competencia(v)], desfechos: D('O cliente saiu agradecendo — e escreveu um elogio com o seu nome.', 'Resolvido.', 'Resolveu, mas a gerência não gostou do desconto.', 'Prometeu o que não podia, e a conta voltou para você.', { otimo: { feito: 1, clima: 4 }, ruim: { clima: -3 }, pessimo: { clima: -6 } }) },
@@ -1697,7 +1723,7 @@ const MODELOS_OFICIO: ModeloSituacao[] = [
 ];
 
 /** Quem exerce por conta (a advogada do próprio escritório, o eletricista, a revisora freelancer) vive o mesmo ofício. */
-const SO_COM_VINCULO = new Set(['seg_ocorrencia', 'seg_colega', 'doc_coordenacao', 'bal_processo']);
+const SO_COM_VINCULO = new Set(['seg_ocorrencia', 'seg_colega', 'doc_coordenacao', 'bal_processo', 'sau_plantao', 'obr_atalho']);
 const MODELOS_OFICIO_AUTONOMO: ModeloSituacao[] = MODELOS_OFICIO.filter(m => !SO_COM_VINCULO.has(m.id)).map(m => ({ ...m, id: `${m.id}_conta`, trajetoria: 'autonomo' as const }));
 
 /* ------------------------------------------------------------ REWORK 10.5 · EVT-05 / EVT-07 — a arte com nome e memória */
@@ -1855,7 +1881,7 @@ const MODELOS_ARTE: ModeloSituacao[] = [
 /** REWORK 11 · CAR-11.9: as cenas que lembram (o ex-clube, o título, o atrito, a dispensa superada, o banco que volta). */
 const MODELOS_COM_MEMORIA = modelosComMemoria({ F, D, DT, trajetoria: trajetoriaDeSituacao, coragem, social, disciplina, leitura, cabeca, tecnica: v => (v.caminhos.esporte?.modalidade === 'futebol' ? tecnicaFut(v) : F('técnica', (habilidade(v, v.caminhos.esporte?.modalidade ?? 'futebol') - barraDaDivisao(v.caminhos.esporte?.modalidade ?? 'futebol', v.caminhos.esporte?.nivel ?? 1)) / 12)), nomeNoElenco: nomeFut, nomeTec, vestiario: v => (passagemAtual(v) ? vestiarioF(v) : F('vestiário', 0)) });
 
-export const MODELOS: ModeloSituacao[] = [...MODELOS_FUTEBOL, ...MODELOS_FUTEBOL_MAIS, ...MODELOS_COM_MEMORIA, ...MODELOS_PROFISSOES, ...MODELOS_ESPORTES, ...MODELOS_MILITAR, ...MODELOS_POLITICA, ...MODELOS_POLITICA_BASE, ...MODELOS_RURAL, ...MODELOS_UNIVERSIDADE, ...MODELOS_MEDICINA_MAIS, ...MODELOS_TECNICO, ...MODELOS_OFICIO, ...MODELOS_OFICIO_AUTONOMO, ...MODELOS_ARTE, ...MODELOS_ARTE_11, ...MODELOS_125, ...MODELOS_126, ...MODELOS_ESPORTS28];
+export const MODELOS: ModeloSituacao[] = [...MODELOS_FUTEBOL, ...MODELOS_FUTEBOL_MAIS, ...MODELOS_COM_MEMORIA, ...MODELOS_PROFISSOES, ...MODELOS_ESPORTES, ...MODELOS_MILITAR, ...MODELOS_POLITICA, ...MODELOS_POLITICA_BASE, ...MODELOS_RURAL, ...MODELOS_UNIVERSIDADE, ...MODELOS_MEDICINA_MAIS, ...MODELOS_TECNICO, ...MODELOS_OFICIO, ...MODELOS_OFICIO_AUTONOMO, ...MODELOS_ARTE, ...MODELOS_ARTE_11, ...MODELOS_125, ...MODELOS_126, ...MODELOS_71, ...MODELOS_ESPORTS28];
 
 /** As situações vividas, para a tela (as mais recentes primeiro). */
 export function momentosDaCarreira(v: Vida, n = 8): { ano: number; texto: string; desfecho: Desfecho; intencao: string }[] {
