@@ -158,7 +158,10 @@ export const FAMILIAS: readonly FamiliaCarreira[] = [
   // VIDA 70: o detetive particular (os casos em `v70/detetive70`).
   F({ id: 'investigacao', nome: 'investigação particular', trilhas: ['investigacao'], progressao: 'clientela', entrada: 'uma vaga de ajudante numa agência, ficha limpa e, depois, o curso',
     degraus: ['ajudante de agência', 'detetive com curso', 'escritório próprio', 'agência com equipe'], renda: 'variavel', desgaste: { cabeca: 0.4, noite: 0.35, longe: 0.2 }, sentido: ['humanas'],
-    custoAutonomo: { valor: 450, rotulo: 'Sala, telefone e gasolina' }, saidas: ['vigilancia', 'comunicacao', 'administrativo'] })
+    custoAutonomo: { valor: 450, rotulo: 'Sala, telefone e gasolina' }, saidas: ['vigilancia', 'comunicacao', 'administrativo'] }),
+  // VIDA 71: as expedições em `v71/arqueologia71`.
+  F({ id: 'arqueologia', nome: 'arqueologia', trilhas: ['arqueologia'], progressao: 'empresa', entrada: 'uma vaga de ajudante de escavação ou o curso de Arqueologia; o de História também vale',
+    degraus: ['balde e peneira', 'a primeira escavação própria', 'coordenação', 'chefia de missão', 'direção de museu'], renda: 'projeto', desgaste: { corpo: 0.35, longe: 0.5 }, sentido: ['humanas'], saidas: ['educacao', 'pesquisa', 'turismo'] })
 ];
 
 const POR_TRILHA = new Map<string, FamiliaCarreira>();

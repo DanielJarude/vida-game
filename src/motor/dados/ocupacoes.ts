@@ -39,6 +39,7 @@ import type { Contrato, Dominio, Escolaridade, NivelCurso } from '../tipos';
 import type { AreaFormacao } from './cursos';
 import { OCUPACOES_66 } from '../v66/dados/ocupacoes66';
 import { OCUPACOES_70 } from './ocupacoes70';
+import { OCUPACOES_71 } from './ocupacoes71';
 import type { EspecialidadeMedica } from './especialidades';
 
 export type Setor =
@@ -459,6 +460,7 @@ export const OCUPACOES: readonly Ocupacao[] = [
   ...OCUPACOES26,
   ...OCUPACOES_66,
   ...OCUPACOES_70,
+  ...OCUPACOES_71,
   o({ id: 'arbitro', nome: ['árbitro de futebol', 'árbitra de futebol'], trilha: 'arbitragem', setor: 'esporte', nivel: 2, salario: 1800, contrato: 'autonomo', carga: 'parcial', idadeMin: 18, area: ['arbitragem'], nivelCurso: 'livre', escolaridade: 'medio', forma: 55, oferta: 1, estresse: 4 }),
   // VIDA 53: a escada da arbitragem (antes, um degrau só): o quadro da federação estadual, o nacional e o escudo FIFA. Paga
   // por jogo apitado — quanto mais alto o quadro, maior a taxa e mais jogos grandes.
@@ -599,11 +601,12 @@ export const AFINS: Record<string, string[]> = {
   pm_oficial: ['pm'], exercito_sargento: ['exercito_praca'], exercito_oficial: ['exercito_sargento'], pesquisa: ['academia'], academia: ['pesquisa', 'educacao', 'docencia_superior'], docencia_superior: ['academia', 'educacao'],
   estrada: ['logistica', 'transporte'], transporte: ['estrada'],
   investigacao: ['policia_civil', 'vigilancia', 'comunicacao', 'pericia'],
+  arqueologia: ['pesquisa', 'educacao', 'turismo'],
   bar: ['alimentacao'], eventos: ['comunicacao', 'administrativo'], bombeiro_civil: ['vigilancia', 'bombeiro'], dublagem: ['cena'], servico_social: ['cuidado', 'saude_publica'], turismo: ['atendimento', 'idiomas'], biologia: ['pesquisa', 'agro']
 };
 
 export const ROTULO_TRILHA: Record<string, string> = {
-  politica: 'vida política', espaco: 'o espaço', investigacao: 'investigação particular',
+  politica: 'vida política', espaco: 'o espaço', investigacao: 'investigação particular', arqueologia: 'arqueologia',
   informal: 'trabalho de rua', cuidado: 'cuidado de pessoas', transporte: 'aplicativos', estrada: 'direção profissional', beleza: 'beleza',
   comercio: 'comércio', vendas: 'vendas', alimentacao: 'cozinha', confeitaria: 'confeitaria', administrativo: 'escritório',
   contabil: 'contabilidade', logistica: 'logística', ti: 'tecnologia', dados: 'dados', enfermagem: 'enfermagem', radiologia: 'radiologia',

@@ -60,6 +60,8 @@ const Reitoria56 = sobDemandaCampeonato(() => import('../v56/Reitoria56').then(m
 const Sindicato56 = sobDemandaCampeonato(() => import('../v56/Sindicato56').then(m => m.Sindicato56));
 /** VIDA 70: os casos do detetive particular. */
 const Detetive70 = sobDemandaCampeonato(() => import('../v70/Detetive70').then(m => m.Detetive70));
+/** VIDA 71: as expedições de arqueologia. */
+const Arqueologia71 = sobDemandaCampeonato(() => import('../v71/Arqueologia71').then(m => m.Arqueologia71));
 /** VIDA 66: a porta da agência, em Procurar trabalho · Negócio próprio. */
 const Porta54 = sobDemandaCampeonato(() => import('../v54/Empresario54').then(m => m.Porta54));
 const Estrada57 = sobDemandaCampeonato(() => import('../v57/Estrada57').then(m => m.Estrada57));
@@ -273,6 +275,7 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {/* VIDA 68: a mesa da Justiça, da universidade e do hospital também vem antes da ficha. */}
         {/^(juiz|promotor|desembargador|procurador_justica|defensor)/.test(vida.trabalho.atual?.ocupacaoId ?? '') && <Justica54 vida={vida} agir={agir} />}
         {ocupacaoOuNula(vida.trabalho.atual?.ocupacaoId ?? '')?.trilha === 'investigacao' && na('dia') && <Detetive70 vida={vida} agir={agir} />}
+        {ocupacaoOuNula(vida.trabalho.atual?.ocupacaoId ?? '')?.trilha === 'arqueologia' && na('dia') && <Arqueologia71 vida={vida} agir={agir} />}
         {vida.trabalho.atual?.ocupacaoId === 'professor_univ' && <Reitoria56 vida={vida} agir={agir} />}
         {vida.trabalho.atual && ['medico', 'medico_hospital', 'cirurgiao', 'enfermeiro', 'enfermeiro_chefe'].includes(vida.trabalho.atual.ocupacaoId) && <Hospital56 vida={vida} agir={agir} />}
         {vida.trabalho.atual?.ocupacaoId === 'jogador_esports' && <Esporte42 vida={vida} agir={agir} />}

@@ -24,6 +24,7 @@ import type { Dominio, NivelCurso } from '../tipos';
 import { CURSOS_129 } from './cursos129';
 import { CURSOS_66 } from '../v66/dados/cursos66';
 import { CURSOS_70 } from './ocupacoes70';
+import { CURSOS_71 } from './ocupacoes71';
 
 export type AreaFormacao =
   | 'medicina' | 'enfermagem' | 'psicologia' | 'educacao_fisica' | 'nutricao' | 'fisioterapia' | 'odontologia' | 'farmacia' | 'veterinaria' | 'radiologia'
@@ -31,7 +32,7 @@ export type AreaFormacao =
   | 'computacao' | 'exatas' | 'educacao' | 'letras' | 'administracao' | 'contabilidade' | 'economia' | 'logistica' | 'imoveis'
   | 'design' | 'comunicacao' | 'musica_formacao' | 'artes_cenicas' | 'agro' | 'gastronomia' | 'beleza' | 'seguranca_trabalho'
   | 'vigilancia' | 'arbitragem' | 'qualquer'
-  | 'aviacao' | 'turismo' | 'eventos' | 'bombeiro_civil' | 'servico_social' | 'biologia' | 'investigacao';
+  | 'aviacao' | 'turismo' | 'eventos' | 'bombeiro_civil' | 'servico_social' | 'biologia' | 'investigacao' | 'arqueologia' | 'historia';
 
 export const ROTULO_AREA: Record<AreaFormacao, string> = {
   medicina: 'Medicina', enfermagem: 'Enfermagem', psicologia: 'Psicologia', educacao_fisica: 'Educação Física', nutricao: 'Nutrição',
@@ -42,7 +43,7 @@ export const ROTULO_AREA: Record<AreaFormacao, string> = {
   contabilidade: 'Contabilidade', economia: 'Economia', logistica: 'Logística', imoveis: 'Transações Imobiliárias', design: 'Design',
   comunicacao: 'Comunicação', musica_formacao: 'Música', artes_cenicas: 'Artes Cênicas', agro: 'Agropecuária', gastronomia: 'Gastronomia',
   beleza: 'beleza', seguranca_trabalho: 'Segurança do Trabalho', vigilancia: 'formação de vigilante', arbitragem: 'arbitragem', qualquer: 'qualquer área',
-  aviacao: 'comissário de voo', turismo: 'Turismo', eventos: 'Eventos', bombeiro_civil: 'bombeiro civil', servico_social: 'Serviço Social', biologia: 'Ciências Biológicas', investigacao: 'detetive particular'
+  aviacao: 'comissário de voo', turismo: 'Turismo', eventos: 'Eventos', bombeiro_civil: 'bombeiro civil', servico_social: 'Serviço Social', biologia: 'Ciências Biológicas', investigacao: 'detetive particular', arqueologia: 'Arqueologia', historia: 'História'
 };
 
 export type Materia = 'exatas' | 'linguagens' | 'ciencias' | 'humanas';
@@ -162,7 +163,8 @@ export const CURSOS: readonly Curso[] = [
   // VIDA 12.9: técnicos e qualificações ligados a vagas do jogo (`cursos129`), no FIM (os índices de antes não mudam).
   ...CURSOS_129,
   ...CURSOS_66,
-  ...CURSOS_70
+  ...CURSOS_70,
+  ...CURSOS_71
 ];
 
 const POR_ID = new Map(CURSOS.map(c => [c.id, c]));
