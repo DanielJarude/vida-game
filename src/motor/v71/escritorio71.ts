@@ -65,14 +65,22 @@ export function quando71(v: Vida, s: Escritorio71): Quando71 {
 /* ------------------------------------------------------------------ a gente */
 
 const deMembro = (nome: string, genero: Genero, id: number): Gente70 => { const [n, ...s] = nome.split(' '); return { nome: n, sobrenome: s.join(' '), genero, idade: id }; };
+/** Dois com o mesmo nome na mesma cena: o segundo vai com o sobrenome ("Camila Rocha"), senão ninguém sabe quem é quem. */
+function semXara71(g: Gente70, usados: Set<string>): Gente70 {
+  const fim = g.sobrenome.split(' ').pop();
+  const x = usados.has(g.nome) && fim ? { ...g, nome: `${g.nome} ${fim}`, sobrenome: '' } : g;
+  usados.add(x.nome); return x;
+}
 /** Os colegas são os da mesa do ofício, quando ela existe; senão, os mesmos sempre para o mesmo emprego. */
 function colegas71(v: Vida, ch: string, usados: Set<string>): Record<string, Gente70> {
   const o0 = v.vp44?.ofi, o = o0?.chave.startsWith(`ofi_${v.trabalho.atual?.tInicio}_`) ? o0 : undefined, out: Record<string, Gente70> = {}, r = rngDe(v.id, 'colegas71', ch);
-  for (const [k, papel, i] of [['c', 'chefe', 50], ['p', 'parceiro', 38], ['r', 'rival', 36], ['n', 'novato', 21]] as const) {
+  const papeis = [['c', 'chefe', 50], ['p', 'parceiro', 38], ['r', 'rival', 36], ['n', 'novato', 21]] as const;
+  // Primeiro quem já existe; depois quem falta, com nome que ninguém ali tem.
+  for (const [k, papel, i] of papeis) {
     const m = o?.colegas.find(x => x.papel === papel && x.saiu === undefined);
-    const g = m ? deMembro(m.nome, m.genero, i) : gente70(r, paisDaVida(v), anoDe(v.t), i, usados);
-    usados.add(g.nome); out[k] = g;
+    if (m) out[k] = semXara71(deMembro(m.nome, m.genero, i), usados);
   }
+  for (const [k, , i] of papeis) out[k] ??= gente70(r, paisDaVida(v), anoDe(v.t), i, usados);
   return out;
 }
 function daVida71(v: Vida, q: NonNullable<Arco71['vida']>, r: Rng): Pessoa | undefined {
@@ -136,9 +144,12 @@ export function ofertas71(v: Vida): { a: Arco71; c: Cena71; x?: string }[] {
   return out.map(a => { const [c, x] = elenco71(v, s, a); return { a, c, x }; });
 }
 function elenco71(v: Vida, s: Escritorio71, a: Arco71): [Cena71, string | undefined] {
-  const usados = new Set([v.eu.nome]), g = colegas71(v, s.ch, usados), r = rngDe(v.id, 'gente71', s.ch, a.id, s.n), volta = a.volta && quemVolta(s, a, v), x = a.vida && daVida71(v, a.vida, rngDe(v.id, 'quem71', a.id));
-  if (volta) { usados.add(volta.g.nome); g.a = { ...volta.g, idade: volta.g.idade + Math.floor((v.t - volta.t) / 12) }; }
-  if (x) { usados.add(x.nome); g.x = dePessoa(v, x); }
+  const usados = new Set([v.eu.nome]), r = rngDe(v.id, 'gente71', s.ch, a.id, s.n), volta = a.volta && quemVolta(s, a, v), x = a.vida && daVida71(v, a.vida, rngDe(v.id, 'quem71', a.id));
+  // Quem é da história entra primeiro: é o colega de mesmo nome que ganha o sobrenome.
+  if (volta) usados.add(volta.g.nome); if (x) usados.add(x.nome);
+  const g = colegas71(v, s.ch, usados);
+  if (volta) { g.a = { ...volta.g, idade: volta.g.idade + Math.floor((v.t - volta.t) / 12) }; }
+  if (x) g.x = dePessoa(v, x);
   g.a ??= gente70(r, paisDaVida(v), anoDe(v.t), a.idades?.[0] ?? r.int(32, 64), usados);
   g.b = gente70(r, paisDaVida(v), anoDe(v.t), a.idades?.[1] ?? r.int(28, 60), usados);
   return [{ g, m: [], ...(volta ? { de: volta.id } : {}) }, x?.id];
@@ -163,7 +174,7 @@ export function mesa71(v: Vida, s: Escritorio71, n = proximaMesa(s)): Ronda71 | 
   const quem = (k: string, i?: number) => (feitos[k] ??= gente70(rg, paisDaVida(v), anoDe(v.t), i ?? rg.int(25, 65), usados)).nome;
   const x = p.ronda(r, quem, quando71(v, s), n, rngDe(v.id, 'cartas71', s.pk)); if (!x) return undefined;
   const d = (t: string) => { for (const m of t.matchAll(/\{(\w)[:+}]/g)) quem(m[1]); return texto71(v, s, { g: feitos, m: [] }, t); };
-  return { ...x, x: d(x.x), mesa: x.mesa?.map(d), cartas: x.cartas.map(c => ({ t: d(c.t), x: d(c.x), ops: c.ops.map(o => ({ ...o, r: d(o.r), deu: d(o.deu) })) })) };
+  return { ...x, t: d(x.t), x: d(x.x), mesa: x.mesa?.map(d), cartas: x.cartas.map(c => ({ t: d(c.t), x: d(c.x), ops: c.ops.map(o => ({ ...o, r: d(o.r), deu: d(o.deu) })) })) };
 }
 const proximaMesa = (s: Escritorio71) => (s.ron ? (s.ron.resp ? s.ron.n + 1 : s.ron.n) : 0);
 export function valeMesa71(m: Ronda71, resp: number[]): string | undefined {

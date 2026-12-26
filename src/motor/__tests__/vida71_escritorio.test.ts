@@ -107,6 +107,12 @@ describe('o trabalho que dura', () => {
     }
   }, 180000);
 
+  it('dois colegas com o mesmo nome: um deles aparece com o sobrenome', () => {
+    const v = em('assistente_adm', 'xara'), m = (papel: string, nome: string) => ({ id: papel, papel, nome, genero: 'feminino', desde: 0 });
+    v.vp44 = { ...v.vp44, ofi: { chave: `ofi_${v.trabalho.atual!.tInicio}_x`, colegas: [m('chefe', 'Rita Lima'), m('parceiro', 'Camila Souza'), m('rival', 'Marta Reis'), m('novato', 'Camila Rocha')] } } as never;
+    const nomes = mesa71(v, estado71(v)!)!.cartas[0].ops.map(o => o.r); expect(new Set(nomes).size).toBe(3); expect(nomes).toContain('Camila'); expect(nomes).toContain('Camila Rocha');
+  });
+
   it('quem mora com alguém recebe a história de casa', () => {
     const de = structuredClone(base); comParceiro(de, { estagio: 'casamento', idade: 31 });
     const c = PACOTES71.flatMap(p => p.arcos.filter(a => a.vida)); expect(c.length).toBeGreaterThan(0);

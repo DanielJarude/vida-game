@@ -15,7 +15,7 @@
 .mesa71 { margin: var(--space-4) 0; padding: 16px; border-radius: 14px; background: var(--superficie); box-shadow: 0 0 0 1px var(--fio); }
 .mesa71 > h3 { margin: 0 0 4px; font-size: 1.0625rem; }
 .mesa71 > p { margin: 0 0 10px; max-width: 66ch; }
-.mesa71__tem { margin: 0 0 6px; padding: 10px 12px 10px 28px; border-radius: 10px; background: color-mix(in oklab, var(--tom) 8%, var(--superficie)); font-size: 0.9375rem; line-height: 1.45; }
+.mesa71__tem { list-style: disc; margin: 0 0 6px; padding: 10px 12px 10px 28px; border-radius: 10px; background: color-mix(in oklab, var(--tom) 8%, var(--superficie)); font-size: 0.9375rem; line-height: 1.45; }
 .carta71 { min-width: 0; margin: 0; padding: 10px 0 0; border: 0; border-top: 1px solid var(--fio); }
 .carta71 legend { float: left; width: 100%; padding: 0; font-weight: 600; }
 .carta71 p { clear: both; margin: 0 0 8px; font-size: 0.9375rem; line-height: 1.4; }
