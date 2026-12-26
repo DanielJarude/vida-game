@@ -33,7 +33,7 @@ export function VidaLida57({ vida: r, fechar }: { vida: Lida; fechar: () => void
       </header>
       <section className="lida57__numeros" aria-label="O que ficou">
         <div><span>Viveu</span><strong>{r.idade} anos</strong></div>
-        <div><span>Deixou</span><strong>{reais(r.deixou)}</strong></div>
+        <div><span>Deixou</span><strong>{r.valor ?? reais(r.deixou)}</strong></div>
         <div><span>Filhos</span><strong>{r.filhos}</strong></div>
       </section>
       {r.trajetorias.length > 0 && (

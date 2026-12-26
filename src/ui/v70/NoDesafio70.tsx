@@ -1,6 +1,7 @@
 /** VIDA 70 · o desafio dentro do jogo: a faixa no Hoje (quanto falta) e o aviso de que a peça foi liberada. */
 import { useEffect, useRef } from 'react';
 import type { Vida } from '../../motor/tipos';
+import { dinheiro } from '../../motor/texto';
 import { andamento70 } from '../../motor/sistemas/desafio70';
 import { peca70 } from '../../motor/dados/desafios70';
 import { DesenhoExclusivo70 } from '../ilustracao/exclusivos70';
@@ -26,7 +27,7 @@ export function Premio70({ peca, aoFechar }: { peca: string; aoFechar: () => voi
     <dialog ref={ref} className="premio70" aria-labelledby="premio70-t" onClose={aoFechar}>
       <h2 id="premio70-t">Você cumpriu o desafio</h2>
       <DesenhoExclusivo70 id={p.id} largura={260} />
-      <p><b>{p.nome}</b></p><p>{p.tipo === 'carro' ? 'Já está na concessionária' : 'Já está nas lojas'}, por R$ {p.preco.toLocaleString('pt-BR')}. Vale para esta vida e para as próximas neste aparelho.</p>
+      <p><b>{p.nome}</b></p><p>{p.tipo === 'carro' ? 'Já está na concessionária' : 'Já está nas lojas'}, por {dinheiro(p.preco)}. Vale para esta vida e para as próximas neste aparelho.</p>
       <button type="button" className="botao botao--principal" onClick={aoFechar}>Continuar a vida</button>
     </dialog>
   );
