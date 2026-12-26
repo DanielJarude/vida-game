@@ -271,7 +271,7 @@ export function PaginaCaminhos({ vida, agir, irPara, abrirPessoa, divisao = 'ini
   // VIDA 71: o trabalho de quem tem tela própria. Enquanto ela chega, o dia a dia já está à vista (nunca uma página vazia).
   const temPalco = !!palcoDoOficio71(vida);
   useEffect16(() => { if (temPalco) void import('../v71/Palco71').catch(() => undefined); }, [temPalco]);
-  const partePalco = (qual: 'emprego' | 'dia') => <>{qual === 'emprego' && <><Cracha15 vida={vida} /><Suspense16 fallback={null}><Oficio16 vida={vida} agir={agir} /></Suspense16><Suspense16 fallback={null}><Oficio48 vida={vida} agir={agir} /></Suspense16></>}
+  const partePalco = (qual: 'emprego' | 'dia' | 'negocio' | 'contas') => <>{qual === 'emprego' && <><Cracha15 vida={vida} /><Suspense16 fallback={null}><Oficio16 vida={vida} agir={agir} /></Suspense16><Suspense16 fallback={null}><Oficio48 vida={vida} agir={agir} /></Suspense16></>}
               <div className="lado-caminho lado-caminho--trabalho" data-lado="trabalho"><Trabalho vida={vida} agir={agir} irPara={irPara} parte={parte} explorar={explorar} aoExplorar={aoExplorar} divisao palco={qual} /></div>
               {qual === 'dia' && <><LigacoesDaDivisao vida={vida} divisao="trabalho" irPara={irPara} /><Ligacoes67 vida={vida} onde="trabalho" irPara={irPara} /></>}</>;
   return (
