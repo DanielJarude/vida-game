@@ -332,7 +332,7 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {pol && modo === 'politica' && !div && <PlenarioDoPolitico vida={vida} agir={agir} />}
         {pol && modo === 'politica' && !div && <Campanha43 vida={vida} agir={agir} />}
         {modo === 'artista' && e && ocupacaoOuNula(e.ocupacaoId)?.trilha === 'cena' ? <PainelCena vida={vida} />
-          : (modo === 'autonomo' || modo === 'informal' || modo === 'plataforma' || modo === 'artista') && !oficioDoCirco71(vida) && !oficioDoHumor71(vida) && <PainelFreguesia vida={vida} />}
+          : (modo === 'autonomo' || modo === 'informal' || modo === 'plataforma' || modo === 'artista') && !oficioDoCirco71(vida) && !oficioDoHumor71(vida) && e?.ocupacaoId !== 'diretor_cinema' && <PainelFreguesia vida={vida} />}
         {(modo === 'rural' || modo === 'pesca') && <PainelCampo vida={vida} />}
         {atleta && na('ficha') && <PainelAtleta vida={vida} />}
         {atleta && na('ficha') && <Portoes57 vida={vida} area="Esporte" titulo="O que falta para a seleção" />}
@@ -694,8 +694,22 @@ function PainelCena({ vida }: { vida: Vida }) {
       ) : <p className="nota">Nenhuma proposta aberta. Testes de elenco (e, com nome e prêmios, convites diretos) trazem as próximas.</p>}
       {propostas.length > 0 && <p className="nota">Aceitar, pedir mais ou recusar: em "O que dá para fazer agora".</p>}
       <h3 className="painel-cena__titulo">O dinheiro</h3>
-      {vida.caminhos.palco ? <PalcoDoAno vida={vida} /> : <p className="nota">Ainda sem um ano de trabalhos contados.</p>}
+      <DinheiroDaCena vida={vida} />
     </section>
+  );
+}
+
+/** VIDA 71: o que os trabalhos pagaram, ano a ano (a mesma linha que entra no extrato), e o que os serviços miúdos rendem por mês. */
+function DinheiroDaCena({ vida }: { vida: Vida }) {
+  const anos = [...(vida.caminhos.audiovisual?.anos71 ?? [])].slice(-4).reverse();
+  const e = vida.trabalho.atual;
+  return (
+    <>
+      {anos.length ? (
+        <ul className="painel-cena__lista">{anos.map(a => <li key={a.ano}><strong>{a.ano}: {fmtDinheiro(a.liquido)}</strong> <span className="nota">{a.trabalhos} {a.trabalhos === 1 ? 'pagamento' : 'pagamentos'} · {fmtDinheiro(a.bruto)} no contrato{a.custos ? `, ${fmtDinheiro(a.custos)} de agente, sala e despesas` : ''}</span></li>)}</ul>
+      ) : <p className="nota">Nenhum cachê ainda. O contrato paga no fim da produção; o comercial, na hora.</p>}
+      {e && <p className="nota">Entre um trabalho e outro, os serviços miúdos (aula, locução, figuração) rendem uns {fmtDinheiro(e.salario)} por mês.</p>}
+    </>
   );
 }
 

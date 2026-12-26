@@ -32,7 +32,7 @@ function cinema(v?: Vida): Trajeto26 {
     ir: dirige ? { rotulo: 'Ver o filme', destino: 'trabalho' } : { rotulo: 'Ver a arte em Esporte, arte e fé', destino: 'outros_caminhos' },
     chaves: 'cinema diretor diretora direcao dirigir filme filmes longa curta cineasta roteirista roteiro produtor set camera festival oscar',
     comeco: 'Começa noutra arte — o palco, a fotografia, o livro — até um produtor chamar para dirigir um curta.',
-    etapas: etapas([['o primeiro curta', 'O convite; o set pequeno, quase sem dinheiro.'], ['assistente de direção', 'O set dos outros: aprender como se faz.'], ['o primeiro longa', 'Um longa com o seu nome, do roteiro à estreia.'], ['diretor estabelecido', 'Os produtores ligam com projetos.'], ['autor ou blockbuster', 'O cinema de autor nos festivais, ou a bilheteria dos grandes.']], dirige ? v!.obra53?.degrau ?? 0 : -1),
+    etapas: etapas([['o primeiro curta', 'O convite; o set pequeno, quase sem dinheiro.'], ['os curtas que viajaram', 'O curta abriu portas: dá para tentar um longa.'], ['o primeiro longa', 'Um longa com o seu nome, do roteiro à estreia.'], ['diretor estabelecido', 'Os produtores ligam com projetos.'], ['autor ou blockbuster', 'O cinema de autor nos festivais, ou a bilheteria dos grandes.']], dirige ? v!.obra53?.degrau ?? 0 : -1),
     fatores: ['Cada filme é um projeto em etapas: o dinheiro, o elenco, a filmagem, a montagem, a estreia.', 'A crítica e a bilheteria nem sempre concordam.'],
     destinos: ['curta', 'longa', 'festival', 'bilheteria'], depois: ['produzir', 'ensinar', 'a obra que fica'],
     alternativas: ['Fotografar e produzir vídeo, sem dirigir.', 'Atuar no teatro, na novela, no cinema.'], meu: dirige

@@ -9,7 +9,7 @@ import { BotaoAcao, Subnav } from '../comum';
 import { dinheiro } from '../../motor/texto';
 import { ano42, anoTemporada42, MES42 } from '../../motor/v42/comum42';
 import { ROTULO_GRUPO_ARTE42, art42De, artistaAtivo42, escadaDaArte42, escolhasDaData42, nomeDaLinguagem42, publicoDe42, regrasDaArte42, type AcaoGrupoArte42 } from '../../motor/v42/arte/arte42';
-import { ETAPAS42, ETAPAS_POR_ANO42, NOME_DO_PROJETO42, custoBase42, etapaAtual42, etapasNoAno42, opcoesDaEtapa42, type Linguagem42 } from '../../motor/v42/arte/projeto42';
+import { ETAPAS42, etapasPorAno71, NOME_DO_PROJETO42, custoBase42, etapaAtual42, etapasNoAno42, opcoesDaEtapa42, type Linguagem42 } from '../../motor/v42/arte/projeto42';
 import { lancamentos55, viverDaArte55 } from '../../motor/v55/arte/arte55';
 import { projetosPossiveis42 } from '../../motor/v42/arte/arteOps42';
 import type { Art42, Projeto42 } from '../../motor/v42/tipos42';
@@ -92,7 +92,7 @@ function Projeto({ vida, agir, x, ling }: { vida: Vida; agir: Agir; x: Art42; li
   const et = ETAPAS42[p.tipo][k];
   const ops = opcoesDaEtapa42(p.tipo, k, ano42(vida));
   const base = custoBase42(vida);
-  const cheio = etapasNoAno42(p, anoTemporada42(vida)) >= ETAPAS_POR_ANO42;
+  const cheio = etapasNoAno42(p, anoTemporada42(vida)) >= etapasPorAno71(p);
   return (
     <div className="proj42">
       <h4>{cap42(NOME_DO_PROJETO42[p.tipo])} “{p.titulo}”</h4>
@@ -107,7 +107,7 @@ function Projeto({ vida, agir, x, ling }: { vida: Vida; agir: Agir; x: Art42; li
               return <BotaoAcao key={o.id} vida={vida} agir={agir} acao={P42({ o: 'arte42', acao: 'etapa', escolha: o.id })}>{o.rotulo}{custo > 0 ? ` · ${dinheiro(custo)}` : ''}<small className="mesa42__efeito">{o.sobre}</small></BotaoAcao>;
             })}
           </div>
-          <p className="nota42">Até {ETAPAS_POR_ANO42} etapas por ano.</p>
+          <p className="nota42">{p.tipo === 'papel' ? 'As três etapas cabem no tempo da produção.' : 'Até duas etapas por ano.'}</p>
         </section>
       )}
       <ul className="proj42__feitas">{p.etapas.map((e, i) => <li key={i}>{e.texto}</li>)}</ul>

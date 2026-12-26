@@ -26,6 +26,9 @@ import { statusDaTorcida42 } from './esporte/torcida42';
 import { art42De, artistaAtivo42, publicoDe42 } from './arte/arte42';
 import { type Linguagem42 } from './arte/projeto42';
 import { podeVoltar53, sortearVarios53 } from '../v53/vistos53';
+import { haNovela, haTV } from '../sistemas/midias71';
+import { novaProposta, receberDaCena71 } from '../sistemas/audiovisual';
+import { tituloNovo } from '../sistemas/producoes';
 import { portaReality70 } from '../sistemas/portas70';
 
 /* ------------------------------------------------------------------ o contexto e os efeitos */
@@ -331,21 +334,26 @@ const casasDeContrato = (ling: Linguagem42): { tipo: TipoContrato42; nome: strin
 const assinar = (c: Ctx, k: number, mais = 0): string => {
   const o = casasDeContrato(c.ling!)[k];
   const adiant = escala(c.v, o.adiantamento * (1 + mais));
-  c.art!.contrato = { tipo: o.tipo, nome: o.nome, desde: c.ano, ate: c.ano + o.anos, royalties: o.royalties, controle: o.controle, adiantamento: adiant };
-  din(c.v, adiant);
+  // VIDA 71: o contrato fixo de elenco é salário (dizia "% do que a obra render" e não pagava nada depois da assinatura).
+  const fixo = o.tipo === 'emissora' ? escala(c.v, 26000 * (1 + mais)) : undefined;
+  c.art!.contrato = { tipo: o.tipo, nome: o.nome, desde: c.ano, ate: c.ano + o.anos, royalties: o.royalties, controle: o.controle, adiantamento: adiant, ...(fixo ? { fixo } : {}) };
+  if (c.ling === 'cena') { c.v.financas.conta += adiant; receberDaCena71(c.v, adiant, 0, `Contrato com ${o.nome}`); } else din(c.v, adiant);
   marca42(c.v, `Contrato com ${o.nome}.`);
+  if (fixo) return `Assinado com ${o.nome}: ${R(adiant)} na assinatura e ${R(fixo)} por ano, até ${c.ano + o.anos}. Eles escolhem os papéis.`;
   return `Assinado com ${o.nome}: ${R(adiant)} de adiantamento, ${Math.round(o.royalties * 100)}% do que a obra render, até ${c.ano + o.anos}.`;
 };
+
+const VILAO71 = (v: Vida) => `${ge(v) === 'feminino' ? 'uma vilã cruel' : 'um vilão cruel'} ${haNovela(v) ? 'numa novela' : haTV(v) ? 'numa série' : 'num filme'}`;
 
 const ARTE: Modelo42[] = [
   {
     id: 'contrato', area: 'arte', quando: c => !c.art?.contrato && publicoDe42(c.v) >= 20, peso: 3,
     montar: c => {
       const casas = casasDeContrato(c.ling!);
-      const grande = publicoDe42(c.v) >= 45 && casas.length > 1;
+      const grande = publicoDe42(c.v) >= 45 && casas.length > 1 && (c.ling !== 'cena' || haTV(c.v));
       const o = casas[grande ? 1 : 0];
       return {
-        titulo: `Uma proposta de ${o.nome}`, texto: `${o.nome.charAt(0).toUpperCase()}${o.nome.slice(1)} quer você: ${R(escala(c.v, o.adiantamento))} de adiantamento, ${Math.round(o.royalties * 100)}% do que a obra render${o.controle >= 0.4 ? ' — e eles opinam (muito) no trabalho' : ''}.`,
+        titulo: `Uma proposta de ${o.nome}`, texto: `${o.nome.charAt(0).toUpperCase()}${o.nome.slice(1)} quer você: ${R(escala(c.v, o.adiantamento))} ${o.tipo === 'emissora' ? `na assinatura e ${R(escala(c.v, 26000))} por ano, por ${o.anos} anos` : `de adiantamento, ${Math.round(o.royalties * 100)}% do que a obra render`}${o.controle >= 0.4 ? ' — e eles opinam (muito) no trabalho' : ''}.`,
         opcoes: [
           op('assinar', 'Assinar', 'Alcance e dinheiro; menos liberdade.', c => assinar(c, grande ? 1 : 0)),
           op('negociar', 'Negociar o adiantamento', 'Pode subir; pode esfriar.', (c, _d, r) => r.chance(0.55) ? assinar(c, grande ? 1 : 0, 0.3) : 'Esfriaram. "Voltamos a conversar."'),
@@ -499,10 +507,10 @@ const ARTE: Modelo42[] = [
   },
   {
     id: 'vilao', area: 'arte', quando: c => c.ling === 'cena' && publicoDe42(c.v) >= 20,
-    montar: () => ({
-      titulo: 'O papel de vilão', texto: 'Oferecem a você um vilão cruel numa novela — papel grande, e o público vai odiar você na rua.',
+    montar: c => ({
+      titulo: ge(c.v) === 'feminino' ? 'O papel de vilã' : 'O papel de vilão', texto: `Oferecem a você ${VILAO71(c.v)}: papel grande, e o público vai odiar você na rua.`,
       opcoes: [
-        op('aceitar', 'Aceitar', 'Um papel para a carreira; xingamentos no mercado.', c => { bonus(c, 'critica', 0.04); somarAoNome(c.v, 'arte', 2); estresse(c, 4); return 'Você aceitou o vilão. Uma senhora te xingou na padaria — sinal de que deu certo.'; }),
+        op('aceitar', 'Aceitar', 'Um papel para a carreira; xingamentos no mercado.', c => { estresse(c, 4); const tipo = haNovela(c.v) ? 'novela' : haTV(c.v) ? 'serie' : 'filme'; const p = novaProposta(c.v, { tipo, porte: 2, papel: 'papel de destaque', casa: tipo === 'filme' ? 'uma produtora de cinema' : 'uma emissora de TV aberta', titulo: tituloNovo(c.v, tipo, 'vilao'), convite: true }); return `Você disse sim. A proposta de "${p.titulo}" está na mesa do trabalho: falta assinar.`; }),
         op('recusar', 'Recusar', 'Medo de ficar marcado.', () => 'Você recusou.')
       ]
     })

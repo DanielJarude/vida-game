@@ -18,6 +18,8 @@ export interface Projeto53 {
   inicio: number;
   /** O que cada etapa decidiu (para o texto do fim): o roteiro adaptado, a captação pelo streaming, o elenco famoso. */
   marcas: string[];
+  /** VIDA 71 · o cinema: o dinheiro captado que ainda não foi gasto (é do filme, não da sua conta). */
+  verba?: number;
   /** O artista produzido (o produtor musical) ou o cliente (as visuais). */
   quem?: string;
 }

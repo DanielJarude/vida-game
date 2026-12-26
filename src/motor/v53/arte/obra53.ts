@@ -27,7 +27,10 @@ import { lancar } from '../../sistemas/extrato';
 import { habilidade } from '../../sistemas/frentes';
 import { paisDaVida } from '../../mundo/vida';
 import { anoTemporada42, nome42 } from '../../v42/comum42';
+import { dinheiro } from '../../texto';
 import { sm44 } from '../../v44/criacao/criacao44';
+import { registrarNoCurriculo } from '../../sistemas/cena';
+import { rendaDoCinema71 } from './cinema71';
 import { PERFIL_DA_OC53, type Feito53, type Obra53, type Perfil53, type Projeto53 } from './tiposObra53';
 
 /* ------------------------------------------------------------------ quem tem obra */
@@ -50,8 +53,13 @@ export function obra53De(v: Vida): Obra53 | undefined {
   let x = v.obra53;
   if (!x || x.oc !== e.ocupacaoId) {
     // VIDA 55: a obra do ofício de antes fica guardada (era apagada: o escritor que virava ator perdia os livros).
-    if (x?.feitos.length) ((v.passado55 ??= {}).obras ??= []).push({ ...x, ate: x.ano });
-    x = v.obra53 = { oc: e.ocupacaoId, perfil, desde: ano(v), ano: ano(v), degrau: degrauInicial(v, e.ocupacaoId, perfil), feitos: [], feitasNoAno: {}, etapasNoAno: 0, livro: [], ...(perfil === 'danca' ? { vinculo: 'companhia' as const, lesoes: 0 } : {}) };
+    // VIDA 71: o que está em curso também se guarda (o filme pela metade sumia ao trocar de trabalho), e quem volta ao ofício
+    // volta à sua obra: a escada, os filmes e o projeto parado.
+    if (x && (x.feitos.length || x.projeto)) ((v.passado55 ??= {}).obras ??= []).push({ ...x, ate: x.ano });
+    const antes = v.passado55?.obras ?? [];
+    const k = antes.map(o => o.oc).lastIndexOf(e.ocupacaoId);
+    if (k >= 0) { const { ate: _ate, ...o } = antes[k]; antes.splice(k, 1); x = v.obra53 = { ...o, feitasNoAno: {}, etapasNoAno: 0 }; }
+    else x = v.obra53 = { oc: e.ocupacaoId, perfil, desde: ano(v), ano: ano(v), degrau: degrauInicial(v, e.ocupacaoId, perfil), feitos: [], feitasNoAno: {}, etapasNoAno: 0, livro: [], ...(perfil === 'danca' ? { vinculo: 'companhia' as const, lesoes: 0 } : {}) };
   }
   if (x.ano !== ano(v)) { x.ano = ano(v); x.feitasNoAno = {}; x.etapasNoAno = 0; }
   return x;
@@ -95,7 +103,7 @@ export const ESCADA53: Record<Perfil53, Degrau53[]> = {
   ],
   cinema: [
     { nome: () => 'Curta-metragista', feitos: 0, sobre: 'Os curtas, com os amigos, para os festivais.' },
-    { nome: v => g(v, 'Assistente de direção', 'Assistente de direção'), feitos: 1, sobre: 'O set dos outros: aprender como se faz.' },
+    { nome: () => 'Os curtas que viajaram', feitos: 1, sobre: 'O curta abriu portas: dá para tentar um longa.' },
     { nome: () => 'O primeiro longa', feitos: 2, sobre: 'Um longa com o seu nome.' },
     { nome: v => g(v, 'Diretor estabelecido', 'Diretora estabelecida'), feitos: 4, sobre: 'Os produtores ligam com projetos.' },
     { nome: (v, x) => (x.rumo === 'blockbuster' ? g(v, 'Diretor de blockbuster', 'Diretora de blockbuster') : g(v, 'Autor reconhecido', 'Autora reconhecida')), feitos: 7, sobre: 'O topo: o cinema de autor nos festivais, ou a bilheteria dos grandes.' }
@@ -165,8 +173,18 @@ export interface Etapa53 { titulo: string; texto: (v: Vida, x: Obra53, p: Projet
 export interface TipoProjeto53 { id: string; nome: string; sobre: string; cabe?: (v: Vida, x: Obra53) => boolean; titulo: (v: Vida, x: Obra53, r: Rng) => { titulo: string; quem?: string }; etapas: Etapa53[]; renda: number; anosDeRenda: number; fama: number }
 
 const anoV = (v: Vida) => ano(v);
-const TITULOS_LIVRO = ['A casa do fim da rua', 'O verão das mangas', 'Os que ficaram', 'A última linha do trem', 'Água parada', 'O inventário', 'Quarto de despejo', 'As cartas que não mandei', 'O mapa da cidade antiga', 'Sal'];
+const TITULOS_LIVRO = ['A casa do fim da rua', 'O verão das mangas', 'Os que ficaram', 'A última linha do trem', 'Água parada', 'O inventário', 'O quarto dos fundos', 'As cartas que não mandei', 'O mapa da cidade antiga', 'Sal'];
 const TITULOS_FILME = ['O peso do mar', 'Depois da chuva', 'A rua de cima', 'Sertão de dentro', 'O último cinema', 'Ninguém dorme', 'O vizinho', 'Asfalto', 'Os invisíveis', 'Três dias em março'];
+const FILME_A = ['O fim', 'A volta', 'O silêncio', 'A casa', 'O inverno', 'A primeira noite', 'O caminho', 'A outra margem', 'O verão', 'A fila', 'O retrato', 'A promessa', 'O ensaio', 'A dívida', 'O recado'];
+const FILME_B = ['da rua onze', 'de Helena', 'dos meus tios', 'do trem das seis', 'sem legenda', 'de quem ficou', 'na casa ao lado', 'da costureira', 'dos dias úteis', 'do meu pai', 'da última balsa', 'de duas irmãs', 'do farol', 'da fábrica', 'depois do almoço'];
+/** VIDA 71: um título que esta carreira ainda não usou (o mesmo "Asfalto" voltava três vezes em quinze anos). */
+function tituloDeFilme71(v: Vida, x: Obra53, r: Rng): string {
+  const vistos = new Set([...x.feitos, ...(v.passado55?.obras ?? []).flatMap(o => o.feitos)].map(f => f.titulo));
+  const livres = TITULOS_FILME.filter(t => !vistos.has(t) && (br(v) || !/Sertão/.test(t)));
+  if (livres.length && r.chance(0.5)) return pick(r, livres);
+  for (let k = 0; k < 60; k++) { const t = `${pick(r, FILME_A)} ${pick(r, FILME_B)}`; if (!vistos.has(t)) return t; }
+  return livres.length ? pick(r, livres) : `Filme de ${ano(v)}`;
+}
 const TITULOS_DANCA = ['Raiz', 'O corpo e a cidade', 'Giselle', 'O lago dos cisnes', 'Vento sul', 'Travessia', 'Chão batido', 'Silêncio'];
 const pick = <T,>(r: Rng, xs: T[]) => xs[r.int(0, xs.length - 1)];
 
@@ -326,7 +344,7 @@ export const PROJETOS53: Record<Perfil53, TipoProjeto53[]> = {
   ],
   cinema: [{
     id: 'filme', nome: 'Um filme', sobre: 'O roteiro, a captação, o elenco, a filmagem, a montagem, o lançamento.', renda: 2, anosDeRenda: 3, fama: 2.5,
-    titulo: (_v, _x, r) => ({ titulo: pick(r, TITULOS_FILME) }),
+    titulo: (v, x, r) => ({ titulo: tituloDeFilme71(v, x, r) }),
     etapas: [
       { titulo: 'O roteiro', texto: (_v, x, p) => `${x.degrau === 0 ? 'Um curta' : 'Um longa'}: "${p.titulo}". De onde vem a história?`, escolhas: [
         { id: 'proprio', rotulo: 'Um roteiro seu, original', sobre: 'Mais autoral; mais difícil de vender.', q: 10, risco: 4, marca: 'o roteiro original', texto: 'Oito tratamentos. O nono foi para a gaveta; o décimo, para o set.' },
@@ -336,7 +354,7 @@ export const PROJETOS53: Record<Perfil53, TipoProjeto53[]> = {
       { titulo: 'A captação', texto: (v, x) => `O dinheiro para filmar.${x.degrau === 0 ? ' Um curta custa pouco — mas custa.' : ''}${br(v) && anoV(v) >= 1993 && anoV(v) < 2001 ? ' A Lei do Audiovisual acabou de reabrir a torneira.' : ''}`, escolhas: [
         { id: 'embrafilme', rotulo: 'Pedir à Embrafilme', sobre: 'A estatal do cinema financia; a fila é longa.', cabe: v => br(v) && anoV(v) >= 1970 && anoV(v) <= 1989, passa: (_v, x) => clamp(0.3 + x.degrau * 0.12, 0.2, 0.8), custo: -8, marca: 'a Embrafilme', texto: 'A Embrafilme aprovou.', naoPassou: 'A Embrafilme pôs o projeto na fila do ano que vem.' },
         { id: 'lei', rotulo: 'Captar pela lei de incentivo', sobre: 'Empresas investem e abatem do imposto; é preciso convencer cada uma.', cabe: v => br(v) && anoV(v) >= 1993, passa: (_v, x, p) => clamp(0.25 + x.degrau * 0.1 + p.qualidade / 300, 0.15, 0.8), custo: -10, marca: 'a lei de incentivo', texto: 'Uma estatal de energia entrou como patrocinadora principal.', naoPassou: 'Seis meses batendo de porta em porta. Nenhuma empresa topou ainda.' },
-        { id: 'edital', rotulo: 'O edital público de cinema', sobre: 'Dinheiro público por concurso; depende do projeto.', cabe: v => !br(v) || anoV(v) >= 2002, passa: (_v, _x, p) => clamp(p.qualidade / 110, 0.15, 0.75), custo: -12, marca: 'o edital', texto: 'O projeto foi aprovado no edital.', naoPassou: 'O edital saiu. O seu projeto não estava na lista.' },
+        { id: 'edital', rotulo: 'O edital público de cinema', sobre: 'Dinheiro público por concurso; depende do projeto.', cabe: v => (br(v) ? anoV(v) >= 2002 : anoV(v) >= 1960), passa: (_v, _x, p) => clamp(p.qualidade / 110, 0.15, 0.75), custo: -12, marca: 'o edital', texto: 'O projeto foi aprovado no edital.', naoPassou: 'O edital saiu. O seu projeto não estava na lista.' },
         { id: 'streaming', rotulo: 'Vender para uma plataforma de streaming', sobre: 'Dinheiro grande e rápido; o filme é deles.', cabe: (v, x) => anoV(v) >= 2016 && x.degrau >= 2, passa: (_v, x) => clamp(0.2 + x.degrau * 0.12, 0.2, 0.75), custo: -20, risco: 2, marca: 'o streaming', rumo: 'blockbuster', texto: 'A plataforma comprou. O contrato tinha oitenta páginas.', naoPassou: 'A plataforma disse que "não é o perfil da casa".' },
         { id: 'produtora', rotulo: 'Fechar com uma produtora', sobre: 'Eles põem o dinheiro e mandam junto.', q: -2, custo: -6, marca: 'a produtora', texto: 'A produtora entrou. O produtor-executivo também.' },
         { id: 'bolso', rotulo: 'Filmar com o próprio dinheiro', sobre: 'Liberdade total; a conta é sua.', custo: 5, q: 4, marca: 'o dinheiro do bolso', rumo: 'autor', texto: 'Você raspou a conta. O filme é seu, inteiro.' }
@@ -358,7 +376,7 @@ export const PROJETOS53: Record<Perfil53, TipoProjeto53[]> = {
       ] },
       { titulo: 'O lançamento', texto: (_v, _x, p) => `"${p.titulo}" está pronto.`, escolhas: [
         { id: 'festival', rotulo: 'Estrear num festival', sobre: 'A crítica e os prêmios. Bilheteria pequena.', q: 6, marca: 'o festival', rumo: 'autor', texto: 'A estreia foi no festival.' },
-        { id: 'circuito', rotulo: 'Estrear no circuito comercial', sobre: 'Salas de shopping; bilheteria.', q: 4, custo: 2, cabe: (_v, x) => x.degrau >= 1, marca: 'o circuito', rumo: 'blockbuster', texto: 'Duzentas salas no fim de semana de estreia.' },
+        { id: 'circuito', rotulo: 'Estrear no circuito comercial', sobre: 'Muitas salas; bilheteria.', q: 4, custo: 2, cabe: (_v, x) => x.degrau >= 1, marca: 'o circuito', rumo: 'blockbuster', texto: 'No fim de semana de estreia, o cartaz estava na porta de cada cinema da cidade.' },
         { id: 'plataforma', rotulo: 'Lançar direto numa plataforma', sobre: 'Muita gente vê; pouca gente lembra.', q: 2, custo: -2, cabe: v => anoV(v) >= 2016, marca: 'a plataforma', texto: 'O filme entrou no catálogo numa sexta-feira.' }
       ] }
     ]
@@ -419,7 +437,7 @@ export function dispObra53(v: Vida, op: OpObra53): Veredito {
     const e = escolhasDaEtapa53(v, x).find(y => y.id === op.escolha);
     if (!e) return bloqueio('requisito', 'Essa escolha não cabe agora.');
     const c = custoDaEscolha53(v, x, e);
-    return c > 0 && v.financas.conta < c ? bloqueio('requisito', 'Não há esse dinheiro na conta.') : PERMITIDO;
+    return c > 0 && v.financas.conta + (x.projeto.verba ?? 0) < c ? bloqueio('requisito', x.perfil === 'cinema' ? 'Não há esse dinheiro na verba do filme nem na conta.' : 'Não há esse dinheiro na conta.') : PERMITIDO;
   }
   const s = especiais53(v, x).find(y => y.id === op.id);
   if (!s) return bloqueio('requisito', 'Isso não cabe agora.');
@@ -447,17 +465,25 @@ function andar(v: Vida, x: Obra53, id: string, r: Rng): string {
   const e = escolhasDaEtapa53(v, x).find(y => y.id === id)!;
   const c = custoDaEscolha53(v, x, e);
   x.etapasNoAno++;
-  if (c) { din(v, -c, `${t.nome}: ${e.rotulo.toLowerCase()}`); if (c > 0) p.gasto += c; }
+  const nome = `${t.nome}: ${e.rotulo.toLowerCase()}`;
+  if (c > 0) { const daVerba = Math.min(p.verba ?? 0, c); if (daVerba) p.verba = (p.verba ?? 0) - daVerba; din(v, -(c - daVerba), nome); p.gasto += c; }
   if (e.passa && !r.chance(e.passa(v, x, p))) {
     p.recusas++;
     p.qualidade = Math.round(clamp(p.qualidade + 1));
     return e.naoPassou ?? 'Não deu desta vez.';
   }
+  // VIDA 71: o dinheiro de fora só entra quando alguém diz sim (o edital recusado pagava do mesmo jeito). No cinema, ele é a
+  // verba do filme: paga a produção, e o cachê da direção é uma parte dita.
+  let daCasa = '';
+  if (c < 0) {
+    if (x.perfil === 'cinema') { const cache = Math.round(-c * 0.15 / 10) * 10; p.verba = (p.verba ?? 0) - c - cache; din(v, cache, `Direção de "${p.titulo}"`); daCasa = ` A verba do filme: ${dinheiro(p.verba)}. O seu cachê de direção: ${dinheiro(cache)}.`; }
+    else din(v, -c, nome);
+  }
   p.qualidade = Math.round(clamp(p.qualidade + (e.q ?? 0)));
   p.risco = Math.round(clamp(p.risco + (e.risco ?? 0)));
   if (e.marca) p.marcas.push(e.marca);
   if (e.rumo && x.perfil === 'cinema') x.rumo = e.rumo;
-  let texto = e.texto;
+  let texto = e.texto + daCasa;
   // A dança: o ensaio puxado e o salto arriscado pesam no corpo.
   if (x.perfil === 'danca' && (e.risco ?? 0) >= 10 && r.chance(0.12 + Math.max(0, idade(v) - 28) * 0.02)) { texto += ' ' + lesionar(v, x, r); }
   p.etapa++;
@@ -479,6 +505,8 @@ function concluir(v: Vida, x: Obra53, t: TipoProjeto53, r: Rng): string {
   const f: Feito53 = { titulo: p.titulo, tipo: t.id, ano: ano0, resultado, texto, ...(renda > 0 && t.anosDeRenda ? { renda: Math.round(renda * 10) / 10, ate: ano0 + t.anosDeRenda } : {}), ...(premio ? { premio } : {}) };
   x.feitos.push(f);
   x.livro.push({ ano: ano0, texto });
+  // VIDA 71: o filme conta no currículo e no prestígio (o prêmio da direção não entrava em lugar nenhum).
+  if (x.perfil === 'cinema') registrarNoCurriculo(v, { tipo: curta ? 'curta' : 'filme', titulo: p.titulo, papel: 'direção', onde: 'o seu filme', repercussao: resultado === 'sucesso' ? (premio ? 3 : 2) : resultado === 'morno' ? 1 : 0, porte: curta ? 0 : x.degrau >= 3 ? 3 : 2, ...(premio ? { premio: { nome: premio, venceu: true, categoria: 'Direção', edicao: ano0, obra: p.titulo, alcance: /internacional/.test(premio) ? 'internacional' as const : 'nacional' as const } } : {}) });
   // O primeiro ano de renda entra agora (as visuais recebem o pagamento todo na entrega).
   if (renda > 0) din(v, sm44(v, renda), `${p.titulo}: ${t.anosDeRenda ? 'o primeiro ano de direitos' : 'o pagamento'}`);
   if (resultado !== 'fracasso') somarAoNome(v, 'arte', t.fama * (resultado === 'sucesso' ? 1 : 0.4) * (curta ? 0.4 : 1) + (premio ? 2 : 0));
@@ -492,7 +520,7 @@ function premioDe(v: Vida, x: Obra53, r: Rng): string {
   const b = br(v);
   const a = ano(v);
   if (x.perfil === 'escrita') return b ? (a >= 1959 && r.chance(0.6) ? 'o Prêmio Jabuti' : 'um prêmio literário nacional') : 'um prêmio literário nacional';
-  if (x.perfil === 'cinema') return x.rumo === 'blockbuster' ? 'o prêmio do público' : b && r.chance(0.5) ? 'o Kikito em Gramado' : 'um prêmio num festival internacional';
+  if (x.perfil === 'cinema') return x.rumo === 'blockbuster' ? 'o prêmio do público' : r.chance(0.6) ? 'o prêmio de direção da Mostra Nacional de Cinema' : 'um prêmio num festival internacional';
   if (x.perfil === 'produtor') return b && a >= 2000 ? 'um Grammy Latino' : 'o prêmio da música do ano';
   if (x.perfil === 'danca') return 'o prêmio da crítica de dança';
   if (x.perfil === 'orquestra') return 'o prêmio da crítica de música clássica';
@@ -556,11 +584,12 @@ registrarExtra38(['obra53'], dispObra53 as never, fazerObra53 as never);
 
 registrarGanchoDoAno39((v: Vida) => {
   const x = v.obra53;
-  if (!x) return;
   const a = ano(v);
+  rendaDoCinema71(v, a);
+  if (!x) return;
   if (v.trabalho.atual?.ocupacaoId !== x.oc) return;
   // Os direitos (o livro, o filme, o disco do artista que estourou) seguem pagando.
-  const rendas = x.feitos.filter(f => f.renda && f.ate && f.ate >= a && f.ano < a);
+  const rendas = x.perfil === 'cinema' ? [] : x.feitos.filter(f => f.renda && f.ate && f.ate >= a && f.ano < a);
   const total = rendas.reduce((s, f) => s + (f.renda ?? 0), 0);
   if (total > 0) din(v, sm44(v, total), rendas.length === 1 ? `Direitos: ${rendas[0].titulo}` : 'Direitos das obras');
   // O estúdio próprio rende.
