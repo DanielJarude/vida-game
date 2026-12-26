@@ -45,3 +45,13 @@ export const portaInventor71 = (v: Vida): boolean => v.t - v.eu.tNasc >= 18 * 12
 export const portaRestauro71 = (v: Vida): boolean => idade(v) >= 18 && !v.justica?.prisao;
 export const portaParque71 = (_v: Vida): boolean => false;
 export const portaReality71 = (_v: Vida): boolean => false;
+const FAMILIA71: Record<string, 'carro' | 'caminhao' | 'onibus' | 'marceneiro' | 'pedreiro' | 'eletricista' | 'encanador' | undefined> = {
+  mecanico: 'carro', dono_oficina: 'carro', motorista_caminhao: 'caminhao', caminhoneiro: 'caminhao', motorista_onibus: 'onibus', marceneiro: 'marceneiro', dono_marcenaria: 'marceneiro',
+  pedreiro: 'pedreiro', empreiteiro: 'pedreiro', eletricista: 'eletricista', encanador: 'encanador'
+};
+/** VIDA 71: o ofício que tem um serviço em andamento (`v71/oficina71`). */
+export function familiaOficina71(v: Vida): 'carro' | 'caminhao' | 'onibus' | 'marceneiro' | 'pedreiro' | 'eletricista' | 'encanador' | undefined {
+  if (v.justica?.prisao || v.morte) return undefined;
+  const oc = v.trabalho.atual?.ocupacaoId ?? '';
+  return FAMILIA71[oc];
+}

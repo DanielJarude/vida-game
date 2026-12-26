@@ -24,3 +24,21 @@ O ano de cada brinquedo é o primeiro em que ele aparece à venda no jogo, com f
 - Sem fonte por país: a data é a mesma no mundo todo.
 - As faixas de clima por país (`zona71`) são uma simplificação minha, por região, sem fonte consultada.
 - Situação da guerra (1940 a 1944): só no Reino Unido, onde o apagão noturno está documentado. https://en.wikipedia.org/wiki/Blackout_(wartime) e https://www.iwm.org.uk/history/the-nation-at-a-standstill-shutdown-in-the-second-world-war
+
+## Mecânico
+- Junta do cabeçote (água no óleo, fumaça branca): https://www.theaa.com e https://blog.amsoil.com. Bolha de vapor na gasolina: https://en.wikipedia.org/wiki/Vapor_lock. Platinado e condensador: https://www.yourmechanic.com e https://www.hagerty.com
+- A tomada de diagnóstico (Estados Unidos 1996, União Europeia 2001, Brasil 2007): https://ww2.arb.ca.gov e https://en.wikipedia.org/wiki/On-board_diagnostics. O jogo usa um ano só para o mundo todo.
+- Orçamento por escrito, peça original salvo autorização e garantia de 90 dias: Código de Defesa do Consumidor do Brasil, arts. 21, 26 e 40 (resumos do Idec e do Procon-SP). Nenhuma tela cita a lei nem o prazo.
+
+## Caminhão e ônibus
+- Brasil, a partir de 2015: no máximo 5 h 30 seguidas de volante e 11 h de descanso por dia. Lei 13.103/2015, lida em resumo no contabeis.com.br. Em 2023, o STF (ADI 5322) derrubou o fracionamento das 11 h; a tela não fala em fracionar.
+- União Europeia, a partir de 2007 (Croácia, 2013, quando entrou): 45 minutos depois de 4 h 30 e, em regra, 11 h de descanso. Regulamento 561/2006, nas páginas de https://transport.ec.europa.eu, https://europa.eu e https://www.ela.europa.eu
+- Nos outros países, a tela não cita lei: não conferi.
+- O cansaço do jogo (11 h desde a última cama, café que tira 3 h) é regra de jogo, sem fonte.
+
+## Marceneiro, pedreiro, eletricista e encanador
+- Neutro frouxo faz umas luzes brilharem demais e outras enfraquecerem ("A padaria que apaga"): https://powermonitors.com/whitepapers/identifying-loose-neutrals/ e https://inspectapedia.com/electric/Flickering-Lights-Bad-Neutral-Wire.php
+- Pancada no cano quando a torneira fecha de repente, e o amortecedor de ar ("As três batidas"): https://www.bobvila.com/articles/water-hammer e https://finehomebuilding.com/project-guides/plumbing/eliminating-water-hammer
+- Dispositivo que desarma na fuga de corrente: só achei a data brasileira (norma de 1997) em fontes secundárias. Nenhuma tela cita a norma nem o ano.
+- Caimento do esgoto e prazo de cura da laje: as fontes divergem nos números, e a tela não dá número (manda seguir o prazo do projeto).
+- Sem fonte consultada: ralo seco, umidade da madeira, válvula de caldeira, peso das placas solares e os anos em que cada obra começa a aparecer.

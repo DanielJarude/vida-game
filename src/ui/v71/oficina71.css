@@ -1,0 +1,65 @@
+/* VIDA 71 · o carro no elevador, a estrada e a obra. Só tokens fora dos desenhos: vale no claro e no escuro. */
+.ofi71 { display: grid; gap: var(--space-3); margin-bottom: var(--space-4); }
+.ofi71 > * { margin-top: 0; margin-bottom: 0; min-width: 0; }
+.elevador71 { position: relative; max-width: 520px; margin: 0 auto; border-radius: 14px; overflow: hidden; }
+.elevador71 > svg:first-child { display: block; width: 100%; height: auto; }
+.elevador71 > :last-child { position: absolute; left: 50%; bottom: 36%; width: 50%; height: auto; transform: translateX(-50%); }
+.elevador71--fora > :last-child { bottom: 12%; width: 56%; }
+.ofi-parede71 { fill: #cfd3cb; } .ofi-chao71 { fill: #8f938c; }
+.linha-horas71 { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.horas71 { display: inline-flex; align-items: center; gap: 4px; font-size: 0.875rem; }
+.horas71 i { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--fio-forte); }
+.horas71 i.on { background: var(--tom, var(--acao)); box-shadow: none; }
+.horas71 b { margin-left: 4px; }
+.pistas71--ofi b { display: block; font-weight: 600; }
+.pistas71--ofi li { line-height: 1.45; max-width: 62ch; }
+.provas71, .sus71 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+#root .provas71 .botao { width: 100%; height: 100%; min-height: 56px; display: grid; align-content: center; gap: 2px; white-space: normal; text-align: left; justify-items: start; }
+.provas71 .acao { margin: 0; min-width: 0; }
+.provas71 small { font-size: 0.875rem; font-weight: 400; color: var(--tinta-2); }
+.sus71 button { min-height: 52px; padding: 8px 12px; border: 1px solid var(--fio-forte); border-radius: 12px; background: var(--superficie); color: var(--tinta); font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.sus71 button[aria-pressed='true'] { border: 2px solid var(--tom, var(--acao)); padding: 7px 11px; font-weight: 600; background: color-mix(in oklab, var(--tom, var(--acao)) 14%, var(--superficie)); }
+.sus71 button:focus-visible { outline: 3px solid var(--acao); outline-offset: 1px; }
+.sus71 button:disabled { cursor: default; color: var(--tinta-2); text-decoration: line-through; }
+.sus71 small { display: block; font-size: 0.875rem; text-decoration: none; }
+.duas71--ofi .fala71 { margin-bottom: 0; }
+/* a estrada */
+.rota71 { position: relative; max-width: 520px; margin: 0 auto; border-radius: 14px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--fio); }
+.rota71 > svg { display: block; width: 100%; height: auto; }
+.rota71__carro { position: absolute; bottom: 31%; transform: translateX(-50%); }
+.rota71__carro > svg { display: block; width: 100%; height: auto; }
+.rota-ceu71 { fill: #bcd3e0; } .rota-serra71 { fill: #7f9a7a; }
+.rota-fio71 { stroke: var(--fio-forte); stroke-width: 3; } .rota-feito71 { stroke: var(--tom, var(--acao)); stroke-width: 4; }
+.rota-ja71 { fill: var(--tom, var(--acao)); } .rota-falta71 { fill: var(--superficie); stroke: var(--fio-forte); stroke-width: 2; }
+.rota-h71 { fill: var(--tinta-2); font-size: 12px; text-anchor: middle; }
+.rota-cama71 { fill: none; stroke: var(--tinta); stroke-width: 2; } .rota-cama71--ruim { stroke: var(--tinta-2); stroke-dasharray: 3 2; }
+.meds71 { display: grid; gap: 10px; margin: var(--space-3) 0; }
+.med71 > span { display: flex; justify-content: space-between; gap: 12px; font-size: 0.875rem; }
+.med71 > i { display: block; height: 8px; margin-top: 4px; border-radius: 4px; background: var(--fio); overflow: hidden; }
+.med71 > i > i { display: block; height: 100%; background: var(--tom, var(--acao)); }
+.med71--ruim > i > i { background: var(--ruim); } .med71--ruim b { color: var(--ruim); }
+.conta71 { font-size: 0.875rem; font-weight: 400; color: var(--tinta-2); }
+/* a linha */
+.bus71 { max-width: 520px; margin: 0 auto; padding: 12px; border-radius: 14px; background: #3f6f73; }
+.bus71__janelas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.bus71__janelas span { height: 44px; border-radius: 6px; background: linear-gradient(#c5dbe6 60%, #9db59a 60%); }
+.bus71 ul { list-style: none; display: flex; justify-content: space-evenly; gap: 12px; margin: 10px 0 0; padding: 0; }
+.bus71 li { display: grid; justify-items: center; gap: 4px; padding: 8px 14px; border-radius: 12px 12px 4px 4px; background: #2b4f53; color: #fff; }
+.bus71 li svg { border-radius: 50%; }
+/* a obra */
+.obra71 { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; border-radius: 14px; }
+/* quem fala, com o rosto ao lado */
+.ofi71 .quem71 { display: flex; flex-wrap: nowrap; align-items: flex-start; gap: 12px; margin: var(--space-3) 0; font-size: 1rem; color: var(--tinta); }
+.ofi71 .quem71 > svg, .ofi71 .quem71 > .retrato { flex: none; border-radius: 50%; }
+.ofi71 .quem71 p { margin: 0; min-width: 0; max-width: 62ch; }
+.ofi71 .quem71 small { display: block; margin-top: 4px; font-size: 0.875rem; color: var(--tinta-2); }
+#root .provas71 .botao b, #root .provas71 .botao small { display: block; text-align: left; }
+.ofi71 .abre71 { display: block; font-size: 1rem; color: var(--tinta); }
+.ofi71 .abre71 > summary { justify-content: space-between; border-top: 1px solid var(--fio); font-weight: 600; cursor: pointer; }
+.ofi71 .abre71 > summary::after { content: ''; width: 9px; height: 9px; margin: 0 6px 4px 12px; flex: none; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.ofi71 .abre71[open] > summary::after { transform: rotate(225deg); margin-bottom: -4px; }
+.ofi71 .abre71 > p { margin: 0 0 var(--space-3); max-width: 62ch; }
+.ofi71 .abre71 .opcoes68 { margin-bottom: var(--space-3); }
+.pede71 { margin-top: var(--space-3); padding: 14px 16px; border-radius: 14px; background: var(--superficie); box-shadow: inset 0 0 0 1px var(--fio); }
+.pede71 > h4 { margin: 0; font-size: 0.875rem; font-weight: 400; color: var(--tinta-2); }
+.pede71 > .pede71__t { margin: 2px 0 0; font-weight: 600; }
