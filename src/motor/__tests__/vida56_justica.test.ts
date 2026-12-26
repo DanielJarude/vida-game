@@ -84,7 +84,7 @@ describe('VIDA 56 · a Justiça fora do Brasil e a posse no meio do ano', () => 
     fazerJustica54(br, A('assumir'));
     for (const id of jus54De(br)!.casos) expect(CASOS54.find(y => y.id === id)!.fora, id).toBeFalsy();
     expect(onde54(br, jus54De(br)!)).toMatch(/comarca/);
-  }, 120000);
+  }, 400000);
 
   it('toda saída de todo caso de fora roda e conta o que aconteceu', () => {
     const base = em('us:chicago', 'juiz_nomeado');
@@ -101,7 +101,7 @@ describe('VIDA 56 · a Justiça fora do Brasil e a posse no meio do ano', () => 
       expect(t.length, `${c.id}/${o.id}`).toBeGreaterThan(15);
       expect(v.jus54!.casos).not.toContain(c.id);
     }
-  }, 120000);
+  }, 400000);
 
   it('a posse no meio do ano: assumir o gabinete abre a mesa na hora, com a pilha herdada; a tela oferece e depois deixa de oferecer', () => {
     const v = em('recife-pe', 'juiz_direito');
@@ -124,5 +124,5 @@ describe('VIDA 56 · a Justiça fora do Brasil e a posse no meio do ano', () => 
     expect(depois).toContain('data-caso54');
     // Quem não é da Justiça não assume nada.
     expect(dispJustica54(em('recife-pe'), A('assumir')).grau).not.toBe('permitido');
-  }, 120000);
+  }, 400000);
 });

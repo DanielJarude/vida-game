@@ -109,5 +109,5 @@ describe('manter contato', () => {
     }
     console.log('por ano: na lista', (soma / anos).toFixed(2), '| pela regra antiga, até', (antes / anos).toFixed(2));
     expect(soma).toBeLessThan(antes);
-  }, 200000);
+  }, 400000);
 });

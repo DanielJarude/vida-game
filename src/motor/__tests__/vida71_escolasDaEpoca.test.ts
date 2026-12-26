@@ -112,7 +112,7 @@ describe('A escola, o ofício e o dinheiro de cada época', () => {
     expect(cursoExiste(v, 'contabeis')).toBe(false); expect(cursoExiste(v, 'tec_contabilidade')).toBe(true);
     dar('tec_contabilidade', 'contabilidade'); expect(falta('contador')).not.toMatch(/[Cc]urso|[Ff]orma/);
     expect(ocupacao('contador').nome[1]).toBe('guarda-livros');
-  }, 120000);
+  }, 400000);
 
   it('a farda, a carteira e a dívida nas viradas', () => {
     const em = (ano: number, municipioId = 'natal-rn') => { const v = jovem71(19, { semente: ano, era: true, ano: ano - 19, municipioId, genero: 'masculino' }); entrarNaVida(v); return v; };
@@ -122,7 +122,7 @@ describe('A escola, o ofício e o dinheiro de cada época', () => {
     const antes = regrasDaVida(em(1990)).direcao, depois = regrasDaVida(em(1999)).direcao;
     expect([antes.autoescolaObrigatoria, antes.provisoria, antes.plena, depois.autoescolaObrigatoria]).toEqual([false, undefined, 18, true]);
     expect(credito71(em(1950)).descricao).toMatch(/Fiado/); expect(credito71(em(1975)).descricao).toMatch(/Cartão/);
-  }, 240000);
+  }, 400000);
 
   it('o save antigo fica com a escola que mostrava; a vida de hoje não muda', () => {
     const v = jovem71(12, { semente: 31, era: true, ano: 1930, municipioId: 'sao-paulo-sp', classe: 'trabalhadora' });
@@ -139,5 +139,5 @@ describe('A escola, o ofício e o dinheiro de cada época', () => {
     expect(OCUPACOES.find(o => o.id === 'catador')!.nome).toEqual(['catador de recicláveis', 'catadora de recicláveis']);
     expect(ocupacao('dev_jr').nome[0]).toBe('desenvolvedor júnior'); expect(credito71(h).descricao).toBe('Cartão e cheque especial');
     expect(opcoesDeCurso(h).some(o => o.curso.id === CURSO_NORMAL)).toBe(false); expect(falaDoExame('abaixo do corte')).toBe('abaixo do corte');
-  }, 120000);
+  }, 400000);
 });

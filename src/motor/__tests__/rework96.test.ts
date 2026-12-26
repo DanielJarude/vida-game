@@ -130,7 +130,9 @@ describe('Fase C · os atributos no motor: diferença, não destino', () => {
 
   it('a constituição: duas vidas iguais, uma forte e uma frágil — a saúde de referência e o risco de doença diferem; a idade pesa em ambas', () => {
     const forte = transacao(viverAte(nova({ semente: 730, atributos: ESCOLHIDOS({ saude: 98 }) }), 40), x => { x.corpo.saude = 75; x.corpo.condicoes = []; }).vida;
-    const fragil = transacao(viverAte(nova({ semente: 730, atributos: ESCOLHIDOS({ saude: 62 }) }), 40), x => { x.corpo.saude = 75; x.corpo.condicoes = []; }).vida;
+    // A MESMA vida aos 40, só com a outra constituição: em duas vidas vividas à parte, os hábitos sorteados também mudam a saúde.
+    const nasceFragil = nova({ semente: 730, atributos: ESCOLHIDOS({ saude: 62 }) });
+    const fragil = transacao(forte, x => { x.predisposicoes = { ...x.predisposicoes!, saude: predisposicao(nasceFragil, 'saude') }; }).vida;
     const soma = (v: Vida) => fatoresSaude(v).reduce((s, f) => s + f.efeito, 0);
     expect(soma(forte)).toBeGreaterThan(soma(fragil));
     expect(fatoresSaude(forte).some(f => f.id === 'constituicao' && f.efeito > 0)).toBe(true);

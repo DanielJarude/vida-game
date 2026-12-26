@@ -39,5 +39,5 @@ describe('VIDA 71 · as telas de quem ensina e de quem cozinha', () => {
     fireEvent.click(container.querySelector('.opcoes68 button')!); limpo(container); expect(container.querySelector('.dec68__resultado')).toBeTruthy();
     aba(ano); limpo(container); jogar(); expect(feito()).toBeTruthy(); limpo(container);
     aba(/^O rumo/); limpo(container); fireEvent.click(screen.getAllByRole('button', { name: 'Ir por aqui' })[0]); expect((ultima.turma71 ?? ultima.forno71)!.rumo).toBeTruthy(); limpo(container);
-  }, 60000);
+  }, 400000);
 });

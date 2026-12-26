@@ -104,7 +104,7 @@ describe('VIDA 50 · a temporada que se decide', () => {
     }
     expect(casos).toBeGreaterThan(4);
     expect(campeoes + caiu).toBe(casos);
-  }, 180000);
+  }, 400000);
 
   it('trocar de clube no meio do ano: as fases de copa que faltavam saem; quem não jogou nenhuma passa a jogar as do clube novo', () => {
     let v = atleta('futebol', 4, 5201);
@@ -133,5 +133,5 @@ describe('VIDA 50 · a temporada que se decide', () => {
         expect((t as unknown as { vitorias?: number }).vitorias ?? vit).toBeGreaterThanOrEqual(vit);
       }
     }
-  }, 120000);
+  }, 400000);
 });

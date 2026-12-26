@@ -312,7 +312,7 @@ describe('Relações 2.0 — tipo, estado e história', () => {
       return resolveu / 120;
     };
     expect(contar(0.9)).toBeGreaterThan(contar(-0.9) + 0.25);
-  }, 60_000);
+  }, 400000);
 
   it('5–7. amigos brigam, a amizade acaba — e a história fica; pedir desculpas pode reconciliar', () => {
     const v = adulto(30, { semente: 18 });

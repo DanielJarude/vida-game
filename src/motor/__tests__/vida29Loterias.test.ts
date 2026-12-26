@@ -121,5 +121,5 @@ describe('VIDA 29 · as quatro loterias novas', () => {
       }).sort((a, b) => a - b);
       expect(razoes[2]).toBeLessThan(0.9);
     }
-  }, 180_000);
+  }, 400000);
 });

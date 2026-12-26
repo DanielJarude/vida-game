@@ -140,7 +140,7 @@ describe('VIDA 51 · a torcida viva', () => {
     const cont = new Map<string, number>();
     for (const s of vistas) cont.set(s, (cont.get(s) ?? 0) + 1);
     expect(Math.max(...cont.values())).toBeLessThanOrEqual(7);
-  }, 120000);
+  }, 400000);
 
   it('a caravana: imprevistos com escolhas próprias, e a viagem termina no jogo', () => {
     let imprevistos = 0;

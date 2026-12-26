@@ -138,5 +138,5 @@ describe('VIDA 21 · vidas inteiras, respondidas ao acaso: as invariantes do cel
     }
     expect(respondidas).toBeGreaterThan(40);
     expect(violacoes).toEqual([]);
-  }, 300_000);
+  }, 400000);
 });

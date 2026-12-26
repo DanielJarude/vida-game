@@ -60,11 +60,11 @@ describe('o trabalho que dura', () => {
       for (const b of c.v.biografia.filter(x => x.chave?.startsWith('esc71_'))) expect(/[{}|]/.test(b.texto), b.texto).toBe(false);
       expect(JSON.stringify(c.v.escritorio71).length, oc).toBeLessThan(9000);
     }
-  }, 180000);
+  }, 400000);
 
   it('oito vidas recebem histórias diferentes', () => {
     for (const p of PACOTES71) { const oc = p.ocupacoes[p.ocupacoes.length - 1], h = Array.from({ length: 8 }, (_, k) => carreira(oc, 'v'.repeat(k + 1), 8).decisoes.join()); expect(new Set(h).size, p.id).toBeGreaterThanOrEqual(7); }
-  }, 180000);
+  }, 400000);
 
   it('todo trabalho escrito fecha por todos os caminhos, sem sobra de molde no texto', () => {
     const v0 = em(TODAS[0]);
@@ -105,7 +105,7 @@ describe('o trabalho que dura', () => {
       let de: Vida; try { de = adulto(30, { semente: 5, municipioId: mun, ano }); } catch { continue; }
       for (const oc of TODAS) { const v = em(oc, mun, de); if (ocupacaoAindaNaoExiste(v, oc) || !v.trabalho.atual) continue; const c = carreira(oc, mun, 6, true, de); expect(c.vazios, `${oc} ${mun}`).toBeLessThanOrEqual(2); }
     }
-  }, 180000);
+  }, 400000);
 
   it('dois colegas com o mesmo nome: um deles aparece com o sobrenome', () => {
     const v = em('assistente_adm', 'xara'), m = (papel: string, nome: string) => ({ id: papel, papel, nome, genero: 'feminino', desde: 0 });

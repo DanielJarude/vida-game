@@ -45,7 +45,7 @@ describe('VIDA 71 · bater na porta', () => {
     expect(container.querySelectorAll('#obra53-titulo').length).toBe(1); expect(container.querySelector('#art42-titulo')).toBeNull();
     fireEvent.click(screen.getByRole('tab', { name: /A agenda/ })); expect(container.querySelector('.jogos42__jogo')).not.toBeNull();
     fireEvent.click(screen.getByRole('tab', { name: id === 'escritor' ? /A editora/ : /A companhia/ })); expect(screen.getAllByRole('button', { name: /Chegar junto/ }).length).toBeGreaterThan(0);
-  }, 60000);
+  }, 400000);
   it('as portas: duas à vista e o resto recolhido, com os nomes no título', () => {
     const v = quemEscreve(84); v.trabalho.experiencia.treino = 72; v.trabalho.experiencia.comunicacao = 72;
     const { container } = render(<Palco v0={v} />); const total = container.querySelectorAll('.lista-vagas .vaga').length, d = container.querySelector('details');

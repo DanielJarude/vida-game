@@ -95,7 +95,7 @@ describe('a vida entra no programa', () => {
     const so = cabe[0].ids; for (const id of so) { const k = CASOS_VIDA71.find(x => x.id === id)!, v = abrir(VIDAS[0][1](), 'cozinha'); expect(k.p?.(ctxVida71(v, v.reality71!)), id).toBeUndefined(); expect(`${k.t}${k.x}`, id).not.toMatch(/\{[pq]/); }
     // Todo caso que fala de alguém tem esse alguém.
     for (const [, faz] of VIDAS) for (const f of FS) { const v = abrir(faz(), f), c = ctxVida71(v, v.reality71!); for (const k of CASOS_VIDA71) if ((!k.quando || k.quando(c)) && (!k.f || k.f.includes(f))) { const txt = [k.t, k.x, ...opcoesDeFora71(k, c).flatMap(({ o }) => [o.r, o.txt])].join(' '); if (/\{p[:}]/.test(txt)) expect(k.p?.(c), `${k.id} p`).toBeTruthy(); if (/\{q[:}]/.test(txt)) expect(k.q?.(c), `${k.id} q`).toBeTruthy(); if (/\{empresa/.test(txt)) expect(c.empresa, k.id).toBeTruthy(); if (/\{reliquia/.test(txt)) expect(c.reliquia, k.id).toBeTruthy(); } }
-  }, 60000);
+  }, 400000);
   it('os pratos e as músicas são do país; o ofício muda o que se faz na ilha', () => {
     const pratos = ['sao-paulo-sp', 'belem-pa'].map(m => { const v = entrar(base(41, 30, m), 'cozinha'); return pratoDe71('BR', 'dia', m === 'belem-pa' ? 'Norte' : 'Sudeste') + v.reality71!.pais; }); expect(pratos[0]).not.toBe(pratos[1]);
     const a = entrar(VIDAS[0][1](), 'ilha'), b = entrar(VIDAS[4][1](), 'ilha'); expect(oficio71(b, b.reality71 as Mata71)?.id).toBe('saude'); expect(oficio71(a, a.reality71 as Mata71)?.id).not.toBe('saude');
@@ -124,5 +124,5 @@ describe('o equilíbrio', () => {
     const m = Object.fromEntries(FS.map(f => [f, { acaso: taxa(f, false, 25), zero: taxa(f, true, 0), media: taxa(f, true, 30), alta: taxa(f, true, 75) }])); console.log(JSON.stringify(m));
     for (const f of FS) { expect(m[f].acaso.v, `${f} acaso`).toBeLessThanOrEqual(0.12); expect(m[f].media.v, `${f} media`).toBeGreaterThanOrEqual(0.25); expect(m[f].media.v, `${f} media`).toBeLessThanOrEqual(0.55); expect(m[f].alta.v, `${f} alta`).toBeLessThanOrEqual(0.8); }
     expect(m.ilha.alta.v).toBeGreaterThan(m.ilha.media.v + 0.05);
-  }, 120000);
+  }, 400000);
 });

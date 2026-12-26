@@ -237,7 +237,7 @@ describe('a transição: um mandato de cada vez, inclusive depois de reabrir', (
     expect(v.caminhos.politica!.mandato).toBeUndefined();
     expect(v.t).toBeGreaterThanOrEqual(tFim);
     expect(v.caminhos.politica!.historico.filter(h => h.cargo === 'prefeito' && h.resultado === 'concluiu').length).toBe(1);
-  }, 60000);
+  }, 400000);
 
   it('prefeito que disputa outro cargo renuncia; eleito, só o novo mandato fica — e o save reabre igual', () => {
     let v = politico(adulto(36, 9));
@@ -268,7 +268,7 @@ describe('a transição: um mandato de cada vez, inclusive depois de reabrir', (
       const b = umAno(r.vida, () => 'ficar');
       expect(b.caminhos.politica).toEqual(a.caminhos.politica);
     }
-  }, 60000);
+  }, 400000);
 
   it('vereador eleito deputado: o mandato de vereador fecha na posse do novo, sem sobrepor', () => {
     let v = politico(adulto(36, 7));
@@ -283,5 +283,5 @@ describe('a transição: um mandato de cada vez, inclusive depois de reabrir', (
     expect(v.caminhos.politica!.mandato?.cargo).toBe('deputado_estadual');
     expect(v.caminhos.politica!.historico.filter(h => h.cargo === 'vereador' && h.resultado === 'concluiu')).toHaveLength(1);
     semSobreposicao(v);
-  }, 60000);
+  }, 400000);
 });

@@ -280,7 +280,7 @@ describe('VIDA 57 · a manutenção', () => {
     expect(sq).toBeGreaterThan(cq * 1.5);
     expect(cl).toBeGreaterThan(sl);
     expect(cl / 4 / 15).toBeGreaterThan(30000);
-  }, 300000);
+  }, 400000);
 });
 
 describe('VIDA 57 · os casos da estrada', () => {

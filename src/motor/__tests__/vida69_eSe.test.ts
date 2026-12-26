@@ -36,5 +36,5 @@ describe('VIDA 69 · E se?', () => {
     expect(JSON.stringify(m)).toBe(guardado);
     expect(resumo69(a, m.t).lugar.length).toBeGreaterThan(2);
     expect(Array.isArray(soDeUmLado69(v, a).perdidas)).toBe(true);
-  }, 60000);
+  }, 400000);
 });

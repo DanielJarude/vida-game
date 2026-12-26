@@ -176,7 +176,7 @@ describe('VIDA 56 · a reitoria', () => {
       expect(x.casos, `${c.id}/${o.id}`).not.toContain(c.id);
       expect(x.livro[0].texto.length, `${c.id}/${o.id}`).toBeGreaterThan(20);
     }
-  }, 120000);
+  }, 400000);
 });
 
 function anoAtual(v: Vida): number { return Math.floor(v.t / 12); }

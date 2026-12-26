@@ -10,7 +10,7 @@
 .v56-caso h5 { margin: 0 0 0.3rem; font-size: 1rem; }
 .v56-caso ul, .v56-lista { list-style: none; padding: 0; margin: 0.4rem 0 0; display: grid; gap: 0.4rem; }
 .v56-caso small, .v56-lista small { display: block; color: var(--tinta-2); margin-top: 0.1rem; }
-.v56-acoes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.v56-acoes { display: flex; flex-wrap: wrap; gap: 0.5rem; } .v56-acoes + .v56-nota { margin-top: 0.75rem; }
 .v56-livro ul { padding-left: 1rem; font-size: 0.9rem; }
 .v56-medidas { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; padding: 0; margin: 0.4rem 0; list-style: none; font-size: 0.9rem; }
 .v56-medidas b { font-weight: 600; }

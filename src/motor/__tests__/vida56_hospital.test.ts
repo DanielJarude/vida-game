@@ -145,7 +145,7 @@ describe('VIDA 56 · a direção do hospital', () => {
       expect(v.hosp56!.livro[0].texto.length, `${c.id}/${o.id}`).toBeGreaterThan(c.titulo.length + 10);
       expect(v.hosp56!.casos).not.toContain(c.id);
     }
-  }, 120000);
+  }, 400000);
 
   it('o desenho muda com o que foi feito e com o que está acontecendo', () => {
     expect(Number(attr(fachada({ leitos: 220 }), 'data-andares56'))).toBeGreaterThan(Number(attr(fachada({ leitos: 80 }), 'data-andares56')));

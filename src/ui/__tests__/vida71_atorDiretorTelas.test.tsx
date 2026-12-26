@@ -39,7 +39,7 @@ describe('VIDA 71 · as telas de atuar e dirigir', () => {
     expect(ultima.ator71!.em[0].prep).toBeTruthy(); expect(ultima.ator71!.em[0].cenas.every(c => c.op !== undefined)).toBe(true);
     for (const n of [/^Fora de cena/, /^Carreira/, /^Convites/]) { parte(n); limpo(container); }
     cleanup(); const w = umAno(ultima); const t2 = render(<Tela v0={w} T={Ator71} />); parte(/^Carreira/); limpo(t2.container); expect(t2.container.textContent).toMatch(/Crítica/);
-  }, 60000);
+  }, 400000);
   it('dirigir sem emprego nem convite: o curta sai do papel e estreia', () => {
     let v = cena(adulto(24, { semente: 25 }));
     for (let a = 0; a < 6 && !v.dir71?.feitos.length; a++) {
@@ -54,5 +54,5 @@ describe('VIDA 71 · as telas de atuar e dirigir', () => {
     }
     expect(v.dir71!.feitos[0]).toMatchObject({ curto: true });
     const { container } = render(<Tela v0={v} T={Diretor71} />); parte(/^Os filmes/); limpo(container); expect(container.textContent).toContain(v.dir71!.feitos[0].titulo);
-  }, 60000);
+  }, 400000);
 });

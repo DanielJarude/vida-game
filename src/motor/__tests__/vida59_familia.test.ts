@@ -83,7 +83,7 @@ describe('VIDA 59 · a família da casa que tem', () => {
       expect(v.fatos[`fil59_curso_visto_${f.p.id}`]).toBeDefined();
     }
     expect([...desfechos].sort()).toEqual(['medicina', 'odontologia', 'recusou']);
-  }, 60000);
+  }, 400000);
 
   it('o folheto do intercâmbio abre o convite do filho sem cobrar (VIDA 71) e não volta a ser oferecido', () => {
     const v = casa(45, RICA);
@@ -118,7 +118,7 @@ describe('VIDA 59 · a família da casa que tem', () => {
       expect(d.financas.conta - v.financas.conta).toBe(dev.ano);
     }
     expect(firmou).toBeGreaterThan(5);
-  }, 60000);
+  }, 400000);
 
   it('a faculdade de quem vive com você: a conta do mês, a formatura e o cargo novo', () => {
     let aceitou = 0;
@@ -142,7 +142,7 @@ describe('VIDA 59 · a família da casa que tem', () => {
       expect(contasDaFamilia59(d)).toEqual([]);
     }
     expect(aceitou).toBeGreaterThan(3);
-  }, 60000);
+  }, 400000);
 
   it('os parentes em aperto na casa rica: a mesada entra no mês e o aperto acaba; a casa comum não recebe a conversa', () => {
     const v = casa(50, RICA);

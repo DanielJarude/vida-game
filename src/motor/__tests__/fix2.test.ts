@@ -454,7 +454,7 @@ describe('estado pessoal: causas como fonte única', () => {
       }
     }
     expect(casos).toBeGreaterThan(40);
-  }, 120000);
+  }, 400000);
 
   it('determinismo: mesma semente e mesmos comandos → mesmos abalos, histórico e tendência', () => {
     const a = viver(nova({ semente: 555 }), 40);

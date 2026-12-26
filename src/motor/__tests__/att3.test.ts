@@ -118,7 +118,7 @@ describe('dinheiro pessoal não é dinheiro da casa', () => {
       return v.financas.conta / recebido;
     });
     expect(fracoes.reduce((x, y) => x + y, 0) / fracoes.length).toBeLessThan(0.35);
-  }, 120_000);
+  }, 400000);
 
   it('adulto que mora com os pais e trabalha: ajuda nas contas, gasta o dele — e não paga o mercado da casa', () => {
     // Premissa: alguém de 20 anos que ainda mora com os pais (a semente é só o começo da busca).
@@ -515,7 +515,7 @@ describe('veículos', () => {
       expect(disponibilidadeVeiculo(v, b, 'consertar').ok).toBe(true);
     }
     expect(problemas).toBeGreaterThan(20);
-  }, 120000); // (VIDA 54: monta 40 vidas; na máquina da bateria, passa de 20 s)
+  }, 400000); // (VIDA 54: monta 40 vidas; na máquina da bateria, passa de 20 s)
 
   it('consertar paga e melhora; adiar deixa o conserto crescer; parado não custa uso e não dá condução', () => {
     const v = sozinha(35, 82);

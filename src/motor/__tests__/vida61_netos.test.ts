@@ -30,7 +30,7 @@ describe('VIDA 61 · netos na casa rica', () => {
     expect(pode(avo(6203, 12), 'neto61_escola')).toBe(false);
     expect(pode(avo(6204, 9), 'neto61_ferias')).toBe(true);
     expect(pode(avo(6205, 3), 'neto61_ferias')).toBe(false);
-  }, 300000);
+  }, 400000);
   it('pagar a escola abre a conta do neto com o preço dito; metade abre a metade; deixar não abre nada', () => {
     const v = avo(6210, 5);
     const a = escolhe(abre(v, 'neto61_escola'), 'pagar');

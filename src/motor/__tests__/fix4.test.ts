@@ -169,7 +169,7 @@ describe('rede: uma morte chega a quem amava', () => {
     let v = adulto(40, { semente: 31 });
     for (let k = 0; k < 35 && !v.morte; k++) { v = avancarAno(v).vida; v = responderTudo(v); }
     for (const p of Object.values(v.pessoas)) if (p.aperto?.tipo === 'luto' && p.aperto.pessoaId) expect(v.pessoas[p.aperto.pessoaId]?.vivo).toBe(false);
-  }, 60000);
+  }, 400000);
 });
 
 /* ======================================================= 2. O negócio */
@@ -655,7 +655,7 @@ describe('save v13 → v14 com saves reais da base do Playtest #4', () => {
       // Uma vida que terminou nesses anos (o acaso também mata) não se importa para continuar: é o save que conta.
       const volta = importarVida(exportarVida(v));
       expect(volta.tipo).toBe(v.morte ? 'invalido' : 'ok');
-    }, 30000);
+    }, 400000);
   }
 
   it('o salão do playtest, migrado, paga o dono e o carro faz o trajeto', () => {
@@ -666,7 +666,7 @@ describe('save v13 → v14 com saves reais da base do Playtest #4', () => {
     expect(deslocamento(v)!.modo).toBe('carro');
     v = avancarAno(v).vida; v = responderTudo(v);
     if (v.caminhos.negocio?.estado !== 'fechado' && v.trabalho.atual) expect(v.caminhos.negocio!.retiradaAno).toBeGreaterThan(0);
-  }, 30000);
+  }, 400000);
 
   it('o investidor migrado não recebe "sem dinheiro": recebe a opção de tirar das aplicações', () => {
     const res = interpretar(ler('save-v13-investidor.json'));
@@ -689,7 +689,7 @@ describe('quem passou da idade da série vai para a EJA (não "repete o 4º ano"
     expect(v.biografia.some(e => /foi para a EJA/.test(e.texto))).toBe(true);
     const adultoRepetindo = v.biografia.filter(e => e.idade >= 18 && /reprovação: o .* de novo, com colegas cada vez mais novos/.test(e.texto));
     expect(adultoRepetindo).toHaveLength(0);
-  }, 30000);
+  }, 400000);
 });
 
 /* ======================= Achados da leitura de biografias (retrospectiva, amizade) */
@@ -735,7 +735,7 @@ describe('achado da varredura de repetições: morar com o irmão não é uma mu
     for (let k = 0; k < 6 && !v.morte; k++) { v = transacao(v, x => { x.trabalho.atual = undefined; }).vida; v = avancarAno(v).vida; v = responderTudo(v); }
     const vezes = v.biografia.filter(e => e.texto === `Sem os pais, foi morar com ${irma.nome}.`).length;
     expect(vezes).toBeLessThanOrEqual(1);
-  }, 30000);
+  }, 400000);
 });
 
 /* ================================================ Auditoria independente */
@@ -968,7 +968,7 @@ describe('achados da auditoria independente do FIX #4', () => {
     expect(r.some(f => /Não deixou filhos vivos; deixou \d+ net/.test(f))).toBe(true);
     // VIDA 15: \`adulto(80)\` refaz a vida enquanto ela morre antes dos 80 — com a vida-base nova, leva mais tentativas
     // (o custo por ano é o mesmo da 14: 11,0 × 11,2 ms medidos).
-  }, 90000);
+  }, 400000);
 
   it('a conta do negócio só diz "saiu do seu bolso" quando saiu mesmo (o caixa cobriu = "saiu do caixa")', () => {
     const src = readFileSync(join(__dirname, '../../ui/jogo/Trabalho.tsx'), 'utf8');

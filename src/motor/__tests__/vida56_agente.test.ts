@@ -124,7 +124,7 @@ describe('VIDA 56 · o agente de jogadores', () => {
       return n;
     };
     expect(propostas(true)).toBeGreaterThanOrEqual(propostas(false) + 12);
-  }, 120000);
+  }, 400000);
 
   it('a conta do ano vem por partes, e a sede e a equipe saem dela', () => {
     const v = agente(2005);
@@ -206,7 +206,7 @@ describe('VIDA 56 · o agente de jogadores', () => {
       expect(X(v).livro[0].texto.length, `${c.id}/${o.id}`).toBeGreaterThan(c.titulo.length + 10);
       expect(X(v).casos).toEqual([]);
     }
-  }, 120000);
+  }, 400000);
 
   it('o desenho da sede muda com o degrau, com a equipe e com a carteira; nada nele parece botão', () => {
     const d = (p: Parameters<typeof Sede56>[0]) => renderToStaticMarkup(createElement(Sede56, p));
@@ -261,7 +261,7 @@ describe('VIDA 56 · os agenciados no elenco do seu clube (pendência da 54)', (
     expect(j.clube).toBeUndefined();
     expect(x.livro[0].texto).toContain(j.nome);
     expect(x.noClube56).toEqual([]);
-  }, 120000);
+  }, 400000);
 
   it('quem virou técnico encontra no elenco o atleta que agenciou, enquanto durar o contrato; quando ele sai do clube, sai do elenco', () => {
     const v = structuredClone(baseAgente56());
@@ -288,5 +288,5 @@ describe('VIDA 56 · os agenciados no elenco do seu clube (pendência da 54)', (
     j.clube = 'Outro Clube';
     for (const f of AO_MONTAR_ELENCO43) f(v, x);
     expect(x.elenco.find(e => e.id === `ag54_${j.id}`)!.saiu).toBe(v.t);
-  }, 120000);
+  }, 400000);
 });

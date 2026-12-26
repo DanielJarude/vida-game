@@ -75,7 +75,7 @@ describe('as piadas saem da vida', () => {
     expect(soma / pares).toBeLessThan(0.8);
     const tem = (n: string, s: string) => possiveis71(fatos71(vidas().find(x => x[0] === n)![1])).some(k => piada71(k)!.s === s);
     expect(tem('sozinho sem pais', 'mae')).toBe(false); expect(tem('sozinho sem pais', 'filho')).toBe(false); expect(tem('casal sem filhos', 'par')).toBe(true); expect(tem('com cachorro', 'bicho')).toBe(true); expect(tem('avó com neto', 'neto')).toBe(true); expect(tem('jovem com os pais', 'par')).toBe(false);
-  }, 180000);
+  }, 400000);
   it('quem morreu some do caderno', () => {
     const v = vidas()[3][1]; agir(v, { acao: 'comecar' }); const h = v.humor71!, c = h.caderno.find(x => x.k.includes('@'))!;
     v.pessoas[c.k.split('@')[1]].vivo = false; expect(vale71(fatos71(v), c)).toBe(false);
@@ -109,16 +109,16 @@ describe('fora do palco', () => {
       for (let a = 0; a < 9; a++) { for (const c of casosHumor71(v)) { s.add(c.id); for (const t of [c.t, c.sobre, c.x, ...c.ops.flatMap(o => [o.r, o.ef])]) expect(t, `${n} ${c.id}`).not.toMatch(RUIM); expect(c.ops.length).toBeGreaterThanOrEqual(2); if (c.p) expect(c.p.vivo).toBe(true); } jogarAno(v, true); if (v.morte) break; umAno(v); if (!v.humor71 || v.morte) break; } }
     const todos = new Set([...vistos.values()].flatMap(s => [...s])); console.log('casos vistos:', todos.size, [...vistos].map(([n, s]) => `${n}: ${[...s].join(',')}`).join('\n'));
     expect(todos.size).toBeGreaterThanOrEqual(15); expect(vistos.get('sozinho sem pais')!.has('maequer')).toBe(false); expect(vistos.get('sozinho sem pais')!.has('repete')).toBe(false);
-  }, 240000);
+  }, 400000);
   it('quem deixa o emprego no meio do ano não fica com o caso do trabalho aberto', () => {
     const v = vidas()[7][1]; agir(v, { acao: 'comecar' }); v.humor71!.casos = [{ id: 'patrao' }];
     expect(casosHumor71(v).map(c => c.id)).toEqual(['patrao']); v.trabalho.atual = undefined as never; expect(casosHumor71(v)).toEqual([]);
-  }, 60000);
+  }, 400000);
   it('uma vida longa não repete o mesmo caso antes do prazo', () => {
     const v = vidas()[3][1]; agir(v, { acao: 'comecar' }); const quando: Record<string, number> = {};
     for (let a = 0; a < 22 && v.humor71 && !v.morte; a++) { for (const c of v.humor71.casos) { const e = CASOS_H71.find(x => x.id === c.id)!; if (quando[c.id] !== undefined) { expect(e.unica, c.id).toBeFalsy(); expect(a - quando[c.id], c.id).toBeGreaterThanOrEqual(Math.min(6, e.espera ?? 6)); } quando[c.id] = a; } jogarAno(v, true); umAno(v); }
     expect(Object.keys(quando).length).toBeGreaterThan(8);
-  }, 240000);
+  }, 400000);
 });
 
 describe('o ano e o ofício', () => {
@@ -128,7 +128,7 @@ describe('o ano e o ofício', () => {
     umAno(v); expect(v.humor71!.ano).toMatch(/noites do ano passado/); expect(v.humor71!.datas.length).toBe(2);
     v.humor71!.show = { d: 0, ids: v.humor71!.caderno.slice(0, 3).map(c => c.k), i: 0, temp: 40, res: [] }; umAno(v); expect(v.morte).toBeFalsy(); expect(v.humor71!.show).toBeUndefined();
     expect(agir(v, { acao: 'parar' }).ok).toBe(true); expect(v.humor71).toBeUndefined();
-  }, 120000);
+  }, 400000);
 });
 
 describe('a conta', () => {

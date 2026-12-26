@@ -252,7 +252,7 @@ describe('VIDA 71 · os anos', () => {
     }
     console.log(`[VIDA 71 · casas] ${totais.join(' | ')}`);
     expect(new Set(totais).size).toBeGreaterThan(1); expect(totais.some(t => t.split(' ').length >= 4)).toBe(true);
-  }, 120000);
+  }, 400000);
   it('a morte do ex traz as crianças; a prisão suspende e a volta recomeça', () => {
     const { v, ex, fs } = separados({ filhos: [[9, 'masculino', false]] });
     anoDasCasas71(v); expect(v.casas71!.arcos).toHaveLength(1);

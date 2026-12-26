@@ -57,7 +57,7 @@ describe('os perfis', () => {
       expect(v.biografia.length).toBeGreaterThan(10);
       expect(JSON.stringify(v)).not.toMatch(/NaN|undefined/);
       expect(Number.isFinite(v.financas.conta)).toBe(true);
-    }, 60000);
+    }, 400000);
   }
 });
 

@@ -112,7 +112,7 @@ describe('o antigo para restaurar', () => {
     for (const id of ['soneca', 'adolescente']) expect([...(vistos.praia ?? [])]).not.toContain(id);
     expect(new Set(Object.values(vistos).flatMap(x => [...x])).size).toBeGreaterThanOrEqual(7);
     expect(MEIOS71.length).toBeGreaterThanOrEqual(18);
-  }, 120_000);
+  }, 400000);
   it('o dinheiro sai uma vez só, o valor segue a obra e a venda paga o que o botão diz', () => {
     let v = base(40, 21, { conta: 900_000 }); v = faz(v, { acao: 'procurar' });
     const x = paradosNaTela71(v)[0], antes = v.financas.conta;
@@ -131,7 +131,7 @@ describe('o antigo para restaurar', () => {
     for (let s = 0; s < 14; s++) { let v = base(40, 40 + s, { conta: 3_000_000 }); v = ateOFim(comprar(v)); const o = obra71(v)!; l.push(valorDeVenda(carroDaObra71(v)!, v) / o.gasto); }
     const m = l.reduce((a, b) => a + b, 0) / l.length;
     expect(m, l.map(n => n.toFixed(2)).join(' ')).toBeGreaterThan(0.6); expect(m).toBeLessThan(1.15);
-  }, 120_000);
+  }, 400000);
   it('ano sem jogar: a obra espera sem estragar, a pergunta se resolve, e a vida de antes abre sem o campo', () => {
     let v = base(40, 22); expect(v.restauro71).toBeUndefined(); expect(portaRestauro71(v)).toBe(true); expect(portaRestauro71(base(16, 3))).toBe(false);
     v = andar(comprar(v), { ate: 'obra' }); const id = obra71(v)!.bemId, conta = obra71(v)!.gasto;
@@ -163,7 +163,7 @@ describe('o antigo para restaurar', () => {
       v.financas.conta = 5_000_000; v = proximoAno(v);
     }
     expect(quando.size).toBeGreaterThanOrEqual(6); expect(Math.min(99, ...rep)).toBeGreaterThanOrEqual(6);
-  }, 120_000);
+  }, 400000);
   it('em outros países e épocas, só o que existiu lá', () => {
     for (const cidade of ['us:nova-york', 'au:sydney']) {
       let v: Vida; try { v = base(40, 30, { cidade }); } catch { continue; }

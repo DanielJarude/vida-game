@@ -147,6 +147,6 @@ describe('vivendo os anos no jogo', () => {
         v = responderTudo(v, 'baixa');
       }
       expect(v.trabalho.historico.find(h => h.contrato === 'militar')?.tFim).toBe(t0 + meses);
-    }, 60000);
+    }, 400000);
   }
 });

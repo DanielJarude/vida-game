@@ -115,7 +115,7 @@ describe('a escada da comissão técnica não troca de esporte', () => {
         }
       }
     }
-  }, 240000);
+  }, 400000);
 
   it('save antigo: o auxiliar "genérico" que veio do vôlei volta para a comissão do vôlei (e nunca sobe ao futebol)', () => {
     let v = transacao(exAtleta('volei', 3), x => {

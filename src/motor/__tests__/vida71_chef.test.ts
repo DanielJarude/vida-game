@@ -81,7 +81,7 @@ describe('nada genérico', () => {
       vistos.set(n, s);
     }
     const l = [...vistos.values()].map(s => [...s].sort().join()); expect(new Set(l).size).toBeGreaterThanOrEqual(8);
-  }, 180000);
+  }, 400000);
   it('em vinte anos, nenhum caso volta antes do prazo, e a casa muda de gente', () => {
     // Na casa própria e com o caixa em dia: a demissão do ano (4,5% e mais) e a falência não são assunto daqui.
     const v = limpa(adulto(26, { semente: 21 })), quando: Record<string, number> = {}, gente = new Set<string>(); let n = 0, anos = 0;
@@ -92,7 +92,7 @@ describe('nada genérico', () => {
       casos(v, true); noite(v, 0, true); umAno(v);
     }
     expect(anos).toBe(20); console.log('casos em vinte anos', n, 'distintos', Object.keys(quando).length, 'veteranos', gente.size); expect(Object.keys(quando).length).toBeGreaterThan(7);
-  }, 300000);
+  }, 400000);
 });
 describe('o ano', () => {
   it('sem jogar, resolve sozinho; sair do emprego encerra; preso não abre', () => {

@@ -4,7 +4,7 @@
  * empresário (as empresas, a parte, o papel), o do político (partido, mandato, a trajetória nas urnas), o currículo do
  * artista (os trabalhos e o que repercutiu) — ou o crachá do emprego. Só LÊ o que os sistemas já guardam; nada novo.
  */
-import type { Vida } from '../../../motor/tipos';
+import type { Forca, Vida } from '../../../motor/tipos';
 import { anoDe } from '../../../motor/tempo';
 import { idade } from '../../../motor/nucleo';
 import { ocupacaoOuNula } from '../../../motor/dados/ocupacoes';
@@ -14,6 +14,10 @@ import { flex } from '../../../motor/texto';
 import { dinheiroCurto } from '../../apresentar';
 import { numerosDaTemporada, resumoDaCarreira } from '../../../motor/sistemas/perfisEsportivos';
 import { nomeDaModalidade } from '../../../motor/sistemas/esporte';
+import { NOME_FORCA, nomeDoPosto } from '../../../motor/dados/forcas';
+
+/** A força pelo empregador de então: quem serviu na Aeronáutica não foi soldado do Exército. */
+const forcaDe = (empregador?: string): Forca | undefined => (Object.keys(NOME_FORCA) as Forca[]).find(f => !!empregador && NOME_FORCA[f].replace(/^(o|a) /, '') === empregador.replace(/^(o|a) /, ''));
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const CARGO: Record<string, [string, string]> = {
@@ -94,7 +98,7 @@ function lerCracha(v: Vida): Cracha | undefined {
       { r: 'Salário', v: `${dinheiroCurto(em.salario)}/mês` },
       { r: 'Desempenho', v: em.desempenho >= 75 ? 'excelente' : em.desempenho >= 55 ? 'bom' : em.desempenho >= 35 ? 'regular' : 'em risco' }
     ],
-    lista: v.trabalho.historico.length ? { titulo: 'Antes', itens: v.trabalho.historico.slice(-3).reverse().map(h => { const o = ocupacaoOuNula(h.ocupacaoId); return `${anoDe(h.tInicio)}–${anoDe(h.tFim)} · ${o ? (o.nome[fem] ?? o.nome[0]) : 'trabalho'}, ${h.empregador?.replace(/^(o|a) /, '')}`; }) } : undefined
+    lista: v.trabalho.historico.length ? { titulo: 'Antes', itens: v.trabalho.historico.slice(-3).reverse().map(h => { const o = ocupacaoOuNula(h.ocupacaoId); return `${anoDe(h.tInicio)}–${anoDe(h.tFim)} · ${o ? (nomeDoPosto(o.id, forcaDe(h.empregador), !!fem) ?? o.nome[fem] ?? o.nome[0]) : 'trabalho'}, ${h.empregador?.replace(/^(o|a) /, '')}`; }) } : undefined
   };
 }
 

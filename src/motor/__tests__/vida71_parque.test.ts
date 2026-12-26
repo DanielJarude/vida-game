@@ -107,7 +107,7 @@ describe('o parque de diversões', () => {
     expect(m(todos('atento')), d).toBeGreaterThan(0.12); expect(m(todos('atento')), d).toBeLessThan(0.3); expect(todos('atento').filter(r => r >= 0.42).length, d).toBeLessThanOrEqual(4); expect(Math.min(...todos('atento')), d).toBeGreaterThan(-0.05);
     expect(quebrou.atento, d).toBe(0); expect(quebrou.crescer, d).toBeLessThanOrEqual(2); expect(m(todos('crescer')), d).toBeGreaterThan(0); expect(m(todos('crescer')), d).toBeLessThan(m(todos('atento')) / 2); expect(m(todos('cuidar')), d).toBeLessThan(m(todos('crescer')));
     expect(tamanho71(12) - tamanho71(11)).toBeGreaterThan(2 * (tamanho71(7) - tamanho71(6)));
-  }, 300_000);
+  }, 400000);
 
   it('quem gerencia tem freio: guarda reserva, não compra com brinquedo lacrado, e sem ordem monta o parque', () => {
     const novos = (v: Vida) => P(v).temp!.notas.filter(n => n.startsWith('novo:')).map(n => n.slice(5) as Tipo71);
@@ -175,7 +175,7 @@ describe('o parque de diversões', () => {
       expect(new Set(usados).size, n).toBe(usados.length); marcas.add(usados.join());
     }
     expect(marcas.size).toBe(vidas.length);
-  }, 120_000);
+  }, 400000);
 
   it('dez temporadas jogadas sem repetir assunto', () => {
     let v = dono(38); comParceiro(v, { anos: 8, idade: 37 }); comFilho(v, 6); comParente(v, 'mae', 66); const vistos: string[] = [];

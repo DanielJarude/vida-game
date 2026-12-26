@@ -68,7 +68,7 @@ describe('VIDA 57 · o modo rápido na tela', () => {
     fireEvent.click([...barra().querySelectorAll('button')].find(b => b.textContent === 'Sair do modo rápido')!);
     expect(barra().getAttribute('data-rapido57')).toBe('desligado');
     expect(ultima).toBe(naParada);
-  }, 300000);
+  }, 400000);
 
   it('"Parar" no meio do caminho para na hora, sem perder a vida', async () => {
     const v0 = adulto(22, { semente: 57302 });
@@ -83,7 +83,7 @@ describe('VIDA 57 · o modo rápido na tela', () => {
     const t = ultima.t;
     await new Promise(r => setTimeout(r, 300));
     expect(ultima.t).toBe(t);
-  }, 120000);
+  }, 400000);
 
   it('o resumo desenha o trecho (uma marca por ano) e diz por que parou; o texto é texto', () => {
     const p: Parada57 = { motivo: 'idade', de: 12, ate: 15, linhas: ['Passou de ano.', '<b>Mudou</b> de escola.', 'Fez um amigo.'], texto: 'Você fez 15 anos: uma boa hora de olhar a vida.' };

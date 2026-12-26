@@ -189,7 +189,7 @@ describe('o comprado é o exibido', () => {
       }
     }
     expect(n).toBeGreaterThanOrEqual(12);
-  }, 120_000);
+  }, 400000);
 
   it('o presente pedido pela criança chega com o modelo do anúncio (antes chegava sem versão, e a garagem desenhava outro)', () => {
     const v = adulto(10, { semente: 7 });

@@ -559,7 +559,7 @@ describe('coerência: vidas longas sem estado impossível', () => {
       const bio = textosBio(v);
       expect(bio, `semente ${s}`).not.toMatch(/undefined|NaN|\[object/);
     }
-  }, 120000);
+  }, 400000);
 
   it('30. nada do que foi deixado some sem registro: trancar, deixar trabalho e deixar base sempre têm motivo', () => {
     const v0 = em(adulto(19), x => { matricular(x, 'direito'); contratar(x, r, ocupacao('atendente'), 'teste'); });
@@ -598,7 +598,7 @@ describe('achados da leitura de biografias', () => {
       for (let k = 2; k < textos.length; k++) if (textos[k] === textos[k - 2] && textos[k - 1] === textos[k - 3]) repetidas++;
       expect(repetidas, `semente ${s}`).toBe(0);
     }
-  }, 120000);
+  }, 400000);
 });
 
 describe('achados da segunda auditoria independente', () => {

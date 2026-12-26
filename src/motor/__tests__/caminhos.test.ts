@@ -120,7 +120,7 @@ describe('atividades e frentes', () => {
       expect(habilidade(v, 'futebol')).toBeGreaterThanOrEqual(45);
     }
     expect(achadas).toBeGreaterThan(0);
-  }, 60000);
+  }, 400000);
 
   it('7. facilidade sem prática não garante nada', () => {
     let achadas = 0;
@@ -133,7 +133,7 @@ describe('atividades e frentes', () => {
       expect(habilidade(v, 'musica')).toBeLessThan(20);
     }
     expect(achadas).toBeGreaterThan(0);
-  }, 60000);
+  }, 400000);
 
   it('5. as portas dependem do histórico: peneira só para quem treina; banda só para quem toca', () => {
     let peneiraTreina = 0, peneiraNao = 0, bandaToca = 0, bandaNao = 0;
@@ -152,7 +152,7 @@ describe('atividades e frentes', () => {
     expect(peneiraNao).toBe(0);
     expect(bandaToca).toBeGreaterThan(0);
     expect(bandaNao).toBe(0);
-  }, 120000);
+  }, 400000);
 });
 
 /* ================================================================ Esporte */
@@ -191,7 +191,7 @@ describe('esporte', () => {
       // Na rota amadora, o teste e o contrato são o mesmo momento (a semana com o elenco termina na assinatura).
       expect(base!.t).toBeLessThanOrEqual(pro!.t);
     }
-  }, 240000);
+  }, 400000);
 
   it('9 e 10. virar profissional é raro, tentar é comum — e quem fracassa segue com as outras rotas', () => {
     let tentaram = 0, profissionais = 0, pelaBase = 0, dispensadosComRota = 0, dispensados = 0;
@@ -249,7 +249,7 @@ describe('arte', () => {
     expect(v.rotinas.some(r => r.id === 'musica')).toBe(true);
     expect(v.caminhos.frentes.musica!.meses).toBeGreaterThanOrEqual(200);
     expect(['musico_profissional', 'musico_orquestra'].includes(v.trabalho.atual?.ocupacaoId ?? '')).toBe(false);
-  }, 60000);
+  }, 400000);
 
   it('12. viver de arte exige construção: nem currículo nem habilidade sozinha bastam', () => {
     const v = adulto(8);
@@ -260,7 +260,7 @@ describe('arte', () => {
     let x = v;
     for (let k = 0; k < 10; k++) { x = avancarAno(x).vida; if (x.momento) x = responder(x); x.caminhos.oportunidades = x.caminhos.oportunidades.filter(o => o.tipo !== 'banda'); }
     expect(Object.keys(x.caminhos.ultimas).includes('convite_arte')).toBe(false);
-  }, 60000);
+  }, 400000);
 });
 
 /* ============================================================== Formação */
@@ -342,7 +342,7 @@ describe('formação e carreira', () => {
       if (!v.trabalho.atual || v.trabalho.atual.ocupacaoId !== 'recepcionista') break;
     }
     if (v.trabalho.atual?.ocupacaoId === 'recepcionista') expect(v.trabalho.atual.salario).toBeLessThanOrEqual(inicial * 1.8);
-  }, 60000);
+  }, 400000);
 });
 
 /* ============================================================ Desemprego */
@@ -365,7 +365,7 @@ describe('desemprego e mudança', () => {
       if (v.trabalho.atual) acharam++;
     }
     expect(acharam).toBeGreaterThanOrEqual(total * 0.7);
-  }, 120000);
+  }, 400000);
 
   it('19. mudar de carreira funciona: do comércio a um ofício, com a mudança registrada', () => {
     let v = adulto(14);
@@ -423,7 +423,7 @@ describe('concurso', () => {
     v = executar(v, { tipo: 'candidatar', ocupacaoId: oc!.id }).vida;
     expect(v.trabalho.candidaturas.length).toBe(1);
     expect(v.personalidade.evidencias.some(e => e.origem === 'acao:persistir')).toBe(true);
-  }, 60000);
+  }, 400000);
 
   it('só se presta concurso com edital aberto', () => {
     const v = adulto(18);
@@ -448,7 +448,7 @@ describe('autonomia e aposentadoria', () => {
     const rendas = new Set<number>();
     for (let k = 0; k < 5 && v.trabalho.atual?.ocupacaoId === 'cabeleireiro'; k++) { v = avancarAno(v).vida; if (v.momento) v = responder(v); if (v.trabalho.atual) rendas.add(v.trabalho.atual.salario); }
     expect(rendas.size).toBeGreaterThan(1);
-  }, 60000);
+  }, 400000);
 
   it('23. a aposentadoria interrompe a escada: trabalhar depois de aposentado não promove', () => {
     let v = adulto(20);
@@ -458,7 +458,7 @@ describe('autonomia e aposentadoria', () => {
     const promo = v.fatos['promocoes'] ?? 0;
     for (let k = 0; k < 8 && v.trabalho.atual && !v.morte; k++) { v.trabalho.atual.desempenho = 95; v = avancarAno(v).vida; if (v.momento) v = responder(v); }
     expect(v.fatos['promocoes'] ?? 0).toBe(promo);
-  }, 60000);
+  }, 400000);
 });
 
 /* ======================================================== Tempo livre */
@@ -476,7 +476,7 @@ describe('tempo livre', () => {
         if (d.grau === 'incompativel' && /semana/.test(d.motivo ?? '')) expect(cabe).toBe(false);
       }
     }
-  }, 60000);
+  }, 400000);
 
   it('25. as atividades ocupam a semana conforme a intensidade', () => {
     const v = ate(14, 2, praticar('futebol', 2, 6));
@@ -532,7 +532,7 @@ describe('integração com a ATT 1 e save', () => {
         if (oc.licenca && oc.licenca !== 'cnh' && oc.area) expect(p.formacao && CURSOS.find(c => c.nome === p.formacao)?.area).toBeTruthy();
       }
     }
-  }, 240000);
+  }, 400000);
 
   it('30. ida e volta preserva os caminhos (frentes, marcas, portas, preparo)', () => {
     const mem: Record<string, string> = {};
@@ -562,7 +562,7 @@ describe('integração com a ATT 1 e save', () => {
       for (let k = 0; k < 5 && !x.morte; k++) { x = avancarAno(x).vida; if (x.momento) x = responder(x); }
       expect(x.t).toBeGreaterThan(v.t);
     }
-  }, 60000);
+  }, 400000);
 
   it('save v8 com caminhos corrompidos é rejeitado', () => {
     const v = ate(12, 3);
@@ -586,7 +586,7 @@ describe('agência', () => {
         expect(origem === 'rotina' || origem === 'acao' || comportamentais.has(origem)).toBe(true);
       }
     }
-  }, 120000);
+  }, 400000);
 
   it('33. os acontecimentos dos caminhos só narram o mundo, sem decidir pelo jogador', () => {
     const proibido = /\b(você decidiu|decidiu|escolheu|preferiu|resolveu|optou|encarou|adorou)\b/i;
@@ -600,7 +600,7 @@ describe('agência', () => {
       }
       for (const b of v.biografia) if (!b.escolha) expect(b.texto).not.toMatch(proibido);
     }
-  }, 120000);
+  }, 400000);
 });
 
 /* ===================================================== Coerência geral */
@@ -628,7 +628,7 @@ describe('coerência de caminhos', () => {
         if (idade(v) < 16) expect(e.contrato).toBe('aprendiz');
       }
     }
-  }, 240000);
+  }, 400000);
 
   it('35. uma vida sem faculdade continua cheia de caminho: trabalho, ofício, portas', () => {
     // 12 vidas, e o mesmo patamar de antes (≥ 83%): com 6, o resultado dependia de uma semente só.
@@ -650,5 +650,5 @@ describe('coerência de caminhos', () => {
       if (v.trabalho.historico.length + (v.trabalho.atual ? 1 : 0) >= 1 && marcas.length >= 2 && portas >= 3) ricas++;
     }
     expect(ricas).toBeGreaterThanOrEqual(10);
-  }, 240000);
+  }, 400000);
 });

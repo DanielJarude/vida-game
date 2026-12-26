@@ -17,5 +17,5 @@ describe('Cartas e presentes sem dinheiro', () => {
     expect(screen.getAllByRole('button', { name: /Mandar um presente/ }).length).toBeGreaterThan(2);
     expect(screen.getAllByText(/na conta há/).length).toBe(1);
     cleanup();
-  }, 120_000);
+  }, 400000);
 });

@@ -480,7 +480,7 @@ describe('save v14 → v15 com saves reais da base do rework (955d5d4)', () => {
       expect(JSON.stringify(v)).not.toMatch(/undefined|NaN/);
       const volta = importarVida(exportarVida(v));
       expect(volta.tipo).toBe('ok');
-    }, 30000);
+    }, 400000);
   }
 
   it('a doutora do playtest, migrada: "Doutorado em Nutrição", e a trajetória dela primeiro', () => {

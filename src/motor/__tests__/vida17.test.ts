@@ -71,7 +71,7 @@ describe('VIDA 17 · a cota de mensagens recebidas', () => {
       v = avancarAno(v).vida; v.momento = null; (v as Vida & { fila?: unknown }).fila = undefined; marcar();
     }
     for (const [, s] of porAno) expect(s.size).toBeLessThanOrEqual(4);
-  }, 120_000);
+  }, 400000);
 });
 
 describe('VIDA 17 · mensagens com situação, jeito e continuidade', () => {

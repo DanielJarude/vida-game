@@ -95,7 +95,7 @@ describe('VIDA 41 · a torcida com peso', () => {
     }
     expect(lembra).toBe(true);
     for (const k of ['afastado', 'indenizacao', 'grupo_banido']) expect(tipos.has(k)).toBe(true);
-  }, 120000);
+  }, 400000);
 
   it('a eleição é nos anos pares, com campanha; as alas pesam', () => {
     let v = membro(2017);

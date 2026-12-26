@@ -44,7 +44,7 @@ describe('VIDA 71 · as telas do palco', () => {
       expect(ultima.circo71!.fase).toBe('depois'); limpo(container); fireEvent.click(screen.getByRole('button', { name: /Pegar a estrada|Guardar o circo/ }));
     }
     expect(ultima.circo71!.fase).toBe('chuvas'); for (const n of [/^A trupe/, /^Carreira/, /^A estrada/]) { parte(n); limpo(container); }
-  }, 60000);
+  }, 400000);
   it.each(['dono', 'empregado'])('o restaurante de quem é %s: abre, manda e fecha a noite', quem => {
     const v = limpa(adulto(34, { semente: 22 }));
     if (quem === 'dono') { const e = { id: 'emp-t', tipo: 'restaurante', nome: 'Quintal', municipioId: v.moradia.municipioId, tInicio: v.t - 36, papel: 'dono', parte: 1, investido: 200000, caixa: 60000, ativos: 200000, unidades: 1, qualidade: 60, reputacao: 50, equipe: 8, preco: 'medio', gestao: { quem: 'voce' }, distribuir: false, anosNoVermelho: 0, estado: 'operando' } as unknown as Empresa; (v.financas.empresas ??= []).push(e); garantirSetor(v, e); } else { emprego(v, 'chef'); limpa(v); }

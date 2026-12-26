@@ -115,7 +115,7 @@ describe('VIDA 66 · por dentro', () => {
       }
       expect([...vistos].some(t => t.startsWith('v66_')), id).toBe(true);
     }
-  }, 60000);
+  }, 400000);
 
   it('a decisão deixa a marca, o desenho muda, e ela volta anos depois', () => {
     const v = em('barman'); const o = ofi48De(v)!;

@@ -362,7 +362,7 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {vida.trabalho.atual?.ocupacaoId === 'piloto_corrida' && <Automobilismo20 vida={vida} agir={agir} />}
         {/* VIDA 25: o jogador profissional de e-sports vê a carreira inteira aqui também. */}
         {vida.trabalho.atual?.ocupacaoId === 'jogador_esports' && <Esports25 vida={vida} agir={agir} />}
-        {(palco ? doEmprego : na('dia')) && vida.trabalho.atual && ['clt', 'servidor'].includes(vida.trabalho.atual.contrato) && (!palco || !familiaOficina71(vida) ? <Sindicato56 vida={vida} agir={agir} />
+        {(palco ? doEmprego : na('dia')) && vida.trabalho.atual && ['clt', 'servidor'].includes(vida.trabalho.atual.contrato) && (!palco || (!familiaOficina71(vida) && vida.sind56?.chave === vida.trabalho.atual.tInicio) ? <Sindicato56 vida={vida} agir={agir} />
           : vida.sind56?.chave !== vida.trabalho.atual.tInicio && <details className="ainda68"><summary>O sindicato</summary><Sindicato56 vida={vida} agir={agir} /></details>)}
         {/* VIDA 57 · fase 6: a estrada (o caminhão e o ônibus como ferramenta de trabalho). */}
         {/* VIDA 66: só para quem vive dela; a porta mora em Procurar trabalho · Negócio próprio. */}

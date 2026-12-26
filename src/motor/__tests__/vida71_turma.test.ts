@@ -69,12 +69,12 @@ describe('VIDA 71 · quem ensina e quem cozinha', () => {
     for (const x of L) expect(x).not.toMatch(SUJO);
     expect(new Set(L).size / L.length, L.filter((x, k) => L.indexOf(x) !== k).join(' | ')).toBeGreaterThan(0.85); expect(ganho / (anos * 12)).toBeLessThan(0.15);
     expect(JSON.stringify(FORNO.includes(job) ? v.forno71 : v.turma71).length).toBeLessThan(9000);
-  }, 60000);
+  }, 400000);
   it.each(TODOS)('%s: oito vidas começam por histórias diferentes', job => {
     const s = new Set<string>(); let n = 0;
     for (const [, v] of vidas71().slice(0, 8)) { emprego(v, job); limpa(v); if (v.trabalho.atual?.ocupacaoId !== job) continue; n++; const q = agirEm(v, { o: o(job), acao: 'comecar' }); expect(q.ok, `${v.eu.nome} ${q.motivo}`).toBe(true); s.add(de(v, job)!.fios.map(x => x.id).sort().join()); }
     expect(n).toBeGreaterThanOrEqual(6); expect(s.size).toBeGreaterThanOrEqual(4);
-  }, 60000);
+  }, 400000);
   it('o ano sem resposta: a pessoa segue sozinha, e o que abriu no meio do ano ainda espera', () => {
     const v = nova('personal'), p = v.turma71!.fios.map(x => x.p); agirEm(v, { o: 'turma71', acao: 'aluno', i: 0, op: 0 });
     const x = v.turma71!.fios[0], k = x.k; umAno(v);

@@ -6,6 +6,8 @@ import { executar, disponibilidade, valorNaTroca69, type Acao } from '../acoes';
 import { transacao } from '../nucleo';
 import { criarRng } from '../rng';
 import type { Vida } from '../tipos';
+import { contratar } from '../sistemas/trabalho';
+import { ocupacao } from '../dados/ocupacoes';
 import { ofertaDeVeiculo, ofertasDeVeiculos } from '../sistemas/mercado';
 import { defeitoDoUsado69 } from '../sistemas/negocio69';
 import { pisoDoVendedor69 } from '../v69/carro69';
@@ -59,7 +61,9 @@ describe('VIDA 69 · negociar o veículo', () => {
     const w = comprar(v, b.id, meu.id).vida;
     expect(w.financas.bens.some(x => x.id === meu.id)).toBe(false);
     expect(v.financas.conta - w.financas.conta).toBe(b.preco - (t as { valor: number }).valor);
-    const fin = executar(v0, { tipo: 'comprar_veiculo', ofertaId: a.id, financiar: true }).vida;
+    // Financiar pede renda e nome limpo: a vida-base pode chegar aos 30 sem trabalho ou em insolvência.
+    const vr = transacao(v0, (x, r) => { contratar(x, r, ocupacao('assistente_adm')); x.trabalho.atual!.salario = 30_000; x.financas.negativado = false; x.financas.dividas = []; }).vida;
+    const fin = executar(vr, { tipo: 'comprar_veiculo', ofertaId: a.id, financiar: true }).vida;
     const f = ultimo(fin.financas.bens)!;
     if (fin.financas.dividas.some(d => d.bemId === f.id)) {
       const x = valorNaTroca69(fin, f.id);

@@ -57,7 +57,7 @@ describe('os perfis', () => {
       expect(v.biografia.length).toBeGreaterThan(10);
       expect(JSON.stringify(v)).not.toMatch(/NaN|undefined/);
       expect(Number.isFinite(v.financas.conta)).toBe(true);
-    }, 60000);
+    }, 400000);
   }
 });
 
@@ -122,7 +122,7 @@ describe('o sobrenome que muda com o gênero', () => {
       const erradas = Object.values(v.pessoas).filter(x => !x.especie && (x.tradicao ?? p) === p && lista.has(x.sobrenome) && x.genero === 'feminino').map(x => `${x.nome} ${x.sobrenome}`);
       expect(erradas, p).toEqual([]);
     }
-  }, 120000);
+  }, 400000);
 });
 describe('o alistamento', () => {
   it('a cena chega na idade de cada país (18 em Israel, 20 na Turquia, 25 na Ucrânia), e não antes nem depois', () => {

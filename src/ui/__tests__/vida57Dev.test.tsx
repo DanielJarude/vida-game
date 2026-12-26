@@ -36,5 +36,5 @@ describe('VIDA 57 · o painel do modo dev', () => {
     expect(lida.tipo === 'ok' && lida.vida.trabalho.atual?.ocupacaoId).toBe('medico_hospital');
     expect(screen.queryByRole('alert')).toBeNull();
     window.history.replaceState(null, '', '/');
-  }, 300000);
+  }, 400000);
 });

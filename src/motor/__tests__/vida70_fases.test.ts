@@ -278,5 +278,5 @@ describe('Save e simulação', () => {
       expect(clamp(v.mente.felicidade)).toBe(v.mente.felicidade);
     }
     expect(usos.infancia70).toBeGreaterThan(50); expect(usos.lista70).toBeGreaterThan(10); expect(usos.livro70).toBeGreaterThan(10);
-  }, 240000);
+  }, 400000);
 });

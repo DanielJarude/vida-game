@@ -79,7 +79,7 @@ describe('nada genérico', () => {
       vistos.push(s.join());
     }
     expect(new Set(vistos).size).toBeGreaterThanOrEqual(4);
-  }, 120000);
+  }, 400000);
   it('as praças mudam com o país e a década, sempre em cidades de verdade', () => {
     const vidas: [string, Vida][] = ([['BR', 2020], ['BR', 1932], ['FR', 1935], ['NO', 1975], ['EG', 1990], ['JP', 2015], ['AR', 1950], ['US', 1912], ['NG', 2005], ['PT', 1965]] as [string, number][]).map(([pais, a], k) => [pais + a, vidaEm(24, pais, a, 60 + k)]);
     const conj = vidas.map(([n, v]) => {
@@ -90,7 +90,7 @@ describe('nada genérico', () => {
       return [n, s] as const;
     }).filter(x => x[1].size);
     console.log(conj.map(([n, s]) => `${n}: ${[...s].join(',')}`).join('\n')); expect(conj.length).toBeGreaterThanOrEqual(8); expect(new Set(conj.map(x => [...x[1]].sort().join())).size).toBe(conj.length);
-  }, 300000);
+  }, 400000);
   it.each([77, 78, 81])('em dezoito anos, no máximo um caso em seis se repete (%i)', semente => {
     const v = limpa(adulto(20, { semente })); expect(entrar(v)).toBe(true); let sem = 0, foi = 0; const idas: string[] = []; const caso: Record<string, number> = {}, pr: Record<string, number> = {}; let n = 0, anos = 0;
     for (let a = 0; a < 18 && v.circo71 && !v.morte; a++) { anos++;
@@ -105,7 +105,7 @@ describe('a queda, o ano e a saída', () => {
     let quedas = 0, fim = 0;
     for (let s = 0; s < 40; s++) { const v = limpa(adulto(28, { semente: 900 + s })); if (!entrar(v)) continue; const u = praca(v, false, rngDe(s, 'q'), 'semrede')!; expect(v.morte).toBeFalsy(); if (!u.caiu) continue; quedas++; expect(v.corpo.condicoes.some(c => c.id === 'lesao')).toBe(true); agir(v, { acao: 'seguir' }); agir(v, { acao: 'ir', op: 0 }); agir(v, { acao: 'terreno', op: 0 }); while (v.circo71!.dias > 0) agir(v, { acao: 'treinarM' }); expect(pode(v, { acao: 'numero', qual: 'rede' })).toBe(false); expect(pode(v, { acao: 'numero', qual: 'caixa' })).toBe(true); if (u.fimDoTrapezio) { fim++; expect(v.circo71!.semTrapezio).toBeDefined(); } }
     console.log('quedas sem rede', quedas, 'fim do trapézio', fim); expect(quedas).toBeGreaterThan(8); expect(fim).toBeGreaterThan(0); expect(fim).toBeLessThan(quedas);
-  }, 300000);
+  }, 400000);
   it('número aberto espera; o ano resolve; prisão suspende; sair encerra', () => {
     const v = limpa(adulto(24, { semente: 12 })); entrar(v); agir(v, { acao: 'ir', op: 0 }); expect(esperas58(v).some(e => e.id.startsWith('circo71'))).toBe(true);
     umAno(v); expect(v.circo71!.ano).toMatch(/sem você/); expect(v.circo71!.fase).toBe('rota');

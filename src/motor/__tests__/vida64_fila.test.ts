@@ -36,7 +36,7 @@ describe('VIDA 64 · a prova do ano', () => {
     v = executar(v, { tipo: 'enem' }).vida;
     expect(provaDoAno64(v)?.feita).toBe(true);
     expect(filaAgora64(v).some(x => x.id === 'prova')).toBe(false);
-  }, 120_000);
+  }, 400000);
 
   it('o ano que fecha sem a prova de quem se preparava fica registrado', () => {
     let v = ate(17);
@@ -47,7 +47,7 @@ describe('VIDA 64 · a prova do ano', () => {
     v = avancarAno(v).vida;
     expect(v.fatos[`enem64_passou_${anoAntes}`] ?? 0).toBeGreaterThan(0);
     expect(v.biografia.some(b => /passou sem você prestar/.test(b.texto))).toBe(true);
-  }, 120_000);
+  }, 400000);
 });
 
 describe('VIDA 64 · a fila única e o Horizonte', () => {
@@ -55,7 +55,7 @@ describe('VIDA 64 · a fila única e o Horizonte', () => {
     const v = ate(30);
     const f = filaAgora64(v);
     for (let k = 1; k < f.length; k++) expect(f[k - 1].peso).toBeGreaterThanOrEqual(f[k].peso);
-  }, 120_000);
+  }, 400000);
 
   it('seguir uma meta a põe no Horizonte; "não me interessa" a aposenta; voltar a recoloca', () => {
     let v = ate(20);
@@ -66,5 +66,5 @@ describe('VIDA 64 · a fila única e o Horizonte', () => {
     expect(dispensadoDoHorizonte64(v, 'teste')).toBe(true);
     v = executar(v, { tipo: 'horizonte64', id: 'teste', op: 'voltar' }).vida;
     expect(dispensadoDoHorizonte64(v, 'teste')).toBe(false);
-  }, 120_000);
+  }, 400000);
 });

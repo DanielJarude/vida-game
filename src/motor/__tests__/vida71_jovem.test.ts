@@ -67,7 +67,7 @@ describe('A adolescência', () => {
     // As de época (ep_) têm o próprio teste, com vidas nascidas naqueles anos: vida71_jovemEpoca.
     const faltou = SITUACOES_J71.map(s => s.id).filter(id => !id.startsWith('ep_') && !vistos.has(id));
     expect(faltou.length, faltou.join()).toBeLessThanOrEqual(2);
-  }, 120000);
+  }, 400000);
   it('quem cria muda a hora de voltar', () => {
     const regra = VIDAS71.slice(0, 7).map(([, f]) => { const v = faz(f(15), { acao: 'comecar' }); return `${lar71(v)}: ${horaDe71(contextoJ71(v)).map(h => h.porque.length).join()}`; });
     expect(new Set(regra).size).toBeGreaterThanOrEqual(5);

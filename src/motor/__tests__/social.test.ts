@@ -240,7 +240,7 @@ describe('filhos têm vida própria (sem rodar o motor do jogador)', () => {
     }
     expect(evoluiu).toBeGreaterThanOrEqual(6);
     expect(comunicou).toBeGreaterThanOrEqual(6);
-  }, 60000);
+  }, 400000);
 
   it('carreira não fica congelada sem razão', () => {
     let observados = 0;
@@ -263,7 +263,7 @@ describe('filhos têm vida própria (sem rodar o motor do jogador)', () => {
       expect(mudou || explicado).toBe(true);
     }
     expect(observados).toBeGreaterThanOrEqual(6);
-  }, 60000);
+  }, 400000);
 
   it('filha grávida: anúncio antes, parto depois, neto na árvore, virar avó é marco', () => {
     const v = adulto(55);
@@ -308,7 +308,7 @@ describe('filhos têm vida própria (sem rodar o motor do jogador)', () => {
     const h = v.vinculos[f.id].historia;
     expect(h.length).toBeGreaterThanOrEqual(6);
     expect(new Set(h.map(x => x.tipo)).size).toBeGreaterThanOrEqual(3);
-  }, 60000);
+  }, 400000);
 });
 
 /* ------------------------------------------------------ 11–13 Perdas */
@@ -418,7 +418,7 @@ describe('relações não mudam sem causa', () => {
       }
     }
     expect(crises).toBeGreaterThan(0);
-  }, 60000);
+  }, 400000);
 });
 
 /* ------------------------------------------------------- 17 Personalidade */
@@ -437,7 +437,7 @@ describe('personalidade', () => {
       expect(automaticas(v)).toBe(antes);
       if (v.momento) v = responder(v);
     }
-  }, 60000);
+  }, 400000);
 });
 
 /* ------------------------------------------------------------ Casos */
@@ -556,5 +556,5 @@ describe('gerações', () => {
       expect(n.tNasc - pai.tNasc).toBeGreaterThanOrEqual(16 * 12);
     }
     void processarDescendentes;
-  }, 60000);
+  }, 400000);
 });

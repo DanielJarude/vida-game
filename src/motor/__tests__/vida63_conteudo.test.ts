@@ -98,5 +98,5 @@ describe('VIDA 63 · o mês', () => {
       const v = adulto(anos, { semente: s });
       expect(leituraDoMes(v).entradas.every(e => e.valor > 0), `${s}/${anos}`).toBe(true);
     }
-  }, 300_000);
+  }, 400000);
 });

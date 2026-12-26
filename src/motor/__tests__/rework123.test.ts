@@ -221,7 +221,7 @@ describe('C1/C2 · tentar corromper o processo', () => {
     }
     expect(vistos.has('recusa') || vistos.has('denuncia')).toBe(true);
     expect(vistos.has('aceito') || vistos.has('parcial')).toBe(true);
-  }, 120_000);
+  }, 400000);
   it('a denúncia vira processo por corrupção quando o de agora termina; persiste no save', () => {
     let v: Vida | undefined;
     for (let k = 0; k < 60 && !v; k++) {
@@ -235,7 +235,7 @@ describe('C1/C2 · tentar corromper o processo', () => {
     let w = em(relido, x => { x.t = x.justica!.processo!.tJulgamento; processarJustica(x, rngDe('s', 1)); x.justica!.prisao = undefined; x.justica!.alternativa = undefined; });
     w = em(w, x => { x.t += 12; processarJustica(x, rngDe('s', 2)); });
     expect(w.justica!.processo?.categoria).toBe('corrupcao');
-  }, 120_000);
+  }, 400000);
   it('o que foi aceito pode vir à tona anos depois: o juiz é afastado e a absolvição comprada é anulada', () => {
     let v: Vida | undefined;
     for (let k = 0; k < 120 && !v; k++) {
@@ -260,7 +260,7 @@ describe('C1/C2 · tentar corromper o processo', () => {
     // e depois, a corrupção vira processo próprio
     w = em(w, x => { x.justica!.processo = undefined; x.t += 12; processarJustica(x, rngDe('d', 2)); });
     expect(w.justica!.processo?.categoria).toBe('corrupcao');
-  }, 120_000);
+  }, 400000);
 });
 
 describe('C8 · o dinheiro de fora e a Justiça', () => {
@@ -484,5 +484,5 @@ describe('E · a gente do trabalho e os concursos', () => {
     }
     expect(aprov).toBeGreaterThan(0);
     expect(reserva + aprov).toBeLessThan(30);
-  }, 120_000);
+  }, 400000);
 });

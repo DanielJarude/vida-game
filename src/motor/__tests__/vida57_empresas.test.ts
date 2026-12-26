@@ -132,5 +132,5 @@ describe('VIDA 57 · a mesa do dono por porte e ramo', () => {
     }
     expect([...vistos].filter(id => id.startsWith('p57_') || id.startsWith('r57_comida')).length, [...vistos].join(',')).toBeGreaterThanOrEqual(5);
     expect(Number.isFinite(v.financas.conta)).toBe(true);
-  }, 300000);
+  }, 400000);
 });

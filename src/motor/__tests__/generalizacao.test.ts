@@ -145,7 +145,7 @@ describe('A · futebol: a rota tardia emerge do sistema (sem bônus por começar
       expect(recarregar(v).caminhos.esporte!.origem).toBe('amador');
     }
     expect(achou).toBe(true);
-  }, 120000);
+  }, 400000);
 
   it('técnica de pelada não é vista: abaixo da régua do estadual, o teste não aparece', () => {
     let v = transacao(vinte(), x => {

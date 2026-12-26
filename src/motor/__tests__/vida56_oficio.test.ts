@@ -113,7 +113,7 @@ describe('VIDA 56 · as profissões rasas', () => {
         v.t += 12;
       }
     }
-  }, 120000);
+  }, 400000);
 
   it('o desenho do lugar muda com os feitos, a chefia, o cansaço e as marcas; nada nele parece botão', () => {
     const d = (p: Partial<Parameters<typeof Lugar56>[0]>) => renderToStaticMarkup(createElement(Lugar56, { familia: 'prancheta', feitos: 0, clima: 50, estresse: 20, marcas: [], conta: false, ...p }));

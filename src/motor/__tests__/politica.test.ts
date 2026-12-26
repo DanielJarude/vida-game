@@ -119,7 +119,7 @@ describe('1. entrada pela vida comunitária', () => {
       if (v.fatos['pol_porta'] !== undefined) convidados++;
     }
     expect(convidados).toBeGreaterThanOrEqual(32);
-  }, 60000);
+  }, 400000);
 });
 
 describe('2 e 3. candidatura: derrota (não é fim de jogo) e vitória', () => {

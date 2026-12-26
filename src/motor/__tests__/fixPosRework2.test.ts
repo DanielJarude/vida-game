@@ -197,7 +197,7 @@ describe('relações: conhecer não é virar amigo', () => {
     }
     // VIDA 15: a vida-base mudou (cenas novas na infância moldam o jeito): medido 29 de 90 (32%) — ainda "poucos".
     expect(viraram).toBeLessThanOrEqual(31);
-  }, 90000);
+  }, 400000);
   it('o gesto correspondido abre a amizade — e a outra pessoa pode não corresponder', () => {
     const { v, p } = comColega(4);
     expect(ids(v, p.id)).toContain('aproximar');

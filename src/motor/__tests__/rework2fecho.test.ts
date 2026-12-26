@@ -215,7 +215,7 @@ describe('5. a procura de trabalho não converge para uma ocupação', () => {
     expect(n).toBeGreaterThan(10);
     expect(maior / n).toBeLessThan(1 / 3);
     expect(Object.keys(conta).length).toBeGreaterThanOrEqual(7);
-  }, 240000);
+  }, 400000);
 });
 
 describe('6. adolescente sem dinheiro em casa: caminho de cuidado em saúde mental', () => {

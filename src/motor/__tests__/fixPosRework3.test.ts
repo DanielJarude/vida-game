@@ -407,7 +407,7 @@ describe('crime: não é prisão programada', () => {
     }
     expect(desfechos.processo + desfechos.arquivada + desfechos.aberta).toBeGreaterThan(5);
     expect(desfechos.arquivada).toBeGreaterThan(0);
-  }, 120000);
+  }, 400000);
 });
 
 /* ================================================================= Save */

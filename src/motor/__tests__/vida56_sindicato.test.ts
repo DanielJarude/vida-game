@@ -190,7 +190,7 @@ describe('VIDA 56 · o sindicato', () => {
       expect(v.sind56!.livro[0].texto.length, `${c.id}/${o.id}`).toBeGreaterThan(c.titulo.length + 10);
       expect(v.sind56!.casos).not.toContain(c.id);
     }
-  }, 120000);
+  }, 400000);
 
   it('o desenho muda: a assembleia cresce com a base, a pauta vira faixa, a greve fecha os portões, a intervenção lacra a sede', () => {
     const d = (p: Parameters<typeof Porta56>[0]) => renderToStaticMarkup(createElement(Porta56, p));

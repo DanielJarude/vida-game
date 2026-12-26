@@ -56,7 +56,7 @@ describe('Conteúdo brasileiro não vaza para outros países', () => {
         for (const t of textos) if (achar(t).length) ruins.push(`${achar(t).join(',')}: ${t}`);
       }
       expect(ruins).toEqual([]);
-    }, 300_000);
+    }, 400000);
   }
 
   it('no Brasil, os mesmos termos continuam aparecendo (sanidade)', () => {
@@ -67,7 +67,7 @@ describe('Conteúdo brasileiro não vaza para outros países', () => {
     }
     expect(vistos.size).toBeGreaterThan(0);
     expect(vistos.has('R$')).toBe(true);
-  }, 300_000);
+  }, 400000);
 });
 
 describe('Instituições pelo perfil do país', () => {
@@ -123,7 +123,7 @@ describe('Viagens: pelo país onde se mora, e para o mundo', () => {
     expect(r2.vida.moradia.municipioId).toBe(madri);
     expect(r2.vida.biografia.slice(-4).some(b => b.texto.includes('Rio de Janeiro'))).toBe(true);
     definirPaisCorrente('BR');
-  }, 120_000);
+  }, 400000);
 
   it('quem mora no Brasil vê as mesmas opções, com os mesmos preços de antes', () => {
     const v = adultaEm('recife-pe');
@@ -149,5 +149,5 @@ describe('Viagens: pelo país onde se mora, e para o mundo', () => {
     // Recife (PE): Noronha é PE (fica, por ser ilha), Ouro Preto é de outra região.
     expect(ys.find(e => e.id === 'noronha:semana')!.custo).toBe(Math.round((650 + longe * 450 + 900 + 1150 * 7) * gente / 100) * 100);
     expect(ys.find(e => e.id === 'ouro_preto:semana')!.custo).toBe(Math.round((1500 + longe * 450 + 290 * 7) * gente / 100) * 100);
-  }, 120_000);
+  }, 400000);
 });

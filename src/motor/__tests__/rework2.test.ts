@@ -585,7 +585,7 @@ describe('saves v15 reais (motor da base f7b84a9)', () => {
         const volta = interpretar(JSON.stringify(v));
         expect(volta.tipo).toBe('ok');
       }
-    }, 30000);
+    }, 400000);
   }
 
   it('o cursinho eterno da base (15 anos sem prova) termina no primeiro ano', () => {

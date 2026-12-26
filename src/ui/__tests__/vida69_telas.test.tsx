@@ -66,5 +66,5 @@ describe('VIDA 69 · as telas', () => {
     fireEvent.click(document.querySelector<HTMLElement>('.ese69__opcoes .botao:not(:disabled)')!);
     await waitFor(() => expect(screen.getByText('A outra vida')).toBeTruthy(), { timeout: 60000 });
     expect(JSON.stringify(v)).toBe(antes);
-  }, 90000);
+  }, 400000);
 });

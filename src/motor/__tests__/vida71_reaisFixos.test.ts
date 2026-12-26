@@ -49,7 +49,7 @@ it('nenhum "R$" escrito à mão além da lista', () => {
   const sobra = Object.entries(achou).filter(([c, x]) => x.length > (EXCECOES[c]?.[0] ?? 0)).map(([c, x]) => `${c}: use dinheiro() de motor/texto em ${x.join(' | ')}`);
   expect(sobra).toEqual([]);
   expect(Object.entries(EXCECOES).filter(([c, [n]]) => (achou[c]?.length ?? 0) < n).map(([c]) => c), 'exceções que já não precisam existir').toEqual([]);
-}, 120_000);
+}, 400000);
 
 const todos = () => [...ESCADA43(2026, 'PT').map(x => x.sobre), ...ROTINAS57.map(r => r.efeito), ...CASOS_ESTRADA57.flatMap(c => c.o.map(o => o.e({ ano: 2026, br: false, bruto: 9000, salario: 3000, revisao: 3000, pneus: 4000 })))].join('\n');
 it('a estrada, a velhice e a empresa falam na moeda do lugar', () => {

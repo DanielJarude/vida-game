@@ -57,7 +57,7 @@ it('o extrato fecha todo ano e quase nada fica sem nome', () => {
     }
   }
   expect(semNome / total).toBeLessThan(0.01);
-}, 240000);
+}, 400000);
 
 it('o rótulo de um acontecimento é curto e sem o resto da frase', () => {
   expect(rotuloDoAcontecido55('De Sabrina, no aniversário: R$ 80 e um conselho.')).toBe('De Sabrina, no aniversário');

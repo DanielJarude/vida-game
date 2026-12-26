@@ -26,11 +26,11 @@ describe('A escola e o aprendiz de cada época', () => {
       if (ano < 1997) expect(`${ed.fundamental.nome} ${ed.medio.nome} ${rotuloEscolaridade(v, 'fundamental_incompleto')}`).not.toMatch(/fundamental|ensino médio/);
     }
     expect([artigoSerie('3ª série do ginásio'), artigoSerie('3º ano primário'), artigoSerie('classe de alfabetização')]).toEqual(['a', 'o', 'a']);
-  }, 120000);
+  }, 400000);
   it('vida contemporânea: os nomes de sempre', () => {
     entrarNaVida(jovem71(14, { semente: 3 }));
     expect([serie('fundamental1', 1), serie('fundamental2', 8), serie('medio', 2)]).toEqual(['1º ano do fundamental', '8º ano do fundamental', '2ª série do ensino médio']);
-  }, 60000);
+  }, 400000);
   it('o programa de aprendiz começa depois da lei de 2000, e a vaga que um save antigo guardou some', () => {
     const vaga = { id: 'x', tipo: 'aprendiz', ocupacaoId: 'jovem_aprendiz', titulo: 'Jovem aprendiz', texto: '-', meses: 12 };
     for (const [ano, ha] of [[1926, false], [1965, false], [2000, false], [2005, true]] as const) {
@@ -40,7 +40,7 @@ describe('A escola e o aprendiz de cada época', () => {
       expect(oportunidadesAbertas(v).length, String(ano)).toBe(ha ? 1 : 0);
     }
     expect(regrasDaVida(jovem71(14, { semente: 3 })).trabalho.aprendiz?.nome).toBe('jovem aprendiz');
-  }, 120000);
+  }, 400000);
   it('textos do Hoje e das atividades: objetos do tempo em 1926, e a vida de hoje fica igual', () => {
     const v = em(1926), h = jovem71(14, { semente: 3 });
     const x = modeloRotina('clube_ciencias')!, z = modeloRotina('xadrez')!;

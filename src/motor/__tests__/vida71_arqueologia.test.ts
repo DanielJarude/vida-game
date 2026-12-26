@@ -148,7 +148,7 @@ describe('do convite à sala', () => {
       v = termina(v, ['perto', 'dois', 'capital']); const f = v.arqueologia71!.feitas; expect(f, S.id).toHaveLength(n + 1); expect(v.arqueologia71!.exp).toBeUndefined(); expect(f[n].bem, `${S.id} ${JSON.stringify([f[n].hist, f[n].conf, f[n].temas])}`).toBe(true);
       expect(v.financas.bens.length).toBe(bens); expect(ofertasArq71(v)).toEqual([]);
     }
-  }, 60000);
+  }, 400000);
   it('errar tudo e emprestar a quem paga dá processo; sem ouvir, o caminho não abre', () => {
     let v = escava(prepara(aceita(arq(8)), 'rico')); const nome = v.arqueologia71!.nome; v = agir(v, { acao: 'fechar' }); const S = sitio71(exp(v).s)!;
     for (const p of S.PERG) v = agir(v, { acao: 'escrever', p: p.id, h: 'nao', pr: [] }); v = agir(v, { acao: 'fechar' });

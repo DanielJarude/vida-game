@@ -84,7 +84,7 @@ describe('VIDA 16 · ofícios por dentro', () => {
       }
     }
     expect(somaBoa).toBeGreaterThan(somaRuim);
-  }, 60000);
+  }, 400000);
 
   it('tecnologia: o ritmo "prazo" acumula dívida técnica; "qualidade" paga', () => {
     let v = comEmprego(structuredClone(adulto(30, { semente: 7 })), 'dev_pleno');

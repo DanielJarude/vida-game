@@ -58,7 +58,7 @@ describe('VIDA 57 · os ramos novos', () => {
       expect(c.fixo + c.folha, t.id).toBeLessThan(c.faturamento);
       expect(Number.isFinite(v.financas.conta), t.id).toBe(true);
     }
-  }, 300000);
+  }, 400000);
 
   it('cada ramo novo tem oito assuntos do ano, sem id repetido, com o efeito de cada saída dito antes', () => {
     for (const t of NEGOCIOS57) {

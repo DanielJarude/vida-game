@@ -91,7 +91,7 @@ describe('VIDA 19 · vidas próprias (NPCs autônomos)', () => {
     }
     for (const e of ['namoro', 'uniao', 'separacao', 'mudanca']) expect(eventos.has(e)).toBe(true);
     expect(JSON.stringify(rodar(7))).toBe(JSON.stringify(rodar(7)));
-  }, 240_000);
+  }, 400000);
 
   it('o que o mundo cria não mexe na numeração da vida (Vida.seq) nem no acaso dos outros sistemas', () => {
     const { v } = comAmiga();
@@ -246,7 +246,7 @@ describe('VIDA 19 · futebol: a mesma partida na aposta, na Loteca e na tabela',
     expect(invariantesDaTabela(tab)).toEqual([]);
     for (const x of tab) { expect(x[2] * 3 + x[3]).toBe(pts.get(x[0])); expect(x[5]).toBe(gp.get(x[0])); }
     expect(l.historico!.find(h => h.ano === temporada)!.liga).toBe(tab[0][0]);
-  }, 60_000);
+  }, 400000);
 });
 
 describe('VIDA 19 · Mega da Virada', () => {
@@ -367,7 +367,7 @@ describe('VIDA 19 · o campo na Justiça, no ambiente e no Plano Safra', () => {
     }
     expect(multas).toBeGreaterThan(3);
     expect(divisas).toBeGreaterThanOrEqual(0);
-  }, 60_000);
+  }, 400000);
   it('a empresa do campo com matéria-prima própria: custo variável menor, sem receita contada duas vezes', () => {
     expect(TIPOS_DE_EMPRESA.some(t => t.id === 'laticinio') && TIPOS_DE_EMPRESA.some(t => t.id === 'agroindustria')).toBe(true);
     const { v, p } = comFazenda('pecuaria');

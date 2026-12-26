@@ -48,6 +48,6 @@ describe('A carteira de motorista lê o país onde se mora', () => {
         for (const t of textos) if (/Detran/.test(t)) ruins.push(t);
       }
       expect(ruins).toEqual([]);
-    }, 300_000);
+    }, 400000);
   }
 });

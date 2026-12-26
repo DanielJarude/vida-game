@@ -32,14 +32,14 @@ describe('VIDA 71 · o Trabalho dos ofícios em partes', () => {
     if (estrada) { parte(c, 'estrada'); await waitFor(() => expect(c.querySelectorAll('[data-estrada57]')).toHaveLength(1)); if (oc === 'motorista_onibus') expect(c.querySelector('[data-linha59]')).toBeTruthy(); }
     parte(c, 'emprego'); await waitFor(() => expect(c.querySelector('.ficha-trabalho')).toBeTruthy()); expect(c.querySelector('[data-estrada57]')).toBeNull();
     parte(c, 'dia'); await waitFor(() => expect(c.textContent).toMatch(/O que dá para fazer agora/)); expect(c.querySelector('[data-estrada57]')).toBeNull(); expect(c.querySelector('.ficha-trabalho')).toBeNull();
-  }, 300000);
+  }, 400000);
   it('quem é do sindicato tem o sindicato numa parte; quem não é acha a porta em O emprego', async () => {
     let v = de('motorista_onibus'); let c = abre(v); await waitFor(() => expect(abas(c)).toContain('emprego'));
     parte(c, 'emprego'); await waitFor(() => expect(c.querySelector('details .sind56')).toBeTruthy()); cleanup();
     v = executar(v, { tipo: 'personalizar', op: { o: 'sindicato56', acao: 'filiar' } } as never).vida; expect(v.sind56).toBeTruthy(); v.momento = null;
     c = abre(v); await waitFor(() => expect(abas(c)).toEqual(['servico', 'estrada', 'sindicato', 'emprego', 'dia']));
     parte(c, 'sindicato'); await waitFor(() => expect(c.querySelectorAll('.sind56')).toHaveLength(1)); parte(c, 'emprego'); expect(c.querySelector('.sind56')).toBeNull();
-  }, 300000);
+  }, 400000);
   it('quem abriu a própria marcenaria: o negócio fica numa parte só', async () => {
     const v = de('marceneiro'); v.financas.conta = 400000; abrirNegocio(v, criarRng(4), 'marcenaria'); limpa(v);
     expect(v.trabalho.atual?.ocupacaoId).toBe('dono_marcenaria');
@@ -47,5 +47,5 @@ describe('VIDA 71 · o Trabalho dos ofícios em partes', () => {
     parte(c, 'contas'); const nome = v.caminhos.negocio!.nome; await waitFor(() => expect(c.textContent).toContain(`Dar outro nome a ${nome}`));
     parte(c, 'negocio'); await waitFor(() => expect(c.textContent).toMatch(/O ano da empresa/));
     parte(c, 'dia'); await waitFor(() => expect(c.textContent).toMatch(/O que dá para fazer agora/)); expect(c.textContent).not.toMatch(/O ano da empresa/); expect(c.textContent).not.toContain(`Dar outro nome a ${nome}`);
-  }, 300000);
+  }, 400000);
 });

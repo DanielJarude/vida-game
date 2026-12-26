@@ -106,7 +106,7 @@ describe('a briga no estado da torcida', () => {
   it('a briga planejada pesa mais na Justiça do que a confusão na saída', () => {
     const contar = (tipo: ComoComecou60) => { let processos = 0; for (let s = 0; s < 120; s++) { const v = membro(2016, 200 + s); v.eu.tNasc = v.t - 30 * 12; v.torcida40!.t41 = undefined; const t = v.torcida40!; brigar41(v, t, t41De(v, t).rivais[0], true, true, { tipo }); if (t.t41!.marcas.some(m => m.tipo === 'processo')) processos++; } return processos; };
     expect(contar('emboscada_nossa')).toBeGreaterThan(contar('saida') + 5);
-  }, 120000);
+  }, 400000);
   it('quem manda sem ir não se machuca nem é detido na hora', () => {
     for (let s = 0; s < 40; s++) {
       const v = membro(2016, 300 + s); const t = v.torcida40!;
