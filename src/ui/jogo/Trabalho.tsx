@@ -329,7 +329,7 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {/* REWORK 11.5 · UI-01: a cabeça de cada carreira especial, com o lugar dela (o set, o palco, o campo, a prancheta). */}
         {modo === 'artista' && e && ['musica', 'orquestra'].includes(ocupacaoOuNula(e.ocupacaoId)?.trilha ?? '') && <PalcoDoMusico vida={vida} />}
         {atleta && na('jogos') && <CampoDoAtleta vida={vida} />}
-        {e && PERFIL_DA_OC53[e.ocupacaoId] && !oficioDoDiretor71(vida) && <Obra53 vida={vida} agir={agir} />}
+        {e && PERFIL_DA_OC53[e.ocupacaoId] && (!palco || doEmprego) && !oficioDoDiretor71(vida) && <Obra53 vida={vida} agir={agir} />}
         {e?.ocupacaoId === 'astronauta' && <Astro53 vida={vida} agir={agir} />}
         {modo === 'tecnico' && na('time') && <PranchetaDoTecnico vida={vida} agir={agir} acoes={[...acoes.agora, ...acoes.mais].filter(x => x.id.startsWith('banco_')) as AcaoProfissional[]} ir={ir} />}
         {modo === 'tecnico' && na('ano') && vida.caminhos.tecnico?.passagens.some(x => x.selecao && x.ate === undefined) && <Selecao53 vida={vida} agir={agir} />}

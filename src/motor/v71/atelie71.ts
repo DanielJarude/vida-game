@@ -84,7 +84,7 @@ export const passoAtual71 = (a: Atelie71): Passo71 | undefined => (a.obra ? enco
 export function casoAberto71(a: Atelie71): { t: string; x: string; ops: Op71[] } | undefined {
   const k = a.caso, of = oficioDeId71(a.of);
   if (!k || !of) return undefined;
-  if (k.tipo === 'volta') { const e = encomendaA71(of, k.id); return e?.volta && { t: `{c} voltou`, x: e.volta.x, ops: e.volta.ops }; }
+  if (k.tipo === 'volta') { const e = encomendaA71(of, k.id); return e?.volta && { t: `Anos depois: ${e.t.charAt(0).toLowerCase()}${e.t.slice(1)}`, x: e.volta.x, ops: e.volta.ops }; }
   return [...of.casos, ...CASOS_CADEIRA71].find(c => c.id === k.id);
 }
 /** O que uma escolha muda, em palavras. */
@@ -104,6 +104,8 @@ export function efeito71(v: Vida, a: Atelie71, h: Partial<Historia71>, op: Op71)
 }
 /** Os estilos que existem nesta época e o que falta para os outros. */
 export const estilos71 = (v: Vida, a: Atelie71) => { const c = ctx71(v, a); return (oficioDeId71(a.of)?.estilos ?? []).map(s => ({ ...s, pode: (!s.desde || c.ano >= s.desde) && (!s.quando || s.quando(c)) })); };
+/** O ano em que já dá para mudar de estilo de novo (nada, se já dá). */
+export const esperaDoEstilo71 = (v: Vida, a: Atelie71): number | undefined => (a.tEst !== undefined && anosDe(v, a.tEst) < ANOS_PARA_MUDAR ? anoDe(a.tEst) + ANOS_PARA_MUDAR : undefined);
 /** As duas cadeiras para alugar: a de preço fixo, numa rua cheia, e a dividida. As mesmas por três anos. */
 export function cadeiras71(v: Vida): { dono: Gente70; modo: 'fixo' | 'parte' }[] {
   const ano = anoDe(v.t), r = rngDe(v.id, 'cadeira71', v.moradia.municipioId, Math.floor(ano / 3)), us = new Set([v.eu.nome]), pais = paisDaVida(v);
@@ -206,7 +208,7 @@ export function dispAtelie71(v: Vida, op: OpAtelie71): Veredito {
       if (!s) return bloqueio('impossivel', 'Isso não existe.');
       if (a.est === op.id) return bloqueio('requisito', 'É o que você já faz.');
       if (!s.pode) return bloqueio('requisito', s.falta ?? 'Ainda não.');
-      return a.tEst !== undefined && anosDe(v, a.tEst) < ANOS_PARA_MUDAR ? bloqueio('requisito', `Fama leva tempo para mudar: espere até ${anoDe(a.tEst) + ANOS_PARA_MUDAR}.`) : PERMITIDO;
+      { const ate = esperaDoEstilo71(v, a); return ate ? bloqueio('requisito', `Fama leva tempo para mudar: espere até ${ate}.`) : PERMITIDO; }
     }
     case 'cadeira': return !TEM_CADEIRA71.has(a.of) || daCasa71(e.ocupacaoId) ? bloqueio('impossivel', 'Só para quem trabalha por conta.') : a.cadeira ? bloqueio('requisito', 'Você já tem uma cadeira.') : cadeiras71(v)[op.i] ? PERMITIDO : bloqueio('impossivel', 'Essa cadeira não existe.');
     case 'sair_cadeira': return !a.cadeira ? bloqueio('impossivel', 'Você não aluga cadeira.') : v.t - a.cadeira.desde < 12 ? bloqueio('requisito', 'O combinado foi de um ano.') : PERMITIDO;

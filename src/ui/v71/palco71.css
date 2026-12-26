@@ -120,3 +120,8 @@
 #root .elenco71 .botao { width: 100%; text-align: left; }
 .caderno71 .feito71 { display: grid; gap: 4px; align-content: start; padding: 12px 14px; border: 1px solid var(--fio); border-radius: 10px; background: var(--superficie); }
 ul.caderno71 { list-style: none; margin: 12px 0; padding: 0; }
+/* O ateliê */
+#root .palco71 .acao > .botao > small { display: block; }
+#root .palco71 .acao > .botao:has(> b + small) { flex-direction: column; gap: 2px; }
+.palco71 .pedido71 { margin: 0; }
+@media (max-width: 520px) { .palco71 .cena70:has(> :nth-child(3)) { flex-wrap: wrap; } .palco71 .cena70:has(> :nth-child(3)) > div { flex-basis: 100%; } }

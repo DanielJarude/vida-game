@@ -5,7 +5,7 @@ import { negocioAberto } from '../../motor/sistemas/negocio';
 import type { Vida } from '../../motor/tipos';
 import type { Gente70 } from '../../motor/v70/dados/molde70';
 import {
-  aluguel71, cadeiras71, casoAberto71, clienteA71, daCasa71, efeito71, estilos71, fala71, idadeDoCliente71, lerAtelie71, naModa71, nomeDoTrabalho71, pagamento71, PASSOS_NO_ANO71, passoAtual71, pessoaDoCliente71, quao71,
+  aluguel71, cadeiras71, casoAberto71, clienteA71, daCasa71, efeito71, esperaDoEstilo71, estilos71, fala71, idadeDoCliente71, lerAtelie71, naModa71, nomeDoTrabalho71, pagamento71, PASSOS_NO_ANO71, passoAtual71, pessoaDoCliente71, quao71,
   type Atelie71 as EstadoA, type OpAtelie71
 } from '../../motor/v71/atelie71';
 import { encomendaA71, oficioDeId71, TEM_CADEIRA71 } from '../../motor/v71/dados/atelie71';
@@ -98,11 +98,11 @@ function Clientes({ vida, a, of }: T) {
 }
 
 function Rumo({ vida, agir, a, of }: T) {
-  const ests = estilos71(vida, a), atual = ests.find(s => s.id === a.est), oc = vida.trabalho.atual!.ocupacaoId, moda = naModa71(a);
+  const ests = estilos71(vida, a), atual = ests.find(s => s.id === a.est), oc = vida.trabalho.atual!.ocupacaoId, moda = naModa71(a), espera = esperaDoEstilo71(vida, a);
   return <>
     <Bloco71 t={of.rumo}>
       <p>{atual ? <><b>{atual.nome}</b>, desde {anoDe(a.tEst!)}. {atual.quem}</> : 'Você ainda faz de tudo. Escolher um estilo muda quem bate à porta, e a mão melhora com os anos.'}</p>
-      <Opcoes71 vida={vida} agir={agir} itens={ests.filter(s => s.id !== a.est).map(s => ({ id: s.id, r: s.nome, ef: s.quem, op: op({ acao: 'estilo', id: s.id }) }))} />
+      {espera ? <p className="nota">Dá para mudar a partir de {espera}: {ests.filter(s => s.id !== a.est).map(s => s.nome.toLowerCase()).join(', ')}.</p> : <Opcoes71 vida={vida} agir={agir} itens={ests.filter(s => s.id !== a.est).map(s => ({ id: s.id, r: s.nome, ef: s.quem, op: op({ acao: 'estilo', id: s.id }) }))} />}
     </Bloco71>
     {of.id === 'costureiro' && <Bloco71 t="Até a sua marca"><ul className="escada71">
       {([['Quatro roupas bem-feitas', 'Depois delas, dá para escolher a sua marca.', a.feitos.filter(f => quao71(f.nota) < 2).length >= 4], ['Doze peças suas', 'A primeira arara com o seu nome.', moda >= 1], ['A segunda coleção', 'Trinta peças, e gente para costurar com você.', moda >= 2], ['O desfile', 'Onze minutos, quatrocentas cadeiras.', moda >= 3]] as const).map(([t, s, ok]) => <li key={t} className={ok ? 'feito' : undefined}><b>{t}{ok && <span className="sr-only"> (feito)</span>}</b><small>{s}</small></li>)}
