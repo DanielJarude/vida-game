@@ -24,7 +24,7 @@ const chave = (id: string, t: number) => `${id}:${t}`;
 /** De quem foi o erro, pela frase do fato: seu, dela ou dos dois. */
 function deQuem(m: Marco): 'eu' | 'ela' | 'dois' {
   if (/^(Vocês|Brigaram|Discutiram|Pararam|Se )/.test(m.texto)) return 'dois';
-  return /^Você\b/.test(m.texto) ? 'eu' : 'ela';
+  return /^Você(?=\s|$)/.test(m.texto) ? 'eu' : 'ela';
 }
 
 /** O que a pessoa conta sobre aquele dia. Estável: a mesma pessoa conta sempre a mesma versão. */

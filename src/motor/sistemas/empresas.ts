@@ -21,6 +21,7 @@ import { clamp, rngDe } from '../rng';
 import { escrever, idade, marcarFato, temFato } from '../nucleo';
 import { anoDe } from '../tempo';
 import { dinheiro as fmt } from '../texto';
+import { sortearNome, sortearSobrenome } from '../dados/nomes';
 import { economiaLocal, municipio, paisDaCidade, pertoDaAgua } from '../dados/lugares';
 import { contaDoParque71, fecharAnoDoParque71, temporadaViva71, u71, virarAnoDoParque71 } from './parqueConta71';
 import { GESTORES, NOMES_DE_EMPRESA, TIPOS_DE_EMPRESA, tipoDeEmpresa, type TipoDeEmpresa } from '../dados/empresas';
@@ -181,12 +182,15 @@ function novaEmpresa(v: Vida, tipo: TipoEmpresa, comSocio: boolean, id: string):
  * Um gestor para contratar: a competência é sorteada (e só se mostra com o tempo); quem é melhor cobra mais — e
  * o gerente de um estúdio não ganha o que ganha o diretor de um hotel (o salário segue o porte do negócio).
  */
-export function gestorNovo(v: Vida, id: string, n: number, tipo?: TipoEmpresa): { nome: string; competencia: number; salario: number } {
+export function gestorNovo(v: Vida, id: string, n: number, tipo?: TipoEmpresa, onde = v.moradia.municipioId): { nome: string; competencia: number; salario: number } {
   const r = rngDe(v.id, id, 'gestor', n, v.t);
   const competencia = Math.round(clamp(55 + r.normal() * 16, 15, 92));
   const [m, f] = r.pick(GESTORES);
   const escala = clamp(Math.sqrt(tipoDeEmpresa(tipo ?? 'loja').capital / 1e6), 0.45, 2.5);
-  return { nome: r.chance(0.5) ? m : f, competencia, salario: Math.round((6000 + competencia * 100) * escala / 100) * 100 };
+  // VIDA 71: fora do Brasil, quem gerencia o parque tem nome do lugar.
+  const pais = municipio(onde).pais, homem = r.chance(0.5), r2 = rngDe(v.id, id, 'gestor71', n);
+  const deLa = tipo === 'parque' && pais !== 'BR' ? `${sortearNome(r2, homem ? 'masculino' : 'feminino', anoDe(v.t) - r2.int(28, 55), pais).split(' ')[0]} ${sortearSobrenome(r2, pais)}` : '';
+  return { nome: deLa || (homem ? m : f), competencia, salario: Math.round((6000 + competencia * 100) * escala / 100) * 100 };
 }
 
 export function abrirEmpresa(v: Vida, tipo: TipoEmpresa, comSocio: boolean): string {
@@ -389,7 +393,7 @@ function processarEmpresa(v: Vida, e: Empresa, r: Rng): void {
   // na sua conta. O capital que se pôs para abrir não volta como "lucro": só o que a empresa ganhou.
   let distribuido = 0;
   e.retido = (e.retido ?? 0) + resultado;
-  const reserva = contas.custos * k / 6;
+  const reserva = contas.custos * k / (e.setor?.parque71 ? 3 : 6); // VIDA 71: a temporada do parque começa antes de o dinheiro entrar
   if (e.distribuir && e.caixa > reserva && e.retido > 0 && e.estado === 'operando') {
     distribuido = Math.round(Math.min(e.caixa - reserva, e.retido) * 0.8);
     e.retido -= distribuido;
@@ -592,7 +596,7 @@ export function decidirEmpresa(v: Vida, e: Empresa, d: DecisaoEmpresa): string {
       hist('Você assumiu a gestão.');
       return `O dia a dia é seu: algumas noites e os sábados. ${doRamo(v, e.tipo) ? 'Quem é do ramo sabe onde aperta.' : 'Sem ser do ramo, o começo ensina — e custa.'}`;
     case 'contratar_gestor': {
-      const g = gestorNovo(v, e.id, (e.historia ?? []).length, e.tipo);
+      const g = gestorNovo(v, e.id, (e.historia ?? []).length, e.tipo, e.municipioId);
       e.gestao = { quem: 'contratada', ...g, tInicio: v.t };
       hist(`Contratou ${g.nome} para a gestão.`);
       return `${g.nome} assume a gestão por ${fmt(Math.round(g.salario * salarioLocal(e.municipioId)))} por mês. Se é bom, o tempo vai dizer.`;
@@ -711,7 +715,7 @@ export const valorCedidoAoMuseu = (v: Vida, e: Empresa) => (v.financas.colecao ?
 export function empresasNaMudanca(v: Vida, destinoId: string): void {
   for (const e of empresasAtivas(v)) {
     if (e.municipioId === destinoId || e.gestao.quem !== 'propria') continue;
-    const g = gestorNovo(v, e.id, 99, e.tipo);
+    const g = gestorNovo(v, e.id, 99, e.tipo, e.municipioId);
     e.gestao = { quem: 'contratada', ...g, tInicio: v.t };
     (e.historia ??= []).push({ t: v.t, texto: `Com a mudança, a gestão passou a ${g.nome}.` });
   }
