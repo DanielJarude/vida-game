@@ -137,6 +137,10 @@ Detalhes lembrados e não relidos na fonte, por isso escritos sem número: as av
 
 Lista de jogo, feita por divisão do país a partir do conhecimento geral da geografia física (zonas sísmicas, rotas de tempestade tropical, climas secos). Não é mapa oficial de risco. Na dúvida, o perigo não entrou.
 
+## A hora do fato
+
+`HORA_REAL71` só tem a parte do dia que o próprio fato (com a fonte acima) ou a era do país já diz. Sem ela, as cenas não citam hora, cama nem escola.
+
 ## O que o texto não afirma
 
 Os números do jogo (altura da água, minutos, distância do fogo, preço do seguro e da obra) são regra de jogo, não orientação de segurança.

@@ -58,7 +58,7 @@ export function acoesDaHora71(c: Ctx71): AcaoHora71[] {
     const menor = c.R.mora.find(k => k.idade < c.R.idade && k.idade >= 1 && !k.p.especie)?.p;
     if (menor) por({ id: 'irmao', grupo: 'gente', rotulo: `Ajudar ${menor.nome} a calçar o sapato`, sobre: 'O pé esquerdo sempre primeiro', min: m(6), conto: `${menor.nome} calçou os dois. Um era seu, e serviu.` });
     if (c.responsavel) por({ id: 'perguntar', grupo: 'gente', rotulo: `Perguntar a ${quem71(c.v, c.responsavel)} o que fazer`, sobre: 'Quem está com medo gosta de ter resposta', min: m(4), conto: `"Fica perto de mim e não larga a mochila", disse ${quem71(c.v, c.responsavel)}. Já eram duas tarefas.` });
-    por({ id: 'lanterna', grupo: 'casa', rotulo: c.ano < 1940 ? 'Segurar o lampião' : 'Segurar a lanterna', sobre: 'Os adultos precisam das duas mãos', min: m(5), conto: 'Você iluminou a gaveta, a escada, a fechadura. Em toda foto daquela noite, a luz era você.' });
+    por({ id: 'lanterna', grupo: 'casa', rotulo: c.ano < 1940 ? 'Segurar o lampião' : 'Segurar a lanterna', sobre: 'Os adultos precisam das duas mãos', min: m(5), conto: 'Você iluminou a gaveta, a escada, a fechadura. Quem precisou enxergar alguma coisa chamou por você.' });
   } else {
     if (c.bebe && !pronto('bebe')) por({ id: 'bebe', grupo: 'gente', rotulo: `Vestir ${c.bebe.nome} e pôr no pano, junto do corpo`, sobre: 'Libera as suas duas mãos', min: m(8), conto: `${c.bebe.nome} dormiu no pano, colad${g(c.bebe, 'o', 'a')} em você, no meio de todo aquele barulho.` });
     if (c.velho && !pronto('velho')) por({ id: 'velho', grupo: 'gente', rotulo: `Aprontar ${quem71(c.v, c.velho)}`, sobre: forte ? 'Casaco, óculos, sapato que não escorrega. A dois' : 'Casaco, óculos, sapato que não escorrega. Só você', min: m(forte ? 12 : 20), conto: `${Quem71(c.v, c.velho)} está de casaco, óculos e sapato, na cadeira perto da porta. Pediu a bolsa. A bolsa está vazia, e foi assim mesmo.` });
@@ -70,17 +70,17 @@ export function acoesDaHora71(c: Ctx71): AcaoHora71[] {
   if (c.gato && !pronto(c.gato.id)) por({ id: `b:${c.gato.id}`, grupo: 'gente', rotulo: `Achar ${c.gato.nome} e pôr na caixa`, sobre: 'Primeiro achar', min: m(10), conto: `${c.gato.nome} entrou na caixa de transporte de costas, com as quatro patas abertas.` });
   if (c.outros[0] && !pronto(c.outros[0].id)) { const b = c.outros[0]; por({ id: `b:${b.id}`, grupo: 'gente', rotulo: `Cobrir e levar ${b.nome}`, sobre: b.especie === 'peixe' || b.especie === 'betta' ? 'Do aquário para um pote com tampa' : 'Um pano por cima acalma', min: m(5), conto: `${b.nome} vai num ${b.especie === 'peixe' || b.especie === 'betta' ? 'pote de sorvete com furos na tampa' : 'lugar fechado, com um pano por cima'}, e é quem está mais ${g(b, 'tranquilo', 'tranquila')}.` }); }
   if (c.sitio && c.gado > 0 && !c.crianca && !tremor && !pronto('gado')) por({ id: 'gado', grupo: 'gente', rotulo: vento ? 'Recolher os bichos no galpão' : 'Tocar os bichos para o alto', sobre: `${c.gado} ${c.gado > 1 ? 'cabeças' : 'cabeça'}. Sem isso, você procura depois`, min: m(22), conto: 'Contou uma vez, contou duas. Faltava um, que já estava lá em cima esperando.' });
-  if (c.viz && !c.crianca && !fez('viz')) por({ id: 'viz', grupo: 'gente', rotulo: `Bater na porta de ${c.viz.nome}`, sobre: x.vizTipo === 0 ? `Tem ${idadePessoa(c.v, c.viz)} anos e mora só` : x.vizTipo === 1 ? 'Está só com os filhos' : 'Chegou na rua faz uma semana', min: m(9), conto: `${c.viz.nome} já estava com a mão na maçaneta. ${x.vizTipo === 0 ? 'Saiu com um guarda-chuva e o casaco por cima do pijama.' : x.vizTipo === 1 ? 'Saíram quatro, em escada, do maior para o menor.' : 'Perguntou para que lado se corre aqui.'}` });
+  if (c.viz && !c.crianca && !fez('viz')) por({ id: 'viz', grupo: 'gente', rotulo: `Bater na porta de ${c.viz.nome}`, sobre: x.vizTipo === 0 ? `Tem ${idadePessoa(c.v, c.viz)} anos e mora só` : x.vizTipo === 1 ? 'Está só com os filhos' : 'Chegou na rua faz uma semana', min: m(9), conto: `${c.viz.nome} já estava com a mão na maçaneta. ${x.vizTipo === 0 ? 'Saiu com um guarda-chuva e o casaco abotoado errado.' : x.vizTipo === 1 ? 'Saíram quatro, em escada, do maior para o menor.' : 'Perguntou para que lado se corre aqui.'}` });
 
   /* --- a casa */
   if (agua && !c.crianca) {
     por({ id: 'aviso', grupo: 'casa', rotulo: c.internet ? 'Ver o alerta no celular' : c.radio ? 'Ligar o rádio' : 'Perguntar na esquina até onde o rio veio', sobre: 'Saber quanto tempo há', min: 4, conto: '' });
-    if (c.luz) por({ id: 'chave', grupo: 'casa', rotulo: 'Desligar a chave geral', sobre: 'Água e tomada não combinam', min: 4, conto: 'A casa ficou escura, e a água passou a fazer só barulho.' });
+    if (c.luz) por({ id: 'chave', grupo: 'casa', rotulo: 'Desligar a chave geral', sobre: 'Água e tomada não combinam', min: 4, conto: 'A casa emudeceu, e só se ouvia a água.' });
     if (c.casa && c.v.moradia.padrao >= 2) por({ id: 'porta', grupo: 'casa', rotulo: 'Vedar a porta com pano e saco de areia', sobre: 'Segura uns dez centímetros', min: 12, conto: 'Você encheu fronhas com a terra do canteiro. A água achou a porta fechada e foi procurar o ralo.' });
   }
   if (vento && !c.crianca) {
     por({ id: 'aviso', grupo: 'casa', rotulo: c.internet ? 'Ver a rota no celular' : c.radio ? 'Ouvir a rota no rádio' : 'Perguntar aos pescadores', sobre: 'Quando chega, e quando a estrada fecha', min: 0.5, conto: '' });
-    if (c.casa) por({ id: 'janelas', grupo: 'casa', rotulo: c.preparo.janela ? 'Fechar as venezianas reforçadas' : 'Pregar tábuas nas janelas', sobre: c.preparo.janela ? 'Já estão prontas na parede' : forte ? 'A dois: um segura, outro prega' : 'Um dia de braço', min: c.preparo.janela ? 0.5 : forte ? 2.5 : 4, conto: 'Por dentro, a casa ficou de noite às duas da tarde.' });
+    if (c.casa) por({ id: 'janelas', grupo: 'casa', rotulo: c.preparo.janela ? 'Fechar as venezianas reforçadas' : 'Pregar tábuas nas janelas', sobre: c.preparo.janela ? 'Já estão prontas na parede' : forte ? 'A dois: um segura, outro prega' : 'Um dia de braço', min: c.preparo.janela ? 0.5 : forte ? 2.5 : 4, conto: 'Por dentro, a casa ficou de noite antes da hora.' });
     else por({ id: 'varanda', grupo: 'casa', rotulo: 'Tirar tudo da varanda', sobre: `Do ${c.andar || 1}º andar, um vaso vira pedra`, min: 1, conto: 'Os vasos dormiram na banheira. A cadeira de praia, na cozinha.' });
     por({ id: 'agua', grupo: 'casa', rotulo: 'Encher banheira, panela e balde', sobre: 'Água para os dias sem bomba', min: 0.5, conto: 'A casa inteira virou caixa-d’água. Até a leiteira.' });
     por({ id: 'mercado', grupo: 'casa', rotulo: 'Enfrentar a fila do mercado', sobre: 'Lata, vela, fósforo. A prateleira já está rala', min: 2, conto: 'Sobraram ervilha em lata e velas de aniversário. Você levou as duas.' });
@@ -94,9 +94,9 @@ export function acoesDaHora71(c: Ctx71): AcaoHora71[] {
   }
   if (tremor && !c.crianca) {
     if (c.gas) por({ id: 'gas', grupo: 'casa', rotulo: 'Fechar o gás', sobre: 'Há um cheiro fraco na cozinha', min: 4, conto: 'O cheiro parou. Só então você percebeu que tremia.' });
-    por({ id: 'nomes', grupo: 'gente', rotulo: c.R.so ? 'Dizer na rua que na sua casa não falta ninguém' : 'Chamar cada um pelo nome', sobre: c.R.so ? 'Para ninguém entrar à sua procura' : 'E ouvir a resposta', min: 3, conto: c.R.so ? 'Um rapaz já ia entrando para procurar você. Vocês se abraçaram sem se conhecer.' : 'Todos responderam. O último respondeu com um "que foi?".' });
+    por({ id: 'nomes', grupo: 'gente', rotulo: c.R.so ? 'Dizer na rua que na sua casa não falta ninguém' : 'Chamar cada um pelo nome', sobre: c.R.so ? 'Para ninguém entrar à sua procura' : 'E ouvir a resposta', min: 3, conto: c.R.so ? 'Um rapaz já ia entrando para procurar você. Vocês se abraçaram sem se conhecer.' : 'Todo mundo respondeu. A última voz veio com um "que foi?".' });
   }
-  if (tremor && c.crianca) por({ id: 'nomes', grupo: 'gente', rotulo: 'Procurar as outras crianças da rua', sobre: 'Contar nos dedos', min: 6, conto: 'Estavam as sete na calçada, de pijama, comparando galos na testa.' });
+  if (tremor && c.crianca) por({ id: 'nomes', grupo: 'gente', rotulo: 'Procurar as outras crianças da rua', sobre: 'Contar nos dedos', min: 6, conto: 'Estavam as sete na calçada, comparando galos na testa.' });
   if (agua && c.carro && !fez('carro')) por({ id: 'carro', grupo: 'casa', rotulo: `Levar ${c.carro} para o alto`, sobre: c.adultos.some(p => idadePessoa(c.v, p) >= 18) ? 'Alguém da casa leva e volta a pé' : 'Ir e voltar a pé na chuva', min: c.adultos.some(p => idadePessoa(c.v, p) >= 18) ? 5 : 15, conto: `${c.carro.charAt(0).toUpperCase()}${c.carro.slice(1)} ficou na ladeira da igreja, junto com o carro de todo mundo que pensou a mesma coisa.`, nao: rua > 30 ? 'A rua já está funda demais para o motor' : undefined });
 
   /* --- as coisas */
@@ -117,7 +117,7 @@ export function acoesDaHora71(c: Ctx71): AcaoHora71[] {
     if (c.carro && !fez('carro')) out.push({ id: 'ir:carro', grupo: 'sair', rotulo: `Sair com ${c.carro}`, sobre: `Só com menos de 30 centímetros na rua. Agora há ${rua}`, min: 0, nao: nao ?? (rua > 30 ? 'A água apaga o motor' : undefined), conto: '' });
     const limite = lento ? 45 : 60;
     out.push({ id: 'ir:pe', grupo: 'sair', rotulo: 'Sair a pé, com a corda', sobre: `${lento ? 'Com quem você leva, dá' : 'Dá'} até ${limite} centímetros. Agora há ${rua}`, min: 0, nao: nao ?? (rua > limite ? 'Com a água nesta altura, não' : undefined), conto: '' });
-    if (c.doisAndares) out.push({ id: 'ir:cima', grupo: 'sair', rotulo: 'Subir e passar a noite no andar de cima', sobre: 'Ilhados em casa até a água descer', min: 0, conto: '' });
+    if (c.doisAndares) out.push({ id: 'ir:cima', grupo: 'sair', rotulo: 'Subir e passar a noite no andar de cima', sobre: 'Em casa, até a água descer', min: 0, conto: '' });
     // A rua já não deixa passar e a casa é térrea: resta o telhado, antes que a água decida.
     else if (c.casa && rua > limite) out.push({ id: 'ir:telhado', grupo: 'sair', rotulo: 'Subir no telhado com a lanterna e chamar o barco', sobre: 'A noite inteira lá em cima. A saúde cai 5; o estresse sobe 10', min: 0, nao, conto: '' });
     else if (!c.casa) out.push({ id: 'ir:cima', grupo: 'sair', rotulo: 'Pedir abrigo no andar de cima do prédio', sobre: `Você mora no térreo; o segundo andar está seco`, min: 0, conto: '' });
@@ -128,7 +128,7 @@ export function acoesDaHora71(c: Ctx71): AcaoHora71[] {
     if (c.carro) out.push({ id: 'ir:carro', grupo: 'sair', rotulo: `Sair com ${c.carro} pela estrada de cima`, sobre: x.rel >= 62 ? '' : 'A mais curta, enquanto o vento deixar', min: 0, nao: nao ?? (x.rel >= 62 ? 'O fogo atravessou a estrada de cima' : undefined), conto: '' });
     if (c.carro) out.push({ id: 'ir:pe', grupo: 'sair', rotulo: 'Sair pela estrada do rio', sobre: 'Mais longa, com fila e fumaça', min: 0, nao, conto: '' });
     else out.push({ id: 'ir:carona', grupo: 'sair', rotulo: x.feito.includes('viz') && c.viz ? `Ir com ${c.viz.nome}` : 'Ir a pé até a estrada e pegar carona', sobre: x.feito.includes('viz') && c.viz ? 'Quem você foi buscar arrumou lugar na caminhonete do primo' : 'O caminhão da brigada passa recolhendo gente', min: 0, nao, conto: '' });
-  } else out.push({ id: 'ir:ficou', grupo: 'sair', rotulo: 'Parar por hoje e decidir onde dormir', sobre: 'Escurece, e ninguém sabe quando treme de novo', min: 0, nao: nao && !c.crianca ? nao : undefined, conto: '' });
+  } else out.push({ id: 'ir:ficou', grupo: 'sair', rotulo: 'Parar por hoje e decidir onde dormir', sobre: ({ madrugada: 'Clareia, e ninguém', manha: 'Ninguém', tarde: 'Escurece, e ninguém', noite: 'É tarde, e ninguém' }[c.hora ?? 'manha']) + ' sabe quando treme de novo', min: 0, nao: nao && !c.crianca ? nao : undefined, conto: '' });
   return out;
 }
 
@@ -171,7 +171,7 @@ export function danoDaCasa71(c: Ctx71): { dano: number; cota?: number } {
   return { dano: 0 };
 }
 export const SAIDA_TEXTO71: Record<Saida71, (c: Ctx71) => string> = {
-  pe: c => (c.x!.forma === 'fogo' ? 'Vocês foram pela estrada do rio, com os faróis acesos às duas da tarde.' : c.crianca ? `Você saiu de mão dada, com a mochila nas costas e a água ${c.x!.forma === 'agua' ? 'no joelho' : 'longe'}.`.replace(' e a água longe', '') : c.R.so ? 'Você amarrou a corda na cintura e no portão, e foi contando os postes.' : 'Vocês foram em fila, um segurando na corda do outro, contando os postes.'),
+  pe: c => (c.x!.forma === 'fogo' ? 'Vocês foram pela estrada do rio, com os faróis acesos dentro da fumaça.' : c.crianca ? `Você saiu de mão dada, com a mochila nas costas e a água ${c.x!.forma === 'agua' ? 'no joelho' : 'longe'}.`.replace(' e a água longe', '') : c.R.so ? 'Você amarrou a corda na cintura e no portão, e foi contando os postes.' : 'Vocês foram em fila, um segurando na corda do outro, contando os postes.'),
   carro: c => (c.x!.forma === 'vento' ? 'O céu ainda estava azul no retrovisor. Era isso que assustava.' : c.x!.forma === 'fogo' ? 'Vocês passaram pela estrada de cima com o fogo de um lado só.' : 'O carro fez onda na esquina e passou.'),
   carona: () => 'Na caçamba, dez pessoas, dois cachorros e uma máquina de costura.', cima: c => (c.doisAndares ? 'Da escada, dava para contar os degraus que sobravam.' : 'Abriram a porta antes de você bater.'),
   telhado: c => `${c.x!.rel >= FIM_DA_HORA71(c) ? 'Não deu tempo de sair. ' : ''}A noite foi no telhado, com uma lona e a lanterna. O barco chegou às cinco.`, ficou: () => '', resgate: () => 'Os bombeiros chegaram antes do fogo e tiraram todo mundo pela estrada do rio, no caminhão.'

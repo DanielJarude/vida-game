@@ -14,6 +14,8 @@ import { nomeDaTempestade71, perigosDaCidade71 } from '../../sistemas/perigos71'
 import { RELIQUIAS69, reliquias69De } from '../../v69/reliquias69';
 import type { Perigo } from '../../dados14/mundo/catalogo';
 import { retrato71, type Morador71, type Retrato71 } from '../retrato71';
+import { HORA_REAL71, type Periodo71 } from '../dados/desastresReais71';
+import { rngDe } from '../../rng';
 import type { DesastrePassado71, Forma71, Preparo71, Travessia71 } from './tipos71';
 
 export interface Item71 {
@@ -36,6 +38,9 @@ export interface Ctx71 {
   /** Quem abre a porta na mesma cidade, e quem mora longe. */
   acolhe?: Pessoa; longe?: Pessoa;
   viz?: Pessoa; antes?: DesastrePassado71; preparo: Partial<Record<Preparo71, number>>;
+  /** A parte do dia em que começou (a do fato, ou sorteada); vazia quando o fato não diz. */
+  hora?: Periodo71; aula: boolean; cama: boolean;
+  trilha?: string; /** O que há em casa (ids do catálogo). */ coisas: ReadonlySet<string>; /** Alguém da rua que já é da sua vida. */ conhecido?: Pessoa;
   luz: boolean; gas: boolean; radio: boolean; celular: boolean; internet: boolean; geladeira: boolean; ar: boolean; freezer: boolean;
 }
 
@@ -74,6 +79,7 @@ export function ctx71(v: Vida): Ctx71 {
     .sort((a, b) => b.vin.proximidade + (b.vin.parentesco ? 15 : 0) - a.vin.proximidade - (a.vin.parentesco ? 15 : 0)).map(k => k.p);
   const p71 = v.desastre71?.preparo, tem = (k: string) => (v.financas.coisas ?? []).some(c => c.coisaId.startsWith(k) && !c.emprestadaA && (!c.local || c.local === 'casa'));
   const tec = (k: string) => tecnologia(v, k) !== 'indisponivel';
+  const real = x?.real ? HORA_REAL71[x.real] : undefined, hora = real?.h ?? (x && !x.real ? rngDe(v.id, 'desastre71', x.t, 'hora').pick(['madrugada', 'manha', 'tarde', 'noite'] as const) : undefined);
   const perigo = x?.perigo, anteriores = (v.desastre71?.passados ?? []).filter(p => !perigo || p.perigo === perigo);
   return {
     v, x, R, ano: R.ano, mes: mesDe(v.t), cidade: municipio(v.moradia.municipioId).nome, pais: R.pais, crianca: R.idade < 14,
@@ -87,6 +93,9 @@ export function ctx71(v: Vida): Ctx71 {
     carro: R.carro && R.idade >= 18 ? textoVeiculo(R.carro) : undefined, oficio: oc ? OFICIO[oc.trilha] : undefined, trabalho: oc ? nomeOcupacao(v, oc) : undefined,
     acolhe: portas.find(p => p.municipioId === v.moradia.municipioId), longe: portas.find(p => p.municipioId !== v.moradia.municipioId && municipio(p.municipioId).pais === R.pais),
     viz: x?.viz, antes: anteriores[anteriores.length - 1], preparo: p71?.casa === casa71(v) ? p71.itens : {},
+    hora, cama: hora === 'madrugada' || !!real?.cama, aula: x?.real ? !!real?.aula : hora === 'manha' || hora === 'tarde', trilha: oc?.trilha,
+    coisas: new Set((v.financas.coisas ?? []).filter(k => !k.emprestadaA && (!k.local || k.local === 'casa')).map(k => k.coisaId)),
+    conhecido: vinculosVivos(v).filter(({ p, vin }) => !p.especie && p.nome && !noLar.has(p.id) && maior(v, p) && p.municipioId === v.moradia.municipioId && vin.convivio.includes('vizinhanca') && !vin.ruptura && !vin.romance?.secreto && vin.proximidade >= 35).sort((a, b) => b.vin.proximidade - a.vin.proximidade)[0]?.p,
     luz: tec('eletricidade'), gas: tec('fogao_gas'), radio: tec('radio'), celular: tec('celular') && R.ano >= 1995, internet: tec('smartphone'), geladeira: tec('geladeira'),
     ar: tem('ar_condicionado'), freezer: tem('freezer')
   };

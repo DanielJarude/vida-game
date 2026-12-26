@@ -153,7 +153,7 @@ function sair(v: Vida, saida: Saida71): void {
   perder(v);
   x.cena = undefined;
   if (saida === 'cima' || (x.forma === 'vento' && saida === 'ficou')) {
-    if (x.forma === 'vento') dizer(x, c.casa ? 'O vento chegou às duas da manhã com barulho de trem. Uma telha, depois dez. De manhã, o quintal era outro.' : `No ${c.andar}º andar, o vento assobiou pelo ralo a noite inteira. De manhã, a rua estava cheia de galho e de telhado alheio.`);
+    if (x.forma === 'vento') dizer(x, c.casa ? 'O vento chegou com barulho de trem. Uma telha, depois dez. Quando passou, o quintal era outro.' : `No ${c.andar}º andar, o vento assobiou pelo ralo durante horas. Quando passou, a rua estava cheia de galho e de telhado alheio.`);
     x.fase = 'dias'; x.turno = 0; x.feitosNoTurno = 0; x.med = reservasIniciais71(ctx71(v));
     sortearCena(v, 'dias');
   } else {
@@ -189,7 +189,7 @@ function virarODia(v: Vida): string {
   let fala = `${NOME_DO_TURNO71(x.forma)} ${x.turno + 1}: passou.`;
   for (const k of RESERVAS71[jogoDosDias71(x.forma)]) if (x.med[k.id] <= 0) {
     const f = faltou71(c, k.id);
-    aplicar(v, semBolso(c, f.e), 'O dia em que faltou', pessoaDosDias71(c));
+    aplicar(v, semBolso(c, f.e), 'O que faltou em casa', pessoaDosDias71(c));
     x.med[k.id] = f.repoe; dizer(x, f.texto); fala = f.texto;
   }
   x.turno++; x.feitosNoTurno = 0; x.cena = undefined;
@@ -201,14 +201,14 @@ function virarODia(v: Vida): string {
 /** A travessia de que ninguém tirou nada da casa: o que ficou foi ter passado. */
 const FIM_VAZIO: Partial<Record<Travessia71['forma'], (c: Ctx71) => string>> = {
   vento: c => (c.x!.saida === 'ficou' ? ' Você ouviu o vento inteiro no cômodo do meio.' : ' Na volta, a casa ainda estava no lugar.'),
-  tremor: c => (c.R.so ? ' Tudo o que era de quebrar quebrou, menos você.' : ' Tudo o que era de quebrar quebrou, e todos responderam à chamada.'),
+  tremor: c => (c.R.so ? ' Tudo o que era de quebrar quebrou, menos você.' : ' Tudo o que era de quebrar quebrou, e todo mundo respondeu à chamada.'),
   fogo: () => ' O fogo chegou perto, e a rua inteira saiu a tempo.'
 };
 const FIM_CURTO: Partial<Record<Travessia71['forma'], (c: Ctx71) => string>> = {
-  ilhado: c => (c.x!.curta ? '' : ` Quatro dias no ${c.andar}º andar, sem luz e sem elevador.`),
+  ilhado: c => (c.x!.curta ? '' : ` ${c.x!.real ? 'Dias inteiros' : 'Quatro dias'} no ${c.andar}º andar, sem luz e sem elevador.`),
   calor: c => (c.x!.curta ? '' : ` ${c.R.so ? 'Você passou' : 'A casa passou'} aqueles dias à sombra, contando copos de água.`),
   fumaca: () => ' O sol parecia uma moeda, e a janela ficou fechada.',
-  seca: c => (c.x!.curta ? '' : ' Cinco meses de balde, bacia e banho contado.')
+  seca: c => (c.x!.curta ? '' : c.x!.real ? ' Meses de balde, bacia e banho contado.' : ' Cinco meses de balde, bacia e banho contado.')
 };
 const FIM_DOS_DIAS: Partial<Record<Travessia71['forma'], (c: Ctx71) => string>> = {
   agua: () => 'A água foi embora de madrugada, sem barulho. Deixou no corrimão a altura exata em que esteve.',
@@ -303,7 +303,7 @@ export function volta71(v: Vida): PassoVolta71 | undefined {
     return { id: 'casa', titulo: c.crianca ? 'A casa por dentro' : 'A volta para casa', texto, opcoes: op };
   }
   if (naRua(x) && !fez.some(f => f.startsWith('marca:'))) return {
-    id: 'marca', titulo: 'O que fica na rua', texto: x.viz && (x.vizAjuda ?? 0) > 0 ? `${x.viz.nome} trouxe uma escada e uma ideia. A rua se reuniu na calçada, ainda de bota.` : 'A rua se reuniu na calçada, ainda de bota. Cada um fala de um jeito de não passar por isso de novo.',
+    id: 'marca', titulo: 'O que fica na rua', texto: x.viz && (x.vizAjuda ?? 0) > 0 ? `${x.viz.nome} trouxe uma escada e uma ideia. A rua se reuniu na calçada${/^(agua|ilhado)$/.test(x.forma) ? ', ainda de bota' : ''}.` : `A rua se reuniu na calçada${/^(agua|ilhado)$/.test(x.forma) ? ', ainda de bota' : ''}. Cada um fala de um jeito de não passar por isso de novo.`,
     opcoes: [
       { id: 'aviso', rotulo: x.forma === 'agua' ? 'Uma sirene e uma lista de quem precisa de ajuda' : 'Uma lista de quem mora só e um ponto de encontro', efeito: `${x.forma === 'agua' ? 'Na próxima, a rua sabe doze minutos antes. ' : ''}O ânimo sobe 3.` },
       { id: 'risco', rotulo: x.forma === 'agua' ? 'Um risco na parede, com a data e a altura' : 'Uma placa com a data', efeito: 'Para ninguém dizer que era exagero. O ânimo sobe 4.' },
@@ -445,7 +445,7 @@ function disp(v: Vida, op: OpDesastre71): Veredito {
   if (k === 'c') { const o = cena?.opcoes[Number(id)]; return !o ? NAO('Isso já passou.') : o.nao ? NAO(o.nao) : PERMITIDO; }
   if (cena) return NAO('Antes, há uma decisão esperando.');
   if (k === 'h' && x.fase === 'hora') { const a = acoesDaHora71(ctx71(v)).find(q => q.id === id); return !a ? NAO('Não dá mais tempo.') : a.nao ? NAO(a.nao) : PERMITIDO; }
-  if (k === 'd' && x.fase === 'dias') { const a = acoesDoDia71(ctx71(v)).find(q => q.id === id); return !a ? NAO('Hoje, não.') : a.nao ? NAO(a.nao) : x.feitosNoTurno >= 2 ? NAO('O dia acabou.') : podePagar70(v, a.e?.custo && a.e.custo > 0 ? preco70(v, a.e.custo) : 0); }
+  if (k === 'd' && x.fase === 'dias') { const a = acoesDoDia71(ctx71(v)).find(q => q.id === id); return !a ? NAO(x.forma === 'seca' ? 'Neste mês, não.' : 'Hoje, não.') : a.nao ? NAO(a.nao) : x.feitosNoTurno >= 2 ? NAO(x.forma === 'seca' ? 'O mês acabou.' : 'O dia acabou.') : podePagar70(v, a.e?.custo && a.e.custo > 0 ? preco70(v, a.e.custo) : 0); }
   if (k === 'virar') return x.fase === 'dias' ? PERMITIDO : NAO('Isso já passou.');
   if (k === 'o' && x.fase === 'fora' && !x.onde) { const o = ondes71(v).find(q => q.id === id); return !o ? NAO('Isso já não cabe.') : o.nao ? NAO(o.nao) : PERMITIDO; }
   if (k === 'v' && x.fase === 'volta') { const o = volta71(v)?.opcoes.find(q => q.id === id); return !o ? NAO('Isso já passou.') : o.nao ? NAO(o.nao) : PERMITIDO; }
@@ -467,7 +467,7 @@ function fazer(v: Vida, op: OpDesastre71): string {
   const c = ctx71(v);
   if (k === 'd') {
     const a = acoesDoDia71(c).find(q => q.id === id)!;
-    aplicar(v, semBolso(c, a.e), a.rotulo, pessoaDaAcao(c, a.id));
+    aplicar(v, semBolso(c, a.e), a.rotulo, pessoaDaAcao(c, a));
     somarReservas(x, a.med); x.feito.push(`d:${a.id}`, `d:${a.id}@${x.turno}`); x.feitosNoTurno++; dizer(x, a.conto);
     return a.conto;
   }
@@ -484,10 +484,10 @@ function fazer(v: Vida, op: OpDesastre71): string {
   if (v.desastre71?.atual === x && x.fase === 'hora' && !x.cena && [3, 7].includes(x.feito.length + x.levou.length + x.alto.length)) sortearCena(v, 'hora');
   return fala;
 }
-const pessoaDaAcao = (c: Ctx71, id: string): Pessoa | undefined => ({ velho: c.velho, bebe: c.bebe, fralda: c.bebe, brincar: c.criancas[0], mangueira: c.criancas[0], jogo: c.criancas[0] } as Record<string, Pessoa | undefined>)[id] ?? c.par ?? c.responsavel;
+const pessoaDaAcao = (c: Ctx71, { id, quem }: { id: string; quem?: Pessoa }): Pessoa | undefined => quem ?? ({ velho: c.velho, bebe: c.bebe, fralda: c.bebe, brincar: c.criancas[0], mangueira: c.criancas[0], jogo: c.criancas[0] } as Record<string, Pessoa | undefined>)[id] ?? c.par ?? c.responsavel;
 /** O botão de uma ação do dia, com o que ela aplica. */
-export function efeitoDoDia71(c: Ctx71, a: { id: string; sobre: string; med: Record<string, number>; e?: Efeito70 }): string {
-  const e = semBolso(c, a.e), p = pessoaDaAcao(c, a.id), t = dizer70(p ? e : { ...e, a: 0 }, { a: p && quem71(c.v, p), laco: 'o laço com' }, preco70(c.v, e.custo ?? 0));
+export function efeitoDoDia71(c: Ctx71, a: { id: string; sobre: string; med: Record<string, number>; e?: Efeito70; quem?: Pessoa }): string {
+  const e = semBolso(c, a.e), p = pessoaDaAcao(c, a), t = dizer70(p ? e : { ...e, a: 0 }, { a: p && quem71(c.v, p), laco: 'o laço com' }, preco70(c.v, e.custo ?? 0));
   return [`${a.sobre}.`, reservas(c, a.med), t === 'Nada muda agora.' ? '' : t].filter(Boolean).join(' ');
 }
 /** Enquanto a travessia segue, o relógio da tela já diz o que houve (o último do diário): o aviso só vem no fim. */

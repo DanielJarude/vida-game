@@ -22,6 +22,11 @@ import { cena71, conta71, ondes71, preparos71, seguro71, temSeguro71, volta71, t
 import { ctx71, itens71 } from '../v71/desastre/ctx71';
 import { acoesDaHora71 } from '../v71/desastre/hora71';
 import { acoesDoDia71 } from '../v71/desastre/dias71';
+import { DA_VIDA71 } from '../v71/dados/diasDaVida71';
+import { perigosDoPais71 } from '../sistemas/perigos71';
+import { ocupacao } from '../dados/ocupacoes';
+import { contratar } from '../sistemas/trabalho';
+import { criarRng } from '../rng';
 import { base, VIDAS } from './vidas71desastre';
 import { nova, responderTudo, viverAte } from './ajuda';
 
@@ -148,6 +153,31 @@ describe('o ano e o save', () => {
   it('quem morava lá vive o desastre conhecido: Blumenau, 1983', () => {
     const v = base(30, { municipioId: 'blumenau-sc', dono: true }); v.t = 1982 * 12 + 6; v.eu.tNasc = v.t - 360; v.desastre71 = undefined;
     const w = avancarAno(v).vida; if (w.moradia.municipioId === 'blumenau-sc' && !w.morte) { expect(anoDe(w.t)).toBe(1983); expect(w.desastre71?.atual?.real).toBe('blu83'); }
+  });
+});
+
+describe('a hora, o mês e a casa de cada um', () => {
+  const ids = (v: Vida) => { const s = new Set<string>(), w = structuredClone(v); for (let t = 0; t < 4; t++) { const x = w.desastre71!.atual!; x.fase = 'dias'; x.turno = t; delete (x as { cena?: unknown }).cena; const l = acoesDoDia71(ctx71(w)); l.forEach(a => s.add(a.id)); l.slice(0, 2).forEach(a => x.feito.push(`d:${a.id}`, `d:${a.id}@${t}`)); } return s; };
+  it('duas vidas ilhadas no mesmo tipo de apartamento têm dias quase todos diferentes', () => {
+    const faz1 = (oc: string, coisas: string[], cidade: string) => { const v = VIDAS.oitavoAndar().v; for (const [id, p] of Object.entries(v.pessoas)) if (p.especie) { delete v.vinculos[id]; }
+      v.trabalho.atual = undefined; contratar(v, criarRng(2), ocupacao(oc), 'indicacao' as never); v.moradia.municipioId = cidade; v.financas.coisas = coisas.map((coisaId, k) => ({ id: `k${k}`, coisaId, t: v.t - 20, preco: 100, estado: 80 }));
+      expect(DESASTRE71.abrir!(v, 'enchente', { regiao: true })).toBe(true); return ids(v); };
+    const a = faz1('eletricista', ['violao', 'livros'], 'recife-pe'), b = faz1('cozinheiro', ['tabuleiro', 'camping'], 'jp:toquio');
+    const iguais = [...a].filter(k => b.has(k)), daVida = (s: Set<string>) => [...s].filter(k => k.startsWith('v_') || k.startsWith('p_')).length;
+    expect(daVida(a)).toBeGreaterThanOrEqual(3); expect(daVida(b)).toBeGreaterThanOrEqual(3); expect(iguais.length, iguais.join()).toBeLessThanOrEqual(Math.min(a.size, b.size) * 0.6);
+    expect(new Set(DA_VIDA71.map(d => d.em + d.id)).size).toBe(DA_VIDA71.length);
+  });
+  it('a cena respeita a hora do fato: sem cama às três da tarde, sem escola de madrugada, sem hora quando não se sabe', () => {
+    const so = CENAS71.find(c => c.id === 's_so')!, escola = CENAS71.find(c => c.id === 's_escola')!;
+    const com = (real: string, nome = 'terreo') => { const v = VIDAS[nome]().v; v.moradia.municipioId = 'jp:toquio'; DESASTRE71.abrir!(v, 'terremoto', { regiao: true }); v.desastre71!.atual!.real = real; return ctx71(v); };
+    expect(so.texto(com('zag20'))).toMatch(/clareou/);
+    for (const r of ['ath99', 'mx85', 'cl60', 'man16']) expect(so.texto(com(r))).not.toMatch(/madrugada|cama|deitad/);
+    expect(so.texto(com('hoc04'))).toMatch(/madrugada/); expect(com('cl60').hora).toBeUndefined();
+    expect(escola.quando!(com('hoc04', 'maeComBebe'))).toBe(false); expect(escola.quando!(com('ath99', 'maeComBebe'))).toBe(false); expect(escola.quando!(com('cai92', 'maeComBebe'))).toBe(true);
+  });
+  it('a notícia de outra parte do país só traz o que existe lá', () => {
+    expect(perigosDoPais71('BR')).not.toContain('terremoto'); expect(perigosDoPais71('BR')).not.toContain('furacao'); expect(perigosDoPais71('JP')).toContain('terremoto');
+    for (const p of paisesVivenciaveis()) { const l = perigosDoPais71(p.id) ?? []; for (const m of cidadesDoPais(p.id)) for (const k of perigosDaCidade71(m.id)) expect(l, `${p.id} ${k}`).toContain(k); }
   });
 });
 
