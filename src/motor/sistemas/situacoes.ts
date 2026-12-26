@@ -1561,7 +1561,7 @@ const MODELOS_FUTEBOL_MAIS: ModeloSituacao[] = [
 const trilhaAtual = (v: Vida) => { const e = v.trabalho.atual; return e ? ocupacaoOuNula(e.ocupacaoId)?.trilha : undefined; };
 const naTrilha = (...ts: string[]) => (v: Vida) => { const t = trilhaAtual(v); return !!t && ts.includes(t); };
 const DIREITO = ['direito', 'judiciario'];
-const DOCENCIA = ['educacao', 'docencia_superior', 'ensino_tecnico', 'idiomas'];
+const DOCENCIA = ['educacao', 'docencia_superior', 'ensino_tecnico'];
 const TECNOLOGIA = ['ti', 'dados', 'engenharia', 'eng_industrial', 'arquitetura', 'design', 'tecnico_industrial'];
 const SAUDE = ['enfermagem', 'fisioterapia', 'odontologia', 'psicologia', 'nutricao', 'farmacia', 'radiologia', 'saude_publica']; // VIDA 12.5: sem 'cuidado' (a diarista vivia plantão de hospital)
 const SEGURANCA = ['pm', 'pm_oficial', 'policia', 'policia_civil', 'bombeiro', 'guarda', 'penal', 'federal', 'pericia', 'vigilancia'];
@@ -1587,10 +1587,21 @@ const anosNoEmprego = (v: Vida) => { const e = v.trabalho.atual; return e ? (v.t
 const area = (v: Vida) => v.trabalho.atual?.especialidade;
 const PESO_OFICIO = () => 1.8;
 
+/** VIDA 71: a causa e o cliente saíam de sorteios separados ("Causa direito criminal: uma costureira demitida sem acerto"). */
+export const CAUSAS71: [RegExp, string, string[]][] = [
+  [/trabalh/i, 'trabalhista', ['uma costureira demitida sem acerto', 'um garçom que nunca viu as horas extras']],
+  [/fam[ií]lia/i, 'de família', ['um casal brigando pela guarda', 'dois irmãos que não se falam desde o inventário']],
+  [/consum/i, 'do consumidor', ['uma cliente cobrada três vezes pela mesma geladeira', 'um pequeno comerciante cobrado em dobro']],
+  [/previd|p[uú]blic|tribut/i, 'contra o governo', ['uma aposentada com o benefício cortado', 'um feirante multado por um alvará que tinha']],
+  [/crim|penal/i, 'criminal', ['um rapaz acusado de um furto que diz não ter cometido', 'um motorista que bateu e ficou para socorrer']],
+  [/empres|contrat|civil|imobili|digital/i, 'de contrato', ['um dono de oficina que pagou por uma máquina que não veio', 'dois sócios que abriram a empresa num aperto de mão']]
+];
+const causaDeHoje71 = (v: Vida, r: Rng) => { const c = CAUSAS71.find(([re]) => re.test(String(area(v) ?? ''))) ?? r.pick(CAUSAS71.filter(x => x[1] !== 'criminal')); return { causa: c[1], cliente: r.pick(c[2]) }; };
+
 const MODELOS_OFICIO: ModeloSituacao[] = [
   /* --------------------------------------------------------------- Direito */
   { id: 'dir_audiencia', trajetoria: 'emprego', tema: 'dir_caso', peso: PESO_OFICIO, cabe: naTrilha(...DIREITO),
-    contexto: (v, r) => ({ causa: area(v) ? String(area(v)).toLowerCase() : r.pick(['trabalhista', 'de família', 'do consumidor', 'contratual']), cliente: r.pick(['uma costureira demitida sem acerto', 'um casal brigando pela guarda', 'um pequeno comerciante cobrado em dobro', 'uma aposentada com o benefício cortado']) }),
+    contexto: (v, r) => causaDeHoje71(v, r),
     titulo: 'A audiência', texto: (_v, d) => `Causa ${d.causa}: ${d.cliente}. Na porta da sala, o advogado do outro lado oferece um acordo menor do que vocês pediram — e pequeno demais para ser recusado sem pensar.`,
     intencoes: [
       { id: 'acordo', texto: 'Levar o acordo ao cliente e recomendar', dica: 'Certo e rápido. Menor do que o direito.', risco: 0.15, fatores: v => [competencia(v), social(v)], desfechos: D('O cliente saiu aliviado — e indicou você para dois conhecidos.', 'Acordo fechado. Ninguém saiu feliz, ninguém saiu sem nada.', 'O cliente aceitou e reclamou depois.', 'O cliente achou que você vendeu a causa e trocou de advogado.', { otimo: { feito: 1, clima: 3 }, pessimo: { clima: -4 } }) },
@@ -1651,7 +1662,7 @@ const MODELOS_OFICIO: ModeloSituacao[] = [
       { id: 'esperar', texto: 'Esperar a moda passar', dica: 'Às vezes passa.', risco: 0.4, fatores: () => [F('sorte', 0)], desfechos: D('Passou mesmo. Quem correu, correu à toa.', 'Ninguém cobrou.', 'Você ficou para trás nos projetos novos.', 'O próximo projeto grande foi para quem estudou.', { ruim: { nome: -1 }, pessimo: { nome: -3 } }) }
     ] },
   /* ---------------------------------------------------- Saúde (não médica) */
-  { id: 'sau_plantao', trajetoria: 'emprego', tema: 'sau_turno', peso: PESO_OFICIO, cabe: naTrilha(...SAUDE),
+  { id: 'sau_plantao', trajetoria: 'emprego', tema: 'sau_turno', peso: PESO_OFICIO, cabe: naTrilha('enfermagem', 'radiologia', 'fisioterapia', 'farmacia'),
     titulo: 'O turno que não acaba', texto: () => 'Fim do seu turno. A pessoa que viria render você avisou que não vem, e há pacientes que não podem esperar.',
     intencoes: [
       { id: 'ficar', texto: 'Ficar mais um turno', dica: 'Os pacientes agradecem. O corpo, não.', risco: 0.45, fatores: v => [F('fôlego', (v.corpo.saude - 60) / 80), cabeca(v)], desfechos: D('Uma paciente que você acompanhou naquela madrugada voltou meses depois só para agradecer.', 'A noite passou sem drama.', 'Saiu sem saber o próprio nome.', 'No cansaço, um erro pequeno — que a chefia anotou.', { otimo: { feito: 1, humor: 6, estresse: 4 }, bom: { estresse: 5 }, ruim: { estresse: 8 }, pessimo: { estresse: 9, clima: -5 } }, { otimo: 'Ficou um turno a mais num plantão sem substituto — e uma paciente voltou para agradecer.' }) },

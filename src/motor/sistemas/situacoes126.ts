@@ -206,7 +206,7 @@ const BASE_126: ModeloSituacao[] = [
     ] },
   /* ---------------------------------------------------------------- A vaga disputada (um colega de verdade) */
   { id: 'col126_vaga', trajetoria: 'emprego', tema: 'col_vaga', recarga: 6, peso: () => 1.1,
-    cabe: v => !['magistratura', 'ministerio_publico', 'defensoria', 'inteligencia', 'espaco'].includes(trilha(v) ?? '') && !!v.trabalho.atual?.equipe?.colegas?.some(id => v.pessoas[id]?.vivo) && anosDeCasa(v) >= 2 && idade(v) >= 22,
+    cabe: v => !['magistratura', 'ministerio_publico', 'defensoria', 'inteligencia', 'espaco', 'bombeiro', 'pm', 'pm_oficial', 'policia', 'policia_civil', 'federal', 'penal', 'guarda'].includes(trilha(v) ?? '') && !!v.trabalho.atual?.equipe?.colegas?.some(id => v.pessoas[id]?.vivo) && anosDeCasa(v) >= 2 && idade(v) >= 22,
     contexto: v => { const id = v.trabalho.atual!.equipe!.colegas!.find(x => v.pessoas[x]?.vivo)!; return { colega: v.pessoas[id].nome, dele: v.pessoas[id].genero === 'feminino' ? 'dela' : 'dele', o: v.pessoas[id].genero === 'feminino' ? 'a primeira' : 'o primeiro' }; },
     titulo: 'A vaga acima',
     texto: (_, d) => `Abriu uma vaga de coordenação, e só sobraram dois nomes: o seu e o de ${d.colega}. A decisão sai no mês que vem.`,
