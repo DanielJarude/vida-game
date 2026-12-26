@@ -1173,7 +1173,7 @@ function progressaoDoServidor(v: Vida, e: Emprego, oc: Ocupacao): void {
   const teto = tetoSalarial(e);
   if (anos > 0 && anos % 3 === 0 && e.salario < teto) {
     e.salario = Math.round(Math.min(teto, e.salario * 1.035) / 10) * 10;
-    if (anos === 3) escrever(v, { texto: `Passou do estágio probatório: servidor${flex(ge(v), '', 'a', 'e')} estável, com a primeira progressão na carreira.`, relevancia: 'biografia', tema: 'trabalho', tom: 'bom' });
+    if (anos === 3) escrever(v, { texto: `Passou do ${perfilDaVida(v).trabalho.concurso ? 'estágio probatório' : 'período de experiência'}: servidor${flex(ge(v), '', 'a', 'e')} estável, com a primeira progressão na carreira.`, relevancia: 'biografia', tema: 'trabalho', tom: 'bom' });
   }
   const titulo = v.educacao.concluidos.filter(c => ['pos', 'mestrado', 'doutorado'].includes(c.nivel) && c.tFim >= v.t - 12 && c.tFim >= e.tInicio && !temFato(v, `titulacao_${c.cursoId}`)).pop();
   if (titulo) {
@@ -1201,7 +1201,7 @@ export function horizonte(v: Vida): string | undefined {
   if (eDasForcas(oc)) return horizonteMilitar(v);
   const daObra71 = GANCHO_DA_OBRA71.horizonte?.(v);
   if (daObra71) return daObra71;
-  if (e.contrato === 'servidor' && !degrausAcima(oc).some(d => d.contrato === 'servidor')) return 'A carreira anda pela tabela: progressão a cada três anos e adicional quando conclui pós, mestrado ou doutorado. Mudar de cargo é outro concurso.';
+  if (e.contrato === 'servidor' && !degrausAcima(oc).some(d => d.contrato === 'servidor')) return 'A carreira anda pela tabela: progressão a cada três anos e adicional quando conclui pós, mestrado ou doutorado. ' + (perfilDaVida(v).trabalho.concurso ? 'Mudar de cargo é outro concurso.' : 'Mudar de cargo é outra seleção.');
   if (e.clientela !== undefined) {
     const c = e.clientela;
     const fam = familiaDaTrilha(oc.trilha);

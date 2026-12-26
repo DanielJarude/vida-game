@@ -185,7 +185,7 @@ const BASE_126: ModeloSituacao[] = [
     ] },
   { id: 'che126_injusto', trajetoria: 'emprego', tema: 'che_jeito', recarga: 7, peso: () => 1.2, cabe: comChefe(['injusto']),
     titulo: 'O crédito que foi para outro',
-    texto: v => `Na reunião com a diretoria, ${nomeChefe(v)} apresentou o seu trabalho como se fosse de um colega preferido.`,
+    texto: v => `Na reunião do mês, ${nomeChefe(v)} apresentou o seu trabalho como se fosse de um colega preferido.`,
     intencoes: [
       { id: 'provas', texto: 'Mandar um e-mail com o histórico do trabalho, com cópia', dica: 'Fica registrado. Ele também registra.', risco: 0.55, fatores: v => [coragem(v), competencia(v)], desfechos: D('A diretoria viu quem fez — e passou a te chamar direto.', 'O crédito foi corrigido.', 'O clima com a chefia azedou de vez.', 'Ganhou fama de encrenqueiro.', { otimo: { feito: 1, nome: 3 }, ruim: { clima: -10 }, pessimo: { clima: -14 } }) },
       { id: 'engolir', texto: 'Deixar passar e procurar outra área', dica: 'Escolher as brigas.', risco: 0.2, fatores: v => [cabeca(v)], desfechos: D('Uma vaga em outra área apareceu meses depois.', 'Seguiu, mais atento.', 'Aconteceu de novo.', 'Aconteceu de novo, e você adoeceu de raiva.', { ruim: { estresse: 6 }, pessimo: { estresse: 12 } }) }

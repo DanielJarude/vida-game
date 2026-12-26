@@ -4,6 +4,8 @@ import '../sistemas/extrasCarregar42';
 import '../sistemas/extrasCarregar53';
 import '../sistemas/extrasCarregar57';
 import '../sistemas/extrasCarregar71';
+import { CAMINHOS } from '../conteudo/caminhos';
+import { carregarMundo } from '../mundo/carregar';
 import { adulto } from './cenarios';
 import { disponibilidade, executar } from '../acoes';
 import { acoesDoTrabalho } from '../sistemas/profissao';
@@ -176,6 +178,13 @@ describe('as artes e quem trabalha por conta', () => {
     const ficam = (id: string, crise: boolean) => Array.from({ length: 30 }, (_, s) => { const v = em(id, 0); v.id = `ini${s}`; if (crise) v.economia = { ...v.economia!, fase: 'crise' }; const oc = ocupacao(id); if (oc.habilidade) saber(v, oc.habilidade.dominio, oc.habilidade.minimo + 5); for (let k = 0; k < 3 && v.trabalho.atual; k++) { v.t += 12; processarTrabalho(v, criarRng(s * 50 + k + 7)); } return !!v.trabalho.atual; }).filter(Boolean).length;
     for (const id of ['pescador', 'agronomo_consultor', 'produtor_rural']) expect(ficam(id, false), id).toBeGreaterThan(21);
     for (const id of ['encanador', 'manicure', 'cabeleireiro']) expect(ficam(id, true), id).toBeGreaterThan(18);
+  });
+  it('sem concurso no país, a carreira pública não fala em concurso; e quem escreve não tem mesa nem crachá', async () => {
+    await carregarMundo();
+    const v = em('chefe_setor'); v.trabalho.atual!.contrato = 'servidor'; expect(horizonte(v)).toMatch(/outro concurso/);
+    v.moradia.municipioId = 'us:chicago'; expect(horizonte(v)).not.toMatch(/concurso/);
+    const parado = CAMINHOS.find(x => x.id === 'car_estagnacao')!; const cabe = (id: string) => { const w = em(id); w.trabalho.atual!.tInicio = w.trabalho.atual!.tPosto = w.t - 120; return parado.quando!({ v: w } as never); };
+    expect(cabe('escritor')).toBe(false); expect(cabe('bailarino')).toBe(false); expect(cabe('caixa')).toBe(true);
   });
   it('um livro de cada vez, nos dois painéis de quem escreve', () => {
     const A = { tipo: 'personalizar', op: { o: 'arte42', acao: 'comecar', tipo: 'livro' } } as never, B = { tipo: 'personalizar', op: { o: 'obra53', acao: 'comecar', tipo: 'livro' } } as never;
