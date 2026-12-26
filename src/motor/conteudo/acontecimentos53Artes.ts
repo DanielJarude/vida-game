@@ -28,7 +28,7 @@ const PORTA: Conteudo = {
   },
   opcoes: [
     { id: 'aceitar', texto: c => (c.v.eu.genero === 'feminino' ? 'Aceitar e virar diretora de cinema' : 'Aceitar e virar diretor de cinema'), comportamento: { coragem: 1 },
-      consequencia: () => 'Você deixa o trabalho de agora: começa pelo curta, ganha pouco, e cada filme é uma escada (assistente de direção, o primeiro longa, o diretor estabelecido).',
+      consequencia: () => 'Você deixa o trabalho de agora: começa pelo curta, ganha pouco, e cada filme abre o seguinte (os curtas, o primeiro longa, os projetos que os produtores trazem).',
       resolver: c => ({ texto: 'Você disse sim. Na semana seguinte, estava num set com uma claquete na mão e ninguém dizendo o que fazer — porque agora quem diz é você.', memoria: 'Aceitou o convite para dirigir o primeiro filme.', relevancia: 'marco', efeito: () => { contratar(c.v, c.r, ocupacao('diretor_cinema'), 'convite'); } }) },
     { id: 'recusar', texto: 'Agradecer e seguir no que faz',
       consequencia: () => 'Nada muda. O convite pode voltar daqui a uns anos.',

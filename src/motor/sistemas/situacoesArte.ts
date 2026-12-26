@@ -174,12 +174,12 @@ export const MODELOS_ARTE_11: ModeloSituacao[] = [
   { id: 'cena_cult', trajetoria: 'cena', tema: 'cena_rumo', recarga: 8, peso: v => (recente(v, 'av_cult', 24) ? 1.6 : 0),
     cabe: v => atua(v) && recente(v, 'av_cult', 24),
     titulo: 'A crítica amou; o público não veio',
-    texto: () => 'O último trabalho saiu nas listas de melhores do ano — e foi visto por quase ninguém. Agora chegam dois convites: um festival de prestígio que paga pouco e uma novela popular que paga bem.',
+    texto: () => 'O último trabalho saiu nas listas de melhores do ano — e foi visto por quase ninguém. Agora chegam dois convites: um festival de prestígio que paga pouco e um trabalho popular, desses que passam na casa de todo mundo e pagam bem.',
     intencoes: [
       { id: 'festival', texto: 'O festival: seguir no trabalho de prestígio', dica: 'Prêmio e respeito, pouco dinheiro.', risco: 0.4, fatores: v => [tecnica(v, 'teatro'), nome(v)],
-        desfechos: D('O festival deu prêmio — e a crítica passou a acompanhar cada trabalho seu.', 'Mais uma linha de prestígio.', 'Um festival bonito; a conta não fechou.', 'O festival foi cancelado em cima da hora.', { otimo: { nome: 3 }, ruim: { dinheiro: -1500 }, pessimo: { dinheiro: -2500 } }, { otimo: 'Escolheu o festival de prestígio em vez da novela — e saiu de lá com um prêmio.' }) },
-      { id: 'novela', texto: 'A novela: o público grande', dica: 'Dinheiro e nome; a crítica torce o nariz.', risco: 0.3, fatores: v => [nome(v), social(v)],
-        desfechos: D('O país inteiro passou a conhecer o seu rosto.', 'Um papel popular; a conta respirou.', 'O papel era pequeno, e a crítica cobrou.', 'O papel foi cortado na metade da novela.', { otimo: { noto: 3, nome: 3, dinheiro: 20000 }, bom: { noto: 1, dinheiro: 12000 }, ruim: { dinheiro: 6000 }, pessimo: { dinheiro: 4000, humor: -4 } }) }
+        desfechos: D('O festival deu prêmio — e a crítica passou a acompanhar cada trabalho seu.', 'Mais uma linha de prestígio.', 'Um festival bonito; a conta não fechou.', 'O festival foi cancelado em cima da hora.', { otimo: { nome: 3 }, ruim: { dinheiro: -1500 }, pessimo: { dinheiro: -2500 } }, { otimo: 'Escolheu o festival de prestígio em vez do trabalho popular, e saiu de lá com um prêmio.' }) },
+      { id: 'novela', texto: 'O popular: o público grande', dica: 'Dinheiro e nome; a crítica torce o nariz.', risco: 0.3, fatores: v => [nome(v), social(v)],
+        desfechos: D('O país inteiro passou a conhecer o seu rosto.', 'Um papel popular; a conta respirou.', 'O papel era pequeno, e a crítica cobrou.', 'O papel foi cortado na metade da história.', { otimo: { noto: 3, nome: 3, dinheiro: 20000 }, bom: { noto: 1, dinheiro: 12000 }, ruim: { dinheiro: 6000 }, pessimo: { dinheiro: 4000, humor: -4 } }) }
     ] },
   { id: 'cena_sucesso_popular', trajetoria: 'cena', tema: 'cena_rumo', recarga: 8, peso: v => (recente(v, 'av_repercutiu', 18) ? 1.2 : 0),
     cabe: v => atua(v) && recente(v, 'av_repercutiu', 18),

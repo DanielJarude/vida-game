@@ -637,7 +637,7 @@ export function acoesDoTrabalho(v: Vida, disp: Disp): { agora: AcaoProfissional[
   // o que muda a renda é o cachê da data, a obra e a agenda.
   if (modo === 'artista' && ARTE_DE_OFICIO.has(oc.trilha) && oc.trilha !== 'cena' && e.contrato === 'autonomo' && !e.mei) add({ id: 'mei', rotulo: 'Formalizar como MEI', porque: 'Nota fiscal para o contratante, INSS contando.', acao: { tipo: 'mei' }, peso: 1 });
   // VIDA 71: o circo e o humor não têm freguesia (preço, ferramenta, nota): a renda sai da lona e do caderno.
-  if (oc.trilha !== 'circo' && oc.trilha !== 'comedia' && (POR_CONTA.has(modo) || (modo === 'artista' && !ARTE_DE_OFICIO.has(oc.trilha)))) {
+  if (oc.trilha !== 'circo' && oc.trilha !== 'comedia' && oc.id !== 'diretor_cinema' && (POR_CONTA.has(modo) || (modo === 'artista' && !ARTE_DE_OFICIO.has(oc.trilha)))) {
     const c = e.clientela ?? 0;
     if (c >= 62 && e.preco !== 'alto') add({ id: 'preco_alto', rotulo: 'Cobrar mais', porque: 'A agenda está cheia.', acao: P('preco', { valor: 'alto' }), peso: 5 });
     if (c < 28 && e.preco !== 'baixo') add({ id: 'preco_baixo', rotulo: 'Baixar o preço', porque: 'A freguesia anda pouca.', acao: P('preco', { valor: 'baixo' }), peso: 4 });
@@ -666,7 +666,8 @@ export function acoesDoTrabalho(v: Vida, disp: Disp): { agora: AcaoProfissional[
 
   /* ---------------------------------------------- Arte (quando a arte é o trabalho principal) */
   // O grupo por fora e a arte em paralelo têm as ações no próprio lugar (`acoesDasTrajetorias`): nunca misturadas às do trabalho.
-  if (modo === 'artista') for (const x of acoesArtisticas(v, i)) add(x);
+  // VIDA 71: quem dirige não tem "trabalho pequeno", turnê nem disco: o filme (roteiro, dinheiro, set, estreia) está no painel do cinema.
+  if (modo === 'artista' && oc.id !== 'diretor_cinema') for (const x of acoesArtisticas(v, i)) add(x);
 
   /* ---------------------------------------------- Academia (docência e pesquisa) */
   if (OCUPACOES_ACADEMICAS.has(e.ocupacaoId)) for (const x of acoesAcademicas(v)) add(x);

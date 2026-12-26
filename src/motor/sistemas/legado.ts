@@ -155,7 +155,7 @@ function blocoDeMomentos(v: Vida, filtro: (x: RegistroDeSituacao) => boolean): D
 }
 
 function trajetoriaDeAtuacao(v: Vida): TrajetoriaDaVida | undefined {
-  const itens = (v.caminhos.curriculo ?? []).filter(x => ['teatro', 'festival', 'publicidade', 'curta', 'serie', 'novela', 'filme', 'edital'].includes(x.tipo));
+  const itens = (v.caminhos.curriculo ?? []).filter(x => x.papel !== 'direção' && ['teatro', 'festival', 'publicidade', 'curta', 'serie', 'novela', 'filme', 'edital'].includes(x.tipo));
   if (!itens.length) return undefined;
   const ord = [...itens].sort((a, b) => a.t - b.t);
   const de = anoDe(ord[0].t);
@@ -175,7 +175,7 @@ function trajetoriaDeAtuacao(v: Vida): TrajetoriaDaVida | undefined {
   for (const x of itens.filter(y => y.repercussao === 3)) r.push({ texto: `"${x.titulo}" (${TIPO_AV[x.tipo]}, ${anoDe(x.t)}), ${x.papel}: o trabalho marcou`, peso: 6 + (/protagonista/.test(x.papel) ? 1 : 0) });
   // REWORK 11 · NPC-11.2: quem já morreu aparece como memória (com o ano), não como alguém de agora.
   const pessoas = [...new Set(itens.map(x => x.pessoaId).filter((id): id is string => !!id && !!v.pessoas[id]))].slice(0, 6).map(id => { const p = v.pessoas[id]; return `${p.nome}${p.ocupacao ? ` (${p.ocupacao})` : ''}${p.vivo ? '' : ` — morreu${p.tMorte !== undefined ? ` em ${anoDe(p.tMorte)}` : ''}`}`; });
-  const partes = [tv && `${tv} na TV e no streaming`, cinema && `${cinema} no cinema`, palco && `${palco} no teatro`, conta(['publicidade']) && `${conta(['publicidade'])} em publicidade`].filter(Boolean) as string[];
+  const partes = [tv && `${tv} ${itens.some(x => /plataforma/.test(x.onde ?? '')) ? 'na TV e no streaming' : 'na TV'}`, cinema && `${cinema} no cinema`, palco && `${palco} no teatro`, conta(['publicidade']) && `${conta(['publicidade'])} em publicidade`].filter(Boolean) as string[];
   return {
     id: 'atuacao', area: 'atuacao', titulo: 'Atuação', periodo: periodo(de, ate, ativa), de, ate, ativa,
     resumo: `${itens.length} ${itens.length === 1 ? 'trabalho' : 'trabalhos'}${partes.length ? ` — ${listaNatural(partes)}` : ''}${protag.length ? `; ${protag.length} como protagonista` : ''}.${prof !== undefined && prof > de ? ` Começou no grupo em ${de}; de profissão, em ${prof}.` : prof === undefined ? ' Sempre por gosto, sem viver disso.' : ''}`,

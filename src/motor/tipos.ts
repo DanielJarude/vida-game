@@ -3336,7 +3336,7 @@ export interface Caminhos {
    */
   curriculo?: ItemCurriculo[];
   /** Audiovisual (FIX 3.1): o agente e os contratos (propostas, produções, o que foi feito). */
-  audiovisual?: { agente?: AgenteArtistico; contratos: ContratoAV[] };
+  audiovisual?: { agente?: AgenteArtistico; contratos: ContratoAV[]; /** VIDA 71: o que os trabalhos de cena pagaram, ano a ano (a tela lê daqui; o extrato, das mesmas linhas). */ anos71?: { ano: number; trabalhos: number; bruto: number; custos: number; liquido: number }[] };
   /**
    * Objetivos perseguidos: o que a pessoa tenta e retenta (o mestrado, a
    * peneira, o concurso). Memória de intenção, não lista de tarefas

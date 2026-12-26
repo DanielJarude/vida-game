@@ -940,11 +940,20 @@ export function protegidoPeloSindicato56(v: Vida, e: Emprego): boolean {
   return !!x && e.contrato === 'clt' && x.chave === e.tInicio && x.estavelAte !== undefined && anoDe(v.t) <= x.estavelAte;
 }
 
+/** VIDA 71: o papel assinado, a obra dos últimos dois anos (quem atua) ou dos últimos cinco (quem dirige) seguram o ofício. */
+function emAtividadeNaTela71(v: Vida, oc: Ocupacao): boolean {
+  if (oc.id === 'diretor_cinema') return !!v.obra53?.projeto || !!v.obra53?.feitos.some(f => anoDe(v.t) - f.ano <= 5) || (v.trabalho.atual ? v.t - v.trabalho.atual.tInicio < 60 : false);
+  if (oc.trilha !== 'cena') return false;
+  return !!v.caminhos.audiovisual?.contratos.some(c => c.status === 'em_producao') || !!v.caminhos.curriculo?.some(c => c.tipo !== 'publicidade' && c.tipo !== 'edital' && v.t - c.t < 24);
+}
+
 function demissao(v: Vida, r: Rng, e: Emprego, oc: Ocupacao): boolean {
   // Atleta não sai em "corte de pessoal": o contrato tem prazo e acaba na renovação (`esporte`).
   if (oc.trilha === 'atleta') return false;
   // VIDA 71: o circo não faz corte de pessoal: ou a lona segue, ou fecha para todos (`v71/circo71`).
   if (oc.trilha === 'circo') return false;
+  // VIDA 71: quem está em cena, ou com um filme andando, não "mingua" no meio dele (`emAtividadeNaTela71`).
+  if (emAtividadeNaTela71(v, oc)) return false;
   // VIDA 56: o dirigente sindical não pode ser demitido, do registro da candidatura até um ano depois do mandato (CLT, art. 543, § 3º).
   if (protegidoPeloSindicato56(v, e)) return false;
   const i = idade(v);
@@ -980,7 +989,7 @@ function demissao(v: Vida, r: Rng, e: Emprego, oc: Ocupacao): boolean {
     if (oc.trilha === 'treino' && e.clube && e.desempenho >= 35) { const u = v.biografia[v.biografia.length - 1]; if (u && /num corte de pessoal/.test(u.texto)) u.texto = `O técnico caiu ${em(e.empregador)}, e a comissão inteira saiu com ele: você também, depois de ${tempo}.`; }
     marcar(v, 'demissao', `${flex(ge(v), 'Demitido', 'Demitida', 'Demitide')} de ${e.empregador} depois de ${anos} ${anos === 1 ? 'ano' : 'anos'}.`, anos >= 5 ? 3 : 2, { trilha: oc.trilha, ocupacaoId: oc.id });
   } else {
-    escrever(v, { texto: `O trabalho como ${nome} minguou até acabar.`, relevancia: 'biografia', tema: 'trabalho', tom: 'ruim' });
+    escrever(v, { texto: oc.id === 'diretor_cinema' ? `Cinco anos sem filme: as produtoras pararam de ligar, e o trabalho como ${nome} acabou sem ninguém dizer.` : oc.trilha === 'cena' ? `Dois anos sem papel: o trabalho como ${nome} minguou até acabar. O currículo continua valendo.` : `O trabalho como ${nome} minguou até acabar.`, relevancia: 'biografia', tema: 'trabalho', tom: 'ruim' });
   }
   // REWORK 9.7 · ECO-01: a demissão acontece no fechamento do trabalho, antes das contas do ano — o salário dos meses
   // trabalhados nesse ano não entrava (o texto dizia "depois de 1 ano", e a conta, nada). Em média, meio ano.

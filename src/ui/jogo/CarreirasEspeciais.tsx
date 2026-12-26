@@ -19,6 +19,7 @@ import { AcoesVivas, BotaoAcao, type AcaoViva } from '../comum';
 import { disponibilidade } from '../../motor/acoes';
 import { podeTentar } from '../../motor/plausibilidade';
 import { anoDe } from '../../motor/tempo';
+import { contrair } from '../../motor/texto';
 import { dinheiroCurto } from '../leituraMaterial';
 import { hashMisturado } from '../../motor/rng';
 import { paisDaCidade } from '../../motor/dados/lugares';
@@ -217,7 +218,7 @@ export function ClaqueteDoAtor({ vida }: { vida: Vida }) {
         <span className="claquete__topo" />
         <span className="claquete__texto">{producao.length ? `"${producao[0].titulo}"` : 'Entre trabalhos'}</span>
       </div>
-      <p className="carreira-especial__sub">{producao.length ? `Em cena: ${producao[0].papel}, de ${producao[0].casa}` : propostas ? `${propostas} ${propostas === 1 ? 'proposta' : 'propostas'} esperando resposta` : cv.length ? 'Entre um trabalho e outro: os testes trazem o próximo' : 'O primeiro trabalho ainda está por vir'}{premios ? ` · ${premios} ${premios === 1 ? 'prêmio' : 'prêmios'}` : ''}</p>
+      <p className="carreira-especial__sub">{producao.length ? `Em cena: ${producao[0].papel}, ${contrair(`de ${producao[0].casa}`)}` : propostas ? `${propostas} ${propostas === 1 ? 'proposta' : 'propostas'} esperando resposta` : cv.length ? 'Entre um trabalho e outro: os testes trazem o próximo' : 'O primeiro trabalho ainda está por vir'}{premios ? ` · ${premios} ${premios === 1 ? 'prêmio' : 'prêmios'}` : ''}</p>
       {ultimo && <p className="carreira-especial__nota">O último trabalho: "{ultimo.titulo}" ({ultimo.papel}). Crítica: {NOTA[ultimo.repercussao]} · público: {NOTA[ultimo.publico ?? ultimo.repercussao]}{ultimo.cache ? ` · cachê de ${dinheiroCurto(ultimo.cache)}` : ''}.</p>}
     </section>
   );

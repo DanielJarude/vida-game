@@ -17,9 +17,13 @@ import { escrever, idade } from '../../nucleo';
 import { ocupacaoOuNula } from '../../dados/ocupacoes';
 import { habilidade } from '../../sistemas/frentes';
 import { somarAoNome, nomePor } from '../../sistemas/notoriedade';
-import { crescerPublico, linguagemEmCena } from '../../sistemas/cena';
+import { crescerPublico, linguagemEmCena, registrarNoCurriculo } from '../../sistemas/cena';
 import { modoDoTrabalho } from '../../sistemas/profissao';
-import { agenteDe, emProducao, novaProposta, porteMaximoDoTeste } from '../../sistemas/audiovisual';
+import { agenteDe, emProducao, GANCHOS_AV42, novaProposta, porteMaximoDoTeste, receberDaCena71 } from '../../sistemas/audiovisual';
+import { casasDoTipo } from '../../sistemas/midias71';
+import { tituloNovo } from '../../sistemas/producoes';
+import type { ContratoAV } from '../../tipos';
+import { testeDaData71, testesDoAno71 } from './testes71';
 import { paisDaVida } from '../../mundo/vida';
 import { economiaLocal, municipio } from '../../dados/lugares';
 import { lancar } from '../../sistemas/extrato';
@@ -75,7 +79,11 @@ export function grupoArtistico42(v: Vida, ling: Linguagem42): Pessoa42[] {
     : [pessoa42(v, s('maestro'), 'o maestro', 55, undefined, 'exigente'), pessoa42(v, s('spalla'), 'a spalla', 40, 'feminino', 'líder'), pessoa42(v, s('naipe'), 'o colega de naipe', 33, undefined, 'ambicioso')];
   if (ling === 'cena') {
     const ag = agenteDe(v);
-    return [...(ag ? [{ id: 'p42_agente', nome: ag.nome, papel: 'o agente', relacao: 55, desde: ag.tInicio }] : []), pessoa42(v, s('diretor'), 'o diretor', 50, undefined, 'exigente'), pessoa42(v, s('colega'), 'a colega de elenco', 30, 'feminino', 'generosa'), pessoa42(v, s('preparador'), 'a preparadora de elenco', 45, 'feminino', 'calma'), pessoa42(v, s('rival'), 'o ator da mesma geração', Math.max(18, idade(v)), undefined, 'ambicioso')];
+    // VIDA 71: o papel segue o gênero de quem o faz (era "o diretor" com nome de mulher).
+    const g = (k: string): 'masculino' | 'feminino' => (rngDe(v.id, 'genero42', s(k)).chance(0.5) ? 'masculino' : 'feminino');
+    const gd = g('diretor'), gr = v.eu.genero === 'feminino' ? 'feminino' : v.eu.genero === 'masculino' ? 'masculino' : g('rival');
+    const agF = ag?.pessoaId ? v.pessoas[ag.pessoaId]?.genero === 'feminino' : false;
+    return [...(ag ? [{ id: 'p42_agente', nome: ag.nome, papel: agF ? 'a agente' : 'o agente', relacao: 55, desde: ag.tInicio }] : []), pessoa42(v, s('diretor'), gd === 'feminino' ? 'a diretora' : 'o diretor', 50, gd, 'exigente'), pessoa42(v, s('colega'), 'a colega de elenco', 30, 'feminino', 'generosa'), pessoa42(v, s('preparador'), 'a preparadora de elenco', 45, 'feminino', 'calma'), pessoa42(v, s('rival'), gr === 'feminino' ? 'a atriz da mesma geração' : 'o ator da mesma geração', Math.max(18, idade(v)), gr, 'ambicioso')];
   }
   if (ling === 'danca') return [pessoa42(v, s('diretor'), 'a diretora artística', 52, 'feminino', 'exigente'), pessoa42(v, s('coreografo'), 'o coreógrafo', 40, undefined, 'visionário'), pessoa42(v, s('parceiro'), 'o parceiro de dança', 26, undefined, 'leal'), pessoa42(v, s('ensaiadora'), 'a ensaiadora', 48, 'feminino', 'rigorosa'), pessoa42(v, s('rival'), 'a bailarina que disputa os papéis', 24, 'feminino', 'ambiciosa')];
   return [pessoa42(v, s('editor'), 'a editora', 46, 'feminino', 'exigente'), pessoa42(v, s('agente'), 'o agente literário', 50, undefined, 'esperto'), pessoa42(v, s('leitor'), 'o primeiro leitor (o amigo que lê tudo)', 40, undefined, 'sincero'), pessoa42(v, s('livreiro'), 'o livreiro da esquina', 60, undefined, 'apaixonado')];
@@ -116,20 +124,9 @@ export function datasDoAno42(v: Vida, ling: Linguagem42, ano: number): Data42[] 
   }
   if (ling === 'cena') {
     const prod = emProducao(v)[0];
-    if (prod) return [
-      D(0, 2, 'leitura', `A primeira leitura de "${prod.titulo}"`, prod.casa, 1),
-      D(1, 4, 'cena_dificil', 'A cena mais difícil do trabalho', prod.casa, 2),
-      D(2, 6, 'estreia', prod.tipo === 'novela' || prod.tipo === 'serie' ? 'A estreia na TV' : 'A estreia', prod.casa, 2),
-      D(3, 8, 'imprensa', 'A coletiva de imprensa', prod.casa, 1),
-      D(4, 11, 'fim', prod.tipo === 'novela' ? 'O último capítulo' : 'A última sessão', prod.casa, 3)
-    ];
-    return [
-      D(0, 2, 'teste', ano >= 2015 ? 'Um teste para uma série de streaming' : 'Um teste para uma série de TV', 'uma produtora', 2),
-      D(1, 4, 'comercial', 'Um teste de comercial', 'uma agência de publicidade', 1),
-      D(2, 6, 'leitura', 'A leitura de um roteiro de longa', 'uma produtora de cinema', 2),
-      D(3, 8, 'curta', br && ano >= 1990 ? 'Um festival de curtas' : 'Uma mostra de cinema', 'o festival', 1),
-      D(4, 10, 'novela', ano >= 1965 && br ? 'Um teste para novela' : 'Um teste para teatro grande', 'uma emissora', 3)
-    ];
+    if (prod) return datasDaProducao71(prod, ano, 2);
+    // VIDA 71: os testes saem de um banco com época e país, e esperam alguns anos para voltar (`testes71`).
+    return vagas53(v, 'arte53_testes', testesDoAno71(v), t => t.id, ano, 5, 3).map((t, k) => D(k, 2 + k * 2, t.id, t.titulo, t.lugar, t.peso));
   }
   if (ling === 'danca') return [
     D(0, 3, 'estreia', 'A estreia da temporada', 'o teatro da companhia', 2),
@@ -169,7 +166,7 @@ export function escolhasDaData42(ling: Linguagem42, d: Data42): EscolhaArte42[] 
     { id: 'convidado', rotulo: 'Chamar um convidado especial', sobre: 'Mais gente, mais custo, um dueto que pode viralizar.', media: 0.25, variancia: 0.8, critica: 0 }
   ];
   if (ling === 'cena') {
-    if (['teste', 'comercial', 'leitura', 'curta', 'novela'].includes(d.tipo)) return [
+    if (ehTeste71(d.tipo)) return [
       { id: 'preparar', rotulo: 'Estudar o papel a fundo', sobre: 'Chega pronto — às vezes pronto demais.', media: 0.2, variancia: 0.7, critica: 1 },
       { id: 'natural', rotulo: 'Ir como você é', sobre: 'Quando o papel é você, ninguém faz melhor.', media: 0, variancia: 1.1, critica: 0 },
       { id: 'indicacao', rotulo: 'Pedir a alguém que indique você', sobre: 'Abre a porta; a sala ainda decide.', media: 0.25, variancia: 0.8, critica: 0 },
@@ -194,6 +191,33 @@ export function escolhasDaData42(ling: Linguagem42, d: Data42): EscolhaArte42[] 
   ];
 }
 
+/** O teste (o que abre porta) e a data de uma produção que já é sua são coisas diferentes. */
+const ehTeste71 = (tipo: string) => tipo.startsWith('comercial') || !!testeDaData71(tipo);
+
+/** As datas da produção em andamento, a partir de um mês. */
+export function datasDaProducao71(p: Pick<ContratoAV, 'id' | 'titulo' | 'casa' | 'tipo' | 'meses'>, ano: number, mes: number): Data42[] {
+  const D = (k: number, tipo: string, titulo: string, peso: 1 | 2 | 3): Data42 => ({ id: `d42_${ano}_${p.id}_${k}`, ano, mes: Math.min(12, mes + Math.round(k * Math.max(1, p.meses) / 4)), tipo, titulo, lugar: p.casa, peso });
+  const palco = p.tipo === 'teatro';
+  const todas = [
+    D(0, 'mesa_leitura', `A primeira leitura de "${p.titulo}"`, 1),
+    D(1, 'cena_dificil', palco ? 'O ensaio da cena que ninguém acerta' : 'A cena mais difícil do trabalho', 2),
+    D(2, 'estreia', p.tipo === 'novela' || p.tipo === 'serie' ? (/plataforma/.test(p.casa) ? 'O dia em que a série entra no ar' : 'A estreia na TV') : p.tipo === 'curta' ? 'A primeira exibição do curta' : 'A estreia', 2),
+    D(3, 'imprensa', 'A coletiva de imprensa', 1),
+    D(4, 'fim', p.tipo === 'novela' ? 'O último capítulo' : p.tipo === 'teatro' ? 'A última sessão' : 'A festa de fim de filmagem', 3)
+  ];
+  return p.meses <= 1 ? [todas[1], todas[2]] : p.meses <= 3 ? [todas[0], todas[1], todas[2], todas[4]] : todas;
+}
+/** Assinou no meio do ano: as datas da produção entram na agenda (antes, ela só mudava no ano seguinte, com tudo já acabado). */
+GANCHOS_AV42.comeco = (v, c) => {
+  const x = v.c42?.art;
+  const ano = anoTemporada42(v);
+  if (!x || x.linguagem !== 'cena' || x.ano !== ano || x.datas.some(d => d.id.includes(`_${c.id}_`))) return;
+  const feitas = x.datas.filter(d => d.feito || !ehTeste71(d.tipo)), testes = x.datas.filter(d => !d.feito && ehTeste71(d.tipo));
+  const mes = Math.min(10, (feitas[feitas.length - 1]?.mes ?? 1) + 1);
+  // A dedicação integral toma o ano; o trabalho de meio período deixa os testes que faltavam.
+  x.datas = [...feitas, ...datasDaProducao71(c, ano, mes), ...(c.integral ? [] : testes.map(d => ({ ...d, mes: Math.min(12, Math.max(d.mes, mes + 1)) })))];
+};
+
 const r1 = (x: number) => Math.round(x * 10) / 10;
 
 /** Faz a data: a nota da noite, a lotação, o dinheiro, os fãs, o nome — e, no teste bom, a proposta de verdade. */
@@ -210,9 +234,24 @@ export function fazerData42(v: Vida, x: Art42, id: string, escolha: string, simu
   const nota = r1(clamp(esperado + op.media + (media - 50) / 160 + r.normal() * op.variancia, 2, 10));
   const lotacao = Math.round(clamp(0.3 + pub / 140 + (nota - 6) * 0.07 + (d.peso - 1) * 0.05, 0.08, 1) * 100);
   const custo = economiaLocal(v.moradia.municipioId).custo;
-  const teste = ling === 'cena' && ['teste', 'comercial', 'leitura', 'curta', 'novela'].includes(d.tipo);
-  const renda = teste ? (d.tipo === 'comercial' && nota >= 6.5 ? Math.round(2500 * custo * (1 + pub / 60) / 100) * 100 : 0) : Math.round(600 * custo * (1 + pub / 12) * lotacao / 100 * (op.id === 'convidado' ? 0.8 : 1) / 100) * 100;
-  if (renda) { v.financas.conta += renda; lancar(v, teste ? 'Cachês de cena' : 'Cachês de apresentações', 'renda', renda); }
+  const abre = ling === 'cena' ? testeDaData71(d.tipo) : undefined;
+  const comercial = ling === 'cena' && d.tipo.startsWith('comercial');
+  const teste = !!abre || comercial;
+  // VIDA 71: a data de uma produção não paga bilheteria (quem paga é o contrato, no fim): a noite soma na recepção do trabalho.
+  const daProducao = ling === 'cena' && !teste;
+  const renda = daProducao ? 0 : teste ? (comercial && nota >= 6.5 ? Math.round(2500 * custo * (1 + pub / 60) / 100) * 100 : 0) : Math.round(600 * custo * (1 + pub / 12) * lotacao / 100 * (op.id === 'convidado' ? 0.8 : 1) / 100) * 100;
+  if (renda) {
+    v.financas.conta += renda;
+    if (teste) {
+      receberDaCena71(v, renda, 0, 'Cachês de cena');
+      // VIDA 71: o comercial da agenda também é trabalho feito (pagava e não entrava no currículo).
+      registrarNoCurriculo(v, { tipo: 'publicidade', titulo: tituloNovo(v, 'publicidade', d.id), papel: 'elenco', onde: casasDoTipo(v, 'publicidade')[0], repercussao: 0, cache: renda });
+    } else lancar(v, 'Cachês de apresentações', 'renda', renda);
+  }
+  if (daProducao) {
+    const prod = emProducao(v).find(c => d.id.includes(`_${c.id}_`)) ?? emProducao(v)[0];
+    if (prod) { const s = ((x.av ??= {})[prod.id] ??= { critica: 0, publico: 0 }); s.critica = Math.round((s.critica + (nota - 6.4) * 0.008 * d.peso + op.critica * 0.004) * 1000) / 1000; s.publico = Math.round((s.publico + (nota - 6.4) * 0.006 * d.peso - op.critica * 0.004) * 1000) / 1000; }
+  }
   const marcante = nota >= 8.6;
   crescerPublico(v, (nota - 5.5) * 0.6 * d.peso);
   {
@@ -225,26 +264,20 @@ export function fazerData42(v: Vida, x: Art42, id: string, escolha: string, simu
   if (op.id === 'polemica' && r.chance(0.35)) { x.fas = mudar(x.fas, -6); somarAoNome(v, 'arte', 1); }
   // O teste que deu certo vira proposta (o sistema do audiovisual: aceitar, negociar, recusar).
   let proposta = '';
-  if (teste && d.tipo !== 'comercial' && nota >= 7.3 && !simulado) {
-    const tipo = d.tipo === 'novela' ? 'novela' : d.tipo === 'leitura' ? 'filme' : d.tipo === 'curta' ? 'curta' : 'serie';
+  if (abre && !comercial && nota >= 7.3 && !simulado) {
+    const tipo = abre.abre;
     const porte = Math.min(porteMaximoDoTeste(v), d.peso >= 3 ? 2 : 1) as 0 | 1 | 2 | 3;
     const papel = nota >= 8.6 ? 'protagonista' : nota >= 8 ? 'papel de destaque' : 'elenco de apoio';
-    const c = novaProposta(v, { tipo, porte, papel, casa: d.tipo === 'novela' ? 'uma emissora de TV aberta' : d.tipo === 'leitura' ? 'uma produtora de cinema' : d.tipo === 'curta' ? 'um coletivo de cinema' : ano42(v) >= 2015 ? 'uma plataforma de streaming' : 'uma emissora', titulo: tituloDeProducao42(v, d.id) });
+    const c = novaProposta(v, { tipo, porte, papel, casa: d.tipo === 't_plataforma' ? 'uma plataforma de streaming' : r.pick(casasDoTipo(v, tipo)), titulo: tituloNovo(v, tipo, d.id) });
     proposta = ` Ligaram depois: a proposta (${c.papel}) está na mesa do trabalho.`;
   }
-  const resultado = teste ? (nota >= 7.3 ? 'a sala gostou' : nota >= 5.5 ? 'agradeceram e disseram que ligam' : 'não ligaram') : `${lotacao}% da casa${renda ? `, ${renda.toLocaleString('pt-BR')} de bilheteria` : ''}`;
+  const resultado = daProducao ? (nota >= 7.3 ? 'você saiu de lá maior do que entrou' : nota >= 5.5 ? 'deu certo, sem brilho' : 'não foi o seu dia, e a equipe notou') : comercial ? (renda ? `você ficou com o trabalho: ${renda.toLocaleString('pt-BR')} de cachê` : 'escolheram outro rosto') : teste ? (nota >= 7.3 ? 'a sala gostou' : nota >= 5.5 ? 'agradeceram e disseram que ligam' : 'não ligaram') : `${lotacao}% da casa${renda ? `, ${renda.toLocaleString('pt-BR')} de bilheteria` : ''}`;
   const texto = `${d.titulo}: ${marcante ? 'uma noite para lembrar — ' : nota <= 4.5 ? 'uma noite difícil — ' : ''}${resultado}.${proposta}`;
   d.feito = { escolha: op.id, nota, lotacao, renda, texto, ...(marcante ? { marcante: true } : {}), ...(simulado ? { simulado: true } : {}) };
   if (!simulado && (marcante || d.peso >= 3)) escrever(v, { texto, relevancia: marcante ? 'marco' : 'biografia', tema: 'trabalho', tom: nota >= 7 ? 'bom' : nota <= 4.5 ? 'ruim' : undefined, escolha: true });
   if (marcante && !simulado) marca42(v, texto);
   fasClube42(v, x);
   return texto;
-}
-
-function tituloDeProducao42(v: Vida, semente: string): string {
-  const l = ['Os Filhos da Serra', 'A Herdeira', 'Fronteira', 'Avenida Central', 'O Caso Moreira', 'Mar Aberto', 'Laços de Sangue', 'Cidade Alta', 'O Último Verão', 'Segredos de Família'];
-  const r = rngDe(v.id, 'prod42', semente);
-  return r.pick(l);
 }
 
 /** O fã-clube nasce quando os fãs passam de 75 (com nome). */
