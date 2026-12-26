@@ -8,6 +8,7 @@ import type { Vida } from '../../motor/tipos';
 import type { Acao } from '../../motor/acoes';
 import { idade } from '../../motor/nucleo';
 import { anoDe, MESES, mesDe } from '../../motor/tempo';
+import { pedeCasas71 } from '../../motor/sistemas/portas71';
 import { esperas58 } from '../../motor/sistemas/ganchos58';
 import { oportunidadesAbertas } from '../../motor/sistemas/mercados';
 import { seguranca } from '../../motor/sistemas/dinheiro';
@@ -121,6 +122,8 @@ export function filaAgora64(v: Vida): ItemFila64[] {
   else {
     const naCasa = v.casa70?.situacoes?.length ?? 0, daEquipe = v.padrao70?.casos?.length ?? 0;
     if (naCasa) out.push({ id: 'casa70', area: 'Casa', titulo: naCasa === 1 ? 'Quem divide a casa espera uma resposta' : `${naCasa} assuntos com quem divide a casa`, peso: 56, destino: { tipo: 'ir', aba: 'casa_dividida' } });
+    const nasCasas = pedeCasas71(v);
+    if (nasCasas) out.push({ id: 'casas71', area: 'Pessoas', titulo: v.casas71?.arcos.some(a => a.processo) ? 'Um processo pela semana das crianças' : 'As duas casas esperam uma decisão', peso: v.casas71?.arcos.some(a => a.processo) ? 74 : 55, destino: { tipo: 'ir', aba: 'duas_casas' } });
     if (daEquipe) out.push({ id: 'padrao70', area: 'Casa', titulo: daEquipe === 1 ? 'Um pedido na sua casa' : `${daEquipe} pedidos na sua casa`, peso: 54, destino: { tipo: 'ir', aba: 'casa_equipe' } });
   }
 

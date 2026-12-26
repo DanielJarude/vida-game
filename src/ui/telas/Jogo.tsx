@@ -151,6 +151,7 @@ export function Jogo({ c }: { c: ControleVida }) {
     // REWORK 10.6: o "explorar" (a faculdade, as bolsas, as vagas) vale para o destino que o pediu; trocar de parte o limpa.
     if (l.area === 'caminhos' || l.explorar) setExplorar(l.explorar);
     if (l.voce) setParteVoce(l.voce);
+    if (l.pessoas) { setPartePessoas(l.pessoas); sairDoInicio('pessoas'); }
     // VIDA 64: o destino que pede uma categoria da Aparência (Tatuagens) ou um app do celular abre nele.
     if (l.aparencia) abrirCategoriaDaAparencia(l.aparencia);
     if (l.celular) setCelular(l.celular as App15);

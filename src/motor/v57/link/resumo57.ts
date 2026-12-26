@@ -2,7 +2,7 @@
  * VIDA 57 · fase 18 · o resumo que vai no link (a parte que lê a vida) e o resultado do desafio da semana.
  */
 import type { Vida } from '../../tipos';
-import { filhos, idade } from '../../nucleo';
+import { idade, seusFilhos71 } from '../../nucleo';
 import { anoDe } from '../../tempo';
 import { nomeLugar } from '../../dados/lugares';
 import { balanco } from '../../sistemas/dinheiro';
@@ -20,7 +20,7 @@ export function cumpriuObjetivo57(v: Vida, o: Objetivo57): boolean {
     case 'sem_divida': return !!v.morte && !v.financas.negativado && v.financas.conta >= 0 && v.financas.dividas.every(d => d.saldo <= 0);
     case 'milhao': return balanco(v).liquido >= 1000000;
     case 'casa': return v.financas.bens.some(b => b.tipo === 'imovel');
-    case 'tres_filhos': return filhos(v).length >= 3;
+    case 'tres_filhos': return seusFilhos71(v).length >= 3;
     case 'diploma': return v.educacao.concluidos.some(c => /superior|gradua|bachar|licenc|tecnolog/i.test(`${(c as unknown as { nivel?: string }).nivel ?? ''} ${(c as unknown as { tipo?: string }).tipo ?? ''}`));
     case 'ficha_limpa': return idade(v) >= 60 && !(v.justica?.antecedentes ?? []).some(a => a.desfecho === 'prisao' || a.desfecho === 'alternativa');
     case 'selecao': return !!v.caminhos.esporte?.selecao?.torneios.length || (v.caminhos.esporte?.selecao as unknown as { convocacoes?: number } | undefined)?.convocacoes! > 0;
@@ -40,7 +40,7 @@ export function vidaParaLer57(v: Vida): VidaLida57 {
   return {
     v: 1, nome: cortar(`${v.eu.nome} ${v.eu.sobrenome}`.trim(), 80), nasc, morte, idade: idade(v), causa: cortar(v.morte?.causa ?? '', 160),
     natal: cortar(nomeLugar(v.eu.municipioNatal), 80), fim: cortar(nomeLugar(v.moradia.municipioId), 80),
-    deixou: Math.round(v.morte ? herancaDoFim(v).liquido : balanco(v).liquido), filhos: filhos(v).length, trajetorias, fita,
+    deixou: Math.round(v.morte ? herancaDoFim(v).liquido : balanco(v).liquido), filhos: seusFilhos71(v).length, trajetorias, fita,
     ...(v.dev57 ? { dev: 1 as const } : {}), ...(v.rapido57 && v.rapido57.anos > 0 ? { rapida: 1 as const } : {}),
     ...(d ? { desafio: { semana: d.semana, objetivo: d.objetivo, ok: cumpriuObjetivo57(v, d.objetivo as Objetivo57) ? 1 as const : 0 as const } } : {})
   };

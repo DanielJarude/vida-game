@@ -7,7 +7,7 @@
  * lembrava de uma vida para a outra), e o que as vidas anteriores viram pesa muito menos.
  */
 import type { Pessoa, Vida, Vinculo } from '../tipos';
-import { filhos, idade, idadePessoa } from '../nucleo';
+import { filhos, idade, idadePessoa, seusFilhos71 } from '../nucleo';
 import { flex } from '../texto';
 import { moraJunto } from '../sistemas/vinculos';
 import { sm44 } from '../v44/criacao/criacao44';
@@ -71,7 +71,7 @@ const PAR: ModeloVontade44[] = [
       R('respeitar', 'Dizer que respeita, mas não vai', `${p.nome} entende, com um fio de saudade.`, true, { conf: 3, prox: -1 }),
       R('ironizar', 'Fazer piada', `${p.nome} não ri.`, false, { tensao: 10, conf: -6 }, { ferida: true })
     ] },
-  { tipo: 'p65_segundo_filho', para: ['par'], volta: 8, quando: (v, p, vin) => filhos(v).length === 1 && ip(v, p) <= 42 && rom(vin).planoFilhos !== 'tentando',
+  { tipo: 'p65_segundo_filho', para: ['par'], volta: 8, quando: (v, p, vin) => seusFilhos71(v).length === 1 && ip(v, p) <= 42 && rom(vin).planoFilhos !== 'tentando',
     titulo: () => 'Um irmão para o primeiro', intro: (_v, p) => `${p.nome} olhou o filho brincando sozinho no tapete e falou baixinho: "e se ele tivesse um irmão?"`,
     respostas: (_v, p) => [
       R('sim', 'Vamos tentar', 'A casa vai ficar mais cheia.', true, { prox: 6, conf: 4 }, { efeito: (_v2, _p, vin) => { rom(vin).planoFilhos = 'tentando'; } }),

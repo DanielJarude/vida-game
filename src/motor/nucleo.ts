@@ -75,6 +75,8 @@ export const pai = (v: Vida) => parentes(v, 'pai')[0];
 export const irmaos = (v: Vida) => parentes(v, 'irmao', 'meio_irmao');
 export const avos = (v: Vida) => parentes(v, 'avo');
 export const filhos = (v: Vida) => parentes(v, 'filho', 'enteado');
+/** VIDA 71: só os seus (nascidos ou adotados), sem os enteados: para "o primeiro filho", "de novo", "teve três filhos". */
+export const seusFilhos71 = (v: Vida) => parentes(v, 'filho');
 export const pets = (v: Vida) => parentes(v, 'pet');
 
 /**

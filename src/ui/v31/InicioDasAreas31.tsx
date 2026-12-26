@@ -27,7 +27,7 @@ import { SECOES_TEMPO, SECOES_VIDA, type Aba, type SecaoVida } from '../navegaca
 import { Lar } from '../jogo/Casa';
 import { Lugar, type QualLugar } from '../jogo/material/Lugares';
 import { ConstelacaoDePessoas } from '../v17/areas/Capas17';
-import { PARTES_PESSOAS, type PartePessoas } from '../jogo/Pessoas';
+import { partesDePessoas71, type PartePessoas } from '../jogo/Pessoas';
 import type { ParteVoce } from '../jogo/Voce';
 import { pessoasQueImportam } from '../jogo/RetratoDaVida';
 import { RetratoDoJogador17 } from '../avatar/RetratoDoJogador17';
@@ -157,7 +157,7 @@ export function PessoasInicio31({ vida, abrir, irParte, irPara }: { vida: Vida; 
     <Inicio31 area="Pessoas" classe="inicio31--pessoas" kicker="minhas pessoas" titulo={casa.pessoas.length ? `Perto: ${casa.pessoas.map(p => p.nome).filter(Boolean).slice(0, 2).join(' e ')}` : 'Quem está na sua vida'}
       cena={<ConstelacaoDePessoas vida={vida} abrir={abrir} />}
       agora={agora} pede={pede} tituloPede="Pedem atenção" passos={passos}
-      abas={PARTES_PESSOAS.map(p => ({ id: p.id, rotulo: p.rotulo, ir: () => irParte(p.id) }))} rotuloAbas="Partes de Pessoas"
+      abas={partesDePessoas71(vida).map(p => ({ id: p.id, rotulo: p.rotulo, ir: () => irParte(p.id) }))} rotuloAbas="Partes de Pessoas"
       />
   );
 }

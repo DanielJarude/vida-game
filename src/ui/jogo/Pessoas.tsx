@@ -21,6 +21,7 @@ import { Relacao69 } from '../v69/Relacao69';
 import { DEFS_PET65, opsDoPet65 } from '../../motor/v65/pets65';
 import { FilhoAdulto57, PendenciasDaFamilia57, Testamento57 } from '../v57/Familia57';
 import { Casal57, PendenciasDoCasal57 } from '../v57/Casal57';
+import { pedeCasas71, portaCasas71, temArco71 } from '../../motor/sistemas/portas71';
 import { sobDemanda } from '../util/sobDemanda';
 const Encontros = sobDemanda(() => import('./Encontros').then(m => m.Encontros));
 const Festa70 = sobDemanda(() => import('../v70/Festa70').then(m => m.Festa70));
@@ -32,6 +33,7 @@ const Laco44 = sobDemanda(() => import('../v44/Laco44').then(m => m.Laco44));
 const Gemeos70 = sobDemanda(() => import('../v70/Gemeos70').then(m => m.Gemeos70));
 const Origem70 = sobDemanda(() => import('../v70/Origem70').then(m => m.Origem70));
 const Album70 = sobDemanda(() => import('../v70/Album70').then(m => m.Album70));
+const Casas71 = sobDemanda(() => import('../v71/Casas71').then(m => m.Casas71));
 import { oQueVem70 } from '../../motor/sistemas/gemeos70base';
 import { Estrela } from './Atalhos';
 import { textoLocal } from '../../motor/mundo/locais';
@@ -88,13 +90,16 @@ interface Props { vida: Vida; agir: (a: Acao) => boolean; aberta: string | null;
 
 const ROTULO_SINAL: Record<TipoDeSinal, string> = { urgente: 'Precisa de você', importante: 'Importante', noticia: 'Notícia', oportunidade: 'Para retomar' };
 
-export type PartePessoas = 'circulo' | 'deles' | 'nossa' | 'album';
+export type PartePessoas = 'circulo' | 'casas' | 'deles' | 'nossa' | 'album';
 export const PARTES_PESSOAS: { id: PartePessoas; rotulo: string; oque: string }[] = [
   { id: 'circulo', rotulo: 'Meu círculo', oque: 'Quem está na sua vida agora: a casa, a família, os amigos, quem pede atenção' },
   { id: 'deles', rotulo: 'A vida deles', oque: 'O que aconteceu com cada um: emprego, estudo, amor, filhos, perdas' },
   { id: 'nossa', rotulo: 'Nossa história', oque: 'O que vocês viveram juntos — só o que aconteceu de fato' },
   { id: 'album', rotulo: 'Álbum da família', oque: 'A árvore, o que passou de mão, as fotos e as vidas de quem veio antes' }
 ];
+
+/** VIDA 71: "Duas casas" só existe para quem tem filho menor com alguém de outra casa, ou mora com os filhos de quem ama. */
+export const partesDePessoas71 = (v: Vida): typeof PARTES_PESSOAS => (portaCasas71(v) ? [PARTES_PESSOAS[0], { id: 'casas', rotulo: 'Duas casas', oque: 'A semana das crianças entre as duas casas, o dinheiro, as datas e a gente nova' }, ...PARTES_PESSOAS.slice(1)] : PARTES_PESSOAS);
 
 /**
  * REWORK 10 · UX-14 — o ÁLBUM DE RELAÇÕES. Antes, cartões grandes empilhados (três telas para a casa no celular) e
@@ -118,7 +123,8 @@ export function Pessoas({ vida, agir, aberta, abrir, parte: parteDeFora, irParte
   // REWORK 9: três partes — Meu círculo (quem está aqui), A vida deles (o que aconteceu com cada um), Nossa história
   // (o que vocês viveram juntos). REWORK 10: a parte aberta é guardada pelo Jogo (voltar a Pessoas volta a ela).
   const [parteLocal, setParteLocal] = useState<PartePessoas>('circulo');
-  const parte = parteDeFora ?? parteLocal;
+  const partes71 = partesDePessoas71(vida);
+  const pedida71 = parteDeFora ?? parteLocal, parte = partes71.some(x => x.id === pedida71) ? pedida71 : 'circulo';
   const irA = (x: PartePessoas) => { setParteLocal(x); irParte?.(x); };
   const [filtro, setFiltro] = useState<FiltroDoAlbum>('todos');
   const c = circulos(vida);
@@ -154,10 +160,11 @@ export function Pessoas({ vida, agir, aberta, abrir, parte: parteDeFora, irParte
         ]}
         recente={recenteDe(vida, TEMAS_PESSOAS)}
         proximo={primeiro ? undefined : i >= 15 && !par && !vida.justica?.prisao ? { texto: 'Ninguém pedindo nada. Dá para procurar alguém, se quiser.', rotulo: 'Conhecer alguém', ir: () => document.getElementById('conhecer-alguem')?.scrollIntoView?.({ block: 'start' }) } : undefined} />
-      <Subnav nivel={1} rotulo="Partes de Pessoas" prefixo="pessoas" itens={PARTES_PESSOAS.map(x => (x.id === 'circulo' && sinais.length ? { ...x, conta: sinais.length } : x))} atual={parte} aoMudar={irA} />
+      <Subnav nivel={1} rotulo="Partes de Pessoas" prefixo="pessoas" itens={partes71.map(x => (x.id === 'circulo' && sinais.length ? { ...x, conta: sinais.length } : x.id === 'casas' && pedeCasas71(vida) ? { ...x, conta: pedeCasas71(vida) } : x))} atual={parte} aoMudar={irA} />
       {parte === 'deles' && <AVidaDeles vida={vida} abrir={abrir} />}
       {parte === 'nossa' && <NossaHistoria vida={vida} abrir={abrir} />}
       {parte === 'album' && <Album70 vida={vida} abrirPessoa={abrir} />}
+      {parte === 'casas' && <Casas71 vida={vida} agir={agir} abrirPessoa={abrir} />}
       <div className={`pessoas__circulo${parte === 'circulo' ? '' : ' pessoas__circulo--oculto'}`}>
       {/* VIDA 17: a constelação — você no meio, cada pessoa no anel da proximidade, a cor do laço. */}
       {parte === 'circulo' && <ConstelacaoDePessoas vida={vida} abrir={id => abrir(id)} />}
@@ -258,7 +265,7 @@ export function Pessoas({ vida, agir, aberta, abrir, parte: parteDeFora, irParte
       <div id="conhecer-alguem"><ConhecerAlguem vida={vida} agir={agir} /></div>
       <Voce vida={vida} agir={agir} />
       </div>
-      {pessoa && <FichaPessoa key={pessoa.id} vida={vida} p={pessoa} vin={vida.vinculos[pessoa.id]} agir={agir} aoFechar={() => abrir(null)} />}
+      {pessoa && <FichaPessoa key={pessoa.id} vida={vida} p={pessoa} vin={vida.vinculos[pessoa.id]} agir={agir} aoFechar={() => abrir(null)} irCasas={() => { abrir(null); irA('casas'); }} />}
     </div>
   );
 }
@@ -556,7 +563,7 @@ const ROTULO_ESTADO: Partial<Record<ReturnType<typeof estadoDaRelacao>, string>>
  * (o laço em palavras, o estado, o que aconteceu por último) e a história; do outro, CONVIVER — o que faz sentido
  * agora, primeiro, e o resto por tipo de convivência, uma aba de cada vez (todas continuam lá: nenhuma ação some).
  */
-function FichaPessoa({ vida, p, vin, agir, aoFechar }: { vida: Vida; p: Pessoa; vin: Vinculo; agir: (a: Acao) => boolean; aoFechar: () => void }) {
+function FichaPessoa({ vida, p, vin, agir, aoFechar, irCasas }: { vida: Vida; p: Pessoa; vin: Vinculo; agir: (a: Acao) => boolean; aoFechar: () => void; irCasas?: () => void }) {
   const ip = idadePessoa(vida, p);
   const papel = papelDe(p, vin);
   const acoes = p.vivo ? interacoesPara(vida, p.id) : [];
@@ -685,6 +692,7 @@ function FichaPessoa({ vida, p, vin, agir, aoFechar }: { vida: Vida; p: Pessoa; 
           {p.vivo && papel === 'parceiro' && parceiro(vida)?.p.id === p.id && <Casal57 vida={vida} agir={agir} />}
           {/* VIDA 57 · fase 13: o filho adulto (o que faz, onde mora, com quem vive, o que lembra de você). */}
           {p.vivo && vin.parentesco === 'filho' && <FilhoAdulto57 vida={vida} p={p} />}
+          {irCasas && temArco71(vida, p.id) && <button type="button" className="botao botao--secundario" onClick={irCasas}>{ip < 18 && vin.parentesco ? `A semana de ${p.nome} nas duas casas` : 'As crianças nas duas casas'}</button>}
           {p.vivo && papel === 'parceiro' && <PlanejarCasamento vida={vida} p={p} vin={vin} agir={agir} />}
           {p.vivo && papel === 'parceiro' && vin.romance?.estagio === 'casamento' && <LuaDeMel vida={vida} agir={agir} />}
           {esperando && gest && <p className="ficha__nota">{oQueVem70(vida, gest) === 'gêmeos' ? 'Gêmeos' : 'Um bebê'} a caminho — o parto é previsto para {MESES[mesDe(gest.tParto)]} de {anoDe(gest.tParto)}.</p>}

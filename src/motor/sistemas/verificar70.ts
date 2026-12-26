@@ -3,7 +3,7 @@
  * Desafio). Folha: só lê; nunca escreve, nunca sorteia. Cada função responde pelo que aconteceu de verdade.
  */
 import type { Dominio, Parentesco, Pessoa, Vida, Vinculo } from '../tipos';
-import { filhos, idade, idadePessoa, parceiro, vinculosVivos } from '../nucleo';
+import { idade, idadePessoa, parceiro, seusFilhos71, vinculosVivos } from '../nucleo';
 import { anoDe } from '../tempo';
 import { paisDaVida, paisNatal } from '../mundo/vida';
 import { patrimonio } from './dinheiro';
@@ -59,7 +59,7 @@ export const anosNoMesmoEmprego70 = (v: Vida): number => Math.max(0, ...v.trabal
 
 /* ---- gente */
 export const parentesVivos70 = (v: Vida, ...tipos: Parentesco[]): { p: Pessoa; vin: Vinculo }[] => vinculosVivos(v).filter(x => !x.p.especie && !!x.p.nome && !!x.vin.parentesco && tipos.includes(x.vin.parentesco));
-export const nFilhos70 = (v: Vida): number => filhos(v).filter(p => !!p.nome).length;
+export const nFilhos70 = (v: Vida): number => seusFilhos71(v).filter(p => !!p.nome).length;
 export const nNetos70 = (v: Vida): number => parentesVivos70(v, 'neto').length;
 export const casado70 = (v: Vida): boolean => parceiro(v)?.vin.romance?.estagio === 'casamento';
 export const anosDeCasamento70 = (v: Vida): number => { const r = parceiro(v)?.vin.romance; return r?.estagio === 'casamento' ? Math.floor((v.t - r.tEstagio) / 12) : 0; };
@@ -69,7 +69,7 @@ export const brigados70 = (v: Vida, id: string): boolean => { const x = v.vincul
 /** As pazes: a pessoa está viva, sem ruptura nem conflito, com a tensão baixa. */
 export const emPaz70 = (v: Vida, id: string): boolean => { const x = v.vinculos[id]; return !!v.pessoas[id]?.vivo && !!x && !x.ruptura && !x.conflito && x.tensao < 35 && x.proximidade >= 35; };
 export const temBicho70 = (v: Vida): boolean => vinculosVivos(v).some(x => !!x.p.especie && x.p.pet?.tutor !== 'familia' && x.p.pet?.fugiu === undefined);
-export const filhoMaisVelho70 = (v: Vida): Pessoa | undefined => filhos(v).filter(p => !!p.nome).sort((a, b) => a.tNasc - b.tNasc)[0];
+export const filhoMaisVelho70 = (v: Vida): Pessoa | undefined => seusFilhos71(v).filter(p => !!p.nome).sort((a, b) => a.tNasc - b.tNasc)[0];
 
 /* ---- corpo e tempo */
 export const idade70 = (v: Vida): number => idade(v);

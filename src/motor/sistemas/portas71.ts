@@ -3,10 +3,19 @@
  * decidem isso são do pacote do Jogo e as mecânicas são do pacote de extras.
  */
 import type { Vida } from '../tipos';
+import { idade, parceiro } from '../nucleo';
+import { enteadosDaCasa71, outrosLados71 } from './pensao71';
 
 export const portaJovem71 = (_v: Vida): boolean => false;
 export const portaIntercambio71 = (_v: Vida): boolean => false;
-export const portaCasas71 = (_v: Vida): boolean => false;
+/** Quem tem filho menor com alguém de outra casa, ou mora com os filhos de quem ama. */
+export const portaCasas71 = (v: Vida): boolean => idade(v) >= 18 && (outrosLados71(v).length > 0 || enteadosDaCasa71(v).length > 0);
+/** Os casos que ainda fazem sentido: um namoro que acabou no meio do ano leva o caso junto. */
+export const casosVivos71 = (v: Vida) => (v.casas71?.casos ?? []).filter(k => k.par === parceiro(v)?.p.id || (k.id === 'e_fica' && !v.pessoas[k.par ?? '']?.vivo));
+/** Quantas coisas esperam resposta nas duas casas. */
+export const pedeCasas71 = (v: Vida): number => (portaCasas71(v) ? casosVivos71(v).length + (v.casas71?.arcos.filter(a => (a.processo || a.resp) && !a.suspensa).length ?? 0) : 0);
+/** A ficha de um filho menor, ou de quem está do outro lado, leva às duas casas. */
+export const temArco71 = (v: Vida, id: string): boolean => idade(v) >= 18 && outrosLados71(v).some(g => g.ex.id === id || g.filhos.some(f => f.id === id));
 export const portaDesastre71 = (_v: Vida): boolean => false;
 export const portaChef71 = (_v: Vida): boolean => false;
 export const portaHumor71 = (_v: Vida): boolean => false;

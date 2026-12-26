@@ -23,6 +23,7 @@ import { circulaLivre, nacionalidadesDaPessoa, nacionalidadesDoBebe } from '../m
 import type { Rng } from '../rng';
 import { clamp, rngDe } from '../rng';
 import type { Pessoa, TipoEvento, TipoTrajetoria, Vida, Vinculo, Relevancia } from '../tipos';
+import { fracao71 } from './pensao71';
 import { emRecessao, escrever, idade, idadePessoa, lembrarCom, marcarFato, temFato, vinculosVivos } from '../nucleo';
 import { criarPessoa, vincular, visualHerdado } from '../pessoas';
 import { minutos70, sabeQueSaoDois70, segundoGemeo70, sortearGemeos70 } from './gemeos70base';
@@ -228,16 +229,18 @@ function relacaoParental(v: Vida, r: Rng, f: Pessoa, vin: Vinculo, i: number): v
   const ded = Math.min(3, dedicacaoNoAno(v, f));
   const rotina = v.rotinas.some(x => x.id === 'tempo_familia') ? 6 : 0;
   const pres = vin.presenca ?? (casa ? 45 : 20);
-  if (i < 18) vin.presenca = clamp(Math.round(pres * 0.7 + ded * 7 + (casa ? 8 : 0) + rotina));
+  // VIDA 71: quem divide a semana entre duas casas conta pelas noites que dorme aqui.
+  const noites = fracao71(v, f.id);
+  if (i < 18) vin.presenca = clamp(Math.round(pres * 0.7 + ded * 7 + 8 * noites + rotina));
   else vin.presenca = clamp(Math.round(pres * 0.92 + ded * 4 + rotina / 2));
   const presenca = vin.presenca;
   if (i < 18) f.ocupacao = ocupacaoDaCrianca58(i, !!f.vida?.parouDeEstudar, f.ocupacao);
 
   if (i >= 18) familiaLiga55(v, vin);
   const contatoRecente = v.t - vin.tUltimoContato < 24 || casa;
-  if (casa) vin.tUltimoContato = v.t;
+  if (casa || noites > 0) vin.tUltimoContato = v.t;
   const alvo = i < 18
-    ? (casa ? 45 : 25) + presenca * 0.45 - vin.tensao * 0.2
+    ? 25 + 20 * noites + presenca * 0.45 - vin.tensao * 0.2
     : 32 + presenca * 0.3 + (contatoRecente ? 14 : 0) + (mesmaCidade(v, f) ? 6 : 0) + Math.min(10, vin.historia.filter(h => h.tipo === 'apoio').length * 3) - vin.tensao * 0.2;
   vin.proximidade = clamp(Math.round(vin.proximidade + (alvo - vin.proximidade) * 0.22 + r.normal() * 1.2));
   if (vin.tensao < 40) vin.confianca = clamp(Math.round(vin.confianca + ((i < 13 ? 70 : 40 + presenca * 0.45) - vin.confianca) * 0.08));

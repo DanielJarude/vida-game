@@ -1,0 +1,49 @@
+/* VIDA 71 · as duas casas. Só tokens fora dos desenhos: vale no claro e no escuro. */
+.casas71 { display: block; width: 100%; max-width: 560px; height: auto; margin: var(--space-3) auto; border-radius: 14px; }
+.painel71 h3 { margin: var(--space-5) 0 var(--space-2); }
+.quem71 { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 var(--space-3); font-size: 0.875rem; color: var(--tinta-2); }
+.quem71 i { display: inline-block; width: 14px; height: 14px; margin-right: 6px; border-radius: 4px; background: var(--tom); vertical-align: -2px; }
+.quem71 span + span i { background: transparent; box-shadow: inset 0 0 0 2px var(--tinta-2); }
+.semana71 { display: grid; gap: 14px; margin-bottom: var(--space-3); }
+.linha71 > span { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-weight: 600; }
+.linha71 > span small { margin-left: auto; font-weight: 400; font-size: 0.875rem; color: var(--tinta-2); }
+.linha71 svg { flex: none; border-radius: 50%; }
+.dias71 { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.noite71 { min-height: 48px; padding: 0; border: 0; border-radius: 8px; font: inherit; font-size: 0.9375rem; font-weight: 600; cursor: pointer; background: color-mix(in oklab, var(--tom) 26%, var(--superficie)); color: var(--tinta); box-shadow: inset 0 0 0 2px var(--tom); }
+.noite71--la { background: var(--superficie); box-shadow: inset 0 0 0 2px var(--tinta-3); }
+.lista71 { margin: 0 0 var(--space-3); padding-left: 1.1em; }
+.lista71 li { margin: 4px 0; }
+.propor71 { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; margin: var(--space-3) 0; }
+.crianca71 { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--fio); }
+h3 + .crianca71 { border-top: 0; padding-top: 0; }
+.crianca71 > svg, .crianca71 > .retrato, .cena71 > svg, .fala71 > svg, .tom71 > svg { flex: none; border-radius: 50%; }
+.crianca71 b, .crianca71 small { display: block; }
+.crianca71 small { color: var(--tinta-2); font-size: 0.875rem; }
+.crianca71 q, .crianca71 p { display: block; margin: 2px 0 4px; font-size: 1.0625rem; line-height: 1.4; }
+.nome71 { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; }
+.fala71 { display: flex; gap: 12px; align-items: flex-start; margin: 10px 0; }
+.fala71 p { margin: 0; padding: 10px 14px; border-radius: 4px 14px 14px 14px; background: var(--superficie); box-shadow: inset 0 0 0 1px var(--fio); }
+.fala71--eu { justify-content: flex-end; }
+.fala71--eu p { border-radius: 14px 4px 14px 14px; background: color-mix(in oklab, var(--tom) 14%, var(--superficie)); box-shadow: none; }
+.calor71 { display: flex; align-items: center; gap: 6px; margin: 12px 0; font-size: 0.9375rem; }
+.calor71 i { width: 26px; height: 8px; border-radius: 4px; background: var(--fio); }
+.calor71 .on { background: var(--ruim); }
+.tom71 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: var(--space-3) 0; }
+.tom71 span { flex: 1 1 180px; }
+.tom71 meter { flex: 0 1 140px; height: 8px; }
+.cena71 { display: flex; gap: 12px; align-items: flex-start; }
+.cena71 p { margin: 0 0 12px; }
+.data71 { padding: 4px 0 14px; border-top: 1px solid var(--fio); }
+.data71:first-of-type { border-top: 0; }
+.data71 h3 { margin: 10px 0 2px; }
+.data71 p { margin: 0 0 8px; }
+.data71 small { display: block; margin-top: 6px; font-size: 0.875rem; }
+.pilulas71 { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 var(--space-2); }
+.pilula71 { min-height: 44px; padding: 6px 14px; border: 0; border-radius: 22px; background: var(--superficie); color: var(--tinta); box-shadow: inset 0 0 0 1px var(--tinta-3); font: inherit; font-size: 0.9375rem; text-align: left; cursor: pointer; }
+.pilula71[aria-pressed='true'] { background: color-mix(in oklab, var(--tom) 24%, var(--superficie)); box-shadow: inset 0 0 0 2px var(--tom); font-weight: 600; }
+.pilula71:disabled { color: var(--tinta-2); box-shadow: inset 0 0 0 1px var(--fio); cursor: default; }
+.longe71 { margin: 0 0 var(--space-3); padding: 0; border: 0; min-width: 0; }
+.longe71 legend { padding: 0; margin-bottom: 6px; font-weight: 600; }
+.longe71 label { display: grid; gap: 4px; max-width: 360px; font-size: 0.9375rem; }
+.longe71 select { min-height: 44px; font: inherit; }
+.papelzinho71 { display: block; width: 94%; max-width: 420px; height: auto; margin: var(--space-4) auto; border-radius: 3px; background: #fffdf4; box-shadow: 0 2px 8px rgb(0 0 0 / 0.28); rotate: -1deg; }
