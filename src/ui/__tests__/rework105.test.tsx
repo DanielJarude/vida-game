@@ -141,7 +141,7 @@ describe('UX-20 · a busca de "onde fica"', () => {
 });
 
 import { PaginaCaminhos } from '../jogo/CaminhosDaVida';
-import { Trabalho } from '../jogo/Trabalho';
+import { Palco71 } from '../v71/Palco71';
 import { VidaConcreta } from '../jogo/VidaConcreta';
 import { contratar } from '../../motor/sistemas/trabalho';
 import { ocupacao } from '../../motor/dados/ocupacoes';
@@ -167,19 +167,19 @@ describe('CRI-02 · Carreira → Submundo', () => {
 
 describe('UX-19 / CAR-06 · a carreira de atuação, sempre no mesmo painel, e a ficha do papel', () => {
   for (const oc of ['ator', 'ator_reconhecido'] as const) {
-    it(`${oc}: resumo, produção, propostas (com a ficha) e dinheiro — sem "freguesia" nem escada de cargos`, () => {
+    it(`${oc}: o convite com a ficha, a carreira e o dinheiro — sem "freguesia" nem escada de cargos`, () => {
       const v = em(adulto(34, { semente: 21 }), x => {
         x.educacao.matricula = undefined; x.trabalho.atual = undefined;
         contratar(x, criarRng(2), ocupacao(oc), 'convite');
         x.caminhos.frentes.teatro = { interesse: 90, meses: 200, habilidade: 78, tInicio: x.t - 200, tUltimo: x.t, retomadas: 0, auge: 78 };
         novaProposta(x, { tipo: 'filme', porte: 2, papel: 'protagonista', casa: 'uma produtora de cinema', titulo: 'A Ilha Calada' });
       });
-      render(<main><Trabalho vida={v} agir={nada} irPara={() => {}} parte="agora" divisao /></main>);
-      const painel = screen.getByRole('region', { name: 'A carreira de atuação' });
-      for (const t of ['A carreira', 'Em produção', 'Propostas', 'O dinheiro']) expect(painel.textContent).toContain(t);
-      const ficha = painel.querySelector('[data-proposta]')!;
-      expect(ficha.textContent).toMatch(/Sinopse/);
-      expect(ficha.textContent).toMatch(/Na carreira/);
+      // VIDA 71: quem atua tem uma tela só, em partes; a proposta abre em Convites.
+      render(<main><Palco71 vida={v} agir={nada} ver={() => null} /></main>);
+      for (const n of ['Em cena', 'Convites', 'Fora de cena', 'Carreira']) expect(document.body.textContent).toContain(n);
+      const ficha = document.querySelector('[data-proposta]')!;
+      expect(ficha.textContent).toContain('A Ilha Calada');
+      expect(ficha.textContent!.length).toBeGreaterThan(120);
       expect(document.body.textContent).not.toMatch(/Freguesia|Almoçar com a chefia|curso da empresa/);
     });
   }

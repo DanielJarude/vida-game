@@ -6,6 +6,8 @@ import type { OpDesastre71 } from './desastre71';
 import type { OpChef71 } from './chef71';
 import type { OpHumor71 } from './humor71';
 import type { OpCirco71 } from './circo71';
+import type { OpAtor71 } from './ator71';
+import type { OpDir71 } from './diretor71';
 import type { OpArqueologia71 } from './arqueologia71';
 import type { OpAgencia71 } from './agencia71';
 import type { OpInventor71 } from './inventor71';
@@ -16,4 +18,4 @@ import type { OpDesafio71 } from './desafios71';
 import type { OpBater71 } from './bater71';
 import type { OpAmigos71 } from './amigos71';
 
-export type Ops71 = OpJovem71 | OpIntercambio71 | OpCasas71 | OpDesastre71 | OpChef71 | OpHumor71 | OpCirco71 | OpArqueologia71 | OpAgencia71 | OpInventor71 | OpRestauro71 | OpParque71 | OpReality71 | OpAmigos71 | OpDesafio71 | OpBater71;
+export type Ops71 = OpJovem71 | OpIntercambio71 | OpCasas71 | OpDesastre71 | OpChef71 | OpHumor71 | OpCirco71 | OpAtor71 | OpDir71 | OpArqueologia71 | OpAgencia71 | OpInventor71 | OpRestauro71 | OpParque71 | OpReality71 | OpAmigos71 | OpDesafio71 | OpBater71;
