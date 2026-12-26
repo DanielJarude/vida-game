@@ -26,8 +26,10 @@ export const emprego = (v: Vida, id: string) => contratar(v, rngDe(v.id, id), oc
 export function vidas71(): [string, Vida][] {
   const L: [string, Vida][] = [], mk = (n: string, i: number, s: number, f: (v: Vida) => void = () => {}, o: object = {}) => { const v = limpa(adulto(i, { semente: s, ...o })); f(v); L.push([n, v]); };
   mk('jovem com os pais', 20, 11, v => { v.moradia = { ...v.moradia, tipo: 'pais' }; for (const x of Object.values(v.vinculos)) if (['mae', 'pai'].includes(x.parentesco ?? '') && v.pessoas[x.pessoaId].vivo) x.convivio = ['casa']; });
-  mk('sozinho sem pais', 34, 12, v => { semPais(v); });
-  mk('casal sem filhos', 31, 13, v => { comParceiro(v, { idade: 30, estagio: 'morando_junto', anos: 4 }); });
+  // A vida já foi vivida até aqui: quem veio no caminho (filho, enteado, neto) não combina com o nome destas duas.
+  const semFilhos = (v: Vida) => { for (const [id, x] of Object.entries(v.vinculos)) if (/^(filh|entead|net|bisnet)/.test(x.parentesco ?? '')) delete v.vinculos[id]; };
+  mk('sozinho sem pais', 34, 12, v => { semPais(v); semFilhos(v); });
+  mk('casal sem filhos', 31, 13, v => { semFilhos(v); comParceiro(v, { idade: 30, estagio: 'morando_junto', anos: 4 }); });
   mk('família grande', 39, 14, v => { const { p } = comParceiro(v, { idade: 38, estagio: 'casamento', anos: 14 }); for (const i of [13, 9, 1]) comFilho(v, i, { casa: true, outroId: p.id }); });
   mk('avó com neto', 66, 15, v => { const { p } = comFilho(v, 38); comNeto(v, p, 7); }, { genero: 'feminino' });
   mk('quem cuida da avó', 27, 16, v => { comParente(v, 'avo' as never, 81, 'feminino', 75); });
