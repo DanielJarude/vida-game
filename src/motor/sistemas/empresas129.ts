@@ -32,7 +32,7 @@ import {
 } from '../dados/empresas129';
 import { converterEntrePaises } from '../mundo/moeda';
 import { paisDaVida } from '../mundo/vida';
-import { municipio } from '../dados/lugares';
+import { municipio, paisDaCidade } from '../dados/lugares';
 import { descontoMinoritario14, valorJusto14, type ValorDetalhado14 } from '../dados14/empresas/valuation';
 import { disponivel, okDePagar, pagar } from './dinheiro';
 import { lancar } from './extrato';
@@ -1181,7 +1181,7 @@ function decidirEmpresa129Base(v: Vida, e: Empresa, oque: OqueEmpresa129, alvo =
       const fatia = entra / (valor + entra);
       const antes = e.parte;
       // VIDA 13: quem põe o dinheiro tem nome (um fundo que não se confunde com as empresas da pessoa).
-      const fundo = nomeDeFundo13(rngDe(e.id, 'fundo13', v.t), nomesEmUso13(v));
+      const fundo = nomeDeFundo13(rngDe(e.id, 'fundo13', v.t), nomesEmUso13(v), paisDaCidade(e.municipioId));
       e.parte = Math.round(e.parte * (1 - fatia) * 1000) / 1000;
       e.caixa += entra;
       if (e.parte < 1 && e.papel === 'dono') { e.papel = 'socio'; e.socio ??= `o fundo ${fundo}`; }
@@ -1262,14 +1262,14 @@ export function fundarEmpresa(v: Vida, setor: TipoEmpresa, item: string, comSoci
   // VIDA 13: o nome sai do gerador (ramo, porte, sem confundir com as outras empresas da pessoa). O sorteio antigo
   // continua sendo feito (e descartado) para o perfil e o sócio saírem iguais aos da 12.9.
   r.pick(s.nomes);
-  const nome = nomeDeEmpresa13(rngDe(v.id, id, 'nome13'), setor, s.porte, nomesEmUso13(v), v.eu.sobrenome.split(' ').slice(-1)[0] || undefined);
+  const nome = nomeDeEmpresa13(rngDe(v.id, id, 'nome13'), setor, s.porte, nomesEmUso13(v), v.eu.sobrenome.split(' ').slice(-1)[0] || undefined, paisDaVida(v));
   const k = kDe(v);
   const perfil = r.pick(PERFIS);
   const e: Empresa = {
     id, tipo: setor, nome, municipioId: v.moradia.municipioId, tInicio: v.t, papel: comSocio ? 'socio' : 'dono', parte: comSocio ? 0.5 : 1, investido: p.capitalDaPessoa,
     caixa: r1000(s.giro * k + it.capex * k), ativos: 0, unidades: 1, qualidade: 60, reputacao: 40, equipe: 0, preco: 'medio',
     gestao: { quem: 'contratada', tInicio: v.t, perfil, nome: '', competencia: 50, salario: 0 }, distribuir: false, anosNoVermelho: 0, estado: 'abrindo',
-    ...(comSocio ? { socio: (r.pick(['um fundo de investimento', 'um grupo de investidores', 'um sócio do ramo']), `o fundo ${nomeDeFundo13(rngDe(v.id, id, 'fundo13'), [...nomesEmUso13(v), nome])}`) } : {}),
+    ...(comSocio ? { socio: (r.pick(['um fundo de investimento', 'um grupo de investidores', 'um sócio do ramo']), `o fundo ${nomeDeFundo13(rngDe(v.id, id, 'fundo13'), [...nomesEmUso13(v), nome], paisDaVida(v))}`) } : {}),
     corp: { capacidade: 0, obras: [{ quanto: s.capacidadeInicial, faltam: s.mesesCapacidade }], divida: 0, projetos: [] },
     estrategia: { alavancas: {}, delegar: true }, avaliacao: p.capital
   };
@@ -1318,7 +1318,7 @@ export function ofertasDeAquisicao(v: Vida): OfertaDeAquisicao[] {
 function vendedorDe(v: Vida, id: string, usados: readonly string[]): string {
   const r = rngDe(v.economia?.semente ?? 1, id, 'vendedor13', v.id);
   const x = r.next();
-  return x < 0.4 ? `a família ${sobrenomeAoAcaso13(r)}, que fundou a empresa` : x < 0.7 ? `o fundo ${nomeDeFundo13(r, usados)}` : x < 0.85 ? 'os sócios fundadores' : `o grupo ${nomeDeEmpresa13(r, 'industria', 'grande', usados)}`;
+  return x < 0.4 ? `a família ${sobrenomeAoAcaso13(r, paisDaVida(v))}, que fundou a empresa` : x < 0.7 ? `o fundo ${nomeDeFundo13(r, usados, paisDaVida(v))}` : x < 0.85 ? 'os sócios fundadores' : `o grupo ${nomeDeEmpresa13(r, 'industria', 'grande', usados, undefined, paisDaVida(v))}`;
 }
 
 function empresaAVenda(v: Vida, s: SetorGrande, id: string, r: Rng, liq: number, usados: string[] = nomesEmUso13(v)): Empresa {
@@ -1329,7 +1329,7 @@ function empresaAVenda(v: Vida, s: SetorGrande, id: string, r: Rng, liq: number,
   // VIDA 13: o nome sai do gerador, sem confundir com as empresas da pessoa nem com as outras ofertas do ano. Os dois
   // sorteios antigos continuam (descartados): o resto da oferta (capacidade, linhas, dívida) sai igual ao da 12.9.
   r.pick(s.nomes); r.pick(['Albuquerque']);
-  const nome = nomeDeEmpresa13(rngDe(v.economia?.semente ?? 1, id, 'nome13', v.id), s.id, s.porte, usados);
+  const nome = nomeDeEmpresa13(rngDe(v.economia?.semente ?? 1, id, 'nome13', v.id), s.id, s.porte, usados, undefined, paisDaVida(v));
   usados.push(nome);
   const e: Empresa = { id, tipo: s.id, nome, municipioId: v.moradia.municipioId, tInicio: v.t - 12 * r.int(4, 30), papel: 'dono', parte: 1, investido: 0, caixa: 0, ativos: 0, unidades: 1, qualidade: 60, reputacao: Math.round(clamp(52 + r.normal() * 14, 15, 90)), equipe: 0, preco: 'medio',
     gestao: { quem: 'contratada', nome: '', competencia: Math.round(clamp(52 + r.normal() * 14, 20, 90)), salario: 0, tInicio: v.t, perfil: r.pick(PERFIS) }, distribuir: true, anosNoVermelho: 0, estado: 'operando',

@@ -13,6 +13,7 @@ import { idade, idadePessoa, moraCom, parceiro } from '../motor/nucleo';
 import { anoDe } from '../motor/tempo';
 import { flex, rotuloParentesco, listaNatural } from '../motor/texto';
 import { moradores70 } from '../motor/sistemas/divide70';
+import { semCasa70 } from '../motor/sistemas/estrada70';
 import { descreverEstagio } from '../motor/sistemas/romance';
 import { colegaDeEquipe, descricaoOrigem } from '../motor/sistemas/social';
 import { rotuloSerie } from '../motor/sistemas/escola';
@@ -185,6 +186,7 @@ export function rotuloDe(v: Vida, p: Pessoa, vin: Vinculo): string {
 /* -------------------------------------------------------------- Situação */
 
 export function ondeMora(v: Vida): string {
+  if (semCasa70(v)) return 'na estrada, sem casa até a volta';
   const m = v.moradia;
   const junto = moraCom(v).filter(p => !p.especie);
   const nomes = junto.map(p => {

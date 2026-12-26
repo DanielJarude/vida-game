@@ -5,6 +5,7 @@ import { lazy, Suspense } from 'react';
 import type { Acao } from '../../motor/acoes';
 import type { Vida } from '../../motor/tipos';
 import { idade } from '../../motor/nucleo';
+import { naEstrada70 } from '../../motor/sistemas/estrada70';
 import { torcidaAtiva40 } from '../../motor/sistemas/torcida40';
 import { cidadeDoCarnaval53, escolaDoBairro53 } from '../../motor/v53/carnaval/tiposCarnaval53';
 import { BotaoAcao } from '../comum';
@@ -13,6 +14,7 @@ import { ClubeDeTiro40 } from '../v40/Arsenal40';
 import { Partes67, type Parte67 } from './Partes67';
 
 const Carnaval53 = lazy(() => import('../v53/Fase7v53').then(m => ({ default: m.Carnaval53 })));
+const ClubesDeLonge71 = lazy(() => import('../v71/DeLonge71').then(m => ({ default: m.ClubesDeLonge71 })));
 type ParteClubes = 'torcida' | 'samba' | 'tiro';
 
 export const noSamba67 = (v: Vida) => !!v.carnaval53 && v.carnaval53.saiu === undefined;
@@ -22,6 +24,8 @@ export const temClubes67 = (v: Vida) => idade(v) >= 14 || noSamba67(v) || (idade
 
 export function Clubes67({ vida, agir, irPara }: { vida: Vida; agir: (a: Acao) => boolean; irPara?: (a: Aba) => void }) {
   const i = idade(vida);
+  // VIDA 71: na estrada ou no intercâmbio, só o que é seu e o que dá para fazer de longe.
+  if (naEstrada70(vida)) return <Suspense fallback={null}><ClubesDeLonge71 vida={vida} agir={agir} /></Suspense>;
   const partes: Parte67<ParteClubes>[] = [];
   if (i >= 14) partes.push({ id: 'torcida', rotulo: 'Torcida', oque: 'A organizada: os jogos, o cargo, as alas, a sede', ver: () => <Torcida40 vida={vida} agir={agir} /> });
   if (noSamba67(vida)) partes.push({ id: 'samba', rotulo: 'Escola de samba', oque: 'O ano da escola, do enredo à apuração', ver: () => <Suspense fallback={null}><Carnaval53 vida={vida} agir={agir} /></Suspense> });

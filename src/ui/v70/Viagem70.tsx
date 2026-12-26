@@ -1,8 +1,9 @@
 /** VIDA 70 · a tela: a grande viagem. O plano mora aqui até a partida; depois, a estrada, parada por parada, e a volta. */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Acao } from '../../motor/acoes';
 import type { Vida } from '../../motor/tipos';
 import { anoDe } from '../../motor/tempo';
+import { listaNatural } from '../../motor/texto';
 import { idadePessoa } from '../../motor/nucleo';
 import { casas70, companhia70, cuidadores70, ficar70, impede70, mesDaViagem70, passo70, porParada70, REFORCO70, rotaDe70, rotas70, trabalhos70, verbas70, type Casa70v, type NaEstrada70, type OpViagem70, type Trabalho70v } from '../../motor/v70/viagem70';
 import type { Rota70 } from '../../motor/v70/dadosViagem70';
@@ -12,7 +13,7 @@ import { BotaoAcao } from '../comum';
 import { dinheiroCheio } from '../leituraMaterial';
 import { Decisoes68 } from '../v68/Decisoes68';
 import { AindaNao68, ListaDeAcoes68, type AcaoDaLista68 } from '../v68/Acoes68';
-import { acao70, Diario70, Linha70, Rosto70 } from './pecasLar70';
+import { acao70, Diario70, Linha70, Passos70, Rosto70 } from './pecasLar70';
 
 type P = { vida: Vida; agir: (a: Acao) => boolean; abrirPessoa?: (id: string) => void };
 const A = (op: object) => acao70({ o: 'viagem70', ...op } as OpViagem70);
@@ -49,7 +50,10 @@ const Falta = ({ itens }: { itens: { id: string; rotulo: string; porque: string 
   <AindaNao68 n={itens.length}><ul className="falta68">{itens.map(i => <li key={i.id}><b>{i.rotulo}</b><small className="falta68__motivo">{i.porque}</small></li>)}</ul></AindaNao68>
 );
 
+/** VIDA 71: o plano em quatro partes (antes, uma página de sete telas no celular). Nada se perde ao ir e voltar. */
+const PARTES = ['A rota', 'Quem vai', 'A casa e o trabalho', 'O dinheiro'];
 function Planejar({ vida, agir }: P) {
+  const [parte, setParte] = useState(0), topo = useRef<HTMLDivElement>(null);
   const rotas = rotas70(vida), [rota, setRota] = useState(rotas.find(r => !r.nao)?.r.id ?? rotas[0]?.r.id);
   const [quem, setQuem] = useState<string[]>([]), [casa, setCasa] = useState<Casa70v>(), [com, setCom] = useState<string>(), [trab, setTrab] = useState<Trabalho70v>(), [verba, setVerba] = useState('folga');
   const R = rotas.find(r => r.r.id === rota) ?? rotas[0];
@@ -61,19 +65,28 @@ function Planejar({ vida, agir }: P) {
   const C = casas.find(c => c.id === casa && !c.nao) ?? casas.find(c => !c.nao), T = trabs.find(t => t.id === trab && !t.nao) ?? trabs.find(t => !t.nao), V = verbas.find(k => k.id === verba)!, dono = cuida.find(p => p.id === com) ?? cuida[0];
   const total = V.valor + R.passagem * (1 + quem.length);
   const vistos: AcaoDaLista68[] = [...new Set(rotas.flatMap(r => (r.visto ? [r.visto] : [])))].map(p => ({ id: p, rotulo: `Pedir o visto: ${nomeDoPais57(p)}`, sobre: 'O pedido pode ser negado. Aprovado, vale por anos', acao: acao70({ o: 'viagem57', acao: 'visto', pais: p } as never) }));
-  return <>
-    {lede}
-    <Mapa r={R.r} etapa={-1} />
+  const ir = (k: number) => { setParte(k); topo.current?.scrollIntoView?.({ block: 'start' }); topo.current?.focus({ preventScroll: true }); };
+  const nomes = quem.map(id => vida.pessoas[id]?.nome).filter(Boolean);
+  const resumo = [
+    { k: 0, rotulo: 'A rota', valor: R.r.nome },
+    ...(gente.length ? [{ k: 1, rotulo: 'Quem vai', valor: nomes.length ? `Você e ${listaNatural(nomes)}` : 'Só você' }] : []),
+    { k: 2, rotulo: 'A casa', valor: C ? `${C.nome}${C.id === 'deixar' && dono ? `: ${dono.nome}` : ''}` : 'Falta escolher' },
+    { k: 2, rotulo: 'O trabalho', valor: T?.nome ?? 'Falta escolher' }
+  ];
+  return <div ref={topo} tabIndex={-1} className="plano71" role="group" aria-label={`O plano da viagem, parte ${parte + 1} de 4: ${PARTES[parte]}`}>
+    {parte === 0 && lede}
+    <Passos70 passos={PARTES} atual={parte} />
+    {parte === 0 && <><Mapa r={R.r} etapa={-1} />
     <section><h3>A rota</h3>
       <div className="convida70">{rotas.filter(r => !r.nao).map(r => <Marcar key={r.r.id} on={r.r.id === R.r.id} ao={() => setRota(r.r.id)} titulo={r.r.nome} sub={`${r.r.sobre}. De ${r.r.transporte}${r.passagem ? `; passagem de ${dinheiroCheio(r.passagem)} por pessoa` : ''}`} />)}</div>
       <Falta itens={rotas.filter(r => r.nao).map(r => ({ id: r.r.id, rotulo: r.r.nome, porque: r.nao! }))} />
       {vistos.length > 0 && <ListaDeAcoes68 vida={vida} agir={agir} itens={vistos} />}
-    </section>
-    {gente.length > 0 && <section><h3>Quem vai</h3>
+    </section></>}
+    {parte === 1 && (gente.length === 0 ? <section><h3>Quem vai</h3><p>Desta vez, só você.</p></section> : <section><h3>Quem vai</h3>
       {podem.length > 0 ? <div className="convida70">{podem.map(g => <Marcar key={g.p.id} on={quem.includes(g.p.id)} ao={() => setQuem(quem.includes(g.p.id) ? quem.filter(id => id !== g.p.id) : [...quem, g.p.id])} titulo={`${g.p.nome}, ${idadePessoa(vida, g.p)}`} sub={quem.includes(g.p.id) ? 'Vai' : g.sobre} rosto={<Rosto70 vida={vida} p={g.p} t={44} />} />)}</div> : <p>Desta vez, só você.</p>}
       <Falta itens={gente.filter(g => g.nao).map(g => ({ id: g.p.id, rotulo: g.p.nome, porque: g.nao! }))} />
-    </section>}
-    <section><h3>A casa</h3>
+    </section>)}
+    {parte === 2 && <><section><h3>A casa</h3>
       <div className="convida70">{casas.filter(c => !c.nao).map(c => <Marcar key={c.id} on={c.id === C?.id} ao={() => setCasa(c.id)} titulo={c.nome} sub={c.sobre} />)}</div>
       {C?.id === 'deixar' && cuida.length > 0 && <><p>Com quem?</p><div className="convida70">{cuida.map(p => <Marcar key={p.id} on={p.id === dono?.id} ao={() => setCom(p.id)} titulo={p.nome} sub={(vida.vinculos[p.id]?.proximidade ?? 0) >= 65 ? 'Vai regar as plantas e abrir as janelas' : 'Vai dar uma olhada de vez em quando'} rosto={<Rosto70 vida={vida} p={p} t={44} />} />)}</div></>}
       <Falta itens={casas.filter(c => c.nao).map(c => ({ id: c.id, rotulo: c.nome, porque: c.nao! }))} />
@@ -81,14 +94,18 @@ function Planejar({ vida, agir }: P) {
     <section><h3>O trabalho</h3>
       <div className="convida70">{trabs.filter(t => !t.nao).map(t => <Marcar key={t.id} on={t.id === T?.id} ao={() => setTrab(t.id)} titulo={t.nome} sub={t.sobre} />)}</div>
       <Falta itens={trabs.filter(t => t.nao).map(t => ({ id: t.id, rotulo: t.nome, porque: t.nao! }))} />
-    </section>
-    <section><h3>O dinheiro</h3>
+    </section></>}
+    {parte === 3 && <><section><h3>O dinheiro</h3>
       <div className="convida70">{verbas.map(k => <Marcar key={k.id} on={k.id === verba} ao={() => setVerba(k.id)} titulo={`${k.nome}: ${dinheiroCheio(k.valor)}`} sub={k.sobre} />)}</div>
       <p className="nota">Cada parada leva {dinheiroCheio(porParada70(vida, quem))} de comida, cama e combustível. O que sobrar volta para a conta.</p>
     </section>
-    {impede.map(t => <p key={t} className="aviso70">{t}</p>)}
-    <div className="grupo-acoes grupo-acoes--linha"><BotaoAcao vida={vida} agir={agir} variante="principal" acao={A({ acao: 'partir', rota: R.r.id, quem, casa: C?.id, comQuem: C?.id === 'deixar' ? dono?.id : undefined, trabalho: T?.id, verba: V.valor })}>{`Partir com ${dinheiroCheio(V.valor)}${total > V.valor ? `, mais ${dinheiroCheio(total - V.valor)} de passagem` : ''}`}</BotaoAcao></div>
-  </>;
+    <section><h3>O plano</h3><ul className="resumo71">{resumo.map(x => <li key={x.rotulo}><span><small>{x.rotulo}</small><b>{x.valor}</b></span><button type="button" className="link" aria-label={`Mudar: ${x.rotulo.toLowerCase()}`} onClick={() => ir(x.k)}>Mudar</button></li>)}</ul></section></>}
+    {(parte === 1 || parte === 3) && impede.map(t => <p key={t} className="aviso70">{t}</p>)}
+    <div className="grupo-acoes grupo-acoes--linha">
+      {parte > 0 && <button type="button" className="botao botao--discreto" onClick={() => ir(parte - 1)}>Voltar: {PARTES[parte - 1].toLowerCase()}</button>}
+      {parte < 3 ? <button type="button" className="botao botao--principal" onClick={() => ir(parte + 1)}>Seguir: {PARTES[parte + 1].toLowerCase()}</button> : <BotaoAcao vida={vida} agir={agir} variante="principal" acao={A({ acao: 'partir', rota: R.r.id, quem, casa: C?.id, comQuem: C?.id === 'deixar' ? dono?.id : undefined, trabalho: T?.id, verba: V.valor })}>{`Partir com ${dinheiroCheio(V.valor)}${total > V.valor ? `, mais ${dinheiroCheio(total - V.valor)} de passagem` : ''}`}</BotaoAcao>}
+    </div>
+  </div>;
 }
 
 function NaEstrada({ vida, agir, a }: P & { a: NaEstrada70 }) {

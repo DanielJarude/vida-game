@@ -29,11 +29,13 @@ import { EFEITO_DO_ESTILO, FORMACAO_DO_ESTILO, noComando, passagemAtual, type Es
 import { AcoesDoTecnico32 } from '../v32/tecnico/AcoesDoTecnico32';
 import { leituraDoTreinadorDeGoleiros } from '../../motor/sistemas/treinadorDeGoleiros';
 import { papelNaMusica, rendaDeDireitos } from '../../motor/sistemas/musica';
+import { naEstrada70 } from '../../motor/sistemas/estrada70';
 import { leituraDasAliancas } from '../../motor/sistemas/aliancas';
 import { sobDemanda } from '../util/sobDemanda';
 // VIDA 14: a gestão (medidas), a filiação, o legado e Belém — sob demanda (`ui/v14/politica`).
 const Politica14 = sobDemanda(() => import('../v14/politica/Politica14').then(m => m.Politica14));
 /** VIDA 41: a política além do voto (o partido fundado, a direção, o governo, a Mesa, o STF, o mandato por dentro). */
+const PoliticaDeLonge71 = sobDemanda(() => import('../v71/DeLonge71').then(m => m.PoliticaDeLonge71));
 export const Politica41 = sobDemanda(() => import('../v41/Politica41').then(m => m.Politica41));
 import { leituraPolitica, proximaEleicao } from '../../motor/sistemas/politica';
 
@@ -268,6 +270,7 @@ export function PlenarioDoPolitico({ vida, agir, acoes, ir }: { vida: Vida; agir
   const l = leituraPolitica(vida);
   const p = vida.caminhos.politica;
   if (!l || !p) return null;
+  if (naEstrada70(vida)) return <PoliticaDeLonge71 vida={vida} agir={agir} acoes={acoes} ir={ir} />;
   const m = p.mandato;
   const prox = proximaEleicao(vida.t);
   const al = leituraDasAliancas(vida);

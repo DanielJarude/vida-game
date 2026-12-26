@@ -166,7 +166,7 @@ function novaEmpresa(v: Vida, tipo: TipoEmpresa, comSocio: boolean, id: string):
   // VIDA 13: o nome sai do gerador (ramo e porte, sem confundir com as outras empresas da pessoa). O sorteio antigo
   // continua (descartado): o sócio sai igual ao da 12.9.
   r.pick(NOMES_DE_EMPRESA[tipo]);
-  const nome = nomeDeEmpresa13(rngDe(v.id, id, 'nome13'), tipo, 'pequeno', nomesEmUso13(v), v.eu.sobrenome.split(' ').slice(-1)[0] || undefined);
+  const nome = nomeDeEmpresa13(rngDe(v.id, id, 'nome13'), tipo, 'pequeno', nomesEmUso13(v), v.eu.sobrenome.split(' ').slice(-1)[0] || undefined, paisDaCidade(onde));
   return {
     id, tipo, nome, municipioId: onde, tInicio: v.t, papel: comSocio ? 'socio' : 'dono', parte: comSocio ? 0.5 : 1, investido: comSocio ? capital / 2 : capital,
     caixa: Math.round(capital * (1 - t.ativos)), ativos: Math.round(capital * t.ativos), unidades: 1, qualidade: 62, reputacao: t.obra ? 45 : 40, equipe: t.equipe, preco: 'medio',
@@ -258,7 +258,7 @@ export function ofertasDeParticipacao(v: Vida): OfertaDeParticipacao[] {
     r.normal(); r.normal(); r.normal(); r.normal();
     const parte = r.pick([0.1, 0.2, 0.3]);
     r.pick(NOMES_DE_EMPRESA[t.id]); r.pick(['Albuquerque']);
-    const nome = nomeDeEmpresa13(rngDe(v.economia?.semente ?? 1, 'participacoes13', ano, onde, k), t.id, 'pequeno', usados);
+    const nome = nomeDeEmpresa13(rngDe(v.economia?.semente ?? 1, 'participacoes13', ano, onde, k), t.id, 'pequeno', usados, undefined, paisDaCidade(onde));
     usados.push(nome);
     const id = `pa-${ano}-${k}`;
     const e = empresaDaParticipacao14(v, t.id, id, base);

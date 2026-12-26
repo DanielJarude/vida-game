@@ -13,6 +13,7 @@ import { flex, listaNatural } from '../motor/texto';
 import { paisDaVida } from '../motor/mundo/vida';
 import { DIVORCIO_INSTITUIDO } from '../motor/eras/base/leis';
 import { moradores70 } from '../motor/sistemas/divide70';
+import { estrada70, semCasa70 } from '../motor/sistemas/estrada70';
 import { municipio } from '../motor/dados/lugares';
 import { colegaDeEquipe, descricaoOrigem } from '../motor/sistemas/social';
 import { gestacaoEmCurso } from '../motor/sistemas/familia';
@@ -502,6 +503,10 @@ export function sinaisSociais(v: Vida, limite = MAX_SINAIS): Sinal[] {
 
 /** Quem mora com você, em palavras curtas. */
 export function emCasa(v: Vida): { texto: string; pessoas: Pessoa[] } {
+  if (semCasa70(v)) {
+    const vao = estrada70(v)!.quem.map(id => v.pessoas[id]).filter(p => p?.vivo);
+    return { texto: vao.length ? `Na estrada com ${listaNatural(vao.map(p => p.nome))}.` : `Você viaja sozinh${flex(v.eu.tratamento ?? v.eu.genero, 'o', 'a', 'e')}.`, pessoas: vao };
+  }
   const junto = moraCom(v).filter(p => p.nome);
   // VIDA 66: na república (ou dividindo o aluguel) não se mora sozinho, mesmo sem ninguém do seu círculo na casa.
   if (junto.length === 0 && (v.moradia.tipo === 'republica' || moradores70(v).length)) return { texto: moradores70(v).length ? `Você divide ${v.moradia.tipo === 'republica' ? 'a república' : 'a casa'} com ${listaNatural(moradores70(v).map(p => p.nome))}.` : 'Você divide a casa, numa república.', pessoas: [] };

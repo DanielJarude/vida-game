@@ -23,6 +23,7 @@ import { IMAGEM_POR_CONTRATO57, imagemPublica, origemDoNome, potencialDeImagem, 
 import { receberDaFama13 } from '../../sistemas/reconhecimento13';
 import { registrarExtra38 } from '../../sistemas/extras38';
 import { registrarGanchoDoAno39 } from '../../sistemas/ganchosDoAno39';
+import { naEstrada70 } from '../../sistemas/estrada70';
 import { NOME_CATEGORIA57, categoriaFechada57, marca57, marcasDaCategoria57, temRedeSocial57, type Categoria57 } from '../../dados57/marcas57';
 import { nome57 } from './nome57';
 import type { OpContratos57 } from '../ops57';
@@ -286,6 +287,8 @@ export function viradaDosContratos57(v: Vida): void {
   for (const c of x.contratos) {
     const fim = c.tInicio + c.meses;
     if (c.meses === 0 || fim < v.t || v.t - c.tInicio < 11) continue;
+    // VIDA 71: quem passou o ano longe não tinha como aparecer; as publicações continuam valendo.
+    if (naEstrada70(v) && c.pede.aparicoes > c.feito.aparicoes) { c.feito.aparicoes = c.pede.aparicoes; x.avisos.push(`A ${nomeDaMarca57(c.marca)} cancelou as aparições do ano: você estava longe.`); }
     if (emDia(c)) { c.feito = { publicacoes: 0, aparicoes: 0 }; continue; }
     const f = faltaEntregar57(c);
     const oque = [f.publicacoes ? `${f.publicacoes} ${f.publicacoes === 1 ? 'publicação' : 'publicações'}` : '', f.aparicoes ? `${f.aparicoes} ${f.aparicoes === 1 ? 'aparição' : 'aparições'}` : ''].filter(Boolean).join(' e ');

@@ -55,7 +55,14 @@ describe('as quatro telas', () => {
     clicar(/Para onde vai/); expect(document.body.textContent).toMatch(/Quem trabalha na casa/); limpo(); clicar(/Pedidos/); limpo();
   });
   it('a grande viagem: o plano, a partida, as paradas e a volta', () => {
-    const v = base(); abrir(v, Viagem70); limpo(); expect(document.body.textContent).toMatch(/Antes de partir|Partir com/);
+    const v = base(); abrir(v, Viagem70); limpo(); expect(document.body.textContent).toMatch(/A rota/); expect(document.body.textContent).not.toMatch(/Partir com/);
+    // VIDA 71: em quatro partes; o que se escolheu numa não se perde ao ir e voltar.
+    const rotas = botoes().filter(x => x.getAttribute('aria-pressed') === 'false'); act(() => { fireEvent.click(rotas[0]); }); const rota = document.querySelector('[aria-pressed="true"] b')!.textContent!;
+    clicar(/Seguir: quem vai/); limpo(); const topa = botoes().find(x => x.getAttribute('aria-pressed') === 'false'), nome = topa?.querySelector('b')?.textContent?.split(',')[0]; if (topa) act(() => { fireEvent.click(topa); });
+    clicar(/Seguir: a casa e o trabalho/); limpo(); expect(document.body.textContent).toMatch(/A casa/); expect(document.body.textContent).toMatch(/O trabalho/);
+    clicar(/Seguir: o dinheiro/); limpo(); const resumo = () => document.querySelector('.resumo71')!.textContent!; expect(resumo()).toContain(rota); if (nome) expect(resumo()).toContain(nome);
+    clicar(/^Contado/); clicar(/^Mudar$/); expect(document.querySelector('[aria-pressed="true"] b')!.textContent).toBe(rota); clicar(/Seguir: quem/); clicar(/Seguir: a casa/); clicar(/Voltar: quem vai/); clicar(/Seguir: a casa/); clicar(/Seguir: o dinheiro/);
+    expect([...document.querySelectorAll('[aria-pressed="true"] b')].map(x => x.textContent).join()).toMatch(/Contado/);
     clicar(/Partir com/); expect(atual.viagem70!.atual).toBeTruthy(); expect(document.body.textContent).toMatch(/Parada 1 de 5/); limpo();
     const op = document.querySelector('.opcoes68 button:not([disabled])') as HTMLButtonElement; act(() => { fireEvent.click(op); });
     expect(atual.viagem70!.atual!.etapa).toBe(1); limpo();

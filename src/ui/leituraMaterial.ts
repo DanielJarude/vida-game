@@ -12,6 +12,7 @@ import type { Bem, Imovel, LinhaRazao, Veiculo, Vida } from '../motor/tipos';
 import { idade, idadePessoa, moraCom } from '../motor/nucleo';
 import { listaNatural, flex } from '../motor/texto';
 import { moradores70, suaParte70 } from '../motor/sistemas/divide70';
+import { estrada70 } from '../motor/sistemas/estrada70';
 import { formaDaVersao, modeloMoradia, modeloVeiculo, versaoVeiculo, type FormaVeiculo } from '../motor/dados/bens';
 import { municipio, nomeLugar, rotuloPerfil } from '../motor/dados/lugares';
 import { mesesRestantes, orcamento, rendaPropriaMensal, seguranca, type NivelSeguranca, type Orcamento } from '../motor/sistemas/dinheiro';
@@ -166,6 +167,11 @@ export function leituraDoLar(v: Vida): LeituraLar {
     }
     if (m.aceitaPet === false && (m.tipo === 'aluguel' || m.tipo === 'republica')) selos.push({ texto: 'Não aceita animais' });
   }
+  // VIDA 71: na grande viagem, a casa diz como ficou.
+  const longe = estrada70(v), dono = longe?.comQuem ? v.pessoas[longe.comQuem]?.nome : undefined;
+  if (longe?.casa === 'alugar') selos.push({ texto: `Com inquilino até a sua volta${longe.rende ? ` · entram ${dinheiroCurto(longe.rende)} por mês` : ''}` });
+  else if (longe?.casa === 'deixar') selos.push({ texto: `${dono ? `${dono} cuida dela` : 'Alguém cuida dela'} até a sua volta${m.tipo === 'propria' ? '' : ' e paga metade'}` });
+  else if (longe) selos.push({ texto: 'Espera a sua volta' });
   const apertada = casaApertada(v);
   if (apertada) selos.push({ texto: apertada.charAt(0).toUpperCase() + apertada.slice(1), tom: 'atencao' });
   // O veículo na porta: o de terra mais valioso (o barco fica na marina; o avião, no hangar).

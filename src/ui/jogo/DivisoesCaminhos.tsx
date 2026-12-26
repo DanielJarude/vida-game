@@ -22,6 +22,7 @@ const Formacao25 = lazy(() => import('../v25/formacao/Formacao25').then(m => ({ 
 const FichaDoEsporte25 = lazy(() => import('../v25/ficha/FichaDoEsporte25').then(m => ({ default: m.FichaDoEsporte25 })));
 /** VIDA 70: o reality show (a inscrição de quem ninguém conhece, o convite e a temporada). */
 const Reality70 = lazy(() => import('../v70/Reality70').then(m => ({ default: m.Reality70 })));
+import { naEstrada70 } from '../../motor/sistemas/estrada70';
 import { portaReality70 } from '../../motor/sistemas/portas70';
 /** VIDA 71: o palco do humor (a porta e quem faz nas horas vagas; quem vive disso encontra em Trabalho). */
 const Humor71 = lazy(() => import('../v71/Humor71').then(m => ({ default: m.Humor71 })));
@@ -50,6 +51,7 @@ import { Cracha15 } from '../v15/carreira/Cracha15';
 
 /** Para onde vai cada passo de um caminho (as divisões novas no lugar das abas da procura de antes). */
 // VIDA 43: a campanha vivida (as datas, a pesquisa, a equipe), na vida pública.
+const PoliticaDeLonge71 = lazy(() => import('../v71/DeLonge71').then(m => ({ default: m.PoliticaDeLonge71 })));
 const Campanha43 = lazy(() => import('../v43/Campanha43'));
 
 function irDoPasso(irPara: (a: Aba) => void) {
@@ -70,6 +72,14 @@ export function VidaPublica({ vida, agir, irPara }: { vida: Vida; agir: (a: Acao
   const acoesPol = acoes.filter(x => x.id !== 'concursos');
   const construindo = useMemo(() => emConstrucao(vida, disponibilidade).filter(c => c.id === 'concurso'), [vida]);
   const preso = !!vida.justica?.prisao;
+  // VIDA 71: de longe, a política por telefone; os editais pedem inscrição e prova por aqui.
+  if (i >= 16 && naEstrada70(vida)) return (
+    <div className="divisao divisao--publica">
+      <Suspense fallback={null}><PoliticaDeLonge71 vida={vida} agir={agir} acoes={acoesPol as AcaoProfissional[]} ir={ir} /></Suspense>
+      <p className="nota">Os concursos e as carreiras públicas pedem inscrição, prova e posse em pessoa: ficam para a volta.</p>
+      <Devolutivas vida={vida} tipos={['concurso']} />
+    </div>
+  );
   return (
     <div className="divisao divisao--publica">
       {/* VIDA 67: em partes, como Estudos e Trabalho. Abre na política para quem está nela; para os outros, nos concursos. */}
@@ -177,7 +187,7 @@ export function OutrosCaminhosDaVida({ vida, agir, irPara }: { vida: Vida; agir:
       {portaHumor71(vida) && !oficioDoHumor71(vida) && <Suspense fallback={null}><Humor71 vida={vida} agir={agir} /></Suspense>}
       {(oficioDoHumor71(vida) || oficioDoCirco71(vida)) && <p className="ligacao-caminho"><span>{oficioDoCirco71(vida) ? 'A lona, a trupe e as praças' : 'O caderno e as noites de humor'} estão em Trabalho.</span> <button type="button" className="link" onClick={() => irPara('trabalho')}>Ir para Trabalho →</button></p>}
       {portaCirco71(vida) && !oficioDoCirco71(vida) && <Suspense fallback={null}><Circo71 vida={vida} agir={agir} /></Suspense>}
-      {portaReality70(vida) && <Suspense fallback={null}><Reality70 vida={vida} agir={agir} /></Suspense>}
+      {portaReality70(vida) && (vida.reality70 || !naEstrada70(vida)) && <Suspense fallback={null}><Reality70 vida={vida} agir={agir} /></Suspense>}
       <PortasAbertas vida={vida} agir={agir} filtro={o => ['banda', 'grupo'].includes(o.tipo)} titulo="Portas da arte" />
       {arte?.ativo && modo !== 'artista' && (
         <section className="divisao__secao paralelo" aria-label={arte.nome}>

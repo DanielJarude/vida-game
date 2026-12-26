@@ -25,6 +25,7 @@ import { emCasa, sinaisSociais, situacaoAfetiva } from '../leitura';
 import { expressaoDe, momentoAtual } from '../estadoPessoal';
 import { SECOES_TEMPO, SECOES_VIDA, type Aba, type SecaoVida } from '../navegacao';
 import { Lar } from '../jogo/Casa';
+import { semCasa70 } from '../../motor/sistemas/estrada70';
 import { Lugar, type QualLugar } from '../jogo/material/Lugares';
 import { ConstelacaoDePessoas } from '../v17/areas/Capas17';
 import { partesDePessoas71, type PartePessoas } from '../jogo/Pessoas';
@@ -111,7 +112,7 @@ export function VidaInicio31({ vida, agir, irSecao }: { vida: Vida; agir: (a: Ac
   return (
     <>
       <Inicio31 area="Dinheiro e lugares" classe="inicio31--vida" kicker="onde e como você vive" titulo={i >= 16 ? `${seg.palavra}: ${dinheiroCurto(Math.round(vida.financas.conta))} na conta` : `${cap(ondeMora(vida))}, em ${cidade}`}
-        cena={<>{i >= 16 && orc.renda + orc.despesa > 0 && <MesDaVida68 renda={orc.renda} despesa={orc.despesa} ir={() => irSecao('dinheiro')} />}<Lar vida={vida} agir={agir} abrir={setLugar} /></>}
+        cena={<>{i >= 16 && orc.renda + orc.despesa > 0 && <MesDaVida68 renda={orc.renda} despesa={orc.despesa} ir={() => irSecao('dinheiro')} />}{!semCasa70(vida) && <Lar vida={vida} agir={agir} abrir={setLugar} />}</>}
         agora={agora} passos={passos}
         abas={SECOES_VIDA.filter(s => s.id !== 'apostas' || i >= 18).map(s => ({ id: s.id, rotulo: s.rotulo, ir: () => irSecao(s.id) }))} rotuloAbas="Seções de Vida" />
       {lugar && <Lugar vida={vida} agir={agir} qual={lugar} aoFechar={() => setLugar(null)} trocar={setLugar} verNoPatrimonio={() => { setLugar(null); irSecao('pertences'); }} />}

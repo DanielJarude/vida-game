@@ -77,3 +77,10 @@ button.linha70__a:hover b { text-decoration: underline; text-underline-offset: 3
   .rota70__lista li { padding: 3px 0; }
   .rota70__lista [aria-current] { font-weight: 600; }
 }
+/* VIDA 71: o plano em partes, e o resumo antes de partir. */
+.plano71 { outline: none; scroll-margin-top: 140px; }
+.resumo71 { list-style: none; margin: var(--space-2) 0; padding: 0; }
+.resumo71 li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--fio); }
+.resumo71 li > span { min-width: 0; overflow-wrap: anywhere; }
+.resumo71 small { display: block; color: var(--tinta-2); font-size: 0.875rem; }
+#root .plano71 .grupo-acoes .botao, #root .plano71 .resumo71 li button.link, #root [data-de-longe71] .botao { min-width: 44px; min-height: 44px; }

@@ -11,6 +11,7 @@ import { anoDe } from '../../motor/tempo';
 import { dinheiro } from '../../motor/texto';
 import { NOME_CATEGORIA57, temRedeSocial57 } from '../../motor/dados57/marcas57';
 import { CAMADAS57, NOME_CAMADA57, faltaDoNomeEmPalavras57, nome57, nomeEmPalavras57, type Camada57 } from '../../motor/v57/fama/nome57';
+import { naEstrada70 } from '../../motor/sistemas/estrada70';
 import { ativos57, casoAberto57, contratos57De, custoDoCaso57, faltaEntregar57, multaDeRomper57, nomeDaMarca57, rendaDosContratos57, type Contrato57, type Oferta57 } from '../../motor/v57/fama/contratos57';
 import './nome57.css';
 
@@ -62,7 +63,7 @@ function CartaoDoContrato({ vida, agir, c }: { vida: Vida; agir: Agir; c: Contra
       {c.avisos > 0 && <p className="nome57__aviso" role="status">Aviso no contrato: um ano sem entregar. No segundo, o contrato acaba com multa de {dinheiro(Math.round(c.valorAno * 0.25 / 100) * 100)}.</p>}
       <div className="nome57__botoes">
         {f.publicacoes > 0 && temRedeSocial57(anoDe(vida.t)) && <BotaoAcao vida={vida} agir={agir} variante="discreto" acao={P({ acao: 'publicar', id: c.id })}>Publicar<small className="mesa42__efeito">Estresse +1</small></BotaoAcao>}
-        {f.aparicoes > 0 && <BotaoAcao vida={vida} agir={agir} variante="discreto" acao={P({ acao: 'aparecer', id: c.id })}>Fazer uma aparição<small className="mesa42__efeito">Um dia de agenda; estresse +2</small></BotaoAcao>}
+        {f.aparicoes > 0 && !naEstrada70(vida) && <BotaoAcao vida={vida} agir={agir} variante="discreto" acao={P({ acao: 'aparecer', id: c.id })}>Fazer uma aparição<small className="mesa42__efeito">Um dia de agenda; estresse +2</small></BotaoAcao>}
         <BotaoAcao vida={vida} agir={agir} variante="discreto" acao={P({ acao: 'romper', id: c.id })}>Romper<small className="mesa42__efeito">Multa de {dinheiro(multaDeRomper57(vida, c))}</small></BotaoAcao>
       </div>
     </li>

@@ -155,6 +155,7 @@ export function impede70(v: Vida, quem: string[] = [], casa?: Casa70v): string[]
   if (porta) return [porta];
   if (v.justica?.processo || v.justica?.alternativa || v.justica?.foragido) out.push('A Justiça espera você por aqui: com processo ou pena em curso, não dá para sumir por um ano.');
   if (v.caminhos.politica?.mandato || t?.contrato === 'eletivo') out.push('O mandato não acaba por carta: só depois dele.');
+  else if (v.caminhos.politica?.campanha || v.caminhos.politica?.posse) out.push(v.caminhos.politica.posse ? 'A posse está marcada: quem foi eleito não some por um ano.' : 'A campanha está na rua: a eleição vem antes da estrada.');
   if (t?.contrato === 'militar' || (t && eDasForcas(ocupacao(t.ocupacaoId)))) out.push('O serviço militar não dá um ano de folga.');
   if (gravida(v, 'eu')) out.push('Com um bebê a caminho, um ano de estrada espera.');
   const par = parceiro(v);
