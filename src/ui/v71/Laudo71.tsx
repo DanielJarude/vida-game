@@ -38,12 +38,12 @@ function Mesa({ vida, agir }: P71) {
     {itens.length > 0 && <Decisoes68 vida={vida} agir={agir} titulo="Esperam por você" itens={itens} />}
     {b.ult.length > 0 && <Bloco71 titulo="O que o ano trouxe"><ul className="conclui70">{b.ult.map((x, k) => <li key={k}>{x}</li>)}</ul></Bloco71>}
     {texto && !b.laudo && <p className="achou71" role="status">{texto}</p>}
-    {b.laudo ? <Laudo vida={vida} agir={agirAqui} b={b} l={b.laudo} texto={texto} /> : b.mesa.length > 0 ? <section><h3>Dois pedidos na fila. Qual vem para a bancada?</h3><div className="pilha71">{b.mesa.map(id => { const d = laudo71(id)!, x = pessoaDoLaudo71(vida, id); return <article key={id} className="folha71"><h4>{d.nome}</h4><p>{fala71(vida, d.ped, x)}</p><p className="nota">{RUMOS71[d.rumo].nome}</p><BotaoAcao vida={vida} agir={agirAqui} acao={A({ acao: 'pegar', id })}>Receber {d.mat[0]}</BotaoAcao></article>; })}</div></section> : <p className="nota">A fila está vazia neste ano.</p>}
+    {b.laudo ? itens.length ? <details className="detalhes"><summary>Na bancada: {laudo71(b.laudo.id)!.nome}</summary><Laudo vida={vida} agir={agirAqui} b={b} l={b.laudo} /></details> : <Laudo vida={vida} agir={agirAqui} b={b} l={b.laudo} /> : b.mesa.length > 0 ? <section><h3>Dois pedidos na fila. Qual vem para a bancada?</h3><div className="pilha71">{b.mesa.map(id => { const d = laudo71(id)!, x = pessoaDoLaudo71(vida, id); return <article key={id} className="folha71"><h4>{d.nome}</h4><p>{fala71(vida, d.ped, x)}</p><p className="nota">{RUMOS71[d.rumo].nome}</p><BotaoAcao vida={vida} agir={agirAqui} acao={A({ acao: 'pegar', id })}>Receber {d.mat[0]}</BotaoAcao></article>; })}</div></section> : <p className="nota">A fila está vazia neste ano.</p>}
     {b.juri.some(x => !x.chamou) && <p className="nota">Esperam o dia do tribunal: {b.juri.filter(x => !x.chamou).map(x => minus(laudo71(x.l.id)!.nome)).join(', ')}.</p>}
   </div>;
 }
 
-function Laudo({ vida, agir, b, l, texto }: P71 & { b: Bancada71; l: LaudoAberto71; texto?: string }) {
+function Laudo({ vida, agir, b, l }: P71 & { b: Bancada71; l: LaudoAberto71 }) {
   const d = laudo71(l.id)!, T = (t: string) => fala71(vida, t, l.x), n = exames71(b), f = firmeza71(l), per = T(d.per);
   const quanto = f >= 5 ? 'Muito firme' : f >= FIRME71 ? 'Firme' : f === 0 ? 'Ainda nada' : 'Fraca para afirmar';
   return <article className="folha71 folha71--aberta">
@@ -51,8 +51,7 @@ function Laudo({ vida, agir, b, l, texto }: P71 & { b: Bancada71; l: LaudoAberto
     <h3>{per}</h3><p>{T(d.ped)}</p>
     <div className="bandeja71" role="img" aria-label={`Material: ${l.resta} de ${d.mat[1]} porções`}><span>{d.mat[0]}</span><span className="bandeja71__v">{Array.from({ length: d.mat[1] }, (_, k) => <i key={k} className={k < l.resta ? 'tem' : undefined} />)}</span></div>
     <p className="nota">{l.resta === 0 ? 'Não sobrou nada. Se alguém quiser repetir o exame, não vai poder.' : `${l.resta === 1 ? 'Resta 1 porção' : `Restam ${l.resta} porções`}. O que sobrar fica guardado para quem quiser conferir.`}</p>
-    {texto && <p className="achou71" role="status">{texto}</p>}
-    {l.feitos.length > 0 && <table className="medidas71"><caption>O que os exames mostraram</caption><tbody>{l.feitos.map(id => { const e = d.ex.find(x => x.id === id)!; return <tr key={id}><th scope="row">{T(e.r)}<small>{['Não prova nada sozinho', 'Prova um pouco', 'Prova muito'][e.f]}</small></th><td>{T(l.sim ? e.sim : e.nao)}</td></tr>; })}</tbody></table>}
+    {l.feitos.length > 0 && <><h4 id="medidas71">O que os exames mostraram</h4><table className="medidas71" aria-labelledby="medidas71"><tbody>{l.feitos.map(id => { const e = d.ex.find(x => x.id === id)!; return <tr key={id}><th scope="row">{T(e.r)}<small>{['Não prova nada sozinho', 'Prova um pouco', 'Prova muito'][e.f]}</small></th><td>{T(l.sim ? e.sim : e.nao)}</td></tr>; })}</tbody></table></>}
     <h4>{n === 0 ? 'A bancada já está cheia neste ano' : n === 1 ? 'Cabe mais 1 exame neste ano' : `Cabem ${n} exames neste ano`}</h4>
     <ListaDeAcoes68 vida={vida} agir={agir} itens={d.ex.filter(e => !l.feitos.includes(e.id)).map(e => { const o = e.estraga && !l.feitos.includes(e.estraga) && !estragado71(l, e.estraga) ? d.ex.find(x => x.id === e.estraga) : undefined;
       return { id: e.id, rotulo: T(e.r), sobre: `${e.custa ? `Gasta ${porcoes(e.custa)}` : 'Não gasta material'}${o ? `. Depois dele, não dá mais para ${minus(T(o.r))}` : ''}`, acao: A({ acao: 'exame', id: e.id }) }; })} />

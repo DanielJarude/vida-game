@@ -36,7 +36,7 @@ function Noite({ vida, agir, of }: P71 & { of: Oficio71 }) {
   return <div className="inq71">
     {p.ult.length > 0 && <Bloco71 titulo="Notícias do ano"><ul className="conclui70">{p.ult.map((x, k) => <li key={k}>{x}</li>)}</ul></Bloco71>}
     {n && <article className={`noite71 noite71--${of}${+n.hora.split('h')[0] >= 6 && +n.hora.split('h')[0] < 18 ? ' noite71--dia' : ''}`} aria-label="O chamado">
-      <p className="noite71__hora"><b>{n.hora}</b><span>Você e {p.par.g.nome}</span></p>
+      <p className="noite71__hora"><b>{n.hora.replace('h00', 'h')}</b><span>Você e {p.par.g.nome}</span></p>
       <h3>{n.titulo}</h3><p>{n.texto}</p>
       <div aria-live="polite">{n.segue && <p className="noite71__segue">{n.segue}</p>}{n.fim && <p className="noite71__segue noite71__fim">{n.fim}</p>}</div>
       {n.ops.length > 0 && <div className="opcoes68" key={n.segue ? 2 : 1}>{n.ops.map((o, k) => <BotaoAcao key={k} vida={vida} agir={um.agirAqui} acao={A({ acao: 'chamado', op: k })}><b>{o.r}</b>{o.ef && <small>{o.ef}</small>}</BotaoAcao>)}</div>}
