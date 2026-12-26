@@ -288,7 +288,7 @@ function fecharNoite(v: Vida, h: Chef71): string {
   h.noites = [...h.noites, { t: v.t, tipo: d.tipo, nota, foram: n.foram }].slice(-60); d.nota = nota; d.foram = n.foram;
   if (n.guia !== undefined) {
     const s = n.serv.find(x => x.esp === 'guia'), ult = h.noites.slice(-3), niveis = ult.map(x => x.nota), foram = ult.reduce((t, x) => t + x.foram, 0), visita: Visita71 = s ? { q: s.q, pac: s.pac, p: s.p, quem: s.quem, ...(s.canso ? { canso: true } : {}), ...(s.fora ? { fora: true } : {}) } : { q: 0, pac: 0 };
-    const estrela = pratoDoGuia71(visita) && media(niveis) >= 72 && foram <= 3, tinha = !!h.estrela;
+    const estrela = pratoDoGuia71(visita) && media(niveis) >= NIVEL_GUIA71 && foram <= 3, tinha = !!h.estrela;
     u.guia = { visita, niveis, foram, estrela, tinha }; h.tGuia = v.t;
     if (estrela && !tinha) {
       h.estrela = v.t; h.prometeu = undefined; rep += 14; somarAoNome(v, 'negocio', 9);
@@ -316,7 +316,9 @@ function fecharNoite(v: Vida, h: Chef71): string {
   h.noite = undefined; h.n++; h.ultimo = u;
   return u.guia ? (u.guia.estrela ? 'Quando a última mesa saiu, havia um cartão debaixo do pires.' : 'Havia um cartão debaixo do pires. Era do guia.') : 'A última mesa saiu. Alguém apagou o fogo.';
 }
-export const pratoDoGuia71 = (x: Visita71): boolean => x.q >= 86 && x.pac > 1;
+/** O guia quer a média das últimas noites memorável e, na visita, um prato quase sem defeito. */
+export const NIVEL_GUIA71 = 80;
+export const pratoDoGuia71 = (x: Visita71): boolean => x.q >= 94 && x.pac > 1;
 
 /* ------------------------------------------------------------------ o que se pode fazer */
 

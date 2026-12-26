@@ -101,10 +101,10 @@ describe('o ano', () => {
 });
 describe('a conta', () => {
   it('a estrela vem para quem joga bem e quase nunca ao acaso', () => {
-    const rodar = (bem: boolean) => { let est = 0, vis = 0; const notas: number[] = [], foram: number[] = [], falta = [0, 0, 0];
+    const rodar = (bem: boolean) => { let est = 0, vis = 0; const notas: number[] = [], foram: number[] = [], falta = [0, 0, 0], qs: number[] = [];
       for (let s = 0; s < 30; s++) { const v = chefe(limpa(adulto(30, { semente: 500 + s }))); montar(v, bem);
-        for (let a = 0; a < 2 && chefDe71(v) && !v.chef71!.tGuia; a++) { casos(v, bem); for (const d of [0, 1]) { noite(v, d, bem); const u = v.chef71!.ultimo!; notas.push(u.nota); foram.push(u.foram); if (u.guia) { vis++; if (u.guia.estrela) est++; else { if (!pratoDoGuia71(u.guia.visita)) falta[0]++; if (u.guia.niveis.reduce((x, y) => x + y, 0) / u.guia.niveis.length < 72) falta[1]++; if (u.guia.foram > 3) falta[2]++; } } } if (!v.chef71!.tGuia) { umAno(v); } } }
-      const m = (l: number[]) => (l.reduce((a, b) => a + b, 0) / l.length).toFixed(1); return { est, vis, nota: m(notas), foram: m(foram), falta }; };
+        for (let a = 0; a < 2 && chefDe71(v) && !v.chef71!.tGuia; a++) { casos(v, bem); for (const d of [0, 1]) { noite(v, d, bem); const u = v.chef71!.ultimo!; notas.push(u.nota); foram.push(u.foram); if (u.guia) { vis++; qs.push(Math.round(u.guia.visita.q)); if (u.guia.estrela) est++; else { if (!pratoDoGuia71(u.guia.visita)) falta[0]++; if (u.guia.niveis.reduce((x, y) => x + y, 0) / u.guia.niveis.length < 80) falta[1]++; if (u.guia.foram > 3) falta[2]++; } } } if (!v.chef71!.tGuia) { umAno(v); } } }
+      const m = (l: number[]) => (l.reduce((a, b) => a + b, 0) / l.length).toFixed(1); return { est, vis, nota: m(notas), foram: m(foram), falta, qs: qs.sort((x, y) => x - y).join(' ') }; };
     const a = rodar(true), b = rodar(false); console.log('chef jogando bem', a, 'ao acaso', b);
     expect(a.est).toBeGreaterThanOrEqual(8); expect(b.est).toBeLessThanOrEqual(2);
   }, 600000);

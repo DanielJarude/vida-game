@@ -65,7 +65,7 @@ export const NOME_TRUPE71: Record<Trupe71, [string, string]> = { t: ['trapezista
 export function dizerC71(v: Vida, h: Circo71, x: string, q?: Pessoa): string {
   const g: Record<string, Gente70> = { ...h.g, v: { nome: v.eu.nome, sobrenome: '', genero: v.eu.genero, idade: 0 } };
   if (q) g.q = { nome: q.nome, sobrenome: q.sobrenome, genero: q.genero, idade: 0 };
-  let t = dizer70(x.replace(/\{idp\}/g, String(idadeTrupe71(v, h, 'p'))), { gente: g, ano: anoDe(v.t) });
+  let t = dizer70(x.replace(/\{idp\}/g, String(idadeTrupe71(v, h, 'p'))).replace(/\{idv\}/g, String(idade(v))), { gente: g, ano: anoDe(v.t) });
   if (/\{p\}/.test(x) && /\{m\}/.test(x) && h.g.p.genero === 'feminino' && h.g.m.genero === 'feminino') t = t.replace('com os dois', 'com as duas').replace('ideia dos dois', 'ideia das duas');
   if (v.eu.genero === 'feminino' && h.g.t.genero === 'feminino') t = t.replace('Vocês dois sabem', 'Vocês duas sabem');
   return t;
@@ -86,7 +86,7 @@ function abrirAno(v: Vida, h: Circo71): void {
       const minha = nascer && k === 1 && i === 0 && lista.includes(nascer) && r.chance(0.5);
       const mun = minha ? nascer! : r.pick(lista);
       const c: CtxPraca71 = { f, pais, mun, feitas: h.feitos.length };
-      const x = sortear71(v, 'praca', PRACAS71.filter(p => !tipos.has(p.id) && (!p.q || p.q(f).some(y => y?.vivo && y.municipioId === mun.id))).map(p => ({ id: p.id, peso: p.peso, quando: p.quando, regra: { espera: p.espera ?? 3, unica: p.unica } })), c, r);
+      const x = sortear71(v, 'praca', PRACAS71.filter(p => !tipos.has(p.id) && (!p.q || p.q(f).some(y => y?.vivo && y.municipioId === mun.id))).map(p => ({ id: p.id, peso: p.peso, quando: p.quando, regra: { espera: p.espera ?? 5, unica: p.unica } })), c, r);
       if (!x) continue;
       us.add(mun.id); tipos.add(x.id); ops.push({ id: x.id, mun: mun.id });
     }
@@ -169,7 +169,7 @@ function puxa(olhos: Record<Olhar71, number>, p: Olhar71, k: number): Record<Olh
 
 /* ------------------------------------------------------------------ a bilheteria */
 
-export const exige71 = (h: Circo71): number => (praca71(h)?.exige ?? 70) + Math.min(8, Math.floor(h.feitos.length / 3));
+export const exige71 = (h: Circo71): number => (praca71(h)?.exige ?? 70) + 6 + Math.min(8, Math.floor(h.feitos.length / 3));
 function encerrar(v: Vida, h: Circo71): string {
   const t = h.trap, m = h.mag, p = praca71(h)!, apl = t?.apl ?? m!.apl, caiu = t?.fim === 'queda', visto = m?.fim === 'visto', ex = exige71(h), ok = apl >= ex && !visto && !caiu, r = rngDe(v.id, 'bilheteria71', h.n);
   const rasgo = h.lona < 40 && r.chance(0.5), lot = lim(h.gente - (rasgo ? 15 : 0)), bil = Math.round(lot * 60 * (ok ? 1.5 : visto ? 0.45 : caiu ? 0.6 : apl > ex * 0.6 ? 0.9 : 0.6));
@@ -332,7 +332,7 @@ registrarGanchoAntesDoAno43(v => {
   h.treT = Math.floor(h.treT * 0.6); h.treM = Math.floor(h.treM * 0.6);
   const dono = v.trabalho.atual?.ocupacaoId === 'circo_dono';
   if (dono && h.caixa > 4000) { const tira = Math.round((h.caixa - 4000) * 0.6); h.caixa -= tira; gastar70(v, `O que sobrou do Circo ${h.nome}`, -preco70(v, tira)); notas.push(`Sobraram ${fmt(preco70(v, tira))} para você depois das contas.`); } else if (!dono && h.caixa > 9000) h.caixa = 9000;
-  if (h.caixa < -6000) {
+  if (h.caixa < -12000) {
     // O circo fecha. A dívida fica com a lona, e não com a sua conta.
     escrever(v, { texto: `O Circo ${h.nome} fechou. A lona ficou com quem emprestou o dinheiro. Vista de longe, dobrada, parecia pequena.`, relevancia: 'marco', tema: 'trabalho', tom: 'ruim' });
     encerrarEmprego(v, 'o circo fechou'); v.circo71 = undefined; return;

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { anoDe } from '../../motor/tempo';
 import { portaChef71 } from '../../motor/sistemas/portas71';
 import {
-  casosChef71, chefDe71, chegam71, COZINHA71, custoPrato71, dizPreco71, empresa71, equipe71, eventoChef71, guiaPodeVir71, noPreco71, nomeDaCasa71, nomePrato71, notaPrato71, NOME_GUIA71, POSTOS71, pratoDoGuia71, provou71, sabe71, SALAO71, temGuia71, tipo71, turno71,
+  casosChef71, chefDe71, chegam71, COZINHA71, custoPrato71, dizPreco71, empresa71, equipe71, eventoChef71, guiaPodeVir71, noPreco71, nomeDaCasa71, nomePrato71, notaPrato71, NIVEL_GUIA71, NOME_GUIA71, POSTOS71, pratoDoGuia71, provou71, sabe71, SALAO71, temGuia71, tipo71, turno71,
   type Chef71 as EstadoC, type OpChef71, type Prato71, type Quem71, type Resumo71
 } from '../../motor/v71/chef71';
 import { cozinha71, type Posto71 } from '../../motor/v71/dados/cozinhas71';
@@ -102,7 +102,7 @@ function Depois({ vida, h, u }: { vida: P71['vida']; h: EstadoC; u: Resumo71 }) 
   </section>;
 }
 function VisitaDoGuia({ vida, h, g }: { vida: P71['vida']; h: EstadoC; g: NonNullable<Resumo71['guia']> }) {
-  const x = g.visita, bom = pratoDoGuia71(x), z = cozinha71(h.coz), nivel = g.niveis.reduce((a, b) => a + b, 0) / g.niveis.length >= 72, p = x.p === undefined ? undefined : h.pratos[x.p];
+  const x = g.visita, bom = pratoDoGuia71(x), z = cozinha71(h.coz), nivel = g.niveis.reduce((a, b) => a + b, 0) / g.niveis.length >= NIVEL_GUIA71, p = x.p === undefined ? undefined : h.pratos[x.p];
   const linhas: [boolean, string, string][] = [
     [bom, 'O prato da visita', !p ? 'A pessoa cansou de esperar e saiu sem comer.' : `${cap70(z.bases[p.b].n)}, ${x.quem === 'v' ? 'feito por você' : `feito por ${h.eq[x.quem as 'a'].g.nome}`}. ${bom ? 'Chegou no ponto.' : x.pac <= 1 ? 'Demorou demais para chegar à mesa.' : x.fora ? 'Saiu das mãos de quem não é daquele posto.' : x.canso ? 'Quem fez já estava sem fôlego, e o prato mostrou.' : notaPrato71(z, p) < 84 ? `A receita ainda não chega lá: ${h.eq.a.g.nome} tem palpites.` : 'Saiu um pouco abaixo do que essa cozinha sabe fazer.'}`],
     [nivel, 'Três noites no mesmo nível', nivel ? 'Três noites, a mesma casa.' : `A comida foi ${g.niveis.map(comida).join(', depois ')}.`],
@@ -135,7 +135,7 @@ function Equipe({ vida, h }: Omit<T, 'agir'>) {
     {h.manda && <li className="linha70"><div className="linha70__a"><RostoG71 vida={vida} g={h.manda} chave="manda71" t={56} desde={h.desde} /><span className="linha70__t"><b>{h.manda.nome} {h.manda.sobrenome}</b><small>{h.manda.genero === 'feminino' ? 'Dona' : 'Dono'} da casa. {h.dono >= 65 ? 'Deixa a cozinha em paz.' : h.dono >= 40 ? 'Passa para ver, e olha a conta.' : 'Conta até o sal.'}</small><Medida70 valor={h.dono} rotulo={`A paciência de ${h.manda.nome}`} /></span></div></li>}</ul></Bloco71>;
 }
 function Guia({ vida, h }: Omit<T, 'agir'>) {
-  const ult = h.noites.slice(-3), nivel = ult.length > 0 && ult.reduce((a, x) => a + x.nota, 0) / ult.length >= 72, foram = ult.reduce((a, x) => a + x.foram, 0), tem = temGuia71(paisDaVida(vida), anoDe(vida.t));
+  const ult = h.noites.slice(-3), nivel = ult.length > 0 && ult.reduce((a, x) => a + x.nota, 0) / ult.length >= NIVEL_GUIA71, foram = ult.reduce((a, x) => a + x.foram, 0), tem = temGuia71(paisDaVida(vida), anoDe(vida.t));
   return <>
     {!tem ? <p className="nota">Ainda não há guia de restaurantes por aqui. O que vale é o jornal, e a fila.</p> : <Bloco71 t={h.estrela ? `Uma estrela desde ${anoDe(h.estrela)}` : `A estrela do ${NOME_GUIA71}`}>
       <p>Alguém do guia janta sem companhia, paga e não diz quem é. {h.estrela ? 'A cada três anos, volta para conferir.' : guiaPodeVir71(vida, h) ? 'Pode ser este ano.' : h.noites.length < 2 ? 'Primeiro, a casa precisa de duas noites suas.' : h.rep < 48 ? 'Por enquanto, a casa ainda não chama a atenção deles.' : 'Este ano não deve ser.'}</p>

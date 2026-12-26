@@ -94,10 +94,10 @@ describe('nada genérico', () => {
   it('em dezoito anos, nada volta antes do prazo', () => {
     const v = limpa(adulto(20, { semente: 77 })); expect(entrar(v)).toBe(true); const caso: Record<string, number> = {}, pr: Record<string, number> = {}; let n = 0, anos = 0;
     for (let a = 0; a < 18 && v.circo71 && !v.morte; a++) { anos++;
-      for (const p of v.circo71.rota.flat()) { const e = PRACAS71.find(x => x.id === p.id)!; if (pr[p.id] !== undefined) { expect(e.unica, p.id).toBeFalsy(); expect(a - pr[p.id], p.id).toBeGreaterThanOrEqual(e.espera ?? 3); } pr[p.id] = a; }
+      for (const p of v.circo71.rota.flat()) { const e = PRACAS71.find(x => x.id === p.id)!; if (pr[p.id] !== undefined) { expect(e.unica, p.id).toBeFalsy(); expect(a - pr[p.id], p.id).toBeGreaterThanOrEqual(e.espera ?? 5); } pr[p.id] = a; }
       while (v.circo71?.fase === 'rota') { praca(v, true); for (const c of v.circo71!.casos) { const e = CASOS_CIRCO71.find(x => x.id === c.id)!; if (caso[c.id] !== undefined) { expect(e.unica, c.id).toBeFalsy(); expect(a - caso[c.id], c.id).toBeGreaterThanOrEqual(Math.min(6, e.espera ?? 6)); } caso[c.id] = a; n++; } agir(v, { acao: 'seguir' }); }
       umAno(v); if (v.circo71) v.circo71.caixa = Math.max(v.circo71.caixa, 2000); }
-    console.log('anos', anos, 'casos', n, 'distintos', Object.keys(caso).length, 'praças distintas', Object.keys(pr).length); expect(Object.keys(caso).length).toBeGreaterThan(8);
+    console.log('anos', anos, 'casos', n, 'distintos', Object.keys(caso).length, 'praças distintas', Object.keys(pr).length); expect(Object.keys(caso).length).toBeGreaterThan(8); expect(Object.keys(pr).length).toBeGreaterThanOrEqual(18);
   }, 400000);
 });
 describe('a queda, o ano e a saída', () => {
