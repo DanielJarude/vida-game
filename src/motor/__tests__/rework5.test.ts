@@ -276,14 +276,15 @@ describe('4. carreiras com o seu próprio ofício', () => {
     v.educacao.matricula = undefined;
     return v;
   };
-  it('a advogada vive a audiência; o professor, a turma; a enfermeira, o turno — e o emprego genérico continua lá', () => {
+  it('a advogada vive a audiência; o professor, a turma; a enfermeira, o turno — e a cena de escritório só para quem é de escritório', () => {
     for (const [oc, cena] of [['advogado_jr', 'dir_audiencia'], ['professor_fund', 'doc_turma'], ['enfermeiro', 'sau_plantao']] as const) {
       const v = comEmprego(oc);
       const tr = trajetoriaDeSituacao(v);
       expect(tr).toBe('emprego');
       const ids = candidatosDoAno(v, tr!).map(x => x.m.id);
       expect(ids, oc).toContain(cena);
-      expect(ids).toContain('emp_erro');
+      // VIDA 71: o relatório que já foi para o cliente é de quem trabalha em escritório, não da sala de aula nem do plantão.
+      if (oc === 'advogado_jr') expect(ids, oc).toContain('emp_erro'); else expect(ids, oc).not.toContain('emp_erro');
     }
   });
 

@@ -67,12 +67,11 @@ describe('regra de agência', () => {
         if (v.momento) v = responder(v);
         const r = criarRng(s * 1000 + i);
         for (const c of CATALOGO) {
-          if (c.tipo !== 'acontecimento') continue;
+          if (c.tipo !== 'acontecimento' || c.papeis) continue; // papéis exigem seleção real; cobertos pela simulação abaixo
           if (idade(v) < c.idade[0] || idade(v) > c.idade[1]) continue;
           try {
             const p: Record<string, never> = {};
             const ctx = contexto(structuredClone(v), r, p);
-            if (c.papeis) continue; // papéis exigem seleção real; cobertos pela simulação abaixo
             if (c.quando && !c.quando(ctx)) continue;
             const n = c.narrar(ctx);
             if (n) textos.push(`${c.id}: ${n.texto}`);

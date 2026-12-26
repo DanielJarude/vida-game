@@ -48,7 +48,13 @@ Escola, cursos, carteira, Forças Armadas, dívida, empregadores e nomes de ofí
 - Um filme deixado seis anos sem andar se perde, de propósito, com texto.
 
 ## 4. Verificação
-A PREENCHER: suíte completa, tipos, build, navegador, medidas.
+- Suíte completa (562 arquivos em 36 lotes) em `073e58d1`: 5.699 testes passaram, 17 falharam em 16 arquivos e 13 são pulados por marca. Nenhuma falha era do jogo: tempo esgotado (1 núcleo), testes que supunham algo da vida sorteada, o Triciclo Chaleira (primeira moto exclusiva) fora da lista, e uma regra antiga (cena de escritório para professor). Os arquivos que falharam foram ajustados e repetidos, e passaram.
+- O que mudou depois da suíte (abertura, renda de filme, escada do cargo recolhida, caderno do cuidador, lugar do intercâmbio) foi testado só nos arquivos que toca.
+- Tipos (`tsc`): sem erro.
+- Build: abertura de 6.073 KB de JS (5.885 na 70; chegou a 13.119). `extrasTodos71` importa todo o conteúdo e tinha caído no pacote `motor`; `sistemas/ambiente` puxava `motor-textos`; `cinema71` puxava a v44; `v70/desafios70` fechava ciclo com a 71. `scripts/pacotes-ciclo.mjs` mostra os mesmos três ciclos da 70.
+- O pacote servido não abria (sem tela em 90 s) antes dessa correção, e nenhum teste comum via: abrir sempre o `dist` no navegador antes de entregar.
+- Navegador, pacote servido, celular: tela inicial, vida salva, um ano vivido e duas Vidas Desafio, sem erro. Trabalho visto em dez vidas (claro, escuro, computador, França, Japão).
+- Medidas: nome sujo aos 30 anos, 14 de 58 vidas (19 de 60 na 70); com filhos até os 60, 7 de 40 (3 de 40 na 70).
 
 ## 5. Limites conhecidos
 - "Cuidar" de um parque com um brinquedo só fecha no vermelho todo ano; a tela avisa.
@@ -56,9 +62,9 @@ A PREENCHER: suíte completa, tipos, build, navegador, medidas.
 - Parte das datas e dos nomes de ofício antigos é aproximada; está marcada em `docs/notas/FONTES-71-*.md`.
 - Idade mínima de trabalho: 16 anos em todas as épocas (pergunta em aberto para o usuário).
 - Prêmio grande (20 vidas por caminho, Brasil): ator 4 jogando bem e 0 ao acaso; diretor 1 e 0, abaixo da meta de 2 a 4 (a conta sobre as notas dá 2,2). O prêmio pequeno do ator ainda não separa quem joga bem (6 e 6).
-- "O sindicato" do filiado tem 3,08 alturas de celular; "O emprego" do assistente administrativo, 4,2.
+- "O sindicato" do filiado tem 3,08 alturas de celular; "O emprego" de quem tem tela própria tinha 3,9 antes de recolher a escada do cargo (não medido de novo).
 - Professores de tênis, natação, atletismo e lutas não ganharam jogo próprio.
 - Primeiro ano de emprego, 300 contratações: 17 demissões na 71 e 22 na 70.
 
 ## 6. Teste local
-A PREENCHER.
+`C:\Daniel\vida-teste-71\ABRIR-TESTE.cmd` (http://localhost:5176/): serve o pacote final só neste computador. O APK da 71 ficou para outro dia, a pedido; o site segue oferecendo o da 70.

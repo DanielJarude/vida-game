@@ -14,7 +14,10 @@ beforeAll(() => { for (let s = 0; s < 14; s++) vidas.push(viverAte(nova({ sement
 describe('VIDA 55 · idades e anos', () => {
   it('"pela primeira vez, aos N" usa a idade na data do nascimento', () => {
     let n = 0;
-    for (const v of vidas) for (const e of v.biografia) { const m = /(?:Pai|Mãe) pela primeira vez, aos (\d+)/.exec(e.texto); if (m) { n++; expect(Number(m[1])).toBe(idadeEm(v.eu.tNasc, e.t)); } }
+    const olha = (v: Vida) => { for (const e of v.biografia) { const m = /(?:Pai|Mãe) pela primeira vez, aos (\d+)/.exec(e.texto); if (m) { n++; expect(Number(m[1])).toBe(idadeEm(v.eu.tNasc, e.t)); } } };
+    vidas.forEach(olha);
+    // Quem não tenta raramente tem filhos (7 de 40 vidas): procura até achar um nascimento.
+    for (let k = 14; k < 60 && n === 0; k++) olha(viverAte(nova({ semente: 8100 + k, municipioId: 'guarulhos-sp' } as never), 60));
     expect(n).toBeGreaterThan(0);
   });
   it('o bicho não passa mais anos junto do que viveu, nem do que você tem', () => {
