@@ -52,6 +52,7 @@ describe('VIDA 71 · as oito vidas desafio novas', () => {
   });
   it('largar tira o desafio, sem prêmio; acabado, não há mais conversa', () => {
     const v = vida('estrela'), x = faz(v, { o: 'desafio71', acao: 'largar' }); expect(x.desafio70).toBeUndefined(); expect(andamento70(x)).toBeFalsy(); expect(passoDoDesafio71(x)).toBeUndefined();
+    expect(passoDoDesafio71({ ...v, ramo69: 'x' })).toBeUndefined(); // o "E se?" não vale
     v.desafio70!.perdido = v.t; expect(passoDoDesafio71(v)).toBeUndefined(); expect(podeTentar(dispDesafio71(v, { o: 'desafio71', acao: 'largar' }))).toBe(false);
   });
   it('a peça só se compra depois de cumprir, em cada loja', () => {

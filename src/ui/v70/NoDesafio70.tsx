@@ -11,7 +11,7 @@ import './desafios70.css';
 export function FaixaDesafio70({ vida, agir }: { vida: Vida; agir?: (a: Acao) => boolean }) {
   const [larga, setLarga] = useState(false);
   const a = andamento70(vida);
-  if (!a) return null;
+  if (!a || vida.ramo69) return null;
   const acabou = a.feito || a.perdido, passo = acabou || !agir ? undefined : passoDoDesafio71(vida), dito = ultimoDito71(vida);
   const fazer = (op: OpDesafio71) => agir?.({ tipo: 'personalizar', op });
   const p = peca70(a.d.peca)!;

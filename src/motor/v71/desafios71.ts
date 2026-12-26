@@ -271,7 +271,7 @@ export interface PassoNaTela71 { id: string; texto: string; ops: { id: string; r
 const chave = (v: Vida, p: Passo71d) => (p.volta ? `${p.id}:${anoDe(v.t)}` : p.id);
 function aberto(v: Vida): { p: Passo71d; k: string; e: Estado } | undefined {
   const e = v.desafio70;
-  if (!e || e.cumprido || e.perdido || v.morte || v.justica?.prisao) return undefined;
+  if (!e || e.cumprido || e.perdido || v.morte || v.ramo69 || v.justica?.prisao) return undefined; // no "E se?" o desafio não vale
   const p = PASSOS[e.id as DesafioId70]?.find(x => !e.passos?.[chave(v, x)] && x.quando(v, e));
   return p && { p, k: chave(v, p), e };
 }
@@ -316,7 +316,7 @@ function chegaMadrasta(v: Vida): void {
 /* ------------------------------------------------------------------ o ano */
 
 registrarGanchoDoAno39(v => {
-  const e = v.desafio70; if (!e || e.cumprido || e.perdido || v.morte) return;
+  const e = v.desafio70; if (!e || e.cumprido || e.perdido || v.morte || v.ramo69) return;
   if (e.id === 'patente' && !v.trabalho.atual && !v.justica?.prisao && rendendo71(v).some(f => (f.dir === 'patente' || f.dir === 'modelo') && f.n >= 1 && renda71(v, { ...f, n: f.n - 1 }) > 0)) e.anos = (e.anos ?? 0) + 1;
   if (e.id === 'agua' && e.obra !== undefined) {
     if (v.moradia.tipo === 'propria') e.obra = undefined;

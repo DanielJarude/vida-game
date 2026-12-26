@@ -45,7 +45,8 @@ const era = (ano: number, municipioId = 'recife-pe') => { const v = viverAte(nov
 
 describe('cada casa, um incômodo', () => {
   it('uma invenção lançada por ano; a gaveta não conta', () => {
-    let v = inventar(VIDAS.avoEmCasa(), 'poltrona', 'venda'); const o = ofertas71(v)[0]; expect(o).toBeTruthy(); expect(pode(v, { acao: 'comecar', id: o.inv.id })).toBe(false);
+    // Uma vida com incômodos de sobra: gasta um, engaveta outro e ainda resta um terceiro.
+    const casa = Object.values(VIDAS).map(f => f()).find(x => ofertas71(x).length > 3)!; let v = inventar(casa, ofertas71(casa)[0].inv.id, 'venda'); const o = ofertas71(v)[0]; expect(o).toBeTruthy(); expect(pode(v, { acao: 'comecar', id: o.inv.id })).toBe(false);
     v.t += 12; v = agir(v, { acao: 'comecar', id: ofertas71(v)[0].inv.id }); v = agir(v, { acao: 'gaveta' }); expect(pode(v, { acao: 'comecar', id: ofertas71(v)[0].inv.id })).toBe(true);
   });
   it('dez vidas têm listas de problemas diferentes, e todas têm algum', () => {
