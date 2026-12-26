@@ -15,6 +15,7 @@
 import { ondeDaRotina, ROTINAS_SOCIAIS } from './rotinasSociais';
 import { emComum, gostosDoProtagonista } from './jeito';
 import type { Rng } from '../rng';
+import { noticiasDoAno71 } from './amigos71';
 import { familiaLiga55, contatoReal, desgasteSemConvivio, soReacao } from './desgaste';
 import { clamp } from '../rng';
 import type { Convivio, Pessoa, Vida, Vinculo } from '../tipos';
@@ -226,6 +227,7 @@ export function processarSocial(v: Vida, r: Rng): void {
   const i = idade(v);
   const cidade = v.moradia.municipioId;
   const linhas: { prioridade: number; fazer: () => void }[] = [];
+  noticiasDoAno71(v);
 
   for (const { p, vin } of vinculosVivos(v)) {
     if (p.especie) continue;

@@ -21,6 +21,7 @@ import { temCelular15 } from '../../motor/v15/celular/celular15';
 import { leituraDaFama13 } from '../../motor/sistemas/reconhecimento13';
 import { dinheiroCurto, leituraDaSeguranca } from '../leituraMaterial';
 import { faseDaVida, ondeMora } from '../apresentar';
+import { semNoticia71 } from '../../motor/sistemas/amigos71';
 import { emCasa, sinaisSociais, situacaoAfetiva } from '../leitura';
 import { expressaoDe, momentoAtual } from '../estadoPessoal';
 import { SECOES_TEMPO, SECOES_VIDA, type Aba, type SecaoVida } from '../navegacao';
@@ -127,13 +128,16 @@ export function PessoasInicio31({ vida, abrir, irParte, irPara }: { vida: Vida; 
   const casa = emCasa(vida);
   const afeto = situacaoAfetiva(vida);
   const perto = i >= 3 ? pessoasQueImportam(vida) : [];
-  const sinais = sinaisSociais(vida, 6).filter(x => x.pessoaId && vida.pessoas[x.pessoaId]);
+  const sinais = sinaisSociais(vida, 6, true).filter(x => x.pessoaId && vida.pessoas[x.pessoaId]);
   const agora: CartaoAgora31[] = [
     { id: 'casa', rotulo: 'Em casa', titulo: casa.pessoas.map(p => p.nome).filter(Boolean).slice(0, 3).join(', ') || 'Ninguém', detalhe: casa.pessoas.length > 3 ? `e mais ${casa.pessoas.length - 3}` : undefined, icone: ICONE31.casa, ir: () => irParte('circulo') },
     ...(i >= 14 ? [{ id: 'amor', rotulo: 'No amor', titulo: afeto ? cap(afeto) : 'Sem ninguém agora', icone: ICONE31.saude, ir: () => irParte('circulo') }] : []),
     ...(perto.length ? [{ id: 'perto', rotulo: 'Quem mais importa', titulo: perto.map(x => x.p.nome).join(', '), icone: ICONE31.circulo, ir: () => abrir(perto[0].p.id) }] : [])
   ];
   const pede: Passo31[] = sinais.map((s, k) => ({ id: `s${k}`, rotulo: s.texto, nota: s.porque, ir: () => abrir(s.pessoaId!) }));
+  // VIDA 71: quem está sem notícia sua vem numa linha só, que leva ao cartão com o botão para todos.
+  const calados = semNoticia71(vida);
+  if (calados.length) pede.push({ id: 'amigos71', rotulo: calados.length === 1 ? `${calados[0].p.nome} está sem notícia sua` : `${calados.length} pessoas sem notícia sua`, nota: calados.length === 1 ? undefined : 'dá para falar com todas de uma vez', ir: () => { irParte('circulo'); setTimeout(() => document.getElementById('sem-noticia71')?.scrollIntoView?.({ block: 'start' }), 60); } });
   // VIDA 44: os momentos da criação do ano (a decisão fica na ficha do filho, na aba "A criação").
   for (const c of Object.values(vida.vp44?.cria ?? {})) {
     const p = vida.pessoas[c.pessoaId];

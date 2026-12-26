@@ -27,4 +27,5 @@ export function passarA71(v: Vida, _antes: Vida, _herdeiroId: string, _nomeMorto
   v.inventor71 = undefined;
   v.restauro71 = restauroHerdado71(v, _antes, _herdeiroId);
   v.reality71 = undefined;
+  v.amigos71 = undefined;
 }
