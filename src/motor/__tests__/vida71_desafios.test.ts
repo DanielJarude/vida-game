@@ -1,12 +1,13 @@
 /** VIDA 71 · as oito Vidas Desafio novas: a situação prometida, as conversas, o andamento lido da frente, as travas nas lojas e o fim. */
 import { describe, expect, it } from 'vitest';
+import { anoDe } from '../tempo';
 import { carregarMotor } from '../../ui/motor';
 import { DESAFIOS70, PECAS70 } from '../dados/desafios70';
 import { montarDesafio70 } from '../v70/desafios70';
 import { andamento70 } from '../sistemas/desafio70';
 import { disponibilidade, executar, type Acao } from '../acoes';
 import { avancarAno } from '../ano';
-import { anoDe, filhos, idade, moraCom } from '../nucleo';
+import { filhos, idade, moraCom } from '../nucleo';
 import { podeTentar } from '../plausibilidade';
 import { ofertasDeVeiculos } from '../sistemas/mercado';
 import { ofertasDaLoja } from '../sistemas/lojas';
