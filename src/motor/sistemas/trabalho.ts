@@ -908,7 +908,7 @@ function processarClientela(v: Vida, r: Rng, e: Emprego, oc: Ocupacao): boolean 
   // tabela; a renda de verdade é o cachê de cada produção (`audiovisual`).
   // VIDA 71: e quem passou meses em cartaz ou em set não deu aula nem fez locução nesses meses.
   if (oc.trilha === 'cena') e.salario = Math.round(Math.min(e.salario, tetoDosTrabalhosMiudos(v, oc)) * 0.75 * (1 - 0.6 * Math.min(1, mesesEmCena71(v) / 12)) / 10) * 10;
-  if (e.clientela <= (daTerra ? 3 : 6) && v.t - e.tInicio >= 24 && !trabalhoAndando71(v, e, oc) && !(oc.id === 'produtor_rural' && v.caminhos.rural)) {
+  if (e.clientela <= (daTerra ? 3 : 6) && v.t - e.tInicio >= 24 && !emAtividadeNaTela71(v, oc) && !trabalhoAndando71(v, e, oc) && !(oc.id === 'produtor_rural' && v.caminhos.rural)) {
     escrever(v, { texto: `O trabalho como ${nomeOcupacao(v, oc)} foi minguando até não pagar mais as contas.`, relevancia: 'biografia', tema: 'trabalho', tom: 'ruim' });
     marcar(v, 'demissao', `Parou de trabalhar como ${nomeOcupacao(v, oc)}: faltou freguesia.`, 2, { trilha: oc.trilha, ocupacaoId: oc.id });
     encerrarEmprego(v, 'falta de clientela');

@@ -10,6 +10,7 @@ import '../v71/ator71';
 import '../v71/diretor71';
 import '../v71/arqueologia71';
 import '../v71/agencia71';
+import '../v71/investigar71';
 import '../v71/inventor71';
 import '../v71/restauro71';
 import '../v71/parque71';

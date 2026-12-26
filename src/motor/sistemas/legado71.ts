@@ -27,6 +27,7 @@ export function passarA71(v: Vida, antes: Vida, herdeiroId: string, nomeMorto: s
   v.arqueologia71 = undefined;
   // A agência fecha com quem era dono; o que havia no caixa é da família.
   v.agencia71 = undefined;
+  v.investigar71 = undefined;
   if ((antes.agencia71?.caixa ?? 0) > 0) v.financas.conta += antes.agencia71!.caixa;
   v.inventor71 = invencoesHerdadas71(antes, nomeMorto, v.t);
   v.restauro71 = restauroHerdado71(v, antes, herdeiroId);
