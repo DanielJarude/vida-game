@@ -8,7 +8,7 @@ import { useState, type ReactNode } from 'react';
 import { executar, type Acao } from '../../motor/acoes';
 import type { Vida } from '../../motor/tipos';
 import * as C from '../../motor/__tests__/cenarios';
-import { comAvo, jovem71 } from '../../motor/__tests__/vida71_jovemAjuda';
+import { comAvo, duasCasas, jovem71 } from '../../motor/__tests__/vida71_jovemAjuda';
 import { festival71 } from '../../motor/v71/jovem71';
 import { convidar71 } from '../../motor/sistemas/fora71';
 import { filaAgora64 } from '../v64/fila64';
@@ -48,6 +48,12 @@ describe('VIDA 71 · a adolescência na tela', () => {
     toca('Entregar a inscrição');
     expect(festival71(atual)!.banda!.p).toHaveLength(4); expect(new Set(festival71(atual)!.banda!.p).size).toBe(4);
     expect(screen.getByText(/Faltam 7 semanas/)).toBeTruthy();
+  });
+  it('em duas casas, a tarde com o pai fala do pai, e não de alguém da turma', () => {
+    const v = duasCasas(jovem71(14, { semente: 211 }));
+    for (const x of Object.values(v.vinculos)) if (!['mae', 'pai'].includes(x.parentesco ?? '')) x.convivio = x.convivio.filter(c => c !== 'casa');
+    abrir(v, (w, agir) => <Jovem71 vida={w} agir={agir} />); toca('Chegar perto');
+    expect(screen.getByRole('button', { name: /Passar a tarde com o seu pai/ }).textContent).toContain('Você se aproxima do seu pai');
   });
 });
 describe('VIDA 71 · o intercâmbio na tela', () => {

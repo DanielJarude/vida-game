@@ -22,6 +22,8 @@ const op = (x: object): Acao => ({ tipo: 'personalizar', op: { o: 'jovem71', ...
 export const Rosto71 = ({ vida, p, t = 52, exp }: { vida: Vida; p?: Pessoa; t?: number; exp?: 'neutro' | 'bem' }) => (p
   ? <Retrato visual={p.visual} genero={p.genero} idade={idadePessoa(vida, p)} semente={p.id} tamanho={t} rotulo={p.nome} expressao={exp} />
   : <Retrato visual={vida.eu.visual} genero={vida.eu.genero} idade={idade(vida)} semente={vida.id} tamanho={t} rotulo="Você" expressao={exp} />);
+/** O que a escolha no palco faz com o show e com você: os mesmos números que o motor soma. */
+const dizAto = (c: CtxJ71, o: { pts: number; ef?: Parameters<typeof dizerJ71>[1]; sobre?: string }) => [o.sobre, o.pts >= 7 ? 'O show cresce' : o.pts >= 5 ? 'O show segue firme' : 'O show perde força', o.ef && dizerJ71(c, o.ef)].filter(Boolean).join('. ');
 const palavraPerto = (x: number) => (x >= 72 ? 'Vocês não se largam' : x >= 55 ? 'Perto de você' : x >= 38 ? 'Da turma' : 'Ainda longe');
 
 function Relogio71({ h }: { h?: number }) {
@@ -64,7 +66,7 @@ const DESENHOS: Record<string, ReactNode> = {
   tambor: <path d="M8 17h22v13H8zM8 22h22M5 11h10M24 9h10M10 11v6M29 9v8" />,
   sopro: <path d="M6 24c10 4 16-2 20-12l5 2c-5 14-14 20-25 16zM27 6l6 3M14 24v-5M20 20v-5" />
 };
-const desenhoDe = (i: { id: string; canta?: true }) => DESENHOS[i.canta ? 'voz' : /bater|tambor|pandeiro|surdo|perc|caixa/.test(i.id) ? 'tambor' : /flauta|gaita|sanfona|sopro|trompete|teclad|piano/.test(i.id) ? 'sopro' : 'corda'];
+const desenhoDe = (i: { id: string; canta?: true }) => DESENHOS[i.canta ? 'voz' : /bat|ritmo|tambor|pandeiro|surdo|perc|caixa/.test(i.id) ? 'tambor' : /flauta|gaita|sanfona|sopro|trompete|teclad|piano/.test(i.id) ? 'sopro' : 'corda'];
 function Palco71({ vida, f, p, sel, tocar, luz = 0 }: { vida: Vida; f: Festival71; p: string[]; sel?: number; tocar?: (k: number) => void; luz?: number }) {
   const inst = conjunto71(anoDe(f.t)).i;
   return (
@@ -119,7 +121,7 @@ function Tarde({ vida, agir, f }: P & { f?: Festival71 }) {
   const casa = ajudaEmCasa71(c), sai = saida71(c), e = f?.banda ? ensaio71(vida) : undefined, itens: AcaoDaLista68[] = [
     ...(e ? [{ id: 'ensaiar', rotulo: `Ensaiar ${ondeEnsaia71(c)}`, sobre: e.falta ? `${e.falta.nome} anda longe e deve faltar` : e.meio ? 'Você sai no meio, por causa da hora' : e.briga ? 'Dois da banda não se falam' : 'A música melhora', acao: op({ acao: 'tarde', oque: 'ensaiar' }) }] : []),
     ...(c.escola ? [{ id: 'estudar', rotulo: 'Estudar', sobre: 'A escola melhora; cansa um pouco', acao: op({ acao: 'tarde', oque: 'estudar' }) }] : []),
-    ...(casa ? [{ id: 'casa', rotulo: casa.r, sobre: dizerJ71(c, casa.ef), acao: op({ acao: 'tarde', oque: 'casa' }) }] : []),
+    ...(casa ? [{ id: 'casa', rotulo: casa.r, sobre: dizerJ71(casa.ef.a && c.outro ? { ...c, a: { ...c.a, n: chama71(vida, c.outro) } } : c, casa.ef), acao: op({ acao: 'tarde', oque: 'casa' }) }] : []),
     { id: 'saida', rotulo: sai.r, sobre: 'A turma toda se aproxima', acao: op({ acao: 'tarde', oque: 'saida' }) }
   ];
   return (
@@ -143,7 +145,7 @@ function NoFestival({ vida, agir, f }: P & { f: Festival71 }) {
     return <>
       <Palco71 vida={vida} f={f} p={f.banda.p} luz={f.atos.length + 1} />
       {antes && <p className="dito71" role="status">{antes}</p>}
-      <Decisoes68 key={a.a.id} vida={vida} agir={agir} titulo="No palco" itens={[{ id: `${f.t}-ato-${a.a.id}`, titulo: typeof a.a.t === 'string' ? a.a.t : a.a.t(a.c), sobre: undefined, corpo: <p>{a.a.p(a.c)}</p>, opcoes: a.a.ops(a.c).map(o => ({ id: o.id, rotulo: o.r, efeito: o.sobre, acao: op({ acao: 'ato', op: o.id }) })) }]} />
+      <Decisoes68 key={a.a.id} vida={vida} agir={agir} titulo="No palco" itens={[{ id: `${f.t}-ato-${a.a.id}`, titulo: typeof a.a.t === 'string' ? a.a.t : a.a.t(a.c), sobre: undefined, corpo: <p>{a.a.p(a.c)}</p>, opcoes: a.a.ops(a.c).map(o => ({ id: o.id, rotulo: o.r, efeito: dizAto(a.c, o), acao: op({ acao: 'ato', op: o.id }) })) }]} />
     </>;
   }
   if (f.sem === 1 && f.inscrito === undefined) return (

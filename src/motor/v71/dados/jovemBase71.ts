@@ -149,6 +149,6 @@ export function horaDe71(c: CtxJ71, conf = c.conf): Hora71[] {
     case 'irmao': return [{ h: por(1), de: c.Q, porque: `${c.Q} já teve a sua idade há pouco tempo.` }];
     case 'duas': return [{ h: por(0), de: c.Q, porque: 'Na casa da semana.' }, ...(c.outro ? [{ h: Math.min(24, Math.max(18, base(Math.max(42, c.v.vinculos[c.outro.id]?.confianca ?? 50)) + 1 + idadeMuda)), de: cap71(chama71(c.v, c.outro)), porque: 'Na outra casa, a regra é outra.' }] : [])];
     case 'parente': return [{ h: por(0), de: c.Q, porque: 'A casa não é sua, e a regra também não.' }];
-    default: return [{ h: por(0), de: c.cuida.length > 1 ? 'Em casa' : c.Q, porque: c.cuida.length > 1 ? `${listaNatural(c.cuida.slice(0, 2).map(p => cap71(chama71(c.v, p))))} já conversaram sobre isso.` : `${c.Q} decide sem ter com quem dividir.` }];
+    default: return [{ h: por(0), de: c.cuida.length > 1 ? 'Em casa' : c.Q, porque: c.cuida.length > 1 ? `${cap71(listaNatural(c.cuida.slice(0, 2).map(p => chama71(c.v, p))))} já conversaram sobre isso.` : `${c.Q} decide sem ter com quem dividir.` }];
   }
 }
