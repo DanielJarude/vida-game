@@ -90,7 +90,7 @@ export function custosDoTrabalho(v: Vida): { rotulo: string; valor: number }[] {
   if (e && oc) {
     const f = familiaDe(oc);
     const porConta = e.contrato === 'autonomo' || e.contrato === 'informal';
-    if (porConta && f.custoAutonomo && !(v.caminhos.negocio && v.caminhos.negocio.estado !== 'fechado' && v.caminhos.negocio.ocupacaoId === oc.id)) {
+    if (porConta && f.custoAutonomo && !(oc.id === 'detetive_agencia' && v.agencia71) && !(v.caminhos.negocio && v.caminhos.negocio.estado !== 'fechado' && v.caminhos.negocio.ocupacaoId === oc.id)) {
       const escala = e.clientela !== undefined ? 0.5 + e.clientela / 100 : 1;
       out.push({ rotulo: f.custoAutonomo.rotulo, valor: Math.round(f.custoAutonomo.valor * escala * c * (e.reduzida ? 0.6 : 1)) });
     }
