@@ -70,12 +70,12 @@ describe('VIDA 70 · o livro e a estante', () => {
     expect((screen.getByRole('button', { name: 'Virar a página' }) as HTMLButtonElement).disabled).toBe(true);
     expect(document.body.textContent).toContain(l.fim);
   });
-  it('a estante guarda até doze, o mais novo primeiro, e aguenta lixo', () => {
+  it('a estante guarda até o limite, o mais novo primeiro, e aguenta lixo', () => {
     const l = livroDaVida70(vida());
-    for (let k = 0; k < 15; k++) guardarLivro70({ ...l, id: `x${k}`, nome: `Vida ${k}` });
-    expect(lerEstante70()).toHaveLength(LIVROS_NA_ESTANTE70); expect(lerEstante70()[0].nome).toBe('Vida 14');
+    for (let k = 0; k < 27; k++) guardarLivro70({ ...l, id: `x${k}`, nome: `Vida ${k}` });
+    expect(lerEstante70()).toHaveLength(LIVROS_NA_ESTANTE70); expect(lerEstante70()[0].nome).toBe('Vida 26');
     render(<Vidas c={controle()} />);
-    fireEvent.click(screen.getByRole('button', { name: /Vida 14/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Vida 26/ }));
     expect(screen.getByRole('button', { name: 'Virar a página' })).toBeTruthy();
     localStorage.setItem('VIDA_ESTANTE_V1', '{quebrado'); expect(lerEstante70()).toEqual([]);
   });
