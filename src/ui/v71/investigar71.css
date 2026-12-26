@@ -48,6 +48,8 @@
 .medidas71 { width: 100%; border-collapse: collapse; margin: 12px 0; background: #fff; }
 .medidas71 th, .medidas71 td { padding: 10px; text-align: left; vertical-align: top; border: 1px solid #a9bfc2; line-height: 1.4; }
 .medidas71 th { width: 40%; font-weight: 600; }
+#root .folha71 > .opcoes68, #root .noite71 > .opcoes68 { align-items: stretch; }
+@media (min-width: 481px) { #root .medidas71 { display: table; } }
 #root .medidas71 small { display: block; margin-top: 2px; font-weight: 400; font-size: 0.875rem; color: #35525b; }
 #root .folha71 .achou71 { background: #d9ecdf; }
 .conclusao71 { margin-top: 18px; padding: 12px 14px; border: 2px solid #17313a; background: #f3f8f7; }
