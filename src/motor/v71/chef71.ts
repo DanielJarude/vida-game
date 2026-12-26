@@ -364,6 +364,8 @@ function comecar(v: Vida): string {
   const onde = casaDoChef71(v)!, e = empresa71(v), r = rngDe(v.id, 'chef71', onde), us = new Set([v.eu.nome]), x = e?.setor?.restaurante;
   const coz = x ? cozinha71(x.culinaria).id : cozinhaDoPais71(paisDaVida(v));
   const h: Chef71 = { desde: v.t, onde, coz, rep: x ? Math.round(lim(36 + x.prestigio * 0.35, 36, 70)) : 46, dono: 60, n: 0, pratos: pratosDeInicio71(cozinha71(coz), r), eq: { a: novaGente(v, r, 'a', us), b: novaGente(v, r, 'b', us), c: novaGente(v, r, 'c', us) }, critico: gente70(r, paisDaVida(v), anoDe(v.t), r.int(42, 60), us), ...(e ? {} : { manda: gente70(r, paisDaVida(v), anoDe(v.t), r.int(40, 60), us) }), datas: [], casos: [], antes: { folego: 0, meu: 0 }, noites: [] };
+  // O que você criou no fogão dos outros vem no caderno: o melhor de cada posto entra no cardápio.
+  for (const p of [...(v.forno71?.coz === coz ? v.forno71.caderno : [])].sort((a, b) => notaPrato71(cozinha71(coz), { ...a, preco: 0 }) - notaPrato71(cozinha71(coz), { ...b, preco: 0 }))) { const q = { b: p.b, j: p.j, t: p.t, preco: 0 }; h.pratos[Math.floor(p.b / 2)] = { ...q, preco: justo71(cozinha71(coz), q) }; }
   // Quem já foi contratado para a cozinha da empresa é o primeiro da equipe.
   if (x?.chef) { const [nome, ...resto] = x.chef.nome.split(' '); h.eq.a.g = { ...h.eq.a.g, nome, sobrenome: resto.join(' ') || h.eq.a.g.sobrenome }; h.eq.a.c = lim(50 + (x.chef.talento - 50) * 0.5, 40, 80); }
   v.chef71 = h; abrirAno(v, h);

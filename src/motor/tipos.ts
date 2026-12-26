@@ -4402,10 +4402,14 @@ export interface Vida {
   dir71?: import('./v71/diretor71').Dir71;
   arqueologia71?: import('./v71/arqueologia71').Arqueologia71;
   agencia71?: import('./v71/agencia71').Agencia71;
+  /** VIDA 71: o inquérito, o laudo e o plantão de quem é da polícia. */
+  investigar71?: import('./v71/investigar71').Investigar71;
   inventor71?: import('./v71/inventor71').Inventor71;
   restauro71?: import('./v71/restauro71').Restauro71;
   reality71?: import('./v71/reality71').Reality71;
   amigos71?: import('./sistemas/amigos71').Amigos71;
+  turma71?: import('./v71/turma71').Turma71;
+  forno71?: import('./v71/forno71').Forno71;
   escritorio71?: import('./v71/escritorio71').Escritorio71;
   /** VIDA 57 · fase 18: a vida nasceu do desafio da semana (a semana e o objetivo): `v57/link/desafio57`. */
   desafio57?: { semana: string; objetivo: string };

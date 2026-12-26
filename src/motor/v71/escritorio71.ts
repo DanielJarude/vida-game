@@ -27,7 +27,7 @@ import { retrato71 } from './retrato71';
 import { PACOTES71 } from './dados/escritorio71/pacotes';
 import type { Arco71, Ef71, Op71, Pacote71, Passo71, Quando71, Ronda71 } from './dados/escritorio71/tipos';
 
-export interface Trab71 { id: string; /** O passo de agora. */ k: number; /** Quanto o trabalho andou. */ f: number; m: string[]; g: Record<string, Gente70>; /** Quem é da sua vida, quando a história é com ela. */ x?: string; /** De que trabalho antigo a pessoa voltou. */ de?: string; t: number }
+export interface Trab71 { id: string; /** Quando a pessoa decidiu alguma coisa pela última vez. */ td?: number; /** O passo de agora. */ k: number; /** Quanto o trabalho andou. */ f: number; m: string[]; g: Record<string, Gente70>; /** Quem é da sua vida, quando a história é com ela. */ x?: string; /** De que trabalho antigo a pessoa voltou. */ de?: string; t: number }
 export interface Escritorio71 {
   pk: string; /** O pacote e a entrada no emprego: outro emprego, outro trabalho. */ ch: string;
   n: number; rumo?: string; tRumo?: number; /** Quando a próxima decisão chega. */ prox: number;
@@ -238,6 +238,7 @@ function passar71(v: Vida, s: Escritorio71, a: Arco71, op: number, sozinho = fal
   const t = s.trab!, passo = a.passos[t.k], o = passo.ops[op]; let fala = '';
   if (sozinho) { t.f += 1; fala = `Ninguém esperou por você em "${texto71(v, s, t, passo.t)}": o trabalho seguiu com o que havia.`; }
   else {
+    t.td = v.t;
     const deu = o[2] >= 1 || rngDe(v.id, 'passo71', s.ch, s.n, t.k, op).chance(o[2]);
     t.f = Math.max(0, t.f + (deu ? o[1] : -1));
     aplicar71(v, o[5], texto71(v, s, t, a.nome), viva70(v, t.x)?.id);

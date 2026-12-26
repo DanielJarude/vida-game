@@ -24,7 +24,7 @@ const MODULOS_PROPRIOS: Record<string, string[]> = {
   ti: ['o projeto (v16/oficios)'], dados: ['o projeto (v16/oficios)'], engenharia: ['a obra (v16/oficios16b)'], eng_industrial: ['a parada (v16/oficios16b)'],
   exercito_oficial: ['a farda (v40/farda)'], exercito_praca: ['a farda (v40/farda)'], exercito_sargento: ['a farda (v40/farda)'],
   pm: ['a farda (v40/farda)'], pm_oficial: ['a farda (v40/farda)'], bombeiro: ['a farda (v40/farda)'], inteligencia: ['o espião (v40/espiao40)'],
-  espaco: ['o astronauta (v53/espaco)'], arbitragem: ['o apito (v53/oficio/oficio53b)'], educacao_fisica: ['as situações do emprego (sistemas/situacoes)'],
+  espaco: ['o astronauta (v53/espaco)'], arbitragem: ['o apito (v53/oficio/oficio53b)'], educacao_fisica: ['as situações do emprego (sistemas/situacoes)', 'os alunos (v71/turma71)'],
   comedia: ['as noites do humorista (v71/humor71)'],
   circo: ['a temporada do circo (v71/circo71)'],
   investigacao: ['os casos do detetive (v70/detetive70)'], arqueologia: ['as expedições (v71/arqueologia71)'],

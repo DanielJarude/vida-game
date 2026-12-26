@@ -909,7 +909,7 @@ function processarClientela(v: Vida, r: Rng, e: Emprego, oc: Ocupacao): boolean 
   // tabela; a renda de verdade é o cachê de cada produção (`audiovisual`).
   // VIDA 71: e quem passou meses em cartaz ou em set não deu aula nem fez locução nesses meses.
   if (oc.trilha === 'cena') e.salario = Math.round(Math.min(e.salario, tetoDosTrabalhosMiudos(v, oc)) * 0.75 * (1 - 0.6 * Math.min(1, mesesEmCena71(v) / 12)) / 10) * 10;
-  if (e.clientela <= (daTerra ? 3 : 6) && v.t - e.tInicio >= 24 && !trabalhoAndando71(v, e, oc) && !(oc.id === 'produtor_rural' && v.caminhos.rural)) {
+  if (e.clientela <= (daTerra ? 3 : 6) && v.t - e.tInicio >= 24 && !emAtividadeNaTela71(v, oc) && !trabalhoAndando71(v, e, oc) && !(oc.id === 'produtor_rural' && v.caminhos.rural)) {
     escrever(v, { texto: `O trabalho como ${nomeOcupacao(v, oc)} foi minguando até não pagar mais as contas.`, relevancia: 'biografia', tema: 'trabalho', tom: 'ruim' });
     marcar(v, 'demissao', `Parou de trabalhar como ${nomeOcupacao(v, oc)}: faltou freguesia.`, 2, { trilha: oc.trilha, ocupacaoId: oc.id });
     encerrarEmprego(v, 'falta de clientela');
@@ -995,6 +995,9 @@ function emAtividadeNaTela71(v: Vida, oc: Ocupacao): boolean {
 function trabalhoAndando71(v: Vida, e: Emprego, oc: Ocupacao): boolean {
   if (oc.duracao || oc.trilha === 'esports' || oc.trilha === 'automobilismo') return true;
   if (oc.id === 'empresario_atletas') return !!v.emp54?.carteira.some(a => !a.saiu);
+  // Quem trabalha por conta e está no meio da história de um aluno ou de um freguês (já decidiu algo, e há pouco) não fica sem ofício.
+  if (e.contrato === 'autonomo' && [v.turma71, v.forno71].some(h => h?.fios.some(f => f.k > 0 && v.t - f.tp <= 12))) return true;
+  if (e.contrato === 'autonomo' && v.t - (v.escritorio71?.trab?.td ?? -99) <= 12) return true;
   const x = v.obra53;
   if (!x || x.oc !== oc.id || oc.trilha === 'cena') return false;
   const a = anoDe(v.t);

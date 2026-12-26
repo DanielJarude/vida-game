@@ -61,6 +61,7 @@ const Sindicato56 = sobDemandaCampeonato(() => import('../v56/Sindicato56').then
 /** VIDA 70: os casos do detetive particular. */
 const Detetive70 = sobDemandaCampeonato(() => import('../v70/Detetive70').then(m => m.Detetive70));
 /** VIDA 71: as expedições de arqueologia. */
+const Investigar71 = sobDemandaCampeonato(() => import('../v71/Investigar71').then(m => m.Investigar71));
 const Arqueologia71 = sobDemandaCampeonato(() => import('../v71/Arqueologia71').then(m => m.Arqueologia71));
 /** VIDA 71: as noites do humorista. */
 const Humor71 = sobDemandaCampeonato(() => import('../v71/Humor71').then(m => m.Humor71));
@@ -158,7 +159,7 @@ import { vagaDaOrganizacao } from '../../motor/sistemas/organizacoes';
 import { vagasAcima } from '../../motor/sistemas/relevancia';
 import { trajetoriaDeAreas } from '../../motor/sistemas/areasDoOficio';
 import { portasDeOutroRumo66, viveDaEstrada66 } from '../../motor/v66/rumo66';
-import { casaDoChef71, oficioDoAtor71, oficioDoCirco71, oficioDoDiretor71, oficioDoHumor71, portasDoOficio71 } from '../../motor/sistemas/portas71';
+import { casaDoChef71, oficioDoAtor71, oficioDoCirco71, oficioDoDiretor71, oficioDoHumor71, portaInvestigar71, portasDoOficio71 } from '../../motor/sistemas/portas71';
 import { mesaDaCarreira64 } from '../v64/fila64';
 
 interface Props { vida: Vida; agir: (a: Acao) => boolean; irPara: (a: Aba) => void }
@@ -288,6 +289,7 @@ export function Trabalho({ vida, agir, irPara, parte, explorar: abaDeFora, aoExp
         {/^(juiz|promotor|desembargador|procurador_justica|defensor)/.test(vida.trabalho.atual?.ocupacaoId ?? '') && <Justica54 vida={vida} agir={agir} />}
         {!palco && ocupacaoOuNula(vida.trabalho.atual?.ocupacaoId ?? '')?.trilha === 'investigacao' && na('dia') && <Detetive70 vida={vida} agir={agir} />}
         {!palco && ocupacaoOuNula(vida.trabalho.atual?.ocupacaoId ?? '')?.trilha === 'arqueologia' && na('dia') && <Arqueologia71 vida={vida} agir={agir} />}
+        {!palco && portaInvestigar71(vida) && na('dia') && <Investigar71 vida={vida} agir={agir} />}
         {!palco && oficioDoHumor71(vida) && na('dia') && <Humor71 vida={vida} agir={agir} />}
         {!palco && oficioDoCirco71(vida) && na('dia') && <Circo71 vida={vida} agir={agir} />}
         {!palco && vida.trabalho.atual?.ocupacaoId === 'chef' && casaDoChef71(vida)?.startsWith('emp:') && na('dia') && <Chef71 vida={vida} agir={agir} />}

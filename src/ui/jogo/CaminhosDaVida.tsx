@@ -311,7 +311,7 @@ export function PaginaCaminhos({ vida, agir, irPara, abrirPessoa, divisao = 'ini
               : palco ? null : <div className="lado-caminho lado-caminho--trabalho" data-lado="trabalho">{i >= 14 || vida.trabalho.historico.length > 0
                 ? <Trabalho vida={vida} agir={agir} irPara={irPara} parte={parte} explorar={explorar} aoExplorar={aoExplorar} divisao />
                 : parte === 'agora' ? <TrabalhoAindaNao vida={vida} irPara={irPara} compacto /> : null}</div>}
-            <p className="caminhos__vazio nota">{VAZIO[parte]}</p>
+            {!palco && <p className="caminhos__vazio nota">{VAZIO[parte]}</p>}
             {!palco && <LigacoesDaDivisao vida={vida} divisao={divisao} irPara={irPara} />}
             {divisao === 'trabalho' && parte === 'agora' && !palco && <Ligacoes67 vida={vida} onde="trabalho" irPara={irPara} />}
             </Dentro67>

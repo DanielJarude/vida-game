@@ -196,7 +196,7 @@ describe('VIDA 71 · dirigir', () => {
   it('com filme andando ou recente, o trabalho não "mingua até acabar"', () => {
     for (let s = 0; s < 6; s++) {
       let v = em(diretor(40 + s, s % 2 ? 1954 : 2003), x => { x.trabalho.atual!.desempenho = 20; });
-      for (let k = 0; k < 8; k++) { v = em(v, x => { obra53De(x); x.financas.conta = 90_000; }); if (!v.dir71?.filme) v = executar(v, op('comecar', { tam: 'curto' })).vida; v = umAno(v); if (idadeDe(v) >= 60) break; expect(v.trabalho.atual?.ocupacaoId, `semente ${s}, ano ${k}`).toBe('diretor_cinema'); }
+      for (let k = 0; k < 8; k++) { v = em(v, x => { obra53De(x); x.financas.conta = 90_000; if (x.dir71?.filme) x.dir71.filme.mexeu = Math.floor(x.t / 12); }); if (!v.dir71?.filme) v = executar(v, op('comecar', { tam: 'curto' })).vida; v = umAno(v); if (idadeDe(v) >= 60) break; expect(v.trabalho.atual?.ocupacaoId, `semente ${s}, ano ${k}`).toBe('diretor_cinema'); }
     }
   });
 
