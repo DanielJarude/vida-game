@@ -34,3 +34,4 @@
 .vazio71 { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 28px 16px; border-radius: 14px; background: var(--superficie); } .vazio71 p { margin: 0; }
 .desafios70 .botao--principal { margin-top: 12px; } #root .desafios70 > .botao { min-height: 44px; }
 .vagas71, .desafios70__um ul { margin-top: 8px; } .ocupado71 { margin-top: 12px; } .desafios70__um .nota { margin-top: 8px; }
+#root .faixa70 .faixa70__sair { min-height: 44px; margin-top: 4px; } .vazio71 { margin-bottom: 12px; }

@@ -49,7 +49,7 @@ export const DESAFIOS70: readonly Desafio70[] = [
   { id: 'verba', titulo: 'A última verba', idade: 52, situacao: 'Trinta anos cavando no lugar errado. Agora você acha que é o certo.', objetivo: 'Levar um achado seu ao museu antes dos 60', nivel: 'Médio', peca: 'ex71_sol', nova: true,
     comeca: ['Coordena a arqueologia da universidade', 'Verba para uma temporada', 'Um aluno que acredita em você'], dica: 'A escavação fica em Carreira, na parte Trabalho: Expedições.', nome: 'Inês', sobrenome: 'Ferraz', genero: 'feminino', municipioId: 'teresina-pi', onde: 'Teresina', semente: 7107, classe: 'media' },
   { id: 'parque', titulo: 'O parque enferrujado', idade: 58, situacao: 'Seu irmão deixou uma roda-gigante parada e um portão que range em fá.', objetivo: 'Reabrir e passar três temporadas sem acidente', nivel: 'Médio', peca: 'ex71_gigante', nova: true,
-    comeca: ['Parque fechado há nove anos', 'Quatro brinquedos, um funciona', 'Uma cidade com saudade'], dica: 'O parque fica em Dinheiro e lugares, em Patrimônio, nas suas empresas.', nome: 'Vera', sobrenome: 'Lombardi', genero: 'feminino', municipioId: 'pocos-de-caldas-mg', onde: 'Poços de Caldas', semente: 7108, classe: 'media' }
+    comeca: ['Parque fechado há nove anos', 'Quatro brinquedos, um funciona', 'Uma cidade com saudade'], dica: 'O parque fica em Dinheiro e lugares, em Patrimônio, nas suas empresas.', nome: 'Vera', sobrenome: 'Lombardi', genero: 'feminino', municipioId: 'pocos-de-caldas-mg', onde: 'Poços de Caldas', semente: 7690, classe: 'media' }
 ];
 export const desafio70 = (id: string | undefined): Desafio70 | undefined => DESAFIOS70.find(d => d.id === id);
 export const desafioDaPeca70 = (peca: string): Desafio70 | undefined => DESAFIOS70.find(d => d.peca === peca);
