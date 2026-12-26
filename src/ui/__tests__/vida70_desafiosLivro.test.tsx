@@ -1,6 +1,4 @@
 // @vitest-environment jsdom
-import '../../motor/sistemas/extrasCarregar38';
-import '../../motor/sistemas/extrasCarregar70';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { adulto } from '../../motor/__tests__/cenarios';
