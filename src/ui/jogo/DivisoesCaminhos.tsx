@@ -25,9 +25,11 @@ const Reality70 = lazy(() => import('../v70/Reality70').then(m => ({ default: m.
 import { naEstrada70 } from '../../motor/sistemas/estrada70';
 import { portaReality70 } from '../../motor/sistemas/portas70';
 /** VIDA 71: o palco do humor (a porta e quem faz nas horas vagas; quem vive disso encontra em Trabalho). */
+const Ator71 = lazy(() => import('../v71/Ator71').then(m => ({ default: m.Ator71 })));
+const Diretor71 = lazy(() => import('../v71/Diretor71').then(m => ({ default: m.Diretor71 })));
 const Humor71 = lazy(() => import('../v71/Humor71').then(m => ({ default: m.Humor71 })));
 const Circo71 = lazy(() => import('../v71/Circo71').then(m => ({ default: m.Circo71 })));
-import { oficioDoCirco71, oficioDoHumor71, portaCirco71, portaHumor71 } from '../../motor/sistemas/portas71';
+import { oficioDoCirco71, oficioDoDiretor71, oficioDoHumor71, portaAtor71, portaCinema71, portaCirco71, portaHumor71 } from '../../motor/sistemas/portas71';
 import { HobbiesQueAbrem26 } from '../v26/hobby/HobbyPorta26';
 import { EstiloDeLuta26 } from '../v26/lutas/EstiloDeLuta26';
 const PosCarreira26 = lazy(() => import('../v26/guia/Guia26').then(m => ({ default: m.PosCarreira26 })));
@@ -189,6 +191,8 @@ export function OutrosCaminhosDaVida({ vida, agir, irPara }: { vida: Vida; agir:
       {programa && portaReality70(vida) && <Suspense fallback={null}><Reality70 vida={vida} agir={agir} /></Suspense>}
       {portaHumor71(vida) && !oficioDoHumor71(vida) && <Suspense fallback={null}><Humor71 vida={vida} agir={agir} /></Suspense>}
       {(oficioDoHumor71(vida) || oficioDoCirco71(vida)) && <p className="ligacao-caminho"><span>{oficioDoCirco71(vida) ? 'A lona, a trupe e as praças' : 'O caderno e as noites de humor'} estão em Trabalho.</span> <button type="button" className="link" onClick={() => irPara('trabalho')}>Ir para Trabalho →</button></p>}
+      {portaAtor71(vida) && <Suspense fallback={null}><Ator71 vida={vida} agir={agir} /></Suspense>}
+      {portaCinema71(vida) && !oficioDoDiretor71(vida) && <Suspense fallback={null}><Diretor71 vida={vida} agir={agir} /></Suspense>}
       {portaCirco71(vida) && !oficioDoCirco71(vida) && <Suspense fallback={null}><Circo71 vida={vida} agir={agir} /></Suspense>}
       {!programa && portaReality70(vida) && (vida.reality70 || !naEstrada70(vida)) && <Suspense fallback={null}><Reality70 vida={vida} agir={agir} /></Suspense>}
       <PortasAbertas vida={vida} agir={agir} filtro={o => ['banda', 'grupo'].includes(o.tipo)} titulo="Portas da arte" />
@@ -201,7 +205,8 @@ export function OutrosCaminhosDaVida({ vida, agir, irPara }: { vida: Vida; agir:
       )}
       <EmConstrucao vida={vida} lista={construindo.filter(c => c.id !== 'esporte')} agir={agir} ir={ir} />
       <Devolutivas vida={vida} tipos={['arte']} />
-      <OutrosCaminhos vida={vida} agir={agir} irPara={irPara} ir={ir} ids={['arte', 'academia']} titulo="Arte e universidade: como cada um começa" />
+      {/* VIDA 71: com um papel ou um filme em curso, as portas de quem começa ficam recolhidas. */}
+      {vida.ator71?.em.length || vida.dir71?.filme ? <details className="ainda68"><summary>Outros começos: arte e universidade</summary><OutrosCaminhos vida={vida} agir={agir} irPara={irPara} ir={ir} ids={['arte', 'academia']} titulo="Arte e universidade: como cada um começa" /></details> : <OutrosCaminhos vida={vida} agir={agir} irPara={irPara} ir={ir} ids={['arte', 'academia']} titulo="Arte e universidade: como cada um começa" />}
       <CurriculoArtistico vida={vida} agir={agir} />
         </> },
         ...(i >= 14 ? [{ id: 'fe' as const, rotulo: 'Vida religiosa', oque: 'Os caminhos da sua tradição', ver: () => <>

@@ -23,6 +23,8 @@ import { tituloNovo } from '../sistemas/producoes';
 import { art42De, datasDoAno42, fazerData42 } from '../v42/arte/arte42';
 import { anoDaArte42 } from '../v42/arte/arteOps42';
 import { obra53De } from '../v53/arte/obra53';
+import { preparos71 } from '../v71/ator71';
+import { elencos71, estreias71, historias71 } from '../v71/diretor71';
 import { acoesDoTrabalho } from '../sistemas/profissao';
 
 beforeAll(async () => { await carregarMundo(); });
@@ -80,19 +82,16 @@ describe('VIDA 71 · o papel, do contrato à estreia', () => {
     expect(v.c42!.art!.av![c.id]).toBeDefined();
   });
 
-  it('a preparação inteira cabe no tempo da produção, e a produção acabada não deixa o papel aberto', () => {
+  it('o preparo e as cenas cabem no tempo da produção, e a produção acabada fecha o papel', () => {
     let v = assinar(ator(26, 'BR', 2010, 22), 'teatro', 1);
-    v = executar(v, OP({ o: 'arte42', acao: 'comecar', tipo: 'papel' })).vida;
-    for (const escolha of ['metodo', 'propor', 'entrevistas']) {
-      expect(disponibilidade(v, OP({ o: 'arte42', acao: 'etapa', escolha })).grau).toBe('permitido');
-      v = executar(v, OP({ o: 'arte42', acao: 'etapa', escolha })).vida;
-    }
-    expect(v.c42!.art!.projeto).toBeUndefined();
-    expect(Object.values(v.c42!.art!.av!)[0].critica).toBeGreaterThan(0.05);
-    let w = assinar(ator(26, 'BR', 2010, 23), 'teatro', 1);
-    w = executar(w, OP({ o: 'arte42', acao: 'comecar', tipo: 'papel' })).vida;
-    w = umAno(executar(w, OP({ o: 'arte42', acao: 'etapa', escolha: 'metodo' })).vida);
-    expect(w.c42!.art!.projeto).toBeUndefined();
+    const cid = emProducao(v)[0].id, p = preparos71(v, v.ator71!.em[0])[0];
+    v = executar(v, OP({ o: 'ator71', acao: 'preparar', cid, id: p.p.id })).vida;
+    expect(v.ator71!.em[0].prep).toBe(p.p.id);
+    v = executar(v, OP({ o: 'ator71', acao: 'cena', cid, op: 0 })).vida;
+    expect(v.ator71!.em[0].cenas[0].op).toBe(0);
+    v = umAno(v);
+    expect(v.ator71!.em.some(e => e.cid === cid)).toBe(false);
+    expect(v.ator71!.feitos.length).toBeGreaterThan(0);
   });
 
   it('o cachê entra no extrato e no ano de trabalho, uma vez', () => {
@@ -156,28 +155,24 @@ describe('VIDA 71 · o papel, do contrato à estreia', () => {
 
 describe('VIDA 71 · dirigir', () => {
   const diretor = (s: number, ano = 2010) => pronta(vidaEm(30, 'BR', ano, s), 'diretor_cinema', 70);
-  const op = (acao: string, mais: Record<string, unknown>) => OP({ o: 'obra53', acao, ...mais });
-
-  it('o edital recusado não paga; o aprovado vira verba do filme, e só o cachê vai para a conta', () => {
-    let sim = 0, nao = 0;
-    for (let s = 0; s < 30 && !(sim && nao); s++) {
-      let v = em(diretor(31), x => { x.id = `${x.id}-${s}`; });
-      v = executar(v, op('comecar', { tipo: 'filme' })).vida;
-      v = executar(v, op('etapa', { escolha: 'proprio' })).vida;
-      const antes = v.financas.conta;
-      v = executar(v, op('etapa', { escolha: 'edital' })).vida;
-      const p = v.obra53!.projeto!;
-      if (p.recusas) { nao++; expect(v.financas.conta).toBe(antes); expect(p.verba ?? 0).toBe(0); }
-      else { sim++; expect(p.verba!).toBeGreaterThan(0); expect(v.financas.conta - antes).toBeLessThan(p.verba! * 0.2); }
+  const op = (acao: string, mais: Record<string, unknown> = {}) => OP({ o: 'dir71', acao, ...mais });
+  /** O filme do começo à estreia, sem esperar os anos. */
+  const filmar = (v0: Vida): Vida => {
+    let v = executar(v0, op('comecar', { tam: 'curto' })).vida;
+    for (let k = 0; k < 20 && v.dir71?.filme; k++) {
+      v = em(v, x => { x.financas.conta = 900_000; const m = x.dir71!.filme!; m.de = anoDe(x.t); if (m.passo === 'dinheiro') m.verba = m.orc; });
+      const m = v.dir71!.filme!, a = m.passo === 'roteiro' ? op('roteiro', { id: historias71(v)[0].h.id }) : m.passo === 'dinheiro' ? op('fechar') : m.passo === 'elenco' ? op('elenco', { tipo: elencos71(v)[0].tipo }) : m.passo === 'estreia' ? op('estrear', { onde: estreias71(v, m)[0].id }) : op(m.passo === 'filmagem' ? 'dia' : 'montar', { op: 0 });
+      const n = executar(v, a).vida; expect(n, m.passo).not.toBe(v); v = n;
     }
-    expect(sim).toBeGreaterThan(0); expect(nao).toBeGreaterThan(0);
-  });
+    return v;
+  };
 
   it('trocar de trabalho não apaga o filme em curso, e os direitos continuam', () => {
-    let v = executar(diretor(32), op('comecar', { tipo: 'filme' })).vida;
-    const titulo = v.obra53!.projeto!.titulo;
+    let v = executar(diretor(32), op('comecar', { tam: 'curto' })).vida;
+    v = executar(v, op('roteiro', { id: historias71(v)[0].h.id })).vida;
+    const titulo = v.dir71!.filme!.titulo;
     v = em(v, x => {
-      x.obra53!.feitos.push({ titulo: 'O recado', tipo: 'filme', ano: anoDe(x.t) - 1, resultado: 'sucesso', texto: 'ok', renda: 2, ate: anoDe(x.t) + 2 });
+      obra53De(x)!.feitos.push({ titulo: 'O recado', tipo: 'filme', ano: anoDe(x.t) - 1, resultado: 'sucesso', texto: 'ok', renda: 2, ate: anoDe(x.t) + 2 });
       contratar(x, criarRng(5), ocupacao('escritor'), 'teste'); obra53De(x);
     });
     expect(v.obra53!.perfil).toBe('escrita');
@@ -185,17 +180,13 @@ describe('VIDA 71 · dirigir', () => {
     const linhas = [v.financas.extrato, v.financas.extratoAberto].flatMap(e => e?.linhas ?? []);
     expect(linhas.some(l => l.rotulo === 'Direitos: O recado' && l.conta > 0)).toBe(true);
     v = em(v, x => { contratar(x, criarRng(6), ocupacao('diretor_cinema'), 'teste'); obra53De(x); });
-    expect(v.obra53!.projeto!.titulo).toBe(titulo);
+    expect(v.dir71!.filme!.titulo).toBe(titulo);
     expect((v.passado55?.obras ?? []).filter(o => o.oc === 'diretor_cinema').length).toBe(0);
   });
 
   it('os títulos não se repetem na carreira, e o filme entra no currículo', () => {
     let v = diretor(33, 1955);
-    for (let f = 0; f < 7; f++) {
-      v = em(v, x => { x.financas.conta = 900_000; obra53De(x)!.etapasNoAno = 0; });
-      v = executar(v, op('comecar', { tipo: 'filme' })).vida;
-      for (const escolha of ['proprio', 'bolso', 'novos', 'cortar', 'enxuta', 'festival']) { v = em(v, x => { x.obra53!.etapasNoAno = 0; }); v = executar(v, op('etapa', { escolha })).vida; }
-    }
+    for (let f = 0; f < 7; f++) v = filmar(v);
     const ts = v.obra53!.feitos.map(x => x.titulo);
     expect(ts.length).toBe(7);
     expect(new Set(ts).size).toBe(7);
@@ -205,7 +196,7 @@ describe('VIDA 71 · dirigir', () => {
   it('com filme andando ou recente, o trabalho não "mingua até acabar"', () => {
     for (let s = 0; s < 6; s++) {
       let v = em(diretor(40 + s, s % 2 ? 1954 : 2003), x => { x.trabalho.atual!.desempenho = 20; });
-      for (let k = 0; k < 8; k++) { v = em(v, x => { if (!x.obra53?.projeto) x.obra53 = undefined; obra53De(x); x.financas.conta = 90_000; }); if (!v.obra53!.projeto) v = executar(v, op('comecar', { tipo: 'filme' })).vida; v = umAno(v); if (idadeDe(v) >= 60) break; expect(v.trabalho.atual?.ocupacaoId, `semente ${s}, ano ${k}`).toBe('diretor_cinema'); }
+      for (let k = 0; k < 8; k++) { v = em(v, x => { obra53De(x); x.financas.conta = 90_000; }); if (!v.dir71?.filme) v = executar(v, op('comecar', { tam: 'curto' })).vida; v = umAno(v); if (idadeDe(v) >= 60) break; expect(v.trabalho.atual?.ocupacaoId, `semente ${s}, ano ${k}`).toBe('diretor_cinema'); }
     }
   });
 

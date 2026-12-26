@@ -1,11 +1,13 @@
 /**
- * VIDA 71 · O TRABALHO DE QUEM VIVE DO PALCO, DA LONA OU DA COZINHA: uma fila só de partes. Primeiro as do ofício (as noites,
+ * VIDA 71 · O TRABALHO DE QUEM VIVE DO PALCO, DO SET, DA LONA OU DA COZINHA: uma fila só de partes. Primeiro as do ofício (as noites,
  * o cardápio, a trupe); depois "O emprego" (o crachá, os casos, o que falta) e "Dia a dia" (o que dá para fazer, a trajetória).
  */
 import type { ReactNode } from 'react';
-import { oficioDoCirco71, oficioDoHumor71 } from '../../motor/sistemas/portas71';
+import { oficioDoAtor71, oficioDoCirco71, oficioDoDiretor71, oficioDoHumor71 } from '../../motor/sistemas/portas71';
+import { Ator71 } from './Ator71';
 import { Chef71 } from './Chef71';
 import { Circo71 } from './Circo71';
+import { Diretor71 } from './Diretor71';
 import { Humor71 } from './Humor71';
 import type { Extra71, Extras71, P71 } from './pecasPalco71';
 
@@ -16,6 +18,6 @@ export function Palco71({ vida, agir, ver }: P71 & { ver: (p: Extra71) => ReactN
     { id: 'emprego', rotulo: emp ? 'O emprego' : 'O ofício', oque: 'O contrato e o que o ano pediu', conta: casos, ver: () => ver('emprego') },
     { id: 'dia', rotulo: 'Dia a dia', oque: 'O que dá para fazer, e por onde você passou', ver: () => ver('dia') }
   ];
-  const T = oficioDoHumor71(vida) ? Humor71 : oficioDoCirco71(vida) ? Circo71 : Chef71;
+  const T = oficioDoAtor71(vida) ? Ator71 : oficioDoDiretor71(vida) ? Diretor71 : oficioDoHumor71(vida) ? Humor71 : oficioDoCirco71(vida) ? Circo71 : Chef71;
   return <T vida={vida} agir={agir} extras={extras} />;
 }

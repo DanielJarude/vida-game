@@ -69,8 +69,8 @@ export function receberDaCena71(v: Vida, bruto: number, custos: number, rotulo: 
 
 /** O bruto de referência de cada tipo de produção (a produção inteira, papel coadjuvante, porte médio). */
 // (Calibrado na simulação do FIX 3.1: iniciante ganha pouco; quem tem nome, bem mais — e o topo é raro, não a mediana.)
-const BASE_TIPO: Partial<Record<ItemCurriculo['tipo'], number>> = { publicidade: 2500, curta: 1200, teatro: 3000, filme: 9000, serie: 11000, novela: 30000 };
-const PORTE = [0.55, 1, 1.7, 2.8];
+const BASE_TIPO: Partial<Record<ItemCurriculo['tipo'], number>> = { publicidade: 2500, curta: 1000, teatro: 2300, filme: 9000, serie: 11000, novela: 30000 };
+const PORTE = [0.45, 0.8, 1.6, 2.8];
 /** O orçamento da casa (a TV aberta paga mais que a produtora independente). */
 const CASA: Record<string, number> = {
   'uma emissora de TV aberta': 1.3, 'um estúdio de cinema': 1.1, 'um coletivo de cinema': 0.5, 'uma plataforma de streaming': 1.2, 'um canal por assinatura': 0.9, 'uma produtora de cinema': 1,
@@ -112,7 +112,7 @@ export function cacheAudiovisual(v: Vida, o: { tipo: ItemCurriculo['tipo']; port
   // Arredondado a dez reais (a cem, o agente de um trabalho pequeno não levava nada).
   const comissao = ag ? Math.round(bruto * ag.comissao / 10) * 10 : 0;
   const longe = integralDe(o.tipo, o.porte) && nivelDeOferta(v.moradia.municipioId) < 3;
-  const despesas = Math.round((bruto * 0.05 + (longe ? 900 * (DURACAO[o.tipo] ?? 1) : 0)) / 10) * 10;
+  const despesas = Math.round((bruto * (o.tipo === 'teatro' ? 0.12 : 0.05) + (longe ? 900 * (DURACAO[o.tipo] ?? 1) : 0)) / 10) * 10;
   return { bruto, comissao, despesas, liquido: bruto - comissao - despesas, fatores: { nome, casa, orcamento, negociacao } };
 }
 
@@ -128,6 +128,7 @@ export function novaProposta(v: Vida, o: { tipo: ItemCurriculo['tipo']; porte: 0
   const ficha = o.continuacaoDe ? { genero: antes?.genero ?? cv?.genero, sinopse: antes?.sinopse, personagem: antes?.personagem ?? cv?.personagem } : nova;
   const x: ContratoAV = { id, tipo: o.tipo, titulo: o.titulo, casa: o.casa, papel: o.papel, porte: o.porte, meses: DURACAO[o.tipo] ?? 1, integral: integralDe(o.tipo, o.porte), bruto: c.bruto, comissao: c.comissao, despesas: c.despesas, status: 'proposta', tProposta: v.t, pessoaId: o.pessoaId,
     ...(ficha.genero ? { genero: ficha.genero } : {}), ...(ficha.sinopse ? { sinopse: ficha.sinopse } : {}), ...(ficha.personagem ? { personagem: ficha.personagem } : {}), ...(o.convite ? { convite: true } : {}), ...(o.continuacaoDe ? { continuacaoDe: o.continuacaoDe } : {}) };
+  GANCHOS_AV42.ficha?.(v, x);
   const lista = audiovisual(v).contratos;
   lista.push(x);
   if (lista.length > LIMITE_CONTRATOS) lista.splice(0, lista.length - LIMITE_CONTRATOS);
@@ -206,11 +207,13 @@ export function executarAV(v: Vida, r: Rng, oque: OqueAV, id?: string): { texto:
         return { texto: `${ag ? `${ag.nome} voltou com` : 'A produção topou'} uma contraproposta: ${contaDoContrato(c!)}.`, tom: 'bom' };
       }
       c!.status = 'recusado';
+      GANCHOS_AV42.recusa?.(v, c!);
       escrever(v, { texto: `Pediu mais pelo papel em "${c!.titulo}". A produção não subiu — e chamou a segunda opção do teste.`, relevancia: 'biografia', tema: 'trabalho', tom: 'ruim', escolha: true });
       return { texto: 'A produção não subiu a oferta e chamou outra pessoa.', tom: 'ruim' };
     }
     case 'recusar_contrato':
       c!.status = 'recusado';
+      GANCHOS_AV42.recusa?.(v, c!);
       escrever(v, { texto: `Recusou ${descricaoDoContrato(c!)}.`, relevancia: 'cotidiano', tema: 'trabalho', escolha: true });
       return { texto: 'Você disse não. O papel foi para outra pessoa.', tom: 'neutro' };
     case 'romper_contrato': {
@@ -248,7 +251,7 @@ export function iniciarProducao(v: Vida, c: ContratoAV): string {
 
 /** O trabalho feito: o líquido entra, a obra vai para o currículo, a repercussão mexe no que vem depois. */
 /** VIDA 42: o que a preparação, a filmagem e a divulgação somaram na crítica e no público do trabalho (pacote `motor-extras42`). */
-export const GANCHOS_AV42: { critica?: (v: Vida, id: string) => number; publico?: (v: Vida, id: string) => number; /** VIDA 71: a produção começou (a agenda do ano muda) e acabou (o papel em preparo se fecha). */ comeco?: (v: Vida, c: ContratoAV) => void; fim?: (v: Vida, id: string) => void } = {};
+export const GANCHOS_AV42: { critica?: (v: Vida, id: string) => number; publico?: (v: Vida, id: string) => number; /** VIDA 71: a produção começou (a agenda do ano muda) e acabou (o papel em preparo se fecha). */ /** VIDA 71: a proposta nasceu (o tipo do papel, a distância); o papel foi para outra pessoa. */ ficha?: (v: Vida, c: ContratoAV) => void; recusa?: (v: Vida, c: ContratoAV) => void; comeco?: (v: Vida, c: ContratoAV) => void; fim?: (v: Vida, id: string) => void } = {};
 
 export function concluirProducao(v: Vida, c: ContratoAV, r: Rng | undefined): void {
   // Um trabalho termina uma vez só (o cachê e o currículo não se repetem).
@@ -325,6 +328,7 @@ export function processarAudiovisual(v: Vida, r: Rng): void {
     if (c.status === 'em_producao' && c.tFim !== undefined && v.t >= c.tFim) concluirProducao(v, c, r);
     else if (c.status === 'proposta' && v.t - c.tProposta >= 12) {
       c.status = 'expirou';
+      GANCHOS_AV42.recusa?.(v, c);
       escrever(v, { texto: `A proposta para ${descricaoDoContrato(c)} venceu sem resposta: a produção seguiu com outra pessoa.`, relevancia: 'cotidiano', tema: 'trabalho', tom: 'ruim' });
     }
   }

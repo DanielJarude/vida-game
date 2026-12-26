@@ -22,6 +22,8 @@ export function passarA71(v: Vida, _antes: Vida, _herdeiroId: string, _nomeMorto
   v.chef71 = undefined;
   v.humor71 = undefined;
   v.circo71 = undefined;
+  v.ator71 = undefined;
+  v.dir71 = undefined;
   v.arqueologia71 = undefined;
   v.agencia71 = undefined;
   v.inventor71 = undefined;

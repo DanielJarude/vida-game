@@ -18,6 +18,8 @@ import { artistaAtivo42 } from '../v42/arte/arte42';
 import { ESCADA53, PROJETOS53, escolhasDaEtapa53, especiais53, obra53De } from '../v53/arte/obra53';
 import { CATALOGO } from '../conteudo/catalogo';
 import type { Vida } from '../tipos';
+import { anoDe } from '../tempo';
+import { bolsas71, fazerDir71 } from '../v71/diretor71';
 
 beforeAll(async () => { await carregarMundo(); });
 
@@ -46,14 +48,14 @@ function fazerUmaObra(v: Vida, tipo?: string): Vida {
 }
 
 describe('VIDA 53 · a obra de cada carreira', () => {
-  it('cada ofício artístico tem a sua obra e a sua escada; o cinema tem seis etapas', () => {
+  it('cada ofício artístico tem a sua obra e a sua escada; o filme mora na VIDA 71', () => {
     for (const [oc, perfil] of [['bailarino', 'danca'], ['escritor', 'escrita'], ['musico_orquestra', 'orquestra'], ['produtor_musical', 'produtor'], ['tatuador', 'visual'], ['diretor_cinema', 'cinema']] as const) {
       const v = com(oc, oc.length);
       const x = obra53De(v);
       expect(x?.perfil, oc).toBe(perfil);
       expect(ESCADA53[perfil].length).toBeGreaterThanOrEqual(4);
     }
-    expect(PROJETOS53.cinema[0].etapas.map(e => e.titulo)).toEqual(['O roteiro', 'A captação', 'O elenco', 'A filmagem', 'A montagem', 'O lançamento']);
+    expect(PROJETOS53.cinema).toEqual([]);
     expect(PROJETOS53.escrita[0].etapas.map(e => e.titulo)).toEqual(['O manuscrito', 'O agente ou a editora', 'A edição', 'O lançamento']);
   });
 
@@ -71,15 +73,17 @@ describe('VIDA 53 · a obra de cada carreira', () => {
     expect(['sucesso', 'morno', 'fracasso']).toContain(x.feitos[0].resultado);
   });
 
-  it('o filme mostra a captação da época: Embrafilme nos anos 80, lei de incentivo depois de 1993, streaming só para quem já fez longa', () => {
-    const v = com('diretor_cinema', 9);
-    const x = obra53De(v)!;
-    v.obra53!.projeto = { tipo: 'filme', titulo: 'Teste', etapa: 1, qualidade: 50, risco: 10, gasto: 0, recusas: 0, inicio: x.ano, marcas: [] };
-    const ids = escolhasDaEtapa53(v, x).map(e => e.id);
-    const ano = x.ano;
-    if (ano >= 1993) expect(ids).toContain('lei');
-    if (ano > 1989) expect(ids).not.toContain('embrafilme');
-    expect(ids).not.toContain('streaming'); // o curta-metragista não vende para plataforma
+  it('o filme mostra o dinheiro da época: a estatal nos anos 70 e 80, a lei de incentivo depois de 1993, a plataforma só para quem já tem nome', () => {
+    const v = com('diretor_cinema', 9), ano = anoDe(v.t);
+    fazerDir71(v, { o: 'dir71', acao: 'comecar', tam: 'curto' });
+    const m = v.dir71!.filme!;
+    m.tam = 'longa'; m.passo = 'dinheiro';
+    // As quatro portas do ano são sorteadas: tentar uma abre lugar para outra.
+    const ids = new Set<string>();
+    for (let k = 0; k < 12; k++) for (const b of bolsas71(v)) { ids.add(b.b.id); if (!b.b.bolso) m.tent.push(b.b.id); }
+    expect(ids.has('lei_br')).toBe(ano >= 1993);
+    expect(ids.has('embrafilme')).toBe(ano >= 1970 && ano <= 1989);
+    expect(ids.has('plataforma')).toBe(false);
   });
 
   it('a orquestra sobe por concurso; a dança escolhe companhia ou vida independente; o estúdio das visuais', () => {
