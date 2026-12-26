@@ -2,7 +2,7 @@
 import type { Acao } from '../../motor/acoes';
 import type { Vida } from '../../motor/tipos';
 import { anoDe } from '../../motor/tempo';
-import { abertas71, custoPecas71, direitos71, doEstado71, evento71, mercados71, naoServe71, ctx71, ofertas71, PROVAS_ANO71, provas71, provasNoAno71, qualidade71, quemE71, renda71, rendendo71, texto71, un71, type OpInventor71, type Proj71 } from '../../motor/v71/inventor71';
+import { abertas71, custoPecas71, lancadaNoAno71, direitos71, doEstado71, evento71, mercados71, naoServe71, ctx71, ofertas71, PROVAS_ANO71, provas71, provasNoAno71, qualidade71, quemE71, renda71, rendendo71, texto71, un71, type OpInventor71, type Proj71 } from '../../motor/v71/inventor71';
 import { invento71, type Invento71 } from '../../motor/v71/dados/inventos71';
 import { BotaoAcao } from '../comum';
 import { dinheiroCheio } from '../leituraMaterial';
@@ -31,7 +31,8 @@ function Chegou({ vida, agir }: P) {
 }
 
 function Problemas({ vida, agir }: P) {
-  const l = ofertas71(vida);
+  const l = ofertas71(vida), saiu = lancadaNoAno71(vida);
+  if (saiu) return <p className="vazio">{invento71(saiu.id)?.nome}: saiu da sua bancada neste ano. A casa pediu uma folga, e a próxima ideia fica para o ano que vem.</p>;
   if (!l.length) return <p className="vazio">Hoje nada em casa pede invenção. Um incômodo novo aparece quando a vida muda: um bebê, um bicho, outra casa, outro trabalho.</p>;
   return <>
     <p className="nota">{l.length > 1 ? 'O que incomoda na sua casa hoje. Cabe um projeto por vez.' : 'O que incomoda na sua casa hoje.'}</p>

@@ -200,7 +200,7 @@ export const SITUACOES_P71: SituacaoP71[] = [
       { id: 'gratis', r: 'Dar água para todo mundo', e: { caixa: -3500, ale: 9, rep: 4 }, diz: 'Um senhor voltou três vezes e pediu para falar com quem manda. Era para agradecer.' },
       { id: 'dobro', r: 'Dobrar o preço da água', e: { caixa: 6000, ale: -10, rep: -7 }, diz: 'Vendeu tudo. A placa com o preço também ficou conhecida.' },
       { id: 'mangueira', r: 'Ligar a mangueira no pátio', e: { caixa: -600, ale: 5 }, diz: 'Virou o brinquedo mais disputado do dia. A equipe foi embora ensopada.' }] },
-  { id: 'calor_mascote', quando: c => c.clima === 'calor' && c.p.equipe >= 6, peso: 3, t: c => `${c.ani.n} saiu da fantasia do mascote com a cara de quem viu Deus. Lá dentro faz mais de quarenta e cinco graus.`,
+  { id: 'calor_mascote', quando: c => c.clima === 'calor' && c.p.equipe >= 6, peso: 3, t: c => `${c.ani.n} saiu da fantasia do mascote com cara de quem atravessou um deserto. Lá dentro faz mais de quarenta e cinco graus.`,
     ops: c => [
       { id: 'revezar', r: 'Revezar de vinte em vinte minutos', e: { caixa: -1400, ale: 3 }, diz: 'O mascote mudou de altura quatro vezes no mesmo dia. Só um menino reparou.' },
       { id: 'ferias', r: 'Mandar o mascote de férias', e: { ale: -3, rep: 1 }, diz: `Uma placa avisa que ele foi à praia. ${c.ani.n} foi também.` },
@@ -350,7 +350,7 @@ export const SITUACOES_P71: SituacaoP71[] = [
       { id: 'numero', r: 'Distribuir número com hora marcada', e: { ale: 8, caixa: -400 }, diz: 'Enquanto esperavam a hora, gastaram na lanchonete. Funcionou por dois motivos.' },
       { id: 'magico', r: `Mandar ${c.ani.n} divertir quem espera`, e: { ale: 5, caixa: -200 }, diz: 'O truque da moeda deu errado e a moeda sumiu mesmo. Foi o que mais agradou.' }] },
   /* ---- a equipe */
-  { id: 'eq_mec_filho', quando: c => c.p.n >= 1, peso: 3, t: c => `Vai nascer a criança de ${c.mec.n}, talvez hoje. ${oa(c.mec, 'Ele', 'Ela')} insiste que dá para terminar o turno. As mãos dizem que não.`,
+  { id: 'eq_mec_filho', quando: c => c.p.n >= 1, peso: 3, t: c => `Vai nascer ${oa(c.mec, 'a criança', 'a primeira sobrinha')} de ${c.mec.n}, talvez hoje. ${oa(c.mec, 'Ele', 'Ela')} insiste que dá para terminar o turno. As mãos dizem que não.`,
     ops: c => [
       { id: 'vai', r: 'Mandar para casa, com o dia pago', e: { caixa: -700, d: 4, rep: 2, feliz: 2 }, diz: `Nasceu às onze da noite. ${c.mec.n} trouxe charuto de chocolate para todo mundo.` },
       { id: 'metade', r: 'Ficar só até revisar os principais', e: { d: -3, estresse: 2 }, diz: 'Chegou a tempo, com graxa na certidão.' }] },
@@ -407,7 +407,7 @@ export const SITUACOES_P71: SituacaoP71[] = [
     ops: c => [
       { id: 'caca', r: 'Esconder dez pistas pelo parque', e: { caixa: -300, ale: 6 }, diz: 'A última estava nas costas do mascote. Ninguém nunca olhou tanto para ele.' },
       { id: 'tomada', r: 'Pôr tomadas nos bancos', e: { caixa: -1100, ale: 3 }, diz: `${c.bil.n} descobriu uma família que vem só pela tomada. Compram pipoca.` }] },
-  { id: 'fotografo', quando: c => c.ano < 1970, peso: 3, t: () => 'Um fotógrafo lambe-lambe pediu um canto perto da saída. O cavalinho de madeira dele é mais bonito que os seus.',
+  { id: 'fotografo', quando: c => c.ano < 1970, peso: 3, t: c => `Um fotógrafo ${c.pais === 'BR' ? 'lambe-lambe' : c.pais === 'PT' ? 'à la minute' : 'de praça, com câmera de caixote,'} pediu um canto perto da saída. O cavalinho de madeira dele é mais bonito que os seus.`,
     ops: () => [
       { id: 'parte', r: 'Dar o canto por uma parte das fotos', e: { caixa: 1100, ale: 3 }, diz: 'Em todas as casas da cidade há agora uma foto séria tirada no lugar mais alegre dela.' },
       { id: 'equipe', r: 'Trocar o canto por um retrato da equipe', e: { ale: 4, feliz: 2 }, diz: 'Quarenta segundos sem piscar. Só o mascote conseguiu.' }] },
@@ -417,7 +417,7 @@ export const SITUACOES_P71: SituacaoP71[] = [
       { id: 'soldado', r: 'Entrada livre para quem está de licença', e: { caixa: -900, rep: 7 }, diz: 'Um rapaz de farda andou no carrossel, sozinho, três vezes. Ninguém riu.' }] },
   { id: 'crise', quando: c => ['crise', 'desaceleracao'].includes(c.v.economia?.fase ?? ''), peso: 4, t: () => 'O dinheiro anda curto na cidade. As famílias chegam, leem a tabela de preços e dão a volta no quarteirão, conversando baixo.',
     ops: () => [
-      { id: 'troca', r: 'Aceitar um quilo de comida como ingresso', e: { caixa: -2200, vis: 1.15, rep: 8 }, diz: 'Encheram duas salas. Metade voltou para as próprias famílias da fila, sem ninguém comentar.' },
+      { id: 'troca', r: 'Aceitar comida para doação como ingresso', e: { caixa: -2200, vis: 1.15, rep: 8 }, diz: 'Encheram duas salas. Metade voltou para as próprias famílias da fila, sem ninguém comentar.' },
       { id: 'quarta', r: 'Fazer da quarta-feira o dia da metade', e: { vis: 1.1, caixa: -1000, rep: 3 }, diz: 'A quarta virou domingo.' },
       { id: 'manter', r: 'Manter a tabela', e: { rep: -4 }, diz: 'A volta no quarteirão ficou mais comprida.' }] },
   { id: 'rival', quando: c => c.e.concorrente53 !== undefined && c.v.t - c.e.concorrente53 <= 24, peso: 5, t: () => 'A atração nova da cidade pôs um cartaz bem em frente ao seu portão. Com uma seta apontando para o outro lado.',
@@ -436,7 +436,7 @@ export const SITUACOES_P71: SituacaoP71[] = [
     ops: () => [
       { id: 'pacote', r: 'Montar uma festa e cobrar um pacote', e: { caixa: 2600, ale: 2 }, diz: 'O bolo tinha a forma do parque. Ninguém quis comer o banheiro.' },
       { id: 'canto', r: 'Ceder um canto e cantar parabéns com a fila', e: { ale: 7, rep: 2, caixa: -150 }, diz: 'Trezentas pessoas cantaram para alguém que não conheciam. Ela agradeceu uma por uma.' }] },
-  { id: 'idosos', quando: c => c.clima === 'sol' || c.clima === 'frio', peso: 2, t: () => 'O grupo da terceira idade reservou a terça. Pediram os mais altos, sem espera, e café forte.',
+  { id: 'idosos', quando: c => c.clima === 'sol' || c.clima === 'frio', peso: 2, t: c => `${c.ano >= 1980 ? 'O grupo da terceira idade' : 'Um grupo de aposentados'} reservou a terça. Pediram os mais altos, sem espera, e café forte.`,
     ops: () => [
       { id: 'tudo', r: 'Abrir tudo, só para eles, por uma hora', e: { caixa: 900, ale: 5, rep: 4 }, diz: 'Uma senhora de oitenta e um pediu para sentar na frente. Pediu de novo.' },
       { id: 'baile', r: 'Montar um baile ao lado do café', e: { caixa: -300, ale: 6, rep: 3 }, diz: 'Dois viúvos dançaram a tarde inteira. Voltaram na outra terça, sem o grupo.' }] },

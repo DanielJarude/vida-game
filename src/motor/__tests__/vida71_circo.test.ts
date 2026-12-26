@@ -113,7 +113,9 @@ describe('a queda, o ano e a saída', () => {
     expect(agir(v, { acao: 'sair' }).ok).toBe(true); expect(v.circo71).toBeUndefined(); expect(circoDe71(v)).toBeUndefined(); expect(v.trabalho.atual).toBeFalsy();
   });
   it('caixa no fundo fecha o circo, sem dívida para a pessoa; o dono recebe o que sobra', () => {
-    const v = limpa(adulto(24, { semente: 13 })); entrar(v); v.circo71!.caixa = -20000; const d = v.financas.dividas?.length ?? 0; umAno(v); expect(v.circo71).toBeUndefined(); expect(v.financas.dividas?.length ?? 0).toBe(d);
+    // Duas vidas iguais, uma com o circo falido: o que muda entre elas é só o circo (aluguel, cartão e o resto do ano são os mesmos nas duas).
+    const par = [false, true].map(fali => { const v = limpa(adulto(24, { semente: 13 })); entrar(v); v.financas.conta = 80000; if (fali) v.circo71!.caixa = -20000; umAno(v); return v; }), dividas = par.map(v => (v.financas.dividas ?? []).map(x => `${x.tipo}: ${x.descricao}`)), fim = par.map(v => v.biografia.filter(e => /^O Circo .* fechou\./.test(e.texto)).length);
+    expect(par[0].circo71).toBeTruthy(); expect(par[1].circo71).toBeUndefined(); expect(dividas[1]).toEqual(dividas[0]); expect(fim).toEqual([0, 1]);
     const w = limpa(adulto(27, { semente: 14 })); entrar(w); w.financas.conta = 900000; const h = w.circo71!; h.desde -= 60; h.feitos = [1, 2, 3, 4, 5].map(k => ({ t: w.t - k * 6, mun: w.moradia.municipioId, ok: true, num: 'mag' as const }));
     expect(agir(w, { acao: 'dono' }).ok).toBe(false); expect(agir(w, { acao: 'artista' }).ok).toBe(true); const antes = w.financas.conta; w.circo71!.c = { t: 70, p: 70, m: 70 }; expect(agir(w, { acao: 'dono' }).ok).toBe(true); expect(w.financas.conta).toBeLessThan(antes); expect(w.trabalho.atual!.ocupacaoId).toBe('circo_dono');
     w.circo71!.caixa = 20000; umAno(w); expect(w.circo71!.ano).toMatch(/para você depois das contas/);

@@ -89,6 +89,8 @@ export function ofertas71(v: Vida): Oferta71[] {
   }
   return out.sort((a, b) => b.p - a.p).slice(0, 3);
 }
+/** Uma invenção lançada por ano: a que saiu da bancada neste ano, se houver (a gaveta não conta). */
+export const lancadaNoAno71 = (v: Vida) => v.inventor71?.feitos.find(f => !f.herdado && f.como !== 'gaveta' && anoDe(f.t) === anoDe(v.t));
 /** Por que a peça não entra nesta casa ou neste ano (`undefined`: entra). `some`: ela nem aparece. */
 export function naoServe71(c: CtxInv71, p: Peca71): { motivo: string; some?: boolean } | undefined {
   if (p.desde && c.r.ano < p.desde) return { motivo: 'Ainda não existe', some: true };
@@ -233,6 +235,7 @@ export function dispInventor71(v: Vida, op: OpInventor71): Veredito {
   if (op.acao === 'comecar') {
     if (x) return bloqueio('incompativel', 'Um projeto por vez: termine ou guarde o que está na bancada.');
     if (rendendo71(v).some(f => f.como === 'fabrica' && !f.herdado)) return bloqueio('incompativel', 'A casa está cheia de caixas do aparelho que você fabrica.');
+    if (lancadaNoAno71(v)) return bloqueio('incompativel', 'Você já lançou uma invenção neste ano. A bancada espera o ano que vem.');
     return ofertas71(v).some(o => o.inv.id === op.id) ? PERMITIDO : bloqueio('impossivel', 'Esse incômodo não é da sua casa.');
   }
   if (!x) return bloqueio('impossivel', 'Não há projeto na bancada.');

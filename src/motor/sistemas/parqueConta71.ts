@@ -114,11 +114,13 @@ export interface Leitura71 { vis: number; ale: number; filas: Record<number, num
 const VIS_CEU: Record<Clima71, number> = { sol: 1, calor: 1.05, chuva: 0.62, feriado: 1.7, noite: 1.3, vento: 0.85, frio: 0.65 };
 const CICLO71: Record<string, number> = { expansao: 1.06, normal: 1, desaceleracao: 0.95, crise: 0.84, recuperacao: 0.98 };
 
+/** Parque grande custa mais que a soma dos brinquedos: seguro, escritório, oficina, vigia. Por semana. */
+export const tamanho71 = (n: number): number => Math.pow(Math.max(0, n - 4), 2.2) * 900;
 /** Quanta gente o lugar, a época e a novidade trazem, antes de olhar o mapa. */
-export function movimento71(v: Vida, e: Empresa): number {
-  const p = e.setor!.parque71!, porte = { metropole: 1.3, capital: 1.12, metropolitana: 1, polo: 0.9, pequena: 0.7 }[municipio(e.municipioId).perfil] ?? 1;
-  const parado = p.n - p.novo; // sem brinquedo novo há três anos, a cidade já conhece tudo
-  return porte * (pertoDaAgua(e.municipioId) ? 1.08 : 1) * (CICLO71[v.economia?.fase ?? 'normal'] ?? 1) * (v.mundo14?.efeitos?.ramos?.parque ?? 1) * (1 + Math.min(0.2, p.n * 0.04)) * (parado >= 3 ? Math.max(0.78, 1 - (parado - 2) * 0.05) : 1);
+export function movimento71(v: Vida, e: Empresa, novidade = false): number {
+  const p = e.setor!.parque71!, porte = { metropole: 1.2, capital: 1.1, metropolitana: 1.04, polo: 0.98, pequena: 0.82 }[municipio(e.municipioId).perfil] ?? 1;
+  const parado = novidade ? 0 : p.n - p.novo; // sem brinquedo novo há três anos, a cidade já conhece tudo
+  return porte * (pertoDaAgua(e.municipioId) ? 1.06 : 1) * (CICLO71[v.economia?.fase ?? 'normal'] ?? 1) * (v.mundo14?.efeitos?.ramos?.parque ?? 1) * (1 + Math.min(0.2, p.n * 0.04)) * (parado >= 3 ? Math.max(0.78, 1 - (parado - 2) * 0.05) : 1);
 }
 const lim = (n: number, a = 0, b = 100) => Math.max(a, Math.min(b, n));
 /** Uma semana do parque: quem vem, onde a fila cresce, quem sai contente. O mapa decide quase tudo. */
@@ -128,7 +130,7 @@ export function ler71(p: Parque71, rep: number, clima: Clima71, mov = 1, ev: EvP
   // O segundo igual atrai menos: quem já foi em um não faz a outra fila.
   const somar = (xs: Item71[]) => { const vistos: Partial<Record<Tipo71, number>> = {}; return xs.reduce((s, i) => { const n = (vistos[i.t] = (vistos[i.t] ?? 0) + 1); return s + forca(i.t) * (n === 1 ? 1 : 0.4); }, 0); };
   const soma = somar(br), justo = Math.max(10, Math.round((18 + somar(abertos) * 0.12) / 5) * 5);
-  const vis = Math.round((soma > 0 ? Math.pow(soma, 0.4) * 190 : 0) * lim(1.55 - 0.55 * Math.pow(p.preco / justo, 1.4), 0.12, 1.3) * (0.5 + rep / 110) * VIS_CEU[clima] * mov * ev.vis);
+  const vis = Math.round((soma > 0 ? Math.pow(soma, 0.4) * 187 : 0) * lim(1.55 - 0.55 * Math.pow(p.preco / justo, 1.4), 0.12, 1.3) * (0.64 + rep / 160) * VIS_CEU[clima] * mov * ev.vis);
   const so = (t: Tipo71) => p.itens.filter(i => i.t === t), lan = so('lanche'), ban = so('banheiro'), som = so('sombra'), pra = so('praca'), rus = br.find(i => i.t === 'russa');
   const precisa = abertos.length + lan.length + ban.length + 2, aperto = 1 + Math.max(0, precisa - p.equipe) * 0.14;
   const filas: Record<number, number> = {}, q: Queixa71[] = []; let ale = 0;
@@ -153,7 +155,7 @@ export function ler71(p: Parque71, rep: number, clima: Clima71, mov = 1, ev: EvP
   if (p.n - p.novo >= 3) q.push({ k: 'velho', n: p.n - p.novo, peso: 9 });
   ale += Math.min(2, pra.length) * 5 + (clima === 'noite' ? 4 : 0) + ev.ale;
   const lanche = Math.round(lan.reduce((s, l) => s + Math.min(1500, vis * 0.8 / Math.max(1, lan.length)) * (br.some(b => filas[b.id] >= 20 && dist71(l, b) <= 1) ? 1.35 : 0.85) * (clima === 'calor' || clima === 'frio' ? 1.2 : 1), 0) * 8);
-  return { vis, ale: Math.round(lim(ale)), filas, queixas: q.sort((a, b) => b.peso - a.peso).filter((x, i) => q.findIndex(y => y.k === x.k && y.t === x.t) === i), justo, precisa, bilhete: Math.round(vis * p.preco * desconto), lanche, folha: p.equipe * SALARIO71, fixo: 4500 + abertos.reduce((s, i) => s + 1500 + PECAS_PARQUE71[i.t].preco * 0.012, 0) };
+  return { vis, ale: Math.round(lim(ale)), filas, queixas: q.sort((a, b) => b.peso - a.peso).filter((x, i) => q.findIndex(y => y.k === x.k && y.t === x.t) === i), justo, precisa, bilhete: Math.round(vis * p.preco * desconto), lanche, folha: p.equipe * SALARIO71, fixo: 4500 + abertos.reduce((s, i) => s + 1500 + PECAS_PARQUE71[i.t].preco * 0.012, 0) + tamanho71(abertos.length) };
 }
 
 /* ------------------------------------------------------------------ o dinheiro da temporada */
@@ -222,22 +224,26 @@ export function gerenteJoga71(v: Vida, e: Empresa, jeito: Jeito71, mao: number, 
   t.jeito = jeito; p.jeito = jeito;
   const caixa = () => e.caixa / u + saldoDaTemporada71(p), nota = (x: string) => { t.notas.push(x); };
   const custo = () => { const l = ler71(p, e.reputacao, 'sol'); return l.folha + l.fixo; };
+  // Quanto um brinquedo a mais deixa num ano, pela conta de hoje.
+  const sobra = (itens: Item71[], mov: number) => { const q = { ...p, itens, equipe: 99 }, l = ler71({ ...q, preco: ler71(q, e.reputacao, 'sol', mov).justo }, e.reputacao, 'sol', mov); return (l.bilhete + l.lanche) * 6.4 - (l.precisa * SALARIO71 + l.fixo) * 5; };
+  const ganho = (x: Tipo71) => sobra([...p.itens, { id: -1, t: x, x: 0, y: 0, d: 0 }], movimento71(v, e, true)) - sobra(p.itens, movimento71(v, e));
   if (t.fase === 'aberto' || t.fase === 'conta') { if (t.fase === 'aberto') fecharSemana71(v, e, SEM_EV71); t.k++; t.ev = undefined; t.extra = undefined; }
   while (t.k < SEMANAS_DO_ANO71) {
     // O básico que falta, e o brinquedo novo quando a ordem é crescer.
-    for (const [x] of VALE) { const c = PECAS_PARQUE71[x].preco; if (!p.itens.some(i => i.t === x) && jeito !== 'guardar' && caixa() > c + custo() * 1.5) { const l = melhorLote71(p, x, e.reputacao); if (l) { montar71(p, t, x, l.x, l.y); nota(`montou:${x}`); } } }
+    const quer = 1 + Math.floor(p.itens.filter(i => PECAS_PARQUE71[i.t].atrai).length / 6);
+    for (const [x] of VALE) { const c = PECAS_PARQUE71[x].preco; if (p.itens.filter(i => i.t === x).length < quer && jeito !== 'guardar' && caixa() > c + custo() * 1.5) { const l = melhorLote71(p, x, e.reputacao); if (l) { montar71(p, t, x, l.x, l.y); nota(`montou:${x}`); } } }
     if (jeito === 'crescer' && !t.notas.some(x => x.startsWith('novo:'))) {
-      const pode = ORDEM71.filter(x => PECAS_PARQUE71[x].atrai && existe71(x, ano) && !p.itens.some(i => i.t === x) && caixa() > PECAS_PARQUE71[x].preco * 1.05 + custo() * 2.2).sort((a, b) => PECAS_PARQUE71[b].atrai - PECAS_PARQUE71[a].atrai);
-      for (const x of pode) { const l = melhorLote71(p, x, e.reputacao); if (l) { montar71(p, t, x, l.x, l.y); nota(`novo:${x}`); break; } }
+      const pode = ORDEM71.filter(x => PECAS_PARQUE71[x].atrai && existe71(x, ano) && !p.itens.some(i => i.t === x) && caixa() > PECAS_PARQUE71[x].preco * 1.05 + custo() * 2.2).map(x => ({ x, g: ganho(x) })).filter(y => y.g > PECAS_PARQUE71[y.x].preco * 0.16).sort((a, b) => b.g - a.g);
+      for (const { x } of pode) { const l = melhorLote71(p, x, e.reputacao); if (l) { montar71(p, t, x, l.x, l.y); nota(`novo:${x}`); break; } }
     }
     for (const i of [...p.itens].sort((a, b) => b.d - a.d)) {
       if (!PECAS_PARQUE71[i.t].atrai) continue;
-      const corte = jeito === 'guardar' ? 75 : 58, viu = r.chance(clamp(mao + (jeito === 'cuidar' ? 25 : 5), 20, 98) / 100), c = custoRevisao71(i, true);
-      const parado = i.lacrado && !p.itens.some(o => PECAS_PARQUE71[o.t].atrai && !o.lacrado); // tudo lacrado: conserta mesmo devendo
-      if ((i.lacrado || (i.d >= corte && viu)) && (parado || caixa() > c)) { t.consertos += c; i.d = 4; if (i.lacrado) i.lacrado = undefined; else i.fechado = true; nota(`revisou:${i.t}`); }
+      const corte = jeito === 'guardar' ? 75 : 58, viu = r.chance(clamp(mao + (jeito === 'cuidar' ? 28 : 18), 20, 98) / 100), c = custoRevisao71(i, true);
+      const parado = i.lacrado && !p.itens.some(o => PECAS_PARQUE71[o.t].atrai && !o.lacrado); // revisão não espera: pode ir um pouco no vermelho
+      if ((i.lacrado || (i.d >= corte && viu)) && (parado || caixa() > c - 40000)) { t.consertos += c; i.d = 4; if (i.lacrado) i.lacrado = undefined; else i.fechado = true; nota(`revisou:${i.t}`); }
     }
     const l = ler71(p, e.reputacao, t.climas[t.k], movimento71(v, e));
-    p.preco = Math.max(10, l.justo + (jeito === 'guardar' ? 5 : 0) + (r.chance(mao / 100) ? 0 : r.pick([-10, 10])));
+    p.preco = Math.max(10, l.justo + (jeito === 'guardar' ? 5 : 0) + (r.chance(mao / 100) ? 0 : r.pick([-5, 5])));
     p.equipe = Math.max(3, l.precisa - (jeito === 'guardar' ? 1 : 0));
     const f = fecharSemana71(v, e, { vis: 1 + (r.next() - 0.5) * 0.12, ale: Math.round((mao - 55) / 8), caixa: 0, rep: 0 });
     for (const i of f.parou) nota(`parou:${i.t}`);

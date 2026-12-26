@@ -44,6 +44,10 @@ const VIDAS: Record<string, () => Vida> = {
 const era = (ano: number, municipioId = 'recife-pe') => { const v = viverAte(nova({ semente: 21, municipioId, ano: ano - 30, era: true }), 30); v.momento = null; v.financas.conta = 90000; return v; };
 
 describe('cada casa, um incômodo', () => {
+  it('uma invenção lançada por ano; a gaveta não conta', () => {
+    let v = inventar(VIDAS.avoEmCasa(), 'poltrona', 'venda'); const o = ofertas71(v)[0]; expect(o).toBeTruthy(); expect(pode(v, { acao: 'comecar', id: o.inv.id })).toBe(false);
+    v.t += 12; v = agir(v, { acao: 'comecar', id: ofertas71(v)[0].inv.id }); v = agir(v, { acao: 'gaveta' }); expect(pode(v, { acao: 'comecar', id: ofertas71(v)[0].inv.id })).toBe(true);
+  });
   it('dez vidas têm listas de problemas diferentes, e todas têm algum', () => {
     const l = Object.entries(VIDAS).map(([k, f]) => { const o = ofertas71(f()); expect(o.length, k).toBeGreaterThan(0); return o.map(x => `${x.inv.id}:${x.quem?.nome ?? ''}`).join(); });
     expect(new Set(l).size).toBe(l.length);

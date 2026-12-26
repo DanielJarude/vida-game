@@ -67,6 +67,8 @@ export const empresa71 = (v: Vida): Empresa | undefined => { const o = casaDoChe
 /** O estado vale só para a casa de agora: quem vendeu ou trocou de emprego começa outra cozinha. */
 export const chefDe71 = (v: Vida): Chef71 | undefined => (v.chef71 && v.chef71.onde === casaDoChef71(v) ? v.chef71 : undefined);
 export const nomeDaCasa71 = (v: Vida): string => empresa71(v)?.nome ?? v.trabalho.atual?.empregador ?? 'a casa';
+/** "da Bistrô Moreira", "à Bistrô Moreira": o empregador já vem com o artigo; a empresa, só com o nome. */
+const daCasa71 = (v: Vida): string => `de ${nomeDaCasa71(v)}`.replace(/^de ([ao]) /, 'd$1 '), aCasa71 = (v: Vida): string => `a ${nomeDaCasa71(v)}`.replace(/^a a /, 'à ').replace(/^a o /, 'ao ');
 export const equipe71 = (v: Vida, h: Chef71, q: 'a' | 'b' | 'c'): Gente70 & { agora: number } => ({ ...h.eq[q].g, agora: h.eq[q].g.idade + Math.floor((v.t - h.eq[q].t0) / 12) });
 /** O que você sabe fazer com as mãos: quem veio da cozinha faz tudo; quem só é dono começa pelos frios. */
 export function sabeVoce71(v: Vida, h: Chef71): Posto71[] {
@@ -292,7 +294,7 @@ function fecharNoite(v: Vida, h: Chef71): string {
     u.guia = { visita, niveis, foram, estrela, tinha }; h.tGuia = v.t;
     if (estrela && !tinha) {
       h.estrela = v.t; h.prometeu = undefined; rep += 14; somarAoNome(v, 'negocio', 9);
-      escrever(v, { texto: `O ${NOME_GUIA71} deu uma estrela a ${nomeDaCasa71(v)}. ${h.eq.a.g.nome} leu a carta em voz alta, duas vezes, e foi cortar cebola.`, relevancia: 'marco', tema: 'trabalho', tom: 'bom', escolha: true });
+      escrever(v, { texto: `O ${NOME_GUIA71} deu uma estrela ${aCasa71(v)}. ${h.eq.a.g.nome} leu a carta em voz alta, duas vezes, e foi cortar cebola.`, relevancia: 'marco', tema: 'trabalho', tom: 'bom', escolha: true });
       if (e) { (e.historia ??= []).push({ t: v.t, texto: `Ganhou uma estrela no ${NOME_GUIA71} (guia de restaurantes).` }); const x = e.setor!.restaurante!; x.prestigio = Math.min(CONCEITOS[x.conceito].teto, x.prestigio + 14); }
     } else if (!estrela && tinha) {
       h.estrela = undefined; rep -= 12;
@@ -311,7 +313,7 @@ function fecharNoite(v: Vida, h: Chef71): string {
     h.dono = lim(h.dono + (nota >= 72 ? 6 : nota < 55 ? -6 : 1) - Math.max(0, n.foram - 2) * 2);
     const t = v.trabalho.atual; if (t) { u.casa = Math.round(clamp((nota - 60) / 5 - n.foram, -5, 6)); t.desempenho = clamp(t.desempenho + u.casa); }
   }
-  if (h.noites.length === 1) escrever(v, { texto: `Comandou a cozinha de ${nomeDaCasa71(v)} numa noite aberta. ${nota >= 72 ? 'Teve gente que passou o pão no prato.' : nota >= 55 ? 'Ninguém reclamou, e ninguém esqueceu de pagar.' : 'Um prato voltou, e a noite inteira foi atrás dele.'}`, relevancia: 'biografia', tema: 'trabalho', tom: nota >= 55 ? 'bom' : 'neutro', escolha: true });
+  if (h.noites.length === 1) escrever(v, { texto: `Comandou a cozinha ${daCasa71(v)} numa noite aberta. ${nota >= 72 ? 'Teve gente que passou o pão no prato.' : nota >= 55 ? 'Ninguém reclamou, e ninguém esqueceu de pagar.' : 'Um prato voltou, e a noite inteira foi atrás dele.'}`, relevancia: 'biografia', tema: 'trabalho', tom: nota >= 55 ? 'bom' : 'neutro', escolha: true });
   humor70(v, { feliz: nota >= 74 ? 4 : nota < 55 ? -3 : 1, estresse: n.foram > 3 ? 4 : nota >= 74 ? -2 : 1 });
   h.noite = undefined; h.n++; h.ultimo = u;
   return u.guia ? (u.guia.estrela ? 'Quando a última mesa saiu, havia um cartão debaixo do pires.' : 'Havia um cartão debaixo do pires. Era do guia.') : 'A última mesa saiu. Alguém apagou o fogo.';
