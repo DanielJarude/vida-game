@@ -167,7 +167,7 @@ export function escolhasDaData42(ling: Linguagem42, d: Data42): EscolhaArte42[] 
   ];
   if (ling === 'cena') {
     if (ehTeste71(d.tipo)) return [
-      { id: 'preparar', rotulo: 'Estudar o papel a fundo', sobre: 'Chega pronto — às vezes pronto demais.', media: 0.2, variancia: 0.7, critica: 1 },
+      { id: 'preparar', rotulo: 'Estudar o papel a fundo', sobre: 'Chega pronto. Às vezes, pronto demais.', media: 0.2, variancia: 0.7, critica: 1 },
       { id: 'natural', rotulo: 'Ir como você é', sobre: 'Quando o papel é você, ninguém faz melhor.', media: 0, variancia: 1.1, critica: 0 },
       { id: 'indicacao', rotulo: 'Pedir a alguém que indique você', sobre: 'Abre a porta; a sala ainda decide.', media: 0.25, variancia: 0.8, critica: 0 },
       { id: 'ousar', rotulo: 'Propor algo que ninguém pediu', sobre: 'Ou te chamam na hora, ou nunca mais.', media: 0.05, variancia: 1.6, critica: 2 }
@@ -239,7 +239,7 @@ export function fazerData42(v: Vida, x: Art42, id: string, escolha: string, simu
   const teste = !!abre || comercial;
   // VIDA 71: a data de uma produção não paga bilheteria (quem paga é o contrato, no fim): a noite soma na recepção do trabalho.
   const daProducao = ling === 'cena' && !teste;
-  const renda = daProducao ? 0 : teste ? (comercial && nota >= 6.5 ? Math.round(2500 * custo * (1 + pub / 60) / 100) * 100 : 0) : Math.round(600 * custo * (1 + pub / 12) * lotacao / 100 * (op.id === 'convidado' ? 0.8 : 1) / 100) * 100;
+  const renda = daProducao ? 0 : teste ? (comercial && nota >= 7.2 ? Math.round(1700 * custo * (1 + pub / 60) / 100) * 100 : 0) : Math.round(600 * custo * (1 + pub / 12) * lotacao / 100 * (op.id === 'convidado' ? 0.8 : 1) / 100) * 100;
   if (renda) {
     v.financas.conta += renda;
     if (teste) {
@@ -260,19 +260,20 @@ export function fazerData42(v: Vida, x: Art42, id: string, escolha: string, simu
     if (df > 0 && x.fas >= 60) df = Math.round(df * 0.5);
     x.fas = mudar(x.fas, df);
   }
-  if (marcante) somarAoNome(v, 'arte', d.peso * 0.8);
+  // VIDA 71: em cena, a noite boa corre a cidade, não o país (o teatro de bairro fazia estrela).
+  if (marcante) somarAoNome(v, 'arte', d.peso * (ling === 'cena' ? 0.3 : 0.8));
   if (op.id === 'polemica' && r.chance(0.35)) { x.fas = mudar(x.fas, -6); somarAoNome(v, 'arte', 1); }
   // O teste que deu certo vira proposta (o sistema do audiovisual: aceitar, negociar, recusar).
   let proposta = '';
-  if (abre && !comercial && nota >= 7.3 && !simulado) {
+  if (abre && !comercial && nota >= 7.7 && !simulado) {
     const tipo = abre.abre;
     const porte = Math.min(porteMaximoDoTeste(v), d.peso >= 3 ? 2 : 1) as 0 | 1 | 2 | 3;
-    const papel = nota >= 8.6 ? 'protagonista' : nota >= 8 ? 'papel de destaque' : 'elenco de apoio';
+    const papel = nota >= 9.1 ? 'protagonista' : nota >= 8.4 ? 'papel de destaque' : 'elenco de apoio';
     const c = novaProposta(v, { tipo, porte, papel, casa: d.tipo === 't_plataforma' ? 'uma plataforma de streaming' : r.pick(casasDoTipo(v, tipo)), titulo: tituloNovo(v, tipo, d.id) });
     proposta = ` Ligaram depois: a proposta (${c.papel}) está na mesa do trabalho.`;
   }
   const resultado = daProducao ? (nota >= 7.3 ? 'você saiu de lá maior do que entrou' : nota >= 5.5 ? 'deu certo, sem brilho' : 'não foi o seu dia, e a equipe notou') : comercial ? (renda ? `você ficou com o trabalho: ${renda.toLocaleString('pt-BR')} de cachê` : 'escolheram outro rosto') : teste ? (nota >= 7.3 ? 'a sala gostou' : nota >= 5.5 ? 'agradeceram e disseram que ligam' : 'não ligaram') : `${lotacao}% da casa${renda ? `, ${renda.toLocaleString('pt-BR')} de bilheteria` : ''}`;
-  const texto = `${d.titulo}: ${marcante ? 'uma noite para lembrar — ' : nota <= 4.5 ? 'uma noite difícil — ' : ''}${resultado}.${proposta}`;
+  const texto = `${d.titulo}: ${marcante ? 'uma noite para lembrar, e ' : nota <= 4.5 ? 'uma noite difícil: ' : ''}${resultado}.${proposta}`;
   d.feito = { escolha: op.id, nota, lotacao, renda, texto, ...(marcante ? { marcante: true } : {}), ...(simulado ? { simulado: true } : {}) };
   if (!simulado && (marcante || d.peso >= 3)) escrever(v, { texto, relevancia: marcante ? 'marco' : 'biografia', tema: 'trabalho', tom: nota >= 7 ? 'bom' : nota <= 4.5 ? 'ruim' : undefined, escolha: true });
   if (marcante && !simulado) marca42(v, texto);
@@ -371,7 +372,7 @@ export function escadaDaArte42(v: Vida, x: Art42): DegrauArte42[] {
     return [
       { nome: 'Figuração e testes', feito: true },
       { nome: 'Elenco de apoio', feito: cv.length > 0, falta: 'O primeiro trabalho no currículo.' },
-      { nome: 'Papel de destaque', feito: tem(/destaque|coadjuvante/), falta: 'Um teste muito bom — ou um diretor que confie.' },
+      { nome: 'Papel de destaque', feito: tem(/destaque|coadjuvante|protagonista/), falta: 'Um teste muito bom, ou alguém na direção que confie.' },
       { nome: 'Protagonista', feito: tem(/protagonista/), falta: 'O papel principal: nome e um trabalho que repercutiu.' },
       { nome: 'Estrela', feito: fama >= 75 || premio, falta: 'O prêmio ou o público inteiro.' }
     ];

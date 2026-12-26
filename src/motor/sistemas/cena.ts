@@ -167,6 +167,8 @@ export function disponibilidadeCena(v: Vida, oque: OqueCena): Veredito {
       return PERMITIDO;
     }
     case 'audicao': {
+      // VIDA 71: quem vive de atuar tem um caminho só, a agenda do ano.
+      if (/^ator/.test(v.trabalho.atual?.ocupacaoId ?? '') && v.c42?.art?.linguagem === 'cena') return bloqueio('incompativel', 'Os testes do ano estão em Trabalho › Convites.');
       if (d !== 'teatro' && d !== 'danca') return bloqueio('impossivel', 'Testes de elenco são para quem atua ou dança.');
       if (i < 14) return bloqueio('requisito', 'A partir dos 14 (com autorização dos responsáveis, até os 18).');
       if (h < 45) return bloqueio('requisito', 'Um teste de elenco pede o básico de cena: prática firme primeiro.');
@@ -213,7 +215,8 @@ export function executarCena(v: Vida, r: Rng, oque: OqueCena): { texto: string; 
       const q = h / 100 * 0.55 + pub / 100 * 0.25 + cv * 0.1 + r.normal() * 0.12;
       const repercussao: ItemCurriculo['repercussao'] = q >= 0.62 ? 3 : q >= 0.5 ? 2 : q >= 0.36 ? 1 : 0;
       // Uma sala pequena: a bilheteria paga pouco — às vezes nem o aluguel.
-      const bruto = Math.round((200 + pub * 60) * [0.4, 1, 1.6, 2.4][repercussao] / 10) * 10;
+      // VIDA 71: a temporada própria de teatro mal se paga (jogando todo ano, juntava um apartamento).
+      const bruto = Math.round((200 + pub * (d === 'teatro' ? 38 : 60)) * [0.4, 1, 1.6, 2.4][repercussao] / 10) * 10;
       const custo = Math.round((d === 'musica' ? 600 : 1200) * (nivelDeOferta(v.moradia.municipioId) >= 2 ? 1.3 : 1) / 10) * 10;
       const saldo = bruto - custo;
       v.financas.conta += saldo;
@@ -244,7 +247,7 @@ export function executarCena(v: Vida, r: Rng, oque: OqueCena): { texto: string; 
       const nomeProj = p?.nome ?? 'o seu projeto';
       if (aprovado) {
         const verba = Math.round((15000 + cv * 30000 + pub * 200) / 1000) * 1000;
-        const parte = Math.round(verba * 0.25 / 100) * 100;
+        const parte = Math.round(verba * (d === 'teatro' ? 0.08 : 0.25) / 100) * 100;
         v.financas.conta += parte;
         if (d === 'teatro') receberDaCena71(v, parte, 0, 'Edital de cultura: o seu cachê'); else lancar(v, 'Edital de cultura: o seu cachê', 'renda', parte);
         registrarNoCurriculo(v, { tipo: 'edital', titulo: `Edital de cultura: ${nomeProj}`, papel: 'proponente', onde: `${cidade}`, repercussao: 1, cache: parte });

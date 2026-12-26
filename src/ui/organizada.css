@@ -33,7 +33,7 @@
 .lado-caminho:has(> :only-child:empty) { display: none; }
 /* Uma aba sem nada nos dois lados diz o que mora ali (e some quando há conteúdo). */
 .caminhos__vazio { display: none; }
-.caminhos__painel:not(:has(section, .camada, .painel, .secao, .folio, .lado-caminho__cabeca, .vazio, .trajeto, .portas-abertas)) .caminhos__vazio { display: block; }
+.caminhos__painel:not(:has(section, .palco71, .camada, .painel, .secao, .folio, .lado-caminho__cabeca, .vazio, .trajeto, .portas-abertas)) .caminhos__vazio { display: block; }
 .lado-caminho__cabeca { margin: 0 0 var(--space-3); }
 .lado-caminho__kicker { margin: 0; font-size: var(--type-meta); letter-spacing: var(--tracking-meta); text-transform: uppercase; color: var(--text-muted); }
 .lado-caminho__titulo { margin: 2px 0 0; font-size: var(--type-heading); line-height: 1.2; font-weight: 500; color: var(--text-primary); }
