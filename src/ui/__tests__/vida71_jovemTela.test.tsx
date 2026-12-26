@@ -15,6 +15,7 @@ import { filaAgora64 } from '../v64/fila64';
 import { resolverDestino, type Aba } from '../navegacao';
 import { cargasAssentadas } from '../util/sobDemanda';
 import { Estudos } from '../jogo/Estudos';
+import { ondeEstaAgora71 } from '../jogo/RetratoDaVida';
 import { FilhoFora71, Intercambio71 } from '../v71/Intercambio71';
 import { Jovem71 } from '../v71/Jovem71';
 
@@ -64,7 +65,7 @@ describe('VIDA 71 · o intercâmbio na tela', () => {
     const mala = [...document.querySelectorAll<HTMLButtonElement>('fieldset[aria-label="A mala"] button')]; expect(mala.length).toBeGreaterThanOrEqual(3);
     mala.slice(0, 3).forEach((_, i) => fireEvent.click(document.querySelectorAll<HTMLButtonElement>('fieldset[aria-label="A mala"] button')[i]));
     toca(/Embarcar para Verona/);
-    expect(atual.intercambio71!.atual!.dest).toBe('verona'); expect(document.querySelectorAll('.borrao71').length).toBeGreaterThan(0);
+    expect(ondeEstaAgora71(atual)).toMatch(/^Verona, Itália · na casa de .+, em intercâmbio$/); expect(atual.intercambio71!.atual!.dest).toBe('verona'); expect(document.querySelectorAll('.borrao71').length).toBeGreaterThan(0);
     const cobertas = document.querySelectorAll('.borrao71').length; toca(/falar de novo/); expect(document.querySelectorAll('.borrao71').length).toBeLessThan(cobertas);
     for (let i = 0; i < 12 && !atual.intercambio71!.atual!.pronto; i++) primeira();
     expect(screen.getByText('O ano acabou')).toBeTruthy();

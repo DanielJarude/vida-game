@@ -16,6 +16,9 @@ import { expressaoDe, momentoAtual, sinaisDaVida } from '../estadoPessoal';
 import { faseDaVida, ocupacaoAtual, ondeMora } from '../apresentar';
 import { lutoVisivel, situacaoAfetiva } from '../leitura';
 import { nomeLugar } from '../../motor/dados/lugares';
+import { nomeDoPais } from '../../motor/mundo/registro';
+import { fora71 } from '../../motor/sistemas/fora71';
+import { destino71 } from '../../motor/v71/dados/destinos71';
 import { ocupacaoOuNula } from '../../motor/dados/ocupacoes';
 import { nomeOcupacao } from '../../motor/sistemas/trabalho';
 import { nomeDaMatricula } from '../../motor/sistemas/escola';
@@ -24,6 +27,13 @@ import type { Aba } from '../navegacao';
 import { RetratoDoJogador17 } from '../avatar/RetratoDoJogador17';
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** VIDA 71: quem está no ano de intercâmbio mora, por enquanto, na casa de lá. */
+export const ondeEstaAgora71 = (v: Vida): string | undefined => {
+  const f = fora71(v), d = f && destino71(f.dest); if (!f || !d) return undefined;
+  const de = v.pessoas[f.gente[0]]?.nome;
+  return `${d.cidade}, ${nomeDoPais(d.pais)} · ${de ? `na casa de ${de}, ` : ''}em intercâmbio`;
+};
 
 /**
  * O que mudou de SITUAÇÃO no último ano (não os acontecimentos — esses a Linha da Vida conta logo abaixo): as duas últimas
@@ -75,7 +85,7 @@ export function RetratoDaVida({ vida, irPara }: { vida: Vida; irPara: (a: Aba) =
       </div>
       <section className="retrato-vida" aria-label="A vida agora">
         <dl className="retrato-vida__ficha">
-          <div><dt>Onde</dt><dd>{nomeLugar(vida.moradia.municipioId)} · {ondeMora(vida)}</dd></div>
+          <div><dt>Onde</dt><dd>{ondeEstaAgora71(vida) ?? `${nomeLugar(vida.moradia.municipioId)} · ${ondeMora(vida)}`}</dd></div>
           <div><dt>Agora</dt><dd>{cap(ocupacaoAtual(vida))}</dd></div>
           {(afeto || luto) && <div><dt>No coração</dt><dd>{[afeto, luto].filter(Boolean).join(' · ')}</dd></div>}
         </dl>

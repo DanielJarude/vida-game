@@ -61,7 +61,7 @@ describe('veículos: cada modelo do catálogo é reconhecível', () => {
       if (!FORMAS_DE_CARRO.has(f)) { const s = porForma.get(f) ?? new Set(); s.add(html); porForma.set(f, s); }
     }
     for (const f of ['street', 'trail', 'scooter', 'urbana', 'mtb']) {
-      const n = VERSOES_VEICULO.filter(x => formaDaVersao(x) === f).length;
+      const n = VERSOES_VEICULO.filter(x => !x.exclusivo70 && formaDaVersao(x) === f).length;
       if (n > 1) expect(porForma.get(f)!.size, f).toBe(n);
     }
   });

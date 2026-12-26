@@ -42,11 +42,12 @@ describe('VIDA 61 · saúde', () => {
     expect(r.fatos['saude61_cirurgia']).toBeUndefined();
   });
   it('o reajuste: pagar custa o dito; negociar custa o menor ou o inteiro; trocar tira o plano', () => {
-    const v = com(55, 6320, x => { x.financas.planoDeSaude = true; });
+    const naMesmaCidade = (x: Vida) => { x.financas.planoDeSaude = true; x.moradia.municipioId = 'recife-pe'; }; // o reajuste segue o custo de cada cidade
+    const v = com(55, 6320, naMesmaCidade);
     const p = escolhe(abre(v, 'saude61_plano'), 'pagar'); expect(p.financas.conta).toBeLessThan(v.financas.conta); expect(p.financas.planoDeSaude).toBe(true);
     const custo = v.financas.conta - p.financas.conta;
     const vistos = new Set<number>();
-    for (let s = 6330; s < 6350; s++) { const w = com(55, s, x => { x.financas.planoDeSaude = true; }); const n = escolhe(abre(w, 'saude61_plano'), 'negociar'); vistos.add(w.financas.conta - n.financas.conta); expect(n.financas.planoDeSaude).toBe(true); }
+    for (let s = 6330; s < 6350; s++) { const w = com(55, s, naMesmaCidade); const n = escolhe(abre(w, 'saude61_plano'), 'negociar'); vistos.add(w.financas.conta - n.financas.conta); expect(n.financas.planoDeSaude).toBe(true); }
     expect(vistos.size).toBe(2); expect(Math.max(...vistos)).toBeLessThanOrEqual(custo + 1);
     const t = escolhe(abre(v, 'saude61_plano'), 'trocar'); expect(t.financas.planoDeSaude).toBe(false); expect(t.financas.conta).toBe(v.financas.conta);
   }, 400000);
