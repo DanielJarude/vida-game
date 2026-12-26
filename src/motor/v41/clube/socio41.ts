@@ -23,7 +23,8 @@ import type { Vida } from '../../tipos';
 import { clamp, rngDe } from '../../rng';
 import { escrever, idade } from '../../nucleo';
 import { anoDe } from '../../tempo';
-import { dinheiro as fmt } from '../../texto';
+import { doClubeParaVida } from '../../mundo/moeda';
+import { dinheiro, dinheiroDoClube as fmt } from '../../texto';
 import { bloqueio, PERMITIDO, type Veredito } from '../../plausibilidade';
 import { clubePorNome, clubesDoPais, oClube } from '../../dados/clubes';
 import { economiaLocal } from '../../dados/lugares';
@@ -187,7 +188,7 @@ export function disponibilidadeSocio41(v: Vida, op: OpSocio41): Veredito {
       if (a < 2021) return bloqueio('requisito', 'A SAF só existe a partir da Lei 14.193, de agosto de 2021.');
       if (s.saf) return bloqueio('incompativel', 'O futebol do clube já é uma SAF.');
       if (!v.clube20) return bloqueio('impossivel', '');
-      if (op.acao === 'saf_voce') { const preco = precoDaSaf41(v); return v.financas.conta >= preco ? PERMITIDO : bloqueio('requisito', `Comprar 90% da SAF custa ${fmt(preco)}; você não tem.`); }
+      if (op.acao === 'saf_voce') { const preco = precoDaSaf41(v); return v.financas.conta >= naConta(v, preco) ? PERMITIDO : bloqueio('requisito', `Comprar 90% da SAF custa ${fmt(preco)}; você não tem.`); }
       return PERMITIDO;
     }
     case 'enfrentar': case 'deixar_pasta': case 'pasta': case 'substituir': case 'sucessao': case 'recompor': case 'renunciar':
@@ -199,7 +200,8 @@ export function disponibilidadeSocio41(v: Vida, op: OpSocio41): Veredito {
   return PERMITIDO;
 }
 
-/** 90% do futebol do clube, pelo valor de agora. */
+const naConta = (v: Vida, valor: number) => Math.round(doClubeParaVida(valor, paisDaVida(v)));
+/** 90% do futebol do clube, pelo valor de agora (nas contas do clube). */
 export const precoDaSaf41 = (v: Vida) => Math.round(Math.max(5e6, (v.clube20?.valor ?? 0) * 0.9) / 1e5) * 1e5;
 
 /* ------------------------------------------------------------------ as ações */
@@ -214,7 +216,7 @@ export function fazerSocio41(v: Vida, op: OpSocio41): string {
     v.socio41.presidente.nome = nomeNpc(v, `pres_${op.clube}_${a}`);
     nota(v.socio41, v.t, `Virou sócio ${doClube(op.clube)}.`);
     escrever(v, { texto: `Você virou sócio ${doClube(op.clube)}, com carteirinha e direito a voto: a política do clube começa na sede.`, relevancia: 'biografia', tema: 'lazer', escolha: true });
-    return `Sócio ${doClube(op.clube)}. Anuidade de ${fmt(valor)}.`;
+    return `Sócio ${doClube(op.clube)}. Anuidade de ${dinheiro(valor)}.`;
   }
   const s = socioAtivo41(v)!;
   const r = rngDe(v.id, 'socio41_acao', op.acao, a, s.prestigio);
@@ -356,7 +358,7 @@ function votarSaf(v: Vida, s: Socio41, voce: boolean): string {
   const investidor = voce ? v.eu.nome : `${r.pick(['um fundo americano', 'um grupo de investidores', 'um empresário do agronegócio', 'um grupo europeu de futebol', 'um banco de investimentos'])}`;
   const preco = precoDaSaf41(v);
   if (voce) {
-    pagar(v, preco); lancar(v, `Compra de 90% da SAF (${c.nome})`, 'despesa', -preco);
+    pagar(v, naConta(v, preco)); lancar(v, `Compra de 90% da SAF (${c.nome})`, 'despesa', -naConta(v, preco));
     c.modo41 = 'dono'; c.preco = preco; c.desde = v.t;
     c.caixa += Math.round(preco * 0.4 / 1e5) * 1e5;
     s.saf = { ano: a, investidor, voce: true };

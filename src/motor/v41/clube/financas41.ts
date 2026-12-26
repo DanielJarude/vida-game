@@ -28,7 +28,7 @@ import type { Clube20, Jogador20, Setor20 } from '../../dados20/tipos20';
 import { clamp, rngDe } from '../../rng';
 import { escrever } from '../../nucleo';
 import { anoDe } from '../../tempo';
-import { dinheiro as fmt } from '../../texto';
+import { dinheiroDoClube as fmt } from '../../texto';
 import { bloqueio, PERMITIDO, type Veredito } from '../../plausibilidade';
 import { oClube } from '../../dados/clubes';
 import { ligaDe, temporadaCorrente } from '../../sistemas/ligas';

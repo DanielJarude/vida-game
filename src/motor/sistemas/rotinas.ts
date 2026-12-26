@@ -23,6 +23,7 @@ import type { Rng } from '../rng';
 import { clamp, hashMisturado, rngDe } from '../rng';
 import { lesaoAtiva, lesionar } from './lesoes';
 import type { Dominio, Rotina, Traco, Vida } from '../tipos';
+import { textoDaEpoca } from '../eras/base/anacronismos';
 import { escrever, filhos, idade, marcarFato, temFato, parceiro, parentes, somarExperiencia } from '../nucleo';
 import { bloqueio, type Veredito } from '../plausibilidade';
 import { feDaRotina, NOMES_DA_FE, ROTINAS_SOCIAIS } from './rotinasSociais';
@@ -691,11 +692,11 @@ const POR_ID = new Map(ROTINAS.map(r => [r.id, r]));
 export const DE_ESTUDOS = new Set(['cursinho', 'estudar_concurso']);
 export const modeloRotina = (id: string) => POR_ID.get(id);
 /** O nome da atividade para esta vida. */
-export const nomeDaRotina = (v: Vida, m: ModeloRotina): string => { const c = feDaRotina(v, m.id); return (c && NOMES_DA_FE[c]?.[0]) ?? m.nome; };
+export const nomeDaRotina = (v: Vida, m: ModeloRotina): string => { const c = feDaRotina(v, m.id); return (c && NOMES_DA_FE[c]?.[0]) ?? textoDaEpoca(v, m.nome); };
 const descricaoDaFe = (v: Vida, id: string) => { const c = feDaRotina(v, id); const p = c && CRENCAS14[c]?.pratica; return p ? `${p.charAt(0).toUpperCase()}${p.slice(1)}, e as festas da comunidade.` : undefined; };
 
 /** A descrição da atividade para esta vida (com o lugar: `local`; ou a função). */
-export const descricaoDaRotina = (v: Vida, m: ModeloRotina): string => descricaoDaFe(v, m.id) ?? (m.local ? textoLocal(v, m.local) : typeof m.descricao === 'function' ? m.descricao(v) : m.descricao);
+export const descricaoDaRotina = (v: Vida, m: ModeloRotina): string => descricaoDaFe(v, m.id) ?? (m.local ? textoLocal(v, m.local) : textoDaEpoca(v, typeof m.descricao === 'function' ? m.descricao(v) : m.descricao));
 
 export const nivelDa = (r: Rotina) => (r.nivel ?? 1) as 1 | 2 | 3;
 export function nivelModelo(m: ModeloRotina, n: number): NivelRotina {

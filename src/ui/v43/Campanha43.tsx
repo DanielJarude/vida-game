@@ -7,6 +7,7 @@ import type { CargoEletivo, Vida } from '../../motor/tipos';
 import { BotaoAcao, Subnav } from '../comum';
 import { MES42 } from '../../motor/v42/comum42';
 import { nomeCargo } from '../../motor/sistemas/politica';
+import { naEstrada70 } from '../../motor/sistemas/estrada70';
 import { oPartido } from '../../motor/dados/partidos';
 import { paisDaVida } from '../../motor/mundo/vida';
 import { explicacaoDaPesquisa55, escolhasDaData43, pol43De, regrasDaCampanha43, rotuloDaPesquisa43 } from '../../motor/v43/politica/campanha43';
@@ -65,10 +66,11 @@ function Equipe({ vida, agir, x }: { vida: Vida; agir: Agir; x: Pol43 }) {
 
 export function Campanha43({ vida, agir }: { vida: Vida; agir: Agir }) {
   const [parte, setParte] = useState<Parte>('campanha');
+  const longe = naEstrada70(vida); // VIDA 71: a campanha pede rua
   const x = pol43De(vida);
   const passada = vida.c43?.pol;
-  if (!x && !passada?.livro.length) return null;
-  if (!x) {
+  if ((!x || longe) && !passada?.livro.length) return null;
+  if (!x || longe) {
     return (
       <section className="camp43" aria-labelledby="camp43-titulo">
         <h3 id="camp43-titulo" className="subtitulo">As campanhas de antes</h3>

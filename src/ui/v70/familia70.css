@@ -52,3 +52,4 @@
 @media (max-width: 759px) {
   .retratao70 { order: -1; }
 }
+#root .fam70 .diario70 { margin-top: var(--space-3); }

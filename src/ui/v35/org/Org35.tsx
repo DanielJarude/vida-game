@@ -18,7 +18,7 @@ import {
 } from '../../../motor/v31/esports/org35';
 import { multDaRegiao33, nomeDaRegiao33 } from '../../../motor/v31/esports/circuitos33';
 import { BotaoAcao } from '../../comum';
-import { dinheiroCurto } from '../../apresentar';
+import { dinheiroDoClubeCurto as dinheiroCurto } from '../../apresentar';
 import { coresDaOrg34 } from '../../v31/esports/coresOrgs34';
 import './org35.css';
 

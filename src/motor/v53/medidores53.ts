@@ -90,7 +90,7 @@ const fmtN = (n: number) => (n >= 1e6 ? `${(n / 1e6).toLocaleString('pt-BR', { m
 export function comparar53(antes: Retrato53 | undefined, v: Vida): Delta53[] {
   if (!antes) return [];
   const depois = retrato53(v);
-  const out: { d: Delta53; peso: number }[] = [];
+  const out: { d: Delta53; peso: number; laco?: string }[] = [];
   for (const [k, a] of Object.entries(antes)) {
     const b = depois[k];
     if (!b) continue;
@@ -104,7 +104,16 @@ export function comparar53(antes: Retrato53 | undefined, v: Vida): Delta53[] {
     if (Math.abs(d) < 2) continue;
     const subiu = d > 0;
     const q = tamanho(Math.abs(d));
-    out.push({ d: { texto: a.frase ? a.frase(subiu, q) : `${a.rotulo}: ${q} ${subiu ? 'maior' : 'menor'}`, tom: subiu === a.bom ? 'bom' : 'ruim' }, peso: Math.abs(d) + (k.includes(':') ? 5 : 0) });
+    out.push({ d: { texto: a.frase ? a.frase(subiu, q) : `${a.rotulo}: ${q} ${subiu ? 'maior' : 'menor'}`, tom: subiu === a.bom ? 'bom' : 'ruim' }, peso: Math.abs(d) + (k.includes(':') ? 5 : 0), ...(k.startsWith('prox:') ? { laco: `${subiu}${q}` } : {}) });
+  }
+  // VIDA 71: a mesma mudança com quatro ou mais pessoas é uma linha só ("Um pouco mais perto de 9 pessoas").
+  for (const laco of new Set(out.map(x => x.laco))) {
+    const iguais = laco ? out.filter(x => x.laco === laco) : [];
+    if (iguais.length < 4) continue;
+    const um = iguais[0], corte = um.d.texto.lastIndexOf(' de ');
+    if (corte < 0) continue;
+    for (const x of iguais) out.splice(out.indexOf(x), 1);
+    out.push({ d: { ...um.d, texto: `${um.d.texto.slice(0, corte)} de ${iguais.length} pessoas` }, peso: um.peso + 1 });
   }
   return out.sort((x, y) => y.peso - x.peso).slice(0, 8).map(x => x.d);
 }

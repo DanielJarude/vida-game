@@ -6,7 +6,7 @@ import { useState } from 'react';
 import type { Acao } from '../../motor/acoes';
 import type { Vida } from '../../motor/tipos';
 import { BotaoAcao } from '../comum';
-import { dinheiro as fmt } from '../../motor/texto';
+import { dinheiroDoClube as fmt } from '../../motor/texto';
 import { leituraDoDiretor40, multaDoDiretor40, NOME_ESTILO40, type Cargo40, type Diretor40, type Diretoria40, type OpDiretoria40, type Perfil40 } from '../../motor/v40/diretoria40';
 
 type Props = {

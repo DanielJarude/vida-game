@@ -13,6 +13,7 @@
  * fechou virando história, a empresa que você deixou, o rival e o amigo de antes que aparecem quando o nome cresce, a
  * obra redescoberta, o mandato lembrado na feira. Sem registro, não acontece.
  */
+import { haNovela, haTV } from '../sistemas/midias71';
 import { palavrasDoEsporte } from '../sistemas/esportes129';
 import type { Conteudo, Ctx } from './base';
 import type { Pessoa, Vida } from '../tipos';
@@ -88,7 +89,7 @@ const marcoRecenteBom = (v: Vida) => [...marcosDaFama13(v)].reverse().find(m => 
 /** O cachê de uma palestra: pelo nome — com um piso de evento corporativo da cidade. */
 const cachePalestra = (c: Ctx) => Math.max(local(c, 8000), valorDaCampanha13(c.v, 0.3));
 
-const ondeViu = (v: Vida) => ({ esportiva: 'num jogo na TV', artistica: 'numa novela', musical: 'num show na TV', empresarial: 'numa reportagem sobre a sua empresa', politica: 'no noticiário', digital: 'nas redes', feito: 'no noticiário', controversia: 'no noticiário' })[orig(v) ?? 'digital'];
+const ondeViu = (v: Vida) => ({ esportiva: 'num jogo na TV', artistica: haNovela(v) ? 'numa novela' : haTV(v) ? 'numa série' : 'num filme', musical: 'num show na TV', empresarial: 'numa reportagem sobre a sua empresa', politica: 'no noticiário', digital: 'nas redes', feito: 'no noticiário', controversia: 'no noticiário' })[orig(v) ?? 'digital'];
 
 export const ACONTECIMENTOS_13_FAMA: Conteudo[] = [
   /* ============================================================ REAÇÕES AO NOME */
@@ -127,12 +128,12 @@ export const ACONTECIMENTOS_13_FAMA: Conteudo[] = [
     titulo: 'Uma participação especial',
     texto: c => orig(c.v) === 'musical'
       ? `Um artista maior que você chamou você para cantar com ele num show de estádio. Cachê de ${fmt(valorDaCampanha13(c.v, 0.5))}.`
-      : `Uma novela quer você numa participação especial: três capítulos, um papel pequeno que o público vai notar. Cachê de ${fmt(valorDaCampanha13(c.v, 0.5))}.`,
+      : `${haNovela(c.v) ? 'Uma novela' : haTV(c.v) ? 'Uma série' : 'Um filme de estúdio'} quer você numa participação especial: ${haNovela(c.v) ? 'três capítulos' : haTV(c.v) ? 'dois episódios' : 'três dias de filmagem'}, um papel pequeno que o público vai notar. Cachê de ${fmt(valorDaCampanha13(c.v, 0.5))}.`,
     opcoes: [
       { id: 'aceitar', texto: 'Aceitar',
         resolver: c => {
           const valor = valorDaCampanha13(c.v, 0.5);
-          return { texto: orig(c.v) === 'musical' ? 'Quarenta mil pessoas cantaram o refrão com vocês. Você não esquece.' : 'Três capítulos, uma cena que circulou. O telefone tocou mais na semana seguinte.', memoria: orig(c.v) === 'musical' ? 'Cantou num show de estádio a convite de outro artista.' : 'Fez uma participação especial numa novela.', relevancia: 'biografia', tom: 'bom',
+          return { texto: orig(c.v) === 'musical' ? 'Quarenta mil pessoas cantaram o refrão com vocês. Você não esquece.' : 'Um papel curto, uma cena que circulou. O telefone tocou mais na semana seguinte.', memoria: orig(c.v) === 'musical' ? 'Cantou num show de estádio a convite de outro artista.' : `Fez uma participação especial ${haNovela(c.v) ? 'numa novela' : haTV(c.v) ? 'numa série' : 'num filme'}.`, relevancia: 'biografia', tom: 'bom',
             efeito: () => { receberDaFama13(c.v, valor, 'Participações e cachês avulsos'); somarAoNome(c.v, 'arte', 3); const a = c.v.caminhos.arte; if (a?.ativo) a.publico = clamp(a.publico + 4); estresse(c, 3); feliz(c, 3); } };
         } },
       { id: 'recusar', texto: 'Recusar — o trabalho próprio vem antes', comportamento: { independencia: 1 },

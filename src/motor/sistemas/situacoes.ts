@@ -37,6 +37,7 @@ import { clamp, rngDe } from '../rng';
 import type { Posicao, RegistroDeSituacao, Vida } from '../tipos';
 import { escrever, idade } from '../nucleo';
 import { flex, ge } from '../texto';
+import { haTV } from './midias71';
 import { ocupacaoOuNula } from '../dados/ocupacoes';
 import { doClube, noClube, oClube, peloClube } from '../dados/clubes';
 import { cursoOuNulo } from '../dados/cursos';
@@ -1778,7 +1779,7 @@ const MODELOS_ARTE: ModeloSituacao[] = [
     texto: (_v, d) => `Por causa de ${d.motivo}, o texto de "${d.titulo}" foi reescrito — e a sua personagem perdeu as melhores cenas.`,
     intencoes: [
       { id: 'aceitar', texto: 'Aceitar e fazer o melhor do que sobrou', dica: 'Profissional. E pequeno.', risco: 0.25, fatores: v => [disciplina(v), tecnicaDe(v, 'teatro')], desfechos: D('Do pouco que sobrou, você fez a cena que todo mundo comentou.', 'Fez o trabalho, sem brilho e sem queixa.', 'Passou despercebido.', 'A personagem sumiu no meio da história.', { otimo: { noto: 1 } }, { otimo: 'Com a personagem cortada, fez a cena mais comentada do trabalho.' }) },
-      { id: 'negociar', texto: 'Pedir uma conversa com quem escreve', dica: 'Às vezes devolvem uma cena.', risco: 0.4, fatores: v => [social(v), nomeArte(v)], desfechos: D('A autora ouviu e escreveu uma cena nova para você.', 'Voltou uma cena das cortadas.', 'Ouviram, e nada mudou.', 'Ficou com fama de "ator que reclama do texto".', { pessimo: { clima: -5 } }) },
+      { id: 'negociar', texto: 'Pedir uma conversa com quem escreve', dica: 'Às vezes devolvem uma cena.', risco: 0.4, fatores: v => [social(v), nomeArte(v)], desfechos: D('A autora ouviu e escreveu uma cena nova para você.', 'Voltou uma cena das cortadas.', 'Ouviram, e nada mudou.', 'Ficou com fama de quem reclama do texto.', { pessimo: { clima: -5 } }) },
       { id: 'sair', texto: 'Pedir para sair do trabalho', dica: 'O nome agradece ou paga.', risco: 0.6, fatores: v => [coragem(v), nomeArte(v)], desfechos: D('Saiu — e a produção maior que viu tudo chamou você no mês seguinte.', 'Saiu sem barulho.', 'Saiu, e o mercado comentou.', 'Saiu, e duas produções deixaram de chamar.', { otimo: { nome: 3 }, pessimo: { nome: -3 } }) }
     ] },
   { id: 'cena_intima', trajetoria: 'cena', tema: 'cena_limite', peso: () => 0.6, recarga: 10, cabe: v => atua(v) && idade(v) >= 18,
@@ -1810,20 +1811,21 @@ const MODELOS_ARTE: ModeloSituacao[] = [
       { id: 'arriscar', texto: 'Mudar a marcação no impulso', dica: 'Ou vira a noite, ou vira bronca.', risco: 0.65, fatores: v => [coragem(v), tecnicaDe(v, 'teatro')], desfechos: D('O impulso virou a cena da noite — e ficou na temporada.', 'Funcionou.', 'O elenco ficou perdido por um minuto.', 'Atrapalhou a cena de um colega, que não perdoou.', { otimo: { noto: 1, nome: 3 } }) }
     ] },
   { id: 'cena_mentoria', trajetoria: 'cena', tema: 'cena_gente', peso: () => 0.8, cabe: v => atua(v) && anosDeOficio(v) >= 12,
-    titulo: 'Quem está começando', texto: () => 'Um ator jovem do elenco, talentoso e perdido, pede para você ver o trabalho dele antes do teste mais importante da vida.',
-    intencoes: [
-      { id: 'ajudar', texto: 'Passar as tardes ensaiando com ele', dica: 'Tempo seu. Um nome a mais no mundo.', risco: 0.2, fatores: v => [social(v), tecnicaDe(v, 'teatro')], desfechos: D('Ele passou — e, no discurso de um prêmio anos depois, disse o seu nome.', 'Ele passou no teste.', 'Ele não passou, mas agradeceu.', 'Ele não passou e sumiu.', { otimo: { humor: 6, nome: 2 } }, { otimo: 'Ajudou um ator que começava — e ouviu o próprio nome no discurso dele, anos depois.' }) },
-      { id: 'indicar', texto: 'Indicar para um agente conhecido', dica: 'Rápido. A porta abre; o resto é dele.', risco: 0.3, fatores: v => [nomeArte(v)], desfechos: D('O agente adorou e agradeceu a indicação.', 'Indicado.', 'O agente nem respondeu.', 'O agente achou que você indicou mal.', {}) },
-      { id: 'nao', texto: 'Dizer que não tem tempo', dica: 'Verdade, às vezes.', risco: 0.1, fatores: () => [], desfechos: D('Ele entendeu.', 'Seguiu a vida.', 'Ele ficou chateado.', 'Ele contou para o elenco.', {}) }
-    ] },
+    contexto: (_v, r) => ({ f: r.chance(0.5) ? 1 : 0 }),
+    titulo: 'Quem está começando', texto: (_v, d) => (d.f ? 'Uma atriz jovem do elenco, talentosa e perdida, pede para você ver o trabalho dela antes do teste mais importante da vida.' : 'Um ator jovem do elenco, talentoso e perdido, pede para você ver o trabalho dele antes do teste mais importante da vida.'),
+    intencoes: (_v, d) => { const ele = d.f ? 'ela' : 'ele', Ele = d.f ? 'Ela' : 'Ele', dele = d.f ? 'dela' : 'dele', o = d.f ? 'a' : 'o'; return [
+      { id: 'ajudar', texto: `Passar as tardes ensaiando com ${ele}`, dica: 'Tempo seu. Um nome a mais no mundo.', risco: 0.2, fatores: v => [social(v), tecnicaDe(v, 'teatro')], desfechos: D(`${Ele} passou e, no discurso de um prêmio anos depois, disse o seu nome.`, `${Ele} passou no teste.`, `${Ele} não passou, mas agradeceu.`, `${Ele} não passou e sumiu.`, { otimo: { humor: 6, nome: 2 } }, { otimo: `Ajudou ${d.f ? 'uma atriz' : 'um ator'} que começava e ouviu o próprio nome no discurso ${dele}, anos depois.` }) },
+      { id: 'indicar', texto: 'Indicar para um agente conhecido', dica: `Rápido. A porta abre; o resto é ${dele}.`, risco: 0.3, fatores: v => [nomeArte(v)], desfechos: D('O agente adorou e agradeceu a indicação.', 'Indicado.', 'O agente nem respondeu.', 'O agente achou que você indicou mal.', {}) },
+      { id: 'nao', texto: 'Dizer que não tem tempo', dica: 'Verdade, às vezes.', risco: 0.1, fatores: () => [], desfechos: D(`${Ele} entendeu.`, 'Seguiu a vida.', `${Ele} ficou chatead${o}.`, `${Ele} contou para o elenco.`, {}) }
+    ]; } },
   { id: 'cena_dirigir', trajetoria: 'cena', tema: 'cena_rumo', peso: () => 0.7, recarga: 12, cabe: v => atua(v) && anosDeOficio(v) >= 15,
     titulo: 'Um convite para dirigir', texto: () => 'Uma companhia convida você para dirigir a próxima montagem: menos dinheiro que atuar, outra cadeira, outro medo.',
     intencoes: [
-      { id: 'aceitar', texto: 'Aceitar e dirigir', dica: 'Um ano inteiro de outra coisa.', risco: 0.5, fatores: v => [lideranca(v), tecnicaDe(v, 'teatro')], desfechos: D('A montagem foi a mais elogiada da temporada — e a crítica descobriu uma diretora (ou um diretor) que não esperava.', 'Uma montagem honesta.', 'O elenco não comprou a sua ideia.', 'A montagem fechou antes do previsto.', { otimo: { nome: 4, noto: 1 }, pessimo: { dinheiro: -4000 } }, { otimo: 'Dirigiu pela primeira vez — e a montagem foi a mais elogiada da temporada.' }) },
+      { id: 'aceitar', texto: 'Aceitar e dirigir', dica: 'Um ano inteiro de outra coisa.', risco: 0.5, fatores: v => [lideranca(v), tecnicaDe(v, 'teatro')], desfechos: D('A montagem foi a mais elogiada da temporada — e a crítica descobriu quem não esperava na cadeira da direção.', 'Uma montagem honesta.', 'O elenco não comprou a sua ideia.', 'A montagem fechou antes do previsto.', { otimo: { nome: 4, noto: 1 }, pessimo: { dinheiro: -4000 } }, { otimo: 'Dirigiu pela primeira vez — e a montagem foi a mais elogiada da temporada.' }) },
       { id: 'codirigir', texto: 'Dividir a direção com alguém de confiança', dica: 'Menos risco, menos seu.', risco: 0.3, fatores: v => [social(v), lideranca(v)], desfechos: D('Funcionou tanto que viraram dupla.', 'Uma boa experiência.', 'As duas visões brigaram.', 'Terminaram sem se falar.', {}) },
       { id: 'recusar', texto: 'Recusar: o seu lugar é em cena', dica: 'Sem risco.', risco: 0.1, fatores: () => [], desfechos: D('Ficou em cena e fez um ano bonito.', 'Recusado.', 'Viu outra pessoa dirigir e pensou "eu faria".', 'A companhia não chamou mais.', {}) }
     ] },
-  { id: 'cena_exclusividade', trajetoria: 'cena', tema: 'cena_rumo', peso: () => 0.6, recarga: 12, cabe: v => atua(v) && (v.notoriedade?.valor ?? 0) >= 35,
+  { id: 'cena_exclusividade', trajetoria: 'cena', tema: 'cena_rumo', peso: () => 0.6, recarga: 12, cabe: v => atua(v) && haTV(v) && v.c42?.art?.contrato?.tipo !== 'emissora' && (v.notoriedade?.valor ?? 0) >= 35,
     titulo: 'O contrato de exclusividade', texto: () => 'Uma emissora oferece um contrato de exclusividade por três anos: salário fixo, e só trabalhar com ela.',
     intencoes: [
       { id: 'assinar', texto: 'Assinar', dica: 'Estabilidade. A emissora escolhe os papéis.', risco: 0.2, fatores: v => [nomeArte(v)], desfechos: D('Três anos de bons papéis e conta em dia.', 'Estabilidade.', 'Papéis menores do que esperava, presos ao contrato.', 'A emissora encostou você na geladeira.', { otimo: { dinheiro: 30000 }, bom: { dinheiro: 20000 }, ruim: { dinheiro: 15000, humor: -3 }, pessimo: { dinheiro: 15000, nome: -3 } }) },

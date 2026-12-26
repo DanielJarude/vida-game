@@ -56,7 +56,7 @@ function ObraEmCurso({ vida, agir, x }: { vida: Vida; agir: Agir; x: Obra53 }) {
                     return (
                       <BotaoAcao key={o.id} vida={vida} agir={agir} acao={OP({ acao: 'etapa', escolha: o.id })}>
                         {o.rotulo}
-                        <small className="mesa42__efeito">{o.sobre}{custo > 0 ? ` Custa ${dinheiro(custo)}.` : custo < 0 ? ` Entra ${dinheiro(-custo)}.` : ''}{chance !== undefined ? ` Chance de dar: ${chance}%.` : ''}</small>
+                        <small className="mesa42__efeito">{o.sobre}{custo > 0 ? ` Custa ${dinheiro(custo)}.` : custo < 0 ? (x.perfil === 'cinema' ? ` Verba para o filme: ${dinheiro(-custo)}.` : ` Entra ${dinheiro(-custo)}.`) : ''}{chance !== undefined ? ` Chance de dar: ${chance}%.` : ''}</small>
                       </BotaoAcao>
                     );
                   })}
@@ -66,6 +66,7 @@ function ObraEmCurso({ vida, agir, x }: { vida: Vida; agir: Agir; x: Obra53 }) {
           </li>
         ))}
       </ol>
+      {p.verba !== undefined && <p className="nota42">Na verba do filme: {dinheiro(p.verba)}. O que faltar sai da sua conta.</p>}
       {p.recusas > 0 && <p className="nota42">Recusas até aqui: {p.recusas}.</p>}
     </div>
   );

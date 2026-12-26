@@ -23,6 +23,7 @@ import { lancar } from '../../sistemas/extrato';
 import { economiaLocal } from '../../dados/lugares';
 import { dinheiro as fmt } from '../../texto';
 import { anoDe } from '../../tempo';
+import { naEstrada70 } from '../../sistemas/estrada70';
 import { cidadeDoCarnaval53, entrarNaEscola55, type Carnaval53, type CargoCarnaval53 } from './tiposCarnaval53';
 
 const ano = (v: Vida) => anoDe(v.t);
@@ -236,6 +237,7 @@ registrarGanchoAntesDoAno43((v: Vida) => {
   // saía jogado sozinho: os botões do carnaval só existiam no primeiro ano.
   const c = v.carnaval53;
   if (!c?.ciclo || c.saiu !== undefined || c.ciclo.ano >= ano(v) || c.ciclo.etapa >= CICLO53.length || cidadeDoCarnaval53(v.moradia.municipioId) !== c.cidade) return;
+  if (naEstrada70(v)) { delete c.ciclo; return; } // VIDA 71: de longe, a escola desfilou sem você: nada seu entra no livro
   const hoje = v.t;
   v.t = hoje - 12;
   for (let i = 0; i < CICLO53.length && c.ciclo.etapa < CICLO53.length; i++) {

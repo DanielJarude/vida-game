@@ -9,7 +9,7 @@
 
 import type { Genero, Pessoa } from './tipos';
 import { palavraDoBicho } from './dados/animais';
-import { formatarDinheiro, formatarDinheiroCurto } from './mundo/moeda';
+import { doClubeParaVida, formatarDinheiro, formatarDinheiroCurto } from './mundo/moeda';
 
 /** Gênero gramatical usado para falar do personagem (escolha do jogador). */
 export const ge = (v: { eu: { genero: Genero; tratamento?: Genero } }): Genero => v.eu.tratamento ?? v.eu.genero;
@@ -84,6 +84,9 @@ export function listaNatural(itens: string[]): string {
 export function dinheiro(v: number): string {
   return formatarDinheiro(v);
 }
+
+/** Um valor das contas de um clube, time ou organização (`mundo/moeda.doClubeParaVida`), na moeda da vida. */
+export const dinheiroDoClube = (v: number): string => formatarDinheiro(Math.round(doClubeParaVida(v)));
 
 /** Por alto, para a fala ("uns R$ 18 mil", "uns € 3 mil"). */
 export const dinheiroCurto = (v: number): string => formatarDinheiroCurto(v);

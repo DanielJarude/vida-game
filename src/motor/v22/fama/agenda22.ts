@@ -38,6 +38,7 @@ import { imagemDaFama13, marcosDaFama13, origensDaFama13, receberDaFama13, valor
 import { negocioAtivo } from '../../sistemas/negocio';
 import { naPolitica } from '../../sistemas/politica';
 import { desgastar } from '../../sistemas/desgastePolitico';
+import { CONVITES_DE_LONGE71, naEstrada70 } from '../../sistemas/estrada70';
 import { bloqueio, PERMITIDO, type Veredito } from '../../plausibilidade';
 
 export interface Agenda22 {
@@ -188,7 +189,8 @@ export function convites22(v: Vida): Convite22[] {
   const im = imagemDaFama13(v);
   const malvisto = !!im && (im.palavra === 'rejeitada' || im.palavra === 'malvista');
   const gafeRecente = v.fatos['vis_polemica'] !== undefined && v.t - v.fatos['vis_polemica'] < 18;
-  const elegiveis = MODELOS22.filter(m => noto >= m.min
+  const longe = naEstrada70(v); // VIDA 71: na estrada (ou no intercâmbio), só o que se faz por telefone
+  const elegiveis = MODELOS22.filter(m => noto >= m.min && (!longe || CONVITES_DE_LONGE71.has(m.id))
     && (m.origens.includes('qualquer') || m.origens.some(o => origens.includes(o as OrigemDaFama13)))
     && (!m.exige || m.exige(v))
     && (!m.imagemBoa || (!malvisto && !gafeRecente))

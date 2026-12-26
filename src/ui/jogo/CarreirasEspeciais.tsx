@@ -19,6 +19,7 @@ import { AcoesVivas, BotaoAcao, type AcaoViva } from '../comum';
 import { disponibilidade } from '../../motor/acoes';
 import { podeTentar } from '../../motor/plausibilidade';
 import { anoDe } from '../../motor/tempo';
+import { contrair } from '../../motor/texto';
 import { dinheiroCurto } from '../leituraMaterial';
 import { hashMisturado } from '../../motor/rng';
 import { paisDaCidade } from '../../motor/dados/lugares';
@@ -29,11 +30,13 @@ import { EFEITO_DO_ESTILO, FORMACAO_DO_ESTILO, noComando, passagemAtual, type Es
 import { AcoesDoTecnico32 } from '../v32/tecnico/AcoesDoTecnico32';
 import { leituraDoTreinadorDeGoleiros } from '../../motor/sistemas/treinadorDeGoleiros';
 import { papelNaMusica, rendaDeDireitos } from '../../motor/sistemas/musica';
+import { naEstrada70 } from '../../motor/sistemas/estrada70';
 import { leituraDasAliancas } from '../../motor/sistemas/aliancas';
 import { sobDemanda } from '../util/sobDemanda';
 // VIDA 14: a gestão (medidas), a filiação, o legado e Belém — sob demanda (`ui/v14/politica`).
 const Politica14 = sobDemanda(() => import('../v14/politica/Politica14').then(m => m.Politica14));
 /** VIDA 41: a política além do voto (o partido fundado, a direção, o governo, a Mesa, o STF, o mandato por dentro). */
+const PoliticaDeLonge71 = sobDemanda(() => import('../v71/DeLonge71').then(m => m.PoliticaDeLonge71));
 export const Politica41 = sobDemanda(() => import('../v41/Politica41').then(m => m.Politica41));
 import { leituraPolitica, proximaEleicao } from '../../motor/sistemas/politica';
 
@@ -215,7 +218,7 @@ export function ClaqueteDoAtor({ vida }: { vida: Vida }) {
         <span className="claquete__topo" />
         <span className="claquete__texto">{producao.length ? `"${producao[0].titulo}"` : 'Entre trabalhos'}</span>
       </div>
-      <p className="carreira-especial__sub">{producao.length ? `Em cena: ${producao[0].papel}, de ${producao[0].casa}` : propostas ? `${propostas} ${propostas === 1 ? 'proposta' : 'propostas'} esperando resposta` : cv.length ? 'Entre um trabalho e outro: os testes trazem o próximo' : 'O primeiro trabalho ainda está por vir'}{premios ? ` · ${premios} ${premios === 1 ? 'prêmio' : 'prêmios'}` : ''}</p>
+      <p className="carreira-especial__sub">{producao.length ? `Em cena: ${producao[0].papel}, ${contrair(`de ${producao[0].casa}`)}` : propostas ? `${propostas} ${propostas === 1 ? 'proposta' : 'propostas'} esperando resposta` : cv.length ? 'Entre um trabalho e outro: os testes trazem o próximo' : 'O primeiro trabalho ainda está por vir'}{premios ? ` · ${premios} ${premios === 1 ? 'prêmio' : 'prêmios'}` : ''}</p>
       {ultimo && <p className="carreira-especial__nota">O último trabalho: "{ultimo.titulo}" ({ultimo.papel}). Crítica: {NOTA[ultimo.repercussao]} · público: {NOTA[ultimo.publico ?? ultimo.repercussao]}{ultimo.cache ? ` · cachê de ${dinheiroCurto(ultimo.cache)}` : ''}.</p>}
     </section>
   );
@@ -268,6 +271,7 @@ export function PlenarioDoPolitico({ vida, agir, acoes, ir }: { vida: Vida; agir
   const l = leituraPolitica(vida);
   const p = vida.caminhos.politica;
   if (!l || !p) return null;
+  if (naEstrada70(vida)) return <PoliticaDeLonge71 vida={vida} agir={agir} acoes={acoes} ir={ir} />;
   const m = p.mandato;
   const prox = proximaEleicao(vida.t);
   const al = leituraDasAliancas(vida);

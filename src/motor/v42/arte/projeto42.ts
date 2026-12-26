@@ -170,10 +170,13 @@ export function tituloNovo42(v: Vida, tipo: TipoProjeto42, k: number): string {
   return l.length ? l[(k + Math.floor(v.t / 12) * 3) % l.length] : 'o papel';
 }
 
+/** VIDA 71: a produção em andamento cujo papel ainda não foi preparado (com duas produções, a segunda nunca tinha a vez dela). */
+export const papelAPreparar71 = (v: Vida, x: Art42) => emProducao(v).find(c => !x.projetos.some(p => p.tipo === 'papel' && p.producao === c.id));
+
 /** Começa um projeto (ou o papel da produção em andamento). */
 export function comecarProjeto42(v: Vida, x: Art42, tipo: TipoProjeto42, titulo?: string): Projeto42 {
   const n = x.projetos.length + (x.projeto ? 1 : 0);
-  const prod = tipo === 'papel' ? emProducao(v)[0] : undefined;
+  const prod = tipo === 'papel' ? papelAPreparar71(v, x) : undefined;
   const p: Projeto42 = { id: `pj42_${v.t}_${n}`, tipo, titulo: tipo === 'papel' ? (prod?.titulo ?? 'o trabalho') : titulo?.trim() || tituloNovo42(v, tipo, n), linguagem: x.linguagem, inicio: v.t, etapas: [], ...(prod ? { producao: prod.id } : {}) };
   x.projeto = p;
   return p;
@@ -181,6 +184,8 @@ export function comecarProjeto42(v: Vida, x: Art42, tipo: TipoProjeto42, titulo?
 
 /** Quantas etapas cabem num ano: duas (o álbum leva dois anos; o papel, o tempo da produção). */
 export const ETAPAS_POR_ANO42 = 2;
+/** VIDA 71: a produção dura meses, e o papel tem três etapas: com duas por ano, a preparação nunca acabava a tempo de contar. */
+export const etapasPorAno71 = (p: Pick<Projeto42, 'tipo'>) => (p.tipo === 'papel' ? 3 : ETAPAS_POR_ANO42);
 export const etapasNoAno42 = (p: Projeto42, ano: number) => p.etapas.filter(e => Math.floor((e.t + 6) / 12) === ano).length;
 
 /** Faz a etapa: paga, soma, mexe no grupo, escreve; na última, lança (ou registra o papel). */
@@ -213,7 +218,7 @@ function concluirProjeto42(v: Vida, x: Art42, p: Projeto42): string {
   x.projetos.push(p);
   if (x.projetos.length > 12) x.projetos.splice(0, x.projetos.length - 12);
   if (p.tipo === 'papel') {
-    (x.av ??= {})[p.producao ?? p.id] = { critica: Math.round(s.critica * 1000) / 1000, publico: Math.round(s.publico * 1000) / 1000 };
+    somarNoPapel71(x, p);
     return `A preparação, a gravação e a divulgação de "${p.titulo}" estão feitas. A recepção vem quando a produção terminar.`;
   }
   const r = rngDe(v.id, 'obra42', p.id);
@@ -246,8 +251,23 @@ export const fatorDaEpoca42 = (v: Vida, ling: string) => (ling === 'musica' ? su
 
 /* ------------------------------------------------------------------ o gancho do audiovisual */
 
-GANCHOS_AV42.critica = (v, id) => clamp(v.c42?.art?.av?.[id]?.critica ?? 0, -0.1, 0.15);
-GANCHOS_AV42.publico = (v, id) => clamp(v.c42?.art?.av?.[id]?.publico ?? 0, -0.1, 0.15);
+/** O que a preparação fez entra na conta do trabalho (junto do que as datas da produção já somaram). */
+function somarNoPapel71(x: Art42, p: Projeto42): void {
+  const s = somaDe(p), k = p.producao ?? p.id, a = x.av?.[k] ?? { critica: 0, publico: 0 };
+  (x.av ??= {})[k] = { critica: Math.round((a.critica + s.critica) * 1000) / 1000, publico: Math.round((a.publico + s.publico) * 1000) / 1000 };
+}
+/** A produção acabou com o papel em preparo: fecha o projeto (ficava aberto para sempre, travando o próximo). */
+GANCHOS_AV42.fim = (v, id) => {
+  const x = v.c42?.art, p = x?.projeto;
+  if (!x || p?.tipo !== 'papel' || p.producao !== id) return;
+  p.fim = v.t;
+  x.projeto = undefined;
+  x.projetos.push(p);
+  if (x.projetos.length > 12) x.projetos.splice(0, x.projetos.length - 12);
+};
+const parcial71 = (v: Vida, id: string) => { const p = v.c42?.art?.projeto; return p?.tipo === 'papel' && p.producao === id ? somaDe(p) : { critica: 0, publico: 0 }; };
+GANCHOS_AV42.critica = (v, id) => clamp((v.c42?.art?.av?.[id]?.critica ?? 0) + parcial71(v, id).critica, -0.1, 0.15);
+GANCHOS_AV42.publico = (v, id) => clamp((v.c42?.art?.av?.[id]?.publico ?? 0) + parcial71(v, id).publico, -0.1, 0.15);
 
 /** Quem abandona o projeto: o que foi gasto fica gasto; o grupo lembra. */
 export function abandonarProjeto42(v: Vida, x: Art42): string {

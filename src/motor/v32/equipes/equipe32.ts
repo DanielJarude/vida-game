@@ -10,7 +10,9 @@ import { clamp, rngDe } from '../../rng';
 import type { Vida } from '../../tipos';
 import { escrever, idade } from '../../nucleo';
 import { anoDe } from '../../tempo';
-import { dinheiro as fmt } from '../../texto';
+import { doClubeParaVida } from '../../mundo/moeda';
+import { paisDaVida } from '../../mundo/vida';
+import { dinheiroDoClube as fmt } from '../../texto';
 import { bloqueio, PERMITIDO, type Veredito } from '../../plausibilidade';
 import { pagar } from '../../sistemas/dinheiro';
 import { lancar } from '../../sistemas/extrato';
@@ -101,6 +103,9 @@ export type OqueEquipe32 =
   | { op: 'aportar'; id: string; valor: number }
   | { op: 'vender'; id: string };
 
+/** Um valor das contas do time na conta da pessoa (a moeda da vida, pelo câmbio). */
+const naConta = (v: Vida, valor: number) => Math.round(doClubeParaVida(valor, paisDaVida(v)));
+
 export function nomeLivre32(v: Vida, nome: string, pais: string): string | undefined {
   const n = nome.trim();
   if (n.length < 3) return 'Dê um nome ao time (pelo menos 3 letras).';
@@ -119,7 +124,7 @@ export function disponibilidadeEquipe32(v: Vida, o: OqueEquipe32): Veredito {
     const erro = nomeLivre32(v, o.nome, pais);
     if (erro) return bloqueio('requisito', erro);
     const custo = custoDeFundarEquipe32(pais) + Math.max(0, Math.round(o.investimento ?? 0));
-    return v.financas.conta >= custo ? PERMITIDO : bloqueio('requisito', `Fundar o time ${o.investimento ? 'com esse investimento ' : ''}custa ${fmt(custo)} (registro na federação, uniformes, quadra alugada e o primeiro elenco${o.investimento ? ', mais o investimento' : ''}).`);
+    return v.financas.conta >= naConta(v, custo) ? PERMITIDO : bloqueio('requisito', `Fundar o time ${o.investimento ? 'com esse investimento ' : ''}custa ${fmt(custo)} (registro na federação, uniformes, quadra alugada e o primeiro elenco${o.investimento ? ', mais o investimento' : ''}).`);
   }
   const e = (v.equipes32 ?? []).find(x => x.id === o.id);
   if (!e) return bloqueio('impossivel', 'Esse time não é seu.');
@@ -128,7 +133,7 @@ export function disponibilidadeEquipe32(v: Vida, o: OqueEquipe32): Veredito {
     case 'ginasio': { if (e.ginasio >= 5) return bloqueio('incompativel', 'A arena já é de ponta.'); if (e.obra) return bloqueio('incompativel', 'A obra do ginásio já está em andamento.'); const c = custoDoGinasio32(e); return e.caixa >= c ? PERMITIDO : bloqueio('requisito', `A obra custa ${fmt(c)}; o caixa não tem.`); }
     case 'tecnico': { const t = tecnicosDaEquipe32(v, e)[o.i]; if (!t) return bloqueio('impossivel', ''); if (e.tecnico?.nome === t.nome) return bloqueio('incompativel', 'Ele já é o técnico.'); return e.caixa >= t.salario * 0.25 ? PERMITIDO : bloqueio('requisito', `As luvas (${fmt(Math.round(t.salario * 0.25))}) não cabem no caixa.`); }
     case 'dono': { const p = problemaDono33(contextoEquipe33(e, anoDe(v.t)), e, o.sub, e.caixa, anoDe(e.desde)); return p ? bloqueio('requisito', p) : PERMITIDO; }
-    case 'aportar': return o.valor > 0 && v.financas.conta >= o.valor ? PERMITIDO : bloqueio('requisito', 'Não há esse dinheiro na conta.');
+    case 'aportar': return o.valor > 0 && v.financas.conta >= naConta(v, o.valor) ? PERMITIDO : bloqueio('requisito', 'Não há esse dinheiro na conta.');
     case 'vender': return PERMITIDO;
   }
 }
@@ -138,8 +143,8 @@ export function executarEquipe32(v: Vida, o: OqueEquipe32): { texto: string; tom
     const pais = paisDaCidade(o.municipioId);
     const p = previaDaEquipe33(pais, o.investimento ?? 0, o.foco ?? 'equilibrado');
     const custo = p.custo;
-    pagar(v, custo);
-    lancar(v, `Fundação do time (${o.nome.trim()})`, 'despesa', -custo);
+    pagar(v, naConta(v, custo));
+    lancar(v, `Fundação do time (${o.nome.trim()})`, 'despesa', -naConta(v, custo));
     const e: Equipe32 = {
       id: `eq32_${o.modalidade}_${v.t}`, nome: o.nome.trim(), modalidade: o.modalidade, pais, municipioId: o.municipioId, cidade: municipio(o.municipioId).nome, desde: v.t,
       nivel: 1, elenco: p.elenco, caixa: p.caixa, divida: 0, torcida: 5 + Math.min(8, Math.round(Math.log2(1 + p.investimento / 5e5))), reputacao: 10, ginasio: p.ginasio, historico: [],
@@ -170,11 +175,11 @@ export function executarEquipe32(v: Vida, o: OqueEquipe32): { texto: string; tom
       if (x.fama) e.torcida = clamp(e.torcida + x.fama);
       return { texto: x.texto, tom: x.tom };
     }
-    case 'aportar': { pagar(v, o.valor); lancar(v, `Aporte no time (${e.nome})`, 'despesa', -o.valor); e.caixa += o.valor; return { texto: `${fmt(o.valor)} entraram no caixa do ${e.nome}.`, tom: 'neutro' }; }
+    case 'aportar': { pagar(v, naConta(v, o.valor)); lancar(v, `Aporte no time (${e.nome})`, 'despesa', -naConta(v, o.valor)); e.caixa += o.valor; return { texto: `${fmt(o.valor)} entraram no caixa do ${e.nome}.`, tom: 'neutro' }; }
     case 'vender': {
       const valor = Math.max(0, Math.round((e.valor + e.caixa - e.divida) / 1e4) * 1e4);
-      v.financas.conta += valor;
-      lancar(v, `Venda do time (${e.nome})`, 'renda', valor);
+      v.financas.conta += naConta(v, valor);
+      lancar(v, `Venda do time (${e.nome})`, 'renda', naConta(v, valor));
       v.equipes32 = lista.filter(x => x !== e);
       escrever(v, { texto: `Vendeu o ${e.nome} por ${fmt(valor)}.`, relevancia: 'marco', tema: 'dinheiro', escolha: true });
       return { texto: `Time vendido por ${fmt(valor)}.`, tom: 'neutro' };
@@ -226,7 +231,7 @@ export function processarEquipes32(v: Vida): void {
 }
 
 /** O que os times valem no patrimônio (o valor mais o caixa, menos a dívida). */
-export const valorDasEquipes32 = (v: Vida) => (v.equipes32 ?? []).reduce((s, e) => s + Math.max(0, e.valor + e.caixa - e.divida), 0);
+export const valorDasEquipes32 = (v: Vida) => (v.equipes32 ?? []).reduce((s, e) => s + naConta(v, Math.max(0, e.valor + e.caixa - e.divida)), 0);
 
 /** Saves: o patrocínio único da VIDA 32 vira a cota master; identidade e loja validadas. */
 export function normalizarEquipes33(v: Vida): void {
