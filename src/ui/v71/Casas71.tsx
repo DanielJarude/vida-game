@@ -10,8 +10,11 @@ import { nomeLugar } from '../../motor/dados/lugares';
 import { cap70 } from '../../motor/v70/efeitos70';
 import type { Visita71 } from '../../motor/sistemas/pensao71';
 import { DIA71, DIAL71, DIAS71, noitesCa71, trocas71 } from '../../motor/v71/casasSemana71';
-import { arcos71, assuntosParaConversar71, casosNaTela71, contaDoArco71, contexto71, conversa71, conversouNesteAno71, festas71, fraseDaSemana71, lugaresParaConversar71, menores71, modoDe71, NOME_VISITA71, PERTO71, sente71, tom71, tomEmPalavras71, vezDoAno71, visitasDoModo71 } from '../../motor/v71/casas71';
+import { arcos71, assuntosParaConversar71, casosNaTela71, contaDoArco71, contexto71, conversa71, conversouNesteAno71, festas71, frasesDaSemana71, lugaresParaConversar71, menores71, modoDe71, NOME_VISITA71, PERTO71, semJuiz71, sente71, tom71, tomEmPalavras71, vezDoAno71, visitasDoModo71 } from '../../motor/v71/casas71';
 import type { Arco71, C71, Data71, Dinheiro71, OpCasas71, Proposta71, QualData71 } from '../../motor/v71/casasTipos71';
+import { leiDaGuarda71 } from '../../motor/v71/dados/casasLeis71';
+import { paisDaVida } from '../../motor/mundo/vida';
+import { anoDe } from '../../motor/tempo';
 import { enteados71 } from '../../motor/v71/enteados71';
 import { Retrato } from '../avatar/Retrato';
 import { BotaoAcao } from '../comum';
@@ -92,11 +95,12 @@ const Pilula = ({ on, children, ...r }: { on: boolean; children: ReactNode } & R
 /* ------------------------------------------------------------------ o que elas dizem */
 
 function Criancas({ vida, a, p, abrir }: { vida: Vida; a: Arco71; p?: Proposta71; abrir?: (id: string) => void }) {
+  const ditas = new Set<string>();
   return (
     <section>
       <h3>{p ? 'O que diriam desta semana' : 'O que cada um diz'}</h3>
       {menores71(vida, a).map(f => {
-        const s = sente71(vida, a, f, p), i = idadePessoa(vida, f);
+        const s = sente71(vida, a, f, p, ditas), i = idadePessoa(vida, f);
         return (
           <div className="crianca71" key={f.id}>
             <Retrato visual={f.visual} genero={f.genero} idade={i} semente={f.id} tamanho={48} rotulo={f.nome} />
@@ -125,18 +129,19 @@ function Semana({ vida, agir, a, p, mexer, dia, verDia }: P & { a: Arco71; p: Pr
   const mudou = fs.some(f => p.semana[f.id] !== a.semana[f.id] || p.visita?.[f.id] !== a.visita?.[f.id]);
   const ORIGEM: Record<Arco71['origem'], string> = { costume: 'Ninguém combinou nada: ficou assim.', acordo: 'Combinada entre vocês.', imposta: `Do seu jeito. ${ex.nome} não concordou.`, juiz: 'Fixada pelo juiz.' };
   if (r) {
-    const alvo = r.contra ?? r.pede;
+    const alvo = r.contra ?? r.pede, lei = leiDaGuarda71(paisDaVida(vida), anoDe(vida.t)).texto;
     return (
       <>
         <DuasCasas vida={vida} a={a} p={alvo} dia={dia} />
         <div className="fala71"><Rosto70 vida={vida} p={ex} t={48} /><p>{r.fala}</p></div>
-        {r.contra && <><h3>A semana que {ex.nome} propõe</h3><ul className="lista71">{fs.map(f => <li key={f.id}>{cap70(fraseDaSemana71(vida, a, f, r.contra))}.</li>)}</ul></>}
+        {r.contra && <><h3>A semana que {ex.nome} propõe</h3><ul className="lista71">{frasesDaSemana71(vida, a, r.contra).map(x => <li key={x}>{x}.</li>)}</ul></>}
         <ListaDeAcoes68 vida={vida} agir={agir} itens={[
           { id: 'fechar', rotulo: r.contra ? `Aceitar a troca de ${ex.nome}` : 'Fechar esta semana', sobre: 'Começa a valer, e o clima entre vocês melhora', acao: A({ acao: 'responder', ex: a.ex, como: 'fechar' }), ocultarImpossivel: true },
           { id: 'insistir', rotulo: 'Fazer do meu jeito assim mesmo', sobre: `Vale a sua, sem o acordo de ${ex.nome}. O clima piora muito, e pode ir parar na Justiça`, acao: A({ acao: 'responder', ex: a.ex, como: 'insistir' }), ocultarImpossivel: true },
           { id: 'juiz', rotulo: 'Levar ao juiz', sobre: 'Ele decide pelos dois, e pode decidir contra você. O clima piora', acao: A({ acao: 'responder', ex: a.ex, como: 'juiz' }), ocultarImpossivel: true },
           { id: 'largar', rotulo: r.tipo === 'sim' ? 'Pensar melhor' : 'Deixar para depois', sobre: 'Continua a semana de antes', acao: A({ acao: 'responder', ex: a.ex, como: 'largar' }) }
         ]} />
+        {r.tipo !== 'sim' && !semJuiz71(vida, a) && lei && <p className="nota">Se for ao juiz: {lei}</p>}
         <Criancas vida={vida} a={a} p={alvo} />
       </>
     );
@@ -206,7 +211,7 @@ function OAno({ vida, agir, a, abrirPessoa }: P & { a?: Arco71 }) {
   const itens = [
     ...(a && ex && pr ? [{
       id: `proc-${pr.t}`, titulo: `${ex.nome} foi à Justiça pela semana das crianças`, sobre: 'Sem resposta, o juiz decide na virada do ano',
-      corpo: <><p>O que {ex.nome} pede:</p><ul className="lista71">{menores71(vida, a).map(f => <li key={f.id}>{cap70(fraseDaSemana71(vida, a, f, pr.pede))}.</li>)}</ul></>,
+      corpo: <><p>O que {ex.nome} pede:</p><ul className="lista71">{frasesDaSemana71(vida, a, pr.pede).map(x => <li key={x}>{x}.</li>)}</ul></>,
       opcoes: [
         { id: 'aceitar', rotulo: 'Aceitar o que pede', efeito: 'A semana muda, sem audiência. O clima melhora', acao: A({ acao: 'processo', ex: a.ex, como: 'aceitar' }) },
         { id: 'advogado', rotulo: 'Ir com advogado', efeito: 'O juiz decide pelos dois. Com defesa, você tem mais chance', acao: A({ acao: 'processo', ex: a.ex, como: 'advogado' }) },
@@ -273,7 +278,7 @@ function Datas({ vida, agir, a }: P & { a: Arco71 }) {
 function QuemMora({ vida, a, abrirPessoa }: { vida: Vida; a?: Arco71; abrirPessoa?: (id: string) => void }) {
   const par = parceiro(vida)?.p, ent = enteados71(vida), x = vida.casas71, cs = a ? menores71(vida, a).map(f => contexto71(vida, a, f)) : [], c = cs[0];
   const deFora = par ? (x?.pares[par.id]?.filhos ?? []).filter(f => !f.id || !vida.vinculos[f.id]) : [];
-  const la: [Pessoa, string][] = c ? [[c.ex, c.ex.ocupacao && c.ex.renda > 0 ? cap70(c.ex.ocupacao) : 'Sem trabalho agora'], ...(c.parEx ? [[c.parEx, c.parExMora ? `Mora com ${c.X}` : `Namora ${c.X}`] as [Pessoa, string]] : []), ...(c.bebeEx ? [[c.bebeEx, `Filho ou filha de ${c.X}, ${anos(idadePessoa(vida, c.bebeEx))}`.replace('Filho ou filha', c.bebeEx.genero === 'feminino' ? 'Filha' : 'Filho')] as [Pessoa, string]] : []), ...(c.avoEx ? [[c.avoEx, 'Ajuda com as crianças'] as [Pessoa, string]] : [])] : [];
+  const la: [Pessoa, string][] = c ? [[c.ex, c.ex.renda <= 0 ? 'Sem trabalho agora' : c.ex.ocupacao ? cap70(c.ex.ocupacao) : 'Trabalha'], ...(c.parEx ? [[c.parEx, c.parExMora ? `Mora com ${c.X}` : `Namora ${c.X}`] as [Pessoa, string]] : []), ...(c.bebeEx ? [[c.bebeEx, `Filho ou filha de ${c.X}, ${anos(idadePessoa(vida, c.bebeEx))}`.replace('Filho ou filha', c.bebeEx.genero === 'feminino' ? 'Filha' : 'Filho')] as [Pessoa, string]] : []), ...(c.avoEx ? [[c.avoEx, 'Ajuda com as crianças'] as [Pessoa, string]] : [])] : [];
   const ca: [Pessoa, string][] = [...(par ? [[par, vida.vinculos[par.id].convivio.includes('casa') ? 'Mora com você' : 'Ainda não mora com você'] as [Pessoa, string]] : []), ...ent.map(e => [e.e, `${anos(e.i)}. ${e.noites >= 7 ? 'Mora aqui' : e.noites >= 4 ? `Dorme aqui ${noites(e.noites)} por semana` : 'Vem nos fins de semana'}. ${e.laco >= 65 ? 'Já conta as coisas para você' : e.laco >= 40 ? 'Está se acostumando com você' : 'Ainda fala pouco com você'}`] as [Pessoa, string]), ...(c?.bebeMeu ? [[c.bebeMeu, anos(idadePessoa(vida, c.bebeMeu))] as [Pessoa, string]] : []), ...(c?.avo ? [[c.avo, 'Ajuda com as crianças'] as [Pessoa, string]] : [])];
   const lista = (xs: [Pessoa, string][]) => <ul className="linhas70">{xs.map(([p, s]) => <Linha70 key={p.id} vida={vida} p={p} abrir={abrirPessoa} sub={s} />)}</ul>;
   return (

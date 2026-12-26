@@ -157,11 +157,13 @@ export function contexto71(v: Vida, a: Arco71, f: Pessoa): C71 {
 
 export interface Sente71 { n: number; fala?: string; bebe: boolean; como: string; motivos: [number, string][] }
 /** Como a criança está com a semana (a de agora ou uma que se está montando). */
-export function sente71(v: Vida, a: Arco71, f: Pessoa, pede?: Proposta71): Sente71 {
+export function sente71(v: Vida, a: Arco71, f: Pessoa, pede?: Proposta71, ditas?: Set<string>): Sente71 {
   const x = pede ? { ...a, semana: { ...a.semana, ...pede.semana }, ...(pede.visita ? { visita: pede.visita } : {}) } : a;
   const m = motivos71(contexto71(v, x, f)).filter(q => q[1]).sort((p, q) => p[0] - q[0]), i = idadePessoa(v, f);
   const n = clamp(Math.round(66 + m.reduce((s, q) => s + q[0], 0) + (a.bem[f.id] ?? 0)));
-  const fala = m[0]?.[0] <= -6 ? m[0][1] : m.length && m[m.length - 1][0] > 0 ? m[m.length - 1][1] : m[0]?.[1];
+  // Irmãos não repetem a frase um do outro: quem fala depois diz a próxima coisa que sente.
+  const d = ditas ? m.filter(q => !ditas.has(q[1])) : m, fala = d[0]?.[0] <= -6 ? d[0][1] : d.length && d[d.length - 1][0] > 0 ? d[d.length - 1][1] : d[0]?.[1];
+  if (fala) ditas?.add(fala);
   return { n, fala: fala ? cap70(fala) : undefined, bebe: i < 3, como: comoEsta71(f, i, n), motivos: m };
 }
 
@@ -256,15 +258,16 @@ function aplicarSemana(v: Vida, a: Arco71, p: Proposta71, origem: Arco71['origem
   a.origem = origem; a.tSemana = v.t; delete a.resp;
   if (a.dinheiro === 'dividido' && !podeDividir(v, a)) a.dinheiro = 'deposito';
 }
-/** A frase curta de uma semana: "Lia dorme lá na sexta e no sábado". */
-export function fraseDaSemana71(v: Vida, a: Arco71, f: Pessoa, p: Proposta71 = a): string {
-  const s = p.semana[f.id] ?? a.semana[f.id], vis = p.visita?.[f.id];
-  if (modoDe71(a.perto) !== 'semana') { const cá = noitesCa71(s) >= 4; return `${f.nome} mora ${cá ? 'com você' : `com ${v.pessoas[a.ex].nome}`}; ${cá ? 'lá' : 'aqui'}, ${NOME_VISITA71[vis ?? 'nada'].toLowerCase()}`; }
-  const n = la(s);
-  if (n === 0) return `${f.nome} dorme com você todas as noites`;
-  if (n === 7) return `${f.nome} dorme lá todas as noites`;
-  const poucos = n <= 3 ? 'l' : 'c', dias = DIAL71.filter((_x, k) => s[k] === poucos);
-  return `${f.nome} dorme ${n <= 3 ? 'lá' : 'aqui'}: ${listaNatural(dias)}`;
+/** A semana em frases curtas, uma por grupo de irmãos com as mesmas noites: "Caio e Lia dormem lá: sexta e sábado". */
+export function frasesDaSemana71(v: Vida, a: Arco71, p: Proposta71 = a): string[] {
+  const grupos = new Map<string, Pessoa[]>(), longe = modoDe71(a.perto) !== 'semana', X = v.pessoas[a.ex].nome;
+  for (const f of menores71(v, a)) { const k = `${p.semana[f.id] ?? a.semana[f.id]}|${p.visita?.[f.id] ?? 'nada'}`; grupos.set(k, [...(grupos.get(k) ?? []), f]); }
+  return [...grupos].map(([k, fs]) => {
+    const [s, vis] = k.split('|') as [string, Visita71], F = listaNatural(fs.map(f => f.nome)), muitos = fs.length > 1, n = la(s);
+    if (longe) { const cá = noitesCa71(s) >= 4; return `${F} ${muitos ? 'moram' : 'mora'} ${cá ? 'com você' : `com ${X}`}; ${cá ? 'lá' : 'aqui'}, ${NOME_VISITA71[vis].toLowerCase()}`; }
+    const dorme = `${F} ${muitos ? 'dormem' : 'dorme'}`, poucos = n <= 3 ? 'l' : 'c';
+    return n === 0 ? `${dorme} com você todas as noites` : n === 7 ? `${dorme} lá todas as noites` : `${dorme} ${n <= 3 ? 'lá' : 'aqui'}: ${listaNatural(DIAL71.filter((_x, q) => s[q] === poucos))}`;
+  });
 }
 export const NOME_VISITA71: Record<Visita71, string> = { nada: 'Nenhuma visita', mes: 'Um fim de semana por mês', quinze: 'Um fim de semana sim, outro não', todo: 'Todo fim de semana', julho: 'Quinze dias nas férias', metade: 'Metade das férias', inteiras: 'As férias inteiras' };
 export const visitasDoModo71 = (m: C71['modo']): Visita71[] => (m === 'fds' ? ['nada', 'mes', 'quinze', 'todo'] : ['nada', 'julho', 'metade', 'inteiras']);
@@ -309,9 +312,9 @@ function sentenciar(v: Vida, a: Arco71, s: Sentenca71, prefixo: string): string 
   aplicarSemana(v, a, s.p, 'juiz');
   mexeTom(v, a.ex, -10);
   const fs = menores71(v, a), X = v.pessoas[a.ex].nome;
-  const texto = `${prefixo} ${s.favor ? 'O juiz foi mais pelo que você pediu' : `O juiz foi mais pelo que ${X} pediu`}, e a semana agora é a que ele fixou. ${fs.map(f => fraseDaSemana71(v, a, f)).join('. ')}. Pesou: ${listaNatural(s.pesou)}.`;
+  const texto = `${prefixo} ${s.favor ? 'O juiz foi mais pelo que você pediu' : `O juiz foi mais pelo que ${X} pediu`}, e a semana agora é a que ele fixou. ${frasesDaSemana71(v, a).join('. ')}. Pesou: ${listaNatural(s.pesou)}.`;
   escrever(v, { texto, relevancia: 'marco', tema: 'familia', tom: s.favor ? 'bom' : 'ruim', pessoas: [a.ex, ...fs.map(f => f.id)], escolha: true });
-  anota(v, `O juiz fixou a semana. ${fs.map(f => fraseDaSemana71(v, a, f)).join('. ')}.`, a.ex);
+  anota(v, `O juiz fixou a semana. ${frasesDaSemana71(v, a).join('. ')}.`, a.ex);
   return texto;
 }
 
@@ -523,7 +526,7 @@ function agir(v: Vida, op: OpCasas71): string {
       }
       const trocou = r.tipo === 'troca';
       aplicarSemana(v, a, trocou ? r.contra! : r.pede, 'acordo'); mexeTom(v, a.ex, trocou ? 9 : 7);
-      const texto = `Você e ${X} fecharam a semana${trocou ? `, com a troca que ${X} pediu` : ''}. ${fs.map(f => fraseDaSemana71(v, a, f)).join('. ')}.`;
+      const texto = `Você e ${X} fecharam a semana${trocou ? `, com a troca que ${X} pediu` : ''}. ${frasesDaSemana71(v, a).join('. ')}.`;
       escrever(v, { texto, relevancia: 'biografia', tema: 'familia', tom: 'bom', pessoas: [a.ex, ...fs.map(f => f.id)], escolha: true }); anota(v, texto, a.ex);
       return texto;
     }
@@ -531,7 +534,7 @@ function agir(v: Vida, op: OpCasas71): string {
       const pede = a.processo!.pede; delete a.processo; delete a.resp;
       if (op.como === 'aceitar') {
         aplicarSemana(v, a, pede, 'acordo'); mexeTom(v, a.ex, 6);
-        const texto = `Você aceitou o que ${X} pediu, antes da audiência. ${fs.map(f => fraseDaSemana71(v, a, f)).join('. ')}.`;
+        const texto = `Você aceitou o que ${X} pediu, antes da audiência. ${frasesDaSemana71(v, a).join('. ')}.`;
         escrever(v, { texto, relevancia: 'biografia', tema: 'familia', tom: 'neutro', pessoas: [a.ex, ...fs.map(f => f.id)], escolha: true }); anota(v, texto, a.ex);
         return texto;
       }
