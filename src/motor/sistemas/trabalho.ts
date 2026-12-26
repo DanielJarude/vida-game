@@ -22,7 +22,8 @@ import { modeloVeiculo } from '../dados/bens';
 import { categoriaDaVaga58 } from './ganchos58';
 import { CORPO57, FICHA57 } from './ganchos57';
 import { nomeDaFarda403 } from '../dados/fardaNomes403';
-import { ocupacaoAindaNaoExiste } from '../eras/base/profissoes';
+import { anoBrasileiroAgora, universidadeNoAno } from '../eras/base/ensino71';
+import { formacaoMediaBasta, ocupacaoAindaNaoExiste } from '../eras/base/profissoes';
 import { epocaNaVaga, epocaNoSalario } from '../eras/base/sociedade4';
 import { vocacaoDaVaga14 } from '../dados14/cidades/municipios14';
 import { EFEITO_DO_CHEFE, perfilDoChefe } from './jeito';
@@ -160,7 +161,7 @@ const MOTIVO_ENTRADA: Record<string, string> = {
 
 function temFormacaoPara(v: Vida, oc: Ocupacao): boolean {
   if (!oc.area) return true;
-  const nivel = oc.nivelCurso ? ORDEM_NIVEL[oc.nivelCurso] : 0;
+  const nivel = formacaoMediaBasta(v, oc.id, oc.area) ? ORDEM_NIVEL.tecnico : oc.nivelCurso ? ORDEM_NIVEL[oc.nivelCurso] : 0;
   return v.educacao.concluidos.some(c =>
     (oc.area!.includes('qualquer') || oc.area!.includes(c.area as never)) && ORDEM_NIVEL[c.nivel] >= nivel);
 }
@@ -239,10 +240,11 @@ export function elegibilidade(v: Vida, oc: Ocupacao, via: ViaDeEntrada = 'curric
     const alternativa = oc.habilidade?.ouFormacao && habilidade(v, oc.habilidade.dominio) >= oc.habilidade.minimo;
     if (!formado && !alternativa && !(oc.matriculado && cursandoNaArea(v, oc))) {
       const areas = oc.area.map(a => ROTULO_AREA[a]).join(' ou ');
-      const n = oc.nivelCurso;
+      const media = formacaoMediaBasta(v, oc.id, oc.area); // VIDA 71: a escola normal, o curso comercial
+      const n = media ? 'tecnico' : oc.nivelCurso;
       const nivelTxt = n === 'livre' ? 'curso de qualificação' : n === 'tecnico' ? 'curso técnico ou superior' : n === 'superior' ? 'graduação' : n === 'residencia' ? 'residência' : n === 'doutorado' ? 'doutorado' : 'formação';
       const ou = oc.habilidade?.ouFormacao ? ' (ou saber fazer muito bem, com trabalho para mostrar)' : '';
-      return bloqueio('requisito', `Exige ${nivelTxt} em ${areas}${ou}.${oc.fundamento ? ' ' + oc.fundamento : ''}`);
+      return bloqueio('requisito', `Exige ${nivelTxt} em ${areas}${ou}.${oc.fundamento && !media ? ' ' + oc.fundamento : ''}`);
     }
   }
   if (oc.habilidade && !oc.habilidade.ouFormacao && habilidade(v, oc.habilidade.dominio) < oc.habilidade.minimo) {
@@ -321,7 +323,7 @@ export function requisitosDaVaga(v: Vida, oc: Ocupacao): { texto: string; ok: bo
   if (oc.matriculado === 'qualquer') out.push({ texto: 'Estar estudando', ok: !!v.educacao.matricula || (!!v.educacao.basica && i >= 16) });
   if (oc.escolaridade) out.push({ texto: cap(rotuloEscolaridade(v, oc.escolaridade)), ok: temEscolaridade(v, oc.escolaridade) });
   if (oc.area) {
-    const n = oc.nivelCurso;
+    const n = formacaoMediaBasta(v, oc.id, oc.area) ? 'tecnico' : oc.nivelCurso;
     const nivelTxt = n === 'livre' ? 'Curso de qualificação' : n === 'tecnico' ? 'Técnico ou superior' : n === 'superior' ? 'Graduação' : n === 'residencia' ? 'Residência' : n === 'doutorado' ? 'Doutorado' : 'Formação';
     const alternativa = !!oc.habilidade?.ouFormacao && habilidade(v, oc.habilidade.dominio) >= oc.habilidade.minimo;
     out.push({ texto: `${nivelTxt} em ${oc.area.map(a => ROTULO_AREA[a]).join(' ou ')}${oc.habilidade?.ouFormacao ? ' (ou portfólio que mostre o ofício)' : ''}`, ok: temFormacaoPara(v, oc) || alternativa || (!!oc.matriculado && cursandoNaArea(v, oc)) });
@@ -589,6 +591,7 @@ export function unificarCarreiraArtistica(v: Vida): boolean {
 export const porConcursoAqui = (v: Vida, oc: Ocupacao) => perfilDaVida(v).trabalho.concurso || !existeNoPais(oc, paisDaVida(v));
 
 function orgaoDoConcurso(oc: Ocupacao): string {
+  if (oc.id === 'professor_univ') { const ano = anoBrasileiroAgora(); if (ano !== undefined) return universidadeNoAno(ano); }
   return ({
     tecnico_publico: 'a prefeitura', analista_judiciario: 'o Tribunal Regional', auditor_fiscal: 'a Receita', professor_concursado: 'a rede pública de ensino',
     escriturario_banco: 'um banco público', professor_univ: 'a universidade federal', agente_saude: 'a Unidade Básica de Saúde', guarda_municipal: 'a prefeitura',

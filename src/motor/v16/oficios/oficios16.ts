@@ -18,6 +18,7 @@
  *
  * O que fica: a reputação no ofício, o placar (causas, turmas, entregas), os feitos (na trajetória e na Linha da Vida).
  */
+import { ofertaExisteAgora } from '../../eras/base/ensino71';
 import type { Rng } from '../../rng';
 import { clamp, rngDe } from '../../rng';
 import type { Vida } from '../../tipos';
@@ -193,7 +194,7 @@ function novaPasta(v: Vida, ramo: Ramo16, antes?: Oficio16): Oficio16 {
       base.itens.push({ id: id('a'), tipo: 'aluno', titulo: a, texto: s.texto.replace('{a}', a).replace('{i}', String(superior(v) ? 20 : 11)).replace(/\{o\}/g, flex(g, 'o', 'a', 'e')), estado: 'aberto', nome: a, genero: g, area: s.id as AreaJuridica16 });
     }
     if (!superior(v) && r.chance(0.5)) {
-      const p = r.pick(PROJETOS_ESCOLARES16);
+      const p = r.pick(PROJETOS_ESCOLARES16.filter(x => ofertaExisteAgora(x.id)));
       base.itens.push({ id: id('p'), tipo: 'projeto_escola', titulo: p.nome, texto: p.texto, estado: 'aberto', area: p.id as AreaJuridica16 });
     }
     if (r.chance(0.3)) {

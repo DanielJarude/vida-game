@@ -12,6 +12,7 @@
  * custo de vida de onde se mora (`economiaLocal`), nunca reais fixos; a opção que fala de mudança muda de fato.
  */
 
+import { ofertaExisteAgora } from '../eras/base/ensino71';
 import { leituraDoExame55 } from '../v55/saude/corpo55';
 import { procuraComoSeNada } from '../sistemas/magoas';
 import { encerrarMatricula129 } from '../sistemas/estudos129';
@@ -84,7 +85,7 @@ export const ACONTECIMENTOS_10: Conteudo[] = [
   },
   {
     id: 'inf10_olimpiada', tipo: 'decisao', peso: 1.5, idade: [8, 11], tema: 'escola', repetir: undefined,
-    papeis: { genitor: fixo(P.genitorEmCasa) }, quando: c => naEscola(c),
+    papeis: { genitor: fixo(P.genitorEmCasa) }, quando: c => ofertaExisteAgora('olimpiada') && naEscola(c),
     titulo: 'A olimpíada da escola',
     texto: () => 'A escola abriu inscrições para uma olimpíada de matemática. Precisa estudar umas semanas antes.',
     opcoes: [

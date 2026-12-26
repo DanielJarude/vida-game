@@ -9,6 +9,7 @@
 import { definirMesHistorico } from '../eras/base/moedas';
 import { ladoNoMes, pacoteDaEra } from '../eras/base/pacote';
 import { escolaMasculina, escolaPublicaNoAno } from '../eras/base/escolas71';
+import { CORTE_DESDE, cursoGratuitoNoAno, escolaTecnicaNoAno, universidadeNoAno, VESTIBULAR_DESDE } from '../eras/base/ensino71';
 import { definirLugarDaHistoria } from '../eras/base/sociedade4';
 import type { Pessoa, Vida } from '../tipos';
 import { existeMunicipio, municipio, paisDaCidade } from '../dados/lugares';
@@ -88,15 +89,15 @@ const ETAPAS_BR = () => perfilDoPais(PAIS_PADRAO).educacao.etapas;
 function instituicoesBR71(ano: number) {
   const hoje = perfilDoPais(PAIS_PADRAO).educacao.instituicoes!;
   const f = escolaPublicaNoAno(ano, 'fund1'), g = escolaPublicaNoAno(ano, 'fund2'), m = escolaPublicaNoAno(ano, 'medio');
-  return { ...hoje, escolaFundamental: f.tipo, escolaGinasio: g.tipo, escolaMedio: m.tipo, nomeEscolaFundamental: f.nome, nomeEscolaMedio: m.nome };
+  return { ...hoje, universidade: universidadeNoAno(ano), tecnico: escolaTecnicaNoAno(ano), livre: cursoGratuitoNoAno(ano), escolaFundamental: f.tipo, escolaGinasio: g.tipo, escolaMedio: m.tipo, nomeEscolaFundamental: f.nome, nomeEscolaMedio: m.nome };
 }
 function educacaoBR55(ano: number) {
   const inst = instituicoesBR71(ano);
   const comArtigo = (n: string) => `${escolaMasculina(n) ? 'o' : 'a'} ${n}`;
   return {
     instituicoes: inst,
-    ...(ano < 1998 ? { exame: { nome: 'vestibular', artigo: 'o' as const } } : {}),
-    sistemaDeVagas: 'a classificação no vestibular',
+    ...(ano < 1998 ? { exame: { nome: ano < VESTIBULAR_DESDE ? 'exame de admissão' : 'vestibular', artigo: 'o' as const } } : {}),
+    sistemaDeVagas: ano < VESTIBULAR_DESDE ? 'a nota no exame de admissão' : ano < CORTE_DESDE ? 'a nota no vestibular' : 'a classificação no vestibular',
     ...(ano < 2005 ? { bolsa: undefined } : {}),
     credito: ano >= 1999 ? { nome: 'FIES', teto: 3 } : ano >= 1976 ? { nome: 'Crédito Educativo', teto: 3 } : undefined,
     ...(ano < 2004 ? { cotas: false } : {}),
@@ -138,7 +139,7 @@ export function educacaoDoPais(pais: string, anoBR?: number) {
     medio: formas(e.etapas.medio),
     /** O rótulo de cada via de ingresso (as ids `sisu`/`prouni`/`fies` são internas; o nome é do país). */
     via: {
-      sisu: e.ingresso === 'acesso_aberto' ? 'Universidade pública — matrícula aberta' : `Universidade pública — ${e.sistemaDeVagas ? e.sistemaDeVagas.replace(/^(o|a) /, '') : e.ingresso === 'candidatura' ? 'candidatura' : 'pela nota'}`,
+      sisu: e.ingresso === 'acesso_aberto' ? 'Universidade pública — matrícula aberta' : `${anoBR !== undefined && anoBR < 1934 ? 'Faculdade oficial' : 'Universidade pública'} — ${e.sistemaDeVagas ? e.sistemaDeVagas.replace(/^(o|a) /, '') : e.ingresso === 'candidatura' ? 'candidatura' : 'pela nota'}`,
       prouni: e.bolsa ? `${e.bolsa.nome} — bolsa` : 'Bolsa pública',
       fies: e.credito ? `${e.credito.nome} — crédito estudantil` : 'Crédito estudantil'
     },

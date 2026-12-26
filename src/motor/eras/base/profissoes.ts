@@ -13,6 +13,8 @@ import { CURSOS_DESDE_70, OCUPACOES_DESDE_70 } from '../../dados/ocupacoes70';
 import type { Vida } from '../../tipos';
 /** O ano civil de um instante (sem importar `tempo`: a base histórica não depende de nenhum pacote de cima). */
 const anoDe = (t: number) => Math.floor(t / 12);
+/** VIDA 71: o curso normal (a escola normal formava o professor primário). Só existe nas vidas de época. */
+export const CURSO_NORMAL = 'tec_normal';
 import { mesHistoricoCorrente, paisHistoricoCorrente } from './moedas';
 import { pacoteDaEra } from './pacote';
 
@@ -85,7 +87,7 @@ export function ocupacaoExisteAgora(id: string): boolean {
 }
 
 /** Cursos de nome ou existência recentes: o ano em que passam a ser oferecidos (e o nome de antes, quando havia). */
-export const CURSOS_NO_TEMPO: Readonly<Record<string, { desde?: number; antes?: { ate: number; nome: string } }>> = {
+export const CURSOS_NO_TEMPO: Readonly<Record<string, { desde?: number; /** VIDA 71: o último ano em que foi oferecido. */ ate?: number; antes?: { ate: number; nome: string } }>> = {
   ...CURSOS_DESDE_66, ...CURSOS_DESDE_70,
   // ERAS v3: e o primeiro ano (os cursos de processamento de dados nascem no começo dos anos 1970 — aproximação).
   ads: { desde: 1972, antes: { ate: 2005, nome: 'Tecnologia em Processamento de Dados' } },
@@ -106,7 +108,11 @@ export const CURSOS_NO_TEMPO: Readonly<Record<string, { desde?: number; antes?: 
   tec_design: { desde: 1970 }, tec_audiovisual: { desde: 1970 }, tec_hospedagem: { desde: 1970 }, tecn_gastronomia: { desde: 1999 }, tec_imoveis: { desde: 1975 },
   tec_alimentos: { desde: 1960 }, tec_refrigeracao: { desde: 1950 }, q_refrigeracao: { desde: 1965 }, q_empilhadeira: { desde: 1945 }, q_vigilante: { desde: 1983 },
   tec_agronegocio: { desde: 1995 }, tec_zootecnia: { desde: 1950 }, tec_cozinha: { desde: 1990 }, tec_jogos_digitais: { desde: 2010 }, tec_informatica_internet: { desde: 2008 },
-  tec_energia_renovavel: { desde: 2008 }, q_solar: { desde: 2012 }, tec_enfermagem: { desde: 1950 }, tec_administracao: { desde: 1950 }, tec_contabilidade: { desde: 1931 },
+  tec_energia_renovavel: { desde: 2008 }, q_solar: { desde: 2012 }, tec_enfermagem: { desde: 1950 }, tec_administracao: { desde: 1950 }, tec_contabilidade: { desde: 1905, antes: { ate: 1930, nome: 'Curso comercial (guarda-livros)' } },
+  // VIDA 71: as Faculdades de Filosofia (1934), as Ciências Contábeis (Decreto-Lei 7.988/1945) e o curso normal, que a lei de
+  // 1971 virou habilitação para o magistério no 2º grau (fontes em `docs/notas/FONTES-71-jovem.md`).
+  letras: { desde: 1934 }, licenciatura: { desde: 1934 }, contabeis: { desde: 1945 },
+  [CURSO_NORMAL]: { ate: 1996, antes: { ate: 1971, nome: 'Curso normal (professor primário)' } },
   tec_eletrotecnica: { desde: 1920 }, tec_mecanica: { desde: 1920 }, tec_edificacoes: { desde: 1940 }, tec_manutencao_automotiva: { desde: 1940 }, tec_soldagem: { desde: 1940 }
 };
 
@@ -123,11 +129,30 @@ export const COTAS_DESDE = 2013;
 
 export const viaExiste = (v: Vida, via: string) => !v.era || anoDe(v.t) >= (VIAS_DESDE[via]?.desde ?? -Infinity);
 export const cursoExiste = (v: Vida, id: string) => {
-  if (!v.era) return true;
+  if (!v.era) return id !== CURSO_NORMAL;
   const pais = mesHistoricoCorrente() !== null ? paisHistoricoCorrente() : v.era.pais;
+  if (id === CURSO_NORMAL && (pais !== 'BR' || anoDe(v.t) > CURSOS_NO_TEMPO[CURSO_NORMAL].ate!)) return false;
   const d = (pais !== 'BR' ? pacoteDaEra(pais)?.cursos?.[id] : undefined) ?? CURSOS_NO_TEMPO[id]?.desde ?? -Infinity;
   return anoDe(v.t) >= d;
 };
+/** VIDA 71: o mesmo, para quem não tem a vida à mão (o catálogo das escolas técnicas): o curso existe no mês corrente? */
+export function cursoExisteAgora(id: string): boolean {
+  const t = mesHistoricoCorrente();
+  if (t === null) return id !== CURSO_NORMAL;
+  const pais = paisHistoricoCorrente();
+  return anoDe(t) >= ((pais !== 'BR' ? pacoteDaEra(pais)?.cursos?.[id] : undefined) ?? CURSOS_NO_TEMPO[id]?.desde ?? -Infinity);
+}
+/**
+ * VIDA 71: antes de existir a faculdade da área, quem exercia vinha da escola de nível médio: o professor primário, do curso
+ * normal; o contador, do curso comercial. Vale só na vida de época brasileira. Devolve se essa formação basta para a vaga.
+ */
+const FACULDADE_DA_AREA: Readonly<Record<string, string>> = { contabilidade: 'contabeis' };
+const DO_MAGISTERIO = new Set(['professor_fund', 'professor_infantil', 'professor_concursado']);
+export function formacaoMediaBasta(v: Vida, ocupacaoId: string, areas: readonly string[] | undefined): boolean {
+  if (!v.era || mesHistoricoCorrente() === null || paisHistoricoCorrente() !== 'BR') return false;
+  if (DO_MAGISTERIO.has(ocupacaoId)) return anoDe(v.t) <= CURSOS_NO_TEMPO[CURSO_NORMAL].ate!;
+  return !!areas?.some(a => FACULDADE_DA_AREA[a] && !cursoExiste(v, FACULDADE_DA_AREA[a]));
+}
 export function nomeDoCursoNoAno(v: Vida, id: string, nome: string): string {
   const a = v.era ? CURSOS_NO_TEMPO[id]?.antes : undefined;
   return a && anoDe(v.t) <= a.ate ? a.nome : nome;

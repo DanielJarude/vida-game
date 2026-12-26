@@ -31,6 +31,9 @@ import { materiasExtremas } from '../../motor/sistemas/frentes';
 import { podeTentar } from '../../motor/plausibilidade';
 import { anoDe } from '../../motor/tempo';
 import { BotaoAcao, Folio, Linha, Secao } from '../comum';
+import { cursoExiste } from '../../motor/eras/base/profissoes';
+import { falaDoExame } from '../../motor/eras/base/ensino71';
+import { textoDaEpoca } from '../../motor/eras/base/anacronismos';
 import { alvosDoEnem, cursosAgrupados, cursosParaVoce, pontuarCursos } from '../../motor/sistemas/relevancia';
 import { dinheiroCurto, palavraDesempenho } from '../apresentar';
 import { Catalogo, type ItemCatalogo } from './Catalogo';
@@ -44,7 +47,7 @@ import type { FocoConcurso } from '../../motor/tipos';
 import { instituicaoAtual, leituraDasVivencias, pessoasDaFormacao, ROTINA_DA_OFERTA, VIVENCIA_DA_ROTINA } from '../../motor/sistemas/formacao';
 import { estadoDoArco } from '../../motor/sistemas/arcos';
 import { flex } from '../../motor/texto';
-import { estimativaParaCurso, fazCursinho, mesesDePreparo, objetivoCurso, PALAVRA_SITUACAO, proximoPassoVestibular } from '../../motor/sistemas/vestibular';
+import { estimativaParaCurso, fazCursinho, mesesDePreparo, objetivoCurso, palavraDaSituacao, proximoPassoVestibular } from '../../motor/sistemas/vestibular';
 import { objetivosAtivos } from '../../motor/sistemas/objetivos';
 import { oportunidadesAbertas } from '../../motor/sistemas/mercados';
 import { naturezaDaOportunidade, ROTULO_NATUREZA } from '../../motor/sistemas/indicacoes';
@@ -404,7 +407,9 @@ function Formacao({ vida }: { vida: Vida }) {
   );
 }
 
-const situacaoDaNota = (vida: Vida, s: string): string => ({ acima: 'a nota alcança o corte', perto: 'perto do corte (lista de espera)', longe: 'ainda longe do corte' } as Record<string, string>)[s] ?? `sem nota ${educacaoDaVida(vida).do} ainda`;
+/** VIDA 71: a prova e a preparação com as palavras do ano (a nota mínima, o curso para o vestibular). */
+const daProva = (vida: Vida, texto: string): string => falaDoExame(textoDaEpoca(vida, texto));
+const situacaoDaNota = (vida: Vida, s: string): string => daProva(vida, ({ acima: 'a nota alcança o corte', perto: 'perto do corte (lista de espera)', longe: 'ainda longe do corte' } as Record<string, string>)[s] ?? `sem nota ${educacaoDaVida(vida).do} ainda`);
 
 /**
  * O que você vem tentando: os objetivos que as próprias tentativas formaram
@@ -463,7 +468,7 @@ function Preparacao({ vida, agir, irPara }: { vida: Vida; agir: (a: Acao) => boo
   const objetivo = objetivoCurso(vida);
   const est = objetivo ? estimativaParaCurso(vida, objetivo) : undefined;
   const ultimaDev = [...vida.caminhos.devolutivas].reverse().find(d => d.tipo === 'vestibular');
-  const miras = rumoAoVestibular && !objetivo ? [...new Set([...alvos.map(a => a.curso.id), ...MIRAS])].slice(0, 6) : [];
+  const miras = rumoAoVestibular && !objetivo ? [...new Set([...alvos.map(a => a.curso.id), ...MIRAS])].filter(id => cursoExiste(vida, id)).slice(0, 6) : [];
   const anosCursinho = cursinho ? Math.floor((vida.t - (vida.rotinas.find(r => r.id === 'cursinho')?.tInicio ?? vida.t)) / 12) : 0;
   const preparo = mesesDePreparo(vida);
   if (!rumoAoVestibular && !concurso && !cursinho && !objetivo && i < 17) return null;
@@ -472,7 +477,7 @@ function Preparacao({ vida, agir, irPara }: { vida: Vida; agir: (a: Acao) => boo
       {objetivo && est && (
         <div className="objetivo" aria-label={`Objetivo: ${objetivo.nome}`}>
           <p className="objetivo__titulo"><span className="objetivo__rotulo">Objetivo</span> {objetivo.nome}</p>
-          <p className={`objetivo__situacao objetivo__situacao--${est.situacao}`}>{PALAVRA_SITUACAO[est.situacao].charAt(0).toUpperCase() + PALAVRA_SITUACAO[est.situacao].slice(1)}</p>
+          <p className={`objetivo__situacao objetivo__situacao--${est.situacao}`}>{palavraDaSituacao(est.situacao).charAt(0).toUpperCase() + palavraDaSituacao(est.situacao).slice(1)}</p>
           <p className="nota">{est.frase}</p>
           {est.ultima && <p className="nota">{`Desde ${ed.o} de ${anoDe(est.ultima.t)} (ponderada ${est.ultima.nota}), a preparação ${est.nota - est.ultima.nota >= 15 ? 'subiu' : est.nota - est.ultima.nota <= -15 ? 'esfriou' : 'está parecida'}.`}</p>}
           <p className="objetivo__passo">{proximoPassoVestibular(vida, est)}</p>
@@ -484,7 +489,7 @@ function Preparacao({ vida, agir, irPara }: { vida: Vida; agir: (a: Acao) => boo
       )}
       {miras.length > 0 && (
         <div className="objetivo objetivo--escolher">
-          <p className="nota">Tem um curso em vista? Com um objetivo, a preparação passa a ser dirigida a ele — e Formação diz a distância até o corte.</p>
+          <p className="nota">Tem um curso em vista? Com um objetivo, a preparação passa a ser dirigida a ele — e {daProva(vida, 'Formação diz a distância até o corte.')}</p>
           <div className="grupo-acoes grupo-acoes--linha">
             {miras.map(id => <BotaoAcao key={id} vida={vida} acao={{ tipo: 'objetivo_estudo', cursoId: id }} agir={agir} variante="discreto" ocultarImpossivel>{`Mirar em ${curso(id).nome}`}</BotaoAcao>)}
           </div>
@@ -492,13 +497,13 @@ function Preparacao({ vida, agir, irPara }: { vida: Vida; agir: (a: Acao) => boo
       )}
       {(rumoAoVestibular || cursinho) && (
         <div className="preparo-cursinho">
-          <p className="nota">{cursinho
+          <p className="nota">{daProva(vida, cursinho
             ? `Você faz cursinho${anosCursinho >= 1 ? ` há ${anosCursinho} ${anosCursinho === 1 ? 'ano' : 'anos'}` : ' (começou agora: rende ao longo do ano)'}${objetivo ? `, dirigido ao que ${objetivo.nome} pesa` : ''}.`
-            : preparo > 0 ? 'A preparação do cursinho esfria sem ele.' : 'O cursinho é a preparação que mais sobe a nota no primeiro ano; depois, rende menos.'}</p>
+            : preparo > 0 ? 'A preparação do cursinho esfria sem ele.' : 'O cursinho é a preparação que mais sobe a nota no primeiro ano; depois, rende menos.')}</p>
           <div className="grupo-acoes grupo-acoes--linha">
             {cursinho
-              ? <BotaoAcao vida={vida} acao={{ tipo: 'rotina', id: 'cursinho', ativa: false }} agir={agir} variante="discreto">Parar o cursinho</BotaoAcao>
-              : <BotaoAcao vida={vida} acao={{ tipo: 'rotina', id: 'cursinho', ativa: true, nivel: 1 }} agir={agir} variante="secundario" ocultarImpossivel>Começar o cursinho</BotaoAcao>}
+              ? <BotaoAcao vida={vida} acao={{ tipo: 'rotina', id: 'cursinho', ativa: false }} agir={agir} variante="discreto">{daProva(vida, 'Parar o cursinho')}</BotaoAcao>
+              : <BotaoAcao vida={vida} acao={{ tipo: 'rotina', id: 'cursinho', ativa: true, nivel: 1 }} agir={agir} variante="secundario" ocultarImpossivel>{daProva(vida, 'Começar o cursinho')}</BotaoAcao>}
           </div>
         </div>
       )}
@@ -509,7 +514,7 @@ function Preparacao({ vida, agir, irPara }: { vida: Vida; agir: (a: Acao) => boo
             {alvos.map(a => (
               <li key={a.curso.id}>
                 <span className="nota-alvo__curso">{a.curso.nome}</span>
-                <span className={`nota-alvo__palavra nota-alvo__palavra--${a.situacao === 'sem_nota' ? 'longe' : a.situacao}`}>{a.situacao === 'sem_nota' && notas.length ? 'sem nota recente (valem as dos últimos anos)' : situacaoDaNota(vida, a.situacao)}{a.situacao !== 'sem_nota' ? ` (corte ~${a.corte})` : ''}</span>
+                <span className={`nota-alvo__palavra nota-alvo__palavra--${a.situacao === 'sem_nota' ? 'longe' : a.situacao}`}>{a.situacao === 'sem_nota' && notas.length ? 'sem nota recente (valem as dos últimos anos)' : situacaoDaNota(vida, a.situacao)}{a.situacao !== 'sem_nota' ? daProva(vida, ` (corte ~${a.corte})`) : ''}</span>
               </li>
             ))}
           </ul>
@@ -840,7 +845,7 @@ function EntrarNaFaculdade({ vida, agir, voltar, irBolsas }: { vida: Vida; agir:
     <section className="entrar129" aria-labelledby="titulo-entrar-faculdade" data-fluxo="faculdade">
       <h2 id="titulo-entrar-faculdade" className="secao-fio">Entrar na faculdade</h2>
       <ol className="entrar129__passos" aria-label="Como funciona">
-        <li><strong>Escolher o curso</strong><span>duração, turno, corte</span></li>
+        <li><strong>Escolher o curso</strong><span>{daProva(vida, 'duração, turno, corte')}</span></li>
         <li><strong>A instituição</strong><span>campus, cidade, custo, processo</span></li>
         <li><strong>Candidatar-se</strong><span>{ed.aberto ? 'matrícula aberta na pública' : ed.prova ? `a prova ou a nota ${ed.do}` : 'pelas notas do último ano'}</span></li>
         <li><strong>Confirmar a matrícula</strong><span>a vaga espera um ano</span></li>

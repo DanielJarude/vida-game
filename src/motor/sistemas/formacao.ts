@@ -31,6 +31,7 @@ import { textoLocal } from '../mundo/locais';
 import { capitalizar } from '../texto';
 import { rngDe } from '../rng';
 import { escolaMasculina, nomeDaEscolaNaEpoca } from '../eras/base/escolas71';
+import { anoDaEpocaBR, escolaTecnicaPublica, ofertaExisteAgora } from '../eras/base/ensino71';
 import type { MarcoDeFormacao, Pessoa, TipoVivencia, Vida, Vivencia } from '../tipos';
 import { escrever, idade, idadePessoa, lembrarCom, marcarFato, temFato, vinculosVivos } from '../nucleo';
 import { cursoOuNulo, ROTULO_AREA, type AreaFormacao } from '../dados/cursos';
@@ -102,6 +103,7 @@ function perfil(v: Vida, chave: string, tipo: TipoInstituicao | 'fund1', publica
   const cidade = nivelDeOferta(municipioId);
   const out: OfertaFormacao[] = [];
   for (const [o, p0] of Object.entries(base) as [OfertaFormacao, number][]) {
+    if (v.era && !ofertaExisteAgora(o)) continue; // VIDA 71: a olimpíada, a iniciação científica e a empresa júnior têm ano de começo
     let p = p0;
     if (['ciencias', 'teatro', 'xadrez', 'fanfarra'].includes(o)) p += cidade * 0.05 + (publica ? 0 : 0.15);
     if (o === 'olimpiada' && !publica) p -= 0.15;
@@ -188,6 +190,7 @@ function descrever(v: Vida, tipo: TipoInstituicao, publica: boolean, ofertas: Of
   const lista = destaque.length > 1 ? `${destaque.slice(0, -1).join(', ')} e ${destaque[destaque.length - 1]}` : destaque[0] ?? '';
   const abre = tipo === 'infantil' ? (publica ? 'Uma escola pública de educação infantil' : 'Uma escolinha particular')
     : tipo === 'escola' ? (publica ? escolaPublicaEm(inst(v, municipioId), etapa, m.perfil === 'pequena') : 'Um colégio particular')
+      : tipo === 'if' && (anoDaEpocaBR(v) ?? 2009) < 2009 ? `${inst(v, municipioId).tecnico.replace(/^o /, 'Um ').replace(/^a /, 'Uma ')}, de dia inteiro`
       : tipo === 'if' ? `Um campus d${inst(v, municipioId).tecnico.replace(/^(o|a) /, (x: string) => (x === 'o ' ? 'o ' : 'a '))}, de dia inteiro`
         : tipo === 'universidade' ? 'Uma universidade pública' : tipo === 'faculdade' ? 'Uma faculdade particular'
           : tipo === 'ead' ? 'Um curso a distância: aula no celular, prova no polo' : tipo === 'tecnico' ? 'Uma escola técnica' : tipo === 'pos' ? 'Uma pós-graduação' : 'Um curso livre';
@@ -212,7 +215,7 @@ export function instituicaoAtual(v: Vida): Instituicao | undefined {
       const ofertas = perfil(v, chave, 'if', true, cidade, c?.area);
       const m = municipio(cidade);
       const brasil = paisDaCidade(cidade) === 'BR';
-      const nome = tec?.nome ?? (brasil ? `Instituto Federal, campus ${m.perfil === 'pequena' ? 'da região' : m.nome}` : `Escola técnica pública de ${m.nome}`);
+      const nome = tec?.nome ?? ((anoDaEpocaBR(v) ?? 2009) < 2009 ? escolaTecnicaPublica(anoDaEpocaBR(v)!, m.nome, true, 0) : brasil ? `Instituto Federal, campus ${m.perfil === 'pequena' ? 'da região' : m.nome}` : `Escola técnica pública de ${m.nome}`);
       return { chave, ambiente, tipo: 'if', nome, rotulo: 'Escola técnica', descricao: descrever(v, 'if', true, ofertas, cidade), ofertas, municipioId: cidade, publica: true, area: c?.area };
     }
     if (g === 'infantil') {

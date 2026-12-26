@@ -10,6 +10,7 @@
  * fracasso, arriscar, voltar atrás — isso é comportamento.
  */
 
+import { ofertaExisteAgora } from '../eras/base/ensino71';
 import { conflitoNoMes68 } from '../v68/conflitos68';
 import { palavrasDoEsporte } from '../sistemas/esportes129';
 import { textoLocal } from '../mundo/locais';
@@ -53,7 +54,7 @@ import { marcar } from '../sistemas/marcas';
 import { abrirNegocio, demitirFuncionario, donoIntegral, emprestimoDoAperto, fecharNegocio, NEGOCIOS, presencaDe, valorDoNegocio, venderNegocio } from '../sistemas/negocio';
 import { mudarAgora, custoDeMudanca } from '../sistemas/processos';
 import { municipio, nivelDeOferta } from '../dados/lugares';
-import { paisDaVida, perfilDaVida, temNacionalidade } from '../mundo/vida';
+import { educacaoDaVida, paisDaVida, perfilDaVida, temNacionalidade } from '../mundo/vida';
 import { doPais, noPais } from '../mundo/registro';
 import { modeloRotina, podeComecarRotina } from '../sistemas/rotinas';
 import { anoDe } from '../tempo';
@@ -281,7 +282,7 @@ export const CAMINHOS: Conteudo[] = [
       const ofs = cursosDoIf(c);
       const escolas = [...new Map(ofs.map(o => [o.inst.chave, o.inst])).values()];
       const quem = escolas.map(e => `${e.nome} (${e.sobre}: ${listaNatural(ofs.filter(o => o.inst.chave === e.chave).map(o => nomeCurto(o.curso)))})`);
-      return `${capRota(paisDaVida(c.v))}: dia inteiro, laboratório — e um diploma de técnico junto com o do ensino médio. ${quem.length > 1 ? `Abriram seleção: ${listaNatural(quem)}.` : `Abriu seleção: ${quem[0] ?? 'a escola técnica'}.`} A prova é concorrida.`;
+      return `${capRota(paisDaVida(c.v))}: dia inteiro, laboratório — e um diploma de técnico junto com o ${c.v.era ? educacaoDaVida(c.v).medio.do : 'do ensino médio'}. ${quem.length > 1 ? `Abriram seleção: ${listaNatural(quem)}.` : `Abriu seleção: ${quem[0] ?? 'a escola técnica'}.`} A prova é concorrida.`;
     },
     opcoes: [0, 1, 2, 3].map(k => ({
       id: `curso${k}`,
@@ -293,7 +294,7 @@ export const CAMINHOS: Conteudo[] = [
   {
     id: 'esc_olimpiada', tipo: 'acontecimento', idade: [10, 17], tema: 'escola', repetir: 3,
     // A OBMEP chega a toda escola pública: a medalha pode vir sem preparação. Quem se prepara (a atividade) tem o próprio caminho (`formacao`).
-    quando: c => !!c.v.educacao.basica && !c.v.rotinas.some(r => r.id === 'olimpiada') && habilidade(c.v, 'exatas') >= 60 && c.r.chance(0.35),
+    quando: c => ofertaExisteAgora('olimpiada') && !!c.v.educacao.basica && !c.v.rotinas.some(r => r.id === 'olimpiada') && habilidade(c.v, 'exatas') >= 60 && c.r.chance(0.35),
     narrar: c => {
       const ouro = habilidade(c.v, 'exatas') >= 78;
       const texto = c.vezes === 0 ? `Ganhou uma medalha ${ouro ? 'de prata' : 'de bronze'} na ${textoLocal(c.v, 'olimpiada')}. O nome saiu num cartaz na entrada da escola.` : `Mais uma medalha na olimpíada de matemática${ouro ? ' — dessa vez, entre as melhores do estado' : ''}.`;

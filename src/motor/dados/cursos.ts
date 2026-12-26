@@ -162,7 +162,9 @@ export const CURSOS: readonly Curso[] = [
   // VIDA 12.9: técnicos e qualificações ligados a vagas do jogo (`cursos129`), no FIM (os índices de antes não mudam).
   ...CURSOS_129,
   ...CURSOS_66,
-  ...CURSOS_70
+  ...CURSOS_70,
+  // VIDA 71: a formação do professor primário nas vidas de época (`eras/base/profissoes`: fora delas, não aparece).
+  { id: 'tec_normal', nome: 'Magistério (2º grau)', nivel: 'tecnico', area: 'educacao', meses: 24, publica: 1, privada: 1, ead: false, mensalidade: 380, corte: 0, carga: 'parcial', descricao: 'Didática, caligrafia, canto e estágio numa classe de crianças. Forma quem dá aula no primário.', pratica: { linguagens: 0.6 } }
 ];
 
 const POR_ID = new Map(CURSOS.map(c => [c.id, c]));

@@ -12,6 +12,7 @@
  * ficam as frases e os nomes miúdos do dia a dia, sem campo.
  */
 
+import { anoBrasileiroAgora, escolaTecnicaNoAno } from '../eras/base/ensino71';
 import type { Vida } from '../tipos';
 import { lugarDe, resolver, type PorLugar } from './escopo';
 import { perfilDaVida } from './vida';
@@ -103,6 +104,8 @@ export function nomeDoRegistro(v: Vida, licenca: string): string {
 export const registroCivilDe = (v: Vida): string => perfilDaVida(v).cotidiano?.registroCivil ?? 'o registro civil';
 
 /** O texto deste lugar (a moradia atual): a variante mais específica, senão o universal. */
-export const textoLocal = (v: Vida, chave: ChaveLocal): string => resolver(TEXTOS_LOCAIS[chave] as PorLugar<string>, lugarDe(v.moradia.municipioId));
+/** VIDA 71: a prova da escola técnica com o nome que a escola tinha no ano (vida de época no Brasil). */
+const daEpoca71 = (chave: ChaveLocal): string | undefined => { const ano = chave === 'provaTecnica' ? anoBrasileiroAgora() : undefined; return ano !== undefined && ano < 2009 ? `a prova ${escolaTecnicaNoAno(ano).replace(/^o /, 'do ').replace(/^a /, 'da ')}` : undefined; };
+export const textoLocal = (v: Vida, chave: ChaveLocal): string => daEpoca71(chave) ?? resolver(TEXTOS_LOCAIS[chave] as PorLugar<string>, lugarDe(v.moradia.municipioId));
 /** O mesmo, para um município qualquer (onde mora um NPC, a cidade de uma oferta). */
 export const textoLocalEm = (municipioId: string, chave: ChaveLocal): string => resolver(TEXTOS_LOCAIS[chave] as PorLugar<string>, lugarDe(municipioId));

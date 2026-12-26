@@ -18,6 +18,8 @@ import { rngDe } from '../rng';
 import { CURSOS, type Curso } from '../dados/cursos';
 import { EXTRAS_TECNICOS_129 } from '../dados/cursos129';
 import { municipio, paisDaCidade, economiaLocal } from '../dados/lugares';
+import { anoBrasileiroAgora, escolaTecnicaParticular, escolaTecnicaPublica, viaTecnicaNoAno } from '../eras/base/ensino71';
+import { cursoExisteAgora } from '../eras/base/profissoes';
 
 export type PerfilTecnico = 'industrial' | 'tecnologia' | 'gestao' | 'saude' | 'agro' | 'hotelaria' | 'criativa' | 'construcao' | 'politecnica';
 
@@ -82,7 +84,17 @@ const ROTA_GENERICA: Rota = {
   publica: (c, _p, k) => `Escola técnica pública de ${c}${k ? ` nº ${k + 1}` : ''}`,
   particular: c => `Escola técnica particular de ${c}`
 };
-export const rotaTecnica = (pais: string): Rota => ROTAS[pais] ?? ROTA_GENERICA;
+export const rotaTecnica = (pais: string): Rota => {
+  const ano = pais === 'BR' ? anoBrasileiroAgora() : undefined;
+  return ano !== undefined && ano < 2009 ? { ...ROTAS.BR, via: viaTecnicaNoAno(ano) } : ROTAS[pais] ?? ROTA_GENERICA;
+};
+/** VIDA 71: o nome da escola no ano da vida (o liceu, a escola de aprendizes artífices); a chave e o catálogo não mudam. */
+function nomeNoAno(hoje: string, pais: string, cidade: string, perfil: PerfilTecnico, publica: boolean, k: number): string {
+  const ano = pais === 'BR' ? anoBrasileiroAgora() : undefined;
+  if (ano === undefined || ano >= 2009) return hoje;
+  if (publica) return escolaTecnicaPublica(ano, cidade, perfil === 'politecnica', k);
+  return escolaTecnicaParticular(ano, cidade, perfil === 'industrial' || perfil === 'construcao' ? 'industria' : ['hotelaria', 'gestao', 'saude'].includes(perfil) ? 'comercio' : 'outra');
+}
 
 export interface InstituicaoTecnica {
   /** Estável: a cidade e o índice da escola nela. */
@@ -141,7 +153,7 @@ export function instituicoesTecnicas(municipioId: string): InstituicaoTecnica[] 
     const extras = [...(EXTRAS_TECNICOS_129[perfil] ?? [])].sort((a, b) => rngDe(municipioId, k, '129', a).next() - rngDe(municipioId, k, '129', b).next()).slice(0, rx.int(1, 2));
     const cursos = [...embaralhado.slice(0, quantos), ...extras.filter(id => CURSOS.some(c => c.id === id))];
     const nome = publica ? rota.publica(m.nome, perfil, k) : rota.particular(m.nome, perfil);
-    out.push({ chave: `tec:${municipioId}:${k}`, nome, municipioId, perfil, publica, integra: publica && cursos.some(id => CURSOS.find(c => c.id === id)?.integravel), cursos, sobre: perfil === 'politecnica' ? 'uma escola de várias áreas' : `uma escola de ${NOME_PERFIL[perfil]}` });
+    out.push({ chave: `tec:${municipioId}:${k}`, get nome() { return nomeNoAno(nome, pais, m.nome, perfil, publica, k); }, municipioId, perfil, publica, integra: publica && cursos.some(id => CURSOS.find(c => c.id === id)?.integravel), cursos, sobre: perfil === 'politecnica' ? 'uma escola de várias áreas' : `uma escola de ${NOME_PERFIL[perfil]}` });
   }
   cache.set(municipioId, out);
   return out;
@@ -157,7 +169,7 @@ export const instituicaoTecnica = (chave: string): InstituicaoTecnica | undefine
 export function ofertaIntegrada(municipioId: string): { inst: InstituicaoTecnica; curso: Curso }[] {
   const out: { inst: InstituicaoTecnica; curso: Curso }[] = [];
   for (const inst of instituicoesTecnicas(municipioId).filter(i => i.integra)) {
-    for (const id of inst.cursos) { const c = CURSOS.find(x => x.id === id); if (c?.integravel) out.push({ inst, curso: c }); }
+    for (const id of inst.cursos) { const c = CURSOS.find(x => x.id === id); if (c?.integravel && cursoExisteAgora(c.id)) out.push({ inst, curso: c }); }
   }
   return out;
 }

@@ -38,6 +38,10 @@ const REGRAS: Regra[] = [
   { quando: antes(1955), trocas: [[/^O tênis\. Você/g, 'O sapato. Você'], [/^Em casa: o tênis\./g, 'Em casa: o sapato.']] },
   { quando: sem('tv'), trocas: [[/com a novela ao fundo/g, 'com a conversa ao fundo']] },
   { quando: antesNoBrasil(1998), trocas: [[/\bo ENEM\b/g, 'o vestibular'], [/\bO ENEM\b/g, 'O vestibular'], [/\bENEM\b/g, 'vestibular']] },
+  // VIDA 71: o cursinho (o primeiro é de 1950), a nota de corte (o vestibular classificatório), a olimpíada das escolas públicas (2005).
+  { quando: antesNoBrasil(1950), trocas: [[/cursinho popular/g, 'curso gratuito'], [/Cursinho preparatório/g, 'Curso para o vestibular'], [/cursinho/g, 'curso para o vestibular'], [/Cursinho/g, 'Curso para o vestibular']] },
+  { quando: antesNoBrasil(1969), trocas: [[/notas de corte/g, 'notas mínimas'], [/nota de corte/g, 'nota mínima']] },
+  { quando: antesNoBrasil(2005), trocas: [[/olimpíada de matemática das escolas públicas/g, 'olimpíada de matemática']] },
   { quando: antesNoBrasil(1955), trocas: [[/no cadastro de devedores/g, 'no caderno dos maus pagadores'], [/do cadastro de devedores/g, 'do caderno dos maus pagadores'], [/para o cadastro de devedores/g, 'para o caderno dos maus pagadores'], [/o cadastro de devedores/g, 'o caderno dos maus pagadores']] },
   { quando: antesNoBrasil(1956), trocas: [[/A fatura do cartão/g, 'A conta no armazém'], [/a fatura do cartão/g, 'a conta no armazém']] },
   // VIDA 66: enquanto o celular é raridade, o do dia a dia (o da mesa, o do castigo) também é o telefone; a frase sobre TER um
@@ -59,6 +63,7 @@ const REGRAS: Regra[] = [
   { quando: sem('streaming'), trocas: [[/de streaming/g, 'da locadora'], [/streaming/g, 'locadora']] },
   { quando: antes(1996), trocas: [[/a TV a cabo/g, 'a assinatura do jornal'], [/TV a cabo/g, 'assinatura do jornal']] },
   { quando: antesNoBrasil(2009), trocas: [[/o Enem/g, 'o vestibular'], [/O Enem/g, 'O vestibular'], [/do Enem/g, 'do vestibular'], [/no Enem/g, 'no vestibular'], [/\bEnem\b/g, 'vestibular'], [/pelo Sisu/g, 'pelo vestibular'], [/no Sisu/g, 'no vestibular'], [/\bSisu\b/g, 'vestibular']] },
+  { quando: antesNoBrasil(1915), trocas: [[/\bvestibular\b/g, 'exame de admissão'], [/\bVestibular\b/g, 'Exame de admissão']] }, // VIDA 71: o nome vestibular vem com a reforma de 1915
   { quando: antes(2014), trocas: [[/motorista de aplicativo/g, 'taxista'], [/[Dd]elivery/g, 'entrega'], [/táxi ou aplicativo/g, 'táxi ou ônibus'], [/carro de aplicativo/g, 'táxi'], [/um aplicativo de transporte/g, 'um táxi']] },
   { quando: antesNoBrasil(1999), trocas: [[/do FIES/g, 'do Crédito Educativo'], [/o FIES/g, 'o Crédito Educativo'], [/pelo FIES/g, 'pelo Crédito Educativo'], [/\bFIES\b/g, 'Crédito Educativo']] },
   { quando: antes(2005), trocas: [[/ \(e o podcast dele\)/g, ''], [/um podcast/g, 'um programa de rádio'], [/o podcast/g, 'o programa de rádio'], [/\bpodcasts?\b/g, 'programa de rádio']] },
@@ -155,6 +160,17 @@ export const TERMOS_DATADOS: readonly { re: RegExp; desde: number; nome: string;
   { re: /\bcadastro de devedores\b|\bSerasa\b/i, desde: 1955, nome: 'cadastro de devedores', soBR: true },
   { re: /\bmensagens no grupo\b|\bgrupo de mensagens\b/i, desde: 2010, nome: 'grupo de mensagens' },
   { re: /\btelas e redes\b/i, desde: 1998, nome: 'telas e redes' },
+  // VIDA 71: o que a escola e o trabalho ainda não tinham.
+  { re: /\bcursinhos?\b/i, desde: 1950, nome: 'cursinho', soBR: true },
+  { re: /\bnotas? de corte\b/i, desde: 1969, nome: 'nota de corte', soBR: true },
+  { re: /\bvestibular\b/i, desde: 1915, nome: 'vestibular', soBR: true },
+  { re: /\b[Ii]nstitutos? [Ff]edera(l|is)\b/, desde: 2008, nome: 'instituto federal', soBR: true },
+  { re: /\b[Uu]niversidade [Ff]ederal\b/, desde: 1965, nome: 'universidade federal', soBR: true },
+  { re: /\bSistema S\b|\bSENAI\b|\bSENAC\b/, desde: 1942, nome: 'Sistema S', soBR: true },
+  { re: /\bescola (municipal|estadual)\b/i, desde: 1972, nome: 'escola municipal', soBR: true },
+  { re: /\bempresa júnior\b/i, desde: 1988, nome: 'empresa júnior', soBR: true },
+  { re: /\bolimpíadas? de matemática\b/i, desde: 1977, nome: 'olimpíada de matemática', soBR: true },
+  { re: /\bmateria(l|is) recicláve(l|is)\b|\bcatador\S* de recicláveis\b/i, desde: 1990, nome: 'recicláveis', soBR: true },
   { re: /\bSisu\b/, desde: 2010, nome: 'Sisu', soBR: true },
   { re: /\bProUni\b/i, desde: 2005, nome: 'ProUni', soBR: true },
   { re: /\bFIES\b/, desde: 1999, nome: 'FIES', soBR: true },

@@ -11,9 +11,10 @@
  */
 
 import { epocaNaFaculdade } from '../eras/base/sociedade4';
-import { COTAS_DESDE, cursoExiste, nomeDoCursoNoAno, viaExiste } from '../eras/base/profissoes';
+import { COTAS_DESDE, CURSO_NORMAL, cursoExiste, nomeDoCursoNoAno, viaExiste } from '../eras/base/profissoes';
 import { textoDaEpoca } from '../eras/base/anacronismos';
 import { escolaMasculina } from '../eras/base/escolas71';
+import { anoDaEpocaBR, falaDoExame, universidadeDaCidade } from '../eras/base/ensino71';
 import { esperadoNaSerie, MATERIAS } from '../dados/frentes';
 import { nomeDaMateria } from '../mundo/materias';
 import { quemOferece } from './ensinoTecnico';
@@ -608,12 +609,13 @@ export function opcoesDeCurso(v: Vida): OpcaoCurso[] {
           o = { ...o, veredito: { ...o.veredito, chance, ...(chance < 0.3 ? { grau: 'improvavel' as const, motivo } : {}) } };
         }
       }
-      opcoes.push({ curso: c, municipioId: o.municipioId ?? aqui, ...o, ...(v.era && o.observacao ? { observacao: textoDaEpoca(v, o.observacao) } : {}), veredito: req ?? (v.era && o.veredito.motivo ? { ...o.veredito, motivo: textoDaEpoca(v, o.veredito.motivo) } : o.veredito) });
+      opcoes.push({ curso: c, municipioId: o.municipioId ?? aqui, ...o, ...(v.era && o.observacao ? { observacao: falaDoExame(textoDaEpoca(v, o.observacao)) } : {}), veredito: req ?? (v.era && o.veredito.motivo ? { ...o.veredito, motivo: falaDoExame(textoDaEpoca(v, o.veredito.motivo)) } : o.veredito) });
     };
 
     // FIX pós-playtest humano: o curso técnico existe onde uma ESCOLA técnica o oferece (`ensinoTecnico` — o catálogo
     // de cada escola da cidade); não havendo aqui, na capital; não havendo nem lá, não há essa porta presencial.
-    const tecnico = c.nivel === 'tecnico';
+    // VIDA 71: o curso normal tem escola própria (a escola normal), não a escola técnica.
+    const tecnico = c.nivel === 'tecnico' && c.id !== CURSO_NORMAL;
     const ofereceTec = (cidade: string, publica: boolean) => !!quemOferece(cidade, c.id, publica);
     // Rede pública presencial
     if (c.publica !== null && (!tecnico || ofereceTec(aqui, true) || ofereceTec(capitalDoEstado(aqui), true))) {
@@ -776,10 +778,15 @@ function motivoDaPos(o: ReturnType<typeof avaliacaoDaPos>['obstaculo']): string 
         : 'o projeto foi bem avaliado, mas havia mais candidatos bons do que vagas';
 }
 
+/** A universidade pública de uma cidade: na vida de época, a que já existia lá com o nome do ano; senão, a do país. */
+const universidadeEm = (v: Vida, lugar: string): string => {
+  const ano = anoDaEpocaBR(v);
+  return (ano !== undefined ? universidadeDaCidade(ano, lugar) : undefined) ?? `${educacaoDaVida(v).inst.universidade} em ${municipio(lugar).nome}`;
+};
 const INSTITUICOES: Record<Via, (c: Curso, v: Vida, lugar: string) => string> = {
-  sisu: (c, v, lugar) => (c.nivel === 'superior' ? `${educacaoDaVida(v).inst.universidade} em ${municipio(lugar).nome}` : educacaoDaVida(v).inst.tecnico),
-  selecao_publica: (c, v, lugar) => c.nivel === 'livre' ? `${educacaoDaVida(v).inst.livre} em ${municipio(lugar).nome}` : c.nivel === 'tecnico' ? (quemOferece(lugar, c.id, true)?.nome ?? `${educacaoDaVida(v).inst.tecnico} em ${municipio(lugar).nome}`) : c.nivel === 'residencia' ? `o hospital universitário em ${municipio(lugar).nome}` : `${educacaoDaVida(v).inst.universidade} em ${municipio(lugar).nome}`,
-  privada: (c, _v, lugar) => c.nivel === 'livre' ? `uma escola de cursos livres em ${municipio(lugar).nome}` : c.nivel === 'tecnico' ? (quemOferece(lugar, c.id, false)?.nome ?? `uma escola técnica particular em ${municipio(lugar).nome}`) : `uma faculdade particular em ${municipio(lugar).nome}`,
+  sisu: (c, v, lugar) => (c.nivel === 'superior' ? universidadeEm(v, lugar) : educacaoDaVida(v).inst.tecnico),
+  selecao_publica: (c, v, lugar) => c.id === CURSO_NORMAL ? `a escola normal de ${municipio(lugar).nome}` : c.nivel === 'livre' ? `${educacaoDaVida(v).inst.livre} em ${municipio(lugar).nome}` : c.nivel === 'tecnico' ? (quemOferece(lugar, c.id, true)?.nome ?? `${educacaoDaVida(v).inst.tecnico} em ${municipio(lugar).nome}`) : c.nivel === 'residencia' ? `o hospital universitário em ${municipio(lugar).nome}` : universidadeEm(v, lugar),
+  privada: (c, _v, lugar) => c.id === CURSO_NORMAL ? `uma escola normal particular em ${municipio(lugar).nome}` : c.nivel === 'livre' ? `uma escola de cursos livres em ${municipio(lugar).nome}` : c.nivel === 'tecnico' ? (quemOferece(lugar, c.id, false)?.nome ?? `uma escola técnica particular em ${municipio(lugar).nome}`) : `uma faculdade particular em ${municipio(lugar).nome}`,
   prouni: (_c, v, lugar) => `uma faculdade particular em ${municipio(lugar).nome}, com bolsa ${doPrograma(educacaoDaVida(v).bolsa?.nome ?? 'programa público')}`,
   fies: (_c, v, lugar) => `uma faculdade particular em ${municipio(lugar).nome}, com ${oPrograma(educacaoDaVida(v).credito?.nome ?? 'crédito estudantil')}`,
   ead: () => 'uma faculdade a distância'
