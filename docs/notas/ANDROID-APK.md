@@ -74,3 +74,10 @@ para dentro do projeto Android, gera os ícones, roda `gradlew assembleRelease` 
   `c15634e7510a798b9a0f92661209faa8f461ce909eb28bae6f337f232830c453`. Testado no emulador (Android 14, WebView 113):
   nascer, viver um ano, exportar para Downloads, importar, o voltar do aparelho, reabrir sem internet e instalar por
   cima sem perder a vida. Não testado em aparelho real, no Android 9 ou anterior, nem o salvar da imagem do livro.
+- VIDA 71.1 (26/12/2026): código 7101, mesma chave. SHA-256
+  `5c1fa724c2fb9ccb8d9e51c4fa370c4634e763fd45af79080bec24346388fc4a`. No emulador (Android 14, WebView 113), sem internet:
+  instalou por cima da 70 com a vida mantida, viveu anos, fechou à força e reabriu. **Pendência:** na primeira rodada, uma vida
+  da 70 sumiu ao reabrir (o WebView recriou o IndexedDB: "Creating DB ... since it was missing"; o localStorage ficou). Causa
+  não encontrada. Não se repetiu em 9 paradas à força, na atualização 70 → 71.1 refeita, nem em 2 cortes de energia do
+  emulador (nesses cortes não havia gravação em andamento). Não testados: aparelho real, o aviso de app novo (só depois de
+  existir no site um APK mais novo que o instalado) e os presentes dentro do app (só no navegador).
