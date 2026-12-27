@@ -9,12 +9,14 @@ import type { Vida } from '../tipos';
 import { encerrarEmprego } from '../sistemas/trabalho';
 import { passarA71 } from '../sistemas/legado71';
 import { CHAMADOS71, DA_UNIDADE71, FIOS71, TRECHOS71 } from '../v71/dados/plantoes71';
+import { oficioDoPlantao71 } from '../sistemas/portas71';
 import { capitulo71f, noite71 } from '../v71/plantao71';
 
 const OF = { prf: 'policial_rodoviario', gcm: 'guarda_municipal', pen: 'policial_penal' } as const;
 const op = (v: Vida, o: Record<string, unknown>) => agirEm(v, { o: 'investigar71', de: 'pla', ...o });
 const praca = (s: number, of: keyof typeof OF, i = 26): Vida => { const v = adulto(i, { semente: s, municipioId: 'sao-paulo-sp' }); sozinho(v); v.financas.conta = 40000; emprego(v, OF[of]); op(v, { acao: 'abrir' }); return v; };
 function jogar(v: Vida, dita: (t: string) => void, fio = 0): void {
+  if (!oficioDoPlantao71(v)) return; // mudou de ofício: a escala fecha
   const r = rngDe(v.id, 'joga', v.t); let n = noite71(v);
   if (n) { dita(`${n.titulo} ${n.texto}`); expect(op(v, { acao: 'chamado', op: r.int(0, 1) }).ok).toBe(true); n = noite71(v)!; dita(n.segue!); expect(op(v, { acao: 'chamado', op: r.int(0, 1) }).ok).toBe(true); expect(noite71(v)!.fim).toBeTruthy(); }
   const c = capitulo71f(v); if (c) { dita(`${c.d.nome} ${c.s}`); expect(op(v, { acao: 'fio', op: fio }).ok).toBe(true); }

@@ -74,7 +74,7 @@ export function Conversa72({ vida, agir, id }: P & { id: string }) {
         <div aria-live="polite">
           {falas72(vida, ab).map((f, k) => f.q === 'cena' ? <p key={k} className="cena72">{f.t}</p> : (
             <div key={k} className={`fala72 fala72--${f.q}`}>
-              {f.q === 'pessoa' && <Retrato visual={p.visual} genero={p.genero} idade={idadePessoa(vida, p)} semente={p.id} tamanho={40} rotulo={p.nome} />}
+              {f.q === 'pessoa' && <Retrato especie={p.especie} visual={p.visual} genero={p.genero} idade={idadePessoa(vida, p)} semente={p.id} tamanho={40} rotulo={p.nome} />}
               <p><span className="fala72__quem">{f.q === 'eu' ? 'Você' : p.nome}: </span>{f.t}</p>
             </div>
           ))}
@@ -130,7 +130,7 @@ export function Circulo72({ vida, agir, abrir }: P & { abrir: (id: string) => vo
           <h2>Vieram procurar você</h2>
           <ul className="vis72">{vis.map(({ p, vin, r }) => (
             <li key={p.id}>
-              <Retrato visual={p.visual} genero={p.genero} idade={idadePessoa(vida, p)} semente={p.id} tamanho={52} rotulo={p.nome} />
+              <Retrato especie={p.especie} visual={p.visual} genero={p.genero} idade={idadePessoa(vida, p)} semente={p.id} tamanho={52} rotulo={p.nome} />
               <div><b>{texto72(vida, p, vin, r.grupo === 'v' ? r.assunto : `{n} puxou conversa`)}</b><p>{texto72(vida, p, vin, r.sobre)}</p></div>
               <button type="button" className="botao botao--secundario" onClick={() => abrir(p.id)}>Ver {p.nome}</button>
             </li>

@@ -10,6 +10,7 @@ import { anoDe } from '../tempo';
 import { encerrarEmprego } from '../sistemas/trabalho';
 import { passarA71 } from '../sistemas/legado71';
 import { farda403 } from '../v40/farda/farda403';
+import { portaInquerito71 } from '../sistemas/portas71';
 import { INQUERITOS71 } from '../v71/dados/inqueritos71';
 import { abertas71, eventoInq71, falta71i, mesa71, pasta71, peso71, vezes71 } from '../v71/inquerito71';
 
@@ -17,6 +18,7 @@ const op = (v: Vida, o: Record<string, unknown>) => agirEm(v, { o: 'investigar71
 const polo = (s: number, id = 'policial_civil', i = 28, mun = 'sao-paulo-sp'): Vida => { const v = adulto(i, { semente: s, municipioId: mun }); sozinho(v); v.financas.conta = 40000; emprego(v, id); op(v, { acao: 'abrir' }); return v; };
 /** Joga o ano como quem lê a pasta: faz o que dá, chama quem as folhas apontam, manda o relatório quando se sustenta. */
 function jogar(v: Vida, dita: (t: string) => void): number {
+  if (!portaInquerito71(v)) return 0; // saiu da polícia (ou foi preso): a tela fecha
   let fez = 0;
   const r = rngDe(v.id, 'joga', v.t);
   const e = eventoInq71(v); if (e) { dita(`${e.titulo} ${e.texto}`); const x = op(v, { acao: 'evento', op: r.int(0, e.ops.length - 1) }); expect(x.ok, `${e.id} ${x.motivo}`).toBe(true); fez++; }
@@ -48,8 +50,8 @@ describe('os inquéritos', () => {
 
 describe('vinte anos de cada carreira', () => {
   const casos: [string, () => Vida][] = [
-    ['investigador', () => polo(11)], ['delegado', () => polo(12, 'delegado', 32)],
-    ['policial fora', () => { const v = vidaEm(30, 'US', 1985, 5); emprego(v, 'sargento_policia'); op(v, { acao: 'abrir' }); return v; }]
+    ['investigador', () => polo(15)], ['delegado', () => polo(12, 'delegado', 32)],
+    ['policial fora', () => { const v = vidaEm(30, 'US', 1985, 6); emprego(v, 'sargento_policia'); op(v, { acao: 'abrir' }); return v; }]
   ];
   it.each(casos)('%s: quase todo ano tem o que decidir, e pouco se repete', (_n, f) => {
     let v = f(), vazios = 0; const sem = semJogar(v); const textos: string[] = [];

@@ -18,7 +18,7 @@ import { flex, ge } from '../texto';
 import { anoDe } from '../tempo';
 import { bloqueio, PERMITIDO, type Veredito } from '../plausibilidade';
 import { registrarExtra38 } from '../sistemas/extras38';
-import { registrarGanchoDoAno39 } from '../sistemas/ganchosDoAno39';
+import { montandoDesafio72, registrarGanchoDoAno39 } from '../sistemas/ganchosDoAno39';
 import { mesmaCidade, moraJunto, papelDe } from '../sistemas/vinculos';
 import { tem } from '../sistemas/jeito';
 import { atraiGenero } from '../sistemas/romance';
@@ -517,4 +517,4 @@ function ecoCabe(v: Vida, p: Pessoa, vin: Vinculo, m: { r: string; c: number[] }
 }
 
 registrarExtra38(['gente72'], dispGente72 as never, fazerGente72 as never);
-registrarGanchoDoAno39(v => anoDeGente72(v));
+registrarGanchoDoAno39(v => { if (!montandoDesafio72()) anoDeGente72(v); });

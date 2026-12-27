@@ -19,6 +19,8 @@ export function registrarGanchoDoAno39(f: GanchoDoAno39): void {
  */
 let fixa = false;
 export const ganchosEmOrdemFixa71 = (sim: boolean): void => { fixa = sim; };
+/** VIDA 72: enquanto se monta uma Vida Desafio, o que mudaria a vida de partida (e a dificuldade já medida) espera. */
+export const montandoDesafio72 = (): boolean => fixa;
 const naOrdem = (l: GanchoDoAno39[]) => (fixa ? l.map(f => [String(f), f] as const).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)).map(x => x[1]) : l);
 
 export function rodarGanchosDoAno39(v: Vida, r: Rng): void {

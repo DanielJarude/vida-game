@@ -72,7 +72,7 @@ describe('oito vidas, oito agências', () => {
     expect(new Set(l).size).toBe(l.length);
     const de = (k: string) => candidatos71(abre(VIDAS[k]())).map(c => c.de).join(' / ');
     expect(de('so')).not.toMatch(/Seu |Sua |Mora com/); expect(de('soComAmigo')).toMatch(/Trabalhou com você/); expect(de('casal')).toMatch(/Mora com você/); expect(de('filhoAdulto')).toMatch(/Sua filha/); expect(de('irmaoPolicial')).toMatch(/Seu irmão, hoje: policial/);
-    const p = candidatos71(abre(VIDAS.irmaoPolicial())).find(c => c.p)!; expect(p.hab[0]).toBeGreaterThanOrEqual(3);
+    const p = candidatos71(abre(VIDAS.irmaoPolicial())).find(c => c.de.startsWith('Seu irmão'))!; expect(p.hab[0]).toBeGreaterThanOrEqual(3);
     expect(de('filhoNaEscola')).not.toMatch(/Seu filho/); expect(de('avo')).not.toMatch(/avó/i);
   });
   it('a ligação sem nome tem respostas da casa, e nenhuma impossível', () => {

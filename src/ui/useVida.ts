@@ -224,12 +224,12 @@ export function useVida() {
         const fim = Date.now() + 40;
         let x = g.next();
         while (!x.done && Date.now() < fim) x = g.next();
-        if (x.done) { const r = ROSTOS70[id as keyof typeof ROSTOS70]; if (r) x.value.eu.visual = structuredClone(r.visual); /* o rosto da ficha é o rosto de quem se joga */ setMarcaAno(0); setResultado(null); aplicar(x.value); setTela('jogo'); sound.playSuccess(); return true; }
+        if (x.done) { const r = ROSTOS70[id as keyof typeof ROSTOS70]; if (r) x.value.eu.visual = structuredClone(r.visual); /* o rosto da ficha é o rosto de quem se joga */ if (estatisticas?.conversas72?.length) x.value.pessoas72 = { ...x.value.pessoas72, antes: estatisticas.conversas72 }; setMarcaAno(0); setResultado(null); aplicar(x.value); setTela('jogo'); sound.playSuccess(); return true; }
         aoAndar(x.value);
         await new Promise(ok => setTimeout(ok, 0));
       }
     } catch { return false; }
-  }, [aplicar, motor]);
+  }, [aplicar, motor, estatisticas]);
 
   const continuar = useCallback(() => {
     if (!motor || !persist) return;

@@ -104,7 +104,7 @@ describe('o antigo para restaurar', () => {
     const vistos: Record<string, Set<string>> = {};
     for (const [nome, f] of Object.entries(VIDAS)) for (let s = 0; s < 5; s++) {
       let v = f(); v.id = `${v.id}-${s}`; v.financas.conta = Math.max(v.financas.conta, 400_000);
-      v = ateOFim(comprar(v), { quem: () => 'oficina', ver: x => { const m = meio71(x); if (!m) return; (vistos[nome] ??= new Set()).add(m.id); expect(m.ops.length, m.id).toBeGreaterThanOrEqual(2); expect(m.texto + m.ops.map(o => o.r + o.diz + o.efeito).join()).not.toMatch(/undefined|NaN/); } });
+      v = ateOFim(comprar(v), { quem: () => 'oficina', ver: x => { const m = meio71(x); if (!m) return; if (m.id === 'soneca') { expect(Object.values(x.pessoas).some(p => p.vivo && !p.especie && x.t - p.tNasc < 60 && x.vinculos[p.id]?.convivio.includes('casa')), nome).toBe(true); return; } (vistos[nome] ??= new Set()).add(m.id); expect(m.ops.length, m.id).toBeGreaterThanOrEqual(2); expect(m.texto + m.ops.map(o => o.r + o.diz + o.efeito).join()).not.toMatch(/undefined|NaN/); } });
       expect(obra71(v)?.fase, nome).toBe('premio');
     }
     const so = [...(vistos.sozinho ?? [])];

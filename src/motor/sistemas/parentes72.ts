@@ -21,6 +21,7 @@ import { salarioMinimoDoPais } from '../mundo/economia';
 import { faixaDaCasa58 } from './posse58';
 import { tem } from './jeito';
 import { garantirVida } from './filhos';
+import { montandoDesafio72 } from './ganchosDoAno39';
 
 export type Porque72 = 'briga' | 'longe' | 'orgulho' | 'saude' | 'comeco' | 'recusou' | 'indicado' | 'ajuda' | 'proprio';
 const IRMAOS = new Set(['irmao', 'meio_irmao']);
@@ -85,7 +86,7 @@ const NOTICIA = [
 
 /** O ano: com a sua casa rica, irmão próximo no ofício mais mal pago encontra uma porta. No máximo um por ano. */
 export function anoDosParentes72(v: Vida): void {
-  if (v.morte || faixaDaCasa58(v) < 3) return;
+  if (montandoDesafio72() || v.morte || faixaDaCasa58(v) < 3) return;
   const pobres = new Set(OCUPACOES_POR_CLASSE.vulneravel);
   for (const { p, vin } of vinculosVivos(v)) {
     if (p.especie || !IRMAOS.has(vin.parentesco ?? '')) continue;
@@ -108,7 +109,7 @@ export function anoDosParentes72(v: Vida): void {
  * irmão de uma casa rica não sai dela só com o fundamental, como saía quando a sorte era a mesma para todo mundo.
  */
 export function escolaridadeDaCasa72(v: Vida, p: Pessoa): void {
-  if (p.formacao || p.estudo) return;
+  if (montandoDesafio72() || p.formacao || p.estudo) return;
   const faixa = Math.max(faixaDaCasa58(v) as number, { vulneravel: 0, trabalhadora: 0, media_baixa: 1, media: 2, alta: 3 }[v.origem.classe]);
   if (faixa < 2) return;
   const vida = garantirVida(p), r = rngDe(v.id, 'escola72', p.id);

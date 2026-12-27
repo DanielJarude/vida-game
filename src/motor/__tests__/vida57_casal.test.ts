@@ -250,6 +250,7 @@ describe('VIDA 57 · a guarda na separação', () => {
     for (const comigo of [true, false]) {
       const { v, parId } = casal(5840);
       const sep = com(v, x => {
+        for (const w of Object.values(x.vinculos)) if (w.parentesco === 'filho' || w.parentesco === 'enteado') delete x.vinculos[w.pessoaId]; // o filho de outra relação também paga pensão
         const f = comFilho(x, 8, { outroId: parId, casa: comigo }).p;
         x.vinculos[parId].romance = { ...x.vinculos[parId].romance!, estagio: 'ex', fim: 'divorcio', tEstagio: x.t };
         x.vinculos[parId].convivio = [];
