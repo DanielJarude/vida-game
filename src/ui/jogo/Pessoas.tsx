@@ -36,6 +36,8 @@ const FilhoFora71 = sobDemanda(() => import('../v71/Intercambio71').then(m => m.
 const Album70 = sobDemanda(() => import('../v70/Album70').then(m => m.Album70));
 const Casas71 = sobDemanda(() => import('../v71/Casas71').then(m => m.Casas71));
 const Amigos71 = sobDemanda(() => import('../v71/Amigos71').then(m => m.Amigos71));
+const Presentes711 = sobDemanda(() => import('../v71/Presentes711').then(m => m.Presentes711));
+const Oferta711 = sobDemanda(() => import('../v71/Presentes711').then(m => m.Oferta711));
 import { filhoPode71 } from '../../motor/sistemas/fora71';
 import { oQueVem70 } from '../../motor/sistemas/gemeos70base';
 import { Estrela } from './Atalhos';
@@ -172,6 +174,7 @@ export function Pessoas({ vida, agir, aberta, abrir, parte: parteDeFora, irParte
       {/* VIDA 17: a constelação — você no meio, cada pessoa no anel da proximidade, a cor do laço. */}
       {parte === 'circulo' && <ConstelacaoDePessoas vida={vida} abrir={id => abrir(id)} />}
       {/* VIDA 57 · fase 12: o que a relação espera de você (a crise, o caso, a guarda). */}
+      {parte === 'circulo' && vida.presentes711 && <Oferta711 vida={vida} agir={agir} />}
       {parte === 'circulo' && <Relacao69 vida={vida} agir={agir} abrir={abrir} />}
       <PendenciasDoCasal57 vida={vida} agir={agir} />
       {/* VIDA 57 · fases 13 e 14: o pedido do filho, a conversa da herança, e o testamento. */}
@@ -590,7 +593,7 @@ function FichaPessoa({ vida, p, vin, agir, aoFechar, irCasas }: { vida: Vida; p:
   const sabe = historia.filter(h => DESCOBERTA(h) && !/^Descobriu de onde |^Entendeu o trabalho de /.test(h.texto) && !fatos.some(f => fraseDoSaber(vida, p, f) === h.texto)
     && (p.vivo || !PRESENTE_DO_SABER.test(h.texto)));
   const falta = !p.especie && p.vivo ? pendentes(vida, p, vin).length : 0;
-  const ganhou = presentesDados(p);
+  const ganhou = [...(vida.presentes711?.dados ?? []).filter(d => d.para === p.id && d.tipo !== 'dinheiro' && !d.fim).map(d => d.nome), ...presentesDados(p)];
   const narrada = historia.filter(h => !RITUAL(h) && !DESCOBERTA(h));
   const ultima = [...narrada].reverse().find(h => vida.t - h.t <= 24);
   const vidaDele = ehDescendente(papel) && p.vivo ? vidaPropria(p) : [];
@@ -668,6 +671,7 @@ function FichaPessoa({ vida, p, vin, agir, aoFechar, irCasas }: { vida: Vida; p:
 
         {/* As três partes ficam na página (a de fora só não aparece): nada some — e o teclado chega a tudo pela aba. */}
         <div role="tabpanel" id="ficha-painel-parte-agora" aria-labelledby="ficha-parte-agora" className={`ficha__parte ficha__parte--agora${fora('agora')}`}>
+          {p.vivo && !p.especie && vida.presentes711 && <Oferta711 vida={vida} agir={agir} de={p.id} />}
           {p.vivo && !p.especie && (
             <ul className="laco" aria-label="Como está o laço">
               {lacoEmPalavras(vin, vida.t).map(x => <li key={x.id} className={`laco__item laco__item--${x.tom}`}><span className="laco__rotulo">{x.rotulo}</span><span className="laco__palavra">{x.palavra}</span></li>)}
@@ -913,7 +917,7 @@ function PresenteERede({ vida, p, vin, agir }: { vida: Vida; p: Pessoa; vin: Vin
   const conta = contasAtivas(vida).length > 0;
   const ip = idadePessoa(vida, p);
   const bloqueado = vin.digital?.bloqueado !== undefined;
-  const lista = presentes ? presentesPara(vida, p.id).slice(0, 8) : [];
+  const todos = presentes ? presentesPara(vida, p.id) : [], [tudo, setTudo] = useState(false), lista = tudo ? todos : todos.slice(0, 8);
   const GOSTO = { certeiro: 'a cara dela', bom: 'deve gostar', neutro: '' } as const;
   return (
     <div className="ficha__extras">
@@ -921,7 +925,8 @@ function PresenteERede({ vida, p, vin, agir }: { vida: Vida; p: Pessoa; vin: Vin
       {idade(vida) >= 10 && !bloqueado && (
         <div className="ficha__presente">
           <button type="button" className="botao botao--discreto" aria-expanded={presentes} onClick={() => setPresentes(x => !x)}>{presentes ? 'Fechar os presentes' : `Dar um presente a ${p.nome}`}</button>
-          {presentes && ocasioes.length > 0 && (
+          {presentes && <Presentes711 vida={vida} p={p} agir={agir} lembrancas={<>
+          {ocasioes.length > 0 && (
             <label className="campo campo--compacto presentes__ocasiao"><span className="campo__rotulo">Ocasião</span>
               <select value={ocasiao} onChange={e => setOcasiao(e.target.value)}>
                 <option value="">Sem motivo especial</option>
@@ -929,7 +934,6 @@ function PresenteERede({ vida, p, vin, agir }: { vida: Vida; p: Pessoa; vin: Vin
               </select>
             </label>
           )}
-          {presentes && (
             <ul className="presentes">
               {lista.map(x => (
                 // REWORK 8 (correção): o nome, o tipo, a descrição, o preço e o gosto numa coluna que nunca encolhe a zero; o
@@ -946,7 +950,8 @@ function PresenteERede({ vida, p, vin, agir }: { vida: Vida; p: Pessoa; vin: Vin
                 </li>
               ))}
             </ul>
-          )}
+            {!tudo && todos.length > 8 && <button type="button" className="botao botao--discreto" onClick={() => setTudo(true)}>Mostrar mais {todos.length - 8}</button>}
+          </>} />}
         </div>
       )}
       {conta && ip >= 13 && (

@@ -34,6 +34,8 @@ import { Lugar, type QualLugar } from './material/Lugares';
 import { dinheiroCheio, dinheiroCurto, formaDoModelo, leituraDaSeguranca, leituraDoLar, leituraDosBens, type LeituraBem } from '../leituraMaterial';
 import '../material.css';
 import { credito71, nomeDaDivida71 } from '../../motor/eras/base/credito71';
+import { sobDemanda } from '../util/sobDemanda';
+const DarBem711 = sobDemanda(() => import('../v71/Presentes711').then(m => m.DarBem711));
 
 interface Props { vida: Vida; agir: (a: Acao) => boolean }
 
@@ -247,6 +249,7 @@ export function Objeto({ vida, agir, b, compacto }: Props & { b: LeituraBem; com
         {f && <BotaoAcao vida={vida} acao={{ tipo: 'renegociar_financiamento', dividaId: f.dividaId }} agir={agir} variante="discreto" ocultarBloqueado>Renegociar a parcela</BotaoAcao>}
         <BotaoAcao vida={vida} acao={{ tipo: 'vender_bem', bemId: b.id }} agir={agir} variante="discreto">Vender</BotaoAcao>
       </div>
+      {bem && <DarBem711 vida={vida} agir={agir} bem={bem} />}
       {f && vida.financas.conta > 1000 && (
         <div className="objeto__amortizar">
           <label className="campo">

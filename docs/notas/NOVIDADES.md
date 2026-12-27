@@ -26,6 +26,13 @@ precache como todo o resto. Quem chega pela primeira vez não recebe notas de um
 3. Rode `npx vitest run src/ui/__tests__/rework106.test.tsx` (as versões não se repetem; nenhuma nota fica vazia).
 4. No relatório do pacote, cite a versão cadastrada.
 
+## VIDA 71.1 · presentes grandes
+
+Casa, carro, moto, bicicleta, joia, relógio e dinheiro, comprados na hora ou tirados do que já é seu; ofertas de quem gosta
+de você; a casa no nome dos dois. Regras em `src/motor/v71/presentes711.ts`, textos em `src/motor/v71/dados/presentes711.ts`,
+devolução na morte em `src/motor/sistemas/presentesDeVolta711.ts`, tela em `src/ui/v71/Presentes711.tsx`.
+Propriedade rural não entra como presente. Testes: `vida711_presentes`, `vida711_presentesTela`.
+
 ## VIDA 71 · juventude, desastres, profissões com história e oito Vidas Desafio novas
 
 Versão `71` em `src/ui/novidadesVersao.ts` (`VERSAO_ATUAL`) e no alto de `NOTAS` em `src/ui/novidades.ts`. Relatório:

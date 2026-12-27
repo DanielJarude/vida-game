@@ -1,0 +1,22 @@
+.pres711 { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-3); min-width: 0; }
+.pres711 .chip, .pres711 .botao { min-height: 44px; }
+.pres711__lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.pres711__item { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--space-3); align-items: center; width: 100%; height: 100%; min-height: 84px; padding: var(--space-3); border: 0; border-radius: var(--radius-md); background: var(--superficie); color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; }
+.pres711__item:hover { box-shadow: inset 0 0 0 1.5px var(--tom); }
+.pres711__item--nao .pres711__desenho { opacity: .45; }
+.pres711__desenho { display: grid; place-items: center; width: 96px; min-height: 57px; }
+.pres711__desenho svg { max-width: 96px; height: auto; }
+.pres711__texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: break-word; }
+.pres711__texto span { font-size: var(--type-caption); color: var(--text-secondary); }
+.pres711__entrega { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--superficie); }
+.pres711__cabeca, .pres711__oferta { display: flex; gap: var(--space-4); align-items: center; }
+.pres711__cabeca h4 { margin: 0; font-size: var(--type-lead, 1.1rem); }
+.pres711__cabeca p, .pres711__oferta p { margin: 0; }
+.pres711__desenho { flex: none; }
+.pres711__leitura { margin: 0; padding-left: 1.1em; display: grid; gap: var(--space-1); }
+.pres711__conta { margin: 0; display: grid; gap: var(--space-1); max-width: 380px; }
+.pres711__conta > div { display: flex; justify-content: space-between; gap: var(--space-4); }
+.pres711__conta dd { margin: 0; font-variant-numeric: tabular-nums; }
+.pres711__total { font-weight: 600; }
+.pres711__conta > div:not(:only-child).pres711__total { padding-top: var(--space-1); border-top: 1px solid var(--rule, currentColor); }
+@media (max-width: 420px) { .pres711__oferta { flex-direction: column; align-items: flex-start; } }

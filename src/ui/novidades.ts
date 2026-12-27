@@ -26,6 +26,25 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '71.1',
+    data: '2026-12-26',
+    titulo: 'Presentes de verdade: casa, carro, joia e dinheiro',
+    novidades: [
+      'Na ficha de cada pessoa, em presentes: dar carro, moto, bicicleta, casa, joia, relógio ou dinheiro.',
+      'Dar o que já é seu: o carro da garagem, o imóvel alugado, a peça de família.',
+      'O presente muda de dono: o filho sai de casa para morar no que ganhou, quem não dirige tira a carteira, quem já tem casa aluga.',
+      'Também oferecem a você: um carro, uma casa ou uma joia, de quem gosta de você e pode pagar. Dá para aceitar, dividir a conta ou recusar.',
+      'Pôr a casa também no nome de quem vive com você.'
+    ],
+    melhorias: [
+      'Antes de dar, a tela mostra a conta inteira, o que a pessoa vai fazer com o presente e quem não vai gostar.',
+      'Entre as lembranças, agora há coisas de casa e coisas caras para quem é adulto e não mora com você.'
+    ],
+    correcoes: [
+      'A peça de coleção dada a alguém passa a ser da pessoa e fica para os herdeiros. Antes, sumia.'
+    ]
+  },
+  {
     versao: '71',
     data: '2026-12-26',
     titulo: 'A turma, o ano fora, a água na rua, seis ofícios para jogar e as profissões refeitas',

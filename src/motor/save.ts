@@ -1608,6 +1608,7 @@ function validarVidaVivida(d: Record<string, unknown>): string | null {
     if (!opcional(vin.sabe, x => listaDe(x, s => ehTexto(s.k) && finito(s.t) && ehTexto(s.v)))) return 'Conhecimento sobre pessoa inválido.';
     if (!opcional(vin.digital, x => !!x && typeof x === 'object' && Object.values(x as object).every(y => typeof y === 'boolean' || finito(y) || y === undefined))) return 'Contato digital inválido.';
   }
+  if (!opcional(d.presentes711, x => !!x && typeof x === 'object' && ['feitas', 'ditos', 'recebidos'].every(k => Array.isArray((x as Record<string, unknown>)[k])) && listaDe((x as Record<string, unknown>).dados, g => ehTexto(g.para) && ehTexto(g.nome) && finito(g.t) && finito(g.valor)))) return 'Presentes inválidos.';
   for (const p of Object.values(d.pessoas as Record<string, Record<string, unknown>>)) {
     if (!opcional(p.ancestralidade, numeros) || !opcional(p.tradicao, ehTexto)) return 'Identidade de pessoa inválida.';
     if (!opcional(p.ganhou, x => listaDe(x, g => ehTexto(g.coisaId) && finito(g.t)))) return 'Presentes inválidos.';

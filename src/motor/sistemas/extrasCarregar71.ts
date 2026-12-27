@@ -24,4 +24,5 @@ import '../v71/escritorio71';
 import '../v71/turma71';
 import '../v71/forno71';
 import '../v71/atelie71';
+import '../v71/presentes711';
 import '../v71/desafios71';

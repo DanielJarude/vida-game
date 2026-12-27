@@ -53,8 +53,10 @@ export function presentesPara(v: Vida, pessoaId: string): { coisa: Coisa; preco:
   const p = v.pessoas[pessoaId];
   if (!p || !p.vivo || p.especie) return [];
   const ip = idadePessoa(v, p);
+  // VIDA 71.1: para quem é adulto e não mora com você, também o que é da casa (a máquina de lavar, o sofá) e o que é caro.
+  const fora = ip >= 18 && !v.vinculos[pessoaId]?.convivio.includes('casa');
   return COISAS
-    .filter(c => !c.daCasa && (c.idadeMin ?? 6) <= Math.max(ip, 6) && ip >= 3 && !((c.id === 'prancha' || DA_AGUA_66[c.id]) && !pertoDaAgua(p.municipioId)) && c.preco <= 9000)
+    .filter(c => (!c.daCasa || fora) && !c.id.startsWith('ex7') && (c.idadeMin ?? 6) <= Math.max(ip, 6) && ip >= 3 && !((c.id === 'prancha' || DA_AGUA_66[c.id]) && !pertoDaAgua(p.municipioId)) )
     .map(c => {
       const preco = precoDaCoisa(v, c.id);
       return { coisa: c, preco, gosto: gostoDe(v, p, c), veredito: disponibilidadePresentear(v, pessoaId, c.id) };

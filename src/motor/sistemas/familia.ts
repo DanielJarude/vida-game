@@ -40,6 +40,7 @@ import { registrarMortes } from './luto';
 import { empregarAdulto, garantirVida } from './filhos';
 import { abalar } from './abalo';
 import { lancar } from './extrato';
+import { presentesDeVolta711 } from './presentesDeVolta711';
 
 /* ----------------------------------------------------------------- Mortes */
 
@@ -69,6 +70,8 @@ function seuSua(p: Pessoa, rotulo: string): string {
 function heranca(v: Vida, r: Rng, falecido: Pessoa): void {
   const conjugeVivo = falecido.parceiroId && v.pessoas[falecido.parceiroId]?.vivo;
   // Sucessão: quem tem patrimônio de verdade (o que recebeu de uma geração anterior) deixa ESTE patrimônio — não um sorteio.
+  // VIDA 71.1: quem só tem os seus presentes deixa os presentes, e a herança da família segue a de sempre.
+  if (falecido.posses?.so711) { presentesDeVolta711(v, falecido, conjugeVivo ? v.pessoas[falecido.parceiroId!] : undefined); falecido.posses = undefined; }
   if (falecido.posses || v.origem.reservaDe === falecido.id) { herancaReal(v, falecido, conjugeVivo ? v.pessoas[falecido.parceiroId!] : undefined); return; }
   if (conjugeVivo) return; // o cônjuge fica com a casa; a herança vem depois
   const classe = v.origem.classe;
@@ -173,17 +176,18 @@ export function herancaReal(v: Vida, falecido: Pessoa, conjuge?: Pessoa): void {
 /** Quem tinha patrimônio e não é da sua casa de origem (um irmão, um filho seu) deixa o que tinha para os herdeiros dele. */
 export function transmitirPosses(v: Vida, falecido: Pessoa): void {
   const pos = falecido.posses;
-  if (!pos || (pos.dinheiro <= 0 && !pos.bens.length && !pos.negocio)) return;
+  if (!pos || (pos.dinheiro <= 0 && !pos.bens.length && !pos.negocio && !pos.colecao?.length)) return;
   const filhosDele = Object.values(v.pessoas).filter(x => x.vivo && !x.especie && x.genitores?.includes(falecido.id));
   const par = falecido.parceiroId ? v.pessoas[falecido.parceiroId] : Object.values(v.pessoas).find(x => x.vivo && x.parceiroId === falecido.id);
   const herdeiros = [...filhosDele, ...(par?.vivo ? [par] : [])];
+  if (!herdeiros.length) presentesDeVolta711(v, falecido);
   falecido.posses = undefined;
   if (!herdeiros.length) return;
   const parte = Math.round(pos.dinheiro / herdeiros.length);
   herdeiros.forEach((h, k) => {
     const ph = h.posses ?? (h.posses = { dinheiro: 0, bens: [], historia: [] });
     ph.dinheiro += parte;
-    if (k === 0) { ph.bens.push(...pos.bens); if (pos.negocio) ph.negocio = pos.negocio; }
+    if (k === 0) { ph.bens.push(...pos.bens); if (pos.negocio) ph.negocio = pos.negocio; if (pos.colecao?.length) (ph.colecao ??= []).push(...pos.colecao); }
     ph.historia.push({ t: v.t, texto: `Herança de ${falecido.nome}`, valor: parte + (k === 0 ? pos.bens.reduce((s, b) => s + b.valor, 0) : 0) });
   });
 }

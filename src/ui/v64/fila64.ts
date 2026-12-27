@@ -157,6 +157,10 @@ export function filaAgora64(v: Vida): ItemFila64[] {
     if (daEquipe) out.push({ id: 'padrao70', area: 'Casa', titulo: daEquipe === 1 ? 'Um pedido na sua casa' : `${daEquipe} pedidos na sua casa`, peso: 54, destino: { tipo: 'ir', aba: 'casa_equipe' } });
   }
 
+  // VIDA 71.1: alguém quer dar um carro, uma casa ou uma joia a você. Vale até o fim do ano.
+  const of711 = v.presentes711?.oferta, quem711 = of711 && v.pessoas[of711.de];
+  if (quem711?.vivo) out.push({ id: 'presente711', area: 'Pessoas', titulo: `${quem711.nome} quer dar um presente grande a você`, detalhe: 'Vale até o fim do ano.', peso: 60, destino: { tipo: 'pessoa', id: quem711.id } });
+
   // A mesa da carreira (esporte, arte, agência, clube): as decisões do ofício num lugar só.
   const mesa = mesaDaCarreira64(v);
   if (mesa.n) {

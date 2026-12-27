@@ -160,6 +160,8 @@ export interface Posses {
   estilo?: ItemDeEstilo[];
   /** VIDA 40: as empresas (ou partes) que esta pessoa herdou: se ela continuar a história, seguem na vida dela. */
   empresas40?: Empresa[];
+  /** VIDA 71.1: só guarda presentes seus (mãe e pai): a herança da família segue a de sempre. */
+  so711?: true;
 }
 
 /**
@@ -4390,6 +4392,8 @@ export interface Vida {
   desafio70?: { id: string; desde: number; cumprido?: number; perdido?: number; /** VIDA 71: as conversas já respondidas, o quanto os pais se falam, os anos vividos da invenção, a obra do mutirão. */ passos?: Record<string, { op: string; t: number; texto: string }>; tom?: number; anos?: number; obra?: number; /** O bem ou a pessoa de que o desafio trata. */ alvo?: string; /** O ponto de partida (a dívida, os países já vistos). */ base?: number };
   exclusivos70?: string[];
   /** VIDA 71: cada mecânica nova guarda o seu estado aqui (`v71/<nome>`); o parque mora na empresa. */
+  /** VIDA 71.1: os presentes grandes, dados e recebidos (casa, carro, joia, dinheiro). */
+  presentes711?: import('./v71/presentes711').Presentes711;
   jovem71?: import('./v71/jovem71').Jovem71;
   intercambio71?: import('./v71/intercambio71').Intercambio71;
   casas71?: import('./v71/casas71').Casas71;
