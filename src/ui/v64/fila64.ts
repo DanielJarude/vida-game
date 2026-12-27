@@ -157,6 +157,12 @@ export function filaAgora64(v: Vida): ItemFila64[] {
     if (daEquipe) out.push({ id: 'padrao70', area: 'Casa', titulo: daEquipe === 1 ? 'Um pedido na sua casa' : `${daEquipe} pedidos na sua casa`, peso: 54, destino: { tipo: 'ir', aba: 'casa_equipe' } });
   }
 
+  // VIDA 72: quem veio procurar você, e o que há entre os seus.
+  const vis72 = (v.pessoas72?.vis ?? []).map(x => v.pessoas[x.p]).filter(p => p?.vivo);
+  if (vis72.length) out.push({ id: 'visita72', area: 'Pessoas', titulo: vis72.length === 1 ? `${vis72[0].nome} veio procurar você` : `${vis72[0].nome} e mais ${vis72.length - 1} vieram procurar você`, detalhe: 'Vale até o fim do ano.', peso: 50, destino: { tipo: 'pessoa', id: vis72[0].id } });
+  const ent72 = (v.pessoas72?.ent ?? []).find(x => x.k === undefined && x.d === undefined && v.pessoas[x.a]?.vivo && v.pessoas[x.b]?.vivo);
+  if (ent72) out.push({ id: 'entre72', area: 'Pessoas', titulo: `${v.pessoas[ent72.a].nome} e ${v.pessoas[ent72.b].nome}: dá para se meter ou deixar`, peso: 48, destino: { tipo: 'ir', aba: 'pessoas' } });
+
   // VIDA 71.1: alguém quer dar um carro, uma casa ou uma joia a você. Vale até o fim do ano.
   const of711 = v.presentes711?.oferta, quem711 = of711 && v.pessoas[of711.de];
   if (quem711?.vivo) out.push({ id: 'presente711', area: 'Pessoas', titulo: `${quem711.nome} quer dar um presente grande a você`, detalhe: 'Vale até o fim do ano.', peso: 60, destino: { tipo: 'pessoa', id: quem711.id } });

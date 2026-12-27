@@ -276,6 +276,9 @@ export function useVida() {
       return false;
     }
     aplicar(r.vida);
+    // VIDA 72: a conversa responde nela mesma, fala por fala. Janela e aviso por cima cobririam o que a pessoa disse.
+    const op72 = a.tipo === 'personalizar' && a.op.o === 'gente72' ? a.op.a : undefined;
+    if (op72 && ['conversar', 'receber', 'dizer', 'sair', 'ritmo'].includes(op72)) { setResultado(null); setAviso(null); sound.playClick(); return true; }
     // VIDA 69 · E se?: a decisão que pesa guarda a vida de antes dela (fora do save, sem segurar o jogo).
     void guardarPasso69(vida, a);
     // A interação com uma pessoa leva o nome dela no aviso (e o aviso some quando outra ficha abre).

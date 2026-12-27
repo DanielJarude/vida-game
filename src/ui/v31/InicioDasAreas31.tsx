@@ -135,6 +135,10 @@ export function PessoasInicio31({ vida, abrir, irParte, irPara }: { vida: Vida; 
     ...(perto.length ? [{ id: 'perto', rotulo: 'Quem mais importa', titulo: perto.map(x => x.p.nome).join(', '), icone: ICONE31.circulo, ir: () => abrir(perto[0].p.id) }] : [])
   ];
   const pede: Passo31[] = sinais.map((s, k) => ({ id: `s${k}`, rotulo: s.texto, nota: s.porque, ir: () => abrir(s.pessoaId!) }));
+  // VIDA 72: quem veio procurar você abre a lista; o que há entre os seus vem depois.
+  for (const x of vida.pessoas72?.vis ?? []) { const p = vida.pessoas[x.p]; if (p?.vivo) pede.unshift({ id: `vis72${x.p}`, rotulo: `${p.nome} veio procurar você`, nota: 'vale até o fim do ano', ir: () => abrir(x.p) }); }
+  const ent72 = (vida.pessoas72?.ent ?? []).find(x => x.k === undefined && x.d === undefined && vida.pessoas[x.a]?.vivo && vida.pessoas[x.b]?.vivo);
+  if (ent72) pede.push({ id: 'entre72', rotulo: `Algo entre ${vida.pessoas[ent72.a].nome} e ${vida.pessoas[ent72.b].nome}`, nota: 'dá para entrar no meio ou deixar', ir: () => irParte('circulo') });
   // VIDA 71: quem está sem notícia sua vem numa linha só, que leva ao cartão com o botão para todos.
   const calados = semNoticia71(vida);
   if (calados.length) pede.push({ id: 'amigos71', rotulo: calados.length === 1 ? `${calados[0].p.nome} está sem notícia sua` : `${calados.length} pessoas sem notícia sua`, nota: calados.length === 1 ? undefined : 'dá para falar com todas de uma vez', ir: () => { irParte('circulo'); setTimeout(() => document.getElementById('sem-noticia71')?.scrollIntoView?.({ block: 'start' }), 60); } });

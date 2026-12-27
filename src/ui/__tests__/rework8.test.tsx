@@ -17,7 +17,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { useState } from 'react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within, waitFor } from '@testing-library/react';
 import { precarregar } from '../App';
 import { criarRng } from '../../motor/rng';
 import { executar, type Acao } from '../../motor/acoes';
@@ -52,18 +52,20 @@ function comAmiga(conta: number) {
   return { v, p };
 }
 
-function abrirPresentes(v: Vida, nome: string) {
+async function abrirPresentes(v: Vida, nome: string) {
   render(<Tela v0={v} />);
   fireEvent.click(screen.getAllByRole('button', { name: new RegExp(nome) })[0]);
   const ficha = screen.getByRole('dialog', { name: nome });
   fireEvent.click(within(ficha).getByRole('button', { name: new RegExp(`^Dar um presente a ${nome}`) }));
+  // VIDA 71.1: a tela dos presentes chega sob demanda.
+  await waitFor(() => expect(ficha.querySelector('li.presente')).toBeTruthy(), { timeout: 20000 });
   return ficha;
 }
 
 describe('os presentes: cada um com nome, tipo, descrição, preço, disponibilidade e o botão', () => {
-  it('sem dinheiro: cada presente diz o que é e por que não dá — o motivo fica FORA da coluna do botão', () => {
+  it('sem dinheiro: cada presente diz o que é e por que não dá — o motivo fica FORA da coluna do botão', async () => {
     const { v, p } = comAmiga(0);
-    const ficha = abrirPresentes(v, p.nome);
+    const ficha = await abrirPresentes(v, p.nome);
     const itens = ficha.querySelectorAll('li.presente');
     expect(itens.length).toBeGreaterThan(2);
     for (const li of itens) {
@@ -82,9 +84,9 @@ describe('os presentes: cada um com nome, tipo, descrição, preço, disponibili
     }
   });
 
-  it('com dinheiro: dá para dar, e a moeda e os valores grandes cabem na linha do tipo', () => {
+  it('com dinheiro: dá para dar, e a moeda e os valores grandes cabem na linha do tipo', async () => {
     const { v, p } = comAmiga(500000);
-    const ficha = abrirPresentes(v, p.nome);
+    const ficha = await abrirPresentes(v, p.nome);
     const dar = within(ficha).getAllByRole('button', { name: 'Dar' }).filter(b => !(b as HTMLButtonElement).disabled);
     expect(dar.length).toBeGreaterThan(0);
     for (const t of ficha.querySelectorAll('.presente__tipo')) expect(t.textContent).toMatch(/R\$ [\d.]+/);

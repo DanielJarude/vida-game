@@ -20,3 +20,4 @@ import './extrasCarregar66';
 import './extrasCarregar69';
 import './extrasCarregar70';
 import './extrasCarregar71';
+import './extrasCarregar72';

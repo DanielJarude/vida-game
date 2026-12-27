@@ -379,6 +379,21 @@ function comprar(v: Vida, r: Rng, p: Pessoa, n: Npc19, mensal: number, cota: Cot
 
 const RAMOS = ['uma lanchonete', 'uma oficina', 'um salão', 'uma loja de roupas', 'uma padaria', 'um estúdio de tatuagem', 'uma pequena empresa de software', 'uma academia de bairro', 'uma cafeteria', 'um pet shop'];
 
+/** VIDA 72: o negócio que começa com o dinheiro de quem joga (o mesmo negócio de sempre, com a mesma chance de fechar). */
+export function abrirNegocio72(v: Vida, p: Pessoa, valor: number): boolean {
+  const n = garantirNpc19(v, p);
+  if (n.negocio || idadePessoa(v, p) < 18) return false;
+  const ramo = rngDe(v.id, 'negocio72', p.id, v.t).pick(ramosDeAgora(RAMOS));
+  n.negocio = { ramo, t: v.t, investido: valor, saude: 50 + Math.round(p.temperamento.responsabilidade * 15) };
+  p.ocupacao = flex(p.genero, `dono de ${ramo}`, `dona de ${ramo}`, `dona de ${ramo}`);
+  p.ocupacaoId = 'dono_comercio';
+  p.renda = Math.round(liquido(salarioLocal(ocupacao('dono_comercio'), p.municipioId, 0.6), 'autonomo', paisDaCidade(p.municipioId)) / 10) * 10;
+  n.afastado = undefined;
+  if (p.aperto?.tipo === 'desemprego') p.aperto.resolvido ??= v.t;
+  garantirVida(p).trajetoria.push({ t: v.t, texto: `Abriu ${ramo}, com a sua ajuda para começar.`, tipo: 'trabalho' });
+  return true;
+}
+
 function negocio(v: Vida, r: Rng, p: Pessoa, n: Npc19, cota: Cota19): void {
   const i = idadePessoa(v, p);
   // Quem já tinha aberto um negócio pelo `mundoVivo` (só o cargo): o negócio passa a ter ano bom e ruim.

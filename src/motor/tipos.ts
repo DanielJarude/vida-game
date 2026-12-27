@@ -4413,6 +4413,8 @@ export interface Vida {
   restauro71?: import('./v71/restauro71').Restauro71;
   reality71?: import('./v71/reality71').Reality71;
   amigos71?: import('./sistemas/amigos71').Amigos71;
+  /** VIDA 72: as conversas, o que cada pessoa guarda de você, as visitas, o que há entre eles e os costumes (`v72/gente72`). */
+  pessoas72?: import('./v72/gente72').Pessoas72;
   oficina71?: import('./v71/oficina71').Oficina71;
   turma71?: import('./v71/turma71').Turma71;
   forno71?: import('./v71/forno71').Forno71;

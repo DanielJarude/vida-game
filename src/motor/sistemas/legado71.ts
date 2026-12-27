@@ -15,6 +15,8 @@ function restauroHerdado71(v: Vida, antes: Vida, herdeiroId: string): Vida['rest
 
 /** `v` já é a vida de quem continua; `antes`, a de quem se foi. */
 export function passarA71(v: Vida, antes: Vida, herdeiroId: string, nomeMorto: string, _tMorte: number): void {
+  // VIDA 72: as conversas e as lembranças eram com quem se foi. Fica só o quanto a pessoa que joga quer ser procurada.
+  v.pessoas72 = antes.pessoas72?.ritmo === undefined ? undefined : { ritmo: antes.pessoas72.ritmo };
   v.jovem71 = undefined;
   v.presentes711 = undefined;
   v.intercambio71 = undefined;

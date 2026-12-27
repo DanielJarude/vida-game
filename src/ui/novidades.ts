@@ -26,6 +26,24 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '72',
+    data: '2026-12-27',
+    titulo: 'As pessoas da sua vida, refeitas',
+    novidades: [
+      'Conversas de verdade: você escolhe o assunto e o jeito de falar, e a pessoa responde do jeito dela. A mesma conversa não volta com a mesma pessoa.',
+      'As pessoas lembram. O que você disse ou fez volta anos depois.',
+      'A ficha abre com o que a pessoa está vivendo e com o que só dá para fazer agora: ajudar, avisar, ficar perto ou não se meter. No ano seguinte, você sabe no que deu.',
+      'Eles procuram você: convites, cobranças, pedidos, surpresas. Dá para escolher pouco, na medida ou bastante.',
+      'Entre eles: amigos que brigam, a mãe que implica com quem você ama, dois conhecidos que se gostam. Você toma partido, junta os dois ou deixa.',
+      'O laço agora existe com avós, tios, primos, sogros, colegas, rivais, quem já foi seu amor e amigos de infância, desde criança. E vocês podem ter um costume só de vocês.'
+    ],
+    melhorias: [
+      'A vida dos seus irmãos combina com a casa de onde vocês vieram e com a sua. Quem segue no aperto com você bem de vida tem um motivo, e a ficha conta qual é.',
+      'Os botões de sempre continuam na ficha, em "Mais coisas".'
+    ],
+    correcoes: []
+  },
+  {
     versao: '71.1',
     data: '2026-12-26',
     titulo: 'Presentes de verdade: casa, carro, joia e dinheiro',

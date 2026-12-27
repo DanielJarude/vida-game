@@ -38,6 +38,7 @@ import { moraComFamiliaDeOrigem } from './domicilio';
 import { sortearNome } from '../dados/nomes';
 import { registrarMortes } from './luto';
 import { empregarAdulto, garantirVida } from './filhos';
+import { anoDosParentes72, escolaridadeDaCasa72 } from './parentes72';
 import { abalar } from './abalo';
 import { lancar } from './extrato';
 import { presentesDeVolta711 } from './presentesDeVolta711';
@@ -317,12 +318,14 @@ export function processarFamiliaDeOrigem(v: Vida, r: Rng): void {
     }
   }
 
+  anoDosParentes72(v);
   // Irmãos crescem e saem de casa
   for (const irmao of irmaos(v)) {
     const ii = idadePessoa(v, irmao);
     if (ii < 18) { irmao.ocupacao = ii >= 6 ? 'estudante' : ii >= 4 ? 'na pré-escola' : undefined; continue; }
     if (irmao.ocupacao === 'estudante' && ii >= 18) {
       // REWORK 9.7 · NPC-02: o cargo pelo que estudou (`empregarAdulto`); antes, um da lista da classe sem olhar a escola.
+      escolaridadeDaCasa72(v, irmao); // VIDA 72: quem cresceu na mesma casa estudou o que ela permitia.
       if (!empregarAdulto(v, irmao, ii)) {
         const oc = oficioNoLugar59(ocupacao(r.pick(ocupacoesDaClasse(v.origem.classe, paisDaCidade(irmao.municipioId)))), irmao.municipioId);
         if (oc.idadeMin <= ii && !oc.escolaridade && !oc.concurso) { irmao.ocupacaoId = oc.id; irmao.ocupacao = irmao.genero === 'feminino' ? oc.nome[1] : oc.nome[0]; irmao.renda = liquido(salarioLocal(oc, irmao.municipioId), oc.contrato, paisDaCidade(irmao.municipioId)); }

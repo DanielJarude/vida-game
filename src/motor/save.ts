@@ -1608,6 +1608,14 @@ function validarVidaVivida(d: Record<string, unknown>): string | null {
     if (!opcional(vin.sabe, x => listaDe(x, s => ehTexto(s.k) && finito(s.t) && ehTexto(s.v)))) return 'Conhecimento sobre pessoa inválido.';
     if (!opcional(vin.digital, x => !!x && typeof x === 'object' && Object.values(x as object).every(y => typeof y === 'boolean' || finito(y) || y === undefined))) return 'Contato digital inválido.';
   }
+  // VIDA 72: listas de ids e índices; o que vier torto não abre a ficha com texto quebrado.
+  if (!opcional(d.pessoas72, x => {
+    const g = x as Record<string, unknown>, porPessoa = (y: unknown, ok: (z: unknown) => boolean) => opcional(y, m => !!m && typeof m === 'object' && Object.values(m as object).every(ok));
+    return !!x && typeof x === 'object' && porPessoa(g.conv, l => Array.isArray(l) && l.every(ehTexto)) && opcional(g.rec, l => Array.isArray(l) && l.every(ehTexto))
+      && porPessoa(g.mem, l => listaDe(l, m => ehTexto(m.r) && Array.isArray(m.c) && m.c.every(finito) && finito(m.t))) && porPessoa(g.fez, l => listaDe(l, m => ehTexto(m.r) && finito(m.k) && finito(m.t)))
+      && opcional(g.vis, l => listaDe(l, m => ehTexto(m.p) && ehTexto(m.r))) && opcional(g.ent, l => listaDe(l, m => ehTexto(m.r) && ehTexto(m.a) && ehTexto(m.b) && finito(m.t)))
+      && porPessoa(g.cost, m => !!m && ehTexto((m as Record<string, unknown>).c)) && opcional(g.ab, m => !!m && ehTexto((m as Record<string, unknown>).p) && ehTexto((m as Record<string, unknown>).r) && Array.isArray((m as Record<string, unknown>).c));
+  })) return 'Relações inválidas.';
   if (!opcional(d.presentes711, x => !!x && typeof x === 'object' && ['feitas', 'ditos', 'recebidos'].every(k => Array.isArray((x as Record<string, unknown>)[k])) && listaDe((x as Record<string, unknown>).dados, g => ehTexto(g.para) && ehTexto(g.nome) && finito(g.t) && finito(g.valor)))) return 'Presentes inválidos.';
   for (const p of Object.values(d.pessoas as Record<string, Record<string, unknown>>)) {
     if (!opcional(p.ancestralidade, numeros) || !opcional(p.tradicao, ehTexto)) return 'Identidade de pessoa inválida.';

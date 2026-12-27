@@ -1,0 +1,35 @@
+/* VIDA 72 · as telas da relação */
+.agora72, .conversa72, .laco72 { display: flex; flex-direction: column; gap: var(--space-3); margin-bottom: var(--space-5); }
+.agora72 > *, .conversa72 > *, .laco72 > * { margin: 0; }
+.agora72 h3, .conversa72 h3, .laco72 h3, .circulo72 h2 { font-size: 1.1rem; line-height: 1.3; margin: 0; }
+.conversa72 h3:not(:first-child), .laco72 h3:not(:first-child) { margin-top: var(--space-3); }
+.agora72 p, .conversa72 p, .laco72 p, .circulo72 p { max-width: 60ch; line-height: 1.5; }
+.agora72 > .botao { align-self: flex-start; min-height: 44px; }
+.vive72 { font-size: 1.05rem; }
+.momento72, .visita72, .circulo72 { padding: var(--space-4); border-radius: var(--radius-lg); background: var(--superficie); display: flex; flex-direction: column; gap: var(--space-3); }
+.momento72 p, .visita72 p, .circulo72 p { margin: 0; }
+.circulo72 { margin-bottom: var(--space-5); }
+.eco72 { padding-left: var(--space-3); border-left: 3px solid var(--tom, currentColor); }
+.escolhas72 { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.escolha72 { display: flex; flex-direction: column; gap: 2px; }
+.escolha72 .botao.botao { min-height: 44px; width: 100%; max-width: 60ch; justify-content: flex-start; text-align: left; white-space: normal; height: auto; }
+.escolha72__nota { font-size: .875rem; opacity: .85; padding-left: var(--space-2); }
+.fala72 { display: flex; gap: var(--space-3); align-items: flex-start; margin: var(--space-3) 0; }
+.fala72 > :first-child:not(p) { flex: none; }
+.fala72 p { margin: 0; padding: var(--space-3) var(--space-4); border-radius: 4px 14px 14px 14px; background: var(--superficie); max-width: 48ch; }
+.fala72--eu { justify-content: flex-end; }
+.fala72--eu p { border-radius: 14px 4px 14px 14px; background: transparent; box-shadow: inset 0 0 0 1px currentColor; }
+.fala72__quem { font-weight: 600; }
+.cena72 { font-style: italic; opacity: .9; margin: var(--space-2) 0; }
+.guarda72 { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); max-width: 62ch; line-height: 1.5; }
+.guarda72 li > span { font-variant-numeric: tabular-nums; opacity: .8; margin-right: 4px; }
+.guarda72 em { display: block; padding-left: var(--space-3); }
+.vis72 { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.vis72 li { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+.vis72 li > div { flex: 1 1 200px; min-width: 0; }
+.vis72 .botao, .linha72 .chip, .linha72 .botao.botao { min-height: 44px; }
+.linha72 { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-2) 0; }
+.mais72 { margin: var(--space-3) 0; }
+.mais72 > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.mais72 > * + * { margin-top: var(--space-3); }
+.conversa72 .botao.botao { min-height: 44px; }

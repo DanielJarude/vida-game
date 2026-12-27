@@ -82,7 +82,7 @@ describe('UX-14 · Pessoas: o álbum e a ficha', () => {
     const { v, id } = comAmigoTenso();
     render(<Pessoas vida={v} agir={nada} aberta={id} abrir={() => {}} />);
     const ficha = screen.getByRole('dialog');
-    expect(within(ficha).getAllByRole('tab').map(t => t.textContent)).toEqual(['Agora', 'Vocês dois', `Quem é ${v.pessoas[id].nome}`]);
+    expect(within(ficha).getAllByRole('tab').map(t => t.textContent)).toEqual(['Agora', 'Conversar', 'Vocês dois', `Quem é ${v.pessoas[id].nome}`, 'O laço']);
     expect(within(ficha).getByRole('note', { name: 'Conflito pendente' }).textContent).toMatch(/dinheiro/);
     const confrontar = [...ficha.querySelectorAll('details.ficha__categoria')].find(d => /^Confrontar/.test(d.querySelector('summary')!.textContent ?? ''))!;
     expect(within(confrontar as HTMLElement).getByRole('button', { name: /Ofender/ })).toBeTruthy();
