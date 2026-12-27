@@ -1,6 +1,6 @@
 # VIDA 72 · A relação com as pessoas
 
-Aprovada em 26/12/2026 pela prévia. Não publicada.
+Aprovada em 26/12/2026 pela prévia. Publicação autorizada em 27/12/2026.
 
 - `src/motor/v72/dados/`: os textos, num formato curto (explicado em `v72/roteiro72.ts`). Mais de 370 conversas, mais os momentos, as visitas, as histórias entre duas pessoas, o laço por tipo de relação e os costumes.
 - `src/motor/v72/gente72.ts`: as regras. Estado opcional em `v.pessoas72` (ids e índices, nunca texto).

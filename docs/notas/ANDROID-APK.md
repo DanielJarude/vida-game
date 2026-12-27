@@ -81,3 +81,6 @@ para dentro do projeto Android, gera os ícones, roda `gradlew assembleRelease` 
   não encontrada. Não se repetiu em 9 paradas à força, na atualização 70 → 71.1 refeita, nem em 2 cortes de energia do
   emulador (nesses cortes não havia gravação em andamento). Não testados: aparelho real, o aviso de app novo (só depois de
   existir no site um APK mais novo que o instalado) e os presentes dentro do app (só no navegador).
+- VIDA 72 (27/12/2026): código 7200, mesma chave. SHA-256
+  `11d9c3d214b8dcbe70b593b8bebe61dbf0262aa4b61a7e66dad1f70f1853f9a3`. No emulador (Android 14), sem internet: instalou por cima da
+  71.1 com a vida mantida, reabriu duas vezes e abriu os assuntos de conversa. Não testado em aparelho real.
