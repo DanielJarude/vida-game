@@ -103,7 +103,7 @@ describe('cada vida, a sua oficina', () => {
     };
     for (const [nome, f] of Object.entries(vidas)) for (let s = 20; s < 24; s++) {
       let v = mecanico(s); f(v); v = agir(v, { acao: 'comecar' });
-      for (let k = 0; k < 8 && v.oficina71; k++) { const p = caso71(v); if (p) { expect(p.ops.length, `${nome} ${p.chave}`).toBeGreaterThan(1); expect(/\{|undefined/.test([p.titulo, p.texto, ...p.ops.flatMap(x => [x.rotulo, x.ef])].join(' ')), `${nome} ${p.chave}`).toBe(false); if (nome === 'so') expect(['caso:cunhado', 'caso:hora_extra'].includes(p.chave)).toBe(false); } v = jogaAno(v, [], k % 3 !== 0, k % 3); v = ano(v); }
+      for (let k = 0; k < 8 && oficina71De(v) && !v.morte; k++) { const p = caso71(v); if (p) { expect(p.ops.length, `${nome} ${p.chave}`).toBeGreaterThan(1); expect(/\{|undefined/.test([p.titulo, p.texto, ...p.ops.flatMap(x => [x.rotulo, x.ef])].join(' ')), `${nome} ${p.chave}`).toBe(false); if (nome === 'so') expect(['caso:cunhado', 'caso:hora_extra'].includes(p.chave)).toBe(false); } v = jogaAno(v, [], k % 3 !== 0, k % 3); v = ano(v); }
     }
   });
 });

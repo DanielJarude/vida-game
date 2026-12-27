@@ -192,6 +192,7 @@ export function useVida() {
         id: nova.id, nome: `${nova.eu.nome} ${nova.eu.sobrenome}`, idadeMorte: idade(nova), lugar: nomeLugar(nova.moradia.municipioId),
         profissao: e ? descricaoEmprego(nova).split(' · ')[0] : '—', patrimonio: patrimonio(nova), causa: nova.morte.causa, ano: anoDe(nova.t), pais: paisDaCidade(nova.moradia.municipioId), vistos: vistosDaVida(nova)
       }, g);
+      motor.registrarConversas72(nova, g);
       if (g.bruto !== null) void persist.salvarEstatisticas(g.bruto);
       setEstatisticas(lerEstatisticas(g));
       // VIDA 70: o livro desta vida vai para a estante (fora do save).
@@ -206,7 +207,7 @@ export function useVida() {
     if (!motor) return;
     // REWORK 10.5 · EVT-05: a vida nova lembra do que as duas anteriores viveram (para não repetir as mesmas cenas).
     const memoria = estatisticas ? motor.memoriaDasUltimasVidas(estatisticas) : [];
-    const v = motor.criarVida({ ...o, semente: o.semente ?? Math.floor(Math.random() * 2 ** 31), ...(memoria.length ? { memoria } : {}) });
+    const v = motor.criarVida({ ...o, semente: o.semente ?? Math.floor(Math.random() * 2 ** 31), ...(memoria.length ? { memoria } : {}), ...(estatisticas?.conversas72?.length ? { conversas72: estatisticas.conversas72 } : {}) });
     setMarcaAno(0);
     aplicar(v);
     setTela('jogo');
@@ -427,6 +428,7 @@ export function useVida() {
     if (motor && persist && vida && !vida.morte && motor.idade(vida) >= 3) {
       const g = gaveta(persist.estatisticas());
       motor.registrarVidaRecomecada(motor.vistosDaVida(vida), g);
+      motor.registrarConversas72(vida, g);
       if (g.bruto !== null) void persist.salvarEstatisticas(g.bruto);
       setEstatisticas(motor.lerEstatisticas(g));
     }

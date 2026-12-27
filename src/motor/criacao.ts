@@ -73,6 +73,8 @@ export interface OpcoesCriacao {
   corpo24?: { modo: ModoDoCorpo24; c?: string; pelos?: number };
   /** REWORK 10.5 · EVT-05: o que as duas vidas anteriores viveram (ids de acontecimentos e cenas) — pesa menos nesta. */
   memoria?: string[];
+  /** VIDA 72: as conversas já vistas em outras vidas (ids): nesta, só depois das inéditas. */
+  conversas72?: string[];
   /**
    * ERAS HISTÓRICAS (protótipo): nascer numa época escolhida (com `ano` entre 1980 e 2025, no Brasil). A vida fica
    * marcada (`Vida.era`) e o calendário segue normalmente. Ausente: a vida contemporânea de sempre.
@@ -313,6 +315,7 @@ export function criarVida(o: OpcoesCriacao): Vida {
     biografia: [],
     momento: null,
     ocorrencias: [],
+    ...(o.conversas72?.length ? { pessoas72: { antes: o.conversas72 } } : {}),
     ...(o.memoria?.length ? { memoriaDeVidas: [...new Set(o.memoria)].slice(0, 700), memoriaContagem52: contarMemoria52(o.memoria) } : {}),
     anoAtual: { acoes: [] },
     luto: [],

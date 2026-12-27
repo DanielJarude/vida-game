@@ -134,7 +134,7 @@ describe('o laço de todos', () => {
   });
   it('quem morre sai do caderno; quem herda começa o próprio', () => {
     const { v, id } = com('avo', 80); v.pessoas72 = { ritmo: 2, conv: { [id]: ['avo_foto'] }, mem: { [id]: [{ r: 'avo_foto', c: [0, 0], t: v.t }] } }; v.pessoas[id].vivo = false; passar(v); expect(v.pessoas72.conv![id]).toBeUndefined();
-    const h = structuredClone(v); passarA71(h, v, 'x', 'Ana', v.t); expect(h.pessoas72).toEqual({ ritmo: 2 });
+    const h = structuredClone(v); passarA71(h, v, 'x', 'Ana', v.t); expect(h.pessoas72).toMatchObject({ ritmo: 2 });
   });
 });
 

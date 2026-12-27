@@ -8,6 +8,10 @@
  * Estado: `v.pessoas72` (opcional). Guarda ids e índices, nunca o texto.
  */
 import type { Pessoa, Vida, Vinculo } from '../tipos';
+import { FUNDO_TODOS72 } from './dados/fundo72';
+import { FUNDO_IRMAOS72, FUNDO_PAR72 } from './dados/fundoCasa72';
+import { FUNDO_AMIGOS72, FUNDO_FILHOS72, FUNDO_PAIS72 } from './dados/fundoPerto72';
+import { LONGOS_FILHOS72, LONGOS_IRMAOS72, LONGOS_PAR72, LONGOS_TODOS72 } from './dados/longos72';
 import { clamp, hashMisturado, rngDe } from '../rng';
 import { escrever, idade, idadePessoa, lembrarCom, parceiro, vinculosVivos } from '../nucleo';
 import { flex, ge } from '../texto';
@@ -38,7 +42,9 @@ import { COSTUMES72, PES72, type Costume72, type Pe72, type Tipo72 } from './dad
 export interface Pessoas72 {
   /** As conversas que já houve com cada pessoa. */
   conv?: Record<string, string[]>;
-  /** Os últimos textos vistos com qualquer pessoa (no máximo 70). */
+  /** O que já se viu em outras vidas neste aparelho, do mais antigo ao mais novo: aqui, só depois do inédito. */
+  antes?: string[];
+  /** Os últimos textos vistos com qualquer pessoa (no máximo 200). */
   rec?: string[];
   /** A conversa aberta: o caminho escolhido; `fim` quando acabou e ainda está na tela. */
   ab?: { p: string; r: string; c: number[]; fim?: true; veio?: true };
@@ -62,7 +68,7 @@ export const MOMENTOS_POR_ANO72 = 2;
 /* ------------------------------------------------------------------ os roteiros */
 
 const GRUPOS: Record<string, Roteiro72[]> = {};
-const PACOTES: [string, string][] = [['avo', AVOS72], ['pais', PAIS72], ['irmao', IRMAOS72], ['primo', PRIMOS72], ['amigo', AMIGOS72], ['par', PAR72], ['ex', EX72], ['sogro', SOGROS72], ['filho', FILHOS72], ['trab', TRABALHO72], ['rival', RIVAL72], ['todos', TODOS72], ['m', MOMENTOS72], ['v', VISITAS72]];
+const PACOTES: [string, string][] = [['avo', AVOS72], ['pais', PAIS72 + FUNDO_PAIS72], ['irmao', IRMAOS72 + LONGOS_IRMAOS72 + FUNDO_IRMAOS72], ['primo', PRIMOS72], ['amigo', AMIGOS72 + FUNDO_AMIGOS72], ['par', PAR72 + LONGOS_PAR72 + FUNDO_PAR72], ['ex', EX72], ['sogro', SOGROS72], ['filho', FILHOS72 + LONGOS_FILHOS72 + FUNDO_FILHOS72], ['trab', TRABALHO72], ['rival', RIVAL72], ['todos', TODOS72 + LONGOS_TODOS72 + FUNDO_TODOS72], ['m', MOMENTOS72], ['v', VISITAS72]];
 const POR_ID = new Map<string, Roteiro72>();
 for (const [g, t] of PACOTES) { GRUPOS[g] = lerRoteiros72(g, t); for (const r of GRUPOS[g]) { if (POR_ID.has(r.id)) throw new Error(`roteiro repetido: ${r.id}`); POR_ID.set(r.id, r); } }
 export const roteiro72 = (id: string): Roteiro72 | undefined => POR_ID.get(id);
@@ -100,14 +106,14 @@ function contar(v: Vida, id: string, k: 0 | 1): void {
   if (e.ano?.a !== a) e.ano = { a, n: {} };
   const x = (e.ano.n[id] ??= [0, 0]); x[k]++;
 }
-const recente = (v: Vida, r: string): void => { const e = est(v); e.rec = [...(e.rec ?? []).filter(x => x !== r), r].slice(-70); };
-/** A ordem do ano: estável, sem o que se viu há pouco, com o que é mais desta pessoa na frente. */
+const recente = (v: Vida, r: string): void => { const e = est(v); e.rec = [...(e.rec ?? []).filter(x => x !== r), r].slice(-200); };
+/** A ordem do ano: primeiro o que nunca se viu; depois o desta vida com outra pessoa; por fim o de outras vidas, do mais antigo ao mais novo. */
 function ordem(v: Vida, p: Pessoa, l: Roteiro72[], chave: string): Roteiro72[] {
-  const rec = v.pessoas72?.rec ?? [];
+  const rec = v.pessoas72?.rec ?? [], antes = new Map((v.pessoas72?.antes ?? []).map((id, k, a) => [id, 4 + k / a.length]));
   const peso = (r: Roteiro72) => {
     const k = rec.lastIndexOf(r.id);
     const doMomento = r.cond.filter(c => !/^!?(p|e|ano|dif|prox)[+-]/.test(c)).length;
-    return hashMisturado(`${v.id}:${chave}:${p.id}:${anoDe(v.t)}:${r.id}`) + (r.grupo === 'todos' ? 0 : 0.35) + Math.min(0.5, doMomento * 0.2) - (k < 0 ? 0 : 0.6 + k / rec.length);
+    return hashMisturado(`${v.id}:${chave}:${p.id}:${anoDe(v.t)}:${r.id}`) + (r.grupo === 'todos' ? 0 : 0.35) + Math.min(0.5, doMomento * 0.2) - (k < 0 ? 0 : 2 + k / rec.length) - (antes.get(r.id) ?? 0);
   };
   return l.map(r => ({ r, w: peso(r) })).sort((a, b) => b.w - a.w || (a.r.id < b.r.id ? -1 : 1)).map(x => x.r);
 }

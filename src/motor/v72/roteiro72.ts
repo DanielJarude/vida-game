@@ -78,7 +78,7 @@ export function lerRoteiros72(grupo: string, texto: string): Roteiro72[] {
 
 /* ------------------------------------------------------------------ os fatos */
 
-const NEUTRO: Record<string, string> = { ele: 'elu', Ele: 'Elu', dele: 'delu', nele: 'nelu', o: 'e', do: 'de', no: 'ne', seu: 'sue', meu: 'mi', filho: 'filhe', pai: 'mãe', vô: 'vó' };
+const NEUTRO: Record<string, string> = { ele: 'elu', Ele: 'Elu', dele: 'delu', nele: 'nelu', o: 'e', do: 'de', no: 'ne', seu: 'sue', meu: 'mi', filho: 'filhe', pai: 'mãe', vô: 'vó', 'o primeiro': 'e primeire', 'o prefeito': 'e prefeite', 'o preferido': 'e preferide', 'O preferido': 'E preferide' };
 const ALEATORIO = (s: string, n: number) => Math.floor(hashMisturado(s) * n) % Math.max(1, n);
 
 /** O fato pedido, ou nada. */

@@ -26,7 +26,7 @@ export const TODOS72 = `
 = Então eu paro de olhar a janela.
 
 ## sonhoesq | Um sonho esquisito | e+8 p+8 | Precisou contar antes de esquecer.
-- Sonhei que você era o prefeito de um lugar só de patos.
+- Sonhei que você era <o prefeito|a prefeita> de um lugar só de patos.
 1 brincar | E eu governava bem?
 = Os patos estavam divididos.
 * Você foi prefeito dos patos num sonho [dele|dela]. | Pergunta, de vez em quando, como vai a prefeitura.

@@ -32,4 +32,4 @@
 .mais72 { margin: var(--space-3) 0; }
 .mais72 > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
 .mais72 > * + * { margin-top: var(--space-3); }
-.conversa72 .botao.botao { min-height: 44px; }
+#root .conversa72 .botao.botao.botao { min-height: 44px; }

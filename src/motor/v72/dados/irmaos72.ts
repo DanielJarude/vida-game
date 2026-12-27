@@ -80,7 +80,7 @@ export const IRMAOS72 = `
 = Você não pagar a conta sem me olhar. Pergunta. Às vezes eu digo sim.
 * [Ele|Ela] pediu que você perguntasse antes de pagar. | Você perguntou antes de pagar. [Ele|Ela] disse sim. Foi simples, afinal.
 1 apoiar | Se precisar de alguma coisa, fala.
-= Todo rico diz isso. Você é o primeiro que eu acho que ouviu a própria frase.
+= Todo rico diz isso. Você é <o primeiro|a primeira> que eu acho que ouviu a própria frase.
 =s Não preciso.
 
 ## invertido | [Ele|Ela] está melhor de vida que você | folgado apertada e+20 | [Ele|Ela] percebeu a geladeira. Não disse nada, e isso disse.

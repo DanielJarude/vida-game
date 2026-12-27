@@ -155,7 +155,7 @@ export const VISITAS72 = `
 = Depois quando?
 
 ## criancaadote | {n} fez uma pergunta séria | p+4 p-11 e+14 | Largou o brinquedo para perguntar.
-- Se eu ficar grande, você vai ficar pequeno?
+- Se eu ficar grande, você vai ficar <pequeno|pequena>?
 1 brincar | Vou. Aí você me carrega
 = Então come pouco.
 * [Ele|Ela] prometeu carregar você no colo um dia. | Já grande, tentou carregar você no colo. Três segundos.
