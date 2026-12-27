@@ -30,7 +30,8 @@ export const NOTAS: NotaDeVersao[] = [
     data: '2026-12-27',
     titulo: 'As pessoas da sua vida, refeitas',
     novidades: [
-      'Conversas de verdade: você escolhe o assunto e o jeito de falar, e a pessoa responde do jeito dela. A mesma conversa não volta com a mesma pessoa.',
+      'Conversas de verdade: você escolhe o assunto e o jeito de falar, e a pessoa responde do jeito dela. A mesma conversa não volta com a mesma pessoa, nem num casamento de cinquenta anos.',
+      'O jogo lembra o que você já conversou em outras vidas: na vida nova, o que você ainda não viu aparece primeiro.',
       'As pessoas lembram. O que você disse ou fez volta anos depois.',
       'A ficha abre com o que a pessoa está vivendo e com o que só dá para fazer agora: ajudar, avisar, ficar perto ou não se meter. No ano seguinte, você sabe no que deu.',
       'Eles procuram você: convites, cobranças, pedidos, surpresas. Dá para escolher pouco, na medida ou bastante.',
