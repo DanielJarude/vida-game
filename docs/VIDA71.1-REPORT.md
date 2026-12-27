@@ -14,3 +14,7 @@ para você. A herança da casa da família não muda (`Posses.so711`).
 
 **Conferido.** Tipos; testes novos (`vida711_presentes`, `vida711_presentesTela`) e os das partes tocadas; o jogo empacotado
 no navegador, dando e recebendo uma casa. A suíte inteira não foi repetida.
+
+**Revisão antes de publicar.** Medição em vidas comuns: 55 de 58 recebiam sempre os mesmos brincos, e nenhuma ganhava carro.
+Agora há dez peças de família com história, o carro usado de um parente e o primeiro carro (nunca van). Carro, moto e
+bicicleta ou patinete têm textos próprios. Carro, joia, dinheiro e imóvel próprio foram dados na tela e conferidos no save.

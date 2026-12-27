@@ -7,6 +7,7 @@ import { criarRng } from '../rng';
 import { exportarVida, importarVida } from '../save';
 import { presentesDeVolta711 } from '../sistemas/presentesDeVolta711';
 import { anoDosPresentes711, casasPara711, joias711, leitura711, ofertaDeAgora711, veiculosPara711, type OQue711 } from '../v71/presentes711';
+import { modeloVeiculo, versaoVeiculo } from '../dados/bens';
 import { REACOES711 } from '../v71/dados/presentes711';
 import type { Imovel, Vida } from '../tipos';
 import { adulto, comFilho, comParceiro, comParente, pessoaNova } from './cenarios';
@@ -76,7 +77,28 @@ describe('receber', () => {
   it('a pessoa certa oferece, e o motivo cabe na vida', () => {
     const vistos = new Set<string>();
     for (let s = 1; s <= 12; s++) { const v = adulto(24, { semente: s }); v.presentes711 = undefined; v.origem.reserva = 2_000_000; v.trabalho.licencas.push('cnh'); v.financas.bens = []; comParente(v, 'mae', 50, 'feminino', 85); anoDosPresentes711(v, criarRng(s)); const x = ofertaDeAgora711(v); if (x) { vistos.add(x.o.id); expect(x.texto).not.toMatch(/undefined|NaN/); } }
-    expect(vistos).toContain('carteira'); for (const id of vistos) expect(['carteira', 'avo_peca']).toContain(id);
+    expect(vistos).toContain('carteira'); for (const id of vistos) expect(['carteira', 'avo_peca', 'seu_velho']).toContain(id);
+  });
+});
+
+describe('variedade', () => {
+  it('a peça de família muda de uma vida para outra, e traz a história dela', () => {
+    const nomes = new Set<string>(), base = adulto(30);
+    for (let s = 1; s <= 400 && nomes.size < 5; s++) {
+      const v = structuredClone(base); v.presentes711 = undefined; v.trabalho.licencas = []; v.origem.reserva = 0; comParente(v, 'mae', 78, 'feminino', 85); anoDosPresentes711(v, criarRng(s));
+      const x = ofertaDeAgora711(v); if (x?.o.id !== 'avo_peca') continue;
+      nomes.add(x.o.nome); if (/^os /.test(x.o.nome)) expect(x.texto).toContain('estavam os');
+      const n = ok(v, A({ fazer: 'responder', como: 'aceitar' })); expect(n.financas.colecao!.slice(-1)[0]).toMatchObject({ deFamilia: true, procedencia: 'presente' });
+    }
+    expect(nomes.size).toBeGreaterThanOrEqual(5);
+  });
+  it('quem dirige e não tem carro ganha carro, nunca uma van', () => {
+    let carros = 0; const base = adulto(23); base.financas.bens = []; base.trabalho.licencas = ['cnh']; base.origem.reserva = 3_000_000; comParente(base, 'mae', 50, 'feminino', 85);
+    for (let s = 1; s <= 30; s++) { const v = structuredClone(base); v.presentes711 = undefined; anoDosPresentes711(v, criarRng(s)); const b = ofertaDeAgora711(v)?.o.bem; if (b?.tipo === 'veiculo') { carros++; expect(versaoVeiculo(b.versaoId)?.classe).not.toBe('utilitario'); expect(b.valor).toBeLessThan(160000); } }
+    expect(carros).toBeGreaterThan(5);
+  });
+  it('bicicleta e patinete não têm texto de carro', () => {
+    for (const i of [14, 35, 70]) { const v = rica(48), { p } = comParente(v, i > 60 ? 'mae' : 'irmao', i, 'feminino', 85), o = veiculosPara711(v, p).find(x => modeloVeiculo(x.modeloId).categoria === 'bicicleta')!; const r = executar(v, dar(p.id, { tipo: 'veiculo', oferta: o.id })); expect(JSON.stringify(r)).not.toMatch(/regulou o banco, os espelhos|porta de trás|cinto, nada de bebida/); }
   });
 });
 

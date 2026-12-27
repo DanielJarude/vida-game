@@ -41,13 +41,13 @@ function DoBem({ b }: { b: Bem }) {
 
 /* ------------------------------------------------------------------ escolher */
 
-interface Item { id: string; q: OQue711; nome: string; sobre: string; valor: number; desenho: ReactNode }
+interface Item { id: string; q: OQue711; nome: string; sobre: string; valor: number; desenho: ReactNode; cat?: string }
 type Aba = 'lembranca' | 'veiculo' | 'imovel' | 'joia' | 'dinheiro' | 'seu';
 const ABAS: [Aba, string][] = [['lembranca', 'Lembrança'], ['veiculo', 'Carro, moto ou bicicleta'], ['imovel', 'Casa'], ['joia', 'Joia ou relógio'], ['dinheiro', 'Dinheiro'], ['seu', 'Algo que é seu']];
 const ESTADO: Record<string, string> = { novo: 'novo', bom: 'bom estado', reforma: 'pede reforma' };
 
 function itensDe(v: Vida, p: Pessoa, aba: Aba): Item[] {
-  if (aba === 'veiculo') return veiculosPara711(v, p).map(o => { const x = versaoVeiculo(o.versaoId), m = modeloVeiculo(o.modeloId); return { id: o.id, q: { tipo: 'veiculo', oferta: o.id }, nome: x ? nomeDaVersao(x) : m.nome, sobre: `${cap(m.nome)}, ${o.usado ? `usad${m.categoria === 'carro' ? 'o' : 'a'}, ${o.anoFabricacao}` : 'zero'}`, valor: o.preco, desenho: <DesenhoVeiculo forma={formaDaVersao(x, o.modeloId)} semente={o.id} versaoId={o.versaoId} cor={o.cor} estado={o.estado} largura={92} /> }; });
+  if (aba === 'veiculo') return veiculosPara711(v, p).map(o => { const x = versaoVeiculo(o.versaoId), m = modeloVeiculo(o.modeloId); return { id: o.id, cat: m.categoria, q: { tipo: 'veiculo', oferta: o.id }, nome: x ? nomeDaVersao(x) : m.nome, sobre: `${cap(m.nome)}, ${o.usado ? `usad${m.categoria === 'carro' ? 'o' : 'a'}, ${o.anoFabricacao}` : 'zero'}`, valor: o.preco, desenho: <DesenhoVeiculo forma={formaDaVersao(x, o.modeloId)} semente={o.id} versaoId={o.versaoId} cor={o.cor} estado={o.estado} largura={92} /> }; });
   if (aba === 'imovel') return casasPara711(v, p).map(o => { const f = formaDoModelo(o.modeloId), m = modeloMoradia(o.modeloId); return { id: o.id, q: { tipo: 'imovel', oferta: o.id }, nome: cap(m.nome), sobre: `${o.bairro}, ${ESTADO[o.estado] ?? o.estado}`, valor: o.preco, desenho: <MiniaturaDaCasa forma={f} fachada={fachadaDe(chaveDaFachada(cidadeDaCasa711(v, p), o.modeloId, o.bairro, v.t), f)} largura={92} /> }; });
   if (aba === 'joia') return joias711(v).map(o => ({ id: o.id, q: { tipo: 'joia', oferta: o.id }, nome: cap(o.nome), sobre: o.material ?? o.fabricante ?? '', valor: o.preco, desenho: <Joia relogio={o.categoria === 'relogio'} /> }));
   if (aba === 'dinheiro') return quantias711(v).map(x => ({ id: `d${x}`, q: { tipo: 'dinheiro', valor: x }, nome: dinheiroCheio(x), sobre: 'Na conta', valor: x, desenho: <Notas /> }));
@@ -57,8 +57,9 @@ function itensDe(v: Vida, p: Pessoa, aba: Aba): Item[] {
 }
 
 export function Presentes711({ vida, p, agir, lembrancas }: P & { p: Pessoa; lembrancas: ReactNode }) {
-  const [aba, setAba] = useState<Aba>('lembranca'), [qual, setQual] = useState<string>(), [n, setN] = useState(6);
-  const itens = itensDe(vida, p, aba), item = itens.find(x => x.id === qual);
+  const [aba, setAba] = useState<Aba>('lembranca'), [cat, setCat] = useState<string>(), [qual, setQual] = useState<string>(), [n, setN] = useState(6);
+  const todos = itensDe(vida, p, aba), cats = ['carro', 'moto', 'bicicleta'].filter(c => todos.some(x => x.cat === c)), daCat = cat && cats.includes(cat) ? cat : cats[0];
+  const itens = aba === 'veiculo' ? todos.filter(x => x.cat === daCat) : todos, item = itens.find(x => x.id === qual);
   const pode = (x: Item) => podeTentar(disponibilidade(vida, A({ fazer: 'dar', para: p.id, oque: x.q })));
   const cabe = aba === 'seu' ? itens : itens.slice(0, n);
   // Quando o motivo é o mesmo para todos (a idade, o país, o ano), ele aparece uma vez, no alto.
@@ -69,6 +70,7 @@ export function Presentes711({ vida, p, agir, lembrancas }: P & { p: Pessoa; lem
       <div className="album__filtros" role="group" aria-label="O que dar">
         {ABAS.map(([id, r]) => <button key={id} type="button" className="chip" aria-pressed={aba === id} onClick={() => { setAba(id); setQual(undefined); setN(6); }}>{r}</button>)}
       </div>
+      {aba === 'veiculo' && !item && cats.length > 1 && <div className="album__filtros" role="group" aria-label="Que veículo">{cats.map(c => <button key={c} type="button" className="chip" aria-pressed={daCat === c} onClick={() => { setCat(c); setN(6); }}>{{ carro: 'Carros', moto: 'Motos', bicicleta: 'Bicicletas e patinetes' }[c]}</button>)}</div>}
       {aba === 'lembranca' ? lembrancas : item ? <Entregar vida={vida} agir={agir} para={p} item={item} voltar={() => setQual(undefined)} /> : !itens.length
         ? <p className="nota">{aba === 'seu' ? 'Você ainda não tem carro, imóvel nem peça de valor.' : aba === 'joia' ? 'A sua cidade não tem joalheria com peça à venda neste ano.' : `Nada à venda que sirva para ${p.nome}.`}</p>
         : <>

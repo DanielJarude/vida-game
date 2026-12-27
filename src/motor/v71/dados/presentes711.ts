@@ -11,11 +11,19 @@ export interface Ctx711 {
   laco: 'pais' | 'avo' | 'filho' | 'irmao' | 'par' | 'amigo' | 'parente';
 }
 const casa = (c: Ctx711) => c.b as Imovel;
+/** Bicicleta e patinete; moto; carro: cada um tem os seus textos. */
+const leve = (c: Ctx711) => /^bike/.test(c.b?.modeloId ?? ''), moto = (c: Ctx711) => /^moto/.test(c.b?.modeloId ?? ''), carro = (c: Ctx711) => !leve(c) && !moto(c);
 
 /** Na hora. O primeiro que servir, entre os mais específicos; empate, a semente escolhe. */
 export const REACOES711: { tipo: Dado711['tipo']; quando: (c: Ctx711) => boolean; t: (c: Ctx711) => string }[] = [
+  { tipo: 'veiculo', quando: c => leve(c) && c.i < 16, t: c => `${c.n} não quis descer mais. Deu a volta no quarteirão até escurecer, e no dia seguinte antes do café.` },
+  { tipo: 'veiculo', quando: c => leve(c) && c.i >= 60, t: c => `${c.n} perguntou se você queria ver um osso quebrado. Dez minutos depois estava na esquina, devagar, cumprimentando todo mundo.` },
+  { tipo: 'veiculo', quando: c => leve(c) && c.filhos > 0, t: c => `${c.n} mal encostou n${c.o}: as crianças chegaram antes. Ficou combinado um rodízio, que ninguém respeitou.` },
+  { tipo: 'veiculo', quando: leve, t: c => `${c.n} saiu para testar "só até a padaria" e voltou uma hora depois, sem pão e de bochecha vermelha.` },
+  { tipo: 'veiculo', quando: c => moto(c) && c.d.dirige !== 'aprende' && c.laco === 'filho', t: c => `${c.n} abraçou você antes de olhar direito. O capacete foi condição, e veio junto: ${c.g('ele', 'ela', 'elu')} usou até dentro de casa.` },
+  { tipo: 'veiculo', quando: c => moto(c) && c.d.dirige !== 'aprende', t: c => `${c.n} ligou o motor só para ouvir. Desligou, ligou de novo. "Sobe aí", disse, e não era pergunta.` },
   { tipo: 'veiculo', quando: c => c.d.dirige === 'aprende', t: c => `${c.n} andou em volta d${c.o}, sentou no banco e confessou: "eu não sei dirigir". A matrícula na autoescola saiu na mesma semana.` },
-  { tipo: 'veiculo', quando: c => c.i < 16, t: c => `${c.n} não quis descer mais. Deu a volta no quarteirão até escurecer, e no dia seguinte antes do café.` },
+  { tipo: 'veiculo', quando: c => c.i < 16 && !carro(c), t: c => `${c.n} não quis descer mais. Deu a volta no quarteirão até escurecer, e no dia seguinte antes do café.` },
   { tipo: 'veiculo', quando: c => c.laco === 'pais' && c.i >= 60, t: c => `${c.n} disse que era exagero, que o ônibus passava na porta. Depois regulou o banco, os espelhos, o banco de novo, e pediu para dar uma volta.` },
   { tipo: 'veiculo', quando: c => c.laco === 'pais', t: c => `${c.n} segurou a chave e ficou um tempo sem falar. A vizinha soube antes do jantar.` },
   { tipo: 'veiculo', quando: c => c.laco === 'filho' && c.i <= 25, t: c => `${c.n} já queria sair. Vocês combinaram três coisas: cinto, nada de bebida e avisar quando chegar. ${c.g('Ele', 'Ela', 'Elu')} disse sim às três sem ouvir nenhuma.` },
@@ -54,14 +62,17 @@ export const REACOES711: { tipo: Dado711['tipo']; quando: (c: Ctx711) => boolean
 /** O que o presente virou, anos depois: no máximo um por ano na vida toda, e cada um só uma vez. */
 export interface Depois711 { id: string; tipo: Dado711['tipo']; apos: number; quando: (c: Ctx711) => boolean; t: (c: Ctx711) => string; prox?: number; tensao?: number; feliz?: number; vende?: true; estado?: number }
 export const DEPOIS711: Depois711[] = [
-  { id: 'visita', tipo: 'veiculo', apos: 1, quando: c => !c.perto && c.i >= 18 && c.i < 80, prox: 5, feliz: 2, t: c => `${c.n} apareceu sem avisar, vindo de ${c.cidade} n${c.o}. Trouxe pão de estrada e ficou até domingo.` },
-  { id: 'consulta', tipo: 'veiculo', apos: 1, quando: c => c.perto && c.i >= 18 && c.i < 80 && (c.v.corpo.saude < 60 || c.v.t - c.v.eu.tNasc >= 720), prox: 4, t: c => `Era dia de exame, e chovia. ${c.n} veio buscar você n${c.o} e esperou na recepção até o fim.` },
-  { id: 'poste', tipo: 'veiculo', apos: 1, quando: c => c.i >= 18 && c.i <= 24, estado: -25, tensao: 3, t: c => `${c.n} encostou ${c.o} num poste, parad${c.g('o', 'a', 'e')}, procurando vaga. Ninguém se machucou. Contou para você antes de contar para o seguro.` },
+  { id: 'pedal', tipo: 'veiculo', apos: 1, quando: c => leve(c) && c.i >= 16, prox: 3, feliz: 1, t: c => `${c.n} agora vai para todo lado n${c.o}. Conhece os buracos da rua pelo nome.` },
+  { id: 'joelho', tipo: 'veiculo', apos: 1, quando: c => leve(c) && c.i < 16, prox: 2, t: c => `${c.n} ralou o joelho caindo d${c.o} e mostrou o machucado como quem mostra medalha.` },
+  { id: 'chuva_moto', tipo: 'veiculo', apos: 1, quando: c => moto(c), prox: 2, t: c => `${c.n} pegou chuva n${c.o}, chegou pingando e disse que faria tudo de novo.` },
+  { id: 'visita', tipo: 'veiculo', apos: 1, quando: c => !leve(c) && !c.perto && c.i >= 18 && c.i < 80, prox: 5, feliz: 2, t: c => `${c.n} apareceu sem avisar, vindo de ${c.cidade} n${c.o}. Trouxe pão de estrada e ficou até domingo.` },
+  { id: 'consulta', tipo: 'veiculo', apos: 1, quando: c => carro(c) && c.perto && c.i >= 18 && c.i < 80 && (c.v.corpo.saude < 60 || c.v.t - c.v.eu.tNasc >= 720), prox: 4, t: c => `Era dia de exame, e chovia. ${c.n} veio buscar você n${c.o} e esperou na recepção até o fim.` },
+  { id: 'poste', tipo: 'veiculo', apos: 1, quando: c => carro(c) && c.i >= 18 && c.i <= 24, estado: -25, tensao: 3, t: c => `${c.n} encostou ${c.o} num poste, parad${c.g('o', 'a', 'e')}, procurando vaga. Ninguém se machucou. Contou para você antes de contar para o seguro.` },
   { id: 'primeirotrabalho', tipo: 'veiculo', apos: 1, quando: c => c.i >= 18 && c.i <= 30 && !!c.p.ocupacao && c.p.renda > 0, prox: 3, feliz: 1, t: c => `O trabalho de ${c.n} fica do outro lado da cidade. ${c.g('Ele', 'Ela', 'Elu')} fez a conta: ${c.o} devolve uma hora e meia de vida por dia.` },
-  { id: 'cadeirinha', tipo: 'veiculo', apos: 1, quando: c => c.filhos > 0 && c.i >= 20 && c.i <= 50, prox: 3, feliz: 2, t: c => `Há migalha de biscoito em todos os cantos d${c.o}. ${c.n} pediu desculpa pela bagunça. Você achou a melhor notícia do ano.` },
-  { id: 'parou', tipo: 'veiculo', apos: 2, quando: c => c.i >= 79, vende: true, prox: 3, t: c => `${c.n} resolveu parar de dirigir. Vendeu ${c.o}, guardou o dinheiro e ficou com o chaveiro.` },
+  { id: 'cadeirinha', tipo: 'veiculo', apos: 1, quando: c => carro(c) && c.filhos > 0 && c.i >= 20 && c.i <= 50, prox: 3, feliz: 2, t: c => `Há migalha de biscoito em todos os cantos d${c.o}. ${c.n} pediu desculpa pela bagunça. Você achou a melhor notícia do ano.` },
+  { id: 'parou', tipo: 'veiculo', apos: 2, quando: c => carro(c) && c.i >= 79, vende: true, prox: 3, t: c => `${c.n} resolveu parar de dirigir. Vendeu ${c.o}, guardou o dinheiro e ficou com o chaveiro.` },
   { id: 'capricho', tipo: 'veiculo', apos: 4, quando: c => c.p.temperamento.responsabilidade > 0.25, estado: 10, prox: 2, t: c => `${c.n} lava ${c.o} todo sábado e anota as revisões num caderno. Está mais ${c.c('novo', 'nova')} que o seu.` },
-  { id: 'trocou', tipo: 'veiculo', apos: 6, quando: c => c.p.renda > 6000 && c.i < 70, vende: true, t: c => `${c.n} trocou ${c.o} por um mais novo. Ligou antes, sem jeito, para saber se você ficava triste. Você perguntou só se ainda tinha o banco de trás cheio de areia.` },
+  { id: 'trocou', tipo: 'veiculo', apos: 6, quando: c => carro(c) && c.p.renda > 6000 && c.i < 70, vende: true, t: c => `${c.n} trocou ${c.o} por um mais novo. Ligou antes, sem jeito, para saber se você ficava triste. Você perguntou só se ainda tinha o banco de trás cheio de areia.` },
   { id: 'apertou', tipo: 'veiculo', apos: 2, quando: c => c.p.aperto?.tipo === 'dinheiro' && !c.p.aperto.resolvido, vende: true, tensao: 4, t: c => `O mês fechou mal e ${c.n} vendeu ${c.o}. Você soube pela vaga vazia, e ${c.g('ele', 'ela', 'elu')} demorou a tocar no assunto.` },
   { id: 'parede', tipo: 'imovel', apos: 1, quando: c => mora(c) && c.p.temperamento.abertura > 0.2, prox: 3, feliz: 1, t: c => `${c.n} derrubou uma parede d${c.o} e pintou a outra de verde. Mandou foto. Você disse que ficou bom, e uma semana depois achou bom mesmo.` },
   { id: 'chave', tipo: 'imovel', apos: 1, quando: c => mora(c) && c.perto, prox: 5, feliz: 2, t: c => `${c.n} fez uma cópia da chave para você. Está no seu chaveiro, sem combinação nenhuma sobre quando usar.` },
@@ -92,12 +103,26 @@ export const DESTINO711: Record<Destino711, (c: Ctx711) => string> = {
   muda: c => `${c.n} deve se mudar para lá e parar de gastar com moradia.`
 };
 
-export interface CtxOferta711 { n: string; o: string; um: string; f: boolean; ele: (m: string, f: string, x?: string) => string; idade: number; bairro?: string; anos?: number }
+export interface CtxOferta711 { n: string; o: string; um: string; f: boolean; ele: (m: string, f: string, x?: string) => string; idade: number; bairro?: string; anos?: number; /** A história da peça de família. */ conta?: string }
 /** O que oferecem a você: o motivo decide o texto, e quem dá também. */
+/** As peças que ficam na família: nada de vitrine. `peca` é o tipo de peça na coleção; `conta`, a história de cada uma. */
+export const DE_FAMILIA711: { nome: string; peca: string; valor: number; conta: (c: CtxOferta711) => string }[] = [
+  { nome: 'a aliança de um casamento antigo', peca: 'joia_corrente_ouro', valor: 1600, conta: () => 'Por dentro há duas iniciais e uma data quase apagada. Ninguém vivo foi àquela festa.' },
+  { nome: 'o relógio de pulso que só atrasa', peca: 'rel_tissot', valor: 1200, conta: c => `Atrasa quatro minutos por dia. ${c.n} nunca mandou consertar: dizia que era a folga da família.` },
+  { nome: 'a correntinha de criança', peca: 'joia_corrente_ouro', valor: 900, conta: () => 'Passou por cinco pescoços pequenos. O fecho foi trocado duas vezes, o ouro é o mesmo.' },
+  { nome: 'o camafeu de concha', peca: 'joia_colar_perolas', valor: 2200, conta: c => `O perfil no camafeu não é de ninguém da família. ${c.n} inventava um nome diferente para ele a cada ano.` },
+  { nome: 'o anel de formatura', peca: 'joia_colar_perolas', valor: 2600, conta: () => 'Foi o primeiro diploma da casa. A pedra está riscada de tanto bater na mesa em discussão.' },
+  { nome: 'os brincos de argola dos domingos', peca: 'joia_brinco_brilhante', valor: 1400, conta: () => 'Só saíam da caixa aos domingos. Um deles já caiu na pia, no quintal e num bolo.' },
+  { nome: 'o broche em forma de folha', peca: 'joia_colar_perolas', valor: 1900, conta: c => `Segurou um casaco sem botão durante um inverno inteiro. ${c.n} ainda tem o casaco.` },
+  { nome: 'a pulseira de pingentes', peca: 'joia_pulseira_ouro', valor: 2400, conta: () => 'Um pingente para cada pessoa que nasceu. Tem um vazio, e agora você sabe para quem era.' },
+  { nome: 'o relógio de bolso sem corda', peca: 'rel_tissot', valor: 3200, conta: c => `Parou às dez e vinte e ficou assim. ${c.n} disse que não vale nada e que não venderia por nada.` },
+  { nome: 'o cordão escondido na mudança', peca: 'joia_colar_perolas', valor: 3600, conta: () => 'Viajou costurado na barra de um vestido, quando a família trocou de cidade com quase nada.' }
+];
+
 export const OFERTAS711: Record<string, { titulo: (c: CtxOferta711) => string; t: (c: CtxOferta711) => string; aceitou: (c: CtxOferta711) => string; recusou: (c: CtxOferta711) => string }> = {
   carteira: {
     titulo: c => `${c.n} quer dar um carro a você`,
-    t: c => `A sua carteira saiu, e ${c.n} chamou você até a calçada. ${c.um}, com um laço que não parava no lugar. "Não é para se exibir. É para voltar cedo."`,
+    t: c => `A sua carteira saiu, e ${c.n} chamou você até a calçada. ${Cap(c.um)}, com um laço que não parava no lugar. "Não é para se exibir. É para voltar cedo."`,
     aceitou: c => `Você deu a primeira volta com ${c.n} no banco do carona, freando com o pé num pedal que não existe.`,
     recusou: c => `Você disse que preferia comprar o seu. ${c.n} tirou o laço devagar. "Teimosia é de família", disse, sem parecer brav${c.ele('o', 'a', 'e')} de verdade.`
   },
@@ -108,8 +133,8 @@ export const OFERTAS711: Record<string, { titulo: (c: CtxOferta711) => string; t
     recusou: c => `Você agradeceu e explicou que dão conta. ${c.n} deixou a cadeirinha mesmo assim, "para quando mudar de ideia".`
   },
   seu_velho: {
-    titulo: c => `${c.n} trocou de carro e pensou em você`,
-    t: c => `${c.n} vai parar de usar ${c.o}. O vendedor ofereceu pouco. "Prefiro que fique com você. Só não corre."`,
+    titulo: c => `${c.n} quer passar o carro para você`,
+    t: c => `${c.n} não quer mais ficar com ${c.o}. Na loja ofereceram pouco. "Prefiro que fique com você. Só não corre."`,
     aceitou: c => `No porta-luvas ainda havia um mapa de papel e duas balas. ${c.n} disse que vinham junto.`,
     recusou: c => `Você disse que não precisava. ${c.n} vendeu na loja por quase nada e nunca mais tocou no assunto.`
   },
@@ -145,8 +170,8 @@ export const OFERTAS711: Record<string, { titulo: (c: CtxOferta711) => string; t
   },
   avo_peca: {
     titulo: c => `${c.n} tirou uma caixinha da gaveta`,
-    t: c => `${c.n} esperou a sala esvaziar. Dentro da caixinha estava ${c.o}, no meio de um lenço. "Não quero que briguem por isso. Quero que seja seu."`,
-    aceitou: c => `${c.n} contou a história inteira, com datas, nomes e uma parte que pediu para você não repetir.`,
+    t: c => `${c.n} esperou a sala esvaziar. Dentro da caixinha ${/^(os|as) /.test(c.o) ? 'estavam' : 'estava'} ${c.o}, no meio de um lenço. "Não quero que briguem por isso. Quero que seja seu."`,
+    aceitou: c => `${c.conta ?? ''} ${c.n} fechou a sua mão em volta da peça e não soltou logo.`.trim(),
     recusou: c => `Você disse para ${c.n} guardar mais um pouco. ${c.ele('Ele', 'Ela', 'Elu')} guardou, e escreveu o seu nome num papel dentro da caixa.`
   },
   bodas: {

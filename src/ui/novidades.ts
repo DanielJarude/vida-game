@@ -33,7 +33,7 @@ export const NOTAS: NotaDeVersao[] = [
       'Na ficha de cada pessoa, em presentes: dar carro, moto, bicicleta, casa, joia, relógio ou dinheiro.',
       'Dar o que já é seu: o carro da garagem, o imóvel alugado, a peça de família.',
       'O presente muda de dono: o filho sai de casa para morar no que ganhou, quem não dirige tira a carteira, quem já tem casa aluga.',
-      'Também oferecem a você: um carro, uma casa ou uma joia, de quem gosta de você e pode pagar. Dá para aceitar, dividir a conta ou recusar.',
+      'Também oferecem a você: um carro, uma casa ou uma peça de família com história, de quem gosta de você. Dá para aceitar, dividir a conta ou recusar.',
       'Pôr a casa também no nome de quem vive com você.'
     ],
     melhorias: [

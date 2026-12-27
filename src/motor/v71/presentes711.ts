@@ -29,7 +29,7 @@ import { sairDeCasa } from '../sistemas/filhos';
 import { registrarExtra38 } from '../sistemas/extras38';
 import { registrarGanchoDoAno39 } from '../sistemas/ganchosDoAno39';
 import { gastar70, humor70, laco70, podePagar70, preco70, presoOuMenor70, viva70 } from '../v70/efeitos70';
-import { DEPOIS711, DESTINO711, OFERTAS711, REACOES711, type Ctx711, type CtxOferta711 } from './dados/presentes711';
+import { DE_FAMILIA711, DEPOIS711, DESTINO711, OFERTAS711, REACOES711, type Ctx711, type CtxOferta711 } from './dados/presentes711';
 
 export type Destino711 = 'sai_da_sua' | 'menor' | 'inquilino' | 'par' | 'longe' | 'tem' | 'muda';
 export type Tipo711 = 'veiculo' | 'imovel' | 'peca' | 'dinheiro';
@@ -165,8 +165,9 @@ export function leitura711(v: Vida, para: string, q: OQue711): { nome: string; u
   if (c.tipo === 'veiculo') {
     const m = modeloVeiculo(c.bem?.tipo === 'veiculo' ? c.bem.modeloId : c.ofV!.modeloId);
     if (m.cnh && dirige(v, p) === 'aprende') linhas.push(`${p.nome} ainda não dirige: vai tirar a carteira primeiro.`);
+    else if (m.categoria === 'bicicleta') linhas.push(k.perto ? 'Para andar por perto, sem carteira nem imposto.' : `Segue pela transportadora até ${k.cidade}.`);
     else if (!k.perto) linhas.push(`Vai de cegonha até ${k.cidade}. Com ${c.f ? 'ela' : 'ele'} na porta, as visitas ficam mais fáceis.`);
-    else if (k.filhos) linhas.push(`${p.nome} tem criança pequena em casa: vai usar todo dia.`);
+    else if (k.filhos && m.categoria === 'carro') linhas.push(`${p.nome} tem criança pequena em casa: vai usar todo dia.`);
   }
   if (c.tipo === 'dinheiro' && aperto(p) && c.valor >= alivia(v, p)) linhas.push(`É o bastante para tirar ${p.nome} do aperto.`);
   if (c.peca?.afeto || c.peca?.procedencia === 'herdada') linhas.push(`Esta peça tem história na sua família, e ${p.nome} sabe.`);
@@ -317,7 +318,8 @@ const metadeDe = (o: Oferta711) => Math.round(o.valor / 200) * 100;
 const cobra = (p: Pessoa) => p.temperamento.afabilidade < -0.2;
 function ctxOferta(v: Vida, o: Oferta711, p: Pessoa): CtxOferta711 {
   const f = /^(a|as) /.test(o.nome), um = o.nome.replace(/^(o|a|os|as) /, (_x, a: 'o') => `${{ o: 'um', a: 'uma', os: 'uns', as: 'umas' }[a]} `);
-  return { n: p.nome, o: o.nome, um, f, ele: (m, fe, x) => flex(p.genero, m, fe, x), idade: idadePessoa(v, p), bairro: o.bem?.tipo === 'imovel' ? o.bem.bairro : undefined, anos: o.anos };
+  const base: CtxOferta711 = { n: p.nome, o: o.nome, um, f, ele: (m, fe, x) => flex(p.genero, m, fe, x), idade: idadePessoa(v, p), bairro: o.bem?.tipo === 'imovel' ? o.bem.bairro : undefined, anos: o.anos };
+  return { ...base, conta: DE_FAMILIA711.find(x => x.nome === o.nome)?.conta(base) };
 }
 function dispResponder(v: Vida, como: 'aceitar' | 'dividir' | 'recusar'): Veredito {
   const x = ofertaDeAgora711(v); if (!x) return bloqueio('impossivel', 'Essa oferta já passou.');
@@ -370,22 +372,34 @@ function sortearOferta(v: Vida, r: Rng): Oferta711 | undefined {
   const semCasa = !v.financas.bens.some(b => b.tipo === 'imovel') && v.moradia.tipo !== 'propria', pequenos = filhos(v).filter(f => f.vivo && idadePessoa(v, f) < 12);
   const op: { id: string; chance: number; faz: () => Oferta711 | undefined }[] = [];
   const por = (id: string, chance: number, quando: boolean, faz: () => Oferta711 | undefined) => { if (quando && !feita(id)) op.push({ id, chance, faz }); };
-  const carro = (id: string, q: Quem[], teto = 1): Oferta711 | undefined => { for (const x of q) { const max = bolso(v, x.p) * teto, o = catalogoDeVeiculos(v).filter(y => y.preco <= max && modeloVeiculo(y.modeloId).categoria === 'carro' && !modeloVeiculo(y.modeloId).raro && y.estado >= 45).pop(); if (o) { const b = { ...veicDaOferta(v, o, { t: v.t, texto: `Escolhido por ${x.p.nome}.` }), id: 'oferta711' }; return { id, de: x.p.id, t: v.t, tipo: 'veiculo', nome: nomeVeic(b).o, valor: o.preco, preco: o.preco, bem: b }; } } return undefined; };
+  const carro = (id: string, q: Quem[], teto = 90000): Oferta711 | undefined => { for (const x of q) { const max = Math.min(bolso(v, x.p), preco70(v, teto)), l = catalogoDeVeiculos(v).filter(y => y.preco <= max && modeloVeiculo(y.modeloId).categoria === 'carro' && !['utilitario', 'motorhome'].includes(versaoVeiculo(y.versaoId)?.classe ?? '') && !modeloVeiculo(y.modeloId).raro && y.estado >= 45).slice(-3), o = l.length ? r.pick(l) : undefined; if (o) { const b = { ...veicDaOferta(v, o, { t: v.t, texto: `Escolhido por ${x.p.nome}.` }), id: 'oferta711' }; return { id, de: x.p.id, t: v.t, tipo: 'veiculo', nome: nomeVeic(b).o, valor: o.preco, preco: o.preco, bem: b }; } } return undefined; };
   const imovel = (id: string, q: Quem[], quartos: number): Oferta711 | undefined => { for (const x of q) { const max = bolso(v, x.p) / 1.04, o = ofertasDeImoveis(v, 'venda').filter(y => y.preco <= max && y.quartos >= quartos && y.estado !== 'reforma').sort((a, b) => a.preco - b.preco).pop(); if (o) { const b = { ...casaDaOferta(v, o, v.moradia.municipioId, { t: v.t, texto: `Escolhido por ${x.p.nome}.` }), id: 'oferta711' }; return { id, de: x.p.id, t: v.t, tipo: 'imovel', nome: nomeCasa(o.modeloId).o, valor: o.preco, preco: Math.round(o.preco * 1.04), bem: b }; } } return undefined; };
   /** O que já é da pessoa: um carro que ela larga, um imóvel em que ela não mora. */
   const dela = (id: string, q: Quem[], tipo: 'veiculo' | 'imovel', serve: (b: Bem, x: Quem) => boolean): Oferta711 | undefined => { for (const x of q) { const b = x.p.posses?.bens.find(y => y.tipo === tipo && serve(y, x)); if (b) return { id, de: x.p.id, t: v.t, tipo, nome: (b.tipo === 'veiculo' ? nomeVeic(b) : nomeCasa(b.modeloId, b.nome)).o, valor: paraCa(v, x.p, b.valor), preco: 0, bem: structuredClone(b), dela: b.id }; } return undefined; };
-  const joia = (id: string, q: Quem | undefined, teto: number, anos?: number): Oferta711 | undefined => { if (!q) return undefined; const o = joias711(v).filter(y => y.categoria === 'joia' && y.preco <= teto).pop(); return o && { id, de: q.p.id, t: v.t, tipo: 'peca', nome: nomePeca(o.pecaId, o.nome).o, valor: o.valorEstimado, preco: o.preco, peca: { ...pecaNova(v, o, { t: v.t, texto: `Escolhida por ${q.p.nome}.` }), id: 'oferta711' }, anos }; };
+  const joia = (id: string, q: Quem | undefined, teto: number, anos?: number): Oferta711 | undefined => { if (!q) return undefined; const o = joias711(v).filter(y => y.categoria === 'joia' && y.preco <= teto).slice(-3), y = o.length ? r.pick(o) : undefined; return y && { id, de: q.p.id, t: v.t, tipo: 'peca', nome: nomePeca(y.pecaId, y.nome).o, valor: y.valorEstimado, preco: y.preco, peca: { ...pecaNova(v, y, { t: v.t, texto: `Escolhida por ${q.p.nome}.` }), id: 'oferta711' }, anos }; };
   const velhos = de('pais', 'avo'), crias = de('filho').filter(x => idadePessoa(v, x.p) >= 28);
   por('carteira', 0.6, i <= 25 && cnh && semCarro, () => carro('carteira', de('pais')));
-  por('bebe', 0.5, cnh && semCarro && pequenos.some(f => idadePessoa(v, f) <= 2), () => carro('bebe', velhos));
+  por('bebe', 0.5, cnh && semCarro && pequenos.some(f => idadePessoa(v, f) <= 2), () => carro('bebe', velhos, 160000));
   por('seu_velho', 0.4, cnh && semCarro, () => dela('seu_velho', de('pais', 'avo', 'irmao', 'filho', 'parente'), 'veiculo', (b, x) => b.tipo === 'veiculo' && x.p.municipioId === v.moradia.municipioId && modeloVeiculo(b.modeloId).categoria === 'carro' && (idadePessoa(v, x.p) >= 72 || v.t - b.tCompra >= 72)));
-  por('filho_retribui', 0.3, cnh && i >= 50 && !v.financas.bens.some(b => b.tipo === 'veiculo' && b.estado > 45), () => carro('filho_retribui', crias));
+  // Quem não tem os bens anotados também tem carro velho: um usado que cabe na renda da pessoa.
+  por('seu_velho', 0.12, cnh && semCarro, () => {
+    const x = de('pais', 'avo', 'irmao', 'parente').find(y => !y.p.posses && y.p.municipioId === v.moradia.municipioId && idadePessoa(v, y.p) >= 45 && y.p.renda > 0);
+    const l = x ? ofertasDeVeiculos(v, 'usados').filter(o => modeloVeiculo(o.modeloId).categoria === 'carro' && !['utilitario', 'motorhome'].includes(versaoVeiculo(o.versaoId)?.classe ?? '') && !modeloVeiculo(o.modeloId).raro && o.preco <= x.p.renda * 14).sort((a, b) => a.preco - b.preco).slice(0, 4) : [];
+    if (!x || !l.length) return undefined;
+    const o = r.pick(l), b = { ...veicDaOferta(v, o, { t: v.t, texto: `Era de ${x.p.nome}.` }), id: 'oferta711' };
+    return { id: 'seu_velho', de: x.p.id, t: v.t, tipo: 'veiculo', nome: nomeVeic(b).o, valor: o.preco, preco: 0, bem: b };
+  });
+  por('filho_retribui', 0.3, cnh && i >= 50 && !v.financas.bens.some(b => b.tipo === 'veiculo' && b.estado > 45), () => carro('filho_retribui', crias, 160000));
   por('casamento', 0.6, semCasa && par?.vin.romance?.estagio === 'casamento' && v.t - par.vin.romance.tEstagio <= 18, () => imovel('casamento', de('pais'), 1));
   por('netos', 0.35, semCasa && i <= 50 && pequenos.length > 0, () => imovel('netos', velhos, 1 + Math.ceil(pequenos.length / 2)));
   por('em_vida', 0.3, true, () => dela('em_vida', velhos.filter(x => idadePessoa(v, x.p) >= 72), 'imovel', (b, x) => b.tipo === 'imovel' && !b.rural && x.p.posses!.bens.filter(y => y.tipo === 'imovel').length > 1));
   por('filho_casa', 0.35, semCasa && i >= 50, () => imovel('filho_casa', crias, 1));
   const avo = de('avo', 'pais').find(x => idadePessoa(v, x.p) >= 74);
-  por('avo_peca', 0.18, !!avo, () => { const o = joia('avo_peca', avo, preco70(v, 26000)); if (o) o.preco = 0; return o; });
+  por('avo_peca', 0.05, !!avo, () => {
+    const x = r.pick(DE_FAMILIA711), valor = preco70(v, x.valor), nome = x.nome.replace(/^(o|a|os|as) /, ''), base = pecaDeColecao(x.peca)!;
+    const peca: Colecionavel = { id: 'oferta711', pecaId: x.peca, nome, categoria: base.categoria, raridade: 'comum', procedencia: 'herdada', certificado: false, estado: 70, valor, precoPago: 0, tCompra: v.t, historia: [{ t: v.t, texto: `Estava com ${avo!.p.nome}.` }] };
+    return { id: 'avo_peca', de: avo!.p.id, t: v.t, tipo: 'peca', nome: x.nome, valor, preco: 0, peca };
+  });
   const casados = par?.vin.romance?.estagio === 'casamento' ? Math.floor((v.t - par.vin.romance.tEstagio) / 12) : 0;
   por('bodas', 0.5, casados >= 10 && casados % 5 === 0, () => joia('bodas', par, bolso(v, par!.p), casados));
   for (const x of op) if (r.chance(x.chance)) { const o = x.faz(); if (o) return o; }
