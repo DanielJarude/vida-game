@@ -6,14 +6,16 @@ import { podeTentar } from '../../motor/plausibilidade';
 import { dinheiro } from '../../motor/texto';
 import { nomeDoPais } from '../../motor/mundo/registro';
 import {
-  casaDeLa71, cenaAgora71, comeco71, contatoAgora71, conviteAberto71, destino71, destinosAbertos71, ETAPAS71, filhoPode71, formasDoFilho71, impedimento71, livres71, MALA71, meses71, noExterior71, objetos71,
-  pagadores71, palavraDaCasa71, palavraDaLingua71, palavraDaSaudade71, palavras71, podeIntercambio71, type AnoFora71, type Destino71, type Paga71
+  casaDeLa71, cenaAgora71, comeco71, contatoAgora71, conviteAberto71, destino71, destinosAbertos71, ETAPAS71, filhoPode71, formasDoFilho71, impedimento71, MALA71, meses71, noExterior71, objetos71,
+  pagadores71, palavraDaCasa71, palavraDaLingua71, palavraDaSaudade71, palavras71, podeIntercambio71, saidasNaEpoca74, type AnoFora71, type Destino71, type Paga71
 } from '../../motor/v71/intercambio71';
 import { BotaoAcao, Secao } from '../comum';
 import { Partes67 } from '../v67/Partes67';
 import { Decisoes68 } from '../v68/Decisoes68';
 import { ListaDeAcoes68 } from '../v68/Acoes68';
 import { Rosto71 } from './Jovem71';
+import { Cidade74 } from './Cidade74';
+import { useNoLugar71 } from './pecas71';
 import './jovem71.css';
 
 type P = { vida: Vida; agir: (a: Acao) => boolean; abrirPessoa?: (id: string) => void };
@@ -86,18 +88,19 @@ function Escolher({ vida, agir }: P) {
   );
 }
 
-function La({ vida, agir, abrirPessoa }: P) {
+function La({ vida, agir: agirFora, abrirPessoa }: P) {
+  const agir = useNoLugar71(agirFora).agirAqui; // VIDA 74: o resultado fica na página (uma janela repetia o mesmo texto por cima)
   const { a, d } = noExterior71(vida)!, k = cenaAgora71(vida), casa = casaDeLa71(vida, a), ms = meses71(d), gente = a.gente.map(id => vida.pessoas[id]).filter((p): p is Pessoa => !!p?.vivo), ultimo = a.livre[a.livre.length - 1];
-  const amizade = vida.vinculos[a.gente[3]]?.proximidade ?? 0, fim = !!a.pronto, espera = !!k && !k.feita && !fim;
+  const amizade = vida.vinculos[a.gente[3]]?.proximidade ?? 0, fim = !!a.pronto, espera = !!k && !k.feita && !fim, daEpoca = saidasNaEpoca74(a);
   const agora = () => <>
     {espera && ultimo && <p className="dito71" role="status">{ultimo.texto}</p>}
     {espera && k && <Secao titulo={k.c.id === d.porta.id ? 'Na porta' : k.c.id === d.adeus.id ? 'A despedida' : ms[a.et]}>
-      <div className="falas71"><Rosto71 vida={vida} p={k.quem} t={64} /><div><small>{k.p}</small><Fala71 s={k.s} L={k.L} quem={k.quem?.nome} /></div></div>
+      <div className="falas71"><Rosto71 vida={vida} p={k.quem} t={64} /><div><small>{k.p}</small><Fala71 s={k.s} L={k.L} quem={k.quem?.nome} />{k.L < 60 && <small>O que está coberto é o que você ainda não entende em {d.lingua}. Dá para adivinhar, ou pedir de novo.</small>}</div></div>
       <div style={{ marginTop: 12 }}><ListaDeAcoes68 vida={vida} agir={agir} itens={[...k.ops.map(o => ({ id: o.id, rotulo: o.r, sobre: o.sobre, acao: op({ acao: 'cena', op: o.id }) })), ...(!k.bem && !a.ouviu ? [{ id: 'repetir', rotulo: 'Pedir para falar de novo, devagar', sobre: 'Você entende mais palavras', acao: op({ acao: 'repetir' }) }] : [])]} /></div>
     </Secao>}
-    {!espera && k?.feita && <p className="dito71" role="status">{k.feita.texto}</p>}
+    {!espera && (daEpoca.length ? <p className="dito71" role="status">{daEpoca[daEpoca.length - 1].texto}</p> : k?.feita && <p className="dito71" role="status">{k.feita.texto}</p>)}
     {fim ? <Secao titulo="O ano acabou"><p>A mala está na porta, e pesa mais que na ida. Quando o ano virar, você está em casa.</p></Secao>
-      : !espera && <Secao titulo={`O resto de ${ms[a.et].toLowerCase()}`}><ListaDeAcoes68 vida={vida} agir={agir} itens={livres71(vida).map(l => ({ id: l.id, rotulo: l.r, sobre: l.sobre, acao: op({ acao: 'livre', oque: l.id }) }))} /></Secao>}
+      : !espera && <Secao titulo={`${d.cidade}, em ${ms[a.et].toLowerCase()}`}><Cidade74 vida={vida} a={a} agir={agir} /></Secao>}
     <Quarto71 a={a} d={d} casa={casa} amizade={amizade} />
     <div className="linha71"><div><b>{palavraDaLingua71(a.L, d.lingua)}</b><div className="barra71" aria-hidden="true"><i style={{ width: `${a.L}%` }} /></div><small>{palavraDaSaudade71(a.sau)}</small></div></div>
   </>;
@@ -106,7 +109,7 @@ function La({ vida, agir, abrirPessoa }: P) {
     <ul className="gente71">{gente.map((p, i) => { const x = <><Rosto71 vida={vida} p={p} t={48} /><span><b>{p.nome}</b><small>{i < 3 ? d.casa[i].faz : 'Da escola. Fala rápido e espera você'}</small></span></>; return <li key={p.id}>{abrirPessoa ? <button type="button" className="gente71__um" onClick={() => abrirPessoa(p.id)}>{x}</button> : <span className="gente71__um">{x}</span>}</li>; })}</ul>
     {!fim && <Voltar vida={vida} agir={agir} />}
   </>;
-  const diario = () => (a.feitas.length ? <ul className="diario71">{a.feitas.map((f, i) => <li key={f.id}><b>{ms[a.cenas.indexOf(f.id)] ?? ''}</b>{f.texto}{a.livre[i] ? ` ${a.livre[i].texto}` : ''}</li>)}</ul> : <p className="nota">A primeira página está em branco.</p>);
+  const diario = () => (a.feitas.length ? <ul className="diario71">{a.feitas.map(f => <li key={f.id}><b>{ms[a.cenas.indexOf(f.id)] ?? ''}</b>{f.texto}{saidasNaEpoca74(a, a.cenas.indexOf(f.id)).map((l, j) => <span key={j}> {l.texto}</span>)}</li>)}</ul> : <p className="nota">A primeira página está em branco.</p>);
   return <>
     <ol className="meses71" aria-label="As épocas do ano">{ms.slice(0, ETAPAS71).map((m, i) => <li key={m} className={i < a.et ? 'meses71__foi' : undefined} aria-current={i === a.et ? 'step' : undefined}>{m}</li>)}</ol>
     <Partes67 chave="fora71" rotulo="O ano fora" padrao="agora" nivel={3} partes={[{ id: 'agora', rotulo: 'Agora', ver: agora }, { id: 'casa', rotulo: 'A casa de lá', ver: deLa }, { id: 'diario', rotulo: 'O diário', ver: diario }]} />

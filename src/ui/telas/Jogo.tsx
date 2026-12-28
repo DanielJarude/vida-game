@@ -14,6 +14,7 @@
  * "Agora" (desktop) diz o que pede atenção, sem repetir as áreas.
  */
 
+import { foraAgora74, municipioAgora74 } from '../v71/agora74';
 import { Partes67Contexto } from '../v67/Partes67';
 import { lugarNaCarga59, useLugares58 } from '../v58/historico58';
 import { BarraRapida57, ResumoDoTrecho57, useRapido57 } from '../v57/Rapido57';
@@ -257,7 +258,7 @@ export function Jogo({ c }: { c: ControleVida }) {
   const volta68 = areaComInicio && (!inicio[areaComInicio] || (areaComInicio === 'pessoas' && pessoaAberta)) ? <Voltar31 rotulo={{ vida: 'Dinheiro e lugares', pessoas: 'Pessoas', voce: 'Eu', tempo: 'Semana' }[areaComInicio]} ir={irInicio68!} /> : null;
   // A tela fala na moeda do país onde a vida está (o motor faz o mesmo ao processar a vida).
   entrarNaVida(vida);
-  const m = municipio(vida.moradia.municipioId);
+  const m = municipio(municipioAgora74(vida)); // VIDA 74: no intercâmbio, a cidade é a de lá
 
   // ERAS v2: a roupa de todo dia das pessoas desenhadas é a da década da vida na tela (`ui/eras/modaDaDecada`).
   definirDecadaDaFigura(decadaVisual(vida) ?? null);
@@ -473,7 +474,7 @@ function Agora({ vida, area, irPara, abrirPessoa, agir }: { vida: Vida; area: Ar
           <span>{pessoal}</span>
         </button>
       )}
-      <h2 className="painel-agora__titulo">Em casa</h2>
+      <h2 className="painel-agora__titulo">{foraAgora74(vida) ? `Na casa, em ${foraAgora74(vida)!.cidade}` : 'Em casa'}</h2>
       {casa.pessoas.length ? (
         <ul className="agora-pessoas">
           {casa.pessoas.map(p => (

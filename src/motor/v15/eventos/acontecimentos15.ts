@@ -122,7 +122,7 @@ export const ACONTECIMENTOS_15: Conteudo[] = [
     ]
   },
   {
-    id: 'inf15_festa', manual: true, tipo: 'decisao', idade: [5, 11], tema: 'infancia', peso: 1.3, repetir: 0,
+    id: 'inf15_festa', manual: true, tipo: 'decisao', idade: [5, 11], tema: 'infancia', peso: 0.6, repetir: 0,
     quando: c => naEscola(c),
     papeis: { genitor: fixo(P.genitorEmCasa) },
     titulo: 'A festa de aniversário',
@@ -134,10 +134,10 @@ export const ACONTECIMENTOS_15: Conteudo[] = [
     ]
   },
   {
-    id: 'inf15_ferias', manual: true, tipo: 'decisao', idade: [5, 12], tema: 'lazer', peso: 1.2, repetir: 1,
+    id: 'inf15_ferias', manual: true, tipo: 'decisao', idade: [5, 12], tema: 'lazer', peso: 0.6, repetir: 5,
     papeis: { genitor: fixo(P.genitorEmCasa) },
     titulo: 'As férias',
-    texto: c => `Férias. ${nome(c, 'genitor') || 'A família'} pergunta o que você prefere este ano.`,
+    texto: c => uma(c, `ferias_pergunta74_${c.idade}`, [`Férias. ${nome(c, 'genitor') || 'A família'} pergunta o que você prefere este ano.`, `Faltam dois dias para as férias, e ${nome(c, 'genitor') || 'a família'} abriu um mapa em cima da mesa.`, `Acabaram as aulas. ${nome(c, 'genitor') || 'A família'} disse que desta vez quem escolhe é você. Dentro do possível.`, `Um mês inteiro sem escola. ${nome(c, 'genitor') || 'A família'} já pergunta o que fazer com você.`]),
     opcoes: [
       { id: 'avos', texto: 'Passar uns dias com os avós', disponivel: c => (P.avo(c.v).length ? true : false), resolver: c => ({ texto: 'Comida de avó, horário de avó, histórias de quando seus pais eram crianças.', memoria: 'As férias na casa dos avós.', efeito: () => { feliz(c, 3); for (const a of P.avo(c.v)) { const vin = c.v.vinculos[a.id]; if (vin) vin.proximidade = Math.min(100, vin.proximidade + 4); } } }) },
       { id: 'viagem', texto: 'Pedir uma viagem', resolver: c => ({ texto: uma(c, 'ferias', ['A estrada, o carro cheio, a primeira vez vendo o mar.', 'Uma cidade nova, um hotel simples, uma piscina que parecia enorme.']), memoria: 'Uma viagem de férias com a família.', efeito: () => feliz(c, 4) }) },

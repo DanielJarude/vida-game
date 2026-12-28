@@ -250,6 +250,8 @@ export default defineConfig({
           if (/[\\/]src[\\/]motor[\\/](v71[\\/]|sistemas[\\/](extrasCarregar71|extrasTodos71)\.ts)/.test(id)) return 'motor-extras71';
           // VIDA 73: a lista de viagens só é importada pela tela sob demanda; ela lê `v57/` e as experiências. Pacote próprio, no topo.
           if (/[\\/]src[\\/]motor[\\/]v73[\\/]/.test(id)) return 'motor-viagens73';
+          // VIDA 74: o passado e as conversas das Vidas Desafio vão com quem as usa (sem regra, caíam em `motor`, que está embaixo).
+          if (/[\\/]src[\\/]motor[\\/]v74[\\/]/.test(id)) return 'motor-extras71';
           // VIDA 72: o mesmo molde (só o `extrasCarregar72` e as telas sob demanda importam `v72/`).
           if (/[\\/]src[\\/]motor[\\/](v72[\\/]|sistemas[\\/]extrasCarregar72\.ts)/.test(id)) return 'motor-extras72';
           if (/[\\/]src[\\/]motor[\\/]dados20[\\/]/.test(id)) return 'dados20';

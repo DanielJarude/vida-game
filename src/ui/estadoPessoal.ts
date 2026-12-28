@@ -6,6 +6,7 @@
  * "tem pesado". Nenhum número de humor, cabeça ou saúde chega à tela.
  */
 
+import { foraAgora74 } from './v71/agora74';
 import type { Dominio, Vida } from '../motor/tipos';
 import { modeloFrente } from '../motor/dados/frentes';
 import type { Acao } from '../motor/acoes';
@@ -119,6 +120,8 @@ export function momentoAtual(v: Vida): string {
   // VIDA 59: o Resumo não diz "um bom momento" com uma doença de nome e sem tratamento (a Saúde dizia o contrário).
   const semTratar = v.corpo.condicoes.find(c => !c.tratando && c.diagnosticada !== false && c.gravidade >= 2);
   if (semTratar) return `Com ${semTratar.nome.toLowerCase()}, sem tratamento.`;
+  const la = foraAgora74(v);
+  if (la) return `Um ano em ${la.cidade}, longe de casa.`;
   if (v.mente.felicidade >= 70 && v.mente.estresse < 40) return `Um bom momento${causa(hum.ajudando[0])}.`;
   if (tendencia(v, 'humor') === 'melhorando' && hum.ajudando[0]) return `As coisas vêm melhorando${causa(hum.ajudando[0])}.`;
   const bom = hum.ajudando[0];

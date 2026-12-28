@@ -2057,6 +2057,8 @@ export interface Moradia {
    * acaba na maioridade (`obrigacoes.casaSemFamilia`).
    */
   acolhimento?: true;
+  /** VIDA 74: o quarto no clube de quem é da base longe de casa; a casa que ficou e quem morava nela (`alojamento74`). */
+  alojamento74?: { casa: Moradia; quem: string[] };
   /** Aluguel atrasado (meses). */
   atraso?: number;
   atrasoDesde?: number;

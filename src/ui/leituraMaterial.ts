@@ -144,9 +144,9 @@ export function leituraDoLar(v: Vida): LeituraLar {
     selos.push({ texto: i < 18 ? 'A casa é dos adultos' : 'Casa da família' });
     if (i >= 18) selos.push({ texto: v.trabalho.atual ? 'Ajuda nas contas' : 'Sem pagar aluguel' });
   } else if (m.tipo === 'cedida') {
-    forma = m.funcional ? 'funcional' : 'favor';
-    frase = `Mora de favor${comQuem ? `, na casa de conhecidos` : ''}${bichoTxt}.`;
-    selos.push({ texto: 'De favor', tom: 'atencao' });
+    forma = m.funcional || m.alojamento74 ? 'funcional' : 'favor';
+    frase = m.alojamento74 ? `Mora ${m.bairro ?? 'no alojamento do clube'}, dividindo o quarto com gente do time. A família está em ${municipio(m.alojamento74.casa.municipioId).nome}.` : `Mora de favor${comQuem ? `, na casa de conhecidos` : ''}${bichoTxt}.`;
+    selos.push(m.alojamento74 ? { texto: 'Alojamento do clube' } : { texto: 'De favor', tom: 'atencao' });
   } else {
     const nome = modelo?.nome ?? 'casa';
     forma = modelo ? formaDoModelo(modelo.id) : m.tipo === 'republica' ? 'republica' : 'apto_2q';

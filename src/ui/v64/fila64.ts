@@ -21,7 +21,7 @@ import { textoDaEpoca } from '../../motor/eras/base/anacronismos';
 import { provaDoAno64 } from '../../motor/v64/enem64';
 import { ativos54, empresario54De } from '../../motor/v54/empresario/empresario54';
 import { fora71, podeIntercambio71 } from '../../motor/sistemas/fora71';
-import { portaJovem71 } from '../../motor/sistemas/portas71';
+import { portaIntercambio71, portaJovem71 } from '../../motor/sistemas/portas71';
 import { estrada70 } from '../../motor/sistemas/estrada70';
 import { leituraDaSeguranca } from '../leituraMaterial';
 import { dinheiroCurto } from '../apresentar';
@@ -124,6 +124,8 @@ export function filaAgora64(v: Vida): ItemFila64[] {
   const fora = fora71(v), jv = v.jovem71, fx = v.intercambio71;
   if (fora) { if (!fora.pronto && !esp.some(e => e.id.startsWith('fora71'))) out.push({ id: 'fora71', area: 'Estudos', titulo: 'Você está no intercâmbio', detalhe: 'A casa de lá espera a sua resposta.', peso: 84, destino: { tipo: 'ir', aba: 'intercambio71' } }); }
   else {
+    // VIDA 74: a porta estava só no fundo de Oportunidades. Quem pode ir fica sabendo, até responder.
+    if (!fx?.convite && fx?.disseNao === undefined && portaIntercambio71(v)) out.push({ id: 'porta_fora74', area: 'Estudos', titulo: 'Dá para passar um ano noutro país', detalhe: 'Dez meses na casa de uma família, com bolsa ou não. Uma vez na vida.', peso: 47, destino: { tipo: 'ir', aba: 'intercambio71' } });
     if (fx?.convite && podeIntercambio71(v)) out.push({ id: 'convite71', area: 'Estudos', titulo: 'O convite para um ano fora', detalhe: 'Falta escolher o país, quem paga e a mala.', prazo: `até o fim de ${anoDe(v.t)}`, peso: 80, destino: { tipo: 'ir', aba: 'intercambio71' } });
     if (portaJovem71(v) && jv && jv.fim === undefined && !esp.some(e => e.id.startsWith('jovem71'))) {
       const fest = jv.fest?.t === v.t && jv.fest.fase !== 'fim' ? jv.fest : undefined, n = jv.hoje?.t === v.t ? jv.hoje.casos.filter(c => !c.feito).length : 0;
@@ -220,7 +222,8 @@ export function filaAgora64(v: Vida): ItemFila64[] {
 
   // Sem repetir: uma pessoa ou id aparece uma vez.
   const vistos = new Set<string>();
-  return out.filter(x => (vistos.has(x.id) ? false : (vistos.add(x.id), true))).sort((a, b) => b.peso - a.peso);
+  // VIDA 74: do outro lado do mundo, a prova e as vagas de casa não se oferecem (apareciam, bloqueadas, o ano inteiro).
+  return out.filter(x => !(fora && (x.id === 'prova' || x.id.startsWith('porta:')))).filter(x => (vistos.has(x.id) ? false : (vistos.add(x.id), true))).sort((a, b) => b.peso - a.peso);
 }
 
 /** O número que o ponto da aba Hoje e o selo contam: tudo o que está na fila. */

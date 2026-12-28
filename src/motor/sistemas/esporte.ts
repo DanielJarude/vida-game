@@ -26,6 +26,8 @@ import { MERCADOS } from '../dados/mercadosDoFutebol';
 import { paisDaVida } from '../mundo/vida';
 import { lancar } from './extrato';
 import { mercadoDaBase30, pagarAnoDeBase30 } from './base30';
+import { acomodar74, IDADE_DO_ALOJAMENTO74, longeDeCasa74 } from './alojamento74';
+import { noAlojamento74 } from './domicilio';
 import type { Rng } from '../rng';
 import { clamp, hashMisturado, rngDe } from '../rng';
 import type { AnoDeFormacao, CarreiraEsportiva, Dominio, Posicao, PropostaDeClube, Temporada, Vida } from '../tipos';
@@ -1233,10 +1235,11 @@ export function entrarNaBase(v: Vida, d: Dominio, municipioId: string, clube: st
   v.caminhos.esporte = { modalidade: d, fase: 'base', clube, nivel: 1, tInicio: v.t, tFase: v.t, lesoes: 0, municipioId };
   const rot = v.rotinas.find(x => x.id === d);
   if (rot) rot.nivel = 3; else v.rotinas.push({ id: d, tInicio: v.t, nivel: 3 });
-  const longe = municipioId !== v.moradia.municipioId;
-  const texto = voltou ? `Voltou para ${aEquipe(d, clube)}, que tinha dispensado você aos ${voltou.idade}: passou de novo pelo teste, e desta vez ficou.` : antes ? `Depois da dispensa ${doClube(antes.clube)}, aos ${antes.idade}, uma nova chance: entrou para ${aEquipe(d, clube)}${longe ? `, em ${municipio(municipioId).nome}` : ''}.` : `Entrou para ${aEquipe(d, clube)}${longe ? `, em ${municipio(municipioId).nome}: alojamento durante a semana, casa nos domingos` : ''}.`;
+  const longe = longeDeCasa74(v, municipioId);
+  const texto = voltou ? `Voltou para ${aEquipe(d, clube)}, que tinha dispensado você aos ${voltou.idade}: passou de novo pelo teste, e desta vez ficou.` : antes ? `Depois da dispensa ${doClube(antes.clube)}, aos ${antes.idade}, uma nova chance: entrou para ${aEquipe(d, clube)}${longe ? `, em ${municipio(municipioId).nome}` : ''}.` : `Entrou para ${aEquipe(d, clube)}${longe ? `, em ${municipio(municipioId).nome}${idade(v) < IDADE_DO_ALOJAMENTO74 ? ': treino lá, casa aqui, e a estrada no meio' : ''}` : ''}.`;
   escrever(v, { texto, relevancia: 'marco', tema: 'lazer', tom: 'bom', escolha: true });
   marcar(v, 'ingresso', texto, 3, { dominio: d });
+  acomodar74(v);
   for (const p of pais(v)) lembrarCom(v, p.id, `${d === 'futebol' ? 'A base' : 'A equipe'} ${doClube(clube)}.`, 'escola', 2);
 }
 
@@ -1499,7 +1502,12 @@ export function profissionalizar(v: Vida, r: Rng, nivel: number): void {
   const emp = contratar(v, r, oc, 'oportunidade');
   emp.empregador = e.modalidade === 'tenis' ? 'por conta própria (o circuito)' : oClube(e.clube);
   // O clube do primeiro contrato é de outra cidade: a vida vai para lá (a mesma regra de toda mudança).
-  if ((e.clube !== daBase || e.origem === 'amador') && e.municipioId !== v.moradia.municipioId) { emp.municipioId = e.municipioId; mudarAgora(v, e.municipioId, `para jogar ${noClube(e.clube)}`); }
+  // VIDA 74: também quando é o da base, que já podia ser longe; menor de idade, no alojamento do clube.
+  if (e.modalidade !== 'tenis') {
+    emp.municipioId = e.municipioId;
+    if (idade(v) < 18 || noAlojamento74(v) && e.municipioId === v.moradia.municipioId) acomodar74(v);
+    if (e.municipioId !== v.moradia.municipioId) mudarAgora(v, e.municipioId, `para jogar ${noClube(e.clube)}`);
+  }
   // O primeiro contrato é curto; o espaço no time depende do que se joga.
   e.espaco = e.modalidade === 'tenis' ? 'titular' : habilidade(v, e.modalidade) >= barraDeTitular(e.modalidade, e.nivel) ? 'titular' : 'reserva';
   assinarContrato(v, e, 24);
@@ -1872,6 +1880,7 @@ export function encerrarCarreira(v: Vida, e: CarreiraEsportiva, motivo: NonNulla
     const oc = e.modalidade === 'tenis' ? 'professor_tenis' : aux && i >= ocupacao(aux).idadeMin ? aux : e.modalidade === 'futebol' || e.modalidade === 'futsal' ? 'treinador_escolinha' : e.modalidade === 'lutas' ? 'instrutor_lutas' : undefined;
     if (oc) novaOportunidade(v, { tipo: 'convite', ocupacaoId: oc, dominio: e.modalidade, meses: 24, chave: 'pos_treinador', titulo: e.modalidade === 'tenis' ? 'Da quadra para a aula' : e.modalidade === 'futebol' ? 'Do campo para o banco' : perfilDe(e.modalidade).estrutura === 'clube' ? 'Da quadra para o banco' : 'Do outro lado do treino', texto: oc === 'treinador_goleiros' ? 'Um clube montando a comissão técnica quer alguém que entenda de goleiro por dentro: o treino próprio, a leitura do jogo pela área, quem joga no domingo.' : oc === 'professor_tenis' ? 'Um clube da cidade quer alguém com passado de circuito para as turmas e os juvenis: aula por hora, alunos seus.' : oc === aux ? (temFato(v, 'pos_treinador') ? 'O treinador que você conheceu no clube montou uma comissão técnica e lembrou de quem tirou os cursos ainda jogando.' : 'Um treinador que trabalhou com você montou uma comissão técnica: quer alguém que o vestiário respeite. Os cursos, você tira no caminho.') : oc === 'instrutor_lutas' ? 'Uma academia do bairro quer abrir turmas com alguém que já lutou de verdade.' : 'Uma escolinha do bairro precisa de alguém que saiba ensinar e que já tenha jogado de verdade.' });
   }
+  acomodar74(v);
   abalar(v, eraPro ? 'o fim da carreira no esporte' : `a dispensa ${e.modalidade === 'futebol' ? 'da base' : 'da equipe'}`, -(eraPro ? 8 : 10), 6);
 }
 

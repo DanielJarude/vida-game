@@ -28,6 +28,7 @@ import { dinheiro, flex, ge, listaNatural } from '../texto';
 import { lancar } from './extrato';
 import { aEquipe, bolsaDaBase, categoriaDaBase, nomeDeClube, ocupacaoDaModalidade } from './esporte';
 import { capitalDoEstado } from './escola';
+import { acomodar74, longeDeCasa74 } from './alojamento74';
 import { novaOportunidade } from './oportunidades';
 import { ocupacaoAindaNaoExiste } from '../eras/base/profissoes';
 
@@ -108,7 +109,7 @@ export function remuneracaoDaBase30(v: Vida, e: CarreiraEsportiva, outro?: { clu
   const pais = paisDaCidade(alvo.municipioId);
   const br = pais === 'BR';
   const porte = porteDe(alvo);
-  const longe = alvo.municipioId !== v.moradia.municipioId;
+  const longe = longeDeCasa74(v, alvo.municipioId);
   const minimo = salarioMinimoDoPais(pais);
   const amador = ocupacaoAindaNaoExiste(v, ocupacaoDaModalidade(e.modalidade)) !== undefined;
   const beneficios: string[] = [];
@@ -209,13 +210,13 @@ export function mercadoDaBase30(v: Vida, e: CarreiraEsportiva): Oportunidade | u
   const categoria = categoriaDaBase(v, e);
   const rem = remuneracaoDaBase30(v, e, d);
   const hoje = remuneracaoDaBase30(v, e);
-  const longe = d.municipioId !== v.moradia.municipioId;
+  const longe = longeDeCasa74(v, d.municipioId);
   const quem = e.modalidade === 'futebol' ? `${cap(oClube(d.clube))}` : cap(oClube(d.clube));
   const motivo = ultimo.titulo ? `o título do ${ultimo.competicao}` : e.adiantado26 !== undefined ? 'você jogar acima da idade' : `a temporada no ${categoria} (nota ${ultimo.nota.toLocaleString('pt-BR')})`;
   const oferta = rem.bolsa > 0 ? `${rem.rotulo.toLowerCase()} de ${dinheiro(rem.bolsa)} por mês${rem.ajuda ? ` e ajuda de custo de ${dinheiro(rem.ajuda)}` : ''}` : 'vaga na categoria, sem bolsa (a idade não permite)';
   const comparado = hoje.bolsa + hoje.ajuda > 0 ? ` Hoje, ${oClube(e.clube)} paga ${dinheiro(hoje.bolsa + hoje.ajuda)} por mês.` : '';
   const texto = via === 'convite'
-    ? `${quem} viu ${motivo} e quer você no ${categoria}${longe ? `, em ${municipio(d.municipioId).nome} (alojamento do clube durante a semana)` : ''}: ${oferta}, ${listaNatural(rem.beneficios.slice(0, 3))}.${comparado} Aceitar transfere o registro ${doClube(e.clube)} para o novo clube.`
+    ? `${quem} viu ${motivo} e quer você no ${categoria}${longe ? `, em ${municipio(d.municipioId).nome} (você passa a morar no alojamento do clube)` : ''}: ${oferta}, ${listaNatural(rem.beneficios.slice(0, 3))}.${comparado} Aceitar transfere o registro ${doClube(e.clube)} para o novo clube.`
     : `${quem} chamou para uma semana de avaliação no ${categoria}${longe ? `, em ${municipio(d.municipioId).nome}` : ''}: se aprovar, ${oferta}. Não é garantia — é a chance de mostrar. Reprovar não tira você ${doClube(e.clube)}.`;
   const op = novaOportunidade(v, { tipo: 'base_transferencia', dominio: e.modalidade, meses: 6, chave: 'base30', clube: d.clube, municipioId: d.municipioId, salario: rem.bolsa || undefined,
     titulo: via === 'convite' ? `${quem} quer você na base` : `Avaliação ${doClube(d.clube)}`, texto });
@@ -271,9 +272,10 @@ export function transferirNaBase30(v: Vida, e: CarreiraEsportiva, p: PropostaDaB
   // A integração ao elenco profissional era do clube antigo; a promoção antecipada (jogar acima da idade) vai junto.
   e.integracao26 = undefined;
   b.registro = { clube: p.para, desde: v.t };
-  const longe = p.municipioId !== v.moradia.municipioId;
-  const texto = `Saiu ${doClube(de)} para ${aEquipe(e.modalidade, p.para)}, no ${p.categoria}${longe ? `, em ${municipio(p.municipioId).nome}: alojamento durante a semana, casa nos fins de semana` : ''}. O registro na federação foi junto.`;
+  const longe = longeDeCasa74(v, p.municipioId);
+  const texto = `Saiu ${doClube(de)} para ${aEquipe(e.modalidade, p.para)}, no ${p.categoria}${longe ? `, em ${municipio(p.municipioId).nome}` : ''}. O registro na federação foi junto.`;
   escrever(v, { fio: 'esporte', texto, relevancia: 'marco', tema: 'lazer', tom: 'bom', escolha: true });
+  acomodar74(v);
   for (const x of pais(v)) lembrarCom(v, x.id, longe ? `A mudança para a base ${doClube(p.para)}, longe de casa.` : `A troca para a base ${doClube(p.para)}.`, 'escola', 2);
 }
 

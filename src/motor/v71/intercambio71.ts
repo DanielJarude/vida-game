@@ -34,6 +34,7 @@ import { fechado57 } from '../v57/viagem/viagem57';
 import { reliquias69De } from '../v69/reliquias69';
 import { gastar70, podePagar70, preco70 } from '../v70/efeitos70';
 import { sortear71 } from './retrato71';
+import { LUGARES74, type Tipo74 } from './dados/lugares74';
 import { cap71, chama71, cuidam71, dita71, lar71, outroLado71 } from './dados/jovemBase71';
 import { comecoDaLingua71, destino71, DESTINOS71, entende71, palavras71, pegaDaLingua71, type Cena71, type Destino71, type EfFora71, type OpFora71 } from './dados/destinos71';
 import { CONTATOS71, VOLTA_FILHO71, type CtxFilho71, type OpFilho71 } from './dados/filhoFora71';
@@ -44,7 +45,7 @@ export interface AnoFora71 {
   t: number; via: Via71; dest: string; paga: Paga71; mala: string[];
   et: number; /** A cena de cada etapa ('' quando não há). */ cenas: string[];
   feitas: { id: string; op: string; bem: boolean; texto: string }[];
-  ouviu?: true; livre: { oque: string; texto: string }[];
+  ouviu?: true; livre: { oque: string; texto: string; /** VIDA 74: a época em que foi (antes, uma saída por época). */ et?: number }[];
   L: number; sau: number;
   /** Os adultos da casa, quem tem a sua idade e a amizade de fora. */
   gente: string[]; pronto?: true;
@@ -68,7 +69,9 @@ export type OpIntercambio71 =
   | { o: 'intercambio71'; acao: 'filho_mandar'; dest: string; paga: 'conta' | 'metade' | 'dividir' | 'bolsa' }
   | { o: 'intercambio71'; acao: 'filho_contato'; op: string };
 
-export const ETAPAS71 = 5, MALA71 = 3;
+/** VIDA 74: em cada época cabem duas saídas (eram uma, e só quatro frases para o mundo todo). */
+export const ETAPAS71 = 5, MALA71 = 3, SAIDAS74 = 2;
+export const saidasNaEpoca74 = (a: AnoFora71, et = a.et): AnoFora71['livre'] => a.livre.filter((l, i) => (l.et ?? i) === et);
 const NORTE = ['Agosto', 'Outubro', 'Dezembro', 'Março', 'Junho'], SUL = ['Fevereiro', 'Abril', 'Junho', 'Setembro', 'Dezembro'];
 export const meses71 = (d: Destino71): string[] => (d.sul ? SUL : NORTE);
 export const cidadeDe71 = (d: Destino71) => cidadesDoPais(d.pais).find(m => m.nome === d.cidade);
@@ -170,11 +173,14 @@ export function cenaAgora71(v: Vida): VistaCena71 | undefined {
 }
 
 /* ---- o tempo livre */
-export interface Livre71 { id: string; r: string; sobre: string; ef: EfFora71; laco?: number; t: string }
+export interface Livre71 { id: string; r: string; sobre: string; ef: EfFora71; laco?: number; t: string; lugar?: { nome: string; tipo: Tipo74; vezes: number } }
+const DIZ74: [keyof EfFora71, string][] = [['l', 'a língua melhora'], ['casa', 'aproxima da casa'], ['ami', 'aproxima da turma'], ['sau', 'a saudade alivia']];
+/** O que uma saída muda, dito antes (do que mais muda para o que menos muda). */
+export const efeito74 = (e: EfFora71): string => cap71(listaNatural(DIZ74.filter(([k]) => (k === 'sau' ? (e.sau ?? 0) < 0 : (e[k] ?? 0) > 0)).sort((x, y) => Math.abs(e[y[0]]!) - Math.abs(e[x[0]]!)).map(([, t]) => t)));
 export function livres71(v: Vida): Livre71[] {
   const x = noExterior71(v);
   if (!x) return [];
-  const { a, d } = x, n = (k: number) => v.pessoas[a.gente[k]]?.nome ?? '', cs = cuidam71(v), c = cs[0], ja = new Set(a.livre.map(l => l.oque)), et = a.et;
+  const { a, d } = x, n = (k: number) => v.pessoas[a.gente[k]]?.nome ?? '', cs = cuidam71(v), c = cs[0], ja = new Set(a.livre.map(l => l.oque)), et = a.et, naEpoca = new Set(saidasNaEpoca74(a).map(l => l.oque));
   const meio = meioFora71(v);
   const menor = irmaos(v).find(p => p.vivo && idadePessoa(v, p) <= 11 && moraCom(v).includes(p)), bicho = vinculosVivos(v).find(y => y.p.especie && y.vin.convivio.includes('casa'))?.p, amigo = (v.jovem71?.turma ?? []).map(y => v.pessoas[y.id]).find(p => p?.vivo);
   // As notícias de casa saem da casa: quem ficou nela, e não outra pessoa.
@@ -187,10 +193,11 @@ export function livres71(v: Vida): Livre71[] {
     !cs.length && (v.moradia.acolhimento ? 'A casa inteira assinou o cartão. Um dos pequenos assinou duas vezes.' : 'Uma vizinha contou da rua, das obras e do preço do pão, que era exatamente o que você queria saber.')
   ].filter((t): t is string => !!t);
   const out: Livre71[] = [
-    { id: 'casa', r: meio === 'carta' ? 'Escrever para casa' : meio === 'telefone' ? 'Ligar para casa' : 'Chamar a casa por vídeo', sobre: meio === 'carta' ? 'A resposta leva semanas' : meio === 'telefone' ? 'Três minutos, que é o que dá para pagar' : 'Lá é outra hora do dia', ef: { sau: -14 }, laco: 3, t: noticias[et % noticias.length] ?? 'Ninguém disse nada de importante, e foi ótimo.' },
-    { id: 'amigo', r: `Sair com ${n(3)}`, sobre: 'A língua da rua é outra', ef: { ami: 9, l: 5 }, t: [`${n(3)} apresentou você como "a pessoa mais perdida que eu conheço", com carinho.`, `Vocês andaram sem rumo até achar um lugar com batata frita. Todo lugar tem.`, `${n(3)} ensinou três palavras que a escola não ensina. Você usou uma na hora errada.`, `Vocês combinaram de não falar da volta. Falaram dela o tempo inteiro, sem dizer a palavra.`, `${n(3)} deu a você uma coisa pequena, embrulhada em jornal, e mandou abrir só em casa.`][et] },
-    { id: 'estudar', r: `Estudar ${d.lingua}`, sobre: 'Meia hora por dia, com um caderno', ef: { l: 11 }, t: et < 2 ? 'Você colou papéis na casa inteira: porta, colher, espelho. Alguém colou um em você.' : 'Você leu um livro para crianças, inteiro. Chorou no final, e nem era triste.' },
-    { id: 'familia', r: `Ficar com ${n(et % 2)}`, sobre: 'Sem programa nenhum', ef: { casa: 9, sau: -4, l: 3 }, t: [`Você secou a louça que ${n(0)} lavava. Ninguém pediu.`, `${n(1)} mostrou fotografias antigas e esperou você perguntar de cada uma.`, `${n(0)} dormiu no sofá no meio da conversa. Você abaixou o som e ficou.`, `${n(1)} deixou você errar a mesma tarefa quatro vezes e, na quinta, foi buscar café.`, `${n(0)} mediu a sua altura no batente da porta, ao lado da de ${n(2)}. Escreveu o ano.`][et] }
+    ...(naEpoca.has('casa') ? [] : [{ id: 'casa', r: meio === 'carta' ? 'Escrever para casa' : meio === 'telefone' ? 'Ligar para casa' : 'Chamar a casa por vídeo', sobre: meio === 'carta' ? 'A resposta leva semanas' : meio === 'telefone' ? 'Três minutos, que é o que dá para pagar' : 'Lá é outra hora do dia', ef: { sau: -14 }, laco: 3, t: noticias[et % noticias.length] ?? 'Ninguém disse nada de importante, e foi ótimo.' }]),
+    ...(LUGARES74[d.id] ?? []).map((g): Livre71 | undefined => {
+      const vezes = a.livre.filter(l => l.oque === g.id).length;
+      return vezes < g.t.length ? { id: g.id, r: frase71(v, a, g.r), sobre: `${vezes === 1 ? 'De novo. ' : vezes === 2 ? 'Mais uma vez. ' : ''}${efeito74(g.ef)}`, ef: g.ef, t: frase71(v, a, g.t[vezes]), lugar: { nome: frase71(v, a, g.nome), tipo: g.tipo, vezes } } : undefined;
+    }).filter((l): l is Livre71 => !!l && !naEpoca.has(l.id)),
   ];
   if (a.mala.includes('receita') && !ja.has('receita')) out.push({ id: 'receita', r: 'Cozinhar a receita que você trouxe', sobre: 'Falta metade dos ingredientes', ef: { casa: 13, sau: -8 }, laco: 2, t: `Você trocou quatro coisas e rezou. ${n(1)} raspou a panela. Não ficou igual. Ficou de vocês.` });
   if (a.mala.includes('som') && !ja.has('som')) out.push({ id: 'som', r: 'Tocar na sala depois do jantar', sobre: 'Só você e a casa', ef: { casa: 11, sau: -8 }, t: `${n(2)} abaixou o que estava fazendo. ${n(0)} pediu a mesma outra vez, cantarolando errado.` });
@@ -303,10 +310,12 @@ export function fazerIntercambio71(v: Vida, op: OpIntercambio71): string {
     case 'livre': {
       const { a, d } = noExterior71(v)!, l = livres71(v).find(y => y.id === op.oque)!;
       aplicar(v, a, d, l.ef); if (l.laco) for (const p of cuidam71(v)) mexe(v, p.id, l.laco);
-      a.livre.push({ oque: l.id, texto: l.t }); a.et++; a.ouviu = undefined;
+      a.livre.push({ oque: l.id, texto: l.t, et: a.et }); a.ouviu = undefined;
+      if (saidasNaEpoca74(a).length < SAIDAS74) return l.t;
+      a.et++;
       let extra = '';
       if (a.et === 3 && d.frio && !a.mala.includes('casaco')) { v.corpo.saude = clamp(v.corpo.saude - 3); aplicar(v, a, d, { casa: 4 }); extra = ` Em janeiro você passou uma semana de cama, e ${v.pessoas[a.gente[0]].nome} aprendeu a fazer a sopa que você descreveu.`; }
-      a.sau = clamp(a.sau + (l.ef.sau ? 4 : 11));
+      a.sau = clamp(a.sau + (saidasNaEpoca74(a, a.et - 1).some(y => y.oque === 'casa') ? 6 : 13));
       if (a.et === 3 && d.sul && extra) extra = extra.replace('Em janeiro', 'Em julho');
       return `${l.t}${extra}`;
     }

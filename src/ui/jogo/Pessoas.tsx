@@ -13,6 +13,7 @@
  * do mais relevante para o menos.
  */
 
+import { casaDeFora74, foraAgora74 } from '../v71/agora74';
 import { Abas67 } from '../v67/Abas67';
 import { NomeNaAdocao73 } from '../v73/NomeDoBebe73';
 import { AnoComo69, Lembrancas69 } from '../v69/Pessoa69';
@@ -163,7 +164,7 @@ export function Pessoas({ vida, agir, aberta, abrir, parte: parteDeFora, irParte
       <CabecaDaArea area="Pessoas" kicker={`${total} na sua vida`} titulo={tituloDePessoas(vida, c.nucleo)}
         fatos={[
           ...(i >= 14 ? [{ rotulo: 'No amor', valor: afeto || (par ? par.p.nome : 'sem ninguém agora') }] : []),
-          { rotulo: 'Em casa', valor: c.nucleo.filter(x => x.vin.convivio.includes('casa')).map(x => x.p.nome).filter(Boolean).slice(0, 3).join(', ') || (moraComPais ? 'com a família' : 'ninguém') },
+          foraAgora74(vida) ? { rotulo: `Em ${foraAgora74(vida)!.cidade}`, valor: casaDeFora74(vida).map(p => p.nome).join(', ') } : { rotulo: 'Em casa', valor: c.nucleo.filter(x => x.vin.convivio.includes('casa')).map(x => x.p.nome).filter(Boolean).slice(0, 3).join(', ') || (moraComPais ? 'com a família' : 'ninguém') },
           ...(conflitos ? [{ rotulo: 'Em conflito', valor: `${conflitos} ${conflitos === 1 ? 'pessoa' : 'pessoas'}`, tom: 'ruim' as const }] : []),
           // REWORK 10 · BAL-03: o tempo do ano para as pessoas (programas gastam tardes; conversas, quase nada).
           ...(i >= 10 ? [(() => { const sobra = Math.max(0, Math.round(tardesDoAno(vida) - tardesUsadas(vida))); return { rotulo: 'Tempo para as pessoas', valor: sobra >= 1 ? `${sobra} ${sobra === 1 ? 'tarde livre' : 'tardes livres'} no ano` : 'o ano já foi gasto', tom: sobra < 3 ? 'ruim' as const : undefined }; })()] : [])
@@ -897,7 +898,8 @@ function FichaPet({ vida, agir, p }: { vida: Vida; agir: (a: Acao) => boolean; p
 
 /** O título de Pessoas: quem divide a vida com você, em palavras. */
 export function tituloDePessoas(v: Vida, nucleo: { p: Pessoa }[]): string {
-  const par = parceiro(v);
+  const par = parceiro(v), la = casaDeFora74(v);
+  if (la.length) return `Este ano, com ${la.slice(0, 2).map(p => p.nome).join(' e ')}`;
   if (v.trisal && v.pessoas[v.trisal.a]?.vivo && v.pessoas[v.trisal.b]?.vivo) return `A vida com ${v.pessoas[v.trisal.a].nome} e ${v.pessoas[v.trisal.b].nome}`;
   if (par) return nucleo.length > 1 ? `A vida com ${par.p.nome} e mais ${nucleo.length - 1}` : `A vida com ${par.p.nome}`;
   if (nucleo.length) return `Perto: ${nucleo.slice(0, 2).map(x => x.p.nome).join(' e ')}${nucleo.length > 2 ? ` e mais ${nucleo.length - 2}` : ''}`;

@@ -17,6 +17,7 @@ import { escrever, idade, idadePessoa, marcarFato, vinculosVivos } from '../../n
 import { bloqueio, PERMITIDO, type Veredito } from '../../plausibilidade';
 import { paisDaCidade } from '../../dados/lugares';
 import { anoDe } from '../../tempo';
+import { listaNatural } from '../../texto';
 import { podeComecarRotina } from '../../sistemas/rotinas';
 import { FE_DA_VIDA } from '../../sistemas/rotinasSociais';
 import {
@@ -288,7 +289,7 @@ export function tensaoDeFe(v: Vida, de: Crenca14, para: Crenca14): string | unde
     afastados.push(pessoa.nome);
   }
   if (!afastados.length) return undefined;
-  return `Deixar a fé da família custou caro: ${afastados.slice(0, 3).join(', ')} se afastou${afastados.length > 1 ? 'aram' : ''} de você.`;
+  return `Deixar a fé da família custou caro: ${listaNatural(afastados.slice(0, 3))} ${afastados.length > 1 ? 'se afastaram' : 'se afastou'} de você.`;
 }
 
 /**

@@ -13,6 +13,7 @@ import { idade, idadePessoa, moraCom, parceiro } from '../motor/nucleo';
 import { anoDe } from '../motor/tempo';
 import { flex, rotuloParentesco, listaNatural } from '../motor/texto';
 import { moradores70 } from '../motor/sistemas/divide70';
+import { foraAgora74 } from './v71/agora74';
 import { semCasa70 } from '../motor/sistemas/estrada70';
 import { descreverEstagio } from '../motor/sistemas/romance';
 import { colegaDeEquipe, descricaoOrigem } from '../motor/sistemas/social';
@@ -187,6 +188,8 @@ export function rotuloDe(v: Vida, p: Pessoa, vin: Vinculo): string {
 
 export function ondeMora(v: Vida): string {
   if (semCasa70(v)) return 'na estrada, sem casa até a volta';
+  const la = foraAgora74(v);
+  if (la) return `passa o ano em ${la.cidade}${la.casa ? `, na casa de ${la.casa}` : ''}`;
   const m = v.moradia;
   const junto = moraCom(v).filter(p => !p.especie);
   const nomes = junto.map(p => {
@@ -200,6 +203,7 @@ export function ondeMora(v: Vida): string {
     const principais = nomes.filter(n => n.startsWith('a ') || n.startsWith('o '));
     return principais.length ? `mora com ${listaNatural(principais)}` : 'mora com a família';
   }
+  if (m.alojamento74) return `mora ${m.bairro ?? 'no alojamento do clube'}`;
   const base = m.tipo === 'propria' ? 'em casa própria' : m.tipo === 'republica' ? 'numa república' : m.tipo === 'cedida' ? 'de favor' : 'de aluguel';
   if (!nomes.length && m.tipo === 'republica') return 'mora numa república, dividindo a casa';
   const dividem = moradores70(v);
@@ -210,7 +214,8 @@ export function ondeMora(v: Vida): string {
 export function ocupacaoAtual(v: Vida): string {
   const i = idade(v);
   const partes: string[] = [];
-  const b = v.educacao.basica;
+  const b = v.educacao.basica, la = foraAgora74(v);
+  if (la) return `estuda em ${la.cidade} este ano`;
   if (b) partes.push(b.etapa === 'creche' ? 'vai à creche' : b.etapa === 'pre' ? 'está na pré-escola' : `${rotuloSerie(b)}`);
   const m = v.educacao.matricula;
   if (m) partes.push(`${m.trancado ? 'curso trancado: ' : ''}${curso(m.cursoId).nome}`);

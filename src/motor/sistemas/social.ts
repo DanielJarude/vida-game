@@ -341,10 +341,15 @@ export function processarSocial(v: Vida, r: Rng): void {
         linhas.push({ prioridade: 3, fazer: () => {
           escrever(v, { texto: variante(v, 'proximo', [
             `${p.nome} passou a ser das pessoas mais próximas da sua vida.`,
-            `Em algum momento, sem aviso, ${p.nome} virou a primeira pessoa para quem você liga.`,
+            ...(idade(v) < 13 ? [`Quando acontece alguma coisa, boa ou ruim, você corre para contar a ${p.nome}.`] : [`Em algum momento, sem aviso, ${p.nome} virou a primeira pessoa para quem você liga.`]),
             `${p.nome} já sabia das coisas antes de você contar para qualquer outra pessoa.`,
             `A amizade com ${p.nome} virou daquelas que não precisam de explicação.`,
-            `${p.nome} entrou para a lista curta de quem você chamaria às três da manhã.`
+            ...(idade(v) < 13 ? [
+              `${p.nome} já tem escova de dente na sua casa.`,
+              `Na lista de emergência da sua cabeça, ${p.nome} vem logo depois da família.`,
+              `Você contou a ${p.nome} o que não tinha contado a ninguém. Era sobre um medo, e ${flex(p.genero, 'ele', 'ela', 'elu')} tinha o mesmo.`,
+              `Quando perguntam pelos seus irmãos, você quase conta ${p.nome} junto.`
+            ] : [`${p.nome} entrou para a lista curta de quem você chamaria às três da manhã.`])
           ]), relevancia: 'biografia', tema: 'amizade', tom: 'bom', pessoas: [p.id], evento: { tipo: 'amizade', pessoaId: p.id, peso: 35 } });
           lembrarCom(v, p.id, 'Viraram amigos de verdade.', 'amizade', 3);
         } });
@@ -524,6 +529,14 @@ function textoNovaAmizade(v: Vida, p: Pessoa, onde: string): string {
     `${p.nome} virou ${o} ${amigo} de todo dia ${onde}.`,
     `${cap(onde)}, ${p.nome} passou a guardar lugar para você — e você, para ${flex(p.genero, 'ele', 'ela', 'elu')}.`,
     `Com ${p.nome}, ${onde}, as brincadeiras ganharam regra própria e nome secreto.`,
+    // VIDA 74: eram cinco frases, e uma infância tem umas oito amizades.
+    `${p.nome} emprestou a você uma coisa e nunca pediu de volta. Era o convite.`,
+    `Você e ${p.nome} discutiram qual é o maior bicho do mundo, ${onde}. Ninguém ganhou, e continuaram no dia seguinte.`,
+    `${p.nome} riu da sua piada antes do fim. Desde então você conta todas para ${flex(p.genero, 'ele', 'ela', 'elu')}.`,
+    `Ninguém queria ficar com o último pedaço. ${p.nome} partiu ao meio, com cuidado, e deu a você a metade maior.`,
+    `Você e ${p.nome} têm um aperto de mão com sete partes. A quinta muda toda semana.`,
+    `${p.nome} defendeu você numa discussão em que você nem tinha razão.`,
+    `Chamaram ${p.nome} para o outro time. ${flex(p.genero, 'Ele', 'Ela', 'Elu')} disse que só ia se você fosse.`,
     ...(onde === 'na escola' || onde === 'na escolinha' ? [`${p.nome} e você viraram a dupla que a professora separa na sala.`, `${cap(onde)}, ${p.nome} dividiu o lanche uma vez — e depois todo dia.`] : [`${cap(onde)}, ${p.nome} passou a ser a primeira pessoa que você procurava ao chegar.`])
   ]);
   if (i <= 17) return variante(v, 'amizade_adolescente', [

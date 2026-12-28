@@ -10,7 +10,7 @@ import { type QualLugar } from './material/Lugares';
 import { lojasDaVida } from '../../motor/sistemas/lojas';
 import { fachadaDoLugar } from './Compras';
 import { Fachada } from '../ilustracao/Fachada';
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import type { Vida } from '../../motor/tipos';
 import type { Acao } from '../../motor/acoes';
 import { idade } from '../../motor/nucleo';
@@ -26,13 +26,18 @@ import { modeloRotina, nomeDaRotina } from '../../motor/sistemas/rotinas';
 import { anoDe } from '../../motor/tempo';
 import { deslocamento, NOME_MODO, tempoEmPalavras } from '../../motor/sistemas/transporte';
 import { lugarDescrito, dinheiroCurto } from '../apresentar';
+import { foraAgora74 } from '../v71/agora74';
 import '../material.css';
 
 interface Props { vida: Vida; agir: (a: Acao) => boolean }
 
 const PERFIL: Record<string, string> = { metropole: 'uma metrópole', metropolitana: 'uma cidade colada numa metrópole', capital: 'uma capital de estado', polo: 'uma cidade média, polo da região', pequena: 'uma cidade pequena do interior' };
 
-export function Cidade({ vida, agir, irCompras, abrir }: Props & { irCompras?: () => void; abrir?: (l: QualLugar) => void }) {
+const CidadeDeFora74 = lazy(() => import('../v71/CidadeDeFora74'));
+export function Cidade(p: Props & { irCompras?: () => void; abrir?: (l: QualLugar) => void }) {
+  return foraAgora74(p.vida) ? <Suspense fallback={null}><CidadeDeFora74 vida={p.vida} agir={p.agir} /></Suspense> : <CidadeDeCasa {...p} />;
+}
+function CidadeDeCasa({ vida, agir, irCompras, abrir }: Props & { irCompras?: () => void; abrir?: (l: QualLugar) => void }) {
   const i = idade(vida);
   const m = municipio(vida.moradia.municipioId);
   const ec = economiaLocal(m.id);

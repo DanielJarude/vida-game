@@ -15,7 +15,7 @@ import { SITUACOES_J71 } from '../v71/dados/jovemCasos71';
 import { ATOS71, conjunto71, festa71, GESTOS71, JEITOS_J71, MUSICAS71, recebe71, SHOW71, tardes71, type Gesto71 } from '../v71/dados/jovemTurma71';
 import { dita71, type CtxJ71 } from '../v71/dados/jovemBase71';
 import { ajudaEmCasa71, ato71, casosDoAno71, contextoJ71, dizerJ71, festival71, horaDe71, ondeEnsaia71, palco71, saida71, turmaJ71, verCaso71 } from '../v71/jovem71';
-import { cenaAgora71, destinosAbertos71, livres71, meioFora71, objetos71 } from '../v71/intercambio71';
+import { cenaAgora71, destinosAbertos71, livres71, meioFora71, objetos71, SAIDAS74 } from '../v71/intercambio71';
 import { responderTudo } from './ajuda';
 import { faz71, jovem71, pode71, semEscola, SUJO71 } from './vida71_jovemAjuda';
 
@@ -156,7 +156,7 @@ describe('A adolescência em outra época', () => {
           }
           if (et === 4) break;
           conferir(erros, `${q[0]} em ${d.id}`, x, 'livre', livres71(w).flatMap(l => [l.r, l.sobre, l.t]));
-          w = faz71(w, 'intercambio71', { acao: 'livre', oque: livres71(w)[et % 4].id });
+          for (let s = 0; s < SAIDAS74; s++) { const l = livres71(w); w = faz71(w, 'intercambio71', { acao: 'livre', oque: l[(et + s) % l.length].id }); }
         }
         w = faz71(w, 'intercambio71', { acao: 'voltar' });
         expect(w.intercambio71!.atual, q[0]).toBeUndefined();

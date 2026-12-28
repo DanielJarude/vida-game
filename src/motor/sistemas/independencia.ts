@@ -11,7 +11,7 @@
 
 import type { Vida } from '../tipos';
 import { escrever, idade, parceiro, temFato, marcarFato } from '../nucleo';
-import { moraComFamiliaDeOrigem } from './domicilio';
+import { moraComFamiliaDeOrigem, noAlojamento74 } from './domicilio';
 import { ajudaMensalDaFamilia, contribuicaoEmCasa, contribuicaoEsperada, responsaveis } from './origem';
 import { semCasa70 } from './estrada70';
 import { custoDoEstudo } from './custoDoEstudo';
@@ -52,7 +52,8 @@ export function independencia(v: Vida): LeituraDaIndependencia {
   const renda = rendaPropriaMensal(v);
   let fase: FaseDeIndependencia;
   let texto: string;
-  if (moraComFamiliaDeOrigem(v)) {
+  if (noAlojamento74(v)) { fase = renda > 0 ? 'parcial' : 'sustentado'; texto = 'O clube dá a cama, a comida e a escola; o resto, a família segura de longe.'; }
+  else if (moraComFamiliaDeOrigem(v)) {
     const voltou = v.fatos['voltou_para_os_pais'] !== undefined && v.t - v.fatos['voltou_para_os_pais'] <= 36;
     if (i < 14) { fase = 'crianca'; texto = 'Quem sustenta a casa são os adultos dela — e são eles que decidem o que se gasta.'; }
     else if (voltou) { fase = 'voltou'; texto = renda > 0 ? 'Voltou para a casa da família; a renda é sua, o teto é de lá.' : 'Voltou para a casa da família, por um tempo.'; }

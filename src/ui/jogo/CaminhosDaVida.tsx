@@ -32,6 +32,7 @@
  * lugares. Só a divisão aberta (e a parte aberta) é desenhada.
  */
 
+import { foraAgora74 } from '../v71/agora74';
 import { Indice67 } from '../v67/Indice67';
 import { Ligacoes67 } from '../v67/Ligacoes67';
 import { Voltar67 } from '../v67/Voltar67';
@@ -97,8 +98,10 @@ export function situacaoAtual(v: Vida): Ocupacao[] {
   const b = v.educacao.basica;
   const m = v.educacao.matricula;
   const inst = instituicaoAtual(v);
-  if (b && !v.educacao.evadiu) out.push({ id: 'escola', lado: 'formacao', rotulo: rotuloSerie(b), detalhe: inst?.nome });
-  if (m) out.push({ id: 'curso', lado: 'formacao', rotulo: nomeDaMatricula(v, m), detalhe: `${m.instituicao}${m.trancado ? ' · trancado' : ''}` });
+  const la = foraAgora74(v);
+  if (la) out.push({ id: 'escola', lado: 'formacao', rotulo: 'O ano fora', detalhe: `Uma escola em ${la.cidade}` });
+  else if (b && !v.educacao.evadiu) out.push({ id: 'escola', lado: 'formacao', rotulo: rotuloSerie(b), detalhe: inst?.nome });
+  if (m && !la) out.push({ id: 'curso', lado: 'formacao', rotulo: nomeDaMatricula(v, m), detalhe: `${m.instituicao}${m.trancado ? ' · trancado' : ''}` });
   if (v.rotinas.some(r => r.id === 'estudar_concurso')) out.push({ id: 'concurso', lado: 'formacao', rotulo: 'Estudando para concurso' });
   const modo = modoDoTrabalho(v);
   const e = v.trabalho.atual;
@@ -139,6 +142,7 @@ export function faseDosCaminhos(v: Vida): string {
   const estuda = (!!v.educacao.basica && !v.educacao.evadiu) || !!v.educacao.matricula;
   if (modo === 'preso') return 'A vida em suspenso';
   if (i < 4) return 'Antes da escola';
+  if (foraAgora74(v)) return 'O ano fora';
   if (modo === 'crianca' || modo === 'estudante') return estuda ? (v.educacao.basica ? 'Os anos de escola' : 'Estudando') : 'Fora da escola';
   if (modo === 'base') return estuda ? 'A escola e a base' : 'A base, o sonho do esporte';
   if (modo === 'aposentado') return estuda ? 'Aposentadoria — e voltar a estudar' : 'Depois do trabalho';
@@ -158,7 +162,8 @@ export function estadoDaDivisao(v: Vida, d: Exclude<DivisaoCaminhos, 'inicio'>):
   const i = idade(v);
   const modo = modoDoTrabalho(v);
   if (d === 'estudos') {
-    const b = v.educacao.basica, m = v.educacao.matricula;
+    const b = v.educacao.basica, m = v.educacao.matricula, la = foraAgora74(v);
+    if (la) return `Um ano de estudo em ${la.cidade}`;
     if (b && !v.educacao.evadiu) return `${rotuloSerie(b)} · desempenho ${palavraDesempenho(b.desempenho)}`;
     if (m) return `${nomeDaMatricula(v, m)}${m.trancado ? ' · trancado' : ''}`;
     if (i < 4) return 'Antes da escola';
@@ -235,6 +240,7 @@ export function proximoNosCaminhos(v: Vida): { texto: string; divisao: Exclude<D
   if (modo === 'procurando') return { texto: 'Procurar trabalho: as vagas ao seu alcance, com o que cada uma pede.', divisao: 'trabalho', parte: 'oportunidades' };
   const pp = proximoPasso(v);
   if (pp) return { texto: pp.resumo, divisao: 'trabalho', parte: 'agora' };
+  if (foraAgora74(v)) return { texto: `Viver o ano em ${foraAgora74(v)!.cidade}: a casa, a escola e os lugares de lá.`, divisao: 'estudos', parte: 'agora' };
   const b = v.educacao.basica;
   if (b && !v.educacao.evadiu) return { texto: `${rotuloSerie(b)}: o boletim diz como vão as matérias.`, divisao: 'estudos', parte: 'desenvolvimento' };
   const m = v.educacao.matricula;

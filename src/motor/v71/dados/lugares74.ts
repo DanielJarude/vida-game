@@ -1,0 +1,177 @@
+/**
+ * VIDA 74 · a cidade do intercâmbio. Antes, o tempo livre eram as mesmas quatro frases em qualquer país. Agora cada destino
+ * tem os seus lugares, e cada lugar é uma história curta em três visitas: a primeira apresenta, a segunda complica, a
+ * terceira deixa alguma coisa. Quem não volta não vê o resto, e o ano tem dez saídas.
+ *
+ * Nos textos valem as mesmas chaves de `destinos71` ({m}, {p}, {f}, {x}, {o}). `l`, `casa`, `ami` e `sau` são o que muda.
+ */
+import type { EfFora71 } from './destinos71';
+
+export type Tipo74 = 'escola' | 'agua' | 'mesa' | 'jogo' | 'monte' | 'som' | 'trabalho' | 'rua';
+export interface Lugar74 { id: string; tipo: Tipo74; nome: string; r: string; ef: EfFora71; t: [string, string, string] }
+const L = (id: string, tipo: Tipo74, nome: string, r: string, ef: EfFora71, ...t: [string, string, string]): Lugar74 => ({ id, tipo, nome, r, ef, t });
+
+export const LUGARES74: Readonly<Record<string, readonly Lugar74[]>> = {
+  montana: [
+    L('escola', 'escola', 'A escola de Bozeman', 'Ficar depois da aula de história', { l: 9, ami: 3 },
+      'O professor pediu que você apontasse o seu país no mapa. O mapa era de 1961. O país estava lá, com outro desenho.',
+      'Pediram a você uma palestra de cinco minutos sobre a sua terra. Você falou doze, e a pergunta foi se lá tem inverno.',
+      'A sua redação ficou presa no mural, com dois erros circulados e um "ótimo" embaixo. {x} tirou o papel no último dia e guardou.'),
+    L('cavalos', 'trabalho', 'O estábulo', 'Limpar as baias com {m}', { casa: 7, sau: -3 },
+      '{m} mostrou uma vez como se segura o balde e foi embora. O cavalo cinza segurou a sua manga com os dentes, sem força.',
+      'O cavalo cinza deixou você montar. Não deixou você escolher para onde.',
+      'Você selou o cinza sem ajuda. {m} apertou a cincha mais um furo, sem comentar, e abriu a porteira.'),
+    L('ginasio', 'jogo', 'O ginásio da escola', 'Ver o jogo de basquete de sexta', { ami: 7, l: 3 },
+      'A cidade inteira estava ali, com a mesma blusa. {x} explicou as regras aos gritos, e você entendeu as que tinham gesto.',
+      'Faltou gente para a banda, e puseram um prato na sua mão. Você bateu na hora errada, e a torcida gostou mais.',
+      'Perderam por um ponto. Ninguém foi embora. {x} dividiu a pipoca com você até limparem a quadra em volta de vocês.'),
+    L('montanha', 'monte', 'A trilha atrás da casa', 'Subir a trilha com {f}', { ami: 4, sau: -7 },
+      '{f} levava um sino pendurado no cinto. Era para o urso ouvir vocês antes de vocês verem o urso.',
+      'Vocês viram a pegada. {f} pôs a mão do lado, comparou e sugeriu descer conversando bem alto.',
+      'Lá em cima dava para ver a casa, do tamanho de uma caixa de fósforos, com a luz da cozinha acesa.')
+  ],
+  quebec: [
+    L('escola', 'escola', 'O colégio de Rimouski', 'Fazer o trabalho em grupo na biblioteca', { l: 9, ami: 3 },
+      'Deram a você a parte dos desenhos, por gentileza. Você desenhou muito bem o que não tinha entendido.',
+      'Desta vez você escreveu um parágrafo. {x} corrigiu nove coisas e copiou uma, porque era melhor do seu jeito.',
+      'Você apresentou o trabalho inteiro. No fim a professora falou depressa, sem lembrar de ir devagar. Foi o elogio.'),
+    L('gelo', 'jogo', 'O rinque atrás da igreja', 'Aprender a patinar', { ami: 7, casa: 2 },
+      'Uma criança de quatro anos passou por você de costas. Você atravessou o rinque segurando uma cadeira de cozinha.',
+      'Sem a cadeira. {x} gritou uma palavra que, você descobriu tarde, queria dizer "freia".',
+      'Puseram você no gol, onde se patina menos. Você defendeu uma com o ombro, sem querer, e fizeram uma pilha de gente em cima.'),
+    L('oficina', 'trabalho', 'A oficina de barcos', 'Lixar casco com {p}', { casa: 8, l: 2 },
+      '{p} deu a você uma lixa e metade de um barco. Trabalharam três horas e trocaram quatro palavras.',
+      '{p} perguntou que nome você daria ao barco. Você disse o primeiro que veio, o de alguém de casa.',
+      'O nome estava pintado na proa, em azul. {p} disse que a tinta era a que tinha sobrado. Era a lata nova.'),
+    L('cais', 'agua', 'O cais no fim da rua', 'Andar no cais com {m}', { casa: 4, sau: -8 },
+      '{m} disse que todo mundo que tem saudade acaba no cais. Já havia duas pessoas lá.',
+      'O rio congelou na beira e estalava. {m} contou de quando morou longe, um ano, e voltou.',
+      'Passou um navio que ia para o sul. Vocês acenaram, e alguém no convés, do tamanho de um grão, acenou também.')
+  ],
+  verona: [
+    L('escola', 'escola', 'O liceu', 'Estudar grego com {f} e {x}', { l: 8, ami: 4 },
+      'Você não sabia grego. {f} também não, e tinha quatro anos de aula. Isso aproximou vocês.',
+      'A professora chamou você à frente. Você traduziu uma linha inteira e sentou antes que ela pedisse a segunda.',
+      '{f} tirou nota boa na prova falada. Correu três quadras para contar a você antes de contar em casa.'),
+    L('loja', 'trabalho', 'A loja de tecidos', 'Ajudar {m} no balcão', { casa: 6, l: 5 },
+      'Você aprendeu os números medindo pano. Até hoje, para você, "sessenta" é um corte de forro azul.',
+      'Uma freguesa discutiu dez minutos com {m}, foi embora ofendida e voltou no dia seguinte. {m} disse que era amizade.',
+      '{m} saiu e deixou você com a loja. Vendeu dois metros de linho a quem só queria perguntar a hora.'),
+    L('praca', 'rua', 'A praça, às seis da tarde', 'Dar a volta na praça com {x}', { ami: 8, l: 3 },
+      'Todo mundo anda em círculo, devagar, e ninguém vai a lugar nenhum. {x} cumprimentou trinta pessoas.',
+      'Desta vez, seis das trinta eram para você.',
+      '{x} parou no meio da volta e apresentou você como "daqui". Um senhor pediu informação a você, e você soube responder.'),
+    L('cozinha', 'mesa', 'A cozinha da avó', 'Fazer massa com {p}', { casa: 9 },
+      '{p} jogou farinha na mesa e quebrou os ovos dentro, como quem faz um vulcão. O seu vulcão vazou.',
+      '{p} provou a sua massa crua e ficou em silêncio. Depois mudou você de lugar: agora era do lado dela.',
+      'Doze pessoas comeram. Alguém elogiou, e {p} apontou para você com a colher, sem sorrir, muito séria. Era orgulho.')
+  ],
+  freiburg: [
+    L('escola', 'escola', 'O ginásio', 'Entrar no grupo de debate', { l: 10 },
+      'O verbo vem no fim da frase. Você esperou o fim de cada uma para saber se era para rir.',
+      'Você discordou de alguém, com o verbo no lugar. O outro agradeceu o argumento e continuou discordando.',
+      'Ganharam o debate da cidade. {x} disse que o seu sotaque fez o júri prestar atenção.'),
+    L('floresta', 'monte', 'A Floresta Negra', 'Caminhar com {x} no domingo', { ami: 6, sau: -5 },
+      'Havia placa para tudo: a trilha, o banco, a vista. {x} parou em todas as vistas marcadas e em nenhuma das outras.',
+      'Vocês saíram da trilha marcada, e {x} ficou nervoso até achar um cogumelo do tamanho de um chapéu.',
+      '{x} contou uma coisa que não tinha contado a ninguém, olhando para a frente. Na trilha é mais fácil.'),
+    L('piano', 'som', 'A oficina de pianos', 'Segurar as ferramentas para {m}', { casa: 8, l: 2 },
+      '{m} pede as chaves pelo número. Você acertou a terceira.',
+      '{m} deixou você afinar uma nota. Demorou quarenta minutos. Ela disse "quase", que nela é muito.',
+      'Um piano ficou pronto, e {m} pediu que você tocasse a primeira nota. "Quem termina é quem ajuda."'),
+    L('padaria', 'mesa', 'A padaria do neto', 'Tomar café na padaria com {f}', { casa: 4, ami: 4 },
+      '{f} pôs três pães na sua frente e perguntou qual era o dele. Você errou, e ele comeu o certo na sua cara.',
+      'Reclamaram do pão de {f}, e o mestre jogou a fornada fora. Você levou dois embaixo do casaco e disse que estavam ótimos.',
+      '{f} passou na prova de padeiro. O primeiro pão com o carimbo dele está no peitoril da sua janela, duro como tijolo.')
+  ],
+  iwata: [
+    L('escola', 'escola', 'A escola de Iwata', 'Entrar no clube de caligrafia', { l: 9, casa: 1 },
+      'Uma hora para um risco. A professora olhou o seu e disse que ele estava com pressa.',
+      'Escolheram para você dois sinais com o som do seu nome. Um quer dizer "ponte".',
+      'O seu trabalho ficou na parede do corredor, entre os dos outros, sem nenhuma etiqueta dizendo que você é de fora.'),
+    L('rio', 'agua', 'A garagem dos barcos', 'Ver {f} remar', { ami: 4, casa: 4 },
+      '{f} rema às cinco da manhã e dorme às oito, sentado, na aula. Você levou chá. Ele bebeu dormindo.',
+      'Faltava quem marcasse o ritmo. Puseram você na proa, com um megafone e quatro palavras decoradas.',
+      'O barco chegou em segundo. {f}, que não fala, falou: "de novo". Vocês desceram o rio outra vez, só os dois.'),
+    L('mercado', 'rua', 'A rua do comércio', 'Fazer as compras com {m}', { l: 6, casa: 4 },
+      '{m} compra o peixe conversando com o peixeiro sobre o tempo. O preço muda durante a conversa.',
+      'Você fez as compras sem ela, com uma lista desenhada. Voltou com tudo e um rabanete de presente.',
+      'O peixeiro cumprimentou você pelo nome e perguntou da saúde do avô. {m} fingiu que não tinha ouvido, contente.'),
+    L('caqui', 'monte', 'O quintal do avô', 'Cuidar do pé de caqui com {p}', { casa: 7, sau: -5 },
+      '{p} fala com a árvore de manhã. Apresentou você.',
+      'Veio um vento forte à noite. {p} já estava no quintal, de pijama, amarrando os galhos. Você segurou a lanterna.',
+      'Os caquis foram pendurados na varanda, em fila. {p} contou quarenta. O seu estava marcado com uma linha vermelha.')
+  ],
+  patzcuaro: [
+    L('escola', 'escola', 'A escola de Pátzcuaro', 'Ensaiar a dança dos velhinhos', { ami: 6, l: 4 },
+      'A dança é de máscara de velho, bengala e tosse. Você tossiu tão bem que a professora veio ver se era de verdade.',
+      'Os passos são rápidos, e o corpo tem que parecer cansado. No seu caso, estava mesmo.',
+      'Vocês dançaram na praça. Uma turista tirou foto e perguntou a você como era viver ali. Você respondeu que era ótimo.'),
+    L('lago', 'agua', 'O lago', 'Pescar com {p}', { casa: 7, sau: -4 },
+      '{p} jogou a rede, que abriu no ar como uma asa. A sua abriu como uma toalha molhada.',
+      'Nada de peixe. {p} tirou o trompete de um saco plástico e tocou para o lago vazio, das seis às sete.',
+      'A sua rede abriu. Vieram três peixes pequenos, e {p} contou na venda que eram doze.'),
+    L('venda', 'trabalho', 'A venda na frente de casa', 'Atender a venda com {m}', { casa: 5, l: 6 },
+      'Metade da freguesia compra fiado. {m} não anota. Lembra.',
+      'Você decorou os fiados. Quando um esqueceu o dele, {m} olhou para você, e você disse o valor.',
+      '{m} foi à missa e deixou a chave. Quando voltou, havia fila, e a fila perguntava por você.'),
+    L('praca', 'som', 'A praça grande', 'Tomar sorvete na praça com {x}', { ami: 7, l: 3 },
+      'Tem sorvete de queijo, de tequila e de milho. {x} pediu os três e deu a você a colher.',
+      'A banda tocou, e {x} dançou com a avó de alguém. Depois empurrou você para a avó de outra pessoa.',
+      'Choveu, e a praça inteira correu para debaixo dos arcos. Vocês ficaram até escurecer, sem falar, no meio de gente que falava.')
+  ],
+  dunedin: [
+    L('escola', 'escola', 'A escola de Dunedin', 'Entrar no time de rúgbi', { ami: 7, l: 3 },
+      'Explicaram que a bola só se passa para trás. Você perguntou como se vai para a frente. "Correndo."',
+      'Você caiu em onze posições diferentes. Serviram laranja no intervalo e disseram que era assim mesmo.',
+      'O último jogo foi na lama. Você não marcou nada e saiu carregad{o}, porque era o costume com quem vai embora.'),
+    L('ovelhas', 'trabalho', 'O galpão da tosquia', 'Ajudar {m} com as ovelhas', { casa: 8 },
+      '{m} tosquia uma em três minutos. Você segurou uma em quinze, e ela saiu com metade do cabelo.',
+      'Uma ovelha fugiu, e oitocentas olharam. {m} disse para você não correr, que elas entendem quem espera.',
+      'Você terminou uma sozinh{o}. {m} pendurou a lã com o seu nome escrito num pedaço de papelão.'),
+    L('xadrez', 'mesa', 'A mesa de xadrez', 'Jogar xadrez com {p}', { casa: 6, sau: -4 },
+      '{p} joga por carta com um homem da Islândia há onze anos. Estão no décimo oitavo lance.',
+      'Ganhou de você em nove jogadas. Virou o tabuleiro e jogou com as suas peças, para mostrar por onde você sairia.',
+      'Você sugeriu um lance contra o islandês. {p} pensou uma semana e pôs no correio.'),
+    L('praia', 'agua', 'A praia dos leões-marinhos', 'Ir à praia com {x}', { ami: 6, sau: -5 },
+      'Havia um leão-marinho dormindo no caminho. Vocês esperaram quarenta minutos. Ali, é ele que passa primeiro.',
+      '{x} entrou na água gelada por uma aposta. Você entrou para não ter que ouvir a história o ano inteiro.',
+      'De noite o céu ficou verde. {x} já tinha visto muitas vezes. Ficou olhando para a sua cara.')
+  ],
+  belfast: [
+    L('escola', 'escola', 'A escola de Belfast', 'Entrar no grupo de teatro', { l: 8, ami: 3 },
+      'Deram a você o papel de um homem estrangeiro. {x} disse que era para aproveitar.',
+      'Você errou uma fala, e o público riu na hora certa. Mandaram manter o erro.',
+      'Na última noite, a cidade inteira parecia estar na terceira fila. {m} aplaudiu antes de todo mundo e uma vez a mais.'),
+    L('costa', 'monte', 'A costa das pedras', 'Pegar o ônibus até a costa com {x}', { ami: 6, sau: -5 },
+      'São milhares de pedras com seis lados, uma encaixada na outra. {x} disse que foi um gigante. Disse sério.',
+      'Veio uma chuva de lado. Vocês comeram o sanduíche dentro de uma cabine de telefone, em pé, com as pernas molhadas.',
+      '{x} levou um amigo da outra ponta da cidade, da outra igreja. Vocês três dividiram o sanduíche, e ninguém falou disso.'),
+    L('cais', 'rua', 'O estaleiro', 'Andar pelo estaleiro com {p}', { casa: 6, l: 3 },
+      'Os guindastes são amarelos e aparecem de qualquer rua. {p} disse que é assim que ele volta para casa.',
+      '{p} contou do pai, que construía navios. Mostrou a parede onde ele escreveu o nome a giz.',
+      '{p} levou um giz. Embaixo do nome do pai pôs o dele e estendeu o giz para você.'),
+    L('sala', 'som', 'A sala de visitas', 'Passar a noite de música em casa', { casa: 6, sau: -4 },
+      'Cada visita canta uma. Chegou a sua vez, e todo mundo ficou esperando com muita paciência.',
+      '{f} pediu uma música da sua terra. Aprendeu em dez minutos e mudou o final.',
+      'Uma vizinha começou a cantar a sua música, a da sua terra, com sotaque daqui. A rua já sabia.')
+  ],
+  brasil: [
+    L('escola', 'escola', 'A escola de Ilhéus', 'Ficar no recreio com a turma', { l: 7, ami: 5 },
+      'Todo mundo fala ao mesmo tempo, e ninguém perde nada. Você perdeu tudo e foi convidad{o} para três coisas.',
+      'Ganhou um apelido. {x} jurou que era carinho, e era.',
+      'Você contou uma piada em português. Teve um segundo de silêncio, e depois o recreio veio abaixo.'),
+    L('praia', 'jogo', 'A praia, no fim da tarde', 'Jogar bola na praia com {f}', { ami: 6, casa: 3 },
+      'O gol eram dois chinelos. Jogaram dezessete contra dezesseis. Você era o dezessete.',
+      '{f} ensinou você a cair. Disse que aprender a jogar vinha depois.',
+      'A bola veio alta, você fechou os olhos e bateu. {f} correu a praia inteira gritando o seu nome.'),
+    L('barco', 'agua', 'O barco no rio', 'Sair de barco com {p}', { casa: 6, sau: -5 },
+      '{p} desligou o motor no meio do mangue e pediu silêncio. O silêncio estava cheio de caranguejo.',
+      'Choveu de um lado do rio e do outro não. {p} pôs o barco bem no meio, para você ver.',
+      '{p} deu o leme a você e sentou na proa, de costas. Foi a maior confiança que alguém já teve em você.'),
+    L('bolo', 'mesa', 'A cozinha de {m}', 'Entregar bolo com {m}', { casa: 7, l: 4 },
+      'Quatro bolos, onze casas. Em cada uma mandaram entrar, sentar e tomar café.',
+      'Você entregou sozinh{o}. Voltou três horas depois, com um pé de manjericão e uma novidade sobre a vizinha.',
+      '{m} pôs um bolo com o seu nome na vitrine da vizinha. Não era aniversário. "É propaganda", disse.')
+  ]
+};

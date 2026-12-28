@@ -33,7 +33,7 @@ import { escrever, idade, idadePessoa, lembrarCom, vinculosVivos } from '../nucl
 import { bloqueio, type Veredito } from '../plausibilidade';
 import { economiaLocal, municipio } from '../dados/lugares';
 import { dinheiro as fmt, flex } from '../texto';
-import { moraComFamiliaDeOrigem } from './domicilio';
+import { moraComFamiliaDeOrigem, noAlojamento74 } from './domicilio';
 import { autonomia } from './autonomia';
 
 /* ------------------------------------------------------------ Quem é a casa */
@@ -226,7 +226,7 @@ function fatorDaRelacao(vin: Vinculo): number {
 /** Mesada: o que sobra para a criança numa casa com folga (e nada numa casa no limite). */
 export function mesadaDaFamilia(v: Vida): number {
   const i = idade(v);
-  if (i < 8 || i >= 18 || !moraComFamiliaDeOrigem(v)) return 0;
+  if (i < 8 || i >= 18 || !(moraComFamiliaDeOrigem(v) || noAlojamento74(v))) return 0;
   const rec = recursosDaFamilia(v);
   const base = porBerco(v, rec.folga, [0, 25, 60, 150, 400], 2500, 12000);
   // REWORK 10.5 · ECO-04: no custo de vida de onde se mora (antes, reais de uma cidade média brasileira em qualquer país).
@@ -289,7 +289,7 @@ export function ajudaMensalDaFamilia(v: Vida): number {
  * A casa, a comida e a luz já são da família (não entram no orçamento de quem mora nela).
  */
 export function apoioEmCasa(v: Vida, essenciais: number, rendaPropria: number): number {
-  if (essenciais <= 0 || !moraComFamiliaDeOrigem(v)) return 0;
+  if (essenciais <= 0 || !(moraComFamiliaDeOrigem(v) || noAlojamento74(v))) return 0;
   const i = idade(v);
   if (i < 18 || i >= 30) return 0;
   const pr = principal(v);

@@ -6,6 +6,7 @@
  * história, afeto, confiança, atrito, presença) — nada é guardado.
  */
 
+import { casaDeFora74, foraAgora74 } from './v71/agora74';
 import type { Pessoa, Vida, Vinculo } from '../motor/tipos';
 import { idade, idadeAoMorrer, idadePessoa, moraCom, vinculosVivos } from '../motor/nucleo';
 import { anoDe, MESES, mesDe } from '../motor/tempo';
@@ -511,6 +512,8 @@ export function emCasa(v: Vida): { texto: string; pessoas: Pessoa[] } {
     const vao = estrada70(v)!.quem.map(id => v.pessoas[id]).filter(p => p?.vivo);
     return { texto: vao.length ? `Na estrada com ${listaNatural(vao.map(p => p.nome))}.` : `Você viaja sozinh${flex(v.eu.tratamento ?? v.eu.genero, 'o', 'a', 'e')}.`, pessoas: vao };
   }
+  const la = foraAgora74(v), gente = la ? casaDeFora74(v) : [];
+  if (gente.length) return { texto: `Em ${la!.cidade}, com ${listaNatural(gente.map(p => p.nome))}.`, pessoas: gente };
   const junto = moraCom(v).filter(p => p.nome);
   // VIDA 66: na república (ou dividindo o aluguel) não se mora sozinho, mesmo sem ninguém do seu círculo na casa.
   if (junto.length === 0 && (v.moradia.tipo === 'republica' || moradores70(v).length)) return { texto: moradores70(v).length ? `Você divide ${v.moradia.tipo === 'republica' ? 'a república' : 'a casa'} com ${listaNatural(moradores70(v).map(p => p.nome))}.` : 'Você divide a casa, numa república.', pessoas: [] };

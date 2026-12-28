@@ -18,6 +18,7 @@ import { FichaDoImovel22 } from '../v22/casa/FichaDoImovel22';
 import { Compras } from './Compras';
 import { emCasa } from '../leitura';
 import { rotuloDe } from '../apresentar';
+import { foraAgora74, municipioAgora74 } from '../v71/agora74';
 import { idadePessoa } from '../../motor/nucleo';
 import { Retrato } from '../avatar/Retrato';
 import { coisasDaVida } from '../../motor/sistemas/coisas';
@@ -85,11 +86,12 @@ export function VidaConcreta({ vida, agir, secao, irSecao, irPara, abrirPessoa }
         {secao === 'casa' && semCasa70(vida) && <div className="casa"><SemCasa71 vida={vida} irSecao={irSecao} abrirPessoa={abrirPessoa} /></div>}
         {secao === 'casa' && !semCasa70(vida) && (
           <div className="casa">
+            {foraAgora74(vida) && <p className="nota">Este ano, você dorme em {foraAgora74(vida)!.cidade}{foraAgora74(vida)!.casa ? `, na casa de ${foraAgora74(vida)!.casa}` : ''}. Esta é a casa que espera a sua volta.</p>}
             {/* VIDA 67: a casa em partes (antes, quase cinco telas seguidas). */}
             <Partes67 chave="casa" rotulo="Partes da Casa" padrao="lar" partes={[
               { id: 'lar' as const, rotulo: 'O lar', oque: 'Onde e com quem você mora, quem paga, o dia a dia', ver: () => <>
                 <Lar vida={vida} agir={agir} abrir={setLugar} />
-                <QuemMoraAqui vida={vida} abrirPessoa={abrirPessoa} />
+                {!foraAgora74(vida) && <QuemMoraAqui vida={vida} abrirPessoa={abrirPessoa} />}
                 <Independencia vida={vida} agir={agir} irSecao={irSecao} />
                 {i >= 18 && <ViverACasa vida={vida} agir={agir} />}
               </> },
@@ -164,7 +166,7 @@ function CabecaVida({ vida, secao, irSecao }: { vida: Vida; secao: SecaoVida; ir
   const liquido = i >= 12 ? balanco(vida).liquido : 0;
   const emCasaDosPais = vida.moradia.tipo === 'pais' || vida.moradia.tipo === 'parente';
   return (
-    <CabecaDaArea area="Dinheiro e lugares" kicker={semCasa70(vida) ? 'Na estrada' : nomeLugar(vida.moradia.municipioId)} titulo={SECOES_VIDA.find(x => x.id === secao)!.rotulo} linha={estadoDaSecao67(vida, secao)}
+    <CabecaDaArea area="Dinheiro e lugares" kicker={semCasa70(vida) ? 'Na estrada' : nomeLugar(municipioAgora74(vida))} titulo={SECOES_VIDA.find(x => x.id === secao)!.rotulo} linha={estadoDaSecao67(vida, secao)}
       fatos={[
         ...(i >= 8 ? [{ rotulo: 'O dinheiro', valor: seg.palavra, tom: aperta ? 'ruim' as const : undefined }] : []),
         ...(i >= 12 && liquido !== 0 && secao === 'dinheiro' ? [{ rotulo: 'O que é seu', valor: dinheiroCurto(liquido), tom: liquido < 0 ? 'ruim' as const : undefined }] : []),

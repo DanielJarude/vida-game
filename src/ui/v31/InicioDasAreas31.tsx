@@ -3,6 +3,7 @@
  * viva da área: a rua com a casa (Vida), a constelação das pessoas (Pessoas), o retrato e as barras da vida (Eu).
  * Tudo aqui é leitura do estado e navegação para as seções de sempre.
  */
+import { foraAgora74, municipioAgora74 } from '../v71/agora74';
 import { antesDasRedes66 } from '../eras/epoca';
 import { avaliarRotina } from '../../motor/sistemas/avaliacaoDaRotina';
 import { modeloRotina, nomeDaRotina } from '../../motor/sistemas/rotinas';
@@ -91,7 +92,7 @@ export function VidaInicio31({ vida, agir, irSecao }: { vida: Vida; agir: (a: Ac
   const nivel = seguranca(vida).nivel;
   const aperta = i >= 18 && (nivel === 'no_vermelho' || nivel === 'apertado');
   const liquido = i >= 12 ? balanco(vida).liquido : 0;
-  const cidade = nomeLugar(vida.moradia.municipioId);
+  const la = foraAgora74(vida), cidade = nomeLugar(municipioAgora74(vida));
   const emCasaDosPais = vida.moradia.tipo === 'pais' || vida.moradia.tipo === 'parente';
   const orc = orcamento(vida);
   const agora: CartaoAgora31[] = [
@@ -100,20 +101,21 @@ export function VidaInicio31({ vida, agir, irSecao }: { vida: Vida; agir: (a: Ac
     { id: 'casa', rotulo: 'Casa', titulo: cap(ondeMora(vida)), detalhe: emCasa(vida).pessoas.length ? `com ${emCasa(vida).pessoas.map(p => p.nome).filter(Boolean).slice(0, 3).join(', ')}` : emCasa(vida).texto.replace(/\.$/, ''), icone: ICONE31.casa, ir: () => irSecao('casa') },
     ...(i >= 12 ? [{ id: 'pertences', rotulo: 'O que é seu', titulo: dinheiroCurto(liquido), detalhe: 'imóveis, veículos, aplicações e objetos', icone: ICONE31.pertences, ir: () => irSecao('pertences'), tom: liquido < 0 ? 'ruim' as const : undefined }] : []),
     ...((vida.justica14?.casos.length ?? 0) > 0 ? [{ id: 'justica', rotulo: 'Na Justiça', titulo: `${vida.justica14!.casos.length} ${vida.justica14!.casos.length === 1 ? 'processo aberto' : 'processos abertos'}`, detalhe: 'o advogado, o acordo, a sentença — em Dinheiro', icone: ICONE31.nossa, ir: () => irSecao('dinheiro'), tom: 'alerta' as const }] : []),
-    { id: 'cidade', rotulo: 'Cidade', titulo: cidade, detalhe: 'o custo de viver aqui, o trajeto, mudar', icone: ICONE31.cidade, ir: () => irSecao('cidade') }
+    { id: 'cidade', rotulo: 'Cidade', titulo: cidade, detalhe: la ? 'os lugares de lá, aonde ir' : 'o custo de viver aqui, o trajeto, mudar', icone: ICONE31.cidade, ir: () => irSecao('cidade') }
   ];
   const passos: Passo31[] = [];
   if (aperta) passos.push({ id: 'aperto', rotulo: 'O mês não fecha: ver para onde vai o dinheiro', nota: 'o extrato e o que dá para cortar', ir: () => irSecao('dinheiro'), destaque: true });
   else if (emCasaDosPais && i >= 18 && rendaPropriaMensal(vida) > 0) passos.push({ id: 'sair', rotulo: 'Com renda própria, dá para pensar em sair de casa', nota: 'procurar um lugar para morar', ir: () => setLugar('alugar'), destaque: true });
   if (i >= 18) passos.push({ id: 'morar', rotulo: 'Procurar um lugar para morar', nota: 'alugar ou comprar', ir: () => setLugar('alugar') });
-  if (i >= 8) passos.push({ id: 'compras', rotulo: 'Ir às compras', nota: 'lojas da cidade e pela internet', ir: () => irSecao('compras') });
-  if (i >= 12) passos.push({ id: 'viagem', rotulo: 'Planejar uma viagem', nota: 'destino, duração, com quem', ir: () => irSecao('viagens') });
-  if (i >= 16) passos.push({ id: 'cidade', rotulo: 'Mudar de cidade ou de país', nota: 'o que muda na vida', ir: () => irSecao('cidade') });
+  if (la) passos.push({ id: 'cidade74', rotulo: `Conhecer ${la.cidade}`, nota: 'os lugares de lá, duas saídas por época', ir: () => irSecao('cidade') });
+  else if (i >= 8) passos.push({ id: 'compras', rotulo: 'Ir às compras', nota: 'lojas da cidade e pela internet', ir: () => irSecao('compras') });
+  if (i >= 12 && !la) passos.push({ id: 'viagem', rotulo: 'Planejar uma viagem', nota: 'destino, duração, com quem', ir: () => irSecao('viagens') });
+  if (i >= 16 && !la) passos.push({ id: 'cidade', rotulo: 'Mudar de cidade ou de país', nota: 'o que muda na vida', ir: () => irSecao('cidade') });
   // VIDA 64: a aba de Apostas só existe para maiores de idade (antes, o bebê via a aba de apostas em Dinheiro).
   return (
     <>
       <Inicio31 area="Dinheiro e lugares" classe="inicio31--vida" kicker="onde e como você vive" titulo={i >= 16 ? `${seg.palavra}: ${dinheiroCurto(Math.round(vida.financas.conta))} na conta` : `${cap(ondeMora(vida))}, em ${cidade}`}
-        cena={<>{i >= 16 && orc.renda + orc.despesa > 0 && <MesDaVida68 renda={orc.renda} despesa={orc.despesa} ir={() => irSecao('dinheiro')} />}{!semCasa70(vida) && <Lar vida={vida} agir={agir} abrir={setLugar} />}</>}
+        cena={<>{i >= 16 && orc.renda + orc.despesa > 0 && <MesDaVida68 renda={orc.renda} despesa={orc.despesa} ir={() => irSecao('dinheiro')} />}{!semCasa70(vida) && !la && <Lar vida={vida} agir={agir} abrir={setLugar} />}</>}
         agora={agora} passos={passos}
         abas={SECOES_VIDA.filter(s => s.id !== 'apostas' || i >= 18).map(s => ({ id: s.id, rotulo: s.rotulo, ir: () => irSecao(s.id) }))} rotuloAbas="Seções de Vida" />
       {lugar && <Lugar vida={vida} agir={agir} qual={lugar} aoFechar={() => setLugar(null)} trocar={setLugar} verNoPatrimonio={() => { setLugar(null); irSecao('pertences'); }} />}
@@ -130,7 +132,7 @@ export function PessoasInicio31({ vida, abrir, irParte, irPara }: { vida: Vida; 
   const perto = i >= 3 ? pessoasQueImportam(vida) : [];
   const sinais = sinaisSociais(vida, 6, true).filter(x => x.pessoaId && vida.pessoas[x.pessoaId]);
   const agora: CartaoAgora31[] = [
-    { id: 'casa', rotulo: 'Em casa', titulo: casa.pessoas.map(p => p.nome).filter(Boolean).slice(0, 3).join(', ') || 'Ninguém', detalhe: casa.pessoas.length > 3 ? `e mais ${casa.pessoas.length - 3}` : undefined, icone: ICONE31.casa, ir: () => irParte('circulo') },
+    { id: 'casa', rotulo: foraAgora74(vida) ? `Na casa, em ${foraAgora74(vida)!.cidade}` : 'Em casa', titulo: casa.pessoas.map(p => p.nome).filter(Boolean).slice(0, 3).join(', ') || 'Ninguém', detalhe: casa.pessoas.length > 3 ? `e mais ${casa.pessoas.length - 3}` : undefined, icone: ICONE31.casa, ir: () => irParte('circulo') },
     ...(i >= 14 ? [{ id: 'amor', rotulo: 'No amor', titulo: afeto ? cap(afeto) : 'Sem ninguém agora', icone: ICONE31.saude, ir: () => irParte('circulo') }] : []),
     ...(perto.length ? [{ id: 'perto', rotulo: 'Quem mais importa', titulo: perto.map(x => x.p.nome).join(', '), icone: ICONE31.circulo, ir: () => abrir(perto[0].p.id) }] : [])
   ];

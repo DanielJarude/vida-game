@@ -50,7 +50,8 @@ export function variar55(v: Vida, texto: string): string {
     v.fatos[k] = n + 1;
     if (n === 0) return texto;
     const ciclo = [...x.outras, texto];
-    return ciclo[(n - 1) % ciclo.length].replace(/\$(\d)/g, (_t, i) => m[Number(i)] ?? '');
+    // VIDA 74: "Seu pai" no meio da frase é "seu pai".
+    return ciclo[(n - 1) % ciclo.length].replace(/\$(\d)/g, (_t, i, onde: number) => { const g = m[Number(i)] ?? ''; return onde > 0 && /^(Seu|Sua) /.test(g) ? g.charAt(0).toLowerCase() + g.slice(1) : g; });
   }
   return texto;
 }

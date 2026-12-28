@@ -113,6 +113,7 @@ import { processarFortuna129, vidaEconomicaDoAno129 } from './sistemas/fortuna12
 import { mundoReage13 } from './sistemas/reconhecimento13';
 import { processarPets } from './sistemas/pets';
 import { processarObrigacoes } from './sistemas/obrigacoes';
+import { acomodar74 } from './sistemas/alojamento74';
 import { partilhar, registroDaPartilha } from './sistemas/sucessao';
 import { processarJustica } from './sistemas/justica';
 import { processarIlicito } from './sistemas/ilicito';
@@ -392,6 +393,7 @@ function viverAno(v: Vida, r: Rng): void {
   fixarEstatura(v);
   reavaliarEmpresas14(v); // VIDA 66: o que mexeu no caixa das empresas depois do ano delas entra no valor
   processarDinheiro(v, r, ec);
+  acomodar74(v); // VIDA 74: quem treina longe mora lá (e quem deixou a base voltou)
   processarObrigacoes(v);
   // VIDA 12.9: os patamares da fortuna, a queda, a insolvência e a volta por cima (silencioso quase sempre).
   processarFortuna129(v);

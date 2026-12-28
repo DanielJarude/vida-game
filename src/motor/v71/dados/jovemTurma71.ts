@@ -64,6 +64,7 @@ export function ajudaEmCasa71(c: CtxJ71): { r: string; t: string; ef: EfeitoJ71 
   const ef: EfeitoJ71 = { conf: 5, laco: 3 };
   if (c.lar === 'so') return { r: 'Pôr a casa em ordem', ef: { estr: -4, feliz: 1 }, t: 'Você lavou, pendurou e fez um arroz que dava para seis. Comeu arroz a semana toda.' };
   if (c.lar === 'acolhimento') return { r: 'Ajudar no jantar da casa', ef, t: 'Você cortou cebola para vinte. Um menino novo perguntou se toda noite era assim, e você disse que melhora.' };
+  if (c.lar === 'alojamento') return { r: 'Ajudar na cozinha do alojamento', ef, t: 'Você descascou batata para trinta e dois. A cozinheira perguntou de onde você era e, no jantar, o seu prato veio com dois bifes.' };
   const v0 = c.velhos.find(x => x.p.id !== c.cuida[0]?.id) ?? c.velhos[0];
   if (v0 && c.ano < 1950) return { r: `Passar a tarde com ${v0.p.nome}`, ef, t: `${v0.p.nome} contou a história de ontem outra vez, com um final melhor. Você descascou as ervilhas e fez as perguntas certas.` };
   if (v0) return { r: `Levar ${v0.p.nome} ao médico`, ef, t: `${v0.p.nome} apresentou você a todo mundo na sala de espera, com cargo e tudo.` };
@@ -124,6 +125,7 @@ export const nivel71 = (x: number, canta?: boolean): string => (canta ? (x >= 75
 export const MUSICAS71 = { cover: { t: () => 'A que todo mundo sabe', s: 'Fácil: dois ou três ensaios. O público canta junto.', pede: 44 }, nossa: { t: (c: CtxJ71) => `"${c.ep([1950, 'Rua de baixo'], [1980, 'Ônibus das seis'], [2010, 'Segunda sem luz'], [9999, 'Visto por último'])}", de vocês`, s: 'Difícil: uns quatro ensaios bons. Se sair, ninguém esquece.', pede: 62 } };
 export const ondeEnsaia71 = (c: CtxJ71): string => {
   if (c.lar === 'acolhimento') return 'no refeitório da casa, depois do jantar';
+  if (c.lar === 'alojamento') return 'no vestiário do clube, depois do treino';
   if (c.casa.casa && !c.velhos.length && !c.casa.mora.some(x => x.bebe)) return c.pequena ? 'no seu quintal' : c.ano < 1960 ? 'no quintal da sua casa' : 'na sua garagem';
   if (c.pequena) return 'num galpão atrás da feira';
   const d = c.turma.find(p => p.id !== '');

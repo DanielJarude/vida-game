@@ -21,12 +21,14 @@ import { chefDe71, equipe71 } from './chef71';
 import { abertas71, renda71, rendendo71 } from './inventor71';
 import { CORES71, obra71 } from './restauro71';
 import { u71 } from '../sistemas/parqueConta71';
+import { PASSOS74 } from '../v74/desafios74';
 import { FALA71, falaInglesDeLa71, PAIS_DE_LA71, reviuALa71 } from './desafiosLer71';
 
-type Estado = NonNullable<Vida['desafio70']>;
+export type Estado71d = NonNullable<Vida['desafio70']>;
+type Estado = Estado71d;
 export type OpDesafio71 = { o: 'desafio71'; acao: 'responder'; passo: string; op: string } | { o: 'desafio71'; acao: 'largar' };
-interface Op71d { id: string; r: string; /** O que se sabe antes de escolher. */ ef: string; e?: Efeito70; a?: string; nao?: string; faz?: () => void; t: string }
-interface Passo71d { id: string; /** Pode voltar em outro ano. */ volta?: true; quando: (v: Vida, e: Estado) => boolean; t: (v: Vida, e: Estado) => string; ops: (v: Vida, e: Estado) => Op71d[] }
+export interface Op71d { id: string; r: string; /** O que se sabe antes de escolher. */ ef: string; e?: Efeito70; a?: string; nao?: string; faz?: () => void; t: string }
+export interface Passo71d { id: string; /** Pode voltar em outro ano. */ volta?: true; quando: (v: Vida, e: Estado) => boolean; t: (v: Vida, e: Estado) => string; ops: (v: Vida, e: Estado) => Op71d[] }
 
 const passou = (v: Vida, e: Estado) => Math.floor((v.t - e.desde) / 12);
 const nome = (v: Vida, id?: string) => (id ? v.pessoas[id]?.nome : undefined) ?? 'alguém';
@@ -169,7 +171,7 @@ const PASSOS: Partial<Record<DesafioId70, Passo71d[]>> = {
     } },
     { id: 'terreno', quando: (v, e) => passou(v, e) >= 1 && passou(v, e) <= 3 && v.moradia.tipo !== 'propria', t: () => 'A prefeitura dá um terreno alto, longe da escola. Ou uma indenização, que não paga uma casa.', ops: (v, e) => [
       { id: 'mutirao', r: 'Pegar o terreno e levantar em mutirão', ef: 'Falta pagar o material; a casa fica pronta em dois anos, se a obra não parar', e: { custo: 3500, estresse: 10 }, faz: () => { e.obra = v.t + 24; }, t: 'Vinte e duas pessoas num domingo. A parede saiu torta e ninguém desfez.' },
-      { id: 'dinheiro', r: 'Pegar o dinheiro', ef: 'Ajuda na entrada de uma casa', e: { custo: -56000 }, t: 'O cheque veio num envelope com janela. Você guardou o envelope também.' },
+      { id: 'dinheiro', r: 'Pegar o dinheiro', ef: 'Ajuda na entrada de uma casa', e: { custo: -100000 }, t: 'O cheque veio num envelope com janela. Você guardou o envelope também.' },
       { id: 'justica', r: 'Entrar na justiça por um valor justo', ef: 'Leva perto de três anos, e pode não dar em nada', e: { custo: 700, estresse: 4 }, t: 'O processo tem quatro volumes e um nome: o seu.' }] },
     { id: 'carne', quando: (v, e) => passou(v, e) >= 1 && v.financas.negativado && v.financas.dividas.some(d => d.descricao === CARNE71), t: () => 'O carnê da cozinha nova continua chegando. A cozinha foi embora com a água.', ops: v => {
       const d = v.financas.dividas.find(x => x.descricao === CARNE71)!, u = preco70(v, 1000) / 1000;
@@ -274,7 +276,7 @@ const chave = (v: Vida, p: Passo71d) => (p.volta ? `${p.id}:${anoDe(v.t)}` : p.i
 function aberto(v: Vida): { p: Passo71d; k: string; e: Estado } | undefined {
   const e = v.desafio70;
   if (!e || e.cumprido || e.perdido || v.morte || v.ramo69 || v.justica?.prisao) return undefined; // no "E se?" o desafio não vale
-  const p = PASSOS[e.id as DesafioId70]?.find(x => !e.passos?.[chave(v, x)] && x.quando(v, e));
+  const p = (PASSOS[e.id as DesafioId70] ?? PASSOS74[e.id as DesafioId70])?.find(x => !e.passos?.[chave(v, x)] && x.quando(v, e));
   return p && { p, k: chave(v, p), e };
 }
 const custoDe = (v: Vida, o: Op71d) => (idade(v) < 18 ? 0 : preco70(v, o.e?.custo ?? 0));

@@ -14,6 +14,7 @@ import { clamp, rngDe } from '../rng';
 import { nomear, rotuloDoAcontecido55 } from '../sistemas/extrato';
 import { cabeNaEstrada70 } from '../sistemas/estrada70';
 import { calada71 } from '../sistemas/fora71';
+import { cabeNoAlojamento74 } from '../sistemas/domicilio';
 import { DECISOES_DE_CONTRATO, registrarDecisaoDeCarreira, trajetoriaDeSituacao } from '../sistemas/situacoes';
 
 const POR_ID = new Map<string, Conteudo>();
@@ -73,6 +74,7 @@ export function preparar(c: Conteudo, v: Vida, r: Rng): Ctx | null {
   if (i < c.idade[0] || i > c.idade[1]) return null;
   if (!cabeNaEstrada70(v, c.tema)) return null; // VIDA 70: na grande viagem, o que é de casa e do trabalho espera
   if (calada71(v, c.id)) return null; // VIDA 71: a adolescência jogada já conta isso
+  if (!cabeNoAlojamento74(v, c)) return null; // VIDA 74: o quarto do clube não tem vizinho de cima nem aluguel
   if (!noEscopo(c.escopo, lugarDe(v.moradia.municipioId))) return null;
   if (aposentadoPelaRecusa64(v, c)) return null;
   const ult = ultimaOcorrencia(v, c.id);
@@ -352,7 +354,7 @@ export function orcamentoDeDecisoes(v: Vida): number {
 export function prepararCom(c: Conteudo, v: Vida, r: Rng, papeis: Record<string, string>): Ctx | null {
   const i = idade(v);
   if (v.morte || i < c.idade[0] || i > c.idade[1]) return null;
-  if (!cabeNaEstrada70(v, c.tema) || calada71(v, c.id)) return null;
+  if (!cabeNaEstrada70(v, c.tema) || calada71(v, c.id) || !cabeNoAlojamento74(v, c)) return null;
   if (!noEscopo(c.escopo, lugarDe(v.moradia.municipioId))) return null;
   if (aposentadoPelaRecusa64(v, c)) return null;
   const ult = ultimaOcorrencia(v, c.id);
@@ -410,13 +412,15 @@ export function vidaComumDoAno(v: Vida): void {
  * um por ano, numa parte dos anos; a decisão só num ano que ainda não teve nenhuma.
  */
 const DAS_FASES = /^(inf|ado|adu)1241_/;
+/** VIDA 74: as situações novas da infância entram também nestes sorteios (cada um tinha três ou quatro, e eram sempre as mesmas). */
+const INFANCIA74 = /^inf74_/;
 export function vidaPorFasesDoAno(v: Vida): void {
   if (v.morte) return;
   const r = rngDe(v.id, 'vida_por_fases_1241', v.t);
   if (!r.chance(idade(v) >= 18 ? 0.28 : 0.22)) return;
   const cabeDecisao = !v.momento && !v.fila?.length && decisoesDoAno(v) === 0;
   const lista: { c: Conteudo; ctx: Ctx }[] = [];
-  for (const c of CATALOGO) { if (!c.manual || !DAS_FASES.test(c.id) || (c.tipo === 'decisao' && !cabeDecisao)) continue; const ctx = preparar(c, v, r); if (ctx) lista.push({ c, ctx }); }
+  for (const c of CATALOGO) { if (!(c.manual ? DAS_FASES.test(c.id) : INFANCIA74.test(c.id)) || (c.tipo === 'decisao' && !cabeDecisao)) continue; const ctx = preparar(c, v, r); if (ctx) lista.push({ c, ctx }); }
   const x = r.weighted(lista, y => peso(y.c, y.ctx));
   if (!x) return;
   if (x.c.tipo === 'acontecimento') { aplicarAcontecimento(v, x.c, x.ctx); return; }
@@ -452,7 +456,7 @@ export function vidaDe15DoAno(v: Vida): void {
   if (!r.chance(i < 13 ? 0.4 : i < 18 ? 0.3 : i >= 62 ? 0.22 : 0.1)) return;
   if (v.momento || v.fila?.length || decisoesDoAno(v) > 0) return;
   const lista: { c: Conteudo; ctx: Ctx }[] = [];
-  for (const c of CATALOGO) { if (!c.manual || !DA_VIDA15.test(c.id)) continue; const ctx = preparar(c, v, r); if (ctx) lista.push({ c, ctx }); }
+  for (const c of CATALOGO) { if (!(c.manual ? DA_VIDA15.test(c.id) : INFANCIA74.test(c.id))) continue; const ctx = preparar(c, v, r); if (ctx) lista.push({ c, ctx }); }
   const x = r.weighted(lista, y => peso(y.c, y.ctx));
   if (x && x.c.tipo === 'decisao') abrirDecisao(v, x.c, x.ctx);
 }

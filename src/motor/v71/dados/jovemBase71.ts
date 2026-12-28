@@ -8,13 +8,14 @@ import { comPreposicao, flex, ge, listaNatural } from '../../texto';
 import { municipio, pertoDaAgua } from '../../dados/lugares';
 import { ocupacaoOuNula } from '../../dados/ocupacoes';
 import { recursosDaFamilia } from '../../sistemas/origem';
+import { noAlojamento74 } from '../../sistemas/domicilio';
 import { ladoDaVida, paisNatal } from '../../mundo/vida';
 import { temAcesso } from '../../eras/base/contexto';
 import { perfilDoPais, temPerfil } from '../../mundo/registro';
 import { retrato71, type Caso71, type Retrato71 } from '../retrato71';
 
 /** Quem cria. `duas`: mãe e pai separados, na mesma cidade, os dois presentes. `so`: ninguém mais velho em casa. */
-export type Lar71 = 'dois' | 'um' | 'padrasto' | 'duas' | 'avos' | 'irmao' | 'parente' | 'acolhimento' | 'so';
+export type Lar71 = 'dois' | 'um' | 'padrasto' | 'duas' | 'avos' | 'irmao' | 'parente' | 'acolhimento' | 'alojamento' | 'so';
 export type TipoJ71 = 'festa' | 'casa' | 'escola' | 'trabalho' | 'amigo' | 'rua' | 'amor' | 'volta';
 export type MarcaJ71 = 'assume' | 'mente' | 'junta' | 'segredo' | 'chave' | 'cuida' | 'ganha' | 'leal' | 'coragem' | 'estudo';
 export const MARCAS_J71: Record<MarcaJ71, string> = {
@@ -64,6 +65,7 @@ export function outroLado71(v: Vida): Pessoa | undefined {
 }
 export function lar71(v: Vida): Lar71 {
   if (v.moradia.acolhimento) return 'acolhimento';
+  if (noAlojamento74(v)) return 'alojamento';
   const cs = cuidam71(v);
   if (!cs.length) return 'so';
   const pars = cs.map(p => vinDe(v, p)?.parentesco ?? '');
@@ -126,7 +128,7 @@ export function mista71(pais: string, ano: number, particular: boolean, pequena:
 export interface FioJ71 { conf: number; turma: Pessoa[]; marcas: string[]; mentiras: Mentira71[]; briga: boolean; amor?: Pessoa; amorPasso: number }
 export function ctxJ71(v: Vida, f: FioJ71, a?: string, b?: string): CtxJ71 {
   const casa = retrato71(v), lar = lar71(v), cuida = cuidam71(v), m = municipio(v.moradia.municipioId), basica = v.educacao.evadiu ? undefined : v.educacao.basica;
-  const p0 = cuida[0], q = p0 ? chama71(v, p0) : lar === 'acolhimento' ? (casa.ano < 1975 ? 'a encarregada da casa' : 'a educadora de plantão') : 'ninguém';
+  const p0 = cuida[0], q = p0 ? chama71(v, p0) : lar === 'acolhimento' ? (casa.ano < 1975 ? 'a encarregada da casa' : 'a educadora de plantão') : lar === 'alojamento' ? 'o monitor do alojamento' : 'ninguém';
   const g = p0?.genero ?? 'feminino', leste = casa.pais === 'DE' && casa.ano < 1991 && ladoDaVida(v) === 'leste', nada: Pessoa = f.turma[0] ?? p0 ?? casa.mora[0]?.p ?? ({ id: '', nome: 'alguém', genero: 'feminino', tNasc: v.eu.tNasc, vivo: true } as Pessoa);
   const irm = new Set(irmaos(v).map(p => p.id)), emp = v.trabalho.atual;
   const natal = paisNatal(v), aqui = casa.pais, falaDaCasa = temPerfil(natal) ? perfilDoPais(natal).idiomas[0] : undefined;
@@ -163,6 +165,7 @@ export function horaDe71(c: CtxJ71, conf = c.conf): Hora71[] {
   switch (c.lar) {
     case 'so': return [{ de: 'Você', porque: 'Ninguém fica acordado esperando. Às vezes você gostaria.' }];
     case 'acolhimento': return [{ h: conf < 25 ? 0 : c.i >= 16 ? 21 : 20, de: 'A regra da casa', porque: c.ano < 1975 ? 'Vale para todos. Depois dessa hora, o portão tem cadeado.' : 'Vale para todos. Mais tarde que isso, só com autorização assinada antes.' }];
+    case 'alojamento': return [{ h: conf < 25 ? 0 : c.i >= 16 ? 22 : 21, de: 'A regra do alojamento', porque: 'O monitor confere os quartos. Véspera de jogo, uma hora antes.' }];
     case 'avos': return [{ h: por(-1), de: c.Q, porque: `${c.Q} não dorme enquanto a porta não bate.` }];
     case 'irmao': return [{ h: por(1), de: c.Q, porque: `${c.Q} já teve a sua idade há pouco tempo.` }];
     case 'duas': return [{ h: por(0), de: c.Q, porque: 'Na casa da semana.' }, ...(c.outro ? [{ h: Math.min(24, Math.max(18, base(Math.max(42, c.v.vinculos[c.outro.id]?.confianca ?? 50)) + 1 + idadeMuda + epoca + moca)), de: cap71(chama71(c.v, c.outro)), porque: 'Na outra casa, a regra é outra.' }] : [])];

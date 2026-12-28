@@ -82,7 +82,7 @@ export function montar71(v: Vida, r: Rng, e: Estado, d: Desafio70): void {
       solteiro(v);
       const av = parentes(v, 'avo').find(p => p.genero === 'masculino') ?? (() => { const p = criarPessoa(v, r, { idade: 81, genero: 'masculino', municipioId: mun, sobrenome: v.eu.sobrenome }); vincular(v, p, { parentesco: 'avo', origem: 'familia', proximidade: 74 }); return p; })();
       if (av.vivo) perder(v, av, 0);
-      semTrabalho(v); contratar(v, rngDe(v.id, 'galpao71'), ocupacao('mecanico'), 'indicacao'); trabalhou(v, 'mecanico', 'uma oficina de bairro', v.t - 24, v.t, 'trocou de oficina');
+      semTrabalho(v); contratar(v, rngDe(v.id, 'galpao71'), ocupacao('mecanico'), 'indicacao'); v.trabalho.historico = []; trabalhou(v, 'mecanico', 'uma oficina de bairro', v.t - 48, v.t, 'trocou de oficina');
       if (!v.trabalho.licencas.includes('cnh')) v.trabalho.licencas.push('cnh');
       const id = `ve${v.seq++}`;
       v.financas.bens.push({ id, tipo: 'veiculo', modeloId: 'classico', versaoId: 'epm_chevrolet_master', nome: 'Chevrolet Master', valor: 6000, precoPago: 0, tCompra: v.t, estado: 18, anoFabricacao: 1933, usado: true, herdado: true, parado: true, dono: 'eu', cor: '#26262a', corNome: 'preto', historia: [{ t: v.t, texto: `Era de ${av.nome}, que desmontou inteiro e não teve tempo de montar.` }] } as never);
@@ -96,7 +96,7 @@ export function montar71(v: Vida, r: Rng, e: Estado, d: Desafio70): void {
       break;
     }
     case 'estrela': {
-      semTrabalho(v); trabalhou(v, 'cozinheiro', 'um restaurante no centro', v.t - 132, v.t - 48, 'foi ser subchefe'); trabalhou(v, 'cozinheiro', 'a casa onde você ainda está', v.t - 48, v.t, 'assumiu a cozinha');
+      semTrabalho(v); v.trabalho.historico = []; trabalhou(v, 'cozinheiro', 'um restaurante no centro', v.t - 132, v.t - 48, 'foi ser subchefe'); trabalhou(v, 'cozinheiro', 'a casa onde você ainda está', v.t - 48, v.t, 'assumiu a cozinha');
       contratar(v, rngDe(v.id, 'estrela71'), ocupacao('chef'), 'oportunidade');
       fazerChef71(v, { o: 'chef71', acao: 'comecar' });
       const h = chefDe71(v); if (!h) { e.alvo = NAO_COUBE71; break; }
@@ -109,7 +109,7 @@ export function montar71(v: Vida, r: Rng, e: Estado, d: Desafio70): void {
       const ex = criarPessoa(v, r, { idade: 41, genero: 'masculino', municipioId: 'florianopolis-sc' }), vx = vincular(v, ex, { origem: 'romance', proximidade: 22, estagio: 'conhecido' });
       vx.tInicio = v.t - 190; vx.romance = { estagio: 'ex', tEstagio: v.t - 60, tInicio: v.t - 190, envolvimento: 5 };
       const a = crianca(v, r, 11, 'feminino', ex.id), b = crianca(v, r, 7, 'masculino', ex.id);
-      trabalhou(v, 'operador_confeccao', 'uma confecção na beira do rio', v.t - 110, v.t, 'a água levou as máquinas');
+      v.trabalho.historico = []; trabalhou(v, 'operador_confeccao', 'uma confecção na beira do rio', v.t - 110, v.t, 'a água levou as máquinas');
       v.financas.bens = []; v.financas.conta = 2600; divida(v, 19000, 0.01, 60, CARNE71, 'cartao'); v.financas.dividas[0].parcela = 0; v.financas.negativado = true; v.fatos['negativado_desde'] = v.t; v.fatos['ja_foi_negativado'] = v.t;
       morar(v, { tipo: 'cedida', municipioId: mun, aluguel: 0, padrao: 1, tInicio: v.t, bairro: 'no ginásio da escola' });
       for (const p of [a, b]) v.vinculos[p.id].convivio = ['casa'];
@@ -118,7 +118,7 @@ export function montar71(v: Vida, r: Rng, e: Estado, d: Desafio70): void {
       break;
     }
     case 'patente': {
-      semTrabalho(v); trabalhou(v, 'operador_producao', 'uma fábrica de refrigeradores', v.t - 240, v.t, 'a linha fechou');
+      semTrabalho(v); v.trabalho.historico = []; trabalhou(v, 'operador_producao', 'uma fábrica de refrigeradores', v.t - 240, v.t, 'a linha fechou');
       v.trabalho.experiencia['mecanica'] = Math.max(v.trabalho.experiencia['mecanica'] ?? 0, 36);
       if (v.moradia.tipo !== 'propria' || !modeloMoradia(v.moradia.modeloId ?? 'kitnet').casa) casaSua(v, 'casa_2q', 'num bairro de operários', 14);
       v.financas.conta = 46000; v.inventor71 = undefined;
@@ -130,7 +130,7 @@ export function montar71(v: Vida, r: Rng, e: Estado, d: Desafio70): void {
     }
     case 'verba': {
       semTrabalho(v); formar(v, 'arqueologia', 'Arqueologia', 'arqueologia', 28);
-      trabalhou(v, 'arqueologo', 'a universidade', v.t - 336, v.t, 'passou a coordenar');
+      v.trabalho.historico = []; trabalhou(v, 'arqueologo', 'a universidade', v.t - 336, v.t, 'passou a coordenar');
       contratar(v, rngDe(v.id, 'verba71'), ocupacao('arqueologo_coord'), 'oportunidade'); v.trabalho.experiencia['arqueologia'] = 336;
       v.arqueologia71 = undefined; const a = (v.arqueologia71 = estadoArq71(v)) as NonNullable<Vida['arqueologia71']>;
       a.nome = 34; a.gente.des = { ...a.gente.des, nome: 'Davi', genero: 'masculino', idade: 26 };
@@ -147,7 +147,7 @@ export function montar71(v: Vida, r: Rng, e: Estado, d: Desafio70): void {
       let q: Pessoa | undefined = irmaos(v).find(p => p.genero === 'masculino' && p.vivo);
       if (!q) { q = criarPessoa(v, r, { idade: 64, genero: 'masculino', municipioId: mun, sobrenome: v.eu.sobrenome }); vincular(v, q, { parentesco: 'irmao', origem: 'familia', proximidade: 66 }); }
       perder(v, q, 1); lembrarCom(v, q.id, 'Deixou o parque para você, com o portão rangendo.', 'antigo', 3);
-      semTrabalho(v); trabalhou(v, 'costureiro', 'por conta própria', v.t - 300, v.t, 'herdou um parque');
+      semTrabalho(v); v.trabalho.historico = []; trabalhou(v, 'costureiro', 'por conta própria', v.t - 300, v.t, 'herdou um parque');
       v.financas.empresas = []; const guarda = v.financas.conta;
       abrirEmpresa(v, 'parque', false);
       const m = v.financas.empresas![0] as Empresa, p = m?.setor?.parque71; if (!p) { e.alvo = NAO_COUBE71; break; }

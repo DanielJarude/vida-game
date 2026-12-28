@@ -28,7 +28,7 @@ const temInstrumento = (v: Vida) => (v.financas.coisas ?? []).some(t => ['violao
 export const ACONTECIMENTOS_1241: Conteudo[] = [
   /* ================================================================ infância */
   {
-    id: 'inf1241_feira_de_ciencias', manual: true, tipo: 'decisao', idade: [8, 11], tema: 'escola', peso: 2,
+    id: 'inf1241_feira_de_ciencias', manual: true, tipo: 'decisao', idade: [8, 11], tema: 'escola', peso: 0.9,
     papeis: { adulto: P.genitorEmCasa },
     quando: c => naEscola(c.v),
     titulo: 'A feira de ciências',

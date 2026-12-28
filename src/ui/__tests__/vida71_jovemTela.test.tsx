@@ -26,7 +26,7 @@ function Palco({ v0, tela }: { v0: Vida; tela: (v: Vida, agir: (a: Acao) => bool
 }
 const abrir = (v0: Vida, tela: (v: Vida, agir: (a: Acao) => boolean) => ReactNode) => render(<Palco v0={v0} tela={tela} />);
 const toca = (rx: RegExp | string) => fireEvent.click(screen.getByRole('button', { name: rx }));
-const primeira = () => fireEvent.click(document.querySelector<HTMLButtonElement>('.opcoes68 button, .dec68 button:not([aria-expanded])')!);
+const primeira = () => fireEvent.click(document.querySelector<HTMLButtonElement>('.lugar74, .opcoes68 button, .dec68 button:not([aria-expanded])')!);
 beforeEach(() => window.localStorage.clear());
 afterEach(cleanup);
 
@@ -67,7 +67,7 @@ describe('VIDA 71 · o intercâmbio na tela', () => {
     toca(/Embarcar para Verona/);
     expect(ondeEstaAgora71(atual)).toMatch(/^Verona, Itália · na casa de .+, em intercâmbio$/); expect(atual.intercambio71!.atual!.dest).toBe('verona'); expect(document.querySelectorAll('.borrao71').length).toBeGreaterThan(0);
     const cobertas = document.querySelectorAll('.borrao71').length; toca(/falar de novo/); expect(document.querySelectorAll('.borrao71').length).toBeLessThan(cobertas);
-    for (let i = 0; i < 12 && !atual.intercambio71!.atual!.pronto; i++) primeira();
+    for (let i = 0; i < 20 && !atual.intercambio71!.atual!.pronto; i++) primeira();
     expect(screen.getByText('O ano acabou')).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'O diário' })); expect(document.querySelectorAll('.diario71 li')).toHaveLength(5);
   });

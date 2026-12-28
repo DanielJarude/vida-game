@@ -37,4 +37,11 @@ export function rendaPerCapita(v: Vida): number {
   return rendaDomiciliar(v) / (moradores(v).length + 1);
 }
 
+/** VIDA 74: mora no alojamento do clube (a base longe de casa). A família segue sustentando; o clube dá cama e comida. */
+export const noAlojamento74 = (v: Vida): boolean => v.moradia.tipo === 'cedida' && !!v.moradia.alojamento74;
+
 export const moraComFamiliaDeOrigem = (v: Vida) => v.moradia.tipo === 'pais' || v.moradia.tipo === 'parente';
+
+/** O que é da casa, do vizinho e do aluguel não acontece com quem mora num quarto do clube. */
+const DE_QUEM_TEM_CASA: ReadonlySet<string> = new Set(['jov30_vizinho', 'jov30_aperto', 'ami_novo_vizinho', 'adu_ferias']);
+export const cabeNoAlojamento74 = (v: Vida, c: { id: string; tema: string }): boolean => !noAlojamento74(v) || c.id.startsWith('aloj74_') || (c.tema !== 'casa' && !DE_QUEM_TEM_CASA.has(c.id));

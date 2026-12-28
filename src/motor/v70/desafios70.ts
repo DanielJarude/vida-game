@@ -8,7 +8,7 @@ import { DESAFIOS70, desafio70, type Desafio70 } from '../dados/desafios70';
 import { criarVida } from '../criacao';
 import { avancarAno } from '../ano';
 import { executar } from '../acoes';
-import { escrever, filhos, idade, idadePessoa, parceiro, vinculosVivos } from '../nucleo';
+import { escrever, filhos, idade, idadePessoa, irmaos, mae, pai, parceiro, vinculosVivos } from '../nucleo';
 import { criarPessoa, vincular } from '../pessoas';
 import { rngDe, type Rng } from '../rng';
 import { anoDe } from '../tempo';
@@ -21,18 +21,25 @@ import { parcelaPrice } from '../sistemas/dinheiro';
 import { paisesVisitados70 } from '../sistemas/verificar70';
 import { montar71, NAO_COUBE71, serve71 } from '../v71/desafiosMontar71';
 import { novaPropriedade, povoar, valorDaPropriedade } from '../v18/rural/fazenda18';
+import { arrumarPassado74, PILOTO74 } from '../v74/passadoDesafio74';
 import { ganchosEmOrdemFixa71 } from '../sistemas/ganchosDoAno39';
 
 export const ANO_DO_DESAFIO70 = 2026;
 
+/** VIDA 74: o piloto diz não ao que abriria outra história (a farda, a política, o esquema); no resto, a primeira opção livre. */
+const RECUSA74 = /^(nao|recusar|agora_nao)(_|$)/;
 const viver = (v: Vida): Vida => {
-  for (let k = 0; k < 12 && v.momento && !v.morte; k++) v = executar(v, { tipo: 'decidir', opcaoId: (v.momento.opcoes.find(o => !o.bloqueio) ?? v.momento.opcoes[0]).id }).vida;
+  for (let k = 0; k < 12 && v.momento && !v.morte; k++) { const livres = v.momento.opcoes.filter(o => !o.bloqueio); v = executar(v, { tipo: 'decidir', opcaoId: ((idade(v) >= 16 ? livres.find(o => RECUSA74.test(o.id)) : undefined) ?? livres[0] ?? v.momento.opcoes[0]).id }).vida; }
   return v;
 };
 /** O que o piloto não pode ter feito, para a situação caber. */
 function serve(v: Vida, d: Desafio70): boolean {
   if (v.morte || v.justica?.prisao || v.justica?.processo) return false;
   if (d.nova) return serve71(v, d.id);
+  // VIDA 74: quem diz não ter ninguém não pode ter três irmãos, e a casa de uma herdeira só não se divide.
+  if ((d.id === 'zero' || d.id === 'herdeira') && irmaos(v).length) return false;
+  if (d.id === 'fazenda' && (filhos(v).length || parceiro(v))) return false;
+  if (d.id === 'estrada' && filhos(v).length > 3) return false;
   const jovem = d.id !== 'fazenda' && d.id !== 'estrada';
   return !jovem || (!filhos(v).length && parceiro(v)?.vin.romance?.estagio !== 'casamento');
 }
@@ -74,14 +81,20 @@ function montar(v: Vida, d: Desafio70): void {
     case 'garagem': {
       const f = garantirFrente(v, 'musica'); f.habilidade = Math.max(f.habilidade, 48); f.interesse = 85; f.meses = Math.max(f.meses, 48);
       v.financas.conta = 600;
-      contar(v, 'Um vizinho emprestou a guitarra. A garagem virou o lugar de ensaiar.', 'lazer'); break;
+      contar(v, 'Colou uma folha na porta da garagem: "ensaio às cinco". Embaixo, alguém escreveu: "por quê?".', 'lazer'); break;
     }
     case 'zero': {
-      for (const { p, vin } of vinculosVivos(v)) if (vin.parentesco && !p.especie) perder(v, p, 1 + r.int(0, 6));
+      // VIDA 74: morreram os pais e os avós. Os tios existem, longe, e nunca ligaram (antes, treze parentes morriam de uma vez).
+      for (const { p, vin } of vinculosVivos(v)) {
+        if (p.id === mae(v)?.id) perder(v, p, 4); else if (p.id === pai(v)?.id) perder(v, p, 1); else if (vin.parentesco === 'avo') perder(v, p, 6);
+        else if (vin.parentesco && !p.especie) { vin.proximidade = Math.min(8, vin.proximidade); vin.convivio = []; }
+        else if (p.especie) perder(v, p, 1);
+        else vin.proximidade = Math.min(30, vin.proximidade);
+      }
       solteiro(v); semTrabalho(v);
       v.financas.bens = []; v.financas.conta = 300;
       morar(v, { tipo: 'republica', municipioId: mun, modeloId: 'republica', aluguel: 550, padrao: 2, tInicio: v.t });
-      contar(v, 'Ficou sem ninguém da família. Alugou um quarto e recomeçou com uma mochila.', 'lugar'); break;
+      contar(v, 'Alugou o quarto dos fundos de dona Odete. Chegou com uma mochila, R$ 300 e ninguém para avisar que tinha chegado.', 'lugar'); break;
     }
     case 'herdeira': {
       for (const { p, vin } of vinculosVivos(v)) if (['pai', 'mae', 'padrasto', 'madrasta'].includes(vin.parentesco ?? '')) perder(v, p, 1);
@@ -103,7 +116,7 @@ function montar(v: Vida, d: Desafio70): void {
       const f = crianca(v, r, 7, 'feminino', ex.id), vf = v.vinculos[f.id];
       vf.proximidade = 12; vf.confianca = 15; vf.convivio = [];
       v.justica = { antecedentes: [{ t: v.t - 74, categoria: 'violencia', desfecho: 'prisao', anos: 6 }], tSaida: v.t };
-      trabalhou(v, 'pedreiro', 'por conta própria', v.t - 120, v.t - 74, 'foi preso');
+      v.trabalho.historico = []; trabalhou(v, 'pedreiro', 'por conta própria', v.t - 120, v.t - 74, 'foi preso');
       v.fatos['esteve_preso'] = v.t - 72;
       morar(v, { tipo: 'cedida', municipioId: mun, aluguel: 0, padrao: 1, tInicio: v.t });
       contar(v, `Saiu depois de seis anos. ${f.nome} tinha um ano quando a porta fechou; agora tem sete.`, 'filhos', [f.id]); e.alvo = f.id; break;
@@ -112,10 +125,11 @@ function montar(v: Vida, d: Desafio70): void {
       semTrabalho(v);
       const f = garantirFrente(v, 'futebol'); f.habilidade = 80; f.interesse = 90; f.meses = Math.max(f.meses, 220);
       const c = clubesNaDivisao(v, 3, undefined, 'BR').find(x => x.cidade === mun) ?? clubesNaDivisao(v, 3, undefined, 'BR')[0];
-      v.caminhos.esporte = undefined;
+      v.caminhos.esporte = undefined; v.trabalho.historico = []; const antes74 = v.biografia.length;
       entrarNaBase(v, 'futebol', c.cidade, c.nome); profissionalizar(v, r, 3);
       const s = v.caminhos.esporte as Vida['caminhos']['esporte'];
       if (s) { s.tInicio = v.t - 12 * 17; s.tFase = v.t - 12 * 14; s.lesoes = 2; s.espaco = 'reserva'; s.contratoAte = v.t + 12; s.reputacao = 42; }
+      v.biografia.length = antes74; // a base e o primeiro contrato são de vinte anos antes (`passadoDesafio74`)
       v.financas.conta = Math.max(v.financas.conta, 60000);
       contar(v, 'Voltou da segunda cirurgia no joelho. O contrato vai até o fim do ano, e a vaga é no banco.', 'trabalho'); break;
     }
@@ -123,7 +137,7 @@ function montar(v: Vida, d: Desafio70): void {
       const par = parceiro(v)?.p ?? (() => { const p = criarPessoa(v, r, { idade: 45, genero: 'masculino', municipioId: mun }); const x = vincular(v, p, { origem: 'romance', proximidade: 80 }); x.tInicio = v.t - 220; x.romance = { estagio: 'casamento', tEstagio: v.t - 200, tInicio: v.t - 220, envolvimento: 80 }; return p; })();
       perder(v, par, 1);
       while (filhos(v).filter(p => p.vivo).length < 2) { const n = filhos(v).length; crianca(v, r, n ? 12 : 16, n ? 'feminino' : 'masculino', par.id); }
-      semTrabalho(v); trabalhou(v, 'produtor_rural', 'por conta própria', v.t - 180, v.t - 1, 'a fazenda ficou só com você');
+      semTrabalho(v); v.trabalho.historico = []; trabalhou(v, 'produtor_rural', 'por conta própria', v.t - 180, v.t - 1, 'a fazenda ficou só com você');
       const p = novaPropriedade(v, r, 'pecuaria', 300, mun, 'heranca'); povoar(p, r, anoDe(v.t), 0.8);
       const gado = p.rebanhos.find(x => x.especie.startsWith('gado')) ?? p.rebanhos[0]; if (gado) { gado.cabecas = 200; gado.sanidade = 55; }
       p.admin29 = 'voce';
@@ -142,12 +156,12 @@ function montar(v: Vida, d: Desafio70): void {
       if (!v.trabalho.licencas.includes('cnh')) v.trabalho.licencas.push('cnh');
       v.financas.conta = Math.max(v.financas.conta, 220000); v.corpo.saude = Math.max(v.corpo.saude, 72);
       v.financas.bens.push({ id: `ve${v.seq++}`, tipo: 'veiculo', modeloId: 'motorhome', versaoId: 'ducato_motorhome', nome: 'motorhome', valor: 130000, precoPago: 130000, tCompra: v.t, estado: 52, anoFabricacao: anoDe(v.t) - 17, usado: true, dono: 'eu', cor: '#6f8f6a', corNome: 'verde', historia: [{ t: v.t, texto: 'Comprado usado, com 17 anos de estrada.' }] });
-      trabalhou(v, 'motorista_onibus', 'Viação Ilha Verde', v.t - 12 * 34, v.t, 'aposentou-se');
+      v.trabalho.historico = []; trabalhou(v, 'motorista_onibus', 'Viação Ilha Verde', v.t - 12 * 34, v.t, 'aposentou-se');
       e.base = paisesVisitados70(v).length;
       contar(v, 'Aposentou-se numa terça. Na quarta, o motor do motorhome velho pegou de primeira.', 'trabalho'); break;
     }
   }
-  if (e.alvo !== NAO_COUBE71) v.desafio70 = e;
+  if (e.alvo !== NAO_COUBE71) { v.desafio70 = e; arrumarPassado74(v, d.id); }
 }
 
 export interface Passo70 { anos: number; de: number }
@@ -156,6 +170,7 @@ export function* montagem70(id: string, memoria?: string[]): Generator<Passo70, 
   const d = desafio70(id) ?? DESAFIOS70[0];
   for (let k = 0; k < 24; k++) {
     let v = viver(criarVida({ nome: d.nome, sobrenome: d.sobrenome, genero: d.genero, municipioId: d.municipioId, classe: d.classe, ano: ANO_DO_DESAFIO70 - d.idade, semente: d.semente + k * 97, ...(memoria?.length ? { memoria } : {}) }));
+    v.fatos[PILOTO74] = v.t;
     while (idade(v) < d.idade && !v.morte) { ganchosEmOrdemFixa71(true); try { v = viver(avancarAno(v).vida); } finally { ganchosEmOrdemFixa71(false); } yield { anos: idade(v), de: d.idade }; }
     if (!serve(v, d)) continue;
     v = structuredClone(v); montar(v, d);

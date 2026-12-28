@@ -51,7 +51,7 @@ import { modeloMoradia } from '../dados/bens';
 import { curso } from '../dados/cursos';
 import { fracao71, pensoes71 } from './pensao71';
 import { custosDoTrabalho } from './carreira';
-import { moraComFamiliaDeOrigem, rendaDosOutros } from './domicilio';
+import { moraComFamiliaDeOrigem, noAlojamento74, rendaDosOutros } from './domicilio';
 import { dinheiro as fmt, flex } from '../texto';
 import { abalar } from './abalo';
 import { conferir, fecharExtrato, lancar, medir } from './extrato';
@@ -112,7 +112,7 @@ export interface Orcamento {
 }
 
 export function arranjoDaCasa(v: Vida): ArranjoDaCasa {
-  if (moraComFamiliaDeOrigem(v)) return 'familia';
+  if (moraComFamiliaDeOrigem(v) || noAlojamento74(v)) return 'familia';
   const par = parceiro(v);
   if (par && v.vinculos[par.p.id].convivio.includes('casa')) return par.vin.romance?.estagio === 'casamento' ? 'casados' : 'juntos';
   if (v.moradia.tipo === 'republica' || moradores70(v).length > 0) return 'dividindo';
@@ -219,7 +219,8 @@ export function orcamento(v: Vida, estiloForcado?: EstiloDeVida): Orcamento {
     if (mesada > 0) entradas.push({ rotulo: 'Mesada', valor: mesada, grupo: 'renda', de: 'familia' });
     const quem = moraCom(v).filter(p => idadePessoa(v, p) >= 16 && p.renda > 0);
     const rendaCasa = rendaDosOutros(v);
-    const daCasa = { renda: Math.round(rendaCasa), porPessoa: Math.round(rendaCasa / (moraCom(v).length + 1)), quem };
+    const la = noAlojamento74(v); // VIDA 74: o clube dá a cama e a comida; a casa da família não entra na conta
+    const daCasa = la ? undefined : { renda: Math.round(rendaCasa), porPessoa: Math.round(rendaCasa / (moraCom(v).length + 1)), quem };
     if (i < 18) {
       // A criança e o adolescente gastam boa parte do que têm: lanche, saída, figurinha. REWORK 10.5 · ECO-04: e guardam
       // um pouco (antes, 85% sumia — um tabuleiro levava cinco anos de mesada).
@@ -228,7 +229,7 @@ export function orcamento(v: Vida, estiloForcado?: EstiloDeVida): Orcamento {
       return fechar(v, arranjo, entradas, saidas, daCasa);
     }
     // Adulto na casa dos pais: ajuda nas contas quando tem renda; o resto é dele.
-    const parteEmCasa = contribuicaoEmCasa(v);
+    const parteEmCasa = la ? 0 : contribuicaoEmCasa(v);
     if (propria > 0 && parteEmCasa > 0) sai('Ajuda nas contas de casa', propria * parteEmCasa, 'moradia');
     comuns(v, sai, c, true);
     // REWORK 4: fazer 18 em casa não é virar independente — a família segue ajudando com o essencial (`origem.apoioEmCasa`).

@@ -1,6 +1,7 @@
 /**
  * VIDA 31 · MINHA TRAJETÓRIA — a página inicial de Carreira (pacote à parte, carregado ao abrir Carreira).
  */
+import { foraAgora74 } from '../v71/agora74';
 import { useMemo, useState as useState31 } from 'react';
 import { trajetorias26 } from '../../motor/v26/carreira/trajetorias26';
 import { buscarTrajetorias } from '../v26/central/buscaDeTrajetorias';
@@ -43,7 +44,7 @@ export default function Trajetoria31({ vida, agir, irDivisao, irPara, abrirConvi
   const agora = situacaoAtual(vida);
   const prox = proximoNosCaminhos(vida);
   const degrau = proximoPasso(vida);
-  const portas = oportunidadesAbertas(vida);
+  const la = foraAgora74(vida), portas = la ? [] : oportunidadesAbertas(vida); // VIDA 74: as portas de casa esperam a volta
   const [busca, setBusca] = useState31('');
   const b = vida.educacao.basica;
   const feitos = degrau ? degrau.requisitos.filter(r => r.ok).length : 0;
@@ -95,7 +96,7 @@ export default function Trajetoria31({ vida, agir, irDivisao, irPara, abrirConvi
         )}
         {!degrau && b && !vida.educacao.evadiu && (
           <div className="traj31__degrau">
-            <p className="traj31__degrau-topo"><span>Na escola</span><strong>{rotuloSerie(b)}</strong><span className="traj31__degrau-conta">desempenho {palavraDesempenho(b.desempenho)}</span></p>
+            <p className="traj31__degrau-topo"><span>{la ? `Na escola, em ${la.cidade}` : 'Na escola'}</span><strong>{la ? 'O ano fora' : rotuloSerie(b)}</strong><span className="traj31__degrau-conta">desempenho {palavraDesempenho(b.desempenho)}</span></p>
             <span className="traj31__trilho" aria-hidden><span className="traj31__barra" style={{ width: `${Math.max(6, Math.round(b.desempenho))}%` }} /></span>
           </div>
         )}

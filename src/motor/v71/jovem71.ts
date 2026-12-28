@@ -12,7 +12,7 @@
  */
 import type { Pessoa, Vida } from '../tipos';
 import { clamp, rngDe } from '../rng';
-import { escrever, idade, idadePessoa, lembrarCom, parceiro, saindoCom, vinculosVivos } from '../nucleo';
+import { escrever, idade, idadePessoa, lembrarCom, pais, parceiro, saindoCom, vinculosVivos } from '../nucleo';
 import { dinheiro, flex, listaNatural } from '../texto';
 import { anoDe } from '../tempo';
 import { bloqueio, PERMITIDO, podeTentar, type Veredito } from '../plausibilidade';
@@ -166,8 +166,8 @@ export function dizerJ71(c: CtxJ71, e: EfeitoJ71, sobre?: string): string {
   const out: string[] = [], v = c.v;
   const mais: string[] = [], menos: string[] = [];
   const laco = (n: number | undefined, nome: string) => { if (n) (n > 0 ? mais : menos).push(nome); };
-  laco(e.a, c.a.n); laco(e.b, c.b.n); laco(e.turma, 'a turma'); if (c.cuida.length) laco(e.laco, c.q);
-  if (e.conf && (c.cuida.length || c.lar === 'acolhimento')) out.push(`a confiança ${c.cuida.length ? c.dq : 'da casa'} ${grau(e.conf)}`);
+  laco(e.a, c.a.n); laco(e.b, c.b.n); laco(e.turma, 'a turma'); if (c.cuida.length) laco(e.laco, c.q); else if (c.lar === 'alojamento') laco(e.laco, 'a família');
+  if (e.conf && (c.cuida.length || c.lar === 'acolhimento' || c.lar === 'alojamento')) out.push(`a confiança ${c.cuida.length ? c.dq : 'da casa'} ${grau(e.conf)}`);
   if (mais.length) out.push(`você se aproxima de ${listaNatural(mais)}`.replace(/de a /g, 'da ').replace(/de o /g, 'do '));
   if (menos.length) out.push(`você se afasta de ${listaNatural(menos)}`.replace(/de a /g, 'da ').replace(/de o /g, 'do '));
   if (e.briga) out.push('a briga fica no ar');
@@ -201,7 +201,7 @@ const marcar = (v: Vida, j: Jovem71, id?: MarcaJ71) => { if (id && !j.marcas.som
 export function aplicarJ71(v: Vida, j: Jovem71, e: EfeitoJ71, a?: string, b?: string): void {
   perto(v, a, e.a); perto(v, b, e.b);
   if (e.turma) for (const x of turmaJ71(v)) perto(v, x.p.id, e.turma);
-  if (e.laco) for (const p of cuidam71(v).slice(0, 1)) perto(v, p.id, e.laco);
+  if (e.laco) for (const p of (lar71(v) === 'alojamento' ? pais(v) : cuidam71(v)).slice(0, 1)) perto(v, p.id, e.laco);
   mudaConf(v, j, e.conf);
   if (e.feliz) v.mente.felicidade = clamp(v.mente.felicidade + e.feliz);
   if (e.estr) v.mente.estresse = clamp(v.mente.estresse + e.estr);

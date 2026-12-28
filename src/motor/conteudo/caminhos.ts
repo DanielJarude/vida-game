@@ -325,7 +325,7 @@ export const CAMINHOS: Conteudo[] = [
     // VIDA 25 · BUG-01: o alistamento só chama quem a lei chama — os homens; as mulheres, só onde e desde quando a janela
     // voluntária existe (Brasil: 2025). Antes, toda mulher de 18 recebia a decisão, em qualquer ano (até em 1988, com o
     // texto "Desde 2025...").
-    quando: c => !c.v.justica?.prisao && perfilDaVida(c.v).militar.servico !== 'voluntario' && idade(c.v) === perfilDaVida(c.v).militar.idade && temNacionalidade(c.v, paisDaVida(c.v)) && chamadoAoAlistamento(c.v),
+    quando: c => !c.v.justica?.prisao && c.v.fatos['piloto74'] === undefined && perfilDaVida(c.v).militar.servico !== 'voluntario' && idade(c.v) === perfilDaVida(c.v).militar.idade && temNacionalidade(c.v, paisDaVida(c.v)) && chamadoAoAlistamento(c.v),
     titulo: 'O alistamento',
     texto: c => comADuracao(c, (() => {
       const m = perfilDaVida(c.v).militar;

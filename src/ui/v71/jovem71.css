@@ -74,3 +74,11 @@ button.gente71__um:hover { background: var(--veu-1); }
 .diario71 b { display: block; font-weight: 600; }
 .botoes71 { display: flex; flex-wrap: wrap; gap: 8px; margin-top: var(--space-3); }
 #root .jovem71 .abas67__item { min-height: 44px; }
+/* VIDA 74: os lugares da cidade do intercâmbio. */
+.cidade74 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 8px; }
+.lugar74 { display: grid; grid-template-columns: 40px 1fr; gap: 10px; align-items: center; min-height: 56px; padding: 10px 12px; border: 1px solid var(--fio-forte); border-radius: 8px; background: var(--superficie); color: var(--tinta); font: inherit; text-align: left; cursor: pointer; min-width: 0; }
+.lugar74 svg { color: var(--tom); }
+.lugar74 b, .lugar74 small { display: block; overflow-wrap: anywhere; }
+.lugar74 b { font-weight: 600; }
+.lugar74 small { color: var(--tinta-2); font-size: 0.8125rem; }
+.lugar74:hover { border-color: var(--tom); }

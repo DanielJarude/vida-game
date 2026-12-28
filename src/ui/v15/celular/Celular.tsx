@@ -35,6 +35,7 @@ import { Retrato } from '../../avatar/Retrato';
 import { RetratoDoJogador17 } from '../../avatar/RetratoDoJogador17'; // VIDA 66: a tatuagem do rosto aparece em todo retrato do jogador
 import { BotaoAcao } from '../../comum';
 import { dinheiroCurto } from '../../apresentar';
+import { foraAgora74, municipioAgora74 } from '../../v71/agora74';
 import { rotuloDe } from '../../apresentar';
 import type { Aba, Lugar } from '../../navegacao';
 import './celular15.css';
@@ -500,7 +501,7 @@ function Mapas({ vida, sair }: { vida: Vida; sair: (a: Aba) => void }) {
   return (
     <div className="cel__secoes">
       {/* VIDA 17: o mapa ilustrado da cidade onde você mora (no lugar do desenho genérico). */}
-      <MapaDaCidade vida={vida} />
+      {foraAgora74(vida) ? <p className="nota">Você está em {foraAgora74(vida)!.cidade}, {foraAgora74(vida)!.pais}. Os lugares de lá ficam em Dinheiro e lugares, A cidade.</p> : <MapaDaCidade vida={vida} />}
       {/* VIDA 57 · fase 15: o que é seu na cidade (a rua, o motivo do valor do imóvel, o que a cidade lembra, a volta). */}
       <Cidade57 vida={vida} />
       <section>
@@ -675,7 +676,7 @@ export default function Celular({ vida, agir, aoFechar, irPara, irLugar, abrirPe
         </div>)}
         {vida.justica?.prisao ? <TelefoneDaUnidade vida={vida} agir={agir} /> : atual === 'inicio' ? (
           <div className="cel__inicio">
-            <div className="cel__data-grande"><strong>{MESES[mesDe(vida.t)]}</strong><span>{anoDe(vida.t)} · {municipio(vida.moradia.municipioId).nome}</span></div>
+            <div className="cel__data-grande"><strong>{MESES[mesDe(vida.t)]}</strong><span>{anoDe(vida.t)} · {municipio(municipioAgora74(vida)).nome}</span></div>
             {vida.era && !smart && (
               <div className="cel__epoca">
                 {meio === 'cartas' ? <Envelope tamanho={44} /> : meio === 'fixo' ? <TelefoneDeDisco tamanho={44} /> : <CelularDeTeclas tamanho={44} />}

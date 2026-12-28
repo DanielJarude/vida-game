@@ -122,6 +122,13 @@ export function Estudos({ vida, agir, irPara, abrirPessoa, parte, explorar, aoEx
   const inst = instituicaoAtual(vida);
   const titulo = e.basica ? rotuloSerie(e.basica) : e.matricula ? nomeDaMatricula(vida, e.matricula) : i < 4 ? 'Ainda não é hora da escola' : i >= 18 ? 'Estudar de novo, ou pela primeira vez' : 'Sem estudar agora';
   const lede = e.basica ? `Escola ${e.basica.rede === 'publica' ? 'pública' : 'particular'} · desempenho ${palavraDesempenho(e.basica.desempenho)}` : e.matricula ? `${e.matricula.instituicao}${e.matricula.trancado ? ' · trancado' : ` · ${e.matricula.mesesRestantes <= 12 ? 'último ano' : `faltam uns ${Math.ceil(e.matricula.mesesRestantes / 12)} anos`}`}` : rotuloEscolaridade(vida, e.escolaridade);
+  // VIDA 74: fora, a escola é a de lá; o boletim, a prova e a turma de casa esperam a volta (vinham empilhados embaixo).
+  if (fora71(vida) && parte !== 'historico') return (
+    <div className="estudos rumo">
+      <Intercambio71 vida={vida} agir={agir} abrirPessoa={abrirPessoa} pedir />
+      <p className="nota">A escola de casa, o ENEM e os cursos esperam a sua volta.</p>
+    </div>
+  );
   return (
     <div className="estudos rumo">
       {!parte && <Folio kicker={<><span className="folio__area">Formação</span> · {inst ? inst.rotulo : i < 4 ? 'ainda não' : 'caminhos possíveis'}</>} titulo={titulo} lede={lede} />}
@@ -139,8 +146,8 @@ export function Estudos({ vida, agir, irPara, abrirPessoa, parte, explorar, aoEx
       {/* REWORK 10.6 · C2: primeiro a situação (a formação, o próximo marco) e as ações principais — antes, "entrar na
           faculdade" morava dentro de um catálogo na terceira aba, depois de rolar a preparação. */}
       {/* VIDA 71: o ano fora (ou o convite) vem antes de tudo; em Oportunidades, dá para pedir. */}
-      {em('agora') && (fora71(vida) || (portaIntercambio71(vida) && vida.intercambio71?.convite)) && <Intercambio71 vida={vida} agir={agir} abrirPessoa={abrirPessoa} />}
-      {parte === 'oportunidades' && portaIntercambio71(vida) && !fora71(vida) && <Intercambio71 vida={vida} agir={agir} abrirPessoa={abrirPessoa} pedir />}
+      {em('agora') && portaIntercambio71(vida) && <Intercambio71 vida={vida} agir={agir} abrirPessoa={abrirPessoa} pedir />}
+      {parte === 'oportunidades' && portaIntercambio71(vida) && <Intercambio71 vida={vida} agir={agir} abrirPessoa={abrirPessoa} pedir />}
       {parte === 'agora' && <MinhaFormacao vida={vida} irPara={irPara} />}
       {(parte === 'agora' || parte === 'oportunidades') && <VagaAprovada vida={vida} agir={agir} />}
       {parte === 'oportunidades' && explorar === 'faculdade' && <EntrarNaFaculdade vida={vida} agir={agir} voltar={() => aoExplorar?.(undefined)} irBolsas={() => aoExplorar?.('bolsas')} />}

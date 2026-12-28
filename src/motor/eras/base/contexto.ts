@@ -47,7 +47,7 @@ function hashUnit(s: string): number {
  */
 export function nivelEconomico(v: Vida): number {
   const daFamilia = CLASSE_NIVEL[v.origem.classe] ?? 2;
-  if (v.moradia.tipo === 'pais' || v.moradia.tipo === 'parente') return daFamilia;
+  if (v.moradia.tipo === 'pais' || v.moradia.tipo === 'parente' || v.moradia.alojamento74) return daFamilia;
   const sm = salarioMinimoReal(v.t) ?? 1600;
   const renda = (v.trabalho.atual?.salario ?? 0) / sm;
   const guardado = (v.financas.conta ?? 0) / sm;

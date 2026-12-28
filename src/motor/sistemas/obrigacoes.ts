@@ -37,7 +37,7 @@ export function processarObrigacoes(v: Vida): void {
   else if ((v.moradia.tipo === 'pais' || v.moradia.tipo === 'parente') && idade(v) >= 18 && !vinculosVivos(v).some(x => x.vin.convivio.includes('casa') && !x.p.especie && ['mae', 'pai', 'avo', 'tio', 'madrasta', 'padrasto', ...(v.moradia.tipo === 'parente' ? ['irmao', 'meio_irmao'] : [])].includes(x.vin.parentesco ?? ''))) casaSemFamilia(v);
   // Morar de favor tem prazo: depois de uns anos, é preciso ir — para a família ou para o aluguel mais barato.
   if (v.justica?.prisao) return;
-  if (v.moradia.tipo === 'cedida' && !v.moradia.funcional && v.t - v.moradia.tInicio >= 36) fimDoFavor(v);
+  if (v.moradia.tipo === 'cedida' && !v.moradia.funcional && !v.moradia.alojamento74 && v.t - v.moradia.tInicio >= 36) fimDoFavor(v);
   // Imóvel funcional acaba com o vínculo: quem saiu da Força devolve a casa.
   if (v.moradia.funcional && v.fatos['sair_funcional'] !== undefined) {
     delete v.fatos['sair_funcional'];

@@ -4,7 +4,7 @@
  */
 
 import type { Rng } from '../rng';
-import type { Processo, Vida } from '../tipos';
+import type { Moradia, Processo, Vida } from '../tipos';
 import { escrever, idade, lembrarCom, marcarFato, moraCom, novoId, parceiro, vinculosVivos } from '../nucleo';
 import { criarPessoa, vincular } from '../pessoas';
 import { municipio, nomeLugar, paisDaCidade } from '../dados/lugares';
@@ -51,7 +51,10 @@ export const registrarMigrador = (f: typeof migrador) => { migrador = f; };
 /** REWORK 12.2: o que mais precisa saber de uma mudança (sem que este módulo importe quem está acima dele). */
 export const AO_MUDAR: ((v: Vida, origem: string, destino: string) => void)[] = [];
 
-export function mudarAgora(v: Vida, destinoId: string, motivo: string, opcoes: { internacional?: boolean; comAFamilia?: boolean } = {}): void {
+/** `moradia`: a casa já pronta no destino (VIDA 74, o alojamento do clube e a volta dele). */
+export interface OpcoesDaMudanca { internacional?: boolean; comAFamilia?: boolean; moradia?: Moradia }
+
+export function mudarAgora(v: Vida, destinoId: string, motivo: string, opcoes: OpcoesDaMudanca = {}): void {
   // Outra cidade em outro país não é mudança de cidade: é migração — com porta, câmbio, língua (`migracao`). Quem
   // chama (a proposta de um clube de fora, a casa do filho que mora no exterior) passa por ela; sem porta, não se muda.
   if (!opcoes.internacional && paisDaCidade(destinoId) !== paisDaCidade(v.moradia.municipioId)) { migrador?.(v, destinoId, motivo); return; }
@@ -66,7 +69,7 @@ export function mudarAgora(v: Vida, destinoId: string, motivo: string, opcoes: {
  * trás. O emprego local acaba, a faculdade presencial também (a não ser que
  * a mudança seja por causa dela), amizades passam a ser à distância.
  */
-export function concluirMudanca(v: Vida, p: Extract<Processo, { tipo: 'mudanca' }>, opcoes: { internacional?: boolean; comAFamilia?: boolean } = {}): void {
+export function concluirMudanca(v: Vida, p: Extract<Processo, { tipo: 'mudanca' }>, opcoes: OpcoesDaMudanca = {}): void {
   v.processos = v.processos.filter(x => x.id !== p.id);
   const origem = v.moradia.municipioId;
   if (origem === p.destinoId) return;
@@ -74,7 +77,13 @@ export function concluirMudanca(v: Vida, p: Extract<Processo, { tipo: 'mudanca' 
   // Domicílio eleitoral: desde quando se vive na cidade (conta para candidatura).
   v.fatos['chegou_cidade'] = v.t;
   // A FAMÍLIA INTEIRA se muda (a criança vai porque a casa vai): continua morando com os seus, na cidade nova.
-  if (opcoes.comAFamilia && (v.moradia.tipo === 'pais' || v.moradia.tipo === 'parente')) {
+  if (opcoes.moradia) {
+    v.moradia = { ...opcoes.moradia };
+  } else if (v.moradia.alojamento74) {
+    // Do alojamento do clube para a vida por conta própria.
+    const m = modeloMoradia(idade(v) < 26 ? 'republica' : 'kitnet');
+    v.moradia = { tipo: m.id === 'republica' ? 'republica' : 'aluguel', municipioId: origem, modeloId: m.id, aluguel: aluguelDe(v, m, p.destinoId), padrao: m.padrao, tInicio: v.t, aceitaPet: true };
+  } else if (opcoes.comAFamilia && (v.moradia.tipo === 'pais' || v.moradia.tipo === 'parente')) {
     v.moradia = { ...v.moradia, municipioId: p.destinoId, bairro: undefined };
   } else if (v.moradia.tipo === 'pais' || v.moradia.tipo === 'parente') {
     // Quem morava com a família de origem vai sozinho: a família fica.

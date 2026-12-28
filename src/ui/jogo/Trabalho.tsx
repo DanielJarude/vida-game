@@ -125,7 +125,8 @@ import { leituraDaOrigem, responsaveis } from '../../motor/sistemas/origem';
 import { analisarEntrada, notaDaBaseCom } from '../../motor/sistemas/compromissos';
 import { modeloRotina } from '../../motor/sistemas/rotinas';
 import { divisaoDoNivel, doClube } from '../../motor/dados/clubes';
-import { nomeLugar, paisDaCidade } from '../../motor/dados/lugares';
+import { municipio, nomeLugar, paisDaCidade } from '../../motor/dados/lugares';
+import { noAlojamento74 } from '../../motor/sistemas/domicilio';
 import { augeDe, carreirasEsportivas, categoriaDaBase, clubeAtual, divisaoDe, NOME_MOD, linhaDaTemporada, nivelQueOMercadoOferece, nomePosicao, palavraDaNota, palavraDaReputacao, ultimoClubeDe } from '../../motor/sistemas/esporte';
 import { NIVEIS_DE_LICENCA, licencaDe } from '../../motor/sistemas/oficioDoTecnico';
 import { formatarDinheiroCurto } from '../../motor/mundo/moeda';
@@ -803,7 +804,7 @@ export function PainelBase({ vida }: { vida: Vida }) {
   const categoria = categoriaDaBase(vida, es);
   const anos = Math.max(0, Math.floor((vida.t - es.tInicio) / 12));
   const contratoIdade = es.modalidade === 'futebol' ? '17 e 20' : '17 e 22';
-  const longe = es.municipioId !== vida.moradia.municipioId;
+  const la = noAlojamento74(vida), longe = !la && es.municipioId !== vida.moradia.municipioId;
   return (
     <section className="painel painel--atleta painel--base" aria-label="A base">
       <div className="placar">
@@ -812,7 +813,7 @@ export function PainelBase({ vida }: { vida: Vida }) {
       </div>
       <dl className="dados">
         <Dado rotulo="Situação">em formação, sem contrato profissional</Dado>
-        <Dado rotulo="Rotina">treino quase todo dia{longe ? ', alojamento longe de casa' : ''}</Dado>
+        <Dado rotulo="Rotina">treino quase todo dia{la ? `, quarto no alojamento, em ${municipio(es.municipioId!).nome}` : longe ? `, na estrada até ${municipio(es.municipioId!).nome}` : ''}</Dado>
         <Dado rotulo="Há quanto tempo">{anos < 1 ? 'começou este ano' : `${anos} ${anos === 1 ? 'ano' : 'anos'}`}</Dado>
         <Dado rotulo="O corpo">{es.lesoes === 0 ? 'sem lesões sérias' : `${es.lesoes} ${es.lesoes === 1 ? 'lesão' : 'lesões'}`}</Dado>
       </dl>
