@@ -28,6 +28,9 @@ jogo empacotado, no celular (390 px, claro) e no computador (1280 px, escuro); a
   para outros campeonatos, a olimpíada da escola, o tiro e a farda.
 - Tocar em "Continuar" enquanto o jogo carregava não fazia nada, e nada avisava. Estava no ar na 72: o primeiro toque se
   perdeu e o segundo, 26 segundos depois, entrou. Achado na conferência desta versão.
+- Num celular lento, a vida salva podia aparecer como "Espaço vazio": se o banco do aparelho não abria em 4 segundos, o
+  jogo desistia e mostrava a reserva, vazia. Os dados continuavam no aparelho. Achado no emulador, ao instalar a 73 por
+  cima da 72; já existia. É a causa provável da pendência da 71.1 ("uma vida sumiu ao reabrir").
 
 **Médios**
 - Três catálogos de viagem na mesma tela; Paris aparecia em três lugares.
@@ -52,6 +55,8 @@ jogo empacotado, no celular (390 px, claro) e no computador (1280 px, escuro); a
 - **Medalhas.** Registro no currículo esportivo, na galeria e, no Brasil a partir de 2016, o prêmio em dinheiro do comitê
   olímpico. Vidas salvas recuperam o que já tinham ganhado.
 - **Continuar.** O toque fica guardado, aparece "Abrindo a sua vida…" e a vida abre sozinha.
+- **Vida salva em celular lento.** O jogo espera o banco por até 90 segundos (20 na primeira vez). Se ainda assim não
+  abrir, avisa que as vidas não foram apagadas e pede para abrir de novo antes de começar outra.
 
 ## 5. Navegação e medidas (celular)
 
@@ -87,7 +92,8 @@ Rodada completa em 28/12/2026, 40 partes: 5.786 passaram, 13 pulados, 7 falharam
   vidas rurais, 2 passam do limite de 1,3 (a mediana é 1,09). Os testes não foram afrouxados.
 
 Antes da rodada, seis testes das lojas ganharam o toque novo ("Filtrar", "Por loja") e passaram (43 de 43 nos três
-arquivos). Depois dela: o toque em "Continuar" (10 de 10 nos dois arquivos).
+arquivos). Depois dela: o toque em "Continuar" (10 de 10 nos dois arquivos) e o banco lento (54 testes de
+armazenamento, com 3 novos; um antigo foi ajustado à marca nova).
 
 Tipos: sem erro. Build: 54 pacotes na abertura, o mesmo número da 72. Simulação de títulos (futebol, basquete, vôlei,
 futsal, lutas, tênis; 4 vidas de 8 anos em cada): todos registrados e na galeria.

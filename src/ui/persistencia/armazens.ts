@@ -48,6 +48,10 @@ export const chaveDoEspaco = (g: Gaveta, espaco: number): string => (doEspaco(g)
 export const chaveLocalDoEspaco = (g: Gaveta, espaco: number): string => (doEspaco(g) && espaco > 1 ? `${CHAVES_LOCAIS[g]}_E${espaco}` : CHAVES_LOCAIS[g]);
 /** Onde o jogo lembra o espaço em uso (no localStorage: é lido antes de o IndexedDB abrir). */
 export const CHAVE_ESPACO = 'VIDA_ESPACO';
+/** VIDA 73: as vidas deste aparelho moram no IndexedDB (ele já abriu aqui ao menos uma vez). */
+export const CHAVE_BANCO73 = 'VIDA_BANCO_ABRIU';
+/** Quanto esperar o banco: num celular lento ele leva bem mais que os 4 s de antes, e desistir cedo mostrava "Espaço vazio". */
+export const PRAZO_DO_BANCO73 = { primeira: 20_000, conhecido: 90_000 };
 
 export interface Armazem {
   /** VIDA 56: troca o espaço em que `principal` e `anterior` são lidos e gravados (1 a 3). */
@@ -170,7 +174,7 @@ const concluida = (tx: IDBTransaction): Promise<void> => new Promise((ok, falha)
  * Abre o banco. Alguns navegadores travam o `open` sem responder (Safari antigo,
  * modos privados): passado o prazo, desiste e a interface cai no localStorage.
  */
-export function abrirBanco(fabrica: IDBFactory, prazoMs = 4000): Promise<IDBDatabase> {
+export function abrirBanco(fabrica: IDBFactory, prazoMs = PRAZO_DO_BANCO73.primeira): Promise<IDBDatabase> {
   return new Promise((ok, falha) => {
     let resolvido = false;
     const prazo = setTimeout(() => { if (!resolvido) { resolvido = true; falha(new Error('IndexedDB não respondeu.')); } }, prazoMs);

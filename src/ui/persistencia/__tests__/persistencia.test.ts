@@ -58,7 +58,7 @@ describe('IndexedDB', () => {
     expect(c.armazem).toBe('indexeddb');
     expect(nomeDe(c.principal)).toBe('Bia');
     expect(nomeDe(c.anterior)).toBe('Ana');
-    expect(local.length).toBe(0);
+    expect(Array.from({ length: local.length }, (_, k) => local.key(k))).toEqual(['VIDA_BANCO_ABRIU']); // VIDA 73: só a marca de que o banco abriu aqui
   });
 
   it('apagar leva o principal e o anterior; estatísticas e backup ficam', async () => {

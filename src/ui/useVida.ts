@@ -108,6 +108,7 @@ export function useVida() {
       setCarregado(true);
       setEstatisticas(lerEstatisticas(gaveta(c.estatisticas)));
       if (c.migracaoInvalida) setAvisoSave(`A vida salva neste navegador não pôde ser trazida para o armazenamento novo: ${c.migracaoInvalida} Uma cópia foi guardada.`);
+      if (c.bancoMudo) setAvisoSave('O aparelho não conseguiu abrir as suas vidas agora. Elas não foram apagadas. Feche o jogo, abra de novo e só depois comece outra vida.');
       const r = abrirSalva(c, interpretar);
       if (r.tipo === 'invalido') {
         void persist.guardarBackup(r.descartado);

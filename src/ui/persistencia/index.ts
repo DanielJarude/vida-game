@@ -21,7 +21,7 @@
  *     uma versão; ver docs/notas/PWA-OFFLINE.md).
  */
 
-import { abrirBanco, armazemIndexado, armazemLocal, CHAVE_ESPACO, chaveLocalDoEspaco, ESPACOS, espacoValido, type Armazem, type Escrita71, type Gaveta } from './armazens';
+import { abrirBanco, armazemIndexado, armazemLocal, CHAVE_BANCO73, CHAVE_ESPACO, chaveLocalDoEspaco, ESPACOS, espacoValido, PRAZO_DO_BANCO73, type Armazem, type Escrita71, type Gaveta } from './armazens';
 
 /** O que a interface precisa para abrir o jogo: os dois saves (o atual e o de antes) e o placar. */
 export interface Carga {
@@ -32,6 +32,8 @@ export interface Carga {
   armazem: Armazem['tipo'] | 'nenhum';
   /** O save do localStorage foi copiado agora e não abriu: o texto foi guardado no backup. */
   migracaoInvalida?: string;
+  /** VIDA 73: as vidas estão no IndexedDB, mas ele não abriu desta vez: o que veio daqui não é tudo o que existe. */
+  bancoMudo?: boolean;
 }
 
 /** VIDA 71: o que havia antes de uma cópia entrar (só o que ela mudou). `extra` é de quem chama (a estante, as preferências). */
@@ -65,6 +67,7 @@ export class Persistencia {
   private armazem: Armazem | null = null;
   private readonly pronto: Promise<Armazem | null>;
   private migracaoInvalida: string | undefined;
+  private bancoMudo = false;
   /** As estatísticas em memória (o IndexedDB é assíncrono e a tela as lê a cada desenho). */
   private estatisticasEmMemoria: string | null = null;
   /** A fila: cada operação começa quando a anterior termina (com sucesso ou não). */
@@ -92,11 +95,15 @@ export class Persistencia {
 
   /** Abre o IndexedDB e migra o localStorage; qualquer falha cai no localStorage, sem barulho. */
   private async iniciar(fabrica: IDBFactory): Promise<Armazem | null> {
+    let conhecido = false;
+    try { conhecido = this.local?.getItem(CHAVE_BANCO73) === '1'; } catch { /* sem localStorage */ }
     try {
-      const idb = armazemIndexado(await abrirBanco(fabrica));
+      const idb = armazemIndexado(await abrirBanco(fabrica, conhecido ? PRAZO_DO_BANCO73.conhecido : PRAZO_DO_BANCO73.primeira));
+      try { this.local?.setItem(CHAVE_BANCO73, '1'); } catch { /* sem localStorage */ }
       await this.migrar(idb); // a migração é do espaço 1 (a vida de antes dos espaços)
       this.armazem = idb;
     } catch {
+      this.bancoMudo = conhecido;
       this.armazem = armazemLocal(this.local);
     }
     this.armazem?.definirEspaco(this.espaco);
@@ -161,6 +168,7 @@ export class Persistencia {
       const [principal, anterior, estatisticas] = await Promise.all([a.ler('principal'), a.ler('anterior'), a.ler('estatisticas')]);
       this.estatisticasEmMemoria = estatisticas;
       const c: Carga = { principal, anterior, estatisticas, armazem: a.tipo };
+      if (this.bancoMudo) c.bancoMudo = true;
       if (this.migracaoInvalida) { c.migracaoInvalida = this.migracaoInvalida; this.migracaoInvalida = undefined; }
       return c;
     }).catch((): Carga => ({ principal: null, anterior: null, estatisticas: null, armazem: 'nenhum' }));
