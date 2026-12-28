@@ -1,0 +1,27 @@
+/* VIDA 74 · a empresa por dentro */
+.lugares74 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 4px; }
+.lugares74 > button { display: block; padding: 0 0 6px; border: 2px solid var(--fio); border-radius: 8px; background: var(--superficie); color: var(--tinta); font: inherit; font-size: 0.875rem; overflow: hidden; cursor: pointer; min-width: 0; }
+.lugares74 > button[aria-pressed='true'] { border-color: var(--tom, var(--acao)); font-weight: 600; }
+.lugares74 > button:nth-child(odd):last-child { grid-column: 1 / -1; }
+.lugares74 > button:nth-child(odd):last-child .cena74 { max-width: 50%; margin: 0 auto; }
+.lugares74 span { display: block; padding: 5px 6px 0; }
+.cena74 { display: block; width: 100%; height: auto; }
+.tit74 { margin: 16px 0 6px; font-size: 1.0625rem; }
+.hoje74 h4:first-child { margin-top: 4px; }
+.lista74 { display: grid; gap: 8px; margin: 6px 0; }
+.lista74 .botao { width: 100%; text-align: left; justify-content: flex-start; }
+.lista74 small { display: block; font-size: 0.8125rem; font-weight: 400; color: var(--tinta-2); }
+.pilulas74 { display: flex; flex-wrap: wrap; gap: 6px; }
+.pilulas74 .botao { width: auto; }
+.res74 { margin: 8px 0; padding: 10px 12px; border-left: 3px solid var(--tom, var(--acao)); background: var(--superficie); border-radius: 0 8px 8px 0; }
+.feito74 { margin: 4px 0; padding-left: 18px; }
+.feito74 li { margin: 5px 0; }
+.gente74 { list-style: none; margin: 8px 0; padding: 0; }
+.gente74 > li { border-bottom: 1px solid var(--fio); }
+.gente74__quem { display: grid; grid-template-columns: 48px 1fr; gap: 12px; align-items: center; width: 100%; padding: 10px 0; border: 0; background: none; color: var(--tinta); font: inherit; text-align: left; cursor: pointer; }
+.gente74__quem b, .gente74__quem small { display: block; }
+.gente74__quem small { font-size: 0.8125rem; color: var(--tinta-2); }
+.gente74__quem small.mal74 { color: var(--ruim); }
+.ficha74 { padding: 0 0 12px; }
+:root[data-tema='escuro'] .cena74 { filter: brightness(0.82); }
+@media (min-width: 760px) { .lugares74 { grid-template-columns: repeat(5, minmax(0, 1fr)); } .lugares74:has(> :nth-child(6)) { grid-template-columns: repeat(3, minmax(0, 1fr)); } .lugares74 > button:nth-child(odd):last-child { grid-column: auto; } .lugares74 > button:nth-child(odd):last-child .cena74 { max-width: none; } .lista74 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

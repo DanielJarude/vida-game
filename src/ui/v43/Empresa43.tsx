@@ -14,6 +14,9 @@ import type { Emp43 } from '../../motor/v43/tipos43';
 import type { Pessoa42 } from '../../motor/v42/tipos42';
 import { Escada42, Grupo42, LinhaDoAno42, Livro42View, P42, type Agir } from '../v42/Comum42';
 import { Mesa43 } from './Comum43';
+import { ctx74, temEco74, tipoDe74 } from '../../motor/v74/empresa/eco74';
+import { useEco74 } from '../v74/carregar74';
+import { Dentro74, Gente74, Hoje74, pedem74, type Parte74 } from '../v74/Empresa74';
 
 type Parte = 'ano' | 'gente' | 'escada' | 'mesa' | 'livro';
 
@@ -69,7 +72,35 @@ function Gente({ vida, agir, x }: { vida: Vida; agir: Agir; x: Emp43 }) {
   );
 }
 
+/** VIDA 74: a empresa com o ecossistema próprio do seu tipo. */
+function Empresa74({ vida, agir, chave, tipo }: { vida: Vida; agir: Agir; chave: string; tipo: string }) {
+  const pronto = useEco74(tipo), [parte, setParte] = useState<Parte74 | 'escada' | 'livro'>('hoje');
+  const c = pronto ? ctx74(vida, chave) : undefined, x = c && emp43De(vida, chave);
+  if (!c || !x) return <p className="carregando" role="status">Carregando…</p>;
+  const pre = `emp74-${chave.replace(/[^a-z0-9]/gi, '')}`;
+  const itens: { id: typeof parte; rotulo: string; conta?: number }[] = [
+    { id: 'hoje', rotulo: 'Hoje', conta: pedem74(c) }, { id: 'dentro', rotulo: 'Os lugares' }, { id: 'gente', rotulo: 'A equipe' }, { id: 'escada', rotulo: 'O tamanho' }, { id: 'livro', rotulo: 'Os anos' }
+  ];
+  return (
+    <section className="emp43" aria-labelledby={`${pre}-titulo`}>
+      <h3 id={`${pre}-titulo`} className="subtitulo">{x.nome}</h3>
+      <Subnav rotulo={`Partes de ${x.nome}`} prefixo={pre} itens={itens} atual={parte} aoMudar={setParte} />
+      <div id={`${pre}-painel`} role="tabpanel" aria-labelledby={`${pre}-aba-${parte}`}>
+        {parte === 'hoje' && <Hoje74 vida={vida} agir={agir} c={c} />}
+        {parte === 'dentro' && <Dentro74 vida={vida} agir={agir} c={c} />}
+        {parte === 'gente' && <Gente74 vida={vida} agir={agir} c={c} />}
+        {parte === 'escada' && <Escada42 degraus={escadaDaEmpresa43(vida, c.a, x.ano)} regras={regrasDaEmpresa43(x.ano, paisDaVida(vida))} />}
+        {parte === 'livro' && <Livro42View livro={x.livro} vazio="Os anos começam a contar quando o primeiro fechar." />}
+      </div>
+    </section>
+  );
+}
+
 export function Empresa43({ vida, agir, chave }: { vida: Vida; agir: Agir; chave: string }) {
+  const a = alvo43(vida, chave);
+  return a && temEco74(a) ? <Empresa74 key={chave} vida={vida} agir={agir} chave={chave} tipo={tipoDe74(a)} /> : <EmpresaAntes43 vida={vida} agir={agir} chave={chave} />;
+}
+function EmpresaAntes43({ vida, agir, chave }: { vida: Vida; agir: Agir; chave: string }) {
   const [parte, setParte] = useState<Parte>('ano');
   const a = alvo43(vida, chave);
   const x = a ? emp43De(vida, chave) : undefined;

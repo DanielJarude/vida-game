@@ -8,6 +8,7 @@
  *
  * O que não se respondeu até o fim do ano se resolve pela última resposta (a de deixar para lá).
  */
+import { TIPOS_ECO74 } from '../dados/eco74';
 import type { Vida } from '../tipos';
 import { clamp, rngDe, type Rng } from '../rng';
 import { escrever, filhos, idade } from '../nucleo';
@@ -401,13 +402,16 @@ export function gerarMesa43(v: Vida): void {
     delete cc.arcos[id];
     if (m && areaAtiva(c, m.area)) criar(m, a.fase, a.dados ?? {});
   }
+  // VIDA 74: a empresa com ecossistema próprio só recebe da mesa o que muda a estrutura dela (o herdeiro, a franquia, a crise).
+  const DE_TODAS = ['crise', 'filho_entra', 'franquia', 'tecnico_cabeca'], semEco: Ctx = { ...c, emps: c.emps.filter(a => !TIPOS_ECO74.has(String(a.n?.tipo ?? a.e?.tipo))) };
+  const ctxDo = (m: Modelo43) => (m.area === 'dono' && !DE_TODAS.includes(m.id) ? semEco : c);
   for (const area of ['tecnico', 'politica', 'dono'] as Area43[]) {
     if (!areaAtiva(c, area)) continue;
     // VIDA 53: a memória única (`v53/vistos53`): nada volta antes de seis anos, e o que já veio pesa menos.
-    const cand = MODELOS43.filter(m => m.area === area && !novos.some(n => n.modelo === m.id) && podeVoltar53(v, 'mesa43', m.id, c.ano, { unica: m.unica }) && (() => { try { return m.quando(c); } catch { return false; } })());
+    const cand = MODELOS43.filter(m => m.area === area && !novos.some(n => n.modelo === m.id) && podeVoltar53(v, 'mesa43', m.id, c.ano, { unica: m.unica }) && (() => { try { return m.quando(ctxDo(m)); } catch { return false; } })());
     const n = Math.max(0, r.int(1, 2) - novos.filter(x => x.area === area).length);
     for (const m of sortearVarios53(v, 'mesa43', cand, m => m.id, r, c.ano, n, { peso: m => m.peso ?? 1, regra: m => ({ unica: m.unica }) })) {
-      criar(m, 0, m.dados?.(c, rngDe(v.id, 'mesa43_dados', c.ano, m.id)) ?? {});
+      criar(m, 0, m.dados?.(ctxDo(m), rngDe(v.id, 'mesa43_dados', c.ano, m.id)) ?? {});
     }
   }
   for (const s of novos) cc.vistos[s.modelo] = c.ano;

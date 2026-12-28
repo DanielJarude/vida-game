@@ -9,6 +9,7 @@
  *   MESA        os assuntos de cada área, num canal próprio — a diretoria e a imprensa; o partido e o marqueteiro; o
  *               banco, o sócio e a Justiça do Trabalho
  */
+import type { Est74 } from '../v74/empresa/estado74';
 import type { Opcao42, Pessoa42 } from '../v42/tipos42';
 
 export type Resultado43 = 'v' | 'e' | 'd';
@@ -131,6 +132,8 @@ export interface Emp43 {
   gente: Pessoa42[];
   feitas: Record<string, number>;
   livro: Livro43[];
+  /** VIDA 74: o ecossistema próprio daquele tipo de empresa. */
+  eco74?: Est74;
 }
 
 /* ------------------------------------------------------------------ a mesa */

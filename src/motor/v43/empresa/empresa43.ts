@@ -14,6 +14,7 @@
  * do MEI à grande empresa, pelo faturamento; as regras da época (a inflação antes do Real, o Simples, o MEI, a reforma
  * trabalhista, o Pix).
  */
+import { TIPOS_ECO74 } from '../../dados/eco74';
 import type { Empresa, Negocio, Vida } from '../../tipos';
 import { clamp, rngDe, type Rng } from '../../rng';
 import { escrever } from '../../nucleo';
@@ -95,6 +96,8 @@ export const RAMO_NOS_MARCOS43: { titulo?: (a: Alvo43, tipo: string) => string |
 const comida = (a: Alvo43) => /lanchonete|restaurante|padaria|bar|cozinha|doce|bolo|pizza|marmita|food|buffet|sorvete|açaí|cafe|café|hotel|pousada/i.test(`${a.n?.tipo ?? a.e?.tipo ?? ''} ${a.nome}`);
 
 export function marcosDoAno43(v: Vida, a: Alvo43, x: Emp43, ano: number): Marco43[] {
+  // VIDA 74: quem tem ecossistema próprio vive as situações do seu ramo, não os cinco marcos de qualquer empresa.
+  if (TIPOS_ECO74.has(String(a.n?.tipo ?? a.e?.tipo))) return [];
   const braco = bracoDireito43(v, a, x);
   // VIDA 53 (0.3): o plano do ano e o fim de ano ficam; a gente, o fiscal e a oportunidade saem de bancos com memória
   // (o mesmo assunto espera uns anos para voltar).

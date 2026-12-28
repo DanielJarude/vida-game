@@ -26,3 +26,4 @@ import '../v71/forno71';
 import '../v71/atelie71';
 import '../v71/presentes711';
 import '../v71/desafios71';
+import '../v74/empresa/eco74';

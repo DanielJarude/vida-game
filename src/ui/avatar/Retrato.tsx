@@ -26,6 +26,7 @@ import { pecasDoItem, type Peca } from './pecas';
 
 /** A cor da pele e a da sombra (a figura de corpo inteiro pinta o corpo com as mesmas). */
 export const corDaPele = (pele: string): [string, string] => PELE[pele] ?? PELE.p3;
+export const tomDaPele74 = (p: string): string => (PELE[p] ?? PELE.p3)[0];
 export const corDoCabelo = (nome: string): string => CABELO[nome] ?? CABELO.castanho;
 const TINTAS_RETRATO40 = ['platinado', 'vermelho', 'azul', 'rosa', 'grisalho', 'verde', 'roxo', 'cobre', 'mel', 'prata', ...Object.keys(TINTAS_73)];
 
