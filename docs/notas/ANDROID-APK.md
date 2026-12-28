@@ -84,3 +84,9 @@ para dentro do projeto Android, gera os ícones, roda `gradlew assembleRelease` 
 - VIDA 72 (27/12/2026): código 7200, mesma chave. SHA-256
   `11d9c3d214b8dcbe70b593b8bebe61dbf0262aa4b61a7e66dad1f70f1853f9a3`. No emulador (Android 14), sem internet: instalou por cima da
   71.1 com a vida mantida, reabriu duas vezes e abriu os assuntos de conversa. Não testado em aparelho real.
+- VIDA 73 (28/12/2026): código 7300, mesma chave. SHA-256
+  `d10a265216c57d90fd4d1f55d312a28c4e8192f82dffe05b3b3343d93a5f194c`. No emulador (Android 14), sem internet: instalou por cima da
+  72 com a vida mantida, entrou nela, fechou à força e reabriu. **Causa provável da pendência da 71.1:** num aparelho lento o
+  banco (IndexedDB) passava de 4 segundos para abrir, e o jogo mostrava a reserva vazia ("Espaço vazio"), com os dados ainda no
+  aparelho. A 73 espera até 90 segundos e avisa se não abrir. O "Creating DB" visto na 71.1 não foi reproduzido. Não testado em
+  aparelho real.

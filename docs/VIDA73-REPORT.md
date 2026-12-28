@@ -109,4 +109,8 @@ futsal, lutas, tênis; 4 vidas de 8 anos em cada): todos registrados e na galeri
 
 ## 9. Publicação
 
-@@PUB@@
+App do Android: VIDA 73, código 7300. No emulador, sem internet, instalou por cima da 72 com a vida mantida, entrou nela,
+fechou à força e reabriu. Não testado em aparelho real.
+
+Site: publicação autorizada em 27/12/2026, só para esta versão. O estado no ar é conferido depois do envio, fora deste
+arquivo.
