@@ -144,7 +144,8 @@ export function Loja69(p: Props) {
           {p.secoes.map(s => {
             const xs = aqui.filter(x => x.secoes.includes(s.id));
             if (!xs.length) return null;
-            const min = Math.min(...xs.flatMap(x => x.ofertas.map(o => o.preco)));
+            // VIDA 73: o que tem aviso no lugar do preço (lugar fechado) não entra na conta do "desde".
+            const comPreco = xs.filter(x => !x.preco), min = Math.min(...(comPreco.length ? comPreco : xs).flatMap(x => x.ofertas.map(o => o.preco)));
             return <li key={s.id}><button type="button" data-secao69={s.id} onClick={() => abrirSecao(s.id)}><span className="secoes69__img" aria-hidden="true">{(s.img ?? xs[0]?.img)?.(150)}</span><b>{s.nome}</b><small>{s.nota ?? `${xs.length} ${xs.length === 1 ? p.um : p.varios}, desde ${dinheiroCurto(min)}`}</small></button></li>;
           })}
         </ul>

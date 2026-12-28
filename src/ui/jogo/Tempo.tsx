@@ -219,7 +219,7 @@ export function Experiencias({ vida, agir, abrirPessoa }: { vida: Vida; agir: (a
           <ParaOndeIr73 vida={vida} agir={agir} />
         </> },
         ...grande,
-        // VIDA 14: negócios, cultura, eventos, lugares conhecidos e luxo (sob demanda, `ui/v14/viagens`).
+        // VIDA 14: negócios, cultura, eventos, lugares conhecidos e luxo (sob demanda; desde a VIDA 73, em `ui/v73/ParaOndeIr73`).
         ...(idade(vida) >= 18 ? [{ id: 'eventos' as const, rotulo: 'Eventos e programas', oque: 'Na sua cidade: restaurantes, festivais, galas', ver: () => <Programas14 vida={vida} agir={agir} /> }] : []),
         ...(outras.length ? [{ id: 'experiencias' as const, rotulo: 'Experiências', oque: 'Cursos, um ano parado, projetos, presentes para a família', ver: () => <ul className="experiencias__lista">{outras.map(cartao)}</ul> }] : []),
         // VIDA 16.1: o passaporte: de onde você parte, quantas viagens, os carimbos dos países (só o que aconteceu).

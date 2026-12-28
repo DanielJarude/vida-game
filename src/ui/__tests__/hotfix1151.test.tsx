@@ -11,7 +11,7 @@ import { executar, type Acao } from '../../motor/acoes';
 import type { Vida } from '../../motor/tipos';
 import { Compras, precarregarCompras } from '../jogo/Compras';
 import { LojaDaVida } from '../jogo/material/Lojas';
-import { abrirSecao69, filtrar69, valorDoFiltro69 } from './lojas69';
+import { abrirSecao69, filtrar69, porLoja73, valorDoFiltro69 } from './lojas69';
 import { BuscaDeCompras } from '../jogo/material/BuscaDeCompras';
 import { EstudioDeTatuagem } from '../jogo/Tatuagens';
 import { Figura } from '../avatar/Figura';
@@ -37,6 +37,7 @@ describe('HOTFIX 11.5.1 · Compras', () => {
     expect(nomes().length).toBeGreaterThan(2);
     expect(nomes()[0]).toMatch(/^Tênis/);
     expect(screen.getByText(/produtos em \d+ lojas/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /^Filtrar/ })); // VIDA 73: a marca, o preço e a ordem abrem aqui
     fireEvent.change(screen.getByLabelText('Marca'), { target: { value: 'nike' } });
     expect([...container.querySelectorAll('.busca-compras__onde')].every(x => /^Nike/.test(x.textContent ?? ''))).toBe(true);
     fireEvent.change(screen.getByLabelText('Ordenar'), { target: { value: 'maior' } });
@@ -55,6 +56,7 @@ describe('HOTFIX 11.5.1 · Compras', () => {
     const { rerender, container } = render(<Compras vida={v} agir={agir} abrir={() => {}} />);
     // A busca vem sob demanda (o pacote do jogo não cresce).
     fireEvent.change(await screen.findByRole('searchbox', {}, { timeout: 8000 }), { target: { value: 'violão' } });
+    fireEvent.click(screen.getByRole('button', { name: /^Filtrar/ })); // VIDA 73: a marca, o preço e a ordem abrem aqui
     fireEvent.change(screen.getByLabelText('Ordenar'), { target: { value: 'menor' } });
     const antes = [...container.querySelectorAll('.busca-compras__item')].map(x => x.getAttribute('data-produto'));
     const item = container.querySelector('.busca-compras__item[data-produto="violao"]') as HTMLElement;
@@ -92,6 +94,7 @@ describe('HOTFIX 11.5.1 · Compras', () => {
     const v = rica();
     render(<Compras vida={v} agir={() => true} abrir={() => {}} />);
     fireEvent.click(within(document.querySelector('.compras__segmentos') as HTMLElement).getByRole('button', { name: 'Moda e acessórios' }));
+    porLoja73();
     expect(screen.getByRole('button', { name: /^Ótica/ })).toBeTruthy();
     fireEvent.click(screen.getByRole('radio', { name: 'Calçados' }));
     expect(screen.queryByRole('button', { name: /^Ótica/ })).toBeNull();

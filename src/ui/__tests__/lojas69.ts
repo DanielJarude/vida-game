@@ -21,3 +21,6 @@ export function abrirProduto69(c: HTMLElement, id: string): HTMLElement {
   return c.querySelector<HTMLElement>('.produto69')!;
 }
 export const voltar69 = (c: HTMLElement) => fireEvent.click(c.querySelector('.topo69__volta')!);
+
+/** VIDA 73: no segmento, as lojas ficam na aba "Por loja" (ao lado de "Todos os produtos"). */
+export const porLoja73 = (): void => { const b = [...document.querySelectorAll('button')].find(x => x.textContent === 'Por loja'); if (b) fireEvent.click(b); };

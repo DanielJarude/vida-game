@@ -14,6 +14,7 @@
  *   navegação   cada intenção nova chega a um lugar que mostra o que promete
  */
 import { limparCompras } from '../jogo/memoriaDeCompras';
+import { porLoja73 } from './lojas69';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useState, type ReactNode } from 'react';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -189,12 +190,14 @@ describe('compra: adquirir → possuir → usar → efeito → save', () => {
     expect(within(conc).getByText(`a partir de ${dinheiroCurto(min)}`)).toBeTruthy();
     // Num segmento de lojas, elas vêm pelo tipo: as especializadas, as de departamento (quando a cidade tem), a internet.
     fireEvent.click(within(container.querySelector('.compras__segmentos') as HTMLElement).getByRole('button', { name: 'Moda e acessórios' }));
+    porLoja73();
     const titulos = [...container.querySelectorAll('.vitrines__titulo')].map(h => h.textContent);
     expect(titulos.filter(t => t !== 'Grandes lojas e lojas de departamento')).toEqual(['Lojas especializadas', 'Pela internet']);
     // E os outros segmentos têm os lugares de sempre (a estética e os bichos em serviços; o luxo e a segunda mão em luxo).
     fireEvent.click(within(container.querySelector('.compras__segmentos') as HTMLElement).getByRole('button', { name: 'Serviços e bichos' }));
     expect([...container.querySelectorAll('.vitrines__titulo')].map(h => h.textContent)).toEqual(['Estética', 'Serviços', 'Os bichos']);
     fireEvent.click(within(container.querySelector('.compras__segmentos') as HTMLElement).getByRole('button', { name: 'Luxo e coleção' }));
+    porLoja73();
     expect([...container.querySelectorAll('.vitrines__titulo')].map(h => h.textContent).filter(t => t !== 'Lojas especializadas')).toEqual(['Luxo e coleção', 'Segunda mão e antiguidades (legais)']);
     limparCompras();
   });
@@ -204,6 +207,7 @@ describe('compra: adquirir → possuir → usar → efeito → save', () => {
     limparCompras();
     const { container } = render(<main><VidaConcreta vida={v} agir={() => true} secao="compras" irSecao={nada} irPara={nada} abrirPessoa={nada} /></main>);
     fireEvent.click(within(container.querySelector('.compras__segmentos') as HTMLElement).getByRole('button', { name: 'Cultura, esporte e lazer' }));
+    porLoja73();
     const loja = screen.getByRole('button', { name: /Instrumentos musicais|Loja de instrumentos/ });
     expect(within(loja).getByText(/^Seu: teclado/)).toBeTruthy();
     expect(within(loja).getByText(/rende em "tocar um instrumento"/)).toBeTruthy();

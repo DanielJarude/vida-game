@@ -26,6 +26,28 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '73',
+    data: '2026-12-28',
+    titulo: 'Do seu jeito: os nomes, o estilo e a compra rápida',
+    novidades: [
+      'Escreva o nome que você quer para o filho ou a filha, também nos gêmeos e na adoção.',
+      'Ao criar a vida, troque o nome da mãe, do pai, dos avós e dos irmãos.',
+      '40 tatuagens novas (família, música, esporte, ofício, Brasil, bichos) e 26 projetos prontos.',
+      '16 cortes, 8 barbas e bigodes, 6 cores de tinta e mais sombras, batons e blushes.'
+    ],
+    melhorias: [
+      'Loja: a busca fica no alto, as seções mostram as peças logo de cara e dá para comprar direto da lista.',
+      'Viagens: uma lista só, com busca, região e preço. Antes eram duas.',
+      'As conversas foram revisadas: cerca de 500 falas reescritas.',
+      'Os botões das relações e as ações, como assinar o contrato profissional, agora respondem de jeitos diferentes a cada vez.'
+    ],
+    correcoes: [
+      'Ganhar os Jogos Olímpicos, o Mundial, o Pan, o campeonato nacional ou o cinturão agora dá medalha ou título de verdade: na ficha, na galeria e, no Brasil, com o prêmio do comitê olímpico.',
+      'As medalhas da olimpíada da escola, do tiro esportivo e da farda também aparecem na galeria.',
+      'Quem já tinha ganhado numa vida salva recupera a medalha.'
+    ]
+  },
+  {
     versao: '72',
     data: '2026-12-27',
     titulo: 'As pessoas da sua vida, refeitas',
