@@ -31,6 +31,8 @@ export interface Feito42 {
   penaltis?: 'v' | 'd';
   expulso?: boolean;
   medalha?: 1 | 2 | 3;
+  /** VIDA 73: o resultado já está no palmarés (ou espera a convocação do ano, quando ninguém jogou). */
+  podio73?: 'registrado' | 'espera';
   simulado?: boolean;
 }
 

@@ -51,10 +51,8 @@ import { areaDaPorta, PortasAbertas } from './Estudos';
 import type { Aba } from '../navegacao';
 import { MODS as MODS_ESPORTE } from '../../motor/sistemas/oportunidades';
 import { custoDaExperiencia, escolhasDaExperiencia, experienciasPossiveis, nomeDaExperiencia, porqueSemViagens55, type TipoExperiencia } from '../../motor/sistemas/experiencias';
-import { EscolherViagem } from './Viagem';
 import { sobDemanda as sobDemandaV14 } from '../util/sobDemanda';
-const Viagens14 = sobDemandaV14(() => import('../v14/viagens/Viagens14').then(m => m.Viagens14));
-const Viagens57 = sobDemandaV14(() => import('../v57/Viagens57').then(m => m.Viagens57));
+const ParaOndeIr73 = sobDemandaV14(() => import('../v73/ParaOndeIr73').then(m => m.ParaOndeIr73)); // VIDA 73
 const Viagem70 = sobDemandaV14(() => import('../v70/Viagem70').then(m => m.Viagem70));
 const Infancia70 = sobDemandaV14(() => import('../v70/Infancia70').then(m => m.Infancia70));
 const Inventor71 = sobDemandaV14(() => import('../v71/Inventor71').then(m => m.Inventor71));
@@ -195,14 +193,13 @@ function ComoVoceVai({ vida, agir, irPara }: { vida: Vida; agir: (a: Acao) => bo
  * escolhas concretas desta vida (o destino e a duração, o curso, o projeto,
  * a pessoa e o presente), cada uma com o seu preço. A viagem vai em passos
  * (país → cidade → duração → resumo; região → destino → duração → resumo),
- * em EscolherViagem: nunca todas as combinações de uma vez.
+ * na página do lugar (VIDA 73, `v73/ParaOndeIr73`).
  */
 export function Experiencias({ vida, agir, abrirPessoa }: { vida: Vida; agir: (a: Acao) => boolean; abrirPessoa?: (id: string) => void }) {
   const [aberta, setAberta] = useState<TipoExperiencia | null>(null);
   const lista = experienciasPossiveis(vida);
   // VIDA 70: a página em partes (antes, seis telas seguidas): os destinos, os programas, o resto e o passaporte.
   const grande = portaViagem70(vida) ? [{ id: 'grande' as const, rotulo: 'A grande viagem', oque: 'Um ano na estrada: a rota, quem vai, o que fica para trás', conta: vida.viagem70?.atual ? 1 : 0, ver: () => <Viagem70 vida={vida} agir={agir} abrirPessoa={abrirPessoa} /> }] : [];
-  const destinos = lista.filter(id => id === 'viagem_pais' || id === 'viagem_exterior');
   const outras = lista.filter(id => id !== 'viagem_pais' && id !== 'viagem_exterior');
   if (!lista.length) return (
     <section className="experiencias" aria-labelledby="titulo-experiencias">
@@ -218,13 +215,12 @@ export function Experiencias({ vida, agir, abrirPessoa }: { vida: Vida; agir: (a
       <h2 id="titulo-experiencias" className="secao-fio">Viagens e experiências</h2>
       <Partes67 chave="viagens" rotulo="Partes de Viagens" padrao={vida.viagem70?.atual ? 'grande' : 'ir'} partes={[
         { id: 'ir' as const, rotulo: 'Para onde ir', oque: 'Os destinos, a duração, com quem, a conta inteira antes', ver: () => <>
-          <ul className="experiencias__lista">{destinos.map(cartao)}</ul>
-          {/* VIDA 57 · fase 7: os lugares novos, por região (a aba nunca fica vazia). */}
-          <Viagens57 vida={vida} agir={agir} />
+          {/* VIDA 73: os três catálogos numa lista só, cada lugar uma vez, na forma das lojas. */}
+          <ParaOndeIr73 vida={vida} agir={agir} />
         </> },
         ...grande,
         // VIDA 14: negócios, cultura, eventos, lugares conhecidos e luxo (sob demanda, `ui/v14/viagens`).
-        ...(idade(vida) >= 18 ? [{ id: 'eventos' as const, rotulo: 'Eventos e programas', oque: 'Viagens por motivo, restaurantes, festivais, galas', ver: () => <><Programas14 vida={vida} agir={agir} /><Viagens14 vida={vida} agir={agir} /></> }] : []),
+        ...(idade(vida) >= 18 ? [{ id: 'eventos' as const, rotulo: 'Eventos e programas', oque: 'Na sua cidade: restaurantes, festivais, galas', ver: () => <Programas14 vida={vida} agir={agir} /> }] : []),
         ...(outras.length ? [{ id: 'experiencias' as const, rotulo: 'Experiências', oque: 'Cursos, um ano parado, projetos, presentes para a família', ver: () => <ul className="experiencias__lista">{outras.map(cartao)}</ul> }] : []),
         // VIDA 16.1: o passaporte: de onde você parte, quantas viagens, os carimbos dos países (só o que aconteceu).
         { id: 'passaporte' as const, rotulo: 'Passaporte', oque: 'De onde você parte e os carimbos', ver: () => <Passaporte161 vida={vida} /> }
@@ -234,7 +230,6 @@ export function Experiencias({ vida, agir, abrirPessoa }: { vida: Vida; agir: (a
   function cartao(id: TipoExperiencia) {
           const escolhas = escolhasDaExperiencia(vida, id);
           const porta = escolhas.length > 0;
-          const viagem = id === 'viagem_pais' || id === 'viagem_exterior';
           // A restrição da porta inteira (foi há pouco, nem a mais barata cabe) é dita uma vez, aqui — não em cada escolha lá dentro.
           const d = disponibilidade(vida, { tipo: 'experiencia', id });
           const fechada = porta && !podeTentar(d) && !d.resgate;
@@ -250,12 +245,7 @@ export function Experiencias({ vida, agir, abrirPessoa }: { vida: Vida; agir: (a
               {porta && !fechada
                 ? <button type="button" className="botao botao--discreto" aria-expanded={aberta === id} onClick={() => setAberta(a => (a === id ? null : id))}>{aberta === id ? 'Fechar' : id === 'bancar_projeto' ? 'Ver projetos' : id === 'presente_familia' ? 'Escolher' : id === 'curso_caro' ? 'Ver cursos' : 'Ver destinos'}</button>
                 : !porta && <BotaoAcao vida={vida} acao={{ tipo: 'experiencia', id }} agir={agir} variante="discreto" ocultarImpossivel>Tirar</BotaoAcao>}
-              {porta && !fechada && aberta === id && viagem && (
-                <div className="experiencia__escolhas">
-                  <EscolherViagem vida={vida} id={id} agir={agir} aoConcluir={() => setAberta(null)} />
-                </div>
-              )}
-              {porta && !fechada && aberta === id && !viagem && (
+              {porta && !fechada && aberta === id && (
                 <div className="experiencia__escolhas">
                   {grupos.map(g => (
                     <div key={g} className="experiencia__grupo">

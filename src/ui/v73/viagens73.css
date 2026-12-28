@@ -1,0 +1,8 @@
+/* VIDA 73 · para onde ir: a forma das lojas, com um cartão-postal no lugar da foto do produto. */
+.postal73 { display: block; border-radius: 10px; max-width: 100%; }
+.viagens73 .cartao69__img, .viagens73 .secoes69__img { width: 100%; height: auto; margin-bottom: 8px; }
+.viagens73 .cartao69__img .postal73, .viagens73 .secoes69__img .postal73 { width: 100%; height: auto; max-height: none; }
+.viagens73__pagina { display: grid; gap: var(--space-3); align-content: start; }
+.viagens73__dias { display: grid; gap: var(--space-2); }
+.viagens73__pagina .botao { min-height: 44px; }
+.aviso73 { margin: 0; color: var(--alerta, #8a4b00); font-weight: 600; }

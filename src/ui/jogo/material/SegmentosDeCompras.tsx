@@ -15,6 +15,9 @@ import { Fachada } from '../../ilustracao/Fachada';
 import { PORTA_DA_FACHADA } from '../../ilustracao/lugares';
 import { fachadaDoLugar, type LugarNoSegmento, type Vitrine } from '../Compras';
 import type { QualLugar } from './Lugares';
+import { AUTONOMIA } from '../../../motor/sistemas/autonomia';
+import { Partes67 } from '../../v67/Partes67';
+import { LojaDaVida, lojaDeTudo73 } from './Lojas';
 import type { ReactNode } from 'react';
 
 const TITULO_DO_TIPO: Record<Estabelecimento['tipo'], string> = { especializada: 'Lojas especializadas', departamento: 'Grandes lojas e lojas de departamento', online: 'Pela internet' };
@@ -90,12 +93,21 @@ export function SegmentoDeCompras({ vida, agir, abrir, segmento, lugares, catego
     if (!b) { b = { id, titulo, xs: [] }; blocos.push(b); }
     b.xs.push(l);
   }
+  // VIDA 73: o setor abre direto nos produtos de todas as lojas, na forma das lojas; as lojas ficam na parte ao lado.
+  const comProdutos = segmento.categorias.length > 0 && i >= AUTONOMIA.compra_pessoal.idade;
   const ordem = ['especializada', 'departamento', 'online'];
   blocos.sort((a, b) => (ordem.indexOf(a.id) + 1 || 9) - (ordem.indexOf(b.id) + 1 || 9));
   return (
     <section className={`compras-segmento compras-segmento--${segmento.id}`} aria-labelledby={`segmento-${segmento.id}`}>
       <h2 id={`segmento-${segmento.id}`} className="compras-segmento__titulo">{segmento.nome}</h2>
       <p className="nota">{segmento.frase}.</p>
+      {comProdutos ? <Partes67 chave={`setor-${segmento.id}`} nivel={3} rotulo="Como procurar" padrao="produtos" partes={[
+        { id: 'produtos', rotulo: 'Todos os produtos', ver: () => <LojaDaVida key={segmento.id} vida={vida} agir={agir} lojaId={lojaDeTudo73(segmento.id)} /> },
+        { id: 'lojas', rotulo: 'Por loja', ver: porLoja }
+      ]} /> : porLoja()}
+    </section>
+  );
+  function porLoja() { return <>
       {cats.length > 1 && (
         <div className="compras-segmento__categorias">
           <Escolha rotulo="Categoria" valor={cat} aoMudar={c => mudarCategoria(c)} opcoes={[{ id: '' as const, rotulo: 'Tudo' }, ...cats.map(c => ({ id: c, rotulo: NOME_CATEGORIA[c] }))]} />
@@ -124,7 +136,7 @@ export function SegmentoDeCompras({ vida, agir, abrir, segmento, lugares, catego
           </div>
         </div>
       )}
-    </section>
-  );
+    </>;
+  }
 }
 

@@ -39,8 +39,11 @@ import { chanceDeGemeos70, minutos70 } from './sistemas/gemeos70base';
 import { corpo23Valido, sortearCorpo23 } from './v23/corpo/corpo23';
 import { estaturaAdulta } from './sistemas/modalidades';
 import type { ModoDoCorpo24 } from './v24/corpo/corpo24';
+import { limparNome73, type NomesDaFamilia73, type Parente73 } from './dados73/nomes73';
 
 export interface OpcoesCriacao {
+  /** VIDA 73: os nomes da família escritos pelo jogador (quem ficou de fora tem o nome sorteado). Não muda nenhum sorteio. */
+  nomes73?: NomesDaFamilia73;
   nome: string;
   sobrenome: string;
   genero: Genero;
@@ -119,14 +122,29 @@ export function sortearNascimento(r: Rng, ano = 2026): NascimentoSorteado {
 
 /** A prévia de quem nasce: o MESMO nascimento que `criarVida` fará com estas opções (o bebê e os pais), para a tela
  *  mostrar de onde os traços vêm. Não guarda nada. */
-export function previaDoNascimento(o: OpcoesCriacao): { eu: Visual; mae?: Visual; pai?: Visual; atributos: Record<Atributo, number>; estatura: number } {
+export function previaDoNascimento(o: OpcoesCriacao): { eu: Visual; mae?: Visual; pai?: Visual; atributos: Record<Atributo, number>; estatura: number; familia73: { quem: Parente73; nome: string; genero: Genero }[] } {
   const v = criarVida(o);
   const de = (k: string) => Object.entries(v.vinculos).find(([, x]) => x.parentesco === k)?.[0];
   const mae = de('mae'), pai = de('pai');
   // REWORK 9.6: os atributos com que esta vida nasce (o que a tela Nascer mostra é o que será gravado).
   const atributos = { saude: v.corpo.saude, fisico: v.corpo.forma, felicidade: v.mente.felicidade, beleza: v.corpo.aparencia, inteligencia: v.mente.cognicao };
   // VIDA 24: a altura adulta prevista (a tendência de nascença; a vida não a muda).
-  return { eu: v.eu.visual, mae: mae ? v.pessoas[mae].visual : undefined, pai: pai ? v.pessoas[pai].visual : undefined, atributos, estatura: estaturaAdulta(v) };
+  return { eu: v.eu.visual, mae: mae ? v.pessoas[mae].visual : undefined, pai: pai ? v.pessoas[pai].visual : undefined, atributos, estatura: estaturaAdulta(v), familia73: familiaDaVida73(v) };
+}
+/** VIDA 73: a posição de cada parente de partida (a mãe, o pai, os avós de cada lado, os irmãos na ordem e o gêmeo). */
+function familiaDaVida73(v: Vida): { quem: Parente73; nome: string; genero: Genero }[] {
+  const de = (k: string) => Object.values(v.vinculos).filter(x => x.parentesco === k).map(x => v.pessoas[x.pessoaId]);
+  const [mae] = de('mae'), [pai] = de('pai');
+  const linha = (quem: Parente73, p: Pessoa) => ({ quem, nome: p.nome, genero: p.genero });
+  let n = 0;
+  return [
+    ...(mae ? [linha('mae', mae)] : []), ...(pai ? [linha('pai', pai)] : []),
+    ...de('irmao').map(p => linha(p.gemeoDe ? 'gemeo' : `irmao${++n}`, p)),
+    ...de('avo').flatMap(p => {
+      const lado = mae?.genitores?.includes(p.id) ? 'matern' : pai?.genitores?.includes(p.id) ? 'patern' : undefined;
+      return lado ? [linha(`avo_${lado}${p.genero === 'feminino' ? 'a' : 'o'}` as Parente73, p)] : [];
+    })
+  ];
 }
 /** O corte que combina com a textura que veio dos pais (o acaso não põe "black" em cabelo liso). */
 export function corteCoerente(r: Rng, genero: Genero, textura: string | undefined, atual: string): string {
@@ -343,8 +361,12 @@ export function criarVida(o: OpcoesCriacao): Vida {
   // sempre de origem próxima, às vezes de outra. Depois disso, os PAIS são a fonte de quem nasce (`identidade`).
   const fam = familiaInicial(id, paisNatal, sob);
   const mae = criarPessoa(v, r, { genero: 'feminino', idade: idadeMae, municipioId: cidade, sobrenome: r.chance(0.5) ? sob : undefined, familia: fam.mae });
+  // VIDA 73: o nome escolhido entra DEPOIS de a pessoa existir: o sorteio dela (e o de quem vem a seguir) é o mesmo.
+  const batizar73 = (p: Pessoa | undefined, quem: Parente73) => { const n = p && limparNome73(o.nomes73?.[quem]); if (p && n) p.nome = n; };
+  batizar73(mae, 'mae');
   const temPai = arranjo !== 'mae_solo' || r.chance(0.7);
   const pai = temPai ? criarPessoa(v, r, { genero: 'masculino', idade: idadePai, municipioId: cidade, sobrenome: sob, familia: fam.pai }) : undefined;
+  batizar73(pai, 'pai');
   const ancFilhos = misturar(mae.ancestralidade, pai?.ancestralidade ?? fam.pai.ancestralidade)!;
   v.eu.ancestralidade = ancFilhos;
   v.eu.tradicao = (pai ?? mae).tradicao ?? mae.tradicao;
@@ -416,6 +438,7 @@ export function criarVida(o: OpcoesCriacao): Vida {
     const [ancA, ancB] = ancestralidadesDosPais(rngDe(id, 'avos', filhoDoLado.id), ancestralidadeDe(filhoDoLado));
     const avo = criarPessoa(v, r, { genero, idade: idadeAvo, municipioId: r.chance(0.7) ? cidade : v.moradia.municipioId, sobrenome, familia: { ancestralidade: genero === 'feminino' ? ancA : ancB, tradicao: filhoDoLado.tradicao } });
     avo.visual = visualDeQuemGerou(rngDe(avo.id, 'avo'), genero, avo.ancestralidade!, geneticaDe(filhoDoLado)!);
+    batizar73(avo, `avo_${filhoDoLado === mae ? 'matern' : 'patern'}${genero === 'feminino' ? 'a' : 'o'}` as Parente73);
     (avosDe[filhoDoLado.id] ??= []).push(avo);
     if (idadeAvo >= 62) {
       avo.ocupacao = flex(genero, 'aposentado', 'aposentada');
@@ -429,6 +452,7 @@ export function criarVida(o: OpcoesCriacao): Vida {
   }
   if (arranjo === 'avos' && !avosCriados.some(a => v.vinculos[a.id].convivio.includes('casa'))) {
     const avo = criarPessoa(v, r, { genero: 'feminino', idade: idadeMae + r.int(20, 28), municipioId: cidade, sobrenome: ladoMae });
+    batizar73(avo, 'avo_materna');
     avo.ocupacao = 'aposentada';
     avo.renda = rendaNoPais(paisNatal, 1800);
     vincular(v, avo, { parentesco: 'avo', origem: 'familia', proximidade: 92, convivio: ['casa'] });
@@ -460,6 +484,7 @@ export function criarVida(o: OpcoesCriacao): Vida {
     // que procura os herdeiros por `genitores`, deixava os irmãos de partida de fora).
     irmao.genitores = pai ? [mae.id, pai.id] : [mae.id];
     irmaosCriados.push(irmao);
+    batizar73(irmao, `irmao${irmaosCriados.length}`);
     vincular(v, irmao, { parentesco: 'irmao', origem: 'familia', proximidade: r.int(60, 80), convivio: ['casa'] });
   }
 
@@ -512,7 +537,7 @@ export function criarVida(o: OpcoesCriacao): Vida {
   if (o.adotado70 ?? ro.next() < 0.006) chegarPorAdocao70(v, ro, o, mae, arranjo === 'mae_solo' ? undefined : pai, arranjo);
   const xg = rngDe(id, 'gemeos70', 'nascer').next(), cg = chanceDeGemeos70(v, mae.id);
   const gemeo = o.gemeo70 ?? (xg < cg.identicos ? 'identico' : xg < cg.identicos + cg.diferentes ? 'diferente' : 'nao');
-  if (gemeo !== 'nao') nascerComGemeo70(v, gemeo === 'identico', mae, pai);
+  if (gemeo !== 'nao') nascerComGemeo70(v, gemeo === 'identico', mae, pai, limparNome73(o.nomes73?.gemeo));
 
   if (o.desafio57) v.desafio57 = { semana: o.desafio57.semana, objetivo: o.desafio57.objetivo };
   v.rng = r.estado();
@@ -545,12 +570,13 @@ function chegarPorAdocao70(v: Vida, r: Rng, o: OpcoesCriacao, mae: Pessoa, pai: 
 }
 
 /** VIDA 70: o irmão gêmeo, nascido minutos antes ou depois. É um irmão como os outros (o mesmo vínculo), com `gemeoDe`. */
-function nascerComGemeo70(v: Vida, identico: boolean, mae: Pessoa, pai: Pessoa | undefined): void {
+function nascerComGemeo70(v: Vida, identico: boolean, mae: Pessoa, pai: Pessoa | undefined, nome73 = ''): void {
   const r = rngDe(v.id, 'gemeos70', 'irmao');
   const genero: Genero = identico ? (v.eu.genero === 'nao_binario' ? (v.corpo.podeGestar ? 'feminino' : 'masculino') : v.eu.genero) : r.chance(0.5) ? 'masculino' : 'feminino';
   const anc = v.eu.ancestralidade;
   const visual = identico ? structuredClone(v.eu.visual) : v.eu.adotado70 ? visualHerdado(r, genero, v.eu.visual, v.eu.visual, anc) : visualHerdado(r, genero, geneticaDe(mae), geneticaDe(pai), anc);
   const irmao = criarPessoa(v, r, { genero, idade: 0, municipioId: v.moradia.municipioId, sobrenome: v.eu.sobrenome, visual, familia: { ancestralidade: anc, tradicao: v.eu.tradicao } });
+  if (nome73) irmao.nome = nome73;
   irmao.tNasc = v.eu.tNasc;
   irmao.municipioNatal = v.eu.municipioNatal;
   irmao.nacionalidades = [...v.eu.nacionalidades];

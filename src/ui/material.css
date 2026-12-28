@@ -228,6 +228,7 @@ li.oferta:hover { background: var(--surface); }
 .busca-compras__campo { display: grid; gap: var(--space-1); }
 .busca-compras__rotulo { font-size: var(--type-caption); color: var(--tinta-2); }
 .busca-compras__campo input { width: 100%; min-width: 0; box-sizing: border-box; font-size: 1rem; padding: 0.6rem 0.75rem; border: 1px solid var(--rule-forte, var(--rule)); border-radius: 8px; background: var(--superficie); color: var(--tinta); }
+.busca-compras__filtrar { margin-top: var(--space-2); min-height: 44px; } .busca-compras__item > .botao { grid-area: acao; justify-self: end; min-height: 44px; }
 .busca-compras__filtros { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); align-items: flex-end; }
 .busca-compras__filtros .campo { flex: 1 1 9rem; min-width: 0; }
 .busca-compras__filtros select { width: 100%; max-width: 100%; }

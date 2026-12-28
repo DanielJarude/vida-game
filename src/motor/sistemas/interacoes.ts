@@ -11,6 +11,7 @@
  * antes de dormir entra na história dos dois. Nada disso vira número na tela.
  */
 
+import { variar73 } from './respostas73';
 import { quebraCombinado69 } from './combinados69';
 import { casamentoImpedidoHoje, regrasDaVida } from '../mundo/regras';
 import { celularNaEpoca } from '../eras/base/contexto';
@@ -1689,6 +1690,8 @@ export function executarInteracao(v: Vida, r: Rng, id: string, interacao: string
     for (const a of (v.mente.abalos ?? []).slice(antes.abalos)) { if (a.humor > 0) a.humor = Math.round(a.humor * fVoce * 10) / 10; if (a.cabeca < 0) a.cabeca = Math.round(a.cabeca * fVoce * 10) / 10; }
   }
   if (def.destaque && out.resultado && !out.titulo) out.titulo = c.p.nome;
+  // VIDA 73: o mesmo desfecho, com outra redação a cada vez (sem gastar o sorteio da vida).
+  if (out.resultado) out.resultado = variar73(v, interacao, out.resultado, c.p);
   return out;
 }
 

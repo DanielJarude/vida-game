@@ -302,10 +302,10 @@ export const SISTEMICOS: Conteudo[] = [
         // VIDA 70: uma decisão só para os dois nomes.
         const d = duplaSemNome70(c);
         if (d) {
-          const [na, nb] = paresDeNomes70(c.v, d)[i];
+          const [na, nb] = c.v.momento?.nomes73?.length === 2 ? c.v.momento.nomes73 : paresDeNomes70(c.v, d)[i];
           return { texto: `${na} e ${nb}.`, memoria: null, efeito: () => registrarGemeos70(c.v, d[0], d[1], na, nb) };
         }
-        const nome = nomesParaBebe(c)[i] ?? 'Maria';
+        const nome = c.v.momento?.nomes73?.[0] ?? nomesParaBebe(c)[i] ?? 'Maria';
         return { texto: `${nome}.`, memoria: null, efeito: () => registrarNascimento(c.v, c.p.bebe, nome) };
       }
     }))

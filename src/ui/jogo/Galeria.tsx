@@ -204,8 +204,15 @@ export function itensDaGaleria(v: Vida): ItemDaGaleria[] {
       out.push({ id: c.trofeuId ?? `sel:${c.competicaoId}:${c.ano}`, forma: formaDoTrofeu({ ...c, tipo: 'titulo' }), metal: 'ouro', marca: { cor: COR_PADRAO, sigla: siglaDe(c.competicao) }, nome: c.competicao.replace(/^(o|a|os|as) /, '').replace(/^./, x => x.toUpperCase()), ano: c.ano, onde: 'pela seleção', papel: c.papel === 'protagonista' ? 'titular' : c.papel === 'elenco' ? 'no grupo' : undefined, tipo: 'coletivo' });
       continue;
     }
+    // VIDA 73: a medalha é troféu (a dos Jogos, a do Mundial, a do Pan, a do nacional): antes, a galeria não a mostrava.
+    const metal = /^Medalha de (ouro|prata|bronze)/.exec(c.texto)?.[1] as 'ouro' | 'prata' | 'bronze' | undefined;
+    if (metal && (c.tipo === 'selecao' || c.tipo === 'marco')) {
+      const nome = c.competicao.replace(/^(o|a|os|as) /i, '').replace(/^./, x => x.toUpperCase());
+      out.push({ id: `medalha:${c.modalidade}:${c.competicao}:${c.ano}`, forma: 'medalha', metal, marca: { cor: (c.modalidade && COR_DA_MODALIDADE[c.modalidade]) || COR_PADRAO, sigla: siglaDe(c.competicao) }, nome: `${nome}: ${metal}`, ano: c.ano, onde: c.tipo === 'selecao' ? 'pelo país' : undefined, tipo: 'coletivo' });
+      continue;
+    }
     if (c.tipo !== 'titulo' && c.tipo !== 'premio' && c.tipo !== 'acesso' && c.tipo !== 'final') continue;
-    out.push({ id: c.trofeuId ?? `${c.tipo}:${c.competicao}:${c.ano}:${c.texto}`, forma: formaDoTrofeu(c), marca: { cor: (c.modalidade && COR_DA_MODALIDADE[c.modalidade]) || COR_PADRAO, sigla: siglaDe(c.competicao) }, metal: c.tipo === 'final' ? 'prata' : c.tipo === 'premio' ? (c.competicaoId?.startsWith('premio:') ? 'ouro' : 'bronze') : 'ouro', nome: c.tipo === 'premio' ? c.texto : c.tipo === 'final' ? `Final: ${c.competicao}` : c.tipo === 'acesso' ? c.texto : c.competicao, ano: c.ano, onde: c.clube, papel: c.papel === 'protagonista' ? 'protagonista' : c.papel === 'elenco' ? 'no elenco' : undefined, tipo: c.tipo === 'premio' ? 'individual' : 'coletivo' });
+    out.push({ id: c.trofeuId ?? `${c.tipo}:${c.competicao}:${c.ano}:${c.texto}`, forma: formaDoTrofeu(c), marca: { cor: (c.modalidade && COR_DA_MODALIDADE[c.modalidade]) || COR_PADRAO, sigla: siglaDe(c.competicao) }, metal: c.tipo === 'final' ? 'prata' : c.tipo === 'premio' ? (c.competicaoId?.startsWith('premio:') ? 'ouro' : 'bronze') : 'ouro', nome: c.tipo === 'premio' ? c.texto : c.tipo === 'final' ? `Final: ${c.competicao}` : c.tipo === 'acesso' ? c.texto : c.modalidade === 'tenis' ? c.texto.replace(/^Campe(ão|ã) d(o|a|e) /, '').replace(/^./, x => x.toUpperCase()) : c.competicao, ano: c.ano, onde: c.clube, papel: c.papel === 'protagonista' ? 'protagonista' : c.papel === 'elenco' ? 'no elenco' : undefined, tipo: c.tipo === 'premio' ? 'individual' : 'coletivo' });
   }
   out.push(...trofeusDoTecnico(v));
   // VIDA 36: as honras de outras carreiras (saúde, educação, jurídico, finanças, engenharia...) e os prêmios da pesquisa.
@@ -222,7 +229,7 @@ export function itensDaGaleria(v: Vida): ItemDaGaleria[] {
   return out.sort((a, b) => b.ano - a.ano);
 }
 
-const GRUPO: Record<ItemDaGaleria['tipo'], string> = { coletivo: 'Títulos e campanhas', individual: 'Prêmios individuais', tecnico: 'Como técnico', arte: 'Prêmios artísticos', esports: 'E-sports', carreira: 'Honras da carreira' };
+const GRUPO: Record<ItemDaGaleria['tipo'], string> = { coletivo: 'Títulos e medalhas', individual: 'Prêmios individuais', tecnico: 'Como técnico', arte: 'Prêmios artísticos', esports: 'E-sports', carreira: 'Honras da carreira' };
 
 export function GaleriaDeConquistas({ vida }: { vida: Vida }) {
   const itens = itensDaGaleria(vida);

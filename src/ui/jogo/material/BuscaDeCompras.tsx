@@ -11,49 +11,62 @@ import type { Acao } from '../../../motor/acoes';
 import { idade } from '../../../motor/nucleo';
 import { coisa } from '../../../motor/dados/coisas';
 import { estabelecimento, marca as marcaPorId, NOME_CATEGORIA, NOME_FAIXA, type CategoriaDeProduto } from '../../../motor/dados/lojas';
-import { buscarLojas, buscarNasLojas, daMesmaMarca, FAIXAS_DE_PRECO, indiceDeCompras, SEGMENTOS, type OrdemDeCompras, type ProdutoNasLojas, type SegmentoDeCompras } from '../../../motor/sistemas/lojas';
+import { buscarLojas, buscarNasLojas, daMesmaMarca, FAIXAS_DE_PRECO, indiceDeCompras, normalizarBusca, SEGMENTOS, type OrdemDeCompras, type ProdutoNasLojas } from '../../../motor/sistemas/lojas';
 import { temCoisa } from '../../../motor/sistemas/coisas';
 import { temItem } from '../../../motor/sistemas/estilo';
 import { variantesDaCoisa } from '../../../motor/dados/pertences';
 import { BotaoAcao } from '../../comum';
 import { dinheiroCurto } from '../../leituraMaterial';
 import { DesenhoObjeto } from './Objetos';
+import { MiniaturaDaPeca } from '../../avatar/MiniaturaDaPeca';
+import { varianteDaVitrine } from '../../avatar/pecas';
+import { Achados73, acharForaDasPrateleiras73 } from '../../v73/OutrasLojas73';
 import type { QualLugar } from './Lugares';
 import type { EstadoDeCompras } from '../memoriaDeCompras';
 
 const POR_PAGINA = 15;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-interface Props { vida: Vida; agir: (a: Acao) => boolean; abrir: (l: QualLugar) => void; estado: EstadoDeCompras; mudar: (x: Partial<EstadoDeCompras>) => void }
+interface Props { vida: Vida; agir: (a: Acao) => boolean; abrir: (l: QualLugar) => void; /** VIDA 73: os lugares de Compras que não são loja (a imobiliária, o banco). */ lugares?: { id: QualLugar; nome: string; oque: string }[]; estado: EstadoDeCompras; mudar: (x: Partial<EstadoDeCompras>) => void }
 
-export function BuscaDeCompras({ vida, agir, abrir, estado, mudar }: Props) {
+export function BuscaDeCompras({ vida, agir, abrir, lugares = [], estado, mudar }: Props) {
+  const [painel, setPainel] = useState(false);
   // O índice depende da cidade (o mercado, o tamanho dela), não do dinheiro: comprar não o refaz.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const indice = useMemo(() => indiceDeCompras(vida), [vida.moradia.municipioId, vida.id]);
   const [quantos, setQuantos] = useState(POR_PAGINA);
-  const seg = SEGMENTOS.find(s => s.id === estado.segmento && s.categorias.length);
   const faixa = FAIXAS_DE_PRECO.find(f => f.id === estado.faixa);
   const ativo = !!(estado.texto.trim() || estado.categoria || estado.marca || estado.faixa);
-  const filtro = { texto: estado.texto, categoria: estado.categoria as CategoriaDeProduto | '', marca: estado.marca || undefined, precoMin: faixa?.min, precoMax: faixa?.max, ordem: estado.ordem, segmento: (seg?.id ?? '') as SegmentoDeCompras | '' };
+  const filtro = { texto: estado.texto, categoria: estado.categoria as CategoriaDeProduto | '', marca: estado.marca || undefined, precoMin: faixa?.min, precoMax: faixa?.max, ordem: estado.ordem};
   const resultados = useMemo(() => (ativo ? buscarNasLojas(indice, filtro) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [indice, ativo, estado.texto, estado.categoria, estado.marca, estado.faixa, estado.ordem, seg?.id]);
+    [indice, ativo, estado.texto, estado.categoria, estado.marca, estado.faixa, estado.ordem]);
   const lojas = estado.texto.trim() ? buscarLojas(vida, estado.texto) : [];
-  const categorias = (seg ? seg.categorias : SEGMENTOS.flatMap(s => s.categorias)).filter(c => indice.some(x => x.categoria === c));
-  const marcas = useMemo(() => [...new Set(indice.filter(x => !estado.categoria || x.categoria === estado.categoria).filter(x => !seg || seg.categorias.includes(x.categoria)).flatMap(x => x.marcas))].map(id => marcaPorId(id)!).filter(Boolean).sort((a, b) => a.nome.localeCompare(b.nome)).filter((m, k, l) => m.nome !== l[k - 1]?.nome), [indice, estado.categoria, seg]);
-  const muda = (x: Partial<EstadoDeCompras>) => { setQuantos(POR_PAGINA); mudar(x); };
+  // VIDA 73: a busca é uma só, para tudo o que se compra: também os veículos, os bichos, a coleção e os lugares.
+  const fora = useMemo(() => (estado.categoria || estado.marca ? [] : acharForaDasPrateleiras73(vida, estado.texto, faixa)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [vida.id, vida.t, vida.moradia.municipioId, estado.texto, estado.categoria, estado.marca, estado.faixa]);
+  const [quantosFora, setQuantosFora] = useState(6);
+  const q = normalizarBusca(estado.texto);
+  const outrosLugares = q.length < 3 ? [] : lugares.filter(l => normalizarBusca(`${l.nome} ${l.oque}`).split(/[\s,]+/).some(w => w.startsWith(q)));
+  const ligados = [estado.categoria, estado.marca, estado.faixa, estado.ordem !== 'relevancia' ? estado.ordem : ''].filter(Boolean).length;
+  const categorias = SEGMENTOS.flatMap(s => s.categorias).filter(c => indice.some(x => x.categoria === c));
+  const marcas = useMemo(() => [...new Set(indice.filter(x => !estado.categoria || x.categoria === estado.categoria).flatMap(x => x.marcas))].map(id => marcaPorId(id)!).filter(Boolean).sort((a, b) => a.nome.localeCompare(b.nome)).filter((m, k, l) => m.nome !== l[k - 1]?.nome), [indice, estado.categoria]);
+  const muda = (x: Partial<EstadoDeCompras>) => { setQuantos(POR_PAGINA); setQuantosFora(6); mudar(x); };
   const nLojas = new Set(resultados.flatMap(r => r.lojas)).size;
   return (
     <section className="busca-compras" role="search" aria-label="Buscar nas lojas">
       <label className="busca-compras__campo">
-        <span className="busca-compras__rotulo">{seg ? `Buscar em ${seg.nome.toLowerCase()}` : 'Buscar nas lojas'}</span>
-        <input type="search" value={estado.texto} onChange={e => muda({ texto: e.target.value })} placeholder="Produto, marca ou loja: tênis, Samsung, ótica…" autoComplete="off" />
+        <span className="busca-compras__rotulo">Buscar em tudo</span>
+        <input type="search" value={estado.texto} onChange={e => muda({ texto: e.target.value })} placeholder="Tênis, Samsung, sofá, carro, cachorro…" autoComplete="off" />
       </label>
-      <div className="busca-compras__filtros">
+      <button type="button" className="botao botao--secundario busca-compras__filtrar" aria-expanded={painel} onClick={() => setPainel(x => !x)}>Filtrar{ligados ? ` (${ligados})` : ''}</button>
+      {(painel || ativo) && <div className="busca-compras__filtros">
+        {painel && <>
         <label className="campo campo--compacto"><span className="campo__rotulo">Categoria</span>
           <select value={estado.categoria} onChange={e => muda({ categoria: e.target.value, marca: '' })}>
             <option value="">Todas</option>
-            {(seg ? [seg] : SEGMENTOS.filter(s => s.categorias.length)).map(s => (
+            {SEGMENTOS.filter(s => s.categorias.length).map(s => (
               <optgroup key={s.id} label={s.nome}>{s.categorias.filter(c => categorias.includes(c)).map(c => <option key={c} value={c}>{NOME_CATEGORIA[c]}</option>)}</optgroup>
             ))}
           </select>
@@ -76,14 +89,21 @@ export function BuscaDeCompras({ vida, agir, abrir, estado, mudar }: Props) {
             <option value="maior">Maior preço</option>
           </select>
         </label>
+        </>}
         {ativo && <button type="button" className="botao botao--discreto busca-compras__limpar" onClick={() => muda({ texto: '', categoria: '', marca: '', faixa: '' })}>Limpar busca</button>}
-      </div>
+      </div>}
       {ativo && (
         <div className="busca-compras__resultados" aria-live="polite">
+          {outrosLugares.length > 0 && <p className="busca-compras__lojas"><span className="nota">Lugares:</span> {outrosLugares.map(l => <button key={l.id} type="button" className="busca-compras__loja" onClick={() => abrir(l.id)}>{l.nome}</button>)}</p>}
           {lojas.length > 0 && (
             <p className="busca-compras__lojas"><span className="nota">Lojas:</span> {lojas.map(e => <button key={e.id} type="button" className="busca-compras__loja" onClick={() => abrir(`loja:${e.id}` as QualLugar)}>{e.nome}</button>)}</p>
           )}
-          <p className="nota busca-compras__conta">{resultados.length ? `${resultados.length} ${resultados.length === 1 ? 'produto' : 'produtos'} em ${nLojas} ${nLojas === 1 ? 'loja' : 'lojas'}` : 'Nada encontrado com esses filtros nas lojas daqui (nem pela internet).'}</p>
+          {fora.length > 0 && <>
+            <p className="nota busca-compras__conta">{fora.length} {fora.length === 1 ? 'achado' : 'achados'} em veículos, bichos e coleção</p>
+            <Achados73 vida={vida} lista={fora.slice(0, quantosFora)} abrir={abrir} />
+            {fora.length > quantosFora && <button type="button" className="botao botao--discreto" onClick={() => setQuantosFora(x => x + POR_PAGINA)}>Ver mais destes ({fora.length - quantosFora})</button>}
+          </>}
+          {(resultados.length > 0 || (!fora.length && !outrosLugares.length)) && <p className="nota busca-compras__conta">{resultados.length ? `${resultados.length} ${resultados.length === 1 ? 'produto' : 'produtos'} em ${nLojas} ${nLojas === 1 ? 'loja' : 'lojas'}` : 'Nada encontrado com esses filtros nas lojas daqui (nem pela internet).'}</p>}
           <ul className="busca-compras__lista">
             {resultados.slice(0, quantos).map(r => <Resultado key={`${r.produto.tipo}:${r.produto.id}`} vida={vida} agir={agir} abrir={abrir} r={r} marcaFiltro={estado.marca} faixa={faixa} />)}
           </ul>
@@ -109,7 +129,7 @@ function Resultado({ vida, agir, abrir, r, marcaFiltro, faixa }: { vida: Vida; a
   return (
     <li className="busca-compras__item" data-produto={p.id}>
       <span className="busca-compras__desenho" aria-hidden>
-        {c ? <DesenhoObjeto coisaId={c.id} cor={variantesDaCoisa(c.id)[0].cor} tamanho={52} rotulo={c.nome} /> : <span className={`busca-compras__selo busca-compras__selo--${r.categoria}`}>{NOME_CATEGORIA[r.categoria].slice(0, 1)}</span>}
+        {c ? <DesenhoObjeto coisaId={c.id} cor={variantesDaCoisa(c.id)[0].cor} tamanho={52} rotulo={c.nome} /> : <MiniaturaDaPeca vida={vida} itemId={p.id} id={varianteDaVitrine(p.id)} largura={64} rotulo="" marca={o.marca} />}
       </span>
       <span className="busca-compras__texto">
         <strong>{cap(r.nome)}{r.luxo ? <span className="etiqueta-luxo">luxo</span> : null}</strong>

@@ -89,9 +89,11 @@ export const GANCHOS_ESPORTE42: {
   copas?: (v: Vida, e: CarreiraEsportiva) => { clube?: string; continental?: boolean } | undefined;
   /** VIDA 50: sem tabela de clubes, a faixa de colocação que o jogo que decide garantiu. */
   faixa?: (v: Vida, e: CarreiraEsportiva) => [number, number] | undefined;
+  /** VIDA 73: depois da convocação do ano, os Jogos da agenda que ninguém jogou. */
+  depois73?: (v: Vida, e: CarreiraEsportiva, ano: number) => void;
 } = {};
 /** VIDA 50: uma competição que a vida jogou (a colocação; na luta, 1 = venceu, 2 = perdeu; `titulo`: o cinturão). */
-export interface Evento50 { nome: string; col: number; peso: 1 | 2 | 3; antes?: boolean; titulo?: boolean }
+export interface Evento50 { nome: string; col: number; peso: 1 | 2 | 3; antes?: boolean; titulo?: boolean; /** VIDA 73: competição de países (não decide o título nacional do ano). */ fora?: boolean }
 /** A posição no futsal: a escolhida (ou dada pelo técnico) — senão, a que a quadra dá ao corpo. */
 export const funcaoFutsalDe = (v: Vida, e?: CarreiraEsportiva): FuncaoFutsal => e?.futsal?.funcao ?? funcaoFutsalPorSorteio(hashMisturado(`${v.id}:futsal_funcao`));
 
@@ -1580,7 +1582,7 @@ function anoProfissional(v: Vida, r: Rng, e: CarreiraEsportiva): void {
   // A temporada: o que se jogou, com o corpo que havia.
   const t = fecharTemporada(v, r, e);
   const h = habilidade(v, e.modalidade);
-  if (e.modalidade === 'tenis') { anoDeCircuito(v, r, e, t); processarSelecao(v, r, e, t); return; }
+  if (e.modalidade === 'tenis') { anoDeCircuito(v, r, e, t); processarSelecao(v, r, e, t); GANCHOS_ESPORTE42.depois73?.(v, e, t.ano); return; }
   const nomeClube = e.modalidade === 'futebol' ? cap(e.clube) : 'A equipe';
   // A temporada no palmarés: título (e o papel nele), acesso ou rebaixamento, prêmios pela posição, marcos — e a seleção, que observa.
   registrarTemporada(v, r, e, t);
@@ -1592,6 +1594,7 @@ function anoProfissional(v: Vida, r: Rng, e: CarreiraEsportiva): void {
   janelaDoElenco(v, e, { regua: barraDeTitular(e.modalidade, e.nivel), papel: papel28, salarioBase: salarioBaseDoElenco(v, e) });
   capitaniaDoClube(v, e, t);
   processarSelecao(v, r, e, t);
+  GANCHOS_ESPORTE42.depois73?.(v, e, t.ano);
   // HOTFIX 11.5.1: os prêmios individuais do mundo (Bola de Ouro, The Best, Chuteira de Ouro, Golden Boy), depois da
   // seleção — o título dela no ano conta.
   if (e.modalidade === 'futebol') premiosDoMundo(v, e, t);
@@ -1710,6 +1713,8 @@ function anoDeCircuito(v: Vida, r: Rng, e: CarreiraEsportiva, t: Temporada): voi
  * principal, a entrada entre os cem e entre os dez). O histórico ano a ano
  * fica nas temporadas; aqui, o que vira memória.
  */
+/** VIDA 73: "do US Open", "de um Masters 1000", "de Wimbledon" (saía "Campeão O US Open"). */
+const deTorneio73 = (n: string) => (/^(o|a|um|uma) /i.test(n) ? n.replace(/^(o|a|um|uma) /i, m => (m.length === 2 ? `d${m.toLowerCase()}` : `de ${m.toLowerCase()}`)) : `de ${n}`);
 function registrarCircuito(v: Vida, e: CarreiraEsportiva, t: Temporada): void {
   const g = ge(v);
   const campeao = flex(g, 'Campeão', 'Campeã', 'Campeão');
@@ -1718,9 +1723,9 @@ function registrarCircuito(v: Vida, e: CarreiraEsportiva, t: Temporada): void {
   const titulos = (t.torneios ?? []).filter(x => x.fase === 'título');
   for (const x of titulos) {
     const primeiro = !antes.some(c => c.tipo === 'titulo') && x === titulos[0];
-    registrarConquista(v, { tipo: 'titulo', modalidade: 'tenis', ano: t.ano, competicao: comp, papel: 'protagonista', texto: `${campeao} ${x.nome.replace(/^(o|um|uma) /, m => (m === 'o ' ? 'do ' : m === 'um ' ? 'de um ' : 'de uma '))}` });
+    registrarConquista(v, { tipo: 'titulo', modalidade: 'tenis', ano: t.ano, competicao: comp, papel: 'protagonista', texto: `${campeao} ${deTorneio73(x.nome)}` });
     if (primeiro || e.nivel >= 3) {
-      const texto = primeiro ? `O primeiro título como profissional: ${x.nome.replace(/^o /, '')} (${t.ano}).` : `${campeao} ${x.nome.replace(/^(o|um|uma) /, m => (m === 'o ' ? 'do ' : m === 'um ' ? 'de um ' : 'de uma '))} (${t.ano}).`;
+      const texto = primeiro ? `O primeiro título como profissional: ${x.nome.replace(/^[oO] /, '')} (${t.ano}).` : `${campeao} ${deTorneio73(x.nome)} (${t.ano}).`;
       escrever(v, { texto, relevancia: e.nivel >= 4 || primeiro ? 'marco' : 'biografia', tema: 'trabalho', tom: 'bom' });
       marcar(v, 'conquista', texto, e.nivel >= 3 || primeiro ? 3 : 2, { dominio: 'tenis' });
     }
@@ -1728,7 +1733,7 @@ function registrarCircuito(v: Vida, e: CarreiraEsportiva, t: Temporada): void {
   // Os títulos que os torneios marcantes não nomearam (o nacional, a chave pequena) ainda contam.
   const resto = (t.titulos ?? 0) - titulos.length;
   if (resto > 0) registrarConquista(v, { tipo: 'titulo', modalidade: 'tenis', ano: t.ano, competicao: comp, papel: 'protagonista', texto: `${resto} ${resto === 1 ? 'torneio vencido' : 'torneios vencidos'} no ${comp}` });
-  for (const x of (t.torneios ?? []).filter(y => y.fase === 'final')) registrarConquista(v, { tipo: 'final', modalidade: 'tenis', ano: t.ano, competicao: comp, texto: `Final ${x.nome.replace(/^(o|um|uma) /, m => (m === 'o ' ? 'do ' : m === 'um ' ? 'de um ' : 'de uma '))}` });
+  for (const x of (t.torneios ?? []).filter(y => y.fase === 'final')) registrarConquista(v, { tipo: 'final', modalidade: 'tenis', ano: t.ano, competicao: comp, texto: `Final ${deTorneio73(x.nome)}` });
   // Os marcos do ranking (uma vez cada).
   const marco = (texto: string, bio: boolean) => {
     if (antes.some(c => c.tipo === 'marco' && c.texto === texto)) return;

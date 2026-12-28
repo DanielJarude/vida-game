@@ -6,6 +6,7 @@
  * para mostrar o motivo de um bloqueio; o motor revalida na execução.
  */
 
+import { variar73 } from './sistemas/respostas73';
 import { credito71 } from './eras/base/credito71';
 import { CORPO57 } from './sistemas/ganchos57';
 import { socioPreferido59 } from './sistemas/familiaDaCasa59';
@@ -39,6 +40,7 @@ import type { Rng } from './rng';
 import type { AjusteDeEmprego, EstiloDeVida, Imovel, Pessoa, Produto, Ramo, Retorno, TipoMovimento, Veiculo, Vida } from './tipos';
 import { escrever, filhos, idade, idadePessoa, lembrarCom, marcarFato, parceiro, temFato, transacao, vinculosVivos } from './nucleo';
 import { bloqueio, podeTentar, PERMITIDO, type Veredito } from './plausibilidade';
+import { bloqueioDosNomes73, mudarNome73, nomearNoMomento73, podeMudarNome73, problemaDoNome73 } from './sistemas/nomes73';
 import type { Desfecho13 } from './tipos';
 import { antesDaAcao13, disponibilidadeDesfecho13, montarDesfecho13, seguirDesfecho13, type OqueDesfecho13 } from './sistemas/desfecho13';
 import { recolherDesfecho13 } from './sistemas/anotar13';
@@ -185,7 +187,9 @@ export type Acao =
   /** `resgatar`: a opção custa mais do que há na conta, e o jogador aceitou tirar das aplicações. */
   /** VIDA 13: `umaPorVez` — o resultado aparece antes da próxima decisão do ano (`sistemas/desfecho13`); `momentoId` — só
    *  vale para ESTA decisão (o clique repetido não escolhe por engano na seguinte). */
-  | { tipo: 'decidir'; opcaoId: string; resgatar?: boolean; umaPorVez?: boolean; momentoId?: string }
+  | { tipo: 'decidir'; opcaoId: string; resgatar?: boolean; umaPorVez?: boolean; momentoId?: string; /** VIDA 73: o nome (ou os dois, nos gêmeos) que o jogador escreveu para o bebê. */ nomes73?: string[] }
+  /** VIDA 73: a sentença da adoção troca o nome da criança (uma vez, no primeiro ano). */
+  | { tipo: 'nome73'; pessoaId: string; nome: string }
   /** VIDA 13: depois do resultado — a próxima decisão do ano, ou deixar as que podem esperar para depois. */
   | { tipo: 'desfecho13'; oque: OqueDesfecho13 }
   /** Tirar das aplicações o que falta na conta e fazer (o jogador consentiu: nada é vendido sozinho). */
@@ -503,9 +507,11 @@ export function disponibilidade(v: Vida, a: Acao): Veredito {
   if (longe) return longe;
   switch (a.tipo) {
     case 'prisao': return disponibilidadePrisao(v, a.oque);
+    case 'nome73': { const d = podeMudarNome73(v, a.pessoaId); const p = podeTentar(d) && problemaDoNome73(v, a.nome, [a.pessoaId]); return p ? bloqueio('requisito', p) : d; }
     case 'decidir': {
       if (!v.momento) return bloqueio('incompativel', 'Não há decisão aberta.');
       if (a.momentoId && a.momentoId !== v.momento.id) return bloqueio('incompativel', 'Essa decisão já foi tomada.');
+      if (a.nomes73) return bloqueioDosNomes73(v, a.nomes73);
       if (!a.resgatar) return PERMITIDO;
       const op = v.momento.opcoes.find(o => o.id === a.opcaoId);
       if (!op?.resgate) return bloqueio('incompativel', 'Essa escolha não precisa tirar dinheiro das aplicações.');
@@ -1176,6 +1182,8 @@ export function executar(vida: Vida, a: Acao): Retorno {
     const porta66 = a.tipo === 'oportunidade' ? v.caminhos.oportunidades.find(x => x.id === a.id) : undefined;
     // REWORK 9 · PROG-01: o que a escolha fizer com uma frente é atribuído a ela (`acao:oficio`, `acao:formacao`…).
     const { valor: out, esperado, mudou } = recolherDesfecho13(() => praticandoPor(`acao:${a.tipo}`, () => executarNaTransacao(v, r, a)));
+    // VIDA 73: a confirmação das outras ações (o contrato, a mudança, a dívida quitada, a semana) também varia.
+    if (a.tipo !== 'pessoa') { if (out.resultado) out.resultado = variar73(v, 'acao', out.resultado); if (out.aviso?.texto && out.aviso.tom !== undefined) out.aviso = { ...out.aviso, texto: variar73(v, 'acao', out.aviso.texto) }; }
     // VIDA 66: o resultado fala do jeito da época, como a decisão e a Linha da Vida (só elas passavam pela peneira).
     if (v.era && out.resultado) out.resultado = textoDaEpoca(v, out.resultado);
     // VIDA 66: o convite respondido fica no E-mail, em "Respondidos".
@@ -1353,9 +1361,11 @@ function executarNaTransacao(v: Vida, r: Rng, a: Acao): Saida {
         tirarDasAplicacoes(v, op.resgate!, 'para pagar');
         liberarOpcaoPaga(v, r, a.opcaoId);
       }
+      if (a.nomes73 && v.momento) nomearNoMomento73(v, a.opcaoId, a.nomes73);
       const res = resolverDecisao(v, r, a.opcaoId, !!a.umaPorVez);
       return 'erro' in res ? ok(res.erro, 'ruim') : { resultado: res.texto };
     }
+    case 'nome73': return ok(mudarNome73(v, a.pessoaId, a.nome), 'bom');
     case 'desfecho13': { const t = seguirDesfecho13(v, a.oque); return t ? ok(t) : {}; }
     case 'rotina': {
       const m = modeloRotina(a.id)!;

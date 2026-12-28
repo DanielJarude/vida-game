@@ -2236,6 +2236,8 @@ export interface Momento {
   opcoes: { id: string; texto: string; bloqueio?: string; detalhe?: string; resgate?: number }[];
   /** REWORK 7.5: a entrada de que esta decisão é desdobramento (a etapa anterior do processo; a morte, na despedida). */
   segue?: string;
+  /** VIDA 73: os nomes que o jogador escreveu para o bebê (ou para os dois), só enquanto a escolha se resolve. */
+  nomes73?: string[];
 }
 
 /** REWORK 11.5 · EVT-01: uma decisão do ano esperando a vez (o conteúdo e as pessoas — o texto é feito ao abrir). */
@@ -2604,7 +2606,7 @@ export interface TrajetoriaNaSelecao {
   /** VIDA 53: o concorrente de nome na mesma posição (quem disputa a vaga com você na lista). */
   rival53?: { nome: string; desde: number; venceu?: number };
   /** Os torneios de seleções disputados (ano, nome, campanha). */
-  torneios: { ano: number; nome: string; campanha: string; jogos: number }[];
+  torneios: { ano: number; nome: string; campanha: string; jogos: number; /** VIDA 73: veio da agenda do ano (não disputa de novo na convocação). */ agenda73?: true }[];
   /** Nas modalidades individuais: medalhas em competições internacionais pelo país. */
   medalhas?: number;
   /** O país da seleção (a nacionalidade escolhida; ausente: o Brasil, nas vidas anteriores ao mundo). */
@@ -4335,6 +4337,8 @@ export interface Vida {
   estrada57?: import('./v57/estrada/estrada57').Estrada57;
   /** VIDA 57 · fase 7: as viagens novas (a última de cada motivo, a vontade de voltar, os vistos). */
   viagem57?: import('./v57/viagem/viagem57').Viagem57;
+  /** VIDA 73: quantas vezes cada desfecho já respondeu (o rodízio das frases, `sistemas/respostas73`). */
+  ditas73?: Record<string, number>;
   /** VIDA 57 · fase 8: a Copa ou os Jogos em andamento, jogados fase a fase, e a volta para casa (`v57/selecao/jogos57`). */
   jogos57?: import('./v57/selecao/jogos57').Jogos57;
   /** VIDA 57 · fase 9: os clubes a que se pediu para ir e o que cada um respondeu (`v57/esporte/alvo57`). */

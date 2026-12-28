@@ -50,7 +50,7 @@ export const tDaTemporada = (v: Vida, ano: number) => Math.min(v.t, ano * 12 + 1
 
 export function registrarConquista(v: Vida, c: Omit<ConquistaEsportiva, 't'>): ConquistaEsportiva {
   const lista = (v.caminhos.palmares ??= []);
-  const ja = lista.find(x => x.tipo === c.tipo && x.competicao === c.competicao && x.ano === c.ano && x.clube === c.clube && x.texto === c.texto);
+  const ja = lista.find(x => (c.trofeuId?.startsWith('agenda73:') && x.trofeuId === c.trofeuId) || x.tipo === c.tipo && x.competicao === c.competicao && x.ano === c.ano && x.clube === c.clube && x.texto === c.texto);
   if (ja) return ja;
   // REWORK 11 · ESP-11.6: todo título tem um id estável de troféu (a competição pelo id, quando há; senão, pelo nome).
   // REWORK 11.5 · REG-01: a data da conquista é a da TEMPORADA (o fim dela, dentro do ano do rótulo) — antes, o dia em que
@@ -136,7 +136,10 @@ export function registrarTemporada(v: Vida, r: Rng, e: CarreiraEsportiva, t: Tem
   }
 
   // O título: o do clube — e o seu papel nele.
-  if (t.colocacao === 1 && t.partidas > 0 && individualComEquipe(e.modalidade)) {
+  // VIDA 73: o título da agenda já saiu com o nome da competição (o Troféu Brasil, o cinturão): não sai outro, sem nome.
+  if (t.colocacao === 1 && individualComEquipe(e.modalidade) && (v.caminhos.palmares ?? []).some(c => c.ano === t.ano && c.modalidade === e.modalidade && c.trofeuId?.startsWith('agenda73:'))) {
+    e.reputacao = clamp((e.reputacao ?? 30) + 1);
+  } else if (t.colocacao === 1 && t.partidas > 0 && individualComEquipe(e.modalidade)) {
     // Natação, atletismo, luta: o título é do atleta, na prova que importa (a equipe é o vínculo, não o campeão).
     // O título diz onde: a prova (com a marca) ou a categoria de peso.
     const onde = t.prova ? ` ${naProva(t.prova.nome)}` : t.luta ? `, na categoria ${t.luta.categoria}` : '';
@@ -303,16 +306,17 @@ export function leituraDaSelecao(v: Vida, e: CarreiraEsportiva, comModalidade = 
   return `${comModalidade && NOME_MOD[e.modalidade] ? `${(NOME_MOD[e.modalidade] ?? '').charAt(0).toUpperCase()}${(NOME_MOD[e.modalidade] ?? '').slice(1)}: ` : ''}${conv}, ${jogos}${gols}${medalhas}${s.capitao ? ` · já foi ${flex(ge(v), 'capitão', 'capitã', 'capitão')}` : ''}`;
 }
 
-export function leituraDoPalmares(v: Vida): { titulos: string[]; premios: string[]; marcos: string[]; selecao?: string; finais: string[] } {
+export function leituraDoPalmares(v: Vida): { titulos: string[]; /** VIDA 73: as medalhas (os Jogos, o Mundial, o Pan, o nacional). */ medalhas: string[]; premios: string[]; marcos: string[]; selecao?: string; finais: string[] } {
   const p = palmaresDe(v);
   const titulos = p.filter(x => x.tipo === 'titulo' || x.tipo === 'acesso' || (x.tipo === 'selecao' && /^Campe(ão|ã)/.test(x.texto))).map(x => `${x.ano} · ${x.texto}${x.tipo === 'titulo' ? (x.papel === 'elenco' ? ' (no elenco)' : ' (titular)') : ''}`);
   const premios = p.filter(x => x.tipo === 'premio').map(x => `${x.ano} · ${x.texto}`);
-  const marcos = p.filter(x => x.tipo === 'marco' || x.tipo === 'rebaixamento' || (x.tipo === 'selecao' && !/^Campe(ão|ã)/.test(x.texto))).map(x => `${x.ano} · ${x.texto}`);
+  const marcos = p.filter(x => x.tipo === 'marco' || x.tipo === 'rebaixamento' || (x.tipo === 'selecao' && !/^Campe(ão|ã)/.test(x.texto))).filter(x => !/^Medalha de /.test(x.texto)).map(x => `${x.ano} · ${x.texto}`);
   // A representação nacional de TODAS as carreiras da pessoa (uma carreira nova não apaga a seleção da anterior).
   const sels = carreirasEsportivas(v).filter(x => x.selecao && x.selecao.convocacoes > 0);
   const selecao = sels.length ? sels.map(x => leituraDaSelecao(v, x, sels.length > 1)).join(' · ') : undefined;
   const finais = p.filter(x => x.tipo === 'final').map(x => `${x.ano} · ${x.texto}`);
-  return { titulos, premios, marcos, selecao, finais };
+  const medalhas = p.filter(x => (x.tipo === 'selecao' || x.tipo === 'marco') && /^Medalha de /.test(x.texto)).map(x => `${x.ano} · ${x.texto}`);
+  return { titulos, medalhas, premios, marcos, selecao, finais };
 }
 
 /** Os títulos recentes de peso (para o nome: notoriedade e seleção). */

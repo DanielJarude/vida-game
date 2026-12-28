@@ -20,6 +20,7 @@
  * A variação vem de um sorteio PRÓPRIO (a vida, a pessoa, o ano, a vez): nenhuma frase gasta o sorteio principal.
  */
 
+import { juntar73 } from './respostas73';
 import { clamp, rngDe, type Rng } from '../rng';
 import type { Entrada, Marco, Pessoa, Vida } from '../tipos';
 import { lembrarCom, marcarCena } from '../nucleo';
@@ -160,7 +161,7 @@ const montarJeito = (tabela: Record<TomDaPessoa, Pedacos>, c: CtxI, r: Rng, ulti
   const meio = p.corpo[k[1] % p.corpo.length];
   const fim = p.fecha[k[2] % p.fecha.length];
   const ini = txt(p.abre[k[0] % p.abre.length]);
-  return { texto: `${ini} ${txt(meio)}. ${txt(fim)}`, marca: [k[0], k[1], k[2]].join('') };
+  return { texto: `${juntar73(ini, txt(meio), c.p.genero === 'feminino')}. ${txt(fim)}`, marca: [k[0], k[1], k[2]].join('') };
 };
 const falaDoJeito = (familia: 'elogio' | 'conversa' | 'carinho'): Cena => ({
   id: 'do_jeito', quando: () => true, peso: () => 5,
@@ -484,7 +485,7 @@ export function rotuloAgradecer(c: CtxI): string {
 const agradeceTom = (c: CtxI, r: Rng, id: string): string => {
   const t = AGRADECER_TOM[tomDaPessoa(c.p)];
   const combos: string[] = [];
-  for (const a of t.abre) for (const b of t.corpo) combos.push(`${a} ${b}.`.replace(/\{n\}/g, c.p.nome).replace(/\{o\}/g, c.p.genero === 'feminino' ? 'a' : 'o'));
+  for (const a of t.abre) for (const b of t.corpo) combos.push(`${juntar73(a, b, c.p.genero === 'feminino')}.`.replace(/\{n\}/g, c.p.nome).replace(/\{o\}/g, c.p.genero === 'feminino' ? 'a' : 'o'));
   const chaveUltima = `agr:${c.p.id}:${id}`;
   const livres = combos.map((_, k) => k).filter(k => k !== c.v.fatos[chaveUltima]);
   const k = r.pick(livres.length ? livres : [0]);

@@ -16,6 +16,7 @@ import { flex, ge } from '../../texto';
 import { bloqueio, PERMITIDO, type Veredito } from '../../plausibilidade';
 import { nomeDoPais } from '../../mundo/registro';
 import { marcar } from '../../sistemas/marcas';
+import { premioDosJogos73 } from '../../sistemas/podio73';
 import { registrarConquista } from '../../sistemas/palmares';
 import { forcaDaSelecao, idDaSelecao, partidaDeCopa, torneioDeSelecoes } from '../../sistemas/competicoes';
 import { TORNEIO_JOGADO57, paisEsportivo, representacaoDe, reguaDaSelecao57 } from '../../sistemas/selecao';
@@ -301,7 +302,9 @@ function encerrar(v: Vida, t: Torneio57, k: number, antes: string, medalha?: 'ou
   else v.mente.felicidade = clamp(v.mente.felicidade + 2);
   const volta = tipo === 'festa' ? 'Na volta, a rua de casa estava enfeitada, e teve carro de bombeiro.' : tipo === 'cobranca' ? 'Na volta, o aeroporto tinha torcida cobrando, e o muro do clube amanheceu pichado.' : 'Na volta, a família no aeroporto e alguns aplausos no saguão.';
   x.volta = { ano: anoDe(v.t), tipo, texto: volta };
-  return `${antes} ${texto} ${volta}`;
+  // VIDA 73: a medalha dos Jogos tem o prêmio do comitê (o ouro, a prata e o bronze), e a tela diz onde ela ficou.
+  const premio = medalha ? ` A medalha está na sua galeria.${premioDosJogos73(v, t.ano, medalha === 'ouro' ? 1 : medalha === 'prata' ? 2 : 3, t.pais, t.equipe)}` : '';
+  return `${antes} ${texto}${premio} ${volta}`;
 }
 
 export function dispJogos57(v: Vida, o: OpJogos57): Veredito {
@@ -354,6 +357,8 @@ function aoConvocar(v: Vida, e: CarreiraEsportiva, ano: number, titular: boolean
     if (generico && semJogos57(ano)) { dizerUmaVez(v, `jogos${ano}`, `Não houve Jogos Olímpicos em ${ano}: ${semJogos57(ano)}.`); return { pular: true }; }
     return undefined;
   }
+  // VIDA 73: quem já disputou estes Jogos na agenda do ano não os disputa de novo.
+  if (e.selecao?.torneios.some(q => q.agenda73 && q.ano === ano && /Jogos Olímpicos/.test(q.nome))) return { pular: generico };
   const jaCopa = !!e.selecao?.torneios.some(x => x.nome.startsWith('a Copa do Mundo'));
   const pode = podeNosJogos57(d, ano, feminino, pais, idade(v), jaCopa);
   if (!pode.ok) {

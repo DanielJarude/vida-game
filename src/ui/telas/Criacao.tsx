@@ -10,6 +10,8 @@ import { carregarMundo } from '../../motor/mundo/carregar';
 import { LugarDeNascimento, notaDoLugar } from '../jogo/Mundo';
 import { sortearNome, sobrenomeNoGenero, sortearSobrenome } from '../../motor/dados/nomes';
 import { criarRng } from '../../motor/rng';
+import { limparNome73, TAMANHO_DO_NOME73, type NomesDaFamilia73, type Parente73 } from '../../motor/dados73/nomes73';
+import '../v73/nomes73.css';
 import { CABELOS_F, CABELOS_M, CABELOS_N, visualAleatorio } from '../../motor/pessoas';
 import { Retrato } from '../avatar/Retrato';
 import { BARBAS } from '../../motor/dados/estilo';
@@ -56,6 +58,30 @@ function sortearFormulario(r = aleatorio()) {
   let cabelo = vis.cabelo;
   try { cabelo = corteCoerente(r, n.genero, previaDoNascimento({ nome: n.nome, sobrenome: n.sobrenome, genero: n.genero, municipioId: n.municipioId, visual: vis, herdarCores: true, semente: n.semente }).eu.textura, vis.cabelo); } catch { /* fica o sorteado */ }
   return { ...n, visual: { ...vis, cabelo } };
+}
+
+/** VIDA 73: a família que esta vida vai ter, com o nome de cada um para trocar. O campo vazio fica com o nome sorteado. */
+const PARENTE73: Record<string, string> = { mae: 'Mãe', pai: 'Pai', avo_materna: 'Avó materna', avo_materno: 'Avô materno', avo_paterna: 'Avó paterna', avo_paterno: 'Avô paterno' };
+function NomesDaFamilia({ familia, nomes, mudar }: { familia: { quem: Parente73; nome: string; genero: Genero }[]; nomes: NomesDaFamilia73; mudar: (x: NomesDaFamilia73) => void }) {
+  const irmaos = familia.filter(x => x.quem.startsWith('irmao'));
+  const rotulo = (x: (typeof familia)[number]) => PARENTE73[x.quem] ?? (x.quem === 'gemeo' ? (x.genero === 'feminino' ? 'Irmã gêmea' : 'Irmão gêmeo') : `${x.genero === 'feminino' ? 'Irmã' : 'Irmão'}${irmaos.length > 1 ? ` ${irmaos.indexOf(x) + 1}` : ''}`);
+  return (
+    <fieldset className="campo">
+      <legend className="campo__rotulo">Os nomes da sua família</legend>
+      <p className="nota">Esta é a família que o sorteio deu. Escreva por cima para trocar um nome.</p>
+      <div className="familia73">
+        {familia.map(x => (
+          <label key={x.quem} className="campo">
+            <span className="campo__rotulo">{rotulo(x)}</span>
+            <input value={nomes[x.quem] ?? x.nome} maxLength={TAMANHO_DO_NOME73} autoComplete="off" data-parente73={x.quem}
+              onChange={e => mudar({ ...nomes, [x.quem]: e.target.value })}
+              onBlur={() => { if (nomes[x.quem] !== undefined && !limparNome73(nomes[x.quem])) { const { [x.quem]: _fora, ...resto } = nomes; void _fora; mudar(resto); } }} />
+          </label>
+        ))}
+      </div>
+      {Object.keys(nomes).length > 0 && <button type="button" className="botao botao--discreto" onClick={() => mudar({})}>Voltar aos nomes sorteados</button>}
+    </fieldset>
+  );
 }
 
 export function Criacao({ c }: { c: ControleVida }) {
@@ -129,7 +155,10 @@ export function Criacao({ c }: { c: ControleVida }) {
   // VIDA 70: o irmão gêmeo e a chegada por adoção (ao acaso, a chance é a da vida).
   const [gemeo, setGemeo] = useState<'acaso' | 'nao' | 'identico' | 'diferente'>('acaso');
   const [chegada, setChegada] = useState<'acaso' | 'nasceu' | 'adocao'>('acaso');
+  // VIDA 73: os nomes que o jogador escreveu para a família (quem ficou em branco tem o nome sorteado).
+  const [nomesFamilia, setNomesFamilia] = useState<NomesDaFamilia73>({});
   const opcoes = {
+    ...(Object.values(nomesFamilia).some(n => limparNome73(n)) ? { nomes73: nomesFamilia } : {}),
     ...(gemeo === 'acaso' ? {} : { gemeo70: gemeo }), ...(chegada === 'acaso' ? {} : { adotado70: chegada === 'adocao' }),
     nome: nome.trim() || 'Ana', sobrenome: sobrenome.trim() || 'Silva', genero, municipioId: cidade,
     classe: classe === 'sorte' || classe === 'milionaria' || classe === 'bilionaria' ? undefined : classe,
@@ -146,7 +175,7 @@ export function Criacao({ c }: { c: ControleVida }) {
   const previa = useMemo(() => {
     try { return previaDoNascimento(opcoes); } catch { return null; }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [opcoes.nome, opcoes.sobrenome, genero, cidade, classe, podeGestar, tratamento, visual, heranca, semente, modoAtributos, atributos, historica, anoNasc, mesNasc, diaNasc, corpo, gemeo, chegada]);
+  }, [opcoes.nome, opcoes.sobrenome, genero, cidade, classe, podeGestar, tratamento, visual, heranca, semente, modoAtributos, atributos, historica, anoNasc, mesNasc, diaNasc, corpo, gemeo, chegada, nomesFamilia]);
   const visualDoBebe = previa?.eu ?? visual;
 
   // O mundo inteiro chega depois da tela (os pacotes de países): se o sorteio inicial só pôde escolher entre os países
@@ -202,6 +231,7 @@ export function Criacao({ c }: { c: ControleVida }) {
     setCorpo({ modo: 'heranca' });
     setGemeo('acaso');
     setChegada('acaso');
+    setNomesFamilia({});
   };
   const escolherAtributos = (m: 'acaso' | 'escolher') => {
     tocado.current = true;
@@ -256,8 +286,8 @@ export function Criacao({ c }: { c: ControleVida }) {
             <div className="cri67-ficha__pais">
               <p className="criacao__legenda">De quem vêm os traços</p>
               <div className="criacao__fileira criacao__fileira--pais" aria-hidden>
-                {previa.mae && <figure className="criacao__retrato"><Retrato visual={previa.mae} genero="feminino" idade={29} semente="mae" tamanho={64} /><figcaption>mãe</figcaption></figure>}
-                {previa.pai && <figure className="criacao__retrato"><Retrato visual={previa.pai} genero="masculino" idade={31} semente="pai" tamanho={64} /><figcaption>pai</figcaption></figure>}
+                {previa.mae && <figure className="criacao__retrato"><Retrato visual={previa.mae} genero="feminino" idade={29} semente="mae" tamanho={64} /><figcaption>{previa.familia73.find(x => x.quem === 'mae')?.nome ?? 'mãe'}<small>mãe</small></figcaption></figure>}
+                {previa.pai && <figure className="criacao__retrato"><Retrato visual={previa.pai} genero="masculino" idade={31} semente="pai" tamanho={64} /><figcaption>{previa.familia73.find(x => x.quem === 'pai')?.nome ?? 'pai'}<small>pai</small></figcaption></figure>}
               </div>
             </div>
           )}
@@ -325,6 +355,7 @@ export function Criacao({ c }: { c: ControleVida }) {
             <Escolha rotulo="Como você chega à família" valor={chegada} aoMudar={x => { tocado.current = true; setChegada(x); }} opcoes={[{ id: 'acaso', rotulo: 'Deixar ao acaso' }, { id: 'nasceu', rotulo: 'Nasce nela' }, { id: 'adocao', rotulo: 'Por adoção' }]} />
             {chegada === 'adocao' && <p className="nota">Você cresce sabendo. Mais tarde, pode procurar quem gerou você.</p>}
           </fieldset>
+          {previa && previa.familia73.length > 0 && <NomesDaFamilia familia={previa.familia73} nomes={nomesFamilia} mudar={x => { tocado.current = true; setNomesFamilia(x); }} />}
           </>}
           {passo === 'aparencia' && <>
           <fieldset className="campo">

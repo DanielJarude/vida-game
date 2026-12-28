@@ -170,7 +170,7 @@ export function formatarMarca(unidade: 's' | 'm', x: number): string {
  * colocação — final (entre os oito), pódio, vitória. A colocação da
  * competição principal (a primeira do calendário) é a que vale título.
  */
-export function jogarProvas(v: Vida, r: Rng, e: CarreiraEsportiva, t: Temporada, nota: number, tecnica: number, eventos: { col: number; peso: number }[] = []): void {
+export function jogarProvas(v: Vida, r: Rng, e: CarreiraEsportiva, t: Temporada, nota: number, tecnica: number, eventos: { col: number; peso: number; fora?: boolean }[] = []): void {
   const p = provaDe(v, e.modalidade);
   if (!p) return;
   const fem = ge(v) === 'feminino';
@@ -182,7 +182,7 @@ export function jogarProvas(v: Vida, r: Rng, e: CarreiraEsportiva, t: Temporada,
   // VIDA 50: as competições jogadas como momento do ano contam como foram; a principal é a maior delas.
   const jogados = t.partidas ? eventos.slice(0, t.partidas) : [];
   for (const x of jogados) { if (x.col <= 8) finais++; if (x.col <= 3) podios++; if (x.col === 1) vitorias++; }
-  const maior = [...jogados].sort((a, b) => b.peso - a.peso)[0];
+  const maior = jogados.filter(x => !x.fora).sort((a, b) => b.peso - a.peso)[0];
   for (let k = 0; k < t.partidas; k++) {
     // A colocação na competição: a nota do ano contra o campo da prova (a final é dos oito; o pódio, de poucos).
     const col = Math.round(clamp(10 - (nota - 5) * 1.8 + r.normal() * 2.8, 1, 16));

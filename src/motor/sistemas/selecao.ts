@@ -264,7 +264,10 @@ export function processarSelecao(v: Vida, r: Rng, e: CarreiraEsportiva, t: Tempo
   }
   // O torneio do ano (no universo do jogo): cada modalidade tem o seu calendário.
   const jogado57 = TORNEIO_JOGADO57.aoConvocar?.(v, e, t.ano, titular, x - CONVOCACAO);
-  const torneio = jogado57?.pular ? undefined : torneioDoAno(e.modalidade, t.ano, paisEsportivo(v));
+  // VIDA 73: o que a agenda do ano já disputou pelo país (os Jogos, o Mundial) não se disputa de novo aqui.
+  const naAgenda = sel.torneios.filter(q => q.agenda73 && q.ano === t.ano);
+  const previsto = jogado57?.pular ? undefined : torneioDoAno(e.modalidade, t.ano, paisEsportivo(v));
+  const torneio = previsto && naAgenda.some(q => (/mundial$/.test(previsto) && /Mundial/.test(q.nome)) || (/multiesportivos/.test(previsto) && /Jogos Olímpicos/.test(q.nome))) ? undefined : previsto;
   if (torneio) { if (individual && e.modalidade !== 'tenis') disputarProva(v, r, e, sel, t.ano, torneio, x - CONVOCACAO); else disputarTorneio(v, r, e, sel, t.ano, torneio, titular); }
   // A braçadeira: para quem é titular há tempo, com muitos jogos e a idade de liderar.
   if (!individual && !sel.capitao && titular && sel.jogos >= 30 && idade(v) >= 26 && (e.reputacao ?? 0) >= 70 && r.chance(0.25)) {

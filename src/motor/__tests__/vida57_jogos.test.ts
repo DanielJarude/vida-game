@@ -208,10 +208,12 @@ describe('VIDA 57 · os Jogos Olímpicos', () => {
       expect(tor.campanha).toBe(t.fim!.campanha);
       medalhas.set(tor.campanha, (medalhas.get(tor.campanha) ?? 0) + 1);
       if (t.fim!.medalha) {
-        expect(sel.medalhas).toBe(1);
+        // VIDA 73: o Sul-Americano (e outras da agenda do ano) também dá medalha; a dos Jogos é uma só.
+        expect(sel.torneios.filter(q => /^medalha/.test(q.campanha) && q.nome === t.nome)).toHaveLength(1);
+        expect(sel.medalhas).toBeGreaterThanOrEqual(1);
         expect(v.biografia.some(b => b.texto.startsWith(`Medalha de ${t.fim!.medalha} nos Jogos Olímpicos de Paris`))).toBe(true);
         expect(v.jogos57!.volta!.tipo).toBe('festa');
-      } else expect(sel.medalhas ?? 0).toBe(0);
+      } else expect(sel.torneios.some(q => /^medalha/.test(q.campanha) && q.nome === t.nome)).toBe(false);
       // Cada fase de prova diz a marca feita e o corte.
       for (const f of t.fases.filter(q => q.feito && ['eliminatoria', 'semi'].includes(q.id))) expect(f.feito!.texto).toMatch(new RegExp(`Você fez \\d+; o corte era ${f.corte}\\.`));
     }
@@ -237,7 +239,7 @@ describe('VIDA 57 · os Jogos Olímpicos', () => {
   it('1940 não teve Jogos; em 1980 o americano fica fora pelo boicote, e o brasileiro vai; 2020 é em 2021', () => {
     const g = convocar(atleta('natacao', 'j57:1940', 1940));
     expect(torneioAberto57(g)).toBeUndefined();
-    expect(g.caminhos.esporte!.selecao!.torneios.length).toBe(0);
+    expect(g.caminhos.esporte!.selecao!.torneios.filter(q => /Jogos/.test(q.nome)).length).toBe(0);
     let us = 0, br = 0, t21 = 0;
     for (let k = 0; k < 8; k++) {
       const a = convocar(atleta('natacao', `j57:us80:${k}`, 1980, { pais: 'US' }));

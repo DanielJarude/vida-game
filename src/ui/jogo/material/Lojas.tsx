@@ -23,7 +23,7 @@ import { leituraDaMarca, segmentoDaMarca } from '../../../motor/sistemas/perfilD
 import { NOME_SEGMENTO_DE_MARCA, NOME_QUALIDADE, type SegmentoDeMarca } from '../../../motor/dados/perfisDeMarca';
 import { MiniaturaDaPeca, visualComPecaDoRosto } from '../../avatar/MiniaturaDaPeca';
 import { estabelecimento, marca as marcaPorId, NOME_CATEGORIA, type CategoriaDeProduto } from '../../../motor/dados/lojas';
-import { categoriaDoProduto, nomeDoProduto, ofertasDaLoja, type Oferta } from '../../../motor/sistemas/lojas';
+import { categoriaDoProduto, indiceDeCompras, nomeDoProduto, ofertasDaLoja, SEGMENTOS, type Oferta } from '../../../motor/sistemas/lojas';
 import { Loja69, type Item69 } from '../../v69/loja/Loja69';
 import { contaDoLook69 } from '../../../motor/v69/look69';
 import { temCoisa } from '../../../motor/sistemas/coisas';
@@ -48,7 +48,10 @@ import { irAosPiercings } from '../../v14/aparencia/irAosPiercings';
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-interface Linha { chave: string; produto: Oferta['produto']; ofertas: Oferta[]; categoria: CategoriaDeProduto }
+interface Linha { chave: string; produto: Oferta['produto']; ofertas: (Oferta & { loja?: string })[]; categoria: CategoriaDeProduto }
+/** VIDA 73: "todas:moda" não é uma loja: é o setor inteiro, com cada produto e cada marca pelo menor preço entre as lojas. */
+export const lojaDeTudo73 = (segmento: string) => `todas:${segmento}`;
+const setorDe73 = (lojaId: string) => (lojaId.startsWith('todas:') ? SEGMENTOS.find(s => s.id === lojaId.slice(6)) : undefined);
 const DE_VESTIR: CategoriaDeProduto[] = ['vestuario', 'calcados', 'acessorios', 'otica', 'relogios', 'joias'];
 const DA_CASA: CategoriaDeProduto[] = ['moveis', 'eletrodomesticos'];
 const segDe = (marca?: string) => String(marca ? segmentoDaMarca(marca) ?? 1 : 1);
@@ -58,11 +61,17 @@ const segDe = (marca?: string) => String(marca ? segmentoDaMarca(marca) ?? 1 : 1
  * categoria da joia), a lista de cartões limpos e a página do produto, com o provador ao lado da lista.
  */
 export function LojaDaVida({ vida, agir, lojaId }: { vida: Vida; agir: (a: Acao) => boolean; lojaId: string }) {
-  const e = estabelecimento(lojaId)!;
+  const setor = setorDe73(lojaId);
+  const e = setor ? undefined : estabelecimento(lojaId)!;
   const i = idade(vida);
   const [provador, setProvador] = useState<ItemDoProvador[]>([]);
   // As ofertas dependem da cidade e do mercado (não do saldo): calculadas uma vez por cidade — a compra não as recria.
   const linhas = useMemo<Linha[]>(() => {
+    if (setor) return indiceDeCompras(vida).filter(x => setor.categorias.includes(x.categoria)).map(x => ({
+      chave: `${x.produto.tipo}:${x.produto.id}`, produto: x.produto, categoria: x.categoria,
+      // As ofertas já vêm da mais barata para a mais cara: a primeira de cada marca é a melhor dela.
+      ofertas: x.ofertas.filter((o, k) => x.ofertas.findIndex(y => y.marca === o.marca) === k)
+    }));
     const por = new Map<string, Linha>();
     for (const o of ofertasDaLoja(vida, lojaId)) {
       const chave = `${o.produto.tipo}:${o.produto.id}`;
@@ -111,7 +120,7 @@ export function LojaDaVida({ vida, agir, lojaId }: { vida: Vida; agir: (a: Acao)
       img: (largura, marca) => it ? <MiniaturaDaPeca vida={vida} itemId={p.id} id={vitrine} largura={largura} rotulo={`${nome}, como fica em você`} marca={meu?.marca ?? marca} /> : <DesenhoObjeto coisaId={p.id} cor={variantesDaCoisa(p.id)[0].cor} tamanho={largura} rotulo={nome} marca={marca} />,
       meu: meu?.usando ? 'Em uso' : tem ? 'É seu' : undefined,
       selo: joia ? `${cap(leituraDoMetal(joia.metal))}${joia.pedra ? ` · ${PEDRAS20[joia.pedra].nome}` : ''}` : undefined,
-      desejo: { tipo: p.tipo, id: p.id, loja: lojaId, ...(it ? { variante: vitrine } : {}) },
+      desejo: { tipo: p.tipo, id: p.id, loja: l.ofertas[0].loja ?? lojaId, ...(it ? { variante: vitrine } : {}) },
       dados: { nivel, ...(joia ? { material: joia.metal } : {}), ...(p.id ? { tipo: p.tipo } : {}) }
     };
   });
@@ -122,6 +131,7 @@ export function LojaDaVida({ vida, agir, lojaId }: { vida: Vida; agir: (a: Acao)
   });
   const crianca = i < 12;
   const vestiveis = !crianca && linhas.some(l => l.produto.tipo === 'item');
+  const lojaDaPeca = (id: string, marca?: string) => { const l = linhas.find(y => y.produto.id === id), x = l && setor ? lojaDaOferta(l, marca) : undefined; return x ? { loja: x } : {}; };
   const metais = [...new Set(itens.map(x => x.atr?.metal).filter(Boolean))] as (keyof typeof METAIS20)[];
   const pedras = [...new Set(itens.map(x => x.atr?.pedra).filter(x => x && x !== 'sem'))] as (keyof typeof PEDRAS20)[];
   return (
@@ -134,16 +144,24 @@ export function LojaDaVida({ vida, agir, lojaId }: { vida: Vida; agir: (a: Acao)
         { id: 'metal', rotulo: 'Material', opcoes: metais.map(x => ({ id: x, rotulo: METAIS20[x].nome })) },
         { id: 'pedra', rotulo: 'Pedra', todos: 'Todas', opcoes: [{ id: 'sem', rotulo: 'Sem pedra' }, ...pedras.map(x => ({ id: x as string, rotulo: PEDRAS20[x].nome }))] }
       ]}
-      intro={<p className="nota">{e.tipo === 'online' ? `Pela internet: ${e.prazo ?? 'chega em dias'}, com frete. Marca que não tem loja em ${municipio(vida.moradia.municipioId).nome} vem importada, mais cara.`
+      intro={!e ? undefined : <p className="nota">{e.tipo === 'online' ? `Pela internet: ${e.prazo ?? 'chega em dias'}, com frete. Marca que não tem loja em ${municipio(vida.moradia.municipioId).nome} vem importada, mais cara.`
         : e.tipo === 'departamento' ? 'Uma loja grande, com várias seções e as marcas de preço médio que o país tem.' : 'O que se compra aqui fica com você: dá para usar, guardar e vender usado.'}</p>}
       extra={s => (linhas.some(daCasa) && i >= 18 && (s === 'tudo' || s.startsWith('amb:')) ? <Conjuntos14 vida={vida} agir={agir} /> : null)}
+      comprar={(x, o) => {
+        if (x.meu) return undefined;
+        const l = linhas.find(y => y.produto.id === x.id)!;
+        // O móvel com função escolhe a vaga, e a joia de furo, o furo: esses se decidem na página.
+        if (l.produto.tipo === 'coisa') return funcaoDe17(x.id) && coisa(x.id)?.daCasa && !crianca ? undefined : { tipo: 'comprar_coisa', coisaId: x.id, loja: lojaDaOferta(l, o.marca) ?? lojaId, ...(o.marca ? { marca: o.marca } : {}) };
+        const furo = itemEstilo(x.id)?.piercing ? furoDaJoia(x.id) : undefined;
+        return furo && !furoFeito(vida, furo) ? undefined : { tipo: 'comprar_item', itemId: x.id, loja: lojaDaOferta(l, o.marca) ?? lojaId, ...(o.marca ? { marca: o.marca } : {}), variante: varianteDaVitrine(x.id) };
+      }}
       noCartao={(x, o) => {
         if (!vestiveis || x.dados?.tipo !== 'item' || x.meu) return null;
         const no = provador.some(y => y.itemId === x.id);
-        return <button type="button" className="botao botao--discreto cartao69__provar" aria-pressed={no} onClick={() => provar({ itemId: x.id, variante: varianteDaVitrine(x.id), marca: o.marca })}>{no ? 'Tirar' : 'Experimentar'}</button>;
+        return <button type="button" className="botao botao--discreto cartao69__provar" aria-pressed={no} onClick={() => provar({ itemId: x.id, variante: varianteDaVitrine(x.id), marca: o.marca, ...lojaDaPeca(x.id, o.marca) })}>{no ? 'Tirar' : 'Experimentar'}</button>;
       }}
       lado={provador.length > 0 ? <Provador vida={vida} agir={agir} loja={lojaId} itens={provador} tirar={k => setProvador(l => l.filter((_, j) => j !== k))} aoFechar={() => setProvador([])} /> : undefined}
-      pagina={(x, ofertas, voltar) => { const l = linhas.find(y => y.produto.id === x.id)!; return <PaginaDoProduto key={x.id} vida={vida} agir={agir} linha={l} marcas={ofertas.map(o => o.marca)} lojaId={lojaId} crianca={crianca} provar={y => { provar(y, true); voltar(); }} />; }} />
+      pagina={(x, ofertas, voltar) => { const l = linhas.find(y => y.produto.id === x.id)!; return <PaginaDoProduto key={x.id} vida={vida} agir={agir} linha={l} marcas={ofertas.map(o => o.marca)} lojaId={lojaId} crianca={crianca} provar={y => { provar({ ...y, ...lojaDaPeca(y.itemId, y.marca) }, true); voltar(); }} />; }} />
   );
 }
 
@@ -151,7 +169,8 @@ export function LojaDaVida({ vida, agir, lojaId }: { vida: Vida; agir: (a: Acao)
  * 12.7 — o provador: você, com o que está usando, e a peça escolhida no lugar da que ocupa o mesmo lugar do corpo. Nada é
  * comprado nem trocado: é só ver.
  */
-interface ItemDoProvador { itemId: string; variante: string; marca?: string }
+interface ItemDoProvador { itemId: string; variante: string; marca?: string; loja?: string }
+const lojaDaOferta = (l: Linha, marca?: string) => (l.ofertas.find(y => y.marca === marca) ?? l.ofertas[0]).loja;
 
 /**
  * 12.7 — o provador: você, com o que está usando, e a peça escolhida no lugar da que ocupa o mesmo lugar do corpo. Nada é
@@ -235,6 +254,8 @@ function PaginaDoProduto({ vida, agir, linha, lojaId, marcas, crianca, provar }:
   const [corEscolhida, setCorEscolhida] = useState<string | undefined>(undefined);
   const o = linha.ofertas.find(x => (x.marca ?? '') === escolhida) ?? linha.ofertas[0];
   const p = linha.produto;
+  // No setor inteiro, cada oferta diz de que loja é.
+  const daLoja = o.loja ?? lojaId;
   const it = p.tipo === 'item' ? itemEstilo(p.id) : undefined;
   const c = p.tipo === 'coisa' ? coisa(p.id) : undefined;
   const nome = cap(it?.nome ?? c?.nome ?? p.id);
@@ -248,7 +269,7 @@ function PaginaDoProduto({ vida, agir, linha, lojaId, marcas, crianca, provar }:
   // O que se vê: a peça que você tem (a cor dela), ou a variante escolhida para comprar.
   const variante = meu ? sementeDaPeca(meu) : corEscolhida ? varianteDaCor(p.id, corEscolhida) : varianteDaVitrine(p.id);
   const cor = it ? corPrincipalDa(p.id, variante) : undefined;
-  const acao: Acao = p.tipo === 'item' ? { tipo: 'comprar_item', itemId: p.id, loja: lojaId, ...(o.marca ? { marca: o.marca } : {}), variante } : { tipo: 'comprar_coisa', coisaId: p.id, loja: lojaId, ...(o.marca ? { marca: o.marca } : {}) };
+  const acao: Acao = p.tipo === 'item' ? { tipo: 'comprar_item', itemId: p.id, loja: daLoja, ...(o.marca ? { marca: o.marca } : {}), variante } : { tipo: 'comprar_coisa', coisaId: p.id, loja: daLoja, ...(o.marca ? { marca: o.marca } : {}) };
   const lm = o.marca ? leituraDaMarca(o.marca) : undefined;
   // VIDA 17: o móvel com função (cama, sofá, geladeira…) mostra a vaga e a troca no lugar do "comprar" simples.
   const comFuncao = !!c?.daCasa && !!funcaoDe17(c.id) && !crianca && !furo;
@@ -279,6 +300,7 @@ function PaginaDoProduto({ vida, agir, linha, lojaId, marcas, crianca, provar }:
             <span className="fichas69" role="radiogroup" aria-label="Marca">{linha.ofertas.map(x => <button key={x.marca ?? '-'} type="button" role="radio" aria-checked={x === o} className="ficha69" onClick={() => setEscolhida(x.marca ?? '')}>{x.marca ? marcaPorId(x.marca)!.nome : 'Sem marca'} · {dinheiroCurto(x.preco)}{x.importado ? ' (importado)' : ''}</button>)}</span>
           </fieldset>
         )}
+        {o.loja && !tem && <p className="nota" data-loja73={o.loja}>O melhor preço desta marca é na {estabelecimento(o.loja)!.nome}{estabelecimento(o.loja)!.tipo === 'online' ? ` (pela internet, ${estabelecimento(o.loja)!.prazo ?? 'chega em dias'})` : ''}.</p>}
         {lm && <p className="nota" data-segmento-marca={lm.segmento}>{marcaPorId(o.marca!)!.nome}, {lm.segmento}{lm.fama ? `, conhecida por ${NOME_QUALIDADE[lm.fama]}` : ''}.{lm.frase ? ` ${lm.frase}` : ''}{efeitoDaMarca(lm.notas, c?.id)}</p>}
         {c?.daCasa && !tem && <EncaixeNaLoja14 vida={vida} coisaId={c.id} marca={o.marca} />}
         {/* VIDA 17: a função do móvel (a vaga, o que já é seu, a troca). */}

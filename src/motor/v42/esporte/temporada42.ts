@@ -17,6 +17,7 @@ import { escrever, idade } from '../../nucleo';
 import { flex, ge } from '../../texto';
 import { habilidade } from '../../sistemas/frentes';
 import { marcar } from '../../sistemas/marcas';
+import { categoriaDeLuta } from '../../sistemas/provas';
 import { lesaoAtiva, lesionar } from '../../sistemas/lesoes';
 import { somarAoNome } from '../../sistemas/notoriedade';
 import { GANCHOS_ESPORTE42, barraDaDivisao, nomeDaModalidade, nomeDeClube, ultimoClubeDe } from '../../sistemas/esporte';
@@ -31,6 +32,9 @@ import type { Esp42, Familia42, Feito42, Jogo42, Livro42 } from '../tipos42';
 import { ano42, anoQueFecha42, anoTemporada42, c42De, mudar, nome42, sigmoide } from '../comum42';
 import { grupoInicial42, notaDoGrupo42 } from './grupo42';
 import { vagas53 } from '../../v53/vagas53';
+import { escopo73, registrarPodio73 } from '../../sistemas/podio73';
+import { paisEsportivo } from '../../sistemas/selecao';
+import { jogosDoAno57, podeNosJogos57 } from '../../dados57/calendario57';
 import { pesoDaTorcida42, reagirAoJogo42, trocarDeTorcida42 } from './torcida42';
 
 /* ------------------------------------------------------------------ quem é atleta agora */
@@ -133,7 +137,8 @@ export function promotora42(nivel: number): string {
 
 /* ------------------------------------------------------------------ o calendário */
 
-const anoOlimpico = (a: number) => (a % 4 === 0 && ![1916, 1940, 1944, 2020].includes(a)) || a === 2021;
+/** VIDA 73: os Jogos na agenda só no ano em que existem e quando a modalidade e o país podem ir (o calendário real). */
+const anoOlimpico = (v: Vida, d: Dominio, a: number) => !!jogosDoAno57(a) && podeNosJogos57(d, a, v.eu.genero === 'feminino', paisEsportivo(v), idade(v), false).ok;
 const anoPan = (a: number) => a >= 1951 && (a - 1951) % 4 === 0;
 const mundialNatacao = (a: number) => [1973, 1975, 1978, 1982, 1986, 1991, 1994, 1998].includes(a) || (a >= 2001 && (a % 2 === 1 || a === 2022 || a === 2024));
 const mundialAtletismo = (a: number) => a === 1983 || a === 1987 || a === 2022 || (a >= 1991 && a % 2 === 1);
@@ -216,7 +221,7 @@ export function calendario42(v: Vida, a: NonNullable<ReturnType<typeof atletaAti
         ['um torneio Future no interior', 'um Future fora do país', 'o primeiro Challenger do ano', 'o torneio da sua cidade', 'o Future que fecha a temporada'],
         ['um Challenger', 'o qualifying de um Grand Slam', 'um Challenger em saibro', 'um torneio do circuito principal (convite)', 'o Challenger que fecha o ano'],
         ['um torneio do circuito principal', t500, 'Roland Garros', 'Wimbledon', 'o US Open'],
-        ['o Australian Open', t1000, 'Roland Garros', anoOlimpico(ano) && ano >= 1988 ? 'os Jogos Olímpicos' : 'Wimbledon', 'o US Open']
+        ['o Australian Open', t1000, 'Roland Garros', anoOlimpico(v, d, ano) ? 'os Jogos Olímpicos' : 'Wimbledon', 'o US Open']
       ][e.nivel];
       niv.forEach((t, k) => out.push(J(k, [1, 3, 5, 7, 9][k], /Jogos/.test(t) ? 'olimpiada' : /Slam|Roland|Wimbledon|Open/.test(t) ? 'slam' : 'torneio', t.charAt(0).toUpperCase() + t.slice(1), k === 3 && rivalNome ? rivalNome : adv(k), (/Jogos|Wimbledon|Roland|Open$/.test(t) ? 3 : k === 4 ? 2 : 1) as 1 | 2 | 3, k === 3 && !!rivalNome)));
       return out;
@@ -228,7 +233,7 @@ export function calendario42(v: Vida, a: NonNullable<ReturnType<typeof atletaAti
       [e.nivel >= 2 ? nac : `o torneio aberto da capital`, 'nacional', e.nivel >= 2 ? 2 : 1],
       [e.nivel >= 3 ? (br ? 'o Sul-Americano' : 'o campeonato continental') : 'a seletiva para a seleção', 'seletiva', 2],
       [e.nivel >= 3 && anoPan(ano) ? 'os Jogos Pan-Americanos' : e.nivel >= 3 ? (d === 'atletismo' && ano >= 2010 ? 'uma etapa da Diamond League' : 'uma etapa da Copa do Mundo') : `o ${br ? 'Brasileiro' : 'nacional'} de inverno`, 'continental', 2],
-      [e.nivel >= 4 && anoOlimpico(ano) ? 'os Jogos Olímpicos' : e.nivel >= 4 && (d === 'natacao' ? mundialNatacao(ano) : mundialAtletismo(ano)) ? 'o Campeonato Mundial' : e.nivel >= 3 ? nac : 'a final do circuito', 'final', 3]
+      [e.nivel >= 4 && anoOlimpico(v, d, ano) ? 'os Jogos Olímpicos' : e.nivel >= 4 && (d === 'natacao' ? mundialNatacao(ano) : mundialAtletismo(ano)) ? 'o Campeonato Mundial' : e.nivel >= 3 ? nac : 'a final do circuito', 'final', 3]
     ];
     lista.forEach(([t, tipo, peso], k) => out.push(J(k, [2, 4, 6, 8, 10][k], /Olímpicos/.test(t) ? 'olimpiada' : /Mundial/.test(t) ? 'mundial' : tipo, `${t.charAt(0).toUpperCase()}${t.slice(1)}`, k >= 3 && rivalNome ? rivalNome : `${adv(k)} e o resto do quadro em ${prova}`, peso, k >= 3 && !!rivalNome)));
     return out;
@@ -517,6 +522,7 @@ export function jogar42(v: Vida, id: string, escolha: string, simulado = false, 
   feito.esperado = esperado;
   feito.desvio = desvio;
   j.feito = feito;
+  podioDoJogo73(v, x, a, j, feito);
   consequencias(v, x, a, j, op, feito, r);
   registrarCopa50(v, x, j, feito);
   depoisDoJogo50(x, j, feito);
@@ -544,7 +550,7 @@ function resolver(v: Vida, x: Esp42, a: NonNullable<ReturnType<typeof atletaAtiv
   }
   if (a.familia === 'circuito') {
     const e = a.e!;
-    const tenis = e.modalidade === 'tenis';
+    const tenis = e.modalidade === 'tenis' && j.tipo !== 'olimpiada';
     const forcaCampo = [0, 0.2, 0.5, 0.9, 1.3][e.nivel] * (j.peso === 3 ? 1.3 : 1);
     const q = nota - 6 - forcaCampo * 0.5 + (j.rival && x.rival ? (habilidade(v, e.modalidade) - x.rival.forca) / 8 : 0);
     const col = Math.round(clamp(5 - q * 1.6 + r.normal() * 1.1, 1, 16));
@@ -613,6 +619,44 @@ export function lanceColetivo(v: Vida, e: CarreiraEsportiva, nota: number, r: Rn
   return nota >= 8 ? (gols >= 2 ? 'Você decidiu: dois gols, um deles no último minuto.' : gols === 1 ? 'Você decidiu: o gol saiu dos seus pés.' : 'Você carregou o time, mas a bola não entrou.') : nota <= 4.5 ? 'Um erro na saída de bola que virou gol deles.' : 'Uma atuação correta.';
 }
 
+/**
+ * VIDA 73: a colocação na agenda vira conquista na hora. Os Jogos que passaram sem ninguém jogar esperam a convocação do
+ * ano: se ela abrir os Jogos fase a fase, vale o que for jogado lá; se não, vale este resultado (`depois73`).
+ */
+function podioDoJogo73(v: Vida, x: Esp42, a: NonNullable<ReturnType<typeof atletaAtivo42>>, j: Jogo42, f: Feito42): void {
+  const e = a.e;
+  if (!e) return;
+  if (a.familia === 'luta') {
+    if (j.tipo !== 'cinturao' || f.resultado !== 'v' || !x.cartel) return;
+    registrarPodio73(v, e, { nome: x.cartel.promotora, ano: j.ano, lugar: 1, escopo: 'cinturao', onde: categoriaDeLuta(v) });
+    f.podio73 = 'registrado';
+    return;
+  }
+  if (a.familia !== 'circuito' || (e.modalidade === 'tenis' && j.tipo !== 'olimpiada')) return;
+  const escopo = escopo73(j.titulo);
+  if (!escopo || f.col === undefined) return;
+  if (escopo === 'jogos' && f.simulado) { f.podio73 = 'espera'; return; }
+  const jogos = escopo === 'jogos' ? jogosDoAno57(j.ano) : undefined;
+  const nome = jogos ? `os Jogos Olímpicos de ${jogos.cidade}` : `${j.titulo.charAt(0).toLowerCase()}${j.titulo.slice(1)}`;
+  f.texto += registrarPodio73(v, e, { nome, ano: j.ano, lugar: f.col, escopo });
+  f.podio73 = 'registrado';
+}
+
+/** Depois da convocação do ano: os Jogos que ninguém jogou na agenda ou dão lugar aos da seleção, ou valem como foram. */
+GANCHOS_ESPORTE42.depois73 = (v: Vida, e: CarreiraEsportiva, ano: number) => {
+  const x = v.c42?.esp;
+  const j = x?.jogos.find(y => y.ano === ano && y.tipo === 'olimpiada' && y.feito?.podio73 === 'espera');
+  if (!x || !j) return;
+  const t = v.jogos57?.torneio;
+  if (t && t.tipo === 'jogos' && t.ano === ano && t.modalidade === e.modalidade) {
+    x.jogos = x.jogos.filter(y => y !== j);
+    for (const l of x.livro) if (l.ano === ano) l.linhas = l.linhas.filter(q => !/^Os Jogos Olímpicos/.test(q.titulo));
+    return;
+  }
+  registrarPodio73(v, e, { nome: `os Jogos Olímpicos de ${jogosDoAno57(ano)?.cidade ?? ano}`, ano, lugar: j.feito!.col ?? 9, escopo: 'jogos' });
+  j.feito!.podio73 = 'registrado';
+};
+
 function consequencias(v: Vida, x: Esp42, a: NonNullable<ReturnType<typeof atletaAtivo42>>, j: Jogo42, op: Escolha42, f: Feito42, r: Rng): void {
   const peso = j.peso;
   const bom = f.nota >= 7.5, ruim = f.nota <= 4.6;
@@ -654,7 +698,7 @@ function consequencias(v: Vida, x: Esp42, a: NonNullable<ReturnType<typeof atlet
   }
   // A biografia: o jogo do ano, o título, a medalha grande, a expulsão no clássico.
   const grande = (peso === 3 && (f.resultado === 'v' || f.nota >= 8)) || (f.medalha === 1 && peso >= 2) || (j.tipo === 'cinturao' && f.resultado === 'v');
-  if (!f.simulado && (grande || f.expulso || (peso >= 2 && f.nota >= 8.6))) {
+  if (!f.simulado && !(f.podio73 && f.col !== undefined && f.col <= 3) && f.podio73 !== 'registrado' && (grande || f.expulso || (peso >= 2 && f.nota >= 8.6))) {
     escrever(v, { texto: f.texto, relevancia: grande ? 'marco' : 'biografia', tema: 'trabalho', tom: f.resultado === 'v' || f.nota >= 7.5 ? 'bom' : f.expulso ? 'ruim' : undefined, escolha: true });
     if (grande) marcar(v, 'conquista', f.texto, peso >= 3 ? 3 : 2, a.e ? { dominio: a.e.modalidade } : {});
   }
@@ -745,9 +789,10 @@ GANCHOS_ESPORTE42.eventos = (v: Vida) => {
   simularPendentes42(v, ano);
   const x = v.c42?.esp;
   if (!x) return [];
-  return x.jogos.filter(j => j.ano === ano && j.feito).map(j => a.familia === 'luta'
+  // VIDA 73: os Jogos não são torneio do circuito de tênis; nas provas, o que é pelo país não decide o título nacional.
+  return x.jogos.filter(j => j.ano === ano && j.feito && !(a.e!.modalidade === 'tenis' && j.tipo === 'olimpiada')).map(j => a.familia === 'luta'
     ? { nome: j.titulo, col: j.feito!.resultado === 'v' ? 1 : 2, peso: j.peso, antes: /nocaute|finaliza/.test(j.feito!.placar), titulo: j.tipo === 'cinturao' }
-    : { nome: j.titulo, col: j.feito!.col ?? (j.feito!.resultado === 'v' ? 1 : j.feito!.resultado === 'e' ? 2 : 9), peso: j.peso });
+    : { nome: j.titulo, col: j.feito!.col ?? (j.feito!.resultado === 'v' ? 1 : j.feito!.resultado === 'e' ? 2 : 9), peso: j.peso, ...(['jogos', 'mundial', 'continental'].includes(escopo73(j.titulo) ?? '') ? { fora: true } : {}) });
 };
 
 // VIDA 50: no e-sports, a semifinal, a final e o Mundial jogados são a colocação do ano.

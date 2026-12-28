@@ -1,136 +1,67 @@
 // @vitest-environment jsdom
 /**
- * Viagens em passos (rework de UX): a escolha anda um nível por vez —
- *   para fora:   país → cidade → duração → com quem → resumo → confirmar
- *   no Brasil:   região → destino → duração → com quem → resumo → confirmar
- * (FIX pós-REWORK 4: as viagens moram na aba "Viagens" de Tempo livre, e há o passo "Com quem?" — o id da escolha é o
- * de sempre, com a companhia no fim.)
- * Nunca todas as combinações destino × duração de uma vez; a restrição da
- * porta (foi há pouco) aparece uma vez só; confirmar executa a MESMA ação do
- * motor de antes (mesmo id de escolha, mesmo preço).
+ * VIDA 73 · uma lista só de viagens, na forma das lojas: cada lugar uma vez, com os motivos dentro da página; confirmar
+ * executa a mesma ação do motor de antes, com o mesmo preço. (Antes eram três catálogos, e Paris aparecia em três.)
  */
-import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import '../../motor/sistemas/extrasCarregar38';
+import '../../motor/sistemas/extrasCarregar57';
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { precarregar } from '../App';
-import { criarRng } from '../../motor/rng';
-import { criarVida } from '../../motor/criacao';
-import { avancarAno } from '../../motor/ano';
-import type { Vida } from '../../motor/tipos';
-import type { Acao } from '../../motor/acoes';
-import { executar } from '../../motor/acoes';
+import { adulto } from '../../motor/__tests__/cenarios';
 import { transacao } from '../../motor/nucleo';
-import { catalogoDeViagem, custoDaExperiencia, escolhasDaExperiencia } from '../../motor/sistemas/experiencias';
-import { dinheiroCurto } from '../apresentar';
+import { executar, type Acao } from '../../motor/acoes';
+import { lugaresParaIr73 } from '../../motor/v73/viagens73';
+import { destinosDaVida57 } from '../../motor/v57/viagem/viagem57';
+import { catalogoViagens14, custoDaViagem14, destinos14 } from '../../motor/v14/viagens/viagens14';
+import { ParaOndeIr73 } from '../v73/ParaOndeIr73';
 import { VidaConcreta } from '../jogo/VidaConcreta';
+import type { Vida } from '../../motor/tipos';
 
 beforeAll(async () => { await precarregar(); });
+beforeEach(() => { localStorage.clear(); sessionStorage.clear(); window.scrollTo = () => {}; });
+afterEach(cleanup);
+const aos = (anos: number, ano = 2024, conta = 500000): Vida => transacao(adulto(Math.max(18, anos), { semente: 741, municipioId: 'campinas-sp' }), x => { x.id = `viagens73-${anos}-${ano}`; x.t = ano * 12; x.eu.tNasc = x.t - anos * 12; x.financas.conta = conta; }).vida;
+const buscar = (c: HTMLElement, texto: string) => fireEvent.change(c.querySelector('input[type="search"], .loja69 input')!, { target: { value: texto } });
 
-function vidaAos(idade: number, ajuste: (v: Vida) => void = () => {}): Vida {
-  let v = criarVida({ nome: 'Lia', sobrenome: 'Prado', genero: 'feminino', municipioId: 'recife-pe', semente: 7 });
-  for (let i = 0; i < idade; i++) { v = avancarAno(v).vida; v.momento = null; }
-  v.caminhos.pendente = undefined;
-  return transacao(v, x => { x.financas.conta = 400000; x.trabalho.atual = undefined; ajuste(x); }).vida;
-}
-
-beforeEach(() => {
-  localStorage.clear();
-  window.scrollTo = () => {};
-  const r = criarRng(20261002);
-  vi.spyOn(Math, 'random').mockImplementation(() => r.next());
-});
-afterEach(() => { cleanup(); vi.restoreAllMocks(); });
-
-const DURACOES = /fim de semana prolongado|uma semana|duas semanas/i;
-const porta = (nome: string) => screen.getByText(nome).closest('li') as HTMLElement;
-
-describe('Viagem para fora: país → cidade → duração → resumo', () => {
-  it('o primeiro nível mostra só países (nenhuma duração); o país mostra só as suas cidades; a cidade mostra as durações', () => {
-    const v = vidaAos(35);
-    render(<VidaConcreta vida={v} agir={() => true} secao="viagens" irSecao={() => {}} irPara={() => {}} abrirPessoa={() => {}} />);
-    const li = porta('Uma viagem para fora do país');
-    fireEvent.click(within(li).getByRole('button', { name: 'Ver destinos' }));
-
-    // Nível 1: países (com o continente uma vez, como sobretítulo), nenhuma duração.
-    expect(within(li).getByText('Para qual país?')).toBeTruthy();
-    expect(within(li).getByRole('button', { name: /^Portugal/ })).toBeTruthy();
-    expect(within(li).getByRole('button', { name: /^Japão/ })).toBeTruthy();
-    expect(within(li).queryByText(DURACOES)).toBeNull();
-    expect(within(li).queryAllByRole('button', { name: DURACOES })).toHaveLength(0);
-    expect(within(li).getAllByText('Europa')).toHaveLength(1);
-
-    // Nível 2: só as cidades do país escolhido.
-    fireEvent.click(within(li).getByRole('button', { name: /^Portugal/ }));
-    expect(within(li).getByText('Qual cidade?')).toBeTruthy();
-    expect(within(li).getByRole('button', { name: /^Lisboa/ })).toBeTruthy();
-    expect(within(li).queryByRole('button', { name: /^Paris|^Roma|^Tóquio|^Portugal|^Argentina/ })).toBeNull();
-    expect(within(li).queryAllByRole('button', { name: DURACOES })).toHaveLength(0);
-
-    // Nível 3: as durações daquela cidade, cada uma com o preço do motor.
-    fireEvent.click(within(li).getByRole('button', { name: /^Lisboa/ }));
-    expect(within(li).getByText('Por quanto tempo?')).toBeTruthy();
-    const lisboa = catalogoDeViagem(v, 'viagem_exterior').grupos.find(g => g.id === 'portugal')!.lugares[0];
-    expect(within(li).getAllByRole('button', { name: /dias/ })).toHaveLength(lisboa.duracoes.length);
-    for (const d of lisboa.duracoes) expect(within(li).getByRole('button', { name: new RegExp(`^${d.nome}.*${dinheiroCurto(d.custo).replace(/[$.]/g, '\\$&')}`, 'i') })).toBeTruthy();
-
-    // Voltar sobe um nível de cada vez.
-    fireEvent.click(within(li).getByRole('button', { name: /Voltar/ }));
-    expect(within(li).getByText('Qual cidade?')).toBeTruthy();
-    fireEvent.click(within(li).getByRole('button', { name: /Voltar/ }));
-    expect(within(li).getByText('Para qual país?')).toBeTruthy();
-    expect(within(li).queryByRole('button', { name: /Voltar/ })).toBeNull();
+describe('VIDA 73 · para onde ir', () => {
+  it('nenhum lugar repetido, e nada dos três catálogos se perdeu', () => {
+    const v = aos(34), ls = lugaresParaIr73(v);
+    expect(new Set(ls.map(l => l.id)).size).toBe(ls.length);
+    expect(new Set(ls.map(l => l.nome)).size).toBe(ls.length);
+    expect(ls.filter(l => /Paris/.test(l.nome))).toHaveLength(1);
+    expect(ls.find(l => l.id === 'eu_paris')!.programas.map(p => p.motivo)).toEqual(['ferias', 'trabalho', 'luxo']);
+    for (const d of destinosDaVida57(v)) expect(ls.some(l => l.id === d.id), d.id).toBe(true);
+    for (const d of catalogoViagens14(v).flatMap(g => g.destinos)) expect(ls.some(l => l.programas.some(p => p.via === 'v14' && p.destino === d.id)), d.id).toBe(true);
+    expect(ls.some(l => l.nome === 'Buenos Aires')).toBe(true);
   });
-
-  it('confirmar executa a mesma ação de antes (mesmo id de escolha), com o preço do motor', () => {
-    const v = vidaAos(35);
-    const feitas: Acao[] = [];
-    render(<VidaConcreta vida={v} agir={a => { feitas.push(a); return true; }} secao="viagens" irSecao={() => {}} irPara={() => {}} abrirPessoa={() => {}} />);
-    const li = porta('Uma viagem para fora do país');
-    fireEvent.click(within(li).getByRole('button', { name: 'Ver destinos' }));
-    fireEvent.click(within(li).getByRole('button', { name: /^Portugal/ }));
-    fireEvent.click(within(li).getByRole('button', { name: /^Lisboa/ }));
-    fireEvent.click(within(li).getByRole('button', { name: /^Uma semana/ }));
-    // FIX pós-REWORK 4: com quem (sem ninguém em casa, a primeira opção é ir só — o preço de sempre).
-    expect(within(li).getByText('Com quem?')).toBeTruthy();
-    fireEvent.click(within(li).getByRole('button', { name: /^Sozinh/ }));
-
-    const preco = custoDaExperiencia(v, 'viagem_exterior', 'lisboa:semana:so');
-    expect(escolhasDaExperiencia(v, 'viagem_exterior').find(e => e.id === 'lisboa:semana')!.custo).toBe(preco);
-    expect(within(li).getByText(dinheiroCurto(preco))).toBeTruthy();
-    fireEvent.click(within(li).getByRole('button', { name: 'Confirmar a viagem' }));
-    expect(feitas).toEqual([{ tipo: 'experiencia', id: 'viagem_exterior', escolha: 'lisboa:semana:so' }]);
-
-    // E o motor cobra exatamente esse preço e conta essa viagem.
-    const r = executar(v, feitas[0]);
+  it('a aba mostra uma lista só, com regiões; a busca acha o lugar e a página tem os motivos', () => {
+    const v = aos(34);
+    const { container } = render(<ParaOndeIr73 vida={v} agir={() => true} />);
+    expect(container.textContent).toContain('Europa');
+    expect(container.textContent).toContain('Brasil · litoral');
+    buscar(container, 'paris');
+    fireEvent.click(container.querySelector('[data-destino73="eu_paris"] button, button[data-destino73="eu_paris"]')!);
+    expect(screen.getByRole('radio', { name: 'Férias' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('radio', { name: /^Luxo/ }));
+    const preco = custoDaViagem14(v, destinos14(v).find(d => d.id === 'lux_paris')!, 4, 'so');
+    expect(container.querySelector('.viagens73__dias')!.textContent).toContain('4 dias');
+    const r = executar(v, { tipo: 'viagem14', destino: 'lux_paris', dias: 4, com: 'so' } as Acao);
     expect(v.financas.conta - r.vida.financas.conta).toBe(preco);
-    expect(r.vida.biografia.slice(-4).some(b => b.texto.includes('Lisboa'))).toBe(true);
   });
-});
-
-describe('Viagem pelo Brasil: região → destino → duração', () => {
-  it('a região mostra só os seus destinos; nada de duração antes do destino', () => {
-    const v = vidaAos(35);
-    render(<VidaConcreta vida={v} agir={() => true} secao="viagens" irSecao={() => {}} irPara={() => {}} abrirPessoa={() => {}} />);
-    const li = porta('Uma viagem pelo Brasil');
-    fireEvent.click(within(li).getByRole('button', { name: 'Ver destinos' }));
-    expect(within(li).queryAllByRole('button', { name: DURACOES })).toHaveLength(0);
-    fireEvent.click(within(li).getByRole('button', { name: /^Sul/ }));
-    expect(within(li).getByRole('button', { name: /^Foz do Iguaçu/ })).toBeTruthy();
-    expect(within(li).getByRole('button', { name: /^Gramado/ })).toBeTruthy();
-    expect(within(li).queryByRole('button', { name: /^Ouro Preto|^Bonito|^Salvador/ })).toBeNull();
-    fireEvent.click(within(li).getByRole('button', { name: /^Gramado/ }));
-    expect(within(li).getAllByRole('button', { name: /dias/ })).toHaveLength(3);
+  it('em Viagens, os catálogos antigos não aparecem mais', () => {
+    const { container } = render(<VidaConcreta vida={aos(34)} agir={() => true} secao="viagens" irSecao={() => {}} irPara={() => {}} abrirPessoa={() => {}} />);
+    expect(container.textContent).not.toContain('Uma viagem para fora do país');
+    expect(container.textContent).not.toContain('Mais viagens');
   });
-});
-
-describe('A restrição da porta aparece uma vez só', () => {
-  it('foi há pouco: o motivo aparece uma vez, no nível da viagem, e a porta não abre lista de durações', () => {
-    const v = vidaAos(35, x => { x.fatos.exp_viagem_exterior = x.t - 3; });
-    render(<VidaConcreta vida={v} agir={() => true} secao="viagens" irSecao={() => {}} irPara={() => {}} abrirPessoa={() => {}} />);
-    expect(screen.getAllByText('Foi há pouco — a próxima fica para daqui a um tempo.')).toHaveLength(1);
-    const li = porta('Uma viagem para fora do país');
-    expect(within(li).queryByRole('button', { name: 'Ver destinos' })).toBeNull();
-    expect(within(li).queryAllByRole('button', { name: DURACOES })).toHaveLength(0);
-    // A outra porta segue aberta.
-    expect(within(porta('Uma viagem pelo Brasil')).getByRole('button', { name: 'Ver destinos' })).toBeTruthy();
+  it('sem idade, diz o que falta em vez de sumir; na pandemia, o lugar fechado diz o motivo e quando reabre', () => {
+    const a = render(<ParaOndeIr73 vida={aos(16)} agir={() => true} />);
+    expect(a.container.querySelector('[data-viagens73="porta"]')!.textContent).toMatch(/18 anos/);
+    cleanup();
+    const { container } = render(<ParaOndeIr73 vida={aos(34, 2020)} agir={() => true} />);
+    buscar(container, 'paris');
+    const c = container.querySelector('[data-destino73="eu_paris"]')!;
+    expect(c.getAttribute('data-fechado73')).toBe('1');
+    expect(c.textContent).toMatch(/Reabre em 2021/);
   });
 });

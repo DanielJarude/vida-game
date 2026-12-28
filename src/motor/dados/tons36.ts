@@ -9,12 +9,12 @@ export type TomDaPessoa = 'timido' | 'desconfiado' | 'afetuoso' | 'expansivo' | 
 export type Pedacos = { abre: string[]; corpo: string[]; fecha: string[] };
 
 export const JEITO_ELOGIO: Record<TomDaPessoa, Pedacos> = {
-  timido: { abre: ['{n} ficou vermelho.', '{n} desviou o olhar, sem jeito.', '{n} sorriu para o chão.'], corpo: ['murmurou um obrigado', 'mudou de assunto em seguida', 'não sabia onde pôr as mãos'], fecha: ['Mas guardou.', 'Gostou, mesmo sem dizer.'] },
+  timido: { abre: ['{n} ficou vermelh{o}.', '{n} desviou o olhar, sem jeito.', '{n} sorriu para o chão.'], corpo: ['murmurou um obrigado', 'mudou de assunto em seguida', 'não sabia onde pôr as mãos'], fecha: ['Mas guardou.', 'Gostou, mesmo sem dizer.'] },
   desconfiado: { abre: ['{n} franziu a testa.', '"Sei", respondeu {n}, sem baixar a guarda.', '{n} olhou de lado.'], corpo: ['perguntou por que estava dizendo isso agora', 'ficou esperando o outro lado da frase', 'agradeceu seco, procurando a pegadinha'], fecha: ['A confiança ainda vai ter que ser conquistada.', 'Nada além disso.'] },
   afetuoso: { abre: ['{n} segurou sua mão.', '{n} te abraçou.', '{n} sorriu de um jeito que você já conhecia.'], corpo: ['e disse que aquilo significava muito', 'e ficou mais tempo do que o normal', 'e falou que você sempre sabe o que dizer'], fecha: ['Vocês ficaram perto um tempo.', 'Foi um dos melhores momentos da semana.'] },
   expansivo: { abre: ['{n} soltou uma risada alta.', '"Sério? Repete!", pediu {n}.', '{n} animou-se na hora.'], corpo: ['e contou a todo mundo o que você tinha dito', 'e respondeu com um elogio bem maior que o seu', 'e pediu mais detalhes, empolgad{o}'], fecha: ['A mesa inteira riu junto.', 'Ninguém mais falou de outra coisa por um tempo.'] },
   brincalhao: { abre: ['"Ué, só agora você percebeu?", brincou {n}.', '{n} fez uma careta engraçada.', '{n} fingiu que anotava num guardanapo.'], corpo: ['e disse que ia cobrar depois', 'e transformou o elogio numa piada interna', 'e pediu que repetisse na frente dos outros'], fecha: ['Riram os dois.', 'O elogio virou piada de casa.'] },
-  serio: { abre: ['{n} assentiu, pensativ{o}.', '{n} não respondeu de imediato.', '"Fico feliz que tenha reparado", disse {n}.'], corpo: ['e disse que levaria aquilo a sério', 'e comentou que era um bom critério para julgar as coisas', 'e voltou ao assunto com mais atenção'], fecha: ['Sem sorriso, mas com interesse.', 'Foi uma conversa curta e boa.'] },
+  serio: { abre: ['{n} fez que sim com a cabeça, pensativ{o}.', '{n} não respondeu de imediato.', '"Fico feliz que tenha reparado", disse {n}.'], corpo: ['e disse que levaria aquilo a sério', 'e comentou que era um bom critério para julgar as coisas', 'e voltou ao assunto com mais atenção'], fecha: ['Sem sorriso, mas com interesse.', 'Foi uma conversa curta e boa.'] },
   neutro: { abre: ['{n} ficou sem graça.', '{n} respondeu, tropeçando nas palavras.', '"Sério?", perguntou {n}.'], corpo: ['e depois ficou muito contente', 'e devolveu um elogio de volta', 'e a conversa seguiu mais leve'], fecha: ['Um dia comum, bom.', 'Ficou registrado.'] }
 };
 
@@ -22,7 +22,7 @@ export const JEITO_CONVERSA: Record<TomDaPessoa, Pedacos> = {
   timido: { abre: ['{n} falou pouco.', 'A conversa demorou a engrenar.', '{n} ficou calad{o} um bom tempo.'], corpo: ['respondia em frases curtas, mas ouvia tudo', 'só se soltou quando o assunto mudou', 'contou uma coisa que não contava a ninguém'], fecha: ['Vocês se entenderam melhor no fim.', 'Foi um começo de confiança.'] },
   desconfiado: { abre: ['{n} ouviu medindo cada palavra.', 'Falaram de tudo sem chegar a lugar nenhum.', '"E o que você ganha com isso?", perguntou {n}.'], corpo: ['e você sentiu que precisava provar alguma coisa', 'e guardou as respostas para depois', 'meio brincando, meio não'], fecha: ['A desconfiança ficou de pé.', 'Nada resolvido.'] },
   afetuoso: { abre: ['A conversa virou um fim de tarde inteiro.', '{n} não largava o assunto.', '{n} lembrou de um detalhe seu.'], corpo: ['e fazia perguntas com carinho', 'e você esqueceu do tempo', 'e disse que sentia falta disso'], fecha: ['Ficaram mais perto.', 'Um encontro que fez bem aos dois.'] },
-  expansivo: { abre: ['{n} falou sem parar.', 'Uma hora virou debate, outra virou piada.', '{n} te interrompeu três vezes.'], corpo: ['com histórias, gestos e opiniões sobre tudo', 'e parecia não ter pressa nenhuma', 'para completar a história, rindo de cada uma'], fecha: ['Você saiu com a cabeça cheia.', 'Ficou gostoso de ouvir.'] },
+  expansivo: { abre: ['{n} falou sem parar.', 'Uma hora virou debate, outra virou piada.', '{n} interrompeu você três vezes.'], corpo: ['com histórias, gestos e opiniões sobre tudo', 'e parecia não ter pressa nenhuma', 'para completar a história, rindo de cada uma'], fecha: ['Você saiu com a cabeça cheia.', 'Ficou gostoso de ouvir.'] },
   brincalhao: { abre: ['A conversa começou séria.', '{n} transformou tudo em piada.', '"Vamos fazer um trato", disse {n}.'], corpo: ['e terminou imitando alguém da família', 'mas no meio soltou uma verdade bem pensada', 'e a conversa virou uma lista de bobagens combinadas'], fecha: ['Ninguém lembrava como tinha começado.', 'Riram até doer.'] },
   serio: { abre: ['{n} foi direto ao ponto.', 'Falaram de coisas práticas, sem rodeio.', '{n} pareceu satisfeit{o} com a clareza.'], corpo: ['e só depois de um tempo voltou ao assunto leve', 'e a conversa foi longa e objetiva', 'anotando mentalmente duas ou três coisas'], fecha: ['Saíram com um plano.', 'Sem enfeite, mas útil.'] },
   neutro: { abre: ['Vocês conversaram sobre a semana.', '{n} contou uma novidade pequena.', 'Papo de sempre.'], corpo: ['e a conversa foi se alongando sem pressa', 'e você contou outra; ficaram nisso um tempo', 'sem grande coisa, mas gostoso'], fecha: ['Foi bom.', 'Ninguém quis ir embora.'] }
@@ -39,12 +39,12 @@ export const JEITO_TEMPO: Record<TomDaPessoa, Pedacos> = {
 };
 
 export const AGRADECER_TOM: Record<TomDaPessoa, { abre: string[]; corpo: string[] }> = {
-  timido: { abre: ['{n} ficou vermelho.', '{n} baixou os olhos.', '{n} sorriu para o chão.'], corpo: ['e murmurou que não era nada', 'e mudou de assunto', 'e guardou o agradecimento para si'] },
+  timido: { abre: ['{n} ficou vermelh{o}.', '{n} baixou os olhos.', '{n} sorriu para o chão.'], corpo: ['e murmurou que não era nada', 'e mudou de assunto', 'e guardou o agradecimento para si'] },
   desconfiado: { abre: ['{n} olhou de lado.', '"Por quê?", perguntou {n}.'], corpo: ['e esperou para ver o motivo', 'e disse que ainda ia cobrar o favor', 'e agradeceu seco'] },
   afetuoso: { abre: ['{n} te abraçou.', '{n} segurou sua mão.'], corpo: ['e disse que você nem precisava agradecer', 'e ficou com os olhos cheios', 'e prometeu estar lá do mesmo jeito'] },
   expansivo: { abre: ['{n} riu alto.', '{n} contou para a roda o que você fez.'], corpo: ['e fez questão que todo mundo ouvisse', 'e devolveu com um elogio ainda maior', 'e puxou outra história para continuar'] },
   brincalhao: { abre: ['"Ué, agora sou seu credor?", brincou {n}.', '{n} fez uma careta.'], corpo: ['e disse que a conta chega depois', 'e fingiu que estava anotando a dívida', 'e devolveu o agradecimento com uma piada'] },
-  serio: { abre: ['{n} assentiu.', '{n} disse com calma:'], corpo: ['"Fico feliz de ter ajudado"', 'e disse que ia retribuir quando fosse preciso', 'e voltou ao assunto com atenção'] },
+  serio: { abre: ['{n} fez que sim com a cabeça.', '{n} respondeu com calma.'], corpo: ['e disse que ficou feliz de ter ajudado', 'e disse que ia retribuir quando fosse preciso', 'e voltou ao assunto com atenção'] },
   neutro: { abre: ['{n} respondeu com um sorriso.', '{n} ficou sem graça.'], corpo: ['e disse que faria de novo', 'e depois ficou contente', 'e lembrou de uma vez em que foi você'] }
 };
 
@@ -54,8 +54,8 @@ export const TOM_CONFLITO: Record<TomDaPessoa, { abre: string[]; corpo: string[]
   afetuoso: { abre: ['{n} segurou sua mão antes de responder.', '{n} sentiu de verdade.'], corpo: ['e disse que não queria perder a relação por causa disso', 'e pediu para conversarem sem pressa'] },
   expansivo: { abre: ['{n} levantou a voz, animad{o} com a discussão.', '{n} respondeu na hora, sem pensar duas vezes.'], corpo: ['e chamou a atenção de todo mundo', 'e foi direto ao ponto, sem rodeios'] },
   brincalhao: { abre: ['{n} tentou fazer piada para aliviar.', '{n} riu e devolveu a provocação.'], corpo: ['e disse que a briga não valia o tempo', 'e prometeu cobrar a conta depois'] },
-  serio: { abre: ['{n} ouviu sem interromper.', '{n} ficou sério, medindo as palavras.'], corpo: ['e respondeu com argumentos, um por um', 'e disse que ia pensar no que você falou'] },
-  neutro: { abre: ['{n} respondeu com calma.', '{n} não gostou, mas ouviu.'], corpo: ['e explicou o lado dele', 'e pediu um tempo para conversar depois'] }
+  serio: { abre: ['{n} ouviu sem interromper.', '{n} ficou séri{o}, medindo as palavras.'], corpo: ['e respondeu com argumentos, um por um', 'e disse que ia pensar no que você falou'] },
+  neutro: { abre: ['{n} respondeu com calma.', '{n} não gostou, mas ouviu.'], corpo: ['e explicou o próprio lado', 'e pediu um tempo para conversar depois'] }
 };
 
 export const PROVOCA: Record<TomDaPessoa, { devolve: string[]; ignora: string[] }> = {

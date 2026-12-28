@@ -206,13 +206,13 @@ export function Conquistas({ vida }: { vida: Vida }) {
   // VIDA 70: a mesma conta da tela final e do Livro da vida (o esporte fica no quadro dele).
   const marcas = conquistasDaVida70(vida).filter(c => c.de !== 'Esporte').reverse();
   const pal = leituraDoPalmares(vida);
-  if (!marcas.length && !pal.titulos.length && !pal.premios.length) return <p className="nota">Ainda não há conquistas registradas. Formar-se, ser aprovado, ser promovido, ganhar um título: tudo isso aparece aqui.</p>;
+  if (!marcas.length && !pal.titulos.length && !pal.medalhas.length && !pal.premios.length) return <p className="nota">Ainda não há conquistas registradas. Formar-se, ser aprovado, ser promovido, ganhar um título: tudo isso aparece aqui.</p>;
   return (
     <section className="conquistas" aria-label="Conquistas">
-      {(pal.titulos.length > 0 || pal.premios.length > 0) && (
+      {(pal.titulos.length > 0 || pal.medalhas.length > 0 || pal.premios.length > 0) && (
         <div className="conquistas__palmares">
           <h3 className="conquistas__titulo">No esporte</h3>
-          <ul className="conquistas__lista">{[...pal.titulos, ...pal.premios].map(x => <li key={x}>{x}</li>)}</ul>
+          <ul className="conquistas__lista">{[...pal.titulos, ...pal.medalhas, ...pal.premios].map(x => <li key={x}>{x}</li>)}</ul>
         </div>
       )}
       {marcas.length > 0 && (

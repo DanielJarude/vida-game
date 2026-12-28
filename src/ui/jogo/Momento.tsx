@@ -11,6 +11,7 @@ import { Retrato } from '../avatar/Retrato';
 import { idadePessoa } from '../../motor/nucleo';
 import { rotuloDe } from '../apresentar';
 import { dinheiroCurto, TEMA_ROTULO } from '../apresentar';
+import { NomeDoBebe73 } from '../v73/NomeDoBebe73';
 import '../acoes13.css';
 
 
@@ -54,6 +55,7 @@ export function Momento({ vida, agir, antes }: { vida: Vida; agir: (a: Acao) => 
             </li>
           ))}
         </ul>
+        {m.situacaoId === 'fam_nome_bebe' && <NomeDoBebe73 key={m.id} vida={vida} agir={agir} />}
       </div>
     </Folha>
   );

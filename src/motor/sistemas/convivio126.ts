@@ -72,7 +72,9 @@ const LEMBRA: Partial<Record<string, string>> = {
   traicao: 'a traição', conflito: 'a última briga', promessa_quebrada: 'a promessa que você não cumpriu', abandono: 'o tempo em que você sumiu', distancia: 'a distância daqueles anos',
   apoio: 'a ajuda que você deu', presente: 'o presente', promessa: 'a promessa cumprida', reconciliacao: 'a reconciliação'
 };
-const deQuando = (l: Lembranca) => `${LEMBRA[l.tipo] ?? 'aquilo'} de ${anoDe(l.t)}`;
+const deQuando = (l: Lembranca) => `${LEMBRA[l.tipo] ?? 'o que aconteceu'}, em ${anoDe(l.t)}`;
+/** VIDA 73: "lembrou da ajuda", não "lembrou de a ajuda". */
+const deLembranca73 = (l: Lembranca) => deQuando(l).replace(/^(o|a) /, 'd$1 ');
 
 /**
  * Depois de cada interação: o jeito e a memória mexem no que ela rendeu de proximidade, a lembrança fica, e às vezes a
@@ -112,7 +114,7 @@ function falaDoJeito(c: CtxI, g: ReturnType<typeof generoDaInteracao>, clima: nu
     ]);
   }
   const grato = clima > 0.2 ? gratidao(v, vin, p) : undefined;
-  if (grato && (g === 'conversa' || g === 'a_dois') && r.next() < 0.5) return `${p.nome} lembrou, sem você perguntar, de ${deQuando(grato)}. Não esquece.`;
+  if (grato && (g === 'conversa' || g === 'a_dois') && r.next() < 0.5) return `${p.nome} lembrou, sem você perguntar, ${deLembranca73(grato)}.`;
   const comum = emComum(v, p);
   if (comum.length && (g === 'a_dois' || g === 'conversa' || g === 'programa_social')) {
     const x = um(r, comum);

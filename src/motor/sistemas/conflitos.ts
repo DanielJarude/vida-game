@@ -13,6 +13,7 @@
  *   - e fica na história (o que importa vira marco; a conversa banal, não).
  */
 
+import { juntar73 } from './respostas73';
 import type { Rng } from '../rng';
 import { clamp } from '../rng';
 import { escrever, lembrarCom } from '../nucleo';
@@ -27,7 +28,7 @@ export { DESCULPAS, ENCERRA, PROVOCA };
 export const reagiuConflito = (c: CtxI, r: Rng): string => {
   const t = TOM_CONFLITO[tomDaPessoa(c.p)];
   const sub2 = (x: string) => x.replace(/\{n\}/g, c.p.nome).replace(/\{o\}/g, c.p.genero === 'feminino' ? 'a' : 'o');
-  return `${sub2(t.abre[Math.floor(r.next() * t.abre.length)])} ${sub2(t.corpo[Math.floor(r.next() * t.corpo.length)])}.`;
+  return `${juntar73(sub2(t.abre[Math.floor(r.next() * t.abre.length)]), sub2(t.corpo[Math.floor(r.next() * t.corpo.length)]), c.p.genero === 'feminino')}.`;
 };
 
 const ele = (c: CtxI) => flex(c.p.genero, 'ele', 'ela', 'elu');

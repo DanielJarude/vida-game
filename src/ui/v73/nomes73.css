@@ -1,0 +1,7 @@
+/* VIDA 73 · os nomes que o jogador escreve (o bebê, a adoção, a família da tela Nascer). */
+.nomes73 { display: grid; gap: var(--space-3); margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--linha, var(--border)); }
+.nomes73__titulo { margin: 0; font-weight: 600; }
+.nomes73 .botao { justify-self: start; min-height: 44px; }
+.nomes73 input, .familia73 input { min-height: 44px; }
+.familia73 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: var(--space-3); }
+.familia73 + .botao { margin-top: var(--space-3); }

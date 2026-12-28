@@ -1480,7 +1480,7 @@ export function CarreiraNoEsporte({ vida, aberta }: { vida: Vida; aberta: boolea
   const carreiras = carreirasEsportivas(vida).filter(c => c.fase !== 'base' && (c.temporadas?.length ?? 0) > 0);
   const p = leituraDoPalmares(vida);
   const pal = palmaresDe(vida);
-  if (!carreiras.length && !p.titulos.length && !p.premios.length) return null;
+  if (!carreiras.length && !p.titulos.length && !p.premios.length && !p.medalhas.length) return null;
   const es = vida.caminhos.esporte;
   const futebol = carreiras.some(c => c.modalidade === 'futebol');
   return (
@@ -1491,6 +1491,7 @@ export function CarreiraNoEsporte({ vida, aberta }: { vida: Vida; aberta: boolea
       <p className="ficha-atleta__cabeca"><span>Ficha do atleta</span><span>{vida.eu.nome} {vida.eu.sobrenome}</span></p>
       {carreiras.map((c, k) => <p key={k} className="painel__frase">{carreiras.length > 1 ? `${(NOME_MOD[c.modalidade] ?? c.modalidade).replace(/^./, x => x.toUpperCase())}: ` : ''}{resumoDaCarreira(c)}{p.titulos.length && carreiras.length === 1 ? ` · ${p.titulos.length} ${p.titulos.length === 1 ? 'conquista' : 'conquistas'}` : ''}.</p>)}
       {p.titulos.length > 0 && <div className="palmares__grupo"><h4>Títulos e acessos</h4><ul className="marcos-caminho marcos-caminho--glifos">{p.titulos.slice().reverse().map((x, k) => <li key={k}><GlifoDaLinha palmares={pal} linha={x} padrao="taca" /><span>{x}</span></li>)}</ul></div>}
+      {p.medalhas.length > 0 && <div className="palmares__grupo" data-medalhas73={p.medalhas.length}><h4>Medalhas</h4><ul className="marcos-caminho marcos-caminho--glifos">{p.medalhas.slice().reverse().map((x, k) => <li key={k}><GlifoDaLinha palmares={pal} linha={x} padrao="medalha" /><span>{x}</span></li>)}</ul></div>}
       {p.finais.length > 0 && <div className="palmares__grupo"><h4>Finais</h4><ul className="marcos-caminho marcos-caminho--glifos">{p.finais.slice().reverse().slice(0, 10).map((x, k) => <li key={k}><GlifoDaLinha palmares={pal} linha={x} padrao="final" /><span>{x}</span></li>)}</ul></div>}
       {p.premios.length > 0 && <div className="palmares__grupo"><h4>Prêmios individuais</h4><ul className="marcos-caminho marcos-caminho--glifos">{p.premios.slice().reverse().map((x, k) => <li key={k}><GlifoDaLinha palmares={pal} linha={x} padrao="premio" /><span>{x}</span></li>)}</ul></div>}
       {p.selecao && <div className="palmares__grupo"><h4>Pelo país</h4><p className="palmares__com-glifo"><GlifoConquista glifo="bandeira" />{p.selecao}</p></div>}

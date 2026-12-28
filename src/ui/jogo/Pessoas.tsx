@@ -14,6 +14,7 @@
  */
 
 import { Abas67 } from '../v67/Abas67';
+import { NomeNaAdocao73 } from '../v73/NomeDoBebe73';
 import { AnoComo69, Lembrancas69 } from '../v69/Pessoa69';
 import { Segredos69 } from '../v69/Segredos69';
 import { Tradicoes69 } from '../v69/Tradicoes69';
@@ -680,6 +681,7 @@ function FichaPessoa({ vida, p, vin, agir, aoFechar, irCasas }: { vida: Vida; p:
         {/* As três partes ficam na página (a de fora só não aparece): nada some — e o teclado chega a tudo pela aba. */}
         <div role="tabpanel" id="ficha-painel-parte-agora" aria-labelledby="ficha-parte-agora" className={`ficha__parte ficha__parte--agora${fora('agora')}`}>
           {gente72 && <Agora72 vida={vida} agir={agir} id={p.id} conversar={() => setParte('conversar')} />}
+          {vin.parentesco === 'filho' && vida.fatos[`adotado_${p.id}`] !== undefined && <NomeNaAdocao73 vida={vida} agir={agir} id={p.id} />}
           {p.vivo && !p.especie && vida.presentes711 && <Oferta711 vida={vida} agir={agir} de={p.id} />}
           {p.vivo && !p.especie && (
             <ul className="laco" aria-label="Como está o laço">

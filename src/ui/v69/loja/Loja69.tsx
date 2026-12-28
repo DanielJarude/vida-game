@@ -11,6 +11,7 @@ import { FAIXAS_DE_PRECO, normalizarBusca } from '../../../motor/sistemas/lojas'
 import { filtrarComCorrecao55 } from '../../../motor/v55/buscaParecida55';
 import { desejado69, type TipoDeDesejo69 } from '../../../motor/v69/desejos69';
 import { dinheiroCurto } from '../../leituraMaterial';
+import { BotaoAcao } from '../../comum';
 import { comecarDoAlto69, useAltura69 } from '../voltar69';
 import { LIMPO69, POR_PAGINA69, useEstadoDaLoja69, type EstadoLoja69 } from './estado69';
 import './loja69.css';
@@ -60,6 +61,8 @@ interface Props {
   /** Na entrada, antes das seções; e na lista. */
   intro?: ReactNode; extra?: (secao: string) => ReactNode;
   noCartao?: (x: Item69, o: Oferta69) => ReactNode;
+  /** VIDA 73: comprar sem abrir a página (a oferta que o cartão mostra). Quem pede escolha antes não tem. */
+  comprar?: (x: Item69, o: Oferta69) => Acao | undefined;
   /** Nada tem preço (o abrigo): sem filtro nem ordem de preço. */
   semPreco?: boolean;
   classe?: string; cartao?: string;
@@ -109,7 +112,7 @@ export function Loja69(p: Props) {
   const abrirSecao = (id: string) => { comecarDoAlto69(`${p.loja}|lista|${id}|`); mudar({ vista: 'lista', secao: id, ...(id === e.secao ? { texto: '' } : { ...LIMPO69, niveis: [], painel: false, atr: daEntrada }) }); };
   // O filtro com que a loja abre (novo ou usado) vale também para as seções; os outros são da lista em que se estava.
   const daEntrada = Object.fromEntries(Object.keys(p.inicial ?? {}).map(k => [k, e.atr[k] ?? '']));
-  const naEntrada = (x: Item69) => Object.entries(daEntrada).every(([k, v]) => !v || x.atr?.[k] === v);
+  const naEntrada = (x: Item69) => Object.entries(daEntrada).every(([k, v]) => !v || x.atr?.[k] === v || x.ofertas.some(o => o.atr?.[k] === v));
   const abrirProduto = (id: string) => { comecarDoAlto69(`${p.loja}|produto|${secao}|${id}`); mudar({ vista: 'produto', produto: id, painel: false }); };
 
   if (aberto) {
@@ -134,7 +137,7 @@ export function Loja69(p: Props) {
         {p.intro}
         <h2 className="sr-only" ref={titulo} tabIndex={-1}>Seções da loja</h2>
         <label className="loja69__busca"><span className="sr-only">Buscar nesta loja</span><input type="search" value="" onChange={ev => busca(ev.target.value)} placeholder={`Buscar em ${aqui.length} ${p.varios}`} autoComplete="off" /></label>
-        {(p.filtros ?? []).filter(f => f.id in daEntrada && f.opcoes.every(o => itens.some(x => x.atr?.[f.id] === o.id))).map(f => (
+        {(p.filtros ?? []).filter(f => f.id in daEntrada && f.opcoes.every(o => itens.some(x => x.atr?.[f.id] === o.id || x.ofertas.some(y => y.atr?.[f.id] === o.id)))).map(f => (
           <div key={f.id} className="fichas69" role="radiogroup" aria-label={f.rotulo}>{[...f.opcoes, { id: '', rotulo: f.todos ?? 'Todos' }].map(o => <button key={o.id} type="button" role="radio" aria-checked={daEntrada[f.id] === o.id} className="ficha69" onClick={() => mudar({ atr: { ...e.atr, [f.id]: o.id } })}>{o.rotulo}</button>)}</div>
         ))}
         <ul className="secoes69">
@@ -199,7 +202,9 @@ export function Loja69(p: Props) {
                     <small>{x.sub ?? `${nomeDaMarca(o)}${outras > 0 ? ` e mais ${outras}` : ''}`}</small>
                     {x.selo && <small className="cartao69__selo">{x.selo}</small>}
                     <strong className="cartao69__preco">{x.meu ?? x.preco ?? dinheiroCurto(o.preco)}</strong>
+                    {!x.meu && !x.preco && o.preco > bolso && p.comprar && <small className="cartao69__falta">faltam {dinheiroCurto(o.preco - bolso)}</small>}
                   </button>
+                  {(() => { const a = p.comprar?.(x, o); return a && <div className="cartao69__comprar"><BotaoAcao vida={vida} agir={agir} acao={a} variante="principal" semMotivo={!x.meu}>Comprar</BotaoAcao></div>; })()}
                   {p.noCartao?.(x, o)}
                   {p.comparar && e.comparar && <label className="cartao69__comparar"><input type="checkbox" checked={comparados.includes(x.id)} disabled={comparados.length >= 3 && !comparados.includes(x.id)} onChange={() => alternar(x.id)} /> Comparar</label>}
                 </li>

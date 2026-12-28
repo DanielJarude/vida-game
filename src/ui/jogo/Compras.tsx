@@ -252,7 +252,7 @@ export function Compras({ vida, agir, abrir }: Props) {
   const buscando = !!(estado.texto.trim() || estado.categoria || estado.marca || estado.faixa);
   return (
     <div className="compras">
-      {i >= AUTONOMIA.compra_pessoal.idade && <BuscaDeCompras vida={vida} agir={agir} abrir={abrir} estado={estado} mudar={mudar} />}
+      {i >= AUTONOMIA.compra_pessoal.idade && <BuscaDeCompras vida={vida} agir={agir} abrir={abrir} lugares={lugares.filter(l => !l.x.tipoLoja && i >= l.x.idadeMin).map(l => l.x)} estado={estado} mudar={mudar} />}
       <Abas67 papel="paginas" classe="compras__segmentos" rotulo="Seções de compras" itens={[{ id: 'inicio', rotulo: 'Início' }, ...segmentos.map(s => ({ id: s.id as string, rotulo: s.nome })), ...(i >= 12 ? [{ id: 'desejos69', rotulo: 'Desejos' }] : []), ...(i >= 14 ? [{ id: 'armas40', rotulo: 'Armas e equipamentos' }] : [])]} atual={seg === 'armas40' || seg === 'desejos69' ? seg : atual?.id ?? 'inicio'} aoMudar={id => mudar({ segmento: id, categoriaDasLojas: '' })} />
       {!buscando && seg === 'armas40' && i >= 14 && <LojaDeArmas40 vida={vida} agir={agir} />}
       {!buscando && seg === 'desejos69' && <Desejos69 vida={vida} agir={agir} abrir={abrir} />}
