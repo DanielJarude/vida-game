@@ -128,9 +128,10 @@
 .galeria__nome { margin: 0; font-weight: 600; font-size: var(--type-caption); line-height: var(--leading-snug); overflow-wrap: anywhere; }
 .galeria__meta { margin: 0; font-size: var(--type-meta); color: var(--text-secondary); overflow-wrap: anywhere; }
 .trofeu { width: 3rem; height: 3.45rem; stroke: color-mix(in oklab, var(--tinta) 55%, transparent); stroke-width: 0.8; }
-.trofeu--ouro { fill: color-mix(in oklab, var(--p-trabalho) 78%, var(--superficie-topo)); }
-.trofeu--prata { fill: color-mix(in oklab, var(--tinta-2) 32%, var(--superficie-topo)); }
-.trofeu--bronze { fill: color-mix(in oklab, var(--p-trabalho) 55%, var(--ruim)); }
+/* VIDA 73: ouro, prata e bronze com a cor do metal (o ouro saía marrom no tema claro). */
+.trofeu--ouro { fill: #e0b030; }
+.trofeu--prata { fill: #bcc3cc; }
+.trofeu--bronze { fill: #b0713c; }
 
 /* -------------------------------------------------- REL-24: o convite do casamento */
 .convite { text-align: center; padding: var(--space-4) var(--space-3); border-radius: var(--radius-md); border: 1px solid color-mix(in oklab, var(--p-pessoas, var(--acao)) 45%, transparent); outline: 3px double color-mix(in oklab, var(--p-pessoas, var(--acao)) 30%, transparent); outline-offset: -8px; background: var(--superficie-topo); display: flex; flex-direction: column; gap: 4px; }

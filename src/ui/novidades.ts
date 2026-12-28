@@ -44,7 +44,8 @@ export const NOTAS: NotaDeVersao[] = [
     correcoes: [
       'Ganhar os Jogos Olímpicos, o Mundial, o Pan, o campeonato nacional ou o cinturão agora dá medalha ou título de verdade: na ficha, na galeria e, no Brasil, com o prêmio do comitê olímpico.',
       'As medalhas da olimpíada da escola, do tiro esportivo e da farda também aparecem na galeria.',
-      'Quem já tinha ganhado numa vida salva recupera a medalha.'
+      'Quem já tinha ganhado numa vida salva recupera a medalha.',
+      'Tocar em "Continuar" enquanto o jogo ainda carrega agora abre a vida. Antes, o toque se perdia.'
     ]
   },
   {

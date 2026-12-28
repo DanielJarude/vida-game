@@ -69,7 +69,7 @@ describe('VIDA 73 · nomes', () => {
 
   it('na adoção, o nome muda uma vez só, no primeiro ano', () => {
     const { v } = esperando(1);
-    v.momento = undefined;
+    v.momento = null;
     v.pessoas.bebe_a.nome = 'Bia';
     v.fatos.adotado_bebe_a = v.t - 3;
     const tela = render(<NomeNaAdocao73 vida={v} agir={() => true} id="bebe_a" />);

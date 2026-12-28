@@ -231,8 +231,11 @@ export function useVida() {
     } catch { return false; }
   }, [aplicar, motor, estatisticas]);
 
+  // VIDA 73: o toque em "Continuar" antes de o jogo acabar de carregar fica guardado (antes, não acontecia nada).
+  const [querEntrar, setQuerEntrar] = useState(false);
   const continuar = useCallback(() => {
-    if (!motor || !persist) return;
+    if (!motor || !persist || !carregado) { setQuerEntrar(true); avisar('Abrindo a sua vida…'); return; }
+    setQuerEntrar(false);
     // Armazém síncrono: relê (como sempre foi). IndexedDB: a vida já aberta na carga, ou a última salva.
     const ja = persist.carregarJa();
     const r = ja ? abrirSalva(ja, motor.interpretar) : null;
@@ -242,7 +245,8 @@ export function useVida() {
     setVida(v);
     setMarcaAno(v.biografia.length);
     setTela('jogo');
-  }, [avisar, motor, persist]);
+  }, [avisar, carregado, motor, persist]);
+  useEffect(() => { if (querEntrar && motor && persist && carregado) { setAviso(null); if (tela === 'inicio') continuar(); else setQuerEntrar(false); } }, [querEntrar, motor, persist, carregado, tela, continuar]);
 
   const avancar = useCallback(() => {
     if (!vida || !motor) return;
