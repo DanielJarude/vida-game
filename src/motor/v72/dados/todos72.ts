@@ -1,17 +1,17 @@
 /** VIDA 72 · conversas que cabem com qualquer pessoa: cada uma só acontece uma vez com cada um. O formato: `v72/roteiro72`. */
 export const TODOS72 = `
 ## comidaruim | O pior prato que você já comeu | e+9 p+9 | Uma disputa sem vencedor.
-- Eu já comi uma sopa que mastigava de volta.
-1 brincar | Eu já comi uma torta que pediu desculpas.
+- Uma vez me serviram uma sopa tão ruim que eu fingi um telefonema para sair da mesa.
+1 brincar | Uma vez fizeram uma torta com sal no lugar do açúcar. Eu comi dois pedaços.
 = Você ganhou. Não quero saber mais nada.
-* A sua torta que pediu desculpas ganhou a disputa. | Provou uma coisa horrível e guardou um pedaço para você avaliar.
+* A sua torta com sal no lugar do açúcar ganhou a disputa. | Provou uma coisa horrível e guardou um pedaço para você avaliar.
 1 ouvir | E você comeu tudo?
 = Comi. A pessoa estava olhando.
 2 abrir | Eu nunca sei dizer que não gostei.
 = Eu também não. Então estamos perdidos os dois.
 * Nenhum dos dois sabe dizer que não gostou da comida. | Criaram um sinal para comida ruim: coçar a orelha. Vocês dois se coçaram num casamento.
-1 desviar | Estou comendo.
-= Então espero.
+1 desviar | Não me faz lembrar disso.
+= Está bem. Mudemos de assunto.
 
 ## chuva | Presos pela chuva | e+6 p+6 | A chuva fechou a rua. Ninguém sai.
 - Isso passa em dez minutos. Eu disse isso há uma hora.
@@ -23,7 +23,7 @@ export const TODOS72 = `
 = Gosto da desculpa. Com chuva, ninguém pergunta por que eu fiquei quiet[o|a].
 * [Ele|Ela] gosta de chuva porque ninguém pergunta nada. | Choveu, e você não perguntou nada. [Ele|Ela] agradeceu.
 1 abrir | Eu queria que não passasse.
-= Então eu paro de olhar a janela.
+= Então vamos aproveitar. Faz um café.
 
 ## sonhoesq | Um sonho esquisito | e+8 p+8 | Precisou contar antes de esquecer.
 - Sonhei que você era <o prefeito|a prefeita> de um lugar só de patos.
@@ -36,7 +36,7 @@ export const TODOS72 = `
 = Que no sonho eu precisava de ajuda, e fui procurar você.
 * Num sonho, [ele|ela] foi procurar a sua ajuda. | Precisou de ajuda de verdade. Foi procurar você, sem pato nenhum.
 1 abrir | Eu sonhei que caía.
-= Todo mundo cai. Os patos também.
+= Esse eu também tenho. Acordo com o coração disparado.
 
 ## perderia | O que salvar primeiro | e+12 p+12 | Uma pergunta de fim de noite.
 - Se a casa pegasse fogo, com todo mundo a salvo, o que você pegava?
@@ -46,7 +46,7 @@ export const TODOS72 = `
 = O travesseiro. É perfeito. Levei anos.
 * No incêndio, [ele|ela] salvaria o travesseiro. | Você deu a [ele|ela] um travesseiro à prova de quase tudo.
 1 brincar | A geladeira.
-= Nas costas?
+= Cheia ou vazia? Porque cheia eu ajudo a carregar.
 1 ouvir | E você?
 = Uma coisa que é sua, na verdade. Está comigo faz tempo. Não vou dizer qual, senão você pede de volta.
 * [Ele|Ela] guarda uma coisa sua, e não diz qual. | Você viu a coisa sua que [ele|ela] guardava. Não pediu de volta.
@@ -54,16 +54,16 @@ export const TODOS72 = `
 ## defeito | Um defeito cada um | e+14 p+14 | Combinaram: um só, e sem se ofender.
 - Você primeiro. Fala o meu pior. Eu respiro fundo.
 1 franco | Você interrompe.
-= Eu não interr
+= Eu não interrompo, você é que dem…
 ~ Os dois perceberam ao mesmo tempo.
-* Você disse que [ele|ela] interrompe. | Deixou você terminar uma frase inteira. No fim, pediu palmas.
+* Você disse que [ele|ela] interrompe. | Deixou você terminar uma frase inteira. Fez questão de que você notasse.
 1 brincar | Você é modest[o|a] demais.
 = Aceito. Agora o seu: você foge das perguntas com piada.
 2 abrir | Fujo mesmo.
 = Olha só. Não fugiu desta.
 * [Ele|Ela] disse que você foge das perguntas com piada. | Fez uma pergunta séria e avisou: "sem piada". Você respondeu sem piada.
 1 limite | Prefiro não brincar disso.
-= Isso já é um bom começo de defeito. Mas está certo.
+= Está certo. Eu também ia sair magoad[o|a].
 
 ## arrependcom | Uma compra absurda | e+16 p+16 | Está num canto, tapada com um pano.
 - Não pergunta quanto custou. Pergunta se eu usei.
@@ -75,30 +75,30 @@ export const TODOS72 = `
 ~ Agora está na sua casa. Embaixo de um pano.
 * A compra absurda [dele|dela] foi parar na sua casa. | Perguntou com carinho pela compra absurda. Nenhum dos dois usou.
 1 franco | Você faz isso quando está triste.
-= Faço? Que raiva. Faço.
+= Faço, não é? Nunca tinha reparado.
 
 ## heroi | Quem você admirava | e+10 p+10 | Alguém citou um nome antigo.
 - Quando eu era criança, queria ser aquela pessoa que consertava tudo no bairro. Ela tinha um cinto só de ferramenta.
 1 abrir | Eu queria ser alguém que não tivesse medo.
 = E achou essa pessoa?
 2 franco | Não. Todas tinham.
-= Que alívio. Quer dizer, que pena. Que alívio.
+= Que alívio saber disso.
 * Vocês descobriram que todo mundo admirado também tinha medo. | Teve medo de uma coisa e foi assim mesmo. Contou a você antes de contar que deu certo.
 1 brincar | Você ficaria bem de cinto.
 = Eu comprei um. Está sem ferramenta, mas eu tenho o cinto.
 1 ouvir | O que você consertaria primeiro?
-= Uma pessoa. Mas o cinto não serve para isso.
+= A torneira da minha casa, que pinga há um ano.
 
 ## elogio | Um elogio sem motivo | e+10 p+10 | Veio do nada. Os dois estranharam.
 - Você tem um jeito bom de escutar. Pronto. Falei. Não faz essa cara.
 1 agradecer | Obrigad<o|a>. Ninguém nunca me disse isso.
-= Ninguém? Que gente distraída.
+= Pois deviam ter dito. É verdade.
 * [Ele|Ela] disse que você tem um jeito bom de escutar. | Mandou alguém conversar com você: "essa pessoa escuta".
 1 brincar | O quê? Desculpa, não ouvi.
-= Retiro. Está tudo retirado.
+= Engraçadinh<o|a>. Não repito.
 1 desviar | O que você quer?
 =s Nada. Esquece.
-= Não sei elogiar sem parecer cobrança, não é? Vou treinar.
+= Nada. Era só um elogio mesmo.
 
 ## dormiruim | Uma noite ruim | e+13 p+13 | Tem olheira dos dois lados da conversa.
 - Eu fico até as três resolvendo coisa que não existe.
@@ -106,9 +106,9 @@ export const TODOS72 = `
 = Uma conversa de anos atrás. Desta vez eu respondi muito bem.
 * [Ele|Ela] ganha, às três da manhã, discussões antigas. | Perguntou se você também anda respondendo bem de madrugada.
 1 abrir | Eu também não durmo.
-= Então a gente podia não dormir por turnos.
+= Então, da próxima vez, me liga. Pelo menos a gente conversa.
 1 brincar | Já tentou contar carneiros?
-= Eles me conhecem pelo nome. Um deles perguntou de você.
+= Já. Cheguei a oitocentos e perdi a conta.
 
 ## tempo | Se desse para voltar | e+20 p+20 | A pergunta mais velha que existe.
 - Se desse para voltar um dia só, sem mudar nada, só para olhar. Que dia?
@@ -130,15 +130,15 @@ export const TODOS72 = `
 = Entendi. Vou soprar a sua comida.
 1 abrir | Colher raspando no prato.
 = Assim?
-~ Raspou. Você viu a vida passar.
+~ Raspou. Você se arrepiou até a nuca.
 * [Ele|Ela] sabe que colher no prato acaba com você. | Trocou os talheres da casa por uns de madeira quando você vinha.
 1 ouvir | Quem faz isso?
-= Eu. Descobri ontem. Estou em choque.
+= Eu. Descobri ontem que faço igual.
 
 ## aprender | Uma coisa que você nunca aprendeu | e+14 p+14 | Vergonha dividida pesa menos.
 - Eu não sei assobiar. Finjo que não estou com vontade.
 1 apoiar | Eu ensino. Põe a língua para trás.
-~ Saiu vento. Vento com esforço.
+~ Saiu só vento.
 * Você tentou ensinar [ele|ela] a assobiar. | Assobiou. Uma nota, feia. Ligou para você ouvir.
 1 abrir | Eu não sei nadar.
 = E ninguém sabe disso?
@@ -146,7 +146,7 @@ export const TODOS72 = `
 = Então na praia a gente fica no raso, e eu digo que sou eu que tenho medo.
 * [Ele|Ela] prometeu dizer que o medo da água era [dele|dela]. | Alguém chamou para o fundo. "Eu tenho medo", [ele|ela] disse, olhando para você.
 1 brincar | Eu não sei ganhar.
-= Dá para ver. Joga de novo.
+= Ninguém sabe. Eu também comemoro demais.
 
 ## estranho | Uma gentileza de um estranho | e+12 p+12 | Aconteceu hoje, na rua.
 - Uma pessoa que eu nunca vi correu atrás de mim para devolver uma moeda. Uma moeda!
@@ -157,14 +157,14 @@ export const TODOS72 = `
 ~ Pagaram o lanche de quem vinha atrás. Saíram andando rápido, com vergonha.
 * Vocês pagaram o lanche de um desconhecido e saíram correndo. | Conta que ainda paga aquela dívida, um lanche por ano.
 1 brincar | Devia valer muito.
-= Vale agora. Não gasto por nada.
+= Não valia nada. Foi por isso que eu achei bonito.
 1 ouvir | E o que você fez?
 = Fiquei olhando a moeda. Aí dei para um menino que olhava o doce.
 
 ## casas | A casa em que você foi mais feliz | e+22 p+22 | Uma pergunta de estrada.
 - Não é a melhor casa. É aquela em que você foi mais feliz. São duas coisas.
 1 abrir | Uma pequena, com barulho de rua.
-= A minha tinha uma goteira. A gente punha uma panela e chamava de música.
+= A minha tinha uma goteira. A gente punha uma panela embaixo e dormia ouvindo pingar.
 * A casa mais feliz [dele|dela] tinha uma goteira. | Apareceu goteira na casa nova. Pôs uma panela embaixo e demorou para consertar.
 1 ouvir | Qual era a sua?
 = Uma que não existe mais. Passei lá, e tem um estacionamento. Estacionei onde era o meu quarto.
@@ -184,7 +184,7 @@ export const TODOS72 = `
 ## animalser | Que bicho você seria | e+5 p+5 | Uma discussão muito séria.
 - Você seria uma coruja. Fica olhando e não fala o que viu.
 1 brincar | E você, um galo. Fala o que ninguém perguntou.
-= Có.
+= Alguém tem que acordar os outros.
 * Na conversa dos bichos, você é a coruja. | Achou uma corujinha de louça e pôs na sua mesa, sem dizer nada.
 1 ouvir | E o que você queria ser?
 = Tartaruga. Leva a casa junto e ninguém visita sem avisar.
@@ -193,35 +193,35 @@ export const TODOS72 = `
 
 ## vizinhos | A vida dos outros | e+14 p+14 | Os dois juraram que não eram de reparar.
 - Eu não reparo. Mas a pessoa do 12 recebeu três colchões este mês.
-1 brincar | Está fazendo uma princesa com uma ervilha.
-= Vou levar uma ervilha.
+1 brincar | Vai ver que dorme muito mal.
+= Com três, alguém devia dormir bem.
 ~ Era só mudança. Muito menos interessante.
 * Vocês investigaram os três colchões do vizinho. | Manda a você informes do vizinho dos colchões. Chegou um piano.
 1 limite | A vida é da pessoa.
 = É. É que a minha está parada.
 2 ouvir | Está parada como?
-= Como água de vaso. Obrigad[o|a] por perguntar. Eu ia ficar nos colchões.
+= Todo dia igual. Por isso eu fico olhando a dos outros.
 * [Ele|Ela] contou que a vida andava parada. | Fala menos da vida dos outros. Anda com assunto próprio.
 1 ouvir | E quem carregou?
-= Eu fiquei com o olho cansado, não vi.
+= Três rapazes. Está vendo? Você também quis saber.
 
 ## promessa | Uma promessa de ano | e+12 p+12 | Já é tarde para o ano, cedo para o próximo.
 - Eu prometi três coisas em janeiro. Uma eu cumpri: parei de prometer.
 1 brincar | Eu prometi ler mais. Li a caixa do cereal.
-= Tem reviravolta?
+= Já é mais do que eu li.
 1 apoiar | Escolhe uma pequena, e eu cobro.
 = Pequena como?
 2 apoiar | Beber água.
 = Isso eu consigo. Provavelmente.
 * Você cobra a promessa pequena [dele|dela]: beber água. | Mostra o copo quando você chega, sem dizer nada.
 1 abrir | Eu nem lembro das minhas.
-= Então elas estão livres. Que bom para elas.
+= Então não eram tão importantes assim.
 
 ## parecer | A primeira impressão | e+15 p+15 anos | Agora já dava para confessar.
 - Eu achei que você era uma pessoa metida. Demorei para descobrir que era vergonha.
 1 abrir | Era vergonha. E um sapato apertado.
-= O sapato explica o andar.
-* A primeira impressão [dele|dela] foi um engano de sapato. | Apresentou você assim: "parece metid<o|a>, é sapato".
+= E eu achando que você não gostava de ninguém.
+* [Ele|Ela] achou você metid<o|a>, e era vergonha. | Apresentou você assim: "no começo é vergonha, depois não para de falar".
 1 brincar | Eu achei que você era outra pessoa. Literalmente.
 = Me chamou de outro nome por um mês. Eu respondia.
 1 ouvir | E quando mudou de ideia?
@@ -249,9 +249,9 @@ export const TODOS72 = `
 = Está vendo? É por isso que ninguém ganha o ano.
 * Você disse que em maio sentiria falta de alguém esperando. | Era maio. Mandou dizer: "estou esperando você para nada".
 1 ouvir | E você?
-= Aprendia uma coisa difícil e inútil. Tipo acordeão.
+= Aprendia uma coisa difícil e inútil. Tocar acordeão, por exemplo.
 1 brincar | Em abril é imposto.
-= Você estragou um ano imaginário.
+= Nem num ano inventado você descansa.
 
 ## cartafut | Um recado para daqui a dez anos | e+13 p+13 | Um papel, uma caneta e nenhuma ideia.
 - Cada um escreve uma linha para daqui a dez anos. Sem mostrar.
@@ -319,7 +319,7 @@ export const TODOS72 = `
 1 ouvir | E o que está reclamando agora?
 = Do meu emprego, do joelho e de uma pessoa que não me respondeu.
 2 apoiar | Pode reclamar para fora, comigo.
-~ Reclamou por meia hora. Ficou bonit[o|a] reclamando.
+~ Reclamou por meia hora. No fim, estava rindo.
 * [Ele|Ela] aprendeu a reclamar para fora com você. | Telefona e diz só: "vou reclamar". Reclama e desliga. Os dois ficam melhor.
 1 abrir | Acham que eu dou conta de tudo.
 = E não dá?
@@ -327,13 +327,13 @@ export const TODOS72 = `
 = Obrigad[o|a]. Eu estava me achando a única pessoa atrasada.
 * Vocês contaram um ao outro que não dão conta. | Você parecia estar dando conta. [Ele|Ela] perguntou: "de tudo?" Você riu, e contou.
 1 brincar | Eu sou uma pessoa calma por fora e uma feira por dentro.
-= Quanto está o tomate?
+= Quem olha não diz. Obrigad[o|a] por contar.
 
 ## barraca | Vocês dois abrindo um negócio | e+16 p+16 | É hipótese. Todo mundo está muito sério para uma hipótese.
 - A gente vende o quê?
-1 brincar | Silêncio. Em potes.
-= Quem ia abrir o pote?
-* Vocês fundaram, em pensamento, uma loja de silêncio em potes. | Mandou um pote vazio com etiqueta: "silêncio, meio litro".
+1 brincar | Pote vazio. A pessoa põe o que quiser.
+= Você acabou de inventar a loja de potes.
+* Vocês fundaram, em pensamento, uma loja que já existe: a de potes. | Deu a você um pote com uma etiqueta: "primeira venda".
 1 apoiar | Sopa. Só sopa. Aberta quando chove.
 = E quando não chove a gente faz o quê?
 2 brincar | Torce.
@@ -348,7 +348,7 @@ export const TODOS72 = `
 = Com convicção, quase vale.
 * Você dizia "iorgute" com convicção. | Pede "iorgute" na sua frente, para o atendente, sem piscar.
 1 ouvir | E ninguém avisou?
-= Todo mundo sabia. Fizeram até reunião.
+= Todo mundo percebeu. Só me contaram depois.
 2 apoiar | Da próxima vez, eu aviso.
 = Avisa baixinho.
 * Você prometeu avisar baixinho quando [ele|ela] errar. | Avisou você baixinho de uma coisa que você errava. Ninguém ouviu.
@@ -361,7 +361,7 @@ export const TODOS72 = `
 = Falou sem pensar mesmo? Que gente chata a gente virou. Eu também devolvia.
 * Os dois devolveriam a mala de dinheiro. | Achou uma carteira na rua e devolveu. Ligou: "não era mala, mas treinei".
 1 brincar | Que mala?
-= Isso. Metade cada um. Que mala?
+= Metade cada um, e ninguém fala mais nisso.
 1 ouvir | O que você faria primeiro?
 = Pagava uma pessoa que nunca me cobrou. É a que mais pesa.
 * [Ele|Ela] deve a uma pessoa que nunca cobrou. | Pagou a pessoa que nunca tinha cobrado. A pessoa nem lembrava.
@@ -379,27 +379,27 @@ export const TODOS72 = `
 = Esse sim. Onde foi isso?
 * O seu cheiro de infância é gasolina e pão. | Parou num posto que vendia pão e respirou fundo. Contou a você.
 1 brincar | É o meu perfume.
-= Então você cheira a 1ª série.
+= Então você tem o cheiro da minha escola.
 
 ## mentiraboa | Uma mentira que valeu a pena | e+14 p+14 | Os dois se olharam, medindo o risco.
 - Eu disse a uma pessoa que tinha adorado um presente. Uso até hoje. É horrível. Já gosto.
 1 brincar | É esse chapéu?
 = O que tem o chapéu?
-~ Um silêncio com chapéu.
+~ Você não respondeu. Era o chapéu.
 1 abrir | Eu disse a alguém que ia ficar tudo bem. Eu não sabia.
 = E ficou?
 2 franco | Ficou. Mas eu não sabia.
-= Então não era mentira. Era adiantamento.
-* [Ele|Ela] disse que a sua mentira boa era um adiantamento. | Disse a você que ia ficar tudo bem. "É adiantamento", avisou.
+= Então não foi mentira. Foi esperança.
+* Você disse a alguém que ia ficar tudo bem, sem saber. | Disse a você que ia ficar tudo bem. "Não sei se vai", avisou, "mas ajuda ouvir."
 1 limite | Mentira é mentira.
-=s Que vida reta.
-= É. Mas o chapéu fica.
+=s Credo. Era só um presente.
+= É. Mas às vezes a gente não quer magoar.
 
 ## vistasegunda | Uma mania que vocês têm em comum | e+13 p+13 anos | Fizeram a mesma coisa na mesma hora.
 - Você também confere a porta duas vezes?
 1 brincar | Três. Duas é para amador.
-= Eu não durmo, então, se souber que existe três.
-* Vocês conferem a porta: você, três vezes; [ele|ela], duas. | Conferiu a porta três vezes. Mandou a conta para você.
+= Agora vou ficar pensando se duas bastam.
+* Vocês conferem a porta: você, três vezes; [ele|ela], duas. | Conferiu a porta três vezes. Disse que a culpa é sua.
 1 abrir | Confiro. Peguei de alguém.
 = De quem?
 2 abrir | De você, eu acho.

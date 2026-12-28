@@ -3,17 +3,17 @@ export const IRMAOS72 = `
 ## culpa | Quem quebrou aquilo | p+14 e+14 | Um crime de família, nunca resolvido.
 - Está na hora de você assumir o vaso.
 1 brincar | Foi você.
-= Foi. Mas você ficou de castigo tão bonito que eu não quis atrapalhar.
+= Foi. Mas você já estava de castigo, e eu fiquei com medo de contar.
 * [Ele|Ela] confessou que quebrou o vaso. | Deu um vaso de presente. Feio. No cartão: "agora quebra você".
 1 franco | Eu fiquei de castigo por sua causa.
 = Uma semana. Eu levei bolo escondido para você. Isso conta?
 2 perdoar | O bolo conta.
 = Então estamos quites. Eu devia ter levado o de chocolate.
 2 cobrar | Não conta.
-=s Prescreveu.
-= Está bem. Fico te devendo uma semana.
+=s Faz tanto tempo. Esquece isso.
+= Está bem. Eu devo uma a você.
 1 desviar | Que vaso?
-= Isso. Mantém a versão até o fim.
+= Boa. Se perguntarem, a gente não sabe de nada.
 
 ## divisao | A cama de cima | p+13 e+13 | Uma injustiça antiga voltou à mesa.
 - Você ficou com a cama de cima por quatro anos. Eu contei.
@@ -22,32 +22,32 @@ export const IRMAOS72 = `
 1 abrir | Eu tinha medo de altura. Nunca contei.
 = Quatro anos lá em cima com medo?
 2 abrir | Era a cama boa. Eu não ia admitir.
-= Isso explica a família inteira.
+= A gente é igual. Eu também não ia admitir.
 * Você contou que tinha medo da cama de cima. | Ficaram num quarto com beliche, numa viagem. [Ele|Ela] subiu sem perguntar.
 1 perdoar | Pode ficar com ela agora.
-= Agora eu tenho joelho. Perdeu a validade.
+= Agora não quero mais. Mas obrigad[o|a] pela oferta, com anos de atraso.
 
 ## preferido | <O preferido|A preferida> | p+16 e+16 | [Ele|Ela] tem uma lista. De verdade, no papel.
 - Item um: o seu bolo de aniversário tinha dois andares.
 1 brincar | Item dois: eu era mais <bonito|bonita>.
-= Esse eu tirei da lista. Por falta de prova.
+= Esse não está na lista. Ninguém nunca disse isso.
 1 ouvir | Isso ainda incomoda você?
-= Incomodava. Aí eu descobri que você também tinha uma lista.
-2 abrir | A minha começa com a sua bicicleta.
+= Já incomodou mais. Você também tinha a sua lista?
+2 abrir | Tinha. A minha começa com a sua bicicleta.
 = A bicicleta era usada!
 ~ Compararam as listas. Metade dos itens era o mesmo dia, contado do outro lado.
 * Vocês compararam as listas de injustiças. | Mandou a você um item novo da lista. Era um agradecimento, disfarçado.
 1 franco | Eu também me senti de lado.
-= Então quem é que estava no meio?
+= Você também? Então cada um achava que era o outro.
 
 ## conta | Quem cuida de {mae} | p+22 e+22 | Alguém tinha que começar essa conversa.
-- Eu fui lá três vezes este mês. Não estou contando. Três.
+- Eu fui ver {mae} três vezes este mês. E você, nenhuma.
 1 apoiar | Deixa o mês que vem comigo.
 = Está bem. Ela vai reclamar do seu café. Não leva para o lado pessoal.
 * Vocês dividiram os meses de cuidar de {mae}. | A divisão está de pé. Tem até um caderno, com nota para o café de cada um.
-1 cobrar | Então não conta.
-=s Conto. Alguém nesta família sabe contar.
-= Está bem, estou contando. É que eu estou cansad[o|a].
+1 cobrar | Eu também tenho a minha vida.
+=s Todo mundo tem. E mesmo assim alguém precisa ir.
+= Eu sei. Não é para brigar. É que eu estou cansad[o|a].
 2 apoiar | Era só dizer isso.
 = Então eu digo: estou cansad[o|a]. Vem no sábado.
 1 franco | Eu fujo porque não gosto de ver ela assim.
@@ -55,53 +55,53 @@ export const IRMAOS72 = `
 ~ Ficaram um tempo na cozinha, os dois sem gostar, juntos.
 
 ## emprestimo | Um dinheiro no meio | divida e+20 | [Ele|Ela] falou de futebol, do tempo e do carro. Aí falou.
-- Eu ia pedir uma coisa. Mas não é pedir, é perguntar. Mas é pedir.
+- Eu queria falar de uma coisa e estou com vergonha. É dinheiro.
 1 ouvir | De quanto é a encrenca?
-= Do tamanho de não dormir. Não é para você resolver. É para alguém saber.
+= O bastante para eu não dormir. Não precisa resolver. Eu só precisava contar para alguém.
 2 apoiar | A gente senta e faz a conta juntos.
 ~ A conta coube numa folha. Assustava menos do que na cabeça.
 * Vocês fizeram a conta da dívida [dele|dela] numa folha. | A folha da dívida está riscada quase inteira. [Ele|Ela] guardou para emoldurar.
 2 franco | Obrigad<o|a> por contar. Dinheiro eu não posso.
 = Eu sei. Foi por isso que eu contei para você.
 1 limite | Dinheiro entre nós dois sempre deu briga.
-= Deu. Então esquece o dinheiro. Fica a cerveja.
+= Deu mesmo. Então deixa. Prefiro continuar bem com você.
 =s Está certo.
 1 brincar | Quer vender a cama de cima?
-= Pago o frete.
+= Se alguém comprasse, eu vendia. Obrigad[o|a] por me fazer rir.
 
 ## ricoirmao | O seu dinheiro na sala | rica e+22 | [Ele|Ela] entrou na sua casa e tirou o sapato, sem ninguém pedir.
-- Eu fico calculando quantos anos meus cabem neste tapete.
+- Eu fico pensando quantos meses do meu salário custou este tapete.
 1 brincar | Põe o pé. O tapete aguenta.
-= Eu é que não sei se aguento.
+= Está bem. Mas eu ainda acho um absurdo.
 1 abrir | Às vezes eu não sei como falar disso com você.
-= Fala normal. Eu tenho inveja às terças. Nos outros dias eu fico feliz.
-* [Ele|Ela] disse que tem inveja de você às terças. | Ligou numa quarta para avisar que a terça tinha sido tranquila.
+= Fala normal. Tem dia que eu sinto inveja. Nos outros, fico feliz por você.
+* [Ele|Ela] disse que tem dia que sente inveja de você. | Contou para os outros, com orgulho, uma coisa que você conseguiu.
 2 ouvir | O que faria diferença para você?
 = Você não pagar a conta sem me olhar. Pergunta. Às vezes eu digo sim.
 * [Ele|Ela] pediu que você perguntasse antes de pagar. | Você perguntou antes de pagar. [Ele|Ela] disse sim. Foi simples, afinal.
 1 apoiar | Se precisar de alguma coisa, fala.
-= Todo rico diz isso. Você é <o primeiro|a primeira> que eu acho que ouviu a própria frase.
+= Obrigad[o|a]. Se um dia precisar mesmo, eu falo.
 =s Não preciso.
 
-## invertido | [Ele|Ela] está melhor de vida que você | folgado apertada e+20 | [Ele|Ela] percebeu a geladeira. Não disse nada, e isso disse.
+## invertido | [Ele|Ela] está melhor de vida que você | folgado apertada e+20 | [Ele|Ela] abriu a geladeira, viu que estava vazia e não disse nada.
 - Eu trouxe umas compras. Estavam em promoção. Eu errei a quantidade.
 1 agradecer | Obrigad<o|a>. Chegou na hora certa.
 = Errei de propósito. Não fala que eu falei.
 * [Ele|Ela] errou a quantidade das compras de propósito. | Você melhorou de vida e errou a quantidade das compras [dele|dela]. [Ele|Ela] entendeu na hora.
 1 limite | Não quero esmola.
-= Esmola a gente dá para quem não conhece. Você me deve um vaso.
+= Esmola a gente dá para quem não conhece. A gente é família. Hoje sou eu, amanhã é você.
 1 abrir | Está difícil.
 = Eu sei. Eu também já contei moeda, e você fingiu que não viu. Obrigad[o|a] por aquilo.
 
 ## pais2 | {pai} está ficando velho | p+25 e+25 | Os dois repararam. Nenhum tinha dito.
-- Você viu {pai} descendo a calçada? Ele olha para o chão agora.
+- Você viu {pai} descendo a calçada? Agora ele vai devagar, olhando onde pisa.
 1 abrir | Vi. Fingi que não vi.
-= Eu também. Fingimos os dois, cada um de um lado dele.
+= Eu também. A gente devia falar mais disso.
 * Os dois viram {pai} envelhecer, cada um de um lado. | Os três caminharam juntos. {pai} no meio, reclamando do ritmo de vocês.
 1 ouvir | O que a gente faz?
 = Não sei. Anda mais devagar, para ele achar que é ele que está rápido.
 1 desviar | Ele está ótimo.
-= Está. Ótimo e devagar.
+= Tomara. Mas repara da próxima vez.
 
 ## segredoinf | O que só vocês dois sabem | p+15 e+15 | Uma palavra basta.
 - Lembra do senhor Barriga?
@@ -111,49 +111,49 @@ export const IRMAOS72 = `
 1 ouvir | O que será que aconteceu com ele?
 = Deve ter sossego, finalmente.
 1 franco | A gente foi meio cruel com ele.
-= Fomos. Mandei um cartão, anos depois. Assinei com o seu nome também.
+= Fomos. Hoje eu tenho vergonha.
 
 ## infanciadif | Os pais que cada um teve | p+24 e+24 | "Você e eu não crescemos na mesma casa", disse [ele|ela].
 - Comigo eles eram novos e brigavam. Com você já estavam cansados. São outros pais.
 1 ouvir | Como eram os seus?
-= Dançavam. Você chegou a ver? Eles dançavam na cozinha.
+= Dançavam. Os dois, na cozinha, com o rádio ligado.
 2 abrir | Nunca vi.
 = Então eu vou contar direito, que essa parte é sua também.
 * [Ele|Ela] contou que os pais de vocês dançavam na cozinha. | Mandou para você a música que eles dançavam. Veio sem explicação.
 1 franco | Os meus eram mais quietos.
-= Pelo menos dormia-se.
-1 brincar | Eu pedi reembolso dos meus.
-= A fila é grande. Eu estou na sua frente.
+= Pelo menos você dormia em paz.
+1 brincar | Eu queria trocar os meus pelos seus.
+= Eu também quis, várias vezes.
 
 ## mudavida | [Ele|Ela] quer largar tudo | p+24 trabalha e+18 | Disse no meio do almoço, como quem pede o sal.
 - E se eu largasse o trabalho de {oficio}?
 1 ouvir | Para fazer o quê?
-= Não sei. É essa a parte boa.
+= Ainda não sei. Só sei que assim não quero continuar.
 2 apoiar | Então descobre antes, e larga depois.
-= Você está parecendo gente grande. É horrível.
+= É o mais sensato. Vou pensar nisso com calma.
 2 brincar | Vai virar o quê, astronauta?
 = Eu enjoo de elevador.
 1 franco | Você já disse isso no ano passado.
-= Disse. É sinal de que é sério ou de que é mentira?
-* [Ele|Ela] perguntou se era sério ou mentira. | Contou que decidiu. Ficou. E trocou só a cadeira. Era a cadeira.
+= Disse. Será que é sério ou é só cansaço?
+* [Ele|Ela] se perguntou se queria mesmo mudar de vida ou se era só cansaço. | Tirou uns dias de descanso e voltou com outra cara. Disse que era cansaço.
 1 cobrar | E as contas?
-=s Eu pedi opinião, não o boleto.
-= As contas votaram contra. Foi por pouco.
+=s Obrigad[o|a] pelo apoio.
+= As contas são o motivo de eu ainda estar lá.
 
 ## rivais | Você sempre foi <o|a> que dava certo | p+20 e+20 | [Ele|Ela] riu depois de dizer. Um pouco tarde.
-- Em toda festa alguém me pergunta de você. Eu devia cobrar por informação.
+- Em toda festa alguém me pergunta de você. De mim, ninguém pergunta.
 1 abrir | Me perguntam de você também.
 = Perguntam o quê?
 2 franco | Se você continua a pessoa mais engraçada da família.
 = E você responde?
-~ "Que sim." [Ele|Ela] ficou calad[o|a] por um tempo recorde.
+~ "Que sim." [Ele|Ela] ficou sem saber o que dizer.
 * Você contou que perguntam se [ele|ela] ainda é a pessoa mais engraçada da família. | Contou uma piada numa festa inteira só porque sabia que iam perguntar.
 2 brincar | Se você já devolveu a minha blusa.
 = A blusa é minha por tempo de uso.
 1 franco | Eu nem sempre dei certo.
 = Eu sei. Eu vi de perto. Por isso me irrita que eles não saibam.
-1 brincar | Cobra. Eu quero vinte por cento.
-= Dez. E eu escolho o que contar.
+1 brincar | Inventa que eu fugi com o circo.
+= Já inventei coisa pior.
 
 ## cunhado | [Ele|Ela] e {par} | par p+16 e+18 | Quis falar baixo. Falou alto.
 - Gosto de {par}. Gosto mesmo. Mas {par} ri antes da piada acabar.
@@ -161,17 +161,17 @@ export const IRMAOS72 = `
 = Isso é ofensa ou é estratégia?
 * {par} ri antes das piadas [dele|dela] acabarem. | Contou uma piada olhando para {par}, parou antes do fim e esperou. Empate.
 1 limite | Não quero você contra {par}.
-= Não estou contra. Estou ao lado, reparando.
+= Não estou contra. Foi só uma brincadeira.
 1 ouvir | E você, está com alguém?
 = Viu só? Era essa a pergunta que eu queria evitar falando de {par}.
 
 ## velhos | Nós dois, velhos | p+58 e+58 | Descobriram que tinham o mesmo remédio.
 - Meio comprimido? Eu tomo inteiro. Sempre fui mais forte.
 1 brincar | Você sempre foi mais doente.
-= Que delicadeza. Me passa a água.
+= Que simpatia. Me passa a água.
 1 abrir | Você é a única pessoa que me conheceu criança e ainda está aqui.
-= Então não me contraria. Se eu for, você vira lenda sem testemunha.
-* Você disse que [ele|ela] é a sua última testemunha de criança. | Escreveu tudo o que lembra de vocês num caderno. "Para o caso de faltar testemunha."
+= Você também é, para mim. Ninguém mais lembra daquela casa.
+* Você disse que só [ele|ela] ainda lembra de você criança. | Escreveu num caderno tudo o que lembra de vocês pequenos. Deu uma cópia a você.
 1 ouvir | Você tem medo?
 = De ir, não. De ficar por último, sim.
 
@@ -182,7 +182,7 @@ export const IRMAOS72 = `
 ~ Fecharam negócio. Roberto mora na sua gaveta.
 * Você recebeu uma pedra chamada Roberto. | Perguntou de Roberto. Você ainda tem. [Ele|Ela] quase chorou por uma pedra.
 1 limite | Não. O pedaço é meu.
-= Vou contar para todo mundo que você ronca.
+= Então eu fico com a pedra.
 1 perdoar | Pega. Eu não quero mais.
 = Agora também não quero. Vamos dar para o cachorro.
 
@@ -202,7 +202,7 @@ export const IRMAOS72 = `
 1 apoiar | História. A gente estudou História.
 = Que História?
 2 brincar | A da pessoa que entrou pela janela.
-= Muito bem documentada.
+= Essa eu sei de cor.
 * Você cobriu a chegada [dele|dela] pela janela. | Pagou a dívida da janela: disse que era [dele|dela] uma coisa que era sua.
 1 limite | Não vou mentir por você.
 = Está bem. Então não diz nada. Nada não é mentira.
@@ -240,7 +240,7 @@ export const PRIMOS72 = `
 = Isso é verdade. A empada, principalmente.
 1 franco | A gente diz isso toda vez.
 =s Diz.
-= Diz. Desta vez eu fiquei com vergonha.
+= Diz. E nunca marca. Desta vez eu fiquei com vergonha.
 
 ## comparar | As comparações da família | p+14 e+14 | Vocês dois ouviram a mesma frase a vida inteira.
 - "Por que você não é como {eu}?" Eu devia ter te odiado.
@@ -263,7 +263,7 @@ export const PRIMOS72 = `
 1 brincar | Um desconhecido com péssima sorte de nariz.
 = E você ainda foi herdar.
 1 abrir | É estranho alguém ter a minha cara e eu não saber o nome.
-= Daqui a cem anos vai ser você na foto. Escreve atrás.
+= Então escreve o seu nome atrás das suas fotos. Um dia alguém vai querer saber.
 * [Ele|Ela] disse para você escrever o nome atrás das fotos. | Todas as fotos [dele|dela] agora têm nome atrás. Nas suas, um apelido também.
 
 ## heranca | A louça da família | p+30 e+30 | Uma travessa rachada, e quatro pessoas querendo.
@@ -290,7 +290,7 @@ export const PRIMOS72 = `
 = Era eu que tinha um tio assim. Estou devolvendo.
 
 ## tiovelho | Tio também envelhece | p+60 e+25 | [Ele|Ela] levantou da cadeira em três etapas.
-- Eu carregava você nesse braço. O braço nega.
+- Eu carregava você com este braço. Hoje ele mal levanta uma sacola.
 1 brincar | Agora eu carrego você.
 = Tenta. Eu comi bem.
 1 agradecer | Eu lembro. Dava para ver a rua inteira lá de cima.
@@ -301,7 +301,7 @@ export const PRIMOS72 = `
 
 ## negociofam | [Ele|Ela] tem uma ideia | p+20 e+20 | Trouxe um guardanapo com desenho.
 - Escuta sem fazer essa cara. Não fiz a pergunta ainda e você já fez a cara.
-1 ouvir | Estou sem cara. Fala.
+1 ouvir | Não fiz cara nenhuma. Fala.
 = Marmita. Só que boa. A família inteira cozinha e ninguém nunca cobrou.
 2 apoiar | Testa com dez pessoas antes.
 = Dez pagando ou dez primos?
@@ -310,9 +310,9 @@ export const PRIMOS72 = `
 2 franco | Eu não ponho dinheiro. Dou opinião.
 = Opinião é o que mais tem. Mas a sua eu quero.
 1 limite | Não me chama para sócio.
-= Está na cara, então. Eu disse que você fez a cara.
+= Tudo bem. Mas vai querer provar?
 1 brincar | O guardanapo está de cabeça para baixo.
-= Isso é o lucro subindo.
+= Por isso que a conta não fechava.
 
 ## afastados | Faz tempo | prox-45 p+18 e+18 | Demoraram um segundo para se reconhecer.
 - Eu ia dizer que você não mudou nada. Mudou. Mudou tudo.
@@ -321,7 +321,7 @@ export const PRIMOS72 = `
 ~ Foi mais fácil assim.
 * Vocês se apresentaram de novo, como desconhecidos. | Sempre que se encontram, [ele|ela] estende a mão e diz "prazer". Depois abraça.
 1 brincar | Você continua com a mesma risada.
-= É a única coisa que veio na garantia.
+= E você reconheceu por ela, não foi?
 1 franco | A gente se perdeu.
 = Foi. Sem briga nem nada. É o jeito mais bobo de se perder.
 `;

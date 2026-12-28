@@ -1,12 +1,12 @@
 /** VIDA 72 · o fundo de conversas com amigos de décadas, filhos já crescidos e pais. O formato: `v72/roteiro72`. */
 export const FUNDO_AMIGOS72 = `
 ## cadeira | O lugar de sempre | p+18 e+18 anos | Alguém estava sentado na mesa de vocês.
-- Eles não sabem. Olha a naturalidade com que não sabem.
+- Tem gente na nossa mesa. E pediram sobremesa, ainda por cima.
 1 brincar | A gente fica em pé atrás, respirando.
 ~ Ficaram. O casal terminou depressa. [Ele|Ela] agradeceu com a cabeça, como um rei.
 * Vocês recuperaram a mesa de sempre só respirando atrás dela. | Arrumou uma plaquinha com o nome de vocês. Durou uma tarde na mesa.
 1 apoiar | Vamos conhecer a mesa do canto.
-= Trair a nossa mesa? Assim? Num dia de semana?
+= Trair a nossa mesa? Está bem. Só hoje.
 
 ## segundo | A amizade que quase não aconteceu | anos p+18 e+18 | Vocês lembraram da primeira conversa.
 - Eu não fui com a sua cara. Preciso dizer isso depois de tanto tempo.
@@ -26,7 +26,7 @@ export const FUNDO_AMIGOS72 = `
 ~ Era um piano. Era de graça, por isso. Hoje mora na sala [dele|dela], desafinado e feliz.
 * Você ajudou a carregar um piano sem perguntar o que era. | Aprendeu uma música só no piano. Toca quando você entra.
 1 limite | Neste sábado eu não posso.
-= Está certo. O caminhão pode esperar. A corda eu não garanto.
+= Está certo. O caminhão pode esperar. Eu arrumo outro dia.
 
 ## opiniaopar | O que [ele|ela] acha de {par} | par p+18 e+18 | [Ele|Ela] mexeu o açúcar por tempo demais.
 - Eu gosto de {par}. Eu só queria que você soubesse que eu demorei.
@@ -46,7 +46,7 @@ export const FUNDO_AMIGOS72 = `
 = Quinta. Oito e meia. Leva alguma coisa para a gente rir.
 * Você foi junto ao exame, para o "nada" não ficar só com [ele|ela]. | Não era nada. Mesmo assim, todo ano, na mesma quinta, vocês tomam café às oito e meia.
 1 ouvir | Você está com medo?
-= Estou. De manhã, menos. De noite eu fico muito bem informad[o|a].
+= Estou. De manhã, menos. De noite eu penso em tudo o que pode ser.
 
 ## empresaam | [Ele|Ela] quer largar o emprego | trabalha p+22 e+20 | Fez a conta num guardanapo.
 - Se eu cortar tudo o que é bom, eu aguento sete meses.
@@ -56,7 +56,7 @@ export const FUNDO_AMIGOS72 = `
 ~ Viraram. Fizeram a conta direito. Dava, com aperto e com data para voltar atrás.
 * Vocês fizeram no guardanapo a conta para [ele|ela] mudar de trabalho. | O guardanapo está emoldurado. Ficou manchado de molho no quarto mês.
 1 brincar | Corta o que é ruim, então.
-= O ruim é de graça. Vem com o salário.
+= O ruim eu já cortei. Sobrou o que eu gosto.
 
 ## velhaturma | O encontro da turma | p+30 e+30 | Um crachá com o nome, porque ninguém reconheceu ninguém.
 - Eu abracei a pessoa errada por dois minutos.
@@ -66,7 +66,7 @@ export const FUNDO_AMIGOS72 = `
 1 abrir | Eu fiquei procurando quem não foi.
 = Eu também. Eu contei duas vezes.
 1 franco | Todo mundo mentiu um pouco.
-= Eu disse que velejo.
+= Eu disse que velejo. Nunca entrei num barco.
 
 ## diferente | Vocês dois não têm nada em comum | p+18 e+18 | Alguém perguntou como isso dura.
 - Um gosta de festa, o outro, de cadeira. Perguntaram o que a gente faz junto.
@@ -74,23 +74,23 @@ export const FUNDO_AMIGOS72 = `
 = Foi o que eu respondi! Igualzinho!
 * Você disse que leva a cadeira para a festa, e [ele|ela] tinha dito a mesma coisa. | Guardou uma cadeira para você numa festa em pé. Era a única.
 1 abrir | Com você eu não preciso combinar com nada.
-= É. A gente é uma meia de cada par.
+= Comigo é igual. Deve ser por isso que dura.
 
 ## brigaam | Fizeram as pazes sem falar | tenso p+16 e+16 | Uma semana de silêncio e um pacote na porta.
 - Eu deixei um pão na sua porta. Pão não é desculpa. Mas estava quente.
 1 perdoar | Eu comi. Está desculpado o que não foi dito.
-= Que alívio. Eu ia ter que passar para bolo.
+= Que alívio. Eu não sabia mais o que fazer.
 * Vocês acabaram uma briga com um pão quente na porta. | Você achou um bolo na porta, sem briga nenhuma. "É de reserva."
 1 franco | Eu queria ouvir com palavras.
 = Com palavras... Eu fui injust[o|a]. Pronto. Custou mais do que o pão.
 1 limite | Ainda preciso de um tempo.
-=s Então devolve o pão.
-= Está certo. Toda semana tem pão.
+=s Está bem. Não insisto.
+= Está certo. Eu espero.
 
 ## inventario | Quem fica com o quê | p+60 e+58 | Dois velhos dividindo tesouros sem valor.
 - Se eu for antes, o meu chapéu é seu. Se você for antes, eu quero a sua cadeira.
 1 brincar | A cadeira range.
-= Eu sei. Eu quero o rangido.
+= Eu sei. Vou ouvir o barulho e lembrar de você.
 * [Ele|Ela] quer herdar o rangido da sua cadeira. | Sentou na sua cadeira, ouviu o rangido e fechou os olhos. "Só conferindo."
 1 abrir | Não quero o chapéu. Quero você embaixo dele.
 = Então vamos demorar os dois.
@@ -102,14 +102,14 @@ export const FUNDO_AMIGOS72 = `
 * [Ele|Ela] gritou o seu nome num lugar em que não se gritava. | Num momento importante, ficou em silêncio na última fila, com as duas mãos na boca.
 1 agradecer | Foi por causa daquele grito que eu não desisti.
 ~ [Ele|Ela] olhou para o outro lado por um tempo.
-= Então valeu a multa.
+= Então valeu a vergonha.
 
 ## mentirapelo | A mentira que [ele|ela] sustentou por você | p+18 e+18 | Tem testemunha, e a testemunha esqueceu.
 - Eu disse que você estava comigo naquela noite. Até hoje eu não sei onde você estava.
 1 abrir | Estava sozinh<o|a>, andando. Só isso.
 = Só isso? Eu imaginei tanta coisa!
 2 franco | Eu tinha vergonha de dizer que era só tristeza.
-= Da próxima vez me chama. Eu ando mal, mas ando.
+= Da próxima vez me chama. Eu ando com você.
 * Você contou onde estava naquela noite: andando, triste. | Apareceu numa noite qualquer, de sapato confortável. "Vamos?"
 1 brincar | Eu estava comigo. É quase com você.
 = Continua sem me contar. Está bem. Eu continuo jurando.
@@ -140,7 +140,7 @@ export const FUNDO_AMIGOS72 = `
 = Ai, você vai me fazer chorar no meio da rua.
 * [Ele|Ela] aprendeu com você a perguntar duas vezes. | Perguntou uma vez como você estava. Você disse "bem". [Ele|Ela] sentou e perguntou de novo.
 1 agradecer | Eu não sabia que fazia isso.
-= Faz. É a sua melhor mania. Ganha da de cheirar livro.
+= Faz. É a sua melhor mania. Não perde essa.
 
 ## casaaberta | A chave da sua casa | p+20 e+20 prox+45 | [Ele|Ela] tem uma cópia há muito tempo.
 - Eu entrei ontem para regar as plantas e lavei a sua louça. Desculpa. Era muita.
@@ -154,11 +154,11 @@ export const FUNDO_AMIGOS72 = `
 
 ## dinheiroperdido | A sociedade que deu errado | anos p+24 e+24 | Uma caixa de camisetas que ninguém comprou.
 - Ainda tenho quarenta camisetas com o nome escrito errado.
-1 brincar | Um dia o erro entra na moda.
-= Eu durmo com elas. Eu e o erro.
+1 brincar | Um dia alguém compra.
+= Eu durmo com elas. São ótimas para dormir.
 1 franco | Eu fiquei com raiva de você na época.
 = Eu também, de mim. Você nunca disse nada.
-2 perdoar | As camisetas já pagaram, em risada.
+2 perdoar | Já passou. Hoje eu até acho graça.
 = Então fica com vinte. É a sua parte dos lucros.
 * A sociedade de vocês rendeu quarenta camisetas com o nome errado. | Foi à sua casa com a camiseta errada. Você abriu a porta com a sua.
 
@@ -297,10 +297,10 @@ export const FUNDO_FILHOS72 = `
 = Eu sei. Já ouvi. Você estufa o peito e inventa.
 
 ## amigofilho | Conversar de igual para igual | p+28 e+48 | Duas xícaras e nenhum conselho.
-- Eu não vim pedir nada. Só vim. Isso é estranho?
+- Eu não vim pedir nada. Só vim. Estranhou?
 1 agradecer | É a melhor visita que existe.
-= Então vou estranhar mais.
-* [Ele|Ela] apareceu sem motivo, e foi a melhor visita. | "Vim estranhar", disse na porta, com pão debaixo do braço.
+= Então eu venho mais vezes.
+* [Ele|Ela] apareceu sem motivo, e foi a melhor visita. | "Vim só por vir", disse na porta, com pão debaixo do braço.
 1 abrir | Eu também tenho uma coisa que não é conselho.
 = O quê?
 2 abrir | Eu ando com saudade de gente da minha idade.
@@ -316,7 +316,7 @@ export const FUNDO_FILHOS72 = `
 ~ [Ele|Ela] ficou procurando o próprio macarrão. Era o do lado, encostado.
 * Você guardou o retrato de macarrão que [ele|ela] fez de vocês dois. | O papelão do macarrão sumiu da caixa. Reapareceu na parede [dele|dela].
 1 brincar | Vai valer dinheiro.
-= Está mofado. É arte viva.
+= Está mofado. Mesmo assim, não joga fora.
 
 ## presentefilho | O que dar a quem já tem tudo | p+20 e+50 | Perguntou o que você quer de aniversário.
 - E não vale dizer "nada" nem "saúde".
@@ -372,14 +372,14 @@ export const FUNDO_PAIS72 = `
 = Não parei. Fiquei sem plateia.
 
 ## pedirajuda | [Ele|Ela] não sabe pedir | p+55 e+24 | Falou da torneira por dez minutos.
-- Não é que esteja pingando muito. É mais uma opinião da torneira.
-1 brincar | Vou lá ouvir a opinião dela.
-= Se você já vai, tem também o portão. E o portão tem amigos.
+- A torneira está pingando. Pouca coisa. Só durante a noite inteira.
+1 brincar | Amanhã eu passo aí para ver essa pouca coisa.
+= Se você já vem, tem também o portão. E a lâmpada do quintal.
 * [Ele|Ela] pediu ajuda falando mal da torneira. | "A torneira perguntou de você", disse. Você já sabia o que era.
 1 franco | Pode me pedir. Você não atrapalha.
 = Eu passei a vida sendo quem conserta. Está difícil mudar de lado.
 2 apoiar | Você me ensina, e eu conserto.
-= Aí pode. Aí eu ainda sou eu.
+= Aí pode. Ensinar eu ainda sei.
 
 ## fotopais | A pessoa da foto | p+50 e+22 | Uma foto [dele|dela] com a sua idade.
 - Eu tinha a sua idade aqui. Eu também não sabia o que estava fazendo.
@@ -387,7 +387,7 @@ export const FUNDO_PAIS72 = `
 = Era o casaco. Era emprestado.
 * [Ele|Ela] contou que, na sua idade, a segurança vinha de um casaco emprestado. | Emprestou um casaco a você num dia importante. "Funciona. Eu já testei."
 1 brincar | Que cabelo é esse?
-= Naquele ano, todo mundo foi vítima.
+= Era a moda! Todo mundo usava assim.
 
 ## perguntasaude | Um interrogatório amoroso | e+20 !casa | Está comendo? Dormindo? Com casaco?
 - Você está mais magr<o|a>. Ou mais cansad<o|a>. Uma das duas, e eu quero saber qual.
@@ -395,10 +395,10 @@ export const FUNDO_PAIS72 = `
 = Eu sabia. Vou mandar comida. Cansaço também come.
 * [Ele|Ela] mandou comida para o seu cansaço. | Chegou um pote na sua casa. No papel: "para o cansaço. Devolver o pote."
 1 brincar | Estou de casaco, comendo e dormindo ao mesmo tempo.
-= Que orgulho. Que nojo.
+= Muito engraçad<o|a>. Come direito.
 1 limite | Eu sei me cuidar.
 =s Sabe. Eu também sabia.
-= Eu sei que sabe. Perguntar é o meu jeito de passar a mão na sua cabeça de longe.
+= Eu sei que sabe. Mas eu vou perguntar a vida inteira.
 
 ## carrinho | Uma culpa pequena | p+48 e+20 | Uma coisa que só [ele|ela] ainda lembrava.
 - Eu dei o seu carrinho vermelho para outra criança. Você perguntou por ele uma semana. Eu disse que ele viajou.
@@ -409,7 +409,7 @@ export const FUNDO_PAIS72 = `
 = Precisava. Mas você também era criança, e eu não perguntei.
 
 ## rotina | A rotina [dele|dela] sem você | p+50 e+22 !casa | A que horas janta, com quem fala, o que mudou de lugar.
-- Eu janto às seis. Às sete já é ontem.
+- Eu janto às seis. Às sete já não tenho mais nada para fazer.
 1 ouvir | E depois das sete?
 = Depois eu arrumo o que já está arrumado. E escuto a rua.
 2 apoiar | Às sete eu chamo você. Todo domingo.
@@ -425,7 +425,7 @@ export const FUNDO_PAIS72 = `
 * [Ele|Ela] já contou a sua vida para o bairro inteiro. | Alguém que você nunca viu deu os parabéns a você. Você já sabia de onde vinha.
 1 abrir | Para mim você nunca disse que tinha orgulho.
 ~ [Ele|Ela] abriu a boca, fechou e ajeitou a sua gola.
-= Pensei que o rapaz do pão tinha contado.
+= Tenho muito. Achei que você soubesse.
 
 ## receiovelho | Morar com você, um dia | p+66 e+34 !casa | Uma conversa que começou pelo preço da luz.
 - Eu não quero ser um peso. Pronto. Está dito, e agora vamos falar da luz.

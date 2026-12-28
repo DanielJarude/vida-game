@@ -83,7 +83,7 @@ export const AVOS72 = `
 * Você ofereceu levar [ele|ela] para ver o mar. | Pôs uma mala debaixo da cama de novo. Diz que é só para guardar cobertor.
 1 franco | E se arrependeu?
 = Tem dia que sim. Hoje não. Hoje tem você aqui.
-=s Arrependimento não lava a louça.
+=s Me arrepender agora não adianta.
 1 abrir | Eu também já quis largar tudo.
 = Eu sei. Você mexe na orelha quando quer fugir. Desde criança.
 * [Ele|Ela] sabe quando você quer fugir: você mexe na orelha. | Reparou que você mexeu na orelha a tarde inteira. Não perguntou. Fez um bolo.
@@ -164,13 +164,13 @@ export const AVOS72 = `
 = Ela é fofoqueira. Já contou para você.
 
 ## esquece | As palavras que fogem | p+72 e+15 | [Ele|Ela] parou no meio da frase.
-- Me alcança o. O. Aquilo de beber.
+- Me alcança o… o… Aquilo de beber.
 1 apoiar | (Entregar o copo sem dizer a palavra)
-= Isso. Obrigad[o|a]. Está cada vez mais longe, a prateleira das palavras.
+= Isso. Obrigad[o|a]. As palavras estão me fugindo.
 2 ouvir | Isso assusta?
-= De noite, sim. De dia eu tenho vocês para alcançar.
-* [Ele|Ela] contou que tem medo das palavras que fogem. | Faz palavras cruzadas com você. Quando não acha, aponta, e você alcança.
-2 abrir | Eu alcanço para você. Sempre que eu estiver aqui.
+= De noite, sim. De dia eu tenho vocês para me ajudar a lembrar.
+* [Ele|Ela] contou que tem medo das palavras que fogem. | Faz palavras cruzadas com você. Quando não acha a palavra, aponta, e você diz.
+2 abrir | Eu ajudo a achar a palavra. Sempre que eu estiver aqui.
 = Então vem mais.
 1 brincar | O troféu?
 = Isso! O troféu. Enche de água.
@@ -184,7 +184,7 @@ export const AVOS72 = `
 1 ouvir | O que você respondeu?
 = Que o par já estava bem acomodado.
 ~ [Ele|Ela] riu primeiro. Você demorou para ver se podia.
-* [Ele|Ela] contou do travesseiro sem par. | Agora dorme no meio da cama. Contou isso a você como quem conta uma viagem.
+* [Ele|Ela] contou do travesseiro sem par. | Agora dorme no meio da cama. Contou isso a você com um certo orgulho.
 1 abrir | Eu também sinto falta.
 = De que mais?
 2 abrir | Da risada.
@@ -197,7 +197,7 @@ export const AVOS72 = `
 ## namoro2 | [Ele|Ela] arrumou companhia | p+62 e+16 viuvo | Apareceu perfumad[o|a] num dia comum.
 - Você vai saber pela boca dos outros, então eu digo logo: eu tomo café com uma pessoa.
 1 brincar | Café? Que tipo de café?
-= Do tipo que demora. Não pergunta mais nada.
+= Do tipo que começa às três e acaba às seis. Não pergunta mais nada.
 1 apoiar | Que bom. Me apresenta?
 = Você acha? Sua família vai achar cedo.
 2 apoiar | Cedo é para quem tem pressa. Me apresenta.
@@ -223,7 +223,7 @@ export const AVOS72 = `
 = Então começa você, que é mais curto.
 
 ## futuro | Como vai ser depois | p+74 e+18 | [Ele|Ela] pediu para fechar a porta.
-- Tem um envelope na gaveta de baixo. Não é dinheiro, pode tirar esse olho.
+- Tem um envelope na gaveta de baixo. Não é dinheiro, já aviso.
 1 ouvir | O que é?
 = É o que eu quero e o que eu não quero. Música, roupa, quem não pode chorar no microfone.
 2 apoiar | Vou fazer do jeito que está escrito.
@@ -242,8 +242,8 @@ export const AVOS72 = `
 = Lavamos louça por muitos anos. Quebramos uns pratos. Um deles foi de propósito.
 2 brincar | Quem jogou?
 = O prato escorregou. Na direção certa.
-1 brincar | E quem tem máquina de lavar?
-= Então escolhe alguém para esperar ela acabar com você.
+1 brincar | E quem não gosta de lavar louça?
+= Então escolhe alguém que lave sem reclamar de você.
 * [Ele|Ela] disse para você escolher alguém para lavar louça junto. | Perguntou de novo, na pia, com quem você anda lavando louça.
 1 abrir | E se eu não quiser ninguém?
 = Então lava cantando. Conheço gente que foi muito feliz assim.
@@ -256,7 +256,7 @@ export const AVOS72 = `
 = Aprovo devagar. Mas já separei uma toalha de rosto.
 * [Ele|Ela] separou uma toalha para {par}. | {par} tem toalha com nome bordado na casa [dele|dela]. Nem todo neto tem.
 1 brincar | {par} estava apavorad<o|a> com você.
-= Que bom. Um pouco de medo conserva.
+= Que bom. Sinal de que se importa.
 1 limite | Não preciso de aprovação.
 = Não precisa mesmo. Quer um pedaço de bolo sem aprovação?
 
@@ -281,7 +281,7 @@ export const AVOS72 = `
 = Então foi barato. Toma dois, e devolve o troco.
 1 abrir | Tenho medo de que o dinheiro mude as coisas entre a gente.
 = Muda. O sofá é outro. Eu sou [o mesmo|a mesma], e você ainda põe o pé em cima.
-* Você contou do medo de o dinheiro mudar as coisas. | Quando você chega, [ele|ela] olha o seu sapato, faz cara de rica e pergunta se quer café na xícara lascada.
+* Você contou do medo de o dinheiro mudar as coisas. | Quando você chega, [ele|ela] olha o seu sapato, finge luxo e pergunta se quer café na xícara lascada.
 
 ## distancia | Você mora longe | longe e+18 | O telefone tocou no horário de sempre.
 - Aqui choveu. Aí choveu? Eu ponho as duas cidades na previsão.
@@ -301,7 +301,7 @@ export const AVOS72 = `
 - Antes que você fale: a cadeira é firme.
 1 cobrar | E se caísse?
 =s Caí? Não. Então pronto.
-= Caía com a luz acesa, pelo menos.
+= Não caí. Mas você tem razão, eu não devia ter subido.
 1 apoiar | Desce que eu troco. Você manda.
 = Mais para a esquerda. Não, a outra esquerda.
 ~ [Ele|Ela] mandou por vinte minutos. A lâmpada levou um.
@@ -345,7 +345,7 @@ export const AVOS72 = `
 ~ Andaram a rua inteira, casa por casa que não existe.
 * Vocês andaram pelo bairro que não existe mais. | Quando passam ali, [ele|ela] desvia da árvore que não está lá. Você também.
 1 brincar | Pelo menos agora tem shampoo.
-= Para quê? Olha este cabelo. Já desistiu de mim.
+= Para quê? Olha o cabelo que me sobrou.
 1 franco | As coisas mudam.
 =s Mudam. Ninguém pergunta se podem.
 = Mudam. Eu só queria que fosse uma por vez.

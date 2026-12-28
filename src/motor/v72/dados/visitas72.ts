@@ -20,9 +20,9 @@ export const VISITAS72 = `
 * Você reconheceu que andava sumid<o|a>. | Sumiu um tempo e veio se cobrar sozinh[o|a].
 1 cobrar | Dizer que a estrada tem dois sentidos
 =s Tem. Eu vim. Conta quantas vezes.
-= Tem. Hoje eu vim pela minha mão. Falta a sua.
+= É verdade. Eu vim hoje. Da próxima vez, vem você.
 1 abrir | Contar o que anda acontecendo
-= Por que não disse? Eu trazia comida em vez de discurso.
+= Por que não disse? Eu teria vindo ajudar, e não reclamar.
 * Você contou por que tinha sumido. | Antes de cobrar, pergunta o que está acontecendo.
 
 ## madrugada | {n}, tarde da noite | p+15 e+17 | A casa estava escura. Bateram duas vezes, baixo.
@@ -45,7 +45,7 @@ export const VISITAS72 = `
 1 brincar | Perguntar o lado ruim
 = Eu esqueci do lado bom, não é? Tem comida.
 1 desviar | Inventar uma desculpa
-= A sua tia de novo? Coitada. Já operou três vezes este ano.
+= Essa desculpa você já deu. Era só dizer que não quer.
 
 ## pedidopequeno | {n} pediu uma coisa pequena | p+16 e+16 | Rodeou o assunto por vinte minutos.
 - Você ainda tem aquela escada?
@@ -56,7 +56,7 @@ export const VISITAS72 = `
 = Pago em café. Adiantado.
 1 limite | Dizer que não empresta mais nada
 =s A última eu devolvi.
-= Justo. Eu ainda estou com o seu alicate.
+= Justo. Eu ainda não devolvi o seu alicate.
 
 ## boanoticia | {n} tem uma boa notícia | p+16 e+12 | Ainda estava na porta e já tinha contado metade.
 - Você é a primeira pessoa a saber. Segunda. O porteiro viu a minha cara.
@@ -68,7 +68,7 @@ export const VISITAS72 = `
 1 brincar | Exigir saber o que o porteiro disse
 = Ele disse "aí sim".
 
-## presenteestranho | {n} trouxe um presente estranho | p+14 e+10 | O embrulho tinha forma de problema.
+## presenteestranho | {n} trouxe um presente estranho | p+14 e+10 | O embrulho era grande e torto.
 - Eu vi e pensei em você. Não sei o que isso diz de nenhum dos dois.
 1 agradecer | Pôr em lugar de destaque
 = Na sala? Na sala mesmo?
@@ -85,7 +85,7 @@ export const VISITAS72 = `
 = Ih. Eu pus na ordem errada, não pus?
 * Você perguntou qual era qual. | Ligou só para dizer que, desta vez, eram a mesma coisa.
 1 franco | O que você quer. O certo muda.
-= Isso é péssimo conselho. Vou seguir.
+= Era o que eu queria ouvir. Vou pensar se é o que eu precisava.
 1 desviar | Dizer que não é bo<m|a> nisso
 = Ninguém é. Eu só queria companhia na dúvida.
 
@@ -118,7 +118,7 @@ export const VISITAS72 = `
 1 brincar | Perguntar o que mais a fila sabe
 = Que você vai mudar o cabelo. A fila aprova.
 1 franco | Dizer que estava esperando a hora certa
-= A hora certa era antes do pão.
+= A hora certa era antes de todo mundo saber.
 
 ## briganoite | {n} brigou em casa | p+14 p-60 e+15 | Tinha uma bolsa e nenhum plano.
 - Posso ficar aqui até alguém sentir a minha falta?
@@ -168,7 +168,7 @@ export const VISITAS72 = `
 ## telefonemafig | {n} não desliga | p+45 e+14 traco:extrovertido | Você atendeu às três. São quatro e quinze.
 - Aí eu disse para a moça, e a moça, que é irmã daquele, você lembra daquele...
 1 ouvir | Lembrar daquele
-= Lembra? Então você vai adorar.
+= Esse! Então, foi ele que começou tudo.
 ~ Você adorou um pouco.
 * Você ouviu a história da moça até o fim. | A moça da história apareceu numa festa. Você já sabia tudo sobre ela.
 1 brincar | Pedir o resumo
@@ -185,7 +185,7 @@ export const VISITAS72 = `
 = Então vem às seis, antes de todo mundo. A festa é nossa até as sete.
 * {n} fez uma festa de uma hora só para vocês. | As festas [dele|dela] começam às sete. A sua, às seis.
 1 desviar | Dizer que vai ver
-= "Vou ver" é não com roupa de domingo.
+= Quando você diz "vou ver", nunca vem.
 
 ## dinheiropedido | {n} pediu dinheiro | pobre p+20 e+20 !orgulhoso | Olhou para o chão, depois para você.
 - É pouco. Para você. Para mim é muito. Por isso eu demorei.
@@ -218,7 +218,7 @@ $ 1500
 = Então é um bom lugar para não estar.
 1 cobrar | Exigir saber o que houve
 =s Nada.
-= Já não era nada. Agora é quase alguma coisa.
+= Ainda não sei explicar. Só queria companhia.
 
 ## torcida | {n} apostou em você | p+15 e+16 | Uma aposta boba, com testemunhas.
 - Eu disse a todos que você consegue. Agora você tem que conseguir, senão eu pago um almoço.
@@ -255,13 +255,13 @@ $ 1500
 ## jogo | {n} quer revanche | p+9 e+8 traco:ambicioso | O tabuleiro veio debaixo do braço.
 - Eu estudei. Eu sei que você rouba, mas não sei como.
 1 brincar | Jogar e roubar às claras
-= AHÁ! Não. Isso foi óbvio. Tem outro.
+= Peguei você! Mas não foi assim da última vez.
 * Vocês jogam há anos, e você rouba. | Descobriu como você roubava. Não conta. Começou a roubar igual.
 1 apoiar | Jogar limpo
 ~ {n} ganhou. Ficou desconfiad[o|a] a noite inteira.
 * Você jogou limpo uma vez e perdeu. | A sua derrota tem data, moldura e é comentada em festas.
 1 desviar | Dizer que se aposentou
-= Um campeão não se aposenta. Foge.
+= Está com medo de perder, isso sim.
 
 ## planta | {n} precisa que você cuide de uma coisa | p+18 e+15 | Uma planta. Com instruções em duas páginas.
 - Ela gosta de música e não gosta de terça-feira. São quinze dias.
@@ -274,12 +274,12 @@ $ 1500
 = Então cuida mal. Já é mais do que o vizinho.
 
 ## sonhovisita | {n} teve um sonho com você | p+40 e+12 | Precisava conferir se você estava inteir<o|a>.
-- Sonhei que você estava num barco sem remo. Está tudo bem?
-1 abrir | Contar que anda mesmo sem remo
+- Sonhei que você estava num barco sem remo, no meio do mar. Acordei preocupad[o|a]. Está tudo bem?
+1 abrir | Contar que anda mesmo sem rumo
 = Eu sabia. Não foi o sonho. Foi a sua voz na semana passada.
-* [Ele|Ela] percebeu pela sua voz que faltava remo. | Deu a você um remo pequeno, de madeira. Não disse nada.
+* [Ele|Ela] percebeu pela sua voz que você andava sem rumo. | Deu a você um remo pequeno, de madeira. Não disse nada.
 1 brincar | Dizer que é canoísta
-= Desde quando?
+= Então rema de volta e me dá notícia mais vezes.
 1 apoiar | Dar um abraço
 ~ {n} conferiu os seus dois braços. Foi embora mais tranquil[o|a].
 
@@ -291,7 +291,7 @@ $ 1500
 1 apoiar | Dividir ao meio
 = Eu já comi. Está bem. Metade pequena.
 1 brincar | Perguntar quem tentou roubar
-= Eu sei quem foi. Está sendo observado.
+= Quase todo mundo. Precisei esconder no fundo do armário.
 
 ## despedida | {n} vai viajar | p+20 e+16 | Só uns dias. Mas veio se despedir direito.
 - Se acontecer alguma coisa, a chave está com você. Não vai acontecer. Mas está com você.
@@ -299,7 +299,7 @@ $ 1500
 ~ Você foi lá duas vezes, sem precisar. As plantas estavam ótimas.
 * [Ele|Ela] deixou a chave da casa com você. | Nunca pediu a chave de volta.
 1 brincar | Prometer uma festa na casa [dele|dela]
-= Convida os vizinhos, então. Eles são ofendidos.
+= Nem pense nisso. Os vizinhos me contam tudo.
 1 ouvir | Perguntar se está com medo
 = Um pouco. É a primeira vez que eu vou sem ninguém.
 * Você percebeu que [ele|ela] estava com medo de viajar sem ninguém. | Viaja sem companhia, agora com gosto. Manda notícia da primeira noite.
@@ -321,7 +321,7 @@ $ 1500
 = É SÓ ISSO? Eu tinha feito três finais melhores.
 * Você deixou [ele|ela] meses esperando o final de uma história. | Conta a sua história com o final [dele|dela]. Todo mundo prefere.
 1 brincar | Dizer que era um cachorro
-= Eu sabia. Quer dizer, não sabia.
+= Um cachorro? Meses esperando por um cachorro?
 1 ouvir | Pedir os três finais
 ~ O segundo final era muito melhor do que a verdade.
 * Você adotou o segundo final [dele|dela]. | Jura que o segundo final foi o que aconteceu. Você já não tem certeza.

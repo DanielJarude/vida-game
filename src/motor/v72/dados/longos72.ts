@@ -3,38 +3,38 @@ export const LONGOS_PAR72 = `
 ## receita | A receita que nunca sai igual | casa anos e+22 | Panela no fogo e os dois provando.
 - Falta alguma coisa. Falta desde o ano em que a gente se conheceu.
 1 brincar | Falta a sua mãe aqui dizendo que falta sal.
-= Não invoca. Ela aparece.
+= Ela tinha razão, na maioria das vezes.
 1 ouvir | O que era diferente naquela vez?
 = A fome. A gente tinha acabado de carregar um armário.
 * Vocês descobriram que o tempero que faltava era a fome. | Antes do almoço, inventa um móvel para arrastar. "É para dar gosto."
 1 franco | Eu nunca gostei desse prato.
 =s Quantos anos você ia esperar para dizer?
-= Então por que você repetia?
+= E esse tempo todo você repetia o prato!
 2 abrir | Porque você ficava olhando eu comer.
-= Eu olhava para ver se você gostava. Que dupla.
+= Eu olhava para ver se você gostava. Você podia ter dito.
 
 ## cama | O lado da cama | casa anos e+22 | Uma troca proposta às onze da noite.
 - E se a gente trocasse de lado? Só para ver.
-1 brincar | O meu lado tem a forma do meu corpo. É patrimônio.
-= Tombado, então. Boa noite, museu.
+1 brincar | O colchão já tem a forma do meu corpo deste lado.
+= Então fica aí no seu buraco. Boa noite.
 1 apoiar | Troca. Mas o copo de água vai comigo.
 = De madrugada, você vai para o lado errado e me pisa. Já estou vendo.
 ~ Foi o que aconteceu, às três e dez.
 * Vocês trocaram de lado na cama por uma noite. | Bate no colchão, do lado antigo: "aqui ainda é seu".
 1 ouvir | Por que isso agora?
-= Porque eu sei cada coisa que vai acontecer amanhã. Queria não saber uma.
+= Porque todo dia é igual. Queria mudar alguma coisa, mesmo pequena.
 
 ## surdo | A conversa de um cômodo para o outro | casa p+50 e+45 | Um grito da cozinha, outro do quarto.
 - Eu perguntei se você quer café. Você respondeu "quinta-feira".
 1 brincar | Quinta-feira eu quero café.
-= Vou anotar os dois.
+= Eu perguntei de agora! Deixa, eu faço.
 1 franco | Acho que eu não estou ouvindo direito.
 = Eu sei. Eu também não. A gente vai se entendendo pela metade.
 2 apoiar | Vamos ver isso os dois, no mesmo dia.
 = No mesmo dia. Assim nenhum dos dois foge.
 * Vocês combinaram de cuidar do ouvido juntos. | Chega bem perto para falar. Diz que é pelo ouvido.
 1 cobrar | Você que fala para dentro.
-= Falo para dentro de casa. Era para bastar.
+= Falo do mesmo jeito de sempre. O seu ouvido é que mudou.
 
 ## calor | Um presente que não deu certo | anos e+20 | Uma caixa no alto do armário, nunca aberta de novo.
 - Lembra do chapéu que você me deu? Eu usei uma vez. No escuro.
@@ -42,7 +42,7 @@ export const LONGOS_PAR72 = `
 = Eu também achei. Foi o meu melhor ângulo.
 1 abrir | Eu passei uma tarde inteira escolhendo.
 = Uma tarde? Por que você nunca disse?
-2 brincar | Porque você fez a cara do chapéu.
+2 brincar | Porque eu vi a sua cara quando abriu a caixa.
 = Amanhã eu saio com ele. De dia.
 ~ Saiu. Na esquina, um cachorro latiu.
 * [Ele|Ela] usou na rua o chapéu que odiava, porque você tinha passado uma tarde escolhendo. | Guardou o chapéu no gancho da porta, à vista.
@@ -86,7 +86,7 @@ export const LONGOS_PAR72 = `
 ## segredinho | Um segredo pequeno e velho | anos e+25 | Uma confissão sem perigo nenhum.
 - Tenho uma coisa para contar. O vaso não caiu sozinho. Faz anos.
 1 brincar | O vaso era da minha tia. Agora eu ligo para ela?
-= Deixa a tia em paz. Ela também não gostava do vaso.
+= Deixa a tia em paz. Ela também achava o vaso feio.
 1 perdoar | Eu sempre soube. Tinha caco no seu sapato.
 = E você me viu culpando o vento?
 2 brincar | Com detalhes. Você descreveu a rajada.
@@ -121,7 +121,7 @@ export const LONGOS_PAR72 = `
 1 agradecer | Está agradecido agora.
 = Demorei. Achei que você sabia.
 2 franco | Eu sabia. Mas é bom ouvir.
-= Então vou falar mais. Com moderação, que eu tenho um nome a zelar.
+= Então vou falar mais. Só não se acostuma.
 * [Ele|Ela] agradeceu, anos depois, por você ter esperado na porta. | Você se atrasou. Ao chegar, havia alguém em pé na porta.
 1 brincar | Eu estava ali por causa do vento fresco.
 = Chovia.
@@ -141,7 +141,7 @@ export const LONGOS_IRMAOS72 = `
 ## voz | A sua voz e a dos seus pais | p+30 e+30 | Uma frase saiu da boca errada.
 - Hoje eu falei "enquanto morar nesta casa". Eu moro sozinh[o|a].
 1 brincar | E você obedeceu?
-= Fui para o quarto. De castigo.
+= Quase. Olhei em volta para ver se alguém tinha ouvido.
 1 abrir | Eu faço o suspiro. Aquele de abrir conta.
 = O suspiro! Faz aí.
 ~ Vocês fizeram o suspiro juntos. Saiu afinado.
@@ -162,7 +162,7 @@ export const LONGOS_IRMAOS72 = `
 ## apelido | O apelido que pegou | p+20 e+20 | Um nome que ninguém de fora conhece.
 - Me chamaram pelo apelido no meio da rua. Vinte pessoas olharam. Obrigad[o|a] por isso.
 1 brincar | De nada. Eu tinha seis anos e muito talento.
-= Teve apelido pior que você inventou e eu esqueci de propósito.
+= Você teve apelidos piores para mim. Ainda bem que nenhum outro pegou.
 1 perdoar | Se incomoda, eu paro.
 = Não para. Se você parar, só sobra o nome dos documentos.
 * [Ele|Ela] não quis que você largasse o apelido. | Assinou um bilhete para você só com o apelido.
@@ -195,15 +195,15 @@ export const LONGOS_IRMAOS72 = `
 export const LONGOS_FILHOS72 = `
 ## receitafilho | [Ele|Ela] quer aprender o seu prato | p+22 e+42 | Papel e caneta na mão, [pronto|pronta] para anotar.
 - Quanto de sal?
-1 brincar | Até parar de estar errado.
-= Vou escrever "até parar de estar errado". Obrigad[o|a], ajudou muito.
+1 brincar | Até ficar bom.
+= "Até ficar bom." Vou anotar assim mesmo. Ajudou muito.
 1 apoiar | Faz você. Eu fico do lado.
 = E se queimar?
 2 abrir | O meu queimou uns dez anos. Vocês comiam por educação.
-= Eu sabia! Eu dava para a planta.
+= Eu lembro! Eu escondia no guardanapo.
 * Você ensinou o seu prato ficando do lado, sem mexer na colher. | Fez o prato sozinh[o|a] e trouxe um pouco para você julgar. Quase igual.
 1 franco | Nunca medi nada na vida.
-= Isso explica o bolo de setenta velas que afundou. Era para ser de sete.
+= Então vou ter que olhar a sua mão e contar as pitadas.
 
 ## conselhovolta | O seu conselho, de volta | p+25 e+45 | Você reclamou, e [ele|ela] respondeu com uma frase sua.
 - "Come alguma coisa, dorme, e amanhã a gente vê." Foi você que me ensinou.
@@ -257,7 +257,7 @@ export const LONGOS_TODOS72 = `
 ~ Três horas depois, do nada: "Funil!"
 * Vocês passaram um dia atrás da palavra "funil". | Escreveu num papel, em letra enorme, e deu a você: "FUNIL".
 1 desviar | Deixa, que ela vem sozinha.
-= Vem às três da manhã. Eu procuro você às três da manhã.
+= Vem às três da manhã. Vou acordar você para contar.
 
 ## mudou | No que você mudou | e+25 p+25 anos | Um olhar comprido, de quem compara.
 - Você antes brigava por qualquer coisa. Ou era eu?
@@ -272,7 +272,7 @@ export const LONGOS_TODOS72 = `
 ## conserto | Uma coisa quebrada | e+13 p+13 | Um rádio, uma cadeira ou um relógio. Agora, em nove pedaços.
 - Eu desmontei para consertar. Sobrou parafuso.
 1 brincar | Parafuso sobrando é lucro.
-= Quero ver você sentar nesse lucro.
+= Ou é a cadeira que vai cair com alguém.
 1 apoiar | Vamos do começo, os dois.
 = Eu seguro, você finge que sabe.
 ~ Funcionou. Continua sobrando parafuso.
@@ -293,9 +293,9 @@ export const LONGOS_TODOS72 = `
 ## silenciobom | Ficar sem falar nada | e+20 p+20 prox+50 | Meia hora, e ninguém sentiu falta de assunto.
 - Você notou que a gente está calado faz tempo?
 1 brincar | Eu estava gostando, aí você falou.
-= Pronto. Recomeça a contar.
+= Desculpa. Não falo mais nada.
 1 agradecer | Com pouca gente eu consigo ficar assim.
-= Comigo também é pouca gente. Acho que é uma e meia.
+= Comigo também. Você é uma dessas pessoas.
 * Vocês ficaram meia hora em silêncio, e foi bom. | Sentou do seu lado, não disse nada, e foi embora contente.
 1 ouvir | Você estava pensando em quê?
 = Em nada. É raríssimo. Quase chamei você para ver.

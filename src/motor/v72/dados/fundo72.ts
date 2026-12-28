@@ -1,24 +1,24 @@
 /** VIDA 72 · o fundo de conversas para qualquer pessoa: o que sustenta duas vidas longas sem repetir. O formato: `v72/roteiro72`. */
 export const FUNDO_TODOS72 = `
 ## guardachuva | Um guarda-chuva perdido | e+12 p+12 | Mais um. O terceiro do ano.
-- Eu acho que guarda-chuva não se perde. Ele vai embora.
-1 brincar | O meu deixou um bilhete.
-= Dizendo o quê?
-2 brincar | "Você nunca me abria em casa."
-= Respeito a decisão dele.
-* Vocês concluíram que guarda-chuva vai embora por vontade própria. | Achou um guarda-chuva na rua e perguntou se era um dos seus, fugido.
+- Este ano já perdi três guarda-chuvas. Não sei onde eles vão parar.
+1 brincar | Eu devo ter uns dois seus lá em casa.
+= Desde quando?
+2 brincar | Desde a última vez que choveu na sua visita.
+= Então não perdi três. Perdi um.
+* Dois guarda-chuvas [dele|dela] estavam com você. | Apareceu com um guarda-chuva na mão: "este é seu. Agora estamos quites".
 1 apoiar | Leva o meu.
-= Para ele fugir também? Não quero essa culpa.
+= Para eu perder o seu também? Melhor não.
 
 ## sopa | Sopa é comida ou bebida | e+8 p+8 | Uma briga séria por um assunto que não é.
 - Sopa se bebe. Eu não aceito discussão.
 1 brincar | Com colher? Quem bebe de colher?
 = Quem toma remédio. Ponto para mim.
 1 franco | Sopa é janta de quem desistiu.
-= Isso foi forte. A minha sopa ouviu.
-* Você ofendeu a sopa [dele|dela]. | Serviu sopa a você e ficou olhando, até você elogiar.
+= Retira isso. A minha sopa é ótima.
+* Você falou mal da sopa [dele|dela]. | Serviu sopa a você e ficou olhando, até você elogiar.
 1 ouvir | E o feijão?
-= Feijão é família. Não mete o feijão nisso.
+= Feijão é feijão. Não me confunde.
 
 ## nomeruim | Um nome que quase foi o seu | e+10 p+10 | Alguém contou uma história de cartório.
 - Eu quase me chamei como uma tia que ninguém suportava.
@@ -55,24 +55,24 @@ export const FUNDO_TODOS72 = `
 - Se desse para parar numa idade, em qual você ficava?
 1 abrir | Nesta. Juro.
 = Nesta? Com este joelho?
-2 franco | O joelho é o preço.
-= Então está barato.
+2 franco | Com o joelho e tudo.
+= Que bom ouvir isso de alguém.
 * Você disse que pararia na idade que tinha. | No seu aniversário, perguntou: "ainda é esta?"
 1 brincar | Nos sete. Eu mandava em tudo.
 = Você ainda manda. Só não percebe.
 1 ouvir | E você?
-= Numa terça-feira específica. A idade eu nem lembro.
+= Vinte e poucos. Eu não sabia nada e achava que sabia tudo.
 
 ## segredoalheio | Guardar o segredo dos outros | e+16 p+16 | [Ele|Ela] está com cara de quem sabe.
 - Me contaram uma coisa e pediram para eu não contar. Está me fazendo mal ao estômago.
 1 limite | Então não conta nem para mim.
 = Nem uma sílaba?
 2 brincar | Nem a primeira letra.
-= Você tem razão. Vou comer alguma coisa em cima.
-* Você ajudou [ele|ela] a guardar um segredo. | Guardou um segredo seu também. Sem reclamar do estômago.
-1 brincar | Conta para uma planta.
-= Contei. Ela murchou.
-~ Era verdade. A planta tinha murchado.
+= Você tem razão. Vou aguentar.
+* Você ajudou [ele|ela] a guardar um segredo. | Guardou um segredo seu também. E nunca contou a ninguém.
+1 brincar | Conta para o cachorro.
+= Já contei. Ele não se interessou.
+~ Riram, e o segredo continuou guardado.
 
 ## fotografo | A pose para a foto | e+10 p+10 | Todos pararam, menos os dois.
 - Por que a gente fica com cara de documento quando alguém aponta uma câmera?
@@ -87,9 +87,9 @@ export const FUNDO_TODOS72 = `
 1 brincar | Desfaz uma e volta a dormir.
 = Desfiz a cama. Ajuda?
 1 limite | Antes das oito eu não sou uma pessoa.
-= Anotado. Até lá eu falo com você como se fosse um móvel.
-~ E falou. Deu bom dia à cômoda também.
-* Antes das oito, você é um móvel. | De manhã bem cedo, passou por você e só tirou o pó.
+= Anotado. Até lá eu não falo com você.
+~ Às oito em ponto, recomeçou de onde tinha parado.
+* Antes das oito, ninguém fala com você. | Esperou dar oito horas para contar uma notícia. Já estava ali desde as sete.
 1 abrir | Tenho inveja disso.
 = E eu, de quem dorme. A gente troca?
 
@@ -113,7 +113,7 @@ export const FUNDO_TODOS72 = `
 2 abrir | Nunca soube. Eu só via da calçada.
 = Então a gente devia, já que é gente grande, comprar uma casinha com luz.
 1 brincar | Você ainda está de mau humor por isso.
-= Eu estou de meia por isso.
+= Um pouco. Mas eu ainda queria o trenzinho.
 
 ## dormirfora | A pior noite fora de casa | e+18 p+18 | Um campeonato de lugares ruins.
 - Eu já dormi num banco de rodoviária com uma galinha no colo. A galinha não era minha.
@@ -128,7 +128,7 @@ export const FUNDO_TODOS72 = `
 ## carona | O jeito de cada um dar direção | e+18 p+18 | "Vira ali" foi a única informação.
 - Era para virar na casa verde.
 1 franco | Não tem casa verde.
-= Tinha. Pintaram. A culpa é da casa.
+= Tinha. Devem ter pintado.
 1 brincar | Vira ali onde?
 = Ali. Onde a gente já passou.
 ~ Deram a volta no bairro três vezes. Na terceira, já cumprimentavam as pessoas.
@@ -143,7 +143,7 @@ export const FUNDO_TODOS72 = `
 1 abrir | Eu faço igual.
 = Então nós dois juntos somos um perigo. Vamos acabar organizando um casamento.
 1 franco | Quem agrada todo mundo some.
-= Eu sei. Eu já me procurei e não me achei.
+= Eu sei. Já nem lembro da última vez que fiz só o que eu queria.
 
 ## ofendido | Uma piada que caiu mal | e+16 p+16 | O riso acabou antes da hora.
 - Aquilo que você disse ontem. Todo mundo riu. Eu também. Só que eu não achei graça.
@@ -152,7 +152,7 @@ export const FUNDO_TODOS72 = `
 * Você pediu desculpa por uma piada que tinha doído. | Numa roda, alguém fez a mesma piada. Você não riu, e [ele|ela] notou.
 1 franco | Era brincadeira.
 =s Era. Para você.
-= Eu sei que era. Mas eu dormi com ela.
+= Eu sei que era. Mas fiquei pensando nela a noite toda.
 2 perdoar | Não faço mais essa.
 = Faz outras. Você é engraçad<o|a> quando não é comigo.
 1 ouvir | Qual parte doeu?
@@ -176,17 +176,17 @@ export const FUNDO_TODOS72 = `
 ~ Correram dois quarteirões. A camisa parou num cachorro. O cachorro gostou.
 * Uma camisa [dele|dela] voou e ficou com um cachorro. | Vocês encontraram o cachorro da camisa. Ainda usava.
 1 apoiar | Corre, que eu vou pelo outro lado!
-= Pelo outro lado de quê? É vento!
+= Vai! Está indo para a avenida!
 
 ## medodeficar | Ficar igual todo mundo | e+20 p+20 | Uma frase que saiu sem aviso.
 - Eu achava que ia ser diferente. Hoje eu comparei preço de pano de prato por meia hora.
 1 brincar | E qual ganhou?
 = O xadrez. Foi uma decisão linda.
 1 abrir | Eu também achava. E estou aqui, gostando do seu pano de prato.
-= Talvez seja isso, então. Alguém para ouvir do pano.
+= Talvez seja isso, então: ter com quem falar de pano de prato.
 * Vocês fizeram as pazes com a vida comum por causa de um pano de prato. | Deu a você um pano de prato xadrez. Com laço.
 1 ouvir | Diferente como?
-= Não sei. Com mais vento no cabelo.
+= Não sei. Achava que ia viajar mais e fazer menos conta.
 
 ## regrasjogo | A regra que cada um tem | e+9 p+9 | O jogo parou na segunda jogada.
 - Na minha casa, essa carta valia dobrado.
@@ -209,13 +209,13 @@ export const FUNDO_TODOS72 = `
 = Então pede desculpa, na próxima.
 
 ## sapato | Um sapato que aperta | e+15 p+15 | Bonito por fora. Por dentro, uma tragédia.
-- Eu comprei o número menor porque o vendedor disse que cede. Não cedeu. Eu cedi.
+- Eu comprei o número menor porque o vendedor disse que cede. Não cedeu. O meu pé é que está pagando.
 1 apoiar | Tira. Ninguém está olhando.
 = E ando descalç[o|a]?
 ~ Andaram os dois descalços até em casa. O chão estava quente, e foi ótimo.
 * Vocês voltaram para casa descalços por causa de um sapato bonito. | Olhou uma vitrine de sapatos, olhou para você, e continuou andando.
 1 brincar | Beleza dói.
-= Isso quem disse tinha o pé pequeno.
+= Então eu devia estar [lindo|linda].
 
 ## primeirasalario | O primeiro dinheiro ganho | e+18 p+18 | Era pouco. Parecia muito.
 - Você lembra o que fez com o seu primeiro dinheiro? O meu durou quatro horas.
@@ -240,12 +240,12 @@ export const FUNDO_TODOS72 = `
 ## chave | A chave que não abre nada | e+14 p+14 | Está no chaveiro há anos.
 - Tenho uma chave que eu não sei de onde é. E não tenho coragem de tirar.
 1 brincar | É da sua cabeça.
-= Então está aqui o problema!
+= Isso explicaria muita coisa.
 1 apoiar | Vamos testar em tudo.
 ~ Testaram em nove fechaduras. Nenhuma. Na décima, abriu um armário vazio.
 * A chave sem dono abria um armário vazio. | Guardou no armário vazio uma coisa para você achar um dia.
 1 abrir | Eu guardo o botão de um casaco que nem existe mais.
-= A gente está guardando uma casa que sumiu, pedaço por pedaço.
+= Então não sou só eu. Que alívio.
 
 ## exagero | A história que cresceu | e+13 p+13 | Você estava lá. Não foi bem assim.
 - E aí o cachorro, que era enorme, do tamanho de um bezerro...
@@ -254,12 +254,12 @@ export const FUNDO_TODOS72 = `
 * Você confirmou uma história exagerada [dele|dela]. | Confirmou uma mentirinha sua diante de todos, sem você pedir. "Eu vi."
 1 franco | Era pequeno. E estava dormindo.
 =s Você não tem alma de contador.
-= Está bem. Era pequeno. Mas dormia com maldade.
+= Está bem. Era pequeno. Mas quando acordou, latiu.
 
 ## ultimopedaco | O último pedaço | e+7 p+7 | Está no prato há dez minutos. Ninguém se mexe.
 - Pode pegar. Eu insisto.
 1 brincar | Não, pega você. Eu insisto mais.
-= Então fica aí para sempre. Vai virar monumento.
+= Assim ninguém come, e amanhã vai para o lixo.
 1 apoiar | Metade para cada um.
 ~ Cortaram ao meio com precisão de cirurgia. Os dois olharam qual metade era maior.
 * Vocês dividem sempre o último pedaço, com régua. | Guardou para você metade de um último pedaço. Estava embrulhado, com a medida anotada.
@@ -293,12 +293,12 @@ export const FUNDO_TODOS72 = `
 ## perdao | Alguém que você nunca perdoou | e+22 p+22 | A pergunta ficou no ar mais do que devia.
 - Tem alguém que você nunca perdoou? Não precisa dizer o nome.
 1 abrir | Tem. Já faz muito tempo.
-= Eu também tenho. Todo ano eu tento, igual a consertar torneira.
-* Vocês dois têm alguém que nunca perdoaram. | "A torneira parou de pingar", disse, do nada. Você entendeu.
+= Eu também tenho. Todo ano eu tento, e não consigo.
+* Vocês dois têm alguém que nunca perdoaram. | "Consegui perdoar aquela pessoa", disse, do nada. Você sabia de quem falava.
 1 franco | Eu mesm<o|a>.
-= Esse é o que mora mais perto.
+= Esse é o mais difícil.
 2 ouvir | E você, já se perdoou?
-= De segunda a quinta. Na sexta eu lembro.
+= Em parte. Tem dia que eu lembro de tudo de novo.
 1 desviar | Que pergunta para esta hora.
 = Tem razão. Você quer pão?
 
@@ -357,7 +357,7 @@ export const FUNDO_TODOS72 = `
 = Você tem razão de um jeito irritante. Vou me trocar.
 * Você convenceu [ele|ela] a usar a roupa guardada num dia comum. | Apareceu de roupa boa numa segunda. "É importante porque eu acordei."
 1 brincar | A traça está agradecida.
-= Se ela gostou, pelo menos alguém usou.
+= Nem brinca. Vou olhar agora mesmo se tem furo.
 
 ## despedidas | Um tchau que não acaba | e+15 p+15 | Já se despediram três vezes. Estão na porta.
 - Bom, então eu vou.
@@ -400,7 +400,7 @@ export const FUNDO_TODOS72 = `
 ## fazernada | Um talento inútil | e+9 p+9 | Todo mundo tem um.
 - Eu sei dizer o alfabeto de trás para a frente. Nunca salvou ninguém.
 1 brincar | Eu sei adivinhar que horas são. Erro sempre por uma hora.
-= Isso é um relógio quebrado com orgulho.
+= Então é só somar uma hora. Serve.
 1 ouvir | Faz aí.
 ~ Fez. Sem errar. Você bateu palma, e [ele|ela] agradeceu até para a parede.
 * [Ele|Ela] disse o alfabeto de trás para a frente, para você. | Numa sala de espera, para acalmar você, começou: "z, x, v..."
@@ -415,7 +415,7 @@ export const FUNDO_TODOS72 = `
 1 abrir | "O tempo resolve." Eu esperei anos.
 = E resolveu?
 2 franco | O tempo passou. Quem resolveu fui eu.
-= Isso, sim, dava um conselho.
+= Isso é melhor do que o conselho que deram a você.
 
 ## coisasimples | A coisa simples que mais faz falta | e+20 p+20 | Uma pergunta feita olhando para a rua.
 - Do que você sente falta que não custava nada?
@@ -435,7 +435,7 @@ export const FUNDO_TODOS72 = `
 = Eu também acho que você dava.
 * [Ele|Ela] disse que você daria conta de recomeçar do zero. | Num aperto seu, lembrou: "uma mala só, lembra? Você dava conta".
 1 abrir | Já comecei uma vez. Não conto para todo mundo.
-= Eu percebi. Você nunca joga fora um pote.
+= Eu percebi. Você nunca joga nada fora.
 1 brincar | Depende. Cabe a cama?
 = A cama não cabe. Você já perdeu.
 
@@ -445,8 +445,8 @@ export const FUNDO_TODOS72 = `
 = Me leva como? Na coleira?
 ~ Foram. Não era nada. [Ele|Ela] comemorou como se tivesse ganhado uma prova.
 * Você levou [ele|ela] ao médico quase na coleira. | Marcou a própria consulta e a sua. "Agora é você na coleira."
-1 brincar | É a medicina de olhos fechados.
-= Funcionou até aqui. "Até aqui" é que me assusta um pouco.
+1 brincar | Assim é fácil ter saúde.
+= Eu sei que não tem lógica. É medo mesmo.
 1 abrir | Eu faço a mesma coisa.
 = Então a gente vai junto, e um desmarca o medo do outro.
 
@@ -467,7 +467,7 @@ export const FUNDO_TODOS72 = `
 = Eu também. Só não queria ser quem ia dizer.
 1 cobrar | E o que tinha que ser feito?
 =s Está lá. Continua lá.
-= Estava lá ontem também. Ele sabe esperar.
+= Estava lá ontem também. Pode esperar mais um dia.
 
 ## amigoimag | Falar com os que já foram | e+30 p+30 | Uma frase dita para uma cadeira vazia.
 - Às vezes eu conto as coisas para quem não está mais aqui. Você acha estranho?
@@ -479,14 +479,14 @@ export const FUNDO_TODOS72 = `
 1 ouvir | E eles respondem?
 = Do jeito deles. Eu penso numa bobagem, e era exatamente a bobagem que diriam.
 1 apoiar | Acho bonito.
-= É bonito até eu queimar o arroz.
+= Obrigad[o|a]. Eu tinha vergonha de contar.
 
 ## pequenaalegria | Uma coisa boa de hoje | e+8 p+8 | Uma só. Não vale coisa grande.
 - A minha: a tampa entrou no pote de primeira.
 1 brincar | Você jogou na loteria depois?
 = Não quis abusar.
 1 abrir | A minha é esta conversa.
-= Isso não vale. Agora a minha tampa ficou feia.
+= Assim você me deixa sem graça. Mas a minha também.
 * Você disse que a coisa boa do dia era a conversa. | No fim de um dia ruim, disse a você: "a minha é esta". Só isso.
 1 ouvir | De primeira? Que pote?
 = O verde. O impossível.
@@ -555,7 +555,7 @@ export const FUNDO_TODOS72 = `
 ## metade | Uma coisa que ficou pela metade | e+18 p+18 | Um cachecol de quarenta centímetros.
 - Comecei com tanta certeza. Agora é um cachecol para um gato.
 1 brincar | Então falta só o gato.
-= Você resolve as coisas pelo lado errado, e resolve.
+= Ótimo. Agora eu preciso arrumar um gato.
 1 abrir | Eu tenho uma gaveta de coisas pela metade.
 = Mostra a sua, que eu mostro a minha.
 ~ Mostraram. Juntando as duas gavetas, dava quase uma coisa inteira.
@@ -584,7 +584,7 @@ export const FUNDO_TODOS72 = `
 = Eu sei. Fica para o próximo esquecimento.
 
 ## coragem | A coisa mais corajosa | e+18 p+18 | Não valia guerra, nem altura.
-- A minha foi pedir desculpa a uma criança. Ela me olhou como juiz.
+- A minha foi pedir desculpa a uma criança. Ela me olhou bem séria.
 1 ouvir | E ela aceitou?
 = Pediu um tempo para pensar. Voltou com um desenho.
 * A coisa mais corajosa [dele|dela] foi pedir desculpa a uma criança. | Pediu desculpa a você por uma coisa pequena, sem demorar nada.

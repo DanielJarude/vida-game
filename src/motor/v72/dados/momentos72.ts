@@ -24,7 +24,7 @@ $ 6000
 1 apoiar | Pagar um curso para [ele|ela] mudar de trabalho | Sai do seu bolso. O estudo é [dele|dela].
 $ 9000
 # curso
-= Curso, eu aceito. Curso sou eu que faço.
+= Dinheiro eu não aceitava. Curso, sim, porque o esforço vai ser meu.
 * Você pagou o curso, e [ele|ela] fez o resto. | Pendurou o certificado. No canto, escreveu o seu nome a lápis.
 > {n} terminou o curso e trocou de trabalho. O salário é outro. A cara também.
 1 abrir | Falar com um conhecido que contrata | Não custa nada. O teste é [dele|dela].
@@ -33,7 +33,7 @@ $ 9000
 * Você apresentou [ele|ela] a quem contratava. | Passou o nome de outra pessoa para a mesma vaga, anos depois. "Alguém fez isso por mim."
 > {n} passou no período de experiência. Continua no trabalho novo.
 1 ouvir | Perguntar como [ele|ela] está, sem oferecer nada | Às vezes é a porta certa.
-= Apertad[o|a]. Você é a primeira pessoa que pergunta sem já ter a resposta na mão.
+= Apertad[o|a]. Você é a primeira pessoa que pergunta em vez de já dar conselho.
 * Você perguntou antes de oferecer. | Contou de um problema de dinheiro no começo, e não no fim.
 > {n} segue contando moeda, mas agora conta a você também.
 
@@ -58,7 +58,7 @@ $ 3000
 1 apoiar | Entrar com um dinheiro para começar | Sem virar <sócio|sócia>. Pode não voltar.
 $ 12000
 # negocio
-= Vou pôr uma foto sua na parede. Pequena, senão espanta.
+= Vou pôr uma foto sua na parede. Pequena, para você não ficar metid<o|a>.
 * Você pôs o primeiro dinheiro no negócio [dele|dela]. | Tem uma foto sua na parede do negócio. Pequena, como prometido.
 > O negócio passou do primeiro ano. É pequeno, abre cedo e tem freguês de nome.
 1 franco | Fazer as perguntas difíceis | Aluguel, preço, inverno.
@@ -84,7 +84,7 @@ $ 200
 * Você disse que [ele|ela] estava sumindo atrás do balcão. | Fechou às segundas. Na placa: "segunda é da vida".
 > O negócio fecha às segundas. A primeira segunda foi com você.
 1 ouvir | Levar comida e não falar de trabalho | Uma marmita e meia hora.
-= Meia hora. Marquei no relógio. Desmarquei.
+= Só meia hora, hein? Está bem. Uma hora.
 > {n} ainda trabalha demais. Mas almoça.
 
 ## carreira | A vaga [dele|dela] | meta:carreira trabalha p+20 e+16 | {n} quer subir no trabalho de {oficio}. Falta alguém dizer que dá.
@@ -98,13 +98,13 @@ $ 200
 > {n} parou de pedir desculpas antes de falar.
 1 cobrar | Perguntar o que vai custar em casa | Pode azedar o entusiasmo.
 =s Todo mundo pergunta isso para mim. Ninguém pergunta para os outros.
-= Tempo. Vai custar tempo. Eu já sei de quem.
+= Vai custar tempo com a família. Eu penso nisso toda noite.
 > {n} pôs hora para voltar para casa. Cumpre quase sempre.
 
 ## estudar | Voltar a estudar | meta:estudar p+16 e+16 | {n} abre o livro na mesa da cozinha quando a casa dorme.
 1 apoiar | Pagar o material | Não resolve tudo. Resolve a mesa.
 $ 700
-= Livro novo tem um cheiro que ofende os usados.
+= Livro novo! Eu só estudei em livro usado a vida toda.
 * Você pagou os livros [dele|dela]. | Passou os livros adiante, com uma dedicatória para quem viesse depois. O seu nome está lá.
 > {n} passou de ano. Os livros têm marca de café em todas as páginas.
 1 abrir | Tomar a lição | Você pergunta, [ele|ela] responde.
@@ -127,7 +127,7 @@ $ 700
 > {n} ficou mais um ano. Diz que não foi só por você.
 1 ouvir | Perguntar do que [ele|ela] quer fugir | A pergunta que ninguém fez.
 =s De perguntas.
-= Do domingo. Aqui o domingo não acaba.
+= Dos domingos. Aqui eu passo o domingo inteiro sem falar com ninguém.
 * Você perguntou do que [ele|ela] queria fugir. | Mudou o domingo antes de mudar de cidade. Funcionou por enquanto.
 > {n} arrumou um lugar para ir aos domingos.
 
@@ -137,8 +137,8 @@ $ 700
 * Você disse que [ele|ela] seria [bom|boa] em ter uma família. | Repete a sua frase quando perde a coragem.
 > {n} parou de dizer que era "coisa que passa".
 1 brincar | Apresentar uma pessoa que você conhece | Pode dar em nada. Pode dar em jantar.
-= Se essa pessoa tiver cavalo, eu vou embora.
-~ Não tinha cavalo. Tinha um riso muito alto.
+= Se for igual à última que me apresentaram, eu vou embora.
+~ Não era. Era alguém de riso muito alto.
 * Você apresentou [ele|ela] a alguém de riso alto. | O riso alto virou só amizade. Continua alto.
 > Foram três jantares e uma amizade. {n} culpa e agradece você.
 1 ouvir | Ouvir sem dar solução | Difícil. Vale.
@@ -152,7 +152,7 @@ $ 700
 * Você passou uns dias na casa vazia [dele|dela]. | Lembra dos barulhos que você fez naquela semana. Diz que foi o que segurou.
 > A casa [dele|dela] tem um prato só na mesa, e isso já não dói.
 1 ouvir | Ouvir a história inteira, pela quarta vez | Cada vez muda uma coisa.
-= Desta vez eu fui menos vítima, reparou?
+= Hoje eu contei também a minha parte da culpa, reparou?
 * Você ouviu a mesma história quatro vezes. | Conta a separação em duas frases. "A versão longa só {eu} conhece."
 > {n} parou de contar a história. Ela acabou.
 1 franco | Dizer que [ele|ela] também errou | Arriscado.
@@ -165,7 +165,7 @@ $ 700
 = Esta blusa, não. Esta pode. Esta, não.
 ~ Foram três blusas em quatro horas.
 * Você ajudou com o armário, três blusas em quatro horas. | Terminou o armário sem ninguém. Guardou aquela blusa.
-> O armário tem espaço. {n} pôs ali uma planta, que não gosta do escuro. Teimosia.
+> O armário tem espaço. {n} pôs ali uma planta, que não gosta do escuro. Insistiu até a planta pegar.
 1 abrir | Falar de quem morreu pelo nome | Todo mundo evita.
 = Faz tempo que eu não ouvia o nome em voz alta.
 * Você falou, pelo nome, de quem todo mundo evitava. | Diz o nome em voz alta, na mesa, sem ninguém parar de comer.
@@ -183,10 +183,10 @@ $ 700
 1 apoiar | Pagar um tratamento melhor | Sai do seu dinheiro.
 $ 8000
 # saude
-= É dinheiro demais para um corpo usado.
+= É dinheiro demais. Eu não sei como agradecer.
 * Você pagou um tratamento melhor para [ele|ela]. | Subiu a escada até a sua porta, sem parar. Fez questão de subir.
 > {n} está mais forte do que no ano passado.
-1 brincar | Levar uma coisa boba para rir | Remédio que não tem na farmácia.
+1 brincar | Levar uma coisa boba para rir | Uma tarde sem falar de doença.
 = Ai. Rir dói. Faz de novo.
 * Você fez [ele|ela] rir quando doía. | Ainda pede a mesma bobagem quando vai ao médico.
 > {n} diz que aquela tarde contou como tratamento.
@@ -219,7 +219,7 @@ $ 8000
 = Eu estava de pijama. Entra. Não repara. Repara no pão.
 > {n} passou a comprar pão para dois, por garantia.
 
-## trabalhoruim | Um trabalho que machuca | trabalha p+20 e+18 !negocio | {n} volta do trabalho de {oficio} e leva uma hora para virar gente.
+## trabalhoruim | Um trabalho que machuca | trabalha p+20 e+18 !negocio | {n} volta do trabalho de {oficio} e fica uma hora sem conseguir falar com ninguém.
 1 franco | Dizer que dá para sair | Dizer é fácil. [Ele|Ela] sabe.
 = Dá? Fala de novo, que eu quero ver se acredito.
 * Você disse que dava para sair daquele trabalho. | Sabe o dia exato em que você disse que dava para sair.
@@ -263,7 +263,7 @@ $ 5000
 * Você passou a ligar todo dia na mesma hora. | Um dia você atrasou. {n} ligou: "morreu?"
 > O telefone toca todo dia. {n} atende dizendo "estou viv[o|a]".
 1 cobrar | Insistir para [ele|ela] mudar de casa | A família pensa igual. [Ele|Ela], não.
-=s Eu mudo. Num caixão.
+=s Daqui ninguém me tira.
 = Vocês têm razão. E eu não vou.
 > {n} não mudou. Pôs um relógio na cozinha, para a panela.
 
@@ -282,7 +282,7 @@ $ 5000
 > {n} esqueceu o nome de duas pessoas da caixa.
 
 ## criancamedo | O que assusta [ele|ela] | p+4 p-10 e+14 | {n} não quer entrar na sala nova. Não diz por quê.
-1 ouvir | Abaixar e perguntar no ouvido | Do tamanho [dele|dela].
+1 ouvir | Abaixar e perguntar no ouvido | Na altura [dele|dela].
 = Aquele relógio faz barulho de bicho.
 ~ Vocês foram conhecer o relógio. Chama-se Horácio.
 * Você se abaixou, e soube do relógio. | Abaixou para falar com uma criança assustada. Sabia como, porque alguém fez isso antes.
@@ -321,7 +321,7 @@ $ 5000
 * Você levou [ele|ela] para ver gente trabalhar. | Recebe jovens para um dia no trabalho. Aprendeu com você.
 > {n} riscou quatro ideias e circulou uma.
 1 franco | Dizer que dá para errar e trocar | Ninguém disse isso ainda.
-= Dá? Então por que todo mundo fala como se fosse tatuagem?
+= Dá? Então por que todo mundo fala como se fosse para sempre?
 * Você disse que dava para errar e trocar de caminho. | Trocou de caminho sem drama. Ligou só para avisar: "troquei".
 > {n} escolheu uma coisa para começar. A lápis.
 
@@ -387,7 +387,7 @@ $ 300
 * Você ficou uma tarde com as crianças [dele|dela]. | As crianças fizeram um desenho seu. Você tem seis braços.
 > {n} dormiu naquela tarde. Ainda fala dela.
 1 ouvir | Perguntar por [ele|ela], não pelas crianças | Ninguém mais pergunta.
-= Por mim? Espera. Deixa eu lembrar.
+= Por mim? Faz tempo que ninguém pergunta. Estou cansad[o|a].
 * Você perguntou por [ele|ela], e não pelas crianças. | Pergunta por você primeiro. O resto, depois.
 > {n} separou uma noite por mês para si.
 1 brincar | Dar um presente barulhento às crianças | Guerra.
@@ -413,7 +413,7 @@ $ 120
 
 ## casamento | [Ele|Ela] e {parD} | p+22 e+18 | {n} e {parD} andam educados demais um com o outro.
 1 ouvir | Perguntar como vai a casa | E esperar.
-= Limpa. Muito limpa. Ninguém suja nada.
+= Em ordem. Ninguém briga, ninguém ri. A gente quase não se fala.
 * Você perguntou pela casa, e [ele|ela] entendeu. | Perguntou a você como ia a casa. Do mesmo jeito.
 > {n} e {parD} brigaram, finalmente, e depois riram.
 1 apoiar | Ficar com o que for preciso para [ele|ela] e {parD} saírem | Uma noite dos dois.

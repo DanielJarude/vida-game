@@ -44,7 +44,7 @@ export const AMIGOS72 = `
 1 brincar | (Desenhar um quarto quadradinho: "a professora está vindo")
 ~ Ela estava. O bilhete foi engolido. Não pela professora.
 1 desviar | (Marcar "não")
-= Você marcou "não" apertando demais o lápis.
+= Você demorou demais para marcar esse "não".
 
 ## primeirobaile | O que vestir | e+13 e-18 | A festa é amanhã, e o guarda-roupa foi reprovado.
 - Eu tenho três roupas. Uma é de velório, uma é de ginástica e uma é da minha mãe.
@@ -57,7 +57,7 @@ export const AMIGOS72 = `
 = Então a gente vai junto e não gosta junto.
 ~ Não gostaram tanto que saíram às duas da manhã.
 
-## turmanova | [Ele|Ela] tem outros amigos | e+11 e-18 | Você viu de longe. Doeu de perto.
+## turmanova | [Ele|Ela] tem outros amigos | e+11 e-18 | Você viu de longe, no recreio, e doeu.
 - Você sumiu no recreio. Eu guardei lugar.
 1 abrir | Achei que você não ia reparar.
 = Eu reparo. Só não sei fazer duas coisas ao mesmo tempo, e gente nova é difícil.
@@ -75,14 +75,14 @@ export const AMIGOS72 = `
 ## futuro18 | Cada um para um lado | e+16 e-21 | O último ano está acabando.
 - Daqui a dez anos a gente vai se encontrar e fingir que lembra o nome um do outro.
 1 limite | Eu não vou esquecer o seu nome.
-= Eu mudo de nome, só para testar.
+= Vou cobrar isso daqui a dez anos.
 1 apoiar | Marca um dia. Todo ano, o mesmo dia.
 = Qual?
 2 brincar | O dia mais sem graça do ano.
 = Então é hoje. Já começou.
 * Vocês escolheram o dia mais sem graça do ano para se ver sempre. | Chegou o dia mais sem graça do ano. [Ele|Ela] apareceu, ou deu um jeito de aparecer.
 1 abrir | Estou com medo do que vem.
-= Eu também. Mas eu com medo e você com medo já é uma turma.
+= Eu também. Pelo menos a gente está com medo junto.
 
 ## chefe | O dia [dele|dela] no trabalho | trabalha p+18 e+18 | [Ele|Ela] sentou e só depois respirou.
 - Hoje me chamaram de "peça importante". Peça. Eu fiquei olhando a porta.
@@ -92,18 +92,18 @@ export const AMIGOS72 = `
 = Você fala como se fosse sério. Fala de novo.
 * Você disse o nome [dele|dela] e "bom trabalho". | [Ele|Ela] chama todo mundo pelo nome no trabalho. Diz que aprendeu numa mesa de bar.
 1 brincar | Peça de quê? De museu?
-= De reposição.
+= De reposição. Se eu falto, põem outra no lugar.
 1 franco | Você reclama disso há anos.
 =s Obrigad[o|a] pelo aviso.
-= Eu sei. Você contou quantos? Não fala.
+= Eu sei. Nem eu aguento mais me ouvir.
 2 abrir | Eu queria ver você sair de lá rindo.
-= Então vou começar a procurar. Mas procuro devagar, com raiva.
+= Então vou começar a procurar. Você me ajuda?
 * Você disse que queria ver [ele|ela] sair rindo do trabalho. | Mudou de setor. Pequeno, longe do barulho. Saiu rindo na primeira sexta.
 
 ## amorp | [Ele|Ela] conheceu alguém | solteiro p+17 e+16 | Está mexendo no copo faz dez minutos.
 - Não é nada. É só que eu decorei o caminho da casa da pessoa.
 1 brincar | Que horror. Você está sorrindo.
-= Tira esse sorriso de mim, então.
+= Estou, não é? Não consigo parar.
 1 ouvir | Conta do começo.
 = A pessoa riu de uma coisa minha que não era piada. E não pediu desculpa.
 2 apoiar | Isso parece bom.
@@ -113,7 +113,7 @@ export const AMIGOS72 = `
 = Vou com calma. Já fui lá quatro vezes, com calma.
 1 cobrar | De novo?
 =s Se for para isso, eu conto para o garçom.
-= De novo. Eu sou [um otimista|uma otimista], é doença.
+= De novo. Eu não aprendo. Mas desta vez parece diferente.
 
 ## amorfim | Acabou | separado p+17 e+16 | [Ele|Ela] apareceu com uma sacola. Dentro, uma chaleira.
 - Dividimos as coisas. Eu fiquei com a chaleira. Eu nem tomo chá.
@@ -121,14 +121,14 @@ export const AMIGOS72 = `
 ~ Tomaram um chá horrível. Repetiram.
 * Vocês estrearam a chaleira da separação. | A chaleira continua sendo usada. O chá melhorou. [Ele|Ela] também.
 1 ouvir | O que aconteceu?
-= Nada. Esse foi o problema. Anos de nada, bem educados.
+= Nada de grave. A gente foi parando de conversar, e um dia não tinha mais assunto.
 1 brincar | Podia ter ficado com a televisão.
 = Pois é! Eu sou péssim[o|a] em separação.
 1 franco | Eu nunca achei que combinassem.
 =s Todo mundo achou isso, e ninguém avisou.
 = Por que você não disse?
 2 franco | Porque você estava feliz.
-= Está bem. Da próxima vez, diz assim mesmo. Mas com chá.
+= Está bem. Da próxima vez, me diz assim mesmo.
 
 ## dividido | A conta do bar | p+18 e+18 | Uma discussão sobre quem comeu a última porção.
 - Eu tive UMA azeitona. Uma. E dividiram por igual.
@@ -137,9 +137,9 @@ export const AMIGOS72 = `
 ~ Contaram os caroços. Foram onze.
 * Os caroços provaram: foram onze azeitonas. | Você ganhou um vidro de azeitonas de aniversário. Faltava uma.
 1 apoiar | Deixa que eu pago a sua azeitona.
-= Obrigad[o|a]. A honra não tem preço, mas a azeitona tem.
+= Obrigad[o|a]. Agora fiquei com vergonha de ter brigado por isso.
 1 ouvir | Está apertado este mês?
-= Está. Não ia falar. A azeitona falou por mim.
+= Está. Eu não ia falar, mas acho que deu para perceber.
 2 apoiar | Então semana que vem é na minha casa, com ovo frito.
 = Ovo frito é melhor do que aqui. Eu nunca disse isso ao dono.
 * Vocês trocaram o bar por ovo frito em casa. | O dinheiro voltou, e o ovo frito ficou. Virou o prato oficial.
@@ -150,14 +150,14 @@ export const AMIGOS72 = `
 = De roupa. Com um pombo assistindo.
 * Você nadou numa fonte de um palmo. | Passaram pela fonte. [Ele|Ela] tirou o chapéu, em respeito ao pombo.
 1 desviar | Isso nunca aconteceu.
-= Tenho uma testemunha com asas.
+= Aconteceu, sim. O pombo não me deixa mentir.
 1 ouvir | E como a gente voltou?
 = A pé. Você cantou. Dois vizinhos cantaram junto. Foi a melhor parte, e você não lembra.
 
 ## fazbem | Um silêncio diferente | p+16 e+16 | [Ele|Ela] respondeu "tudo bem" rápido demais.
 - Tudo bem. E com você? Tudo bem. Que bom. Tudo bem.
 1 ouvir | Você disse "tudo bem" três vezes.
-= Foi? É que uma só não estava segurando.
+= Foi? É que não está tudo bem.
 2 ouvir | (Esperar)
 ~ Demorou. Depois veio tudo de uma vez, sem ordem. Você não tentou pôr em ordem.
 * Você esperou [ele|ela] falar, sem pôr ordem. | Percebeu que você disse "tudo bem" rápido demais. Sentou e esperou.
@@ -165,7 +165,7 @@ export const AMIGOS72 = `
 = Andando eu consigo.
 * Vocês andaram até [ele|ela] conseguir falar. | Quando um dos dois não está bem, o outro só pergunta: "vamos andar?"
 1 abrir | Comigo não está tudo bem, na verdade.
-= Ah, graças a Deus. Comigo também não.
+= Obrigad[o|a] por dizer. Comigo também não.
 1 desviar | Que bom!
 = É. Que bom.
 ~ [Ele|Ela] foi embora mais cedo.
@@ -178,14 +178,14 @@ export const AMIGOS72 = `
 = Todo mundo para na trinta. Eu também.
 * Vocês dois pararam na página trinta do mesmo livro. | Terminou o livro. Ligou só para dizer que piora depois da trinta.
 2 brincar | Li o "devolver".
-= E não entendeu a mensagem do autor.
+= E mesmo assim não devolveu.
 1 perdoar | Leva. Faz {anos} anos que eu olho para ele com culpa.
-= Fica. Sem a culpa ele não tem graça.
+= Fica com ele. Eu também nunca terminei.
 
 ## filhosamigo | A vida com criança | pai p+20 e+20 !temfilho | [Ele|Ela] chegou com uma mancha no ombro e não sabe.
 - Eu dormi quatro horas. Somando a semana.
 1 brincar | Tem uma coisa no seu ombro.
-= Tem? Deixa. É a minha medalha.
+= Tem? Deixa. Todas as minhas roupas estão assim.
 1 apoiar | Me dá uma tarde. Eu fico com a criança.
 = Você sabe trocar fralda?
 2 franco | Não.
@@ -196,26 +196,26 @@ export const AMIGOS72 = `
 * Você disse que sentia falta [dele|dela] sem hora para voltar. | A criança cresceu. [Ele|Ela] apareceu sem hora para voltar, e bocejou às dez.
 
 ## filhosdois | Dois pais cansados | pai temfilho p+20 e+20 | As crianças brincam. Vocês dois olham para o nada.
-- Já reparou que a gente só conversa em pedaços de
-1 brincar | De quê?
-= Não lembro. Alguém gritou.
-~ Alguém tinha gritado mesmo.
+- Já reparou que a gente nunca mais terminou uma conv… Desce daí! Desculpa. O que eu dizia?
+1 brincar | Que a gente nunca termina uma conversa.
+= Isso! Exatamente is… Larga o seu irmão!
+~ Ficou para outro dia.
 1 abrir | Tem dia que eu me escondo no banheiro.
 = Todo mundo se esconde. O meu tem revista.
 * Vocês contaram que se escondem no banheiro. | Mandou uma revista para o seu banheiro, embrulhada.
 1 apoiar | Este sábado você descansa e as crianças ficam comigo. No outro a gente troca.
-= Você acabou de inventar a civilização.
-* Combinaram sábados alternados com as crianças. | As crianças cresceram achando que tinham duas casas. Tinham.
+= Um sábado inteiro para dormir? Fechado.
+* Combinaram sábados alternados com as crianças. | As crianças cresceram achando que tinham duas casas.
 
 ## distanciaam | Longe | longe p+18 e+18 | Uma vez por mês, mais ou menos. Mais para menos.
 - Aqui ninguém sabe quem eu era. Dá para inventar. Eu disse que jogo tênis.
 1 brincar | E joga?
-= Agora tenho que jogar! Segunda-feira. Estou com dor até na raquete.
+= Agora tenho que jogar! Segunda-feira. Estou com dor no corpo inteiro.
 * [Ele|Ela] inventou que joga tênis e teve que aprender. | Ganhou um torneio pequeno de tênis. Culpa sua, que riu.
 1 ouvir | Você fez amigos?
-= Fiz colegas. Amigo é quem sabe da fonte, do cavalo, dessas coisas.
+= Fiz colegas. Amigo é quem me conhece de antes, como você.
 2 abrir | Então eu vou aí contar tudo para eles.
-= Não ousa. Vem.
+= Vem mesmo. Pode contar tudo.
 1 abrir | Aqui também mudou. Falta você.
 = Fala isso de novo quando eu estiver fazendo a mala. Eu ainda não sei para que lado.
 
@@ -227,10 +227,10 @@ export const AMIGOS72 = `
 1 brincar | O garçom daqui me trata mal. Estava com saudade.
 = Ele trata todo mundo mal. É democrático.
 1 ouvir | Isso incomoda você?
-= Me incomoda não saber retribuir. Você me deu uma viagem, e eu dei uma caneca.
+= Me incomoda não poder retribuir. Lembra do seu aniversário? Eu só pude dar uma caneca.
 2 abrir | Eu uso a caneca todo dia.
 = Mentira.
-~ Você mostrou a marca na mesa. [Ele|Ela] não falou mais de viagem.
+~ Você mostrou a marca na mesa. [Ele|Ela] ficou sem jeito, contente.
 * Você mostrou que usa a caneca todo dia. | A caneca quebrou. [Ele|Ela] mandou outra igual antes de você contar.
 
 ## apertoam | [Ele|Ela] percebeu | apertada p+18 e+18 | Você disse que não estava com fome.
@@ -238,18 +238,18 @@ export const AMIGOS72 = `
 1 abrir | Este mês não fechou.
 = Obrigad[o|a] por falar. Eu pensei em dezessete jeitos de perguntar.
 2 agradecer | E esse foi o melhor?
-= Os outros eram piores. Um tinha música.
+= Os outros eram piores. Sempre que precisar, me fala.
 * Você contou que o mês não fechou. | Quando o mês [dele|dela] não fechou, contou no primeiro dia. Disse que aprendeu com você.
 1 desviar | É dieta.
 = Está bem. Eu pedi dois sem querer. Um vai para o lixo, então.
 ~ Não foi para o lixo.
 1 limite | Não quero falar disso.
-= Certo. Fica o prato. O prato não faz pergunta.
+= Certo. Não pergunto mais. Mas come alguma coisa comigo.
 
 ## doenteam | No hospital | doente p+18 e+18 | [Ele|Ela] está de avental, e o avental não fecha.
-- Se for para chorar, chora do lado de cá, que daí dá para ver o seu rosto.
+- Se for para chorar, chora aqui do meu lado, para eu poder rir de você.
 1 brincar | Que avental elegante.
-= É aberto atrás. Moda.
+= É aberto atrás. Não olha quando eu levantar.
 1 abrir | Eu fiquei com medo.
 = Eu também. A gente podia revezar. De manhã eu, de tarde você.
 * Combinaram revezar o medo. | Você estava com medo de uma coisa. [Ele|Ela] olhou o relógio: "agora é o meu turno, descansa".
@@ -261,9 +261,9 @@ export const AMIGOS72 = `
 ## perdidos | Os que se foram | p+55 e+55 | A lista de aniversários encolheu.
 - Risquei mais um nome da agenda. Aí escrevi de novo. Ninguém confere a minha agenda.
 1 ouvir | Quem era?
-= Aquele que ria pelo nariz. Você riu dele e ele riu de você. Ninguém ganhou.
+= Aquele que ria pelo nariz. A gente ria só de ouvir.
 1 apoiar | Deixa escrito.
-= Vou deixar. Dá para ligar, mas ninguém atende. É só essa a diferença.
+= Vou deixar. Gosto de abrir na letra e ver o nome ali.
 * Vocês deixaram os nomes escritos na agenda. | Leram a agenda inteira em voz alta, os que atendem e os que não.
 1 abrir | Eu tenho medo de ser o último nome.
 = Então eu ligo todo dia. Se eu não ligar, liga você.
@@ -306,7 +306,7 @@ export const AMIGOS72 = `
 =s Do jeito que você ouviu. Eu estava com raiva.
 = Disse que você só aparece quando precisa. Eu estava precisando, e você não apareceu.
 1 desviar | Não sei do que você está falando.
-= Sabe. Mas está bem.
+= Sabe, sim. Quando quiser conversar, eu quero pedir desculpa.
 
 ## planoviagem | A viagem que nunca sai | p+20 e+20 | Tem até pasta com o nome.
 - Este ano sai. Eu disse isso em todos os outros. Mas este ano eu comprei meia.
@@ -324,10 +324,10 @@ export const AMIGOS72 = `
 ## conselho | [Ele|Ela] pediu a verdade | p+16 e+16 | "Mas a verdade mesmo", avisou.
 - Eu sou uma pessoa difícil?
 1 franco | É. E vale a pena.
-= Começou mal e terminou bem. Vou ficar com o final.
+= Obrigad[o|a] por dizer as duas coisas.
 * Você disse que [ele|ela] é difícil, e que vale a pena. | Apresentou você a alguém: "esta pessoa acha que eu valho a pena". Sorriu com o canto da boca.
 1 brincar | Tenho que responder com advogado presente?
-= Já respondeu.
+= Isso já é um sim, não é?
 1 ouvir | Quem disse isso?
 = Uma pessoa que foi embora. Na hora eu achei que era só raiva dela.
 2 apoiar | Pode ter sido só raiva.

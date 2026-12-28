@@ -11,7 +11,7 @@ export const FILHOS72 = `
 2 brincar | Ele fica com o seu quarto.
 = Coitado. É frio lá.
 1 franco | Monstro não existe.
-= Então conta isso para ele.
+= Então vai lá comigo ver.
 
 ## porque | O décimo quinto porquê | p+3 p-7 | A conversa começou no cachorro e chegou na morte.
 - E por que as pessoas param?
@@ -39,9 +39,9 @@ export const FILHOS72 = `
 = Ele não gostou de você hoje.
 
 ## escolap | O recreio | p+6 p-11 | "Foi normal." Ninguém fala "normal" desse jeito.
-- Foi normal. Eu fiquei perto da árvore. A árvore é normal.
+- Foi normal. Eu fiquei sentad[o|a] perto da árvore.
 1 ouvir | Quem mais estava perto da árvore?
-= Ninguém. Por isso ela é boa.
+= Ninguém. Eu fico lá sozinh[o|a].
 2 apoiar | Amanhã quer levar um jogo? Jogo chama gente.
 ~ Levou. Voltou contando de uma pessoa que trapaceia muito bem.
 * Você deu a ideia do jogo, e [ele|ela] saiu de perto da árvore. | O melhor amigo [dele|dela] é aquela pessoa que trapaceava no jogo do recreio.
@@ -61,13 +61,13 @@ export const FILHOS72 = `
 ~ A nota era horrível. A letra, linda.
 * [Ele|Ela] apresentou as qualidades antes da nota. | Numa entrevista de emprego, começou pelas qualidades. Contou a você rindo.
 1 ouvir | O que você não entendeu?
-= A partir da página quatro. São duzentas.
+= Tudo depois da página quatro. O livro tem duzentas.
 2 apoiar | Então a gente volta para a quatro.
 = Hoje? Ainda tem hoje?
 * Vocês voltaram juntos para a página quatro. | Voltou à página quatro de outra coisa, sem você. E mandou uma foto da página, ou contou por telefone.
 1 cobrar | Embaixo do colchão?
-=s Dava para sentir de cima. Já foi castigo.
-= Eu dormi mal três noites. Já paguei metade.
+=s Eu sabia que você ia ficar assim.
+= Eu estava com medo de mostrar. Dormi mal três noites.
 
 ## vergonha | Você na porta da escola | p+11 p-15 | Uma distância de segurança foi negociada.
 - Você pode me deixar na esquina? Não é por nada. É pela sua buzina.
@@ -104,8 +104,8 @@ export const FILHOS72 = `
 * [Ele|Ela] disse que queria chegar em casa e ainda ter assunto. | Chegou em casa com assunto. Ficou horas. Perguntou se você ainda lembrava da frase. Você lembrava.
 1 abrir | Eu também não queria uma igual à dos meus.
 = E conseguiu?
-2 franco | Em parte. Fiquei com a parte boa e com o ronco.
-= Então eu fico com a sua risada e devolvo o ronco.
+2 franco | Em parte. Mudei umas coisas e repeti outras.
+= Então eu também posso ficar só com a parte boa.
 1 cobrar | A minha vida paga a sua.
 =s Está vendo? É disso que eu estou falando.
 = Eu sei. Desculpa. Eu falei torto.
@@ -116,16 +116,16 @@ export const FILHOS72 = `
 = Não aluga o meu quarto antes de quarta.
 * [Ele|Ela] deixou o travesseiro para ter que voltar. | Veio buscar o travesseiro. Dormiu nele e deixou de novo.
 1 abrir | Eu vou sentir falta do barulho.
-= Eu gravo a porta batendo e mando para você.
+= Eu venho no domingo fazer barulho.
 1 brincar | Já tenho três interessados no quarto.
-= Cobra caro. Tem infiltração.
+= Nem brinca. Eu volto para dormir aqui.
 1 cobrar | Está com pressa por quê?
 =s Porque se eu for devagar eu não vou.
-= Não é pressa. É coragem com prazo.
+= Não é pressa. É que, se eu pensar muito, eu desisto.
 
 ## adulto1 | A primeira conta de luz | p+18 p-32 !casa | [Ele|Ela] ligou indignad[o|a].
-- Você sabia que luz é PAGA? Todo mês?
-1 brincar | Nunca reparei. Eu gritava "apaga a luz" por esporte.
+- Você sabia que a conta de luz vem todo mês? E que é cara desse jeito?
+1 brincar | Por que você acha que eu vivia gritando "apaga a luz"?
 = Hoje eu apaguei a luz de uma visita. Com a visita dentro.
 * [Ele|Ela] apagou a luz com a visita dentro. | A casa [dele|dela] é a mais escura da rua. Tem orgulho disso.
 1 apoiar | Me mostra a conta. Tem um truque com o chuveiro.
@@ -136,21 +136,21 @@ export const FILHOS72 = `
 ## erroseu | Uma coisa que você fez | p+20 e+38 | [Ele|Ela] escolheu um dia calmo. Isso assustou mais.
 - Tem uma coisa de quando eu era criança que eu nunca disse. Você esqueceu um dia. Era importante para mim.
 1 ouvir | Qual dia?
-= A apresentação. Eu era uma árvore. Fiquei procurando você de dentro do tronco.
+= A apresentação. Eu fazia o papel de árvore. Fiquei procurando você na plateia.
 2 perdoar | Eu devia ter ido. Me desculpa.
-= Obrigad[o|a]. A árvore desculpa também.
+= Obrigad[o|a]. Eu precisava ouvir isso.
 * Você pediu desculpas pela apresentação em que não foi. | Convidou você para uma coisa pequena, sem importância. Você foi. [Ele|Ela] procurou você e achou.
 2 franco | Eu lembro. Eu estava trabalhando e fiquei com vergonha de dizer que esqueci.
-= Isso é pior e é melhor. Obrigad[o|a] pela verdade.
+= Dói saber. Mas prefiro a verdade.
 * Você contou a verdade sobre o dia que esqueceu. | Esqueceu um dia importante de alguém e disse a verdade na hora. Disse que tinha visto fazer.
 1 cobrar | Eu fiz o que pude.
 =s Eu sei. Eu só queria contar, não era uma conta.
-= Fez. Eu também estou fazendo o que posso, e estou contando.
+= Eu sei que fez. Só queria que você soubesse que eu senti.
 1 desviar | Faz tanto tempo.
-= Faz. Era para já ter passado, então.
+= Faz. E mesmo assim eu ainda lembro.
 
 ## opiniao | [Ele|Ela] pediu opinião. Mesmo. | p+18 trabalha e+36 | "Não é para resolver", avisou antes.
-- Me ofereceram uma coisa melhor longe daqui. Eu quero saber o que você acha, e depois quero poder não fazer.
+- Me ofereceram uma coisa melhor longe daqui. Quero saber o que você acha. Mas a decisão é minha.
 1 franco | Eu acho que você já decidiu.
 = Decidi. Queria ouvir a decisão na sua voz.
 * Você disse que [ele|ela] já tinha decidido. | Quando está em dúvida, liga: "fala aí o que eu já decidi".
@@ -166,13 +166,13 @@ export const FILHOS72 = `
 - Alguém disse que eu só estou onde estou por sua causa. E eu não soube o que responder.
 1 franco | Em parte, é verdade. E o resto você fez.
 = Quanto por cento?
-2 brincar | Os cotovelos são seus.
-= Os cotovelos são horríveis. São seus também.
+2 brincar | A teimosia é toda sua.
+= A teimosia eu herdei de você.
 2 franco | A porta foi minha. Ficar na sala foi você.
 = Isso eu posso responder.
 * Você disse que a porta foi sua, e ficar na sala foi [ele|ela]. | Abriu uma porta para alguém e disse a mesma frase. Contou a você depois.
 1 abrir | Eu tenho medo de ter dado demais.
-= Deu. Mas deu bronca também. Equilibrou.
+= Deu bastante. Mas cobrou bastante também.
 1 cobrar | Quem disse isso?
 =s Não importa quem. Importa que eu não soube responder.
 = Você ia ligar para a pessoa, não ia? Por isso eu não digo.
@@ -183,11 +183,11 @@ export const FILHOS72 = `
 = Então eu posso perguntar a você e fingir?
 2 apoiar | É assim que funciona há séculos.
 = Então está todo mundo fingindo. Que alívio enorme.
-* Você contou que perguntava e fingia. | Uma pessoa pediu conselho de criança a [ele|ela]. Atendeu você no viva-voz, escondido.
+* Você contou que perguntava e fingia. | Uma pessoa pediu conselho de criança a [ele|ela]. [Ele|Ela] ligou para você e repetiu a resposta.
 1 brincar | Está no manual.
 = Que manual?
 2 brincar | Você babou nele em cima da mesa.
-= Então a culpa é minha.
+= Então por isso falta uma página.
 1 apoiar | Dorme. Eu fico com o turno da noite.
 ~ [Ele|Ela] dormiu onde estava sentad[o|a].
 * Você ficou com o turno da noite. | Ainda fala daquela noite de sono como quem fala de uma viagem.
@@ -195,7 +195,7 @@ export const FILHOS72 = `
 ## longefilho | O telefonema de domingo | longe p+18 e+36 | Toca às seis. Às vezes às seis e dez.
 - Estou ligando no horário. Pode anotar.
 1 brincar | Seis e quatro.
-= O seu relógio está adiantado desde que eu nasci.
+= O seu relógio é que está adiantado.
 * O telefonema de domingo tem horário e fiscal. | Ligou às seis em ponto. Tinha esperado com o telefone na mão, você percebeu.
 1 abrir | Eu fico sentad<o|a> do lado do telefone.
 = Eu sei. Você atende antes de tocar.
@@ -206,17 +206,17 @@ export const FILHOS72 = `
 ~ Agora tem telefonema às terças também.
 * [Ele|Ela] contou que se sente sozinh[o|a] às terças. | A terça não é mais triste. O telefonema continua.
 
-## amorfilho | Quem [ele|ela] trouxe | !solteiro p+17 e+36 | {n} apresentou alguém e ficou olhando para a sua sobrancelha.
-- Fala logo. A sua sobrancelha já falou.
+## amorfilho | Quem [ele|ela] trouxe | !solteiro p+17 e+36 | {n} apresentou alguém e ficou olhando para ver a sua reação.
+- Fala logo o que achou. Pela sua cara, já achou alguma coisa.
 1 apoiar | Gostei. Você ri diferente perto dessa pessoa.
 = Diferente bom?
 2 apoiar | Diferente antigo. Ria assim aos seis anos.
 ~ [Ele|Ela] olhou para a pessoa na sala e riu de novo, do mesmo jeito.
 * Você reparou que [ele|ela] voltou a rir como aos seis anos. | Repetiu num brinde o que você disse da risada. Não conseguiu terminar.
-1 brincar | A sobrancelha age sozinha.
-= Controla essa coisa no casamento.
+1 brincar | Minha cara é assim mesmo.
+= Então controla a cara no próximo almoço.
 1 franco | Não sei ainda. Me dá tempo.
-= Dou. Mas come com a gente no sábado, que é onde o tempo passa.
+= Dou. Mas come com a gente no sábado, e aí vocês conversam.
 1 cobrar | De onde saiu essa pessoa?
 =s Da minha vida. Eu tenho uma.
 = De um ônibus. É uma ótima história, se você sentar.
@@ -224,7 +224,7 @@ export const FILHOS72 = `
 ## velhofilho | [Ele|Ela] já tem cabelo branco | p+45 e+65 | Você viu na luz da cozinha.
 - Pode falar. Eu já vi. São onze.
 1 brincar | Doze. Atrás também.
-= Traição da nuca.
+= Atrás eu nem sabia. Obrigad[o|a].
 1 abrir | Eu lembro desse cabelo em pé, no seu primeiro dia.
 = Eu tenho mais idade hoje do que você tinha naquele dia.
 ~ Fizeram a conta. Era verdade. Ninguém gostou da conta.
@@ -235,8 +235,8 @@ export const FILHOS72 = `
 ## cuidafilho | [Ele|Ela] quer que você venha morar junto | e+70 p+30 | Trouxe a planta da casa desenhada.
 - Este quarto pega sol. Não é para decidir hoje. Mas pega sol.
 1 abrir | Eu tenho medo de atrapalhar.
-= Você limpou o meu vômito num avião. Vem atrapalhar à vontade.
-* [Ele|Ela] ofereceu a você um quarto com sol. | O quarto do sol continua vazio. Põe flor nele, "para não perder a prática".
+= Você cuidou de mim a vida toda. Não atrapalha nada.
+* [Ele|Ela] ofereceu a você um quarto com sol. | O quarto do sol continua esperando. [Ele|Ela] põe flor nele toda semana.
 1 limite | Aqui eu sei onde fica cada coisa.
 = Está certo. Eu respeito. Vou reclamar todo mês, mas respeito.
 1 brincar | O café está incluído?
@@ -259,7 +259,7 @@ export const TRABALHO72 = `
 ## cafe | A cozinha do trabalho | trab e+16 | O café acabou, e alguém fingiu que não viu.
 - Quem toma o último gole e deixa a garrafa vazia devia ser estudado.
 1 franco | Fui eu.
-= Você? Eu defendi você numa reunião!
+= Você? E eu acusando os outros a semana inteira!
 ~ Você fez outro café. Está perdoad<o|a>, por enquanto.
 * Você confessou o crime do café. | Ainda anuncia, quando você entra na cozinha: "protejam a garrafa".
 1 brincar | Vamos colher impressões digitais.
@@ -268,9 +268,9 @@ export const TRABALHO72 = `
 = Está vendo? É por isso que eu gosto de você. É por isso e só por isso.
 
 ## chefe | Falar do chefe | trab e+16 | Olharam para os dois lados antes.
-- Ele disse "vamos alinhar". Eu estou alinhad[o|a] há três semanas. Não aguento mais linha.
-1 brincar | Eu durmo alinhad<o|a>.
-= Vou pedir hora extra por alinhamento.
+- Terceira reunião da semana para falar da reunião da semana que vem. Eu não aguento mais.
+1 brincar | Falta marcar uma reunião para falar disso.
+= Não dá essa ideia para ninguém.
 1 ouvir | O que ele quer de verdade?
 = Quer que eu diga que está atrasado, para ele não ter que dizer.
 2 apoiar | Então a gente diz junto.
@@ -293,7 +293,7 @@ export const TRABALHO72 = `
 = Está falando sério? Tem que levar sapato que escorrega.
 * [Ele|Ela] contou que dança às quintas. | Ganhou um troféu de dança. O último lugar também ganhava. Mostrou só a você.
 1 abrir | Eu também sou outra pessoa fora daqui.
-= Que bom. Essa daqui é meio séria.
+= Que bom. Aqui todo mundo é sério demais.
 
 ## promocao | A vaga que os dois querem | trab prox+30 e+20 | Os dois viram o aviso. Os dois disfarçaram.
 - Você vai se candidatar. Eu também. Pronto. Agora a gente pode almoçar em paz.
@@ -315,21 +315,21 @@ export const TRABALHO72 = `
 * Vocês ficaram dez minutos a mais, sem falar de trabalho. | Os dez minutos viraram costume. Têm até cadeira.
 1 abrir | Eu também demoro para levantar.
 = Eu reparei. Achei que era dedicação.
-1 brincar | A goteira pode esperar a pessoa se transformar.
-= Ela tem horário. Pinga às sete.
+1 brincar | A goteira espera mais cinco minutos.
+= Espera. Já esperou o ano inteiro.
 
 ## errotrab | Um erro que ninguém viu | trab e+18 | [Ele|Ela] mostrou uma folha só para você.
 - Eu errei isto aqui em março. Ninguém percebeu. Eu percebi ontem, às três da manhã.
 1 apoiar | Dá para consertar? Eu ajudo.
-= Dá. Leva uma tarde e a minha dignidade.
-~ Levou uma tarde. A dignidade ficou quase inteira.
+= Dá, mas leva a tarde toda.
+~ Levou a tarde toda. Ninguém mais ficou sabendo.
 * Vocês consertaram, juntos, um erro que ninguém tinha visto. | Você errou uma coisa. [Ele|Ela] apareceu com uma cadeira e duas canetas.
 1 franco | Conta para quem precisa saber.
 = Eu ia contar. Queria ensaiar com alguém que não me demite.
 * [Ele|Ela] ensaiou com você antes de contar um erro. | Virou a pessoa que os novos procuram quando erram. Aprendeu a escutar com você.
 1 desviar | Se ninguém viu, deixa.
 =s Você viu. Agora somos dois.
-= Você dorme bem, pelo jeito.
+= Eu não consigo deixar. Vou acabar contando.
 
 ## novos | Lembrar do começo | trab anos e+20 | Entrou gente nova. Com aquele medo de sempre.
 - Olha a cara daquela criatura. Você tinha essa cara.
@@ -349,7 +349,7 @@ export const TRABALHO72 = `
 1 franco | Pede para ficar por mais.
 = Mais dinheiro ou mais gente dizendo bom dia? Porque eu ficava por qualquer um dos dois.
 1 brincar | Posso ficar com a cadeira?
-= A cadeira já está prometida. Você pode disputar.
+= Pode. Mas ela range.
 `;
 export const RIVAL72 = `
 ## sala | Uma sala só com vocês dois | e+13 | A porta fechou. Ninguém mais veio.
@@ -363,27 +363,27 @@ export const RIVAL72 = `
 2 perdoar | Então a gente pode parar.
 = Pode. Vou sentir falta, mas pode.
 * Nenhum dos dois lembrava como a rixa tinha começado. | Alguém pediu que [ele|ela] falasse mal de você. Respondeu: "perdi a prática".
-1 desviar | (Olhar o teto)
-~ Doze minutos de teto.
+1 desviar | (Olhar para o outro lado)
+~ Ficaram doze minutos sem se olhar.
 
 ## respeito | Um elogio com espinho | e+15 | [Ele|Ela] falou rápido, para não ter que repetir.
 - Aquilo que você fez foi bom. Não vou repetir. Nem sob tortura.
 1 agradecer | Vindo de você, vale o dobro.
-= Então divide por dois e guarda metade.
+= Então aproveita, porque é só desta vez.
 * [Ele|Ela] elogiou você uma vez só. | Repetiu o elogio, para outra pessoa, sem saber que você ia ficar sabendo.
 1 brincar | Desculpa, o vento estava forte. Pode falar mais alto?
 = Eu odeio você.
 ~ Disse sorrindo com um lado só.
 1 cobrar | O que você quer?
 =s Nada. É por isso que ninguém elogia você.
-= Nada. Desaprendi, foi?
+= Nada. Foi só um elogio.
 
 ## injustica | O que [ele|ela] acha que você fez | e+15 | A versão [dele|dela] tem data, hora e testemunha.
 - Você passou na minha frente. Aquele lugar era meu. E você nem olhou para trás.
 1 ouvir | Eu não sabia que era seu.
 = Isso é que é pior. Eu passei anos com raiva, e você nem sabia.
 2 perdoar | Agora eu sei. Desculpa.
-= Eu não tinha plano para isso. O que se faz com isso?
+= Eu esperei tanto por isso que agora nem sei o que dizer.
 * Você pediu desculpas por uma coisa que nem sabia ter feito. | Mandou dizer que gastou a raiva com outra pessoa. "Você saiu da lista."
 2 franco | Eu também esperei muito por aquele lugar.
 = Então éramos dois na mesma fila.
@@ -394,17 +394,17 @@ export const RIVAL72 = `
 = Não pedi isso. Pedi que olhasse para trás.
 
 ## ajudarival | [Ele|Ela] precisa de uma coisa que só você tem | e+18 | Dava para ver o quanto custou.
-- Eu ensaiei isso no espelho e o espelho riu. Preciso de um favor.
+- Pensei muito antes de vir. Preciso de um favor, e só você pode me ajudar.
 1 apoiar | Fala.
 = Assim? Sem me fazer sofrer?
 ~ Era uma coisa pequena para você e enorme para [ele|ela].
 * Você ajudou sem fazer [ele|ela] sofrer. | Devolveu o favor em dobro, de um jeito torto, sem admitir que era por isso.
-1 brincar | Repete a palavra "favor".
-= Fa. Vor. Está contente?
+1 brincar | Você, me pedindo favor? Repete.
+= Um favor. Está contente?
 2 apoiar | Muito. Agora conta o que é.
 = Você é insuportável. Obrigad[o|a].
 1 limite | Não posso ajudar nisso.
-=s Eu disse ao espelho.
+=s Eu já imaginava.
 = Está certo. Pelo menos agora eu sei pedir.
 
 ## velhorival | O último adversário | p+50 e+50 | Os outros desistiram, mudaram ou esqueceram.
@@ -413,9 +413,9 @@ export const RIVAL72 = `
 = Leva anos de prática.
 * Você é a rixa mais antiga [dele|dela]. | Foi a primeira pessoa a visitar você numa hora ruim. Disse que era para conferir.
 1 abrir | Eu pensava em você quando queria melhorar em alguma coisa.
-= Eu também. A gente devia ter se cobrado aluguel.
+= Eu também. Acho que um fez o outro melhorar.
 1 perdoar | Vamos encerrar isso.
-= Encerrar? E o que eu faço às quintas?
+= Vamos. Já estava na hora.
 
 ## amigocomum | O amigo que ficou no meio | e+15 | Fizeram uma lista de convidados. Vocês dois estão nela.
 - Se você for, eu vou. Se você não for, eu vou também. Só quero saber em qual canto fico.

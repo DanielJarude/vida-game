@@ -1,16 +1,16 @@
 /** VIDA 72 · o fundo de conversas do casal e dos irmãos: décadas de assunto. O formato: `v72/roteiro72`. */
 export const FUNDO_PAR72 = `
 ## cobertor | A guerra do cobertor | casa e+18 | Três da manhã. Um dos dois está descoberto.
-- Você enrola. Você não puxa, você enrola. É técnica.
+- Você enrola. Eu acordo sem nada, e você está enrolad<o|a> até o pescoço.
 1 brincar | Eu durmo. O cobertor é que gosta de mim.
-= Então casa com ele.
+= Hoje eu durmo com o cobertor debaixo do braço.
 1 apoiar | A gente compra outro. Um para cada.
-= Aí acabou o casamento e começou um acampamento.
+= Dois cobertores na mesma cama? Está bem, vamos tentar.
 ~ Compraram. De manhã, os dois estavam debaixo do mesmo.
 * Vocês compraram dois cobertores e continuam usando um. | O segundo cobertor virou cama de visita. Continua novo.
 
 ## temperatura | A janela aberta | casa e+18 | Um com frio, um com calor, uma janela só.
-- Eu abro, você fecha. A dobradiça já pediu demissão.
+- Eu abro a janela, você fecha. Todo dia a mesma coisa.
 1 apoiar | Metade aberta.
 = Metade é o jeito de os dois ficarem mal. Aceito.
 * A janela do quarto fica aberta pela metade, por acordo. | Numa viagem, abriu a janela do hotel até a metade, sem pensar.
@@ -26,13 +26,13 @@ export const FUNDO_PAR72 = `
 * Você disse que hoje também inventaria uma desculpa para falar com [ele|ela]. | Pela rua, perguntou as horas a você. De relógio no pulso.
 1 brincar | Dependia do dia.
 =s De qual dia?
-= Do seu ou do meu? O meu cabelo hoje não ajuda.
+= Do seu ou do meu? Porque hoje eu acordei mal.
 1 ouvir | Por que você está perguntando isso?
 = Vi um casal novo na padaria. Eles nem mastigavam, de tanto se olhar.
 
 ## compras | A lista do mercado | casa e+20 | Foi comprar três coisas. Voltou com onze.
 - Você trouxe pepino em conserva, uma vela e nenhum arroz.
-1 brincar | O arroz estava triste. A vela, não.
+1 brincar | O arroz eu esqueci. A vela estava em promoção.
 = Vamos jantar vela com pepino.
 ~ Jantaram ovo, à luz da vela. Ficou parecendo uma data.
 * Você esqueceu o arroz e o jantar virou uma data, à luz de vela. | Deixou de comprar o arroz, de propósito, e acendeu a vela.
@@ -49,7 +49,7 @@ export const FUNDO_PAR72 = `
 = Está bem. Está ótimo. Agora fala da pia, que eu já não sei onde pôr as mãos.
 * Você disse a [ele|ela] que as pessoas ficam mais calmas perto [dele|dela]. | Escutou você elogiar alguém e cochichou: "fala na cara, funciona".
 1 brincar | Eu não sabia que você estava no corredor.
-= Vou morar no corredor.
+= Então fala mais, que eu volto para o corredor.
 
 ## ferias | O que é descansar | casa e+22 | Um quer sair cedo. O outro quer não sair.
 - Eu fiz um roteiro. Começa às sete.
@@ -57,7 +57,7 @@ export const FUNDO_PAR72 = `
 = E o museu?
 2 brincar | O museu me espera. Ele está ali há cem anos.
 = Está bem. Manhã sua, tarde minha.
-* Vocês dividem os passeios: a manhã é sua, a tarde é [dele|dela]. | No primeiro dia de folga, deixou você dormir, e foi ao museu com um guia de papel e saudade.
+* Vocês dividem os passeios: a manhã é sua, a tarde é [dele|dela]. | No primeiro dia de folga, deixou você dormir, e foi ao museu sem você. Voltou contando tudo.
 1 apoiar | Às sete, então. Mas você me carrega.
 = Eu carrego até o café. Daí você anda.
 1 brincar | Tem fila no roteiro?
@@ -96,12 +96,12 @@ export const FUNDO_PAR72 = `
 = Então da próxima vez eu rio assim em casa. Você aguenta?
 * Você notou que [ele|ela] ri diferente com os amigos antigos. | Riu alto na cozinha, por uma bobagem sua. Depois disse: "esse foi o de lá".
 1 brincar | Eles é que são sérios. Falaram de encanamento por uma hora.
-= Era uma metáfora. Acho. Espero.
+= Eles são assim. Na próxima eu fico do seu lado.
 
 ## presentefeio | Os aniversários que você esqueceu | anos e+20 | Uma data no calendário, com um círculo grosso.
 - Este ano eu circulei. De vermelho. Com seta.
 1 brincar | Achei que era o dia do gás.
-= Eu ponho fogo no gás.
+= Muito engraçad<o|a>. É o meu aniversário.
 1 franco | Eu esqueci daquela vez e ainda me dói.
 = A mim já não dói. Doeu quando você fingiu que tinha uma surpresa.
 2 brincar | Eu saí correndo para comprar a surpresa.
@@ -111,12 +111,12 @@ export const FUNDO_PAR72 = `
 ## planobobo | O negócio que vocês nunca vão abrir | e+20 | Todo mês o ramo muda.
 - Uma pousada. Três quartos, um cachorro e ninguém reclamando.
 1 brincar | E quem lava os lençóis?
-= Tinha que estragar. O cachorro.
+= Tinha que estragar. A gente contrata alguém.
 1 apoiar | Eu fico na recepção, sendo simpátic<o|a> até as onze.
 = E depois das onze?
 2 brincar | Eu tranco a porta.
 = A gente vai ter uma nota péssima e vai ser muito feliz.
-* Na pousada que vocês nunca abriram, o cachorro lava os lençóis. | Trouxe um chaveiro de quarto, número 3, sem porta nenhuma.
+* Vocês têm uma pousada inteira planejada, e só falta abrir. | Trouxe um chaveiro de quarto, número 3, sem porta nenhuma.
 1 franco | A gente podia fazer de verdade.
 = Não fala isso com essa cara. Eu começo a fazer conta.
 
@@ -133,13 +133,13 @@ export const FUNDO_PAR72 = `
 ## discordar | A opinião que não combina | e+22 | Foi por causa de uma notícia. Foi até a sobremesa.
 - Eu não acredito que você pensa isso. Eu durmo ao lado disso!
 1 franco | Penso. E você pode discordar.
-= Eu discordo com todos os dentes.
+= Discordo de tudo. Mas quero entender.
 2 ouvir | Me explica o seu lado, sem eu interromper.
 = Sem interromper? Vou precisar de água.
 ~ Explicou. Você ainda não concordava. Mas entendeu de onde vinha.
 * Você ouviu até o fim uma opinião [dele|dela] que era o contrário da sua. | No meio de uma discussão com outra pessoa, parou e disse: "explica, sem eu interromper".
 1 brincar | A gente anula o voto um do outro há anos.
-= É a nossa maior obra conjunta.
+= Pois é. Mais fácil era a gente nem sair de casa.
 1 limite | Hoje não quero brigar por isso.
 = Nem eu. Quero ter razão, mas pode ser amanhã.
 
@@ -164,8 +164,8 @@ export const FUNDO_PAR72 = `
 2 brincar | Todo mundo. Você fala alto.
 = Eu falo. Principalmente por você.
 * Você defendeu [ele|ela] na frente da família. | Alguém falou de você na sua ausência. Contaram que [ele|ela] nem deixou terminar.
-1 brincar | A farofa estava boa, então aproveitei a força.
-= Vou guardar farofa em casa.
+1 brincar | Eu só estava esperando uma chance de falar.
+= Falou bonito. Ninguém respondeu.
 
 ## velhafoto | A foto de antes de você | e+20 | Caiu de um caderno. [Ele|Ela], com alguém ao lado.
 - Você está olhando essa foto faz tempo.
@@ -182,7 +182,7 @@ export const FUNDO_PAR72 = `
 ## cozinhadois | Cozinhar a dois | casa e+18 | Uma faca, uma panela e dois chefes.
 - Isso não é cebola picada. Isso é cebola assustada.
 1 brincar | É rústico.
-= É um crime rústico.
+= Rústico é o nome que você dá para preguiça.
 1 limite | Ou eu cozinho, ou você cozinha.
 = Então eu cozinho e você elogia. Cada um no seu talento.
 * Vocês decidiram: [ele|ela] cozinha, você elogia. | Deixou você cozinhar um dia inteiro. Sentou e elogiou, como manda a regra.
@@ -204,7 +204,7 @@ export const FUNDO_PAR72 = `
 1 apoiar | Leva. A gente aperta outra coisa.
 = Que coisa?
 2 brincar | O meu sapato. Ele já está apertado.
-= Não. Mas o fato de você ter dito já me deu metade da vontade embrulhada.
+= Não. Mas só de você oferecer eu já fiquei contente.
 * Você ofereceu apertar as contas pela vontade cara [dele|dela]. | Juntou em silêncio e comprou um sapato para você. Do tamanho certo.
 1 franco | Neste mês não dá.
 = Eu sei fazer conta. Só queria que alguém tivesse pena de mim por um minuto.
@@ -219,12 +219,12 @@ export const FUNDO_PAR72 = `
 = Não pede desculpa. Eu fiquei vermelh[o|a], mas fiquei contente.
 * O apelido de vocês escapou na frente de todo mundo. | Usou o apelido no alto de uma escada, bem alto, para uma praça inteira.
 1 limite | A gente precisa de um nome para a rua.
-= O meu nome serve. É para isso que ele existe.
+= O meu nome serve. Ninguém vai rir dele.
 
 ## quemmorou | A primeira casa de vocês | casa anos e+25 | Havia uma cadeira só.
 - A gente jantava por turno. Você comia e eu contava o dia. Depois trocava.
-1 brincar | O meu dia esfriava.
-= E a comida também. Que época.
+1 brincar | Quem ficava por último comia frio.
+= Sempre eu. Que época.
 1 abrir | Eu nunca mais fui tão ansios<o|a> por uma segunda cadeira.
 = Quando ela chegou, a gente continuou sentando na mesma.
 * Vocês tinham uma cadeira só, e jantavam por turno. | Numa casa cheia de cadeiras, sentou no braço da sua.
@@ -235,10 +235,10 @@ export const FUNDO_PAR72 = `
 ~ Comeram em silêncio. No fim, [ele|ela] encostou a testa no seu ombro.
 * Num dia sem palavras, você só fez o jantar. | Você chegou calad<o|a>. [Ele|Ela] não perguntou. A mesa já estava posta.
 1 ouvir | Quer que eu pergunte ou que eu não pergunte?
-= Pergunta amanhã. É bom que tenha amanhã.
+= Pergunta amanhã. Hoje eu só quero ficar perto de você.
 1 cobrar | Você nunca me conta nada.
 =s Hoje não.
-= Conto. Mas hoje, se eu abrir a boca, sai o dia inteiro em cima de você.
+= Conto. Mas hoje, se eu abrir a boca, eu desconto o dia em você.
 
 ## coisasdele | A gaveta que não fecha | casa e+22 | Fios, tampas, um manual de algo que já morreu.
 - Não joga fora. Um dia a gente vai precisar.
@@ -271,14 +271,14 @@ export const FUNDO_PAR72 = `
 1 brincar | Você também não. A outra pessoa lavava a louça.
 = A outra pessoa queria impressionar.
 1 abrir | Eu tenho medo de você não gostar desta.
-= Eu escolho de novo todo ano. Você não vê porque eu escolho cedo, antes de você acordar.
+= Eu gosto. Às vezes eu olho para você de manhã e penso nisso.
 `;
 
 export const FUNDO_IRMAOS72 = `
 ## aniversarioir | O bolo dividido | p+15 e+15 | Uma festa para dois, por economia.
 - Metade do bolo era azul e metade era "o que sobrou do azul".
 1 brincar | A minha metade era a boa.
-= A sua metade tinha a vela! Eu soprei o ar.
+= A sua metade tinha a vela! Eu só pude bater palma.
 1 perdoar | No próximo, a vela é sua.
 ~ No aniversário seguinte, você levou um bolo só com o nome [dele|dela]. [Ele|Ela] mandou cortar metade para você.
 * Você deu a [ele|ela] um bolo inteiro, só [dele|dela], com anos de atraso. | No seu aniversário, a vela veio dobrada. "Juros."
@@ -304,7 +304,7 @@ export const FUNDO_IRMAOS72 = `
 ## segredopais | O que os pais nunca souberam | p+20 e+20 | Já prescreveu. Talvez.
 - Será que eles já podem saber da janela?
 1 limite | Nunca. Vai com a gente para o túmulo.
-= Coitado do coveiro. Vai saber de tudo.
+= Combinado. Nem na mesa de Natal.
 1 brincar | Eles sabiam. O vidro era de outra cor.
 = Era de outra cor?!
 ~ Era. Todo mundo sabia, menos [ele|ela].
@@ -341,12 +341,12 @@ export const FUNDO_IRMAOS72 = `
 = Do pai do pai, acho. Nunca vi ele comer. Será que é possível?
 
 ## irmaosilencio | Um tempo sem se falar | tenso p+20 e+20 | Um dos dois ficou parado na porta.
-- Eu vim devolver a travessa. A travessa era desculpa. Não a de vidro. A de vir.
+- Eu vim devolver a travessa. Quer dizer, a travessa foi só um motivo para vir.
 1 perdoar | Entra. Ainda tem café.
-= Eu trouxe a desculpa também. Está meio amassada.
+= Eu queria pedir desculpa também. Não sabia como começar.
 * [Ele|Ela] veio devolver uma travessa, e era desculpa para fazer as pazes. | A travessa vai e volta entre as duas casas. Ninguém lembra de quem é.
 1 franco | Eu ainda estou com raiva.
-= Então eu volto amanhã. Eu tenho mais travessas.
+= Eu entendo. Volto outro dia, então.
 1 cobrar | Demorou.
 =s A rua é de mão dupla.
 = Demorou. Eu cheguei na esquina três vezes.
@@ -354,7 +354,7 @@ export const FUNDO_IRMAOS72 = `
 ## segurafila | O irmão que protegia | p+16 e+16 | Uma briga de escola, contada de novo.
 - Você entrou naquela briga sem perguntar de quem era a culpa.
 1 ouvir | E de quem era?
-= Minha! Eu comecei. Você apanhou por justiça nenhuma.
+= Minha! Eu comecei. Você apanhou por minha causa.
 * Você entrou numa briga por [ele|ela], e a culpa era [dele|dela]. | Meteu-se numa discussão sua sem saber do que era. "Só estou pagando."
 1 brincar | Eu também perdi um botão.
 = Eu achei o botão. Guardei. Não sabia como devolver sem agradecer.
@@ -367,7 +367,7 @@ export const FUNDO_IRMAOS72 = `
 = Está bem. Eu vou, então. Obrigad[o|a]. Foi muito útil.
 * Você disse sim antes da pergunta, porque [ele|ela] já tinha decidido. | Deu certo. "Você me aconselhou bem", disse. Você nem tinha ouvido a pergunta.
 1 franco | E se eu disser que não?
-= Aí eu vou do mesmo jeito, mas com enjoo.
+= Aí eu vou do mesmo jeito, mas com medo.
 1 ouvir | Pergunta primeiro.
 ~ Perguntou. Era menor do que [ele|ela] tinha feito parecer, e maior do que [ele|ela] admitia.
 
@@ -426,7 +426,7 @@ export const FUNDO_IRMAOS72 = `
 ## coisapais | O que vocês não herdaram | p+30 e+30 | Um traço de família que parou neles.
 - A gente grita menos. Já reparou?
 1 abrir | Eu me esforço todo dia.
-= Eu também. Ninguém dá prêmio por grito que não saiu.
+= Eu também. Ninguém percebe, mas dá trabalho.
 2 brincar | Eu dou. Toma.
 ~ Entregou uma tampa de garrafa. [Ele|Ela] pôs no bolso, com toda a seriedade.
 * Você deu a [ele|ela] um prêmio pelo grito que não saiu. | Num dia difícil, mostrou a você a tampa de garrafa. "Segurei. Mereço outra."
@@ -452,5 +452,5 @@ export const FUNDO_IRMAOS72 = `
 ~ Foram. Brigaram pelo mapa, comeram mal e riram até faltar ar numa ponte. Não se mataram.
 * Vocês fizeram uma viagem só dos dois e sobreviveram. | "Já está na hora de a gente quase se matar de novo", disse, com um mapa na mão.
 1 desviar | Um dia a gente vai.
-= "Um dia" já tem dezoito anos. Pode votar.
+= A gente diz isso há anos. Vamos marcar logo.
 `;
