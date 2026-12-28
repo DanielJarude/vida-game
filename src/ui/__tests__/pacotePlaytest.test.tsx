@@ -104,15 +104,14 @@ describe('Você × Política: o mesmo nome dos dois lados', () => {
 });
 
 describe('Tempo livre: a viagem é uma porta', () => {
-  it('abrir "Uma viagem pelo Brasil" leva à região, ao destino e às durações, cada uma com o seu preço (em passos: ver viagens.test.tsx)', () => {
+  it('em Viagens, Ouro Preto abre com as viagens possíveis, cada uma com o seu preço (VIDA 73: uma lista só, ver viagens.test.tsx)', async () => {
     const v = vidaAos(35, x => { x.financas.conta = 300000; x.trabalho.atual = undefined; }, 'feminino', 'recife-pe');
-    render(<VidaConcreta vida={v} agir={() => true} secao="viagens" irSecao={() => {}} irPara={() => {}} abrirPessoa={() => {}} />); // (FIX pós-REWORK 4: as viagens moram na aba "Viagens".)
-    expect(screen.getByText('Uma viagem pelo Brasil')).toBeTruthy();
-    fireEvent.click(screen.getAllByRole('button', { name: 'Ver destinos' })[0]);
-    fireEvent.click(screen.getByRole('button', { name: /^Sudeste/ }));
-    fireEvent.click(screen.getByRole('button', { name: /^Ouro Preto/ }));
-    expect(screen.getAllByRole('button', { name: /^Uma semana.*R\$/ }).length).toBe(1);
-    expect(screen.getAllByRole('button', { name: /dias.*R\$/ }).length).toBe(3);
+    const { container } = render(<VidaConcreta vida={v} agir={() => true} secao="viagens" irSecao={() => {}} irPara={() => {}} abrirPessoa={() => {}} />);
+    await screen.findByRole('searchbox', {}, { timeout: 60000 }); // a lista chega sob demanda
+    fireEvent.change(container.querySelector('.loja69 input[type="search"]')!, { target: { value: 'ouro preto' } });
+    fireEvent.click(container.querySelector('[data-destino73="br_ouro_preto"] button')!);
+    expect(screen.getByRole('heading', { name: /ouro preto/i })).toBeTruthy();
+    expect([...container.querySelectorAll('.viagens73__pagina button')].filter(x => /R\$/.test(x.textContent ?? '')).length).toBeGreaterThan(0);
   });
 });
 

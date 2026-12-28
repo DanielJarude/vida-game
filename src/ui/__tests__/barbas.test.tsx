@@ -21,6 +21,7 @@ import { disponibilidadeAparencia } from '../../motor/sistemas/estilo';
 import { variarBarba } from '../../motor/sistemas/identidade';
 import { visualAleatorio, visualHerdado } from '../../motor/pessoas';
 import { BARBAS, BARBAS_COM_BIGODE } from '../../motor/dados/estilo';
+import { BARBAS_73 } from '../../motor/dados/aparencia73';
 import type { Genero, Vida, Visual } from '../../motor/tipos';
 import { Retrato, type Expressao } from '../avatar/Retrato';
 import { AparenciaEEstilo } from '../jogo/Aparencia';
@@ -106,7 +107,7 @@ describe('os tipos novos no jogo', () => {
   it('o motor aceita as barbas do catálogo e recusa as inventadas', () => {
     const v = vida(20);
     for (const b of TIPOS) expect(disponibilidadeAparencia(v, { barba: b }).grau, b).toBe('permitido');
-    expect(disponibilidadeAparencia(v, { barba: 'trancada' }).grau).not.toBe('permitido');
+    expect(disponibilidadeAparencia(v, { barba: 'barba_inventada' }).grau).not.toBe('permitido');
   });
   it('Nascer: "Barba quando adulto" oferece o catálogo inteiro', () => {
     const c = { setTela: () => {}, nascer: () => {} } as unknown as ControleVida;
@@ -129,7 +130,8 @@ describe('a gente do mundo', () => {
       const f = visualHerdado(r, 'masculino', a, visualAleatorio(r, 'feminino'));
       for (const v of [a, f]) if (v.barba) { vistos.add(v.barba + (v.bigode === false ? '-' : '')); expect(variarBarba(v)).toEqual(v); }
     }
-    for (const b of TIPOS) expect(vistos, b).toContain(b);
+    // VIDA 73: as barbas novas são para escolher; o sorteio da gente do mundo continua o mesmo.
+    for (const b of TIPOS.filter(b => !BARBAS_73.some(x => x.id === b))) expect(vistos, b).toContain(b);
     expect(vistos).toContain('cavanhaque-');
     // O número de sorteios do gerador da vida não mudou com a variação (medido antes do HOTFIX: 20000 pares, semente 42).
     const s = criarRng(42);

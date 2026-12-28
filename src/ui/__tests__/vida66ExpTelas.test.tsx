@@ -138,7 +138,7 @@ describe('VIDA 66 · o E-mail que se resolve ali', () => {
     expect(carta.textContent).toContain('O que pede');
     fireEvent.click(within(carta as HTMLElement).getByRole('button', { name: 'Deixar passar' }));
     expect(atual.caminhos.oportunidades).toHaveLength(0);
-    expect(document.querySelector('.email66__resposta')!.textContent).toMatch(/Você deixou passar.*Você deixou essa passar/);
+    expect(document.querySelector('.email66__resposta')!.textContent).toMatch(/Você deixou passar.*(Você deixou essa passar|Você disse que não|Desta vez, não|Você agradeceu e recusou)/);
     fireEvent.click(screen.getByRole('button', { name: /Caixa de entrada/ }));
     expect(within(screen.getByRole('list', { name: 'E-mails respondidos' })).getAllByRole('listitem')).toHaveLength(1);
     fireEvent.click(screen.getByRole('button', { name: /^Esperando você/ }));
