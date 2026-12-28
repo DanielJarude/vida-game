@@ -194,7 +194,7 @@ export function ChapeuDeCostas({ tipo, modelo, semente, cabelo }: { tipo: Tipo; 
 }
 
 /** Algumas formas cobrem o alto da cabeça e prendem o cabelo de cima (o coque vira rabo baixo, como na frente). */
-export const COBRE_O_ALTO_COSTAS: Record<string, string> = { coque: 'rabo', dois_coques: 'meio_preso', moicano: 'curto_lado' };
+export const COBRE_O_ALTO_COSTAS: Record<string, string> = { coque: 'rabo', dois_coques: 'meio_preso', moicano: 'curto_lado', topo_reto: 'degrade', moicano_baixo: 'curto', twists: 'crespo_curto', rabo_alto: 'rabo', coque_solto: 'rabo' };
 
 /* ------------------------------------------------------------------ A bolsa de costas */
 

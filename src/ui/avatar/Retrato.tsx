@@ -10,6 +10,7 @@
 
 import { BrincoDoRetrato, ColarDoRetrato } from './joias20';
 import { BrincoNovo, PiercingsDoRosto } from './piercings';
+import { TINTAS_73 } from '../../motor/dados/aparencia73';
 import { Batom, Blush, Delineado, Mechas, SombraDosOlhos, cabeloCobreOrelha, temBigode } from './identidade13';
 import { misturar } from './cores';
 import { MarcasDoRosto } from './marcas23';
@@ -26,7 +27,7 @@ import { pecasDoItem, type Peca } from './pecas';
 /** A cor da pele e a da sombra (a figura de corpo inteiro pinta o corpo com as mesmas). */
 export const corDaPele = (pele: string): [string, string] => PELE[pele] ?? PELE.p3;
 export const corDoCabelo = (nome: string): string => CABELO[nome] ?? CABELO.castanho;
-const TINTAS_RETRATO40 = ['platinado', 'vermelho', 'azul', 'rosa', 'grisalho', 'verde', 'roxo', 'cobre', 'mel', 'prata'];
+const TINTAS_RETRATO40 = ['platinado', 'vermelho', 'azul', 'rosa', 'grisalho', 'verde', 'roxo', 'cobre', 'mel', 'prata', ...Object.keys(TINTAS_73)];
 
 const PELE: Record<string, [string, string]> = {
   p1: ['#f3d7c2', '#e2b99f'], p2: ['#e9c09d', '#d4a27e'], p3: ['#d49f75', '#bd8559'],
@@ -37,7 +38,8 @@ const CABELO: Record<string, string> = {
   // Tinta (a partir da adolescência) e o grisalho assumido.
   platinado: '#e6e0cf', vermelho: '#a8232f', azul: '#2f5f9e', rosa: '#d9829e', grisalho: '#a9a39b',
   // VIDA 13: mais tintas (o cobre e o mel são tinta; o natural é o ruivo e o loiro).
-  verde: '#2f7a52', roxo: '#6a3f9a', cobre: '#b8582a', mel: '#c08a3e', prata: '#c4c8cc'
+  verde: '#2f7a52', roxo: '#6a3f9a', cobre: '#b8582a', mel: '#c08a3e', prata: '#c4c8cc',
+  ...Object.fromEntries(Object.entries(TINTAS_73).map(([id, [, tom]]) => [id, tom]))
 };
 const OLHOS: Record<string, string> = {
   castanho_escuro: '#2f1d14', castanho: '#553620', mel: '#86662b', verde: '#56764a', azul: '#4b75a0'
@@ -149,7 +151,7 @@ export const Retrato = memo(function Retrato({ visual, genero, idade, semente = 
 
   // Cabelo envelhece (a tinta, não: quem pinta, pinta a raiz também)
   let cor = CABELO[v.corCabelo] ?? CABELO.castanho;
-  const tinta = ['platinado', 'vermelho', 'azul', 'rosa', 'grisalho', 'verde', 'roxo', 'cobre', 'mel', 'prata'].includes(v.corCabelo);
+  const tinta = TINTAS_RETRATO40.includes(v.corCabelo);
   if (f === 'meia' && !tinta) cor = misturar(cor, '#b8b2aa', idade >= 55 ? 0.45 : 0.22);
   if (f === 'idoso' && !tinta) cor = misturar(cor, '#ddd8d0', idade >= 78 ? 0.9 : 0.7);
   if (f === 'bebe' || f === 'crianca') cor = misturar(cor, '#caa25e', v.corCabelo === 'preto' || v.corCabelo === 'castanho_escuro' ? 0.05 : 0.2);
@@ -218,7 +220,7 @@ export const Retrato = memo(function Retrato({ visual, genero, idade, semente = 
   const olho = G.olho * tamOlho;
   const iris = OLHOS[v.olhos] ?? OLHOS.castanho;
   // VIDA 17: debaixo do boné ou do chapéu, o que fica no alto da cabeça (o coque, o moicano) não atravessa a copa.
-  const COBRE_O_ALTO: Record<string, string> = { coque: 'rabo', dois_coques: 'meio_preso', moicano: 'curto_lado' };
+  const COBRE_O_ALTO: Record<string, string> = { coque: 'rabo', dois_coques: 'meio_preso', moicano: 'curto_lado', topo_reto: 'degrade', moicano_baixo: 'curto', twists: 'crespo_curto', rabo_alto: 'rabo', coque_solto: 'rabo' };
   const estilo = f === 'bebe' ? 'bebe' : v.chapeu && v.cabelo && COBRE_O_ALTO[v.cabelo] ? COBRE_O_ALTO[v.cabelo] : v.cabelo;
   // A calvície é HERDADA (Aparência 2.0: `calvicie` — passa de pai para filho); quem veio de antes, o sorteio antigo.
   const estagio = estagioDaCalvicie(v.calvicie, masc, idade, v.transplante);
@@ -854,7 +856,9 @@ const FORMA_BARBA: Record<string, { vol: number; desce: number }> = {
   // VIDA 13: a desenhada (curta, contorno marcado) e a de lenhador (a mais longa e cheia).
   desenhada: { vol: 0.8, desce: 0.3 }, lenhador: { vol: 3.4, desce: 13 },
   // VIDA 40: a média, a cheia de base reta e a em ponta; a rala com falhas usa a forma da curta.
-  media: { vol: 1.5, desce: 0.9 }, quadrada: { vol: 2.6, desce: 3.2 }, ponta: { vol: 1.9, desce: 7 }, falhada: { vol: 0.9, desce: 0.4 }
+  media: { vol: 1.5, desce: 0.9 }, quadrada: { vol: 2.6, desce: 3.2 }, ponta: { vol: 1.9, desce: 7 }, falhada: { vol: 0.9, desce: 0.4 },
+  // VIDA 73
+  barba_degrade: { vol: 1.4, desce: 0.9 }, garibaldi: { vol: 3.1, desce: 4.6 }, verdi: { vol: 2, desce: 2.2 }, bifurcada: { vol: 2.4, desce: 8 }, trancada: { vol: 2.2, desce: 1.8 }
 };
 
 function Barba({ tipo, cor: corFio, pele, textura, rala, g, bigode: comBigode = true }: { tipo: string; cor: string; pele: string; textura?: string; rala?: boolean; g: GeoBarba; bigode?: boolean }) {
@@ -878,6 +882,15 @@ function Barba({ tipo, cor: corFio, pele, textura, rala, g, bigode: comBigode = 
 
   // A boca marcada (a auditoria `playtest/barbas.mjs` confere que a barba não a cobre): cantos e o meio.
   const marca = { 'data-boca': [cx - ml, boca.cantos, cx, boca.cantos + boca.curva / 2, cx + ml, boca.cantos].map(n => n.toFixed(2)).join(',') };
+  // VIDA 73: as pontas viradas para cima (o Verdi e o imperial; o Dalí é mais fino e sobe mais).
+  const Pontas = ({ sobe = 2.8, grossura = 1 }: { sobe?: number; grossura?: number }) => {
+    const m = ml + 1.6, topo = olhoY + 11.1 - 0.9 * grossura, base = boca.cantos + Math.min(0, boca.curva / 2) - 0.6;
+    const lado = (l: 1 | -1) => `M ${cx} ${topo + 0.2} Q ${cx + l * m * 0.6} ${topo - 0.4 * grossura} ${cx + l * m} ${boca.cantos - 0.7} Q ${cx + l * (m + 1.7)} ${boca.cantos - 1} ${cx + l * (m + 2.2)} ${boca.cantos - sobe} Q ${cx + l * (m + 2.7)} ${boca.cantos - 0.2} ${cx + l * (m + 0.4)} ${boca.cantos + 0.4 * grossura} Q ${cx + l * m * 0.5} ${base + 0.3 * grossura} ${cx} ${base} Z`;
+    return <path className="retrato__bigode" d={`${lado(-1)} ${lado(1)}`} fill={cor} {...borda} />;
+  };
+  if (tipo === 'bigode_dali') return <g className="retrato__barba" {...marca}><Pontas sobe={6.4} grossura={0.35} /></g>;
+  if (tipo === 'imperial') return <g className="retrato__barba" {...marca}><Pontas sobe={3.8} /><path d={`M ${cx - 1.2} ${sob + 0.1} Q ${cx} ${sob - 0.3} ${cx + 1.2} ${sob + 0.1} L ${cx + 0.5} ${queixo + 0.6} L ${cx} ${queixo + 1.8} L ${cx - 0.5} ${queixo + 0.6} Z`} fill={cor} {...borda} /></g>;
+  if (tipo === 'bigode_lapis') return <g className="retrato__barba" {...marca}>{[-1, 1].map(l => <path key={l} className="retrato__bigode" d={`M ${cx + l * 0.9} ${olhoY + 11} Q ${cx + l * ml * 0.6} ${olhoY + 10.9} ${cx + l * (ml + 0.7)} ${boca.cantos - 0.8}`} fill="none" stroke={cor} strokeWidth={0.75} strokeLinecap="round" />)}</g>;
   if (tipo === 'bigode' || tipo === 'bigodao') return <g className="retrato__barba" {...marca}><Bigode grosso={tipo === 'bigodao'} /></g>;
 
   if (tipo === 'cavanhaque') {
@@ -977,9 +990,10 @@ function Barba({ tipo, cor: corFio, pele, textura, rala, g, bigode: comBigode = 
     const queda = Math.max(0, (t - 0.45) / 0.55) ** 2;
     const o = 0.25 + vol * t ** 1.4 + (cachos && tipo !== 'por_fazer' && k > 1 ? (k % 2 ? cachos : -cachos * 0.3) : 0);
     // A barba longa desce e afina para o meio (ponta arredondada).
-    fora.push([cx + (x + nx * o - cx) * (1 - 0.3 * queda * Math.min(1, desce / 6)), y + ny * o + desce * queda]);
+    fora.push([cx + (x + nx * o - cx) * (1 - (tipo === 'garibaldi' ? 0.05 : 0.3) * queda * Math.min(1, desce / 6)), y + ny * o + desce * queda]);
   }
-  const fundo: Pt = [cx, queixo + 0.25 + vol + desce + (cachos && tipo !== 'por_fazer' ? cachos : 0)];
+  // A bifurcada sobe no meio: ficam duas pontas.
+  const fundo: Pt = [cx, queixo + 0.25 + vol + (tipo === 'bifurcada' ? desce * 0.12 : desce) + (cachos && tipo !== 'por_fazer' ? cachos : 0)];
   // A linha da bochecha: desce da costeleta até o canto da boca, onde o bigode encontra a barba.
   // A desenhada tem a linha da bochecha mais baixa e reta (o contorno feito na navalha).
   const des = tipo === 'desenhada';
@@ -1001,13 +1015,17 @@ function Barba({ tipo, cor: corFio, pele, textura, rala, g, bigode: comBigode = 
       </g>
     );
   }
+  // O degradê: rente (quase pele) na costeleta e cada vez mais cheio até o queixo. O id leva tudo o que muda a cor e o lugar.
+  const idDegrade = `barba-${[cx, topoCosteleta, queixo].map(n => n.toFixed(1)).join('-')}-${cor}-${pele}`.replace(/[^\w-]/g, '_');
   const curta = tipo === 'curta' || des || tipo === 'falhada';
   const massa = tipo === 'curta' ? misturar(cor, pele, 0.28) : tipo === 'falhada' ? misturar(cor, pele, 0.48) : cor;
   // Os fios: traços curtos no comprimento, mais escuros (no fio escuro, mais claros).
   const fio = luminancia(massa) < 0.06 ? misturar(massa, '#ffffff', 0.22) : misturar(massa, '#000000', 0.3);
   return (
     <g className="retrato__barba" {...marca}>
-      <path d={d} fill={massa} {...borda} {...(des ? { strokeOpacity: 0.9, strokeWidth: 0.55 } : {})} />
+      {tipo === 'barba_degrade' ? <><defs><linearGradient id={idDegrade} gradientUnits="userSpaceOnUse" x1={0} y1={topoCosteleta} x2={0} y2={queixo}><stop offset="0" stopColor={cor} stopOpacity={0.12} /><stop offset="0.45" stopColor={cor} stopOpacity={0.5} /><stop offset="0.75" stopColor={cor} /></linearGradient></defs><path d={d} fill={`url(#${idDegrade})`} /></> : <path d={d} fill={massa} {...borda} {...(des ? { strokeOpacity: 0.9, strokeWidth: 0.55 } : {})} />}
+      {tipo === 'trancada' && Array.from({ length: 5 }, (_, k) => <path key={k} d={`M ${cx - 1.9 + k * 0.2} ${queixo + 3 + k * 2.1} Q ${cx} ${queixo + 2 + k * 2.1} ${cx + 1.9 - k * 0.2} ${queixo + 3 + k * 2.1} Q ${cx + 1.5} ${queixo + 5 + k * 2.1} ${cx} ${queixo + 5.6 + k * 2.1} Q ${cx - 1.5} ${queixo + 5 + k * 2.1} ${cx - 1.9 + k * 0.2} ${queixo + 3 + k * 2.1} Z`} fill={k % 2 ? misturar(cor, '#ffffff', 0.12) : cor} {...borda} />)}
+      {tipo === 'trancada' && <rect x={cx - 1.2} y={queixo + 13} width={2.4} height={1.5} rx={0.5} fill="#c9a24a" stroke="#6b4a2a" strokeWidth={0.3} />}
       {!curta && (
         <g stroke={fio} strokeWidth={0.45} strokeLinecap="round" fill="none" opacity={0.55}>
           {[0.55, 0.7, 0.84, 0.96].flatMap(t => {
@@ -1019,7 +1037,7 @@ function Barba({ tipo, cor: corFio, pele, textura, rala, g, bigode: comBigode = 
           {desce > 4 && <path d={`M ${cx} ${sob + 2} Q ${cx + 0.6} ${queixo + desce * 0.5} ${cx} ${queixo + desce * 0.9}`} />}
         </g>
       )}
-      {comBigode && <Bigode corB={curta ? misturar(cor, pele, 0.15) : cor} />}
+      {tipo === 'verdi' ? <Pontas sobe={3.2} /> : comBigode && <Bigode corB={curta ? misturar(cor, pele, 0.15) : cor} />}
     </g>
   );
 }

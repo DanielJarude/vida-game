@@ -10,6 +10,7 @@
  * fracasso, arriscar, voltar atrás — isso é comportamento.
  */
 
+import { ganharMedalha73, OLIMPIADA_DA_ESCOLA73 } from '../sistemas/medalhas73';
 import { ofertaExisteAgora } from '../eras/base/ensino71';
 import { conflitoNoMes68 } from '../v68/conflitos68';
 import { palavrasDoEsporte } from '../sistemas/esportes129';
@@ -298,7 +299,7 @@ export const CAMINHOS: Conteudo[] = [
     narrar: c => {
       const ouro = habilidade(c.v, 'exatas') >= 78;
       const texto = c.vezes === 0 ? `Ganhou uma medalha ${ouro ? 'de prata' : 'de bronze'} na ${textoLocal(c.v, 'olimpiada')}. O nome saiu num cartaz na entrada da escola.` : `Mais uma medalha na olimpíada de matemática${ouro ? ' — dessa vez, entre as melhores do estado' : ''}.`;
-      return { texto, relevancia: c.vezes === 0 ? 'biografia' : 'cotidiano', tom: 'bom', efeito: () => { fato(c, 'medalha_obmep'); registrarVivencia(c.v, 'olimpiada', { area: 'exatas', feito: `medalha ${ouro ? 'de prata' : 'de bronze'}` }); feliz(c, 4); const f = c.v.caminhos.frentes.exatas; if (f) f.interesse = clamp(f.interesse + 10); if (c.vezes === 0) marcar(c.v, 'conquista', texto, 2, { dominio: 'exatas' }); } };
+      return { texto, relevancia: c.vezes === 0 ? 'biografia' : 'cotidiano', tom: 'bom', efeito: () => { fato(c, 'medalha_obmep'); registrarVivencia(c.v, 'olimpiada', { area: 'exatas', feito: `medalha ${ouro ? 'de prata' : 'de bronze'}` }); ganharMedalha73(c.v, OLIMPIADA_DA_ESCOLA73, ouro ? 'prata' : 'bronze'); feliz(c, 4); const f = c.v.caminhos.frentes.exatas; if (f) f.interesse = clamp(f.interesse + 10); if (c.vezes === 0) marcar(c.v, 'conquista', texto, 2, { dominio: 'exatas' }); } };
     }
   },
   {

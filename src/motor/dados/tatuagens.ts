@@ -22,6 +22,7 @@
 import { DESENHOS_129, NOME_ESTILO_129, type EstiloDeTatuagem129, type TemaDeTatuagem } from './tatuagens129';
 import { DESENHOS_13 } from './tatuagens13';
 import { MODELOS_40 } from './tatuagens40';
+import { DESENHOS_73, MODELOS_73 } from './tatuagens73';
 import { DESENHOS_17, MODELOS_17 } from '../dados17/tatuagens/tatuagens17';
 import { MODELOS_28 } from './tatuagens28';
 
@@ -268,7 +269,9 @@ export const DESENHOS: readonly DesenhoDeTatuagem[] = [
   { id: 'perna_floral', nome: 'Perna florida', estilo: 'composicao', tamanho: 4, tamanhos: T(4), colorida: true, proporcao: 0.3, regioes: ['perna_inteira'], descricao: 'Rosas e folhas subindo do tornozelo à coxa.' },
   ...DESENHOS_129,
   ...DESENHOS_13,
-  ...DESENHOS_17
+  ...DESENHOS_17,
+  // VIDA 73: a família, a música, o esporte, o ofício, o Brasil de todo dia e os bichos de casa.
+  ...DESENHOS_73
 ];
 const POR_ID = new Map(DESENHOS.map(d => [d.id, d]));
 export const desenhoDeTatuagem = (id: string) => POR_ID.get(id);
@@ -391,7 +394,9 @@ export const MODELOS_DE_COMPOSICAO: readonly ModeloDeComposicao[] = [
   // VIDA 28: projetos que misturam estilos, com os desenhos que já existem.
   ...MODELOS_28,
   // VIDA 40: mais conjuntos com os desenhos do catálogo.
-  ...MODELOS_40
+  ...MODELOS_40,
+  // VIDA 73: os projetos com os desenhos novos.
+  ...MODELOS_73
 ];
 export const modeloDeComposicao = (id: string) => MODELOS_DE_COMPOSICAO.find(m => m.id === id);
 

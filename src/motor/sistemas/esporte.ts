@@ -17,6 +17,7 @@
  * atletismo e lutas usam a mesma estrutura, com seletivas e equipes.
  */
 
+import { ganharMedalha73 } from './medalhas73';
 import { ocupacaoAindaNaoExiste } from '../eras/base/profissoes';
 import { converterEntrePaises, paisCorrente } from '../mundo/moeda';
 import { PAIS_PADRAO } from '../mundo/registro';
@@ -1050,6 +1051,7 @@ export function processarEsporte(v: Vida, r: Rng, presenca: Record<string, numbe
       const texto = mod.d === 'futebol' || mod.d === 'futsal' ? `Foi ${flex(ge(v), 'o artilheiro', 'a artilheira')} do campeonato ${mod.d === 'futsal' ? 'de futsal ' : ''}${i <= 12 ? 'da escolinha' : 'entre escolas da cidade'}.` : `Ganhou a primeira medalha de ${NOME_MOD[mod.d]} num torneio regional.`;
       escrever(v, { texto, relevancia: 'biografia', tema: 'lazer', tom: 'bom' });
       marcar(v, 'destaque', texto, 2, { dominio: mod.d });
+      if (mod.d !== 'futebol' && mod.d !== 'futsal') ganharMedalha73(v, `Torneio regional de ${NOME_MOD[mod.d]}`, 'bronze');
     }
     // A peneira aparece para quem se destaca — raramente para quem só brinca.
     const ultimaPeneira = v.caminhos.ultimas[`peneira_${mod.d}`];

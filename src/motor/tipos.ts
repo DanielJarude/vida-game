@@ -4339,6 +4339,8 @@ export interface Vida {
   viagem57?: import('./v57/viagem/viagem57').Viagem57;
   /** VIDA 73: quantas vezes cada desfecho já respondeu (o rodízio das frases, `sistemas/respostas73`). */
   ditas73?: Record<string, number>;
+  /** VIDA 73 · as medalhas de fora do esporte profissional (a olimpíada da escola, o torneio da infância): `podio73`. */
+  medalhas73?: { nome: string; ano: number; metal: 'ouro' | 'prata' | 'bronze'; onde?: string }[];
   /** VIDA 57 · fase 8: a Copa ou os Jogos em andamento, jogados fase a fase, e a volta para casa (`v57/selecao/jogos57`). */
   jogos57?: import('./v57/selecao/jogos57').Jogos57;
   /** VIDA 57 · fase 9: os clubes a que se pediu para ir e o que cada um respondeu (`v57/esporte/alvo57`). */

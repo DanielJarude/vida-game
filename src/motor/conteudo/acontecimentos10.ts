@@ -12,6 +12,7 @@
  * custo de vida de onde se mora (`economiaLocal`), nunca reais fixos; a opção que fala de mudança muda de fato.
  */
 
+import { ganharMedalha73, OLIMPIADA_DA_ESCOLA73 } from '../sistemas/medalhas73';
 import { ofertaExisteAgora } from '../eras/base/ensino71';
 import { leituraDoExame55 } from '../v55/saude/corpo55';
 import { procuraComoSeNada } from '../sistemas/magoas';
@@ -91,7 +92,7 @@ export const ACONTECIMENTOS_10: Conteudo[] = [
     texto: () => 'A escola abriu inscrições para uma olimpíada de matemática. Precisa estudar umas semanas antes.',
     opcoes: [
       { id: 'com_familia', texto: c => `Estudar à noite com ${nome(c, 'genitor')}`, comportamento: { disciplina: 1 },
-        resolver: c => { const medalha = c.r.chance(clamp(0.15 + (c.v.mente.cognicao - 50) / 120, 0.05, 0.6)); return { texto: medalha ? 'Veio uma medalha de bronze — e a foto na geladeira.' : 'Não veio medalha. Ficaram as noites de exercício na mesa da cozinha.', memoria: medalha ? 'Ganhou medalha na olimpíada de matemática.' : null, lembrar: ['genitor', 'As noites estudando para a olimpíada.', 'ritual'], efeito: () => { praticar(c.v, c.r, 'exatas', 0.4, 1.2); prox(c, 'genitor', 6); if (medalha) marcar(c.v, 'conquista', 'Medalha na olimpíada de matemática.', 2); } }; } },
+        resolver: c => { const medalha = c.r.chance(clamp(0.15 + (c.v.mente.cognicao - 50) / 120, 0.05, 0.6)); return { texto: medalha ? 'Veio uma medalha de bronze — e a foto na geladeira.' : 'Não veio medalha. Ficaram as noites de exercício na mesa da cozinha.', memoria: medalha ? 'Ganhou medalha na olimpíada de matemática.' : null, lembrar: ['genitor', 'As noites estudando para a olimpíada.', 'ritual'], efeito: () => { praticar(c.v, c.r, 'exatas', 0.4, 1.2); prox(c, 'genitor', 6); if (medalha) { marcar(c.v, 'conquista', 'Medalha na olimpíada de matemática.', 2); ganharMedalha73(c.v, OLIMPIADA_DA_ESCOLA73, 'bronze'); } } }; } },
       { id: 'sozinho', texto: 'Estudar sozinho', comportamento: { disciplina: 1 },
         resolver: c => ({ texto: 'Você estudou do seu jeito. Na prova, metade das questões pareceu conhecida.', memoria: null, efeito: () => praticar(c.v, c.r, 'exatas', 0.3, 1.1) }) },
       { id: 'nao', texto: 'Não participar', resolver: c => ({ texto: 'O sábado da prova foi de desenho animado.', memoria: null, efeito: () => feliz(c, 1) }) }

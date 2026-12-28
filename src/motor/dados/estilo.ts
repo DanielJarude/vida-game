@@ -15,6 +15,7 @@ import { ITENS_ESTILO_22 } from '../dados22/estilo/estilo22';
 import { ITENS_ESTILO_ERAS } from '../eras/base/moda';
 import { BARBAS_13, BARBAS_COM_BIGODE_13, CORES_TINTA_13, CORTES_13, NOME_COR_13 } from './aparencia13';
 import { BARBAS_40, BARBAS_COM_BIGODE_40, CORTES_40 } from '../dados40/aparencia40';
+import { BARBAS_73, BARBAS_COM_BIGODE_73, CORTES_73, TINTAS_73 } from './aparencia73';
 
 /** Cortes de cabelo (o retrato desenha todos). Nenhum é de um gênero só. */
 export const CORTES: { id: string; nome: string; curto?: boolean; restrito?: boolean }[] = [
@@ -39,15 +40,18 @@ export const CORTES: { id: string; nome: string; curto?: boolean; restrito?: boo
   // VIDA 13: mais cortes (`dados/aparencia13`).
   ...CORTES_13,
   // VIDA 40: mais cortes (`dados40/aparencia40`).
-  ...CORTES_40
+  ...CORTES_40,
+  // VIDA 73: mais cortes (`dados/aparencia73`).
+  ...CORTES_73
 ];
 
 /** Cores: as naturais e as de tinta (a tinta é a partir da adolescência). */
 export const CORES_NATURAIS = ['preto', 'castanho_escuro', 'castanho', 'castanho_claro', 'loiro', 'ruivo'];
-export const CORES_TINTA = ['platinado', 'vermelho', 'azul', 'rosa', ...CORES_TINTA_13];
+export const CORES_TINTA = ['platinado', 'vermelho', 'azul', 'rosa', ...CORES_TINTA_13, ...Object.keys(TINTAS_73)];
 export const NOME_COR: Record<string, string> = {
   preto: 'Preto', castanho_escuro: 'Castanho-escuro', castanho: 'Castanho', castanho_claro: 'Castanho-claro', loiro: 'Loiro', ruivo: 'Ruivo',
-  platinado: 'Platinado', vermelho: 'Vermelho (tinta)', azul: 'Azul (tinta)', rosa: 'Rosa (tinta)', grisalho: 'Grisalho', ...NOME_COR_13
+  platinado: 'Platinado', vermelho: 'Vermelho (tinta)', azul: 'Azul (tinta)', rosa: 'Rosa (tinta)', grisalho: 'Grisalho', ...NOME_COR_13,
+  ...Object.fromEntries(Object.entries(TINTAS_73).map(([id, [nome]]) => [id, nome]))
 };
 
 /**
@@ -70,10 +74,12 @@ export const BARBAS: { id: string; nome: string }[] = [
   { id: 'costeletas', nome: 'Costeletas' }, { id: 'bigode', nome: 'Só bigode' }, { id: 'bigodao', nome: 'Bigodão' },
   ...BARBAS_13,
   // VIDA 40
-  ...BARBAS_40
+  ...BARBAS_40,
+  // VIDA 73
+  ...BARBAS_73
 ];
 /** As barbas que podem ir com ou sem bigode (o cavanhaque sem bigode é o tufo do queixo). */
-export const BARBAS_COM_BIGODE = ['por_fazer', 'curta', 'cheia', 'longa', 'cavanhaque', 'costeletas', ...BARBAS_COM_BIGODE_13, ...BARBAS_COM_BIGODE_40];
+export const BARBAS_COM_BIGODE = ['por_fazer', 'curta', 'cheia', 'longa', 'cavanhaque', 'costeletas', ...BARBAS_COM_BIGODE_13, ...BARBAS_COM_BIGODE_40, ...BARBAS_COM_BIGODE_73];
 
 export const ROUPAS: { id: EstiloRoupa; nome: string }[] = [
   { id: 'basica', nome: 'Do dia a dia' }, { id: 'esportiva', nome: 'Esportiva' }, { id: 'social', nome: 'Social' },

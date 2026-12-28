@@ -6,6 +6,7 @@
  * e o disco. Tudo vem do que o motor registrou (`palmares`, `trofeuId`, `competicaoId`; os prêmios do currículo e das
  * obras; os títulos do técnico) — nada é concedido para preencher a galeria.
  */
+import { PROVAS_DE_TIRO40 } from '../../motor/dados/armas40';
 import type { ConquistaEsportiva, Vida } from '../../motor/tipos';
 import { anoDe } from '../../motor/tempo';
 import { divisaoDoNivel, nivelDaCompeticao } from '../../motor/dados/clubes';
@@ -226,6 +227,10 @@ export function itensDaGaleria(v: Vida): ItemDaGaleria[] {
   }
   for (const x of v.caminhos.curriculo ?? []) if (x.premio?.venceu) out.push({ id: `cv:${x.t}:${x.titulo}`, forma: formaDoPremioDeObra(x.tipo), metal: 'ouro', alcance: x.premio.alcance, nome: `${x.premio.nome}${x.premio.categoria ? ` · ${x.premio.categoria}` : ''}`, ano: x.premio.edicao ?? anoDe(x.t), onde: `"${x.titulo}"`, papel: x.papel, tipo: 'arte', marca: { cor: COR_DA_OBRA[x.tipo] ?? COR_PADRAO, sigla: siglaDe(x.premio.nome) } });
   for (const o of v.caminhos.obras ?? []) if (o.premio?.venceu) out.push({ id: `obra:${o.t}:${o.titulo}`, forma: o.linguagem === 'musica' ? 'disco' : formaDoPremioDeObra(o.linguagem), metal: 'ouro', alcance: o.premio.alcance, nome: o.premio.nome, ano: anoDe(o.t), onde: `"${o.titulo}"`, tipo: 'arte', marca: { cor: COR_DA_OBRA[o.linguagem] ?? COR_PADRAO, sigla: siglaDe(o.premio.nome) } });
+  // VIDA 73: as medalhas de fora do esporte profissional — a olimpíada da escola, o torneio da infância, o tiro esportivo e a farda.
+  for (const m of v.medalhas73 ?? []) out.push({ id: `m73:${m.nome}:${m.ano}:${m.metal}`, forma: 'medalha', metal: m.metal, nome: `${m.nome}: ${m.metal}`, ano: m.ano, onde: m.onde, tipo: 'coletivo', marca: { cor: COR_PADRAO, sigla: siglaDe(m.nome) } });
+  (v.armas40?.medalhas ?? []).forEach((m, k) => { const metal = (['ouro', 'prata', 'bronze'] as const)[m.lugar - 1], nome = PROVAS_DE_TIRO40[m.nivel].nome; out.push({ id: `tiro:${k}:${m.ano}`, forma: 'medalha', metal, nome: `${nome}: ${metal}`, ano: m.ano, onde: m.modalidade, tipo: 'coletivo', marca: { cor: '#4f5a4a', sigla: siglaDe(nome) } }); });
+  (v.farda403?.medalhas ?? []).forEach((m, k) => out.push({ id: `farda:${k}:${m.ano}`, forma: 'medalha', metal: /prata/i.test(m.nome) ? 'prata' : /bronze/i.test(m.nome) ? 'bronze' : 'ouro', nome: m.nome.charAt(0).toUpperCase() + m.nome.slice(1), ano: m.ano, tipo: 'carreira', marca: { cor: '#3f5a3f', sigla: siglaDe(m.nome) } }));
   return out.sort((a, b) => b.ano - a.ano);
 }
 

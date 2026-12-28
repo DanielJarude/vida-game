@@ -16,6 +16,7 @@ import { garantirFrente } from '../sistemas/frentes';
 import { contradicoesEsportivas } from '../sistemas/esportes129';
 import { leituraDoPalmares } from '../sistemas/palmares';
 import { deCompeticao73, escopo73, normalizarPodios73 } from '../sistemas/podio73';
+import { ganharMedalha73, normalizarMedalhas73 } from '../sistemas/medalhas73';
 import { esp42De, jogar42 } from '../v42/esporte/temporada42';
 import { itensDaGaleria } from '../../ui/jogo/Galeria';
 import type { Dominio, Vida } from '../tipos';
@@ -99,6 +100,20 @@ describe('VIDA 73 · o pódio que fica', () => {
     const w = structuredClone(v); normalizarPodios73(w); normalizarPodios73(w);
     expect(leituraDoPalmares(w).medalhas).toEqual(['2024 · Medalha de ouro — Jogos Olímpicos']);
     expect(itensDaGaleria(w).filter(i => i.metal === 'ouro' && /Jogos Olímpicos/.test(i.nome))).toHaveLength(1);
+  });
+
+  it('a medalha de fora do esporte profissional também vai para a galeria: a da escola, a do tiro e a da farda; a vida salva recupera a dela', () => {
+    const v = adulto(24, { semente: 3 });
+    v.educacao.vivencias = [{ tipo: 'olimpiada', t: v.t - 100, anos: 2, instituicao: 'escola', feito: 'medalha de prata (fase estadual)' }];
+    normalizarMedalhas73(v); normalizarMedalhas73(v);
+    expect(v.medalhas73).toHaveLength(1);
+    ganharMedalha73(v, 'Olimpíada de matemática', 'de ouro', 'fase nacional');
+    ganharMedalha73(v, 'Olimpíada de matemática', 'de ouro', 'fase nacional');
+    v.armas40 = { armas: [], mira: 60, treinos: 9, provas: 1, medalhas: [{ ano: 2030, nivel: 'nacional', lugar: 2, modalidade: 'precisão' }], cacadas: 0, historico: [] };
+    const g = itensDaGaleria(v);
+    expect(g.filter(i => /^Olimpíada de matemática/.test(i.nome)).map(i => i.metal).sort()).toEqual(['ouro', 'prata']);
+    expect(g.filter(i => i.id.startsWith('tiro:')).map(i => i.metal)).toEqual(['prata']);
+    expect(new Set(g.map(i => i.id)).size).toBe(g.length);
   });
 
   it('a preposição certa no nome do troféu', () => {

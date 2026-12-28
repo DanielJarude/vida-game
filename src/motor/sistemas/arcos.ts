@@ -31,6 +31,7 @@
  * artísticos, voluntariado e esporte amador.
  */
 
+import { ganharMedalha73, OLIMPIADA_DA_ESCOLA73 } from './medalhas73';
 import type { Rng } from '../rng';
 import { clamp } from '../rng';
 import type { Dominio, Vida, Vivencia } from '../tipos';
@@ -115,6 +116,7 @@ const OLIMPIADA: ModeloDeArco = {
       const primeira = !x.feito?.startsWith('medalha');
       x.feito = `medalha ${medalha} (fase ${ondeTxt})`;
       marcarFato(v, 'medalha_obmep');
+      ganharMedalha73(v, OLIMPIADA_DA_ESCOLA73, medalha, `fase ${ondeTxt}`);
       if (k === 4) marcarFato(v, 'medalha_nacional');
       marco(v, x, primeira ? `Depois de ${x.anos >= 2 ? 'anos' : 'um ano'} de preparação, veio a medalha ${medalha} na fase ${ondeTxt} da olimpíada de matemática. O nome saiu no mural da escola.` : `Mais uma medalha na olimpíada (${medalha}, fase ${ondeTxt}).`, primeira, k === 4 ? 3 : 2, 'exatas');
       const f = v.caminhos.frentes.exatas; if (f) f.interesse = clamp(f.interesse + 8);

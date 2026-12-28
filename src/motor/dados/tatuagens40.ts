@@ -32,7 +32,7 @@ export const MODELOS_40: readonly ModeloDeComposicao[] = [
   meia('meia_floresta_aquarela', 'Meia manga floresta em aquarela', 'folhagem', 'colorida', 'Pinheiros, cogumelos e a aurora boreal em aquarela.', ['pinheiros_aquarela', 'cogumelos', 'aurora_boreal']),
   meia('meia_sorte', 'Meia manga da sorte', 'nenhum', 'colorida', 'Dados, o ás de espadas e a ferradura do old school.', ['dados', 'as_de_espadas', 'ferradura']),
   meia('meia_samurai_noir', 'Meia manga oriental noir', 'blackwork', 'preta', 'O portal, o dragão e o bambu, em preto sólido.', ['portal_torii', 'dragao_oriental', 'bambu']),
-  meia('meia_conceitual', 'Meia manga conceitual', 'nenhum', 'preta', 'A gaiola aberta, os pássaros saindo do código e a lâmpada que vira planta.', ['gaiola_aberta', 'codigo_passaros', 'lampada_planta']),
+  meia('meia_conceitual', 'Meia manga das ideias soltas', 'nenhum', 'preta', 'A gaiola aberta, os pássaros saindo do código e a lâmpada que vira planta.', ['gaiola_aberta', 'codigo_passaros', 'lampada_planta']),
   meia('meia_pacifico', 'Meia manga tribal do Pacífico', 'nenhum', 'preta', 'A lua tribal, a máscara tiki e a arraia.', ['lua_tribal', 'mascara_tiki', 'arraia_tribal']),
   peito('peito_aguias', 'Peito das águias', 'nenhum', 'colorida', 'O coração sagrado no esterno e uma águia em cada peitoral.', 'coracao_sagrado', 'aguia_tradicional'),
   peito('peito_corvos', 'Peito dos corvos', 'blackwork', 'preta', 'A mariposa-caveira no meio e um corvo de cada lado.', 'mariposa_caveira', 'corvo'),

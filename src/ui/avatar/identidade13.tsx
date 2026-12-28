@@ -104,11 +104,11 @@ export function Mechas({ id, forma, cor, estilo, cx, cy, w, hh }: { id: string; 
 /* ------------------------------------------------------- Contas da seção */
 
 /** Os cortes que deixam a orelha à mostra (o resto cobre o alto da orelha, onde ficam os furos de cartilagem). */
-const ORELHA_LIVRE = new Set(['raspado', 'curto', 'curto_lado', 'topete', 'pixie', 'crespo_curto', 'degrade', 'moicano', 'undercut', 'raspado_lado', 'mullet', 'rabo', 'coque', 'dois_coques', 'calvo']);
+const ORELHA_LIVRE = new Set(['raspado', 'curto', 'curto_lado', 'topete', 'pixie', 'crespo_curto', 'degrade', 'moicano', 'undercut', 'raspado_lado', 'mullet', 'rabo', 'coque', 'dois_coques', 'calvo', 'crop_texturizado', 'jaca', 'topo_reto', 'moicano_baixo', 'ondas_360', 'para_tras', 'trancas_boxeadoras', 'rabo_alto', 'coque_solto']);
 export const cabeloCobreOrelha = (cabelo: string) => !ORELHA_LIVRE.has(cabelo);
 
 /** Há bigode por cima do lábio (o medusa some debaixo dele)? */
-const SO_BIGODE = new Set(['bigode', 'bigodao', 'bigode_fino', 'bigode_guidao', 'ferradura', 'van_dyke', 'balbo', 'ancora', 'costeletas_bigode', 'chevron', 'morsa']);
+const SO_BIGODE = new Set(['bigode', 'bigodao', 'bigode_fino', 'bigode_guidao', 'ferradura', 'van_dyke', 'balbo', 'ancora', 'costeletas_bigode', 'chevron', 'morsa', 'verdi', 'imperial', 'bigode_lapis', 'bigode_dali']);
 export function temBigode(v: Visual, genero: Genero, idade: number): boolean {
   if (genero === 'feminino' || idade < 16 || !v.barba || v.barba === 'por_fazer' || v.barba === 'mosca') return false;
   return SO_BIGODE.has(v.barba) || v.bigode !== false;
@@ -143,7 +143,9 @@ export function focoDaJoiaNoRosto(zona: string, idade: number): { x: number; y: 
 /** O comprimento de cada corte visto de trás (a nuca): curto, até o queixo, até o ombro, comprido; e o que fica preso. */
 const COMPRIMENTO: Record<string, number> = {
   raspado: 0, calvo: 0, curto: 1, curto_lado: 1, topete: 1, pixie: 1, crespo_curto: 1, degrade: 1, moicano: 1, undercut: 1, ondulado: 2, cacheado: 2, black: 2,
-  chanel: 2, bob_franja: 2, raspado_lado: 2, shag: 3, mullet: 3, longo_liso: 4, longo_ondulado: 4, cacheado_longo: 4, longo_franja: 4, meio_preso: 4, trancas: 4, locs: 4
+  chanel: 2, bob_franja: 2, raspado_lado: 2, shag: 3, mullet: 3, longo_liso: 4, longo_ondulado: 4, cacheado_longo: 4, longo_franja: 4, meio_preso: 4, trancas: 4, locs: 4,
+  // VIDA 73
+  ondas_360: 1, cortina_curta: 1, twists: 1, wolf: 3, chanel_bico: 2, extra_longo: 5, trancas_contas: 4
 };
 /**
  * A cabeça de costas na figura de corpo inteiro: a nuca e o cabelo com o comprimento e o volume do corte (o black é
@@ -161,7 +163,7 @@ export function CabeloDeCostas({ cabelo, cor, mechas }: { cabelo: string; cor: s
     </g>
   );
   const n = COMPRIMENTO[cabelo] ?? 1;
-  const fim = [52, 54, 60, 68, 76][n];
+  const fim = [52, 54, 60, 68, 76, 88][n];
   const larg = cabelo === 'black' ? 23 : cabelo === 'cacheado' || cabelo === 'cacheado_longo' || cabelo === 'shag' ? 19.5 : 17.5;
   const base = n === 0 || n === 1
     ? `M 43.5 40 Q 43 20 60 19.5 Q 77 20 76.5 40 Q 76 ${fim} 60 ${fim + 2} Q 44 ${fim} 43.5 40 Z`
@@ -172,11 +174,17 @@ export function CabeloDeCostas({ cabelo, cor, mechas }: { cabelo: string; cor: s
   if (cabelo === 'dois_coques') presos.push(<circle key="a" cx={51} cy={24} r={5} fill={escuro} />, <circle key="b" cx={69} cy={24} r={5} fill={escuro} />);
   if (cabelo === 'maria_chiquinha') presos.push(<path key="e" d="M 46 40 Q 40 52 44 62 Q 48 52 49 42 Z" fill={escuro} />, <path key="d" d="M 74 40 Q 80 52 76 62 Q 72 52 71 42 Z" fill={escuro} />);
   if (cabelo === 'moicano') presos.push(<path key="m" d="M 56.5 19.5 L 58 13 L 60 16 L 62 13 L 63.5 19.5 L 63 44 L 57 44 Z" fill={cor} />);
-  const cordoes = cabelo === 'trancas' || cabelo === 'locs';
-  const solto = !['rabo', 'coque', 'dois_coques', 'maria_chiquinha', 'moicano', 'undercut', 'degrade'].includes(cabelo);
+  // VIDA 73: os presos novos.
+  if (cabelo === 'rabo_alto') presos.push(<path key="ra" d="M 57 24 Q 53 44 58 62 Q 64 58 66 44 Q 66 30 63 24 Z" fill={escuro} />);
+  if (cabelo === 'coque_solto') presos.push(<circle key="cs" cx={60} cy={20} r={7} fill={escuro} />);
+  if (cabelo === 'tranca_lateral') presos.push(<path key="tl" d="M 68 42 Q 77 46 75 64 L 72 68 Q 69 52 64 44 Z" fill={escuro} />);
+  if (cabelo === 'trancas_boxeadoras') presos.push(...[-1, 1].map(l => <path key={`b${l}`} d={`M ${60 + l * 6} 22 Q ${60 + l * 9} 40 ${60 + l * 7} 66`} fill="none" stroke={escuro} strokeWidth={3.4} strokeDasharray="2.6 0.7" />));
+  if (cabelo === 'moicano_baixo') presos.push(<path key="mb" d="M 56 19 Q 60 15.5 64 19 L 63 43 L 57 43 Z" fill={cor} />);
+  const cordoes = cabelo === 'trancas' || cabelo === 'locs' || cabelo === 'trancas_contas';
+  const solto = !['rabo', 'coque', 'dois_coques', 'maria_chiquinha', 'moicano', 'undercut', 'degrade', 'crop_texturizado', 'jaca', 'topo_reto', 'moicano_baixo', 'rabo_alto', 'coque_solto', 'tranca_lateral', 'trancas_boxeadoras'].includes(cabelo);
   return (
     <g data-costas={cabelo}>
-      <path d={solto ? base : 'M 44 39 Q 43.5 20 60 19.5 Q 76.5 20 76 39 Q 70 44 60 44 Q 50 44 44 39 Z'} fill={cor} opacity={cabelo === 'moicano' || cabelo === 'undercut' || cabelo === 'degrade' ? 0.5 : 1} />
+      <path d={solto ? base : 'M 44 39 Q 43.5 20 60 19.5 Q 76.5 20 76 39 Q 70 44 60 44 Q 50 44 44 39 Z'} fill={cor} opacity={['moicano', 'undercut', 'degrade', 'crop_texturizado', 'jaca', 'topo_reto', 'moicano_baixo'].includes(cabelo) ? 0.5 : 1} />
       {cordoes && <g stroke={escuro} strokeWidth={0.8} opacity={0.7}>{[-12, -7, -2.5, 2.5, 7, 12].map(dx => <path key={dx} d={`M ${60 + dx * 0.8} 26 L ${60 + dx} ${fim - 1}`} />)}</g>}
       {cabelo === 'mullet' && <path d={`M 49 44 Q 48 56 52 ${fim} L 68 ${fim} Q 72 56 71 44 Z`} fill={escuro} />}
       {mechas && solto && <g stroke={mechas} strokeWidth={1} opacity={0.75} fill="none">{[-8, -3, 3, 8].map(dx => <path key={dx} d={`M ${60 + dx * 0.6} 24 Q ${60 + dx} 40 ${60 + dx * 1.1} ${fim - 2}`} />)}</g>}

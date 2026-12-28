@@ -10,10 +10,11 @@ import { Seguir67 } from '../v67/Seguir67';
 import { GaleriaDeEstilos40 } from '../v40/GaleriaDeEstilos40';
 import { OCASIOES_DE_LOOK } from '../../motor/sistemas/personalizacao';
 import { sobDemanda } from '../util/sobDemanda';
+import { BIGODES_73, PRESOS_73 } from '../../motor/dados/aparencia73';
 
 /** VIDA 40: os grupos da galeria de cortes e de barbas. */
-const PRESOS40 = new Set(['rabo', 'coque', 'meio_preso', 'dois_coques', 'maria_chiquinha', 'coque_samurai', 'coque_baixo', 'bantu', 'trancas', 'locs', 'nago']);
-const BIGODES40 = new Set(['bigode', 'bigodao', 'bigode_fino', 'bigode_guidao', 'ferradura', 'chevron', 'morsa']);
+const PRESOS40 = new Set(['rabo', 'coque', 'meio_preso', 'dois_coques', 'maria_chiquinha', 'coque_samurai', 'coque_baixo', 'bantu', 'trancas', 'locs', 'nago', ...PRESOS_73]);
+const BIGODES40 = new Set(['bigode', 'bigodao', 'bigode_fino', 'bigode_guidao', 'ferradura', 'chevron', 'morsa', ...BIGODES_73]);
 /** REWORK 12.4: o guarda-roupa por estilo e ocasião (pacote sob demanda). */
 const GuardaRoupa = sobDemanda(() => import('./Personalizar').then(m => m.GuardaRoupa));
 /** HOTFIX 11.5.1: o estúdio de tatuagem (pacote sob demanda). */

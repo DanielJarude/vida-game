@@ -23,6 +23,7 @@
  * testes antigos seguem iguais no resto.
  */
 
+import { TINTAS_73 } from '../dados/aparencia73';
 import { cabeloDaDecada } from '../eras/base/moda';
 import { mesHistoricoCorrente } from '../eras/base/moedas';
 import type { Genero, Genes, Pessoa, Visual } from '../tipos';
@@ -44,7 +45,7 @@ export const ROSTOS = ['oval', 'redondo', 'quadrado', 'longo', 'coracao'] as con
 export const SOBRANCELHAS = ['fina', 'media', 'grossa'] as const;
 const LISTAS: Record<string, readonly string[]> = { textura: TEXTURAS, corCabelo: CORES_CABELO, olhos: CORES_OLHOS, olhosForma: FORMAS_OLHOS, nariz: NARIZES, boca: BOCAS, rosto: ROSTOS, sobrancelha: SOBRANCELHAS };
 const CAMPO: Record<string, keyof Visual> = { textura: 'textura', corCabelo: 'corCabelo', olhos: 'olhos', olhosForma: 'olhosForma', nariz: 'nariz', boca: 'boca', rosto: 'rosto', sobrancelha: 'sobrancelha' };
-const TINTAS = new Set(['platinado', 'vermelho', 'azul', 'rosa', 'grisalho', 'verde', 'roxo', 'cobre', 'mel', 'prata']);
+const TINTAS = new Set(['platinado', 'vermelho', 'azul', 'rosa', 'grisalho', 'verde', 'roxo', 'cobre', 'mel', 'prata', ...Object.keys(TINTAS_73)]);
 
 /**
  * FIX pós-playtest humano — os traços UNIVERSAIS: variação individual que existe em toda família do mundo, sem peso

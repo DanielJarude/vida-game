@@ -9,6 +9,7 @@
  * Regras da casa: papéis `fixo` (não gastam o gerador do ano); `quando` não sorteia; versões por `variante52d`
  * (sorteio derivado, lembrado entre vidas); nada de festa ou costume local sem `escopo`.
  */
+import { ganharMedalha73, OLIMPIADA_DA_ESCOLA73 } from '../sistemas/medalhas73';
 import { temCarro55 } from '../sistemas/transporte';
 import { variante52d, type Conteudo, type Ctx } from './base';
 import * as P from './papeis';
@@ -192,7 +193,7 @@ export const ACONTECIMENTOS_52: Conteudo[] = [
     narrar: c => ({ texto: v52(c, 'reforco', [`${nome(c, 'quem')} sentava com você toda noite para fazer a lição. Às vezes os dois choravam, às vezes riam.`, 'A professora do reforço morava na rua de cima e cobrava pouco. Com ela, a tabuada finalmente entrou.']), relevancia: 'cotidiano', efeito: () => { cognicao(c, 1); prox(c, 'quem', 3); } }) },
   { id: 'v52_olimpiada', tipo: 'acontecimento', idade: [9, 14], tema: 'escola',
     quando: c => naEscola(c.v) && (c.v.educacao.basica?.desempenho ?? 0) >= 75 && ano(c) >= 2005,
-    narrar: c => ({ texto: v52(c, 'olimpiada', ['Ganhou medalha de bronze na olimpíada de matemática das escolas públicas. O diretor anunciou no pátio.', 'Foi para a segunda fase da olimpíada de ciências. Não passou, mas a professora não parou de falar disso o ano todo.']), relevancia: 'biografia', tom: 'bom', efeito: () => { cognicao(c, 2); feliz(c, 3); } }) },
+    narrar: c => { const texto = v52(c, 'olimpiada', ['Ganhou medalha de bronze na olimpíada de matemática das escolas públicas. O diretor anunciou no pátio.', 'Foi para a segunda fase da olimpíada de ciências. Não passou, mas a professora não parou de falar disso o ano todo.']); return { texto, relevancia: 'biografia', tom: 'bom', efeito: () => { cognicao(c, 2); feliz(c, 3); if (texto.startsWith('Ganhou medalha')) ganharMedalha73(c.v, OLIMPIADA_DA_ESCOLA73, 'bronze'); } }; } },
   { id: 'v52_teatro_escola', tipo: 'acontecimento', idade: [6, 11], tema: 'escola',
     quando: c => naEscola(c.v),
     narrar: c => ({ texto: v52(c, 'teatro_escola', ['Na peça da escola, fez uma árvore. Não tinha fala; balançou os braços com tanta vontade que roubou a cena.', 'Esqueceu a única fala no meio da peça da escola. O colega do lado disse por você. Ninguém notou.', 'Fez o narrador da peça da escola e ensaiou tanto que a família sabia o texto de cor.']), relevancia: 'cotidiano' }), peso: 0.6 },

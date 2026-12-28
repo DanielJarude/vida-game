@@ -9,7 +9,7 @@ import { clamp, rngDe } from '../rng';
 import { bloqueio, PERMITIDO, type Veredito } from '../plausibilidade';
 import { escrever, idade, moraCom, idadePessoa } from '../nucleo';
 import { anoDe } from '../tempo';
-import { dinheiro as fmt, flex } from '../texto';
+import { dinheiro as fmt, flex, ge } from '../texto';
 import { economiaLocal, municipio, paisDaCidade } from '../dados/lugares';
 import { ocupacaoOuNula } from '../dados/ocupacoes';
 import { pagar, vereditoDePagar } from '../sistemas/dinheiro';
@@ -316,7 +316,7 @@ export function fazerArmas40(v: Vida, op: OpArmas40): string {
       a.medalhas.push({ ano: an, nivel: op.nivel, lugar, modalidade: mod });
       const med = lugar === 1 ? 'ouro' : lugar === 2 ? 'prata' : 'bronze';
       nota(a, an, `${pr.nome} (${mod}): ${med}.`);
-      if (op.nivel === 'nacional' || op.nivel === 'internacional') escrever(v, { texto: `${med === 'ouro' ? 'Campeão' : `Medalha de ${med}`} no ${pr.nome.toLowerCase()} de ${mod}.`, relevancia: 'biografia', tema: 'lazer', tom: 'bom' });
+      if (op.nivel === 'nacional' || op.nivel === 'internacional') escrever(v, { texto: `${med === 'ouro' ? flex(ge(v), 'Campeão', 'Campeã', 'Campeão') : `Medalha de ${med}`} no ${pr.nome.toLowerCase()} de ${mod}.`, relevancia: 'biografia', tema: 'lazer', tom: 'bom' });
       return `${pr.nome}, ${mod}: ${med}!${premio ? ` Prêmio de ${fmt(premio)}.` : ''}`;
     }
     case 'cr': {

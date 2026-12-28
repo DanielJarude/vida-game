@@ -4,6 +4,8 @@
  * é de um gênero só. Cada opção tem desenho próprio no retrato (`ui/avatar/cabelos`, `ui/avatar/identidade13`). Puro.
  */
 
+import { BATONS_73, BLUSHES_73, SOMBRAS_73 } from './aparencia73';
+
 /** Cortes novos. `restrito`: antes da idade de decidir o visual (13), a família não deixa. */
 export const CORTES_13: { id: string; nome: string; curto?: boolean; restrito?: boolean }[] = [
   { id: 'degrade', nome: 'Degradê (laterais batidas)', curto: true },
@@ -44,10 +46,12 @@ export const DELINEADOS_13: { id: string; nome: string }[] = [
 ];
 export const CORES_DE_SOMBRA_13: Record<string, [string, string]> = {
   marrom: ['Marrom', '#8a5a44'], nude: ['Nude', '#c79a83'], esfumado: ['Esfumado (preto)', '#3a3236'], dourado: ['Dourado', '#c9a24a'],
-  azul: ['Azul', '#4d6fb0'], verde: ['Verde', '#5d8a5a'], roxo: ['Roxo', '#7b5aa6'], rosa: ['Rosa', '#d58aa0']
+  azul: ['Azul', '#4d6fb0'], verde: ['Verde', '#5d8a5a'], roxo: ['Roxo', '#7b5aa6'], rosa: ['Rosa', '#d58aa0'],
+  ...SOMBRAS_73
 };
 export const CORES_DE_BATOM_13: Record<string, [string, string]> = {
   nude: ['Nude', '#b97f72'], rosa: ['Rosa', '#d0657f'], vermelho: ['Vermelho', '#b3202f'], vinho: ['Vinho', '#6e1f33'],
-  coral: ['Coral', '#e0705a'], marrom: ['Marrom', '#7a4434'], roxo: ['Roxo', '#5a2a5e'], preto: ['Preto', '#1d1a1c']
+  coral: ['Coral', '#e0705a'], marrom: ['Marrom', '#7a4434'], roxo: ['Roxo', '#5a2a5e'], preto: ['Preto', '#1d1a1c'],
+  ...BATONS_73
 };
-export const BLUSHES_13: Record<string, [string, string]> = { rosado: ['Rosado', '#e58a99'], pessego: ['Pêssego', '#eba17d'], terracota: ['Terracota', '#c06a4e'] };
+export const BLUSHES_13: Record<string, [string, string]> = { rosado: ['Rosado', '#e58a99'], pessego: ['Pêssego', '#eba17d'], terracota: ['Terracota', '#c06a4e'], ...BLUSHES_73 };

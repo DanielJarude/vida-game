@@ -16,6 +16,7 @@ import { desenhoDeTatuagem, type DesenhoDeTatuagem } from '../../motor/dados/tat
 import { desenho129 } from './tatuagens129';
 import { desenho13 } from './tatuagens13';
 import { desenho17 } from './tatuagens17';
+import { desenho73 } from './tatuagens73';
 
 type Cor = (hex: string) => string;
 
@@ -339,5 +340,7 @@ function desenho(id: string, tinta: string, cor: Cor, traco: number, W: number, 
   // VIDA 17: rua e periferia, tradição de cadeia e as peças do rosto (`tatuagens17`).
   const de17 = desenho17(id, { tinta, cor, traco, W, H, texto, espelhado });
   if (de17 !== undefined) return de17;
+  const de73 = desenho73(id, { tinta, cor, traco, W, H, texto, espelhado });
+  if (de73 !== undefined) return de73;
   return <circle cx={W / 2} cy={H / 2} r={Math.min(W, H) * 0.2} fill="none" stroke={tinta} strokeWidth={s(0.8)} />;
 }
