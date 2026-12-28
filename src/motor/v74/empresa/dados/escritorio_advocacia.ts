@@ -29,8 +29,8 @@ reuniao|O acordo|crianca|media|Fazer uma sala para as crianças do divórcio|4|T
 espera|A recepção|simples||Explicar os preços numa folha|0|"Só isso?" ou "tudo isso?", mas agora se sabe.|fama5 mov3
 espera|A recepção|gratis|simples|Atender de graça às quartas|2|A fila chega às seis, com pastas de plástico e histórias de anos.|fama10 cx-1
 espera|A recepção|rampa|simples|Pôr rampa e porta larga|5|Um cliente entrou e disse: "agora posso processar vocês por outra coisa". Riram.|fama6 mov1
-espera|O telefone|noite||Um telefone para prisões à noite|5|Toca às três. É sempre um filho de alguém.|renda6 fama4
-espera|O telefone|lingua|noite|Atender em mais línguas|4|Uma mulher contou tudo na própria língua e só então respirou.|fama8 mov2
+espera|O telefone|plantao||Um telefone para prisões à noite|5|Toca às três. É sempre um filho de alguém.|renda6 fama4
+espera|O telefone|lingua|plantao|Atender em mais línguas|4|Uma mulher contou tudo na própria língua e só então respirou.|fama8 mov2
 forum|O fórum|armario||Alugar uma sala perto do fórum|7|{c} corre trinta metros em vez de três quadras. Ganharam quatro prazos.|qual4 mov2
 forum|O fórum|juri|armario|Preparar-se para o júri|6|Ensaiam com a vassoura no lugar do réu.|qual4 fama3
 forum|A toga|toga||Mandar fazer becas novas|3|As antigas tinham visto derrotas demais.|fama3 t3
@@ -165,7 +165,7 @@ papo: `
 Disse que a justiça tem dois metros de altura e é preciso pular.
 Contou de um cliente que ganhou tudo e ficou sozinho na sala com tudo.
 Acha que a palavra mais cara do idioma é "assine".
-Perguntou qual foi a última vez que você pediu desculpas sem estar errado... ou errada.
+Perguntou qual foi a última vez que você pediu desculpas sem ter errado.
 Falou de um juiz que rega as plantas do fórum em segredo.
 Sonha com prazos. Acorda às 23h59.
 `,

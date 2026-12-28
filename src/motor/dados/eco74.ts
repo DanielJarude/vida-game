@@ -1,7 +1,7 @@
 /** VIDA 74: os tipos de empresa que já têm o ecossistema próprio (só a lista: o conteúdo de cada um é um pacote à parte, em `v74/empresa/dados`). */
 export const TIPOS_ECO74: ReadonlySet<string> = new Set([
   'agencia_viagens', 'autoescola', 'bar', 'clinica', 'clinica_fisio', 'clinica_vet', 'comercio', 'confeccao',
-  'consultoria_ti', 'consultorio_odonto', 'consultorio_psicologia', 'empresa_onibus', 'escritorio_advocacia', 'escritorio_contabil', 'farmacia', 'hotel',
-  'lanchonete', 'loja_online', 'marcenaria', 'mercado', 'oficina', 'padaria', 'pet_shop', 'posto',
-  'restaurante', 'salao', 'transportadora'
+  'consultoria_ti', 'consultorio_odonto', 'consultorio_psicologia', 'empreiteira', 'empresa_onibus', 'escritorio_advocacia', 'escritorio_contabil', 'estudio',
+  'farmacia', 'hotel', 'lanchonete', 'loja_online', 'marcenaria', 'mercado', 'oficina', 'padaria',
+  'pet_shop', 'posto', 'produtora', 'restaurante', 'salao', 'transportadora'
 ]);
