@@ -36,7 +36,7 @@ estoque|As gavetas|validade|gaveta|Um calendário de validades|1|Os que vencem p
 rua|A frente|cruz||Pôr a cruz iluminada|5|Marinheiros e namorados usam como referência.|mov3
 rua|A frente|rampa|cruz|Fazer uma rampa|4|O primeiro a usar foi um menino de patinete. O segundo agradeceu.|fama5
 rua|A frente|sombra|cruz|Um banco na sombra, para quem espera|2|Muita gente melhora ali.|fama4
-rua|A entrega|bici||Entregar remédio em casa|4|{c} já foi confundido com neto. Aceitou.|renda5 mov3
+rua|A entrega|bici||Entregar remédio em casa|4|Já tomaram {c} por alguém da família. Aceitou.|renda5 mov3
 rua|A entrega|plantao|bici|Fazer plantão de madrugada|8|Às quatro da manhã, a cidade é feita de pais assustados.|mov4 fama6
 rua|A entrega|interior|bici|Levar remédio aos sítios uma vez por mês|6|Voltam com ovos, cartas e uma lista de dores.|fama8 cx-1
 `,
@@ -195,7 +195,7 @@ idoso_f@1|Os comprimidos no bolso|Um cliente de noventa anos esconde os comprimi
 formatura_f@5|Uma turma de jalecos|A faculdade pede para mandar estudantes aprenderem aqui.|Receber dois por ano|t4 qual3 mov1|Chegam sabendo tudo. Saem sabendo escutar.|Dar uma aula lá|fama6|{b} falou de gavetas, de medo e de letra feia. Ficaram depois da hora.
 gemeos_f|Os gêmeos e a febre|Dois irmãos idênticos. Um tem febre, o outro toma o remédio.|Pintar a unha de um|fama5|Azul é o doente. No dia seguinte, os dois estavam de azul.|Dar um termômetro a cada um|fama4 cx-1|Um deles estava com febre de mentira, de solidariedade.
 aniversario_f@6|A primeira ficha|{a} achou a primeira ficha que vocês fizeram. A cliente ainda vem.|Fazer um chá com ela|fama6 t4|Contou o que tinha naquele dia. Não estava na ficha. Agora está.|Emoldurar|t3 fama3|Ela leu na parede: "tosse e pressa". Continua com as duas.
-sono_f@4|Quem cuida de quem|{b} anda pálido, come em pé e diz que é a luz.|Mandar ao médico, com hora marcada|t8 cx-1|Era anemia. Tomou o remédio daqui, pagou, e pediu desconto.|Dar uma semana|t6|Dormiu quatro dias. No quinto, ligou para saber das fichas.
+sono_f@4|Quem cuida de quem|{b} anda sem cor, come em pé e diz que é a luz.|Mandar ao médico, com hora marcada|t8 cx-1|Era anemia. Tomou o remédio daqui, pagou, e pediu desconto.|Dar uma semana|t6|Dormiu quatro dias. No quinto, ligou para saber das fichas.
 patente@7|O laboratório bate à porta|Um laboratório grande quer comprar a farmácia inteira e pôr o nome dele na cruz.|Recusar|fama6 t6|Um cliente soube e trouxe um cadeado de presente. Simbólico.|Vender só o ponto do depósito|cx18 perda1|Sobrou aperto e dinheiro. Do aperto, nasceu uma escada.
 `
 }));

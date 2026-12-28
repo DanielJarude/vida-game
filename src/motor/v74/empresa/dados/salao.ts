@@ -37,7 +37,7 @@ espera|O caderno|lembrete|agenda|Avisar as clientes na véspera|2|Uma agradeceu:
 rua|A frente|toldo||Pôr um toldo listrado|4|A chuva passou a trazer clientes que não sabiam que queriam cortar.|mov3
 rua|A frente|vitrine|toldo|Fazer uma vitrine com penteados antigos|5|Uma avó parou: "esse era o meu". Entrou.|fama5
 rua|A frente|barbeiro|toldo|Abrir uma porta só para barba|13|Entram sérios e saem com o rosto de quando eram noivos.|mov5 renda6
-rua|A visita|maleta||Atender em casa quem não pode sair|3|{a} volta com o cabelo cortado, a barba feita e o bolso cheio de balas.|fama7 renda3
+rua|A visita|maleta||Atender em casa quem não pode sair|3|{a} volta com o cabelo cortado, as unhas feitas e o bolso cheio de balas.|fama7 renda3
 rua|A visita|noivas|maleta|Montar um quarto das noivas|12|Tem um espelho de corpo inteiro e uma caixa de lenços do mesmo tamanho.|renda7 fama3
 `,
 ano: {
@@ -159,8 +159,8 @@ Corta em silêncio e acerta sempre|Fala com a tesoura, baixinho. Ela obedece.|Co
 Sabe de tudo e não conta quase nada|Tem uma cara para cada segredo. Você já reconhece a de divórcio.|Consola melhor com a mão na bacia.|Diz que cabelo cai de preocupação, e que dá para saber de quem.|Quer aprender a ouvir de verdade, num curso.|Pagar o curso|4|hab8 mov4 eu18|Agora faz a mesma pergunta de antes e espera a resposta.
 Muda o próprio cabelo toda semana|Hoje está azul. Ontem você não reconheceu e pediu o nome para a agenda.|Diz que tem um cabelo para cada opinião.|Pintou o gato. O gato gostou, garante.|Quer uma cadeira só para ideias malucas.|Dar a cadeira|1|fama6 mov4 eu24|Há fila. Uma juíza pediu "discreto, mas verde".
 Unha por unha, conserta o mundo|Pinta dez paisagens em dez dedos. Falta espaço para o mar.|Reconhece as pessoas pelas mãos.|Segura a mão da cliente um segundo a mais quando é preciso.|Quer trabalhar perto da janela.|Mudar a mesa de lugar|0|eu36 qual2|Pinta mais devagar e melhor. As clientes olham a rua, e a rua acena.
-Atrasado para tudo, menos para cortar|Chega correndo e corta como se tivesse a tarde.|Perdeu o ônibus, a carteira e a hora. A tesoura, nunca.|Monta relógios em casa. Estão todos errados.|Quer morar mais perto.|Ajudar com a mudança|5|eu34 t2|Mora em frente. Chega atrasado do mesmo jeito, mas acena da janela.
-Trata os cachos como quem trata gente|Tem uma lista de palavras proibidas no salão. "Domar" é a primeira.|Devolve às pessoas um cabelo que elas não conheciam.|Chora escondido quando alguém solta o cabelo pela primeira vez.|Quer uma semana por mês só de cachos.|Fechar a semana para isso|3|mov6 fama7 eu16|Vem gente de ônibus, de longe, com foto de quando era criança.
+Perde a hora de tudo, menos a de cortar|Chega correndo e corta como se tivesse a tarde.|Perdeu o ônibus, a carteira e a hora. A tesoura, nunca.|Monta relógios em casa. Estão todos errados.|Quer morar mais perto.|Ajudar com a mudança|5|eu34 t2|Mora em frente. Perde a hora do mesmo jeito, mas acena da janela.
+Trata os cachos como quem trata gente|Tem uma lista de palavras proibidas no salão. "Domar" é a primeira.|Devolve às pessoas um cabelo que elas não conheciam.|Chora sem ninguém ver quando alguém solta o cabelo pela primeira vez.|Quer uma semana por mês só de cachos.|Fechar a semana para isso|3|mov6 fama7 eu16|Vem gente de ônibus, de longe, com foto de quando era criança.
 Recebe como dona de casa|Lembra o café de cada um. O seu também, com aquela colher a mais.|Fez um mapa dos assuntos que não se devem misturar no sofá.|Já apartou uma briga com um secador ligado.|Quer flores frescas na entrada, sempre.|Assinar as flores|3|fama5 mov2 eu22|Trocam às terças. As antigas vão para o ponto de ônibus, num balde.
 `,
 papo: `
