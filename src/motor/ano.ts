@@ -125,7 +125,7 @@ import { processarFazendas18 } from './v18/rural/fazenda18';
 import { terraDaFamilia } from './v18/rural/acoes18';
 import { processarTransformacao } from './sistemas/carreira';
 import { efetivarMudancaMilitar } from './sistemas/militar';
-import { abrirDecisao, abrirProximaDaFila, aplicarAcontecimento, candidatos, conteudoPorId, decisoesDoAno, montarFila, preparar, sortear, vidaComumDoAno, vidaDe15DoAno, vidaPorFasesDoAno, vidaQueDevolveDoAno } from './conteudo/motor';
+import { abrirDecisao, abrirProximaDaFila, aplicarAcontecimento, candidatos, conteudoPorId, decisoesDoAno, montarFila, ineditoNoLugar76, preparar, sortear, vidaComumDoAno, vidaDe15DoAno, vidaPorFasesDoAno, vidaQueDevolveDoAno } from './conteudo/motor';
 import { contexto } from './conteudo/base';
 import { CATALOGO } from './conteudo/catalogo';
 import type { Conteudo } from './conteudo/base';
@@ -523,7 +523,7 @@ function faseDeConteudo(v: Vida, r: Rng, linhasSistemicas: number): void {
   // VIDA 15: as cenas de cada fase e as que leem a história de cada um — sorteio derivado próprio.
   vidaDe15DoAno(v);
   // VIDA 12.9: as cenas de cada faixa de fortuna e das empresas (`acontecimentos129economia`) — sorteio derivado próprio.
-  vidaEconomicaDoAno129(v, CATALOGO, preparar, (c, ctx) => (c.tipo === 'acontecimento' ? aplicarAcontecimento(v, c, ctx) : (abrirDecisao(v, c, ctx), true)));
+  vidaEconomicaDoAno129(v, CATALOGO, preparar, (c0, ctx0) => { const { c, ctx } = ineditoNoLugar76(v, { c: c0, ctx: ctx0 })!; return (c.tipo === 'acontecimento' ? aplicarAcontecimento(v, c, ctx) : (abrirDecisao(v, c, ctx), true)); });
   // VIDA 13 · Fama: os marcos do nome (silencioso) e, às vezes, o mundo reage ao nome ou o passado volta — sorteio derivado.
   mundoReage13(v, CATALOGO, preparar, (c, ctx) => (c.tipo === 'acontecimento' ? aplicarAcontecimento(v, c, ctx) : (abrirDecisao(v, c, ctx), true)));
   // VIDA 14 · Conquistas: os objetivos pessoais (silencioso, salvo a conclusão) e, às vezes, um convite do meio profissional.
@@ -534,7 +534,7 @@ function faseDeConteudo(v: Vida, r: Rng, linhasSistemicas: number): void {
   abrirCena30(v, anoDoOficio30(v, !v.momento && !v.fila?.length && decisoesDoAno(v) === 0));
   abrirCena30(v, fama30DoAno(v, !v.momento && !v.fila?.length && decisoesDoAno(v) === 0));
   // VIDA 30 · §4–§5: as experiências de cada fase e as pessoas que reagem — sorteio derivado próprio; decisão só num ano sem nenhuma.
-  vidaDe30DoAno(v, CATALOGO, preparar, (c, ctx) => { if (c.tipo === 'decisao') abrirDecisao(v, c, ctx); else aplicarAcontecimento(v, c, ctx); }, !v.momento && !v.fila?.length && decisoesDoAno(v) === 0);
+  vidaDe30DoAno(v, CATALOGO, preparar, (c0, ctx0) => { const { c, ctx } = ineditoNoLugar76(v, { c: c0, ctx: ctx0 })!; if (c.tipo === 'decisao') abrirDecisao(v, c, ctx); else aplicarAcontecimento(v, c, ctx); }, !v.momento && !v.fila?.length && decisoesDoAno(v) === 0);
 }
 
 export function totalDeConteudo(): { acontecimentos: number; decisoes: number } {

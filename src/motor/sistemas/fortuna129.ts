@@ -9,6 +9,7 @@
  * existir: o que custa é o que se faz (e o que acontece).
  */
 
+import { novidade76 } from '../v76/novidade76';
 import type { Colecionavel, Empresa, Imovel, TipoMovimento, Veiculo, Vida } from '../tipos';
 import { clamp, rngDe } from '../rng';
 import { escrever, idade, marcarFato, temFato } from '../nucleo';
@@ -371,8 +372,10 @@ export function vidaEconomicaDoAno129<C extends { id: string; tipo: string; manu
     const ctx = preparar(c, v, r);
     if (ctx) lista.push({ c, ctx });
   }
-  const x = r.weighted(lista, y => (typeof y.c.peso === 'number' ? y.c.peso : 1));
+  const x = r.weighted(lista, y => (typeof y.c.peso === 'number' ? y.c.peso : 1) * novidade76(v, y.c.id));
   if (!x) return;
+  // VIDA 76: a cena que já veio não entra na fila de um ano que já tem decisão (sem a troca pela inédita, ela só repetia).
+  if (!pedido && x.c.tipo === 'decisao' && v.momento && novidade76(v, x.c.id) < 1) return;
   if (x.c.tipo === 'decisao' && v.momento) (v.fila ??= []).push({ id: x.c.id, t: v.t, papeis: {}, prioridade: pedido ? 5 : 1, ...(pedido ? { urgente: true } : {}) });
   else abrir(x.c, x.ctx);
 }

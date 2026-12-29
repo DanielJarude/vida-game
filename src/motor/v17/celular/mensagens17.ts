@@ -18,6 +18,8 @@
 import { tem } from '../../sistemas/jeito';
 import { motivoDeCiume } from '../../sistemas/relacoes28';
 import type { Rng } from '../../rng';
+import { FALAS76 } from '../../dados76/falas76';
+import { escolher76, quandoLido76 } from '../../v76/lido76';
 import { clamp } from '../../rng';
 import type { Marco, Pessoa, TipoMarco, Vida, Vinculo } from '../../tipos';
 import { escrever, idade, idadePessoa, lembrarCom, parceiro, vinculosVivos } from '../../nucleo';
@@ -89,7 +91,10 @@ function fala(sit: string, tom: Tom17, r: Rng, p: Pessoa | undefined, v: Vida, e
   // VIDA 30 · §2.1: o que já foi dito nesta vida não volta igual enquanto houver outra fala (antes, 26% das mensagens
   // repetiam um texto já recebido). Sem outra, a menos usada.
   // (Sem fala nova no jeito da pessoa, vale outra do mesmo assunto em outro tom antes de repetir.)
-  let s = escolherSemRepetir30(v, r, `${sit}`, lista, amb ? undefined : Object.values(f).flat());
+  // VIDA 76: e o que as outras vidas deste aparelho já receberam também fica para depois.
+  const mais = amb ? undefined : FALAS76[sit];
+  r.next();
+  let s = escolherEmOrdem76(v, sit, [...lista, ...(mais?.[tom] ?? [])], amb ? [] : [...Object.values(f).flat(), ...Object.values(mais ?? {}).flat()]);
   guardarDito30(v, s);
   s = s.replace(/\{po\}/g, p ? oP(p) : 'o').replace(/\{o\}/g, flex(v.eu.genero, 'o', 'a', 'e')).replace(/\{eu\}/g, v.eu.nome).replace(/\{idade\}/g, String(idade(v)));
   for (const [k, val] of Object.entries(extra)) s = s.split(`{${k}}`).join(val);
@@ -125,15 +130,11 @@ export function guardarDito30(v: Vida, texto: string): void {
   l.push(k);
   if (l.length > 240) l.splice(0, l.length - 240);
 }
-/** Escolhe da lista uma fala ainda não dita (se todas já foram, a mais antiga na memória). */
-function escolherSemRepetir30(v: Vida, r: Rng, _sit: string, lista: string[], reserva?: string[]): string {
-  const ditos = v.celular15?.ditos30 ?? [];
-  const novos = lista.filter(x => !ditos.includes(chaveDoDito30(x)));
-  if (novos.length) return r.pick(novos);
-  const outros = (reserva ?? []).filter(x => !ditos.includes(chaveDoDito30(x)));
-  if (outros.length) return r.pick(outros);
-  const ordem = (x: string) => ditos.indexOf(chaveDoDito30(x));
-  return [...lista].sort((a, b) => ordem(a) - ordem(b))[0] ?? r.pick(lista);
+/** VIDA 76: a frase inédita no jeito da pessoa; sem nenhuma, a inédita de outro jeito; sem nenhuma, a lida há mais tempo. */
+function escolherEmOrdem76(v: Vida, grupo: string, lista: string[], reserva: string[]): string {
+  const nova = (x: string) => quandoLido76(v, `f:${chaveDoDito30(x)}`) === 0;
+  const de = lista.some(nova) || !reserva.some(nova) ? lista : reserva;
+  return escolher76(v, grupo, de, x => `f:${chaveDoDito30(x)}`);
 }
 
 /** Uma lembrança real dos dois (o texto do marco, terminado em ponto). */

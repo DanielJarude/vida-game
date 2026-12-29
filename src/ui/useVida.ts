@@ -194,6 +194,7 @@ export function useVida() {
         profissao: e ? descricaoEmprego(nova).split(' · ')[0] : '—', patrimonio: patrimonio(nova), causa: nova.morte.causa, ano: anoDe(nova.t), pais: paisDaCidade(nova.moradia.municipioId), vistos: vistosDaVida(nova)
       }, g);
       motor.registrarConversas72(nova, g);
+      motor.registrarLidos76(nova, g);
       if (g.bruto !== null) void persist.salvarEstatisticas(g.bruto);
       setEstatisticas(lerEstatisticas(g));
       // VIDA 70: o livro desta vida vai para a estante (fora do save).
@@ -208,7 +209,7 @@ export function useVida() {
     if (!motor) return;
     // REWORK 10.5 · EVT-05: a vida nova lembra do que as duas anteriores viveram (para não repetir as mesmas cenas).
     const memoria = estatisticas ? motor.memoriaDasUltimasVidas(estatisticas) : [];
-    const v = motor.criarVida({ ...o, semente: o.semente ?? Math.floor(Math.random() * 2 ** 31), ...(memoria.length ? { memoria } : {}), ...(estatisticas?.conversas72?.length ? { conversas72: estatisticas.conversas72 } : {}) });
+    const v = motor.criarVida({ ...o, semente: o.semente ?? Math.floor(Math.random() * 2 ** 31), ...(memoria.length ? { memoria } : {}), ...(estatisticas?.conversas72?.length ? { conversas72: estatisticas.conversas72 } : {}), ...(estatisticas?.lidos76?.length ? { lidos76: estatisticas.lidos76 } : {}) });
     setMarcaAno(0);
     aplicar(v);
     setTela('jogo');
@@ -225,7 +226,7 @@ export function useVida() {
         const fim = Date.now() + 40;
         let x = g.next();
         while (!x.done && Date.now() < fim) x = g.next();
-        if (x.done) { const r = ROSTOS70[id as keyof typeof ROSTOS70]; if (r) x.value.eu.visual = structuredClone(r.visual); /* o rosto da ficha é o rosto de quem se joga */ if (estatisticas?.conversas72?.length) x.value.pessoas72 = { ...x.value.pessoas72, antes: estatisticas.conversas72 }; setMarcaAno(0); setResultado(null); aplicar(x.value); setTela('jogo'); sound.playSuccess(); return true; }
+        if (x.done) { const r = ROSTOS70[id as keyof typeof ROSTOS70]; if (r) x.value.eu.visual = structuredClone(r.visual); /* o rosto da ficha é o rosto de quem se joga */ if (estatisticas?.conversas72?.length) x.value.pessoas72 = { ...x.value.pessoas72, antes: estatisticas.conversas72 }; if (estatisticas?.lidos76?.length) x.value.lidos76 = { aqui: x.value.lidos76?.aqui ?? [], antes: estatisticas.lidos76 }; setMarcaAno(0); setResultado(null); aplicar(x.value); setTela('jogo'); sound.playSuccess(); return true; }
         aoAndar(x.value);
         await new Promise(ok => setTimeout(ok, 0));
       }
@@ -434,6 +435,7 @@ export function useVida() {
       const g = gaveta(persist.estatisticas());
       motor.registrarVidaRecomecada(motor.vistosDaVida(vida), g);
       motor.registrarConversas72(vida, g);
+      motor.registrarLidos76(vida, g);
       if (g.bruto !== null) void persist.salvarEstatisticas(g.bruto);
       setEstatisticas(motor.lerEstatisticas(g));
     }

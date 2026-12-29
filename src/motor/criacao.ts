@@ -78,6 +78,8 @@ export interface OpcoesCriacao {
   memoria?: string[];
   /** VIDA 72: as conversas já vistas em outras vidas (ids): nesta, só depois das inéditas. */
   conversas72?: string[];
+  /** VIDA 76: as frases e situações já lidas em outras vidas (chaves): nesta, só depois das inéditas. */
+  lidos76?: string[];
   /**
    * ERAS HISTÓRICAS (protótipo): nascer numa época escolhida (com `ano` entre 1980 e 2025, no Brasil). A vida fica
    * marcada (`Vida.era`) e o calendário segue normalmente. Ausente: a vida contemporânea de sempre.
@@ -334,6 +336,7 @@ export function criarVida(o: OpcoesCriacao): Vida {
     momento: null,
     ocorrencias: [],
     ...(o.conversas72?.length ? { pessoas72: { antes: o.conversas72 } } : {}),
+    ...(o.lidos76?.length ? { lidos76: { antes: o.lidos76, aqui: [] } } : {}),
     ...(o.memoria?.length ? { memoriaDeVidas: [...new Set(o.memoria)].slice(0, 700), memoriaContagem52: contarMemoria52(o.memoria) } : {}),
     anoAtual: { acoes: [] },
     luto: [],

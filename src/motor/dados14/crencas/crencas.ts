@@ -72,6 +72,13 @@ export const ORDEM_CRENCAS14 = Object.keys(CRENCAS14) as Crenca14[];
 export interface Celebracao14 { nome: string; mes?: number; dia?: number; calc?: 'pascoa' | 'ramada' | 'eid_fitr' | 'eid_adha'; aprox?: boolean; cena: string; /** VIDA 53: outras maneiras de contar (a festa volta todo ano). */ cenas?: string[] }
 export const CELEBRACOES14: Record<string, Celebracao14> = {
   natal: { nome: 'Natal', mes: 11, dia: 25, cena: 'A ceia de Natal na casa da família: comida demais, conversa até tarde.', cenas: [
+    'No Natal, a família decidiu não dar presente. Todo mundo deu.',
+    'Alguém queimou o arroz da ceia, e a pizza da meia-noite entrou para a tradição.',
+    'Um parente que não vinha havia anos tocou a campainha na véspera de Natal, com uma sacola e um pedido de desculpa.',
+    'As crianças montaram a árvore de Natal: todos os enfeites na metade de baixo.',
+    'O Natal foi por chamada de vídeo com quem estava longe. A imagem travou com todo mundo de boca aberta.',
+    'Na ceia de Natal, leram em voz alta uma carta antiga da família. Ninguém comeu por uns minutos.',
+    'O Natal coube numa mesa pequena. Teve silêncio bom, comida simples e um filme repetido.',
     'O Natal deste ano teve amigo-secreto com presente trocado, o tio que dormiu no sofá antes da meia-noite e sobra de comida para três dias.',
     'Natal: a mesa armada com a toalha de sempre, alguém novo na família sentado nela pela primeira vez, a mesma música tocando no fundo.',
     'Na noite de Natal, a criança mais nova não aguentou esperar e abriu o presente antes da hora. Ninguém brigou.',
@@ -80,6 +87,11 @@ export const CELEBRACOES14: Record<string, Celebracao14> = {
   ] },
   natal_ortodoxo: { nome: 'Natal ortodoxo', mes: 0, dia: 7, cena: 'O Natal ortodoxo, em janeiro: a liturgia longa e a mesa da família depois.' },
   pascoa: { nome: 'Páscoa', calc: 'pascoa', cena: 'A Páscoa: a celebração da madrugada e o almoço de domingo com a família.', cenas: [
+    'Na Páscoa, os adultos esconderam tão bem os ovos que esqueceram onde.',
+    'Páscoa de chuva: a família jogou cartas o dia inteiro, e alguém roubou, como sempre.',
+    'O coelho da Páscoa deste ano tinha a voz de um tio e tropeçou no tapete.',
+    'No domingo de Páscoa, cada um levou o chocolate de que não gostava e trocou com quem gostava.',
+    'A Páscoa foi de passar na casa de um por um, com um ovo pequeno e uma visita comprida.',
     'A Páscoa teve caça aos ovos no quintal e chocolate escondido em lugar que ninguém achou até junho.',
     'Na Semana Santa, a procissão passou na rua de casa; no domingo, o almoço comprido com a família.',
     'Páscoa: o bacalhau de sempre, a avó comandando a cozinha e a sobremesa que ninguém consegue fazer igual a ela.',

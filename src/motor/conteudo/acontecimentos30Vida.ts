@@ -21,6 +21,7 @@
  * Sorteio derivado próprio (`vidaDe30DoAno`): as vidas de antes continuam iguais até uma destas cenas acontecer. Decisão
  * só num ano sem nenhuma. A memória entra com o peso do que foi (o trivial não vira memória permanente).
  */
+import { novidade76 } from '../v76/novidade76';
 import { dinheiro as moeda } from '../texto';
 import type { Conteudo, Ctx } from './base';
 import type { Pessoa, Vida } from '../tipos';
@@ -551,7 +552,7 @@ export function vidaDe30DoAno(v: Vida, catalogo: readonly Conteudo[], preparar: 
   if (!r.chance(i < 13 ? 0.32 : i < 18 ? 0.3 : i < 30 ? 0.3 : i < 60 ? 0.26 : 0.32)) return;
   const lista: { c: Conteudo; ctx: Ctx }[] = [];
   for (const c of catalogo) { if (!c.manual || !DA_VIDA30.test(c.id)) continue; const ctx = preparar(c, v, r); if (ctx) lista.push({ c, ctx }); }
-  const x = r.weighted(lista, y => (typeof y.c.peso === 'function' ? y.c.peso(y.ctx) : y.c.peso ?? 1));
+  const x = r.weighted(lista, y => (typeof y.c.peso === 'function' ? y.c.peso(y.ctx) : y.c.peso ?? 1) * novidade76(v, y.c.id));
   if (x) abrir(x.c, x.ctx);
 }
 

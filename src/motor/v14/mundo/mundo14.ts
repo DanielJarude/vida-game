@@ -19,6 +19,8 @@
  * principal da vida.
  */
 
+import { COPA76, JOGOS76 } from '../../dados76/linha76';
+import { variar55 } from '../../v55/texto/variar55';
 import type { Vida } from '../../tipos';
 import type { AnoEconomico } from '../../sistemas/economia';
 import type { EfeitosMundo14, EventoMundial14, Mundo14, TipoEventoMundial } from '../../dados14/mundo/tipos';
@@ -177,8 +179,8 @@ export function processarMundo14(v: Vida, ec?: Pick<AnoEconomico, 'virou' | 'fas
   const pandemiaAgora = novos.some(n => n.ev.tipo === 'pandemia' && !!n.ev.mods);
   // ERAS HISTÓRICAS: até 2025, as Copas e os Jogos reais vêm da época (`eras/dados`), não os genéricos.
   const reais = !!v.era && ano <= 2025;
-  if (!reais && !pandemiaAgora && ano % 4 === 2) novos.push({ ev: evento(ano, 'mundial_selecoes', 'esporte', 'Torneio mundial de seleções', rodizio53(v, 'mundial_selecoes', regrasDaVida(v).alcool === 'proibido' ? COPA68_SEM_BAR : COPA53), { mods: { ramos: { restaurante: 1.04 } } }), relevancia: 'cotidiano', tom: 'bom' });
-  if (!reais && !pandemiaAgora && ano % 4 === 0 && ano !== 2020) novos.push({ ev: evento(ano, 'jogos_mundiais', 'esporte', 'Jogos multiesportivos mundiais', rodizio53(v, 'jogos_mundiais', JOGOS53), { mods: { ramos: { academia: 1.05 } } }), relevancia: 'cotidiano', tom: 'bom' });
+  if (!reais && !pandemiaAgora && ano % 4 === 2) novos.push({ ev: evento(ano, 'mundial_selecoes', 'esporte', 'Torneio mundial de seleções', rodizio53(v, 'mundial_selecoes', regrasDaVida(v).alcool === 'proibido' ? COPA68_SEM_BAR : [...COPA53, ...COPA76]), { mods: { ramos: { restaurante: 1.04 } } }), relevancia: 'cotidiano', tom: 'bom' });
+  if (!reais && !pandemiaAgora && ano % 4 === 0 && ano !== 2020) novos.push({ ev: evento(ano, 'jogos_mundiais', 'esporte', 'Jogos multiesportivos mundiais', rodizio53(v, 'jogos_mundiais', [...JOGOS53, ...JOGOS76]), { mods: { ramos: { academia: 1.05 } } }), relevancia: 'cotidiano', tom: 'bom' });
 
   // 4. O que cada um faz agora (inflação, saúde, estragos, aparelhos, fronteiras).
   for (const n of novos) aplicarImediato(v, m, n, ec);
@@ -355,6 +357,7 @@ const juntar = (a: string | undefined, b: string | undefined) => [a, b].filter(B
 /** Escreve na Linha da Vida (e, por ela, no "Enquanto isso"). Sem `novoId`: a sequência de ids da vida não muda. */
 function contar(v: Vida, n: Novo): void {
   const ev = n.ev;
+  if (!ev.real) ev.texto = variar55(v, ev.texto);
   const tema = ev.tipo === 'economia' ? 'dinheiro' : ev.tipo === 'pandemia' ? 'saude' : ev.tipo === 'trabalho' ? 'trabalho' : 'lugar';
   v.biografia.push({
     id: `m14:${ev.id}`, t: v.t, idade: idade(v), texto: ev.efeito ? `${ev.texto} ${ev.efeito}` : ev.texto, relevancia: n.relevancia === 'biografia' ? 'biografia' : 'cotidiano', tema, tom: n.tom,

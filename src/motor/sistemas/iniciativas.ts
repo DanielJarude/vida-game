@@ -20,6 +20,9 @@
  * por ano, e a convivência continua mantendo quem está perto.
  */
 
+import { CHAMADOS76 } from '../dados76/recados76';
+import { variar76 } from '../v76/variar76';
+import { montandoDesafio72 } from './ganchosDoAno39';
 import { emAnos } from '../texto';
 import { procuraComoSeNada, registrarTentativa } from './magoas';
 import { rodizio53 } from '../v53/vistos53';
@@ -329,10 +332,11 @@ function apoioEspontaneo(v: Vida, r: Rng): void {
   // VIDA 55: a visita não é sempre a mesma frase.
   const n55 = v.fatos['apoio55_n'] ?? 0;
   v.fatos['apoio55_n'] = n55 + 1;
-  const texto = motivo === 'luto' ? [`${p.nome} apareceu com comida, ficou, e voltou nos dias seguintes.`, `${p.nome} cuidou dos papéis do enterro para você não precisar pensar nisso.`, `${p.nome} não disse nada que prestasse, e ficou sentad${o(p)} do seu lado até tarde.`][n55 % 3]
+  const base76 = motivo === 'luto' ? [`${p.nome} apareceu com comida, ficou, e voltou nos dias seguintes.`, `${p.nome} cuidou dos papéis do enterro para você não precisar pensar nisso.`, `${p.nome} não disse nada que prestasse, e ficou sentad${o(p)} do seu lado até tarde.`][montandoDesafio72() ? n55 % 3 : 0]
     : motivo === 'doenca' ? `Quando veio o diagnóstico, ${p.nome} foi a primeira pessoa a aparecer — e se ofereceu para ir junto às consultas.`
       : motivo === 'desemprego' ? `${p.nome} mandou vaga, revisou currículo, pagou um almoço sem dizer que era por isso.`
-        : [`${p.nome} percebeu que você não andava bem e apareceu, sem ser chamad${o(p)}.`, `${p.nome} tirou você de casa num domingo em que você não ia sair.`, `${p.nome} perguntou como você estava e esperou a resposta de verdade.`, `${p.nome} passou a ligar toda quarta, "só para saber".`][n55 % 4];
+        : [`${p.nome} percebeu que você não andava bem e apareceu, sem ser chamad${o(p)}.`, `${p.nome} tirou você de casa num domingo em que você não ia sair.`, `${p.nome} perguntou como você estava e esperou a resposta de verdade.`, `${p.nome} passou a ligar toda quarta, "só para saber".`][montandoDesafio72() ? n55 % 4 : 0];
+  const texto = montandoDesafio72() ? base76 : variar76(v, 'chamado', CHAMADOS76, base76, p);
   lembrarCom(v, p.id, 'Apareceu quando você precisava.', 'apoio', 2);
   escrever(v, { texto, relevancia: 'biografia', tema: papelDe(p, vin) === 'amigo_proximo' || papelDe(p, vin) === 'amigo' ? 'amizade' : papelDe(p, vin) === 'parceiro' ? 'amor' : 'familia', tom: 'bom', pessoas: [p.id] });
   // VIDA 17: o apoio acontece de todo jeito; a mensagem só chega se houver cota no ano.
@@ -454,6 +458,8 @@ function novaIniciativa(v: Vida, r: Rng): void {
   if (!x) return;
   // VIDA 17: o chamado é uma mensagem recebida — só chega se houver cota no ano (4 no total, todas as fontes).
   if (receber17(v, x.tipo === 'pedido_ajuda' || x.tipo === 'conversa_casal' ? 'alta' : 'normal') === undefined) return;
+  // VIDA 76: o mesmo pedido, dito de um jeito que ainda não se leu neste aparelho.
+  if (!montandoDesafio72()) x.texto = variar76(v, 'chamado', CHAMADOS76, x.texto, x.p);
   x.vin.chamado = { tipo: x.tipo, t: v.t, texto: textoDaEpoca(v, x.texto), assunto: x.assunto };
   v.fatos[`chamado_${x.p.id}`] = v.t;
   if (x.tipo === 'interesse') x.vin.romance = { estagio: 'interesse', tEstagio: v.t, envolvimento: 58 };

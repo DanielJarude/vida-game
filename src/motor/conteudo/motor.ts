@@ -15,6 +15,9 @@ import { nomear, rotuloDoAcontecido55 } from '../sistemas/extrato';
 import { cabeNaEstrada70 } from '../sistemas/estrada70';
 import { calada71 } from '../sistemas/fora71';
 import { cabeNoAlojamento74 } from '../sistemas/domicilio';
+import { montandoDesafio72 } from '../sistemas/ganchosDoAno39';
+import { cena76 } from '../v76/variar76';
+import { fatorDaNovidade76, lidoEmOutraVida76 } from '../v76/lido76';
 import { DECISOES_DE_CONTRATO, registrarDecisaoDeCarreira, trajetoriaDeSituacao } from '../sistemas/situacoes';
 
 const POR_ID = new Map<string, Conteudo>();
@@ -133,10 +136,9 @@ function peso(c: Conteudo, ctx: Ctx): number {
   // REWORK 11 · EVT-11.1: na infância (onde a repetição entre vidas mais se sente), o que as vidas anteriores viram pesa
   // ainda menos — a variedade nova da infância (`acontecimentosinfancia`) ganha a vez.
   // VIDA 52: e quanto mais vidas o tiveram, menos pesa (uma: 0,3/0,45; duas: 0,2/0,3; três ou mais: 0,1/0,18).
-  const n = vezesEmOutrasVidas52(ctx.v, c.id);
-  if (!n) return base;
-  const inf = c.idade[1] <= 12;
-  return base * (n === 1 ? (inf ? 0.3 : 0.45) : n === 2 ? (inf ? 0.2 : 0.3) : inf ? 0.1 : 0.18);
+  // VIDA 76: medido, na terceira vida seguida 42 de 64 situações já tinham vindo. O que já veio (aqui ou em outra vida)
+  // só ganha a vez quando falta coisa nova.
+  return base * fatorDaNovidade76(ctx.v, c.id, montandoDesafio72() ? 0 : ctx.vezes);
 }
 
 export function candidatos(v: Vida, r: Rng, filtro: (c: Conteudo) => boolean): { c: Conteudo; ctx: Ctx }[] {
@@ -151,7 +153,26 @@ export function candidatos(v: Vida, r: Rng, filtro: (c: Conteudo) => boolean): {
 
 export function sortear(v: Vida, r: Rng, filtro: (c: Conteudo) => boolean): { c: Conteudo; ctx: Ctx } | undefined {
   const lista = candidatos(v, r, filtro);
-  return r.weighted(lista, x => peso(x.c, x.ctx));
+  return ineditoNoLugar76(v, r.weighted(lista, x => peso(x.c, x.ctx)));
+}
+
+/**
+ * VIDA 76 · O INÉDITO ANTES DO REPETIDO. Cada sorteio do ano olha só a sua lista, e a lista curta se esgota: a obra do vizinho
+ * voltava três vezes enquanto centenas de situações nunca tinham aparecido. Quando o sorteado já veio (nesta vida ou em
+ * outra deste aparelho), procura-se em TODAS as listas da vida comum uma situação do mesmo tipo que nunca veio e cabe agora.
+ * Não muda quantas coisas acontecem por ano. O sorteio é derivado: o gerador do ano não anda.
+ */
+const DA_VIDA_TODA76 = /^(?:(?:inf|ado|fam|esc|fac|casa|din|sau|cid)123_|(?:inf|ado|adu)1241_|v126_|(?:inf|ado|vel|h)15_|(?:inf|ado|jov|adu|mat|vel|rel)30_)/;
+const jaVeio76 = (v: Vida, id: string): boolean => v.ocorrencias.some(o => o.id === id) || vezesEmOutrasVidas52(v, id) > 0 || lidoEmOutraVida76(v, `s:${id}`);
+export function ineditoNoLugar76(v: Vida, x: { c: Conteudo; ctx: Ctx } | undefined): { c: Conteudo; ctx: Ctx } | undefined {
+  if (!x || montandoDesafio72() || !jaVeio76(v, x.c.id)) return x;
+  const r = rngDe(v.id, 'inedito76', v.t, x.c.id), lista: { c: Conteudo; ctx: Ctx }[] = [];
+  for (const c of CATALOGO) {
+    if (c.tipo !== x.c.tipo || c.prioritario || c.garantido || (c.manual && !DA_VIDA_TODA76.test(c.id)) || jaVeio76(v, c.id)) continue;
+    const ctx = preparar(c, v, r);
+    if (ctx) lista.push({ c, ctx });
+  }
+  return r.weighted(lista, y => peso(y.c, y.ctx)) ?? x;
 }
 
 function registrarOcorrencia(v: Vida, id: string, ctx?: Ctx): void {
@@ -210,7 +231,7 @@ export function abrirDecisao(v: Vida, d: Decisao, ctx: Ctx): Momento {
     situacaoId: d.id,
     t: v.t,
     titulo: txt(d.titulo, ctx),
-    texto: `${d.texto(ctx).replace(/ {2,}/g, ' ').trimEnd()}${memoriaDoCiclo64(v, d, ctx)}`, // VIDA 66: o trecho opcional vazio deixava espaço sobrando
+    texto: `${cena76(v, d.id, d.texto(ctx).replace(/ {2,}/g, ' ').trimEnd())}${memoriaDoCiclo64(v, d, ctx)}`, // VIDA 66: o trecho opcional vazio deixava espaço sobrando
     tema: d.tema,
     papeis: Object.fromEntries(Object.entries(ctx.p).map(([k, p]) => [k, p.id])),
     opcoes,
@@ -398,7 +419,7 @@ export function vidaComumDoAno(v: Vida): void {
   const cabeDecisao = !v.momento && !v.fila?.length && decisoesDoAno(v) === 0;
   const lista: { c: Conteudo; ctx: Ctx }[] = [];
   for (const c of CATALOGO) { if (!c.manual || !DA_VIDA_COMUM.test(c.id) || (c.tipo === 'decisao' && !cabeDecisao)) continue; const ctx = preparar(c, v, r); if (ctx) lista.push({ c, ctx }); }
-  const x = r.weighted(lista, y => peso(y.c, y.ctx));
+  const x = ineditoNoLugar76(v, r.weighted(lista, y => peso(y.c, y.ctx)));
   if (!x) return;
   if (x.c.tipo === 'acontecimento') { aplicarAcontecimento(v, x.c, x.ctx); return; }
   // A decisão só abre num ano que ainda não teve nenhuma (nem aberta, nem esperando): a vida comum não enche o ano (F6).
@@ -421,7 +442,7 @@ export function vidaPorFasesDoAno(v: Vida): void {
   const cabeDecisao = !v.momento && !v.fila?.length && decisoesDoAno(v) === 0;
   const lista: { c: Conteudo; ctx: Ctx }[] = [];
   for (const c of CATALOGO) { if (!(c.manual ? DAS_FASES.test(c.id) : INFANCIA74.test(c.id)) || (c.tipo === 'decisao' && !cabeDecisao)) continue; const ctx = preparar(c, v, r); if (ctx) lista.push({ c, ctx }); }
-  const x = r.weighted(lista, y => peso(y.c, y.ctx));
+  const x = ineditoNoLugar76(v, r.weighted(lista, y => peso(y.c, y.ctx)));
   if (!x) return;
   if (x.c.tipo === 'acontecimento') { aplicarAcontecimento(v, x.c, x.ctx); return; }
   if (cabeDecisao) abrirDecisao(v, x.c, x.ctx);
@@ -438,7 +459,7 @@ export function vidaQueDevolveDoAno(v: Vida): void {
   const cabeDecisao = !v.momento && !v.fila?.length && decisoesDoAno(v) === 0;
   const lista: { c: Conteudo; ctx: Ctx }[] = [];
   for (const c of CATALOGO) { if (!c.manual || !c.id.startsWith('v126_') || (c.tipo === 'decisao' && !cabeDecisao)) continue; const ctx = preparar(c, v, r); if (ctx) lista.push({ c, ctx }); }
-  const x = r.weighted(lista, y => peso(y.c, y.ctx));
+  const x = ineditoNoLugar76(v, r.weighted(lista, y => peso(y.c, y.ctx)));
   if (!x) return;
   if (x.c.tipo === 'acontecimento') { aplicarAcontecimento(v, x.c, x.ctx); return; }
   if (cabeDecisao) abrirDecisao(v, x.c, x.ctx);
@@ -457,7 +478,7 @@ export function vidaDe15DoAno(v: Vida): void {
   if (v.momento || v.fila?.length || decisoesDoAno(v) > 0) return;
   const lista: { c: Conteudo; ctx: Ctx }[] = [];
   for (const c of CATALOGO) { if (!(c.manual ? DA_VIDA15.test(c.id) : INFANCIA74.test(c.id))) continue; const ctx = preparar(c, v, r); if (ctx) lista.push({ c, ctx }); }
-  const x = r.weighted(lista, y => peso(y.c, y.ctx));
+  const x = ineditoNoLugar76(v, r.weighted(lista, y => peso(y.c, y.ctx)));
   if (x && x.c.tipo === 'decisao') abrirDecisao(v, x.c, x.ctx);
 }
 

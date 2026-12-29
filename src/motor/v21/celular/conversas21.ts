@@ -15,6 +15,9 @@ import { idade, idadePessoa } from '../../nucleo';
 import { flex } from '../../texto';
 import { papelDe } from '../../sistemas/vinculos';
 import { ANIVERSARIO21, CONVITE21, noticiaDeApoio, RESPOSTAS21, SAUDADE21, type Falas21, type Relacao21 } from '../../dados21/celular/falas21';
+import { ANIVERSARIO76, CONVITE76, SAUDADE76 } from '../../dados76/recados76';
+import { RESPOSTAS76 } from '../../dados76/falas76';
+import { escolher76 } from '../../v76/lido76';
 import type { Msg15 } from '../../dados15/celular/tipos';
 
 /** O vínculo, no jeito de falar. */
@@ -80,7 +83,9 @@ export function falaDaResposta21(v: Vida, r: Rng, m: Msg15, op: string): string 
     if (!f) continue;
     const lista = escolherLista(f, rel, idade(v) < 13);
     if (!lista.length) return '';
-    return marcas21(v, p, r.pick(lista), rel).replace(/^"|"$/g, '');
+    r.next();
+    const mais = RESPOSTAS76[k]?.[lista === f.geral ? 'geral' : lista === f.crianca ? 'crianca' : rel!] ?? [];
+    return marcas21(v, p, escolher76(v, `resp:${k}`, [...lista, ...mais], x => `f:${x}`.slice(0, 40)), rel).replace(/^"|"$/g, '');
   }
   return undefined;
 }
@@ -127,15 +132,17 @@ export function lembrancaNatural(marco: string): string | undefined {
 /** "E aí, como você está?" no jeito do vínculo (a avó não escreve "e aí, sumida"). */
 export function saudade21(v: Vida, r: Rng, p: Pessoa, vin: Vinculo): string {
   const rel = relacao21(p, vin) ?? 'distante';
-  const lista = SAUDADE21[rel === 'par' ? 'amigo' : rel];
-  return marcas21(v, p, r.pick(lista), rel);
+  const k = rel === 'par' ? 'amigo' : rel;
+  r.next();
+  return marcas21(v, p, escolher76(v, `saudade_${k}`, [...SAUDADE21[k], ...(SAUDADE76[k] ?? [])]), rel);
 }
 
 /** O convite no jeito de quem chama (amigo, irmão, colega, ou criança). */
 export function convite21(v: Vida, r: Rng, p: Pessoa, vin: Vinculo, programa: { verbo: string; nome: string }): string {
   const papel = papelDe(p, vin);
   const k = idade(v) < 13 ? 'crianca' : papel === 'irmao' ? 'irmao' : papel === 'colega' ? 'colega' : 'amigo';
-  return marcas21(v, p, r.pick(CONVITE21[k]), relacao21(p, vin)).replace('{v}', programa.verbo).replace('{n}', programa.nome);
+  r.next();
+  return marcas21(v, p, escolher76(v, `convite_${k}`, [...CONVITE21[k], ...CONVITE76[k]]), relacao21(p, vin)).replace('{v}', programa.verbo).replace('{n}', programa.nome);
 }
 
 /**
@@ -148,5 +155,6 @@ export function falaDaSituacao21(v: Vida, r: Rng, sit: string, p: Pessoa | undef
   const k = idadePessoa(v, p) < 13 ? 'crianca' : rel;
   const lista = k ? ANIVERSARIO21[k] : undefined;
   if (!lista?.length) return undefined;
-  return marcas21(v, p, r.pick(lista), rel).replace(/\{idade\}/g, String(idade(v)));
+  r.next();
+  return marcas21(v, p, escolher76(v, `aniversario_${k}`, [...lista, ...(ANIVERSARIO76[k!] ?? [])]), rel).replace(/\{idade\}/g, String(idade(v)));
 }

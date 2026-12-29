@@ -42,6 +42,7 @@ import { pesoDaSaudeNoTrabalho } from './saude';
 import { pesoNoDesempenho } from './sobrecarga';
 import { trabalhoDePalco } from './palco';
 import { contasAtivas, publicoReal } from './redesBase';
+import { pesoDoCurriculo } from './cena';
 import { clamp, rngDe } from '../rng';
 import { areaParaTrilha, viveuAArea } from './areasDoOficio';
 import { areaProfissional } from '../dados/areasProfissionais';
@@ -855,6 +856,9 @@ function ajustarSalario(v: Vida, r: Rng, e: Emprego, oc: Ocupacao): void {
     return;
   }
   ajustarSalarioCheio(v, r, e, oc);
+  // VIDA 76: quem já tem trabalho feito não volta ao piso da tabela por passar a dirigir: os comerciais e as séries entre um filme
+  // e outro pagam pelo currículo (o ator de dez anos de estrada caía para R$ 1.900 por mês ao aceitar o convite).
+  if (oc.id === 'diretor_cinema') e.salario = Math.max(e.salario, Math.round(salarioLocal(oc, e.municipioId) * (1 + pesoDoCurriculo(v) * 0.9) / 10) * 10);
   // VIDA 71: quem está fazendo o próprio filme pega poucos comerciais (o ano seguinte volta ao piso da tabela).
   if (oc.id === 'diretor_cinema' && v.dir71?.filme) e.salario = Math.round(Math.min(e.salario, salarioLocal(oc, e.municipioId)) * 0.65 / 10) * 10;
 }

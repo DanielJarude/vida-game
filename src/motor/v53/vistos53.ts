@@ -17,6 +17,7 @@
 
 import { rngDe, type Rng } from '../rng';
 import type { Vida } from '../tipos';
+import { lidoEmOutraVida76, marcarLido76 } from '../v76/lido76';
 
 /** O mínimo, em anos, para um assunto voltar em qualquer sistema. */
 export const ESPERA_MIN53 = 6;
@@ -138,5 +139,9 @@ export function rodizio53<T>(v: Vida, chave: string, xs: readonly T[]): T {
   const r = rngDe(v.id, 'rodizio53', chave, Math.floor(n / xs.length));
   for (let k = ordem.length - 1; k > 0; k--) { const j = Math.floor(r.next() * (k + 1)); [ordem[k], ordem[j]] = [ordem[j], ordem[k]]; }
   m[chave] = [0, n + 1];
-  return xs[ordem[n % xs.length]];
+  // VIDA 76: as versões que outra vida já contou vão para o fim da fila desta.
+  const deFora = (k: number) => (lidoEmOutraVida76(v, `r:${chave}#${k}`) ? 1 : 0);
+  const k = [...ordem].sort((a, b) => deFora(a) - deFora(b))[n % xs.length];
+  marcarLido76(v, `r:${chave}#${k}`);
+  return xs[k];
 }

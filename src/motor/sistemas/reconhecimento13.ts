@@ -23,6 +23,7 @@
  * montadora de bilhões não é anônimo).
  */
 
+import { novidade76 } from '../v76/novidade76';
 import type { FonteDoNome, Vida } from '../tipos';
 import { clamp, rngDe } from '../rng';
 import { idade } from '../nucleo';
@@ -467,7 +468,7 @@ export function mundoReage13<C extends { id: string; tipo: string; manual?: bool
     const ctx = preparar(c, v, r);
     if (ctx) lista.push({ c, ctx });
   }
-  const pick = r.weighted(lista, y => (typeof y.c.peso === 'number' ? y.c.peso : typeof y.c.peso === 'function' ? (y.c.peso as (c: X) => number)(y.ctx) : 1));
+  const pick = r.weighted(lista, y => (typeof y.c.peso === 'number' ? y.c.peso : typeof y.c.peso === 'function' ? (y.c.peso as (c: X) => number)(y.ctx) : 1) * novidade76(v, y.c.id));
   if (!pick) return;
   contarReacao13(v, pick.c.id);
   if (pick.c.tipo === 'decisao' && v.momento) (v.fila ??= []).push({ id: pick.c.id, t: v.t, papeis: Object.fromEntries(Object.entries(pick.ctx.p).map(([kk, p]) => [kk, p.id])), prioridade: 1 });

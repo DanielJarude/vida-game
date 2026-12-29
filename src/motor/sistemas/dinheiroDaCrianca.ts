@@ -14,6 +14,7 @@
  * Valores no custo de vida de onde se mora (`economiaLocal`), nunca reais fixos.
  */
 
+import { ENVELOPE76 } from '../dados76/linha76';
 import type { Rng } from '../rng';
 import { rodizio53 } from '../v53/vistos53';
 import { clamp, rngDe } from '../rng';
@@ -99,5 +100,5 @@ export function presenteDeAniversario(v: Vida): void {
   const quem = avos[0].p;
   const valor = local(v, [20, 35, 60, 100, 160][recursosDaFamilia(v).folga] ?? 30);
   v.financas.conta += valor;
-  escrever(v, { texto: rodizio53(v, 'envelope_avos', ENVELOPE53)(quem.nome, fmt(valor)), relevancia: 'cotidiano', tema: 'familia', tom: 'bom', pessoas: [quem.id] });
+  escrever(v, { texto: rodizio53(v, 'envelope_avos', [...ENVELOPE53, ...ENVELOPE76])(quem.nome, fmt(valor)), relevancia: 'cotidiano', tema: 'familia', tom: 'bom', pessoas: [quem.id] });
 }

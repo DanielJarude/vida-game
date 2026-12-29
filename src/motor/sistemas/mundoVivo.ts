@@ -104,14 +104,26 @@ const CRISE53: ((cidade: string) => string)[] = [
   c => `A crise pegou ${c} de jeito: placa de "fechado" em toda rua comercial, conhecido vendendo o carro para pagar as contas.`,
   c => `Tempos duros em ${c}: a maior empregadora da cidade deu férias coletivas, e o comércio do centro sentiu no mês seguinte.`,
   c => `Em ${c}, a conversa na fila virou uma só: quem foi mandado embora, quem está com medo de ser o próximo.`,
-  c => `A economia de ${c} travou: obra parada no meio, aluguel sobrando, gente voltando a morar com os pais.`
+  c => `A economia de ${c} travou: obra parada no meio, aluguel sobrando, gente voltando a morar com os pais.`,
+  // VIDA 76
+  c => `A feira de ${c} passou a ter mais gente vendendo do que comprando.`,
+  c => `Em ${c}, o caminhão de mudança virou a cena mais comum da semana, e quase sempre saindo.`,
+  c => `Fechou o cinema, fechou a loja de sapato, fechou a escola de inglês. A crise em ${c} dava para contar por quarteirão.`,
+  c => `Um engenheiro dirigindo aplicativo, uma professora vendendo bolo: ${c} se virou como deu no ano da crise.`,
+  c => `A prefeitura de ${c} cortou a festa, depois a obra, depois a hora extra. A crise tinha chegado.`,
+  c => `Em ${c}, as vitrines trocaram a coleção nova por um cartaz: "passo o ponto".`,
+  c => `A fila do seguro-desemprego em ${c} começava antes de o sol nascer.`,
+  c => `Ninguém trocava de carro, ninguém reformava, ninguém pedia aumento: ${c} prendeu a respiração.`
 ];
 const CRISE_PASSOU53 = [
   'A crise foi passando: as vagas voltaram aos poucos, os preços pararam de subir toda semana.',
   'Aos poucos a cidade respirou: as lojas da avenida reabriram com outros nomes, e o anúncio de vaga voltou a aparecer na porta.',
   'A crise ficou para trás sem aviso: um dia o restaurante estava cheio de novo, e ninguém mais falava em demissão no almoço.',
   'O pior passou. A obra parada voltou a ter barulho de manhã, e quem tinha saído da cidade começou a voltar.',
-  'Os preços acalmaram e as contratações voltaram. Quem atravessou a crise com emprego respirou fundo; quem perdeu ainda está se refazendo.'
+  'Os preços acalmaram e as contratações voltaram. Quem atravessou a crise com emprego respirou fundo; quem perdeu ainda está se refazendo.',
+  // VIDA 76
+  'A padaria voltou a contratar e, com ela, a rua. A crise ficou no passado.', 'O cartaz de "passo o ponto" saiu da vitrine. No lugar, um de "precisa-se".', 'Primeiro voltou o movimento do sábado, depois o da semana. A cidade tinha saído da crise.',
+  'Quem tinha guardado o currículo na gaveta tirou de novo, e desta vez teve resposta.', 'A obra da avenida recomeçou no mesmo tijolo em que tinha parado.', 'As pessoas voltaram a reclamar do trânsito. Era bom sinal: tinham aonde ir.'
 ];
 
 function anoDaCidade(v: Vida): void {

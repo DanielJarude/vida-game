@@ -9,6 +9,8 @@
  * Só entra frase cuja repetição foi medida (docs/VIDA55-REPORT.md). A contagem fica em `v.fatos`.
  */
 import type { Vida } from '../../tipos';
+import { LINHA76 } from '../../dados76/linha76';
+import { marcarLido76, quandoLido76 } from '../../v76/lido76';
 
 interface Variacao { id: string; re: RegExp; outras: string[] }
 
@@ -40,18 +42,28 @@ export const VARIACOES55: readonly Variacao[] = [
   { id: 'perdeu_emprego_casa', re: /^(Seu pai|Sua mãe) perdeu o emprego(?: de ([^.]+))?\. O dinheiro em casa encurtou\.$/, outras: ['$1 chegou cedo em casa, no meio da semana: tinham dispensado gente de novo.', 'Mais um corte, e $1 estava na lista. A compra do mês encolheu.'] }
 ];
 
+/** VIDA 76: as variações de sempre, somadas às novas (a mesma notícia pode estar nas duas listas). */
+const TODAS76: readonly Variacao[] = [
+  ...VARIACOES55.map(x => { const y = LINHA76.find(z => z.re.source === x.re.source); return y ? { ...x, outras: [...x.outras, ...y.outras] } : x; }),
+  ...LINHA76.filter(y => !VARIACOES55.some(x => x.re.source === y.re.source)).map(y => ({ ...y, id: `76${y.id}` }))
+];
+
 /** A frase que entra na Linha da Vida: a original na primeira vez, outra forma nas seguintes. */
 export function variar55(v: Vida, texto: string): string {
-  for (const x of VARIACOES55) {
+  for (const x of TODAS76) {
     const m = x.re.exec(texto);
     if (!m) continue;
     const k = `var55_${x.id}`;
     const n = v.fatos[k] ?? 0;
     v.fatos[k] = n + 1;
-    if (n === 0) return texto;
-    const ciclo = [...x.outras, texto];
+    const ciclo = [...x.outras, texto], chave = (k: number) => `l:${x.id}#${k}`;
+    // VIDA 76: na primeira vida, a primeira vez sai como sempre foi; depois, a que está há mais tempo sem ser lida, contando as outras vidas.
+    let e = x.outras.length;
+    if (n > 0 || v.lidos76?.antes) { e = 0; for (let k = 1; k < ciclo.length; k++) if (quandoLido76(v, chave(k)) < quandoLido76(v, chave(e))) e = k; }
+    marcarLido76(v, chave(e));
+    if (e === x.outras.length) return texto;
     // VIDA 74: "Seu pai" no meio da frase é "seu pai".
-    return ciclo[(n - 1) % ciclo.length].replace(/\$(\d)/g, (_t, i, onde: number) => { const g = m[Number(i)] ?? ''; return onde > 0 && /^(Seu|Sua) /.test(g) ? g.charAt(0).toLowerCase() + g.slice(1) : g; });
+    return ciclo[e].replace(/\$(\d)/g, (_t, i, onde: number) => { const g = m[Number(i)] ?? ''; return onde > 0 && /^(Seu|Sua) /.test(g) ? g.charAt(0).toLowerCase() + g.slice(1) : g; });
   }
   return texto;
 }

@@ -37,6 +37,9 @@ import { textoDaEpoca } from '../../eras/base/anacronismos';
 import { anoNoBrasil, existeNoBrasil, temAcesso } from '../../eras/base/contexto';
 import { municipio } from '../../dados/lugares';
 import { sortearNome, sortearSobrenome } from '../../dados/nomes';
+import { CELEBRIDADE76, EX76, FA76, IMPRENSA76, NOTICIAS76, PARCEIRO76, REENCONTRO76 } from '../../dados76/recados76';
+import { escolher76 } from '../../v76/lido76';
+import { variar76 } from '../../v76/variar76';
 import { candidatos17, deixarFio17, ehTipo17, extrasDaVida15, opcoes17, responder17, semResposta17, aoChegar17, ambienteDe30, guardarDito30, jaDito30 } from '../../v17/celular/mensagens17';
 import { PROPOSTAS30 } from '../../dados17/celular/ambientes30';
 import { eventoDoConvite30, garantirRede30, idadeDaFigura30, ligarFigura30, moldeDaRede30, nivelDoNome30 } from '../../v30/fama/rede30';
@@ -176,7 +179,7 @@ function candidatos(v: Vida, excluir: Set<string>): Candidato[] {
       const romanceAcabou = ult.tipo === 'amor' && /namor|relacionamento/i.test(ult.texto) && !/termin|separ/i.test(ult.texto) && !aindaEmRomance(p);
       // VIDA 21: a fala e o assunto pelo que aconteceu (mudar para um lugar menor é aperto, não "casa nova").
       const n21 = noticia21(ult.tipo, ult.texto, (m, f, n) => flex(p.genero, m, f, n));
-      if (!romanceAcabou && !RECENTE(v, `cel15n_${p.id}_${ult.t}`, 999)) out.push({ tipo: 'noticia', p, peso: 1.6, montar: () => ({ de: p.id, texto: n21 ? marcas21(v, p, n21.fala) : falaDaNoticia(p, ult.tipo, ult.texto), cartao: ult.texto, assunto: `${n21?.chave ?? ult.tipo}:${ult.t}` }) });
+      if (!romanceAcabou && !RECENTE(v, `cel15n_${p.id}_${ult.t}`, 999)) out.push({ tipo: 'noticia', p, peso: 1.6, montar: () => ({ de: p.id, texto: variar76(v, 'noticia', NOTICIAS76, n21 ? marcas21(v, p, n21.fala) : falaDaNoticia(p, ult.tipo, ult.texto), p), cartao: ult.texto, assunto: `${n21?.chave ?? ult.tipo}:${ult.t}` }) });
     }
     // O colega de anos atrás: da escola, da faculdade, de um trabalho antigo (sem convívio, sem contato há 5+ anos).
     if ((papel === 'conhecido' || papel === 'colega' || papel === 'afastado' || papel === 'amigo') && vin.convivio.length === 0 && semContato >= 5 && eu >= 20 && vin.tensao < 40 && vin.historia.length >= 2 && !RECENTE(v, `cel15r_${p.id}`, 120)) {
@@ -185,19 +188,20 @@ function candidatos(v: Vida, excluir: Set<string>): Candidato[] {
       const anos = Math.max(5, Math.round(semContato));
       const ondeMora = p.municipioId && p.municipioId !== v.moradia.municipioId ? municipio(p.municipioId).nome : undefined;
       const virou = p.ocupacao && !/aposentad|estudante|desempregad/.test(p.ocupacao) ? p.ocupacao : undefined;
-      out.push({ tipo: 'reencontro', p, peso: 0.25 + Math.min(0.5, semContato / 20), montar: rr => ({ de: p.id, texto: rr.pick([
+      out.push({ tipo: 'reencontro', p, peso: 0.12 + Math.min(0.2, semContato / 50) /* VIDA 76: era uma em cada cinco mensagens da vida */, montar: rr => ({ de: p.id, texto: dizer76(v, rr, 'reencontro', [
         `"Lembra de mim? ${p.nome}, ${de}! Achei você aqui por acaso."`,
         `"Quanto tempo! Tô organizando um encontro da turma ${de}. Você vem?"`,
         `"${cap(p.nome)} aqui, ${de}. Passei pela sua rua e lembrei de você."`,
-        ...(virou ? [`"${cap(p.nome)} aqui, ${de}! Virei ${virou}, acredita? Lembrei de você e quis saber da sua vida."`] : []),
-        ...(ondeMora ? [`"Tô morando em ${ondeMora} agora. Se um dia passar por aqui, me avisa — tenho saudade ${de === 'de anos atrás' ? 'daquele tempo' : `do pessoal ${de}`}."`] : []),
+        ...(virou ? [`"${cap(p.nome)} aqui, ${de}! Virei ${virou}, acredita? Lembrei de você e quis saber da sua vida."`] : ['']),
+        ...(ondeMora ? [`"Tô morando em ${ondeMora} agora. Se um dia passar por aqui, me avisa — tenho saudade ${de === 'de anos atrás' ? 'daquele tempo' : `do pessoal ${de}`}."`] : ['']),
         `"Uns ${anos} anos sem notícia, né? Achei uma foto nossa ${de} e não resisti."`,
-        `"Sonhei com aquele tempo ${de} e acordei querendo saber de você. Tudo bem por aí?"`
-      ]), assunto: de }) });
+        `"Sonhei com aquele tempo ${de} e acordei querendo saber de você. Tudo bem por aí?"`,
+        ...REENCONTRO76
+      ], { q: cap(p.nome), de, anos: String(anos) }), assunto: de }) });
     }
     // O ex: anos depois, uma mensagem (com ou sem segundas intenções — a resposta é sua).
     if (papel === 'ex' && vin.romance?.estagio === 'ex' && v.t - vin.romance.tEstagio >= 30 && eu >= 17 && vin.tensao < 60 && !RECENTE(v, `cel15ex_${p.id}`, 48)) {
-      out.push({ tipo: 'ex', p, peso: 0.35 + Math.max(0, p.temperamento.extroversao) * 0.3, montar: rr => ({ de: p.id, texto: rr.pick(['"Oi. Sei que faz tempo. Só queria saber se você está bem."', '"Vi uma música que era nossa tocando hoje. Espero que esteja tudo bem com você."', '"Ei... tô na cidade semana que vem. Um café, sem drama?"']) }) });
+      out.push({ tipo: 'ex', p, peso: 0.35 + Math.max(0, p.temperamento.extroversao) * 0.3, montar: rr => ({ de: p.id, texto: dizer76(v, rr, 'ex', ['"Oi. Sei que faz tempo. Só queria saber se você está bem."', '"Vi uma música que era nossa tocando hoje. Espero que esteja tudo bem com você."', '"Ei... tô na cidade semana que vem. Um café, sem drama?"', ...EX76]) }) });
     }
     // A proposta: um contato do trabalho (de agora ou de antes) oferece um trabalho extra, uma indicação.
     if ((vin.origem === 'trabalho' || vin.convivio.includes('trabalho')) && eu >= 18 && (v.trabalho.atual || v.trabalho.historico?.length) && vin.proximidade >= 30 && !RECENTE(v, 'cel15_proposta', 24)) {
@@ -210,14 +214,14 @@ function candidatos(v: Vida, excluir: Set<string>): Candidato[] {
     const ops = A_DOIS.filter(x => eu >= x.idade[0] && eu <= x.idade[1]);
     out.push({ tipo: 'parceiro', p: par.p, peso: 1.1 + (par.vin.romance && par.vin.romance.envolvimento >= 60 ? 0.5 : 0), montar: rr => {
       const pr = rr.pick(ops);
-      return { de: par.p.id, texto: rr.pick(['"E se a gente fosse {v}? Tô precisando de um tempo nosso."', '"Pensei numa coisa: {n}. Que tal?"', '"Reservei a data, só falta você topar: {n}."']).replace('{v}', pr.verbo).replace('{n}', pr.nome), assunto: pr.id, onde: pr.onde, custo: pr.custo };
+      return { de: par.p.id, texto: dizer76(v, rr, 'parceiro', ['"E se a gente fosse {v}? Tô precisando de um tempo nosso."', '"Pensei numa coisa: {n}. Que tal?"', '"Reservei a data, só falta você topar: {n}."', ...PARCEIRO76]).replace('{v}', pr.verbo).replace('{n}', pr.nome), assunto: pr.id, onde: pr.onde, custo: pr.custo };
     } });
   }
   // A fama: os fãs, os eventos, as pessoas famosas, a imprensa — na medida do tamanho do nome.
   if (fama >= 1 && eu >= 14) {
     if (!RECENTE(v, 'cel15_fa', 10)) out.push({ tipo: 'fa', peso: 0.4 + fama * 0.35, montar: rr => {
       const nome = sortearNome(rr, rr.chance(0.5) ? 'masculino' : 'feminino', anoDe(v.t) - rr.int(14, 40), municipio(v.moradia.municipioId).pais);
-      return { remetente: `${nome} (fã)`, texto: rr.pick(['"Sou muito seu fã! Um dia ainda tiro uma foto com você."', '"Você mudou o meu ano. Responde, por favor 🙏"', '"Meu filho é louco por você. Grava um vídeo de parabéns pra ele?"', '"Te vi de longe ontem e não tive coragem de chegar. Obrigado por tudo!"']), assunto: 'fa' };
+      return { remetente: `${nome} (fã)`, texto: dizer76(v, rr, 'fa', ['"Sou muito seu fã! Um dia ainda tiro uma foto com você."', '"Você mudou o meu ano. Responde, por favor 🙏"', '"Meu filho é louco por você. Grava um vídeo de parabéns pra ele?"', '"Te vi de longe ontem e não tive coragem de chegar. Obrigado por tudo!"', ...FA76]), assunto: 'fa' };
     } });
     if (fama >= 2 && eu >= 16 && !RECENTE(v, 'cel15_evento', 10)) out.push({ tipo: 'evento', peso: 0.35 + fama * 0.3, montar: rr => {
       const ev = rr.pick(EVENTOS.filter(e => fama >= e.fama));
@@ -225,12 +229,21 @@ function candidatos(v: Vida, excluir: Set<string>): Candidato[] {
     } });
     if (fama >= 3 && eu >= 16 && !RECENTE(v, 'cel15_celeb', 14)) out.push({ tipo: 'celebridade', peso: 0.3 + (fama - 2) * 0.3, montar: rr => {
       const m = molde(v, rr, fama);
-      return { remetente: `${m.nome} ${m.sobrenome}`, molde: m, texto: rr.pick(['"Oi! A gente se cruzou naquele evento — adorei o seu trabalho. Vamos marcar alguma coisa?"', '"Te sigo faz tempo. Tô fazendo um projeto e queria você nele. Conversamos?"', '"Seu último trabalho me pegou. Um café, quando der?"']) };
+      return { remetente: `${m.nome} ${m.sobrenome}`, molde: m, texto: dizer76(v, rr, 'celebridade', ['"Oi! A gente se cruzou naquele evento — adorei o seu trabalho. Vamos marcar alguma coisa?"', '"Te sigo faz tempo. Tô fazendo um projeto e queria você nele. Conversamos?"', '"Seu último trabalho me pegou. Um café, quando der?"', ...CELEBRIDADE76]) };
     } });
     const caso = par ?? vinculosVivos(v).find(x => x.vin.romance?.estagio === 'saindo');
-    if (fama >= 2 && caso && eu >= 18 && !RECENTE(v, 'cel15_imprensa', 18)) out.push({ tipo: 'imprensa', peso: 0.4 + fama * 0.2, montar: rr => ({ remetente: rr.pick(['Coluna Bastidores', 'Portal Holofote', 'Revista Ribalta']), de: undefined, texto: `"Temos fotos suas com ${caso.p.nome} saindo de um restaurante. Vamos publicar amanhã. Quer comentar?"`, assunto: caso.p.id }) });
+    if (fama >= 2 && caso && eu >= 18 && !RECENTE(v, 'cel15_imprensa', 18)) out.push({ tipo: 'imprensa', peso: 0.4 + fama * 0.2, montar: rr => ({ remetente: rr.pick(['Coluna Bastidores', 'Portal Holofote', 'Revista Ribalta']), de: undefined, texto: dizer76(v, rr, 'imprensa', ['"Temos fotos suas com {q} saindo de um restaurante. Vamos publicar amanhã. Quer comentar?"', ...IMPRENSA76], { q: caso.p.nome }), assunto: caso.p.id }) });
   }
   return out;
+}
+
+/** VIDA 76: a frase que ninguém leu ainda neste aparelho (a lista pode ter '' no lugar de uma frase que não cabe hoje: a posição é a chave). */
+function dizer76(v: Vida, rr: Rng, grupo: string, xs: string[], marcas: Record<string, string> = {}): string {
+  rr.next();
+  const cabem = xs.map((x, k) => ({ x, k })).filter(y => y.x);
+  let s = escolher76(v, grupo, cabem, y => `${grupo}#${y.k}`).x;
+  for (const [k, val] of Object.entries(marcas)) s = s.split(`{${k}}`).join(val);
+  return s.replace(/\{po\}/g, 'o');
 }
 
 /** A fala de quem conta a novidade (a novidade em si vai no cartão, com as palavras da trajetória — nada inventado). */
@@ -328,7 +341,7 @@ function entregar(v: Vida, r: Rng, n: number, onda: number): Msg15[] {
     if (mes === undefined) break;
     let base = x.montar(r);
     // VIDA 30 · §2.1: a frase já dita nesta vida não volta igual — outra tentativa (sorteio derivado), até três.
-    for (let k = 0; k < 3 && !base.sit17 && jaDito30(v, base.texto); k++) base = x.montar(rngDe(v.id, 'cel30_rep', v.t, onda, k));
+    for (let k = 0; k < 3 && !base.sit17 && x.tipo === 'proposta' && jaDito30(v, base.texto); k++) base = x.montar(rngDe(v.id, 'cel30_rep', v.t, onda, k));
     if (!base.sit17) guardarDito30(v, base.texto);
     const m: Msg15 = { id: `m${anoDe(v.t)}_${onda}_${k}_${c.msgs.length}`, t: v.t, tipo: x.tipo, onda, mes17: mes, ...base };
     if (m.texto.includes('{o}')) m.texto = m.texto.replace(/\{o\}/g, flex(v.eu.genero, 'o', 'a', 'e'));

@@ -18,6 +18,7 @@
  *     para não se repetirem.
  */
 
+import { LIMITE_LIDOS76, lidosParaAProxima76 } from './v76/lido76';
 import { pecasValidas70 } from './dados/desafios70';
 import { igualarTrisal69 } from './sistemas/combinados69';
 import { ALIMENTACOES24, composicaoValida, METODOS24, OBJETIVOS24, REGIOES24, REGIOES_DE_PELO24 } from './v24/corpo/corpo24';
@@ -1551,7 +1552,17 @@ export function registrarConversas72(v: Vida, s: Armazenamento | null = armazena
   try { s?.setItem(CHAVE_ESTATISTICAS, JSON.stringify(e)); } catch { /* sem espaço */ }
 }
 
+/** VIDA 76: o que esta vida leu (frases e situações) passa para a próxima deste aparelho. */
+export function registrarLidos76(v: Vida, s: Armazenamento | null = armazenamentoPadrao()): void {
+  const e = lerEstatisticas(s), l = lidosParaAProxima76(v, e.lidos76 ?? v.lidos76?.antes);
+  if (!l.length) return;
+  e.lidos76 = l;
+  try { s?.setItem(CHAVE_ESTATISTICAS, JSON.stringify(e)); } catch { /* sem espaço */ }
+}
+
 export interface Estatisticas {
+  /** VIDA 76: as frases e situações já lidas em todas as vidas deste aparelho (chaves curtas). */
+  lidos76?: string[];
   /** VIDA 72: o que já se conversou em todas as vidas deste aparelho (ids). */
   conversas72?: string[];
   vidasJogadas: number;
@@ -1587,6 +1598,7 @@ export function lerEstatisticas(s: Armazenamento | null = armazenamentoPadrao())
       ...(pecasValidas70(d.desbloqueios).length ? { desbloqueios: pecasValidas70(d.desbloqueios) } : {}),
       ...(Array.isArray(d.recomecadas) ? { recomecadas: d.recomecadas.filter((x: { vistos?: unknown }) => x && Array.isArray(x.vistos)).slice(0, 2).map((x: { vistos: unknown[] }) => ({ vistos: x.vistos.filter((y): y is string => typeof y === 'string').slice(0, LIMITE_VISTOS) })) } : {}),
       ...(Array.isArray(d.conversas72) ? { conversas72: d.conversas72.filter((y: unknown): y is string => typeof y === 'string').slice(-LIMITE_CONVERSAS72) } : {}),
+      ...(Array.isArray(d.lidos76) ? { lidos76: d.lidos76.filter((y: unknown): y is string => typeof y === 'string').slice(-LIMITE_LIDOS76) } : {}),
       historico: Array.isArray(d.historico) ? d.historico.slice(0, 50).map((x: VidaPassada) => (x && Array.isArray(x.vistos) ? { ...x, vistos: x.vistos.filter(y => typeof y === 'string').slice(0, LIMITE_VISTOS) } : x)) : Array.isArray(d.historicoVidas)
         ? d.historicoVidas.slice(0, 50).map((x: Antigo) => ({ id: String(x.id), nome: String(x.nome), idadeMorte: num(x.idadeMorte, 0, 0, 200), lugar: `${x.cidade}, ${x.estado}`, profissao: String(x.profissao ?? ''), patrimonio: num(x.patrimonio, 0, -1e12, 1e12), causa: String(x.causaMorte ?? ''), ano: 0 }))
         : []
@@ -1628,6 +1640,7 @@ function validarVidaVivida(d: Record<string, unknown>): string | null {
     if (!opcional(vin.sabe, x => listaDe(x, s => ehTexto(s.k) && finito(s.t) && ehTexto(s.v)))) return 'Conhecimento sobre pessoa inválido.';
     if (!opcional(vin.digital, x => !!x && typeof x === 'object' && Object.values(x as object).every(y => typeof y === 'boolean' || finito(y) || y === undefined))) return 'Contato digital inválido.';
   }
+  if (!opcional(d.lidos76, x => { const l = x as Record<string, unknown>; return !!x && typeof x === 'object' && Array.isArray(l.aqui) && l.aqui.every(ehTexto) && opcional(l.antes, y => Array.isArray(y) && y.every(ehTexto)); })) return 'Memória de leitura inválida.';
   // VIDA 72: listas de ids e índices; o que vier torto não abre a ficha com texto quebrado.
   if (!opcional(d.pessoas72, x => {
     const g = x as Record<string, unknown>, porPessoa = (y: unknown, ok: (z: unknown) => boolean) => opcional(y, m => !!m && typeof m === 'object' && Object.values(m as object).every(ok));
