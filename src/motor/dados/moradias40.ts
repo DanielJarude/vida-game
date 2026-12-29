@@ -45,7 +45,7 @@ export const MORADIAS_REGIONAIS40: readonly MoradiaRegional40[] = [
   { id: 'palafita_br', nome: 'casa de palafita', base: 'casa_simples', estilo: 'palafita', padrao: 1, quartos: 2, fatorAluguel: 0.35, preco: 70000, condominio: 0, casa: true,
     descricao: 'Sobre estacas, na beira do rio: na cheia a água passa por baixo, e a canoa fica amarrada na escada.', desenho: 'uma casa de madeira sobre estacas, com a água do rio embaixo e a canoa na escada', onde: { paises: ['BR'], regioes: ['Norte'], litoral: true } },
   { id: 'praia_br', nome: 'casa de praia', base: 'casa_2q', estilo: 'praia', padrao: 3, quartos: 2, fatorAluguel: 1.05, preco: 360000, condominio: 0, casa: true,
-    descricao: 'Varanda larga, chuveiro do lado de fora e areia no chão da sala o ano inteiro.', desenho: 'uma casa branca de varanda larga, com coqueiro e rede', onde: { paises: ['BR'], litoral: true } },
+    descricao: 'Varanda larga, chuveiro do lado de fora e areia no chão da sala o ano inteiro.', desenho: 'uma casa branca de varanda larga, com coqueiro e rede', onde: { paises: ['BR'], regioes: ['Nordeste', 'Sudeste', 'Sul'], litoral: true } },
   { id: 'cohab_br', nome: 'apartamento de conjunto habitacional', base: 'apto_2q', estilo: 'cohab', padrao: 2, quartos: 2, fatorAluguel: 0.6, preco: 150000, condominio: 180, casa: false,
     descricao: 'Os prédios iguais do conjunto: financiamento longo, quadra de futebol entre os blocos.', desenho: 'blocos iguais de quatro andares do conjunto habitacional, um atrás do outro', onde: { paises: ['BR'], perfis: GRANDES, de: 1966 } },
   { id: 'predio_antigo_br', nome: 'apartamento em prédio antigo', base: 'apto_1q', estilo: 'antigo', padrao: 3, quartos: 2, fatorAluguel: 0.8, preco: 280000, condominio: 300, casa: false,
@@ -79,6 +79,13 @@ export const MORADIAS_REGIONAIS40: readonly MoradiaRegional40[] = [
 
 export const moradiaRegional40 = (id: string) => MORADIAS_REGIONAIS40.find(m => m.id === id);
 
+/** VIDA 75: a cidade brasileira não traz `litoral` (só os perfis de fora), e a casa de praia e a palafita nunca apareciam.
+ *  Aqui, as que têm praia e, no Norte, as de beira de rio. (`pertoDaAgua` serve para a pesca e é larga demais para isto.) */
+const BEIRA_DAGUA_BR = new Set(['maceio-al', 'salvador-ba', 'ilheus-ba', 'fortaleza-ce', 'sao-luis-ma', 'joao-pessoa-pb', 'recife-pe', 'jaboatao-dos-guararapes-pe', 'parnaiba-pi', 'natal-rn',
+  'aracaju-se', 'vitoria-es', 'vila-velha-es', 'linhares-es', 'rio-de-janeiro-rj', 'niteroi-rj', 'santos-sp', 'florianopolis-sc',
+  'manaus-am', 'parintins-am', 'itacoatiara-am', 'tefe-am', 'belem-pa', 'santarem-pa', 'altamira-pa', 'macapa-ap', 'santana-ap', 'oiapoque-ap', 'cruzeiro-do-sul-ac', 'tarauaca-ac', 'porto-velho-ro']);
+export const beiraDagua40 = (l: { id: string; litoral?: boolean }): boolean => !!l.litoral || BEIRA_DAGUA_BR.has(l.id);
+
 /** A moradia regional serve para esta cidade e este ano? */
 export function serveAqui40(m: MoradiaRegional40, l: { id: string; pais: string; uf: string; regiao?: string; perfil: string; litoral?: boolean; capital?: boolean }, ano: number): boolean {
   const o = m.onde, P = l.pais.toUpperCase();
@@ -87,7 +94,7 @@ export function serveAqui40(m: MoradiaRegional40, l: { id: string; pais: string;
   if (o.ufs && !o.ufs.includes(l.uf)) return false;
   if (o.regioes && !o.regioes.includes(l.regiao ?? '')) return false;
   if (o.perfis && !o.perfis.includes(l.perfil)) return false;
-  if (o.litoral !== undefined && !!l.litoral !== o.litoral) return false;
+  if (o.litoral !== undefined && beiraDagua40(l) !== o.litoral) return false;
   if (o.capital !== undefined && !!l.capital !== o.capital) return false;
   if (o.de !== undefined && ano < o.de) return false;
   if (o.ate !== undefined && ano > o.ate) return false;

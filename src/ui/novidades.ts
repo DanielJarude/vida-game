@@ -42,7 +42,9 @@ export const NOTAS: NotaDeVersao[] = [
       'Cortes separados por comprimento, para achar o que você quer sem percorrer a lista inteira.',
       'Agroindústria e laticínio ganharam produtos próprios: queijo curado, polpas, café especial.'
     ],
-    correcoes: []
+    correcoes: [
+      'A casa de praia e a palafita aparecem nos anúncios das cidades brasileiras com mar ou rio. Antes, nunca apareciam.'
+    ]
   },
   {
     versao: '74',

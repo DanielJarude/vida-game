@@ -8,7 +8,7 @@
 import type { VersaoVeiculo } from './bens';
 
 type V = VersaoVeiculo;
-const AS: V['mercados'] = ['america_sul'], EU: V['mercados'] = ['europa'], NA: V['mercados'] = ['america_norte'], JP: V['mercados'] = ['asia'];
+const AS: V['mercados'] = ['america_sul'], EU: V['mercados'] = ['europa'], NA: V['mercados'] = ['america_norte'];
 const EU_NA: V['mercados'] = ['europa', 'america_norte', 'oceania'];
 
 export const VERSOES_75: readonly V[] = [

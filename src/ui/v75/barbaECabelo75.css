@@ -1,6 +1,6 @@
 /* VIDA 75 · barba e cabelo */
 .bc75 { display: grid; gap: 10px; }
-.bc75__palco { position: sticky; top: var(--bc75-topo, 104px); z-index: 2; display: flex; gap: 14px; align-items: center; padding: 8px 0; background: var(--fundo); }
+.bc75__palco { position: sticky; top: var(--header-height); z-index: 2; display: flex; gap: 14px; align-items: center; padding: 8px 0; background: var(--fundo); }
 .bc75__rosto { position: relative; flex: none; line-height: 0; }
 .bc75__rosto svg, .bc75__opcao svg { border-radius: 12px; }
 .bc75__antes { position: absolute; left: 3px; bottom: 3px; padding: 2px; border-radius: 10px; background: var(--papel); color: var(--tinta); font-size: 0.8125rem; line-height: 1.2; text-align: center; }

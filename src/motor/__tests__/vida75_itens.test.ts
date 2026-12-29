@@ -27,7 +27,8 @@ import { amostraDoVeiculo } from '../../ui/ilustracao/veiculos';
 import { MEDIDAS } from '../../ui/ilustracao/medidas';
 import { PECAS } from '../../ui/avatar/pecas';
 import { ESTILOS_DE_CASA40 } from '../../ui/v14/fachadas/casas14';
-import { MUNICIPIOS, pertoDaAgua } from '../dados/lugares';
+import { cidadesDoPais, municipio, MUNICIPIOS, pertoDaAgua } from '../dados/lugares';
+import { MORADIAS_REGIONAIS40, serveAqui40 } from '../dados/moradias40';
 import type { Vida } from '../tipos';
 
 beforeAll(async () => { await carregarMundo(); definirPaisCorrente('BR'); });
@@ -104,6 +105,8 @@ describe('VIDA 75 · roupas, veículos, moradias e empresas', () => {
 
   it('toda moradia nova tem fachada própria; aparece no lugar dela e não nos outros', () => {
     for (const m of MORADIAS_75) expect(ESTILOS_DE_CASA40, m.id).toContain(m.estilo);
+    // Cada tipo regional (os da 40 também) existe em pelo menos uma cidade do jogo: a casa de praia e a palafita nunca apareciam.
+    for (const m of MORADIAS_REGIONAIS40) { const cidades = m.onde.municipios?.map(municipio) ?? (m.onde.paises ?? ['BR']).flatMap(p => [...cidadesDoPais(p)]); expect(cidades.some(c => [2026, 1975, 1940].some(ano => serveAqui40(m, c, ano))), m.id).toBe(true); }
     const tipos = (cidade: string) => { const v = adulto(30, { semente: 75, municipioId: cidade }); return new Set([...ofertasDeImoveis(v, 'venda'), ...ofertasDeImoveis(v, 'aluguel')].map(o => o.modeloId)); };
     const sp = tipos('sao-paulo-sp'), londres = tipos('gb:londres');
     expect(sp.has('studio_br')).toBe(true);
