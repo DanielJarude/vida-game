@@ -79,6 +79,8 @@ Os 49 tipos foram jogados por vinte anos cada um: ao menos 8 ações por ano e n
 
 ## 7. Publicação
 
-Publicação autorizada em 29/12/2026, só para esta versão: site e app do Android (VIDA 74, código 7400). @@APK@@
+Publicação autorizada em 29/12/2026, só para esta versão: site e app do Android (VIDA 74, código 7400). No emulador, sem
+internet, o app instalou por cima do da 73 com a vida mantida, entrou nela, fechou à força e reabriu. Não testado em
+aparelho real.
 
 O estado no ar é conferido depois do envio, fora deste arquivo.

@@ -90,3 +90,6 @@ para dentro do projeto Android, gera os ícones, roda `gradlew assembleRelease` 
   banco (IndexedDB) passava de 4 segundos para abrir, e o jogo mostrava a reserva vazia ("Espaço vazio"), com os dados ainda no
   aparelho. A 73 espera até 90 segundos e avisa se não abrir. O "Creating DB" visto na 71.1 não foi reproduzido. Não testado em
   aparelho real.
+- VIDA 74 (29/12/2026): código 7400, mesma chave. SHA-256
+  `ca2cab61e6f9aa9620482731c7baf5ec779558efea8d2f952cfcba3315551d93`. No emulador (Android 14), sem internet: instalou por cima da
+  73 com a vida mantida, entrou nela, fechou à força e reabriu. Não testado em aparelho real.
