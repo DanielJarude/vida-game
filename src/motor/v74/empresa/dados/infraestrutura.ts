@@ -13,31 +13,31 @@ base|A base da equipe|mesao escrivaninha computador +computador +cafeteira +vaso
 papeis: ["obras", "projetos", "convivência com as cidades"],
 treino: "Explosivos|Pontes|Túneis|Asfalto|Topografia|Máquinas pesadas|Trilhos|Barreiras|Falar com cidades|Meio ambiente|Resgate|Contratos longos",
 obras: `
-estrada|O asfalto|usina||Fazer o próprio asfalto|32|Um cheiro de futuro, quente demais.|perda-8 mov4
-estrada|O asfalto|pneu|usina|Misturar pneus velhos no asfalto|14|A estrada ficou macia e um pouco saltitante. Os caminhoneiros dormem melhor, parados, claro.|perda-6 fama7
-estrada|O asfalto|agua|usina|Asfalto que bebe a chuva|27|As poças se aposentaram. Os sapos entraram com recurso.|qual10
-estrada|A segurança|bicho||Passagens para os bichos|11|Uma câmera filmou uma onça, um tatu e um senhor de bicicleta.|fama14
-estrada|A segurança|curva|bicho|Refazer as curvas perigosas|25|Na curva do Diabo, plantaram margaridas. O diabo mudou de rodovia.|fama13 qual6
-estrada|A segurança|area|curva|Lugares de descanso para caminhoneiros|18|Chuveiro, árvore, tomada e uma mulher que faz bolo de milho.|fama12 renda6
-ponte|As pontes|medir||Pôr sensores em todas as pontes|21|Uma delas mandou um recado às três da manhã. Chegaram às quatro.|qual12
-ponte|As pontes|nova|medir|Construir uma ponte longa|48|Os dois lados não se falavam havia cem anos. Começaram pelo preço do peixe.|mov9 fama8
-ponte|As pontes|pe|nova|Uma ponte só para pedestres e bicicletas|20|Um casal de cada lado encontra-se no meio, às seis.|fama13
-ponte|As pontes|reforma|medir|Reformar as pontes velhas|30|Debaixo da tinta, a ponte de ferro era vermelha. Voltou a ser.|qual8 fama7
-tunel|Os túneis|tatu||Comprar uma máquina que cava|51|Tem cem metros e nome de avó. "Dona Jandira" avança quinze metros por dia.|mov9 qual5
-tunel|Os túneis|ar|tatu|Ventilar e iluminar de verdade|19|Os homens saem com a cor com que entraram.|t11 qual5
-tunel|Os túneis|metro|tatu|Construir um metrô|52|Uma senhora ganhou duas horas por dia. Passou a dançar.|mov9 fama12
-tunel|Os túneis|agua2|tatu|Levar água por baixo da serra|40|A torneira de Santa Rita tossiu, cuspiu e chorou.|fama16 renda5
-trilhos|Os trilhos|velha||Recuperar uma linha abandonada|34|O mato saiu do trilho com má vontade. O apito, com gosto.|mov8 fama10
-trilhos|Os trilhos|rapido|velha|Um trem rápido entre cidades|53|O café ainda está quente quando se chega.|renda13 mov5
-trilhos|Os trilhos|carga|velha|Levar a safra de trem|29|Cem caminhões a menos e um maquinista feliz a mais.|renda9 perda-4
-trilhos|O porto|cais||Aumentar o cais|43|Cabe agora o maior navio do mundo. Ele veio ver se era verdade.|renda10 mov4
-trilhos|O porto|limpa|cais|Limpar a baía|28|Voltaram os golfinhos. Dão uma olhada nas obras, de manhã.|fama15
-base|A equipe|casa||Acampamentos decentes perto das obras|15|Há cama, varal, horta e um time de futebol imbatível em canteiros.|t12
-base|A equipe|fam|casa|Um fim de semana em casa a cada quinze dias|12|Os filhos pararam de chamá-los de "senhor".|t13
-base|A equipe|solda|casa|Formar moradores das cidades por onde passam|13|A obra vai embora; o ofício fica.|fama13 mov3
-base|O projeto|drone||Mapear tudo do alto|16|Descobriram um atalho, um lago e uma plantação que ninguém comentou.|perda-6 qual5
-base|O projeto|ouvir|drone|Ouvir as cidades antes do traço|5|A estrada desviou de uma quadra, de um terreiro e de uma briga de família.|fama14
-base|O projeto|cem|ouvir|Projetar para durar cem anos|22|O fiscal mais novo não estará lá para conferir. Seu bisneto, talvez.|qual11
+estrada|O asfalto|usina||Fazer o próprio asfalto|12|Um cheiro de futuro, quente demais.|perda-8 mov4
+estrada|O asfalto|pneu|usina|Misturar pneus velhos no asfalto|5|A estrada ficou macia e um pouco saltitante. Os caminhoneiros dormem melhor, parados, claro.|perda-6 fama7
+estrada|O asfalto|agua|usina|Asfalto que bebe a chuva|10|As poças se aposentaram. Os sapos entraram com recurso.|qual10
+estrada|A segurança|bicho||Passagens para os bichos|4|Uma câmera filmou uma onça, um tatu e um senhor de bicicleta.|fama14
+estrada|A segurança|curva|bicho|Refazer as curvas perigosas|9|Na curva do Diabo, plantaram margaridas. O diabo mudou de rodovia.|fama13 qual6
+estrada|A segurança|area|curva|Lugares de descanso para caminhoneiros|7|Chuveiro, árvore, tomada e uma mulher que faz bolo de milho.|fama12 renda6
+ponte|As pontes|medir||Pôr sensores em todas as pontes|8|Uma delas mandou um recado às três da manhã. Chegaram às quatro.|qual12
+ponte|As pontes|nova|medir|Construir uma ponte longa|18|Os dois lados não se falavam havia cem anos. Começaram pelo preço do peixe.|mov9 fama8
+ponte|As pontes|pe|nova|Uma ponte só para pedestres e bicicletas|7|Um casal de cada lado encontra-se no meio, às seis.|fama13
+ponte|As pontes|reforma|medir|Reformar as pontes velhas|11|Debaixo da tinta, a ponte de ferro era vermelha. Voltou a ser.|qual8 fama7
+tunel|Os túneis|tatu||Comprar uma máquina que cava|19|Tem cem metros e nome de avó. "Dona Jandira" avança quinze metros por dia.|mov9 qual5
+tunel|Os túneis|ar|tatu|Ventilar e iluminar de verdade|7|Os homens saem com a cor com que entraram.|t11 qual5
+tunel|Os túneis|metro|tatu|Construir um metrô|19|Uma senhora ganhou duas horas por dia. Passou a dançar.|mov9 fama12
+tunel|Os túneis|agua2|tatu|Levar água por baixo da serra|15|A torneira de Santa Rita tossiu, cuspiu e chorou.|fama16 renda5
+trilhos|Os trilhos|velha||Recuperar uma linha abandonada|13|O mato saiu do trilho com má vontade. O apito, com gosto.|mov8 fama10
+trilhos|Os trilhos|rapido|velha|Um trem rápido entre cidades|20|O café ainda está quente quando se chega.|renda13 mov5
+trilhos|Os trilhos|carga|velha|Levar a safra de trem|11|Cem caminhões a menos e um maquinista feliz a mais.|renda9 perda-4
+trilhos|O porto|cais||Aumentar o cais|16|Cabe agora o maior navio do mundo. Ele veio ver se era verdade.|renda10 mov4
+trilhos|O porto|limpa|cais|Limpar a baía|10|Voltaram os golfinhos. Dão uma olhada nas obras, de manhã.|fama15
+base|A equipe|casa||Acampamentos decentes perto das obras|6|Há cama, varal, horta e um time de futebol imbatível em canteiros.|t12
+base|A equipe|fam|casa|Um fim de semana em casa a cada quinze dias|4|Os filhos pararam de chamá-los de "senhor".|t13
+base|A equipe|solda|casa|Formar moradores das cidades por onde passam|5|A obra vai embora; o ofício fica.|fama13 mov3
+base|O projeto|drone||Mapear tudo do alto|6|Descobriram um atalho, um lago e uma plantação que ninguém comentou.|perda-6 qual5
+base|O projeto|ouvir|drone|Ouvir as cidades antes do traço|2|A estrada desviou de uma quadra, de um terreiro e de uma briga de família.|fama14
+base|O projeto|cem|ouvir|Projetar para durar cem anos|8|O fiscal mais novo não estará lá para conferir. Seu bisneto, talvez.|qual11
 `,
 ano: {
 estrada: ["Na estrada", `

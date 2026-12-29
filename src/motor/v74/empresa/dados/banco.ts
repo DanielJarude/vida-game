@@ -13,32 +13,32 @@ rua|O banco na rua|fachada onibus barraca +arvore +bicicleta +palco +casinha
 papeis: ["agências", "crédito", "segurança e tecnologia"],
 treino: "Análise de crédito|Atendimento|Prevenção a golpes|Contas claras|Risco|Investimentos|Falar com quem deve|Leis do banco|Dados|Caixa|Pequenos negócios|Ética",
 obras: `
-agencia|O atendimento|cadeira||Pôr cadeiras e tirar as grades|6|As pessoas pararam de falar curvadas.|fama9 mov2
-agencia|O atendimento|fila|cadeira|Acabar com a fila|9|Seu Honório vinha pela fila. Deram-lhe um banco e o jornal.|mov6 fama4
-agencia|O atendimento|velhos|fila|Ter um horário só para os mais velhos|3|Das nove às dez ninguém corre. Há quem finja ter setenta.|fama10
-agencia|As contas|simples||Escrever o extrato em português|4|"Tarifa CX-9" virou "cobramos isto porque sim". Então deixaram de cobrar.|fama10 qual4
-agencia|As contas|zero|simples|Criar uma conta sem tarifa|15|Abriram quarenta mil. Uma delas em nome de um cachorro, por confusão e afeto.|mov9 fama6
-cofre|O cofre|porta||Trocar a porta do cofre|18|Pesa onze toneladas e fecha com um suspiro.|qual6
-cofre|O cofre|caixas2|porta|Alugar caixas de segurança|12|Numa delas há só uma folha seca. Pagam em dia.|renda8
-cofre|O cofre|joia|porta|Emprestar sobre joias, com juro baixo|14|A aliança de Dona Rute já veio nove vezes e nove vezes voltou.|renda6 fama4
-cofre|A segurança|golpe||Montar uma equipe contra golpes|16|Bloquearam um "neto" que pedia dinheiro à avó. A avó não tinha netos.|perda-7 fama6
-cofre|A segurança|tarde|golpe|Segurar por uma hora as transferências estranhas|5|Na hora de espera, onze pessoas pensaram melhor.|perda-6 fama5
-credito|O crédito|gente||Ouvir a pessoa antes da nota|5|O computador disse não. {a} perguntou por quê e disse sim. Pagaram adiantado.|qual7 fama5
-credito|O crédito|micro|gente|Emprestar pouco a quem tem pouco|13|A primeira comprou uma máquina de costura. Agora, a rua inteira tem barra feita.|fama12 renda4
-credito|O crédito|teto|gente|Pôr um teto nos próprios juros|22|Os outros banqueiros atravessam a rua quando veem vocês.|fama13 mov5
-credito|As dívidas|perdao||Criar uma mesa para quem não consegue pagar|8|Tem lenços, café e uma régua que risca números.|fama11 perda-5
-credito|As dívidas|aula|perdao|Ensinar a cuidar do dinheiro|6|Um casal descobriu que os dois escondiam a mesma poupança.|fama8 qual3
-credito|Os negócios|padaria|micro|Financiar os negócios do bairro|24|De cada dez pães da cidade, seis têm o dedo do banco. No bom sentido.|renda9 fama6
-central|A central|sistema||Trocar o sistema antigo|34|O velho era de um tempo em que ano tinha dois algarismos.|qual8 perda-3
-central|A central|dobro|sistema|Ter tudo em dobro, em outra cidade|29|Um raio caiu no primeiro. O segundo nem piscou.|qual8
-central|A central|gente2|sistema|Pôr gente para atender o telefone|14|"Alô, é uma pessoa?" "É." "Então não era nada, só queria saber."|fama10 t3
-central|Os números|aberto|sistema|Mostrar onde o dinheiro é aplicado|3|As pessoas viram escolas, estradas e uma fábrica de bombas. Tiraram a fábrica.|fama12 qual3
-rua|O alcance|onibus||Montar um banco dentro de um ônibus|19|Estaciona na praça às quintas. Sai com menos dinheiro e mais bolo.|mov6 fama6
-rua|O alcance|barco|onibus|Pôr um banco num barco|23|Sobe o rio com uma balança, um cofre e um gerente que enjoa.|fama10 mov4
-rua|O alcance|fora|onibus|Abrir em outros países|38|A primeira palavra que aprenderam foi "calma".|renda10 mov4
-rua|A cidade|poup||Abrir uma poupança para cada criança que nasce|21|Vem com um cofrinho sem fundo falso.|fama13 mov3
-rua|A cidade|casa|poup|Financiar casas por trinta anos, com parcela que cabe|39|Uma moça levou o contrato para a maternidade. Queria mostrar.|renda11 fama8
-rua|A cidade|predio2|casa|Transformar a sede velha em centro cultural|17|Ensaia-se teatro no cofre. A acústica é cara.|fama10
+agencia|O atendimento|cadeira||Pôr cadeiras e tirar as grades|4|As pessoas pararam de falar curvadas.|fama9 mov2
+agencia|O atendimento|fila|cadeira|Acabar com a fila|5|Seu Honório vinha pela fila. Deram-lhe um banco e o jornal.|mov6 fama4
+agencia|O atendimento|velhos|fila|Ter um horário só para os mais velhos|2|Das nove às dez ninguém corre. Há quem finja ter setenta.|fama10
+agencia|As contas|simples||Escrever o extrato em português|2|"Tarifa CX-9" virou "cobramos isto porque sim". Então deixaram de cobrar.|fama10 qual4
+agencia|As contas|zero|simples|Criar uma conta sem tarifa|9|Abriram quarenta mil. Uma delas em nome de um cachorro, por confusão e afeto.|mov9 fama6
+cofre|O cofre|porta||Trocar a porta do cofre|11|Pesa onze toneladas e fecha com um suspiro.|qual6
+cofre|O cofre|caixas2|porta|Alugar caixas de segurança|7|Numa delas há só uma folha seca. Pagam em dia.|renda8
+cofre|O cofre|joia|porta|Emprestar sobre joias, com juro baixo|8|A aliança de Dona Rute já veio nove vezes e nove vezes voltou.|renda6 fama4
+cofre|A segurança|golpe||Montar uma equipe contra golpes|10|Bloquearam um "neto" que pedia dinheiro à avó. A avó não tinha netos.|perda-7 fama6
+cofre|A segurança|tarde|golpe|Segurar por uma hora as transferências estranhas|3|Na hora de espera, onze pessoas pensaram melhor.|perda-6 fama5
+credito|O crédito|gente||Ouvir a pessoa antes da nota|3|O computador disse não. {a} perguntou por quê e disse sim. Pagaram adiantado.|qual7 fama5
+credito|O crédito|micro|gente|Emprestar pouco a quem tem pouco|8|A primeira comprou uma máquina de costura. Agora, a rua inteira tem barra feita.|fama12 renda4
+credito|O crédito|teto|gente|Pôr um teto nos próprios juros|13|Os outros banqueiros atravessam a rua quando veem vocês.|fama13 mov5
+credito|As dívidas|perdao||Criar uma mesa para quem não consegue pagar|5|Tem lenços, café e uma régua que risca números.|fama11 perda-5
+credito|As dívidas|aula|perdao|Ensinar a cuidar do dinheiro|4|Um casal descobriu que os dois escondiam a mesma poupança.|fama8 qual3
+credito|Os negócios|padaria|micro|Financiar os negócios do bairro|14|De cada dez pães da cidade, seis têm o dedo do banco. No bom sentido.|renda9 fama6
+central|A central|sistema||Trocar o sistema antigo|20|O velho era de um tempo em que ano tinha dois algarismos.|qual8 perda-3
+central|A central|dobro|sistema|Ter tudo em dobro, em outra cidade|17|Um raio caiu no primeiro. O segundo nem piscou.|qual8
+central|A central|gente2|sistema|Pôr gente para atender o telefone|8|"Alô, é uma pessoa?" "É." "Então não era nada, só queria saber."|fama10 t3
+central|Os números|aberto|sistema|Mostrar onde o dinheiro é aplicado|2|As pessoas viram escolas, estradas e uma fábrica de bombas. Tiraram a fábrica.|fama12 qual3
+rua|O alcance|onibus||Montar um banco dentro de um ônibus|11|Estaciona na praça às quintas. Sai com menos dinheiro e mais bolo.|mov6 fama6
+rua|O alcance|barco|onibus|Pôr um banco num barco|14|Sobe o rio com uma balança, um cofre e um gerente que enjoa.|fama10 mov4
+rua|O alcance|fora|onibus|Abrir em outros países|23|A primeira palavra que aprenderam foi "calma".|renda10 mov4
+rua|A cidade|poup||Abrir uma poupança para cada criança que nasce|13|Vem com um cofrinho sem fundo falso.|fama13 mov3
+rua|A cidade|casa|poup|Financiar casas por trinta anos, com parcela que cabe|23|Uma moça levou o contrato para a maternidade. Queria mostrar.|renda11 fama8
+rua|A cidade|predio2|casa|Transformar a sede velha em centro cultural|10|Ensaia-se teatro no cofre. A acústica é cara.|fama10
 `,
 ano: {
 agencia: ["Na agência", `

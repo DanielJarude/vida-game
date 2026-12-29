@@ -84,7 +84,7 @@ describe('as correções da auditoria 12.3.1', () => {
     const v = adulto(30, { semente: 3 });
     const amigo = pessoaNova(v, 33, 'feminino');
     vincular(v, amigo, { origem: 'trabalho', proximidade: 50 });
-    amigo.temperamento.responsabilidade = -0.8; v.vinculos[amigo.id].confianca = 60;
+    amigo.temperamento.responsabilidade = -1; v.vinculos[amigo.id].confianca = 60; // quem mais vive na beira, entre os conhecidos desta vida
     expect(intermediario(v)?.id).toBe(amigo.id);
     expect(quemEoIntermediario(v, amigo)).toMatch(/uma conhecida do trabalho/);
   });

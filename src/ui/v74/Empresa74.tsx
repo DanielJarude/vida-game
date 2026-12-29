@@ -5,7 +5,7 @@ import type { Vida } from '../../motor/tipos';
 import { visualAleatorio } from '../../motor/pessoas';
 import { rngDe } from '../../motor/rng';
 import { comum74 } from '../../motor/v74/empresa/registro74';
-import { ctx74, custo74, custoTreino74, dizer74, gente74, obrasDe74, situacoes74, temConversa74, textoCom74, textoVida74, treinos74, type Ctx74, type Quem74 } from '../../motor/v74/empresa/eco74';
+import { ctx74, custo74, custoTreino74, dizer74, gente74, obrasDe74, quantos74, situacoes74, temConversa74, textoCom74, textoVida74, treinos74, type Ctx74, type Quem74 } from '../../motor/v74/empresa/eco74';
 import { dinheiroCurto } from '../apresentar';
 import { corDoCabelo, Retrato, tomDaPele74 } from '../avatar/Retrato';
 import { BotaoAcao } from '../comum';
@@ -110,7 +110,7 @@ export function Gente74({ vida, agir, c }: { vida: Vida; agir: Agir; c: Ctx74 })
           </li>))}
       </ul>
       {aqui.res('chamar')}
-      {c.a.e && l.length < 6 && c.a.e.equipe > l.length && <BotaoAcao vida={vida} agir={aqui.em('chamar')} variante="discreto" acao={op(c, { acao: 'chamar' })}>Conhecer mais alguém da equipe<small>Uma pessoa por ano. São {c.a.e.equipe} ao todo.</small></BotaoAcao>}
+      {c.a.e && l.length < 6 && quantos74(c.a) > l.length && <BotaoAcao vida={vida} agir={aqui.em('chamar')} variante="discreto" acao={op(c, { acao: 'chamar' })}>Conhecer mais alguém da equipe<small>Uma pessoa por ano. São {c.a.e.equipe} ao todo.</small></BotaoAcao>}
     </div>
   );
 }

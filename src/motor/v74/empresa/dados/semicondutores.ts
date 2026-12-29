@@ -13,32 +13,32 @@ porta|A portaria do mundo|galpao caminhao caixas +aviao +onibus +arvore +globo
 papeis: ["sala limpa", "projeto de chips", "testes"],
 treino: "Fotolitografia|Química pura|Sala limpa|Projeto de circuitos|Microscópio|Água ultrapura|Robôs|Estatística|Óptica|Materiais|Segurança química|Paciência fina",
 obras: `
-fab|A sala|ar||Trocar o ar seiscentas vezes por hora|28|Um hospital, perto daqui, parece uma feira.|qual9
-fab|A sala|roupa|ar|Fazer roupas que não soltem fio|9|Todos parecem fantasmas educados.|qual7 t3
-fab|A sala|trilho2|ar|Trilhos no teto para levar as lâminas|36|As lâminas passam por cima da cabeça das pessoas, como pensamentos.|mov8 perda-4
-fab|As máquinas|luz||Comprar uma máquina que desenha com luz|50|Veio em quarenta caixas, três aviões e um técnico que não sorri.|qual10 mov5
-fab|As máquinas|extra|luz|Desenhar ainda menor|49|Cabem agora vinte bilhões de peças numa unha. Pediram uma unha para conferir.|qual10 renda8
-fab|As máquinas|treme|luz|Isolar o chão da rua|22|O caminhão do lixo deixou de estragar processadores às terças.|qual9
-projeto|Os projetos|prop||Desenhar um chip próprio|38|Levou dois anos, onze pizzas por noite e um divórcio, reconciliado.|mov9 qual5
-projeto|Os projetos|barato|prop|Fazer um chip simples e muito barato|19|Está em geladeiras, brinquedos e num par de sapatos que ninguém pediu.|renda10 mov4
-projeto|Os projetos|ouvido|prop|Um chip para aparelhos de surdez|24|Um menino ouviu a chuva. Perguntou quem estava fazendo aquilo.|fama16
-projeto|Os projetos|ia|prop|Um chip que aprende|45|Reconhece um gato em qualquer posição. Os gatos estão tomando providências.|mov9 renda7
-projeto|O estudo|univ||Montar um curso com a universidade|14|Formaram-se trinta. Vinte e nove ficaram. O outro toca trombone.|qual7 fama6
-teste|Os testes|todos||Testar chip por chip, no frio e no quente|17|Alguns falham por timidez.|qual9
-teste|Os testes|micro|todos|Um microscópio que vê átomos|37|São redondos. {b} respirou melhor, sem saber por quê.|qual10
-teste|Os testes|mapa|todos|Fazer um mapa dos defeitos|8|Formavam um desenho: era a digital de alguém.|qual9 perda-4
-teste|O aproveitamento|resto|mapa|Vender os imperfeitos para brinquedos|6|Um urso fala com atraso. As crianças gostam mais dele.|perda-7 mov3
-teste|O aproveitamento|areia|resto|Reciclar as lâminas quebradas|13|Viram painéis de sol. Uma lâmina ruim dá uma ótima janela.|perda-6 fama5
-quimica|A água|pura||Purificar a água até ela não ser quase nada|26|É tão limpa que tira sais de quem bebe. Ninguém bebe. {c} provou: "falta conversa".|qual9
-quimica|A água|volta|pura|Reaproveitar nove em cada dez litros|31|O rio perguntou se estávamos bem.|perda-7 fama9
-quimica|Os gases|sensor||Sensores em cada canto|16|Um deles apitou por causa do almoço de peixe. Melhor assim.|qual7 t7
-quimica|Os gases|limpo|sensor|Tratar tudo o que sai pela chaminé|27|Só sai vapor. Uma andorinha se instalou na beira.|fama11
-quimica|Os gases|bosque|limpo|Plantar um bosque em volta|10|Na hora do almoço, trezentos fantasmas de branco comem sob as árvores.|t8 fama6
-porta|A entrega|estoque||Guardar um estoque de segurança|20|O dia em que faltou no mundo, não faltou aqui.|mov7 qual3
-porta|A entrega|direto|estoque|Vender direto aos inventores pequenos|7|Um rapaz de garagem comprou onze. No ano seguinte, onze milhões.|mov6 fama7
-porta|A entrega|seg|estoque|Uma segunda fábrica, longe dos terremotos|51|São gêmeas. Quando uma espirra, a outra trabalha.|renda12 qual4
-porta|A gente|creche||Uma creche que funciona nos três turnos|15|Às três da manhã, alguém canta para doze berços.|t12 fama6
-porta|A gente|escola|creche|Uma escola técnica no bairro|18|As mães aprenderam primeiro.|fama12 qual4
+fab|A sala|ar||Trocar o ar seiscentas vezes por hora|11|Um hospital, perto daqui, parece uma feira.|qual9
+fab|A sala|roupa|ar|Fazer roupas que não soltem fio|4|Todos parecem fantasmas educados.|qual7 t3
+fab|A sala|trilho2|ar|Trilhos no teto para levar as lâminas|14|As lâminas passam por cima da cabeça das pessoas, como pensamentos.|mov8 perda-4
+fab|As máquinas|luz||Comprar uma máquina que desenha com luz|20|Veio em quarenta caixas, três aviões e um técnico que não sorri.|qual10 mov5
+fab|As máquinas|extra|luz|Desenhar ainda menor|19|Cabem agora vinte bilhões de peças numa unha. Pediram uma unha para conferir.|qual10 renda8
+fab|As máquinas|treme|luz|Isolar o chão da rua|9|O caminhão do lixo deixou de estragar processadores às terças.|qual9
+projeto|Os projetos|prop||Desenhar um chip próprio|15|Levou dois anos, onze pizzas por noite e um divórcio, reconciliado.|mov9 qual5
+projeto|Os projetos|barato|prop|Fazer um chip simples e muito barato|7|Está em geladeiras, brinquedos e num par de sapatos que ninguém pediu.|renda10 mov4
+projeto|Os projetos|ouvido|prop|Um chip para aparelhos de surdez|9|Um menino ouviu a chuva. Perguntou quem estava fazendo aquilo.|fama16
+projeto|Os projetos|ia|prop|Um chip que aprende|18|Reconhece um gato em qualquer posição. Os gatos estão tomando providências.|mov9 renda7
+projeto|O estudo|univ||Montar um curso com a universidade|6|Formaram-se trinta. Vinte e nove ficaram. O outro toca trombone.|qual7 fama6
+teste|Os testes|todos||Testar chip por chip, no frio e no quente|7|Alguns falham por timidez.|qual9
+teste|Os testes|micro|todos|Um microscópio que vê átomos|15|São redondos. {b} respirou melhor, sem saber por quê.|qual10
+teste|Os testes|mapa|todos|Fazer um mapa dos defeitos|3|Formavam um desenho: era a digital de alguém.|qual9 perda-4
+teste|O aproveitamento|resto|mapa|Vender os imperfeitos para brinquedos|2|Um urso fala com atraso. As crianças gostam mais dele.|perda-7 mov3
+teste|O aproveitamento|areia|resto|Reciclar as lâminas quebradas|5|Viram painéis de sol. Uma lâmina ruim dá uma ótima janela.|perda-6 fama5
+quimica|A água|pura||Purificar a água até ela não ser quase nada|10|É tão limpa que tira sais de quem bebe. Ninguém bebe. {c} provou: "falta conversa".|qual9
+quimica|A água|volta|pura|Reaproveitar nove em cada dez litros|12|O rio perguntou se estávamos bem.|perda-7 fama9
+quimica|Os gases|sensor||Sensores em cada canto|6|Um deles apitou por causa do almoço de peixe. Melhor assim.|qual7 t7
+quimica|Os gases|limpo|sensor|Tratar tudo o que sai pela chaminé|11|Só sai vapor. Uma andorinha se instalou na beira.|fama11
+quimica|Os gases|bosque|limpo|Plantar um bosque em volta|4|Na hora do almoço, trezentos fantasmas de branco comem sob as árvores.|t8 fama6
+porta|A entrega|estoque||Guardar um estoque de segurança|8|O dia em que faltou no mundo, não faltou aqui.|mov7 qual3
+porta|A entrega|direto|estoque|Vender direto aos inventores pequenos|3|Um rapaz de garagem comprou onze. No ano seguinte, onze milhões.|mov6 fama7
+porta|A entrega|seg|estoque|Uma segunda fábrica, longe dos terremotos|20|São gêmeas. Quando uma espirra, a outra trabalha.|renda12 qual4
+porta|A gente|creche||Uma creche que funciona nos três turnos|6|Às três da manhã, alguém canta para doze berços.|t12 fama6
+porta|A gente|escola|creche|Uma escola técnica no bairro|7|As mães aprenderam primeiro.|fama12 qual4
 `,
 ano: {
 fab: ["Na sala branca", `

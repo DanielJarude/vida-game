@@ -35,6 +35,8 @@ const REAL = /casar|noiv|bebê|perdeu alguém|\bpai\b|irmão|filh|avô|padrinho|
 const jovem = (s: string) => s.split(' ')[0];
 export interface Quem74 { g: Gente74; nome: string; curto: string; gen?: 'masculino' | 'feminino'; idade: number; persona: Persona74; papel: string; real: boolean }
 
+/** Quanta gente há para conhecer. As grandes (com corporação) não contam a equipe em `equipe`, que fica em zero: há sempre gente de sobra. */
+export const quantos74 = (a: Alvo43): number => (a.e!.corp ? 999 : a.e!.equipe);
 /** Quem trabalha ali: no negócio de dono, a equipe de verdade; na empresa do patrimônio, quem você conhece pelo nome. */
 export function acertarGente74(v: Vida, a: Alvo43, E: Eco74, s: Est74, ano: number): void {
   const nova = (id: string): Gente74 => { const u = (s.u.persona ??= []); const l = E.personas.map((_, i) => i), livres = l.filter(i => !u.includes(i)); const cand = livres.length ? livres : l.filter(i => !s.g.some(x => x.persona === i)); const p = (cand.length ? cand : l)[Math.floor(rngDe(v.id, 'eco74_persona', a.chave, id).next() * (cand.length || l.length))]; if (!u.includes(p)) u.push(p); return { id, t0: ano, persona: p, an: 62, conv: livres.length ? 0 : 3, sabe: [] }; };
@@ -44,7 +46,7 @@ export function acertarGente74(v: Vida, a: Alvo43, E: Eco74, s: Est74, ano: numb
     for (const f of eq.slice(0, 8)) if (!s.g.some(g => g.id === f.pessoaId)) s.g.push(nova(f.pessoaId));
     return;
   }
-  const quer = Math.min(3, Math.max(0, a.e!.equipe));
+  const quer = Math.min(3, Math.max(0, quantos74(a)));
   while (s.g.length < quer) chegar74(v, a, s, nova);
 }
 function chegar74(v: Vida, a: Alvo43, s: Est74, nova: (id: string) => Gente74): Gente74 {
@@ -197,7 +199,7 @@ export function disponibilidadeEco74(v: Vida, op: OpEco74): Veredito {
   if (op.acao === 'obra') { const o = c.E.obras.find(y => y.id === op.id); return !o || !obrasDe74(c, o.lugar).includes(o) ? bloqueio('impossivel', 'Essa obra não cabe agora.') : feito(c, `obra_${o.lugar}`) ? jaFoi('Uma obra por vez neste lugar: a próxima, no ano que vem.') : podePagar(c, custo74(a, o.c)); }
   if (op.acao === 'ano') return !p.of[op.lugar]?.includes(op.i) ? bloqueio('impossivel', 'Isso não é deste ano.') : feito(c, `ano_${op.lugar}`) ? jaFoi() : podePagar(c, Math.max(0, -partes(a, c.E.ano[op.lugar].l[op.i].ef).cx));
   if (op.acao === 'vida') return !p.vida[op.i] ? bloqueio('impossivel', 'Isso já passou.') : p.vida[op.i].r ? jaFoi() : PERMITIDO;
-  if (op.acao === 'chamar') return !a.e || s.g.length >= 6 ? bloqueio('impossivel', 'Você já conhece a equipe mais próxima.') : a.e.equipe <= s.g.length ? bloqueio('requisito', 'A equipe toda você já conhece pelo nome.') : feito(c, 'chamar') ? jaFoi('Uma pessoa por ano.') : PERMITIDO;
+  if (op.acao === 'chamar') return !a.e || s.g.length >= 6 ? bloqueio('impossivel', 'Você já conhece a equipe mais próxima.') : quantos74(a) <= s.g.length ? bloqueio('requisito', 'A equipe toda você já conhece pelo nome.') : feito(c, 'chamar') ? jaFoi('Uma pessoa por ano.') : PERMITIDO;
   const q = gente74(c).find(x => x.g.id === op.quem);
   if (!q) return bloqueio('impossivel', 'Essa pessoa não trabalha mais aqui.');
   switch (op.acao) {

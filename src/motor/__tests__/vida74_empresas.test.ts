@@ -15,7 +15,10 @@ import { executar, disponibilidade, type Acao } from '../acoes';
 import { podeTentar } from '../plausibilidade';
 import { abrirNegocio, contratarFuncionario } from '../sistemas/negocio';
 import { abrirEmpresa } from '../sistemas/empresas';
+import { fundarEmpresa } from '../sistemas/empresas129';
+import { SETORES_GRANDES } from '../dados/empresas129';
 import { TIPOS_ECO74 } from '../dados/eco74';
+import { TIPOS_DE_EMPRESA } from '../dados/empresas';
 import { alvo43, emp43De, empresasAtivas43 } from '../v43/empresa/empresa43';
 import { comum74, eco74 } from '../v74/empresa/registro74';
 import { ctx74, gente74, obrasDe74, situacoes74, treinos74, type OpEco74 } from '../v74/empresa/eco74';
@@ -77,10 +80,14 @@ describe('VIDA 74 · o conteúdo das empresas', () => {
   });
 });
 
+// A mesma vida serve de base a todos os tipos: vivê-la de novo, quarenta anos por empresa, era quase todo o tempo do teste.
+const BASES = new Map<number, Vida>();
+const base = (s: number): Vida => { if (!BASES.has(s)) BASES.set(s, adulto(40, { semente: s, municipioId: 'belo-horizonte-mg' })); return structuredClone(BASES.get(s)!); };
 function dono(tipo: string, s: number, ano = 2024): { v: Vida; chave: string } {
-  const patrim = ['restaurante', 'hotel'].includes(tipo);
-  const v0 = adulto(40, { semente: s, municipioId: 'belo-horizonte-mg' }); const i = v0.t - v0.eu.tNasc; v0.t = ano * 12 + 3; v0.eu.tNasc = v0.t - i;
-  const v = transacao(v0, (x, r) => { x.trabalho.atual = undefined; x.educacao.matricula = undefined; x.financas.conta += 9e6; if (patrim) { abrirEmpresa(x, tipo as never, false); const e = x.financas.empresas![x.financas.empresas!.length - 1]; e.estado = 'saudavel' as never; e.equipe = Math.max(8, e.equipe); } else { abrirNegocio(x, criarRng(s), tipo as never); for (let k = 0; k < 3; k++) contratarFuncionario(x, r, 'experiente'); } x.momento = null; }).vida;
+  // O estúdio de gravação é a empresa do patrimônio; o de foto e vídeo, o negócio de quem trabalha nele.
+  const doPatrimonio = tipo === 'estudio_som' ? 'estudio' : tipo, patrim = tipo !== 'estudio' && TIPOS_DE_EMPRESA.some(t => t.id === doPatrimonio);
+  const v0 = base(s), grande = SETORES_GRANDES.find(g => g.id === tipo); const i = v0.t - v0.eu.tNasc; v0.t = ano * 12 + 3; v0.eu.tNasc = v0.t - i;
+  const v = transacao(v0, (x, r) => { x.trabalho.atual = undefined; x.educacao.matricula = undefined; x.financas.conta += grande ? 9e11 : 9e6; if (grande) { fundarEmpresa(x, tipo as never, grande.itens.find(it => !it.requer)!.id, false); const e = x.financas.empresas![x.financas.empresas!.length - 1]; e.estado = 'saudavel' as never; } else if (patrim) { abrirEmpresa(x, doPatrimonio as never, false); const e = x.financas.empresas![x.financas.empresas!.length - 1]; e.estado = 'saudavel' as never; e.equipe = Math.max(8, e.equipe); } else { abrirNegocio(x, criarRng(s), tipo as never); for (let k = 0; k < 3; k++) contratarFuncionario(x, r, 'experiente'); } x.momento = null; }).vida;
   return { v, chave: empresasAtivas43(v)[0].chave };
 }
 /** Um dono que faz de tudo, ano após ano (só o calendário anda: a economia do jogo é testada à parte). */
@@ -90,7 +97,7 @@ export function vinteAnos(tipo: string, s: number, anos = 20) {
     let n = 0;
     const faz = (op: Record<string, unknown>) => { const A = P({ o: 'eco74', chave, ...op } as OpEco74 as never); if (!podeTentar(disponibilidade(v, A))) return; const r = executar(v, A); v = r.vida; n++; const t = String((r as { mensagem?: string; resultado?: string }).mensagem ?? ''); if (t) frases.push(t); };
     const c = () => ctx74(v, chave)!;
-    { const al = alvo43(v, chave)!; if (al.n) al.n.caixa = 4e6; else al.e!.caixa = 4e7; }
+    { const al = alvo43(v, chave)!; if (al.n) al.n.caixa = 4e6; else al.e!.caixa = Math.max(4e7, al.e!.investido * 5); }
     for (const x of situacoes74(c())) faz({ acao: 'sit', id: x.id, k: a % x.ops.length });
     (c().s.prep?.vida ?? []).forEach((_, i) => faz({ acao: 'vida', i, k: a % 2 }));
     for (const [l] of c().E.lugares) { const i = c().s.prep?.of[l]?.[0]; if (i !== undefined) faz({ acao: 'ano', lugar: l, i }); const o = obrasDe74(c(), l)[0]; if (o) faz({ acao: 'obra', id: o.id }); }
@@ -103,7 +110,7 @@ export function vinteAnos(tipo: string, s: number, anos = 20) {
 }
 
 describe('VIDA 74 · vinte anos cuidando da empresa', () => {
-  it.each(TIPOS.filter(t => ['restaurante', 'oficina', 'hotel'].includes(t)))('%s: muito o que fazer todo ano, e nenhuma história repetida', t => {
+  it.each(TIPOS)('%s: muito o que fazer todo ano, e nenhuma história repetida', t => {
     const r = vinteAnos(t, 741), s = emp43De(r.v, r.chave)!.eco74!;
     expect(Math.min(...r.porAno), r.porAno.join(' ')).toBeGreaterThanOrEqual(8);
     const hist = s.livro.map(x => x.res).filter(x => x.length > 30);

@@ -13,32 +13,32 @@ patio|O pátio e o porto|carro carro fachada +caminhao +onibus +guindaste +trilh
 papeis: ["linha de montagem", "engenharia", "pista de testes"],
 treino: "Motor|Solda|Pintura|Segurança|Desenho de carros|Eletrônica|Baterias|Test drive|Qualidade|Robôs|Ergonomia|Falar com motoristas",
 obras: `
-monta|A linha|altura||Pôr o carro na altura de quem trabalha|14|Quatro mil costas se endireitaram na mesma semana.|t10 qual4
-monta|A linha|corda|altura|Dar a cada um uma corda para parar a linha|3|Puxaram-na sessenta vezes no primeiro dia. Agora, uma por semana, e todos correm para ver.|qual8 t5
-monta|A linha|robos|altura|Robôs para solda e tinta|38|Soltam faíscas às três da manhã, sem plateia. Alguém deixou uma cadeira.|mov7 qual5
-monta|A montagem|menos||Fazer o carro com menos peças|20|Tiraram novecentas. O carro emagreceu e parou de ranger.|perda-8 qual3
-monta|A montagem|troca|menos|Fazer três modelos na mesma linha|25|A van, o pequeno e o esportivo conversam na fila.|mov8 perda-3
-motor|O motor|eco||Fazer um motor que gaste a metade|33|Um taxista telefonou para saber se o marcador estava quebrado.|mov8 fama6
-motor|O motor|dura|eco|Fazer um motor que dure trinta anos|29|O departamento de vendas pediu um minuto de silêncio.|qual9 fama7
-motor|O motor|elet|eco|Construir um carro elétrico|45|Passou pela cidade sem que ninguém ouvisse. Um cachorro correu atrás de nada.|mov8 fama7
-motor|A oficina|peca||Vender peças baratas e fáceis de trocar|6|Os mecânicos da cidade penduraram o retrato da engenheira. Ao lado da santa.|fama11 renda5
-motor|A oficina|bateria|peca|Reaproveitar baterias velhas|18|Uma escola no mato acende a luz com a alma de seis carros.|fama8 perda-4
-desenho|O desenho|barro||Voltar a esculpir em argila|7|A mão encontra curvas que a tela não sabe.|qual6 mov4
-desenho|O desenho|popular|barro|Desenhar um carro que o povo possa pagar|34|Tem quatro lugares, dois porta-copos e nenhuma vaidade.|mov9 fama9
-desenho|O desenho|corpo|barro|Desenhar para corpos de verdade|8|Pela primeira vez, a direção alcança a Dona Lurdes, e não o contrário.|qual7 fama6
-desenho|A cor|cor||Criar uma cor da casa|3|"Sete da noite de março." Encomendam até geladeiras.|mov5 fama3
-desenho|A cor|inclui|corpo|Fazer um carro para cadeira de rodas, de fábrica|16|A porta abre, a rampa desce, a pessoa dirige. Um homem deu a volta ao quarteirão nove vezes.|fama14
-pista|Os testes|muro||Bater mais carros de propósito|19|O boneco de testes tem nome, aniversário e fã-clube.|qual9 fama5
-pista|Os testes|crianca|muro|Testar com bonecos de crianças|11|Mudaram o banco de trás inteiro. Ninguém dormiu bem até mudar.|qual9 fama8
-pista|Os testes|chuva|muro|Construir uma pista de chuva, barro e buraco|17|Copiaram a rua principal. O prefeito reconheceu os buracos.|qual7
-pista|A corrida|corre||Montar uma equipe de corrida|28|Chegaram em décimo. A cidade recebeu com fogos e o décimo com lágrimas.|fama9 mov5
-pista|A corrida|mulher|corre|Procurar pilotas pelo país|6|A melhor dirigia um caminhão de galinhas. Ultrapassa como quem pede licença.|fama9 mov3
-patio|As vendas|vende||Vender com preço único|2|O senhor que pechincha há quarenta anos pediu para pechinchar assim mesmo, por saúde.|fama7 mov3
-patio|As vendas|porto|vende|Exportar pelo porto|27|Oitocentos carros num navio. De longe, uma caixa de bombons.|renda10 mov4
-patio|As vendas|onibus|vende|Fabricar ônibus|36|O primeiro levou os operários para casa. Bateram palmas nas curvas.|renda9 fama6
-patio|O pátio|trem||Levar os carros de trem|21|A estrada ficou com menos cem caminhões e mais um horizonte.|perda-7 fama4
-patio|A cidade|escola||Criar uma escola de mecânica|15|O exame final é consertar o carro do professor. Sempre está quebrado.|fama11 qual4
-patio|A cidade|volta|escola|Receber de volta os carros velhos|13|Desmontam, separam, derretem. Um deles era o de número 1. Pararam a tempo.|perda-6 fama7
+monta|A linha|altura||Pôr o carro na altura de quem trabalha|7|Quatro mil costas se endireitaram na mesma semana.|t10 qual4
+monta|A linha|corda|altura|Dar a cada um uma corda para parar a linha|2|Puxaram-na sessenta vezes no primeiro dia. Agora, uma por semana, e todos correm para ver.|qual8 t5
+monta|A linha|robos|altura|Robôs para solda e tinta|19|Soltam faíscas às três da manhã, sem plateia. Alguém deixou uma cadeira.|mov7 qual5
+monta|A montagem|menos||Fazer o carro com menos peças|10|Tiraram novecentas. O carro emagreceu e parou de ranger.|perda-8 qual3
+monta|A montagem|troca|menos|Fazer três modelos na mesma linha|13|A van, o pequeno e o esportivo conversam na fila.|mov8 perda-3
+motor|O motor|eco||Fazer um motor que gaste a metade|17|Um taxista telefonou para saber se o marcador estava quebrado.|mov8 fama6
+motor|O motor|dura|eco|Fazer um motor que dure trinta anos|15|O departamento de vendas pediu um minuto de silêncio.|qual9 fama7
+motor|O motor|elet|eco|Construir um carro elétrico|23|Passou pela cidade sem que ninguém ouvisse. Um cachorro correu atrás de nada.|mov8 fama7
+motor|A oficina|peca||Vender peças baratas e fáceis de trocar|3|Os mecânicos da cidade penduraram o retrato da engenheira. Ao lado da santa.|fama11 renda5
+motor|A oficina|bateria|peca|Reaproveitar baterias velhas|9|Uma escola no mato acende a luz com a alma de seis carros.|fama8 perda-4
+desenho|O desenho|barro||Voltar a esculpir em argila|4|A mão encontra curvas que a tela não sabe.|qual6 mov4
+desenho|O desenho|popular|barro|Desenhar um carro que o povo possa pagar|17|Tem quatro lugares, dois porta-copos e nenhuma vaidade.|mov9 fama9
+desenho|O desenho|corpo|barro|Desenhar para corpos de verdade|4|Pela primeira vez, a direção alcança a Dona Lurdes, e não o contrário.|qual7 fama6
+desenho|A cor|cor||Criar uma cor da casa|2|"Sete da noite de março." Encomendam até geladeiras.|mov5 fama3
+desenho|A cor|inclui|corpo|Fazer um carro para cadeira de rodas, de fábrica|8|A porta abre, a rampa desce, a pessoa dirige. Um homem deu a volta ao quarteirão nove vezes.|fama14
+pista|Os testes|muro||Bater mais carros de propósito|10|O boneco de testes tem nome, aniversário e fã-clube.|qual9 fama5
+pista|Os testes|crianca|muro|Testar com bonecos de crianças|6|Mudaram o banco de trás inteiro. Ninguém dormiu bem até mudar.|qual9 fama8
+pista|Os testes|chuva|muro|Construir uma pista de chuva, barro e buraco|9|Copiaram a rua principal. O prefeito reconheceu os buracos.|qual7
+pista|A corrida|corre||Montar uma equipe de corrida|14|Chegaram em décimo. A cidade recebeu com fogos e o décimo com lágrimas.|fama9 mov5
+pista|A corrida|mulher|corre|Procurar pilotas pelo país|3|A melhor dirigia um caminhão de galinhas. Ultrapassa como quem pede licença.|fama9 mov3
+patio|As vendas|vende||Vender com preço único|1|O senhor que pechincha há quarenta anos pediu para pechinchar assim mesmo, por saúde.|fama7 mov3
+patio|As vendas|porto|vende|Exportar pelo porto|14|Oitocentos carros num navio. De longe, uma caixa de bombons.|renda10 mov4
+patio|As vendas|onibus|vende|Fabricar ônibus|18|O primeiro levou os operários para casa. Bateram palmas nas curvas.|renda9 fama6
+patio|O pátio|trem||Levar os carros de trem|11|A estrada ficou com menos cem caminhões e mais um horizonte.|perda-7 fama4
+patio|A cidade|escola||Criar uma escola de mecânica|8|O exame final é consertar o carro do professor. Sempre está quebrado.|fama11 qual4
+patio|A cidade|volta|escola|Receber de volta os carros velhos|7|Desmontam, separam, derretem. Um deles era o de número 1. Pararam a tempo.|perda-6 fama7
 `,
 ano: {
 monta: ["Na linha de montagem", `

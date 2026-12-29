@@ -13,31 +13,31 @@ museu|O observatório e a escola|satelite livros cadeiras +globo +tela +planta +
 papeis: ["projeto", "montagem", "controle de missão"],
 treino: "Foguetes|Órbitas|Solda fina|Sala limpa|Materiais|Testes de motor|Programar satélites|Telescópios|Segurança|Matemática|Rádio|Paciência",
 obras: `
-sala|A sala limpa|ar||Filtrar o ar até não sobrar pó|19|É o lugar mais limpo do país. Um cílio parou a produção por um dia.|qual9
-sala|A sala limpa|robo|ar|Um braço que aperta sem tremer|24|Aperta parafusos do tamanho de um grão de açúcar e nunca toma café.|qual8 mov3
-sala|Os satélites|peq||Fazer satélites do tamanho de uma caixa de sapatos|21|O primeiro foi mesmo testado numa caixa de sapatos. Número 38.|mov8 fama4
-sala|Os satélites|flor|peq|Um satélite que vê queimadas|33|Avisa em nove minutos. Já salvou um parque, duas vilas e um tamanduá.|fama14
-sala|Os satélites|net|peq|Uma rede que leva internet a todo lugar|47|Uma pastora na montanha mandou uma foto: ela, as cabras e o sinal.|renda13 fama7
-motor|O motor|banco||Construir uma bancada de testes|27|A primeira chama durou nove segundos. Os cabelos de {b}, menos.|qual8
-motor|O motor|verde|banco|Trocar o combustível venenoso|25|O novo é feito de oxigênio e álcool. Um técnico pediu para cheirar.|qual6 fama6
-motor|O motor|liga|banco|Um metal que não derrete|29|Nasceu de um erro de temperatura e de um almoço longo.|qual9
-motor|O motor|volta|liga|Um foguete que volta e pousa|49|Desceu de pé, com a calma de quem esqueceu a chave.|perda-10 mov7 fama8
-motor|O motor|asa|liga|Peças para aviões|22|A asa do vizinho é um pouco de vocês.|renda10
-controle|O controle|antena||Uma antena maior|26|Ouviram um satélite dado por morto há doze anos. Dizia as horas.|qual8 fama4
-controle|O controle|sala2|antena|Uma sala de controle de verdade|23|Tem telas, silêncio e um pote de amendoins que ninguém ousa tirar.|qual7 mov4
-controle|O controle|lixo|antena|Rastrear o lixo do espaço|20|Um parafuso de 1967 passa por cima do Recife às quintas.|qual7 fama6
-controle|O céu|limpa|lixo|Recolher satélites velhos|36|Uma rede, um arpão e muita delicadeza. O primeiro resistiu.|fama12 renda6
-controle|O céu|aviso|antena|Vigiar pedras que vêm vindo|31|A mais próxima passa daqui a oitenta anos. Mandaram um bilhete aos netos.|fama12
-rampa|A rampa|conc||Uma rampa própria|43|Fica entre o mar e um cajueiro. O cajueiro já viu onze subidas.|mov8 qual4
-rampa|A rampa|vila|conc|Cuidar da vila de pescadores ao lado|12|Os pescadores sabem o vento melhor que o balão. São consultados e pagos.|fama12 qual4
-rampa|A rampa|grande|conc|Um foguete grande|48|Tem a altura de um prédio e a paciência de uma criança.|mov9 renda8
-rampa|A tripulação|treino||Formar astronautas|30|A mais calma era motorista de ambulância.|fama13 qual4
-rampa|A tripulação|estufa|treino|Plantar comida no espaço|17|Um rabanete nasceu sem saber para que lado crescer. Escolheu a luz.|fama8 qual5
-museu|A escola|tel||Um telescópio aberto ao povo|13|Seu Jaime viu os anéis de Saturno, afastou o olho, olhou de novo. "Então é verdade."|fama12
-museu|A escola|bolsa|tel|Bolsas para meninas e meninos do interior|15|Uma delas calculou a órbita na areia do quintal.|fama13 qual4
-museu|A escola|foguete|bolsa|Lançar foguetes feitos em escolas|9|Um subiu quatro quilômetros. Outro, quatro metros, com igual aplauso.|fama11
-museu|A ciência|outros|tel|Mandar uma sonda a outro planeta|50|Demora sete anos. A equipe comprou um calendário grosso.|fama14 qual6
-museu|A ciência|cura|outros|Usar o que se aprende lá para curar aqui|18|Uma peça do foguete bate hoje no peito de um carteiro.|fama14 renda5
+sala|A sala limpa|ar||Filtrar o ar até não sobrar pó|7|É o lugar mais limpo do país. Um cílio parou a produção por um dia.|qual9
+sala|A sala limpa|robo|ar|Um braço que aperta sem tremer|9|Aperta parafusos do tamanho de um grão de açúcar e nunca toma café.|qual8 mov3
+sala|Os satélites|peq||Fazer satélites do tamanho de uma caixa de sapatos|8|O primeiro foi mesmo testado numa caixa de sapatos. Número 38.|mov8 fama4
+sala|Os satélites|flor|peq|Um satélite que vê queimadas|12|Avisa em nove minutos. Já salvou um parque, duas vilas e um tamanduá.|fama14
+sala|Os satélites|net|peq|Uma rede que leva internet a todo lugar|17|Uma pastora na montanha mandou uma foto: ela, as cabras e o sinal.|renda13 fama7
+motor|O motor|banco||Construir uma bancada de testes|10|A primeira chama durou nove segundos. Os cabelos de {b}, menos.|qual8
+motor|O motor|verde|banco|Trocar o combustível venenoso|9|O novo é feito de oxigênio e álcool. Um técnico pediu para cheirar.|qual6 fama6
+motor|O motor|liga|banco|Um metal que não derrete|11|Nasceu de um erro de temperatura e de um almoço longo.|qual9
+motor|O motor|volta|liga|Um foguete que volta e pousa|18|Desceu de pé, com a calma de quem esqueceu a chave.|perda-10 mov7 fama8
+motor|O motor|asa|liga|Peças para aviões|8|A asa do vizinho é um pouco de vocês.|renda10
+controle|O controle|antena||Uma antena maior|9|Ouviram um satélite dado por morto há doze anos. Dizia as horas.|qual8 fama4
+controle|O controle|sala2|antena|Uma sala de controle de verdade|8|Tem telas, silêncio e um pote de amendoins que ninguém ousa tirar.|qual7 mov4
+controle|O controle|lixo|antena|Rastrear o lixo do espaço|7|Um parafuso de 1967 passa por cima do Recife às quintas.|qual7 fama6
+controle|O céu|limpa|lixo|Recolher satélites velhos|13|Uma rede, um arpão e muita delicadeza. O primeiro resistiu.|fama12 renda6
+controle|O céu|aviso|antena|Vigiar pedras que vêm vindo|11|A mais próxima passa daqui a oitenta anos. Mandaram um bilhete aos netos.|fama12
+rampa|A rampa|conc||Uma rampa própria|16|Fica entre o mar e um cajueiro. O cajueiro já viu onze subidas.|mov8 qual4
+rampa|A rampa|vila|conc|Cuidar da vila de pescadores ao lado|4|Os pescadores sabem o vento melhor que o balão. São consultados e pagos.|fama12 qual4
+rampa|A rampa|grande|conc|Um foguete grande|17|Tem a altura de um prédio e a paciência de uma criança.|mov9 renda8
+rampa|A tripulação|treino||Formar astronautas|11|A mais calma era motorista de ambulância.|fama13 qual4
+rampa|A tripulação|estufa|treino|Plantar comida no espaço|6|Um rabanete nasceu sem saber para que lado crescer. Escolheu a luz.|fama8 qual5
+museu|A escola|tel||Um telescópio aberto ao povo|5|Seu Jaime viu os anéis de Saturno, afastou o olho, olhou de novo. "Então é verdade."|fama12
+museu|A escola|bolsa|tel|Bolsas para meninas e meninos do interior|5|Uma delas calculou a órbita na areia do quintal.|fama13 qual4
+museu|A escola|foguete|bolsa|Lançar foguetes feitos em escolas|3|Um subiu quatro quilômetros. Outro, quatro metros, com igual aplauso.|fama11
+museu|A ciência|outros|tel|Mandar uma sonda a outro planeta|18|Demora sete anos. A equipe comprou um calendário grosso.|fama14 qual6
+museu|A ciência|cura|outros|Usar o que se aprende lá para curar aqui|7|Uma peça do foguete bate hoje no peito de um carteiro.|fama14 renda5
 `,
 ano: {
 sala: ["Na sala limpa", `

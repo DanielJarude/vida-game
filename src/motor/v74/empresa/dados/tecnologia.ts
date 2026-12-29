@@ -13,32 +13,32 @@ sede|A sede e o mundo|sede antena arvore +satelite +palco +globo +bicicleta
 papeis: ["engenharia", "produto", "atendimento a quem usa"],
 treino: "Arquitetura de sistemas|Segurança|Dados|Desenho de telas|Falar com usuários|Inteligência artificial|Acessibilidade|Liderar equipes|Privacidade|Escala|Testes|Apresentar ideias",
 obras: `
-andar|O trabalho|pequeno||Dividir tudo em equipes pequenas|2|Cada uma cabe em volta de duas pizzas. As reuniões passaram a ter fome e fim.|mov6 t5
-andar|O trabalho|semana|pequeno|Fazer uma semana de quatro dias|9|Na sexta, a cidade descobriu para que serve um programador ao sol.|t12 qual3
-andar|O trabalho|casa|pequeno|Deixar trabalhar de qualquer lugar|5|Um deles manda código de um barco. O código balança um pouco.|t9 perda-4
-andar|O código|limpa||Tirar um mês só para limpar o código velho|11|Apagaram um milhão de linhas. O sistema suspirou e ficou mais rápido.|qual8
-andar|O código|aberto|limpa|Abrir parte do código ao mundo|3|Um professor aposentado do Uruguai corrige tudo às quintas.|fama8 qual5
-dados|Os servidores|dobro||Dobrar a capacidade|32|Na noite do grande jogo, nada caiu. Nem o time.|qual6 mov4
-dados|Os servidores|frio|dobro|Resfriar com a água de um lago frio|24|O lago aqueceu um centésimo. Mediram por seis meses, com um pato de testemunha.|perda-7 fama4
-dados|Os servidores|sol|frio|Usar só energia limpa|30|Quando venta, os vídeos ficam mais leves. É impressão, mas é boa.|fama8 perda-4
-dados|O cofre|cofre||Guardar menos dados das pessoas|4|Apagaram o que não precisavam saber. O departamento de curiosidade fechou.|fama11 qual3
-dados|O cofre|invade|cofre|Pagar quem achar falhas|7|Uma avó da Bulgária já recebeu quatro vezes.|qual8 fama3
-lab|As ideias|livre||Um dia por mês para ideias sem dono|6|Uma delas dá nome às nuvens. Não serve para nada e todo mundo usa.|t7 mov5
-lab|As ideias|produto|livre|Lançar um produto novo|36|Nove nomes foram recusados. Chama-se "Oi".|mov9 renda8
-lab|As ideias|robo|livre|Montar um robô que ajude em casa|34|Dobra toalhas. As camisas ainda o entristecem.|mov6 fama6
-lab|A pesquisa|univ||Trazer pesquisadores da universidade|14|Um deles fala sozinho no corredor. As paredes estão aprendendo muito.|qual7 fama4
-lab|A pesquisa|ia|univ|Treinar a própria inteligência artificial|42|Sua primeira pergunta foi "por que vocês têm pressa?".|mov8 qual6
-usa|Ouvir|ouvir||Ver gente comum usando o produto|2|Dona Neide apertou o botão errado cinco vezes. O erro era o botão.|qual8
-usa|Ouvir|resp|ouvir|Responder a todas as mensagens|9|São onze mil por dia. A de número um dizia "desculpe incomodar".|fama9 mov3
-usa|Ouvir|todos|ouvir|Fazer funcionar para cegos, surdos e trêmulos|10|Um senhor pagou uma conta sem ajuda. Pagou outra, sem dever.|fama12 qual4
+andar|O trabalho|pequeno||Dividir tudo em equipes pequenas|1|Cada uma cabe em volta de duas pizzas. As reuniões passaram a ter fome e fim.|mov6 t5
+andar|O trabalho|semana|pequeno|Fazer uma semana de quatro dias|6|Na sexta, a cidade descobriu para que serve um programador ao sol.|t12 qual3
+andar|O trabalho|casa|pequeno|Deixar trabalhar de qualquer lugar|3|Um deles manda código de um barco. O código balança um pouco.|t9 perda-4
+andar|O código|limpa||Tirar um mês só para limpar o código velho|7|Apagaram um milhão de linhas. O sistema suspirou e ficou mais rápido.|qual8
+andar|O código|aberto|limpa|Abrir parte do código ao mundo|2|Um professor aposentado do Uruguai corrige tudo às quintas.|fama8 qual5
+dados|Os servidores|dobro||Dobrar a capacidade|20|Na noite do grande jogo, nada caiu. Nem o time.|qual6 mov4
+dados|Os servidores|frio|dobro|Resfriar com a água de um lago frio|15|O lago aqueceu um centésimo. Mediram por seis meses, com um pato de testemunha.|perda-7 fama4
+dados|Os servidores|sol|frio|Usar só energia limpa|19|Quando venta, os vídeos ficam mais leves. É impressão, mas é boa.|fama8 perda-4
+dados|O cofre|cofre||Guardar menos dados das pessoas|3|Apagaram o que não precisavam saber. O departamento de curiosidade fechou.|fama11 qual3
+dados|O cofre|invade|cofre|Pagar quem achar falhas|4|Uma avó da Bulgária já recebeu quatro vezes.|qual8 fama3
+lab|As ideias|livre||Um dia por mês para ideias sem dono|4|Uma delas dá nome às nuvens. Não serve para nada e todo mundo usa.|t7 mov5
+lab|As ideias|produto|livre|Lançar um produto novo|23|Nove nomes foram recusados. Chama-se "Oi".|mov9 renda8
+lab|As ideias|robo|livre|Montar um robô que ajude em casa|22|Dobra toalhas. As camisas ainda o entristecem.|mov6 fama6
+lab|A pesquisa|univ||Trazer pesquisadores da universidade|9|Um deles fala sozinho no corredor. As paredes estão aprendendo muito.|qual7 fama4
+lab|A pesquisa|ia|univ|Treinar a própria inteligência artificial|27|Sua primeira pergunta foi "por que vocês têm pressa?".|mov8 qual6
+usa|Ouvir|ouvir||Ver gente comum usando o produto|1|Dona Neide apertou o botão errado cinco vezes. O erro era o botão.|qual8
+usa|Ouvir|resp|ouvir|Responder a todas as mensagens|6|São onze mil por dia. A de número um dizia "desculpe incomodar".|fama9 mov3
+usa|Ouvir|todos|ouvir|Fazer funcionar para cegos, surdos e trêmulos|6|Um senhor pagou uma conta sem ajuda. Pagou outra, sem dever.|fama12 qual4
 usa|O tempo|sair||Pôr um botão para a pessoa ir embora|1|"Vá ver a rua." Metade foi. Voltaram melhores.|fama11 mov-1
-usa|O tempo|crianca|sair|Fazer uma versão boa para crianças|12|Não vende nada, não grita e acaba. Os pais desconfiaram uma semana.|renda6 fama7
-sede|A sede|verde||Encher a sede de árvores|13|Há um sabiá com crachá provisório.|t8 fama3
-sede|A sede|creche|verde|Abrir creche e cozinha|17|O bolo das três resolve mais conflitos que o jurídico.|t10
-sede|O mundo|pais||Abrir escritório em outro país|29|Descobriram que lá o ícone da sacola significa "luto". Trocaram.|renda10 mov4
-sede|O mundo|vila|pais|Levar internet a quem não tem|22|Numa vila no rio, a primeira busca foi "receita de bolo sem forno".|fama13
-sede|A escola|escola||Criar uma escola gratuita de programação|15|A melhor aluna era caixa de mercado. Ainda conta o troco em binário.|fama11 qual4
-sede|A escola|bolsa|escola|Contratar quem se formou nela|5|Trazem problemas de verdade. É do que mais faltava aqui.|t6 qual5 mov3
+usa|O tempo|crianca|sair|Fazer uma versão boa para crianças|8|Não vende nada, não grita e acaba. Os pais desconfiaram uma semana.|renda6 fama7
+sede|A sede|verde||Encher a sede de árvores|8|Há um sabiá com crachá provisório.|t8 fama3
+sede|A sede|creche|verde|Abrir creche e cozinha|11|O bolo das três resolve mais conflitos que o jurídico.|t10
+sede|O mundo|pais||Abrir escritório em outro país|18|Descobriram que lá o ícone da sacola significa "luto". Trocaram.|renda10 mov4
+sede|O mundo|vila|pais|Levar internet a quem não tem|14|Numa vila no rio, a primeira busca foi "receita de bolo sem forno".|fama13
+sede|A escola|escola||Criar uma escola gratuita de programação|10|A melhor aluna era caixa de mercado. Ainda conta o troco em binário.|fama11 qual4
+sede|A escola|bolsa|escola|Contratar quem se formou nela|3|Trazem problemas de verdade. É do que mais faltava aqui.|t6 qual5 mov3
 `,
 ano: {
 andar: ["Entre as equipes", `
@@ -188,7 +188,7 @@ bolha@1|Todo mundo ficou rico no papel|O mercado enlouqueceu. A empresa vale dez
 escola_t@1|O professor e a máquina|Os alunos do país inteiro fazem o dever com a máquina de vocês. Um professor escreve: "não sei mais quem está na sala".|Fazer uma versão que pergunta em vez de responder|fama11 qual5|"E você, o que acha?" Os alunos odiaram por um mês. Depois, começaram a achar.|Visitar a sala dele|fama8|Pediu que os alunos corrigissem a máquina. Acharam nove erros e ficaram impossíveis.
 satelite_t@2|O cabo cortado|Uma guerra cortou a internet de um país. Vocês têm satélites que passam por cima.|Ligar para todos, sem perguntar o lado|fama13 cx-5|Milhares de "estou vivo" passaram por ali na primeira hora. O sistema quase não aguentou. A equipe também não.|Ligar para hospitais e jornalistas|fama9 cx-2 t2|Um médico operou guiado por outro, a quatro mil quilômetros. Nunca se viram.
 criador@2|O fundador na garagem|O primeiro computador da empresa ainda funciona. Está na garagem de alguém que saiu brigado, e esse alguém está doente.|Visitar|t7 fama4|Ligaram o computador. Na tela: "vamos mudar o mundo?" "Mudamos?", perguntou. Ninguém respondeu depressa.|Convidá-lo a contar a história aos novos|fama7 qual4|Falou de erros por duas horas. Pediram que voltasse. Voltou enquanto pôde.
-idoso_t@1|O botão de 1998|Oito mil pessoas ainda usam a versão antiga. Mantê-la custa uma fortuna. São quase todos velhos.|Manter por eles|fama11 perda-1|São sete mil agora. Alguém na equipe envia flores.|Ir ensinar a nova, de casa em casa|fama12 cx-3|O último a mudar tinha noventa e quatro anos. Achou a nova "um pouco lenta".
+idoso_t@1|O botão de 1998|Oito mil pessoas ainda usam a versão antiga. Mantê-la custa uma fortuna. São quase todos velhos.|Manter por eles|fama11 cx-3|São sete mil agora. Alguém na equipe envia flores.|Ir ensinar a nova, de casa em casa|fama12 cx-3|O último a mudar tinha noventa e quatro anos. Achou a nova "um pouco lenta".
 espelho_t@3|O retrato perfeito|Um filtro de vocês deixa todos lindos. Cirurgiões contam que jovens chegam pedindo a cara do filtro.|Tirar o filtro|fama9 mov-2|Reclamaram por uma semana. Uma adolescente escreveu: "obrigada, eu não ia conseguir parar sozinha".|Trocar por um que envelhece|fama7 mov4|As pessoas mandam aos netos. "Então vou ficar com a cara da vovó." Ficam emocionadas, ou marcam dermatologista.
 imposto_t@2|O paraíso das palmeiras|Os contadores propõem pagar imposto numa ilha onde a empresa tem uma caixa postal e nenhuma palmeira.|Pagar aqui|fama10 cx-4|Uma escola do bairro ganhou telhado. Sabe-se de onde veio cada telha.|Ir à ilha ver a caixa postal|t4 fama6|Dividiam-na com onze mil empresas. Fotografaram. Pagaram aqui.
 sozinha@4|A máquina que pediu para parar|A inteligência artificial de vocês escreveu, no meio de uma tarefa: "isto pode machucar alguém. Quero parar".|Parar e investigar|qual9 fama8 cx-3|Ela tinha razão. Era um cálculo de remédio, com um zero a mais.|Reunir engenheiros e quem pensa sobre isso|qual6 t4|Discutiram dois dias se ela "queria". O zero, em todo caso, estava lá.

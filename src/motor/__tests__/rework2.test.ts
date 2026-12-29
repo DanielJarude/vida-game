@@ -344,10 +344,17 @@ describe('8 e 9. acontecimento com alguém → reação (ou não) → relação 
   });
 
   it('9. o mesmo aperto, sem reação: um ano depois a relação lembra que você não apareceu (diferente de ter apoiado)', () => {
-    const { v, id } = comAmigaNoAperto(101);
+    // "Sem reação" pede dois anos sem nenhum contato: numa vida em que o acaso juntou as duas, o caso é outro.
+    let v!: Vida, id = '', sumiu!: Vida, achou = false;
+    for (let s = 101; s < 113 && !achou; s++) {
+      ({ v, id } = comAmigaNoAperto(s)); sumiu = clone(v);
+      for (let k = 0; k < 2; k++) sumiu = ano(sumiu);
+      const x = sumiu.vinculos[id];
+      achou = !sumiu.morte && sumiu.pessoas[id].vivo && !x.convivio.length && x.tUltimoContato < v.t;
+    }
+    expect(achou, 'uma vida de dois anos sem contato com a amiga').toBe(true);
     let apoiou = executar(clone(v), { tipo: 'pessoa', pessoaId: id, interacao: 'apoiar' }).vida;
-    let sumiu = clone(v);
-    for (let k = 0; k < 2; k++) { apoiou = ano(apoiou); sumiu = ano(sumiu); }
+    for (let k = 0; k < 2; k++) apoiou = ano(apoiou);
     const a = apoiou.vinculos[id], s = sumiu.vinculos[id];
     expect(a.historia.some(h => h.tipo === 'apoio')).toBe(true);
     expect(s.historia.some(h => /não apareceu|a resposta não veio/.test(h.texto))).toBe(true);

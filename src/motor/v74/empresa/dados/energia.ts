@@ -13,32 +13,32 @@ centro|O centro de operação|computador mesao tela +computador +antena +cafetei
 papeis: ["usina", "linhas e redes", "atendimento"],
 treino: "Alta tensão|Subir em poste|Turbinas|Sol e vento|Barragens|Resgate|Rede inteligente|Manutenção a quente|Medidores|Falar com comunidades|Previsão|Emergência",
 obras: `
-usina|As turbinas|rotor||Trocar os rotores velhos|37|Rende mais com a mesma água. A água continua sem comissão.|perda-7 mov5
-usina|As turbinas|som|rotor|Escutar as turbinas com sensores|15|A dois tinha um ronco de tio depois do almoço. Era grave.|qual9
-usina|As turbinas|carvao|rotor|Fechar a usina de carvão|44|Um varal inteiro de roupas brancas apareceu no morro, por provocação.|fama16 perda-3
-usina|A gente|vila||Reformar a vila dos operadores|13|Todos sabem quem acordou primeiro pela luz da cozinha.|t11 fama4
-usina|A gente|veste|vila|Roupas que aguentam um raio|11|{a} testou sem querer. Está bem. O cabelo, artístico.|t9 qual5
-barragem|A barragem|peixe||Uma escada para os peixes|17|O primeiro subiu devagar, desconfiado, e desceu para contar.|fama12
-barragem|A barragem|olho|peixe|Medir cada milímetro do muro|19|Ele respira: incha de dia, encolhe à noite. Agora se sabe quanto.|qual11
-barragem|A barragem|sirene|olho|Sirenes e treino rio abaixo|9|A cidade inteira subiu o morro em onze minutos. Dona Chica levou o bolo.|fama12 qual5
-barragem|A margem|mata||Replantar a mata em volta do lago|14|Voltaram as onças. Os funcionários passaram a andar em dupla.|fama10 qual3
-barragem|A margem|pesca|mata|Casas e barcos para quem perdeu a terra|21|Seu Bento rema por cima da antiga cozinha. Acena para baixo.|fama15
-vento|O vento|primeira||Levantar as primeiras torres de vento|41|As vacas olharam nove minutos e voltaram ao capim. Está aprovado.|mov9 fama6
-vento|O vento|mar|primeira|Pôr torres no mar|50|Giram entre baleias. As baleias desviam, com ar superior.|renda12 mov5
-vento|O vento|aluguel|primeira|Pagar bem aos donos da terra|12|Dona Socorro planta feijão, cria bode e colhe vento.|fama13
-vento|O sol|campo||Cobrir uma terra seca de painéis|39|Embaixo deles, na sombra, nasceu capim. Embaixo do capim, uma ideia.|mov9 renda6
-vento|O sol|telhado|campo|Pôr painéis em telhados populares|23|A conta de Dona Guiomar veio com crédito. Ela veio devolver.|fama15 mov4
-vento|O sol|bateria|campo|Baterias para guardar a tarde|46|À noite, a cidade usa um pouco do sol das três.|qual9 perda-6
-linhas|A rede|enterra||Enterrar os fios da cidade|42|O céu ficou enorme de repente. As pipas fizeram uma assembleia.|fama12 qual5
-linhas|A rede|poda|enterra|Podar as árvores com quem entende|8|Os fios e as mangueiras assinaram um tratado.|perda-5 fama6
-linhas|A rede|esperta|enterra|Uma rede que se conserta sozinha|33|Caiu um galho em Itu. A luz deu a volta por Salto e chegou antes do susto.|qual10 perda-5
-linhas|O alcance|longe||Levar luz às últimas casas|30|Seu Quirino acendeu, apagou, acendeu, apagou. Já eram onze horas.|fama17
-linhas|O alcance|gato|longe|Ligar de verdade quem usava "gato"|16|Uma conta com o próprio nome. Emolduraram a primeira.|fama12 perda-6
-centro|A operação|previsao||Prever o vento e a chuva|18|{c} disse "às cinco". Às cinco, as torres começaram.|qual8 perda-5
-centro|A operação|espelho|previsao|Um segundo centro, em outra cidade|29|Os dois trocam bom-dia e, de vez em quando, o país.|qual9
-centro|O atendimento|gente||Pôr gente ao telefone na falta de luz|10|"Estou no escuro." "Eu fico com a senhora até voltar."|fama12
-centro|O atendimento|social|gente|Uma conta menor para quem tem pouco|14|O ventilador de um bairro inteiro girou a noite toda.|fama15
-centro|O atendimento|hosp|gente|Nunca cortar a luz de quem depende de aparelhos|5|São novecentas casas. Cada uma tem um número de telefone que é de uma pessoa.|fama15 qual3
+usina|As turbinas|rotor||Trocar os rotores velhos|15|Rende mais com a mesma água. A água continua sem comissão.|perda-7 mov5
+usina|As turbinas|som|rotor|Escutar as turbinas com sensores|6|A dois tinha um ronco de tio depois do almoço. Era grave.|qual9
+usina|As turbinas|carvao|rotor|Fechar a usina de carvão|18|Um varal inteiro de roupas brancas apareceu no morro, por provocação.|fama16 perda-3
+usina|A gente|vila||Reformar a vila dos operadores|5|Todos sabem quem acordou primeiro pela luz da cozinha.|t11 fama4
+usina|A gente|veste|vila|Roupas que aguentam um raio|4|{a} testou sem querer. Está bem. O cabelo, artístico.|t9 qual5
+barragem|A barragem|peixe||Uma escada para os peixes|7|O primeiro subiu devagar, desconfiado, e desceu para contar.|fama12
+barragem|A barragem|olho|peixe|Medir cada milímetro do muro|8|Ele respira: incha de dia, encolhe à noite. Agora se sabe quanto.|qual11
+barragem|A barragem|sirene|olho|Sirenes e treino rio abaixo|4|A cidade inteira subiu o morro em onze minutos. Dona Chica levou o bolo.|fama12 qual5
+barragem|A margem|mata||Replantar a mata em volta do lago|6|Voltaram as onças. Os funcionários passaram a andar em dupla.|fama10 qual3
+barragem|A margem|pesca|mata|Casas e barcos para quem perdeu a terra|9|Seu Bento rema por cima da antiga cozinha. Acena para baixo.|fama15
+vento|O vento|primeira||Levantar as primeiras torres de vento|17|As vacas olharam nove minutos e voltaram ao capim. Está aprovado.|mov9 fama6
+vento|O vento|mar|primeira|Pôr torres no mar|20|Giram entre baleias. As baleias desviam, com ar superior.|renda12 mov5
+vento|O vento|aluguel|primeira|Pagar bem aos donos da terra|5|Dona Socorro planta feijão, cria bode e colhe vento.|fama13
+vento|O sol|campo||Cobrir uma terra seca de painéis|16|Embaixo deles, na sombra, nasceu capim. Embaixo do capim, uma ideia.|mov9 renda6
+vento|O sol|telhado|campo|Pôr painéis em telhados populares|9|A conta de Dona Guiomar veio com crédito. Ela veio devolver.|fama15 mov4
+vento|O sol|bateria|campo|Baterias para guardar a tarde|19|À noite, a cidade usa um pouco do sol das três.|qual9 perda-6
+linhas|A rede|enterra||Enterrar os fios da cidade|17|O céu ficou enorme de repente. As pipas fizeram uma assembleia.|fama12 qual5
+linhas|A rede|poda|enterra|Podar as árvores com quem entende|3|Os fios e as mangueiras assinaram um tratado.|perda-5 fama6
+linhas|A rede|esperta|enterra|Uma rede que se conserta sozinha|13|Caiu um galho em Itu. A luz deu a volta por Salto e chegou antes do susto.|qual10 perda-5
+linhas|O alcance|longe||Levar luz às últimas casas|12|Seu Quirino acendeu, apagou, acendeu, apagou. Já eram onze horas.|fama17
+linhas|O alcance|gato|longe|Ligar de verdade quem usava "gato"|6|Uma conta com o próprio nome. Emolduraram a primeira.|fama12 perda-6
+centro|A operação|previsao||Prever o vento e a chuva|7|{c} disse "às cinco". Às cinco, as torres começaram.|qual8 perda-5
+centro|A operação|espelho|previsao|Um segundo centro, em outra cidade|12|Os dois trocam bom-dia e, de vez em quando, o país.|qual9
+centro|O atendimento|gente||Pôr gente ao telefone na falta de luz|4|"Estou no escuro." "Eu fico com a senhora até voltar."|fama12
+centro|O atendimento|social|gente|Uma conta menor para quem tem pouco|6|O ventilador de um bairro inteiro girou a noite toda.|fama15
+centro|O atendimento|hosp|gente|Nunca cortar a luz de quem depende de aparelhos|2|São novecentas casas. Cada uma tem um número de telefone que é de uma pessoa.|fama15 qual3
 `,
 ano: {
 usina: ["Na casa das turbinas", `

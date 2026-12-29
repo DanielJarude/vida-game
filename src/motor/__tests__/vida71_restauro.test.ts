@@ -51,7 +51,8 @@ function andar(v: Vida, o: { orig?: boolean; pressa?: boolean; quem?: (v: Vida, 
   }
   return v;
 }
-const proximoAno = (v: Vida) => { const x = responderTudo(avancarAno(v).vida); return livre(x); };
+// O restauro é o assunto: se o sorteio do ano mata quem restaura, o ano é sorteado de novo.
+const proximoAno = (v: Vida) => { let x = responderTudo(avancarAno(v).vida); for (let k = 1; x.morte && k < 6; k++) x = responderTudo(avancarAno({ ...structuredClone(v), rng: v.rng + k * 7919 }).vida); return livre(x); };
 function ateOFim(v: Vida, o: Parameters<typeof andar>[1] = {}): Vida { for (let k = 0; k < 5; k++) { v = andar(v, o); const x = obra71(v); if (!x || x.fase === 'premio') return v; v.financas.conta = Math.max(v.financas.conta, 300_000); v = proximoAno(v); } return v; }
 const comprar = (v: Vida, k = 0) => { v = faz(v, { acao: 'procurar' }); return faz(v, { acao: 'comprar', k }); };
 

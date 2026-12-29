@@ -13,32 +13,32 @@ bairro|Os bairros da cidade|casinha arvore ponte +canteiro +jardim +onibus +palc
 papeis: ["engenharia", "canteiros", "vendas e moradores"],
 treino: "Fundações|Concreto|Segurança|Projeto|Prazos|Orçamento|Vizinhança|Instalações|Acabamento|Madeira|Terreno|Liderar canteiro",
 obras: `
-torre|O canteiro|grua||Comprar uma grua própria|34|O operador mora no céu das sete às cinco e sabe da vida de todos.|mov7 renda5
-torre|O canteiro|rede|grua|Cobrir a torre inteira de redes|13|Um capacete caiu do nono e quicou como peixe.|qual6 t7
-torre|O canteiro|fund|grua|Refazer o jeito de fundar|21|Ninguém verá. É onde mora o sossego.|qual9
-torre|O concreto|usina||Montar uma usina de concreto|29|O caminhão que não chegava pertence agora a quem o esperava.|perda-7 mov4
-torre|O concreto|resto|usina|Moer o entulho e reaproveitar|14|Um prédio velho sustenta hoje uma quadra de basquete.|perda-5 fama4
-projeto|O projeto|vento||Estudar o sol e o vento antes de desenhar|6|Os moradores do bloco B aposentaram o ventilador.|qual7 fama4
-projeto|O projeto|teste|vento|Morar uma semana no apartamento-modelo|2|O arquiteto descobriu que ninguém cabe naquele banheiro. Nem a ideia.|qual8
-projeto|O projeto|madeira|vento|Aprender a construir prédios de madeira|24|Cheira a floresta no quinto andar. Um pica-pau pediu informação.|mov6 fama7
+torre|O canteiro|grua||Comprar uma grua própria|24|O operador mora no céu das sete às cinco e sabe da vida de todos.|mov7 renda5
+torre|O canteiro|rede|grua|Cobrir a torre inteira de redes|9|Um capacete caiu do nono e quicou como peixe.|qual6 t7
+torre|O canteiro|fund|grua|Refazer o jeito de fundar|15|Ninguém verá. É onde mora o sossego.|qual9
+torre|O concreto|usina||Montar uma usina de concreto|21|O caminhão que não chegava pertence agora a quem o esperava.|perda-7 mov4
+torre|O concreto|resto|usina|Moer o entulho e reaproveitar|10|Um prédio velho sustenta hoje uma quadra de basquete.|perda-5 fama4
+projeto|O projeto|vento||Estudar o sol e o vento antes de desenhar|4|Os moradores do bloco B aposentaram o ventilador.|qual7 fama4
+projeto|O projeto|teste|vento|Morar uma semana no apartamento-modelo|1|O arquiteto descobriu que ninguém cabe naquele banheiro. Nem a ideia.|qual8
+projeto|O projeto|madeira|vento|Aprender a construir prédios de madeira|17|Cheira a floresta no quinto andar. Um pica-pau pediu informação.|mov6 fama7
 projeto|O prazo|quadro||Pôr os prazos numa parede, à vista|1|Todos viram, ao mesmo tempo, que era impossível. Mudaram a tempo.|qual4 mov4
-projeto|O prazo|digital|quadro|Fazer o prédio inteiro no computador antes|17|Um cano e uma viga se encontraram na tela, e não na obra.|perda-7 qual4
-gente_c|O alojamento|cama||Quartos de verdade no alojamento|12|Quatro por quarto, janela, cortina. Alguém pendurou um calendário com flores.|t11 fama3
-gente_c|O alojamento|tel|cama|Um lugar quieto para ligar para casa|2|Tem uma cadeira e uma caixa de lenços que se troca toda segunda.|t9
-gente_c|A cantina|comida||Contratar cozinheiros das terras de cada um|6|Às quartas, há três feijões e um tratado de paz.|t9
-gente_c|A cantina|escola|comida|Abrir uma sala de aula no canteiro|7|O carpinteiro resolveu uma equação com a trena. O professor pediu a trena.|t9 fama7
-gente_c|A cantina|mulher|comida|Contratar e formar mulheres para a obra|8|A melhor soldadora da torre usa brincos de solda que ela mesma fez.|fama9 mov4
+projeto|O prazo|digital|quadro|Fazer o prédio inteiro no computador antes|12|Um cano e uma viga se encontraram na tela, e não na obra.|perda-7 qual4
+gente_c|O alojamento|cama||Quartos de verdade no alojamento|9|Quatro por quarto, janela, cortina. Alguém pendurou um calendário com flores.|t11 fama3
+gente_c|O alojamento|tel|cama|Um lugar quieto para ligar para casa|1|Tem uma cadeira e uma caixa de lenços que se troca toda segunda.|t9
+gente_c|A cantina|comida||Contratar cozinheiros das terras de cada um|4|Às quartas, há três feijões e um tratado de paz.|t9
+gente_c|A cantina|escola|comida|Abrir uma sala de aula no canteiro|5|O carpinteiro resolveu uma equação com a trena. O professor pediu a trena.|t9 fama7
+gente_c|A cantina|mulher|comida|Contratar e formar mulheres para a obra|6|A melhor soldadora da torre usa brincos de solda que ela mesma fez.|fama9 mov4
 stand|As vendas|verdade||Mostrar a planta sem lente grande|0|"É pequeno mesmo." Venderam em paz.|fama9 mov2
-stand|As vendas|parcela|verdade|Fazer parcelas que caibam na vida|9|Um garçom pagou a última cantando. O corretor desafinou junto.|renda8 fama6
-stand|As vendas|popular|parcela|Construir para quem ganha pouco|31|Dona Iraci dormiu a primeira noite no chão da sala, para ouvir a casa.|fama13 renda6
-stand|Depois|chave||Voltar um ano depois a cada prédio|5|"A porta range." Lubrificaram trezentas portas e muitas relações.|fama10 qual4
-stand|Depois|garante|chave|Garantir por vinte anos|11|O concorrente garante "o necessário".|fama9 mov5
-bairro|O bairro|praca||Fazer uma praça antes do prédio|10|As crianças chegaram três anos antes dos moradores.|fama11 mov3
-bairro|O bairro|arvore|praca|Desviar das árvores antigas|7|O prédio tem uma curva. Todos perguntam. É uma figueira.|fama9 qual2
-bairro|O bairro|loja|praca|Pôr lojas e padaria no térreo|13|O síndico engordou, o prédio também, em graça.|renda8 mov4
-bairro|A cidade|velho||Restaurar prédios abandonados|26|Atrás de um tapume de trinta anos havia uma escadaria esperando.|renda7 fama8
-bairro|A cidade|creche|velho|Construir uma creche em cada bairro novo|15|A de baixo da torre tem o melhor barulho do canteiro.|fama12
-bairro|A cidade|longe|velho|Trabalhar em outras cidades|28|Lá chamam andaime de "bailéu". Ninguém caiu por causa disso.|renda10 mov4
+stand|As vendas|parcela|verdade|Fazer parcelas que caibam na vida|6|Um garçom pagou a última cantando. O corretor desafinou junto.|renda8 fama6
+stand|As vendas|popular|parcela|Construir para quem ganha pouco|22|Dona Iraci dormiu a primeira noite no chão da sala, para ouvir a casa.|fama13 renda6
+stand|Depois|chave||Voltar um ano depois a cada prédio|4|"A porta range." Lubrificaram trezentas portas e muitas relações.|fama10 qual4
+stand|Depois|garante|chave|Garantir por vinte anos|8|O concorrente garante "o necessário".|fama9 mov5
+bairro|O bairro|praca||Fazer uma praça antes do prédio|7|As crianças chegaram três anos antes dos moradores.|fama11 mov3
+bairro|O bairro|arvore|praca|Desviar das árvores antigas|5|O prédio tem uma curva. Todos perguntam. É uma figueira.|fama9 qual2
+bairro|O bairro|loja|praca|Pôr lojas e padaria no térreo|9|O síndico engordou, o prédio também, em graça.|renda8 mov4
+bairro|A cidade|velho||Restaurar prédios abandonados|19|Atrás de um tapume de trinta anos havia uma escadaria esperando.|renda7 fama8
+bairro|A cidade|creche|velho|Construir uma creche em cada bairro novo|11|A de baixo da torre tem o melhor barulho do canteiro.|fama12
+bairro|A cidade|longe|velho|Trabalhar em outras cidades|20|Lá chamam andaime de "bailéu". Ninguém caiu por causa disso.|renda10 mov4
 `,
 ano: {
 torre: ["No canteiro", `

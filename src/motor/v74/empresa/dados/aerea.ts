@@ -13,32 +13,32 @@ rotas|As rotas|globo aviao torre +palco +satelite +trilho +arvore
 papeis: ["cabine de comando", "cabine de passageiros", "manutenção"],
 treino: "Simulador|Primeiros socorros|Meteorologia|Mecânica de aviões|Línguas|Emergência|Bagagem|Malha de voos|Atendimento|Combustível|Fadiga|Calma",
 obras: `
-hangar|A frota|novo||Comprar aviões que gastem menos|46|Têm cheiro de novo e uma asa que sorri na ponta.|perda-9 mov5
-hangar|A frota|pequeno|novo|Comprar aviões pequenos para cidades pequenas|31|Pousam entre a igreja e o milharal. O padre abençoa os dois.|mov7 fama9
-hangar|A frota|carga|novo|Levar carga|33|Flores, vacinas e, uma vez, um hipopótamo de bom humor.|renda10
-hangar|A manutenção|dobro||Verificar tudo duas vezes, por pessoas diferentes|9|A segunda pessoa achou uma chave de fenda da primeira.|qual10
-hangar|A manutenção|motor|dobro|Montar uma oficina de motores|29|O motor na bancada parece um animal pensando.|qual8 perda-6
-hangar|A manutenção|ouvido|dobro|Pôr sensores que avisam antes|18|A turbina manda recado quando tem dor.|qual8 perda-4
-embarque|O balcão|humano||Dar poder a quem atende para resolver|3|"Vou pôr o senhor no próximo." "Você pode?" "Agora posso."|fama10 t7
-embarque|O balcão|mala|humano|Garantir a mala|14|A sua mala chega. Se não chegar, chega alguém com um pijama.|fama9 perda-4
-embarque|O balcão|bicho|mala|Levar bichos com dignidade|10|Um gato fez check-in com mais calma que o dono.|renda5 fama6
-embarque|A espera|sala||Fazer uma sala para todos, não só para ricos|16|Tem rede, chuveiro e um piano que os atrasos afinam.|fama10 mov3
+hangar|A frota|novo||Comprar aviões que gastem menos|25|Têm cheiro de novo e uma asa que sorri na ponta.|perda-9 mov5
+hangar|A frota|pequeno|novo|Comprar aviões pequenos para cidades pequenas|17|Pousam entre a igreja e o milharal. O padre abençoa os dois.|mov7 fama9
+hangar|A frota|carga|novo|Levar carga|18|Flores, vacinas e, uma vez, um hipopótamo de bom humor.|renda10
+hangar|A manutenção|dobro||Verificar tudo duas vezes, por pessoas diferentes|5|A segunda pessoa achou uma chave de fenda da primeira.|qual10
+hangar|A manutenção|motor|dobro|Montar uma oficina de motores|16|O motor na bancada parece um animal pensando.|qual8 perda-6
+hangar|A manutenção|ouvido|dobro|Pôr sensores que avisam antes|10|A turbina manda recado quando tem dor.|qual8 perda-4
+embarque|O balcão|humano||Dar poder a quem atende para resolver|2|"Vou pôr o senhor no próximo." "Você pode?" "Agora posso."|fama10 t7
+embarque|O balcão|mala|humano|Garantir a mala|7|A sua mala chega. Se não chegar, chega alguém com um pijama.|fama9 perda-4
+embarque|O balcão|bicho|mala|Levar bichos com dignidade|5|Um gato fez check-in com mais calma que o dono.|renda5 fama6
+embarque|A espera|sala||Fazer uma sala para todos, não só para ricos|9|Tem rede, chuveiro e um piano que os atrasos afinam.|fama10 mov3
 embarque|A espera|verdade|sala|Dizer a verdade sobre os atrasos|1|"Atrasou porque erramos." O saguão inteiro parou, comovido.|fama11
-controle|A central|tempo||Contratar os próprios meteorologistas|13|{c} viu a tempestade antes que ela decidisse.|qual8 perda-3
-controle|A central|malha|tempo|Refazer os horários|11|O das 6h15 passou a existir para gente que dormiu.|mov7 perda-4
-controle|A central|folga|malha|Pôr folga entre os voos|15|Um atraso deixou de contaminar o país.|qual7 fama6
-controle|O descanso|sono||Proibir voar cansado|12|Colchões no fundo do avião. Os pilotos sonham a mil por hora.|qual9 t9
-controle|O descanso|cel|sono|Dar as escalas com um mês de antecedência|6|Pela primeira vez em onze anos, foram a um aniversário no dia.|t12
-bordo|A cabine|perna||Tirar duas fileiras e devolver os joelhos|21|Um homem de dois metros mandou uma carta de amor.|fama12 qual3
-bordo|A cabine|comida|perna|Servir comida de verdade|13|O feijão a onze mil metros tem outro peso moral.|fama9 renda4
-bordo|A cabine|noite|perna|Fazer camas para os voos longos|25|Um ministro ronca em fá. A tripulação sabe.|renda9
-bordo|O cuidado|medo||Um programa para quem tem medo de voar|5|Seguram a mão de quem pede. O comandante também já pediu.|fama11 mov4
-bordo|O cuidado|crianca|medo|Cuidar de crianças que viajam sozinhas|6|Têm um crachá, um desenho e uma tia emprestada em cada escala.|fama10
-rotas|As rotas|longe||Voar para outro continente|42|Sai-se num dia, chega-se no anterior. Ninguém devolve a diferença.|renda12 mov5
-rotas|As rotas|ilha|longe|Voar para as ilhas do correio e do remédio|19|São onze passageiros e uma cidade inteira na pista, esperando.|fama13
-rotas|As rotas|parceira|longe|Fazer parceria com outras companhias|8|Entre aviões, o cumprimento é com a asa.|mov8 perda-3
-rotas|O mundo|verde||Plantar e usar combustível limpo|37|O avião cheira a pipoca. As pessoas embarcam com fome.|fama11 perda-3
-rotas|O mundo|escola|verde|Abrir uma escola de voo gratuita|24|A melhor aluna via aviões da laje, de cadeira na cabeça, contra o sol.|fama13 qual4
+controle|A central|tempo||Contratar os próprios meteorologistas|7|{c} viu a tempestade antes que ela decidisse.|qual8 perda-3
+controle|A central|malha|tempo|Refazer os horários|6|O das 6h15 passou a existir para gente que dormiu.|mov7 perda-4
+controle|A central|folga|malha|Pôr folga entre os voos|8|Um atraso deixou de contaminar o país.|qual7 fama6
+controle|O descanso|sono||Proibir voar cansado|6|Colchões no fundo do avião. Os pilotos sonham a mil por hora.|qual9 t9
+controle|O descanso|cel|sono|Dar as escalas com um mês de antecedência|3|Pela primeira vez em onze anos, foram a um aniversário no dia.|t12
+bordo|A cabine|perna||Tirar duas fileiras e devolver os joelhos|11|Um homem de dois metros mandou uma carta de amor.|fama12 qual3
+bordo|A cabine|comida|perna|Servir comida de verdade|7|O feijão a onze mil metros tem outro peso moral.|fama9 renda4
+bordo|A cabine|noite|perna|Fazer camas para os voos longos|13|Um ministro ronca em fá. A tripulação sabe.|renda9
+bordo|O cuidado|medo||Um programa para quem tem medo de voar|3|Seguram a mão de quem pede. O comandante também já pediu.|fama11 mov4
+bordo|O cuidado|crianca|medo|Cuidar de crianças que viajam sozinhas|3|Têm um crachá, um desenho e uma tia emprestada em cada escala.|fama10
+rotas|As rotas|longe||Voar para outro continente|22|Sai-se num dia, chega-se no anterior. Ninguém devolve a diferença.|renda12 mov5
+rotas|As rotas|ilha|longe|Voar para as ilhas do correio e do remédio|10|São onze passageiros e uma cidade inteira na pista, esperando.|fama13
+rotas|As rotas|parceira|longe|Fazer parceria com outras companhias|4|Entre aviões, o cumprimento é com a asa.|mov8 perda-3
+rotas|O mundo|verde||Plantar e usar combustível limpo|20|O avião cheira a pipoca. As pessoas embarcam com fome.|fama11 perda-3
+rotas|O mundo|escola|verde|Abrir uma escola de voo gratuita|13|A melhor aluna via aviões da laje, de cadeira na cabeça, contra o sol.|fama13 qual4
 `,
 ano: {
 hangar: ["No hangar", `

@@ -14,32 +14,32 @@ papeis: ["linha de produção", "manutenção", "qualidade"],
 treino: "Operar máquina|Segurança|Manutenção|Medir com precisão|Solda|Eletricidade|Leitura de desenho|Qualidade|Turno da noite|Liderar equipe|Logística|Robôs",
 obras: `
 linha|A linha|marcas||Pintar no chão por onde se anda|1|As pessoas e as empilhadeiras fizeram as pazes.|qual3 t4
-linha|A linha|ritmo|marcas|Ajustar o ritmo ao corpo, e não ao cronômetro|3|Fizeram mais. O cronômetro se demitiu.|t9 mov4
-linha|A linha|robo|marcas|Comprar um robô para o que machuca|26|Levanta quarenta quilos a noite toda e não reclama das costas de ninguém.|mov7 t5 perda-3
-linha|O produto|novo||Criar um produto com as ideias da equipe|11|Nasceu num guardanapo do refeitório, com molho.|mov8 renda5
-linha|O produto|dura|novo|Fazer peças que duram o dobro|12|A concorrência chamou de sabotagem.|qual8 fama5
-maquinas|As máquinas|oleo||Fazer manutenção antes de quebrar|4|O silêncio às três da tarde virou assunto.|perda-6 qual3
-maquinas|As máquinas|torno|oleo|Trocar o torno mais velho|19|O velho fazia um milímetro a menos, por princípio.|qual6 mov3
-maquinas|As máquinas|forno|oleo|Trocar o forno|27|Gasta a metade e aquece os olhos.|perda-6 qual4
-maquinas|A segurança|botao||Pôr um botão de parar em cada posto|5|Foi apertado onze vezes no primeiro mês. Onze dedos presentes agradecem.|qual5 t8
-maquinas|A segurança|ruido|botao|Isolar o barulho|10|Descobriram que {b} tem uma voz bonita.|t8 qual2
-maquinas|A segurança|ar|ruido|Limpar o ar do galpão|14|As camisas brancas voltaram a ser um projeto possível.|t9 fama4
-quali|A qualidade|regua||Comprar instrumentos de precisão|8|Mede um fio de cabelo. O de {c} tem noventa mícrons e uma história.|qual7
+linha|A linha|ritmo|marcas|Ajustar o ritmo ao corpo, e não ao cronômetro|2|Fizeram mais. O cronômetro se demitiu.|t9 mov4
+linha|A linha|robo|marcas|Comprar um robô para o que machuca|20|Levanta quarenta quilos a noite toda e não reclama das costas de ninguém.|mov7 t5 perda-3
+linha|O produto|novo||Criar um produto com as ideias da equipe|9|Nasceu num guardanapo do refeitório, com molho.|mov8 renda5
+linha|O produto|dura|novo|Fazer peças que duram o dobro|9|A concorrência chamou de sabotagem.|qual8 fama5
+maquinas|As máquinas|oleo||Fazer manutenção antes de quebrar|3|O silêncio às três da tarde virou assunto.|perda-6 qual3
+maquinas|As máquinas|torno|oleo|Trocar o torno mais velho|15|O velho fazia um milímetro a menos, por princípio.|qual6 mov3
+maquinas|As máquinas|forno|oleo|Trocar o forno|21|Gasta a metade e aquece os olhos.|perda-6 qual4
+maquinas|A segurança|botao||Pôr um botão de parar em cada posto|4|Foi apertado onze vezes no primeiro mês. Onze dedos presentes agradecem.|qual5 t8
+maquinas|A segurança|ruido|botao|Isolar o barulho|8|Descobriram que {b} tem uma voz bonita.|t8 qual2
+maquinas|A segurança|ar|ruido|Limpar o ar do galpão|11|As camisas brancas voltaram a ser um projeto possível.|t9 fama4
+quali|A qualidade|regua||Comprar instrumentos de precisão|6|Mede um fio de cabelo. O de {c} tem noventa mícrons e uma história.|qual7
 quali|A qualidade|assina|regua|Deixar cada um assinar o que faz|0|A peça 4.412 voltou da Austrália com um abraço para o Tião.|qual6 t6
-quali|A qualidade|raio|regua|Ver as peças por dentro|17|Uma delas tinha uma bolha do tamanho de um desastre.|qual8
+quali|A qualidade|raio|regua|Ver as peças por dentro|13|Uma delas tinha uma bolha do tamanho de um desastre.|qual8
 quali|O erro|livre||Premiar quem conta o próprio erro|1|O primeiro a contar foi o diretor. Tremeu.|qual6 t6
 quali|O erro|mural|livre|Fazer um mural dos quase|0|"Quase": quarenta fotos do que não aconteceu.|qual5 perda-3
-refeitorio|O refeitório|comida||Trocar a comida|5|O bife passou a ter apenas um significado.|t9
-refeitorio|O refeitório|horta|comida|Plantar uma horta atrás do galpão|3|O tomate do turno da noite é o mais doce. Ninguém explica.|t6 perda-2
-refeitorio|O refeitório|creche|comida|Abrir uma creche|15|Às dez, pela janela, um aceno. A linha inteira acena de volta.|t11 fama8
-refeitorio|O estudo|biblio||Montar uma biblioteca|3|O livro mais pedido é um romance de piratas. O segundo, um de hidráulica.|t6 fama3
-refeitorio|O estudo|escola|biblio|Abrir uma escola técnica|18|A turma da noite tem um avô e o neto. O neto cola do avô.|fama11 qual4
-portao|O portão|verde||Tratar a fumaça|21|Os lençóis do bairro voltaram para o varal.|fama12
-portao|O portão|agua|verde|Limpar a água antes de devolver|19|Um pescador apareceu e ficou olhando, desconfiado e feliz.|fama11
-portao|O portão|sol|verde|Cobrir o telhado de painéis|28|Aos domingos, a fábrica ilumina o bairro.|perda-8 fama6
-portao|As vendas|frota||Ter caminhões próprios|24|Todos sabem o caminho e a melhor empada do caminho.|perda-5 mov3
-portao|As vendas|fora|frota|Exportar|22|A primeira caixa foi com o nome de todos no fundo.|renda10 mov5
-portao|As vendas|visita|frota|Abrir a fábrica à cidade|3|As crianças perguntaram onde dormem as máquinas.|fama8 mov3
+refeitorio|O refeitório|comida||Trocar a comida|4|O bife passou a ter apenas um significado.|t9
+refeitorio|O refeitório|horta|comida|Plantar uma horta atrás do galpão|2|O tomate do turno da noite é o mais doce. Ninguém explica.|t6 perda-2
+refeitorio|O refeitório|creche|comida|Abrir uma creche|12|Às dez, pela janela, um aceno. A linha inteira acena de volta.|t11 fama8
+refeitorio|O estudo|biblio||Montar uma biblioteca|2|O livro mais pedido é um romance de piratas. O segundo, um de hidráulica.|t6 fama3
+refeitorio|O estudo|escola|biblio|Abrir uma escola técnica|14|A turma da noite tem um avô e o neto. O neto cola do avô.|fama11 qual4
+portao|O portão|verde||Tratar a fumaça|16|Os lençóis do bairro voltaram para o varal.|fama12
+portao|O portão|agua|verde|Limpar a água antes de devolver|15|Um pescador apareceu e ficou olhando, desconfiado e feliz.|fama11
+portao|O portão|sol|verde|Cobrir o telhado de painéis|22|Aos domingos, a fábrica ilumina o bairro.|perda-8 fama6
+portao|As vendas|frota||Ter caminhões próprios|19|Todos sabem o caminho e a melhor empada do caminho.|perda-5 mov3
+portao|As vendas|fora|frota|Exportar|17|A primeira caixa foi com o nome de todos no fundo.|renda10 mov5
+portao|As vendas|visita|frota|Abrir a fábrica à cidade|2|As crianças perguntaram onde dormem as máquinas.|fama8 mov3
 `,
 ano: {
 linha: ["Na linha", `
