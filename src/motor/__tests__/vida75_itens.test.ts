@@ -86,7 +86,7 @@ describe('VIDA 75 · as coisas das lojas', () => {
 
 describe('VIDA 75 · roupas, veículos, moradias e empresas', () => {
   it('toda roupa nova tem desenho, estilo e ocasião; a que tem data só aparece a partir dela', () => {
-    for (const i of ITENS_ESTILO_75) { expect(PECAS[i.id], i.id).toBeTruthy(); expect(i.estilos.length, i.id).toBeGreaterThan(0); expect(i.ocasioes.length, i.id).toBeGreaterThan(0); }
+    for (const i of ITENS_ESTILO_75) { expect(PECAS[i.id], i.id).toBeTruthy(); expect(i.estilos!.length, i.id).toBeGreaterThan(0); expect(i.ocasioes!.length, i.id).toBeGreaterThan(0); }
     const v = { era: {} } as unknown as Vida;
     for (const [id, ano] of Object.entries(ITENS_DESDE_75)) { expect(itemDeEstiloAVenda(v, id, ano - 1), id).toBe(false); expect(itemDeEstiloAVenda(v, id, ano), id).toBe(true); }
   });

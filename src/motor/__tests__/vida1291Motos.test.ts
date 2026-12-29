@@ -157,7 +157,7 @@ describe('valorização, compra e venda', () => {
     // VIDA 71: abaixo de 60 ele vai para a obra, desmontado (`vida71_restauro.test.ts`).
     b.estado = 50;
     expect(pode(v, { tipo: 'veiculo', bemId: b.id, oque: 'restaurar' })).toBe(false);
-    b.estado = 70;
+    b.estado = 70; delete b.problema; // o defeito sorteado do anúncio pede conserto antes: não é o que se mede aqui
     expect(pode(v, { tipo: 'veiculo', bemId: b.id, oque: 'restaurar' })).toBe(true);
     // Vende: a conta sobe pelo valor de venda.
     const conta = v.financas.conta, vale = valorDeVenda(b, v);

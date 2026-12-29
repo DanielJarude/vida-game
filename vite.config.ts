@@ -9,6 +9,7 @@ type InfoDeModulo = { importedIds: readonly string[] } | null;
 const BASE = new Map<string, boolean>();
 const CAMADA_DE_CIMA = /[\\/]src[\\/]motor[\\/](conteudo[\\/]|ano\.ts|acoes\.ts|fachada\.ts|save\.ts|criacao\.ts)/;
 /** Um módulo do motor é da camada de base se tudo o que ele importa (em tempo de execução) é catálogo ou base também. */
+const DADOS_75 = /[\\/]src[\\/]motor[\\/](dados75[\\/]|dados[\\/]veiculos75\.ts)/;
 /**
  * ERAS v4 · uma FOLHA PURA: um módulo do motor que não importa nada em tempo de execução (só tipos, apagados no build). Um
  * pacote feito só de folhas não importa pacote nenhum — não pode entrar em ciclo, fique onde ficar no grafo. É a saída
@@ -17,7 +18,8 @@ const CAMADA_DE_CIMA = /[\\/]src[\\/]motor[\\/](conteudo[\\/]|ano\.ts|acoes\.ts|
  */
 function ehFolhaPura(id: string, info: (id: string) => InfoDeModulo): boolean {
   const m = info(id);
-  return !!m && m.importedIds.length === 0;
+  // VIDA 75: importar só os itens novos (`dados75`, puros e embaixo de tudo) não tira o catálogo das folhas.
+  return !!m && m.importedIds.every(d => DADOS_75.test(d));
 }
 function ehBase(id: string, info: (id: string) => InfoDeModulo, visitando = new Set<string>()): boolean {
   const ja = BASE.get(id);
@@ -224,6 +226,9 @@ export default defineConfig({
           // rápido vai com quem o chama (a fachada, o ano e as ações). O resto de `v57/` só é importado pelo
           // `extrasCarregar57` e pelas telas. Sem estas regras o empacotador espalhava os módulos da 57 pelos pacotes do
           // motor e o jogo não abria ("Cannot access ... before initialization").
+          // VIDA 75: os itens novos são dados puros (só imports de tipo) e a base histórica (`eras-base`) e os catálogos os usam ao ser
+          // avaliados: pacote próprio, embaixo de todos. Dentro de outro pacote, fecham um ciclo e o jogo não abre.
+          if (DADOS_75.test(id)) return 'dados75';
           if (/[\\/]src[\\/]motor[\\/]dados57[\\/]/.test(id)) return 'dados57';
           if (/[\\/]src[\\/]motor[\\/]v57[\\/]link[\\/](codigo57|desafio57)\.ts/.test(id)) return 'link57';
           if (/[\\/]src[\\/]motor[\\/]v57[\\/]rapido[\\/]/.test(id)) return 'motor-conteudo';

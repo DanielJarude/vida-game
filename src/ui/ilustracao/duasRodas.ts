@@ -134,6 +134,9 @@ function scooter(cor: string, m: PerfilMoto = {}): Peca[] {
     ...(m.bau ? [{ tipo: 'massa' as const, d: cantos([[24, 30, 5], [56, 30, 5], [58, 50, 3], [26, 50, 3]]), cor: '#3a3733', marca: 'bau' }] : []),
     { tipo: 'massa', d: suave([[40, 50], [50, 40], [58, 42], [56, 54]], true, 0.4), cor: COURO, marca: 'encosto' },
     { tipo: 'vidro', d: suave([[170, 34], [176, 4], [188, 6], [182, 34]], true, 0.4), claro: true, marca: 'parabrisa-alto' }
+  ] : m.bagageiro ? [
+    // VIDA 75: a scooter pequena da cidade (sem para-brisa, a alça atrás do banco).
+    { tipo: 'metal', d: membro([[62, 54], [44, 46], [36, 52]], [3, 3, 3]), cor: PRATA, marca: 'alca' }
   ] : [];
   return [...extra,
     ...(m.trilheira ? [roda(eT, r, 'cravos'), roda(eD, r, 'cravos')] : [roda(eT, r), roda(eD, r)]),
@@ -142,7 +145,7 @@ function scooter(cor: string, m: PerfilMoto = {}): Peca[] {
     { tipo: 'massa', d: suave([[44, 64], [70, 56], [104, 60], [112, 84], [100, 104], [56, 104], [40, 88]], true, 0.4), cor, marca: 'carroceria' },
     { tipo: 'massa', d: ret(100, 92, 52, 9, 3), cor: escurecer(cor, 0.2), marca: 'assoalho' },
     { tipo: 'massa', d: suave([[140, 100], [152, 60], [168, 36], [182, 34], [176, 56], [168, 98]], true, 0.4), cor, marca: 'avental' },
-    { tipo: 'vidro', d: suave([[168, 34], [174, 12], [184, 12], [180, 34]], true, 0.4), claro: true, marca: 'parabrisa' },
+    ...(m.bagageiro ? [] : [{ tipo: 'vidro' as const, d: suave([[168, 34], [174, 12], [184, 12], [180, 34]], true, 0.4), claro: true, marca: 'parabrisa' }]),
     { tipo: 'massa', d: suave([[52, 56], [70, 50], [110, 52], [112, 60], [80, 64], [54, 64]], true, 0.35), cor: COURO, marca: 'banco' },
     { tipo: 'metal', d: membro([[58, 98], [36, 96]], [6, 5]), cor: '#8d8983' },
     { tipo: 'luz', d: ret(176, 42, 8, 6, 2), cor: '#f2ead2', marca: 'farol' },
@@ -280,7 +283,9 @@ export interface PerfilBike { base?: 'urbana' | 'mtb' | 'cruiser'; eletrica?: bo
   /** A mountain bike de entrada (freio de aro, sem disco) e a de suspensão a ar (o amortecedor atrás, os tubos grossos). */
   semDisco?: boolean; amortecedor?: boolean;
   /** REWORK 12: a urbana esportiva (híbrida) sem cesta; a de trilha com a caramanhola no quadro. */
-  semCesta?: boolean; garrafa?: boolean }
+  semCesta?: boolean; garrafa?: boolean;
+  /** VIDA 75: a de corrida, com as rodas de perfil alto. */
+  aero?: boolean }
 export const MODELOS_BIKE: Record<string, PerfilBike> = {
   ...BIKES_75,
   caloi_andes: { base: 'urbana' }, caloi_strada: {}, caloi_vulcan: { semDisco: true }, oggi_hacker: {}, sense_fun: { amortecedor: true },
@@ -320,6 +325,7 @@ export function bicicleta(forma: 'urbana' | 'estrada' | 'mtb' | 'eletrica', cor:
       { tipo: 'linha', d: `M${caixa[0] + 9} ${caixa[1] - 12}l1 18M${caixa[0] + 17} ${caixa[1] - 12}v18M${caixa[0] + 24} ${caixa[1] - 12}l-1 18M${caixa[0] + 5} ${caixa[1] - 4}h24`, larg: 0.7, fino: true }
     );
   } else if (tipo === 'estrada') {
+    if (m.aero) pecas.push({ tipo: 'linha', d: circulo(eT, cy, r - 5.5) + circulo(eD, cy, r - 5.5), larg: 5, cor: PRETO, marca: 'aro-alto' });
     // O quadro em diamante, o tubo de cima reto, o guidão curvo (a "speed"), o pneu fino, o selim alto.
     const caixa: [number, number] = [162, 44], canote: [number, number] = [104, 40];
     pecas.push(
