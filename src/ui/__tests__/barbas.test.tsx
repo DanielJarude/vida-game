@@ -38,9 +38,11 @@ const html = (v: Partial<Visual>, i: number, g: Genero = 'masculino', x?: Expres
 const barba = (h: string) => h.match(/<g class="retrato__barba"[\s\S]*?<\/g>(?=<(?!circle|path)|$)/)?.[0] ?? '';
 const fundo = (h: string) => Math.max(...[...(barba(h).match(/ d="([^"]+)"/)?.[1] ?? '').matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(m => Number(m[2])));
 
-function vida(idade: number): Vida {
-  let v = criarVida({ nome: 'Rui', sobrenome: 'Reis', genero: 'masculino', municipioId: 'recife-pe', semente: 8 });
+/** Se o sorteio mata a pessoa antes da idade pedida, tenta a semente seguinte: aqui se testa a barba de quem está vivo. */
+function vida(idade: number, semente = 8): Vida {
+  let v = criarVida({ nome: 'Rui', sobrenome: 'Reis', genero: 'masculino', municipioId: 'recife-pe', semente });
   for (let i = 0; i < idade; i++) { v = avancarAno(v).vida; v.momento = null; v.caminhos.pendente = undefined; }
+  if (v.morte && semente < 20) return vida(idade, semente + 1);
   v.caminhos.processo = undefined;
   return v;
 }

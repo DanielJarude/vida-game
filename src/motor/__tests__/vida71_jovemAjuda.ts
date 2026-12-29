@@ -1,4 +1,6 @@
 /** VIDA 71 · as vidas bem diferentes usadas nos testes da adolescência e do intercâmbio. */
+import { entrarNaBase } from '../sistemas/esporte';
+import { remuneracaoDaBase30, transferirNaBase30 } from '../sistemas/base30';
 import '../sistemas/extrasCarregar70';
 import '../sistemas/extrasCarregar71';
 import type { Acao } from '../acoes';
@@ -56,7 +58,14 @@ export const VIDAS_RARAS71: [string, (i: number) => Vida][] = [
   ['mora sem ninguém e trabalha', i => { const v = semEscola(jovem71(i, { semente: 305 })); C.sozinho(v); semCasa(v); trabalha(v); return v; }],
   ['trabalha e estuda, no interior, em 1970', i => { const v = jovem71(i, { semente: 306, ano: 1970 - i, municipioId: 'tarauaca-ac', classe: 'vulneravel' }); trabalha(v); return v; }],
   ['apartamento, 2005, clubinho na infância', i => { const v = jovem71(i, { semente: 307, ano: 2005 - i, municipioId: 'sao-paulo-sp', classe: 'media' }); v.moradia.modeloId = 'apto_2q'; const am = [1, 2, 3].map(() => { const { p, vin } = C.comParente(v, 'irmao', i); delete vin.parentesco; vin.proximidade = 60; return p.id; }); v.infancia70 = { desde: v.t - 60, turma: am.map(id => ({ id, jeito: 'x' })), clube: { lugar: 'garagem', regra: 'todos', segredo: 'x', t: v.t - 60 } } as never; return v; }],
-  ['rimouski', i => jovem71(i, { semente: 308, municipioId: 'ca:rimouski' })]
+  ['rimouski', i => jovem71(i, { semente: 308, municipioId: 'ca:rimouski' })],
+  // VIDA 74 · quem mora no alojamento do clube, longe de casa (o clube só aloja a partir dos 14).
+  ['no alojamento do clube', i => {
+    const v = jovem71(Math.max(14, i), { semente: 309, municipioId: 'campinas-sp', genero: 'masculino' }); v.caminhos.esporte = undefined;
+    entrarNaBase(v, 'futebol', 'campinas-sp', 'Guarani'); const e = v.caminhos.esporte!;
+    transferirNaBase30(v, e, { op: 'x', t: v.t, de: e.clube, para: 'Santos', municipioId: 'santos-sp', porte: 'grande', categoria: 'sub-17', via: 'convite', remuneracao: remuneracaoDaBase30(v, e, { clube: 'Santos', municipioId: 'santos-sp' }), motivo: 'a temporada' });
+    return v;
+  }]
 ];
 /** O que nunca pode aparecer num texto. */
 export const SUJO71 = /undefined|\s(e|com|de) (O|A) (seu|sua)\b|NaN|\[object|\{|\}|null| {2}|\bde (o|a) (seu|sua)\b|\bem (o|a) (seu|sua)\b|\ba (o|a) (seu|sua)\b| ,| \.(?!\.)|~\d|\.\.(?!\.)/;
