@@ -6,6 +6,7 @@
  * Os preços são ESTIMATIVAS (R$ de 2026) na escala do catálogo; os anos de chegada, aproximações.
  */
 import type { Coisa } from '../../dados/coisas';
+import { DA_AGUA_75 } from '../../dados75/coisas75';
 import type { UsoDeCoisa, Variante } from '../../dados/pertences';
 
 export const COISAS_66: readonly Coisa[] = [
@@ -109,7 +110,7 @@ export const COMODO_66: Record<string, string[]> = {
 };
 export const GRANDES_66 = ['aquario', 'caiaque', 'horta'];
 /** Só faz sentido perto de água. */
-export const DA_AGUA_66: Record<string, string> = { caiaque: 'Por aqui não há onde remar toda semana: o caiaque viraria enfeite de garagem.', prancha_sup: 'Por aqui não há onde remar toda semana: a prancha ficaria dobrada na caixa.' };
+export const DA_AGUA_66: Record<string, string> = { ...DA_AGUA_75, caiaque: 'Por aqui não há onde remar toda semana: o caiaque viraria enfeite de garagem.', prancha_sup: 'Por aqui não há onde remar toda semana: a prancha ficaria dobrada na caixa.' };
 /** Quando cada uma passa a se vender (vidas históricas): aproximações. */
 export const COISAS_DESDE_66: Record<string, { desde: number }> = {
   telescopio: { desde: 1955 }, drone_camera: { desde: 2014 }, impressora_3d: { desde: 2014 }, maquina_costura: { desde: 1900 }, batedeira: { desde: 1950 }, aquario: { desde: 1935 }, patins: { desde: 1935 }, skate: { desde: 1970 },

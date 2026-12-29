@@ -13,6 +13,7 @@
  *
  * Puro (só dados): fica no pacote da UI (junto do desenho), nunca no motor.
  */
+import { CARROS_75 } from './veiculos75';
 import type { Extras129 } from './veiculos129';
 
 export type Traseira = 'hatch' | 'tres' | 'fastback' | 'caixa' | 'cacamba';
@@ -112,6 +113,7 @@ export const ARQUETIPOS = {
 } satisfies Record<string, Arquetipo>;
 
 export const MODELOS_13: Record<string, Modelo13> = {
+  ...CARROS_75,
   /* VIDA 66 · mais carros (medidas das fichas técnicas, arredondadas). */
   vw_tcross: { m: { L: 4199, H: 1568, W: 2651, D: 660, bf: 840 }, a: 'suv', o: { tT: 0.94, nariz: 0.59 }, j: { farol: 'fino', raios: 5, lanterna: 'barra', cava: true, rack: true } },
   vw_tera: { m: { L: 4151, H: 1504, W: 2566, D: 640, bf: 830 }, a: 'suv', o: { tT: 0.9, tras: 0.63 }, j: { farol: 'fino', raios: 10, lanterna: 'fina', cava: true, rack: true } },

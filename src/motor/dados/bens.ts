@@ -15,6 +15,7 @@ import { MORADIAS_REGIONAIS40 } from './moradias40';
 import { VERSOES_VEICULO_129 } from './veiculos129';
 import { VERSOES_36 } from './veiculos36';
 import { CLASSES_66, VERSOES_66 } from './veiculos66';
+import { VERSOES_75 } from './veiculos75';
 import { VERSOES_DA_EPOCA } from '../eras/base/veiculos';
 import { VERSOES_DA_EPOCA_MUNDO } from '../eras/base/veiculosMundo';
 import { CLASSE_MOTO_CLASSICA, VERSOES_MOTOS_CLASSICAS } from './motosClassicas1291';
@@ -337,7 +338,7 @@ export const VERSOES_EXCLUSIVAS70: readonly VersaoVeiculo[] = [
   { ...EX70, id: 'ex71_garca', classe: 'utilitario', modelo: 'Carro Anfíbio Garça', dica: 'carro que também navega', preco: 480000, artigo: 'o', lugares: 5, forma: 'suv_grande' },
   { ...EX70, id: 'ex71_chaleira', classe: 'moto_grande', modelo: 'Triciclo Chaleira', dica: 'triciclo a vapor', preco: 96000, artigo: 'o', lugares: 2 }
 ];
-export const VERSOES_VEICULO: readonly VersaoVeiculo[] = [...VERSOES_EXCLUSIVAS70, ...VERSOES_DE_ANTES, ...VERSOES_VEICULO_129, ...VERSOES_MOTOS_CLASSICAS, ...VERSOES_DA_EPOCA, ...VERSOES_DA_EPOCA_MUNDO, ...VERSOES_21, ...VERSOES_36, ...VERSOES_66];
+export const VERSOES_VEICULO: readonly VersaoVeiculo[] = [...VERSOES_EXCLUSIVAS70, ...VERSOES_DE_ANTES, ...VERSOES_VEICULO_129, ...VERSOES_MOTOS_CLASSICAS, ...VERSOES_DA_EPOCA, ...VERSOES_DA_EPOCA_MUNDO, ...VERSOES_21, ...VERSOES_36, ...VERSOES_66, ...VERSOES_75];
 export const VERSOES_ATUAIS: readonly VersaoVeiculo[] = VERSOES_VEICULO.filter(x => !x.epoca && !x.exclusivo70);
 
 /** A forma de uma versão (o desenho que a representa). */

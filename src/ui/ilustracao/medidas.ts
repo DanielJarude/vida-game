@@ -228,6 +228,13 @@ export const MEDIDAS: Record<string, Medida> = {
   vara_pesca: chao(0.7, 0.35, 1.5, ['canto', 'lado']),
   ukulele: chao(0.25, 0.2, 0.62, ['canto', 'junto'], { de: ['violao', 'home_studio', 'teclado'] }),
   maquina_escrever: sobre(0.4, 0.38, 0.28),
+  // ---------------------------------------------------------- VIDA 75
+  oculos_vr: sobre(0.3, 0.2, 0.2), videogame_portatil: sobre(0.26, 0.12, 0.12), leitor_digital: sobre(0.18, 0.12, 0.22), camera_instantanea: sobre(0.2, 0.12, 0.17), radio_ondas: sobre(0.32, 0.12, 0.3),
+  fritadeira_ar: sobre(0.32, 0.32, 0.33), liquidificador: sobre(0.2, 0.2, 0.4), ventilador: chao(0.45, 0.45, 1.3, ['canto', 'lado']), filtro_barro: sobre(0.28, 0.28, 0.5), kit_cerveja: chao(0.7, 0.4, 0.55, ['canto', 'lado']),
+  carrinho_bar: chao(0.8, 0.45, 0.9, ['lado', 'fundo']), composteira: chao(0.5, 0.4, 0.7, ['canto', 'lado']), tabela_basquete: chao(1.6, 1.1, 2.6, ['fundo', 'canto']), tapete_yoga: chao(0.7, 0.3, 0.25, ['canto', 'frente']),
+  corda_pular: chao(0.3, 0.2, 0.2, ['canto', 'frente']), arco_flecha: chao(1.1, 0.7, 1.4, ['fundo', 'lado']), tacos_golfe: chao(0.4, 0.4, 1.2, ['canto', 'lado']), slackline: chao(0.4, 0.3, 0.25, ['canto', 'frente']), kit_mergulho: chao(0.5, 0.3, 0.45, ['canto', 'frente']),
+  gaita: sobre(0.14, 0.05, 0.08), flauta: sobre(0.6, 0.15, 0.2), baixo_eletrico: chao(0.36, 0.25, 1.15, ['canto', 'junto'], { de: ['violao', 'home_studio', 'teclado'] }), trompete: sobre(0.5, 0.2, 0.3), atabaque: chao(0.4, 0.4, 0.95, ['canto', 'lado']),
+  quebra_cabeca: sobre(0.4, 0.3, 0.12), blocos_montar: chao(0.6, 0.4, 0.5, ['canto', 'frente']), kit_croche: chao(0.4, 0.35, 0.4, ['canto', 'junto'], { de: ['poltrona', 'sofa'] }), quadrinhos: chao(0.4, 0.3, 0.32, ['canto', 'lado']),
   camping: chao(2.1, 2.1, 1.3, ['centro', 'lado']),
   camping_guardado: chao(0.6, 0.4, 0.5, ['canto', 'lado']),
   // ---------------------------------------------------------- 12.8 · peças de coleção à vista
@@ -252,7 +259,7 @@ export const ALTURA_NO_DESENHO: Record<string, number | 'tudo'> = {
   fliperama: 'tudo', beliche: 'tudo', _box: 'tudo', _fogao: 'tudo', _fogao_lenha: 'tudo', _tina: 'tudo', _pia: 'tudo', ducha: 'tudo', churrasqueira: 'tudo',
   forno_pizza: 'tudo', cooktop_forno: 'tudo', penteadeira: 'tudo', lavadora_pressao: 'tudo', espelho_chao: 'tudo',
   _abajur: 'tudo', cavalete: 'tudo', saco_pancada: 'tudo', escultura_jardim: 'tudo', vasos_grandes: 'tudo', plantas: 'tudo',
-  prancha: 'tudo', prancha_sup: 'tudo', telescopio: 'tudo', aquario: 'tudo', cadeira_ergonomica: 'tudo', _vaso: 'tudo', criado_mudo: 64
+  prancha: 'tudo', prancha_sup: 'tudo', telescopio: 'tudo', ventilador: 'tudo', atabaque: 'tudo', tacos_golfe: 'tudo', aquario: 'tudo', cadeira_ergonomica: 'tudo', _vaso: 'tudo', criado_mudo: 64
 };
 /** A escala vertical (metros por unidade do desenho) de quem tem altura de catálogo; `undefined`: a mesma da largura. */
 export function escalaVertical(coisaId: string, h: number, caixa: { y0: number; y1: number }, sigma: number): number | undefined {

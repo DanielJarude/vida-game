@@ -258,6 +258,7 @@ describe('Você: aparência e estilo (prévia, escolha, ação)', () => {
     // VIDA 40: o corte se escolhe vendo (a galeria com o próprio rosto em cada corte).
     // VIDA 59: Aparência abre na primeira categoria (Corpo); o corte mora em "Cabelo e rosto".
     fireEvent.click(screen.getByRole('tab', { name: 'Cabelo e rosto' }));
+    // VIDA 75: os cortes vêm separados por comprimento.
     const grupo = screen.getByRole('radiogroup', { name: 'Corte' });
     const opcao = within(grupo).getAllByRole('radio').find(o => o.getAttribute('aria-checked') !== 'true')!;
     const outro = CORTES.find(c => c.nome === opcao.getAttribute('aria-label'))!.id;

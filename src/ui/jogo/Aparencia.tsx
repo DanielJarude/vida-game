@@ -7,14 +7,10 @@
 
 import { Abas67 } from '../v67/Abas67';
 import { Seguir67 } from '../v67/Seguir67';
-import { GaleriaDeEstilos40 } from '../v40/GaleriaDeEstilos40';
+import { BarbaECabelo75 } from '../v75/BarbaECabelo75';
 import { OCASIOES_DE_LOOK } from '../../motor/sistemas/personalizacao';
 import { sobDemanda } from '../util/sobDemanda';
-import { BIGODES_73, PRESOS_73 } from '../../motor/dados/aparencia73';
 
-/** VIDA 40: os grupos da galeria de cortes e de barbas. */
-const PRESOS40 = new Set(['rabo', 'coque', 'meio_preso', 'dois_coques', 'maria_chiquinha', 'coque_samurai', 'coque_baixo', 'bantu', 'trancas', 'locs', 'nago', ...PRESOS_73]);
-const BIGODES40 = new Set(['bigode', 'bigodao', 'bigode_fino', 'bigode_guidao', 'ferradura', 'chevron', 'morsa', ...BIGODES_73]);
 /** REWORK 12.4: o guarda-roupa por estilo e ocasião (pacote sob demanda). */
 const GuardaRoupa = sobDemanda(() => import('./Personalizar').then(m => m.GuardaRoupa));
 /** HOTFIX 11.5.1: o estúdio de tatuagem (pacote sob demanda). */
@@ -36,15 +32,13 @@ import type { Acao } from '../../motor/acoes';
 import { idade } from '../../motor/nucleo';
 import { AUTONOMIA, faseDeAutonomia } from '../../motor/sistemas/autonomia';
 import { itensDaPessoa, sementeDaPeca, podeTerBarba, precisaDeOculos, texturaNatural, type MudancaVisual } from '../../motor/sistemas/estilo';
-import { BARBAS, BARBAS_COM_BIGODE, CORES_NATURAIS, CORES_TINTA, CORTES, NOME_COR, TIPOS_DE_CABELO, itemEstilo } from '../../motor/dados/estilo';
+import { CORES_NATURAIS, CORES_TINTA, CORTES, NOME_COR, TIPOS_DE_CABELO, itemEstilo } from '../../motor/dados/estilo';
 import { texturaDe } from '../avatar/cabelos';
 import { FiguraSobDemanda as Figura } from '../avatar/figuraSobDemanda';
 import { LARGURA_DE_REFERENCIA } from '../avatar/referencia';
 import { NOME_DO_CORPO, tipoDeCorpo, corpoDaFigura } from '../../motor/sistemas/silhueta';
 import { lugaresDoItem } from '../../motor/dados/estilo';
 import { BotaoAcao, Escolha } from '../comum';
-import { Retrato } from '../avatar/Retrato';
-import { RetratoDoJogador17 } from '../avatar/RetratoDoJogador17'; // VIDA 66: a tatuagem do rosto aparece em todo retrato do jogador
 import { CAMPOS_13 } from '../../motor/sistemas/aparencia13';
 import { BLUSHES_13, CORES_DE_BATOM_13, CORES_DE_SOMBRA_13, DELINEADOS_13, MECHAS_13 } from '../../motor/dados/aparencia13';
 import '../aparencia13.css';
@@ -80,10 +74,8 @@ export function AparenciaEEstilo({ vida, agir, irPara }: Props) {
   const tipoAtual = texturaDe(vis.cabelo, vis.textura);
   const tipoNatural = texturaNatural(vida) ?? tipoAtual;
   const tipos = TIPOS_DE_CABELO.filter(t => i >= AUTONOMIA.aparencia.idade || t.id === tipoAtual || t.id === tipoNatural);
-  const tipoEscolhido = TIPOS_DE_CABELO.find(t => t.id === (m.textura ?? tipoAtual));
   const itens = itensDaPessoa(vida);
   const barba = podeTerBarba(vida);
-  const barbaAtual = vis.barba ?? 'nenhuma';
   const decide = i >= AUTONOMIA.aparencia.idade;
   const set = (k: keyof MudancaVisual, x: string | boolean | undefined, atual: unknown) => setM(o => { const n = { ...o } as Record<string, unknown>; if (x === atual) delete n[k]; else n[k] = x; return n as MudancaVisual; });
   // VIDA 13: um seletor das opções novas (mechas, maquiagem), com "sem" no começo.
@@ -130,49 +122,9 @@ export function AparenciaEEstilo({ vida, agir, irPara }: Props) {
       {atual === 'tatuagens' && <EstudioDeTatuagem vida={vida} agir={agir} />}
       {atual === 'cabelo' && <>
       {fase === 'familia_decide' ? <p className="nota">{AUTONOMIA.aparencia_basica.antes}</p> : (
-        <div className="aparencia__corpo">
-          {/* VIDA 13: a prévia em dois enquadramentos — o rosto de perto e o corpo inteiro (de frente ou de costas) —, e o
-              "antes" ao lado enquanto há mudança por confirmar. O desenho é de frente e de costas: perfil não existe. */}
-          <div className="aparencia__previa aparencia13__previa">
-            <div className="aparencia13__quadros">
-              <figure className="aparencia13__rosto">
-                <RetratoDoJogador17 vida={vida} visual={previa} genero={vida.eu.genero} idade={i} semente={vida.eu.semente ?? 'eu'} tamanho={132} rotulo={mudou ? 'O rosto como ficaria' : 'O seu rosto hoje'} />
-                {mudou && <span className="aparencia13__antes"><RetratoDoJogador17 vida={vida} visual={vis} genero={vida.eu.genero} idade={i} semente={vida.eu.semente ?? 'eu'} tamanho={52} rotulo="Antes" /><span className="nota">antes</span></span>}
-              </figure>
-              {/* 12.4.1: o corpo inteiro (o tipo de corpo vem do condicionamento, dos hábitos e do que se pratica). */}
-              <Figura visual={previa} genero={vida.eu.genero} idade={i} semente={vida.eu.semente ?? 'eu'} corpo={corpoDaFigura(vida)} pecas={itens.filter(x => x.usando)} tatuagens={tatuagensNaFigura(vida)} composicoes={composicoesNaFigura(vida)} largura={LARGURA_DE_REFERENCIA} vista={vista} rotulo={`${mudou ? 'Como ficaria' : 'Como você está'}${vista === 'costas' ? ' (de costas)' : ''}`} />
-            </div>
-            <Escolha rotulo="Ângulo do corpo" valor={vista} aoMudar={setVista} opcoes={[{ id: 'frente', rotulo: 'De frente' }, { id: 'costas', rotulo: 'De costas' }]} />
-            <span className="nota">{mudou ? 'Como ficaria' : 'Hoje'} · corpo {NOME_DO_CORPO[tipoDeCorpo(vida)]}</span>
-          </div>
-          <div className="aparencia__escolhas">
-            {/* VIDA 40: corte e barba lado a lado, ocupando a largura (no celular, um embaixo do outro). */}
-            <div className={`galerias40${barba ? ' galerias40--duas' : ''}`}>
-              {/* VIDA 40: o corte escolhido vendo — o próprio rosto com cada um. */}
-              <GaleriaDeEstilos40 rotulo="Corte" valor={m.cabelo ?? vis.cabelo} aoEscolher={id => set('cabelo', id, vis.cabelo)}
-                grupos={[{ id: 'curtos', rotulo: 'Curtos' }, { id: 'longos', rotulo: 'Médios e longos' }, { id: 'presos', rotulo: 'Presos e trançados' }]}
-                opcoes={cortes.map(c => ({ id: c.id, nome: c.nome, grupo: PRESOS40.has(c.id) ? 'presos' : c.curto ? 'curtos' : 'longos' }))}
-                desenhar={id => <Retrato visual={{ ...previa, cabelo: id }} genero={vida.eu.genero} idade={i} semente={vida.eu.semente ?? 'eu'} tamanho={64} />} />
-              {barba && (
-                <GaleriaDeEstilos40 rotulo="Barba" valor={m.barba ?? barbaAtual} aoEscolher={id => set('barba', id, barbaAtual)}
-                  grupos={[{ id: 'barbas', rotulo: 'Barbas' }, { id: 'bigodes', rotulo: 'Só bigode' }]}
-                  opcoes={BARBAS.map(b => ({ id: b.id, nome: b.nome, grupo: b.id === 'nenhuma' ? undefined : BIGODES40.has(b.id) ? 'bigodes' : 'barbas' }))}
-                  desenhar={id => <Retrato visual={{ ...previa, barba: id === 'nenhuma' ? undefined : id }} genero={vida.eu.genero} idade={i} semente={vida.eu.semente ?? 'eu'} tamanho={64} />} />
-              )}
-            </div>
-            <div className="campo">
-              <label className="campo__rotulo" htmlFor="tipo-cabelo">Tipo de cabelo</label>
-              <select id="tipo-cabelo" value={m.textura ?? tipoAtual} onChange={e => set('textura', e.target.value, tipoAtual)} aria-describedby="tipo-cabelo-nota">
-                {tipos.map(t => <option key={t.id} value={t.id}>{t.nome}{t.id === tipoNatural ? ' (natural)' : ''}</option>)}
-              </select>
-              <span className="campo__nota" id="tipo-cabelo-nota">{tipoEscolhido?.nota}{m.textura && m.textura !== tipoNatural ? ' — química no salão; o natural volta quando quiser' : ''}</span>
-            </div>
-            <label className="campo">
-              <span className="campo__rotulo">Cor do cabelo</span>
-              <select value={m.corCabelo ?? vis.corCabelo} onChange={e => set('corCabelo', e.target.value, vis.corCabelo)}>
-                {[...new Set([vis.corCabelo, ...cores])].map(c => <option key={c} value={c}>{NOME_COR[c] ?? c}{c === natural ? ' (natural)' : ''}</option>)}
-              </select>
-            </label>
+        <BarbaECabelo75 vida={vida} agir={agir} m={m} set={set} desfazer={() => setM({})} previa={previa} cortes={cortes} cores={cores} natural={natural}
+          tipos={tipos} tipoAtual={tipoAtual} tipoNatural={tipoNatural} barba={barba} decide={decide}
+          mechas={<>
             {decide && opcao13('mechas', 'Mechas', [...CORES_NATURAIS, ...CORES_TINTA].map(c => [c, NOME_COR[c] ?? c] as [string, string]), 'Sem mechas')}
             {decide && comMechas && (
               <label className="campo">
@@ -182,20 +134,8 @@ export function AparenciaEEstilo({ vida, agir, irPara }: Props) {
                 </select>
               </label>
             )}
-            {barba && decide && (m.barba ?? barbaAtual) !== 'nenhuma' && (
-              <label className="campo">
-                <span className="campo__rotulo">Cor da barba</span>
-                <select value={(m.corBarba as string | undefined) ?? vis.corBarba ?? 'igual'} onChange={e => set('corBarba', e.target.value, vis.corBarba ?? 'igual')}>
-                  <option value="igual">Igual à do cabelo</option>
-                  {[...CORES_NATURAIS, ...CORES_TINTA].map(c => <option key={c} value={c}>{NOME_COR[c] ?? c}</option>)}
-                </select>
-              </label>
-            )}
-            {barba && BARBAS_COM_BIGODE.includes(m.barba ?? barbaAtual) && (
-              <label className="marcar"><input type="checkbox" checked={(m.bigode ?? vis.bigode) !== false} onChange={e => set('bigode', e.target.checked ? undefined : false, vis.bigode === false ? false : undefined)} /> Com bigode</label>
-            )}
-            {!barba && i < AUTONOMIA.barba.idade && vida.eu.genero !== 'feminino' && <p className="nota">{AUTONOMIA.barba.antes}</p>}
-            {decide && (
+          </>}
+          maquiagem={
               <fieldset className="aparencia13__maquiagem">
                 <legend className="campo__rotulo">Maquiagem</legend>
                 {opcao13('delineado', 'Delineado', DELINEADOS_13.map(x => [x.id, x.nome] as [string, string]))}
@@ -203,16 +143,16 @@ export function AparenciaEEstilo({ vida, agir, irPara }: Props) {
                 {opcao13('batom', 'Batom', Object.entries(CORES_DE_BATOM_13).map(([id, [nome]]) => [id, nome] as [string, string]))}
                 {opcao13('blush', 'Blush', Object.entries(BLUSHES_13).map(([id, [nome]]) => [id, nome] as [string, string]))}
               </fieldset>
-            )}
+          }
+          corpo={<>
+            <Figura visual={previa} genero={vida.eu.genero} idade={i} semente={vida.eu.semente ?? 'eu'} corpo={corpoDaFigura(vida)} pecas={itens.filter(x => x.usando)} tatuagens={tatuagensNaFigura(vida)} composicoes={composicoesNaFigura(vida)} largura={LARGURA_DE_REFERENCIA} vista={vista} rotulo={`${mudou ? 'Como ficaria, de corpo inteiro' : 'Como você está'}${vista === 'costas' ? ' (de costas)' : ''}`} />
+            <Escolha rotulo="Ângulo do corpo" valor={vista} aoMudar={setVista} opcoes={[{ id: 'frente', rotulo: 'De frente' }, { id: 'costas', rotulo: 'De costas' }]} />
+            <span className="nota">{mudou ? 'Como ficaria' : 'Hoje'} · corpo {NOME_DO_CORPO[tipoDeCorpo(vida)]}</span>
+          </>}
+          avisos={<>
+            {!barba && i < AUTONOMIA.barba.idade && vida.eu.genero !== 'feminino' && <p className="nota">{AUTONOMIA.barba.antes}</p>}
             {i < AUTONOMIA.aparencia.idade && <p className="nota">Raspar, pintar, fazer mechas e se maquiar de verdade ainda passa pela família.</p>}
-            {mudou && (
-              <div className="grupo-acoes grupo-acoes--linha">
-                <BotaoAcao vida={vida} acao={{ tipo: 'aparencia', mudanca: m }} agir={agir} variante="principal" aoAgir={() => setM({})}>{i < 13 ? 'Pedir esse corte' : 'Mudar o visual'}</BotaoAcao>
-                <button type="button" className="botao botao--discreto" onClick={() => setM({})}>Deixar como está</button>
-              </div>
-            )}
-          </div>
-        </div>
+          </>} />
       )}
       {/* VIDA 14: os riscos na sobrancelha, o desenho dela, a pinta e os cílios (pacote sob demanda). */}
       {!familia && <RostoDetalhes vida={vida} agir={agir} />}

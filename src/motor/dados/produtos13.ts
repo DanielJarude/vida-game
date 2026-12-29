@@ -1,5 +1,5 @@
 /**
- * VIDA 13 — PRODUTOS E LINHAS (catálogo puro: só tipos).
+ * VIDA 13 — PRODUTOS E LINHAS (catálogo puro).
  *
  * Até a 12.9, o que a empresa grande fazia era um ITEM genérico do ramo ("uma linha de alimentos", "um SUV premium"). A
  * VIDA 13 desce um nível: cada item é um MOLDE (risco, chance de fracasso, vida útil, pré-requisito) e cada PRODUTO é o que
@@ -14,6 +14,7 @@
  * seguem o item, como antes.
  */
 
+import { PRODUTOS_75, PRODUTOS_PEQUENOS_75 } from '../dados75/produtos75';
 import type { TipoEmpresa } from '../tipos';
 
 export type Posicionamento13 = 'popular' | 'intermediario' | 'premium';
@@ -287,7 +288,7 @@ const INFRAESTRUTURA: ProdutoDoSetor13[] = [
   is('dessalinizacao', 'Usina de dessalinização', 'Dessalinizadora', 'Água do mar vira água de beber: cara, essencial no semiárido.', 'estados com seca', 'intermediario', 1, 0.03, 0.5, 4 * B, { capex: 1.8 * B, meses: 30, receita: 380 * M, margem: 0.5, risco: 1.2 })
 ];
 
-export const PRODUTOS_13: ProdutoDoSetor13[] = [...INDUSTRIA, ...MONTADORA, ...TECNOLOGIA, ...AEROESPACIAL, ...CONSTRUTORA, ...BANCO, ...AEREA, ...SEMICONDUTORES, ...ENERGIA, ...INFRAESTRUTURA];
+export const PRODUTOS_13: ProdutoDoSetor13[] = [...INDUSTRIA, ...MONTADORA, ...TECNOLOGIA, ...AEROESPACIAL, ...CONSTRUTORA, ...BANCO, ...AEREA, ...SEMICONDUTORES, ...ENERGIA, ...INFRAESTRUTURA, ...PRODUTOS_75];
 
 export const produtoDoSetor13 = (setor: string, id: string | undefined) => (id ? PRODUTOS_13.find(p => p.setor === setor && p.id === id) : undefined);
 export const produtosDoSetor13 = (setor: string) => PRODUTOS_13.filter(p => p.setor === setor);
@@ -358,7 +359,8 @@ export const PRODUTOS_PEQUENOS_13: ProdutoPequeno13[] = [
   loj('marca_propria', 'produto', 'Uma linha de marca própria', 'O produto com o nome da loja: margem melhor, se o público confiar.', 'clientes fiéis', 'intermediario', 0.06, 6, 0.16, 3, 0),
   loj('linha_premium', 'produto', 'Linha premium', 'Menos peças, mais caras, vitrine melhor.', 'quem paga por qualidade', 'premium', 0.06, 5, 0.1, 3, 0.02, 0.96),
   loj('outlet', 'produto', 'Outlet de ponta de estoque', 'Encalhe vira venda: gente nova, margem menor.', 'quem caça desconto', 'popular', 0.03, 3, 0.14, 4, 0.01, 1.05),
-  loj('assinatura', 'produto', 'Clube de assinatura mensal', 'Uma caixa por mês: receita previsível.', 'clientes fiéis', 'intermediario', 0.04, 5, 0.1, 2, 0.05)
+  loj('assinatura', 'produto', 'Clube de assinatura mensal', 'Uma caixa por mês: receita previsível.', 'clientes fiéis', 'intermediario', 0.04, 5, 0.1, 2, 0.05),
+  ...PRODUTOS_PEQUENOS_75
 ];
 
 export const produtosPequenos13 = (tipo: string) => PRODUTOS_PEQUENOS_13.filter(p => p.tipo === tipo);

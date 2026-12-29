@@ -221,7 +221,7 @@ export const Retrato = memo(function Retrato({ visual, genero, idade, semente = 
   const olho = G.olho * tamOlho;
   const iris = OLHOS[v.olhos] ?? OLHOS.castanho;
   // VIDA 17: debaixo do boné ou do chapéu, o que fica no alto da cabeça (o coque, o moicano) não atravessa a copa.
-  const COBRE_O_ALTO: Record<string, string> = { coque: 'rabo', dois_coques: 'meio_preso', moicano: 'curto_lado', topo_reto: 'degrade', moicano_baixo: 'curto', twists: 'crespo_curto', rabo_alto: 'rabo', coque_solto: 'rabo' };
+  const COBRE_O_ALTO: Record<string, string> = { coque: 'rabo', dois_coques: 'meio_preso', moicano: 'curto_lado', topo_reto: 'degrade', moicano_baixo: 'curto', twists: 'crespo_curto', rabo_alto: 'rabo', coque_solto: 'rabo', espetado: 'curto', topete_lado: 'degrade', moicano_crespo: 'crespo_curto', locs_curtos: 'crespo_curto', puff: 'rabo', dois_puffs: 'rabo_baixo', rabo_bolhas: 'rabo', tranca_coroa: 'rabo_baixo', trancas_coque: 'trancas', coque_bailarina: 'rabo', laco: 'longo_liso' };
   const estilo = f === 'bebe' ? 'bebe' : v.chapeu && v.cabelo && COBRE_O_ALTO[v.cabelo] ? COBRE_O_ALTO[v.cabelo] : v.cabelo;
   // A calvície é HERDADA (Aparência 2.0: `calvicie` — passa de pai para filho); quem veio de antes, o sorteio antigo.
   const estagio = estagioDaCalvicie(v.calvicie, masc, idade, v.transplante);

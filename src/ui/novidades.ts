@@ -26,6 +26,25 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '75',
+    data: '2026-12-29',
+    titulo: 'Mais para vestir, dirigir, morar e fabricar',
+    novidades: [
+      'Barba e cabelo têm tela nova: o rosto grande fica à vista, com corte, cor, barba e maquiagem em partes separadas.',
+      '24 cortes novos: tranças, coques, rabos, puffs, black com risca, topetes e mais.',
+      '36 roupas e calçados: poncho, kilt, jaqueta universitária, terno de linho, vestido de festa junina, chinelo de borracha.',
+      '58 veículos: carros, motos, bicicletas, barcos e aviões, da Kombi de 1969 aos elétricos de hoje.',
+      '24 moradias: casarão colonial, studio, casa contêiner, casa de canal, machiya, riad e outras, cada uma no seu lugar.',
+      '28 produtos nas lojas, cada um com o que fazer: basquete, crochê, trompete, cerveja artesanal, realidade virtual.',
+      '87 produtos e serviços para a sua empresa lançar, do sorvete ao telescópio espacial.'
+    ],
+    melhorias: [
+      'Cortes separados por comprimento, para achar o que você quer sem percorrer a lista inteira.',
+      'Agroindústria e laticínio ganharam produtos próprios: queijo curado, polpas, café especial.'
+    ],
+    correcoes: []
+  },
+  {
     versao: '74',
     data: '2026-12-29',
     titulo: 'Cada empresa é um mundo',

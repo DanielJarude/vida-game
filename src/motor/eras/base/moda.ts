@@ -21,6 +21,7 @@
  * (`eras/base/economia`, IPCA) entra na loja.
  */
 
+import { ITENS_DESDE_75 } from '../../dados75/estilo75';
 import type { ItemEstilo } from '../../dados/estilo';
 import { ehPeca70 } from '../../dados/desafios70';
 import type { Vida } from '../../tipos';
@@ -54,7 +55,8 @@ export const ITENS_ESTILO_ERAS: readonly ItemDaEpoca[] = [
 export const ITENS_DESDE: Readonly<Record<string, number>> = {
   smartwatch: 2015, camiseta_dry_fit: 2000, chinelo_slide: 2015, moletom_oversized: 2014, camiseta_oversized: 2016, bone_dad: 2016,
   tenis_colab_raro: 2005, tenis_colecionavel: 2005, jeans_skinny: 2005, jeans_reto_premium: 2008, oculos_juliet: 1996,
-  relogio_digital_retro: 2010, camiseta_grife: 2010, moletom_grife: 2012, camiseta_pima: 2012, camiseta_henley: 2010, regata_alcinha: 1995
+  relogio_digital_retro: 2010, camiseta_grife: 2010, moletom_grife: 2012, camiseta_pima: 2012, camiseta_henley: 2010, regata_alcinha: 1995,
+  ...ITENS_DESDE_75
 };
 
 const POR_ID = new Map(ITENS_ESTILO_ERAS.map(i => [i.id, i]));

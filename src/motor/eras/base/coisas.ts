@@ -21,12 +21,13 @@ const anoDe = (t: number) => Math.floor(t / 12);
 import { tecnologia, existeNoBrasil, anoNoBrasil, nomeDaTecnologia } from './contexto';
 import { TECNOLOGIA_POR_ID } from './tecnologias';
 import { COISAS_DESDE_66 } from '../../v66/dados/coisas66';
+import { COISAS_DESDE_75 } from '../../dados75/coisas75';
 
 interface Fase { ate: number; nome?: string; descricao?: string; tec?: string }
 interface CoisaNaEpoca { tec?: string; desde?: number; fases?: Fase[] }
 
 export const COISAS_NA_EPOCA: Readonly<Record<string, CoisaNaEpoca>> = {
-  ...COISAS_DESDE_66,
+  ...COISAS_DESDE_66, ...COISAS_DESDE_75,
   celular_simples: { tec: 'celular', fases: [{ ate: 2009, nome: 'telefone celular', descricao: 'Liga, recebe ligação e, nos mais novos, manda torpedo. Bateria de dias, tela pequena.' }] },
   celular_bom: { tec: 'smartphone' },
   celular_topo: { tec: 'smartphone' },

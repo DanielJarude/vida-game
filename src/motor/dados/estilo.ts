@@ -12,6 +12,7 @@ import { BRINCOS_13 } from './piercings13';
 import { JOIAS20 } from '../dados20/joias20';
 import { ITENS_ESTILO_21 } from '../dados21/estilo/estilo21';
 import { ITENS_ESTILO_22 } from '../dados22/estilo/estilo22';
+import { ITENS_ESTILO_75 } from '../dados75/estilo75';
 import { ITENS_ESTILO_ERAS } from '../eras/base/moda';
 import { BARBAS_13, BARBAS_COM_BIGODE_13, CORES_TINTA_13, CORTES_13, NOME_COR_13 } from './aparencia13';
 import { BARBAS_40, BARBAS_COM_BIGODE_40, CORTES_40 } from '../dados40/aparencia40';
@@ -338,6 +339,7 @@ export const ITENS_ESTILO: readonly ItemEstilo[] = [
   ...ITENS_ESTILO_21,
   // VIDA 22: a família das peças básicas (cada uma com construção própria).
   ...ITENS_ESTILO_22,
+  ...ITENS_ESTILO_75,
   // ERAS v2: as peças da época (à venda só numa vida histórica, no período delas: `eras/base/moda`).
   ...ITENS_ESTILO_ERAS,
   // VIDA 70: as peças das Vidas Desafio (`dados/desafios70`).

@@ -16,6 +16,7 @@ import { cantos, circulo, escurecer, membro, ret, suave, type Amostra, type Peca
 import type { VisualVeiculo } from '../../motor/dados/veiculos129';
 import { MODELOS_MOTO_129, visualNaMoto } from './veiculos129';
 import { MOTOS_CLASSICAS_1291, motoClassica } from './motosClassicas1291';
+import { BIKES_75, SCOOTERS_75 } from './veiculos75';
 import { MOTOS_MODERNAS_13, MOTOS_RETRO_13, motoModerna, motoRetro } from './motos13';
 
 const CHAO = 122;
@@ -33,6 +34,7 @@ export interface PerfilMoto { farol?: 'redondo' | 'anguloso' | 'duplo';
    *  redondo no avental, a Super Cub de escudo claro, o ciclomotor de pedal. */
   antiga?: 'vespa50' | 'lambreta' | 'schwalbe' | 'supercub' | 'ciclomotor' }
 export const MODELOS_MOTO: Record<string, PerfilMoto> = {
+  ...SCOOTERS_75,
   // VIDA 66 (os quadriciclos têm o desenho em `tipos66`).
   honda_adv160: { trilheira: true }, yamaha_xmax: { maxi: true, bau: true }, honda_fourtrax: {}, canam_outlander: { grande: true },
   // VIDA 36 · a ampliação do catálogo (motos de estrada, naked, scooter, custom e turismo).
@@ -280,6 +282,7 @@ export interface PerfilBike { base?: 'urbana' | 'mtb' | 'cruiser'; eletrica?: bo
   /** REWORK 12: a urbana esportiva (híbrida) sem cesta; a de trilha com a caramanhola no quadro. */
   semCesta?: boolean; garrafa?: boolean }
 export const MODELOS_BIKE: Record<string, PerfilBike> = {
+  ...BIKES_75,
   caloi_andes: { base: 'urbana' }, caloi_strada: {}, caloi_vulcan: { semDisco: true }, oggi_hacker: {}, sense_fun: { amortecedor: true },
   vela_2: { base: 'urbana', eletrica: true }, caloi_evibe: { base: 'cruiser', eletrica: true }, sense_impulse: { base: 'mtb', eletrica: true },
   giant_escape: { semCesta: true }, trek_marlin: { garrafa: true }, rockrider_st100: { semDisco: true, garrafa: true },

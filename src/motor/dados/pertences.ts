@@ -21,6 +21,7 @@
 
 import type { Dominio } from '../tipos';
 import { MATERIAL_66, USOS_66 } from '../v66/dados/coisas66';
+import { MATERIAL_75, USOS_75 } from '../dados75/coisas75';
 
 export interface Variante { nome: string; cor: string }
 
@@ -149,7 +150,7 @@ const MATERIAL: Record<string, Variante[]> = {
   // VIDA 12.7 · a casa inteira: o material de cada coisa nova (o primeiro é o que vem quando não se escolhe)
   ...MATERIAL_DA_CASA,
   // VIDA 66
-  ...MATERIAL_66
+  ...MATERIAL_66, ...MATERIAL_75
 };
 
 export const variantesDaCoisa = (coisaId: string): Variante[] => MATERIAL[coisaId] ?? ELETRONICO;
@@ -213,7 +214,7 @@ const TOCAR = (extra?: Partial<UsoDeCoisa>): UsoDeCoisa[] => [
 
 export const USOS: Record<string, UsoDeCoisa[]> = {
   // VIDA 66 — as coisas novas, e o uso que faltava a treze que já se vendiam.
-  ...USOS_66, ukulele: TOCAR(),
+  ...USOS_66, ...USOS_75, ukulele: TOCAR(),
   violao: TOCAR(), teclado: TOCAR(), guitarra: TOCAR(), bateria: TOCAR(), violino: TOCAR(), piano: TOCAR(),
   // REWORK 12.4 — os instrumentos novos tocam como os outros; o resto, cada um com o seu uso.
   cavaquinho: TOCAR(), pandeiro: TOCAR(), sanfona: TOCAR(), saxofone: TOCAR(),

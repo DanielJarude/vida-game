@@ -94,10 +94,15 @@ describe('os tipos novos no jogo', () => {
     const nome = (id: string) => BARBAS.find(b => b.id === id)!.nome;
     // VIDA 59: Aparência abre em Corpo; a barba mora em "Cabelo e rosto".
     fireEvent.click(screen.getByRole('tab', { name: 'Cabelo e rosto' }));
-    const grupo = screen.getByRole('radiogroup', { name: 'Barba' });
-    expect(within(grupo).getAllByRole('radio').map(o => o.getAttribute('aria-label'))).toEqual(BARBAS.map(b => b.nome));
-    fireEvent.click(within(grupo).getByRole('radio', { name: nome('bigodao') }));
+    // VIDA 75: a barba tem parte própria; os bigodes ficam no filtro ao lado. Juntos, são o catálogo inteiro.
+    fireEvent.click(screen.getByRole('radio', { name: 'Barba' }));
+    const nomes = () => within(screen.getByRole('radiogroup', { name: 'Barba' })).getAllByRole('radio').map(o => o.getAttribute('aria-label')!);
+    const barbas = nomes();
+    fireEvent.click(screen.getByRole('radio', { name: 'Só bigode' }));
+    expect([...new Set([...barbas, ...nomes()])].sort()).toEqual(BARBAS.map(b => b.nome).sort());
+    fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Barba' })).getByRole('radio', { name: nome('bigodao') }));
     expect(screen.queryByRole('checkbox', { name: 'Com bigode' })).toBeNull();
+    fireEvent.click(screen.getByRole('radio', { name: 'Barbas' }));
     fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Barba' })).getByRole('radio', { name: nome('cavanhaque') }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Com bigode' }));
     fireEvent.click(screen.getByRole('button', { name: 'Mudar o visual' }));

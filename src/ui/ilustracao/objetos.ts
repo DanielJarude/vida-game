@@ -11,6 +11,7 @@ import { cantos, circulo, clarear, elipse, escurecer, lembrar, luminancia, membr
 import { OBJETOS_DA_CASA } from './objetosDaCasa';
 import { FIXOS_DA_CENA } from './fixosDaCena';
 import { OBJETOS_66 } from './objetos66';
+import { OBJETOS_75 } from './objetos75';
 import { decadaDaFigura } from '../eras/modaDaDecada';
 
 const CHAO = 110;
@@ -703,6 +704,8 @@ export const OBJETOS: Record<string, (cor: string, variante?: number) => Amostra
   ...OBJETOS_DA_CASA,
   // VIDA 66
   ...OBJETOS_66,
+  // VIDA 75
+  ...OBJETOS_75,
   // VIDA 12.8 — o que vem com o cômodo e as peças de coleção à vista (fixosDaCena.ts)
   ...FIXOS_DA_CENA
 };

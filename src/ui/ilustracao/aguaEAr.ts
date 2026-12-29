@@ -11,6 +11,7 @@
  * Na água não há sombra no chão: há a linha d'água e o reflexo.
  */
 import { cantos, circulo, elipse, ret, suave, type Amostra, type Peca } from './nucleo';
+import { AVIOES_75, BARCOS_75 } from './veiculos75';
 
 const AGUA = 110;
 const BRANCO = '#efece5', PRETO = '#2b2826', CINZA = '#8d8983';
@@ -18,6 +19,7 @@ const agua = (x0: number, _x1: number): Peca => ({ tipo: 'linha', d: `M${x0} ${A
 
 export interface PerfilBarco { cabine?: boolean; longo?: boolean; /** VIDA 66 */ baixo?: boolean; targa?: boolean; leme?: boolean; tresConveses?: boolean }
 export const MODELOS_BARCO: Record<string, PerfilBarco> = {
+  ...BARCOS_75,
   seadoo_spark: {}, yamaha_vx: { longo: true },
   focker_242: {}, schaefer_303: { cabine: true, longo: true },
   delta_26: {}, fast_310: { cabine: true, longo: true },
@@ -106,6 +108,7 @@ const tremPequeno = (x: number, y: number): Peca[] => [
  */
 export interface PerfilAviao { asaBaixa?: boolean; narizLongo?: boolean; janelaExtra?: boolean; janelas?: number; /** VIDA 66 */ limpo?: boolean; winglet?: boolean; motorNaAsa?: boolean; oval?: boolean }
 export const MODELOS_AVIAO: Record<string, PerfilAviao> = {
+  ...AVIOES_75,
   inpaer_excel: { asaBaixa: true }, paradise_p1: {},
   piper_seneca: { janelaExtra: true }, beech_baron: { narizLongo: true },
   embraer_phenom100: { janelas: 4 }, cessna_citation_m2: { janelas: 6 },

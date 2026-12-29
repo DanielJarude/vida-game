@@ -14,7 +14,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { precarregar } from '../App';
 import { criarRng } from '../../motor/rng';
 import { criarVida } from '../../motor/criacao';
@@ -132,10 +132,11 @@ describe('na tela', () => {
     render(<Ligado v0={vida(28, 'cacheado')} />);
     // VIDA 59: Aparência abre em Corpo; o cabelo mora em "Cabelo e rosto".
     fireEvent.click(screen.getByRole('tab', { name: 'Cabelo e rosto' }));
-    const sel = screen.getByRole('combobox', { name: 'Tipo de cabelo' }) as HTMLSelectElement;
-    const opcoes = [...sel.options].map(o => o.textContent);
-    expect(opcoes).toEqual(['Liso', 'Ondulado', 'Encaracolado', 'Cacheado (natural)', 'Crespo']);
-    fireEvent.change(sel, { target: { value: 'encaracolado' } });
+    // VIDA 75: a cor e o fio têm parte própria, e o tipo se escolhe vendo.
+    fireEvent.click(screen.getByRole('radio', { name: 'Cor e fio' }));
+    const tipos = within(screen.getByRole('radiogroup', { name: 'Tipo de cabelo' }));
+    expect(tipos.getAllByRole('radio').map(o => o.textContent)).toEqual(['Liso', 'Ondulado', 'Encaracolado', 'Cacheado (natural)', 'Crespo']);
+    fireEvent.click(tipos.getByRole('radio', { name: 'Encaracolado' }));
     expect(screen.getByText(/cachos largos e soltos/)).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Como ficaria' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Mudar o visual' }));
@@ -143,8 +144,9 @@ describe('na tela', () => {
   });
   it('criança: só o tipo que ela tem (a química ainda passa pela família)', () => {
     render(<Ligado v0={vida(9, 'crespo')} />);
-    const sel = screen.queryByRole('combobox', { name: 'Tipo de cabelo' }) as HTMLSelectElement | null;
-    if (sel) expect([...sel.options].map(o => o.value)).toEqual(['crespo']);
+    fireEvent.click(screen.getByRole('tab', { name: 'Cabelo e rosto' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Cor e fio' }));
+    expect(within(screen.getByRole('radiogroup', { name: 'Tipo de cabelo' })).getAllByRole('radio').map(o => o.textContent)).toEqual(['Crespo (natural)']);
   });
   it('Nascer sem puxar os pais: escolhe o tipo de cabelo, e é com ele que se nasce', () => {
     const nascidos: { visual?: Visual }[] = [];

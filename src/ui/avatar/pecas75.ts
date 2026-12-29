@@ -1,0 +1,42 @@
+/** VIDA 75 · O DESENHO das peças novas (`motor/dados75/estilo75`): a silhueta primeiro, a cor depois. */
+import type { Peca } from './pecas';
+
+const JEANS = ['#3d5a80', '#5b7aa3', '#22324a'];
+export const PECAS_75: Record<string, Peca> = {
+  guayabera: { parte: 'cima', forma: 'camisa', cor: ['#f6f1e7', '#d5e4e8', '#e8dcc2'], manga: 'curta', gola: 'colarinho', botoes: true, folga: 1.08, modelo: 'caixa', barra: 'fenda', bolsosPeito: true, tecido: 'leve' },
+  camisa_jeans: { parte: 'cima', forma: 'camisa', cor: JEANS, manga: 'longa', gola: 'colarinho', botoes: true, modelo: 'caixa', barra: 'curva', punho: true, bolsosPeito: true, tecido: 'encorpado', friso: '#c99a4a' },
+  camisa_gola_mandarim: { parte: 'cima', forma: 'camisa', cor: ['#f4f1ea', '#2d3e5c', '#8a9a86'], manga: 'longa', gola: 'redonda', carcela: 4, modelo: 'ampla', barra: 'curva', dobrada: true, tecido: 'leve' },
+  blusa_gola_alta: { parte: 'cima', forma: 'sueter', cor: ['#1b1b1d', '#efe6d6', '#6b3a2e', '#3f4a33'], manga: 'longa', gola: 'alta', folga: 0.96, modelo: 'ajustada', barra: 'canelada', punho: true, tecido: 'canelado' },
+  sueter_natalino: { parte: 'cima', forma: 'sueter', cor: ['#8a1e2b', '#23422f', '#2d3e5c'], cor2: '#f2e6cf', estampa: 'geometrica', manga: 'longa', gola: 'redonda', folga: 1.05, modelo: 'caixa', barra: 'canelada', punho: true, golaRib: 1.4 },
+  camiseta_futebol_retro: { parte: 'cima', forma: 'polo', cor: ['#f2c200', '#c8102e', '#0b5d2a', '#6cb0dc'], cor2: '#0b5d2a', manga: 'curta', gola: 'polo', modelo: 'caixa', barra: 'reta', tecido: 'encorpado', friso: '#f4f4f2', logoPeito: true },
+  camisa_bowling: { parte: 'cima', forma: 'camisa', cor: ['#2f5a52', '#7b1e2b', '#1b1b1d'], cor2: '#efe6d6', manga: 'curta', gola: 'v', botoes: true, folga: 1.12, modelo: 'caixa', barra: 'reta', recorte: 'lateral', friso: '#efe6d6' },
+  regata_basquete: { parte: 'cima', forma: 'regata', cor: ['#5a2f86', '#c8102e', '#1b1b1d', '#1d4fa3'], cor2: '#f2c200', estampa: 'time', manga: 'sem', gola: 'v', folga: 1.14, modelo: 'ampla', cava: 'funda', comprimentoCima: 'longo', tecido: 'tecnico', friso: '#f2c200' },
+  blusa_babado: { parte: 'cima', forma: 'blusa', cor: ['#fbf8f0', '#f3dfe0', '#dfe8ee'], manga: 'longa', gola: 'v', bispo: true, folga: 1.08, modelo: 'fluida', barra: 'reta', punho: true, barraDupla: true },
+  camiseta_uv: { parte: 'cima', forma: 'camiseta', cor: ['#1f6f8f', '#1b1b1d', '#e0663a'], cor2: '#f4f4f2', manga: 'longa', gola: 'alta', modelo: 'ajustada', barra: 'reta', folga: 0.95, tecido: 'tecnico', raglan: true, recorte: 'lateral' },
+  calca_linho: { parte: 'baixo', forma: 'calca', corte: 'larga', cor: ['#e8dcc2', '#f4f1ea', '#a9b19a'], cordao: true },
+  calca_veludo: { parte: 'baixo', forma: 'calca', corte: 'reta', cor: ['#8a5a34', '#5d6b4f', '#7b2d3a'], cor2: '#3a2a1e', bolsos: true, passadores: true, barraDobrada: true },
+  calca_couro: { parte: 'baixo', forma: 'calca', corte: 'justa', cor: ['#161415', '#3a1a1e'], bolsos: true, costura: '#4a4648' },
+  jeans_rasgado: { parte: 'baixo', forma: 'calca', corte: 'reta', cor: ['#7fa0c4', '#3d5a80', '#26282c'], bolsos: true, rasgado: true, costura: '#c99a4a' },
+  calca_xadrez: { parte: 'baixo', forma: 'calca', corte: 'cenoura', cor: ['#a3302c', '#5a5f66', '#2f6a44'], cor2: '#151515', estampa: 'xadrez', passadores: true },
+  saia_envelope: { parte: 'baixo', forma: 'saia', corte: 'midi', cor: ['#2f5a52', '#b65d3a', '#2d3e5c'], cor2: '#f2c86a', estampa: 'floral', fendaLateral: true },
+  short_praia: { parte: 'baixo', forma: 'short', corte: 'curta', cor: ['#e07a5f', '#2fa3a8', '#f2c53d'], listra: '#f4f4f2', cordao: true },
+  saia_kilt: { parte: 'baixo', forma: 'saia', corte: 'midi', cor: ['#1f4a3a', '#7b1e2b', '#1d2f5a'], cor2: '#c9a14a', estampa: 'xadrez', pregas: true },
+  vestido_envelope: { parte: 'inteira', forma: 'vestido', comprimento: 'joelho', cor: ['#2f5a52', '#8a1e2b', '#2d3e5c'], manga: 'curta', gola: 'v', cinto: '#1b1b1d', modelo: 'evase', fenda: true },
+  vestido_camisa: { parte: 'inteira', forma: 'vestido', comprimento: 'joelho', cor: ['#cfe0f2', '#c9b28a', '#f4f1ea'], manga: 'longa', gola: 'colarinho', cinto: '#8a6e4e', modelo: 'coluna' },
+  vestido_junino: { parte: 'inteira', forma: 'vestido', comprimento: 'joelho', cor: ['#d8402f', '#2f6db3', '#e8a12c'], cor2: '#f7efda', estampa: 'xadrez', manga: 'curta', gola: 'redonda', modelo: 'rodado' },
+  vestido_poa: { parte: 'inteira', forma: 'vestido', comprimento: 'midi', cor: ['#14213d', '#b5302a', '#f2ece2'], cor2: '#f4f1ea', manga: 'sem', gola: 'canoa', cinto: '#c8372d', modelo: 'rodado' },
+  terno_linho: { parte: 'inteira', forma: 'terno', comprimento: 'calca', cor: ['#dccbaa', '#c4cdd0', '#e9e2d4'], cor2: '#ffffff', manga: 'longa', gola: 'colarinho', lenco: '#8fb3cf' },
+  terno_tres_pecas: { parte: 'inteira', forma: 'terno', comprimento: 'calca', cor: ['#3a3f4a', '#4a3b30', '#1f2a40'], cor2: '#f4f6f8', manga: 'longa', gola: 'colarinho', colete: true, lapelaBico: true, lenco: '#8a1e2b' },
+  poncho_la: { parte: 'casaco', forma: 'casaco', comprimento: 'joelho', cor: ['#7b2d2a', '#4a3b30', '#5a6272'], cor2: '#e8dcc2', modelo: 'reto', gola: 'alta', faixas: true },
+  jaqueta_varsity: { parte: 'casaco', forma: 'jaqueta', comprimento: 'quadril', cor: ['#1f3a5f', '#7b1e2b', '#23422f'], cor2: '#efe6d6', ziper: false, ribana: true, modelo: 'reto', bolsosFaca: true, faixas: true },
+  parka: { parte: 'casaco', forma: 'corta_vento', comprimento: 'joelho', cor: ['#5d6b4f', '#2b2f36', '#a49a7c'], ziper: true, gola: 'pelo', modelo: 'anoraque', capuz: true, cordao: true, bolsosFaca: true },
+  jaqueta_camurca: { parte: 'casaco', forma: 'jaqueta', comprimento: 'quadril', cor: ['#b07a45', '#8a5a34'], gola: 'camisa', modelo: 'trucker', bolsosFaca: true, ziper: true },
+  capa_chuva: { parte: 'casaco', forma: 'corta_vento', comprimento: 'joelho', cor: ['#f2c12e', '#f2c12e', '#2f6db3'], gola: 'alta', modelo: 'reto', capuz: true, bolsosFaca: true },
+  blazer_veludo: { parte: 'casaco', forma: 'blazer', comprimento: 'quadril', cor: ['#4a1630', '#14323a', '#1b1b1d'], cor2: '#0f0f10', lapela: true, lapelaBico: true, modelo: 'acinturado' },
+  alpargata: { parte: 'pes', forma: 'sapatilha', cor: ['#d9c7a0', '#2d3e5c', '#a3302c'], sola: '#c9a46a', detalhe: '#f4f1ea' },
+  chinelo_borracha: { parte: 'pes', forma: 'chinelo', cor: ['#2f6db3', '#f4f4f2', '#2f8a4f'], sola: '#f4f1ea', detalhe: '#f2c200' },
+  bota_montaria: { parte: 'pes', forma: 'coturno', cor: ['#5a2f1c', '#1b1a1a'], sola: '#2a1d14', detalhe: '#8a5a34' },
+  tenis_skate: { parte: 'pes', forma: 'tenis_lona', cor: ['#3a3f45', '#5d6b4f', '#7b2d3a'], sola: '#f4f1ea', detalhe: '#f4f4f2' },
+  sandalia_salto: { parte: 'pes', forma: 'salto', cor: ['#d8b45a', '#c9ccd1'], sola: '#a8823a' },
+  sapato_bicolor: { parte: 'pes', forma: 'sapato', cor: ['#5a2f1c', '#1b1515'], sola: '#2a1d14', detalhe: '#f2e6cf' }
+};

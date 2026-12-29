@@ -1114,8 +1114,6 @@ button.agora-sinal:hover { color: var(--text-primary); }
 .vestir__marca { margin: 0; }
 .vestir__trocar .campo { flex: 1 1 100%; }
 .vestir__trocar select { width: 100%; }
-.aparencia__escolhas { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-3); align-items: end; }
-.aparencia__escolhas .grupo-acoes, .aparencia__escolhas .nota, .aparencia__escolhas .marcar { grid-column: 1 / -1; }
 .aparencia__itens { margin-top: var(--space-4); }
 .itens-estilo { list-style: none; margin: 0; padding: 0; }
 .item-estilo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2); padding: var(--space-2) 0; border-bottom: 1px solid var(--rule); }

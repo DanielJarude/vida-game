@@ -14,6 +14,7 @@
  */
 import { cantos, circulo, escurecer, clarear, membro, num as f, ret, suave, type Peca } from './nucleo';
 import { motoClassica, type PerfilClassica } from './motosClassicas1291';
+import { MOTOS_75, RETRO_75 } from './veiculos75';
 
 type Pt = [number, number];
 const CHAO = 122;
@@ -51,6 +52,7 @@ export interface PerfilModerna {
 
 /** As de hoje (as nakeds, as esportivas, as trails e as big trails). */
 export const MOTOS_MODERNAS_13: Record<string, PerfilModerna> = {
+  ...MOTOS_75,
   // VIDA 66 · mais motos.
   yamaha_crosser: { tipo: 'trail', motor: 'mono', quadro: 'tubular', farol: 'anguloso', escape: 'alto', rodas: 'liga', radiador: false, r: [22.5, 24], bico: true, mola: '#3f6fb8', faixa: '#c9c6c0' },
   bajaj_dominar400: { tipo: 'naked', motor: 'mono', quadro: 'viga', quadroCor: '#3a3633', garfo: 'invertido', garfoCor: DOURADO, farol: 'anguloso', escape: 'duplo', radiador: true, abas: true, parabrisa: true, mola: '#26272a' },
@@ -98,6 +100,7 @@ export const MOTOS_MODERNAS_13: Record<string, PerfilModerna> = {
 
 /** As de linha clássica de hoje: o montador das clássicas, com o que é delas. */
 export const MOTOS_RETRO_13: Record<string, PerfilClassica & { disco?: boolean; asaDeMorcego?: boolean; alforjes?: boolean; bagageiro?: boolean }> = {
+  ...RETRO_75,
   // ERAS HISTÓRICAS: as motos da época (`motor/eras/base/veiculos`).
   // ERAS v3: as motos da época no mundo (`motor/eras/base/veiculosMundo`).
   epm_harley_wl: { motor: 'vtwin', cabeca: 'no', guidao: 'puxado', tanque: 'harley', banco: 'molas', escape: 'peixe', rodas: 'raios', motorCor: '#3a3633', paralama: 'saia', garfo: 'molas', rigido: true },

@@ -1,5 +1,5 @@
 /**
- * VIDA 40 · item 12 — AS CASAS DE CADA LUGAR (catálogo puro, sem imports). Antes, os mesmos treze tipos de moradia, com a
+ * VIDA 40 · item 12 — AS CASAS DE CADA LUGAR (catálogo puro). Antes, os mesmos treze tipos de moradia, com a
  * mesma descrição e o mesmo desenho, em Manaus, em Gramado, em Lisboa e em Tóquio. Agora, por cima deles, os tipos que
  * só existem em certos lugares e épocas — cada um com descrição e desenho próprios (`ui/v14/fachadas/casas14`, o estilo).
  *
@@ -8,6 +8,8 @@
  * Datas: o BNH e as COHABs nascem em 1964–1965; o loft como moradia, nos anos 1990; a palafita, a casa de taipa e o
  * enxaimel existem há muito mais tempo.
  */
+
+import { MORADIAS_75 } from '../dados75/moradias75';
 
 export interface OndeMoradia40 {
   paises?: string[];
@@ -70,7 +72,9 @@ export const MORADIAS_REGIONAIS40: readonly MoradiaRegional40[] = [
   { id: 'chorizo_ar', nome: 'casa chorizo', base: 'casa_2q', estilo: 'chorizo', padrao: 3, quartos: 3, fatorAluguel: 1, preco: 300000, condominio: 0, casa: true,
     descricao: 'A casa comprida de Buenos Aires: os quartos em fila, todos abrindo para o pátio lateral.', desenho: 'uma casa de fachada estreita e alta, com cornija e porta de madeira', onde: { paises: ['AR', 'UY'] } },
   { id: 'altbau_de', nome: 'apartamento em prédio antigo (Altbau)', base: 'apto_2q', estilo: 'altbau', padrao: 4, quartos: 2, fatorAluguel: 1.15, preco: 420000, condominio: 200, casa: false,
-    descricao: 'Teto alto com estuque, assoalho de madeira e o aquecimento que estala no inverno.', desenho: 'um prédio antigo de quatro andares, com ornamentos na fachada', onde: { paises: ['DE', 'AT'] } }
+    descricao: 'Teto alto com estuque, assoalho de madeira e o aquecimento que estala no inverno.', desenho: 'um prédio antigo de quatro andares, com ornamentos na fachada', onde: { paises: ['DE', 'AT'] } },
+  // VIDA 75: mais vinte e quatro (`dados75/moradias75`).
+  ...MORADIAS_75
 ];
 
 export const moradiaRegional40 = (id: string) => MORADIAS_REGIONAIS40.find(m => m.id === id);
