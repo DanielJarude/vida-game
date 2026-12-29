@@ -25,7 +25,8 @@ export type OpEco74 = { o: 'eco74'; chave: string } & (
   | { acao: 'conversar' | 'vontade' | 'folga'; quem: string } | { acao: 'chamar' } | { acao: 'tarefa' | 'gesto' | 'treino'; quem: string; i: number }
   | { acao: 'dupla'; quem: string; com: string } | { acao: 'vida'; i: number; k: number });
 
-export const tipoDe74 = (a: Alvo43): string => String(a.n?.tipo ?? a.e?.tipo ?? '');
+/** O estúdio de foto e vídeo (negócio de dono) e o de gravação (empresa do patrimônio) têm o mesmo nome no jogo: aqui são dois. */
+export const tipoDe74 = (a: Alvo43): string => String(a.n?.tipo ?? (a.e?.tipo === 'estudio' ? 'estudio_som' : a.e?.tipo) ?? '');
 export const temEco74 = (a: Alvo43): boolean => TIPOS_ECO74.has(tipoDe74(a));
 
 /* ------------------------------------------------------------------ a gente */
