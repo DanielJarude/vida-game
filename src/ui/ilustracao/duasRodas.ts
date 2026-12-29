@@ -285,7 +285,9 @@ export interface PerfilBike { base?: 'urbana' | 'mtb' | 'cruiser'; eletrica?: bo
   /** REWORK 12: a urbana esportiva (híbrida) sem cesta; a de trilha com a caramanhola no quadro. */
   semCesta?: boolean; garrafa?: boolean;
   /** VIDA 75: a de corrida, com as rodas de perfil alto. */
-  aero?: boolean }
+  aero?: boolean;
+  /** VIDA 75: a de passeio com a garupa atrás do selim. */
+  garupa?: boolean }
 export const MODELOS_BIKE: Record<string, PerfilBike> = {
   ...BIKES_75,
   caloi_andes: { base: 'urbana' }, caloi_strada: {}, caloi_vulcan: { semDisco: true }, oggi_hacker: {}, sense_fun: { amortecedor: true },
@@ -348,6 +350,10 @@ export function bicicleta(forma: 'urbana' | 'estrada' | 'mtb' | 'eletrica', cor:
       { tipo: 'massa', d: cantos([[canote[0] - 12, canote[1] - 4, 3], [canote[0] + 10, canote[1] - 4, 3], [canote[0] + 6, canote[1] + 1, 2], [canote[0] - 10, canote[1], 2]]), cor: PRETO, marca: 'selim' }
     );
   }
+  if (m.garupa) pecas.push(
+    { tipo: 'linha', d: `M${eT - 24} ${cy - r - 9}l24 ${r + 9}M${eT + 12} ${cy - r - 9}L${eT} ${cy}`, larg: 1.6, cor: PRATA },
+    { tipo: 'metal', d: ret(eT - 28, cy - r - 11, 48, 3.4, 1.4), cor: PRATA, marca: 'garupa' }
+  );
   if (m.garrafa) pecas.push({ tipo: 'massa', d: membro([[128, 70], [136, 60]], [5, 5]), cor: '#3f8fb8', marca: 'caramanhola' });
   pecas.push({ tipo: 'metal', d: circulo(mov[0], mov[1], 6), cor: '#8d8f92' }, { tipo: 'linha', d: `M${mov[0]} ${mov[1]}l8 9h6`, larg: 2 });
   if (eletrica) pecas.push(

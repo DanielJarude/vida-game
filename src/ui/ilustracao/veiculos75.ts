@@ -62,6 +62,6 @@ export const RETRO_75: Record<string, PerfilClassica & { disco?: boolean; asaDeM
   royal_enfield_gt650: { motor: 'paralelo', guidao: 'baixo', tanque: 'longo', banco: 'cafe', escape: 'dois', rodas: 'raios', motorCor: '#d9d6d0', faixa: '#ecebe6', r: 22.5, disco: true }
 };
 export const SCOOTERS_75: Record<string, PerfilMoto> = { honda_elite125: { bagageiro: true } };
-export const BIKES_75: Record<string, PerfilBike> = { specialized_tarmac: { semCesta: true, aero: true }, soul_gravel: { garrafa: true, semCesta: true }, caloi_ceci: { base: 'cruiser', semDisco: true }, cannondale_topstone: { base: 'mtb', eletrica: true, garrafa: true, semCesta: true } };
+export const BIKES_75: Record<string, PerfilBike> = { specialized_tarmac: { semCesta: true, aero: true }, soul_gravel: { garrafa: true, semCesta: true }, caloi_ceci: { base: 'cruiser', semDisco: true, garupa: true }, cannondale_topstone: { base: 'mtb', eletrica: true, garrafa: true, semCesta: true } };
 export const BARCOS_75: Record<string, PerfilBarco> = { seadoo_gtx: { longo: true, targa: true }, focker_330: { cabine: true, longo: true, targa: true }, bavaria_c42: { longo: true, leme: true } };
 export const AVIOES_75: Record<string, PerfilAviao> = { beech_bonanza: { narizLongo: true, janelaExtra: true }, praetor_600: { janelas: 8, winglet: true } };
