@@ -44,11 +44,11 @@ const LISTA: Record<Exclude<TipoDeMovel, 'eletro' | 'outros'>, string[]> = {
   estantes: ['estante_sala', 'estante_escritorio', 'aparador', 'vitrine_colecao', 'estante_trofeus'],
   iluminacao: ['luz_jardim', 'luz_piscina', 'espelho_led'],
   decoracao: ['aquario', 'quadros', 'objetos_decor', 'plantas', 'mudas_flores', 'vasos_grandes', 'tapete', 'tapete_persa', 'lareira'],
-  texteis: ['roupa_de_cama', 'toalhas', 'louca_talheres', 'cozinha_equipada'],
+  texteis: ['roupa_de_cama', 'toalhas', 'louca_talheres', 'cozinha_equipada', 'filtro_barro'],
   banheiro: ['banheira', 'banheira_pedra', 'ducha', 'gabinete', 'bancada_marmore', 'sauna'],
-  externos: ['rede', 'horta', 'espreguicadeira', 'espreguicadeira_teca', 'guarda_sol', 'ombrelone', 'mesa_externa', 'sofa_externo', 'churrasqueira', 'espaco_gourmet', 'forno_pizza', 'pergolado', 'gazebo', 'fonte', 'escultura_jardim'],
+  externos: ['rede', 'horta', 'composteira', 'espreguicadeira', 'espreguicadeira_teca', 'guarda_sol', 'ombrelone', 'mesa_externa', 'sofa_externo', 'churrasqueira', 'espaco_gourmet', 'forno_pizza', 'pergolado', 'gazebo', 'fonte', 'escultura_jardim'],
   piscina: ['boias', 'aquecedor_piscina', 'capa_piscina', 'cascata', 'kit_piscina'],
-  lazer: ['mesa_jogos', 'playground', 'cama_elastica'],
+  lazer: ['mesa_jogos', 'playground', 'cama_elastica', 'carrinho_bar', 'kit_cerveja'],
   garagem: ['ferramentas', 'bancada_ferramentas', 'armario_garagem', 'organizadores', 'carregador_ev', 'lavadora_pressao']
 };
 const DO_PRODUTO = new Map<string, TipoDeMovel>(Object.entries(LISTA).flatMap(([t, ids]) => ids.map(id => [id, t as TipoDeMovel] as const)));
