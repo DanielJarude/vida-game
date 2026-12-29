@@ -26,6 +26,24 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '76',
+    data: '2026-12-29',
+    titulo: 'Menos repetição, de uma vida para a outra',
+    novidades: [
+      'O jogo lembra o que você já leu, também nas vidas anteriores: primeiro vem o que é inédito, e só depois o que já apareceu.',
+      'Centenas de mensagens e falas novas no celular: saudade, convite, aniversário, reencontro, notícias da família.',
+      'Situações comuns a quase toda vida, como uma despedida ou o fim da escola, agora chegam de jeitos diferentes.'
+    ],
+    melhorias: [
+      'Mais jeitos de contar o Natal, a Páscoa, as crises, as dívidas e os presentes na Linha da Vida.',
+      'Copa e Jogos já não enchem a Linha da Vida: ela guarda uma edição de tempos em tempos.',
+      'Quem já tem currículo e passa a dirigir filmes ganha mais entre um filme e outro.'
+    ],
+    correcoes: [
+      'Atores com anos de carreira voltavam a ganhar como iniciantes ao aceitar o convite para dirigir.'
+    ]
+  },
+  {
     versao: '75',
     data: '2026-12-29',
     titulo: 'Mais para vestir, dirigir, morar e fabricar',

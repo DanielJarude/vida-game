@@ -357,6 +357,13 @@ const juntar = (a: string | undefined, b: string | undefined) => [a, b].filter(B
 /** Escreve na Linha da Vida (e, por ela, no "Enquanto isso"). Sem `novoId`: a sequência de ids da vida não muda. */
 function contar(v: Vida, n: Novo): void {
   const ev = n.ev;
+  // VIDA 76: Copa e Jogos vinham todo ano par, uns trinta registros por vida. A Linha da Vida guarda uma edição a cada doze anos de
+  // cada torneio; as outras seguem em Mundo, com o efeito no comércio.
+  if (!ev.real && ev.tipo === 'esporte') {
+    const k = `linha76_${ev.id.replace(/\d+/g, '')}`;
+    if (v.fatos[k] !== undefined && v.t - v.fatos[k] < 144) return;
+    v.fatos[k] = v.t;
+  }
   if (!ev.real) ev.texto = variar55(v, ev.texto);
   const tema = ev.tipo === 'economia' ? 'dinheiro' : ev.tipo === 'pandemia' ? 'saude' : ev.tipo === 'trabalho' ? 'trabalho' : 'lugar';
   v.biografia.push({
