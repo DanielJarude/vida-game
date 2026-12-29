@@ -40,7 +40,9 @@ describe('HOTFIX 11.5.1 · compras: segmentos, índice e busca', () => {
     expect(normalizarBusca('Óculos ESCUROS')).toBe('oculos escuros');
     const oculos = buscarNasLojas(ind, { texto: 'oculos' });
     expect(oculos.length).toBeGreaterThan(3);
-    expect(oculos.every(r => r.categoria === 'otica')).toBe(true);
+    // VIDA 75: os de realidade virtual também são óculos, só que dos eletrônicos; a ótica vem primeiro.
+    expect(oculos[0].categoria).toBe('otica');
+    expect(oculos.filter(r => r.categoria !== 'otica').map(r => r.produto.id)).toEqual(['oculos_vr']);
     const nike = buscarNasLojas(ind, { texto: 'nike' });
     expect(nike.length).toBeGreaterThan(0);
     expect(nike.every(r => r.melhor.marca === 'nike')).toBe(true);
