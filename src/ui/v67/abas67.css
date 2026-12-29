@@ -39,6 +39,8 @@
 
 /* As seções ficam presas embaixo do topo: trocar de seção sem voltar ao alto (agora também no celular, por ser uma linha). */
 #root main .abas67--n1 { position: sticky; top: var(--header-height); z-index: 3; background: var(--fundo); }
+/* VIDA 75: as regras antigas da `.subnav` (Eu, Pessoas, bens) tiravam este fundo, e a página aparecia por trás das abas ao rolar. */
+#root main .abas67--n1.abas67--n1.abas67--n1 { background: var(--fundo); }
 #root main .abas67--n2 { background: var(--fundo); }
 @media (pointer: coarse) { #root .abas67--n2 .abas67__item, #root .abas67--n3 .abas67__item, #root .abas67--n3 .abas67__todas { min-height: 44px; } }
 
@@ -90,5 +92,5 @@
 #root main .abas67--n2 { scroll-margin-top: calc(var(--header-height) + 64px); }
 /* No computador, as partes acompanham a leitura, logo abaixo das seções. */
 @media (min-width: 860px) and (min-height: 700px) {
-  #root main .abas67--n1 ~ .abas67--n2, #root main .abas67--n1 ~ [role=tabpanel] .abas67--n2, #root main .abas67--n1 ~ .caminhos__painel .abas67--n2 { position: sticky; top: calc(var(--header-height) + 45px); z-index: 2; }
+  #root main .abas67--n1 ~ .abas67--n2, #root main .abas67--n1 ~ [role=tabpanel] .abas67--n2, #root main .abas67--n1 ~ .caminhos__painel .abas67--n2 { position: sticky; top: calc(var(--header-height) + 45px); z-index: 2; background: var(--fundo); }
 }
