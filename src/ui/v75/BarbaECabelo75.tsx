@@ -36,7 +36,7 @@ export function BarbaECabelo75({ vida, agir, m, set, desfazer, previa, cortes, c
   const [pelo, setPelo] = useState<'barbas' | 'bigodes' | 'cor'>(BIGODES.has(barbaAtual) ? 'bigodes' : 'barbas');
   const mudou = Object.keys(m).length > 0;
   const [nome, nota] = partes(doCorte?.nome ?? 'O seu cabelo');
-  const rosto = (v: Visual, t: number) => <Retrato visual={v} genero={genero} idade={i} semente={semente} tamanho={t} />;
+  const rosto = (v: Visual, t: number) => <Retrato visual={v} genero={genero} idade={i} semente={vida.eu.semente ?? 'eu'} tamanho={t} />;
   const grade = (rotulo: string, l: { id: string; nome: string }[], valor: string, k: 'cabelo' | 'barba', atual: string) => (
     <div className="bc75__grade" role="radiogroup" aria-label={rotulo}>
       {l.map(o => (
