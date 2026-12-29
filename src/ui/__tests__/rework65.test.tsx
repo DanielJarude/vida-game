@@ -277,7 +277,7 @@ describe('componentes do sistema', () => {
       p.atracao = 'mulheres'; p.parceiroId = undefined;
       vincular(x, p, { origem: 'escola', proximidade: 72, estagio: 'amigo_proximo' }).tInicio = x.t - 150;
     });
-    const id = Object.values(v.vinculos).find(x => x.estagio === 'amigo_proximo' && v.pessoas[x.pessoaId].nome)!.pessoaId;
+    const id = Object.values(v.vinculos).find(x => x.estagio === 'amigo_proximo' && v.pessoas[x.pessoaId].vivo && v.pessoas[x.pessoaId].nome)!.pessoaId;
     render(<Ligado v0={v} tela={(vv, agir) => <Pessoas vida={vv} agir={agir} aberta={id} abrir={() => {}} />} />);
     const agora = within(screen.getByRole('dialog')).getByText('O que faz sentido agora').closest('.ficha__agora') as HTMLElement;
     const botoes = within(agora).getAllByRole('button');
