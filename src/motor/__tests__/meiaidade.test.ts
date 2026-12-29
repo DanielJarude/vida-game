@@ -329,15 +329,17 @@ describe('os pais envelhecem', () => {
     expect(mae.saude).toBeGreaterThan(38);
     expect(v.pessoas[mae.id].saude).toBeGreaterThan(38);
   });
+  // VIDA 76: a mesma notícia tem mais de um jeito de ser contada (`dados76/linha76`).
+  const PAROU = /se aposentou|entregou o crachá|último dia de trabalho|parou de trabalhar/;
   it('a aposentadoria dos pais aparece em qualquer idade do jogador', () => {
     const v = base(50);
     const mae = comParente(v, 'mae', 64, 'feminino', 70).p;
     mae.ocupacao = 'professora'; mae.renda = 4000;
     let w = v;
     const n0 = v.biografia.length;
-    for (let k = 0; k < 10 && !w.biografia.slice(n0).some(e => /se aposentou/.test(e.texto)); k++) w = transacao(w, (x, r) => processarFamiliaDeOrigem(x, r)).vida;
-    const linha = w.biografia.slice(n0).find(e => /se aposentou/.test(e.texto));
-    expect(linha?.texto, JSON.stringify(w.biografia.slice(-3).map(e => e.texto))).toMatch(/Sua mãe se aposentou/);
+    for (let k = 0; k < 10 && !w.biografia.slice(n0).some(e => PAROU.test(e.texto)); k++) w = transacao(w, (x, r) => processarFamiliaDeOrigem(x, r)).vida;
+    const linha = w.biografia.slice(n0).find(e => PAROU.test(e.texto));
+    expect(linha?.texto, JSON.stringify(w.biografia.slice(-3).map(e => e.texto))).toMatch(/^Sua mãe /);
     expect(linha!.idade).toBeGreaterThanOrEqual(40);
   });
 });

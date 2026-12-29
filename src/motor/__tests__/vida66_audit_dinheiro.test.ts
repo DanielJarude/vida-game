@@ -199,6 +199,7 @@ describe('pendências da VIDA 65', () => {
   const pobre = (f: (x: Vida) => void = () => {}) => vida(x => {
     x.trabalho.atual = null as never; x.caminhos.negocio = undefined as never;
     x.moradia = { tipo: 'aluguel', municipioId: 'sao-paulo-sp', modeloId: 'kitnet', aluguel: 900, padrao: 1, tInicio: x.t };
+    delete x.fatos['conta_sem_pagar66']; // a vida simulada pode ter deixado uma conta para trás
     x.financas.conta = 0; f(x);
   });
   const abrir = (id: string, v: Vida) => preparar(conteudoPorId(id)!, v, criarRng(1));

@@ -214,7 +214,10 @@ describe('vidas de muitos anos: todo ano concilia, nenhum real some', () => {
         // O jogador põe metade do que está na conta nas aplicações, de vez em quando.
         if (k % 3 === 1 && v.financas.conta > 20000) v = responderTudo(executar(v, { tipo: 'investir', destino: 'pos_fixado', valor: Math.round(v.financas.conta / 2) }).vida);
         const sobra = orcamento(v).sobra;
-        v = responderTudo(avancarAno(v).vida);
+        // O assunto é a conta fechar: se o sorteio do ano mata quem joga, o ano é sorteado de novo.
+        let w = responderTudo(avancarAno(v).vida);
+        for (let q = 1; w.morte && q < 6; q++) w = responderTudo(avancarAno({ ...structuredClone(v), rng: v.rng + q * 7919 }).vida);
+        v = w;
         const e = v.financas.extrato!;
         const c = conciliar(e);
         expect(c.ajustes, `vida ${semente}, ano ${k}: ${JSON.stringify(c.ajustes)}`).toEqual([]);

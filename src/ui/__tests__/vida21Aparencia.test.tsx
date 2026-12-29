@@ -18,7 +18,7 @@ import type { Vida } from '../../motor/tipos';
 
 afterEach(() => cleanup());
 const rica = (): Vida => transacao(adulto(30, { semente: 2101, municipioId: 'sao-paulo-sp' }), x => { x.financas.conta = 500_000; x.momento = null; }).vida;
-const BOLSAS = ITENS_ESTILO.filter(x => x.lugar === 'bolsa').map(x => x.id);
+const BOLSAS = ITENS_ESTILO.filter(x => x.lugar === 'bolsa' && !x.exclusivo70 /* as das conquistas pedem a conquista */).map(x => x.id);
 
 describe('VIDA 21 · bolsas e mochilas na Aparência', () => {
   it('toda peça equipável do catálogo tem uma parte na Aparência (nenhuma categoria some depois de comprada)', () => {

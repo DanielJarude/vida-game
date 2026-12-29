@@ -26,6 +26,7 @@ import type { Acao } from '../acoes';
 import type { Vida } from '../tipos';
 import { DESENHOS_17 } from '../dados17/tatuagens/tatuagens17';
 import { DESENHOS_73 } from '../dados/tatuagens73';
+import { DESENHOS_76 } from '../dados76/premios76';
 
 const rica = (i = 30): Vida => transacao(adulto(i, { semente: 1300, municipioId: 'sao-paulo-sp' }), x => { x.financas.conta = 5_000_000; x.momento = null; x.corpo.saude = Math.max(x.corpo.saude, 80); /* VIDA 53: o teste é de tatuagem, não de saúde (a vida de teste mudou com o sorteio) */ }).vida;
 const fazer = (v: Vida, a: Acao) => { const d = disponibilidade(v, a); expect(podeTentar(d), d.motivo).toBe(true); return executar(v, a).vida; };
@@ -42,8 +43,8 @@ describe('VIDA 13 · catálogo de tatuagens', () => {
   it('mais de 150 desenhos novos; ids e nomes únicos no catálogo inteiro; o de antes continua todo lá', () => {
     expect(DESENHOS_13.length).toBeGreaterThanOrEqual(150);
     // VIDA 17: o lote novo (rua, periferia, cadeia, rosto) soma por cima, sem tirar nada.
-    expect(DESENHOS.length).toBe(CATALOGO_ANTES + DESENHOS_13.length + DESENHOS_17.length + DESENHOS_73.length);
-    expect(DESENHOS.filter(d => !NOVOS.has(d.id) && !DESENHOS_17.some(x => x.id === d.id) && !DESENHOS_73.includes(d))).toHaveLength(CATALOGO_ANTES);
+    expect(DESENHOS.length).toBe(CATALOGO_ANTES + DESENHOS_13.length + DESENHOS_17.length + DESENHOS_73.length + DESENHOS_76.length);
+    expect(DESENHOS.filter(d => !NOVOS.has(d.id) && !DESENHOS_17.some(x => x.id === d.id) && !DESENHOS_73.includes(d) && !DESENHOS_76.includes(d))).toHaveLength(CATALOGO_ANTES);
     const ids = DESENHOS.map(d => d.id);
     expect(new Set(ids).size).toBe(ids.length);
     const nomes = DESENHOS.map(d => d.nome.toLowerCase());

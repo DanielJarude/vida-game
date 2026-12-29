@@ -19,7 +19,7 @@ export const PECAS_76: Record<string, Peca> = {
   cq76_doutorado: { parte: 'casaco', forma: 'sobretudo', comprimento: 'joelho', cor: '#1d1c22', cor2: '#7b1e35', lapela: true, lapelaBico: true, modelo: 'reto' },
   cq76_intercambio: { parte: 'casaco', forma: 'corta_vento', comprimento: 'quadril', cor: '#f07a3a', cor2: '#1f4a7a', ziper: true, modelo: 'anoraque', capuz: true, faixas: true, cordao: true },
   cq76_topo: { parte: 'inteira', forma: 'terno', comprimento: 'calca', cor: '#14302a', cor2: '#f4f1ea', manga: 'longa', gola: 'colarinho', trespassado: true, lapelaBico: true, lenco: '#d8b45a' },
-  cq76_empresa: { parte: 'inteira', forma: 'macacao', comprimento: 'calca', cor: '#d9883a', cor2: '#2b2f36', manga: 'curta', gola: 'colarinho', cinto: '#2b2f36' },
+  cq76_empresa: { parte: 'inteira', forma: 'macacao', modelo: 'coluna', comprimento: 'calca', cor: '#d9883a', cor2: '#2b2f36', manga: 'curta', gola: 'colarinho', cinto: '#2b2f36' },
   cq76_aposentar: { parte: 'pes', forma: 'chinelo', cor: '#3aa0c9', sola: '#f6d365', detalhe: '#f6d365' },
   cq76_milhao: { parte: 'pescoco', cor: '#e4c056', grossa: true, tipo: 'grossa', pingente: '#f7e7a8' },
   cq76_nome_limpo: { parte: 'cima', forma: 'camisa', cor: '#ffffff', manga: 'longa', gola: 'colarinho', botoes: true, modelo: 'ajustada', barra: 'curva', punho: true, friso: '#2f8a4f' },
