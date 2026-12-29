@@ -226,7 +226,10 @@ export function fazerFesta70(v: Vida, op: OpFesta70): string {
   const c = contexto(v, d), cabem = CENAS70.flatMap(k => { const q = k.quem(c); return q ? [{ id: k.id, mesa: !!k.mesa, ...q }] : []; });
   const usadas = new Set<string>();
   const pegar = (lista: typeof cabem) => { const l = lista.filter(k => !d.cenas.some(y => y.id === k.id) && !(k.a && usadas.has(k.a))); if (!l.length) return; const k = r.pick(semRepetir70(l, x.vistas)); d.cenas.push({ id: k.id, a: k.a, b: k.b }); if (k.a) usadas.add(k.a); if (k.b) usadas.add(k.b); x.vistas = [...x.vistas, k.id].slice(-60); };
-  pegar(cabem.filter(k => k.mesa)); pegar(cabem.filter(k => k.mesa)); pegar(cabem.filter(k => !k.mesa));
+  // VIDA 74: a sua briga vem primeiro (a tela avisou ao montar a mesa); só há duas vagas, e outra cena podia tomar o lugar.
+  pegar(cabem.filter(k => k.id === 'eu_mesa'));
+  for (let k = d.cenas.length; k < 2; k++) pegar(cabem.filter(x => x.mesa));
+  pegar(cabem.filter(k => !k.mesa));
   if (d.cenas.length < 2) pegar(cabem.filter(k => !k.mesa));
   const faltou = d.faltaram.map(id => v.pessoas[id].nome);
   return `A festa começou ${LUGARES70[op.lugar].onde}. ${faltou.length ? `${listaNatural(faltou)} não ${faltou.length > 1 ? 'vieram' : 'veio'}.` : 'Veio todo mundo.'}`;
