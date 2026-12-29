@@ -25,6 +25,8 @@ import { entrarNaPolitica, proximaEleicao, registrarCandidatura } from '../../mo
 import { abrirNegocio } from '../../motor/sistemas/negocio';
 import { garantirMesa43 } from '../../motor/v43/mesa43';
 import { empresasAtivas43 } from '../../motor/v43/empresa/empresa43';
+import '../../motor/v74/empresa/dados/comum';
+import '../../motor/v74/empresa/dados/lanchonete';
 import type { Vida } from '../../motor/tipos';
 
 beforeAll(async () => { await carregarMundo(); definirPaisCorrente('BR'); });
@@ -100,16 +102,20 @@ describe('VIDA 43 · as telas', () => {
     expect(document.querySelectorAll('.grupo42__pessoa').length).toBeGreaterThanOrEqual(3);
   });
 
-  it('a empresa: os cinco marcos, o primeiro decidido, a gente e a escada', () => {
+  it('a empresa: responder hoje, mexer num lugar, e o tamanho', () => {
     const v = dono();
     palco(v, Empresa43, empresasAtivas43(v)[0].chave);
-    expect(screen.getByRole('heading', { name: /O ano da empresa ·/ })).toBeTruthy();
-    expect(document.querySelectorAll('.jogos42__jogo')).toHaveLength(5);
-    clicar('.jogos42__jogo--proximo .jogos42__escolhas button');
-    expect(document.querySelectorAll('.jogos42__jogo--feito')).toHaveLength(1);
-    fireEvent.click(screen.getByRole('tab', { name: /A gente/ }));
-    expect(document.querySelectorAll('.grupo42__pessoa').length).toBeGreaterThanOrEqual(3);
-    fireEvent.click(screen.getByRole('tab', { name: /O tamanho e a época/ }));
+    const antes = document.querySelectorAll('.hoje74 .mesa42__assunto').length;
+    expect(antes).toBeGreaterThan(0);
+    clicar('.hoje74 .mesa42__assunto .opcoes68 button');
+    expect(document.querySelectorAll('.feito74 li').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('tab', { name: /Os lugares/ }));
+    expect(document.querySelectorAll('.lugares74 button')).toHaveLength(5);
+    expect(screen.getByText(/Uma por ano/)).toBeTruthy();
+    clicar('.lista74 button:not([disabled])');
+    expect(screen.queryByText(/Uma por ano/)).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: /A equipe/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /O tamanho/ }));
     expect(screen.getByText(/Microempreendedor individual/)).toBeTruthy();
   });
 });

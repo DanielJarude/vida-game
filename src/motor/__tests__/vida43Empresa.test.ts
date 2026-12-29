@@ -1,4 +1,4 @@
-/** VIDA 43 · o dono a fundo: os cinco marcos do ano, a gente com nome, a escada do MEI à S.A., a época e a mesa. */
+/** VIDA 43 · o dono a fundo: a gente com nome, a escada do MEI à S.A., a época e a mesa. Desde a VIDA 74, o ano é o do ecossistema do ramo, no lugar dos cinco marcos iguais para todos. */
 import '../sistemas/extrasCarregar38';
 import '../sistemas/extrasCarregar40';
 import '../sistemas/extrasCarregar41';
@@ -15,8 +15,12 @@ import { executar, disponibilidade, type Acao } from '../acoes';
 import { podeTentar } from '../plausibilidade';
 import { abrirNegocio, contratarFuncionario } from '../sistemas/negocio';
 import { abrirEmpresa } from '../sistemas/empresas';
-import { ESCADA43, alvo43, degrauAtual43, emp43De, empresasAtivas43, escolhasDoMarco43, regrasDaEmpresa43 } from '../v43/empresa/empresa43';
-import { garantirMesa43 } from '../v43/mesa43';
+import { ESCADA43, alvo43, degrauAtual43, emp43De, empresasAtivas43, regrasDaEmpresa43 } from '../v43/empresa/empresa43';
+import { gerarMesa43, responderMesa43 } from '../v43/mesa43';
+import { ctx74, situacoes74 } from '../v74/empresa/eco74';
+import '../v74/empresa/dados/comum';
+import '../v74/empresa/dados/lanchonete';
+import '../v74/empresa/dados/restaurante';
 import type { Vida } from '../tipos';
 
 beforeAll(async () => { await carregarMundo(); definirPaisCorrente('BR'); });
@@ -37,34 +41,25 @@ function dono(ano: number, s: number, empresa = false): Vida {
 const chaveNeg = (v: Vida) => empresasAtivas43(v).find(a => a.chave.startsWith('neg:'))!.chave;
 
 describe('VIDA 43 · o dono', () => {
-  it('o negócio: cinco marcos no ano, a gente com nome (contador, fornecedor, gerente do banco)', () => {
-    const v = dono(2021, 4351);
-    const k = chaveNeg(v);
-    const x = emp43De(v, k)!;
-    expect(x.marcos).toHaveLength(5);
-    expect(x.marcos.filter(m => m.peso === 3).length).toBeGreaterThanOrEqual(1);
+  it('o negócio: o ano é o do ramo (sem os marcos iguais para todos), e a gente continua com nome', () => {
+    const v = dono(2021, 4351), k = chaveNeg(v), x = emp43De(v, k)!, c = ctx74(v, k)!;
+    expect(x.marcos).toEqual([]);
+    expect(c.E.tipo).toBe('lanchonete');
+    expect(situacoes74(c).length).toBeGreaterThanOrEqual(1);
     expect(x.gente.length).toBeGreaterThanOrEqual(3);
     expect(x.gente.map(p => p.papel).join(' ')).toMatch(/contador/);
-    expect(pode(v, { o: 'empresa43', chave: k, acao: 'marco', id: x.marcos[3].id, escolha: escolhasDoMarco43(x.marcos[3])[0].id })).toBe(false);
   });
 
-  it('decidir um marco mexe na hora e vale uma vez; o ano sem decidir fecha em livro', () => {
+  it('responder uma situação mexe na hora e vale uma vez; no ano seguinte, ela não volta', () => {
     let v = dono(2021, 4352);
-    const k = chaveNeg(v);
-    const m = emp43De(v, k)!.marcos[0];
-    const ano = emp43De(v, k)!.ano;
-    v = executar(v, P({ o: 'empresa43', chave: k, acao: 'marco', id: m.id, escolha: escolhasDoMarco43(m)[0].id })).vida;
-    const f = emp43De(v, k)!.marcos[0].feito!;
-    expect(f).toBeDefined();
-    expect(f.simulado).toBeFalsy();
-    expect(f.texto.length).toBeGreaterThan(5);
-    expect(pode(v, { o: 'empresa43', chave: k, acao: 'marco', id: m.id, escolha: escolhasDoMarco43(m)[0].id })).toBe(false);
+    const k = chaveNeg(v), s = situacoes74(ctx74(v, k)!)[0], op = { o: 'eco74', chave: k, acao: 'sit', id: s.id, k: 0 };
+    expect(pode(v, op)).toBe(true);
+    v = executar(v, P(op)).vida;
+    expect(emp43De(v, k)!.eco74!.livro.some(y => y.res.length > 5)).toBe(true);
+    expect(pode(v, op)).toBe(false);
     v = viver(v, 1);
-    if (alvo43(v, k)) {
-      const l = v.c43!.emp[k].livro.find(y => y.ano === ano && y.linhas.length);
-      expect(l?.linhas).toHaveLength(5);
-      expect(l!.linhas.filter(y => /sem você decidir/.test(y.resultado))).toHaveLength(4);
-    } else expect(v.c43?.emp[k]).toBeUndefined();
+    if (alvo43(v, k)) expect(situacoes74(ctx74(v, k)!).map(y => y.id)).not.toContain(s.id);
+    else expect(v.c43?.emp[k]).toBeUndefined();
   });
 
   it('a empresa do patrimônio também tem o ano dela, com a chave própria', () => {
@@ -72,7 +67,8 @@ describe('VIDA 43 · o dono', () => {
     v = viver(v, 1);
     const emp = empresasAtivas43(v).filter(a => a.chave.startsWith('emp:'));
     expect(emp.length).toBeGreaterThan(0);
-    expect(emp43De(v, emp[0].chave)!.marcos).toHaveLength(5);
+    expect(ctx74(v, emp[0].chave)!.E.tipo).toBe('restaurante');
+    expect(situacoes74(ctx74(v, emp[0].chave)!).length).toBeGreaterThanOrEqual(1);
   });
 
   it('a escada e a época: MEI só desde 2009, ME desde 1984; o degrau sobe com o faturamento', () => {
@@ -87,13 +83,17 @@ describe('VIDA 43 · o dono', () => {
     a.n!.faturamentoAno = 500_000_000; expect(degrauAtual43(v, a)).toBe(4);
   });
 
-  it('a mesa do dono: os assuntos são daquela empresa', () => {
-    let v = transacao(dono(2021, 4355), x => garantirMesa43(x)).vida;
-    const m = (v.c43?.mesa ?? []).filter(s => s.area === 'dono');
-    expect(m.length).toBeGreaterThan(0);
-    const ks = new Set(empresasAtivas43(v).map(a => a.chave).concat('clube'));
-    for (const s of m) expect(ks.has(String(s.dados?.chave))).toBe(true);
-    v = executar(v, P({ o: 'mesa43', acao: 'responder', id: m[0].id, resposta: m[0].opcoes[0].id })).vida;
-    expect(v.c43!.mesa.some(s => s.id === m[0].id)).toBe(false);
+  it('a mesa do dono: ficam só os assuntos que servem a qualquer ramo, sempre de uma empresa que é sua', () => {
+    let v = dono(2021, 4355), n = 0;
+    for (let ano = 0; ano < 25; ano++) v = transacao(v, x => {
+      x.t += 12; if (x.economia) x.economia.fase = 'crise'; gerarMesa43(x);
+      const ks = new Set(empresasAtivas43(x).map(a => a.chave).concat('clube'));
+      for (const s of [...x.c43!.mesa]) {
+        if (s.area === 'dono') { n++; expect(ks.has(String(s.dados?.chave))).toBe(true); expect(s.modelo).not.toMatch(/^[pgmr]57_/); }
+        responderMesa43(x, s.id, s.opcoes[0].id);
+        expect(x.c43!.mesa.some(y => y.id === s.id)).toBe(false);
+      }
+    }).vida;
+    expect(n).toBeGreaterThan(0);
   });
 });

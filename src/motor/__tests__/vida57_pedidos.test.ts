@@ -1,5 +1,5 @@
 /**
- * VIDA 57 · fase 5: o funcionário com nome, pedido e memória; os marcos do ano com o verbo do ramo.
+ * VIDA 57 · fase 5: o funcionário com nome, pedido e memória; o ano com a cara do ramo (VIDA 74: o ecossistema de cada tipo).
  */
 import '../sistemas/extrasCarregar38';
 import '../sistemas/extrasCarregar53';
@@ -12,9 +12,9 @@ import { abrirNegocio, contratarFuncionario, custoLocal } from '../sistemas/nego
 import { tipoNegocio } from '../dados/negocios';
 import { gerarMesa43, montarAssunto43, responderMesa43 } from '../v43/mesa43';
 import { c43De } from '../v43/comum43';
-import { empresasAtivas43, introDoMarco43, marcosDoAno43, emp43De } from '../v43/empresa/empresa43';
+import { empresasAtivas43, emp43De } from '../v43/empresa/empresa43';
 import { PEDIDO57 } from '../v57/empresa/pedidos57';
-import { VERBOS_DO_RAMO57 } from '../v57/empresa/marcos57';
+import { ctx74 } from '../v74/empresa/eco74';
 import type { Vida } from '../tipos';
 
 function comEquipe(tipo: string, semente = 577): Vida {
@@ -92,24 +92,18 @@ describe('VIDA 57 · o pedido do funcionário', () => {
   });
 });
 
-describe('VIDA 57 · os marcos do ano com o verbo do ramo', () => {
-  it('a padaria decide o cardápio; a transportadora, as rotas; o salão continua com o plano do ano dos serviços', () => {
-    const titulos: Record<string, string> = {};
-    for (const tipo of ['padaria', 'transportadora', 'mercado', 'posto', 'revenda_veiculos', 'confeccao', 'salao']) {
-      const v = comEquipe(tipo, 580);
-      const a = empresasAtivas43(v)[0];
-      const x = emp43De(v, a.chave)!;
-      const ms = marcosDoAno43(v, a, x, 2024);
-      const plano = ms.find(m => m.tipo === 'plano')!, alta = ms.find(m => m.tipo === 'alta')!;
-      titulos[tipo] = plano.titulo;
-      expect(introDoMarco43(v, a, x, plano), tipo).toContain(a.nome);
-      expect(introDoMarco43(v, a, x, alta), tipo).toContain(a.nome);
-      expect(plano.titulo, tipo).not.toBe('O plano do ano');
+describe('VIDA 57 · o ano com a cara do ramo', () => {
+  it('padaria, transportadora, mercado, posto, confecção e salão: nenhum marco genérico, e cada um com os seus lugares e obras', async () => {
+    const DADOS = import.meta.glob('../v74/empresa/dados/*.ts') as Record<string, () => Promise<unknown>>;
+    const tipos = ['padaria', 'transportadora', 'mercado', 'posto', 'confeccao', 'salao'], lugares: string[] = [], obras: string[] = [];
+    await Promise.all(['comum', ...tipos].map(t => DADOS[`../v74/empresa/dados/${t}.ts`]()));
+    for (const tipo of tipos) {
+      const v = comEquipe(tipo, 580), chave = empresasAtivas43(v)[0].chave, c = ctx74(v, chave)!;
+      expect(c.E.tipo).toBe(tipo);
+      expect(emp43De(v, chave)!.marcos, tipo).toEqual([]);
+      lugares.push(c.E.lugares.map(x => x[1]).join(' · ')); obras.push(...c.E.obras.map(o => o.res));
     }
-    expect(titulos.padaria).toBe('O cardápio do ano');
-    expect(titulos.transportadora).toBe('As rotas do ano');
-    expect(titulos.mercado).toBe('A compra da estação');
-    expect(new Set(Object.values(titulos)).size).toBe(7);
-    expect(Object.keys(VERBOS_DO_RAMO57).length).toBeGreaterThanOrEqual(12);
+    expect(new Set(lugares).size).toBe(tipos.length);
+    expect(new Set(obras).size).toBe(obras.length);
   });
 });

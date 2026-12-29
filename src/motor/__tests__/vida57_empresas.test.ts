@@ -115,22 +115,22 @@ describe('VIDA 57 · a mesa do dono por porte e ramo', () => {
     }
   });
 
-  it('numa vida de verdade, a lanchonete recebe assuntos de empresa pequena e do ramo, por vinte anos', () => {
+  it('numa vida de verdade, a lanchonete não recebe mais os assuntos de porte e ramo genéricos (VIDA 74: vêm do ecossistema dela)', () => {
     let v = transacao(adulto(30, { semente: 571 }), x => { x.financas.conta = 80000; x.trabalho.experiencia['alimentacao'] = 60; abrirNegocio(x, criarRng(1), 'lanchonete'); }).vida;
-    const vistos = new Set<string>();
+    let vistos = 0;
     for (let ano = 0; ano < 20; ano++) {
       v = transacao(v, x => {
         x.t += 12;
         gerarMesa43(x);
         for (const s of [...c43De(x).mesa]) {
-          if (s.area === 'dono') { vistos.add(s.modelo); expect(s.modelo, s.modelo).not.toMatch(/^(g57_|m57_)/); expect(s.opcoes.length).toBeGreaterThanOrEqual(2); }
+          if (s.area === 'dono') { vistos++; expect(s.modelo, s.modelo).not.toMatch(/^[pgmr]57_/); expect(s.opcoes.length).toBeGreaterThanOrEqual(2); }
           const texto = responderMesa43(x, s.id, s.opcoes[0].id);
           expect(texto).not.toMatch(/perdeu o sentido/);
         }
       }).vida;
       if (!v.caminhos.negocio || v.caminhos.negocio.estado === 'fechado') break;
     }
-    expect([...vistos].filter(id => id.startsWith('p57_') || id.startsWith('r57_comida')).length, [...vistos].join(',')).toBeGreaterThanOrEqual(5);
+    expect(vistos).toBeLessThan(20);
     expect(Number.isFinite(v.financas.conta)).toBe(true);
   }, 400000);
 });

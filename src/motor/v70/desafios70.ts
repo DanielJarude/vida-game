@@ -94,7 +94,7 @@ function montar(v: Vida, d: Desafio70): void {
       solteiro(v); semTrabalho(v);
       v.financas.bens = []; v.financas.conta = 300;
       morar(v, { tipo: 'republica', municipioId: mun, modeloId: 'republica', aluguel: 550, padrao: 2, tInicio: v.t });
-      contar(v, 'Alugou o quarto dos fundos de dona Odete. Chegou com uma mochila, R$ 300 e ninguém para avisar que tinha chegado.', 'lugar'); break;
+      contar(v, 'Alugou o quarto dos fundos de dona Odete. Chegou com uma mochila, o dinheiro de uma semana e ninguém para avisar que tinha chegado.', 'lugar'); break;
     }
     case 'herdeira': {
       for (const { p, vin } of vinculosVivos(v)) if (['pai', 'mae', 'padrasto', 'madrasta'].includes(vin.parentesco ?? '')) perder(v, p, 1);
