@@ -3,6 +3,6 @@ export const TIPOS_ECO74: ReadonlySet<string> = new Set([
   'academia', 'agencia_viagens', 'autoescola', 'bar', 'clinica', 'clinica_fisio', 'clinica_vet', 'comercio',
   'confeccao', 'consultoria_ti', 'consultorio_odonto', 'consultorio_psicologia', 'empreiteira', 'empresa_onibus', 'escritorio_advocacia', 'escritorio_contabil',
   'estudio', 'estudio_som', 'farmacia', 'hotel', 'lanchonete', 'loja', 'loja_online', 'marcenaria',
-  'mercado', 'museu', 'oficina', 'padaria', 'pet_shop', 'posto', 'produtora', 'restaurante',
-  'salao', 'transportadora'
+  'mercado', 'museu', 'oficina', 'padaria', 'parque', 'pet_shop', 'posto', 'produtora',
+  'restaurante', 'revenda_veiculos', 'salao', 'transportadora', 'zoologico'
 ]);
