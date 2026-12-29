@@ -53,13 +53,25 @@ Defeitos achados ao abrir no navegador, todos corrigidos:
 
 ## 6. Testes
 
-@@TESTES@@
+@@NUMEROS@@
+
+Uma rodada completa, em 40 partes. Cada falha foi investigada e corrigida, e só o arquivo dela foi repetido:
+
+- **Defeitos da 75:** sete produtos novos da loja da casa estavam sem ambiente, e quatro deles sem tipo e sem categoria nos
+  filtros; a bicicleta Ceci saía igual à Andes, e ganhou a garupa.
+- **Testes que não conheciam os itens novos:** a busca por "óculos" agora acha também os de realidade virtual (o primeiro
+  resultado continua sendo da ótica); os dois ternos novos entraram na conferência dos cortes.
+- **Auditoria dos retratos:** a tela de barba e cabelo passou a escrever a semente do rosto como o resto do jogo.
+@@RESTO@@
 
 ## 7. Pendências e limites
 
-- Os dois testes de `vida71_lida` que falham desde a 72 seguem sem decisão. Não foram afrouxados.
-@@PENDENCIAS@@
+- **Renda do ator, à espera de decisão.** O teste `rework11Artes` pede ao menos R$ 30 mil no décimo ano, e o jogo paga cerca
+  de R$ 23 mil. Já era assim na 73, e a 75 não mexe nisso. Nem o teste nem a renda foram mudados.
+- App não testado em aparelho real.
 
 ## 8. Publicação
 
-@@PUBLICACAO@@
+Publicação autorizada em 29/12/2026, só para esta versão: site e app do Android (VIDA 75, código 7500). @@APK@@
+
+O estado no ar é conferido depois do envio, fora deste arquivo.
