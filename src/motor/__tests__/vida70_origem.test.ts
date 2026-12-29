@@ -123,7 +123,8 @@ describe('a busca', () => {
 
 it('quem não chegou por adoção pode achar um meio-irmão no exame, em poucas vidas', () => {
   let com = 0, n = 0, visto = false;
-  const base = adulto(35, { semente: 21, municipioId: 'sao-paulo-sp' });
+  const base = adulto(35, { semente: 22, municipioId: 'sao-paulo-sp' });
+  expect(pais(base).some(p => p.genero === 'masculino'), 'o meio-irmão vem do pai: a vida do teste precisa dele').toBe(true);
   base.eu.adotado70 = undefined; base.financas.conta = 50_000; delete base.fatos['adocao_escondida70'];
   for (let k = 0; k < 1500; k++) {
     const v = { ...base, id: `x${k}` } as Vida; n++;

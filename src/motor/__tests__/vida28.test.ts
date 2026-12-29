@@ -86,7 +86,10 @@ describe('VIDA 28 · a História respeita o que aconteceu', () => {
     expect(porta!.lugar).not.toBe('marilia-sp');
     // Entrar na nova base conta a transição (a dispensa de antes não some).
     entrarNaBase(v, 'futebol', porta!.lugar, porta!.clube);
-    expect(v.biografia[v.biografia.length - 1].texto).toMatch(/^Depois da dispensa do Marília, aos 15, uma nova chance: entrou para/);
+    // VIDA 74: a base é em outra cidade, e a mudança para o alojamento é escrita logo depois da entrada.
+    const [entrou, mudou] = v.biografia.slice(-2).map(b => b.texto);
+    expect(entrou).toMatch(/^Depois da dispensa do Marília, aos 15, uma nova chance: entrou para/);
+    expect(mudou).toMatch(/^Mudou-se de Marília para /);
   });
 
   it('voltar ao clube que dispensou (anos depois) é dito como volta', () => {

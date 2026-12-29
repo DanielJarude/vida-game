@@ -44,7 +44,8 @@ describe('REWORK 12.35 · telas', () => {
     v.financas.conta = 50_000; v.momento = null; delete v.fila;
     const amigo = pessoaNova(v, 33, 'feminino');
     vincular(v, amigo, { origem: 'trabalho', proximidade: 50 });
-    amigo.temperamento.responsabilidade = -0.8; v.vinculos[amigo.id].confianca = 60;
+    amigo.temperamento.responsabilidade = -1; // quem mais vive na beira, entre os conhecidos desta vida
+    v.vinculos[amigo.id].confianca = 60;
     render(<main><SubmundoVivo vida={v} agir={nada} /></main>);
     expect(screen.getByText(/uma conhecida do trabalho/)).toBeTruthy();
     expect(screen.getAllByText('Custa (adiantado)').length).toBeGreaterThan(0);
