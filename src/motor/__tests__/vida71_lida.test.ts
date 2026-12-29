@@ -73,7 +73,8 @@ describe('vinte anos', () => {
 });
 it('oito vidas: anos diferentes, e ninguém recebe o que não cabe', () => {
   const vidas: [string, (v: Vida) => void, string][] = [['só', () => {}, 'porteiro'], ['casal', v => { comParceiro(v); }, 'porteiro'], ['criança', v => { comFilho(v, 9); }, 'pescador'], ['só no mar', () => {}, 'pescador'], ['avó', v => { comParente(v, 'avo', 80, 'feminino').vin.convivio = ['casa']; }, 'diarista'], ['jovem', v => { v.eu.tNasc -= 240; comFilho(v, 19); }, 'diarista'], ['só na ronda', () => {}, 'vigilante'], ['só na roça', () => {}, 'trabalhador_rural']];
-  const l = vidas.map(([n, f, id], k) => { let v = nova(60 + k, id); f(v); const ids: string[] = []; for (let a = 0; a < 8; a++) { const s = sitCasa71(v)?.id ?? sitPredio71(v)?.id ?? sitAno71(v)?.id, c = chamados71l(v).map(x => x.d.id).join('/') || capCasa71(v)?.casa.id || v.lida71?.ano?.sinais.join('/'); ids.push(`${s}:${c}`); if (n.startsWith('só')) expect(['es_filho', 'vs_noite']).not.toContain(s); jogar(v); v = umAno(v); } return ids.join(); });
+  // Sementes afastadas: quem morre cedo cede a vez à semente seguinte, que podia ser a da vida vizinha.
+  const l = vidas.map(([n, f, id], k) => { let v = nova(60 + k * 10, id); f(v); const ids: string[] = []; for (let a = 0; a < 8; a++) { const s = sitCasa71(v)?.id ?? sitPredio71(v)?.id ?? sitAno71(v)?.id, c = chamados71l(v).map(x => x.d.id).join('/') || capCasa71(v)?.casa.id || v.lida71?.ano?.sinais.join('/'); ids.push(`${s}:${c}`); if (n.startsWith('só')) expect(['es_filho', 'vs_noite']).not.toContain(s); jogar(v); v = umAno(v); } return ids.join(); });
   expect(new Set(l).size).toBe(8);
 });
 it('o que se decide muda o fim: cuidar bem ou mal, atender ou faltar, acertar ou errar', () => {
