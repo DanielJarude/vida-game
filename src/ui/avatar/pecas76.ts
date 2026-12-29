@@ -3,7 +3,7 @@ import type { Peca } from './pecas';
 
 export const PECAS_76: Record<string, Peca> = {
   cq76_primeira_vida: { parte: 'cima', forma: 'camiseta', cor: '#f6c445', cor2: '#e2603a', estampa: 'logo', manga: 'curta', gola: 'redonda', modelo: 'caixa', barra: 'reta', raglan: true, friso: '#e2603a' },
-  cq76_primeira_morte: { parte: 'casaco', forma: 'sobretudo', comprimento: 'joelho', cor: '#4a3566', cor2: '#e08a5a', modelo: 'trespassado', lapela: true, cinto: true },
+  cq76_primeira_morte: { parte: 'casaco', forma: 'sobretudo', comprimento: 'joelho', cor: '#4a3566', cor2: '#e08a5a', modelo: 'trespassado', lapela: true, lapelaBico: true, cinto: true },
   cq76_segunda_vida: { parte: 'pes', forma: 'tenis_corrida', cor: '#1f9e8f', sola: '#f4f1ea', detalhe: '#f2703c' },
   cq76_fora_do_brasil: { parte: 'bolsa', forma: 'tote', cor: '#d99a4e', alca: '#2d5a6b', ferragem: '#7b2d2a' },
   cq76_outra_epoca: { parte: 'cima', forma: 'sueter', cor: '#c0592f', cor2: '#f2dfb4', estampa: 'geometrica', manga: 'longa', gola: 'alta', modelo: 'caixa', barra: 'canelada', punho: true, golaRib: 1.4 },
@@ -28,7 +28,7 @@ export const PECAS_76: Record<string, Peca> = {
   cq76_mundial: { parte: 'cima', forma: 'camiseta', cor: '#e9eef2', cor2: '#1f7a4d', estampa: 'time', manga: 'curta', gola: 'polo', modelo: 'caixa', barra: 'reta', tecido: 'tecnico', friso: '#1f7a4d' },
   cq76_filme: { parte: 'casaco', forma: 'jaqueta', comprimento: 'quadril', cor: '#4d5a3c', cor2: '#e8dcc2', ziper: true, gola: 'camisa', modelo: 'reto', bolsoManga: true, bolsosFaca: true },
   cq76_fama: { parte: 'inteira', forma: 'vestido', comprimento: 'longo', cor: '#c01530', manga: 'sem', gola: 'v', cinto: '#e8c56a', modelo: 'sereia', fenda: true },
-  cq76_espaco: { parte: 'casaco', forma: 'jaqueta', comprimento: 'cintura', cor: '#eef0f2', cor2: '#f0702a', ziper: true, ribana: true, bolsoManga: true, gola: 'alta', punhoElastico: true, modelo: 'reto' },
+  cq76_espaco: { parte: 'casaco', forma: 'jaqueta', comprimento: 'cintura', cor: '#eef0f2', cor2: '#f0702a', ziper: true, ribana: true, bolsoManga: true, faixas: true, gola: 'alta', punhoElastico: true, modelo: 'reto' },
   cq76_cinco_paises: { parte: 'bolsa', forma: 'pochete', cor: '#7a2f5a', alca: '#2b2030', ferragem: '#f2c53d' },
   cq76_morar_fora: { parte: 'casaco', forma: 'casaco', comprimento: 'joelho', cor: '#2f6f73', cor2: '#d9603a', modelo: 'reto', gola: 'alta', faixas: true },
   cq76_depois_da_prisao: { parte: 'pes', forma: 'botina', cor: '#b5803f', sola: '#3a2a1e', detalhe: '#2f5a8a' },

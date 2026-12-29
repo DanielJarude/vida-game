@@ -80,3 +80,14 @@ conquistas só saem daqui para a frente.
   de uma decisão. Trocadas.
 - **Cenários de teste.** Três testes usavam uma vida simulada que, com os sorteios novos, tomou outro rumo (entrou na política, se
   aposentou, tem uma amiga que sempre diz não). Os cenários agora dizem de onde partem; o que eles cobram não mudou.
+
+## 8. Testes e telas
+
+- **Rodada completa:** 581 arquivos, em duas metades. A primeira (255) rodou antes de as conquistas entrarem; desses, os 58 que
+  leem lojas, catálogos, menu ou save rodaram de novo depois. Cada falha foi explicada, corrigida e o teste dela rodado de novo:
+  nenhuma ficou pendente.
+- **Achados nas peças novas:** o buggy estava abaixo do preço da categoria (foi a R$ 58 mil), e três peças tinham o mesmo corte de
+  outras (o macacão, o sobretudo e a jaqueta Órbita). Corrigidos.
+- **Telas das conquistas:** celular e computador, claro e escuro, sem erro e sem rolagem lateral; no máximo 2,1 alturas de
+  celular; letra de 14 px ou mais; botões de 44 px ou mais.
+- **Pacotes:** os três ciclos que já existiam na 75, nenhum novo.
