@@ -103,7 +103,11 @@ describe('VIDA 18 · o personagem de costas e as silhuetas', () => {
     const modelos = ['vestido_floral', 'vestido_chita', 'vestido_festa', 'vestido_longo', 'vestido_grife', 'vestido_alta_costura'].map(vestido);
     expect(new Set(modelos).size).toBe(6);
     // Todo item de cima, inteira e casaco do catálogo tem modelagem declarada (ou é uma forma própria: regata, camisa de time, terno, macacão).
-    const sem = Object.entries(PECAS).filter(([id, p]) => 'parte' in p && (p.parte === 'cima' || p.parte === 'inteira' || p.parte === 'casaco') && !('modelo' in p) && !['regata', 'top_esportivo', 'camisa_time', 'macacao', 'terno', 'terno_vicunha'].includes(id)).map(([id]) => id);
+    const sem = Object.entries(PECAS).filter(([id, p]) => 'parte' in p && (p.parte === 'cima' || p.parte === 'inteira' || p.parte === 'casaco') && !('modelo' in p) && !('forma' in p && p.forma === 'terno') && !['regata', 'top_esportivo', 'camisa_time', 'macacao'].includes(id)).map(([id]) => id);
     expect(sem).toEqual([]);
+    // O terno é forma própria, e cada um tem o seu corte (sem contar a cor).
+    const ternos = ['terno', 'terno_vicunha', 'terno_linho', 'terno_tres_pecas'];
+    const terno = (item: string) => renderToStaticMarkup(<Figura visual={base} genero="masculino" idade={30} corpo="mediano" pecas={[{ itemId: item, id: 't' }]} semente="s3" largura={120} />).replace(/#[0-9a-f]{3,8}\b|url\([^)]*\)/gi, '').replaceAll(item, '');
+    expect(new Set(ternos.map(terno)).size).toBe(ternos.length);
   });
 });
