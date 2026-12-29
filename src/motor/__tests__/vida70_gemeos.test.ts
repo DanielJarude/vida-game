@@ -75,8 +75,9 @@ describe('o nascimento', () => {
     expect(filhos(w).filter(f => f.gemeoDe).map(f => !!f.nome)).toEqual([true, true]);
     expect(w.gemeos70?.pares.length ?? 0).toBeLessThanOrEqual(1);
     // Uma marca na Linha da Vida pelos dois, não duas.
+    const nasceu = () => v.biografia.filter(e => e.evento?.tipo === 'filho_nasceu').length, antes = nasceu(); // a vida simulada pode já ter tido filho
     registrarGemeos70(v, a, b, 'Lia', 'Nina');
-    expect(v.biografia.filter(e => e.evento?.tipo === 'filho_nasceu')).toHaveLength(1);
+    expect(nasceu() - antes).toBe(1);
     expect(v.biografia[v.biografia.length - 1].texto).toContain('Lia e Nina');
   });
   it('a frequência é a da vida: perto de 1,2% das gestações, mais com história na família e só para os não idênticos', () => {
