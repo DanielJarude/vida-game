@@ -45,7 +45,7 @@ describe('VIDA 71 · o Trabalho dos ofícios em partes', () => {
     expect(v.trabalho.atual?.ocupacaoId).toBe('dono_marcenaria');
     const c = abre(v); await waitFor(() => expect(abas(c)).toEqual(['servico', 'negocio', 'contas', 'emprego', 'dia']));
     parte(c, 'contas'); const nome = v.caminhos.negocio!.nome; await waitFor(() => expect(c.textContent).toContain(`Dar outro nome a ${nome}`));
-    parte(c, 'negocio'); await waitFor(() => expect(c.textContent).toMatch(/O ano da empresa/));
-    parte(c, 'dia'); await waitFor(() => expect(c.textContent).toMatch(/O que dá para fazer agora/)); expect(c.textContent).not.toMatch(/O ano da empresa/); expect(c.textContent).not.toContain(`Dar outro nome a ${nome}`);
+    parte(c, 'negocio'); await waitFor(() => expect(c.textContent).toMatch(/Os lugares/));
+    parte(c, 'dia'); await waitFor(() => expect(c.textContent).toMatch(/O que dá para fazer agora/)); expect(c.textContent).not.toMatch(/Os lugares/); expect(c.textContent).not.toContain(`Dar outro nome a ${nome}`);
   }, 400000);
 });

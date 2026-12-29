@@ -26,6 +26,26 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '74',
+    data: '2026-12-29',
+    titulo: 'Cada empresa é um mundo',
+    novidades: [
+      'Os 49 tipos de empresa têm lugares, obras, equipe e histórias próprias: um hotel não se cuida como uma padaria.',
+      'A equipe tem nome, jeito e vontades: converse, ensine, peça, dê folga e realize o que cada um quer.',
+      'Tudo o que aparece no desenho da empresa tem o que fazer, e as obras mudam a cena.',
+      'O intercâmbio tem uma página só dele, com a cidade em que você está.'
+    ],
+    melhorias: [
+      'Vinte anos na mesma empresa sem repetir uma história.',
+      'Vidas Desafio: cada uma começa com o passado, as pessoas e os problemas que a história conta.',
+      'Infância com muito mais acontecimentos, e sem repetir os que você já viveu.'
+    ],
+    correcoes: [
+      'Trocar de base para um time de outra cidade leva você a morar lá: os textos e as pessoas são do lugar novo.',
+      'No intercâmbio, não aparecem mais situações de quem está em casa.'
+    ]
+  },
+  {
     versao: '73',
     data: '2026-12-28',
     titulo: 'Do seu jeito: os nomes, o estilo e a compra rápida',

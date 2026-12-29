@@ -25,3 +25,4 @@
 .ficha74 { padding: 0 0 12px; }
 :root[data-tema='escuro'] .cena74 { filter: brightness(0.82); }
 @media (min-width: 760px) { .lugares74 { grid-template-columns: repeat(5, minmax(0, 1fr)); } .lugares74:has(> :nth-child(6)) { grid-template-columns: repeat(3, minmax(0, 1fr)); } .lugares74 > button:nth-child(odd):last-child { grid-column: auto; } .lugares74 > button:nth-child(odd):last-child .cena74 { max-width: none; } .lista74 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.mais74 { display: block; font-size: 0.8125rem; color: var(--tinta-2); }

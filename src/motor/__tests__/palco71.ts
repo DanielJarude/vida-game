@@ -12,7 +12,8 @@ import { rngDe } from '../rng';
 export const limpa = (v: Vida) => { v.momento = null; delete v.fila; delete v.desfecho13; v.caminhos.pendente = undefined; return v; };
 const por = (v: Vida, nova: Vida): Vida => { for (const k of Object.keys(v)) delete (v as unknown as Record<string, unknown>)[k]; Object.assign(v, nova); return limpa(v); };
 /** Um ano na mesma referência (`avancarAno` devolve outra vida). */
-export const umAno = (v: Vida): Vida => { const t = v.t, n = avancarAno(limpa(v)).vida; if (n.t === t) throw new Error('o ano não andou'); return por(v, n); };
+/** Passa o ano. Se o sorteio mata a pessoa, sorteia o ano de novo: estes testes seguem uma carreira, não uma morte. */
+export const umAno = (v: Vida): Vida => { const t = v.t; let n = avancarAno(limpa(v)).vida; for (let k = 1; n.morte && k < 6; k++) n = avancarAno({ ...structuredClone(v), rng: v.rng + k * 7919 }).vida; if (n.t === t) throw new Error('o ano não andou'); return por(v, n); };
 /** Uma vida adulta em outro país e outra época. */
 export function vidaEm(anos: number, pais: string, ano: number, semente: number): Vida { const ms = cidadesDoPais(pais); for (let s = semente; ; s += 1000) { const v = viverAte(nova({ semente: s, municipioId: ms[s % ms.length].id, ano: ano - anos }), anos); if (!v.morte) return limpa(v); } }
 /** Executa e põe o resultado na mesma vida (os testes seguem com a mesma referência). */

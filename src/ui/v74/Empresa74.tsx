@@ -110,7 +110,7 @@ export function Gente74({ vida, agir, c }: { vida: Vida; agir: Agir; c: Ctx74 })
           </li>))}
       </ul>
       {aqui.res('chamar')}
-      {c.a.e && l.length < 6 && quantos74(c.a) > l.length && <BotaoAcao vida={vida} agir={aqui.em('chamar')} variante="discreto" acao={op(c, { acao: 'chamar' })}>Conhecer mais alguém da equipe<small>Uma pessoa por ano. São {c.a.e.equipe} ao todo.</small></BotaoAcao>}
+      {c.a.e && l.length < 6 && quantos74(c.a) > l.length && <BotaoAcao vida={vida} agir={aqui.em('chamar')} variante="discreto" acao={op(c, { acao: 'chamar' })}>Conhecer mais alguém da equipe<small className="mais74">Uma pessoa por ano.{c.a.e.corp ? '' : ` São ${c.a.e.equipe} ao todo.`}</small></BotaoAcao>}
     </div>
   );
 }
