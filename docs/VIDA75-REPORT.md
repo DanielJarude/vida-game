@@ -37,7 +37,19 @@ A casa de praia e a palafita, da VIDA 40, nunca apareciam à venda no Brasil: as
 
 ## 5. Telas
 
-@@TELAS@@
+| Tela | Aparelho | Altura |
+|---|---|---|
+| Corte | celular, claro e escuro | 3,0 a 3,9 telas |
+| Cor e fio, Barba, Maquiagem | celular, claro e escuro | 2,6 a 3,4 |
+| As mesmas | computador, claro | 1,8 a 2,3 |
+
+Sem rolagem lateral, sem letra abaixo de 13 px, sem erro de console. Capturas e folhas de desenho em `docs/vida75-capturas/`.
+
+Defeitos achados ao abrir no navegador, todos corrigidos:
+
+- A versão montada não abria: os dados novos caíram num pacote que fechava um ciclo. Os testes não pegam isso.
+- Ao rolar, a linha de abas cobria o rosto.
+- As abas presas no alto não tinham fundo em "Eu", "Pessoas" e nos bens, e a página aparecia por trás. Era anterior à 75.
 
 ## 6. Testes
 
