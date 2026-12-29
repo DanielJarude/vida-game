@@ -5,10 +5,10 @@ import { registrarEco74 } from '../registro74';
 registrarEco74(lerEco74('industria', {
 lugares: `
 linha|A linha de produção|esteirar robo caixas +prensa +esteirar +robo +luz
-maquinas|A casa de máquinas|torno prensa ferramentas +forno +elevador +relogio +caixas
+maquinas|A casa de máquinas|torno prensa ferramentas +forno +bancada +relogio +caixas
 quali|O controle de qualidade|bancada microscopio lousa +balanca +computador +luz +estante
 refeitorio|O refeitório|mesas fogao banco +tv +vaso +cafeteira +livros
-portao|O portão da fábrica|chamine galpao caminhao +arvore +onibus +guindaste +painelsolar
+portao|O portão da fábrica|fora chamine galpao caminhao +arvore +onibus +guindaste +painelsolar
 `,
 papeis: ["linha de produção", "manutenção", "qualidade"],
 treino: "Operar máquina|Segurança|Manutenção|Medir com precisão|Solda|Eletricidade|Leitura de desenho|Qualidade|Turno da noite|Liderar equipe|Logística|Robôs",

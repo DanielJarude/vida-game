@@ -8,7 +8,7 @@ andar|O andar das equipes|computador mesao computador +computador +vaso +luz +po
 dados|O centro de dados|servidor servidor cofre +servidor +cones +painelsolar +luz
 lab|O laboratório de ideias|robo lousa bancada +tela +robo +cartaz +chips
 usa|A sala de quem usa|sofa tela mesao +camera +crianca +cafeteira +planta
-sede|A sede e o mundo|sede antena arvore +satelite +palco +globo +bicicleta
+sede|A sede e o mundo|fora sede antena arvore +satelite +palco +globo +bicicleta
 `,
 papeis: ["engenharia", "produto", "atendimento a quem usa"],
 treino: "Arquitetura de sistemas|Segurança|Dados|Desenho de telas|Falar com usuários|Inteligência artificial|Acessibilidade|Liderar equipes|Privacidade|Escala|Testes|Apresentar ideias",

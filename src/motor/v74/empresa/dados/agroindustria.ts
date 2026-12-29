@@ -4,11 +4,11 @@ import { registrarEco74 } from '../registro74';
 
 registrarEco74(lerEco74('agroindustria', {
 lugares: `
-recebe|O recebimento da safra|balanca sacos caminhao +trator +silo +hortifruti +luz
+recebe|O recebimento da safra|fora balanca sacos caminhao +trator +silo +hortifruti
 torra|Tachos e torradores|forno tanque barril +forno +relogio +chamine +esteirar
 prova|A sala de prova|mesao cadeiras prateleirinha +balanca +microscopio +lousa +luz
 embala|Embalagem e depósito|esteirar caixas caixas +robo +estante +carrob +caixas
-campo|A estrada e o campo|arvore horta casinha +trator +silo +barraca +canteiro
+campo|A estrada e o campo|fora arvore horta casinha +trator +silo +barraca +canteiro
 `,
 papeis: ["produção", "compra da safra", "expedição"],
 treino: "Torra|Classificar grãos|Prova|Caldeira|Higiene|Embalagem|Negociar safra|Frete|Manutenção|Fermentação|Estoque|Falar com produtor",

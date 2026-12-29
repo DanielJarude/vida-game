@@ -8,7 +8,7 @@ agencia|A agência|guiche recepcao banco +caixaeletronico +vaso +luz +cafeteira
 cofre|O cofre|cofre caixas balanca +cofre +luz +camera
 credito|A mesa de crédito|mesao escrivaninha arquivo +computador +cadeiras +planta +luz
 central|A central|servidor computador tela +servidor +antena +globo +luz
-rua|O banco na rua|fachada onibus barraca +arvore +bicicleta +palco +casinha
+rua|O banco na rua|fora fachada onibus barraca +arvore +bicicleta +palco +casinha
 `,
 papeis: ["agências", "crédito", "segurança e tecnologia"],
 treino: "Análise de crédito|Atendimento|Prevenção a golpes|Contas claras|Risco|Investimentos|Falar com quem deve|Leis do banco|Dados|Caixa|Pequenos negócios|Ética",

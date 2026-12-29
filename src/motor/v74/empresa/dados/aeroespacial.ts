@@ -7,7 +7,7 @@ lugares: `
 sala|A sala limpa|satelite bancada microscopio +satelite +painelsolar +luz +robo
 motor|A bancada de motores|foguete tanque prensa +turbinaav +cones +tanque +ferramentas
 controle|O controle de missão|computador tela lousa +computador +antena +luz +globo
-rampa|A rampa de lançamento|foguete torre cones +foguete +caminhao +poste +palco
+rampa|A rampa de lançamento|fora foguete torre cones +foguete +caminhao +poste +palco
 museu|O observatório e a escola|satelite livros cadeiras +globo +tela +planta +camera
 `,
 papeis: ["projeto", "montagem", "controle de missão"],

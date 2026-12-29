@@ -4,11 +4,11 @@ import { registrarEco74 } from '../registro74';
 
 registrarEco74(lerEco74('aerea', {
 lugares: `
-hangar|O hangar|aviao bancada ferramentas +turbinaav +elevador +luz +aviao
+hangar|O hangar|aviao bancada ferramentas +turbinaav +caixas +luz +aviao
 embarque|O embarque|recepcao malas esteirar +poltrona +balanca +planta +tela
 controle|A central de voos|computador mapa mesao +computador +tela +antena +luz
 bordo|A bordo|poltrona carrinho cafeteira +poltrona +tela +luz +livros
-rotas|As rotas|globo aviao torre +palco +satelite +trilho +arvore
+rotas|As rotas|fora globo aviao torre +palco +satelite +trilho +arvore
 `,
 papeis: ["cabine de comando", "cabine de passageiros", "manutenção"],
 treino: "Simulador|Primeiros socorros|Meteorologia|Mecânica de aviões|Línguas|Emergência|Bagagem|Malha de voos|Atendimento|Combustível|Fadiga|Calma",

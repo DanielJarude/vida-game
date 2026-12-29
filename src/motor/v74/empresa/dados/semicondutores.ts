@@ -7,8 +7,8 @@ lugares: `
 fab|A fábrica branca|wafer robo esteirar +wafer +robo +luz +wafer
 projeto|A sala dos circuitos|computador lousa mesao +computador +chips +vaso +cafeteira
 teste|O laboratório de testes|chips microscopio bancada +chips +balanca +luz +computador
-quimica|A água e os gases|tanque barril cones +tanque +bomba +silo +planta
-porta|A portaria do mundo|galpao caminhao caixas +aviao +onibus +arvore +globo
+quimica|A água e os gases|fora tanque barril cones +tanque +bomba +silo +planta
+porta|A portaria do mundo|fora galpao caminhao caixas +aviao +onibus +arvore +globo
 `,
 papeis: ["sala limpa", "projeto de chips", "testes"],
 treino: "Fotolitografia|Química pura|Sala limpa|Projeto de circuitos|Microscópio|Água ultrapura|Robôs|Estatística|Óptica|Materiais|Segurança química|Paciência fina",

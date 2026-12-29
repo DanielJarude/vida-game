@@ -4,11 +4,11 @@ import { registrarEco74 } from '../registro74';
 
 registrarEco74(lerEco74('construtora', {
 lugares: `
-torre|O canteiro da torre|predio guindaste betoneira +predio +escavadeira +obra +cones
-projeto|A sala de projetos|mesao escrivaninha mapa +computador +casinha +luz +lousa
+torre|O canteiro da torre|fora predio guindaste betoneira +predio +escavadeira +obra +cones
+projeto|A sala de projetos|mesao escrivaninha mapa +computador +caixas +luz +lousa
 gente_c|O alojamento e a cantina|camas mesas fogao +tv +livros +vaso +bolas
-stand|O estande de vendas|casinha recepcao sofa +vitrine +cafeteira +planta +crianca
-bairro|Os bairros da cidade|casinha arvore ponte +canteiro +jardim +onibus +palco
+stand|O estande de vendas|recepcao sofa quadro +vitrine +cafeteira +planta +crianca
+bairro|Os bairros da cidade|fora casinha arvore ponte +canteiro +jardim +onibus +palco
 `,
 papeis: ["engenharia", "canteiros", "vendas e moradores"],
 treino: "Fundações|Concreto|Segurança|Projeto|Prazos|Orçamento|Vizinhança|Instalações|Acabamento|Madeira|Terreno|Liderar canteiro",

@@ -4,11 +4,11 @@ import { registrarEco74 } from '../registro74';
 
 registrarEco74(lerEco74('laticinio', {
 lugares: `
-plataforma|A plataforma do leite|barril barril caminhao +tanque +balanca +luz +vaca
+plataforma|A plataforma do leite|fora barril barril caminhao +tanque +balanca +vaca
 queijaria|A queijaria|tanque queijos mesao +tanque +queijos +balanca +luz
 cura|A sala de cura|queijos estante queijos +queijos +relogio +estante +cofre
 lab|O laboratório|microscopio bancada geladeira +computador +luz +balanca +lousa
-pasto|O pasto e a loja|vaca arvore casinha +vaca +barraca +trator +horta
+pasto|O pasto e a loja|fora vaca arvore casinha +vaca +barraca +trator +horta
 `,
 papeis: ["queijaria", "coleta do leite", "embalagem e entrega"],
 treino: "Cura|Pasteurização|Coalho|Higiene|Prova|Iogurte|Manteiga|Coleta|Câmara fria|Laboratório|Receitas antigas|Vender queijo",

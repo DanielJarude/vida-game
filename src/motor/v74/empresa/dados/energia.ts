@@ -4,10 +4,10 @@ import { registrarEco74 } from '../registro74';
 
 registrarEco74(lerEco74('energia', {
 lugares: `
-usina|A casa das turbinas|turbinaav tanque elevador +turbinaav +prensa +luz +ferramentas
-barragem|A barragem|barragem torre arvore +barraca +passaro +escavadeira +cones
-vento|O parque de sol e vento|eolica painelsolar eolica +painelsolar +eolica +vaca +casinha
-linhas|As linhas e os postes|torre poste caminhao +poste +escavadeira +torre +arvore
+usina|A casa das turbinas|turbinaav tanque bancada +turbinaav +prensa +luz +ferramentas
+barragem|A barragem|fora barragem torre arvore +barraca +pinheiro +escavadeira +cones
+vento|O parque de sol e vento|fora eolica painelsolar eolica +painelsolar +eolica +vaca +casinha
+linhas|As linhas e os postes|fora torre poste caminhao +poste +escavadeira +torre +arvore
 centro|O centro de operação|computador mesao tela +computador +antena +cafeteira +globo
 `,
 papeis: ["usina", "linhas e redes", "atendimento"],

@@ -7,8 +7,8 @@ lugares: `
 monta|A linha de montagem|esteirar carro robo +robo +carro +prensa +luz
 motor|A casa dos motores|bancada ferramentas elevador +forno +robo +chaves +torno
 desenho|O estúdio de desenho|mesao carro lousa +computador +luz +manequim +vaso
-pista|A pista de testes|carro cones semaforo +carro +caminhao +arvore +poste
-patio|O pátio e o porto|carro carro fachada +caminhao +onibus +guindaste +trilho
+pista|A pista de testes|fora carro cones semaforo +carro +caminhao +arvore +poste
+patio|O pátio e o porto|fora carro carro fachada +caminhao +onibus +guindaste +trilho
 `,
 papeis: ["linha de montagem", "engenharia", "pista de testes"],
 treino: "Motor|Solda|Pintura|Segurança|Desenho de carros|Eletrônica|Baterias|Test drive|Qualidade|Robôs|Ergonomia|Falar com motoristas",

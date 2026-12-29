@@ -4,10 +4,10 @@ import { registrarEco74 } from '../registro74';
 
 registrarEco74(lerEco74('infraestrutura', {
 lugares: `
-estrada|A estrada em obras|escavadeira cones caminhao +trator +semaforo +poste +arvore
-ponte|A ponte|ponte guindaste torre +ponte +cones +passaro +bicicleta
-tunel|O túnel|obra escavadeira betoneira +carrob +cones +trilho +elevador
-trilhos|Trilhos e portos|trilho onibus guindaste +trilho +caixas +torre +galpao
+estrada|A estrada em obras|fora escavadeira cones caminhao +trator +semaforo +poste +arvore
+ponte|A ponte|fora ponte guindaste torre +ponte +cones +pinheiro +bicicleta
+tunel|O túnel|obra escavadeira betoneira +carrob +cones +trilho +bancada
+trilhos|Trilhos e portos|fora trilho onibus guindaste +trilho +caixas +torre +galpao
 base|A base da equipe|mesao escrivaninha computador +computador +cafeteira +vaso +livros
 `,
 papeis: ["obras", "projetos", "convivência com as cidades"],
