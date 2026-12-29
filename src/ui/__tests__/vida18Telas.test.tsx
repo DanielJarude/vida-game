@@ -107,7 +107,7 @@ describe('VIDA 18 · o personagem de costas e as silhuetas', () => {
     expect(sem).toEqual([]);
     // O terno é forma própria, e cada um tem o seu corte (sem contar a cor).
     const ternos = ['terno', 'terno_vicunha', 'terno_linho', 'terno_tres_pecas'];
-    const terno = (item: string) => renderToStaticMarkup(<Figura visual={base} genero="masculino" idade={30} corpo="mediano" pecas={[{ itemId: item, id: 't' }]} semente="s3" largura={120} />).replace(/#[0-9a-f]{3,8}\b|url\([^)]*\)/gi, '').replaceAll(item, '');
+    const terno = (item: string) => renderToStaticMarkup(<Figura visual={base} genero="masculino" idade={30} corpo="mediano" pecas={[{ itemId: item, id: 't' }]} semente="s3" largura={120} />).replace(/#[0-9a-f]{3,8}\b|url\([^)]*\)/gi, '').split(item).join('');
     expect(new Set(ternos.map(terno)).size).toBe(ternos.length);
   });
 });
