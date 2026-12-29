@@ -45,7 +45,8 @@ const VIDAS: Record<string, () => Vida> = {
   irmaoPolicial: () => { const v = casa(dono(8), 'apto_1q'); comParente(v, 'irmao', 38, 'masculino', 70).p.ocupacao = 'policial'; return v; }
 };
 const abre = (v: Vida) => { v = agir(v, { acao: 'abrir' }); expect(v.agencia71).toBeTruthy(); return v; };
-const ano = (v: Vida) => { const t = v.t; for (let k = 0; k < 6 && v.t === t; k++) v = responderTudo(avancarAno(v).vida); expect(v.t).toBeGreaterThan(t); v.momento = null; return v; };
+/** Passa o ano. Se o sorteio mata a pessoa, sorteia de novo: aqui se segue a agência, não uma morte. */
+const ano = (v0: Vida) => { const t = v0.t; let v = v0; for (let z = 0; z < 6; z++) { v = z ? { ...structuredClone(v0), rng: v0.rng + z * 7919 } : v0; for (let k = 0; k < 6 && v.t === t && !v.morte; k++) v = responderTudo(avancarAno(v).vida); if (!v.morte) break; } expect(v.t).toBeGreaterThan(t); v.momento = null; return v; };
 /** Manda gente até dar conta, sem repetir ninguém. */
 const escala = (a: Agencia71): Record<string, string> => { const onde: Record<string, string> = {}, livres = ['eu', ...a.eq.map(m => m.id)]; const g = a.grande && !a.grande.pronto ? grande71(a.grande.id)!.caps[a.grande.cap] : undefined;
   const vale = (id: string): number => { const h = id === 'eu' ? [2, 2, 2] : a.eq.find(m => m.id === id)!.hab; return h.reduce((t, n, k) => t + Math.min(n, Math.max(0, g!.pede[k] - a.grande!.pts[k])), 0); };
@@ -115,7 +116,7 @@ describe('a rodada', () => {
         if (grandeNaPorta71(v)) { v = agir(v, { acao: 'grande' }); expect(v.agencia71!.grande).toBeTruthy(); }
         const responde = () => { for (let k = 0; k < 4; k++) { const e = eventoAg71(v); if (e) { decisoes++; for (const t of [e.titulo, e.sobre, e.texto, ...e.ops.flatMap(o => [o.rotulo, o.ef])]) expect(t).not.toMatch(/[{}—]|undefined|NaN/); v.financas.conta = 400000; const o = e.ops.findIndex((_, j) => pode(v, { acao: 'evento', op: j })); expect(o).toBeGreaterThanOrEqual(0); v = agir(v, { acao: 'evento', op: o }); }
           const g = v.agencia71!.grande; if (g?.pronto) { decisoes++; if (g.cap === 3) { expect(finais71(v)).toHaveLength(3); const t0 = g.t; v = agir(v, { acao: 'cap', op: 0 }); grandes++; const anos = (v.t - t0) / 12; expect(anos).toBeGreaterThanOrEqual(3); expect(anos).toBeLessThanOrEqual(8); } else v = agir(v, { acao: 'cap', op: 0 }); } } };
-        responde(); expect(v.agencia71!.casos).toHaveLength(3); expect(disponibilidade(v, op({ acao: 'rodar', onde: escala(v.agencia71!) })), JSON.stringify([v.agencia71!.ev, v.agencia71!.rodou, v.agencia71!.grande?.pronto, v.t - v.agencia71!.t])).toMatchObject({ grau: 'permitido' }); v = agir(v, { acao: 'rodar', onde: escala(v.agencia71!) });
+        responde(); expect(v.agencia71!.casos).toHaveLength(3); expect(disponibilidade(v, op({ acao: 'rodar', onde: escala(v.agencia71!) })), JSON.stringify([v.morte?.causa ?? 'viva', v.agencia71!.ev, v.agencia71!.rodou, v.agencia71!.grande?.pronto, v.t - v.agencia71!.t])).toMatchObject({ grau: 'permitido' }); v = agir(v, { acao: 'rodar', onde: escala(v.agencia71!) });
         if (eventoAg71(v) || v.agencia71!.grande?.pronto) expect(esperas58(v).some(e => e.id.startsWith('agencia71'))).toBe(true);
         responde(); { const g = v.agencia71!.grande; diario.push([n, Math.round(v.detetive70!.rep), g?.cap, g?.pts, v.agencia71!.eq.length, v.agencia71!.grandes.length]); } v.agencia71!.caixa = Math.max(v.agencia71!.caixa, 300000); v = ano(v); if (v.agencia71) expect(Number.isFinite(v.agencia71.caixa)).toBe(true);
       }

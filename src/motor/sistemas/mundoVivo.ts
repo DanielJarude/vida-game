@@ -227,7 +227,7 @@ function acontecerCom(v: Vida, r: Rng, p: Pessoa, vin: Vinculo): boolean {
     p.renda = liquido(salarioLocal(ocupacao('dono_comercio'), p.municipioId, 0.7 + r.next() * 0.6), 'autonomo', paisDaCidade(p.municipioId));
     garantirVida(p).trajetoria.push({ t: v.t, texto: `Abriu ${ramo}.`, tipo: 'trabalho' });
     noticia(v, 'pessoas', `${p.nome} largou o emprego e abriu ${ramo}${p.municipioId === v.moradia.municipioId ? ' — você foi à inauguração' : ''}.`, { pessoas: [p.id] });
-    if (p.municipioId === v.moradia.municipioId && perto) lembrarCom(v, p.id, `A inauguração de ${ramo.replace(/^uma? /, 'a ')} de ${p.nome}.`, 'ritual', 1);
+    if (p.municipioId === v.moradia.municipioId && perto) lembrarCom(v, p.id, `A inauguração ${ramo.replace(/^uma /, 'da ').replace(/^um /, 'do ')} de ${p.nome}.`, 'ritual', 1);
     return true;
   }
   // Um parente adulto (irmão, primo, tio) muda de cidade: a convivência muda — e a visita vira viagem.
