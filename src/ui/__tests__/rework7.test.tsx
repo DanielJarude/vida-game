@@ -55,6 +55,7 @@ const nada = () => {};
 function vida(idade: number, ajuste: (v: Vida) => void = () => {}, semente = 7): Vida {
   let v = criarVida({ nome: 'Lia', sobrenome: 'Prado', genero: 'feminino', municipioId: 'recife-pe', semente });
   for (let i = 0; i < idade; i++) { v = avancarAno(v).vida; v.momento = null; v.caminhos.pendente = undefined; }
+  if (v.morte) return vida(idade, ajuste, semente + 1); // quem morreu no caminho não tem vida para continuar
   v.caminhos.processo = undefined;
   ajuste(v);
   return v;
