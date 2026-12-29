@@ -72,6 +72,7 @@ Uma rodada completa, em 40 partes. Cada falha foi investigada e corrigida, e só
 
 ## 8. Publicação
 
-Publicação autorizada em 29/12/2026, só para esta versão: site e app do Android (VIDA 75, código 7500). @@APK@@
+Publicação autorizada em 29/12/2026, só para esta versão: site e app do Android (VIDA 75, código 7500). No emulador, sem
+internet, o app instalou por cima do da 74 com a vida mantida, entrou nela, fechou à força e reabriu.
 
 O estado no ar é conferido depois do envio, fora deste arquivo.
