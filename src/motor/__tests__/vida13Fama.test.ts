@@ -20,7 +20,8 @@ import {
 import type { ConquistaEsportiva, Empresa, Vida } from '../tipos';
 
 let BASE: Vida;
-beforeAll(() => { BASE = adulto(38, { municipioId: 'sao-paulo-sp', semente: 73 }); });
+// `adulto` já viveu os anos antes (e pode ter ficado conhecido sozinho, na política ou na arte): começamos sem nome nenhum.
+beforeAll(() => { BASE = adulto(38, { municipioId: 'sao-paulo-sp', semente: 73 }); delete BASE.fama13; delete BASE.notoriedade; });
 const nova = () => structuredClone(BASE);
 const comNome = (v: Vida, valor: number, fonte: 'esporte' | 'arte' | 'politica' | 'negocio' | 'rede') => { v.notoriedade = { valor, pico: valor, t: v.t, fonte, origens: { [fonte]: valor } }; return v; };
 const titulo = (v: Vida, anosAtras: number, extra: Partial<ConquistaEsportiva> = {}): ConquistaEsportiva => ({ tipo: 'titulo', modalidade: 'futebol', ano: anoDe(v.t) - anosAtras, t: v.t - anosAtras * 12, competicao: 'Série A', clube: 'Atlético Paulistano', papel: 'protagonista', texto: 'Campeão da Série A', ...extra });

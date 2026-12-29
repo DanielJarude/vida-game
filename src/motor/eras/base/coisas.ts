@@ -16,6 +16,7 @@
 import type { Coisa } from '../../dados/coisas';
 import type { Vida } from '../../tipos';
 import { ehPeca70 } from '../../dados/desafios70';
+import { ehPremio76 } from '../../dados76/conquistas76';
 /** O ano civil de um instante (sem importar `tempo`: a base histórica não depende de nenhum pacote de cima). */
 const anoDe = (t: number) => Math.floor(t / 12);
 import { tecnologia, existeNoBrasil, anoNoBrasil, nomeDaTecnologia } from './contexto';
@@ -90,6 +91,7 @@ export function coisaNoAno(c: Coisa, ano: number): Coisa {
 /** Vida histórica: a coisa existe para esta pessoa agora? (o motivo, quando não) */
 export function motivoSemCoisa(v: Vida, id: string): string | undefined {
   if (ehPeca70(id) && !v.exclusivos70?.includes(id)) return 'Só depois de cumprir a Vida Desafio dela.';
+  if (ehPremio76(id)) return v.exclusivos70?.includes(id) ? undefined : 'Só depois da conquista que libera esta peça.';
   if (!v.era) return undefined;
   const ano = anoDe(v.t);
   const e = COISAS_NA_EPOCA[id];

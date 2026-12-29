@@ -13,6 +13,7 @@ import { JOIAS20 } from '../dados20/joias20';
 import { ITENS_ESTILO_21 } from '../dados21/estilo/estilo21';
 import { ITENS_ESTILO_22 } from '../dados22/estilo/estilo22';
 import { ITENS_ESTILO_75 } from '../dados75/estilo75';
+import { ITENS_ESTILO_76 } from '../dados76/premios76';
 import { ITENS_ESTILO_ERAS } from '../eras/base/moda';
 import { BARBAS_13, BARBAS_COM_BIGODE_13, CORES_TINTA_13, CORTES_13, NOME_COR_13 } from './aparencia13';
 import { BARBAS_40, BARBAS_COM_BIGODE_40, CORTES_40 } from '../dados40/aparencia40';
@@ -342,6 +343,8 @@ export const ITENS_ESTILO: readonly ItemEstilo[] = [
   ...ITENS_ESTILO_75,
   // ERAS v2: as peças da época (à venda só numa vida histórica, no período delas: `eras/base/moda`).
   ...ITENS_ESTILO_ERAS,
+  // VIDA 76: as peças das conquistas (`dados76/premios76`).
+  ...ITENS_ESTILO_76,
   // VIDA 70: as peças das Vidas Desafio (`dados/desafios70`).
   { id: 'ex70_vagalume', nome: 'Tênis Vaga-lume', categoria: 'roupa', lugar: 'pes', preco: 1900, nivel: 4, exclusivo70: true, estilos: ['streetwear', 'esportivo'], ocasioes: ['dia', 'festa'], descricao: 'A sola acende a cada passo.' },
   { id: 'ex70_constelacao', nome: 'Vestido Constelação', categoria: 'roupa', lugar: 'corpo', preco: 28000, luxo: true, nivel: 6, exclusivo70: true, visual: { roupa: 'elegante' }, estilos: ['luxuoso', 'elegante'], ocasioes: ['evento', 'festa'], descricao: 'Azul da noite, bordado com o céu de uma data só.' },

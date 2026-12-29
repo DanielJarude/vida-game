@@ -28,7 +28,9 @@ describe('VIDA 61 · a aposentadoria como travessia', () => {
     expect(pode(aposentado(6102, 5), 'apos61_vazio')).toBe(true);
     expect(pode(aposentado(6103, 30), 'apos61_vazio')).toBe(false);
     expect(pode(aposentado(6104, 5, x => { x.fatos['apos61_rotina'] = 1; }), 'apos61_vazio')).toBe(false);
-    expect(pode(adulto(66, { semente: 6105 }), 'apos61_vazio')).toBe(false);
+    // Quem não se aposentou (os anos vividos antes podem ter aposentado sozinhos).
+    const naAtiva = adulto(66, { semente: 6105 }); delete naAtiva.trabalho.aposentadoria;
+    expect(pode(naAtiva, 'apos61_vazio')).toBe(false);
   });
 
   it('voluntariar sobe o ânimo 8; ficar em casa o derruba 5; viajar gasta o valor dito', () => {

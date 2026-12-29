@@ -336,7 +336,12 @@ export const VERSOES_EXCLUSIVAS70: readonly VersaoVeiculo[] = [
   { ...EX70, id: 'ex70_estereo', classe: 'utilitario', modelo: 'Van Estéreo', dica: 'van com dezesseis caixas de som', preco: 310000, artigo: 'a', lugares: 5, forma: 'suv_grande' },
   { ...EX70, id: 'ex71_relampago', classe: 'carro_luxo', modelo: 'Relâmpago 33', dica: 'carro de 1933 com o motor à mostra', preco: 540000, artigo: 'o', lugares: 2, forma: 'esportivo' },
   { ...EX70, id: 'ex71_garca', classe: 'utilitario', modelo: 'Carro Anfíbio Garça', dica: 'carro que também navega', preco: 480000, artigo: 'o', lugares: 5, forma: 'suv_grande' },
-  { ...EX70, id: 'ex71_chaleira', classe: 'moto_grande', modelo: 'Triciclo Chaleira', dica: 'triciclo a vapor', preco: 96000, artigo: 'o', lugares: 2 }
+  { ...EX70, id: 'ex71_chaleira', classe: 'moto_grande', modelo: 'Triciclo Chaleira', dica: 'triciclo a vapor', preco: 96000, artigo: 'o', lugares: 2 },
+  // VIDA 76: os das conquistas (`dados76/conquistas76`).
+  { ...EX70, id: 'cq76_primeiro_carro', classe: 'carro_compacto', modelo: 'Buggy Primeira Marcha', dica: 'buggy sem teto', preco: 48000, artigo: 'o', lugares: 4, forma: 'compacto' },
+  { ...EX70, id: 'cq76_cem_milhoes', classe: 'superesportivo', modelo: 'Cupê Meia-Noite', dica: 'cupê comprido com fio de ouro', preco: 3900000, artigo: 'o', lugares: 2, forma: 'esportivo' },
+  { ...EX70, id: 'cq76_presidente', classe: 'carro_luxo', modelo: 'Conversível da Posse', dica: 'conversível de cerimônia', preco: 690000, artigo: 'o', lugares: 5, forma: 'seda' },
+  { ...EX70, id: 'cq76_um_desafio', classe: 'moto_media', modelo: 'Moto Vira-Página', dica: 'moto baixa com o tanque pintado à mão', preco: 34000, artigo: 'a', lugares: 2 }
 ];
 export const VERSOES_VEICULO: readonly VersaoVeiculo[] = [...VERSOES_EXCLUSIVAS70, ...VERSOES_DE_ANTES, ...VERSOES_VEICULO_129, ...VERSOES_MOTOS_CLASSICAS, ...VERSOES_DA_EPOCA, ...VERSOES_DA_EPOCA_MUNDO, ...VERSOES_21, ...VERSOES_36, ...VERSOES_66, ...VERSOES_75];
 export const VERSOES_ATUAIS: readonly VersaoVeiculo[] = VERSOES_VEICULO.filter(x => !x.epoca && !x.exclusivo70);

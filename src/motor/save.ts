@@ -20,6 +20,7 @@
 
 import { LIMITE_LIDOS76, lidosParaAProxima76 } from './v76/lido76';
 import { pecasValidas70 } from './dados/desafios70';
+import { conquistadasValidas76, type Conquistadas76, type Feita76 } from './dados76/conquistas76';
 import { igualarTrisal69 } from './sistemas/combinados69';
 import { ALIMENTACOES24, composicaoValida, METODOS24, OBJETIVOS24, REGIOES24, REGIOES_DE_PELO24 } from './v24/corpo/corpo24';
 import { normalizarEra } from './eras/base/contexto';
@@ -1574,6 +1575,17 @@ export interface Estatisticas {
   recomecadas?: { vistos: string[] }[];
   /** VIDA 70: as peças que as Vidas Desafio cumpridas liberaram neste aparelho (`dados/desafios70`). */
   desbloqueios?: string[];
+  /** VIDA 76: as conquistas feitas neste aparelho (`dados76/conquistas76`). */
+  conquistas76?: Conquistadas76;
+}
+
+/** VIDA 76: guarda as conquistas novas (a primeira vez é a que fica). */
+export function registrarConquistas76(ids: readonly string[], de: Feita76, s: Armazenamento | null = armazenamentoPadrao()): void {
+  const e = lerEstatisticas(s), xs: Conquistadas76 = { ...e.conquistas76 };
+  for (const id of ids) xs[id] ??= { ...de };
+  const ok = conquistadasValidas76(xs);
+  if (!ok) return;
+  try { s?.setItem(CHAVE_ESTATISTICAS, JSON.stringify({ ...e, conquistas76: ok })); } catch { /* sem espaço */ }
 }
 
 /** VIDA 70: libera uma peça (uma vez só). */
@@ -1590,7 +1602,9 @@ export function lerEstatisticas(s: Armazenamento | null = armazenamentoPadrao())
     const bruto = s?.getItem(CHAVE_ESTATISTICAS);
     if (!bruto) return vazio;
     const d = JSON.parse(bruto);
+    const c76 = conquistadasValidas76(d.conquistas76);
     return {
+      ...(c76 ? { conquistas76: c76 } : {}),
       vidasJogadas: num(d.vidasJogadas, 0, 0, 1e9),
       totalAnosVividos: num(d.totalAnosVividos, 0, 0, 1e9),
       maiorIdade: num(d.maiorIdade, 0, 0, 200),

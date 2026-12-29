@@ -23,6 +23,7 @@ const quem = (v: Vida) => (v.morte ? `${v.eu.nome} (legado)` : `${v.eu.nome}, ${
 const porExtenso = (v: Vida) => (v.morte ? `${v.eu.nome} ${v.eu.sobrenome}, legado` : `${v.eu.nome} ${v.eu.sobrenome}, ${anos(idade(v))}`);
 const lista = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} e ${xs[xs.length - 1]}`);
 const dia = (iso: string) => new Date(iso).toLocaleDateString('pt-BR');
+const dizConquistas = (n: number) => (n === 1 ? 'Uma conquista' : `${n} conquistas`);
 const nomeDaPeca = (id: string) => peca70(id)?.nome ?? id;
 const Rosto = ({ v, t }: { v: Vida; t: number }) => <Retrato especie={undefined} genero={v.eu.genero} idade={idade(v)} visual={v.eu.visual} semente="eu" tamanho={t} rotulo={porExtenso(v)} />;
 
@@ -89,6 +90,7 @@ export function Copia71({ c }: { c: ControleVida }) {
     const n = novidades71(aqui, x.copia), feito: string[] = [];
     x.plano.vai.forEach((k, j) => { const l = x.copia.vidas[j], sai = aqui.vidas[k]; if (k >= 0 && l && 'vida' in l) feito.push(`${porExtenso(l.vida)}, na Vida ${k + 1}${sai ? `, no lugar de ${'vida' in sai ? quem(sai.vida) : 'uma vida que não abria'}` : ''}`); });
     if (x.plano.pecas && n.pecas.length) feito.push(`${n.pecas.length === 1 ? 'Uma peça' : `${n.pecas.length} peças`}: ${lista(n.pecas.map(nomeDaPeca))}`);
+    if (x.plano.pecas && n.conquistas) feito.push(dizConquistas(n.conquistas));
     if (x.plano.livros && n.livros.length) feito.push(`${n.livros.length === 1 ? 'Um livro' : `${n.livros.length} livros`} na estante`);
     if (x.plano.livros && n.passadas) feito.push(`${n.passadas === 1 ? 'Uma vida passada' : `${n.passadas} vidas passadas`} na lista`);
     if (x.plano.pref && n.pref) feito.push('As preferências da cópia');
@@ -130,10 +132,11 @@ export function Copia71({ c }: { c: ControleVida }) {
 }
 
 function Guardar({ aqui, ultima, ocupado, guardar }: { aqui: Conteudo71; ultima: string | null; ocupado: boolean; guardar: () => Promise<void> }) {
-  const pecas = aqui.estatisticas.desbloqueios ?? [], nada = !aqui.vidas.some(Boolean) && !pecas.length && !aqui.livros.length && !aqui.estatisticas.historico.length;
+  const feitas = Object.keys(aqui.estatisticas.conquistas76 ?? {}).length, pecas = aqui.estatisticas.desbloqueios ?? [], nada = !aqui.vidas.some(Boolean) && !pecas.length && !feitas && !aqui.livros.length && !aqui.estatisticas.historico.length;
   return <>
     <section><h2>O que vai no arquivo</h2><Gavetas aqui={aqui.vidas} />
       <Linha t="Peças exclusivas" s={pecas.length ? lista(pecas.map(nomeDaPeca)) : 'Nenhuma ainda'} lado={<span>{pecas.length}</span>} />
+      <Linha t="Conquistas" lado={<span>{feitas}</span>} />
       <Linha t="Estante" s={aqui.livros.length ? `${aqui.livros.slice(0, 4).map(l => l.nome).join(', ')}${aqui.livros.length > 4 ? ` e mais ${aqui.livros.length - 4}` : ''}` : 'Nenhum livro ainda'} lado={<span>{aqui.livros.length}</span>} />
       <Linha t="Vidas passadas" lado={<span>{aqui.estatisticas.historico.length}</span>} />
       <Linha t="Preferências" s={dizerPref71(aqui.pref)} />
@@ -165,7 +168,7 @@ const chegaEm = (x: Aberto, k: number): Vida | null => { const j = x.plano.vai.i
 function Dentro({ aqui, x, ocupado, mudar, fechar, seguir }: { aqui: Conteudo71; x: Aberto; ocupado: boolean; mudar: (p: Plano71) => void; fechar: () => void; seguir: (sai: boolean) => void }) {
   const { copia, plano } = x, n = novidades71(aqui, copia);
   const saem = aqui.vidas.flatMap((l, k) => (l && chegaEm(x, k) ? ['vida' in l ? quem(l.vida) : `a Vida ${k + 1}, que não abre`] : []));
-  const nada = !plano.vai.some(k => k >= 0) && !(plano.pecas && n.pecas.length) && !(plano.livros && (n.livros.length || n.passadas)) && !(plano.pref && n.pref);
+  const nada = !plano.vai.some(k => k >= 0) && !(plano.pecas && (n.pecas.length || n.conquistas)) && !(plano.livros && (n.livros.length || n.passadas)) && !(plano.pref && n.pref);
   const para = (j: number, k: number) => mudar({ ...plano, vai: plano.vai.map((z, m) => (m === j ? k : k >= 0 && z === k ? -1 : z)) });
   const temLivros = copia.livros.length > 0 || copia.estatisticas.historico.length > 0;
   const chegam = [...(n.livros.length ? [`${n.livros.length === 1 ? 'o livro' : 'os livros'} de ${lista(n.livros.slice(0, 5).map(l => l.nome))}${n.livros.length > 5 ? ` e mais ${n.livros.length - 5}` : ''}`] : []), ...(n.passadas ? [n.passadas === 1 ? 'uma vida passada' : `${n.passadas} vidas passadas`] : [])];
@@ -189,7 +192,7 @@ function Dentro({ aqui, x, ocupado, mudar, fechar, seguir }: { aqui: Conteudo71;
     </section>
     <section><h2>Como vai ficar</h2><Gavetas aqui={aqui.vidas} entra={k => chegaEm(x, k)} />
       {saem.length > 0 && <p className="copia71__ruim">{saem.length > 1 ? 'Saem' : 'Sai'} deste aparelho: {lista(saem)}.</p>}
-      {(copia.estatisticas.desbloqueios?.length ?? 0) > 0 && <Linha t="Juntar as peças" s={n.pecas.length ? `Chega: ${lista(n.pecas.map(nomeDaPeca))}. Nenhuma sai.` : 'Você já tem todas.'} lado={n.pecas.length > 0 && <SimNao rotulo="Juntar as peças" on={plano.pecas} mudar={y => mudar({ ...plano, pecas: y })} />} />}
+      {((copia.estatisticas.desbloqueios?.length ?? 0) > 0 || !!copia.estatisticas.conquistas76) && <Linha t="Juntar as peças e as conquistas" s={n.pecas.length + n.conquistas ? `Chega: ${lista([...n.pecas.map(nomeDaPeca), ...(n.conquistas ? [dizConquistas(n.conquistas).toLowerCase()] : [])])}. Nada sai.` : 'Você já tem todas.'} lado={n.pecas.length + n.conquistas > 0 && <SimNao rotulo="Juntar as peças e as conquistas" on={plano.pecas} mudar={y => mudar({ ...plano, pecas: y })} />} />}
       {temLivros && <Linha t="Juntar a estante e as vidas passadas" s={<>{chegam.length ? `Chega: ${lista(chegam)}. Nada sai.` : n.sobram ? '' : 'Você já tem tudo.'}{n.sobram > 0 && ` A estante guarda 24 livros: ${n.sobram === 1 ? 'um fica' : `${n.sobram} ficam`} de fora.`}</>} lado={chegam.length > 0 && <SimNao rotulo="Juntar a estante e as vidas passadas" on={plano.livros} mudar={y => mudar({ ...plano, livros: y })} />} />}
       {Object.keys(copia.pref).length > 0 && <Linha t="Usar as preferências da cópia" s={n.pref ? `Da cópia: ${dizerPref71(copia.pref)}. Daqui: ${dizerPref71(aqui.pref)}.` : 'São as mesmas daqui.'} lado={n.pref && <SimNao rotulo="Usar as preferências da cópia" on={plano.pref} mudar={y => mudar({ ...plano, pref: y })} />} />}
       <div className="copia71__botoes copia71__botoes--fim"><button type="button" className="botao botao--principal" disabled={nada || ocupado} onClick={() => seguir(saem.length > 0)}>{ocupado ? 'Trazendo…' : nada ? 'Nada escolhido' : saem.length ? 'Conferir o que sai' : 'Trazer'}</button></div>

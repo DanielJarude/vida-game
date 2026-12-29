@@ -1,0 +1,19 @@
+/* VIDA 76 · as conquistas */
+.conquistas76 { max-width: 860px; margin: 0 auto; padding: var(--space-4) var(--space-4) var(--space-6); display: grid; gap: var(--space-3); }
+#root .conquistas76 > .botao { justify-self: start; min-height: 44px; }
+.conquistas76 h1, .conquistas76 h2, .conquistas76 p { margin: 0; } .conquistas76 h2 { font-size: 1.125rem; margin-top: var(--space-3); }
+.conquistas76__conta { display: flex; align-items: center; gap: 14px; font-size: 1.125rem; } .conquistas76__conta b { flex: none; } .conquistas76__conta progress { flex: 1; min-width: 0; height: 10px; accent-color: var(--acao); }
+.conquistas76__grupos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.conquistas76__grupos button { display: grid; gap: 1px; min-height: 56px; padding: 8px 12px; text-align: left; align-content: center; border: 2px solid var(--linha); border-radius: 12px; background: var(--superficie); color: var(--tinta); font: inherit; cursor: pointer; }
+.conquistas76__grupos button:hover { background: var(--veu-1); } .conquistas76__grupos button[aria-pressed='true'] { border-color: var(--acao); } .conquistas76__grupos span { font-size: 0.875rem; color: var(--tinta-2); }
+.conquistas76__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.conquista76 { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 4px 14px; align-items: center; padding: 12px; border-radius: 14px; background: var(--superficie); }
+.conquista76__arte { display: grid; place-items: center; min-height: 84px; } .conquista76__arte svg { max-width: 100%; height: auto; }
+.conquista76__arte i { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 14px; background: var(--veu-1); color: var(--tinta-2); font-size: 1.75rem; font-weight: 700; font-style: normal; }
+.conquista76:not(.conquista76--feita) .conquista76__arte svg { filter: grayscale(1); opacity: 0.5; }
+[data-tema='escuro'] .conquista76:not(.conquista76--feita) .conquista76__arte svg:not(.arte76__papel) { filter: grayscale(1) drop-shadow(0 0 1px #b9c6e6); opacity: 0.6; }
+.conquista76__arte .figura { width: 84px; }
+[data-tema='escuro'] .conquista76--feita .conquista76__arte svg:not(.arte76__papel) { filter: drop-shadow(0 0 1px #b9c6e6); }
+.conquista76__texto { display: grid; gap: 3px; } .conquista76__texto b { font-size: 1.0625rem; } .conquista76__texto small { font-size: 0.875rem; color: var(--tinta-2); }
+.conquista76__selo { grid-column: 2; justify-self: start; font-size: 0.875rem; font-weight: 700; padding: 2px 10px; border-radius: 99px; border: 1.5px solid var(--bom); }
+@media (min-width: 760px) { .conquistas76__grupos { grid-template-columns: repeat(4, minmax(0, 1fr)); } .conquista76 { grid-template-columns: 110px minmax(0, 1fr) auto; } .conquista76__selo { grid-column: auto; } }

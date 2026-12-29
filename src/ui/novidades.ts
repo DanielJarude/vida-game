@@ -28,8 +28,11 @@ export const NOTAS: NotaDeVersao[] = [
   {
     versao: '76',
     data: '2026-12-29',
-    titulo: 'Menos repetição, de uma vida para a outra',
+    titulo: 'Conquistas, e menos repetição',
     novidades: [
+      'Conquistas no menu inicial: são 50, valem para todas as vidas do aparelho, e quatro ficam escondidas até acontecerem.',
+      'Cada conquista põe à venda uma peça nova: roupas, joias, móveis, tatuagens, carros e uma moto. O que já era livre continua livre.',
+      'O que as suas vidas passadas já provam vem marcado.',
       'O jogo lembra o que você já leu, também nas vidas anteriores: primeiro vem o que é inédito, e só depois o que já apareceu.',
       'Centenas de mensagens e falas novas no celular: saudade, convite, aniversário, reencontro, notícias da família.',
       'Situações comuns a quase toda vida, como uma despedida ou o fim da escola, agora chegam de jeitos diferentes.'

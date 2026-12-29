@@ -18,6 +18,7 @@
  * - AS COMPOSIÇÕES: o estúdio monta a manga, a meia manga, o peito, as costas ou a perna com vários desenhos (um por
  *   região) e um fundo que os une; o que já está na região entra no conjunto (nada é refeito).
  */
+import { conquistaDoPremio76, ehPremio76 } from '../dados76/conquistas76';
 import type { ComposicaoDeTatuagens, Tatuagem, Vida } from '../tipos';
 import { escrever, idade } from '../nucleo';
 import { economiaLocal } from '../dados/lugares';
@@ -210,6 +211,7 @@ export function resolverPedido(v: Vida, p: PedidoDeTatuagem): PedidoResolvido | 
 export function disponibilidadePedido(v: Vida, p0: PedidoDeTatuagem): Veredito {
   const c = bloqueiosComuns(v);
   if (c) return c;
+  if (ehPremio76(p0.desenho) && !v.exclusivos70?.includes(p0.desenho)) return bloqueio('impossivel', `Esse desenho é de uma conquista: ${conquistaDoPremio76(p0.desenho)!.nome}.`);
   const p = resolverPedido(v, p0);
   if ('erro' in p) return bloqueio(p.grau, p.erro);
   const d = desenhoDeTatuagem(p.desenho)!;

@@ -77,7 +77,7 @@ export const LINHA76: readonly Variacao76[] = [
 export const COPA76: string[] = [
   'A Copa coube inteira no almoço: um jogo por garfada, e ninguém lavando a louça.', 'Na final do mundial de seleções, a rua ficou vazia por duas horas. Dava para ouvir a televisão do vizinho com um segundo de atraso.', 'Uma seleção que ninguém sabia apontar no mapa chegou à semifinal. Venderam a camisa dela em toda esquina.', 'O mundial foi decidido nos pênaltis. Alguém da família assistiu de costas, e deu sorte, ou azar.',
   'A Copa teve um gol de bicicleta que as crianças passaram o ano tentando repetir no recreio.', 'No ano do mundial de seleções, a cidade pendurou bandeirinha em março e só tirou em novembro.', 'Teve jogo da Copa às três da manhã. No dia seguinte, a cidade inteira trabalhou de olhos vermelhos.', 'O juiz da final virou o nome mais xingado do país por uma semana.',
-  'No bolão da Copa, ganhou a pessoa que não entendia nada de futebol e escolheu pelas cores.', 'A seleção caiu cedo. Sobrou metade da carne do churrasco e a televisão nova, em doze vezes.', 'O álbum da Copa parou o bairro: faltava sempre a mesma figurinha, para todo mundo.', 'O mundial apresentou um menino de dezoito anos que driblava rindo. Em um mês, havia três cachorros com o nome dele na rua.',
+  'No bolão da Copa, ganhou quem não entendia nada de futebol e apostou pelas cores.', 'A seleção caiu cedo. Sobrou metade da carne do churrasco e a televisão nova, em doze vezes.', 'O álbum da Copa parou o bairro: faltava sempre a mesma figurinha, para todo mundo.', 'O mundial apresentou um menino de dezoito anos que driblava rindo. Em um mês, havia três cachorros com o nome dele na rua.',
   'O mundial deste ano teve estádio cheio, zebra e um hino cantado à capela que arrepiou até quem não gosta de bola.', 'Ano de Copa: a padaria fez pão com as cores da seleção. Ficou feio, e acabou todo dia.'
 ];
 export const JOGOS76: string[] = [
@@ -89,5 +89,5 @@ export const JOGOS76: string[] = [
 export const ENVELOPE76: ((quem: string, valor: string) => string)[] = [
   (q, x) => `${q} escondeu ${x} dentro de um livro e passou a festa perguntando se você já tinha começado a ler.`, (q, x) => `${q} deu ${x} em moedas, num pote de doce. Levou uma tarde para contar.`, (q, x) => `Um aperto de mão de ${q}, e ${x} ficaram na sua palma. Ninguém viu. Todo mundo viu.`,
   (q, x) => `${q} deu ${x} de aniversário, "um tanto por cada vez que você me visitou". Você prometeu ir mais.`, (q, x) => `No bolso do casaco que ${q} deu, havia ${x} e uma bala.`, (q, x) => `${q} perguntou o que você queria ser e deu ${x} "para começar".`, (q, x) => `O presente de ${q} foi um cofrinho, já com ${x} dentro.`, (q, x) => `${q} deu ${x} e um beijo estalado na testa.`,
-  (q, x) => `${q} pagou uma dívida de aposta no seu aniversário: ${x}. Você tinha dito que ia tirar dez.`, (q, x) => `Veio de ${q} uma carta curta, com ${x} e um erro de português que você nunca corrigiu.`
+  (q, x) => `${q} pagou uma dívida de aposta no seu aniversário: ${x}. Você tinha dito que ia tirar dez.`, (q, x) => `Veio de ${q} uma carta curta, com ${x} e um erro de ortografia que você nunca corrigiu.`
 ];

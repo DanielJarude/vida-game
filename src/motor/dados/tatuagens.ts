@@ -19,6 +19,7 @@
  * a renda e o pingente do ornamental, a mancha da aquarela no abstrato.
  */
 
+import { DESENHOS_76 } from '../dados76/premios76';
 import { DESENHOS_129, NOME_ESTILO_129, type EstiloDeTatuagem129, type TemaDeTatuagem } from './tatuagens129';
 import { DESENHOS_13 } from './tatuagens13';
 import { MODELOS_40 } from './tatuagens40';
@@ -271,7 +272,9 @@ export const DESENHOS: readonly DesenhoDeTatuagem[] = [
   ...DESENHOS_13,
   ...DESENHOS_17,
   // VIDA 73: a família, a música, o esporte, o ofício, o Brasil de todo dia e os bichos de casa.
-  ...DESENHOS_73
+  ...DESENHOS_73,
+  // VIDA 76: as das conquistas (só para quem as liberou: `sistemas/tatuagens.disponibilidadePedido`).
+  ...DESENHOS_76
 ];
 const POR_ID = new Map(DESENHOS.map(d => [d.id, d]));
 export const desenhoDeTatuagem = (id: string) => POR_ID.get(id);

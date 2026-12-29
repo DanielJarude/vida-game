@@ -12,6 +12,7 @@ import { pecaDaJoia20, type PecaJoia20 } from './joias20';
 import { PECAS_21 } from './pecas21';
 import { PECAS_22 } from './pecas22';
 import { PECAS_75 } from './pecas75';
+import { PECAS_76 } from './pecas76';
 import { PECAS_ERAS } from '../eras/pecasEras';
 
 export type Estampa = 'listras' | 'xadrez' | 'floral' | 'wax' | 'chita' | 'banda' | 'time' | 'logo' | 'tachas' | 'geometrica';
@@ -210,6 +211,7 @@ export const PECAS: Record<string, Peca | Conjunto> = {
   // VIDA 22: as básicas novas (`pecas22`).
   ...PECAS_22,
   ...PECAS_75,
+  ...PECAS_76,
   // ERAS v2: as peças da época (`motor/eras/base/moda`).
   ...PECAS_ERAS,
   // VIDA 70: as peças das Vidas Desafio.

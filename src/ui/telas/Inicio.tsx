@@ -4,12 +4,13 @@ import { modoDev57 } from '../v57/modoDev57';
 import type { ControleVida } from '../useVida';
 import { SeletorTema } from '../SeletorTema';
 import { DESAFIOS70 } from '../../motor/dados/desafios70';
+import { CONQUISTAS76 } from '../../motor/dados76/conquistas76';
 
 const Dev57 = lazy(() => import('../v57/Dev57'));
 
 /** A primeira tela abre sem o motor (que chega num pacote à parte): até ele chegar, os botões esperam. */
 export function Inicio({ c }: { c: ControleVida }) {
-  const est: { vidasJogadas: number; desbloqueios?: string[] } = c.estatisticas ?? { vidasJogadas: 0 };
+  const est: { vidasJogadas: number; desbloqueios?: string[]; conquistas76?: Record<string, unknown> } = c.estatisticas ?? { vidasJogadas: 0 };
   // VIDA 31: a abertura do app — à esquerda (em cima, no celular) a marca e a frase; à direita, o que fazer: continuar a
   // vida salva (num cartão), nascer de novo, as vidas passadas, importar; embaixo, a aparência e o app para Android.
   return (
@@ -61,6 +62,8 @@ export function Inicio({ c }: { c: ControleVida }) {
             <button type="button" className={`botao ${c.salva ? 'botao--secundario' : 'botao--principal'}`} onClick={() => c.setTela('criacao')}>Nascer de novo</button>
             {/* VIDA 70: as Vidas Desafio (no lugar do desafio da semana). */}
             <button type="button" className="botao botao--secundario" onClick={() => c.setTela('desafios')}>Vidas Desafio{est.desbloqueios?.length ? ` (${est.desbloqueios.length} de ${DESAFIOS70.length} cumpridas)` : ''}</button>
+            {/* VIDA 76: as conquistas, de todas as vidas deste aparelho. */}
+            <button type="button" className="botao botao--secundario" onClick={() => c.setTela('conquistas')}>Conquistas ({Object.keys(est.conquistas76 ?? {}).length} de {CONQUISTAS76.length})</button>
             {c.salva && !c.salva.morta && <p className="nota" data-substitui56>Nascer de novo na Vida {c.espaco} substitui {c.salva.nome}. {c.espacos.some((x, k) => !x && k !== c.espaco - 1) ? 'Para guardar as duas, escolha antes um espaço vazio.' : 'Os três espaços estão ocupados.'}</p>}
             {est.vidasJogadas > 0 && <button type="button" className="botao botao--discreto" onClick={() => c.setTela('vidas')}>Vidas passadas ({est.vidasJogadas})</button>}
             {/* VIDA 71: guardar tudo num arquivo ou trazer de outro aparelho (inclui o arquivo de uma vida só). */}

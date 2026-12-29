@@ -1,0 +1,36 @@
+/** VIDA 76 · O DESENHO das peças de vestir e de usar que as conquistas liberam (`motor/dados76/premios76`). Uma cor só: cada uma é uma peça. */
+import type { Peca } from './pecas';
+
+export const PECAS_76: Record<string, Peca> = {
+  cq76_primeira_vida: { parte: 'cima', forma: 'camiseta', cor: '#f6c445', cor2: '#e2603a', estampa: 'logo', manga: 'curta', gola: 'redonda', modelo: 'caixa', barra: 'reta', raglan: true, friso: '#e2603a' },
+  cq76_primeira_morte: { parte: 'casaco', forma: 'sobretudo', comprimento: 'joelho', cor: '#4a3566', cor2: '#e08a5a', modelo: 'trespassado', lapela: true, cinto: true },
+  cq76_segunda_vida: { parte: 'pes', forma: 'tenis_corrida', cor: '#1f9e8f', sola: '#f4f1ea', detalhe: '#f2703c' },
+  cq76_fora_do_brasil: { parte: 'bolsa', forma: 'tote', cor: '#d99a4e', alca: '#2d5a6b', ferragem: '#7b2d2a' },
+  cq76_outra_epoca: { parte: 'cima', forma: 'sueter', cor: '#c0592f', cor2: '#f2dfb4', estampa: 'geometrica', manga: 'longa', gola: 'alta', modelo: 'caixa', barra: 'canelada', punho: true, golaRib: 1.4 },
+  cq76_dezoito: { parte: 'casaco', forma: 'jaqueta_jeans', comprimento: 'cintura', cor: '#6f93b8', cor2: '#d9a441', modelo: 'trucker', gola: 'camisa' },
+  cq76_sessenta: { parte: 'cima', forma: 'camisa', cor: '#1d7a78', cor2: '#f6c96a', estampa: 'floral', manga: 'curta', gola: 'v', botoes: true, folga: 1.12, modelo: 'ampla', barra: 'reta' },
+  cq76_namoro: { parte: 'pulseira', cor: '#d3263a', tipo: 'couro_trancado' },
+  cq76_casar: { parte: 'anel', cor: '#d8b45a', pedra: '#2f8f63', tipo: 'cabochao' },
+  cq76_neto: { parte: 'casaco', forma: 'casaco', comprimento: 'quadril', cor: '#8c5a6b', cor2: '#f0dcc0', modelo: 'reto', ribana: true, bolsosFaca: true },
+  cq76_bodas: { parte: 'pulso', forma: 'analogico', pulseira: '#8a5a2b', caixa: '#e4c56a', mostrador: '#f0dfae', caixaForma: 'tonel', raio: 2.7, correia: 'couro', indices: true },
+  cq76_amizade: { parte: 'pulseira', cor: '#5a3d2b', grossa: true, contas: ['#2f6db3', '#f2c53d', '#c8372d', '#2f8a4f', '#f4f1ea'] },
+  cq76_primeiro_emprego: { parte: 'bolsa', forma: 'transversal', cor: '#2f5a52', alca: '#e0a03c', ferragem: '#e0a03c' },
+  cq76_faculdade: { parte: 'casaco', forma: 'blazer', comprimento: 'quadril', cor: '#1b2f63', cor2: '#e0b34a', lapela: true, modelo: 'acinturado' },
+  cq76_doutorado: { parte: 'casaco', forma: 'sobretudo', comprimento: 'joelho', cor: '#1d1c22', cor2: '#7b1e35', lapela: true, lapelaBico: true, modelo: 'reto' },
+  cq76_intercambio: { parte: 'casaco', forma: 'corta_vento', comprimento: 'quadril', cor: '#f07a3a', cor2: '#1f4a7a', ziper: true, modelo: 'anoraque', capuz: true, faixas: true, cordao: true },
+  cq76_topo: { parte: 'inteira', forma: 'terno', comprimento: 'calca', cor: '#14302a', cor2: '#f4f1ea', manga: 'longa', gola: 'colarinho', trespassado: true, lapelaBico: true, lenco: '#d8b45a' },
+  cq76_empresa: { parte: 'inteira', forma: 'macacao', comprimento: 'calca', cor: '#d9883a', cor2: '#2b2f36', manga: 'curta', gola: 'colarinho', cinto: '#2b2f36' },
+  cq76_aposentar: { parte: 'pes', forma: 'chinelo', cor: '#3aa0c9', sola: '#f6d365', detalhe: '#f6d365' },
+  cq76_milhao: { parte: 'pescoco', cor: '#e4c056', grossa: true, tipo: 'grossa', pingente: '#f7e7a8' },
+  cq76_nome_limpo: { parte: 'cima', forma: 'camisa', cor: '#ffffff', manga: 'longa', gola: 'colarinho', botoes: true, modelo: 'ajustada', barra: 'curva', punho: true, friso: '#2f8a4f' },
+  cq76_virada: { parte: 'pes', forma: 'sapato', cor: '#7a3e1d', sola: '#c9a46a', detalhe: '#b0713c' },
+  cq76_medalha: { parte: 'cima', forma: 'agasalho', cor: '#12355b', cor2: '#e8b93e', manga: 'longa', gola: 'alta', modelo: 'caixa', barra: 'canelada', raglan: true, friso: '#e8b93e', logoPeito: true },
+  cq76_mundial: { parte: 'cima', forma: 'camiseta', cor: '#e9eef2', cor2: '#1f7a4d', estampa: 'time', manga: 'curta', gola: 'polo', modelo: 'caixa', barra: 'reta', tecido: 'tecnico', friso: '#1f7a4d' },
+  cq76_filme: { parte: 'casaco', forma: 'jaqueta', comprimento: 'quadril', cor: '#4d5a3c', cor2: '#e8dcc2', ziper: true, gola: 'camisa', modelo: 'reto', bolsoManga: true, bolsosFaca: true },
+  cq76_fama: { parte: 'inteira', forma: 'vestido', comprimento: 'longo', cor: '#c01530', manga: 'sem', gola: 'v', cinto: '#e8c56a', modelo: 'sereia', fenda: true },
+  cq76_espaco: { parte: 'casaco', forma: 'jaqueta', comprimento: 'cintura', cor: '#eef0f2', cor2: '#f0702a', ziper: true, ribana: true, bolsoManga: true, gola: 'alta', punhoElastico: true, modelo: 'reto' },
+  cq76_cinco_paises: { parte: 'bolsa', forma: 'pochete', cor: '#7a2f5a', alca: '#2b2030', ferragem: '#f2c53d' },
+  cq76_morar_fora: { parte: 'casaco', forma: 'casaco', comprimento: 'joelho', cor: '#2f6f73', cor2: '#d9603a', modelo: 'reto', gola: 'alta', faixas: true },
+  cq76_depois_da_prisao: { parte: 'pes', forma: 'botina', cor: '#b5803f', sola: '#3a2a1e', detalhe: '#2f5a8a' },
+  cq76_todos_desafios: { parte: 'pulso', forma: 'analogico', pulseira: '#1f2a40', caixa: '#d8b45a', mostrador: '#22406b', caixaForma: 'redonda', raio: 3, correia: 'couro', luneta: '#d8b45a', sub: 2, indices: true }
+};

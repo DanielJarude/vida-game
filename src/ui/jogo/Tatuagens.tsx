@@ -11,6 +11,7 @@
  * - **As suas**: cada tatuagem com a data, a idade, o lugar, o significado e o estado da tinta; retocar, cobrir com um
  *   desenho maior, tirar no laser; e o histórico (o que saiu e o que foi coberto continua lembrado).
  */
+import { ehPremio76 } from '../../motor/dados76/conquistas76';
 import { Abas67 } from '../v67/Abas67';
 import { memo, useMemo, useState } from 'react';
 import type { Tatuagem, Vida } from '../../motor/tipos';
@@ -60,9 +61,9 @@ export const OBRAS_POR_MIDIA: { midia: MidiaDaObra; nome: string; obras: { obra:
   })).filter(g => g.obras.length);
 })();
 /** O que o filtro do estúdio procura num desenho: o estilo, o tema, a obra (cultura pop) e a busca por palavra (todas as palavras). */
-export function desenhosDoFiltro(f: { estilo?: EstiloDeTatuagem | ''; tema?: TemaDeTatuagem | ''; referencia?: string; busca?: string }) {
+export function desenhosDoFiltro(f: { estilo?: EstiloDeTatuagem | ''; tema?: TemaDeTatuagem | ''; referencia?: string; busca?: string; livres?: readonly string[] }) {
   const palavras = semAcento(f.busca?.trim() ?? '').split(/\s+/).filter(Boolean);
-  return DESENHOS.filter(x => x.tamanho !== 4 && (!f.estilo || x.estilo === f.estilo) && (!f.tema || temaDoDesenho(x) === f.tema) && (!f.referencia || x.referencia === f.referencia)
+  return DESENHOS.filter(x => x.tamanho !== 4 && (!ehPremio76(x.id) || !!f.livres?.includes(x.id)) && (!f.estilo || x.estilo === f.estilo) && (!f.tema || temaDoDesenho(x) === f.tema) && (!f.referencia || x.referencia === f.referencia)
     && palavras.every(q => TEXTO_DA_BUSCA.get(x.id)!.includes(q)));
 }
 
@@ -145,7 +146,7 @@ function NovaTatuagem({ vida, agir, cobrindo, aoCancelarCobertura, vendo, aoVer 
   const acao: Acao = { tipo: 'tatuar', ...pedido };
   const preco = precoDoPedido(vida, pedido);
   const fig = useMemo<Fig>(() => ({ visual: vida.eu.visual, genero: vida.eu.genero, idade: i, semente: vida.eu.semente ?? 'eu', corpo: corpoDaFigura(vida) }), [vida, i]);
-  const desenhos = desenhosDoFiltro({ estilo, tema, referencia: !estilo || estilo === 'cultura_pop' ? referencia : '', busca });
+  const desenhos = desenhosDoFiltro({ estilo, tema, referencia: !estilo || estilo === 'cultura_pop' ? referencia : '', busca, livres: vida.exclusivos70 });
   const pecas = desenhos.filter(x => x.tamanhos.some(t => regioesDoDesenho(x, t).includes(regiao)));
   const fora = desenhos.filter(x => !pecas.includes(x));
   // VIDA 13: só setters (a miniatura é memorizada e guarda a primeira versão desta função).

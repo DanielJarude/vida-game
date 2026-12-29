@@ -17,6 +17,7 @@ import { desenho129 } from './tatuagens129';
 import { desenho13 } from './tatuagens13';
 import { desenho17 } from './tatuagens17';
 import { desenho73 } from './tatuagens73';
+import { desenho76 } from './tatuagens76';
 
 type Cor = (hex: string) => string;
 
@@ -342,5 +343,7 @@ function desenho(id: string, tinta: string, cor: Cor, traco: number, W: number, 
   if (de17 !== undefined) return de17;
   const de73 = desenho73(id, { tinta, cor, traco, W, H, texto, espelhado });
   if (de73 !== undefined) return de73;
+  const de76 = desenho76(id, { tinta, cor, traco, W, H, texto, espelhado });
+  if (de76 !== undefined) return de76;
   return <circle cx={W / 2} cy={H / 2} r={Math.min(W, H) * 0.2} fill="none" stroke={tinta} strokeWidth={s(0.8)} />;
 }

@@ -523,6 +523,7 @@ function Menu({ c, aoFechar, ir, abrirPessoa }: { c: ControleVida; aoFechar: () 
           {c.vida && <button type="button" className="botao botao--secundario" onClick={() => setAvisos(true)}>Últimos avisos</button>}
           <button type="button" className="botao botao--secundario" onClick={() => setGlossario(true)}>Glossário: o que cada nome quer dizer</button>
           <p className="nota">Sua vida é salva a cada passo, neste aparelho. Para continuar em outro, guarde uma cópia de tudo e traga lá.</p>
+          <button type="button" className="botao botao--secundario" onClick={() => { aoFechar(); c.setTela('conquistas'); }}>Conquistas</button>
           <button type="button" className="botao botao--secundario" onClick={() => { aoFechar(); c.setTela('copia'); }}>Cópia de tudo: guardar ou trazer</button>
           <button type="button" className="botao botao--secundario" onClick={() => c.exportar()}>Exportar esta vida (arquivo)</button>
           <BaixarApp compacto />

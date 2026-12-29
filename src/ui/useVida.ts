@@ -31,7 +31,7 @@ import { aplicarTema, lerAparencia, resolverPaleta } from './tema';
 import { aplicarPreferencias, lerPreferencias } from './v38/acessibilidade';
 import { VERSAO_ATUAL } from './novidadesVersao';
 
-export type Tela = 'inicio' | 'criacao' | 'jogo' | 'vidas' | 'desafios' | 'copia';
+export type Tela = 'inicio' | 'criacao' | 'jogo' | 'vidas' | 'desafios' | 'copia' | 'conquistas';
 
 /**
  * Um aviso curto. `pessoaId`/`quem`: a interação a que ele pertence (REWORK 4 — o playtest viu "A conversa com
@@ -66,6 +66,9 @@ export function useVida() {
   const [marcaAno, setMarcaAno] = useState<number>(0);
   /** VIDA 70: a peça que acabou de ser liberada (o aviso espera a pessoa fechar). */
   const [premio70, setPremio70] = useState<string | null>(null);
+  /** VIDA 76: as conquistas que acabaram de sair (um aviso curto, quando a vida estiver livre). */
+  const [conquistas76, setConquistas76] = useState<string[]>([]);
+  const fecharConquistas76 = useCallback(() => setConquistas76([]), []);
   const [avisoSave, setAvisoSave] = useState<string | null>(null);
   const [som, setSom] = useState<boolean>(() => {
     try { return localStorage.getItem('VIDA_SOM') !== '0'; } catch { return true; }
@@ -106,7 +109,10 @@ export function useVida() {
     if (tsJa) resumir(tsJa); else void persist.textosDosEspacos().then(ts => { if (vivo) resumir(ts); });
     const abrir = (c: Carga) => {
       setCarregado(true);
-      setEstatisticas(lerEstatisticas(gaveta(c.estatisticas)));
+      // VIDA 76: o que as vidas passadas já provam vem marcado (uma vez, sem aviso).
+      const g76 = gaveta(c.estatisticas), e76 = lerEstatisticas(g76), do76 = motor.conquistasDoPassado76(motor.aparelho76(e76)).filter(x => !e76.conquistas76?.[x]);
+      if (do76.length) { motor.registrarConquistas76(do76, {}, g76); if (g76.bruto !== null) void persist.salvarEstatisticas(g76.bruto); }
+      setEstatisticas(lerEstatisticas(g76));
       if (c.migracaoInvalida) setAvisoSave(`A vida salva neste navegador não pôde ser trazida para o armazenamento novo: ${c.migracaoInvalida} Uma cópia foi guardada.`);
       if (c.bancoMudo) setAvisoSave('O aparelho não conseguiu abrir as suas vidas agora. Elas não foram apagadas. Feche o jogo, abra de novo e só depois comece outra vida.');
       const r = abrirSalva(c, interpretar);
@@ -169,6 +175,22 @@ export function useVida() {
 
   const apagarSave = useCallback(() => { salvaRef.current = null; void persist?.apagar(); }, [persist]);
 
+  /** VIDA 76: confere as conquistas desta vida, guarda as novas no aparelho e devolve tudo o que ele libera. */
+  const conferir76 = useCallback((v: Vida, antes?: Vida): string[] => {
+    if (!motor || !persist) return [];
+    const g = gaveta(persist.estatisticas());
+    let e = motor.lerEstatisticas(g);
+    const novas = motor.novasConquistas76(v, motor.aparelho76(e), e.conquistas76, antes);
+    if (novas.length) {
+      motor.registrarConquistas76(novas, { quem: v.eu.nome, idade: motor.idade(v) }, g);
+      if (g.bruto !== null) void persist.salvarEstatisticas(g.bruto);
+      e = motor.lerEstatisticas(g);
+      setEstatisticas(e);
+      setConquistas76(xs => [...xs, ...novas]);
+    }
+    return [...(e.desbloqueios ?? []), ...motor.premiosDe76(e.conquistas76)];
+  }, [motor, persist]);
+
   /** Aplica uma vida nova: salva, trata a morte. */
   const aplicar = useCallback((veio: Vida) => {
     if (!motor || !persist) return;
@@ -178,7 +200,8 @@ export function useVida() {
       const g70 = gaveta(persist.estatisticas()), peca = motor.desafio70(nova.desafio70.id)?.peca;
       if (peca) { motor.registrarDesbloqueio70(peca, g70); if (g70.bruto !== null) void persist.salvarEstatisticas(g70.bruto); setEstatisticas(motor.lerEstatisticas(g70)); setPremio70(peca); }
     }
-    nova = comPecas70(nova, motor.lerEstatisticas(gaveta(persist.estatisticas())).desbloqueios);
+    // A vida que terminou é conferida depois de entrar nas vidas passadas (ela conta nas somas).
+    if (!nova.morte) nova = comPecas70(nova, conferir76(nova, vida ?? undefined));
     if (vida && nova.id === vida.id && nova.t >= vida.t + 12) persist.esquecerAntesDaCopia71();
     const { registrarVidaPassada, lerEstatisticas, idade, nomeLugar, descricaoEmprego, patrimonio, anoDe, paisDaCidade, vistosDaVida } = motor;
     setVida(nova);
@@ -197,13 +220,14 @@ export function useVida() {
       motor.registrarLidos76(nova, g);
       if (g.bruto !== null) void persist.salvarEstatisticas(g.bruto);
       setEstatisticas(lerEstatisticas(g));
+      conferir76(nova, vida ?? undefined);
       // VIDA 70: o livro desta vida vai para a estante (fora do save).
       void import('../motor/sistemas/livroDaVida70').then(m => guardarLivro70(m.livroDaVida70(nova))).catch(() => undefined);
     } else {
       salvar(nova);
       setSalva({ nome: nova.eu.nome, idade: idade(nova) });
     }
-  }, [motor, persist, vida, salvar, apagarSave]);
+  }, [motor, persist, vida, salvar, apagarSave, conferir76]);
 
   const nascer = useCallback((o: Omit<OpcoesCriacao, 'semente'> & { semente?: number }) => {
     if (!motor) return;
@@ -242,12 +266,13 @@ export function useVida() {
     const ja = persist.carregarJa();
     const r = ja ? abrirSalva(ja, motor.interpretar) : null;
     const aberta = r ? (r.tipo === 'ok' ? r.vida : null) : salvaRef.current;
-    const v = aberta && comPecas70(aberta, motor.lerEstatisticas(gaveta(persist.estatisticas())).desbloqueios);
+    // VIDA 76: a vida que já vinha de antes das conquistas é conferida ao abrir.
+    const v = aberta && (aberta.morte ? aberta : comPecas70(aberta, conferir76(aberta)));
     if (!v) { avisar('Não há vida salva para continuar.', 'ruim'); return; }
     setVida(v);
     setMarcaAno(v.biografia.length);
     setTela('jogo');
-  }, [avisar, carregado, motor, persist]);
+  }, [avisar, carregado, motor, persist, conferir76]);
   useEffect(() => { if (querEntrar && motor && persist && carregado) { setAviso(null); if (tela === 'inicio') continuar(); else setQuerEntrar(false); } }, [querEntrar, motor, persist, carregado, tela, continuar]);
 
   const avancar = useCallback(() => {
@@ -455,6 +480,7 @@ export function useVida() {
       setResultado(x => (x?.pessoaId && x.pessoaId !== id ? null : x));
     },
     lerTudo71, guardarTudo71, trazerTudo71, desfazerTudo71, haVolta71, motor71: motor,
+    conquistas76, fecharConquistas76,
     premio70, fecharPremio70: () => setPremio70(null), comecarDesafio70,
     marcaAno, som, setSom, nascer, continuar, avancar, passoRapido57, agir, recomecar, avisar, exportar, importar, decidirHeranca, continuarComo, encerrar
   };

@@ -72,7 +72,7 @@ export const ORDEM_CRENCAS14 = Object.keys(CRENCAS14) as Crenca14[];
 export interface Celebracao14 { nome: string; mes?: number; dia?: number; calc?: 'pascoa' | 'ramada' | 'eid_fitr' | 'eid_adha'; aprox?: boolean; cena: string; /** VIDA 53: outras maneiras de contar (a festa volta todo ano). */ cenas?: string[] }
 export const CELEBRACOES14: Record<string, Celebracao14> = {
   natal: { nome: 'Natal', mes: 11, dia: 25, cena: 'A ceia de Natal na casa da família: comida demais, conversa até tarde.', cenas: [
-    'No Natal, a família decidiu não dar presente. Todo mundo deu.',
+    'No Natal, o combinado era ninguém dar presente. Todo mundo deu.',
     'Alguém queimou o arroz da ceia, e a pizza da meia-noite entrou para a tradição.',
     'Um parente que não vinha havia anos tocou a campainha na véspera de Natal, com uma sacola e um pedido de desculpa.',
     'As crianças montaram a árvore de Natal: todos os enfeites na metade de baixo.',

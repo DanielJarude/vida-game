@@ -26,7 +26,7 @@ import type { Vida } from '../tipos';
 import { cidadesDaVida, temFesta } from './local';
 
 /** O carro ou a moto que dorme na rua: na cidade, com placa, fora da garagem de outro imóvel e sem bloqueio da Justiça. */
-const veiculoNaRua = (v: Vida) => v.financas.bens.find((b): b is Veiculo => b.tipo === 'veiculo' && ['carro', 'moto'].includes(categoriaDoVeiculo(b)) && !guardadoLonge(v, b) && !b.garagem && !b.bloqueio && !modeloVeiculo(b.modeloId).foraDaRua && !modeloVeiculo(b.modeloId).pista);
+const veiculoNaRua = (v: Vida) => v.financas.bens.find((b): b is Veiculo => b.tipo === 'veiculo' && ['carro', 'moto'].includes(categoriaDoVeiculo(b)) && !guardadoLonge(v, b) && !b.garagem && !b.bloqueio && b.restauro71?.aberto === undefined && !modeloVeiculo(b.modeloId).foraDaRua && !modeloVeiculo(b.modeloId).pista);
 
 /** Para onde foi o primeiro voo: escolhido à mão (o Brasil) ou as cidades grandes do país onde se mora. */
 const VOOS: Record<string, string[]> = { BR: ['visitar um parente em São Paulo', 'um casamento em Recife', 'uma entrevista de emprego em Brasília', 'as férias em Salvador', 'um congresso em Porto Alegre'] };

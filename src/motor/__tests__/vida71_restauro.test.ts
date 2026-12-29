@@ -10,7 +10,8 @@ import { processarVeiculos, valorDeMercadoDoVeiculo, valorDeVenda } from '../sis
 import { esperas58 } from '../sistemas/ganchos58';
 import { portaRestauro71 } from '../sistemas/portas71';
 import { vincular } from '../pessoas';
-import { rngDe } from '../rng';
+import { criarRng, rngDe } from '../rng';
+import { conteudoPorId, preparar } from '../conteudo/motor';
 import type { Pessoa, Veiculo, Vida } from '../tipos';
 import { versaoVeiculo } from '../dados/bens';
 import { ajudantes71, candidatos71, carroDaObra71, escondido71, idas71, meio71, obra71, paradosNaTela71, partesDe71, prometidos71 } from '../v71/restauro71';
@@ -139,6 +140,12 @@ describe('o antigo para restaurar', () => {
     expect(esperas58(v).some(e => e.id.startsWith('restauro71'))).toBe(true);
     const w = importarVida(exportarVida(v)) as unknown as { vida?: Vida } & Vida; const lida = (w.vida ?? w) as Vida; expect(lida.restauro71).toEqual(v.restauro71);
     v = proximoAno(proximoAno(v)); expect(obra71(v)?.bemId).toBe(id); expect(obra71(v)!.gasto).toBe(conta); expect(obra71(v)!.limite).toBe(36); expect(carroDaObra71(v)).toBeTruthy();
+  });
+  it('desmontado, em obra, o carro não é roubado na porta de casa', () => {
+    const roubo = conteudoPorId('adu_carro_roubado')!, pode76 = (v: Vida) => preparar(roubo, v, criarRng(3)) !== null;
+    const v = andar(comprar(base(40, 23)), { ate: 'obra' }), b = carroDaObra71(v)!; v.financas.bens = [b];
+    expect(pode76(v)).toBe(false);
+    const w = structuredClone(v); delete carroDaObra71(w)!.restauro71; delete carroDaObra71(w)!.garagem; delete carroDaObra71(w)!.local; expect(pode76(w)).toBe(true);
   });
   it('perder o carro fecha a obra; desistir paga as caixas', () => {
     let v = andar(comprar(base(40, 23)), { ate: 'obra' }); const w = structuredClone(v);

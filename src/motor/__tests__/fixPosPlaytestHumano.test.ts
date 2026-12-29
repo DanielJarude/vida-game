@@ -385,7 +385,7 @@ describe('E — da amizade ao romance: dá para tentar, e a resposta não é gar
 
   it('retribuiu → o próximo passo (chamar para sair) aparece e é a prioridade da ficha → o estado sobrevive ao reabrir', () => {
     for (let k = 0; k < 40; k++) {
-      let v = adulto(27, { semente: 51, genero: 'masculino' });
+      let v = adulto(27, { semente: 51 + (k % 4), genero: 'masculino' }); // quatro pessoas diferentes: uma só pode ser sempre "não"
       v.rng = (v.rng + k * 7919) >>> 0;
       // Pré-condição dita (REWORK 10.5): o teste é sobre o que vem DEPOIS da reciprocidade; a vida-base mudou de caminho
       // (o humor dos primeiros anos) e ficou com pouca chance de ser correspondida — a aparência é a de quem tem chance.

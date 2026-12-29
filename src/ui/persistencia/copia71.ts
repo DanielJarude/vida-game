@@ -153,7 +153,7 @@ const chavePassada = (x: VidaPassada) => `${x.id}|${x.nome}|${x.ano}|${x.idadeMo
 /** As vidas passadas juntam sem repetir; os recordes ficam com o maior; as contagens não somam (trazer duas vezes contaria em dobro). */
 export function juntarEstatisticas71(aqui: Estatisticas, la: Estatisticas, o: { pecas: boolean; livros: boolean }): Estatisticas {
   const e: Estatisticas = { ...aqui };
-  if (o.pecas) { const xs = [...new Set([...(aqui.desbloqueios ?? []), ...(la.desbloqueios ?? [])])]; if (xs.length) e.desbloqueios = xs; }
+  if (o.pecas) { const xs = [...new Set([...(aqui.desbloqueios ?? []), ...(la.desbloqueios ?? [])])]; if (xs.length) e.desbloqueios = xs; const cs = { ...la.conquistas76, ...aqui.conquistas76 }; if (Object.keys(cs).length) e.conquistas76 = cs; }
   if (o.livros) {
     const tem = new Set(aqui.historico.map(chavePassada));
     e.historico = [...aqui.historico, ...la.historico.filter(x => !tem.has(chavePassada(x)))].slice(0, 50);
@@ -165,12 +165,12 @@ export function juntarEstatisticas71(aqui: Estatisticas, la: Estatisticas, o: { 
 }
 
 export interface Plano71 { /** Para cada vida do arquivo, o espaço daqui (0 a 2) ou -1. */ vai: number[]; pecas: boolean; livros: boolean; pref: boolean }
-export interface Chega71 { pecas: string[]; livros: LivroDaVida70[]; /** Livros que não cabem na estante daqui. */ sobram: number; passadas: number; pref: boolean }
+export interface Chega71 { pecas: string[]; /** VIDA 76: quantas conquistas de lá não há aqui. */ conquistas: number; livros: LivroDaVida70[]; /** Livros que não cabem na estante daqui. */ sobram: number; passadas: number; pref: boolean }
 /** O que há no arquivo e não há aqui. */
 export function novidades71(aqui: Conteudo71, c: Copia71): Chega71 {
   const la = c.livros.filter(l => !aqui.livros.some(x => x.id === l.id)), cabem = Math.max(0, LIVROS_NA_ESTANTE70 - aqui.livros.length);
   const passadas = juntarEstatisticas71(aqui.estatisticas, c.estatisticas, { pecas: false, livros: true }).historico.length - aqui.estatisticas.historico.length;
-  return { pecas: (c.estatisticas.desbloqueios ?? []).filter(x => !(aqui.estatisticas.desbloqueios ?? []).includes(x)), livros: la.slice(0, cabem), sobram: Math.max(0, la.length - cabem), passadas, pref: Object.keys(c.pref).length > 0 && JSON.stringify(c.pref) !== JSON.stringify(aqui.pref) };
+  return { conquistas: Object.keys(c.estatisticas.conquistas76 ?? {}).filter(x => !aqui.estatisticas.conquistas76?.[x]).length, pecas: (c.estatisticas.desbloqueios ?? []).filter(x => !(aqui.estatisticas.desbloqueios ?? []).includes(x)), livros: la.slice(0, cabem), sobram: Math.max(0, la.length - cabem), passadas, pref: Object.keys(c.pref).length > 0 && JSON.stringify(c.pref) !== JSON.stringify(aqui.pref) };
 }
 /** Só um espaço vazio recebe sem ninguém pedir, e só uma vida que ainda não está aqui. */
 export function planoInicial71(aqui: Conteudo71, c: Copia71): Plano71 {

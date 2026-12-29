@@ -7,10 +7,12 @@
 export { criarVida, type OpcoesCriacao } from './criacao';
 export { avancarAno } from './ano';
 export { executar } from './acoes';
-export { apagarSave, exportarVida, importarVida, ler, lerEstatisticas, memoriaDasUltimasVidas, registrarVidaPassada, registrarDesbloqueio70, registrarVidaRecomecada, registrarConversas72, registrarLidos76, salvar, vistosDaVida } from './save';
+export { apagarSave, exportarVida, importarVida, ler, lerEstatisticas, memoriaDasUltimasVidas, registrarVidaPassada, registrarDesbloqueio70, registrarConquistas76, registrarVidaRecomecada, registrarConversas72, registrarLidos76, salvar, vistosDaVida } from './save';
 export { VERSAO_SAVE } from './save'; // VIDA 71: a cópia de tudo
 export { conferirDesafio70 } from './sistemas/desafio70'; // VIDA 70
 export { desafio70 } from './dados/desafios70'; // VIDA 70
+export { aparelho76, conquistasDoPassado76, novasConquistas76 } from './v76/conquistas76'; // VIDA 76
+export { premiosDe76 } from './dados76/conquistas76'; // VIDA 76
 export { idade } from './nucleo';
 export { patrimonio } from './sistemas/dinheiro';
 export { nomeLugar, paisDaCidade } from './dados/lugares';

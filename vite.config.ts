@@ -229,6 +229,9 @@ export default defineConfig({
           // VIDA 75: os itens novos são dados puros (só imports de tipo) e a base histórica (`eras-base`) e os catálogos os usam ao ser
           // avaliados: pacote próprio, embaixo de todos. Dentro de outro pacote, fecham um ciclo e o jogo não abre.
           if (DADOS_75.test(id)) return 'dados75';
+          // VIDA 76: as conquistas são uma folha que a tela inicial lê antes do motor; as peças delas entram nos catálogos ao serem avaliadas.
+          if (/[\\/]src[\\/]motor[\\/]dados76[\\/]conquistas76\.ts/.test(id)) return 'conquistas76';
+          if (/[\\/]src[\\/]motor[\\/]dados76[\\/]premios76\.ts/.test(id)) return 'dados75';
           if (/[\\/]src[\\/]motor[\\/]dados57[\\/]/.test(id)) return 'dados57';
           if (/[\\/]src[\\/]motor[\\/]v57[\\/]link[\\/](codigo57|desafio57)\.ts/.test(id)) return 'link57';
           if (/[\\/]src[\\/]motor[\\/]v57[\\/]rapido[\\/]/.test(id)) return 'motor-conteudo';
