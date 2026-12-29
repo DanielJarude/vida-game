@@ -43,7 +43,8 @@ export const NOTAS: NotaDeVersao[] = [
       'Quem já tem currículo e passa a dirigir filmes ganha mais entre um filme e outro.'
     ],
     correcoes: [
-      'Atores com anos de carreira voltavam a ganhar como iniciantes ao aceitar o convite para dirigir.'
+      'Atores com anos de carreira voltavam a ganhar como iniciantes ao aceitar o convite para dirigir.',
+      'Um carro desmontado, em restauro, podia ser roubado da porta de casa, e a obra ficava travada.'
     ]
   },
   {

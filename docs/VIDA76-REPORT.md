@@ -1,4 +1,4 @@
-# VIDA 76 · Menos repetição
+# VIDA 76 · Conquistas e menos repetição
 
 Data: 29/12/2026. Ramo `claude/vida76`, a partir da 75 publicada (`856e4666`).
 
@@ -46,3 +46,37 @@ aceitou o convite para dirigir caiu para uns R$ 23 mil: voltava ao piso da tabel
 filme e outro, quem dirige é pago pelo currículo, e o convite avisa isso antes da escolha. O cachê do ator não mudou.
 
 O teste `rework11Artes`, que falhava desde a 73, passa sem ter sido alterado.
+
+## 6. As conquistas
+
+Pedido: "no menu inicial ter conquistas que liberam coisas no jogo, fazer umas 50 conquistas iniciais". Feitas sem prévia, como
+combinado.
+
+- **Onde:** botão "Conquistas" no menu inicial (com a conta de quantas já saíram) e também no Menu, dentro da vida.
+- **São 50, em 8 grupos:** vidas (8), idade (5), família e afeto (8), estudo e trabalho (8), dinheiro (6), glória (7), mundo (4)
+  e escondidas (4). As escondidas só mostram o nome depois de acontecer.
+- **Cada uma põe à venda uma peça nova**, com desenho próprio: 31 de vestir e de usar, 8 tatuagens, 7 móveis, 3 carros e 1 moto.
+  Liberar não é ganhar: em cada vida a peça ainda se compra. Nada do que já era livre foi trancado, e nenhuma dá dinheiro.
+- **Valem para todas as vidas do aparelho**, guardadas junto das estatísticas. O que as vidas passadas já provam (quantas vidas,
+  idade, patrimônio, desafios cumpridos) vem marcado sem aviso; a vida aberta é conferida ao continuar.
+- **O aviso é curto** e espera a vida ficar livre. Várias de uma vez viram um aviso só.
+- **Vida Desafio:** o que ela já traz pronto (a mansão, os filhos, a idade) não conta. Só o que acontece jogando.
+- **Dinheiro em reais:** um milhão em outra moeda não vale como o milhão.
+- **Cópia de tudo:** leva e junta as conquistas dos dois aparelhos.
+
+Arquivos: `dados76/conquistas76` (a lista), `dados76/premios76` (as peças), `v76/conquistas76` (a conferência, que só lê a vida),
+`ui/v76/` (a tela e o aviso).
+
+**Ficou de fora:** cortes de cabelo, bichos e opções na criação como prêmio.
+
+**O que as vidas passadas não provam:** casamento, filhos, viagens e o resto não ficavam guardados de vidas já encerradas; essas
+conquistas só saem daqui para a frente.
+
+## 7. O que a rodada de testes achou
+
+- **Carro em obra roubado.** Um carro desmontado, em restauro, podia ser "roubado na porta de casa", e a obra ficava travada até
+  o ano seguinte. Defeito antigo; corrigido na causa, com teste.
+- **Textos novos da 76.** Uma carta do Japão falava em "erro de português", e quatro frases usavam "decidiu" ou "escolheu" fora
+  de uma decisão. Trocadas.
+- **Cenários de teste.** Três testes usavam uma vida simulada que, com os sorteios novos, tomou outro rumo (entrou na política, se
+  aposentou, tem uma amiga que sempre diz não). Os cenários agora dizem de onde partem; o que eles cobram não mudou.
