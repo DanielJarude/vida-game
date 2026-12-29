@@ -15,6 +15,7 @@ import { ITENS_ESTILO_22 } from '../dados22/estilo/estilo22';
 import { ITENS_ESTILO_ERAS } from '../eras/base/moda';
 import { BARBAS_13, BARBAS_COM_BIGODE_13, CORES_TINTA_13, CORTES_13, NOME_COR_13 } from './aparencia13';
 import { BARBAS_40, BARBAS_COM_BIGODE_40, CORTES_40 } from '../dados40/aparencia40';
+import { CORTES_75 } from './aparencia75';
 import { BARBAS_73, BARBAS_COM_BIGODE_73, CORTES_73, TINTAS_73 } from './aparencia73';
 
 /** Cortes de cabelo (o retrato desenha todos). Nenhum é de um gênero só. */
@@ -42,7 +43,9 @@ export const CORTES: { id: string; nome: string; curto?: boolean; restrito?: boo
   // VIDA 40: mais cortes (`dados40/aparencia40`).
   ...CORTES_40,
   // VIDA 73: mais cortes (`dados/aparencia73`).
-  ...CORTES_73
+  ...CORTES_73,
+  // VIDA 75: mais cortes (`dados/aparencia75`).
+  ...CORTES_75
 ];
 
 /** Cores: as naturais e as de tinta (a tinta é a partir da adolescência). */

@@ -34,7 +34,7 @@ const PELE: Record<string, [string, string]> = {
   p1: ['#f3d7c2', '#e2b99f'], p2: ['#e9c09d', '#d4a27e'], p3: ['#d49f75', '#bd8559'],
   p4: ['#b27b52', '#98643f'], p5: ['#8b5b3a', '#74482c'], p6: ['#5f3c27', '#4b2e1d']
 };
-const CABELO: Record<string, string> = {
+export const CABELO: Record<string, string> = {
   preto: '#1c1917', castanho_escuro: '#35251c', castanho: '#563a28', castanho_claro: '#86603f', loiro: '#caa25e', ruivo: '#a24a27',
   // Tinta (a partir da adolescência) e o grisalho assumido.
   platinado: '#e6e0cf', vermelho: '#a8232f', azul: '#2f5f9e', rosa: '#d9829e', grisalho: '#a9a39b',

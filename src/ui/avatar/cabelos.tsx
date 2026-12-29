@@ -1080,6 +1080,116 @@ export function desenharCabelo(p: CabeloProps): Desenho {
           frente: <g>{puxado(false)}<Fios d={[-1, 1].map(l => `M${r1(cx + l * w * 0.36)} ${r1(ty + 1)}q${l * 4.4} 7 ${l * 2} 15`)} cor={cor} op={1} w={1.5} /></g>
         };
       }
+      /* ---------------- VIDA 75: mais cortes, com as mesmas peças */
+      case 'espetado': {
+        const n = 9, pontas: Pt[] = [];
+        for (let k = 0; k < n; k++) { const g = 160 - (140 * k) / (n - 1), a = H(g, (3.4 + (k % 2) * 1.6 + 2 * Math.sin((k / (n - 1)) * Math.PI)) * dens), b = H(g - 8, 0.8 * dens); pontas.push(a, b); }
+        const base = testa({ t: 0 }).slice(2, -2).reverse();
+        return { frente: <g>{lateraisRaspadas(0.6)}<path d={crespa(tex) ? contorno([...arco(H, 160, 20, 13, () => 3.6 * dens), ...base], tex, { esc: 0.9, sem }) : `M${[...pontas, ...base].map(q => `${r1(q.x)} ${r1(q.y)}`).join('L')}Z`} fill={cor} stroke={cor} strokeWidth={0.6} strokeLinejoin="round" />{crespa(tex) ? brilhoTopo() : <Fios d={[-0.26, -0.09, 0.09, 0.26].map(q => `M${r1(cx + q * w)} ${r1(ty - 1.5)}L${r1(cx + q * w * 1.25)} ${r1(T + 0.4)}`)} cor={brilho} op={0.55} />}</g> };
+      }
+      case 'topete_lado': {
+        const onda: Pt[] = [{ x: L + 2, y: ty + 2.6, t: 0.2 }, H(166, 1.2), H(140, 2.6 * dens), H(112, 5 * dens), H(84, 7.4 * dens), H(56, 7.6 * dens), H(34, 5 * dens), { x: R - 0.8, y: ty - 1, t: 0.4 }, { x: R - 4.4, y: ty + 1.4, t: 0.4 }, { x: cx + w * 0.12, y: ty - 1.8, t: 0.3 }, { x: cx - w * 0.2, y: ty - 0.4, t: 0.2 }];
+        return { frente: <g>{lateraisRaspadas(0.5)}<path d={ct(onda, 0.7)} fill={cor} />{crespa(tex) ? brilhoTopo(3) : <Fios d={[`M${r1(L + 5)} ${r1(ty - 0.6)}Q${r1(cx - 2)} ${r1(T - 1)} ${r1(R - 3)} ${r1(T + 0.6)}`, `M${r1(cx - 6)} ${r1(ty - 1.4)}Q${r1(cx + 4)} ${r1(T + 1)} ${r1(R - 1.6)} ${r1(ty - 3)}`, `M${r1(L + 4)} ${r1(ty - 4)}Q${r1(cx - 3)} ${r1(T - 4)} ${r1(R - 7)} ${r1(T - 3.4)}`]} cor={brilho} op={0.55} />}</g> };
+      }
+      case 'two_block': {
+        const fora = perfil(1.8 * dens, 3.4 * dens);
+        const frente: Pt[] = [...arco(H, 172, 8, 13, fora), { x: R - 0.6, y: ty + 4, t: 0.2 }, { x: R - 3, y: ty + 8.4, t: 0.4 }, { x: cx + w * 0.2, y: ty + 7, t: 0.4 }, { x: cx + w * 0.06, y: ty + 4.6, t: 0.3 }, { x: cx - w * 0.1, y: ty + 7.4, t: 0.4 }, { x: L + 3, y: ty + 8, t: 0.4 }, { x: L + 0.6, y: ty + 4, t: 0.2 }];
+        return { frente: <g>{lateraisRaspadas(0.5)}<path d={ct(frente, 0.7)} fill={cor} />{crespa(tex) ? brilhoTopo() : <Fios d={[-0.3, -0.12, 0.16, 0.32].map(q => `M${r1(cx + 1)} ${r1(T + 1)}Q${r1(cx + q * w)} ${r1(ty - 3)} ${r1(cx + q * w * 1.1)} ${r1(ty + 5.6)}`)} cor={brilho} op={0.5} />}</g> };
+      }
+      case 'executivo': {
+        const risca = cx - w * 0.24;
+        const topo: Pt[] = [{ x: risca, y: ty - 0.6, t: 0 }, { x: risca - 1.2, y: T + 2.4, t: 0 }, H(104, 2.4 * dens), H(76, 3.4 * dens), H(48, 3 * dens), H(24, 1.6 * dens), { x: R - 0.6, y: ty + 1.6, t: 0.2 }, { x: R - 3.2, y: ty + 0.6, t: 0.2 }, { x: cx + w * 0.14, y: ty - 1.4, t: 0.2 }];
+        return { frente: <g><path d={curva(calota(0.5, 0.9, { costeleta: 1.5, t: 0 }))} fill={cor} opacity={0.72} /><path d={ct(topo, 0.55)} fill={cor} /><path d={`M${r1(risca)} ${r1(ty - 0.6)}L${r1(risca - 1.4)} ${r1(T + 2)}`} stroke={sombra} strokeWidth={0.8} fill="none" />{crespa(tex) ? brilhoTopo(3) : <Fios d={[0, 2.4, 4.8].map(q => `M${r1(risca + 1.4 + q * 0.4)} ${r1(ty - 2 - q)}Q${r1(cx + 5)} ${r1(ty - 5 - q)} ${r1(R - 2.4 - q * 0.5)} ${r1(ty - 0.6 - q)}`)} cor={brilho} op={0.55} />}</g> };
+      }
+      case 'moicano_crespo': {
+        const m = w * 0.3, tx: Textura = crespa(tex) ? tex : 'cacheado';
+        const crista: Pt[] = [{ x: cx - m, y: ty + 0.8, t: 0.4 }, { x: cx - m - 0.8, y: T + 1, t: 1 }, { x: cx - m * 0.7, y: T - 4.4 * dens, t: 1 }, { x: cx, y: T - 6.4 * dens, t: 1 }, { x: cx + m * 0.7, y: T - 4.4 * dens, t: 1 }, { x: cx + m + 0.8, y: T + 1, t: 1 }, { x: cx + m, y: ty + 0.8, t: 0.4 }];
+        return { frente: <g>{lateraisRaspadas(0.28)}<path d={curva(calota(0.5, 0.9, { costeleta: -2, t: 0, ate: 20 }))} fill={cor} opacity={0.4} /><path d={contorno(crista, tx, { esc: 0.9, sem })} fill={cor} /><Cachinhos pts={espalhar(cx, T, m * 0.85, 5.6, 9, sem)} r={rCacho(tx, 1.1)} cor={sombra} sem={sem} op={0.45} /></g> };
+      }
+      case 'franja_lado': {
+        const fora = perfil(1.8 * dens, 3 * dens);
+        const frente: Pt[] = [{ x: L - 1.2 * dens, y: cy + 3, t: 0.4 }, ...arco(H, 184, -4, 15, fora), { x: R + 1.2 * dens, y: cy + 4, t: 0.4 }, { x: R - 1, y: cy + 6, t: 0.3 }, { x: R - 3.4, y: ty + 9, t: 0.4 }, { x: cx + w * 0.1, y: ty + 6, t: 0.4 }, { x: cx - w * 0.18, y: ty + 1.6, t: 0.2 }, { x: L + 3, y: ty + 0.6, t: 0.1 }, { x: L + 1, y: cy - 2, t: 0.2 }];
+        return { frente: <g><path d={ct(frente, 0.8)} fill={cor} />{crespa(tex) ? brilhoTopo() : <Fios d={[0, 3, 6].map(q => `M${r1(L + 5 + q)} ${r1(ty - 1 - q * 0.8)}Q${r1(cx + 2 + q)} ${r1(ty - 1 - q * 0.6)} ${r1(R - 3.4 + q * 0.5)} ${r1(ty + 7 - q * 0.8)}`)} cor={brilho} op={0.55} />}</g> };
+      }
+      case 'joaozinho_longo': {
+        const fora = perfil(2 * dens, 3.6 * dens);
+        const frente: Pt[] = [{ x: L - 0.6, y: cy + 7, t: 0.6 }, { x: L - 2 * dens, y: cy + 1 }, ...arco(H, 178, 2, 13, fora), { x: R + 2 * dens, y: cy + 1 }, { x: R + 0.6, y: cy + 7, t: 0.6 }, { x: R - 1.6, y: cy + 1, t: 0.4 }, { x: R - 2.6, y: ty + 6, t: 0.4 }, { x: cx + w * 0.16, y: ty + 4.4, t: 0.5 }, { x: cx - w * 0.22, y: ty + 0.4, t: 0.2 }, { x: L + 2.6, y: ty + 4, t: 0.4 }, { x: L + 1.6, y: cy + 1, t: 0.4 }];
+        return { frente: <g><path d={ct(frente, 0.9)} fill={cor} />{crespa(tex) ? brilhoTopo() : <Fios d={[`M${r1(cx - w * 0.2)} ${r1(ty - 2)}Q${r1(cx + 4)} ${r1(ty - 5)} ${r1(R - 2)} ${r1(ty + 4)}`, `M${r1(cx - w * 0.22)} ${r1(ty - 3)}Q${r1(L + 2)} ${r1(ty - 3)} ${r1(L)} ${r1(cy + 2)}`, `M${r1(cx - 2)} ${r1(ty - 5.6)}Q${r1(R - 3)} ${r1(ty - 7)} ${r1(R + 0.8)} ${r1(cy)}`]} cor={brilho} op={0.55} />}</g> };
+      }
+      case 'locs_curtos': {
+        const marca = misturar(cor, '#000000', 0.45), n = 9;
+        const loc = (k: number, dentro: number, comp: number) => { const g = 158 - (136 * k) / (n - 1), q = H(g, -dentro), l = k / (n - 1) - 0.5; return <Cordao key={`${dentro}${k}`} k={k} tipo="loc" x0={q.x} y0={q.y} qx={q.x + l * comp * 1.6} qy={q.y - comp * 0.9} x1={q.x + l * comp * 2.4} y1={q.y - comp * (1 - Math.abs(l) * 1.7)} larg={4} cor={cor} marca={marca} />; };
+        return { atras: <g>{Array.from({ length: n }, (_, k) => loc(k, 1.6, 5.4 * dens))}</g>, frente: <g>{lateraisRaspadas(0.32)}<path d={curva(calota(0.7, 1.2, { costeleta: -3, t: 0, ate: 22 }))} fill={cor} />{Array.from({ length: 6 }, (_, k) => { const f0 = (k - 2.5) / 2.5, x = cx + f0 * w * 0.33; return <Cordao key={k} k={k} tipo="loc" x0={cx + f0 * w * 0.24} y0={T + 2.4} qx={x} qy={T + 3} x1={x + f0 * 2} y1={ty + 2.6 - Math.abs(f0)} larg={2.5} cor={k % 2 ? cor : escuro} marca={marca} />; })}</g> };
+      }
+      case 'pontas_fora': {
+        const fim = cy + (infancia ? 9 : 14), vol = 3.4 * dens, tx: Textura = tex;
+        const lado = (l: 1 | -1): Pt[] => { const b = l > 0 ? R : L; return [{ x: b + l * vol, y: cy }, { x: b + l * 1.4, y: fim - 5 }, { x: b + l * 3.4, y: fim - 1.6 }, { x: b + l * 7.4, y: fim - 3.4, t: 0.4 }, { x: b + l * 4.4, y: fim + 2, t: 0.4 }, { x: b - l * 1.2, y: fim, t: 0.2 }, { x: b - l * 1.6, y: cy + 2, t: 0.1 }, { x: b - l * 2.4, y: ty + 6, t: 0.2 }]; };
+        const frente: Pt[] = [...lado(1), { x: cx + w * 0.16, y: ty + 4.6, t: 0.2 }, { x: cx - w * 0.2, y: ty + 0.6, t: 0 }, ...lado(-1).reverse(), ...arco(H, 178, 2, 13, perfil(3.4 * dens, 6.4 * dens))];
+        const atras: Pt[] = [H(176, vol), H(90, vol + 1), H(4, vol), { x: R + 1.4, y: fim - 3 }, { x: cx, y: fim - 1 }, { x: L - 1.4, y: fim - 3 }];
+        return { atras: <path d={contorno(atras, tx, { esc: 0.7, sem })} fill={escuro} />, frente: <g><path d={contorno(frente, tx, { esc: 0.7, sem })} fill={cor} />{crespa(tex) ? brilhoTopo() : <Fios d={[-1, 1].map(l => `M${r1(cx + l * w * 0.3)} ${r1(T + 1)}Q${r1(cx + l * (w / 2 + 2.4))} ${r1(ty + 2)} ${r1(cx + l * (w / 2 + 0.6))} ${r1(fim - 5)}q${l} 3.4 ${l * 5} 2`)} cor={brilho} op={0.6} />}</g> };
+      }
+      case 'esvoacante': {
+        const l = longo({ fim: cy + (infancia ? 15 : 28) * (idoso ? 0.85 : 1), abre: 6.4, franja: 'cortina', camadas: true });
+        const asa = (s: 1 | -1): Pt[] => [{ x: cx + s * 1, y: ty - 3, t: 0 }, { x: cx + s * w * 0.3, y: T - 3.4 * dens, t: 0.2 }, { x: cx + s * (w / 2 + 3.6), y: ty - 1, t: 0.4 }, { x: cx + s * (w / 2 + 7), y: cy + 3, t: 0.8 }, { x: cx + s * (w / 2 + 2.6), y: cy + 1, t: 0.6 }, { x: cx + s * (w / 2 - 1), y: ty + 6, t: 0.3 }, { x: cx + s * w * 0.24, y: ty + 1.4, t: 0.2 }];
+        return { atras: l.atras, frente: <g>{l.frente}{([-1, 1] as const).map(s => <path key={s} d={ct(asa(s), 0.8)} fill={cor} />)}{!crespa(tex) && <Fios d={([-1, 1] as const).flatMap(s => [`M${r1(cx + s * 2.4)} ${r1(ty - 3.4)}Q${r1(cx + s * w * 0.4)} ${r1(ty - 5)} ${r1(cx + s * (w / 2 + 4.6))} ${r1(cy + 1)}`, `M${r1(cx + s * (w / 2 + 0.6))} ${r1(cy + 6)}q${s * 1} 6 ${s * 5} 8`])} cor={brilho} op={0.6} />}</g> };
+      }
+      case 'chanel_cheio': {
+        const fim = cy + hh * 0.36, vol = 4.6 * dens, risca = cx - w * 0.22;
+        const frente: Pt[] = [{ x: L + 0.6, y: fim, t: 0.3 }, { x: L + 1.8, y: cy + 1, t: 0.2 }, { x: L + 2.2, y: ty + 5, t: 0.2 }, { x: risca, y: ty - 0.6, t: 0 }, { x: cx + w * 0.16, y: ty + 3.8, t: 0.2 }, { x: R - 2, y: ty + 8, t: 0.2 }, { x: R - 1.6, y: cy + 3, t: 0.2 }, { x: R - 0.6, y: fim, t: 0.3 }, { x: R + vol * 0.7, y: fim + 0.6, t: 0.4 }, { x: R + vol, y: cy + 2 }, ...arco(H, 6, 174, 11, perfil(3.6 * dens, 4.4 * dens)), { x: L - vol, y: cy + 2 }, { x: L - vol * 0.7, y: fim + 0.6, t: 0.4 }];
+        const atras: Pt[] = [H(176, vol), H(90, vol), H(4, vol), { x: R + vol - 0.6, y: fim - 1 }, { x: cx, y: fim + 0.6 }, { x: L - vol + 0.6, y: fim - 1 }];
+        return { atras: <path d={ct(atras, 0.7)} fill={escuro} />, frente: <g><path d={ct(frente, 0.7)} fill={cor} />{crespa(tex) ? brilhoTopo() : <Fios d={[`M${r1(risca + 1)} ${r1(ty - 3)}Q${r1(R)} ${r1(ty - 4)} ${r1(R + 2)} ${r1(cy + 4)}`, `M${r1(risca - 1)} ${r1(ty - 3)}Q${r1(L - 1)} ${r1(ty - 1)} ${r1(L - 2)} ${r1(cy + 4)}`]} cor={brilho} op={0.55} />}</g> };
+      }
+      case 'black_risca': {
+        const base = desenharCabelo({ ...p, estilo: 'black' }), x = cx - w * 0.24;
+        return { ...base, frente: <g>{base.frente}<path d={`M${r1(x)} ${r1(ty + 0.4)}Q${r1(x - 1)} ${r1(T)} ${r1(x - 3)} ${r1(T - 7 * dens)}`} stroke={misturar(cor, '#000000', 0.5)} strokeWidth={1.5} strokeLinecap="round" fill="none" /></g> };
+      }
+      case 'princesa': {
+        const l = longo({ fim: cy + (infancia ? 20 : 40) * (idoso ? 0.85 : 1), abre: 3.4, franja: 'reta' }), corte = cy + hh * 0.27;
+        return { atras: l.atras, frente: <g>{l.frente}{[-1, 1].map(s => <path key={s} d={`M${r1(cx + s * (w / 2 - 3))} ${r1(ty + 5)}L${r1(cx + s * (w / 2 + 2.8))} ${r1(ty + 3)}L${r1(cx + s * (w / 2 + 3.2))} ${r1(corte)}L${r1(cx + s * (w / 2 - 3.6))} ${r1(corte)}Z`} fill={cor} stroke={sombra} strokeWidth={0.5} strokeLinejoin="round" />)}</g> };
+      }
+      case 'de_lado': {
+        const fim = cy + (infancia ? 17 : 32) * (idoso ? 0.85 : 1);
+        const queda: Pt[] = [{ x: R - 2.4, y: ty + 6, t: 0.2 }, { x: R + 3.4 * dens, y: ty + 4 }, { x: R + 5.4 * dens, y: cy + 8 }, { x: R + 5 * dens, y: fim - 5, t: 0.8 }, { x: R - 0.4, y: fim + 1, t: 1 }, { x: R - 7, y: fim - 4, t: 1 }, { x: R - 4.4, y: cy + 16, t: 0.5 }, { x: R - 0.8, y: cy + 6, t: 0.2 }];
+        const copa: Pt[] = [{ x: L - 1, y: cy - 1, t: 0.2 }, ...arco(H, 176, 0, 13, perfil(2 * dens, 4.6 * dens)), { x: R + 2, y: cy }, { x: R - 1.6, y: ty + 8, t: 0.2 }, { x: cx + w * 0.16, y: ty + 3.4, t: 0.2 }, { x: cx - w * 0.26, y: ty - 0.4, t: 0 }, { x: L + 1.6, y: ty + 4, t: 0.2 }];
+        return { atras: <path d={ct([H(150, 1.4), H(60, 3 * dens), H(0, 4 * dens), { x: R + 4.6 * dens, y: cy + 12 }, { x: R - 3, y: cy + 14 }, { x: cx - 2, y: cy + 9 }, { x: L + 1, y: cy + 4 }])} fill={escuro} />, frente: <g><path d={ct(queda)} fill={cor} /><path d={ct(copa, 0.8)} fill={cor} />{crespa(tex) ? <Cachinhos pts={[...espalhar(cx, ty - 4, w * 0.3, 4, 6, sem), ...espalhar(R + 0.6, cy + 14, 3, 9, 6, sem + 5)]} r={rCacho(tex, 1.2)} cor={sombra} sem={sem} op={0.35} /> : <Fios d={[`M${r1(cx - w * 0.22)} ${r1(ty - 2)}Q${r1(R - 1)} ${r1(ty - 6)} ${r1(R + 2.4)} ${r1(cy + 6)}`, `M${r1(R + 3)} ${r1(cy + 8)}Q${r1(R + 3)} ${r1(fim - 12)} ${r1(R - 1)} ${r1(fim - 5)}`, `M${r1(R - 0.4)} ${r1(cy + 10)}Q${r1(R)} ${r1(fim - 14)} ${r1(R - 3.6)} ${r1(fim - 6)}`]} cor={brilho} op={0.55} />}</g> };
+      }
+      case 'puff': case 'dois_puffs': {
+        const tx: Textura = crespa(tex) ? tex : 'cacheado', dois = estilo === 'dois_puffs', r = (dois ? 7 : 10.4) * dens;
+        const bola = (x: number, y: number) => <g key={r1(x)}><path d={contorno(Array.from({ length: 14 }, (_, k) => { const a = (k / 14) * Math.PI * 2; return { x: x + Math.cos(a) * r * 1.12, y: y + Math.sin(a) * r * 0.94, t: 1 }; }), tx, { esc: 0.95, sem })} fill={cor} /><Cachinhos pts={espalhar(x, y, r * 0.72, r * 0.6, dois ? 7 : 12, sem)} r={rCacho(tx, 1.1)} cor={sombra} sem={sem} op={0.45} /></g>;
+        const faixa = misturar(cor, '#ffffff', 0.4);
+        return { atras: <g>{dois ? [-1, 1].map(l => bola(cx + l * (w * 0.44 + 2), T - r * 0.1)) : bola(cx, T - r * 0.6)}</g>, frente: <g>{puxado(dois)}{dois ? [-1, 1].map(l => <path key={l} d={`M${r1(cx + l * w * 0.24)} ${r1(T + 1.4)}q${l * 2.4} 0.6 ${l * 4} 3`} stroke={faixa} strokeWidth={1.4} fill="none" strokeLinecap="round" />) : <path d={`M${r1(cx - w * 0.24)} ${r1(T + 1.6)}Q${cx} ${r1(T - 1.4)} ${r1(cx + w * 0.24)} ${r1(T + 1.6)}`} stroke={faixa} strokeWidth={1.6} fill="none" strokeLinecap="round" />}</g> };
+      }
+      case 'rabo_baixo': case 'rabo_lateral': {
+        const lateral = estilo === 'rabo_lateral', fim = cy + (infancia ? 17 : lateral ? 27 : 31) * (idoso ? 0.85 : 1), y0 = lateral ? cy - 4 : cy + 8, x0 = lateral ? R + 0.6 : R - 3, g = (crespa(tex) ? 5 : 3.6) * dens;
+        const rabo: Pt[] = [{ x: x0 - 1, y: y0, t: 0 }, { x: x0 + 2.4, y: y0 - 0.6, t: 0 }, { x: x0 + 3 + g, y: y0 + 8 }, { x: x0 + 2 + g, y: fim - 6 }, { x: x0 - 0.6, y: fim, t: 1 }, { x: x0 - 2.4, y: fim - 7 }, { x: x0 - 0.4, y: y0 + 8 }];
+        const desenho = <g><path d={ct(rabo, 0.95)} fill={lateral ? cor : escuro} />{!crespa(tex) && <Fios d={[`M${r1(x0 + 1.4)} ${r1(y0 + 4)}Q${r1(x0 + 4)} ${r1(y0 + 14)} ${r1(x0 + 1)} ${r1(fim - 5)}`]} cor={brilho} op={0.55} />}<rect x={r1(x0 - 1.4)} y={r1(y0 - 0.4)} width={4.2} height={2.2} rx={1} fill={misturar(cor, '#ffffff', 0.4)} /></g>;
+        return lateral ? { frente: <g>{puxado(false)}{desenho}</g> } : { atras: null, frente: <g>{puxado(true)}{desenho}</g> };
+      }
+      case 'rabo_bolhas': {
+        const y0 = T - 1, n = infancia ? 3 : 4, el = misturar(cor, '#ffffff', 0.45);
+        const pts = Array.from({ length: n }, (_, k) => ({ x: R + 0.4 + Math.sin((k / n) * Math.PI) * 2.6, y: y0 + 8 + k * 8.6 }));
+        return { atras: <g><path d={curva([{ x: cx, y: T + 1 }, { x: cx + 4, y: T - 5 }, { x: R - 2, y: T - 4 }, { x: R + 5, y: y0 + 6 }, { x: R - 1, y: y0 + 8 }, { x: cx + 8, y: T + 2 }])} fill={escuro} />{pts.map((q, k) => <g key={k}><path d={contorno(Array.from({ length: 10 }, (_, z) => { const a = (z / 10) * Math.PI * 2; return { x: q.x + Math.cos(a) * 5 * dens, y: q.y + Math.sin(a) * 5.2, t: 0.6 }; }), tex, { esc: 0.6, sem })} fill={escuro} /><rect x={r1(q.x - 1.8)} y={r1(q.y + 4)} width={3.6} height={1.5} rx={0.7} fill={el} /></g>)}</g>, frente: <g>{puxado(false)}<rect x={cx - 0.6} y={r1(T - 2)} width={4.6} height={2.2} rx={1} fill={el} /></g> };
+      }
+      case 'duas_trancas': {
+        const marca = misturar(cor, '#000000', 0.45), fim = cy + (infancia ? 19 : 32) * (idoso ? 0.85 : 1);
+        return { frente: <g>{puxado(true)}{[-1, 1].map(l => <g key={l}><path d={`M${r1(cx + l * (w / 2 - 2.4))} ${r1(cy - 6)}Q${r1(cx + l * (w / 2 + 2.6))} ${r1(cy)} ${r1(cx + l * (w / 2 + 1.4))} ${r1(cy + 7)}L${r1(cx + l * (w / 2 - 1.6))} ${r1(cy + 6)}Z`} fill={cor} /><Cordao k={l} tipo="tranca" x0={cx + l * (w / 2)} y0={cy + 5} qx={cx + l * (w / 2 + 2.6)} qy={cy + 16} x1={cx + l * (w / 2 - 1.4)} y1={fim} larg={4.6} cor={cor} marca={marca} /></g>)}</g> };
+      }
+      case 'tranca_coroa': {
+        const marca = misturar(cor, '#000000', 0.45);
+        return { frente: <g>{puxado(false)}{[-1, 1].map(l => <Cordao key={l} k={l} tipo="tranca" x0={cx + l * (w / 2 - 0.4)} y0={cy - 5} qx={cx + l * (w / 2 - 1)} qy={T - 1} x1={cx} y1={T + 0.4} larg={4.8} cor={cor} marca={marca} ponta={1} />)}</g> };
+      }
+      case 'trancas_coque': {
+        const marca = misturar(cor, '#000000', 0.45), y = T - 4.4 * dens, r = 6.6 * dens;
+        return { atras: <g><circle cx={cx} cy={r1(y)} r={r1(r)} fill={escuro} />{[0, 1, 2, 3].map(k => <Cordao key={k} k={k} tipo="tranca" x0={cx - r} y0={y + 3 - k * 2.4} qx={cx} qy={y - 3 - k * 2.2} x1={cx + r} y1={y + 3 - k * 2.4} larg={2.6} cor={cor} marca={marca} ponta={1} />)}</g>, frente: <g><path d={curva(calota(0.9, 1.4, { costeleta: 0, t: 0 }))} fill={escuro} />{Array.from({ length: 9 }, (_, k) => { const f0 = (k - 4) / 4; const q = pontoNaLinha(testa({ t: 0 }), cx + f0 * w * 0.42); return <Cordao key={k} k={k} tipo="tranca" x0={q.x} y0={q.y - 0.4} qx={cx + f0 * w * 0.34} qy={(q.y + T) / 2 - 1} x1={cx + f0 * 4} y1={T + 0.4} larg={2.4} cor={cor} marca={marca} ponta={0.9} />; })}</g> };
+      }
+      case 'coque_bailarina': {
+        const r = 5.6 * dens, y = T - r * 0.55;
+        return { atras: <g><circle cx={cx} cy={r1(y)} r={r1(r)} fill={cor} /><circle cx={cx} cy={r1(y)} r={r1(r * 0.62)} fill="none" stroke={sombra} strokeWidth={0.7} opacity={0.6} /><path d={`M${r1(cx - r * 0.8)} ${r1(y - 1)}Q${cx} ${r1(y - r * 1.1)} ${r1(cx + r * 0.8)} ${r1(y - 1)}`} stroke={brilho} strokeWidth={0.7} fill="none" opacity={0.6} /></g>, frente: <g>{puxado(false)}<path d={`M${r1(cx - 4.4)} ${r1(T + 0.8)}Q${cx} ${r1(T - 1.4)} ${r1(cx + 4.4)} ${r1(T + 0.8)}`} stroke={misturar(cor, '#ffffff', 0.45)} strokeWidth={1.4} fill="none" strokeLinecap="round" /></g> };
+      }
+      case 'laco': {
+        const l = longo({ fim: cy + (infancia ? 16 : 30) * (idoso ? 0.85 : 1), abre: 4.6, franja: 'puxado' }), y = T - 1.4, fita = '#b5384a';
+        return { atras: <g>{l.atras}{[-1, 1].map(s => <path key={s} d={`M${cx} ${r1(y)}Q${r1(cx + s * 5)} ${r1(y - 7)} ${r1(cx + s * 9.4)} ${r1(y - 4)}Q${r1(cx + s * 10)} ${r1(y + 1.6)} ${r1(cx + s * 5)} ${r1(y + 2.4)}Z`} fill={fita} />)}</g>, frente: <g>{l.frente}<ellipse cx={cx} cy={r1(y + 0.4)} rx={2.2} ry={1.8} fill={misturar(fita, '#000000', 0.25)} /></g> };
+      }
       default: return null;
     }
   }
