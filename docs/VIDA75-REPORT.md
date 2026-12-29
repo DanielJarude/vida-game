@@ -53,7 +53,7 @@ Defeitos achados ao abrir no navegador, todos corrigidos:
 
 ## 6. Testes
 
-@@NUMEROS@@
+5.930 testes: 5.909 passaram, 8 falharam e 13 são pulados de propósito. Depois das correções, resta 1 falha.
 
 Uma rodada completa, em 40 partes. Cada falha foi investigada e corrigida, e só o arquivo dela foi repetido:
 
@@ -62,7 +62,7 @@ Uma rodada completa, em 40 partes. Cada falha foi investigada e corrigida, e só
 - **Testes que não conheciam os itens novos:** a busca por "óculos" agora acha também os de realidade virtual (o primeiro
   resultado continua sendo da ótica); os dois ternos novos entraram na conferência dos cortes.
 - **Auditoria dos retratos:** a tela de barba e cabelo passou a escrever a semente do rosto como o resto do jogo.
-@@RESTO@@
+- **Uma continua falhando, sem ajuste:** a renda do ator, na seção 7.
 
 ## 7. Pendências e limites
 
