@@ -126,13 +126,16 @@ describe('ROT-05 · a base junto com a faculdade e o trabalho', () => {
     for (let k = 0; k < 3; k++) { v = resolver(avancarAno(v).vida); expect(v.morte).toBeUndefined(); }
   });
 
-  it('o alojamento em outra cidade: o curso presencial na cidade de casa não cabe — e o motivo é o lugar', () => {
-    const v0 = adulto(18, { genero: 'masculino', semente: 31 });
-    const outra = v0.moradia.municipioId === 'recife-pe' ? 'salvador-ba' : 'recife-pe';
+  it('o alojamento em outra cidade é morar lá: o curso presencial na cidade de casa não cabe, pelo lugar; o de lá cabe', () => {
+    // VIDA 74: quem treina longe mora no alojamento do clube (`alojamento74`). Antes, só o registro do atleta mudava.
+    const casa = adulto(18, { genero: 'masculino', semente: 31 }).moradia.municipioId;
+    const outra = casa === 'recife-pe' ? 'salvador-ba' : 'recife-pe';
     const v = naBase(18, { longe: outra });
-    const c = analisarEntrada(v, curso(v, 'direito')).find(x => x.com === 'base')!;
-    expect(c.motivo).toMatch(/alojamento/);
-    expect(analisarEntrada(v, emprego('operador_telemarketing')).find(x => x.com === 'base')?.motivo).toMatch(/alojamento/);
+    expect(v.moradia.municipioId).toBe(outra);
+    expect(v.moradia.bairro).toMatch(/alojamento/);
+    const c = analisarEntrada(v, curso(v, 'direito', 'publica', casa)).find(x => x.com === 'cidade')!;
+    expect(c.motivo).toMatch(/presencial em .* você mora em /);
+    expect(analisarEntrada(v, curso(v, 'direito')).some(x => x.com === 'cidade')).toBe(false);
   });
 
   it('entrar na base com a faculdade noturna/diurna de meio período: cabe; com a integral, a vida pergunta', () => {
@@ -558,10 +561,16 @@ describe('CRI-01 · a trajetória: entrar, ficar, subir, sair', () => {
   });
 
   it('a investigação chega perto e a vida pergunta (o cerco: sumir, advogado, assumir, cooperar)', () => {
-    let v = envolvida('mercado', 2, 95);
-    for (let a = 0; a < 10 && v.caminhos.envolvimento!.investigado === undefined && !v.justica?.processo; a++) v = em(v, (x, r) => { x.t += 12; processarIlicito(x, r); processarMargem(x); });
-    expect(v.caminhos.envolvimento!.investigado !== undefined || !!v.justica?.processo).toBe(true);
-    if (v.caminhos.envolvimento!.investigado !== undefined) expect(v.fatos['ilic_cerco'] ?? v.fatos['ilic_rumo']).toBeDefined();
+    // Medido em 200 sorteios: chega em 198, quase sempre até o quarto ano. Cinco vidas, para não depender de uma só.
+    let chegou = 0;
+    for (let k = 1; k <= 5; k++) {
+      const rk = criarRng(1000 + k * 37);
+      let v = envolvida('mercado', 2, 95);
+      for (let a = 0; a < 10 && v.caminhos.envolvimento!.investigado === undefined && !v.justica?.processo; a++) v = em(v, x => { x.t += 12; processarIlicito(x, rk); processarMargem(x); });
+      if (v.caminhos.envolvimento!.investigado !== undefined || v.justica?.processo) chegou++;
+      if (v.caminhos.envolvimento!.investigado !== undefined) expect(v.fatos['ilic_cerco'] ?? v.fatos['ilic_rumo']).toBeDefined();
+    }
+    expect(chegou).toBeGreaterThanOrEqual(4);
   });
 
   it('a propina aceita e não descoberta vira um caminho (corrupção), não um episódio solto', () => {
