@@ -91,3 +91,8 @@ conquistas só saem daqui para a frente.
 - **Telas das conquistas:** celular e computador, claro e escuro, sem erro e sem rolagem lateral; no máximo 2,1 alturas de
   celular; letra de 14 px ou mais; botões de 44 px ou mais.
 - **Pacotes:** os três ciclos que já existiam na 75, nenhum novo.
+
+## 9. Publicação
+
+Autorizada em 29/12/2026, só para esta versão: site e app do Android (VIDA 76, código 7600). No emulador, sem internet, o app
+instalou por cima do da 75 com a vida mantida, entrou nela, fechou à força, reabriu e mostrou as conquistas.

@@ -96,3 +96,6 @@ para dentro do projeto Android, gera os ícones, roda `gradlew assembleRelease` 
 - VIDA 75 (29/12/2026): código 7500, mesma chave. SHA-256
   `1fbda476c078342f83d2c4cb2b4ab5f16ebdd710d4914c9f681a2bef6172ecf3`. No emulador (Android 14), sem internet: instalou por cima da
   74 com a vida mantida, entrou nela, fechou à força e reabriu. Não testado em aparelho real.
+- VIDA 76 (29/12/2026): código 7600, mesma chave. SHA-256
+  `91abf7959eaf3278557ecc76aa9151f4c088aae2fb9c7103efbd4d6699e567dc`. No emulador (Android 14), sem internet: instalou por cima da
+  75 com a vida mantida, entrou nela, fechou à força, reabriu e mostrou as conquistas. Não testado em aparelho real.
