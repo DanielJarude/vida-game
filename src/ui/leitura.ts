@@ -6,6 +6,7 @@
  * história, afeto, confiança, atrito, presença) — nada é guardado.
  */
 
+import { casorios77 } from '../motor/v77/casaram77';
 import { casaDeFora74, foraAgora74 } from './v71/agora74';
 import type { Pessoa, Vida, Vinculo } from '../motor/tipos';
 import { idade, idadeAoMorrer, idadePessoa, moraCom, vinculosVivos } from '../motor/nucleo';
@@ -142,7 +143,7 @@ export function quemE(v: Vida, p: Pessoa, vin: Vinculo): string {
     const juntos = anosJuntos59(v, vin);
     const onde = descricaoOrigem(v, vin);
     const conheceram = vin.origem !== 'romance' ? `Vocês se conheceram ${onde === 'por aí' ? 'em' : `${onde}, em`} ${anoDe(vin.tInicio)}. ` : '';
-    const casamento = vin.historia.find(h => h.tipo === 'casamento');
+    const casorio77 = casorios77(vin)[0], casamento = casorio77 === undefined ? undefined : { t: casorio77 };
     if (papel === 'caso' && rom.paralelo) return `${conheceram}${rom.estagio === 'saindo' ? 'Saem' : 'Namoram'} desde ${anoDe(rom.tInicio ?? rom.tEstagio)}, com ${parceiroDe69(v)} sabendo.`;
     if (papel === 'caso') return `${conheceram}Vocês se veem escondido desde ${anoDe(rom.tInicio ?? rom.tEstagio)}.`;
     if (rom.estagio === 'casamento' && casamento) {
@@ -346,7 +347,7 @@ export function situacaoAfetiva(v: Vida): string | null {
     const rom = par.vin.romance!;
     // VIDA 69: num trisal, as duas pessoas aparecem.
     if (v.trisal && v.pessoas[v.trisal.a]?.vivo && v.pessoas[v.trisal.b]?.vivo) return `trisal com ${v.pessoas[v.trisal.a].nome} e ${v.pessoas[v.trisal.b].nome}`;
-    const casamento = par.vin.historia.find(h => h.tipo === 'casamento');
+    const casorio77 = casorios77(par.vin)[0], casamento = casorio77 === undefined ? undefined : { t: casorio77 };
     if (rom.estagio === 'casamento') return `${flex(g, 'casado', 'casada', 'casade')} com ${par.p.nome}${casamento ? ` há ${anos(Math.max(1, Math.floor((v.t - casamento.t) / 12)))}` : ''}`;
     if (rom.estagio === 'morando_junto') return `mora junto com ${par.p.nome}`;
     return `namora ${par.p.nome}`;

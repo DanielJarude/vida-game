@@ -11,7 +11,8 @@
  */
 import type { Vida } from '../tipos';
 
-export interface Delta53 { texto: string; tom: 'bom' | 'ruim' }
+/** `sobe` (VIDA 77): para onde o número foi. A cor diz se é bom; a seta diz a direção (antes, o estresse que caía vinha com a seta para cima). */
+export interface Delta53 { texto: string; tom: 'bom' | 'ruim'; sobe?: boolean }
 
 interface Medida { rotulo: string; valor: number; /** sobe = bom? */ bom: boolean; tipo: 'escala' | 'contagem'; frase?: (subiu: boolean, quanto: string) => string }
 type Leitor = (v: Vida) => Record<string, Medida>;
@@ -98,13 +99,13 @@ export function comparar53(antes: Retrato53 | undefined, v: Vida): Delta53[] {
     if (a.tipo === 'contagem') {
       if (Math.abs(d) < Math.max(20, a.valor * 0.01)) continue;
       const bom = d > 0 === a.bom;
-      out.push({ d: { texto: `${a.rotulo}: ${d > 0 ? '+' : '−'}${fmtN(Math.abs(Math.round(d)))} (agora ${fmtN(Math.round(b.valor))})`, tom: bom ? 'bom' : 'ruim' }, peso: 50 });
+      out.push({ d: { texto: `${a.rotulo}: ${d > 0 ? '+' : '−'}${fmtN(Math.abs(Math.round(d)))} (agora ${fmtN(Math.round(b.valor))})`, tom: bom ? 'bom' : 'ruim', sobe: d > 0 }, peso: 50 });
       continue;
     }
     if (Math.abs(d) < 2) continue;
     const subiu = d > 0;
     const q = tamanho(Math.abs(d));
-    out.push({ d: { texto: a.frase ? a.frase(subiu, q) : `${a.rotulo}: ${q} ${subiu ? 'maior' : 'menor'}`, tom: subiu === a.bom ? 'bom' : 'ruim' }, peso: Math.abs(d) + (k.includes(':') ? 5 : 0), ...(k.startsWith('prox:') ? { laco: `${subiu}${q}` } : {}) });
+    out.push({ d: { texto: a.frase ? a.frase(subiu, q) : `${a.rotulo}: ${q} ${subiu ? 'maior' : 'menor'}`, tom: subiu === a.bom ? 'bom' : 'ruim', sobe: subiu }, peso: Math.abs(d) + (k.includes(':') ? 5 : 0), ...(k.startsWith('prox:') ? { laco: `${subiu}${q}` } : {}) });
   }
   // VIDA 71: a mesma mudança com quatro ou mais pessoas é uma linha só ("Um pouco mais perto de 9 pessoas").
   for (const laco of new Set(out.map(x => x.laco))) {

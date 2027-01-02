@@ -139,7 +139,7 @@ export function VidaConcreta({ vida, agir, secao, irSecao, irPara, abrirPessoa }
         {/* REWORK 9.5: o patrimônio é um inventário — o balanço e os bens grandes (imóveis, veículos, aplicações, dívidas
             presas a bens) e, depois, os objetos (usar, cuidar, vender). Antes, metade disso morava em Dinheiro. */}
         {/* REWORK 12: o Patrimônio em partes — resumo (ativos, dívidas, liquidez), imóveis, garagem, coleção, empresas, objetos. */}
-        {secao === 'pertences' && <Patrimonio vida={vida} agir={agir} abrir={setLugar} parte={partePat} irParte={setPartePat} />}
+        {secao === 'pertences' && <Patrimonio vida={vida} agir={agir} abrir={setLugar} parte={partePat} irParte={setPartePat} irTestamento={() => irPara('testamento')} />}
         {secao === 'cidade' && <Cidade vida={vida} agir={agir} irCompras={() => irSecao('compras')} abrir={setLugar} />}
         {/* VIDA 57 · fase 15: o que é seu na cidade (a rua, o motivo do valor do imóvel, o que a cidade lembra, a volta). */}
         {secao === 'cidade' && <Cidade57 vida={vida} />}

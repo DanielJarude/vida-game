@@ -2285,7 +2285,7 @@ export interface Desfecho13 {
   urgentes?: number;
   pessoaId?: string;
   /** VIDA 53: o que a escolha mexeu e a tela não mostrava (a relação, a torcida, a pressão), dito em palavras. */
-  deltas?: { texto: string; tom: 'bom' | 'ruim' }[];
+  deltas?: { texto: string; tom: 'bom' | 'ruim'; sobe?: boolean }[];
 }
 
 /* ------------------------------------------------------------------- Rotina */

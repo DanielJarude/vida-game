@@ -92,6 +92,7 @@ import { descricaoOrigem } from '../../motor/sistemas/social';
 import { saudeConhecida } from '../../motor/sistemas/corpo';
 import { gestosDeMemoria, memoriasRecentes } from '../../motor/sistemas/memoria';
 import { faseDoLuto } from '../../motor/sistemas/luto';
+import { temTestamento77 } from '../../motor/v77/testamento77';
 import { LuaDeMel, PlanejarCasamento } from './Casamento';
 import { acordoConsentido } from '../../motor/sistemas/romance';
 import { contextosDeAmizade, ROTULO_AMIZADE } from '../../motor/sistemas/busca';
@@ -101,7 +102,7 @@ interface Props { vida: Vida; agir: (a: Acao) => boolean; aberta: string | null;
 
 const ROTULO_SINAL: Record<TipoDeSinal, string> = { urgente: 'Precisa de você', importante: 'Importante', noticia: 'Notícia', oportunidade: 'Para retomar' };
 
-export type PartePessoas = 'circulo' | 'casas' | 'deles' | 'nossa' | 'album';
+export type PartePessoas = 'circulo' | 'casas' | 'deles' | 'nossa' | 'album' | 'testamento';
 export const PARTES_PESSOAS: { id: PartePessoas; rotulo: string; oque: string }[] = [
   { id: 'circulo', rotulo: 'Meu círculo', oque: 'Quem está na sua vida agora: a casa, a família, os amigos, quem pede atenção' },
   { id: 'deles', rotulo: 'A vida deles', oque: 'O que aconteceu com cada um: emprego, estudo, amor, filhos, perdas' },
@@ -109,8 +110,11 @@ export const PARTES_PESSOAS: { id: PartePessoas; rotulo: string; oque: string }[
   { id: 'album', rotulo: 'Álbum da família', oque: 'A árvore, o que passou de mão, as fotos e as vidas de quem veio antes' }
 ];
 
+/** VIDA 77: o testamento tem a parte dele (antes, no fim do círculo, escondido embaixo de todo mundo). */
+const TESTAMENTO77: (typeof PARTES_PESSOAS)[number] = { id: 'testamento', rotulo: 'Testamento', oque: 'Quem fica com o quê: por igual, favorecer alguém ou ajudar uma causa' };
+
 /** VIDA 71: "Duas casas" só existe para quem tem filho menor com alguém de outra casa, ou mora com os filhos de quem ama. */
-export const partesDePessoas71 = (v: Vida): typeof PARTES_PESSOAS => (portaCasas71(v) ? [PARTES_PESSOAS[0], { id: 'casas', rotulo: 'Duas casas', oque: 'A semana das crianças entre as duas casas, o dinheiro, as datas e a gente nova' }, ...PARTES_PESSOAS.slice(1)] : PARTES_PESSOAS);
+export const partesDePessoas71 = (v: Vida): typeof PARTES_PESSOAS => [...(portaCasas71(v) ? [PARTES_PESSOAS[0], { id: 'casas' as const, rotulo: 'Duas casas', oque: 'A semana das crianças entre as duas casas, o dinheiro, as datas e a gente nova' }, ...PARTES_PESSOAS.slice(1)] : PARTES_PESSOAS), ...(temTestamento77(v) ? [TESTAMENTO77] : [])];
 
 /**
  * REWORK 10 · UX-14 — o ÁLBUM DE RELAÇÕES. Antes, cartões grandes empilhados (três telas para a casa no celular) e
@@ -128,6 +132,13 @@ function noFiltro(vida: Vida, { p, vin }: Par, f: FiltroDoAlbum, passado: Set<st
   if (f === 'amigos') return !vin.parentesco && !vin.romance && (vin.estagio === 'amigo' || vin.estagio === 'amigo_proximo');
   if (f === 'conflitos') return e === 'conflito' || e === 'tensao' || e === 'rompido' || vin.tensao >= 55 || !!vin.conflito;
   return e === 'afastado' || e === 'esfriando' || vin.estagio === 'afastado' || vin.estagio === 'ex_amigo' || vin.romance?.estagio === 'ex' || passado.has(p.id);
+}
+
+/** A primeira geração que nasceu de mãe sozinha: o pai não existe como pessoa, e a tela diz isso. */
+export function semUmDosPais77(v: Vida): string | undefined {
+  const de = (k: string) => Object.values(v.vinculos).find(x => x.parentesco === k);
+  const mae = de('mae'), m = mae && v.pessoas[mae.pessoaId];
+  return m && !v.linhagem && !de('pai') && !v.origem70 && idade(v) >= 5 ? `${m.nome} criou você sem o seu pai: ele foi embora antes de você nascer, e ninguém da casa sabe dele.` : undefined;
 }
 
 export function Pessoas({ vida, agir, aberta, abrir, parte: parteDeFora, irParte }: Props) {
@@ -174,6 +185,7 @@ export function Pessoas({ vida, agir, aberta, abrir, parte: parteDeFora, irParte
       <Subnav nivel={1} rotulo="Partes de Pessoas" prefixo="pessoas" itens={partes71.map(x => (x.id === 'circulo' && sinais.length ? { ...x, conta: sinais.length } : x.id === 'casas' && pedeCasas71(vida) ? { ...x, conta: pedeCasas71(vida) } : x))} atual={parte} aoMudar={irA} />
       {parte === 'deles' && <AVidaDeles vida={vida} abrir={abrir} />}
       {parte === 'nossa' && <NossaHistoria vida={vida} abrir={abrir} />}
+      {parte === 'testamento' && <Testamento57 vida={vida} agir={agir} />}
       {parte === 'album' && <Album70 vida={vida} abrirPessoa={abrir} />}
       {parte === 'casas' && <Casas71 vida={vida} agir={agir} abrirPessoa={abrir} />}
       <div className={`pessoas__circulo${parte === 'circulo' ? '' : ' pessoas__circulo--oculto'}`}>
@@ -181,12 +193,13 @@ export function Pessoas({ vida, agir, aberta, abrir, parte: parteDeFora, irParte
       {parte === 'circulo' && <ConstelacaoDePessoas vida={vida} abrir={id => abrir(id)} />}
       {/* VIDA 57 · fase 12: o que a relação espera de você (a crise, o caso, a guarda). */}
       {parte === 'circulo' && idade(vida) >= 5 && <Circulo72 vida={vida} agir={agir} abrir={abrir} />}
+      {/* VIDA 77: quem cresceu sem pai ou sem mãe no jogo lê por quê (antes, a pessoa só não existia). */}
+      {parte === 'circulo' && semUmDosPais77(vida) && <p className="nota">{semUmDosPais77(vida)}</p>}
       {parte === 'circulo' && vida.presentes711 && <Oferta711 vida={vida} agir={agir} />}
       {parte === 'circulo' && <Relacao69 vida={vida} agir={agir} abrir={abrir} />}
       <PendenciasDoCasal57 vida={vida} agir={agir} />
       {/* VIDA 57 · fases 13 e 14: o pedido do filho, a conversa da herança, e o testamento. */}
       <PendenciasDaFamilia57 vida={vida} agir={agir} />
-      {parte === 'circulo' && <Testamento57 vida={vida} agir={agir} />}
       {sinais.length > 0 && (
         <section className="atencao" aria-label="Pedem atenção">
           <h2 className="atencao__titulo">Pedem atenção</h2>

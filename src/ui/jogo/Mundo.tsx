@@ -161,6 +161,7 @@ export function QuemNoMundo({ vida, agir }: { vida: Vida; agir: (a: Acao) => boo
   const fem = (vida.eu.tratamento ?? vida.eu.genero) === 'feminino';
   const migr = vida.mundo?.migracoes ?? [];
   const linguas = linguasDaPessoa(vida);
+  const entende = [...new Set((vida.intercambio71?.feitos ?? []).map(f => f.lingua77).filter((l): l is string => !!l && !linguas.includes(l)))];
   const anos = anosNoPais(vida);
   const nat = podeNaturalizar(vida);
   return (
@@ -169,7 +170,7 @@ export function QuemNoMundo({ vida, agir }: { vida: Vida; agir: (a: Acao) => boo
         <div className="dado"><dt>Nasceu em</dt><dd>{nomeLugar(vida.eu.municipioNatal)}</dd></div>
         <div className="dado"><dt>Nacionalidade</dt><dd>{nac.map(n => gentilico(n, fem)).join(' e ')}</dd></div>
         <div className="dado"><dt>Mora em</dt><dd>{nomeLugar(vida.moradia.municipioId)}{mora !== natal || migr.length ? ` · há ${anos} ${anos === 1 ? 'ano' : 'anos'} ${noPais(mora)}` : ''}</dd></div>
-        <div className="dado"><dt>Fala</dt><dd>{linguas.join(', ')}</dd></div>
+        <div className="dado"><dt>Fala</dt><dd>{linguas.join(', ')}{entende.length > 0 && `; entende ${entende.join(' e ')}, se falarem devagar`}</dd></div>
       </dl>
       {migr.length > 0 && (
         <ul className="mundo__mudancas">

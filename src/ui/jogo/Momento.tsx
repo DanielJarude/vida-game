@@ -110,7 +110,7 @@ export function Resultado({ titulo, texto, aoFechar, vida, pessoaId, mudancas, d
         )}
         {(desfecho?.deltas?.length ?? 0) > 0 && (
           <ul className="desfecho__deltas" aria-label="O que a escolha mexeu">
-            {desfecho!.deltas!.map((x, k) => <li key={k} className={`desfecho__mexeu desfecho__mexeu--${x.tom}`}><span aria-hidden>{x.tom === 'bom' ? '▲' : '▼'}</span> {x.texto}</li>)}
+            {desfecho!.deltas!.map((x, k) => <li key={k} className={`desfecho__mexeu desfecho__mexeu--${x.tom}`}><span aria-hidden>{(x.sobe ?? x.tom === 'bom') ? '▲' : '▼'}</span> {x.texto}</li>)}
           </ul>
         )}
         {novas.length > 0 && (

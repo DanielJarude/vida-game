@@ -11,6 +11,7 @@
  * trabalho e em casa conforme o estágio. A pessoa pode se proteger (limites), pedir ajuda a alguém próximo, tratar-se
  * (grupo de ajuda mútua gratuito, ambulatório, internação) ou tentar parar sozinha. A recaída é parte do caminho.
  */
+import { ESPERAS58 } from '../../sistemas/ganchos58';
 import { clamp, rngDe } from '../../rng';
 import type { Vida } from '../../tipos';
 import { amigos, escrever, idade, parceiro, vinculosVivos } from '../../nucleo';
@@ -258,3 +259,10 @@ export function normalizarVida14Dependencias(v: Vida): void {
   for (const [t, d] of Object.entries(e.lista)) if (!(t in DEPENDENCIAS14) || !d || !Number.isFinite(d.nivel)) delete (e.lista as Record<string, unknown>)[t];
   if (!Array.isArray(e.marcos)) e.marcos = [];
 }
+
+/** VIDA 77: a dependência que passou do risco e ninguém está tratando espera uma resposta (o modo rápido atravessava sem dizer). */
+ESPERAS58.push(v => {
+  if (v.morte) return undefined;
+  const x = (Object.entries(v.dependencias14?.lista ?? {}) as [TipoDep14, Dependencia14][]).find(([, d]) => ['dependencia', 'grave'].includes(estagioDe(d)) && !(d.tratamento && v.t <= d.tratamento.fim));
+  return x ? { id: `dep14:${x[0]}:${estagioDe(x[1])}`, titulo: `${DEPENDENCIAS14[x[0]].nome.charAt(0).toUpperCase()}${DEPENDENCIAS14[x[0]].nome.slice(1)}: ${NOME_ESTAGIO14[estagioDe(x[1])].toLowerCase()}`, onde: 'Eu › Saúde' } : undefined;
+});

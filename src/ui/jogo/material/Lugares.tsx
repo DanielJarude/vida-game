@@ -350,6 +350,9 @@ function faltaParaComprar(vida: Vida, ofertas: OfertaImovel[]): string {
   return `Nada cabe ainda. A mais barata (${dinheiroCurto(barata.preco)}): à vista, ${dinheiroCurto(vista.total)} com escritura; financiada, uns ${dinheiroCurto(precisa)} de entrada e escritura e uma parcela de ${dinheiroCurto(c.parcela)} por mês.${c.veredito.motivo ? ` ${c.veredito.motivo}` : ''}`;
 }
 
+/** VIDA 77: acima de duas rendas a porcentagem não diz nada (já apareceu "295600% da renda"); aí a frase diz o que é. */
+export const pesoDoAluguel77 = (valor: number, renda: number): string => renda <= 0 ? 'sem renda no mês' : valor > renda * 2 ? 'muito acima da sua renda' : `${Math.round(valor / renda * 100)}% da renda`;
+
 function CartaoImovel({ o, motivo, abrir, vida }: { o: OfertaImovel; motivo?: string; abrir: () => void; vida: Vida }) {
   const m = modeloMoradia(o.modeloId);
   const renda = rendaComFretes58(vida, rendaPropriaMensal(vida)).renda;
@@ -362,7 +365,7 @@ function CartaoImovel({ o, motivo, abrir, vida }: { o: OfertaImovel; motivo?: st
         <span>{o.detalhe} · {m.quartos} {m.quartos === 1 ? 'quarto' : 'quartos'}{o.aceitaPet ? ' · aceita animais' : ''} · {NOME_DA_MOBILIA[mobiliaDaOferta14(vida, o).nivel].toLowerCase()}</span>
         {motivo && <span className="oferta__motivo">{motivo}</span>}
       </span>
-      <span className="oferta__preco">{dinheiroCurto(valor)}{o.modo === 'aluguel' ? <small>/mês · {renda >= 100 ? `${Math.round(valor / renda * 100)}% da renda` : 'sem renda no mês'}</small> : <small>à venda</small>}</span>
+      <span className="oferta__preco">{dinheiroCurto(valor)}{o.modo === 'aluguel' ? <small>/mês · {pesoDoAluguel77(valor, renda)}</small> : <small>à venda</small>}</span>
     </button>
   );
 }

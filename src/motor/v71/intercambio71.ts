@@ -55,7 +55,7 @@ export interface Intercambio71 {
   convite?: { t: number; via: Via71; sim?: Paga71[]; nao?: Paga71[] };
   disseNao?: number;
   atual?: AnoFora71;
-  feitos: { t: number; dest: string; via: Via71; L: number; cedo?: true; gente: string[]; voltou?: number }[];
+  feitos: { t: number; dest: string; via: Via71; L: number; cedo?: true; gente: string[]; voltou?: number; /** VIDA 77: a língua que não chegou a virar fluência, mas ficou. */ lingua77?: string }[];
   conviteFilho?: { t: number; id: string };
   naoFilhos?: string[]; filho?: FilhoFora71; foram?: string[];
 }
@@ -341,7 +341,7 @@ const turmaPerto = (v: Vida) => (v.jovem71?.turma ?? []).filter(x => (v.vinculos
 function voltarDe(v: Vida, cedo: boolean): string {
   const x = v.intercambio71!, a = x.atual!, d = destino71(a.dest)!, natal = naturalDe(v), sabia = linguasDaPessoa(v).includes(d.lingua), casa = casaDeLa71(v, a);
   x.atual = undefined; x.convite = undefined;
-  x.feitos.push({ t: v.t, dest: a.dest, via: a.via, L: Math.round(a.L), ...(cedo ? { cedo: true as const } : {}), gente: a.gente });
+  x.feitos.push({ t: v.t, dest: a.dest, via: a.via, L: Math.round(a.L), ...(!sabia && a.L >= 35 && a.L < 60 ? { lingua77: d.lingua } : {}), ...(cedo ? { cedo: true as const } : {}), gente: a.gente });
   v.fatos['fez_intercambio'] = v.t;
   const r = rngDe(v.id, 'fora71', 'volta', a.t);
   if (!sabia && a.L >= 60) { (v.mundo ??= { migracoes: [], adaptacao: 100, idiomas: [] }).idiomas.push(d.lingua); }

@@ -17,6 +17,7 @@
  * lembrança, cuidar de quem ficou, voltar à rotina — é escolha dele.
  */
 
+import { casorios77 } from '../v77/casaram77';
 import type { Rng } from '../rng';
 import type { Pessoa, Vida, Vinculo } from '../tipos';
 import { animal, palavraDoBicho } from '../dados/animais';
@@ -86,7 +87,7 @@ function quem(_v: Vida, p: Pessoa, vin: Vinculo): string {
 
 /** Anos de casamento (pelo marco na história do casal), se houve. */
 function anosDeCasamento(v: Vida, vin: Vinculo): number | null {
-  const m = vin.historia.find(h => h.tipo === 'casamento' || h.texto === 'Casaram-se.');
+  const casorio = casorios77(vin)[0], m = casorio === undefined ? undefined : { t: casorio };
   // VIDA 66: anos completos, até a morte (quem casou três meses antes lia "1 de casamento"). Menos de um ano: não se conta.
   const p = v.pessoas[vin.pessoaId];
   const anos = m ? Math.floor(((p?.tMorte ?? v.t) - m.t) / 12) : 0;

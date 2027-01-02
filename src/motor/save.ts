@@ -18,6 +18,7 @@
  *     para não se repetirem.
  */
 
+import { casou77 } from './v77/casaram77';
 import { LIMITE_LIDOS76, lidosParaAProxima76 } from './v76/lido76';
 import { pecasValidas70 } from './dados/desafios70';
 import { conquistadasValidas76, type Conquistadas76, type Feita76 } from './dados76/conquistas76';
@@ -1183,7 +1184,7 @@ export function migrarV6(v: Vida): Vida {
       if (rom.estagio === 'ex' && !rom.fim) {
         const viuvo = p && !p.vivo && x.biografia.some(e => e.pessoas?.includes(p.id) && /Viúv/.test(e.texto));
         if (viuvo) {
-          rom.estagio = vin.historia.some(h => h.tipo === 'casamento') ? 'casamento' : vin.historia.some(h => h.tipo === 'casa') ? 'morando_junto' : 'namoro';
+          rom.estagio = casou77(vin) ? 'casamento' : vin.historia.some(h => h.tipo === 'casa') ? 'morando_junto' : 'namoro';
           rom.fim = 'morte';
         } else {
           rom.fim = x.biografia.some(e => e.pessoas?.includes(vin.pessoaId) && /divórcio/.test(e.texto)) ? 'divorcio' : 'termino';

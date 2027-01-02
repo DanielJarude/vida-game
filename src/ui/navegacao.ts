@@ -48,6 +48,8 @@ export type Aba = Area | SecaoVida | SecaoTempo | ParteCaminhos | 'estudos' | 'f
   | 'casa_dividida' | 'casa_equipe' | 'casa_desastre' | 'grande_viagem' | 'brincar' | 'contas' | 'processos'
   /** VIDA 71: a semana das crianças entre as duas casas. */
   | 'duas_casas'
+  /** VIDA 77: o testamento, em Pessoas. */
+  | 'testamento'
   /** VIDA 71: a adolescência e o ano fora. */
   | 'turma71' | 'intercambio71'
   /** VIDA 71: a oficina do inventor. */
@@ -69,7 +71,7 @@ export interface Lugar {
   /** REWORK 10 · UX-13: em Você, a parte do retrato (Resumo, Saúde, Habilidades, Aparência, No mundo). */
   voce?: 'resumo' | 'saude' | 'habilidades' | 'aparencia' | 'gostos' | 'objetivos' | 'fama' | 'mundo';
   /** VIDA 71: em Pessoas, a parte que abre. */
-  pessoas?: 'casas';
+  pessoas?: 'casas' | 'testamento';
   /** REWORK 10: na História, a parte (o Agora ou a Biografia). */
   historia?: 'agora' | 'biografia';
   /** VIDA 64: em Eu · Aparência, a categoria que abre (tatuagens, cabelo…): a busca por "tatuagem" cai na aba Tatuagens. */
@@ -98,7 +100,7 @@ const SUBS67: Partial<Record<Aba, Lugar>> = {
   casa_dividida: { area: 'vida', secao: 'casa', sub: 'divide' }, casa_equipe: { area: 'vida', secao: 'casa', sub: 'equipe' }, casa_desastre: { area: 'vida', secao: 'casa', sub: 'desastre' }, grande_viagem: { area: 'vida', secao: 'viagens', sub: 'grande' }, brincar: { area: 'tempo', aba: 'atividades', sub: 'brincar' }, oficina: { area: 'tempo', aba: 'atividades', sub: 'oficina' },
   turma71: { area: 'tempo', aba: 'atividades', sub: 'turma' },
   contas: { area: 'vida', secao: 'dinheiro', sub: 'contas' }, processos: { area: 'vida', secao: 'dinheiro', sub: 'justica' }, conquistas: { area: 'linha', historia: 'biografia', sub: 'conquistas' },
-  duas_casas: { area: 'pessoas', pessoas: 'casas' },
+  duas_casas: { area: 'pessoas', pessoas: 'casas' }, testamento: { area: 'pessoas', pessoas: 'testamento' },
   casa_por_dentro: { area: 'vida', secao: 'casa', sub: 'dentro' }, garagem: { area: 'vida', secao: 'pertences', patrimonio: 'garagem' }, empresas: { area: 'vida', secao: 'pertences', patrimonio: 'empresas' }
 };
 /** O nome das partes que um destino pode pedir (o mesmo da aba). */
@@ -421,7 +423,7 @@ export const MAPA_DE_INTENCOES: Intencao[] = [
   { id: 'politica_mandato', quero: 'Fazer campanha, governar, fundar um partido', lugar: { area: 'caminhos', divisao: 'publica', sub: 'politica' }, la: 'a campanha vivida, o mandato por dentro, o partido, a Mesa, o plenário', chaves: 'campanha eleicao candidato partido mandato deputado vereador prefeito governador senador presidente plenario' },
   { id: 'casar', quero: 'Casar, cuidar do casamento ou da união', lugar: { area: 'pessoas' }, la: 'a ficha de quem você ama: as fases da relação, o combinado da casa (quem paga as contas, quem cuida), a crise com as saídas, o pedido, o casamento; depois da separação, a guarda dos filhos', chaves: 'casar casamento noivado alianca uniao divorcio marido esposa separacao separar partilha pensao ciume traicao regime de bens guarda dos filhos crise no casamento terapia de casal contas da casa dividir as contas meio a meio combinado' },
   // VIDA 57 · fases 13 e 14: o filho adulto e o testamento.
-  { id: 'testamento', quero: 'Fazer o testamento, decidir a herança', lugar: { area: 'pessoas' }, la: 'Pessoas: "O testamento" (a partir dos 50) — a parte de cada herdeiro em reais, favorecer alguém, deixar para uma causa, a carta; a conversa da herança com os filhos aparece em cima', chaves: 'testamento herdeiro herdeiros deixar bens deserdar cartorio legitima' },
+  { id: 'testamento', quero: 'Fazer o testamento, decidir a herança', lugar: { area: 'pessoas', pessoas: 'testamento' }, la: 'Pessoas · Testamento (a partir dos 50) — a parte de cada herdeiro em reais, favorecer alguém, deixar para uma causa, a carta; a conversa da herança com os filhos aparece em cima', chaves: 'testamento herdeiro herdeiros deixar bens deserdar cartorio legitima' },
   { id: 'filho_adulto', quero: 'Ajudar um filho adulto: dinheiro, casa, neto, emprego', lugar: { area: 'pessoas' }, la: 'Pessoas: o pedido do filho aparece em cima; na ficha dele, "A vida de…" — o que faz, onde mora, com quem vive e o que ele lembra de você', chaves: 'filho adulto filha adulta ajudar filho emprestar dinheiro ao filho filho voltou para casa cuidar do neto emprego para o filho filho cuida de mim' },
   // VIDA 57 · fases 14 a 16: a rotina do aposentado, a cidade que muda, a comunidade de fé.
   { id: 'rotina_aposentado', quero: 'Encher os dias depois de aposentar', lugar: { area: 'voce', voce: 'resumo' }, la: 'Eu · Resumo: "Os dias de agora" (a partir dos 60, sem trabalho em tempo integral) — a horta, o clube, o bico, a viagem, o neto, de onde vem o dinheiro', chaves: 'rotina do aposentado horta bico hidroginastica baile dias vazios o que fazer aposentado neto com nome' },

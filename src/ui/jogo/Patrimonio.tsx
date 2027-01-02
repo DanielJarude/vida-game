@@ -29,6 +29,7 @@ import { colecoesDaVida, temAdega, colecao, custoDoServico, estimativaDeVenda, l
 import { NOME_GRAU, ORDEM_DO_GRAU } from '../../motor/dados/colecao128';
 import { LOJAS_DE_COLECAO, NOME_CATEGORIA_COLECAO, NOME_RARIDADE, pecaDeColecao, type LojaDeColecao } from '../../motor/dados/colecionaveis';
 import { itemEstilo } from '../../motor/dados/estilo';
+import { useParte67 } from '../v67/Partes67';
 import { PainelDoRamo, VisaoGeralDasEmpresas } from './NegocioDoRamo';
 import { custoDaDecisao, empresasAtivas, leituraDoGestor, ofertasDeParticipacao, planoDeAbertura, quemToca, valorDaParte, valorDeVendaDaParte, type DecisaoEmpresa } from '../../motor/sistemas/empresas';
 import { NOME_PRECO_EMPRESA, TIPOS_DE_EMPRESA, tipoDeEmpresa } from '../../motor/dados/empresas';
@@ -73,6 +74,7 @@ const FundarOuAdquirir129 = sobDemanda(() => import('./Empresas129').then(m => m
 const CentralEsporte34 = sobDemanda(() => import('../v34/esporte/CentralEsporte34').then(m => m.default));
 const RaioX129 = sobDemanda(() => import('./Empresas129').then(m => m.RaioX129));
 
+import { temTestamento77 } from '../../motor/v77/testamento77';
 import { pesados57 } from '../../motor/v57/estrada/estrada57';
 export type PartePatrimonio = 'resumo' | 'imoveis' | 'garagem' | 'colecao' | 'empresas' | 'objetos';
 
@@ -81,7 +83,7 @@ interface Props { vida: Vida; agir: (a: Acao) => boolean; abrir: (l: QualLugar) 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** REWORK 12.2: a parte aberta pode vir de fora (o atalho "Ver no patrimônio" depois de uma compra). */
-export function Patrimonio({ vida, agir, abrir, parte: parteDeFora, irParte }: Props & { parte?: PartePatrimonio; irParte?: (p: PartePatrimonio) => void }) {
+export function Patrimonio({ vida, agir, abrir, parte: parteDeFora, irParte, irTestamento }: Props & { parte?: PartePatrimonio; irParte?: (p: PartePatrimonio) => void; irTestamento?: () => void }) {
   const [parteLocal, setParteLocal] = useState<PartePatrimonio>('resumo');
   const parte = parteDeFora ?? parteLocal;
   const setParte = (p: PartePatrimonio) => { setParteLocal(p); irParte?.(p); };
@@ -102,7 +104,7 @@ export function Patrimonio({ vida, agir, abrir, parte: parteDeFora, irParte }: P
   return (
     <div className="patrimonio pat">
       <Subnav rotulo="Partes do patrimônio" itens={itens} atual={parte} aoMudar={setParte} prefixo="patrimonio" classe="pat-subnav" />
-      {painel('resumo', <><PainelDoPatrimonio vida={vida} /><OQueTem vida={vida} agir={agir} abrir={abrir} semBens /></>)}
+      {painel('resumo', <><PainelDoPatrimonio vida={vida} /><OQueTem vida={vida} agir={agir} abrir={abrir} semBens />{irTestamento && temTestamento77(vida) && <p className="nota">Quem fica com tudo isso um dia? <button type="button" className="link" onClick={irTestamento}>{vida.familia57?.testamento ? 'Ver o testamento' : 'Fazer o testamento'}</button></p>}</>)}
       {painel('imoveis', <Imoveis vida={vida} agir={agir} abrir={abrir} />)}
       {painel('garagem', <Garagem vida={vida} agir={agir} abrir={abrir} />)}
       {painel('colecao', <Colecao vida={vida} agir={agir} abrir={abrir} />)}
@@ -407,6 +409,7 @@ function Empresas({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
   const adulto = idade(vida) >= 18;
   const temEsporte = !!vida.clube20 || !!vida.orgEsports31 || (vida.equipes32?.length ?? 0) > 0;
   const [aba, setAba] = useState<AbaEmpresas>(() => consumirAbaEmpresas() ?? (lista.length || negocioAberto(vida) ? 'minhas' : temEsporte ? 'esporte' : adulto ? 'abrir' : 'minhas'));
+  const [aberta, setAberta] = useParte67<string>('empresaAberta77', lista[0]?.id ?? '', lista.map(e => e.id));
   const ofertas = ofertasDeParticipacao(vida);
   const abas: { id: AbaEmpresas; rotulo: string; n?: number }[] = [
     { id: 'minhas', rotulo: 'Minhas empresas', n: lista.length + (negocioAberto(vida) ? 1 : 0) },
@@ -418,9 +421,10 @@ function Empresas({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean }) {
       <Abas67 nivel={3} rotulo="Empresas" itens={abas.map(t => ({ id: t.id, rotulo: t.rotulo, conta: t.n }))} atual={aba} aoMudar={setAba} />
       {aba === 'minhas' && (
         <>
-          <p className="nota">Empresa sua não é salário: o caixa é dela; o lucro só vira seu quando é distribuído. Dá para ter uma sem largar a profissão — com alguém contratado tocando, ou tocando você mesm{vida.eu.genero === 'feminino' ? 'a' : 'o'} (algumas noites e os sábados).</p>
-          <VisaoGeralDasEmpresas vida={vida} />
-          {lista.map(e => <CartaoEmpresa key={e.id} vida={vida} agir={agir} e={e} />)}
+          {lista.length === 0 && <p className="nota">Empresa sua não é salário: o caixa é dela; o lucro só vira seu quando é distribuído. Dá para ter uma sem largar a profissão — com alguém contratado tocando, ou tocando você mesm{vida.eu.genero === 'feminino' ? 'a' : 'o'} (algumas noites e os sábados).</p>}
+          {/* VIDA 77: uma empresa por vez, escolhida no alto (antes, todas abertas uma embaixo da outra). */}
+          <VisaoGeralDasEmpresas vida={vida} atual={aberta} abrir={setAberta} />
+          {lista.filter(e => e.id === aberta).map(e => <CartaoEmpresa key={e.id} vida={vida} agir={agir} e={e} />)}
           <NegocioProprio55 vida={vida} agir={agir} />
           {!lista.length && !negocioAberto(vida) && <p className="vazio">Nenhuma empresa ainda.{adulto ? ' Em “Abrir ou comprar” dá para começar uma — ou comprar a parte de alguém.' : ''}</p>}
         </>

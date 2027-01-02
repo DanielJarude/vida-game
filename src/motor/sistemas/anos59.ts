@@ -7,6 +7,7 @@
  * conta da volta), e não do dia em que se conheceram nem do tempo em que só saíam.
  */
 
+import { casorios77 } from '../v77/casaram77';
 import type { Vida, Vinculo } from '../tipos';
 
 /** Anos completos entre dois meses do jogo. */
@@ -30,6 +31,6 @@ export const anosJuntos59 = (v: Vida, vin: Vinculo, ate: number = v.t): number =
 
 /** Há quantos anos são casados (anos completos), ou `undefined` se não houve casamento. */
 export function anosDeCasados59(vin: Vinculo, ate: number): number | undefined {
-  const c = vin.historia.filter(h => h.tipo === 'casamento' && h.t <= ate).map(h => h.t);
+  const c = casorios77(vin, ate);
   return c.length ? anosCompletos59(Math.max(...c), ate) : undefined;
 }

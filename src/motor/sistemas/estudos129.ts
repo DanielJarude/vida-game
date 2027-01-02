@@ -20,6 +20,7 @@
  * `estudos129` e as duas linhas do ano (`antesDoAno129`/`depoisDoCurso129`). Nada aqui consome o gerador principal da
  * vida: as provas e os exames usam geradores derivados (`rngDe`).
  */
+import { ESPERAS58 } from './ganchos58';
 import { INSTITUICOES_129, type Campus129, type Instituicao129, type Mensalidade129, type Processo129, type ProcessoFeito129, type FaseDoProcesso129, type MatriculaInstituicao129 } from '../dados/instituicoes129';
 import { cursoOuNulo, curso as cursoPorId, type Curso, type Materia } from '../dados/cursos';
 import { economiaLocal, existeMunicipio, municipio, nomeLugar } from '../dados/lugares';
@@ -772,3 +773,9 @@ export const nomeMateria129 = (m: Materia) => NOME_MATERIA[m];
 /** O ingresso já está ao alcance desta vida (a partir dos 15, para olhar; para tentar, os requisitos de cada curso)? */
 export const podeVerFaculdade129 = (v: Vida) => idade(v) >= 15;
 export { podeTentar };
+
+/** VIDA 77: as matérias reprovadas que ainda dá para refazer nas férias esperam uma resposta (o modo rápido passava direto). */
+ESPERAS58.push(v => {
+  const m = v.educacao.matricula, g = m && !v.morte ? podeDependencia129(v).grau : undefined;
+  return m && (g === 'permitido' || g === 'improvavel') ? { id: `dp129:${m.cursoId}:${anoDe(v.t)}`, titulo: 'Há matéria reprovada para refazer nas férias', onde: 'Carreira › Formação' } : undefined;
+});

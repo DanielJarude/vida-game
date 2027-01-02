@@ -91,11 +91,12 @@ export function PainelDaEmpresa129({ vida, agir, e, parte }: { vida: Vida; agir:
 
 /** O que foi decidido há pouco: o que, quanto custou e de onde saiu, o que mudou na hora, o que se espera e o que já aconteceu. */
 function DecisoesRecentes({ vida, decisoes }: { vida: Vida; decisoes: DecisaoDaEmpresa13[] }) {
+  const [todas, setTodas] = useState(false); // VIDA 77: a última à vista; as outras a um toque
   return (
     <section className="e13-bloco e13-decisoes" aria-label="Decisões recentes">
       <h4 className="e13-titulo">O que você decidiu</h4>
       <ol className="e13-decisoes__lista">
-        {decisoes.slice(0, 5).map((d, k) => (
+        {decisoes.slice(0, todas ? 5 : 1).map((d, k) => (
           <li key={`${d.t}-${k}`} className="e13-decisao">
             <p className="e13-decisao__cabeca"><strong>{d.titulo}</strong> <span className="e129-selo">{d.t === vida.t ? 'este ano' : anoDe(d.t)}</span></p>
             {d.custo > 0 && <p className="e13-decisao__custo">Custo: <strong>{dinheiroCurto(d.custo)}</strong>{d.pago ? ` — ${[d.pago.caixa && `${dinheiroCurto(d.pago.caixa)} do caixa da empresa`, d.pago.credito && `${dinheiroCurto(d.pago.credito)} de crédito`, d.pago.conta && `${dinheiroCurto(d.pago.conta)} da sua conta`].filter(Boolean).join(', ') || 'a pagar ao longo dos meses'}` : ''}</p>}
@@ -105,6 +106,7 @@ function DecisoesRecentes({ vida, decisoes }: { vida: Vida; decisoes: DecisaoDaE
           </li>
         ))}
       </ol>
+      {decisoes.length > 1 && <button type="button" className="botao botao--discreto" aria-expanded={todas} onClick={() => setTodas(x => !x)}>{todas ? 'Só a última' : `Ver as ${Math.min(5, decisoes.length)} últimas`}</button>}
     </section>
   );
 }
@@ -116,7 +118,8 @@ type Aba = (typeof ABAS_GRANDE)[number][0];
 function Decidir({ vida, agir, e, grande, delegado, a }: { vida: Vida; agir: Agir; e: Empresa; grande: boolean; delegado: boolean; a: FazerAcao }) {
   const [aba, setAba] = useState<Aba>('mercado');
   const alavancas = alavancasDe(e);
-  const grupos = [...new Set(alavancas.map(x => x.grupo))];
+  const grupos = [...new Set(alavancas.map(x => x.grupo))], assuntos = grupos.filter(g => g !== 'Finanças');
+  const [escolhido, setAssunto] = useState<string>(assuntos[0]), assunto = assuntos.find(g => g === escolhido) ?? assuntos[0]; // VIDA 77: um assunto por vez (eram sete alavancas empilhadas)
   const s = setorGrande(e.tipo);
   const abas = grande ? ABAS_GRANDE : ABAS_PEQUENA;
   const idBase = `e13-decidir-${e.id}`;
@@ -131,7 +134,8 @@ function Decidir({ vida, agir, e, grande, delegado, a }: { vida: Vida; agir: Agi
       )}
       <Abas67 rotulo={`Decisões de ${e.nome}`} itens={abas.map(([id, rot]) => ({ id, rotulo: rot }))} atual={aba} aoMudar={setAba} idAba={id => `${idBase}-aba-${id}`} idPainel={() => `${idBase}-painel`} />
       <div className="e13-painel" role="tabpanel" id={`${idBase}-painel`} aria-labelledby={`${idBase}-aba-${aba}`}>
-        {aba === 'mercado' && grupos.filter(g => g !== 'Finanças').map(g => (
+        {aba === 'mercado' && assuntos.length > 1 && <div className="grupo-acoes grupo-acoes--linha" role="group" aria-label="O assunto">{assuntos.map(g => <button key={g} type="button" className="chip" aria-pressed={g === assunto} onClick={() => setAssunto(g)}>{g}</button>)}</div>}
+        {aba === 'mercado' && assuntos.filter(g => g === assunto).map(g => (
           <section key={g} className="e129-grupo" aria-label={g}>
             <h5 className="e13-subtitulo">{g}</h5>
             {alavancas.filter(x => x.grupo === g).map(al => <Alavanca key={al.id} vida={vida} agir={agir} e={e} id={al.id} rotulo={al.rotulo} opcoes={al.opcoes} atual={opcaoAtual(e, al).id} a={a} />)}

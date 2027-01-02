@@ -174,30 +174,28 @@ function AcervoDoZoo({ vida, agir, e }: { vida: Vida; agir: (a: Acao) => boolean
   );
 }
 
-/** A visão geral de quem tem várias empresas: uma linha por empresa, o que pede atenção — sem abrir dez telas. */
-export function VisaoGeralDasEmpresas({ vida }: { vida: Vida }) {
+/**
+ * A visão geral de quem tem várias empresas. VIDA 77: cada linha é um botão que abre a empresa embaixo: o nome, o resultado
+ * do ano, quem decide e o que pede atenção (antes, uma tabela que rolava de lado e todas as empresas abertas embaixo).
+ */
+export function VisaoGeralDasEmpresas({ vida, atual, abrir }: { vida: Vida; atual: string; abrir: (id: string) => void }) {
   const lista = empresasAtivas(vida);
   if (lista.length < 2) return null;
   return (
-    <div className="pat-rolagem ramo-visao" data-rola-x>
-      <table className="pat-tabela">
-        <caption>Visão geral: {lista.length} empresas</caption>
-        <thead><tr><th scope="col">Empresa</th><th scope="col">Resultado do ano</th><th scope="col">Quem decide</th><th scope="col">Pede atenção</th></tr></thead>
-        <tbody>
-          {lista.map(e => {
-            const al = alertasDaEmpresa(vida, e);
-            return (
-              <tr key={e.id}>
-                <th scope="row">{e.nome}<br /><small className="nota">{setorGrande(e.tipo)?.rotulo ?? tipoDeEmpresa(e.tipo).rotulo}</small></th>
-                <td className={(e.ultimo?.resultado ?? 0) < 0 ? 'perda' : 'ganho'}>{e.ultimo ? `${e.ultimo.resultado < 0 ? '− ' : ''}${dinheiroCurto(Math.abs(e.ultimo.resultado))}` : '—'}</td>
-                <td>{e.papel === 'investidor' ? 'os sócios' : e.gestao.quem === 'propria' ? 'você' : decideOGestor(e) ? 'o gestor' : 'você (o gestor executa)'}</td>
-                <td>{al.length ? al.join(' · ') : 'nada'}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+    <ul className="emp77" aria-label={`Visão geral: ${lista.length} empresas`}>
+      {lista.map(e => {
+        const al = alertasDaEmpresa(vida, e), u = e.ultimo;
+        return (
+          <li key={e.id}>
+            <button type="button" className="emp77__linha" aria-pressed={e.id === atual} onClick={() => abrir(e.id)}>
+              <span className="emp77__nome"><strong>{e.nome}</strong><small>{setorGrande(e.tipo)?.rotulo ?? tipoDeEmpresa(e.tipo).rotulo} · {e.papel === 'investidor' ? 'decidem os sócios' : e.gestao.quem === 'propria' ? 'você decide' : decideOGestor(e) ? 'o gestor decide' : 'você decide, o gestor executa'}</small></span>
+              <span className={`emp77__valor ${(u?.resultado ?? 0) < 0 ? 'perda' : 'ganho'}`}>{u ? `${u.resultado < 0 ? '− ' : ''}${dinheiroCurto(Math.abs(u.resultado))}` : 'sem ano fechado'}<small>{u ? 'no ano' : ''}</small></span>
+              {al.length > 0 && <span className="emp77__alerta">{al.join(' · ')}</span>}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

@@ -5,12 +5,15 @@
  */
 import type { Acao } from '../../motor/acoes';
 import type { Pessoa, Vida } from '../../motor/tipos';
+import { useState } from 'react';
 import { BotaoAcao } from '../comum';
+import { Abas67 } from '../v67/Abas67';
 import { idade, idadePessoa, parceiro } from '../../motor/nucleo';
 import { dinheiro } from '../../motor/texto';
 import { DESTINOS_DE_DOACAO, nomeDoDestino } from '../../motor/dados/sucessao';
 import { partilhar } from '../../motor/sistemas/sucessao';
 import { CARTAS57, casoDaFamilia57, chanceDeCuidar57, decisoesDoTestamento57, disponivelDoPais, fichaDoFilho57, filhosAdultos57, testamento57De, testamentoEmPalavras57 } from '../../motor/v57/familia/familia57';
+import { temTestamento77 } from '../../motor/v77/testamento77';
 import './familia57.css';
 
 type Agir = (a: Acao) => boolean;
@@ -63,15 +66,18 @@ export function cenaDoTestamento57(vida: Vida): { escrito: boolean; modelo?: str
   };
 }
 
+const MODOS = [{ id: 'igual' as const, rotulo: 'Por igual' }, { id: 'favorecer' as const, rotulo: 'Favorecer alguém' }, { id: 'causa' as const, rotulo: 'Para uma causa' }];
+
 export function Testamento57({ vida, agir }: { vida: Vida; agir: Agir }) {
+  const [modo, setModo] = useState<(typeof MODOS)[number]['id']>('igual'), [quem, setQuem] = useState(''), [causa, setCausa] = useState<string>(DESTINOS_DE_DOACAO[0].id);
   const t = testamento57De(vida);
-  const i = idade(vida);
-  if (i < 18 || (!t && i < 50)) return null;
+  if (!temTestamento77(vida)) return null;
   const cena = cenaDoTestamento57(vida);
   const maior = Math.max(1, ...cena.partes.map(q => q.valor), cena.doacao ?? 0);
   const disp = disponivelDoPais(vida);
   const par = parceiro(vida);
   const podemSer = [...filhosAdultos57(vida), ...(par && (par.vin.romance?.estagio === 'casamento' || par.vin.romance?.estagio === 'morando_junto') ? [par.p] : [])].filter(p => t?.decisoes.disponivel?.[0]?.pessoaId !== p.id);
+  const alguem = podemSer.find(p => p.id === quem) ?? podemSer[0];
   return (
     <section className="fam57 fam57--testamento" aria-label="O testamento" data-testamento57={t ? t.modelo : 'sem'}>
       <h4>O testamento</h4>
@@ -86,14 +92,22 @@ export function Testamento57({ vida, agir }: { vida: Vida; agir: Agir }) {
         {t?.carta && <blockquote className="fam57__carta">{t.carta}</blockquote>}
         {t?.contestado !== undefined && <p className="nota">Contestado em vida em {t.contestado}.</p>}
       </div>
-      <p className="nota">A conta acima é a de hoje: muda com o que você tiver no dia. {disp > 0 ? `Aqui a lei deixa dispor de ${Math.round(disp * 100)}% da herança; o resto é dos herdeiros necessários.` : 'Aqui a lei não deixa dispor de parte nenhuma.'} O cartório cobra {dinheiro(1200)} por versão.</p>
+      <p className="nota">A conta é a de hoje. {disp > 0 ? `Aqui a lei deixa dispor de ${Math.round(disp * 100)}% da herança; o resto é dos herdeiros necessários.` : 'Aqui a lei não deixa dispor de parte nenhuma.'} O cartório cobra {dinheiro(1200)} por versão.</p>
+      {/* VIDA 77: uma escolha por vez (como dividir, depois para quem). Antes, um botão grande para cada filho e cada causa. */}
+      <Abas67 nivel={3} rotulo="Como dividir" itens={MODOS.filter(m => m.id === 'igual' || (disp > 0 && (m.id === 'causa' || podemSer.length > 0)))} atual={modo} aoMudar={setModo} />
       <div className="fam57__botoes">
-        {t?.modelo !== 'igual' && <BotaoAcao vida={vida} agir={agir} acao={P({ acao: 'testamento', modelo: 'igual' })}>{t ? 'Mudar: tudo por igual' : 'Escrever: tudo por igual'}<small className="mesa42__efeito">A herança se divide por igual entre os herdeiros, e fica no papel.</small></BotaoAcao>}
-        {disp > 0 && podemSer.map(p => <BotaoAcao key={p.id} vida={vida} agir={agir} variante="discreto" acao={P({ acao: 'testamento', modelo: 'favorecer', pessoaId: p.id })}>Favorecer {p.nome}<small className="mesa42__efeito">A parte de que a lei deixa dispor vai para {p.nome}. Tensão +15 com cada filho que ficar de fora; quem ficar de fora pode contestar.</small></BotaoAcao>)}
-        {disp > 0 && DESTINOS_DE_DOACAO.slice(0, 3).map(d => <BotaoAcao key={d.id} vida={vida} agir={agir} variante="discreto" acao={P({ acao: 'testamento', modelo: 'causa', destino: d.id, fracao: 0.5 })}>Deixar metade da parte livre para {d.nome.toLowerCase()}<small className="mesa42__efeito">Metade da parte de que a lei deixa dispor vai para a causa; o resto, por igual.</small></BotaoAcao>)}
-        {t && CARTAS57.filter(c => c.texto !== t.carta).slice(0, 3).map(c => <BotaoAcao key={c.id} vida={vida} agir={agir} variante="discreto" acao={P({ acao: 'carta', carta: c.id })}>Deixar a carta<small className="mesa42__efeito">“{c.texto}”</small></BotaoAcao>)}
-        {t && <BotaoAcao vida={vida} agir={agir} variante="discreto" acao={P({ acao: 'rasgar' })}>Rasgar o testamento<small className="mesa42__efeito">A herança volta a seguir a lei.</small></BotaoAcao>}
+        {modo === 'igual' && (t?.modelo === 'igual' ? <p className="nota">Já está escrito assim.</p> : <BotaoAcao vida={vida} agir={agir} acao={P({ acao: 'testamento', modelo: 'igual' })}>{t ? 'Mudar: tudo por igual' : 'Escrever: tudo por igual'}<small className="mesa42__efeito">A herança se divide por igual entre os herdeiros, e fica no papel.</small></BotaoAcao>)}
+        {modo === 'favorecer' && alguem && <>
+          {podemSer.length > 1 && <div className="grupo-acoes grupo-acoes--linha" role="group" aria-label="Quem favorecer">{podemSer.map(p => <button key={p.id} type="button" className="chip" aria-pressed={p.id === alguem.id} onClick={() => setQuem(p.id)}>{p.nome}</button>)}</div>}
+          <BotaoAcao vida={vida} agir={agir} acao={P({ acao: 'testamento', modelo: 'favorecer', pessoaId: alguem.id })}>Favorecer {alguem.nome}<small className="mesa42__efeito">Leva também os {Math.round(disp * 100)}% livres. Cada filho que ficar de fora se ressente, e pode contestar.</small></BotaoAcao></>}
+        {modo === 'causa' && <>
+          <div className="grupo-acoes grupo-acoes--linha" role="group" aria-label="Para qual causa">{DESTINOS_DE_DOACAO.map(d => <button key={d.id} type="button" className="chip" aria-pressed={d.id === causa} onClick={() => setCausa(d.id)}>{d.nome}</button>)}</div>
+          <BotaoAcao vida={vida} agir={agir} acao={P({ acao: 'testamento', modelo: 'causa', destino: causa, fracao: 0.5 })}>Deixar metade da parte livre para {nomeDoDestino(causa).toLowerCase()}<small className="mesa42__efeito">O resto se divide por igual.</small></BotaoAcao></>}
       </div>
+      {t && <details className="mais70"><summary>{t.carta ? 'Trocar a carta ou rasgar' : 'Deixar uma carta ou rasgar'}</summary><div className="fam57__botoes">
+        {CARTAS57.filter(c => c.texto !== t.carta).slice(0, 3).map(c => <BotaoAcao key={c.id} vida={vida} agir={agir} variante="discreto" acao={P({ acao: 'carta', carta: c.id })}>Deixar a carta<small className="mesa42__efeito">“{c.texto}”</small></BotaoAcao>)}
+        <BotaoAcao vida={vida} agir={agir} variante="discreto" acao={P({ acao: 'rasgar' })}>Rasgar o testamento<small className="mesa42__efeito">A herança volta a seguir a lei.</small></BotaoAcao>
+      </div></details>}
     </section>
   );
 }
