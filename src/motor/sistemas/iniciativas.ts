@@ -21,6 +21,7 @@
  */
 
 import { CHAMADOS76 } from '../dados76/recados76';
+import { temCasa77 } from '../v77/memoria77';
 import { variar76 } from '../v76/variar76';
 import { montandoDesafio72 } from './ganchosDoAno39';
 import { emAnos } from '../texto';
@@ -424,7 +425,7 @@ function novaIniciativa(v: Vida, r: Rng): void {
     // Pedido de ajuda: quem está num aperto recente e confia em você.
     const ap = p.aperto;
     if (ap && !ap.resolvido && v.t - ap.t <= 12 && eu >= 16 && ap.tipo !== 'luto' && !moraJunto(vin) && vin.confianca >= 40) {
-      const assunto = ap.tipo === 'dinheiro' ? 'dinheiro' : ap.tipo === 'desemprego' ? 'emprego' : ap.tipo === 'separacao' ? 'lugar' : ap.tipo === 'doenca' ? 'consultas' : 'fase';
+      const assunto = ap.tipo === 'dinheiro' ? 'dinheiro' : ap.tipo === 'desemprego' ? 'emprego' : ap.tipo === 'separacao' ? (temCasa77(v, { ...p, parceiroId: undefined }) ? 'fase' : 'lugar') : ap.tipo === 'doenca' ? 'consultas' : 'fase';
       const texto = assunto === 'dinheiro' ? `${p.nome} pediu ajuda com dinheiro, com vergonha de pedir.`
         : assunto === 'emprego' ? `${p.nome} perdeu o emprego e pediu ajuda: uma indicação, um currículo revisado, qualquer coisa.`
           : assunto === 'lugar' ? `${p.nome} está se separando e perguntou se pode ficar uns dias na sua casa.`

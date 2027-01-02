@@ -30,6 +30,7 @@
  */
 
 import { celularNaEpoca } from '../eras/base/contexto';
+import { feitos77, lembrar77, temCarro77, temCasa77 } from '../v77/memoria77';
 import { viagem126 } from './viagens126';
 import { registrarViagem } from './passaporte';
 import { temCoisa } from './coisas';
@@ -189,7 +190,8 @@ export function escolhasDaExperiencia(v: Vida, id: TipoExperiencia): EscolhaDeEx
         const vin = v.vinculos[p.id];
         const i = idadePessoa(v, p);
         const pais = ['mae', 'pai', 'avo'].includes(vin?.parentesco ?? '');
-        return PRESENTES.filter(x => x.para === 'qualquer' || (x.para === 'pais' && pais) || (x.para === 'aperto' && p.aperto?.tipo === 'dinheiro' && !p.aperto.resolvido) || (x.para === 'adulto' && i >= 22 && !pais) || (x.para === 'jovem' && i >= 15 && i <= 26 && !pais))
+        return PRESENTES.filter(x => x.para === 'qualquer' || (x.para === 'pais' && pais) || (x.para === 'aperto' && p.aperto?.tipo === 'dinheiro' && !p.aperto.resolvido) || (x.para === 'adulto' && i >= 22 && !pais && !temCasa77(v, p)) || (x.para === 'jovem' && i >= 15 && i <= 26 && !pais && !feitos77(v, p.id).some(f => f.o === 'estudo')))
+          .filter(x => x.id !== 'carro' || !temCarro77(v, p))
           .map(x => ({ id: `${p.id}:${x.id}`, grupo: p.nome, rotulo: `${p.nome}: ${x.nome}`, custo: Math.round(x.custo * (x.id === 'reforma' || x.id === 'entrada' ? c : 1) / 100) * 100 }));
       });
     case 'sabatico':
@@ -529,6 +531,8 @@ export function viverExperiencia(v: Vida, r: Rng, id: TipoExperiencia, escolha?:
       vin.proximidade = clamp(vin.proximidade + (pres.custo >= 30000 ? 10 : 7));
       vin.confianca = clamp(vin.confianca + 4);
       if (pres.id === 'divida' && p.aperto) p.aperto.resolvido = v.t;
+      const coisa77 = ({ carro: 'carro', divida: 'divida', entrada: 'casa', estudo: 'estudo' } as const)[pres.id as 'carro'];
+      if (coisa77) lembrar77(v, p.id, coisa77, 'deu');
       if (pres.id === 'estudo') v.fatos[`estudo_pago_${p.id}`] = v.t;
       lembrarCom(v, p.id, `Você deu ${pres.nome} de presente.`, 'apoio', 3);
       escrever(v, { texto: `Deu ${pres.nome} de presente para ${p.nome}.`, relevancia: 'biografia', tema: 'familia', tom: 'bom', escolha: true, pessoas: [p.id] });

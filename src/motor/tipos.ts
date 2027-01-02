@@ -4404,6 +4404,8 @@ export interface Vida {
   /** VIDA 71: cada mecânica nova guarda o seu estado aqui (`v71/<nome>`); o parque mora na empresa. */
   /** VIDA 71.1: os presentes grandes, dados e recebidos (casa, carro, joia, dinheiro). */
   presentes711?: import('./v71/presentes711').Presentes711;
+  /** VIDA 77: o que você já fez (ou negou) por cada pessoa. */
+  feitos77?: Record<string, import('./v77/memoria77').Feito77[]>;
   jovem71?: import('./v71/jovem71').Jovem71;
   intercambio71?: import('./v71/intercambio71').Intercambio71;
   casas71?: import('./v71/casas71').Casas71;

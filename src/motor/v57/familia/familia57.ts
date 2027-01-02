@@ -18,6 +18,7 @@
  * Estado: `v.familia57` (opcional).
  */
 import { anotarPedido66, pedidoRecente66 } from './pedidos66';
+import { feitos77, lembrar77, recordacao77, temCarro77, temCasa77 } from '../../v77/memoria77';
 import type { DecisoesDeHeranca, Pessoa, Vida } from '../../tipos';
 import { clamp, rngDe } from '../../rng';
 import { escrever, filhos, idade, idadePessoa, lembrarCom, parceiro } from '../../nucleo';
@@ -107,6 +108,28 @@ export interface CasoAberto57 { tipo: CasoDaFamilia57; titulo: string; texto: st
 
 const valorDoPedido = (v: Vida, f: Pessoa) => Math.max(2000, Math.min(60000, Math.round((Math.max(0, balanco(v).liquido) * 0.04 + Math.max(1500, f.renda) * 3) / 500) * 500));
 
+/**
+ * VIDA 77: por que o filho pede. Antes havia um motivo só para quem trabalha ("uma chance de dar entrada numa casa"), mesmo
+ * para quem já tinha a casa que você deu. Agora o motivo sai do que a pessoa tem: casa para quem não tem, o telhado para quem
+ * tem, a oficina para quem tem carro, a escola para quem tem criança.
+ */
+const MOTIVOS77: Record<string, { cabe: (v: Vida, f: Pessoa) => boolean; diz: (v: Vida, f: Pessoa) => string }> = {
+  casa: { cabe: (v, f) => !temCasa77(v, f) && idadePessoa(v, f) >= 23 && !feitos77(v, f.id).some(x => x.o === 'casa'), diz: () => 'apareceu uma chance de dar entrada numa casa' },
+  telhado: { cabe: (v, f) => temCasa77(v, f), diz: () => 'a casa precisa de um telhado novo, e a chuva não espera' },
+  encanamento: { cabe: (v, f) => temCasa77(v, f), diz: () => 'um cano estourou atrás da parede da cozinha, e o conserto virou obra' },
+  oficina: { cabe: (v, f) => temCarro77(v, f), diz: () => 'o carro parou no meio da rua, e a oficina passou um valor que não cabe no mês' },
+  escola: { cabe: (v, f) => netosDe(v, f).some(n => { const i = idadePessoa(v, n); return !!n.nome && i >= 6 && i <= 17; }), diz: (v, f) => `a escola de ${netosDe(v, f).find(n => { const i = idadePessoa(v, n); return !!n.nome && i >= 6 && i <= 17; })?.nome ?? 'quem estuda'} ficou mais cara` },
+  dentista: { cabe: () => true, diz: () => 'um tratamento de dente não pôde mais esperar' },
+  contas: { cabe: () => true, diz: () => 'três contas grandes venceram no mesmo mês' }
+};
+const escolherMotivo77 = (v: Vida, f: Pessoa, x: number): string => { if (semTrabalho(f)) return 'trabalho'; const l = Object.keys(MOTIVOS77).filter(k => MOTIVOS77[k].cabe(v, f)); return l[Math.floor(x * l.length)] ?? 'contas'; };
+function motivoDoDinheiro77(v: Vida, f: Pessoa, motivo?: string): string {
+  if (semTrabalho(f)) return 'está sem trabalho, e as contas venceram';
+  // Um pedido de antes da 77 (sem motivo guardado), ou a casa que chegou enquanto ele esperava resposta.
+  const m = MOTIVOS77[motivo ?? 'casa'];
+  return m && m.cabe(v, f) ? m.diz(v, f) : MOTIVOS77.contas.diz(v, f);
+}
+
 export function casoDaFamilia57(v: Vida): CasoAberto57 | undefined {
   const c = v.familia57?.caso;
   const f = c ? v.pessoas[c.filho] : undefined;
@@ -114,7 +137,7 @@ export function casoDaFamilia57(v: Vida): CasoAberto57 | undefined {
   const base = { tipo: c.tipo, filho: f.id };
   if (c.tipo === 'dinheiro') {
     const valor = c.valor ?? 2000, metade = Math.round(valor / 2);
-    return { ...base, titulo: `${f.nome} pede dinheiro`, texto: `${f.nome} ligou sem jeito: ${semTrabalho(f) ? 'está sem trabalho, e as contas venceram' : 'apareceu uma chance de dar entrada numa casa'}. Pede ${dinheiro(valor)}.`, saidas: [
+    return { ...base, titulo: `${f.nome} pede dinheiro`, texto: `${f.nome} ligou sem jeito: ${motivoDoDinheiro77(v, f, c.motivo)}. Pede ${dinheiro(valor)}.${recordacao77(v, f.id)}`, saidas: [
       { id: 'sim', texto: 'Dar o valor inteiro', custo: valor, efeito: `${dinheiro(valor)} saem da sua conta. Proximidade +8. ${f.nome} vai lembrar.` },
       { id: 'metade', texto: 'Dar a metade', custo: metade, efeito: `${dinheiro(metade)} saem da sua conta. Proximidade +3.` },
       { id: 'nao', texto: 'Dizer que não', efeito: `Proximidade −8, tensão +10. ${f.nome} vai lembrar, e isso pesa no dia em que você precisar.` }
@@ -242,6 +265,7 @@ export function fazerFamilia57(v: Vida, op: OpFamilia57): string {
   const negar = (tipo: Pedido57, prox: number, ten: number, texto: string) => { mexe(prox, ten); m.negados.push({ tipo, ano }); lembrarCom(v, f.id, texto, 'conflito', 3); escrever(v, { texto: `${f.nome} pediu ${NOME_PEDIDO[tipo]}, e você disse que não.`, relevancia: 'biografia', tema: 'familia', tom: 'ruim', pessoas: [f.id], escolha: true }); };
   const atender = (tipo: Pedido57, prox: number, texto: string) => { mexe(prox); m.atendidos.push({ tipo, ano }); lembrarCom(v, f.id, texto, 'apoio', 3); escrever(v, { texto: `${f.nome} pediu ${NOME_PEDIDO[tipo]}, e você ajudou.`, relevancia: 'biografia', tema: 'familia', tom: 'bom', pessoas: [f.id], escolha: true }); };
   if (c.tipo === 'dinheiro') {
+    if (c.motivo === 'casa' && op.saida !== 'metade') { lembrar77(v, f.id, 'casa', op.saida === 'sim' ? 'deu' : 'negou'); } else lembrar77(v, f.id, 'dinheiro', op.saida === 'nao' ? 'negou' : 'deu');
     if (op.saida === 'nao') { negar('dinheiro', -8, 10, 'Pediu dinheiro, e você negou.'); return `${f.nome} disse "tudo bem" e desligou rápido.`; }
     gasto(v, `Ajuda a ${f.nome}`, s.custo ?? 0);
     if (f.posses) f.posses.dinheiro += s.custo ?? 0;
@@ -389,14 +413,14 @@ export function viradaDaFamilia57(v: Vida): void {
   const netoPequeno = netosDe(v, f).find(n => idadePessoa(v, n) < 8);
   const opcoes: Pedido57[] = pedidoRecente66(v, f.id) || v.momento?.situacaoId === 'adu1241_filho_entrada' ? [] : ['dinheiro'];
   if (semTrabalho(f) && temNegocio(v)) opcoes.push('emprego');
-  if (!naCasa && (semTrabalho(f) || !f.parceiroId) && idadePessoa(v, f) < 45) opcoes.push('voltar');
+  if (!naCasa && (semTrabalho(f) || !f.parceiroId) && idadePessoa(v, f) < 45 && !temCasa77(v, f)) opcoes.push('voltar'); // VIDA 77: quem tem casa não pede o quarto
   if (netoPequeno && i < 80) opcoes.push('neto');
   if (!opcoes.length) { x.proximo = ano + 1; return; }
   const ultimo = [...(x.memoria?.[f.id]?.atendidos ?? []), ...(x.memoria?.[f.id]?.negados ?? []), ...(x.memoria?.[f.id]?.semResposta ?? [])].sort((a, b) => b.ano - a.ano)[0]?.tipo;
   const livres = opcoes.filter(q => q !== ultimo);
   const tipo = r.pick(livres.length ? livres : opcoes);
   if (tipo === 'dinheiro') anotarPedido66(v, f.id);
-  x.caso = { tipo, filho: f.id, t: v.t, ...(tipo === 'dinheiro' ? { valor: valorDoPedido(v, f) } : {}), ...(tipo === 'neto' ? { neto: netoPequeno!.id } : {}) };
+  x.caso = { tipo, filho: f.id, t: v.t, ...(tipo === 'dinheiro' ? { valor: valorDoPedido(v, f), motivo: escolherMotivo77(v, f, r.next()) } : {}), ...(tipo === 'neto' ? { neto: netoPequeno!.id } : {}) };
   x.proximo = ano + 3;
 }
 

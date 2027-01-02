@@ -17,6 +17,7 @@ import { calada71 } from '../sistemas/fora71';
 import { cabeNoAlojamento74 } from '../sistemas/domicilio';
 import { montandoDesafio72 } from '../sistemas/ganchosDoAno39';
 import { cena76 } from '../v76/variar76';
+import { cabePedido77, guardarEscolha77, recordarPedido77 } from '../v77/memoria77';
 import { fatorDaNovidade76, lidoEmOutraVida76 } from '../v76/lido76';
 import { DECISOES_DE_CONTRATO, registrarDecisaoDeCarreira, trajetoriaDeSituacao } from '../sistemas/situacoes';
 
@@ -89,7 +90,7 @@ export function preparar(c: Conteudo, v: Vida, r: Rng): Ctx | null {
   if (c.papeis) {
     for (const [nome, sel] of Object.entries(c.papeis)) {
       const usados = new Set(Object.values(p).map(x => x.id));
-      const candidatos = sel(v).filter(x => !usados.has(x.id));
+      const candidatos = sel(v).filter(x => !usados.has(x.id) && cabePedido77(v, c.id, nome, x));
       if (candidatos.length === 0) return null;
       // REWORK 10: um papel `fixo` (`papeis.fixo`) já vem na ordem certa — escolher o primeiro não gasta o gerador do ano.
       p[nome] = (sel as { fixo?: boolean }).fixo ? candidatos[0] : r.pick(candidatos);
@@ -231,7 +232,7 @@ export function abrirDecisao(v: Vida, d: Decisao, ctx: Ctx): Momento {
     situacaoId: d.id,
     t: v.t,
     titulo: txt(d.titulo, ctx),
-    texto: `${cena76(v, d.id, d.texto(ctx).replace(/ {2,}/g, ' ').trimEnd())}${memoriaDoCiclo64(v, d, ctx)}`, // VIDA 66: o trecho opcional vazio deixava espaço sobrando
+    texto: `${cena76(v, d.id, d.texto(ctx).replace(/ {2,}/g, ' ').trimEnd())}${memoriaDoCiclo64(v, d, ctx) || recordarPedido77(v, d.id, ctx.p)}`, // VIDA 66: o trecho opcional vazio deixava espaço sobrando
     tema: d.tema,
     papeis: Object.fromEntries(Object.entries(ctx.p).map(([k, p]) => [k, p.id])),
     opcoes,
@@ -277,6 +278,7 @@ export function resolverDecisao(v: Vida, r: Rng, opcaoId: string, segurarFila = 
   // REWORK 11 · CAR-11.9: a decisão de contrato (renovar, a proposta) entra nos momentos da carreira em que foi tomada.
   const trDoContrato = DECISOES_DE_CONTRATO.has(d.id) ? trajetoriaDeSituacao(v) : undefined;
   const res = opcao.resolver(ctx);
+  guardarEscolha77(v, d.id, m.papeis, opcao.id);
   const oc66 = d.repetir !== undefined ? [...v.ocorrencias].reverse().find(o => o.id === d.id && o.t === m.t) : undefined;
   if (oc66?.quem) oc66.escolha = aberta.texto.slice(0, 90);
   if (ehRecusa64(opcao.id, aberta.texto) && !TEMAS_SEM_RECUSA64.includes(d.tema)) v.fatos[`rec64:${d.id}`] = recusasDe64(v, d.id) + 1;
@@ -384,7 +386,7 @@ export function prepararCom(c: Conteudo, v: Vida, r: Rng, papeis: Record<string,
   for (const [nome, id] of Object.entries(papeis)) {
     const sel = c.papeis?.[nome];
     // A pessoa ainda cabe no papel (o parceiro ainda é parceiro; o falecido continua sendo quem morreu).
-    if (!sel || !v.pessoas[id] || !sel(v).some(x => x.id === id)) return null;
+    if (!sel || !v.pessoas[id] || !sel(v).some(x => x.id === id) || !cabePedido77(v, c.id, nome, v.pessoas[id])) return null;
     p[nome] = v.pessoas[id];
   }
   if (c.papeis && Object.keys(c.papeis).some(k => !p[k])) return null;

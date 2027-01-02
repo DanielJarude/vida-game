@@ -28,6 +28,7 @@ import { estadoDaRelacao } from '../sistemas/lacos';
 import { sairDeCasa } from '../sistemas/filhos';
 import { registrarExtra38 } from '../sistemas/extras38';
 import { registrarGanchoDoAno39 } from '../sistemas/ganchosDoAno39';
+import { temCasa77 } from '../v77/memoria77';
 import { gastar70, humor70, laco70, podePagar70, preco70, presoOuMenor70, viva70 } from '../v70/efeitos70';
 import { DE_FAMILIA711, DEPOIS711, DESTINO711, OFERTAS711, REACOES711, type Ctx711, type CtxOferta711 } from './dados/presentes711';
 
@@ -100,7 +101,7 @@ export function lacoDe711(vin: Vinculo): Ctx711['laco'] {
 }
 const moraAqui = (vin: Vinculo) => vin.convivio.includes('casa');
 const temCasa = (v: Vida, p: Pessoa): boolean => {
-  if (p.posses?.bens.some(b => b.tipo === 'imovel')) return true;
+  if (temCasa77(v, p)) return true;
   const i = idadePessoa(v, p);
   return i >= 22 && rngDe(p.id, 'casa711').next() < (i >= 60 ? 0.75 : i >= 40 ? 0.5 : 0.18) + (p.renda > 9000 ? 0.2 : 0);
 };

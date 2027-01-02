@@ -17,6 +17,8 @@
  * navegador desfaz tudo e os dois saves de antes continuam lá.
  */
 
+import { apertar77, soltar77, soltarOuNada77 } from './aperto77';
+
 export type Gaveta = 'principal' | 'anterior' | 'backup' | 'estatisticas' | 'antesDaCopia';
 /** VIDA 71: uma escrita num espaço qualquer (null apaga a gaveta). */
 export interface Escrita71 { g: Gaveta; n: number; bruto: string | null }
@@ -105,26 +107,33 @@ export function armazemLocal(s: Storage | null = localDisponivel()): Armazem | n
   if (!s) return null;
   let espaco = 1;
   const k = (g: Gaveta) => chaveLocalDoEspaco(g, espaco);
-  const lerJa = (g: Gaveta): string | null => { try { return s.getItem(k(g)); } catch { return null; } };
+  const lerJa = (g: Gaveta): string | null => { try { return soltarOuNada77(s.getItem(k(g))); } catch { return null; } };
   return {
     tipo: 'localstorage',
     sincrono: true,
     definirEspaco(n) { if (espacoValido(n)) espaco = n; },
-    async lerDoEspaco(g, n) { try { return s.getItem(chaveLocalDoEspaco(g, n)); } catch { return null; } },
-    lerDoEspacoJa(g, n) { try { return s.getItem(chaveLocalDoEspaco(g, n)); } catch { return null; } },
+    async lerDoEspaco(g, n) { try { return soltarOuNada77(s.getItem(chaveLocalDoEspaco(g, n))); } catch { return null; } },
+    lerDoEspacoJa(g, n) { try { return soltarOuNada77(s.getItem(chaveLocalDoEspaco(g, n))); } catch { return null; } },
     lerJa,
     ler: async g => lerJa(g),
     async gravarSave(bruto) {
       const atual = lerJa('principal');
+      let anteriorNovo = true;
       if (atual !== null && atual !== bruto) {
-        try { s.setItem(k('anterior'), atual); } catch { try { s.removeItem(k('anterior')); } catch { /* segue */ } }
+        try { s.setItem(k('anterior'), atual); } catch { anteriorNovo = false; }
       }
-      try {
-        s.setItem(k('principal'), bruto);
-      } catch {
-        // Sem espaço: abre mão do anterior e tenta de novo uma vez.
+      try { if (!anteriorNovo) throw new Error('Sem espaço.'); s.setItem(k('principal'), bruto); return; } catch { /* não coube: aperta */ }
+      // VIDA 77: sem espaço, tudo o que está guardado em texto puro encolhe (a gravação de cada um troca pelo mesmo conteúdo),
+      // e a vida de agora entra apertada. Nada se apaga enquanto houver outro jeito.
+      for (const g of Object.keys(CHAVES_LOCAIS) as Gaveta[]) for (const n of ESPACOS) {
+        const c = chaveLocalDoEspaco(g, n), x = s.getItem(c);
+        if (x !== null && x.length > 4000) { const menor = apertar77(soltar77(x)); if (menor.length < x.length) { try { s.setItem(c, menor); } catch { /* fica como estava */ } } }
+      }
+      const menor = apertar77(bruto);
+      try { if (!anteriorNovo && atual !== null) s.setItem(k('anterior'), apertar77(atual)); s.setItem(k('principal'), menor); } catch {
+        // Nem apertado: abre mão do anterior (a vida de agora importa mais que a de um ano atrás) e tenta uma última vez.
         try { s.removeItem(k('anterior')); } catch { /* segue */ }
-        s.setItem(k('principal'), bruto);
+        s.setItem(k('principal'), menor);
       }
     },
     async gravar(g, bruto) {
@@ -211,7 +220,32 @@ export function armazemIndexado(db: IDBDatabase): Armazem {
   const k = (g: Gaveta) => chaveDoEspaco(g, espaco);
   const lerTexto = async (chave: string): Promise<string | null> => {
     const r = await lerRegistro(chave) as Registro | undefined;
-    return r && typeof r.bruto === 'string' ? r.bruto : null;
+    return r && typeof r.bruto === 'string' ? soltar77(r.bruto) : null;
+  };
+  // As chaves são as do espaço em uso quando a gravação foi pedida (uma troca de espaço depois não a desvia).
+  const gravarVida = (bruto: string, apertado: boolean, kPrincipal = k('principal'), kAnterior = k('anterior')): Promise<void> => {
+    const t = tx('readwrite');
+    const fim = concluida(t);
+    try {
+      const loja = t.objectStore(LOJA), novo = apertado ? apertar77(bruto) : bruto;
+      const atual = loja.get(kPrincipal);
+      // Ler e escrever na MESMA transação: ninguém grava entre a cópia para o anterior e o novo principal.
+      atual.onsuccess = () => {
+        try {
+          const antes = atual.result as Registro | undefined;
+          if (antes && soltar77(antes.bruto) !== bruto) loja.put(apertado ? { ...antes, bruto: apertar77(soltar77(antes.bruto)) } : antes, kAnterior);
+          loja.put({ bruto: novo, em: Date.now() } satisfies Registro, kPrincipal);
+          confirmar(t);
+        } catch (e) {
+          try { t.abort(); } catch { /* já abortada */ }
+          void e;
+        }
+      };
+    } catch (e) {
+      try { t.abort(); } catch { /* já abortada */ }
+      return fim.then(() => { throw e; }, () => { throw e; });
+    }
+    return fim;
   };
   return {
     tipo: 'indexeddb',
@@ -219,32 +253,7 @@ export function armazemIndexado(db: IDBDatabase): Armazem {
     definirEspaco(n) { if (espacoValido(n)) espaco = n; },
     lerDoEspaco: (g, n) => lerTexto(chaveDoEspaco(g, n)),
     ler: g => lerTexto(k(g)),
-    gravarSave(bruto) {
-      const t = tx('readwrite');
-      const fim = concluida(t);
-      try {
-        const loja = t.objectStore(LOJA);
-        // As chaves são as do espaço em uso AGORA (uma troca de espaço depois não desvia esta gravação).
-        const kPrincipal = k('principal'), kAnterior = k('anterior');
-        const atual = loja.get(kPrincipal);
-        // Ler e escrever na MESMA transação: ninguém grava entre a cópia para o anterior e o novo principal.
-        atual.onsuccess = () => {
-          try {
-            const antes = atual.result as Registro | undefined;
-            if (antes && antes.bruto !== bruto) loja.put(antes, kAnterior);
-            loja.put({ bruto, em: Date.now() } satisfies Registro, kPrincipal);
-            confirmar(t);
-          } catch (e) {
-            try { t.abort(); } catch { /* já abortada */ }
-            void e;
-          }
-        };
-      } catch (e) {
-        try { t.abort(); } catch { /* já abortada */ }
-        return fim.then(() => { throw e; }, () => { throw e; });
-      }
-      return fim;
-    },
+    gravarSave(bruto) { const a = k('principal'), b = k('anterior'); return gravarVida(bruto, false, a, b).catch(() => gravarVida(bruto, true, a, b)); }, // VIDA 77: não coube? apertada, cabe
     gravar(g, bruto) {
       return escrever(loja => { if (bruto === null) loja.delete(k(g)); else loja.put({ bruto, em: Date.now() } satisfies Registro, k(g)); });
     },

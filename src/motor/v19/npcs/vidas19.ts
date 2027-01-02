@@ -35,6 +35,7 @@
  */
 
 import { ramosDeAgora } from '../../eras/base/oficios71';
+import { temCarro77, temCasa77 } from '../../v77/memoria77';
 import { ocupacaoExisteAgora } from '../../eras/base/profissoes';
 import { clamp, rngDe, type Rng } from '../../rng';
 import type { Pessoa, Vida, Vinculo, TipoTrajetoria, Entrada } from '../../tipos';
@@ -352,7 +353,7 @@ function comprar(v: Vida, r: Rng, p: Pessoa, n: Npc19, mensal: number, cota: Cot
   const tem = (t: Posse19['tipo']) => (n.posses ?? []).some(x => x.tipo === t);
   const prudente = p.temperamento.responsabilidade > 0;
   // O primeiro carro (ou a moto): quem tem renda e guardou meio ano de vida.
-  if (i >= 20 && p.renda > piso19(p.municipioId) * 1.4 && !tem('carro') && !tem('moto') && n.reserva > 6 * mensal && r.chance(0.35)) {
+  if (i >= 20 && p.renda > piso19(p.municipioId) * 1.4 && !tem('carro') && !tem('moto') && !temCarro77(v, p) && n.reserva > 6 * mensal && r.chance(0.35)) {
     const tipo: Posse19['tipo'] = p.renda < piso19(p.municipioId) * 2.2 ? 'moto' : 'carro';
     const valor = precoDe(tipo, p.municipioId);
     const aVista = n.reserva > valor * (prudente ? 1.5 : 1.15);
@@ -364,7 +365,7 @@ function comprar(v: Vida, r: Rng, p: Pessoa, n: Npc19, mensal: number, cota: Cot
     return;
   }
   // A casa própria: quem quer estabilidade ou família e juntou a entrada.
-  if (i >= 26 && !tem('apartamento') && !tem('casa') && (n.meta === 'estabilidade' || n.meta === 'familia' || n.uniao?.tipo === 'casados')) {
+  if (i >= 26 && !tem('apartamento') && !tem('casa') && !temCasa77(v, p) && (n.meta === 'estabilidade' || n.meta === 'familia' || n.uniao?.tipo === 'casados')) {
     const tipo: Posse19['tipo'] = municipio(p.municipioId).perfil === 'metropole' || municipio(p.municipioId).perfil === 'capital' ? 'apartamento' : 'casa';
     const valor = precoDe(tipo, p.municipioId);
     const entrada = Math.round(valor * 0.3);
