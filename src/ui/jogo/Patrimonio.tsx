@@ -473,7 +473,7 @@ function AbrirOuComprar({ vida, agir }: { vida: Vida; agir: (a: Acao) => boolean
 
 const ESTADO_EMPRESA: Record<Empresa['estado'], string> = { abrindo: 'em obra', operando: 'funcionando', em_crise: 'no vermelho', interditada: 'interditada', encerrada: 'encerrada' };
 
-type AbaEmp49 = 'resumo' | 'ano' | 'dentro' | 'decidir' | 'gente' | 'historia' | 'cozinha' | 'parque';
+type AbaEmp49 = 'resumo' | 'ano' | 'dentro' | 'decidir' | 'gente' | 'historia' | 'cozinha' | 'parque' | 'produtos';
 
 /**
  * Uma empresa. VIDA 49: tudo num cartão só, com abas (a mesma barra dos times): o resumo, o ano (os marcos), o negócio por
@@ -514,12 +514,14 @@ function CartaoEmpresa({ vida, agir, e }: { vida: Vida; agir: (a: Acao) => boole
   const parque = !!e.setor?.parque71 && e.papel !== 'investidor' && e.estado !== 'encerrada'; // VIDA 71
   const caixa = parque ? caixaDoParque71(vida, e) : e.caixa;
   const temDentro = !!e.setor && !g && !e.setor.parque71;
+  const temProdutos = !parque && e.estado !== 'encerrada' && !/^(museu|zoologico|parque)$/.test(e.tipo); // VIDA 77
   const itens: ItemNav34<AbaEmp49>[] = [
     ...(parque ? [{ id: 'parque' as const, rotulo: 'O parque', grupo: 'Visão geral' }] : []),
     { id: 'resumo', rotulo: 'Resumo', grupo: 'Visão geral' },
     ...(temAno ? [{ id: 'ano' as const, rotulo: 'O ano', grupo: 'Visão geral' }] : []),
     ...(temDentro ? [{ id: 'dentro' as const, rotulo: 'Por dentro', grupo: 'Visão geral' }] : []),
     ...(casaDoChef71(vida) === e.id ? [{ id: 'cozinha' as const, rotulo: 'Uma noite na cozinha', grupo: 'Visão geral' }] : []),
+    ...(temProdutos ? [{ id: 'produtos' as const, rotulo: 'Produtos', grupo: 'Visão geral' }] : []),
     ...(manda && !parque ? [{ id: 'decidir' as const, rotulo: 'Decidir', grupo: 'Gestão' }] : []),
     { id: 'gente', rotulo: g ? 'Presidência e diretoria' : 'Gestão e diretoria', grupo: 'Gestão' },
     { id: 'historia', rotulo: 'Números e história', grupo: 'Gestão' }
@@ -560,6 +562,7 @@ function CartaoEmpresa({ vida, agir, e }: { vida: Vida; agir: (a: Acao) => boole
       {aba === 'ano' && temAno && <div className="pat-empresa__aba"><Empresa43 vida={vida} agir={agir} chave={`emp:${e.id}`} /></div>}
       {aba === 'cozinha' && casaDoChef71(vida) === e.id && <div className="pat-empresa__aba"><Chef71 vida={vida} agir={agir} /></div>}
       {aba === 'dentro' && temDentro && <div className="pat-empresa__aba"><PainelDoRamo vida={vida} agir={agir} e={e} parte="retrato" /></div>}
+      {aba === 'produtos' && temProdutos && <div className="pat-empresa__aba"><PainelDaEmpresa129 vida={vida} agir={agir} e={e} parte="produtos" /></div>}
       {aba === 'decidir' && manda && (
         <div className="pat-empresa__aba">
           {!g && (

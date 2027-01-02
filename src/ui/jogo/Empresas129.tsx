@@ -8,37 +8,32 @@
 
 import { Abas67 } from '../v67/Abas67';
 import { useState } from 'react';
-import type { Acao } from '../../motor/acoes';
-import { disponibilidade } from '../../motor/acoes';
-import { podeTentar } from '../../motor/plausibilidade';
-import type { CargoExecutivo, DecisaoDaEmpresa13, Empresa, PerfilExecutivo, ProjetoDaEmpresa, TipoEmpresa, Vida } from '../../motor/tipos';
+import type { CargoExecutivo, DecisaoDaEmpresa13, Empresa, PerfilExecutivo, TipoEmpresa, Vida } from '../../motor/tipos';
 import { anoDe } from '../../motor/tempo';
 import {
-  alavancasDe, aportesPossiveis, cargosPossiveis, catalogoDeProdutos13, catalogoPequeno13, custoEmpresa129, decisoesRecentes13, ehGrande, leituraDaAceitacao, leituraDaLinha13, NOME_PORTE, opcaoAtual,
-  ofertasDeAquisicao, painelDaEmpresa, planoDeFundacao, precoDaFatia129, projetosPossiveis, setoresAoAlcance
+  alavancasDe, aportesPossiveis, cargosPossiveis, custoEmpresa129, decisoesRecentes13, ehGrande, NOME_PORTE, opcaoAtual,
+  ofertasDeAquisicao, painelDaEmpresa, planoDeFundacao, precoDaFatia129, setoresAoAlcance
 } from '../../motor/sistemas/empresas129';
 import { IndicadoresEmpresa14 } from '../v14/empresas/IndicadoresEmpresa14';
 import { HistoriaDaEmpresa40 } from '../v40/HistoriaDaEmpresa40';
-import { NOME_POSICAO_13, POSICOES_13, produtosDoSetor13 } from '../../motor/sistemas/empresas13';
+import { produtosDoSetor13 } from '../../motor/sistemas/empresas13';
 import { indicadores, NOME_ESCALA } from '../../motor/sistemas/fortuna129';
 import { Planta56 } from '../v56/Desenhos56';
 import { DESCRICAO_PERFIL, NOME_CARGO, PERFIL_NO_CARGO, NOME_PERFIL, setorGrande } from '../../motor/dados/empresas129';
 import { BotaoAcao } from '../comum';
 import { dinheiroCurto } from '../leituraMaterial';
 import { Evolucao } from './material/Desenhos';
+import { Escolha, Produtos77, type Agir, type FazerAcao } from '../v77/Produtos77';
 import '../empresas129.css';
 
-type Agir = (a: Acao) => boolean;
 const PERFIS: PerfilExecutivo[] = ['conservador', 'agressivo', 'inovador', 'expansao', 'eficiencia', 'financas'];
 const sinal = (x: number) => `${x < 0 ? '− ' : ''}${dinheiroCurto(Math.abs(x))}`;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /* ================================================================ O painel de uma empresa */
 
-type FazerAcao = (o: Extract<Acao, { tipo: 'empresa129' }>['oque'], alvo?: string) => Acao;
-
 /** VIDA 49: a parte do painel que a aba da empresa mostra (sem `parte`, tudo, como antes). */
-export type PartePainel49 = 'resumo' | 'decidir' | 'diretoria' | 'historia';
+export type PartePainel49 = 'resumo' | 'produtos' | 'decidir' | 'diretoria' | 'historia';
 
 export function PainelDaEmpresa129({ vida, agir, e, parte }: { vida: Vida; agir: Agir; e: Empresa; parte?: PartePainel49 }) {
   const ver = (x: PartePainel49) => !parte || parte === x;
@@ -46,8 +41,6 @@ export function PainelDaEmpresa129({ vida, agir, e, parte }: { vida: Vida; agir:
   const manda = e.papel !== 'investidor' && e.estado !== 'encerrada';
   const a: FazerAcao = (oque, alvo) => ({ tipo: 'empresa129', empresaId: e.id, oque, ...(alvo !== undefined ? { alvo } : {}) });
   const recentes = decisoesRecentes13(vida, e);
-  const vivos = p.projetos.filter(x => x.p.estado === 'ativo' || x.p.estado === 'desenvolvimento');
-  const encerrados = p.projetos.filter(x => x.p.estado !== 'ativo' && x.p.estado !== 'desenvolvimento');
   return (
     <div className="e129">
       {ver('resumo') && <section className="e13-bloco" aria-labelledby={`e13-numeros-${e.id}`}>
@@ -85,20 +78,7 @@ export function PainelDaEmpresa129({ vida, agir, e, parte }: { vida: Vida; agir:
 
       {ver('decidir') && manda && recentes.length > 0 && <DecisoesRecentes vida={vida} decisoes={recentes} />}
 
-      {ver('decidir') && (vivos.length > 0 || encerrados.length > 0) && (
-        <section className="e13-bloco" aria-labelledby={`e13-linhas-${e.id}`}>
-          <h4 className="e13-titulo" id={`e13-linhas-${e.id}`}>{p.grande ? 'Produtos e linhas' : 'Produtos e serviços novos'}</h4>
-          <p className="nota e13-descricao">{p.grande ? 'O que a empresa vende e o que está sendo desenvolvido. Em cada linha à venda dá para expandir, lançar versão nova, investir em qualidade, reposicionar, mudar o preço ou descontinuar.' : 'O que a casa lançou além do de sempre.'}</p>
-          <ul className="e129-projetos">
-            {vivos.map(({ p: pj, progresso, descricao }) => <LinhaDaEmpresa key={pj.id} vida={vida} agir={agir} e={e} pj={pj} progresso={progresso} descricao={descricao} grande={p.grande} manda={manda} a={a} />)}
-          </ul>
-          {encerrados.length > 0 && (
-            <details className="detalhes"><summary>{`Fora de linha ou fracassados (${encerrados.length})`}</summary>
-              <ul className="e129-projetos">{encerrados.map(({ p: pj }) => <li key={pj.id} className={`e129-projeto e129-projeto--${pj.estado}`}><p className="e129-projeto__nome"><strong>{pj.nome}</strong> <span className="nota">{pj.estado === 'fracassado' ? 'fracassou' : 'fora de linha'}</span></p></li>)}</ul>
-            </details>
-          )}
-        </section>
-      )}
+      {ver('produtos') && <Produtos77 vida={vida} agir={agir} e={e} projetos={p.projetos} grande={p.grande} manda={manda} a={a} />}
       {ver('decidir') && <Planta56 unidades={e.unidades} nomeUnidade={setorGrande(e.tipo)?.unidade[0] ?? 'unidade'} ativos={p.projetos.filter(x => x.p.estado === 'ativo').length} emDesenvolvimento={p.projetos.filter(x => x.p.estado === 'desenvolvimento').length}
         qualidade={e.qualidade} preco={e.preco} diretoria={p.diretoria.filter(d => d.cargo !== 'ceo').map(d => NOME_CARGO[d.cargo as keyof typeof NOME_CARGO] ?? d.cargo)} gestao={e.gestao.quem} delegado={p.delegado} divida={(e.corp?.divida ?? 0) > 0} caixa={e.caixa} estado={e.estado} obras={e.corp?.obras?.length ?? 0} />}
       {ver('decidir') && manda && <Decidir vida={vida} agir={agir} e={e} grande={p.grande} delegado={p.delegado} a={a} />}
@@ -129,83 +109,12 @@ function DecisoesRecentes({ vida, decisoes }: { vida: Vida; decisoes: DecisaoDaE
   );
 }
 
-/** Uma linha (um projeto): o que é, como vai, e — se manda — as decisões dela. */
-function LinhaDaEmpresa({ vida, agir, e, pj, progresso, descricao, grande, manda, a }: { vida: Vida; agir: Agir; e: Empresa; pj: ProjetoDaEmpresa; progresso: number; descricao?: string; grande: boolean; manda: boolean; a: FazerAcao }) {
-  const l = pj.estado === 'ativo' ? leituraDaLinha13(vida, e, pj) : undefined;
-  const ativo = pj.estado === 'ativo';
-  return (
-    <li className={`e129-projeto e129-projeto--${pj.estado}`}>
-      <p className="e129-projeto__nome"><strong>{pj.nome}</strong>{l && <span className="e13-chip">{l.produto}</span>} <span className="nota">{pj.estado === 'desenvolvimento' ? `em desenvolvimento · ${Math.round(progresso * 100)}% · ${dinheiroCurto(pj.investido)} de ${dinheiroCurto(pj.orcamento)}` : `à venda desde ${anoDe(pj.tLanc ?? vida.t)} · o mercado recebeu ${leituraDaAceitacao(pj.aceitacao ?? 50)}${pj.receitaAno ? ` · vendeu ${dinheiroCurto(pj.receitaAno)} no ano` : ''}`}</span></p>
-      {pj.estado === 'desenvolvimento' && <div className="e129-barra" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progresso * 100)} aria-label={`Andamento de ${pj.nome}`}><span style={{ width: `${Math.round(progresso * 100)}%` }} /></div>}
-      {l && (
-        <dl className="e13-ficha e13-ficha--linha">
-          <div><dt>Posicionamento</dt><dd>{cap(NOME_POSICAO_13[l.pos])}</dd></div>
-          <div><dt>Preço</dt><dd>{cap(l.precoTexto)}</dd></div>
-          <div><dt>Qualidade</dt><dd>{cap(l.qualidadeTexto)}</dd></div>
-          <div><dt>Versão</dt><dd>{l.versao}ª{l.anosDaVersao ? ` · há ${l.anosDaVersao} ${l.anosDaVersao > 1 ? 'anos' : 'ano'}` : ''}{l.envelhece < 0.97 ? ' · envelhecendo' : ''}</dd></div>
-          <div><dt>Margem</dt><dd>{Math.round(l.margem * 100)}%</dd></div>
-          {l.fatia !== undefined && <div><dt>Fatia do mercado</dt><dd>{(l.fatia * 100).toFixed(l.fatia < 0.01 ? 2 : 1).replace('.', ',')}%</dd></div>}
-        </dl>
-      )}
-      {descricao && !l && <p className="nota">{descricao}</p>}
-      {pj.marcos && pj.marcos.length > 1 && <p className="nota">{pj.marcos.slice(-2).map(m => `${anoDe(m.t)}: ${m.texto}`).join(' · ')}</p>}
-      {manda && (
-        <div className="e13-linha-acoes">
-          {ativo && grande && l && (
-            <>
-              <div className="grupo-acoes grupo-acoes--linha e13-acoes">
-                <BotaoAcao vida={vida} acao={a('ampliar', pj.id)} agir={agir} variante="discreto">{`Expandir a produção (${dinheiroCurto(custoEmpresa129(vida, e, 'ampliar', pj.id))})`}</BotaoAcao>
-                <BotaoAcao vida={vida} acao={a('melhorar', pj.id)} agir={agir} variante="discreto">{`Lançar versão nova (${dinheiroCurto(custoEmpresa129(vida, e, 'melhorar', pj.id))})`}</BotaoAcao>
-                <BotaoAcao vida={vida} acao={a('qualidade', pj.id)} agir={agir} variante="discreto">{`Investir em qualidade (${dinheiroCurto(custoEmpresa129(vida, e, 'qualidade', pj.id))})`}</BotaoAcao>
-              </div>
-              <Escolha vida={vida} agir={agir} rotulo="Reposicionar" atual={l.pos}
-                opcoes={POSICOES_13.map(x => ({ id: x, rotulo: cap(NOME_POSICAO_13[x]), acao: a('reposicionar', `${pj.id}:${x}`), custo: x === l.pos ? 0 : custoEmpresa129(vida, e, 'reposicionar', `${pj.id}:${x}`), dica: x === l.posNascenca ? 'O posicionamento de nascença deste produto.' : x === 'premium' ? 'Preço uns 20% acima, um quarto menos de volume. Pede marca forte ou qualidade.' : x === 'popular' ? 'Preço uns 15% abaixo, um quinto a mais de volume, margem menor.' : 'O meio do mercado.' }))} />
-              <Escolha vida={vida} agir={agir} rotulo={`Preço · hoje, ${l.precoTexto}`} atual=""
-                opcoes={[{ id: '-', rotulo: 'Baixar 10%', acao: a('preco', `${pj.id}:-`), custo: 0, dica: 'Vende mais e ganha menos em cada venda.' }, { id: '+', rotulo: 'Subir 10%', acao: a('preco', `${pj.id}:+`), custo: 0, dica: 'Ganha mais em cada venda; vende menos (quanto, depende do público).' }]} />
-            </>
-          )}
-          {ativo && !grande && <div className="grupo-acoes grupo-acoes--linha e13-acoes"><BotaoAcao vida={vida} acao={a('melhorar', pj.id)} agir={agir} variante="discreto" ocultarImpossivel>{`Renovar (${dinheiroCurto(custoEmpresa129(vida, e, 'melhorar', pj.id))})`}</BotaoAcao></div>}
-          <div className="e13-perigo">
-            <BotaoAcao vida={vida} acao={a('descontinuar', pj.id)} agir={agir} variante="discreto">{ativo ? 'Descontinuar esta linha' : 'Cancelar o desenvolvimento'}</BotaoAcao>
-          </div>
-        </div>
-      )}
-    </li>
-  );
-}
-
-/** Uma escolha entre opções (cara de controle: a atual marcada; a indisponível diz por quê; o custo antes). */
-function Escolha({ vida, agir, rotulo, atual, opcoes }: { vida: Vida; agir: Agir; rotulo: string; atual: string; opcoes: { id: string; rotulo: string; acao: Acao; custo: number; dica: string }[] }) {
-  const [dica, setDica] = useState<string | undefined>();
-  const motivos = opcoes.map(o => (o.id === atual ? undefined : disponibilidade(vida, o.acao))).map(d => (d && !podeTentar(d) ? d.motivo : undefined));
-  const bloqueio = [...new Set(motivos.filter((m): m is string => !!m))];
-  return (
-    <div className="e129-alavanca">
-      <p className="e129-alavanca__rotulo">{rotulo}</p>
-      <div className="e129-opcoes" role={atual ? 'radiogroup' : 'group'} aria-label={rotulo}>
-        {opcoes.map((o, k) => {
-          const sel = o.id === atual;
-          const pode = !motivos[k];
-          return (
-            <button key={o.id} type="button" {...(atual ? { role: 'radio', 'aria-checked': sel } : {})} className={`e129-opcao${sel ? ' e129-opcao--atual' : ''}`} aria-disabled={!sel && !pode} title={pode ? o.dica : motivos[k]}
-              onMouseEnter={() => setDica(sel ? o.dica : pode ? o.dica : motivos[k])} onFocus={() => setDica(sel ? o.dica : pode ? o.dica : motivos[k])}
-              onClick={() => { if (sel) return; if (!pode) { setDica(motivos[k]); return; } setDica(agir(o.acao) ? undefined : motivos[k]); }}>
-              <span>{o.rotulo}</span>{o.custo > 0 && !sel && <small>{dinheiroCurto(o.custo)}</small>}
-            </button>
-          );
-        })}
-      </div>
-      <p className="nota e129-alavanca__dica">{dica ?? (bloqueio.length ? `Indisponível agora: ${bloqueio.join(' ')}` : opcoes.find(o => o.id === atual)?.dica ?? '')}</p>
-    </div>
-  );
-}
-
-const ABAS_GRANDE = [['lancar', 'Lançar produto'], ['mercado', 'Mercado e operação'], ['crescer', 'Crescer e financiar'], ['capital', 'Lucro e capital']] as const;
-const ABAS_PEQUENA = [['lancar', 'Lançar'], ['mercado', 'Estratégia'], ['capital', 'Capital']] as const;
+const ABAS_GRANDE = [['mercado', 'Mercado e operação'], ['crescer', 'Crescer e financiar'], ['capital', 'Lucro e capital']] as const;
+const ABAS_PEQUENA = [['mercado', 'Estratégia'], ['capital', 'Capital']] as const;
 type Aba = (typeof ABAS_GRANDE)[number][0];
 
 function Decidir({ vida, agir, e, grande, delegado, a }: { vida: Vida; agir: Agir; e: Empresa; grande: boolean; delegado: boolean; a: FazerAcao }) {
-  const [aba, setAba] = useState<Aba>('lancar');
+  const [aba, setAba] = useState<Aba>('mercado');
   const alavancas = alavancasDe(e);
   const grupos = [...new Set(alavancas.map(x => x.grupo))];
   const s = setorGrande(e.tipo);
@@ -222,7 +131,6 @@ function Decidir({ vida, agir, e, grande, delegado, a }: { vida: Vida; agir: Agi
       )}
       <Abas67 rotulo={`Decisões de ${e.nome}`} itens={abas.map(([id, rot]) => ({ id, rotulo: rot }))} atual={aba} aoMudar={setAba} idAba={id => `${idBase}-aba-${id}`} idPainel={() => `${idBase}-painel`} />
       <div className="e13-painel" role="tabpanel" id={`${idBase}-painel`} aria-labelledby={`${idBase}-aba-${aba}`}>
-        {aba === 'lancar' && (grande && s ? <CatalogoGrande vida={vida} agir={agir} e={e} a={a} unidade={s.unidade[0]} /> : <CatalogoPequeno vida={vida} agir={agir} e={e} a={a} />)}
         {aba === 'mercado' && grupos.filter(g => g !== 'Finanças').map(g => (
           <section key={g} className="e129-grupo" aria-label={g}>
             <h5 className="e13-subtitulo">{g}</h5>
@@ -233,7 +141,7 @@ function Decidir({ vida, agir, e, grande, delegado, a }: { vida: Vida; agir: Agi
           <>
             <section className="e129-grupo" aria-label="Crescer">
               <h5 className="e13-subtitulo">Crescer</h5>
-              <p className="nota">Uma {s.unidade[0]} sem produto é capacidade parada: para dizer o que ela vai produzir, use "Lançar produto".</p>
+              <p className="nota">Uma {s.unidade[0]} sem produto é capacidade parada: para dizer o que ela vai produzir, abra a aba Produtos.</p>
               <div className="grupo-acoes">
                 <BotaoAcao vida={vida} acao={a('capacidade')} agir={agir} variante="discreto">{`Mais uma ${s.unidade[0]}, sem produto definido (${dinheiroCurto(custoEmpresa129(vida, e, 'capacidade'))}, ${s.mesesCapacidade} meses)`}</BotaoAcao>
                 <BotaoAcao vida={vida} acao={a('concorrente')} agir={agir} variante="discreto">{`Comprar uma concorrente (${dinheiroCurto(custoEmpresa129(vida, e, 'concorrente'))})`}</BotaoAcao>
@@ -272,114 +180,6 @@ function Decidir({ vida, agir, e, grande, delegado, a }: { vida: Vida; agir: Agi
         )}
       </div>
     </section>
-  );
-}
-
-/** O catálogo do ramo: famílias, produtos (selecionáveis) e a ficha completa do escolhido — com os dois jeitos de lançar. */
-function CatalogoGrande({ vida, agir, e, a, unidade }: { vida: Vida; agir: Agir; e: Empresa; a: FazerAcao; unidade: string }) {
-  const cat = catalogoDeProdutos13(vida, e);
-  const todos = cat.flatMap(g => g.produtos);
-  const [sel, setSel] = useState<string>(() => todos.find(x => !x.jaTem && !x.requer)?.id ?? todos[0]?.id ?? '');
-  const f = todos.find(x => x.id === sel);
-  return (
-    <div className="e13-catalogo">
-      <p className="nota">Escolha o que produzir. Cada produto tem investimento, prazo, público, concorrência e margem próprios; lançar com a capacidade que sobra é mais barato, e uma {unidade} nova resolve quando não sobra.</p>
-      {cat.map(g => (
-        <fieldset key={g.familia} className="e13-familia">
-          <legend className="e13-subtitulo">{g.familia}</legend>
-          <div className="e13-produtos">
-            {g.produtos.map(x => (
-              <button key={x.id} type="button" className={`e13-produto${x.id === sel ? ' e13-produto--sel' : ''}`} aria-pressed={x.id === sel} onClick={() => setSel(x.id)}>
-                <span className="e13-produto__nome">{x.nome}</span>
-                <span className="e13-produto__meta">{dinheiroCurto(x.investimento)} · {x.meses} meses{x.jaTem ? ' · já tem' : ''}</span>
-              </button>
-            ))}
-          </div>
-        </fieldset>
-      ))}
-      {f && (
-        <div className="e13-escolhido" aria-live="polite">
-          <h5 className="e13-subtitulo">{f.nome}</h5>
-          <p className="nota">{f.descricao}{f.requer ? ` Precisa antes de ${f.requer.charAt(0).toLowerCase()}${f.requer.slice(1)} pronto.` : ''}</p>
-          <dl className="e13-ficha">
-            <div><dt>Investimento</dt><dd>{dinheiroCurto(f.investimento)}</dd></div>
-            <div><dt>Prazo até vender</dt><dd>{f.meses} meses</dd></div>
-            <div><dt>Capacidade que ocupa</dt><dd>{String(Math.round(f.capacidade * 100) / 100).replace('.', ',')} {unidade}</dd></div>
-            <div><dt>Faturamento maduro</dt><dd>{dinheiroCurto(f.faturamento)}/ano</dd></div>
-            <div><dt>Custos (maduro)</dt><dd>{dinheiroCurto(f.custoAnual)}/ano</dd></div>
-            <div><dt>Margem</dt><dd>{Math.round(f.margem * 100)}%</dd></div>
-            <div><dt>Público</dt><dd>{cap(f.publico)}</dd></div>
-            <div><dt>Posicionamento</dt><dd>{cap(f.posicionamento)}</dd></div>
-            <div><dt>Preço</dt><dd>{cap(f.preco)}</dd></div>
-            <div><dt>Concorrência</dt><dd>{cap(f.concorrencia)}{f.rivais.length ? ` (${f.rivais.join(', ')})` : ''}</dd></div>
-            <div><dt>Mercado</dt><dd>{dinheiroCurto(f.mercado)}/ano · {f.potencial}</dd></div>
-            <div><dt>Risco</dt><dd>{cap(f.risco)}</dd></div>
-          </dl>
-          <div className="grupo-acoes grupo-acoes--linha">
-            <BotaoAcao vida={vida} acao={a('projeto', f.id)} agir={agir} variante="secundario">{`Lançar com a capacidade que sobra (${dinheiroCurto(f.investimento)})`}</BotaoAcao>
-            <BotaoAcao vida={vida} acao={a('linha', f.id)} agir={agir} variante="secundario">{`${f.unidadesLinha > 1 ? `${f.unidadesLinha} ${unidade}s novas` : `Nova ${unidade}`} para este produto (${dinheiroCurto(f.custoLinha)})`}</BotaoAcao>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function CatalogoPequeno({ vida, agir, e, a }: { vida: Vida; agir: Agir; e: Empresa; a: FazerAcao }) {
-  const cat = catalogoPequeno13(vida, e);
-  const outros = projetosPossiveis(vida, e).filter(x => !cat.some(c => c.id === x.id));
-  const [sel, setSel] = useState<string>(() => cat.find(x => !x.jaTem)?.id ?? cat[0]?.id ?? '');
-  const f = cat.find(x => x.id === sel);
-  if (!cat.length && !outros.length) return <p className="nota">Esta casa não lança produtos: o que muda o público é o acervo, os recintos e o que se decide no painel do ramo.</p>;
-  return (
-    <div className="e13-catalogo">
-      {cat.length > 0 && (
-        <fieldset className="e13-familia">
-          <legend className="e13-subtitulo">Produtos e serviços</legend>
-          <div className="e13-produtos">
-            {cat.map(x => (
-              <button key={x.id} type="button" className={`e13-produto${x.id === sel ? ' e13-produto--sel' : ''}`} aria-pressed={x.id === sel} onClick={() => setSel(x.id)}>
-                <span className="e13-produto__nome">{x.nome}</span>
-                <span className="e13-produto__meta">{dinheiroCurto(x.custo)} · {x.meses} meses{x.jaTem ? ' · já tem' : ''}</span>
-              </button>
-            ))}
-          </div>
-        </fieldset>
-      )}
-      {f && (
-        <div className="e13-escolhido" aria-live="polite">
-          <h5 className="e13-subtitulo">{f.nome}</h5>
-          <p className="nota">{f.descricao}</p>
-          <dl className="e13-ficha">
-            <div><dt>Investimento</dt><dd>{dinheiroCurto(f.custo)}</dd></div>
-            <div><dt>Prazo</dt><dd>{f.meses} meses</dd></div>
-            <div><dt>Se pegar, a procura sobe</dt><dd>até {Math.round(f.ganho * 100)}%</dd></div>
-            <div><dt>Custo de cada venda</dt><dd>{f.variavel > 1.001 ? `+${Math.round((f.variavel - 1) * 100)}%` : f.variavel < 0.999 ? `−${Math.round((1 - f.variavel) * 100)}%` : 'o mesmo'}</dd></div>
-            <div><dt>Público</dt><dd>{cap(f.publico)}</dd></div>
-            <div><dt>Posicionamento</dt><dd>{cap(f.posicionamento)}</dd></div>
-            <div><dt>Concorrência</dt><dd>{cap(f.concorrencia)}</dd></div>
-            <div><dt>Mercado</dt><dd>{cap(f.potencial)}</dd></div>
-            <div><dt>Risco</dt><dd>O público pode não gostar: aí, foi dinheiro perdido</dd></div>
-          </dl>
-          <div className="grupo-acoes grupo-acoes--linha">
-            <BotaoAcao vida={vida} acao={a('projeto', f.id)} agir={agir} variante="secundario">{`Lançar (${dinheiroCurto(f.custo)})`}</BotaoAcao>
-          </div>
-        </div>
-      )}
-      {outros.length > 0 && (
-        <section className="e129-grupo" aria-label="Canais">
-          <h5 className="e13-subtitulo">Canais</h5>
-          <ul className="e129-lancar">
-            {outros.map(x => (
-              <li key={x.id}>
-                <BotaoAcao vida={vida} acao={a('projeto', x.id)} agir={agir} variante="discreto">{`${x.nome} (${dinheiroCurto(x.custo)})`}</BotaoAcao>
-                <p className="nota">{x.descricao} Uns {x.meses} meses até ficar pronto.</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-    </div>
   );
 }
 

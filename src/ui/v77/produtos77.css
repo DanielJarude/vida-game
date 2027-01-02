@@ -1,0 +1,29 @@
+/* VIDA 77 · os produtos da empresa: a bancada desenhada, o aberto e as vendas por ano. */
+.prod77 { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.prod77 .nota { margin: 0; }
+.prod77__lista, .prod77__anos, .prod77__marcos, .prod77__fora { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.prod77__item { border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); overflow: hidden; min-width: 0; }
+.prod77__abre { display: grid; grid-template-columns: minmax(108px, 160px) minmax(0, 1fr); gap: var(--space-3); align-items: center; width: 100%; padding: 0 var(--space-2) 0 0; border: 0; background: var(--superficie); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.prod77__abre:hover { background: var(--accent-wash); }
+.prod77__abre:focus-visible { outline: 2px solid var(--tinta); outline-offset: -2px; }
+.prod77__texto { display: flex; flex-direction: column; gap: 2px; padding: var(--space-2) 0; min-width: 0; overflow-wrap: anywhere; }
+.prod77__rumo { font-size: var(--type-caption); font-weight: 600; }
+.prod77__item[data-rumo='perda'] .prod77__rumo, .prod77__item[data-rumo='aperto'] .prod77__rumo { color: var(--danger); }
+.bancada77 { display: block; width: 100%; height: 100%; min-height: 72px; }
+.bancada77__fundo { fill: #dcebf2; }
+.bancada77__mesa { fill: #a87448; }
+.bancada77__andaime { fill: #fff7e0; stroke: #7a5a34; stroke-width: 1.6; }
+.bancada77__andaime path { fill: none; }
+.bancada77__pronto { fill: #5c9a55; }
+:root[data-tema='escuro'] .bancada77__fundo { fill: #a9bfca; }
+.prod77__dentro { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3); border-top: 1px solid var(--rule); }
+.prod77__painel { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.prod77__painel small { display: block; font-weight: 400; }
+.prod77__anos li { display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto; gap: 0 var(--space-2); align-items: center; font-size: var(--type-caption); font-variant-numeric: tabular-nums; }
+.prod77__anos li > :last-child { grid-column: 3; text-align: right; }
+.prod77__anos li > span:nth-child(3) { text-align: right; }
+.prod77__barra { height: 10px; border-radius: 5px; background: var(--veu-1); overflow: hidden; }
+.prod77__barra i { display: block; height: 100%; background: var(--patrimonio-empresa); }
+.prod77__marcos, .prod77__fora { font-size: var(--type-caption); }
+.prod77__fora li { padding-bottom: var(--space-2); border-bottom: 1px solid var(--rule); }
+.e13-produto__desenho { width: 44px; height: 38px; }

@@ -1640,6 +1640,8 @@ export interface ProjetoDaEmpresa {
   escala?: number;
   /** O que ele vendeu no último ano. */
   receitaAno?: number;
+  /** VIDA 77: as vendas e a sobra de cada ano (os últimos oito): `a` ano, `r` vendas, `l` o que sobrou depois de fazê-lo. */
+  anos77?: { a: number; r: number; l: number }[];
   /** O que marcou o projeto (o atraso, a explosão no teste, o lançamento) — e se foi acaso ou consequência. */
   marcos?: { t: number; texto: string; acaso?: boolean }[];
   /** VIDA 13: o produto específico (`dados/produtos13`) — ausente = o item genérico, como na 12.9. */

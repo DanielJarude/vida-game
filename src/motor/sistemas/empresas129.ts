@@ -45,6 +45,7 @@ import {
   nomeDaLinha13, nomeDeEmpresa13, nomeDeFundo13, nomesEmUso13, produtoDoProjeto13, produtoPadrao13, produtoPequenoDoProjeto13, produtoPequeno13, produtosDoSetor13, produtosPequenos13,
   resolverProjeto13, rivaisDe13, sobrenomeAoAcaso13, trocarRival13, type FichaDoProduto13, type Posicionamento13, type ProdutoDoSetor13
 } from './empresas13';
+import { registrarProduto77 } from '../v77/produtos77';
 
 /* ================================================================== Básico */
 
@@ -362,7 +363,9 @@ function anoDaGrande(v: Vida, e: Empresa): boolean {
     if (prod) (p.linha ??= {}).fatia = Math.round(Math.min(0.95, linha / Math.max(1, prod.mercado * k)) * 10000) / 10000;
     // A margem melhora com o preço (o mesmo custo, mais por unidade) e com o P&D no elétrico.
     const margem = clamp(1 - (1 - it.margem) / (ef.preco * fl.preco) + (it.segmento === 'eletrico' ? (ef.velocidade - 1) * 0.06 : 0), 0.02, 0.95);
-    variavel += linha * (1 - margem) * ef.variavel * fl.variavel;
+    const custoDaLinha = linha * (1 - margem) * ef.variavel * fl.variavel;
+    variavel += custoDaLinha;
+    registrarProduto77(p, anoDe(v.t), linha, linha - custoDaLinha);
     // O empreendimento esgota: depois da vida dele, sai de linha.
     if (it.vida && anos + 1 >= it.vida) { p.estado = 'descontinuado'; (p.marcos ??= []).push({ t: v.t, texto: 'Esgotado: todas as unidades vendidas.' }); causas.push({ texto: `${p.nome} esgotou: as equipes precisam de um empreendimento novo.`, acaso: false, tom: 'neutro' }); }
   }
@@ -386,6 +389,7 @@ function anoDaGrande(v: Vida, e: Empresa): boolean {
       if (!at.length) continue;
       receita *= 1 - i;
       variavel *= 1 - i;
+      for (const p of at) { const u = p.anos77?.[p.anos77.length - 1]; if (u?.a === anoDe(v.t)) { registrarProduto77(p, u.a, u.r * (1 - i), u.l * (1 - i)); p.receitaAno = r1000(u.r * (1 - i)); } }
     } else if (x.efeito === 'custo') {
       if (!at.length) continue;
       custoExtra += receita * i * (x.credito ? ef.inadimplencia : 1);
@@ -575,6 +579,25 @@ function delegado(v: Vida, e: Empresa): string[] {
 
 /* ================================================================ A pequena: alavancas, diretoria e produtos */
 
+/** O que um produto pequeno à venda muda: o ganho de procura (pode ser negativo, se o público não gostou) e o custo de cada venda. */
+function forcaDoPequeno77(v: Vida, e: Empresa, p: ProjetoDaEmpresa, pp: (typeof PROJETOS_PEQUENOS)[number]): { ganho: number; variavel?: number } {
+  // VIDA 13: o produto escolhido (o brunch, o pilates, o spa) tem o ganho, o custo e o mercado dele; sem produto, o de sempre.
+  const x = p.produto ? produtoPequeno13(e.tipo, p.produto) : undefined;
+  const mercado = x ? clamp(Math.pow(1 + x.cresc, Math.max(0, (v.t - (p.tLanc ?? v.t)) / 12)), 0.7, 1.5) * (1 + (3 - x.conc) * 0.03) : 1;
+  return { ganho: (x?.ganho ?? pp.ganho) * mercado * clamp(((p.aceitacao ?? 50) - 45) / 40, -0.5, 1.2), variavel: x ? x.variavel : pp.variavel };
+}
+
+/** VIDA 77: na casa pequena não há caixa separado por produto: conta-se o que ele TROUXE (com ele, menos sem ele). */
+function vendasDosPequenos77(v: Vida, e: Empresa): void {
+  const t = tipoDeEmpresa(e.tipo), receita = e.ultimo?.receita ?? 0;
+  for (const p of e.projetos ?? []) {
+    const pp = p.estado === 'ativo' ? PROJETOS_PEQUENOS.find(x => x.id === p.item) : undefined;
+    if (!pp || receita <= 0) continue;
+    const f = forcaDoPequeno77(v, e, p, pp), trouxe = receita * (1 - 1 / (1 + f.ganho)), semEle = receita - trouxe;
+    registrarProduto77(p, anoDe(v.t), trouxe, trouxe * (1 - t.variavel * (f.variavel ?? 1) - t.outros) - semEle * t.variavel * ((f.variavel ?? 1) - 1));
+  }
+}
+
 /** O que as alavancas, a diretoria e os produtos mudam na empresa pequena (o gancho de `empresas`). */
 function ajustePequena(v: Vida, e: Empresa): { procura: number; variavel: number; fixos: { rotulo: string; valor: number }[] } {
   if (!e.estrategia && !e.executivos?.length && !e.projetos?.length && !e.gestao.perfil) return { procura: 1, variavel: 1, fixos: [] };
@@ -587,11 +610,8 @@ function ajustePequena(v: Vida, e: Empresa): { procura: number; variavel: number
     if (p.estado !== 'ativo') continue;
     const pp = PROJETOS_PEQUENOS.find(x => x.id === p.item);
     if (!pp) continue;
-    // VIDA 13: o produto escolhido (o brunch, o pilates, o spa) tem o ganho, o custo e o mercado dele; sem produto, o de sempre.
-    const x = p.produto ? produtoPequeno13(e.tipo, p.produto) : undefined;
-    const mercado = x ? clamp(Math.pow(1 + x.cresc, Math.max(0, (v.t - (p.tLanc ?? v.t)) / 12)), 0.7, 1.5) * (1 + (3 - x.conc) * 0.03) : 1;
-    procura *= 1 + (x?.ganho ?? pp.ganho) * mercado * clamp(((p.aceitacao ?? 50) - 45) / 40, -0.5, 1.2);
-    const vr = x ? x.variavel : pp.variavel;
+    const { ganho, variavel: vr } = forcaDoPequeno77(v, e, p, pp);
+    procura *= 1 + ganho;
     if (vr) variavel *= vr;
   }
   // A receita de referência (o último ano, nos preços da cidade da empresa; ou a de uma casa madura).
@@ -616,6 +636,7 @@ function depoisDaPequena(v: Vida, e: Empresa, contas: ResultadoDoAno, caixaAntes
   const r = rngDe(v.id, e.id, 'pequena129', v.t);
   const causas: AnoDetalhadoDaEmpresa['causas'] = [];
   if (ef.reputacao) { e.reputacao = clamp(Math.round(e.reputacao + ef.reputacao)); e.qualidade = clamp(Math.round(e.qualidade + ef.reputacao / 2)); }
+  vendasDosPequenos77(v, e);
   for (const p of e.projetos ?? []) {
     if (p.estado !== 'desenvolvimento') continue;
     p.feitos += 12 * ef.velocidade;

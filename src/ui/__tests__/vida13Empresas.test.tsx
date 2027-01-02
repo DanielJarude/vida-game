@@ -44,8 +44,9 @@ describe('13 · a tela da empresa', () => {
     expect(screen.getByRole('heading', { level: 4, name: `Decisões de ${e.nome}` })).toBeTruthy();
     expect(container.querySelector('summary.objeto__fazer-titulo')).toBeNull();
     const abas = screen.getAllByRole('tab');
-    expect(abas.map(t => t.textContent)).toEqual(['Lançar produto', 'Mercado e operação', 'Crescer e financiar', 'Lucro e capital']);
-    expect(abas[0].getAttribute('aria-selected')).toBe('true');
+    // VIDA 77: lançar e cuidar de cada produto têm a parte deles (antes, a primeira aba das decisões).
+    expect(abas.map(t => t.textContent).filter(t => /Mercado e operação|Crescer e financiar|Lucro e capital/.test(t ?? ''))).toEqual(['Mercado e operação', 'Crescer e financiar', 'Lucro e capital']);
+    fireEvent.click(screen.getByRole('tab', { name: /Lançar um novo/ }));
     // Os produtos do ramo, por família; escolher um mostra a ficha.
     const sal = screen.getByRole('button', { name: /Cereais matinais/ });
     expect(sal.getAttribute('aria-pressed')).toBe('false');
@@ -63,10 +64,13 @@ describe('13 · a tela da empresa', () => {
     const pid = e.corp!.projetos.find(p => p.estado === 'ativo')!.id;
     v = executar(v, { tipo: 'empresa129', empresaId: e.id, oque: 'preco', alvo: `${pid}:+` }).vida;
     const agir = vi.fn(() => true);
-    render(<PainelDaEmpresa129 vida={v} agir={agir} e={corp(v)} />);
+    const { container } = render(<PainelDaEmpresa129 vida={v} agir={agir} e={corp(v)} />);
+    fireEvent.click(container.querySelector('.prod77__abre')!); // VIDA 77: um produto aberto por vez
+    fireEvent.click(screen.getByRole('tab', { name: 'Melhorar' }));
     expect(screen.getByRole('button', { name: /Lançar versão nova/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Investir em qualidade/ })).toBeTruthy();
-    const premium = screen.getByRole('radio', { name: /Premium/ });
+    fireEvent.click(screen.getByRole('tab', { name: 'Preço e público' }));
+    const premium = within(container.querySelector<HTMLElement>('.prod77')!).getByRole('radio', { name: /Premium/ });
     // Do popular ao premium de uma vez, não: indisponível com o motivo.
     expect(premium.getAttribute('aria-disabled')).toBe('true');
     fireEvent.click(premium);
