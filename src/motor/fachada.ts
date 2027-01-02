@@ -13,6 +13,7 @@ export { conferirDesafio70 } from './sistemas/desafio70'; // VIDA 70
 export { desafio70 } from './dados/desafios70'; // VIDA 70
 export { aparelho76, conquistasDoPassado76, novasConquistas76 } from './v76/conquistas76'; // VIDA 76
 export { premiosDe76 } from './dados76/conquistas76'; // VIDA 76
+export { bonusDe77 } from './dados77/premios77'; // VIDA 77
 export { idade } from './nucleo';
 export { patrimonio } from './sistemas/dinheiro';
 export { nomeLugar, paisDaCidade } from './dados/lugares';

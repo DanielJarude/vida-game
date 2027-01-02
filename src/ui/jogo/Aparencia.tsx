@@ -5,6 +5,7 @@
  * rosto antes de mudar. Nada disso é moral, e nada disso dá fama.
  */
 
+import { ehBonus77 } from '../../motor/dados77/premios77';
 import { Abas67 } from '../v67/Abas67';
 import { Seguir67 } from '../v67/Seguir67';
 import { BarbaECabelo75 } from '../v75/BarbaECabelo75';
@@ -68,7 +69,7 @@ export function AparenciaEEstilo({ vida, agir, irPara }: Props) {
   const mudou = Object.keys(m).length > 0;
   const natural = vida.eu.estilo?.corNatural ?? vis.corCabelo;
   const cores = [...new Set([natural, ...(i >= AUTONOMIA.aparencia.idade ? [...CORES_NATURAIS, ...CORES_TINTA] : [])])];
-  const cortes = CORTES.filter(c => i >= AUTONOMIA.aparencia.idade || !(c.restrito || ['raspado', 'black', 'trancas', 'locs'].includes(c.id)));
+  const cortes = CORTES.filter(c => !ehBonus77(c.id) || !!vida.exclusivos70?.includes(c.id) || vida.eu.visual.cabelo === c.id).filter(c => i >= AUTONOMIA.aparencia.idade || !(c.restrito || ['raspado', 'black', 'trancas', 'locs'].includes(c.id)));
   // HOTFIX dos cabelos — o TIPO de cabelo (liso, ondulado, encaracolado, cacheado, crespo). O natural vem dos genes; os
   // outros são química (alisar, fazer cachos), liberados na idade de decidir o visual. Voltar ao natural, sempre.
   const tipoAtual = texturaDe(vis.cabelo, vis.textura);

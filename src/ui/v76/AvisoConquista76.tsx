@@ -1,5 +1,5 @@
 /** VIDA 76 · o aviso curto de uma conquista, no meio da vida. Sai sozinho; várias de uma vez viram um aviso só. */
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { conquista76 } from '../../motor/dados76/conquistas76';
 
 const lista = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} e ${xs[xs.length - 1]}`);
@@ -11,7 +11,10 @@ export function textoDoAviso76(ids: readonly string[]): { titulo: string; texto:
 }
 
 export function AvisoConquista76({ ids, aoFechar }: { ids: readonly string[]; aoFechar: () => void }) {
-  useEffect(() => { const t = setTimeout(aoFechar, 6500); return () => clearTimeout(t); }, [ids, aoFechar]);
+  // VIDA 77: o relógio conta uma vez por aviso. Antes, recomeçava a cada mudança do jogo, e o aviso ficava preso na tela.
+  const fechar = useRef(aoFechar); fechar.current = aoFechar;
+  const chave = ids.join(' ');
+  useEffect(() => { const t = setTimeout(() => fechar.current(), 6500); return () => clearTimeout(t); }, [chave]);
   const { titulo, texto } = textoDoAviso76(ids);
   return <p className="aviso aviso--bom" data-aviso76={ids.join(' ')}><strong className="aviso__quem">{titulo}</strong>{texto}</p>;
 }

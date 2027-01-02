@@ -8,6 +8,7 @@
  * sobrancelha, cílios, lábios e o repertório de cabelo, sem caricatura.
  */
 
+import { CAES_77, GATOS_77 } from './bichos77';
 import { BrincoDoRetrato, ColarDoRetrato } from './joias20';
 import { BrincoNovo, PiercingsDoRosto } from './piercings';
 import { TINTAS_73 } from '../../motor/dados/aparencia73';
@@ -1090,7 +1091,7 @@ function RetratoPet({ especie, tamanho, rotulo, semente, porte }: { especie: Esp
   const a = animal(especie);
   const Desenho = DESENHO_PET[especie] ?? DESENHO_PET[a.grupo === 'gato' ? 'gato' : 'cachorro'];
   // 12.8: a cacatua é branca — o fundo é escolhido pelo contraste com ela (como no gato branco).
-  const cor = a.grupo === 'gato' ? morfologiaGato(semente).cor : a.grupo === 'cao' ? morfologiaCao(semente, porte).cor : especie === 'cacatua' ? '#f2efe8' : undefined;
+  const cor = a.grupo === 'gato' ? morfologiaGato(semente, GATOS_77[semente]).cor : a.grupo === 'cao' ? morfologiaCao(semente, porte, CAES_77[semente]).cor : especie === 'cacatua' ? '#f2efe8' : undefined;
   const fundo = fundoDoPet(cor, a.grupo, semente);
   const claro = cor ? luminancia(cor) > 0.45 : false;
   return (
@@ -1109,8 +1110,8 @@ type DesenhoBicho = (p: { semente: string; porte?: Porte }) => ReactElement;
  * orelha, cauda, pelagem — ver `caesEGatos`). A cor é variação dentro da
  * forma; dois vira-latas caramelo não saem iguais.
  */
-const Cao: DesenhoBicho = ({ semente, porte }) => <FiguraCao m={morfologiaCao(semente, porte)} />;
-const Gato: DesenhoBicho = ({ semente }) => <FiguraGato m={morfologiaGato(semente)} />;
+const Cao: DesenhoBicho = ({ semente, porte }) => <FiguraCao m={morfologiaCao(semente, porte, CAES_77[semente])} />;
+const Gato: DesenhoBicho = ({ semente }) => <FiguraGato m={morfologiaGato(semente, GATOS_77[semente])} />;
 
 /** Hamster: uma bola sem pescoço, bochechas estufadas, orelhinhas redondas no alto, patinhas no peito. */
 const Hamster: DesenhoBicho = ({ semente }) => {

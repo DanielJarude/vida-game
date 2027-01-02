@@ -11,6 +11,7 @@
  * (`sistemas/relevancia`); o resto fica em "ver outras".
  */
 
+
 import { moradiaRegional40, serveAqui40 } from '../dados/moradias40';
 import { versoesDoAno } from '../eras/base/veiculos';
 import { DESDE_66 } from '../dados/veiculos66';
@@ -478,6 +479,13 @@ export const nomeDePet = (r: Rng, especie: Especie, genero: 'masculino' | 'femin
   return r.pick(especie === 'cachorro' || especie === 'gato' ? NOMES[especie][g] : animal(especie).nomes[g]);
 };;
 
+const BICHOS_77: AnimalDoAbrigo[] = [
+  { id: 'cq77_meia_lua', especie: 'gato', nome: 'Lua', genero: 'feminino', idade: 1, porte: 'pequeno', jeito: 'quieta, escolhe a pessoa e não troca', historia: 'chegou sozinha numa noite de chuva' },
+  { id: 'cq77_arlequim', especie: 'cachorro', nome: 'Dominó', genero: 'masculino', idade: 2, porte: 'grande', jeito: 'calmo, encosta a cabeça no joelho de quem senta', historia: 'veio de um sítio que foi vendido' },
+  { id: 'cq77_raposa', especie: 'cachorro', nome: 'Canela', genero: 'feminino', idade: 1, porte: 'pequeno', jeito: 'esperta, abre porta de armário', historia: 'foi achada na estrada, sem medo de ninguém' },
+  { id: 'cq77_prata', especie: 'gato', nome: 'Conde', genero: 'masculino', idade: 3, porte: 'pequeno', jeito: 'sério, aceita carinho com hora marcada', historia: 'era do dono de um antiquário' }
+];
+
 export function animaisDoAbrigo(v: Vida): AnimalDoAbrigo[] {
   const ano = anoDe(v.t);
   const r = rngDe(v, `abrigo:${ano}:${v.moradia.municipioId}`);
@@ -504,6 +512,8 @@ export function animaisDoAbrigo(v: Vida): AnimalDoAbrigo[] {
     usados.add(nome);
     out.push({ id: `ab-${ano}-${k}`, especie, nome, genero, idade, porte, jeito, historia: r.pick(HISTORIAS)[g] });
   }
+  // VIDA 77: o bicho que uma conquista liberou espera no abrigo até alguém desta vida o levar (cada um, uma vez por vida).
+  for (const x of BICHOS_77) if (v.exclusivos70?.includes(x.id) && !Object.values(v.pessoas).some(p => p.pet?.semente === x.id)) out.push({ ...x });
   return out;
 }
 

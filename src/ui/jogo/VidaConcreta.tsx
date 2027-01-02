@@ -7,6 +7,7 @@
  * que dá para fazer — e o porquê, quando ainda não dá).
  */
 
+import { OAno77 } from '../v77/OAno77';
 import { Indice67 } from '../v67/Indice67';
 import { Ligacoes67 } from '../v67/Ligacoes67';
 import { Partes67 } from '../v67/Partes67';
@@ -125,6 +126,7 @@ export function VidaConcreta({ vida, agir, secao, irSecao, irPara, abrirPessoa }
               ...(i >= 18 ? [{ id: 'contas' as const, rotulo: 'As contas', oque: 'Os números um a um, a conta do ano, o plano de saúde', ver: () => <>
                 <ODinheiro vida={vida} agir={agir} parte="contas" />
               </> }] : []),
+              ...(i >= 16 ? [{ id: 'ano' as const, rotulo: 'O ano', oque: 'Tudo o que entrou e saiu, as taxas e o que ficou', ver: () => <OAno77 vida={vida} /> }] : []),
               { id: 'familia' as const, rotulo: 'A família', oque: 'A casa de onde você veio, a ajuda, o que ela pede', conta: vida.berco56?.caso ? 1 : 0, ver: () => <>
                 {/* VIDA 56 · fase 8: o berço (a casa de origem desenhada, o que ela cobre agora e a situação à espera). */}
                 <Berco56 vida={vida} agir={agir} />

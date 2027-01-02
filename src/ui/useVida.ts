@@ -188,7 +188,7 @@ export function useVida() {
       setEstatisticas(e);
       setConquistas76(xs => [...xs, ...novas]);
     }
-    return [...(e.desbloqueios ?? []), ...motor.premiosDe76(e.conquistas76)];
+    return [...(e.desbloqueios ?? []), ...motor.premiosDe76(e.conquistas76), ...motor.bonusDe77(e.conquistas76)];
   }, [motor, persist]);
 
   /** Aplica uma vida nova: salva, trata a morte. */

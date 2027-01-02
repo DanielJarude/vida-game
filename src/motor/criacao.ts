@@ -7,6 +7,7 @@
  * cachorro no quintal. Tudo isso é coerente com a classe e o lugar.
  */
 
+import type { Nascer77 } from './dados77/premios77';
 import { CURSO_NORMAL, cursoExisteAgora, daEscolaNormal, nomeDoCursoAgora } from './eras/base/profissoes';
 import { CURSOS, curso } from './dados/cursos';
 import { oficioNoLugar59 } from './sistemas/oficioNoLugar59';
@@ -19,7 +20,7 @@ import { geneticaDe, ancestralidadeDe, ancestralidadesDosPais, familiaInicial, m
 import type { Classe, Genero, Origem, Pessoa, Vida, Visual } from './tipos';
 import { tDe, MESES, mesDe, anoDe } from './tempo';
 import { criarPessoa, vincular, visualAleatorio, visualHerdado } from './pessoas';
-import { escrever } from './nucleo';
+import { escrever, idadePessoa } from './nucleo';
 import { ocupacoesDaClasse, ocupacao } from './dados/ocupacoes';
 import { liquido, salarioLocal } from './sistemas/renda';
 import { economiaInicial } from './sistemas/economia';
@@ -91,6 +92,8 @@ export interface OpcoesCriacao {
   /** VIDA 70: nascer com um irmão gêmeo e chegar por adoção. Ausentes: ao acaso (raro: ~1,2% e 0,6%). */
   gemeo70?: 'nao' | 'identico' | 'diferente';
   adotado70?: boolean;
+  /** VIDA 77: o jeito de nascer que uma conquista liberou. */
+  nascer77?: Nascer77;
 }
 
 /**
@@ -542,9 +545,37 @@ export function criarVida(o: OpcoesCriacao): Vida {
   const gemeo = o.gemeo70 ?? (xg < cg.identicos ? 'identico' : xg < cg.identicos + cg.diferentes ? 'diferente' : 'nao');
   if (gemeo !== 'nao') nascerComGemeo70(v, gemeo === 'identico', mae, pai, limparNome73(o.nomes73?.gemeo));
 
+  if (o.nascer77) nascerComo77(v, o.nascer77, mae, arranjo === 'mae_solo' ? undefined : pai, { sobrenome: sob, idadeMae });
+
   if (o.desafio57) v.desafio57 = { semana: o.desafio57.semana, objetivo: o.desafio57.objetivo };
   v.rng = r.estado();
   return v;
+}
+
+/** VIDA 77: o começo escolhido na tela Nascer, com sorteio próprio (sem ele, o nascimento é o de sempre). */
+function nascerComo77(v: Vida, qual: Nascer77, mae: Pessoa, pai: Pessoa | undefined, x: { sobrenome: string; idadeMae: number }): void {
+  const r = rngDe(v.id, 'nascer77', qual), cidade = v.moradia.municipioId, g = () => (r.chance(0.5) ? 'masculino' : 'feminino') as Genero;
+  if (qual === 'casa_cheia') {
+    const ja = Object.values(v.vinculos).filter(y => y.parentesco === 'irmao').map(y => idadePessoa(v, v.pessoas[y.pessoaId]));
+    const teto = Math.max(1, Math.min(14, x.idadeMae - 17, pai ? idadePessoa(v, pai) - 17 : 14));
+    for (let i = 1; i <= teto && ja.length < 3; i++) {
+      if (ja.some(y => Math.abs(y - i) < 1)) continue;
+      const genero = g(), p = criarPessoa(v, r, { genero, idade: i, municipioId: cidade, sobrenome: x.sobrenome, visual: visualHerdado(r, genero, geneticaDe(mae), geneticaDe(pai), v.eu.ancestralidade), familia: { ancestralidade: v.eu.ancestralidade!, tradicao: v.eu.tradicao! } });
+      p.ocupacao = i >= 4 ? 'estudante' : undefined; p.genitores = pai ? [mae.id, pai.id] : [mae.id];
+      vincular(v, p, { parentesco: 'irmao', origem: 'familia', proximidade: r.int(60, 80), convivio: ['casa'] }); ja.push(i);
+    }
+  } else if (qual === 'bicho_de_casa') {
+    const genero = g() as 'masculino' | 'feminino', p = criarPessoa(v, r, { especie: 'cachorro', idade: 1, municipioId: cidade, nome: genero === 'feminino' ? r.pick(['Pipoca', 'Mel', 'Estrela', 'Bolota']) : r.pick(['Bento', 'Tobias', 'Farofa', 'Biscoito']), sobrenome: '', genero });
+    p.pet = { porte: 'medio', origem: 'familia', tChegada: v.t - 6, tutor: 'familia', jeito: genero === 'feminino' ? 'paciente, dorme na porta do quarto' : 'paciente, dorme na porta do quarto', vidaMax: 15 };
+    vincular(v, p, { parentesco: 'pet', origem: 'familia', proximidade: 60, convivio: ['casa'] });
+  } else if (qual === 'caderneta') v.fatos['caderneta77'] = v.t;
+  else {
+    const genero = g(), p = criarPessoa(v, r, { genero, idade: r.int(24, 45), municipioId: cidade });
+    vincular(v, p, { origem: 'familia', proximidade: 70, convivio: [] });
+    v.vinculos[p.id].estagio = 'amigo_proximo';
+    v.vinculos[p.id].historia.push({ t: v.t, texto: `${genero === 'feminino' ? 'Virou a sua madrinha' : 'Virou o seu padrinho'} no dia em que você nasceu.`, tipo: 'inicio', peso: 3 });
+    v.fatos[`padrinho77_${p.id}`] = v.t;
+  }
 }
 
 /**

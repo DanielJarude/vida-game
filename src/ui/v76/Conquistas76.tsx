@@ -1,4 +1,5 @@
 /** VIDA 76 · AS CONQUISTAS, no menu inicial: o que já aconteceu nas suas vidas, o que falta e a peça que cada uma libera. */
+import { bonusDaConquista77, ONDE77 } from '../../motor/dados77/premios77';
 import { useState } from 'react';
 import type { ControleVida } from '../useVida';
 import { CONQUISTAS76, GRUPOS76, LOJA_DO_PREMIO76, type Conquista76, type Feita76, type Grupo76 } from '../../motor/dados76/conquistas76';
@@ -17,6 +18,7 @@ function Uma({ x, f }: { x: Conquista76; f?: Feita76 }) {
         <b>{oculta ? 'Conquista escondida' : x.nome}</b>
         <span>{oculta ? 'Aparece aqui quando acontecer.' : f ? `${x.como}. ${deQuem(f)}.` : `${x.como}.`}</span>
         {!oculta && <small>{f ? <><strong>{x.premio.nome}</strong>: à venda {LOJA_DO_PREMIO76[x.premio.tipo]}</> : <>Libera: {x.premio.nome}</>}</small>}
+        {!oculta && bonusDaConquista77(x.id) && <small>{f ? <><strong>{bonusDaConquista77(x.id)!.nome}</strong>: {ONDE77[bonusDaConquista77(x.id)!.tipo]}</> : <>E também: {bonusDaConquista77(x.id)!.nome}</>}</small>}
       </span>
       {f && <span className="conquista76__selo">Feita</span>}
     </li>

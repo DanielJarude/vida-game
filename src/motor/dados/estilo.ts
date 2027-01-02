@@ -6,6 +6,7 @@
  * (`sistemas/estilo`), nunca na notoriedade.
  */
 
+import { CORTES_77 } from '../dados77/premios77';
 import type { EstiloRoupa, Ocasiao, Vida, Visual } from '../tipos';
 import { PIERCINGS, type Piercing, type RegiaoDePiercing } from './piercings129';
 import { BRINCOS_13 } from './piercings13';
@@ -47,7 +48,9 @@ export const CORTES: { id: string; nome: string; curto?: boolean; restrito?: boo
   // VIDA 73: mais cortes (`dados/aparencia73`).
   ...CORTES_73,
   // VIDA 75: mais cortes (`dados/aparencia75`).
-  ...CORTES_75
+  ...CORTES_75,
+  // VIDA 77: os que as conquistas liberam (`dados77/premios77`).
+  ...CORTES_77
 ];
 
 /** Cores: as naturais e as de tinta (a tinta é a partir da adolescência). */

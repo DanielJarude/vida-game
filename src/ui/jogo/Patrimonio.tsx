@@ -509,6 +509,7 @@ function CartaoEmpresa({ vida, agir, e }: { vida: Vida; agir: (a: Acao) => boole
   const g = setorGrande(e.tipo);
   const u = e.ultimo;
   const [saida, setSaida] = useState(false);
+  const [parteDecidir, setParteDecidir] = useState<'casa' | 'ramo' | 'estrategia'>('casa');
   const [aba, setAba] = useState<AbaEmp49>(e.setor?.parque71 && e.papel !== 'investidor' ? 'parque' : 'resumo');
   const fem = vida.eu.genero === 'feminino';
   const decidir = (d: DecisaoEmpresa, rotulo: string, variante: 'secundario' | 'discreto' = 'discreto') => <BotaoAcao key={d} vida={vida} acao={{ tipo: 'empresa', empresaId: e.id, decisao: d }} agir={agir} variante={variante} ocultarBloqueado>{rotulo}</BotaoAcao>;
@@ -569,7 +570,9 @@ function CartaoEmpresa({ vida, agir, e }: { vida: Vida; agir: (a: Acao) => boole
       {aba === 'produtos' && temProdutos && <div className="pat-empresa__aba"><PainelDaEmpresa129 vida={vida} agir={agir} e={e} parte="produtos" /></div>}
       {aba === 'decidir' && manda && (
         <div className="pat-empresa__aba">
-          {!g && (
+          {/* VIDA 77: uma parte das decisões por vez (eram quatro telas e meia seguidas). */}
+          {!g && <Abas67 nivel={3} rotulo="O que decidir" itens={[{ id: 'casa' as const, rotulo: 'A empresa' }, ...(temDentro ? [{ id: 'ramo' as const, rotulo: 'O ramo' }] : []), { id: 'estrategia' as const, rotulo: 'Estratégia e capital' }]} atual={parteDecidir} aoMudar={setParteDecidir} />}
+          {!g && parteDecidir === 'casa' && (
             <section className="e13-bloco" aria-label="A empresa">
               <h4 className="e13-titulo">A empresa</h4>
               <div className="pat-decisoes">
@@ -580,8 +583,8 @@ function CartaoEmpresa({ vida, agir, e }: { vida: Vida; agir: (a: Acao) => boole
               {u && <p className="nota">{lotacao49(e)}</p>}
             </section>
           )}
-          {temDentro && <PainelDoRamo vida={vida} agir={agir} e={e} parte="decidir" />}
-          <PainelDaEmpresa129 vida={vida} agir={agir} e={e} parte="decidir" />
+          {temDentro && parteDecidir === 'ramo' && <PainelDoRamo vida={vida} agir={agir} e={e} parte="decidir" />}
+          {(g || parteDecidir === 'estrategia') && <PainelDaEmpresa129 vida={vida} agir={agir} e={e} parte="decidir" />}
         </div>
       )}
       {aba === 'gente' && (

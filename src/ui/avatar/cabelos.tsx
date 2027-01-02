@@ -18,6 +18,7 @@
  * Camadas: `CabeloAtras` (atrás do corpo e do rosto: o comprimento, o volume de trás, a franja da calvície) e
  * `CabeloFrente` (depois do rosto: topo, franja, mechas da frente). Tudo determinístico (sem sorteio na tela).
  */
+import { BASE_77, enfeite77 } from './cabelos77';
 import type { ReactElement } from 'react';
 import { misturar } from './cores';
 export { estagioDaCalvicie } from '../../motor/sistemas/identidade';
@@ -263,6 +264,9 @@ function Cordao({ x0, y0, x1, y1, curva: cv = 0, qx, qy, larg, cor, marca, tipo,
  * aparece atrás e na frente é a mesma forma, não duas peças desenhadas separadamente.
  */
 export function desenharCabelo(p: CabeloProps): Desenho {
+  // VIDA 77: os cortes das conquistas são um corte daqui com um enfeite por cima.
+  const base77 = BASE_77[p.estilo];
+  if (base77) { const d = desenharCabelo({ ...p, estilo: base77 }); return { ...d, frente: <g>{d.frente}{enfeite77(p)}</g> }; }
   const { estilo, cor, cx, cy, w, hh, fase, linha } = p;
   const tex = texturaDe(estilo, p.textura);
   const H = cabeca(cx, cy, w, hh);

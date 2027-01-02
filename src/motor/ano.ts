@@ -8,6 +8,7 @@
  * Silêncio é permitido: nem todo ano precisa de uma história.
  */
 
+import { abrirCaderneta77 } from './v77/caderneta77';
 import { TESTAMENTO57 } from './sistemas/ganchos57';
 import { porqueDaMorte55 } from './v55/saude/corpo55';
 import { processarEquipes32 } from './v32/equipes/equipe32';
@@ -399,6 +400,7 @@ function viverAno(v: Vida, r: Rng): void {
   processarFortuna129(v);
   // A primeira vez que as contas foram todas suas (a transição, não uma data): `independencia`.
   processarIndependencia(v);
+  abrirCaderneta77(v);
   // O que o público sabe de você (esporte, obra, mandato, negócio) — depois do ano de cada um.
   processarNotoriedade(v, r);
   // REWORK 4: a rede (quem some perde gente; o comprado pode ser descoberto) e o que se fica sabendo de quem convive.

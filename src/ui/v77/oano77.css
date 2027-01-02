@@ -1,0 +1,12 @@
+.ano77 { display: grid; gap: 12px; margin: 8px 0 12px; }
+.ano77 h4 { margin: 0 0 4px; font-size: 1rem; }
+.ano77__resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 0; }
+.ano77__resumo > div { padding: 8px 12px; border: 1px solid var(--linha, var(--border)); border-radius: 10px; background: var(--surface); }
+.ano77__resumo dt { font-size: 0.8125rem; color: var(--text-secondary); }
+.ano77__resumo dd { margin: 0; font-size: 1.125rem; font-weight: 700; }
+.ano77__lista ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ano77__lista li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; font-size: 0.9375rem; }
+.ano77__lista li > span { min-width: 0; overflow-wrap: anywhere; }
+.ano77__lista li > i { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--pig-folha); }
+.ano77__lista li > i[data-sinal='−'] { background: var(--pig-terra, var(--warning)); }
+@media (min-width: 900px) { .ano77 { grid-template-columns: 1fr 1fr; } .ano77 > :not(.ano77__lista) { grid-column: 1 / -1; } }

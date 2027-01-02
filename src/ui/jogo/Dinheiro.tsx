@@ -90,7 +90,8 @@ export function ODinheiro({ vida, agir, irParaCasa, parte }: { parte?: 'mes' | '
       </div>
       {mes && <p className="mes__frase">{m.frase}</p>}
       {/* VIDA 68: o mês e o que se decide nele vêm primeiro; os números inteiros, logo abaixo, recolhidos. */}
-      {mes && (m.orcamento.renda > 0 || m.orcamento.despesa > 0) && (
+      {mes && Math.round(m.orcamento.renda) <= 0 && Math.round(m.orcamento.despesa) <= 0 && <p className="nota">Hoje nada entra nem sai todo mês em seu nome.{emCasa <= 0 && vida.moradia.tipo !== 'pais' && vida.moradia.tipo !== 'parente' ? ' As contas da casa saem por quem vive com você.' : ''}</p>}
+      {mes && (Math.round(m.orcamento.renda) > 0 || Math.round(m.orcamento.despesa) > 0) && (
         <div className="balanca" role="group" aria-label="Quanto entra e quanto sai por mês">
           <div className="balanca__linha">
             <span className="balanca__rotulo">Entra</span>

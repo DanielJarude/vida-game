@@ -12,6 +12,7 @@
  *     colorir essa imagem (marcante), nunca criá-la.
  */
 
+import { conquistaDoBonus77, ehBonus77 } from '../dados77/premios77';
 import { itemDeEstiloAVenda, fatorDoItem, foraDeVenda } from '../eras/base/moda';
 import type { ItemDeEstilo, Vida, Visual } from '../tipos';
 import { rngDe } from '../rng';
@@ -70,6 +71,7 @@ export function disponibilidadeAparencia(v: Vida, m: MudancaVisual): Veredito {
     if (k === 'cabelo') {
       const c = CORTES.find(y => y.id === x);
       if (!c) return bloqueio('impossivel', 'Esse corte não existe.');
+      if (ehBonus77(c.id) && !v.exclusivos70?.includes(c.id)) return bloqueio('impossivel', `Esse corte é de uma conquista: ${conquistaDoBonus77(c.id)}.`);
       if (x === vis.cabelo) return bloqueio('incompativel', 'Já é esse o corte.');
       if (i < AUTONOMIA.aparencia.idade && (c.restrito || x === 'raspado' || x === 'black' || x === 'trancas' || x === 'locs')) return bloqueio('impossivel', AUTONOMIA.aparencia.antes);
     }

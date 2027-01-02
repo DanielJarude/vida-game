@@ -1,5 +1,6 @@
 /** Nascer: o jogador escolhe o que uma pessoa não escolhe — e o resto é sorte. */
 
+import { BONUS77, type Nascer77 } from '../../motor/dados77/premios77';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ControleVida } from '../useVida';
 import type { Classe, Genero, Visual } from '../../motor/tipos';
@@ -155,10 +156,14 @@ export function Criacao({ c }: { c: ControleVida }) {
   // VIDA 70: o irmão gêmeo e a chegada por adoção (ao acaso, a chance é a da vida).
   const [gemeo, setGemeo] = useState<'acaso' | 'nao' | 'identico' | 'diferente'>('acaso');
   const [chegada, setChegada] = useState<'acaso' | 'nasceu' | 'adocao'>('acaso');
+  // VIDA 77: o começo que uma conquista liberou.
+  const [comeco, setComeco] = useState<Nascer77 | undefined>(undefined);
+  const comecos = BONUS77.filter(b => b.tipo === 'nascer' && !!c.estatisticas?.conquistas76?.[b.conquista]);
   // VIDA 73: os nomes que o jogador escreveu para a família (quem ficou em branco tem o nome sorteado).
   const [nomesFamilia, setNomesFamilia] = useState<NomesDaFamilia73>({});
   const opcoes = {
     ...(Object.values(nomesFamilia).some(n => limparNome73(n)) ? { nomes73: nomesFamilia } : {}),
+    ...(comeco ? { nascer77: comeco } : {}),
     ...(gemeo === 'acaso' ? {} : { gemeo70: gemeo }), ...(chegada === 'acaso' ? {} : { adotado70: chegada === 'adocao' }),
     nome: nome.trim() || 'Ana', sobrenome: sobrenome.trim() || 'Silva', genero, municipioId: cidade,
     classe: classe === 'sorte' || classe === 'milionaria' || classe === 'bilionaria' ? undefined : classe,
@@ -175,7 +180,7 @@ export function Criacao({ c }: { c: ControleVida }) {
   const previa = useMemo(() => {
     try { return previaDoNascimento(opcoes); } catch { return null; }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [opcoes.nome, opcoes.sobrenome, genero, cidade, classe, podeGestar, tratamento, visual, heranca, semente, modoAtributos, atributos, historica, anoNasc, mesNasc, diaNasc, corpo, gemeo, chegada, nomesFamilia]);
+  }, [opcoes.nome, opcoes.sobrenome, genero, cidade, classe, podeGestar, tratamento, visual, heranca, semente, modoAtributos, atributos, historica, anoNasc, mesNasc, diaNasc, corpo, gemeo, chegada, comeco, nomesFamilia]);
   const visualDoBebe = previa?.eu ?? visual;
 
   // O mundo inteiro chega depois da tela (os pacotes de países): se o sorteio inicial só pôde escolher entre os países
@@ -355,6 +360,11 @@ export function Criacao({ c }: { c: ControleVida }) {
             <Escolha rotulo="Como você chega à família" valor={chegada} aoMudar={x => { tocado.current = true; setChegada(x); }} opcoes={[{ id: 'acaso', rotulo: 'Deixar ao acaso' }, { id: 'nasceu', rotulo: 'Nasce nela' }, { id: 'adocao', rotulo: 'Por adoção' }]} />
             {chegada === 'adocao' && <p className="nota">Você cresce sabendo. Mais tarde, pode procurar quem gerou você.</p>}
           </fieldset>
+          {comecos.length > 0 && <fieldset className="campo">
+            <legend className="campo__rotulo">Um começo de conquista</legend>
+            <Escolha rotulo="Um começo de conquista" valor={comeco ?? 'nenhum'} aoMudar={x => { tocado.current = true; setComeco(x === 'nenhum' ? undefined : x as Nascer77); }} opcoes={[{ id: 'nenhum', rotulo: 'Nenhum' }, ...comecos.map(b => ({ id: b.id.slice(5), rotulo: b.nome }))]} />
+            {comeco && <p className="nota">{BONUS77.find(b => b.id === `cq77_${comeco}`)?.oque}.</p>}
+          </fieldset>}
           {previa && previa.familia73.length > 0 && <NomesDaFamilia familia={previa.familia73} nomes={nomesFamilia} mudar={x => { tocado.current = true; setNomesFamilia(x); }} />}
           </>}
           {passo === 'aparencia' && <>
