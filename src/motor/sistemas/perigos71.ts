@@ -29,7 +29,7 @@ const PERIGOS_POR_LUGAR: Readonly<Record<string, Partial<Record<Perigo, Onde>>>>
   MA: { terremoto: s('07 01 09'), seca: true, calor: true }, EG: { calor: true, terremoto: s('C GZ'), enchente: s('ALX AST ASN') }, SN: { enchente: s('DK TH SL KL'), seca: s('SL LG TC'), calor: true },
   IE: { enchente: true }, CZ: { enchente: true, calor: true }, MZ: { furacao: { litoral: s('S Q N P I') }, enchente: s('G S Q L MPM'), seca: s('G I T') }, CV: { seca: true, enchente: s('ST SV') },
   DZ: { terremoto: s('16 09 02 06 15'), incendio: s('15 06 23'), calor: true, seca: s('31 27 13 08') }, ET: { seca: s('SO OR TI AM'), enchente: s('AA DD SO') }, VN: { furacao: { litoral: s('HP QN TH NA HT HU DN KH GL') }, enchente: true, calor: true },
-  MY: { enchente: true, calor: true },
+  MY: { enchente: true, calor: true }, DK: { enchente: true }, AT: { enchente: true, calor: true }, RS: { enchente: true, calor: true }, PA: { enchente: true },
   GH: { enchente: true, seca: s('NP UE NE') }, CI: { enchente: s('AB CM BS LG') }, CM: { enchente: s('LT EN NO'), seca: s('EN NO') },
   JP: { terremoto: true, furacao: s('11 13 14 22 23 26 27 28 34 40 47 08'), enchente: true, calor: true }, CN: { terremoto: s('SC XJ'), furacao: { litoral: s('GD ZJ SH GX') }, enchente: s('CQ HB BJ GX GD SC'), calor: true },
   IN: { furacao: s('WB TN'), enchente: s('MH WB TN BR KL UP TS KA'), calor: s('DL UP GJ BR TS PB JH'), seca: s('TN MH TS KA'), terremoto: s('GJ') },

@@ -11,8 +11,8 @@ it('a viagem que acabou pede a decisão; o que é de casa espera a volta', () =>
   v.casa70 = { situacoes: [{ id: 'x' }] } as never; v.padrao70 = { casos: [{}, {}] } as never;
   expect(de(v, 'casa70')!.destino).toEqual({ tipo: 'ir', aba: 'casa_dividida' });
   expect(de(v, 'padrao70')!.titulo).toBe('2 pedidos na sua casa');
-  v.viagem70 = { passadas: [], atual: { rota: 'andes', etapa: 1 } } as never;
+  v.viagem70 = { passadas: [], atual: { rota: 'andes', etapa: 1, quem: [] } } as never;
   expect(de(v, 'viagem70')!.tom).toBeUndefined(); expect(de(v, 'casa70')).toBeUndefined();
-  v.viagem70 = { passadas: [], atual: { rota: 'andes', etapa: 5, chegou: true } } as never;
+  v.viagem70 = { passadas: [], atual: { rota: 'andes', etapa: 5, chegou: true, quem: [] } } as never;
   expect(de(v, 'viagem70')).toMatchObject({ tom: 'alerta', destino: { tipo: 'ir', aba: 'grande_viagem' } });
 });

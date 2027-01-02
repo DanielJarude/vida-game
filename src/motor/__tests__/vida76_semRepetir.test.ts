@@ -69,7 +69,8 @@ describe('as situações', () => {
 
 describe('os textos', () => {
   it('a primeira vida lê a frase de sempre na primeira vez; a segunda vida, outra', () => {
-    const a = adulto(40, { semente: 10 }), f = 'Mais uma dívida velha caducou.';
+    const f = 'Mais uma dívida velha caducou.', a = adulto(40, { semente: 10 }); for (const k of Object.keys(a.fatos)) if (k.startsWith('var55_')) delete a.fatos[k]; delete a.lidos76; // VIDA 77: a vida de teste não pode já ter lido a frase
+   
     expect(variar55(a, f)).toBe(f); const depois = [variar55(a, f), variar55(a, f)]; expect(new Set([f, ...depois]).size).toBe(3);
     const b = adulto(40, { semente: 11 }); b.lidos76 = { antes: lidosParaAProxima76(a), aqui: [] };
     expect([f, ...depois]).not.toContain(variar55(b, f));

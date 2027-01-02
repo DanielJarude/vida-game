@@ -25,6 +25,7 @@ import { interpretar, salvar, ler, VERSAO_SAVE, type Armazenamento } from '../sa
 import { entradaDaFormacao } from '../sistemas/filhos';
 import { CATALOGO } from '../conteudo/catalogo';
 import { CAMINHOS } from '../conteudo/caminhos';
+import { barraDeTitular } from '../sistemas/esporte';
 import { contexto } from '../conteudo/base';
 import { municipio } from '../dados/lugares';
 
@@ -236,7 +237,8 @@ describe('esporte', () => {
     // até os 30 (cada vez mais estreitas), a proporção passa de 11/35 para 13/35: o limite deste teste passou de 1/3 para
     // 40% de quem tenta, e o que se afirma em troca é que a entrada tardia é só de quem joga como poucos.
     expect(profissionais).toBeLessThanOrEqual(tentaram * 0.4);
-    for (const t of tardios) expect(t).toBeGreaterThanOrEqual(80);
+    // VIDA 77: a régua é a da porta (`entradaAmadora`, depois dos 24: o titular do nível 1 mais 3); o 80 era só o que a amostra tinha.
+    for (const t of tardios) expect(t).toBeGreaterThanOrEqual(barraDeTitular('futebol', 1) + 3);
     expect(dispensadosComRota).toBe(dispensados);
   }, 600000); // 120 vidas inteiras: ~90 s sozinho; com a suíte toda em paralelo chegou a 308 s
 });

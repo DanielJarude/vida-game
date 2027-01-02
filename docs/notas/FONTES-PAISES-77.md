@@ -46,6 +46,7 @@ A Wikipédia é fonte secundária. Serve para clube, cidade e data; não deve se
 
 - As regras de herança, de cidadania e de aborto, as idades de trabalho, escola e carteira, e as idades dos cargos.
 - As datas de eleição de depois de 2026 são a conta do intervalo de cada mandato.
+- Os perigos naturais de cada país (enchente, calor, seca, terremoto, tempestade) em `perigos71.ts`.
 - As proporções de população e de religião são aproximadas. Os custos e salários de cada região são estimativas do jogo.
 - O casamento entre pessoas do mesmo gênero: permitido na Dinamarca, na Irlanda e na Áustria.
 

@@ -38,7 +38,8 @@ const arq = (s: number, i = 38, degrau = 2, area: 'arqueologia' | 'historia' = '
 };
 /** Quem já coordena, numa época. */
 const antiga = (anoV: number, s = 21): Vida => {
-  const v = viverAte(nova({ semente: s, municipioId: 'sao-paulo-sp', ano: anoV - 40, era: true }), 40); sozinho(v); v.momento = null; delete (v as { fila?: unknown }).fila; v.financas.conta = 400000; v.trabalho.experiencia['arqueologia'] = 160;
+  let v = viverAte(nova({ semente: s, municipioId: 'sao-paulo-sp', ano: anoV - 40, era: true }), 40); while (v.morte) v = viverAte(nova({ semente: ++s, municipioId: 'sao-paulo-sp', ano: anoV - 40, era: true }), 40); sozinho(v); for (const x of Object.values(v.vinculos)) x.convivio = x.convivio.filter(c => c !== 'casa'); // VIDA 77: viva, e sem ninguém em casa (como em `arq`)
+  v.momento = null; delete (v as { fila?: unknown }).fila; v.financas.conta = 400000; v.trabalho.experiencia['arqueologia'] = 160;
   v.educacao.escolaridade = 'superior'; v.educacao.concluidos.push({ cursoId: 'historia', nome: 'História', nivel: 'superior', area: 'historia', tFim: v.t - 24, instituicao: 'x' } as never);
   contratar(v, rngDe(v.id, 'teste'), ocupacao(DEGRAUS_ARQ71[2]), 'oportunidade'); return v;
 };

@@ -26,6 +26,36 @@ export interface NotaDeVersao {
 
 export const NOTAS: NotaDeVersao[] = [
   {
+    versao: '77',
+    data: '2027-01-02',
+    titulo: 'O jogo lembra, e as contas fecham',
+    novidades: [
+      'Doze países para nascer e viver: Dinamarca, Irlanda, Áustria, Tchéquia, Sérvia, Moçambique, Cabo Verde, Argélia, Etiópia, Vietnã, Malásia e Panamá.',
+      'O jogo lembra o que você já fez por cada pessoa: quem ganhou uma casa não pede mais a entrada de uma.',
+      'Os produtos da empresa são seus para tocar: lance, melhore, mude o preço, veja vendas e sobra de cada um e decida continuar ou parar.',
+      'A empresa vista por fora: o prédio muda com o ramo, o tamanho, o movimento e a crise.',
+      'O ano em Dinheiro: de onde veio, para onde foi e quanto saiu em impostos e taxas.',
+      'O testamento tem um lugar só dele, em Pessoas.',
+      'Novos prêmios nas conquistas: cortes de cabelo, bichos e opções na hora de criar a vida.'
+    ],
+    melhorias: [
+      'A chance aparece em número nas seleções, pedidos e inscrições: "provável, 7 em 10".',
+      'A tela da empresa, a de decidir e a da herança em vida ficaram bem menores.',
+      'O modo rápido para quando há uma dependência sem tratamento ou matéria para refazer.',
+      'A prova da carteira tem 27 perguntas, a entrevista de emprego muda de lugar, e muitas notícias ganharam outras formas.',
+      'Carros pequenos e SUVs têm silhuetas diferentes entre si.',
+      'Quando o aparelho fica sem espaço, o jogo encolhe a vida guardada em vez de perder a gravação.'
+    ],
+    correcoes: [
+      'Quem morreu não liga, não visita e não volta ao círculo; e não aparecem mais duas pessoas com o mesmo nome.',
+      'Uma nota acima do corte podia ser recusada pela universidade.',
+      'Fora do Brasil, a história e as mensagens ainda falavam em ENEM, pastel e "a federal".',
+      'Quem nunca se casou terminava a vida com anos de casamento.',
+      'As animações não começavam em aparelhos que pedem menos movimento. Agora há um botão para ligar.',
+      'A mala do intercâmbio voltava ao começo, e as setas do estresse apontavam ao contrário.'
+    ]
+  },
+  {
     versao: '76',
     data: '2026-12-29',
     titulo: 'Conquistas, e menos repetição',

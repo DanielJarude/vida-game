@@ -26,7 +26,8 @@ const buscar = (c: HTMLElement, texto: string) => fireEvent.change(c.querySelect
 
 describe('VIDA 73 · para onde ir', () => {
   it('nenhum lugar repetido, e nada dos três catálogos se perdeu', () => {
-    const v = aos(34), ls = lugaresParaIr73(v);
+    const v = aos(34); v.trabalho.atual ??= { ocupacaoId: 'vendedor', empregador: 'a loja', contrato: 'clt', salario: 4000, tInicio: v.t - 24, desempenho: 60, municipioId: 'campinas-sp', carga: 'integral' } as never; // VIDA 77: viagem a trabalho pede trabalho
+    const ls = lugaresParaIr73(v);
     expect(new Set(ls.map(l => l.id)).size).toBe(ls.length);
     expect(new Set(ls.map(l => l.nome)).size).toBe(ls.length);
     expect(ls.filter(l => /Paris/.test(l.nome))).toHaveLength(1);

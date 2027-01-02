@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { IDBFactory, IDBObjectStore } from 'fake-indexeddb';
 import { Persistencia } from '../index';
 import { CHAVES_LOCAIS } from '../armazens';
+import { soltar77 } from '../aperto77';
 import { abrirSalva } from '../abrir';
 import { CHAVE_BACKUP, CHAVE_ESTATISTICAS, CHAVE_SAVE, interpretar, VERSAO_SAVE } from '../../../motor/save';
 import { nova } from '../../../motor/__tests__/ajuda';
@@ -28,7 +29,7 @@ const validar = (b: string) => { const r = interpretar(b); return r.tipo === 'in
 const VIDA = nova();
 /** Duas vidas diferentes (o mesmo nascimento, um nome diferente) — saves válidos de verdade. */
 const vida = (nome: string): string => JSON.stringify({ ...VIDA, eu: { ...VIDA.eu, nome } } satisfies Vida);
-const nomeDe = (bruto: string | null) => bruto === null ? null : (JSON.parse(bruto) as Vida).eu.nome;
+const nomeDe = (bruto: string | null) => bruto === null ? null : (JSON.parse(soltar77(bruto)) as Vida).eu.nome; // VIDA 77: sem espaço, o jogo guarda a vida encolhida
 
 function criar(o: { idb?: IDBFactory | null; local?: Storage | null } = {}) {
   return new Persistencia({ validar, indexedDB: o.idb === undefined ? new IDBFactory() : o.idb, localStorage: o.local === undefined ? new Local() : o.local, pedirPersistencia: false });

@@ -56,7 +56,7 @@ const caminhao = (x: number, cor: string): Peca[] => [
 function predio(e: Empresa, tipo: Predio, cor: string, luz: number): Peca[] {
   const t = tamanho77(e), esc = escurecer(cor, luminancia(cor) > 0.45 ? 0.58 : 0.28);
   const placa = e.nome.length > 22 ? `${e.nome.slice(0, 21).trimEnd()}…` : e.nome;
-  const letreiro = (x: number, y: number, l: number, fundo = esc): Peca[] => [massa(ret(x - l / 2, y, l, 13, 2), fundo, 'placa'), { tipo: 'texto', x, y: y + 9.6, texto: placa, tam: Math.min(9, (l - 8) / Math.max(6, placa.length) * 1.85), cor: '#fbf6ea', peso: 700, marca: 'nome' }];
+  const letreiro = (x: number, y: number, l: number, fundo = esc): Peca[] => [massa(ret(x - l / 2, y, l, 13, 2), fundo, 'placa'), { tipo: 'texto', x, y: y + 9.6, texto: placa, tam: Math.min(9, (l - 8) / (Math.max(6, placa.length) * 0.68)), cor: '#fbf6ea', peso: 700, marca: 'nome' }];
   switch (tipo) {
     case 'rua': {
       const l = 120 + t * 14, x = 240 - l / 2, and = Math.min(3, t - 1), alto = 44 + and * 20, y = CHAO - alto;

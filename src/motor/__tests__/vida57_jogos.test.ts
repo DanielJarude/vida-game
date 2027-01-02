@@ -282,10 +282,11 @@ describe('VIDA 57 · o ciclo e a pré-lista', () => {
   });
 });
 
-describe('VIDA 57 · a simulação de 200 carreiras', () => {
-  it('entre 200 convocáveis do Brasil em ano de Copa: a maioria vai, poucos ganham, e ninguém ganha sempre', () => {
+describe('VIDA 57 · a simulação de 1.500 carreiras', () => {
+  it('entre 1.500 convocáveis do Brasil em ano de Copa: a maioria vai, poucos ganham, e ninguém ganha sempre', () => {
     let foram = 0, campeoes = 0, grupos = 0;
-    for (let k = 0; k < 200; k++) {
+    // VIDA 77: a taxa de campeões é de uns 3% (3,2% na 76, 3,0% na 77, medidas em mil); com 200 carreiras, o piso de 2% dependia da sorte.
+    for (let k = 0; k < 1500; k++) {
       const v0 = convocar(atleta('futebol', `j57:sim:${k}`, 2026));
       if (!torneioAberto57(v0)) continue;
       foram++;
@@ -294,8 +295,8 @@ describe('VIDA 57 · a simulação de 200 carreiras', () => {
       if (fim.k === 5) campeoes++;
       if (fim.k === 0) grupos++;
     }
-    console.log(`[VIDA 57 · 200 carreiras] foram à Copa: ${foram}; campeões: ${campeoes}; caíram no grupo: ${grupos}`);
-    expect(foram).toBeGreaterThanOrEqual(120);
+    console.log(`[VIDA 57 · 1.500 carreiras] foram à Copa: ${foram}; campeões: ${campeoes}; caíram no grupo: ${grupos}`);
+    expect(foram).toBeGreaterThanOrEqual(900);
     expect(campeoes / foram).toBeGreaterThan(0.02);
     expect(campeoes / foram).toBeLessThan(0.45);
     expect(grupos).toBeGreaterThanOrEqual(1);

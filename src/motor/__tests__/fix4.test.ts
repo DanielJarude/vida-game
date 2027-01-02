@@ -528,10 +528,10 @@ describe('política: eleição explicável, troca de partido, vida privada × p�
     expect(v.segredos?.some(s => s.tipo === 'caso' && !s.publico)).toBe(true);
     // A parceria descobre: é assunto da casa, ainda não da cidade.
     v = transacao(v, (x, r) => { reacaoATraicao(x, r, x.pessoas[par.id], x.vinculos[par.id], false); }).vida;
-    expect(v.segredos!.find(s => s.tipo === 'caso')!.quemSabe).toContain(par.id);
+    expect(v.segredos!.find(s => s.tipo === 'caso' && s.pessoaId === amante.id)!.quemSabe).toContain(par.id);
     expect(fatoresDaEleicao(v, 'vereador', e.t).fatores.some(k => k.id === 'escandalo')).toBe(false);
     // Vazou: agora pesa, e a vida pública pergunta o que fazer.
-    v = transacao(v, x => { tornarPublico(x, x.segredos!.find(s => s.tipo === 'caso')!); }).vida;
+    v = transacao(v, x => { tornarPublico(x, x.segredos!.find(s => s.tipo === 'caso' && s.pessoaId === amante.id)!); }).vida;
     const depois = fatoresDaEleicao(v, 'vereador', e.t).fatores;
     expect(depois.find(k => k.id === 'escandalo')!.valor).toBeLessThan(0);
     expect(conteudoPorId('pol_escandalo')).toBeDefined();

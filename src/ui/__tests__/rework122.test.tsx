@@ -81,17 +81,23 @@ describe('o painel do ramo', () => {
     v = transacao(v, x => { x.anoAtual.acoes = []; }).vida;
     v = fazer(v, { tipo: 'empresa_abrir', empresa: 'zoologico', comSocio: false });
     render(<Patrimonio vida={v} agir={() => true} abrir={() => {}} parte="empresas" />);
-    expect(screen.getByRole('table', { name: /Visão geral: 2 empresas/ })).toBeTruthy();
-    // VIDA 49: cada empresa em abas — o retrato do ramo em "Por dentro"; as escolhas em "Decidir".
-    for (const t of screen.getAllByRole('tab', { name: 'Por dentro' })) fireEvent.click(t);
+    // VIDA 77: a lista no alto e uma empresa aberta por vez, cada uma com as abas dela.
+    const lista = screen.getByRole('list', { name: /Visão geral: 2 empresas/ }), zoo = v.financas.empresas!.find(e => e.tipo === 'zoologico')!, rest = v.financas.empresas!.find(e => e.tipo === 'restaurante')!;
+    const abrirEmpresa = (nome: string) => fireEvent.click(within(lista).getByRole('button', { name: new RegExp(nome) }));
+    expect(within(lista).getAllByRole('button')).toHaveLength(2);
+    abrirEmpresa(rest.nome);
+    fireEvent.click(screen.getByRole('tab', { name: 'Por dentro' }));
     expect(screen.getAllByText('Nota do público').length).toBe(1);
-    expect(screen.getAllByText('Bem-estar').length).toBe(1);
-    const zoo = v.financas.empresas!.find(e => e.tipo === 'zoologico')!;
-    // (o nome pode aparecer em mais de um lugar do painel — o animal e a sua história)
-    expect(screen.getAllByText(new RegExp(`^${zoo.setor!.zoo!.animais[0].nome}`)).length).toBeGreaterThan(0);
-    for (const t of screen.getAllByRole('tab', { name: /^Decidir/ })) fireEvent.click(t);
+    expect(screen.queryByText('Bem-estar')).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: /^Decidir/ }));
+    fireEvent.click(screen.getByRole('tab', { name: 'O ramo' }));
     const conceito = screen.getByRole('radiogroup', { name: 'Conceito' });
     expect(within(conceito).getAllByRole('radio').filter(r => r.getAttribute('aria-checked') === 'true')).toHaveLength(1);
+    abrirEmpresa(zoo.nome);
+    fireEvent.click(screen.getByRole('tab', { name: 'Por dentro' }));
+    expect(screen.getAllByText('Bem-estar').length).toBe(1);
+    // (o nome pode aparecer em mais de um lugar do painel — o animal e a sua história)
+    expect(screen.getAllByText(new RegExp(`^${zoo.setor!.zoo!.animais[0].nome}`)).length).toBeGreaterThan(0);
   });
 });
 

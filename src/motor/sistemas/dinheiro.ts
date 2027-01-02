@@ -536,7 +536,7 @@ export function seguranca(v: Vida): Seguranca {
   const anosDeFolego = o.sobra < 0 ? financeiro / (-o.sobra * 12) : Infinity;
   if (o.sobra < 0 && o.renda < despesa * 0.5 && meses >= 12 && anosDeFolego < 15) return { nivel: anosDeFolego >= 4 ? 'equilibrado' : 'no_limite', meses, texto: `Você vive do que guardou: a conta desce todo mês e, neste ritmo, dura ${anosDeFolego >= 2 ? `uns ${Math.floor(anosDeFolego)} anos` : 'pouco mais de um ano'}.` };
   if (financeiro >= custoDeVida * 12 * 15) return { nivel: 'folgado', meses, texto: 'O que você juntou paga muitos anos de vida. Dinheiro deixou de ser a preocupação.' };
-  if ((meses >= 12 && financeiro >= custoDeVida * 12) || financeiro >= custoDeVida * 12 * 4) return { nivel: 'seguro', meses, texto: `Se a renda parasse hoje, o guardado seguraria ${meses >= 24 ? `uns ${Math.floor(meses / 12)} anos` : `${Math.floor(meses)} meses`}.` };
+  if ((meses >= 12 && financeiro >= custoDeVida * 12) || financeiro >= custoDeVida * 12 * 4) return { nivel: 'seguro', meses, texto: meses >= 720 ? 'Se a renda parasse hoje, o guardado seguraria a vida inteira.' : `Se a renda parasse hoje, o guardado seguraria ${meses >= 24 ? `uns ${Math.floor(meses / 12)} anos` : `${Math.floor(meses)} meses`}.` };
   // A leitura olha as DUAS coisas que decidem o aperto: a margem do mês (o que sobra da renda depois do que sai)
   // e a reserva (quantos meses o guardado segura). Antes, só a reserva contava: quem sobrava um terço da renda
   // todo mês, mas ainda não tinha juntado três meses, aparecia "no limite".

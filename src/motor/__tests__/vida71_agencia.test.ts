@@ -10,6 +10,7 @@ import { criarRng, rngDe } from '../rng';
 import { avancarAno } from '../ano';
 import { disponibilidade, executar } from '../acoes';
 import { ocupacao } from '../dados/ocupacoes';
+import { idadePessoa } from '../nucleo';
 import { contratar, encerrarEmprego } from '../sistemas/trabalho';
 import { custosDoTrabalho } from '../sistemas/carreira';
 import { adotarPet } from '../sistemas/pets';
@@ -88,7 +89,7 @@ describe('oito vidas, oito agências', () => {
         for (const [j, c] of v.agencia71.casos.entries()) {
           expect(visto[c.id], `${k} ${c.id} no ano ${n}, t ${v.t}/${v.agencia71.t}`).toBeUndefined(); visto[c.id] = n; const d = casoAno71(c.id)!;
           if (d.quem) expect(v.pessoas[c.q!]).toBeTruthy();
-          if (d.id === 'escola') expect(k).toBe('filhoNaEscola'); if (d.id === 'pet') expect(k).toBe('cao'); if (d.id === 'golpe_idoso') expect(k).toBe('avo');
+          if (d.id === 'escola') expect(Object.values(v.vinculos).some(x => x.parentesco === 'filho' && idadePessoa(v, v.pessoas[x.pessoaId]) >= 4 && idadePessoa(v, v.pessoas[x.pessoaId]) < 18), `${k}: escola sem filho em idade de escola`).toBe(true); // VIDA 77: o filho pode nascer durante os nove anos if (d.id === 'pet') expect(k).toBe('cao'); if (d.id === 'golpe_idoso') expect(k).toBe('avo');
           for (const q of ['t', 's', 'bom', 'ruim'] as const) expect(textoCaso71(v, j, q)).not.toMatch(/[{}—]|undefined/);
         }
         v.financas.conta = 400000; v.agencia71.caixa = 200000; v = ano(v);

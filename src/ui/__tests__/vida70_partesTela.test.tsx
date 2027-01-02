@@ -19,7 +19,7 @@ const vida = (secao: 'dinheiro' | 'viagens', v: Vida) => render(<VidaConcreta vi
 describe('VIDA 70 · as telas compridas em partes', () => {
   it('Dinheiro: o mês abre primeiro; as contas e a família ficam ao lado', () => {
     vida('dinheiro', adulto(30, { semente: 11 }));
-    expect(abas('Partes do Dinheiro').slice(0, 3)).toEqual(['O mês', 'As contas', 'A família']);
+    expect(abas('Partes do Dinheiro').slice(0, 4)).toEqual(['O mês', 'As contas', 'O ano', 'A família']); // VIDA 77: o ano entrou
     expect(screen.queryByText('Os números, um a um')).toBeNull();
     fireEvent.click(screen.getByRole('tab', { name: 'As contas' }));
     expect(screen.getByText('Os números, um a um')).toBeTruthy();

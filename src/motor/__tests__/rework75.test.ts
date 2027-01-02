@@ -119,7 +119,7 @@ describe('conversar, passar um tempo, carinho: situações, não rodízio de fra
     for (let k = 0; k < 10 && !achouLembranca; k++) {
       const r = fazer(naCidade(v, p.id), p.id, 'conversar');
       v = r.vida;
-      const ultima = (v.vinculos[p.id].cenas ?? []).slice(-1)[0] ?? '';
+      const ultima = (v.vinculos[p.id].cenas ?? []).filter(x => x.startsWith('conv:')).slice(-1)[0] ?? ''; // VIDA 77: o jeito dela (jeito:) pode vir depois
       // VIDA 12.9: a vida-base ganha outros marcos reais com a amiga ao longo dos anos (a lembrança pode ser qualquer um
       // deles): o que vale é ser um marco DE VERDADE de vocês — o ano e o que aconteceu.
       if (ultima.startsWith('conv:lembranca')) {
@@ -158,7 +158,8 @@ describe('conversar, passar um tempo, carinho: situações, não rodízio de fra
     const par = pessoaNova(v, 31, 'masculino'); p.parceiroId = par.id; par.parceiroId = p.id; p.saude = 95;
     const antes = v.vinculos[p.id].historia.length;
     for (let k = 0; k < 5; k++) { v = transacao(fazer(v, p.id, 'tempo').vida, x => { x.pessoas[p.id].saude = 95; }).vida; v = umAno(v); }
-    expect(v.vinculos[p.id].historia.length - antes).toBeLessThanOrEqual(2);
+    // VIDA 77: a mudança de cidade dela é da vida dela, não das tardes.
+    expect(v.vinculos[p.id].historia.slice(antes).filter(h => h.tipo !== 'distancia').length).toBeLessThanOrEqual(2);
   });
 
   it('o carinho depende do momento do casal: morno quando a relação esfria, presença na semana puxada', () => {

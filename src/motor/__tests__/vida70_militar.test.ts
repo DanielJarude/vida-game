@@ -45,7 +45,9 @@ describe('a lei de cada país', () => {
     const hoje = Object.fromEntries(COM_SERVICO.map(p => [p, duracaoDoServico(jovem(p), { forca: 'exercito' })]));
     expect(hoje).toEqual({
       BR: 12, CL: 24, CO: 12, PY: 12, BO: 12, US: 24, MX: 12, DE: 6, UA: 12, RU: 12, GR: 12, HR: 2, CH: 4, SE: 9, NO: 12,
-      AO: 24, MA: 12, EG: 24, AE: 11, QA: 12, IL: 32, TR: 6, IR: 21, CN: 24, KR: 18, SG: 24, TH: 24
+      AO: 24, MA: 12, EG: 24, AE: 11, QA: 12, IL: 32, TR: 6, IR: 21, CN: 24, KR: 18, SG: 24, TH: 24,
+      // VIDA 77: os países novos (fontes em docs/notas/FONTES-PAISES-77.md).
+      DK: 11, AT: 6, MZ: 60, CV: 14, DZ: 12, VN: 24
     });
   });
   it('gênero, escolaridade, Força e quem se oferece mudam a conta', () => {

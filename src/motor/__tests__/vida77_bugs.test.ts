@@ -9,8 +9,16 @@ import { esperas58 } from '../sistemas/ganchos58';
 import { conteudoPorId, preparar } from '../conteudo/motor';
 import { criarRng } from '../rng';
 import { pesoDoAluguel77 } from '../../ui/jogo/material/Lugares';
+import { painelPatrimonial } from '../../ui/leituraPatrimonio';
+import { seguranca } from '../sistemas/dinheiro';
 
 describe('77 · os erros das vidas jogadas', () => {
+  it('uma fortuna não paga "3481 anos" de despesas: a tela diz em palavras', () => {
+    const v = adulto(45, { semente: 9 }); v.financas.dividas = []; v.financas.negativado = false; v.financas.conta = 400_000_000;
+    expect(painelPatrimonial(v).meses).toBeGreaterThan(720);
+    expect(painelPatrimonial(v).frase).toBe('O que dá para usar já paga as despesas de uma vida inteira.');
+    expect(seguranca(v).texto).not.toMatch(/\d{3,} anos/);
+  });
   it('bodas não são casório: quem nunca casou não termina com anos de casamento, e quem casou conta desde o dia', () => {
     const v = adulto(70, { semente: 7 }), { p, vin } = comParceiro(v, { idade: 68, estagio: 'morando_junto', anos: 41 });
     vin.historia = vin.historia.filter(h => h.tipo !== 'casamento');

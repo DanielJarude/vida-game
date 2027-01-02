@@ -63,6 +63,7 @@ export function painelPatrimonial(v: Vida): PainelPatrimonial {
   const frase = b.ativos <= 0 && b.obrigacoes <= 0 ? 'Nada no seu nome ainda.'
     : b.liquido < 0 ? 'Deve mais do que tem: o caminho é cortar o que custa, renegociar o que é caro e vender o que pesa.'
       : imobilizado > b.liquido * 0.7 && meses < 3 ? `Rico em patrimônio, curto de caixa: quase tudo está em ${b.imoveis >= b.empresas && b.imoveis >= b.colecao ? 'imóveis' : b.empresas >= b.colecao ? 'empresas' : 'coleção'} — o que se paga no mês sai de ${meses < 1 ? 'menos de um mês' : `uns ${Math.floor(meses)} meses`} de reserva. Não é falência; é pouca liquidez.`
+        : meses >= 720 ? 'O que dá para usar já paga as despesas de uma vida inteira.' // VIDA 77: dizia "uns 3481 anos"
         : meses >= 12 ? `O que dá para usar já paga ${meses >= 24 ? `uns ${Math.floor(meses / 12)} anos` : 'mais de um ano'} de despesas.`
           : `A reserva líquida segura ${meses < 1 ? 'menos de um mês' : `uns ${Math.floor(meses)} meses`} de despesas.`;
   return {
