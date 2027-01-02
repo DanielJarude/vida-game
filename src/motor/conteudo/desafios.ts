@@ -88,6 +88,19 @@ const CENARIO: Partial<Record<Setor, string>> = {
   // VIDA 59: a vaga da estrada e do volante não é entrevista de escritório.
   transporte: 'O pátio da garagem, entre os veículos parados. A conversa é em pé, ao lado da cabine.'
 };
+/** VIDA 77: a segunda entrevista no mesmo ramo é noutro lugar (em rodízio, pelas entrevistas já feitas). */
+const CENARIO77: Partial<Record<Setor, string>> = {
+  patrimonio: 'Uma bancada de restauro, com uma moldura aberta ao meio.', comercio: 'O balcão, antes de a loja abrir, com a grade ainda pela metade.', alimentacao: 'A cozinha às três da tarde, entre uma panela no fogo e um caderno de pedidos.',
+  beleza: 'Os fundos do salão, ao lado do tanque e das toalhas.', saude: 'Um corredor do ambulatório, duas cadeiras e gente passando.', cuidado: 'Um pátio com cadeiras de rodas ao sol e uma mesa de plástico.',
+  construcao: 'A laje do segundo andar, com vento e barulho de serra.', industria: 'O refeitório da fábrica, entre um turno e outro.', manutencao: 'Uma bancada com um motor aberto em cima.', logistica: 'A doca, com um caminhão sendo descarregado ao lado.',
+  agro: 'A caminhonete, rodando entre os talhões. A conversa foi pela janela.', tecnologia: 'Uma sala com nome de planeta e um quadro cheio de setas.', criativo: 'Um café perto da agência, porque a sala estava ocupada.', comunicacao: 'Uma ilha de edição, com a tela parada no rosto de alguém.',
+  educacao: 'A biblioteca da escola, no meio do recreio.', transporte: 'A cabine, com o motor ligado. Pediram que você desse uma volta no pátio.'
+};
+const GERAIS77 = ['Sala pequena, ar-condicionado forte.', 'Uma mesa redonda, três cadeiras e um copo d\'água que ninguém tocou.', 'O décimo andar, com a cidade inteira na janela atrás de quem pergunta.', 'Uma sala de reunião com o nome de outra empresa ainda na parede.', 'Uma chamada de vídeo que caiu duas vezes antes de começar.', 'A recepção estava cheia de gente com a mesma pasta debaixo do braço. Chamaram você.'];
+function cenario77(v: Vida, setor?: Setor): string {
+  const n = v.caminhos.entrevistas.feitas, a = setor && CENARIO[setor];
+  return a ? (n % 2 ? CENARIO77[setor!] ?? a : a) : GERAIS77[n % GERAIS77.length];
+}
 /** VIDA 59: o que quem contrata olha primeiro, quando não é o currículo. */
 const OLHA: Partial<Record<Setor, string>> = { transporte: 'confere a sua habilitação e pergunta dos anos de volante' };
 
@@ -104,7 +117,7 @@ function textoDaPergunta(c: Ctx): string {
   const pergunta = ctx ? p.texto(ctx) : '';
   const quem = pr.lugar === 'a' ? 'A entrevistadora' : 'O entrevistador';
   if (pr.atual === 0) {
-    const cenario = (oc && CENARIO[oc.setor]) ?? 'Sala pequena, ar-condicionado forte.';
+    const cenario = cenario77(c.v, oc?.setor);
     const primeiro = ctx?.primeiro ? ' — quase em branco —' : '';
     const porta = pr.via === 'indicacao' ? ' Alguém de dentro indicou você; isso abre a conversa, não fecha a vaga.' : pr.via === 'estagio' ? ' É a vaga que o curso divulgou.' : '';
     return `${cenario} ${quem} ${(oc && OLHA[oc.setor]) ?? `folheia seu currículo${primeiro}`}.${porta} ${pergunta}`;

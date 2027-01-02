@@ -410,12 +410,13 @@ export const MODELOS_13: Record<string, Modelo13> = {
 
 /** As formas (para quem não tem modelo: um save antigo, um desenho sem anúncio). */
 export const FAMILIAS_13: Record<'compacto' | 'hatch' | 'seda' | 'suv' | 'suv_medio' | 'suv_grande' | 'picape' | 'esportivo', Modelo13> = {
-  compacto: { m: { L: 3700, H: 1500, W: 2420, D: 590, bf: 700 }, a: 'compacto', j: { rodas: 'calota', farol: 'alto' } },
-  hatch: { m: { L: 4050, H: 1480, W: 2550, D: 620, bf: 820 }, a: 'hatch', j: { farol: 'fino', lanterna: 'fina' } },
+  // VIDA 77: cada forma com a sua silhueta (os três SUVs eram o mesmo carro em tamanhos diferentes; o compacto, o hatch).
+  compacto: { m: { L: 3420, H: 1590, W: 2360, D: 560, bf: 620 }, a: 'compacto', o: { curva: 1.5, tT: 0.94, nariz: 0.54 }, j: { rodas: 'calota', farol: 'alto' } },
+  hatch: { m: { L: 4120, H: 1440, W: 2590, D: 640, bf: 830 }, a: 'hatch', o: { tT: 0.84, curva: 1.1 }, j: { farol: 'fino', lanterna: 'fina' } },
   seda: { m: { L: 4600, H: 1460, W: 2680, D: 640, bf: 900 }, a: 'seda', j: { farol: 'fino', lanterna: 'fina' } },
-  suv: { m: { L: 4300, H: 1640, W: 2600, D: 680, bf: 860 }, a: 'suv', j: { farol: 'fino', lanterna: 'vertical', rack: true, cava: true } },
+  suv: { m: { L: 4180, H: 1570, W: 2570, D: 680, bf: 850 }, a: 'suv', o: { tT: 0.86, tras: 0.66, curva: 1.3 }, j: { farol: 'fino', lanterna: 'fina', cava: true, tetoCor: '#2b2826' } },
   suv_medio: { m: { L: 4600, H: 1680, W: 2720, D: 710, bf: 900 }, a: 'suv', j: { farol: 'fino', lanterna: 'vertical', rack: true, cava: true, colunas: [0.42, 0.78] } },
-  suv_grande: { m: { L: 4900, H: 1820, W: 2800, D: 760, bf: 920 }, a: 'suv', o: { tT: 0.965 }, j: { farol: 'alto', lanterna: 'vertical', rack: true, estribo: true, cava: true, colunas: [0.36, 0.7] } },
+  suv_grande: { m: { L: 5060, H: 1890, W: 2960, D: 800, bf: 900 }, a: 'suv', o: { tT: 0.985, curva: 0.5, nariz: 0.61 }, j: { farol: 'alto', lanterna: 'vertical', rack: true, estribo: true, cava: true, colunas: [0.36, 0.7] } },
   picape: { m: { L: 5330, H: 1810, W: 3090, D: 780, bf: 900 }, a: 'picape', j: { farol: 'alto', lanterna: 'vertical', estribo: true, rodas: 'cravos', colunas: [0.5] } },
   esportivo: { m: { L: 4500, H: 1300, W: 2600, D: 670, bf: 920 }, a: 'gt', j: { farol: 'fino', lanterna: 'fina', raios: 5, perfilBaixo: true, colunas: [0.99], portas: 2 } }
 };

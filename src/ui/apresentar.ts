@@ -267,8 +267,14 @@ export function palavraDesempenho(n: number): string {
   return 'muito fraco';
 }
 
+/** VIDA 77: a palavra e o número, por alto ("provável, 7 em 10"). */
 export function palavraChance(c?: number): string {
   if (c === undefined) return '';
+  if (c >= 0.995) return 'garantido';
+  const n = Math.round(c * 10);
+  return `${soPalavra77(c)}, ${n < 1 ? 'menos de 1 em 10' : `${Math.min(9, n)} em 10`}`;
+}
+function soPalavra77(c: number): string {
   if (c >= 0.8) return 'muito provável';
   if (c >= 0.55) return 'provável';
   if (c >= 0.35) return 'possível';

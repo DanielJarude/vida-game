@@ -25,7 +25,7 @@ import { nomeLugar } from '../../motor/dados/lugares';
 import { consequenciasDaMudanca } from '../../motor/sistemas/processos';
 import { nomeOcupacao, porContaPropria } from '../../motor/sistemas/trabalho';
 import { areaDaPos, artigoSerie, melhorNotaRecente, nomeDaFormacao, nomeDaMatricula, notasDaqui, rotuloEscolaridade, rotuloSerie, temCota, temEscolaridade, NOME_MATERIA } from '../../motor/sistemas/escola';
-import { educacaoDaVida, perfilDaVida } from '../../motor/mundo/vida';
+import { educacaoDaVida, educacaoDoPais, paisNatal, perfilDaVida } from '../../motor/mundo/vida';
 import { textoLocal } from '../../motor/mundo/locais';
 import { materiasExtremas } from '../../motor/sistemas/frentes';
 import { podeTentar } from '../../motor/plausibilidade';
@@ -126,7 +126,7 @@ export function Estudos({ vida, agir, irPara, abrirPessoa, parte, explorar, aoEx
   if (fora71(vida) && parte !== 'historico') return (
     <div className="estudos rumo">
       <Intercambio71 vida={vida} agir={agir} abrirPessoa={abrirPessoa} pedir />
-      <p className="nota">A escola de casa, o ENEM e os cursos esperam a sua volta.</p>
+      <p className="nota">A escola de casa, {educacaoDoPais(paisNatal(vida)).nome} e os cursos esperam a sua volta.</p>
     </div>
   );
   return (

@@ -345,7 +345,7 @@ function entregar(v: Vida, r: Rng, n: number, onda: number): Msg15[] {
     if (!base.sit17) guardarDito30(v, base.texto);
     const m: Msg15 = { id: `m${anoDe(v.t)}_${onda}_${k}_${c.msgs.length}`, t: v.t, tipo: x.tipo, onda, mes17: mes, ...base };
     if (m.texto.includes('{o}')) m.texto = m.texto.replace(/\{o\}/g, flex(v.eu.genero, 'o', 'a', 'e'));
-    if (v.era) m.texto = textoDaEpoca(v, m.texto); // ERAS HISTÓRICAS: o recado fala do jeito da época
+    m.texto = textoDaEpoca(v, m.texto); // ERAS HISTÓRICAS: o recado fala do jeito da época
     c.msgs.push(m);
     aoChegar17(v, m);
     out.push(m);

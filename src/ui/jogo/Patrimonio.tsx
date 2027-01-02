@@ -37,6 +37,7 @@ import { setorGrande } from '../../motor/dados/empresas129';
 import { lojaNaCidade } from '../../motor/sistemas/mercado';
 import { leituraDoNegocio, negocioAberto, valorDoNegocio } from '../../motor/sistemas/negocio';
 import { caixaDoParque71 } from '../../motor/sistemas/parqueConta71';
+import { EmpresaPorFora77 } from '../v77/EmpresaPorFora77';
 import { contaDaPonte55 } from '../../motor/v55/ponte/ponte55';
 import { BotaoAcao, Secao, Subnav, type ItemDeSubnav } from '../comum';
 import { consumirAbaEmpresas } from '../v31/destinoPatrimonio';
@@ -544,6 +545,7 @@ function CartaoEmpresa({ vida, agir, e }: { vida: Vida; agir: (a: Acao) => boole
       {aba === 'parque' && parque && <div className="pat-empresa__aba"><Parque71 vida={vida} agir={agir} e={e} /></div>}
       {aba === 'resumo' && (
         <div className="pat-empresa__aba">
+          {!parque && <EmpresaPorFora77 e={e} />}
           {!g && <dl className="objeto__numeros">
             <div><dt>A sua parte vale</dt><dd>{dinheiroCurto(valorDaParte(e))}</dd></div>
             <div><dt>Você pôs</dt><dd>{dinheiroCurto(e.investido)}</dd></div>

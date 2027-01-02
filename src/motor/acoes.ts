@@ -1185,7 +1185,7 @@ export function executar(vida: Vida, a: Acao): Retorno {
     // VIDA 73: a confirmação das outras ações (o contrato, a mudança, a dívida quitada, a semana) também varia.
     if (a.tipo !== 'pessoa') { if (out.resultado) out.resultado = variar73(v, 'acao', out.resultado); if (out.aviso?.texto && out.aviso.tom !== undefined) out.aviso = { ...out.aviso, texto: variar73(v, 'acao', out.aviso.texto) }; }
     // VIDA 66: o resultado fala do jeito da época, como a decisão e a Linha da Vida (só elas passavam pela peneira).
-    if (v.era && out.resultado) out.resultado = textoDaEpoca(v, out.resultado);
+    if (out.resultado) out.resultado = textoDaEpoca(v, out.resultado);
     // VIDA 66: o convite respondido fica no E-mail, em "Respondidos".
     if (porta66 && a.tipo === 'oportunidade' && !v.caminhos.oportunidades.some(x => x.id === porta66.id)) guardarEmail66(v, porta66, a.aceitar, out.resultado ?? out.aviso?.texto);
     resultado = out.resultado;

@@ -74,7 +74,7 @@ export function passoRapido57(v: Vida, anosNoTrecho = 0, trecho = TRECHO57): { v
   // para o modo uma vez. Seguir sem responder é escolha do jogador, e a espera continua aberta.
   const espera = esperas58(v).find(e => !v.rapido57?.esperas?.includes(e.id));
   if (espera) {
-    const vida = transacao(v, x => { const m = x.rapido57 ?? { anos: 0, paradas: 0 }; x.rapido57 = { ...m, paradas: m.paradas + 1, esperas: [...(m.esperas ?? []), espera.id].slice(-8) }; }).vida;
+    const vida = transacao(v, x => { const m = x.rapido57 ?? { anos: 0, paradas: 0 }; x.rapido57 = { ...m, paradas: m.paradas + 1, esperas: [...(m.esperas ?? []), espera.id].slice(-40) }; }).vida;
     return { vida, parou: 'espera', aviso: `${espera.titulo}: espera a sua resposta em ${espera.onde}.` };
   }
   const r = avancarAno(v);

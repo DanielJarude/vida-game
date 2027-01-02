@@ -45,6 +45,8 @@ const aposentadoPelaRecusa64 = (v: Vida, c: Conteudo): boolean => c.tipo === 'de
  * com gente envolvida (o ex que volta, a traição que se repete, o pedido de sempre): o texto diz que não é a primeira vez.
  */
 function memoriaDoCiclo64(v: Vida, d: Conteudo, ctx: Ctx): string {
+  // VIDA 77: a pergunta da prova e a da entrevista não são assunto que se recusa (a prova da carteira dizia "você já disse não a isso").
+  if (/^(cnh_prova|trab_entrevista)$/.test(d.id)) return '';
   if (recusasDe64(v, d.id) > 0 && d.id !== 'car_situacao') return ' Você já disse não a isso antes; o assunto voltou.';
   if (d.tipo !== 'decisao' || d.repetir === undefined || !Object.keys(ctx.p).length || TEMAS_SEM_RECUSA64.includes(d.tema) || DE_ROTINA64.test(d.id)) return '';
   const antes = v.ocorrencias.filter(o => o.id === d.id && o.t < v.t - 11);

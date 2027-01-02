@@ -11,10 +11,13 @@ import { casamentoImpedidoHoje, regrasDaVida } from '../mundo/regras';
 import { idDaCidade, perfilDoPais } from '../mundo/registro';
 import { entrarNaVida } from '../mundo/vida';
 import { confederacaoDe } from '../sistemas/competicoes';
-import { chamadoAoAlistamento, convocadoPorLei } from '../sistemas/militar';
+import { convocadoPorLei } from '../sistemas/militar';
 import { cargosDoPais } from '../sistemas/politica';
 import { conflitoNoAno68 } from '../v68/conflitos68';
 import { daCaixa71 } from '../v71/dados/pratos71';
+import { CATALOGO } from '../conteudo/catalogo';
+import { contexto } from '../conteudo/base';
+import { criarRng } from '../rng';
 import { viverAte } from './ajuda';
 
 const NOVOS = ['DK', 'IE', 'AT', 'CZ', 'RS', 'MZ', 'CV', 'DZ', 'ET', 'VN', 'MY', 'PA'];
@@ -68,7 +71,8 @@ describe('as leis', () => {
     for (const p of NOVOS) expect(!casamentoImpedidoHoje(nascer(p), 'feminino', 'feminino'), p).toBe(['DK', 'IE', 'AT'].includes(p));
   });
   it('a farda: a Áustria e a Argélia chamam os homens; a Irlanda e o Panamá não chamam ninguém', () => {
-    expect(['AT', 'DZ', 'IE', 'PA'].map(p => chamadoAoAlistamento(nascer(p)))).toEqual([true, true, false, false]);
+    const a = CATALOGO.find(x => x.id === 'mil_alistamento')!;
+    expect(['AT', 'DZ', 'IE', 'PA'].map(p => { const v = nascer(p); v.t = v.eu.tNasc + perfilDoPais(p).militar.idade * 12 + 1; return !!a.quando!(contexto(v, criarRng(1))); })).toEqual([true, true, false, false]);
     expect(convocadoPorLei(nascer('AT', 'feminino'))).toBe(false);
     expect(perfilDoPais('DK').militar.femininoObrigatorioDesde).toBe(2025);
   });

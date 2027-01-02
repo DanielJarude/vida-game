@@ -12,6 +12,7 @@ import type { Vida } from '../../tipos';
 /** O ano civil de um instante (sem importar `tempo`: a base histórica não depende de nenhum pacote de cima). */
 const anoDe = (t: number) => Math.floor(t / 12);
 import { tecnologia, paisDaEpoca, datasNoPais } from './contexto';
+import { paisDaCidade } from '../../dados/lugares';
 
 interface Regra { quando: (v: Vida, ano: number) => boolean; trocas: [RegExp, string][]; menos?: RegExp }
 
@@ -115,10 +116,11 @@ const REGRAS: Regra[] = [
 const FORA_DO_BRASIL: { menos?: RegExp; trocas: [RegExp, string][] }[] = [
   { menos: /past[eé]i?s? de (nata|bacalhau|choclo|belém)|tons? past[eé]l|cores? past[eé]l/i, trocas: [
     [/O pastel era o pagamento/g, 'Um doce era o pagamento'], [/\bum pastel\b/g, 'um salgado'], [/\bo pastel\b/g, 'o salgado'], [/\bO pastel\b/g, 'O salgado'], [/\bdo pastel\b/g, 'do salgado'], [/\bpastéis\b/g, 'salgados'], [/\bpastel\b/g, 'salgado']] },
-  { trocas: [[/\bo ENEM\b/g, 'o exame final'], [/\bO ENEM\b/g, 'O exame final'], [/\bdo ENEM\b/g, 'do exame final'], [/\bno ENEM\b/g, 'no exame final'], [/\bENEM\b/g, 'exame final'], [/\bbrigadeiros?\b/g, 'docinho'], [/\bcoxinhas?\b/g, 'salgadinho']] }
+  { trocas: [[/\bna federal\b/g, 'na universidade pública'], [/\ba federal de novo\b/g, 'a universidade pública de novo'], [/\bo ENEM\b/g, 'o exame final'], [/\bO ENEM\b/g, 'O exame final'], [/\bdo ENEM\b/g, 'do exame final'], [/\bno ENEM\b/g, 'no exame final'], [/\bENEM\b/g, 'exame final'], [/\bbrigadeiros?\b/g, 'docinho'], [/\bcoxinhas?\b/g, 'salgadinho']] }
 ];
 export function textoDoLugar77(v: Vida, texto: string): string {
-  if (!texto || paisDaEpoca(v) === 'BR') return texto;
+  // O país onde a vida está: numa vida de hoje, `paisDaEpoca` é sempre o Brasil.
+  if (!texto || (v.era ? paisDaEpoca(v) : paisDaCidade(v.moradia.municipioId)) === 'BR') return texto;
   let s = texto;
   for (const r of FORA_DO_BRASIL) if (!r.menos?.test(s)) for (const [de, para] of r.trocas) s = s.replace(de, para);
   return s;
@@ -244,7 +246,6 @@ export function anacronismosNoTexto(texto: string, ano: number, pais = 'BR'): st
 
 /** ERAS v2: a cena de decisão inteira (título, texto, opções) do jeito da época. Vida contemporânea: igual. */
 export function momentoDaEpoca(v: Vida, m: { titulo: string; texto: string; opcoes: { texto: string; detalhe?: string; bloqueio?: string }[] }): void {
-  if (!v.era) return;
   m.titulo = textoDaEpoca(v, m.titulo); m.texto = textoDaEpoca(v, m.texto);
   for (const o of m.opcoes) {
     o.texto = textoDaEpoca(v, o.texto);

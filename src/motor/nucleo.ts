@@ -171,7 +171,7 @@ export function escrever(v: Vida, e: NovaEntrada): Entrada {
     // ERAS HISTÓRICAS: numa vida histórica, a frase fala do jeito da época (vida contemporânea: a mesma frase).
     // ERAS v3: os textos da própria época (acontecimentos, lembranças, regras) já são do ano certo — a peneira não os toca
     // (ela trocaria a chegada da televisão por "rádio" para quem ainda não tem TV).
-    texto: v.era && e.fato?.tipo !== 'era' ? textoDaEpoca(v, dito) : dito,
+    texto: e.fato?.tipo !== 'era' ? textoDaEpoca(v, dito) : dito,
     relevancia: e.relevancia ?? 'biografia',
     tema: e.tema,
     tom: e.tom,

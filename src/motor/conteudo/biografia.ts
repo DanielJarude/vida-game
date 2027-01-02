@@ -967,7 +967,7 @@ export const BIOGRAFIA: Conteudo[] = [
 
   /* ===================================================== Amizade de décadas */
   {
-    id: 'bio_amizade_decadas', tipo: 'decisao', idade: [35, 110], tema: 'amizade', prioritario: true, prioridade: 1, repetir: 0,
+    id: 'bio_amizade_decadas', tipo: 'decisao', idade: [35, 110], tema: 'amizade', prioritario: true, prioridade: 1, repetir: 5, // VIDA 77: eram quatro seguidas, uma por amigo
     papeis: { amigo: v => amigosDeVerdade(v).filter(x => { const m = marcoDaAmizade(v, x.vin); return !!m && !temFato(v, `bio_amizade_${x.p.id}_${m}`) && (x.vin.estagio === 'amigo_proximo' || x.vin.historia.length >= 3); }).map(x => x.p) },
     titulo: c => `${marcoDaAmizade(c.v, c.v.vinculos[c.p.amigo.id]) === 40 ? 'Quarenta' : 'Vinte e cinco'} anos de ${c.p.amigo.nome}`,
     texto: c => {

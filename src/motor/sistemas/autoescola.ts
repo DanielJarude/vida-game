@@ -76,7 +76,26 @@ export const PERGUNTAS_CNH: readonly PerguntaCnh[] = [
   { id: 'sirene', enunciado: 'Uma ambulância com a sirene ligada se aproxima por trás. Você:', opcoes: ['Mantém a faixa: ela que desvie.', 'Freia no meio da pista.', 'Abre caminho, com sinal e cuidado.'], certa: 2 },
   { id: 'faixa_troca', enunciado: 'Antes de mudar de faixa, o certo é:', opcoes: ['Sinalizar, olhar os retrovisores e o ponto cego.', 'Mudar e sinalizar depois.', 'Confiar no retrovisor de dentro.'], certa: 0 },
   { id: 'bebida', enunciado: 'Numa festa, você bebeu duas latas de cerveja. Para voltar para casa:', opcoes: ['Toma um café forte e dirige devagar.', 'Não dirige: pede carona, táxi ou aplicativo.', 'Dirige, porque é perto.'], certa: 1 },
-  { id: 'escola', enunciado: 'Perto de uma escola, na hora da saída, com crianças na calçada:', opcoes: ['Mantém a velocidade da via.', 'Buzina para as crianças saírem.', 'Reduz bastante e fica pronto para parar.'], certa: 2 }
+  { id: 'escola', enunciado: 'Perto de uma escola, na hora da saída, com crianças na calçada:', opcoes: ['Mantém a velocidade da via.', 'Buzina para as crianças saírem.', 'Reduz bastante e fica pronto para parar.'], certa: 2 },
+  // VIDA 77: o dobro do banco e mais um pouco (com nove, quem reprovava via as mesmas três de sempre).
+  { id: 'cinto', enunciado: "Quem vai no banco de trás, num trajeto curto:", opcoes: ["Só usa o cinto na estrada.", "Usa o cinto sempre, como quem vai na frente.", "Não precisa: o banco da frente protege."], certa: 1 },
+  { id: 'celular', enunciado: "O celular toca com o carro andando. Você:", opcoes: ["Deixa tocar e vê depois de parar num lugar permitido.", "Atende rápido, no viva-voz da mão.", "Lê só o nome de quem ligou."], certa: 0 },
+  { id: 'neblina', enunciado: "A neblina fecha a estrada de repente:", opcoes: ["Liga o farol alto, para enxergar mais longe.", "Para na pista e espera passar.", "Reduz, usa o farol baixo e aumenta a distância."], certa: 2 },
+  { id: 'aquaplanagem', enunciado: "O carro começa a deslizar sobre a água, e o volante fica leve. Você:", opcoes: ["Solta o acelerador e mantém o volante firme, sem frear de uma vez.", "Pisa fundo no freio.", "Vira o volante para os dois lados até ele pegar."], certa: 0 },
+  { id: 'rotatoria', enunciado: "Você chega a uma rotatória com carros já circulando nela:", opcoes: ["Entra: quem chega empurra.", "Dá a vez a quem já está circulando.", "Buzina e entra devagar."], certa: 1 },
+  { id: 'crianca', enunciado: "Uma criança pequena vai com você no carro:", opcoes: ["No colo de um adulto, no banco da frente.", "No banco de trás, com o cinto de adulto.", "Na cadeirinha do tamanho dela, presa no banco de trás."], certa: 2 },
+  { id: 'bola', enunciado: "Uma bola rola para a rua, entre dois carros estacionados:", opcoes: ["Freia e espera: atrás da bola costuma vir uma criança.", "Desvia da bola e segue.", "Buzina para avisar."], certa: 0 },
+  { id: 'farol_alto', enunciado: "Um carro vem no sentido contrário, à noite, e você está com o farol alto:", opcoes: ["Deixa: assim os dois enxergam.", "Troca pelo baixo antes de cruzar com ele.", "Apaga o farol até ele passar."], certa: 1 },
+  { id: 'pneu', enunciado: "O pneu está quase liso, mas o carro ainda anda bem. O que muda?", opcoes: ["Nada, enquanto não furar.", "Só o consumo.", "O carro demora mais para parar, ainda mais no molhado."], certa: 2 },
+  { id: 'distancia', enunciado: "A distância segura do carro da frente serve para:", opcoes: ["Dar tempo de ver, decidir e parar.", "Ninguém entrar na sua frente.", "Economizar combustível."], certa: 0 },
+  { id: 'ultrapassar', enunciado: "Numa curva sem visão, o caminhão da frente vai devagar:", opcoes: ["Ultrapassa depressa.", "Espera um trecho reto, com visão e onde a ultrapassagem é permitida.", "Cola nele, para ele perceber."], certa: 1 },
+  { id: 'pane', enunciado: "O carro para no meio da estrada. Depois de sair da pista, você:", opcoes: ["Fica dentro dele, com o pisca ligado.", "Abre o capô e espera na frente do carro.", "Sinaliza a uma boa distância e espera longe do tráfego."], certa: 2 },
+  { id: 'acidente', enunciado: "Você chega primeiro a um acidente, e há um ferido no chão:", opcoes: ["Sinaliza o lugar e chama o socorro, sem mexer na pessoa.", "Coloca a pessoa no carro e vai para o hospital.", "Dá água e levanta a pessoa."], certa: 0 },
+  { id: 'trem', enunciado: "A cancela da linha do trem começa a baixar:", opcoes: ["Passa: ainda dá tempo.", "Para antes da linha e espera abrir.", "Desvia da cancela se não vier trem."], certa: 1 },
+  { id: 'remedio', enunciado: "O remédio que você tomou tem um aviso de sonolência:", opcoes: ["Dirige com a janela aberta.", "Dirige só perto de casa.", "Não dirige enquanto durar o efeito."], certa: 2 },
+  { id: 'pressa', enunciado: "Você está dez minutos atrasado. Correr acima do limite, na cidade:", opcoes: ["Ganha pouco tempo e aumenta muito o risco.", "Compensa, se a rua estiver vazia.", "É aceitável se você conhece o caminho."], certa: 0 },
+  { id: 'moto', enunciado: "Na hora de abrir a porta do carro estacionado:", opcoes: ["Abre logo, para não atrapalhar.", "Olha o retrovisor e para trás: pode vir uma moto ou uma bicicleta.", "Abre só um pouco e empurra."], certa: 1 },
+  { id: 'descida', enunciado: "Numa descida longa de serra:", opcoes: ["Desce em ponto morto, para economizar.", "Segura só no freio, o tempo todo.", "Usa uma marcha mais baixa, para o motor ajudar a segurar."], certa: 2 }
 ];
 
 /** Quantas perguntas o jogador responde (as outras, a preparação do personagem). */
@@ -93,9 +112,11 @@ export const cnhEmProva = (v: Vida): ProcessoCnh | undefined => { const p = proc
 export function diaDaProvaCnh(v: Vida, r: Rng, p: ProcessoCnh): void {
   if (p.teoricaOk) { if (!esperarIdade(v, p)) provaPratica(v, r, p); return; }
   const rr = rngDe(v.id, 'cnh', p.id, p.tentativas);
-  const ids = [...PERGUNTAS_CNH.map(x => x.id)];
+  // VIDA 77: as que esta pessoa viu menos vezes vêm primeiro.
+  const vistas = (id: string) => v.fatos[`cnhq:${id}`] ?? 0, menos = [...new Set(PERGUNTAS_CNH.map(x => vistas(x.id)))].sort((a, b) => a - b);
   const escolhidas: string[] = [];
-  while (escolhidas.length < PERGUNTAS_DO_JOGADOR) escolhidas.push(ids.splice(rr.int(0, ids.length - 1), 1)[0]);
+  for (const n of menos) { const ids = PERGUNTAS_CNH.map(x => x.id).filter(id => vistas(id) === n); while (ids.length && escolhidas.length < PERGUNTAS_DO_JOGADOR) escolhidas.push(ids.splice(rr.int(0, ids.length - 1), 1)[0]); }
+  for (const id of escolhidas) v.fatos[`cnhq:${id}`] = vistas(id) + 1;
   p.fase = 'prova';
   p.prova = { perguntas: escolhidas, atual: 0, acertos: 0 };
 }

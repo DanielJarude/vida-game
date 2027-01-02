@@ -1,0 +1,2 @@
+/* VIDA 77 · a empresa por fora: o desenho ocupa a largura do cartão, sem passar do tamanho dele. */
+.empresa-fora77 { display: block; width: 100%; max-width: 560px; height: auto; border-radius: 10px; margin: 0 0 12px; }

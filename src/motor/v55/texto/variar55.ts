@@ -10,6 +10,7 @@
  */
 import type { Vida } from '../../tipos';
 import { LINHA76 } from '../../dados76/linha76';
+import { LINHA77 } from '../../dados77/linha77';
 import { marcarLido76, quandoLido76 } from '../../v76/lido76';
 
 interface Variacao { id: string; re: RegExp; outras: string[] }
@@ -45,7 +46,8 @@ export const VARIACOES55: readonly Variacao[] = [
 /** VIDA 76: as variações de sempre, somadas às novas (a mesma notícia pode estar nas duas listas). */
 const TODAS76: readonly Variacao[] = [
   ...VARIACOES55.map(x => { const y = LINHA76.find(z => z.re.source === x.re.source); return y ? { ...x, outras: [...x.outras, ...y.outras] } : x; }),
-  ...LINHA76.filter(y => !VARIACOES55.some(x => x.re.source === y.re.source)).map(y => ({ ...y, id: `76${y.id}` }))
+  ...LINHA76.filter(y => !VARIACOES55.some(x => x.re.source === y.re.source)).map(y => ({ ...y, id: `76${y.id}` })),
+  ...LINHA77.map(y => ({ ...y, id: `77${y.id}` }))
 ];
 
 /** A frase que entra na Linha da Vida: a original na primeira vez, outra forma nas seguintes. */
