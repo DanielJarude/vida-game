@@ -92,8 +92,8 @@ export interface GrupoDeNomes {
    *  - 'luso': o materno e o paterno ("Souza Lima"), comum no Brasil e em Portugal — o filho fica com o último do pai.
    */
   sobrenome: 'um' | 'dois' | 'luso';
-  /** VIDA 68: o sobrenome muda com o gênero (a lista guarda o masculino): 'ru' Ivanov/Ivanova; 'gr' Papadopoulos/Papadopoulou. */
-  flexao?: 'ru' | 'gr';
+  /** VIDA 68: o sobrenome muda com o gênero (a lista guarda o masculino): 'ru' Ivanov/Ivanova; 'gr' Papadopoulos/Papadopoulou; VIDA 77: 'cz' Novák/Nováková. */
+  flexao?: 'ru' | 'gr' | 'cz';
 }
 
 export interface PerfilDeNomes {

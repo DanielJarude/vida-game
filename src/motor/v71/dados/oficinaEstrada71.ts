@@ -1,7 +1,7 @@
 /**
  * VIDA 71 · a estrada. Uma viagem tem paradas com horas entre elas e camas boas, ruins ou nenhuma; o prazo é em horas.
  * No caminho, duas coisas daquela carga e uma ligação de casa, que depende de quem ficou lá. Nenhum lugar tem nome de
- * verdade: o jogo tem 59 países. {c} contratou a viagem, {m} é quem roda com você há anos, {p} serve o café da reta.
+ * verdade: o jogo tem 71 países. {c} contratou a viagem, {m} é quem roda com você há anos, {p} serve o café da reta.
  */
 import type { Pessoa } from '../../tipos';
 import type { Caso71x, Ctx71, Op71 } from '../oficinaBase71';

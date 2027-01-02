@@ -20,7 +20,10 @@ export const MERCADOS: Record<string, { peso: number; paga: number }> = {
   RU: { peso: 0.8, paga: 1.6 }, GR: { peso: 1, paga: 1.2 }, HR: { peso: 0.6, paga: 0.8 }, CH: { peso: 0.8, paga: 1.3 }, SE: { peso: 0.5, paga: 0.9 }, NO: { peso: 0.5, paga: 1 },
   // VIDA 69: as ligas da segunda leva das Américas, da África e da Ásia (ordem de grandeza).
   PY: { peso: 0.8, paga: 0.7 }, EC: { peso: 0.9, paga: 0.8 }, BO: { peso: 0.5, paga: 0.5 }, JM: { peso: 0.15, paga: 0.25 }, SN: { peso: 0.2, paga: 0.2 }, GH: { peso: 0.2, paga: 0.2 }, CI: { peso: 0.2, paga: 0.2 }, CM: { peso: 0.15, paga: 0.2 },
-  SG: { peso: 0.25, paga: 0.8 }, ID: { peso: 0.9, paga: 0.8 }, TH: { peso: 0.9, paga: 0.9 }, PH: { peso: 0.15, paga: 0.3 }, PK: { peso: 0.05, paga: 0.1 }
+  SG: { peso: 0.25, paga: 0.8 }, ID: { peso: 0.9, paga: 0.8 }, TH: { peso: 0.9, paga: 0.9 }, PH: { peso: 0.15, paga: 0.3 }, PK: { peso: 0.05, paga: 0.1 },
+  // VIDA 77.
+  DK: { peso: 0.9, paga: 1.1 }, IE: { peso: 0.25, paga: 0.5 }, AT: { peso: 0.9, paga: 1.1 }, CZ: { peso: 0.8, paga: 0.9 }, RS: { peso: 0.8, paga: 0.7 }, MZ: { peso: 0.1, paga: 0.15 }, CV: { peso: 0.05, paga: 0.1 }, DZ: { peso: 0.7, paga: 0.7 },
+  ET: { peso: 0.15, paga: 0.2 }, VN: { peso: 0.6, paga: 0.6 }, MY: { peso: 0.6, paga: 0.7 }, PA: { peso: 0.2, paga: 0.3 }
 };
 
 /** Quanto a liga do país paga (o Brasil é 1). */

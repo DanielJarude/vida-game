@@ -76,6 +76,19 @@ export const LEIS_DO_ABORTO15: Record<string, LeiDoAborto15> = {
   ID: R('Na Indonésia, só é legal em emergência médica ou em caso de estupro', ['risco_vida', 'anomalia', 'estupro'], 'é crime fora desses casos'),
   TH: P('Na Tailândia, é legal a pedido até as 12 semanas, e até as 20 depois de um aconselhamento', 20),
   PH: { regime: 'proibido', lei: 'Nas Filipinas, é proibido, e a lei não escreve exceção', pena: 'é crime' },
+  // VIDA 77 (não relidas na fonte: ver docs/notas/FONTES-PAISES-77.md).
+  DK: P('Na Dinamarca, é legal a pedido até as 18 semanas', 18),
+  IE: P('Na Irlanda, é legal a pedido até as 12 semanas, desde 2019', 12),
+  AT: P('Na Áustria, não é punido a pedido até os três meses', 12, false),
+  CZ: P('Na Tchéquia, é legal a pedido até as 12 semanas', 12, false),
+  RS: P('Na Sérvia, é legal a pedido até as 10 semanas', 10),
+  MZ: P('Em Moçambique, é legal a pedido até as 12 semanas, desde 2014', 12),
+  CV: P('Em Cabo Verde, é legal a pedido até as 12 semanas', 12),
+  DZ: R('Na Argélia, só é permitido para proteger a vida ou a saúde da gestante', ['risco_vida', 'risco_saude'], 'é crime fora desses casos'),
+  ET: R('Na Etiópia, é legal em caso de estupro, de malformação ou de risco à vida ou à saúde da gestante', ['estupro', 'anomalia', 'risco_vida', 'risco_saude'], 'é crime fora desses casos'),
+  VN: P('No Vietnã, é legal a pedido até as 22 semanas', 22),
+  MY: R('Na Malásia, só é permitido quando há risco à vida ou à saúde da gestante', ['risco_vida', 'risco_saude'], 'é crime fora desses casos'),
+  PA: R('No Panamá, só é legal em caso de estupro, de malformação grave ou de risco à vida da gestante', ['estupro', 'anomalia', 'risco_vida'], 'é crime fora desses casos'),
   PK: R('No Paquistão, só é permitido para salvar a vida da gestante ou como tratamento necessário', ['risco_vida', 'risco_saude'], 'é crime fora desses casos')
 };
 

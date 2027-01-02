@@ -69,12 +69,12 @@ mesa('jp', ['JP'], 'Fazer bolinhos de arroz para guardar', 'Com sal, embrulhados
 mesa('mate', ['AR', 'UY', 'PY'], 'Passar o mate de mão em mão', 'Uma garrafa térmica rende a tarde', { agua: -4, comida: 14 }, 'O mate deu a volta por onze pessoas, e as notícias também.');
 mesa('mx', ['MX'], 'Esquentar tortilhas direto na chama', 'Feijão, sal, o que houver', { comida: 22 }, 'Uma pilha embrulhada no pano de prato. Ninguém contou quantas comeu.');
 mesa('cha', ['GB', 'TR', 'MA', 'IN', 'PK', 'IR', 'EG'], 'Fazer chá para quem bater na porta', 'Uma chaleira, muitos copos', { agua: -4, comida: 16 }, 'Bateram quatorze. Cada um trouxe alguma coisa para acompanhar o chá.');
-mesa('conserva', ['PL', 'UA', 'RU', 'KR', 'DE', 'HR'], 'Abrir os potes de conserva', 'Foi para isso que se encheram', { comida: 24 }, 'Repolho no almoço, repolho no jantar. No terceiro dia, alguém fez um brinde ao repolho.');
+mesa('conserva', ['PL', 'UA', 'RU', 'KR', 'DE', 'HR', 'CZ', 'RS', 'AT'], 'Abrir os potes de conserva', 'Foi para isso que se encheram', { comida: 24 }, 'Repolho no almoço, repolho no jantar. No terceiro dia, alguém fez um brinde ao repolho.');
 mesa('it', ['IT', 'GR', 'PT', 'ES'], 'Fazer almoço de pão velho e azeite', 'Alho, tomate, o fim do pão', { comida: 22 }, 'O pão duro amoleceu no azeite, e a conversa também.');
 mesa('norte', ['US', 'CA', 'AU', 'NZ'], 'Pôr gelo nas caixas térmicas e contar as latas', 'O frio dura dois dias, com a tampa fechada', { comida: 22 }, 'A regra era abrir a caixa duas vezes por dia. Alguém abriu três, e houve julgamento.');
 mesa('andes', ['PE', 'BO', 'EC', 'CL', 'CO'], 'Cozinhar batata e milho para o dia inteiro', 'Uma panela, uma vez só', { comida: 22 }, 'A panela ficou embrulhada em cobertor e ainda soltava vapor à noite.');
-mesa('ph', ['PH', 'ID', 'TH', 'CN', 'SG'], 'Fazer uma panela de arroz e repartir', 'O arroz de hoje frita amanhã', { comida: 22 }, 'De manhã, o arroz virou outro prato, com alho, e ninguém chamou de sobra.');
-mesa('africa', ['NG', 'GH', 'CI', 'CM', 'SN', 'KE', 'ZA', 'AO'], 'Pôr uma panela grande no fogo para a vizinhança', 'Cada casa traz um punhado', { comida: 24 }, 'A panela era de uma casa, a lenha de outra e a colher, de quem chegasse.');
+mesa('ph', ['PH', 'ID', 'TH', 'CN', 'SG', 'VN', 'MY'], 'Fazer uma panela de arroz e repartir', 'O arroz de hoje frita amanhã', { comida: 22 }, 'De manhã, o arroz virou outro prato, com alho, e ninguém chamou de sobra.');
+mesa('africa', ['NG', 'GH', 'CI', 'CM', 'SN', 'KE', 'ZA', 'AO', 'MZ', 'CV', 'ET'], 'Pôr uma panela grande no fogo para a vizinhança', 'Cada casa traz um punhado', { comida: 24 }, 'A panela era de uma casa, a lenha de outra e a colher, de quem chegasse.');
 
 /* ------------------------------------------------------------------ o calor */
 por('calor', 'v_sesta', em('ES', 'PT', 'IT', 'GR', 'MX', 'AR'), 'Baixar as persianas e fazer a sesta', 'A rua inteira faz igual', { folego: 18 }, 'Das duas às cinco, só se ouvia uma torneira e alguém roncando no segundo andar.', { estresse: -3 });

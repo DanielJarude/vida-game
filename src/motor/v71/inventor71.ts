@@ -60,7 +60,7 @@ export const un71 = (v: Vida, u: number): number => (u ? Math.sign(u) * preco70(
 
 /* ------------------------------------------------------------------ esta vida */
 
-const FRIOS = new Set(['CA', 'CH', 'DE', 'GB', 'NL', 'BE', 'NO', 'SE', 'PL', 'RU', 'UA', 'KR', 'JP', 'FR', 'US', 'CL', 'AR', 'UY', 'NZ', 'CN']);
+const FRIOS = new Set(['CA', 'CH', 'DE', 'GB', 'NL', 'BE', 'NO', 'SE', 'PL', 'RU', 'UA', 'KR', 'JP', 'FR', 'US', 'CL', 'AR', 'UY', 'NZ', 'CN', 'DK', 'IE', 'AT', 'CZ', 'RS']);
 export function ctx71(v: Vida): CtxInv71 {
   const r = retrato71(v), o = v.trabalho.atual ? ocupacaoOuNula(v.trabalho.atual.ocupacaoId) : undefined;
   return { v, r, luz: temAcesso(v, 'eletricidade'), tem: id => temAcesso(v, id), trilha: o?.trilha, ocupacaoId: o?.id, ocupacao: o ? nomeOcupacao(v, o) : undefined, frio: FRIOS.has(r.pais) || /-(rs|sc|pr)$/.test(r.municipioId), quente: !FRIOS.has(r.pais) };

@@ -61,6 +61,19 @@ export const RAIZES_FORA71: Readonly<Record<string, readonly string[]>> = {
   KE: ['Jacaranda', 'Acacia', 'Simba', 'Baraka', 'Msitu', 'Mwangaza', 'Savannah', 'Upendo', 'Highland', 'Nyota'],
   ZA: ['Protea', 'Marula', 'Springbok', 'Karoo', 'Fynbos', 'Yellowwood', 'Baobab', 'Ubuntu', 'Highveld', 'Blue Crane'],
   SN: ['Baobab', 'Téranga', 'Fromager', 'Belle Étoile', 'Rivage', 'Filao', 'Pirogue', 'Jappoo', 'Harmattan', 'Flamboyant'],
+  // VIDA 77.
+  DK: ['Nordlys', 'Bøgely', 'Havblik', 'Svanen', 'Egely', 'Møllen', 'Klitten', 'Lyngbakken', 'Fjordgården', 'Solsikken'],
+  IE: ['Shamrock Lane', 'Oakfield', 'Claddagh', 'Glenview', 'Harbour', 'Silver Birch', 'Kestrel', 'Old Mill', 'Heather', 'Riverside'],
+  AT: ['Edelweiss', 'Alpenblick', 'Lindenhof', 'Donau', 'Sonnblick', 'Enzian', 'Steinbock', 'Tannenhof', 'Goldene Brücke', 'Morgenstern'],
+  CZ: ['Lípa', 'Vltava', 'Sokol', 'Jitřenka', 'Zlatá Hvězda', 'Modrý Most', 'Javor', 'Bílá Labuť', 'Kamenný Dvůr', 'Jiskra'],
+  RS: ['Lipa', 'Zora', 'Dunav', 'Jela', 'Soko', 'Beli Grad', 'Zlatna Reka', 'Kalina', 'Stari Hrast', 'Morava'],
+  MZ: ['Acácia', 'Embondeiro', 'Índico', 'Capulana', 'Coqueiro', 'Zambeze', 'Baía Azul', 'Flamingo', 'Cajueiro', 'Maré Alta'],
+  CV: ['Morabeza', 'Dragoeiro', 'Tamareira', 'Atlântico', 'Lua Cheia', 'Maresia', 'Monte Cara', 'Alísio', 'Pilão', 'Porto Grande'],
+  DZ: ['El Nour', 'Jasmin', 'El Bahdja', 'Atlas', 'Oasis', 'El Amel', 'La Palmeraie', 'Djurdjura', 'Étoile du Sud', 'Olivier'],
+  ET: ['Abay', 'Selam', 'Meskel', 'Adey Abeba', 'Entoto', 'Walia', 'Tana', 'Fikir', 'Sheba', 'Lalibela'],
+  VN: ['Hoa Sen', 'Sao Mai', 'Bình Minh', 'Trúc Xanh', 'Sông Hồng', 'Phượng Hoàng', 'Hoa Mai', 'Ánh Dương', 'Đại Dương', 'Thiên Long'],
+  MY: ['Bunga Raya', 'Seri Pagi', 'Kenyalang', 'Mutiara', 'Cahaya', 'Merbok', 'Teratai', 'Gunung Emas', 'Damai', 'Setia'],
+  PA: ['Istmo', 'Dos Mares', 'Guayacán', 'Mola', 'Brisas', 'Harpía', 'El Roble', 'Punta Coral', 'Flor del Espíritu', 'Ancón'],
   CI: ['Iroko', 'Fromager', 'Lagune', 'Cocotier', 'Rivage', 'Belle Étoile', 'Flamboyant', 'Harmattan', 'Acajou', 'Palmier'],
   CM: ['Moabi', 'Sapelli', 'Belle Étoile', 'Mont Vert', 'Wouri', 'Rivage', 'Flamboyant', 'Riverside', 'Harmattan', 'Ayous']
 };

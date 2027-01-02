@@ -15,11 +15,11 @@ type Pacote = () => Promise<{ PAISES: PerfilDePais[] }>;
 const PACOTES: Partial<Record<RegiaoMundial, Pacote>> = {
   america_sul: async () => { const [a, b] = await Promise.all([import('./paises/america-sul'), import('./paises/americas-69')]); return { PAISES: [...a.PAISES, ...b.PAISES_AMERICA_SUL69] }; },
   america_norte: () => import('./paises/america-norte'),
-  america_central_caribe: async () => { const [a, b] = await Promise.all([import('./paises/america-central-caribe'), import('./paises/americas-69')]); return { PAISES: [...a.PAISES, ...b.PAISES_CARIBE69] }; },
-  europa: async () => { const [a, b, c] = await Promise.all([import('./paises/europa'), import('./paises/europa-68'), import('./paises/europa-68b')]); return { PAISES: [...a.PAISES, ...b.PAISES_EUROPA68, ...c.PAISES_EUROPA68B] }; },
+  america_central_caribe: async () => { const [a, b, c] = await Promise.all([import('./paises/america-central-caribe'), import('./paises/americas-69'), import('./paises/asia-americas-77')]); return { PAISES: [...a.PAISES, ...b.PAISES_CARIBE69, ...c.PAISES_CARIBE77] }; },
+  europa: async () => { const [a, b, c, e] = await Promise.all([import('./paises/europa'), import('./paises/europa-68'), import('./paises/europa-68b'), import('./paises/europa-77')]); return { PAISES: [...a.PAISES, ...b.PAISES_EUROPA68, ...c.PAISES_EUROPA68B, ...e.PAISES_EUROPA77] }; },
   // VIDA 68: o Oriente Médio é um arquivo só; o Egito, da África no catálogo, chega com a região dele.
-  africa: async () => { const [a, o, b] = await Promise.all([import('./paises/africa'), import('./paises/oriente-medio'), import('./paises/africa-69')]); return { PAISES: [...a.PAISES, o.EGITO, ...b.PAISES_AFRICA69] }; },
-  asia: async () => { const [a, o, b] = await Promise.all([import('./paises/asia'), import('./paises/oriente-medio'), import('./paises/asia-69')]); return { PAISES: [...a.PAISES, ...o.PAISES_DA_ASIA_OCIDENTAL, ...b.PAISES_ASIA69] }; },
+  africa: async () => { const [a, o, b, e] = await Promise.all([import('./paises/africa'), import('./paises/oriente-medio'), import('./paises/africa-69'), import('./paises/africa-77')]); return { PAISES: [...a.PAISES, o.EGITO, ...b.PAISES_AFRICA69, ...e.PAISES_AFRICA77] }; },
+  asia: async () => { const [a, o, b, e] = await Promise.all([import('./paises/asia'), import('./paises/oriente-medio'), import('./paises/asia-69'), import('./paises/asia-americas-77')]); return { PAISES: [...a.PAISES, ...o.PAISES_DA_ASIA_OCIDENTAL, ...b.PAISES_ASIA69, ...e.PAISES_ASIA77] }; },
   oceania: () => import('./paises/oceania')
 };
 

@@ -42,6 +42,8 @@ const GRUPO_DESDE: Readonly<Record<string, number>> = { de_turco: 1961, sul_asia
 /** VIDA 68: o feminino de um sobrenome que muda com o gênero (o que não muda volta igual). */
 function noFeminino(s: string, flexao: NonNullable<GrupoDeNomes['flexao']>): string {
   if (flexao === 'ru') return /(ov|ev|iov|in|yn)$/.test(s) ? `${s}a` : /sky$/.test(s) ? s.replace(/sky$/, 'skaya') : s;
+  // VIDA 77: Černý → Černá; Hájek → Hájková; Němec → Němcová; Kučera → Kučerová; Krejčí não muda.
+  if (flexao === 'cz') return /í$/.test(s) ? s : /ý$/.test(s) ? s.replace(/ý$/, 'á') : /[eě]k$/.test(s) && s !== 'Marek' ? s.replace(/[eě]k$/, 'ková') : /ec$/.test(s) ? s.replace(/ec$/, 'cová') : `${s.replace(/a$/, '')}ová`;
   return /os$/.test(s) ? s.replace(/os$/, 'ou') : /[ai]s$/.test(s) ? s.slice(0, -1) : s;
 }
 const contem = (g: GrupoDeNomes, sobrenome: string) => { const p = sobrenome.split(' '); return g.sobrenomes.some(s => p.includes(s) || (!!g.flexao && p.includes(noFeminino(s, g.flexao)))); };

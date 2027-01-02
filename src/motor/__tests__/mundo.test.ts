@@ -46,9 +46,9 @@ function adultaEm(municipioId: string, semente = 7): Vida {
 }
 
 describe('o catálogo e os perfis', () => {
-  it('59 países podem ser vividos, em todas as regiões habitadas, cada um com cidades, nomes, escola, trabalho, política e herança próprios', () => {
+  it('71 países podem ser vividos, em todas as regiões habitadas, cada um com cidades, nomes, escola, trabalho, política e herança próprios', () => {
     const vivos = paisesVivenciaveis();
-    expect(vivos.length).toBe(59);
+    expect(vivos.length).toBe(71);
     expect(new Set(vivos.map(p => p.regiao))).toEqual(new Set(['america_sul', 'america_norte', 'america_central_caribe', 'europa', 'africa', 'asia', 'oceania']));
     for (const p of vivos) {
       expect(cidadesDoPais(p.id).length, p.id).toBeGreaterThanOrEqual(8);

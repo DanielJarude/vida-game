@@ -69,9 +69,9 @@ export const TERRENO71 = 70000;
 
 /* ------------------------------------------------------------------ o lugar */
 
-const SECO = new Set(['SA', 'AE', 'QA', 'IQ', 'EG', 'IR']), MONCAO = new Set(['IN', 'TH', 'PH', 'ID', 'PK']);
-const QUENTE = new Set(['CO', 'EC', 'CR', 'DO', 'JM', 'GH', 'NG', 'CI', 'CM', 'SN', 'KE', 'AO', 'SG', 'BO', 'PE', ...MONCAO]);
-const SUL = new Set(['AR', 'CL', 'UY', 'PY', 'AU', 'NZ', 'ZA', 'BR']), FRIO = new Set(['CA', 'NO', 'SE', 'RU', 'UA', 'PL', 'KR']);
+const SECO = new Set(['SA', 'AE', 'QA', 'IQ', 'EG', 'IR', 'DZ']), MONCAO = new Set(['IN', 'TH', 'PH', 'ID', 'PK', 'VN', 'MY']);
+const QUENTE = new Set(['CO', 'EC', 'CR', 'DO', 'JM', 'GH', 'NG', 'CI', 'CM', 'SN', 'KE', 'AO', 'SG', 'BO', 'PE', 'MZ', 'CV', 'PA', ...MONCAO]);
+const SUL = new Set(['AR', 'CL', 'UY', 'PY', 'AU', 'NZ', 'ZA', 'BR']), FRIO = new Set(['CA', 'NO', 'SE', 'RU', 'UA', 'PL', 'KR', 'DK', 'AT', 'CZ', 'RS', 'IE']);
 export type Zona71 = 'quente' | 'moncao' | 'seco' | 'norte' | 'frio' | 'sul';
 /** O céu do lugar: decide quando é a temporada e que semanas ela pode ter. */
 export function zona71(municipioId: string): Zona71 {

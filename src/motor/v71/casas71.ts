@@ -345,7 +345,7 @@ function vereditoDoDinheiro(v: Vida, a: Arco71, valor: Dinheiro71): Veredito {
 }
 /** A festa de cada um dos dois lados; a mesma, quando a família é da mesma crença. */
 export function festas71(v: Vida, ex: Pessoa): { sua: string; dele: string; mesma: boolean } {
-  const pais = paisDaVida(v), padrao = ['SA', 'EG', 'MA', 'TR', 'ID', 'IR', 'PK', 'AE'].includes(pais) ? 'o Eid al-Fitr' : pais === 'IN' ? 'o Diwali' : pais === 'IL' ? 'o Pessach' : ['JP', 'CN', 'KR', 'VN', 'TH', 'RU'].includes(pais) ? 'o Ano-Novo' : 'o Natal';
+  const pais = paisDaVida(v), padrao = ['SA', 'EG', 'MA', 'TR', 'ID', 'IR', 'PK', 'AE', 'DZ', 'MY'].includes(pais) ? 'o Eid al-Fitr' : pais === 'IN' ? 'o Diwali' : pais === 'IL' ? 'o Pessach' : ['JP', 'CN', 'KR', 'VN', 'TH', 'RU'].includes(pais) ? 'o Ano-Novo' : 'o Natal';
   const de = (c: string) => FESTAS71[c] ?? (CRENCAS14[c as keyof typeof CRENCAS14]?.grupo === 'sem' ? padrao : 'o Ano-Novo'), sua = de(crencaDe(v).atual), dele = de(crencaDaPessoa(v, ex));
   return { sua, dele, mesma: sua === dele };
 }
