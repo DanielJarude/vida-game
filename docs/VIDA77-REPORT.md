@@ -105,4 +105,7 @@ Capturas em `docs/vida77-capturas`.
 
 ## 9. Publicação
 
-@@PUB@@
+- **Site:** https://vida-game.pages.dev/
+- **APK:** código 7700, mesma chave. No emulador (Android 14), sem internet: instalou por cima da 76, manteve a vida, fechou à força,
+  reabriu e entrou nela. Não testado em aparelho real.
+- A autorização de publicar valia só para a 77.
