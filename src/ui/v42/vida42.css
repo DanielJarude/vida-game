@@ -8,7 +8,7 @@
 .linha42 svg { width: 100%; max-width: 620px; height: auto; display: block; }
 .linha42__pulso { animation: pulso42 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes pulso42 { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
-@media (prefers-reduced-motion: reduce) { .linha42__pulso { animation: none; } }
+ :where(:root[data-movimento="menos"]) .linha42__pulso { animation: none; } 
 
 /* Os cinco marcantes (e as datas). */
 .jogos42 { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 8px; }

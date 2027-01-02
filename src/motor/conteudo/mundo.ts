@@ -244,7 +244,7 @@ export const MUNDO: Conteudo[] = [
   },
   {
     // VIDA 12.5: a festa de quinze anos perdia o sorteio (0 em 27 vidas de meninas): agora a família pergunta.
-    id: 'ado_quinze', tipo: 'decisao', idade: [14, 15], tema: 'familia', biografica: true, prioritario: true, prioridade: 2,
+    id: 'ado_quinze', tipo: 'decisao', idade: [15, 15], tema: 'familia', biografica: true, prioritario: true, prioridade: 2,
     papeis: { adulto: P.genitorEmCasa },
     quando: c => c.v.eu.genero === 'feminino' || c.v.eu.tratamento === 'feminino',
     titulo: 'Quinze anos',

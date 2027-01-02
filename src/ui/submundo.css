@@ -74,9 +74,7 @@
 .svivo-territorio thead th { font-size: var(--type-meta); text-transform: uppercase; letter-spacing: var(--tracking-meta); opacity: 0.85; }
 .svivo-territorio tbody th { font-weight: 600; width: 38%; }
 
-@media (prefers-reduced-motion: no-preference) {
-  .svivo-medidor__cheio { transition: width 0.4s ease; }
-}
+  :where(:root:not([data-movimento="menos"])) .svivo-medidor__cheio { transition: width 0.4s ease; }
 
 /* REWORK 12.3: as relações entre organizações, o selo do que é ilegal, a lista simples */
 .svivo-relacoes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font-size: var(--texto-pequeno, 0.9rem); }

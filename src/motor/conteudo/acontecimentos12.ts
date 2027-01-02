@@ -183,7 +183,7 @@ export const ACONTECIMENTOS_12: Conteudo[] = [
     quando: c => !!zooQueConserva(c.v),
     narrar: c => {
       const e = zooQueConserva(c.v)!;
-      const especie = ['um filhote de mico-leão-dourado', 'dois filhotes de onça-pintada', 'um filhote de anta', 'um filhote de arara-azul', 'um filhote de lobo-guará'][Math.floor(rngDe(c.v.id, e.id, anoDe(c.v.t)).next() * 5)];
+      const especie = (c.v.moradia.municipioId.includes(':') ? ['um filhote de girafa', 'dois filhotes de leão', 'um filhote de lêmure', 'um filhote de panda-vermelho', 'um filhote de suricato'] : ['um filhote de mico-leão-dourado', 'dois filhotes de onça-pintada', 'um filhote de anta', 'um filhote de arara-azul', 'um filhote de lobo-guará'])[Math.floor(rngDe(c.v.id, e.id, anoDe(c.v.t)).next() * 5)];
       return { texto: `Nasceu ${especie} no ${e.nome}, dentro do programa de conservação: fila no recinto, foto no jornal, a equipe veterinária de plantão.`, relevancia: 'biografia', tom: 'bom', efeito: () => { e.reputacao = clamp(e.reputacao + 5); } };
     }
   }

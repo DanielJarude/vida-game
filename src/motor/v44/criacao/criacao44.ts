@@ -118,7 +118,7 @@ export interface Modelo44 {
   /** VIDA 54: o marco que existe por causa do jeito desta criança (o elétrico, o tímido, o talento, o medo): vem antes. */
   doJeito?: boolean;
   quando?: (v: Vida, p: Pessoa, ano: number) => boolean;
-  titulo: (p: Pessoa, ano: number) => string;
+  titulo: (p: Pessoa, ano: number, v: Vida) => string;
   intro: (v: Vida, p: Pessoa, ano: number) => string;
   escolhas: (v: Vida, p: Pessoa, ano: number) => Escolha44[];
 }
@@ -295,8 +295,8 @@ export const MODELOS44: Modelo44[] = [
       { id: 'estudo', rotulo: 'Pedir para esperar terminar o médio', sobre: `Agora é hora de estudar. ${o(p, 'Ele', 'Ela')} pode ouvir — ou não.`, estilo: 'firme', ef: { limite: 2, autonomia: -2 }, tensao: 4, proibe: true },
       { id: 'decide', rotulo: `A decisão é ${dele(p)}`, sobre: 'Você fica de fora.', estilo: 'deixar', ef: { autonomia: 5 } }
     ] },
-  { tipo: 'vestibular', de: 17, ate: 17, unico: true, titulo: (_p, ano) => (ano >= 2009 ? 'O ENEM' : 'O vestibular'),
-    intro: (v, p, ano) => `${p.nome} está no último ano. ${ano >= 2009 && brasil(v) ? 'O ENEM é em novembro.' : 'O vestibular é no fim do ano.'}`,
+  { tipo: 'vestibular', de: 17, ate: 17, unico: true, titulo: (_p, ano, v) => (!brasil(v) ? 'O exame para a faculdade' : ano >= 2009 ? 'O ENEM' : 'O vestibular'),
+    intro: (v, p, ano) => `${p.nome} está no último ano. ${!brasil(v) ? 'O exame para a faculdade é no fim do ano.' : ano >= 2009 ? 'O ENEM é em novembro.' : 'O vestibular é no fim do ano.'}`,
     escolhas: (v, p) => [
       ...(v.financas.conta > sm44(v, 5) ? [{ id: 'cursinho', rotulo: 'Pagar o cursinho', sobre: 'Um ano puxado; a chance aumenta.', estilo: 'acolher' as Estilo44, ef: { limite: 3, autoestima: 2 }, custo: sm44(v, 4), conversa: true }] : []),
       { id: 'junto', rotulo: 'Montar a rotina de estudo junto', sobre: 'Você não sabe a matéria; sabe a disciplina.', estilo: 'conversar', ef: { limite: 4, confianca: 3 }, presenca: 3, conversa: true },
@@ -342,7 +342,7 @@ function marcosDoAno44(v: Vida, p: Pessoa, c: Cria44, ano: number, idade: number
   pool.sort((a, b) => chave.get(a)! - chave.get(b)!);
   while (escolhidos.length < n && pool.length) escolhidos.push(pool.shift()!);
   const meses = n === 1 ? [r.int(3, 10)] : [r.int(2, 5), r.int(7, 11)];
-  return escolhidos.map((m, k) => ({ id: `${p.id}_${m.tipo}_${ano}`, tipo: m.tipo, idade, mes: meses[k], titulo: m.titulo(p, ano), ...(m.dele ? { dele: true } : {}) })).sort((a, b) => a.mes - b.mes);
+  return escolhidos.map((m, k) => ({ id: `${p.id}_${m.tipo}_${ano}`, tipo: m.tipo, idade, mes: meses[k], titulo: m.titulo(p, ano, v), ...(m.dele ? { dele: true } : {}) })).sort((a, b) => a.mes - b.mes);
 }
 
 /** VIDA 54: o que mais aparece no ano da criança antes dos marcos (o gosto, o medo, o talento) — registrado por fora. */

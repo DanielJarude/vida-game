@@ -53,6 +53,29 @@ export function guardarAparencia(a: Aparencia, armazem: Pick<Storage, 'setItem'>
   try { armazem?.setItem(CHAVE_APARENCIA, a); } catch { /* sem armazenamento: vale até fechar */ }
 }
 
+/* ------------------------------------------------------------------ VIDA 77 · o movimento */
+/**
+ * As animações. O aparelho pode pedir "menos movimento" sem a pessoa saber (a economia de bateria de alguns Androids, a
+ * opção de efeitos do Windows), e o jogo desligava tudo calado. Agora há uma escolha no Menu; no Automático, o aparelho
+ * manda. Um atributo só no <html> (`data-movimento="menos"`): as folhas leem ele, e não a consulta do navegador.
+ */
+export type Movimento77 = 'auto' | 'ligado' | 'menos';
+export const CHAVE_MOVIMENTO77 = 'VIDA_MOVIMENTO';
+const CONSULTA_MOVIMENTO = '(prefers-reduced-motion: reduce)';
+export function aparelhoPedeMenos77(): boolean { try { return typeof matchMedia === 'function' && matchMedia(CONSULTA_MOVIMENTO).matches; } catch { return false; } }
+export function lerMovimento77(): Movimento77 {
+  try { const x = armazemPadrao()?.getItem(CHAVE_MOVIMENTO77); return x === 'ligado' || x === 'menos' ? x : 'auto'; } catch { return 'auto'; }
+}
+export const menosMovimento77 = (m: Movimento77 = lerMovimento77()): boolean => m === 'menos' || (m === 'auto' && aparelhoPedeMenos77());
+export function aplicarMovimento77(m: Movimento77 = lerMovimento77()): void {
+  if (typeof document === 'undefined') return;
+  if (menosMovimento77(m)) document.documentElement.dataset.movimento = 'menos'; else delete document.documentElement.dataset.movimento;
+}
+export function escolherMovimento77(m: Movimento77): void {
+  try { armazemPadrao()?.setItem(CHAVE_MOVIMENTO77, m); } catch { /* sem armazenamento: vale até fechar */ }
+  aplicarMovimento77(m);
+}
+
 export function sistemaEscuro(): boolean {
   try { return typeof matchMedia === 'function' && matchMedia(CONSULTA_ESCURO).matches; } catch { return false; }
 }
@@ -117,5 +140,7 @@ function armazemPadrao(): Storage | null {
 export function iniciarTema(): () => void {
   const a = lerAparencia();
   aplicarTema(resolverPaleta(a), a);
+  aplicarMovimento77();
+  try { matchMedia(CONSULTA_MOVIMENTO).addEventListener?.('change', () => aplicarMovimento77()); } catch { /* sem a consulta */ }
   return acompanharSistema(escuro => { const agora = lerAparencia(); if (agora === 'auto') aplicarTema(resolverPaleta('auto', escuro), 'auto'); });
 }

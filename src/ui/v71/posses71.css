@@ -53,7 +53,7 @@
 .fumo71 circle:nth-child(3) { animation-delay: .8s; }
 @keyframes fumo71 { from { opacity: .85; } to { opacity: .1; translate: -8px -10px; } }
 @media (min-width: 760px) { .quatro71 { grid-template-columns: repeat(4, minmax(0, 1fr)); } .quatro71--tres { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (prefers-reduced-motion: reduce) { .treme71, .fumo71 circle { animation: none; } }
+ :where(:root[data-movimento="menos"]) .treme71, :where(:root[data-movimento="menos"]) .fumo71 circle { animation: none; } 
 .sem-aviso71 .avisos { display: none; }
 
 /* ---- o parque de diversões */
@@ -106,4 +106,4 @@
 .conta71 > div:first-child { border-top: 0; }
 .conta71 dd { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .conta71 .conta71__total { border-top: 2px solid var(--fio-forte); font-weight: 600; }
-@media (prefers-reduced-motion: reduce) { .gira71, .balanca71, .balanca71b, .queda71, .luz71 { animation: none; } }
+ :where(:root[data-movimento="menos"]) .gira71, :where(:root[data-movimento="menos"]) .balanca71, :where(:root[data-movimento="menos"]) .balanca71b, :where(:root[data-movimento="menos"]) .queda71, :where(:root[data-movimento="menos"]) .luz71 { animation: none; } 

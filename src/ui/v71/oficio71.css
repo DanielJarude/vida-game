@@ -3,7 +3,7 @@
 .prancha71 svg { display: block; width: 100%; height: auto; max-height: 340px; }
 .treme71 { animation: treme71 0.22s linear 6; transform-origin: center; transform-box: fill-box; }
 @keyframes treme71 { 0%, 100% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(-3px, 1px) rotate(-1.5deg); } 75% { transform: translate(3px, -1px) rotate(1.5deg); } }
-@media (prefers-reduced-motion: reduce) { .treme71 { animation: none; } }
+ :where(:root[data-movimento="menos"]) .treme71 { animation: none; } 
 .quem71 { display: flex; align-items: center; gap: 12px; margin: var(--space-3) 0; }
 .quem71 > svg, .quem71 > .retrato { flex: none; border-radius: 50%; }
 .quem71 p { margin: 0; max-width: 62ch; }

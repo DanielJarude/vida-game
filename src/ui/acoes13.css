@@ -55,7 +55,7 @@
 .acao__cadeado { width: 12px; height: 12px; flex: none; transform: translateY(1px); color: var(--text-muted); }
 .acao__feito { font-size: var(--type-caption); color: var(--success); font-weight: var(--weight-semibold); animation: acao13-feito var(--motion-slow) var(--ease-out); }
 @keyframes acao13-feito { from { opacity: 0; transform: translateY(-2px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .acao13, .botao { transition: none; } .acao13:active:not(:disabled), .botao:active:not(:disabled) { transform: none; } .acao__feito { animation: none; } }
+ :where(:root[data-movimento="menos"]) .acao13, :where(:root[data-movimento="menos"]) .botao { transition: none; } :where(:root[data-movimento="menos"]) .acao13:active:not(:disabled), :where(:root[data-movimento="menos"]) .botao:active:not(:disabled) { transform: none; } :where(:root[data-movimento="menos"]) .acao__feito { animation: none; } 
 
 /* ------------------------------------------------------------ O resultado imediato (Resultado com desfecho) */
 .desfecho__escolha { margin: 0; font-size: var(--type-body); color: var(--text-secondary); }

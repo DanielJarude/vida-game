@@ -17,7 +17,7 @@
 .patio71__q { position: absolute; translate: -50% -50%; display: grid; justify-items: center; line-height: 1.2; font-size: 0.875rem; transition: left 0.4s, top 0.4s; }
 .patio71__q b { position: relative; max-width: 110px; margin-top: -4px; padding: 1px 7px; border-radius: 8px; background: var(--superficie); overflow-wrap: anywhere; text-align: center; font-weight: 600; }
 .patio71__q--longe { opacity: 0.68; }
-@media (prefers-reduced-motion: reduce) { .patio71__q { transition: none; } }
+ :where(:root[data-movimento="menos"]) .patio71__q { transition: none; } 
 
 .gente71 { list-style: none; margin: 0; padding: 0; }
 .gente71 > li { border-top: 1px solid var(--fio); }

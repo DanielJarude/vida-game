@@ -146,7 +146,7 @@
 .fluxo68 b { text-align: right; font-variant-numeric: tabular-nums; }
 .trilho68 { height: 18px; border-radius: 4px; background: var(--veu-1); overflow: hidden; } .trilho68 i { display: block; height: 100%; background: var(--bom); } .trilho68 i.sai68 { background: var(--tinta-3); } .trilho68 i.sai68--falta { background: var(--ruim); }
 
-@media (prefers-reduced-motion: reduce) { .dec68__seta { transition: none; } }
+ :where(:root[data-movimento="menos"]) .dec68__seta { transition: none; } 
 
 /* ------------------------------------------------------------ Ajustes depois das capturas */
 @media (max-width: 760px) {

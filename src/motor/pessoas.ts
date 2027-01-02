@@ -134,8 +134,22 @@ export function criarPessoa(v: Vida, r: Rng, n: NovaPessoa): Pessoa {
   // De outro país que o da cidade onde mora: a nacionalidade fica escrita (o resto, sem o campo, é a do lugar).
   if (n.paisDeOrigem && n.paisDeOrigem !== lugar.pais) p.nacionalidades = [n.paisDeOrigem];
   if (!n.especie) aplicarIdentidade(p, n, pais, anoDe(tNasc), ocupados);
+  if (!n.especie && !n.nome) semHomonimo77(v, p, pais, div);
   v.pessoas[p.id] = p;
   return p;
+}
+
+/**
+ * VIDA 77: nunca duas pessoas vivas com o mesmo nome E sobrenome. O cuidado de cima só olha quem já tem laço com você; o
+ * colega do amigo, o vizinho da filha, entravam iguais e viravam "a mesma pessoa duas vezes" quando se aproximavam.
+ * O sorteio é derivado: o gerador da vida não muda.
+ */
+function semHomonimo77(v: Vida, p: Pessoa, pais: string, div: string | undefined): void {
+  const chave = (nome: string) => `${nome} ${p.sobrenome}`;
+  const usados = new Set([`${v.eu.nome} ${v.eu.sobrenome}`, ...Object.values(v.pessoas).filter(x => x.vivo && !x.especie && x.id !== p.id).map(x => `${x.nome} ${x.sobrenome}`)]);
+  if (!usados.has(chave(p.nome))) return;
+  const r = rngDe(p.id, 'homonimo77'), ano = anoDe(p.tNasc), de = p.tradicao ?? pais;
+  for (let k = 0; k < 40 && usados.has(chave(p.nome)); k++) p.nome = sortearNome(r, p.genero, ano, de, de === pais ? div : undefined, p.sobrenome);
 }
 
 /**

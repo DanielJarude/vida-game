@@ -50,7 +50,7 @@
   text-transform: uppercase; color: var(--retro-tom); border: 1px solid currentColor; border-radius: 999px; padding: 0 0.4rem; }
 
 @keyframes retro-entra { from { opacity: 0; transform: translateY(4px) rotate(var(--giro, 0deg)); } to { opacity: 1; transform: translateY(0) rotate(var(--giro, 0deg)); } }
-@media (prefers-reduced-motion: reduce) { .retro-foto, .retro-memoria { animation: none; } }
+ :where(:root[data-movimento="menos"]) .retro-foto, :where(:root[data-movimento="menos"]) .retro-memoria { animation: none; } 
 @media (min-width: 760px) {
   .retro__linha { padding-left: 1.8rem; }
   .retro__linha::before { left: 0.82rem; }

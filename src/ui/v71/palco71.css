@@ -41,7 +41,7 @@
 .palco71 .opcoes68 { margin-top: 12px; }
 @media (min-width: 760px) { .duas71 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; } .duas71 .bl71 { margin: 0 0 14px; } .mais71 { display: none; } }
 @media (max-width: 759px) { .caderno71 .longe71 { display: none; } .gruda71 { display: block; } .gruda71 > .desenho71 { margin-bottom: 14px; max-height: 250px; } #root .gruda71 .opcoes68 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (prefers-reduced-motion: no-preference) { .ri71 { animation: ri71 0.5s ease-in-out 3 alternate; } }
+ :where(:root:not([data-movimento="menos"])) .ri71 { animation: ri71 0.5s ease-in-out 3 alternate; } 
 @keyframes ri71 { to { translate: 0 -4px; } }
 /* O restaurante */
 .brig71 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 10px; }
@@ -100,8 +100,8 @@
 .bals71 i { width: 34px; height: 12px; border-radius: 6px; background: var(--fio-forte); }
 .bals71 .on { background: var(--tom); }
 .bal71 { transition: transform 0.6s ease-in-out; }
-@media (prefers-reduced-motion: no-preference) { .voa71 { animation: voa71 0.5s ease-out; } }
-@media (prefers-reduced-motion: reduce) { .bal71 { transition: none; } }
+ :where(:root:not([data-movimento="menos"])) .voa71 { animation: voa71 0.5s ease-out; } 
+ :where(:root[data-movimento="menos"]) .bal71 { transition: none; } 
 @keyframes voa71 { from { translate: -70px 10px; rotate: -40deg; } }
 /* Atuar e dirigir */
 #root .papel71 { gap: 6px; margin: 0 0 14px; }

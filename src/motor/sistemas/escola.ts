@@ -632,7 +632,7 @@ export function opcoesDeCurso(v: Vida): OpcaoCurso[] {
         const veredito: Veredito = nota === 0
           ? bloqueio('requisito', `Precisa de uma nota ${ed.do} dos últimos três anos.`)
           : nota >= corte
-            ? { grau: 'permitido', chance: Math.min(0.95, 0.55 + (nota - corte) / 120) }
+            ? { grau: 'permitido', chance: 1 } // VIDA 77: a nota que alcança o corte entra; recusar quem passou contradizia o número na tela
             : nota >= corte - 30
               ? { grau: 'improvavel', chance: 0.15, motivo: `Nota ${nota} abaixo do corte (~${corte}). Pode entrar na lista de espera.` }
               : bloqueio('requisito', `Nota ${nota} muito abaixo do corte (~${corte}${cota ? ', já com cota' : ''}).`);

@@ -108,8 +108,25 @@ const REGRAS: Regra[] = [
     [/pelo aplicativo/g, 'por telefone'], [/no aplicativo/g, 'por telefone'], [/um aplicativo/g, 'um serviço'], [/\s?\p{Extended_Pictographic}\uFE0F?/gu, '']] }
 ];
 
-/** A frase como ela seria dita no ano corrente da vida (vida contemporânea: a mesma frase). */
-export function textoDaEpoca(v: Vida, texto: string): string {
+/**
+ * VIDA 77: o que só se come, se vê ou se chama assim no Brasil. Fora dele, a frase troca a palavra por uma que vale em
+ * qualquer lugar. Vale em toda vida, de época ou de hoje. Os nomes próprios ("pastel de nata") e a cor ficam como estão.
+ */
+const FORA_DO_BRASIL: { menos?: RegExp; trocas: [RegExp, string][] }[] = [
+  { menos: /past[eé]i?s? de (nata|bacalhau|choclo|belém)|tons? past[eé]l|cores? past[eé]l/i, trocas: [
+    [/O pastel era o pagamento/g, 'Um doce era o pagamento'], [/\bum pastel\b/g, 'um salgado'], [/\bo pastel\b/g, 'o salgado'], [/\bO pastel\b/g, 'O salgado'], [/\bdo pastel\b/g, 'do salgado'], [/\bpastéis\b/g, 'salgados'], [/\bpastel\b/g, 'salgado']] },
+  { trocas: [[/\bo ENEM\b/g, 'o exame final'], [/\bO ENEM\b/g, 'O exame final'], [/\bdo ENEM\b/g, 'do exame final'], [/\bno ENEM\b/g, 'no exame final'], [/\bENEM\b/g, 'exame final'], [/\bbrigadeiros?\b/g, 'docinho'], [/\bcoxinhas?\b/g, 'salgadinho']] }
+];
+export function textoDoLugar77(v: Vida, texto: string): string {
+  if (!texto || paisDaEpoca(v) === 'BR') return texto;
+  let s = texto;
+  for (const r of FORA_DO_BRASIL) if (!r.menos?.test(s)) for (const [de, para] of r.trocas) s = s.replace(de, para);
+  return s;
+}
+
+/** A frase como ela seria dita no lugar e no ano corrente da vida (vida contemporânea no Brasil: a mesma frase). */
+export function textoDaEpoca(v: Vida, original: string): string {
+  const texto = textoDoLugar77(v, original);
   if (!v.era || !texto) return texto;
   const ano = anoDe(v.t);
   if (ano >= 2026) return texto;

@@ -201,4 +201,4 @@
 .celebracao__texto { margin: 0.15rem 0 0; color: var(--tinta-2); font-size: var(--type-body); line-height: 1.4; overflow-wrap: anywhere; }
 @keyframes celebra-entra { from { opacity: 0; transform: translateY(6px) scale(0.98); } to { opacity: 1; transform: none; } }
 @keyframes celebra-selo { 0% { transform: scale(0.6); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) { .celebracao__cartao, .celebracao__icone { animation: none; } }
+ :where(:root[data-movimento="menos"]) .celebracao__cartao, :where(:root[data-movimento="menos"]) .celebracao__icone { animation: none; } 

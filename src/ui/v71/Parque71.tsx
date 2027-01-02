@@ -16,6 +16,7 @@ import { BotaoAcao } from '../comum';
 import { dinheiroCheio } from '../leituraMaterial';
 import { acao70, Rosto70 } from '../v70/pecasLar70';
 import { Desenho71, Mapa71 } from './MapaParque71';
+import { CenaParada77 } from '../Movimento77';
 import { Bloco71, Fichas71, Opcoes71, useFoco71, useNoLugar71, type Op71 } from './pecas71';
 import '../v70/casos70.css';
 import './posses71.css';
@@ -45,6 +46,7 @@ function Escolha({ vida, agir, e, p, A }: C) {
   return <>
     <Cab vida={vida} e={e} titulo={p.n ? `Temporada ${p.n + 1}` : 'A primeira temporada'} sub={`Cinco semanas: ${temporadaDaqui71(e)}`} />
     <Mapa71 p={p} l={{ ...l, filas: {} }} clima="sol" nome={curto(e)} seco={seco(e)} cheio={false} />
+    <CenaParada77 />
     {!p.n && <p>{origemP71(vida, e)}</p>}
     <Bloco71 titulo="Como vai ser este ano?">
       <Opcoes71 vida={vida} agir={agir} ops={[...(longe ? [] : [{ id: 's', r: 'Semana a semana, com você', ef: 'Monta, conserta, põe preço e responde ao que acontece. O que faltar no fim do ano fica com quem está lá', acao: A({ acao: 'semanas' }) }]),
@@ -82,6 +84,7 @@ function Plano({ vida, agir, e, p, t, A, M, fala }: C & { t: Temporada71 }) {
   return <div ref={caixa} className="topo71">
     <Cab vida={vida} e={e} titulo={sem.n} sub={`Semana ${t.k + 1} de ${SEMANAS_DO_ANO71}. ${sem.t}`} />
     <Mapa71 p={p} l={l} clima={clima} nome={curto(e)} seco={seco(e)} cheio={false} sel={sel} onde={movendo ? it?.t : comprando} tocar={tocar} sair={solta} />
+    <CenaParada77 />
     {(aviso ?? fala) && <p className="fala71" role="status">{aviso ?? fala}</p>}
     <div className="prev71"><span><b>{mais(l.vis)}</b><small>devem vir</small></span><span><b>{feliz(l.ale)}</b><small>é como vão sair</small></span><span><b className={tom(sobra)}>{M(sobra)}</b><small>{sobra < 0 ? 'deve faltar' : 'deve sobrar'}</small></span></div>
     {it ? <Bloco71 titulo={PC[it.t].n} lado={<button type="button" className="botao botao--discreto" onClick={fechar}>Fechar</button>}>
@@ -120,6 +123,7 @@ function Aberto({ vida, agir, e, p, t, A, M }: C & { t: Temporada71 }) {
   return <>
     <Cab vida={vida} e={e} titulo={sem.n} sub={`Semana ${t.k + 1} de ${SEMANAS_DO_ANO71}. ${t.fase === 'aberto' ? 'Portões abertos' : 'Portões fechados'}`} />
     <Mapa71 p={p} l={h ? { ...l, vis: h.vis } : l} clima={clima} nome={curto(e)} seco={seco(e)} cheio />
+    <CenaParada77 />
     {t.fase === 'aberto' ? s ? <Bloco71 titulo={clima === 'noite' ? 'No meio da noite' : 'No meio do dia'}><div className="historia71">{s.q && <Rosto70 vida={vida} p={s.q} t={56} />}<p>{s.texto}</p></div><Opcoes71 vida={vida} agir={agir} ops={s.ops.map(o => ({ id: o.id, r: o.r, ef: o.ef, acao: A({ acao: 'responder', op: o.id }) }))} /></Bloco71>
       : <BotaoAcao vida={vida} agir={agir} variante="principal" acao={A({ acao: 'seguir' })}>Fechar a semana</BotaoAcao>
       : h && <>
@@ -143,6 +147,7 @@ function Fim({ vida, e, p, t, M, fala }: C & { t: Temporada71 }) {
   return <>
     <Cab vida={vida} e={e} titulo="Fim da temporada" sub="Portões fechados. No resto do ano, só fins de semana" />
     <Mapa71 p={p} l={{ ...leitura71(vida, e), filas: {} }} clima="sol" nome={curto(e)} seco={seco(e)} cheio={false} />
+    <CenaParada77 />
     {fala && <p className="fala71" role="status">{fala}</p>}
     <Bloco71 titulo={res > 90000 ? 'Um ano bom' : res > 0 ? 'Deu para pagar tudo' : 'Um ano no vermelho'}>
       <p>{mais(s('vis'))} pessoas passaram pelo portão na temporada. A melhor semana foi: {nomeDaSemana71(t, melhor).n.toLowerCase()}.</p>

@@ -22,7 +22,7 @@
 @media (min-width: 760px) { .desafios70__lista button { grid-template-columns: 76px minmax(0, 1fr) 120px; } .desafios70__mini { grid-column: auto; } .desafios70__um { grid-template-columns: 300px minmax(0, 1fr); align-items: start; } }
 /* VIDA 71 · a silhueta que ganha cor, as conversas no Hoje e a escolha do espaço */
 .silhueta71 { filter: brightness(0); opacity: 0.16; } [data-tema='escuro'] .silhueta71 { filter: brightness(0) invert(1); opacity: 0.2; }
-.enche71 { transition: y 0.7s ease, height 0.7s ease; } @media (prefers-reduced-motion: reduce) { .enche71 { transition: none; } }
+.enche71 { transition: y 0.7s ease, height 0.7s ease; }  :where(:root[data-movimento="menos"]) .enche71 { transition: none; } 
 .faixa70 .faixa70__dito { grid-column: 1 / -1; padding: 10px 12px; border-radius: 8px; background: var(--veu-1); }
 .faixa70__passo { grid-column: 1 / -1; display: grid; gap: 8px; margin-top: 6px; } .faixa70 h3 { margin: 0 0 2px; font-size: 1.0625rem; line-height: 1.35; }
 .faixa70__op { display: grid; gap: 2px; text-align: left; min-height: 44px; padding: 10px 14px; border: 1px solid var(--linha); border-radius: 12px; background: var(--superficie); color: var(--tinta); font: inherit; cursor: pointer; }

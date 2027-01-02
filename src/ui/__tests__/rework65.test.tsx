@@ -362,7 +362,7 @@ describe('acessibilidade do seletor e do sistema', () => {
     expect(SISTEMA).toMatch(/\.tema-seletor__opcao--ativa \.tema-seletor__nome::after \{ content: ' ✓'/);
   });
   it('a troca suave de tema respeita quem pede menos movimento', () => {
-    expect(SISTEMA).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{\s*:root\[data-trocando-tema\]/);
+    expect(SISTEMA).toMatch(/:root:not\(\[data-movimento="menos"\]\)\[data-trocando-tema\]/); // VIDA 77: a escolha do jogo (no Automático, a do aparelho)
   });
   it('aplicarTema cria a meta theme-color se ela não existir (PWA aberto sem o index.html, como nos testes)', () => {
     aplicarTema('escuro', 'escuro');

@@ -2,6 +2,7 @@
  * VIDA 67 · "Nesta tela": numa tela longa, os títulos dela numa fileira; um toque desce até o assunto. Lido dos títulos que
  * estão na tela (cada carreira tem os painéis dela), aparece só quando a tela passa de duas janelas e meia.
  */
+import { menosMovimento77 } from '../tema';
 import { useEffect, useRef, useState } from 'react';
 
 const TITULOS = 'h2, h3.dia-a-dia__titulo';
@@ -27,7 +28,7 @@ export function Indice67({ chave }: { chave: string }) {
     return () => { clearTimeout(espera); o.disconnect(); window.removeEventListener('resize', agendar); };
   }, [chave]);
   const ir = (el: HTMLElement) => {
-    const suave = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const suave = !menosMovimento77();
     el.scrollIntoView({ block: 'start', behavior: suave ? 'smooth' : 'auto' });
   };
   return (

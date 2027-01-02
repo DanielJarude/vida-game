@@ -59,9 +59,17 @@ function Quarto71({ a, d, casa, amizade }: { a: AnoFora71; d: Destino71; casa: n
   );
 }
 
+/** VIDA 77: o país, quem paga e a mala ficam como estavam ao sair da tela e voltar (moravam só na tela, e zeravam). */
+interface Escolha77 { id: string; paga: Paga71 | ''; mala: string[] }
+const escolhas77 = new Map<string, Escolha77>();
+function useEscolha77(chave: string, inicial: string): [Escolha77, (x: Partial<Escolha77>) => void] {
+  const [e, setE] = useState<Escolha77>(() => escolhas77.get(chave) ?? { id: inicial, paga: '', mala: [] });
+  return [e, x => setE(o => { const n = { ...o, ...x }; escolhas77.set(chave, n); return n; })];
+}
+
 function Escolher({ vida, agir }: P) {
-  const abertos = destinosAbertos71(vida), [id, setId] = useState(abertos[0]?.id ?? ''), d = abertos.find(x => x.id === id) ?? abertos[0];
-  const [paga, setPaga] = useState<Paga71 | ''>(''), [mala, setMala] = useState<string[]>([]);
+  const abertos = destinosAbertos71(vida), [{ id, paga, mala }, guardar] = useEscolha77(`${vida.id}:${vida.intercambio71?.convite?.t ?? 0}`, abertos[0]?.id ?? ''), d = abertos.find(x => x.id === id) ?? abertos[0];
+  const setId = (x: string) => guardar({ id: x }), setPaga = (x: Paga71) => guardar({ paga: x }), setMala = (x: string[]) => guardar({ mala: x });
   if (!d) return <Secao titulo="Um ano fora"><p>Neste ano, nenhum país está recebendo estudantes daqui.</p></Secao>;
   const formas = pagadores71(vida, d), livre = formas.filter(p => podeTentar(p.veredito)), forma = livre.find(p => p.id === paga) ?? livre[0], coisas = objetos71(vida, d), tem = mala.filter(m => coisas.some(c => c.id === m)), alvo = Math.min(MALA71, coisas.length), im = impedimento71(vida);
   const c0 = comeco71(vida, d);

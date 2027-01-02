@@ -41,9 +41,7 @@ details summary { cursor: pointer; }
 .cabecalho :focus-visible, .barra :focus-visible { outline-color: var(--moldura-tinta); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
-}
+  :where(:root[data-movimento="menos"]) *, :where(:root[data-movimento="menos"]) *::before, :where(:root[data-movimento="menos"]) *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 
 .icone { width: 20px; height: 20px; flex: none; }
 

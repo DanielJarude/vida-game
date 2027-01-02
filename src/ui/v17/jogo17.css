@@ -66,7 +66,7 @@
 .mapa17__aqui-halo { fill: color-mix(in oklab, #d93a2f 25%, transparent); animation: mapa17-pulso 2.4s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
 .mapa17__aqui-ponto { fill: #d93a2f; stroke: #fff; stroke-width: 2; }
 @keyframes mapa17-pulso { 50% { transform: scale(1.35); opacity: 0.5; } }
-@media (prefers-reduced-motion: reduce) { .mapa17__aqui-halo { animation: none; } }
+ :where(:root[data-movimento="menos"]) .mapa17__aqui-halo { animation: none; } 
 .mapa17__rosa path { fill: var(--mapa-tinta); }
 .mapa17__rosa text, .mapa17__rumo { font: 700 8px/1 var(--font-sans); fill: var(--mapa-tinta); }
 .mapa17__legenda { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }

@@ -1,7 +1,7 @@
 /* VIDA 71 · o desastre de perto. Só tokens: vale no claro e no escuro (o desenho tem as cores da hora). */
 .cena71 { display: block; width: 100%; max-width: 620px; height: auto; margin: 0 auto; border-radius: 14px; }
 .cena71__agua { transition: transform .8s ease; }
-@media (prefers-reduced-motion: reduce) { .cena71__agua { transition: none; } }
+ :where(:root[data-movimento="menos"]) .cena71__agua { transition: none; } 
 .relogio71 { position: sticky; top: calc(var(--header-height) + 48px); z-index: 2; margin: 0 0 var(--space-3); padding: 10px 14px; border-radius: 12px; background: var(--superficie); box-shadow: 0 1px 0 var(--fio), 0 6px 14px -12px rgb(0 0 0 / .6); }
 .relogio71 > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
 .relogio71 b { font-size: 1.375rem; font-variant-numeric: tabular-nums; }
@@ -30,4 +30,4 @@
 .reservas71 i { display: block; height: 12px; border-radius: 6px; overflow: hidden; background: color-mix(in oklab, var(--tinta) 12%, var(--superficie)); }
 .reservas71 i > i { background: var(--tom); transition: width .4s ease; }
 .reservas71 .reservas71--baixa i > i { background: var(--ruim); }
-@media (prefers-reduced-motion: reduce) { .reservas71 i > i { transition: none; } }
+ :where(:root[data-movimento="menos"]) .reservas71 i > i { transition: none; } 

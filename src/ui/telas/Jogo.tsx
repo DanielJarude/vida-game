@@ -14,6 +14,7 @@
  * "Agora" (desktop) diz o que pede atenção, sem repetir as áreas.
  */
 
+import { menosMovimento77 } from '../tema';
 import { foraAgora74, municipioAgora74 } from '../v71/agora74';
 import { Partes67Contexto } from '../v67/Partes67';
 import { lugarNaCarga59, useLugares58 } from '../v58/historico58';
@@ -25,6 +26,7 @@ import { SeusAtalhos, UltimosAvisos } from '../jogo/Atalhos';
 import { noticiasDoAno, type Noticia } from '../../motor/sistemas/mundoVivo';
 import { BaixarApp } from './BaixarApp';
 import { SeletorTema } from '../SeletorTema';
+import { SeletorMovimento77 } from '../Movimento77';
 import { Folha } from '../comum';
 import { habilitacaoDaVida } from '../../motor/sistemas/autoescola';
 import { LembreteCnh25 } from '../v25/cnh/LembreteCnh25';
@@ -207,7 +209,7 @@ export function Jogo({ c }: { c: ControleVida }) {
       rolouAte.current = vida.t;
       const alvo = document.getElementById('ano-que-passou') ?? document.querySelector('.ano--novo');
       const r = alvo?.getBoundingClientRect?.();
-      const suave = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const suave = !menosMovimento77();
       if (alvo && r && r.top + window.scrollY > window.innerHeight * 0.45) alvo.scrollIntoView?.({ block: 'start', behavior: suave ? 'smooth' : 'auto' });
       else window.scrollTo?.({ top: 0 });
     });
@@ -516,6 +518,7 @@ function Menu({ c, aoFechar, ir, abrirPessoa }: { c: ControleVida; aoFechar: () 
         <div className="menu menu--jogo">
           <h2 className="subtitulo">O jogo</h2>
           <SeletorTema />
+          <SeletorMovimento77 />
           <VoltarAoPonto69 />
           <MenuMemoria70 vida={c.vida} agir={c.agir} />
           <PreferenciasDeAcesso />

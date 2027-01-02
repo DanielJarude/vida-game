@@ -35,7 +35,7 @@
 .mais71 { margin: 18px 0; } .mais71 summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; } .mais71 ul { margin: 0 0 12px; padding: 0; list-style: none; } .mais71 li { padding: 6px 0; border-top: 1px solid var(--fio); color: var(--tinta-2); } .mais71 li:first-child { border-top: 0; }
 .so-leitor71 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (min-width: 700px) { .trecho71 { grid-template-columns: 110px minmax(0, 1fr); align-items: center; } .trecho71 > small { grid-column: 2; } }
-@media (prefers-reduced-motion: reduce) { .onda71, .votos71 li { animation: none; } }
+ :where(:root[data-movimento="menos"]) .onda71, :where(:root[data-movimento="menos"]) .votos71 li { animation: none; } 
 #root .reality71 .botao { min-height: 44px; } #root .reality71 .passos70 li { font-size: 0.8125rem; }
 @media (max-width: 639px) {
   #root .tarefas71 { grid-template-columns: 1fr 1fr; } #root .tarefas71 .botao { padding: 8px 10px; }

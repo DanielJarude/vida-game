@@ -262,7 +262,7 @@ html:root, html:root[data-tema], html:root[data-paleta] {
 #root .status31__item--medio .status31__barra { background: var(--alerta); }
 #root .status31__item--ruim .status31__barra { background: var(--ruim); }
 #root .status31__item--ruim .status31__valor { color: var(--ruim); }
-@media (prefers-reduced-motion: reduce) { #root .status31__barra { transition: none; } }
+ :where(:root[data-movimento="menos"]) #root .status31__barra { transition: none; } 
 
 /* ---------------------------------------------------------------- Minha Trajetória */
 #root .traj31 { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-5); }

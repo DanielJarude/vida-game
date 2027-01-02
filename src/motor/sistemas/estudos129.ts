@@ -238,7 +238,7 @@ export function opcoes129(v: Vida, cursoId: string, troca = false): Opcao129[] {
         const nota = notaParaCurso(v, c);
         esperada = nota || undefined;
         veredito = nota === 0 ? bloqueio('requisito', 'Precisa de uma nota do ENEM dos últimos três anos.')
-          : nota >= corte ? { grau: 'permitido', chance: Math.min(0.95, 0.55 + (nota - corte) / 120) }
+          : nota >= corte ? { grau: 'permitido', chance: 1 } // VIDA 77: a nota que alcança o corte entra
             : nota >= corte - 30 ? { grau: 'improvavel', chance: 0.15, motivo: `Nota ${nota} abaixo do corte (~${corte}): só pela lista de espera.` }
               : bloqueio('requisito', `Nota ${nota} muito abaixo do corte (~${corte}${cota && p === 'sisu' ? ', já com cota' : ''}).`);
       } else if (p === 'pas_unb' && !podeFazerPas(v)) {

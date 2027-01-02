@@ -29,6 +29,10 @@
         r.setAttribute('data-tema', t);
         r.setAttribute('data-paleta', p);
         r.setAttribute('data-aparencia', a);
+        // VIDA 77: as animações (src/ui/tema.ts, aplicarMovimento77). No Automático, vale o que o aparelho pede.
+        var mv = 'auto';
+        try { mv = localStorage.getItem('VIDA_MOVIMENTO') || 'auto'; } catch (e) {}
+        try { if (mv === 'menos' || (mv !== 'ligado' && matchMedia('(prefers-reduced-motion: reduce)').matches)) r.setAttribute('data-movimento', 'menos'); } catch (e) {}
         var m = document.querySelector('meta[name="theme-color"]');
         if (m) m.setAttribute('content', moldura[p]);
       })();

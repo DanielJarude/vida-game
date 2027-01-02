@@ -233,6 +233,9 @@ export function processarSocial(v: Vida, r: Rng): void {
     if (p.especie) continue;
     // A proximidade do começo do ano: é por ela que se diz se a relação se aproxima ou esfria (`lacos.estadoDaRelacao`).
     vin.proxAno = vin.proximidade;
+    // VIDA 77: quem convive, e quem está num romance de agora, falou com você este ano. O registro ficava só no ramo dos
+    // amigos e da família: o cônjuge de uma vida inteira, ao virar ex, "reaparecia" depois de 49 anos sem se falar.
+    if (vin.convivio.length > 0 || (vin.romance && vin.romance.estagio !== 'ex')) vin.tUltimoContato = v.t;
     vin.tensao = Math.round(vin.tensao * 0.65);
     // O conflito aberto: o tempo esfria o que não era grave; o que segue fervendo entre amigos endurece em ruptura.
     const conf = vin.conflito;

@@ -150,11 +150,9 @@
 .dedicacao__atual strong { font-family: var(--font-serif); font-weight: var(--weight-semibold); }
 .dedicacao__atual span { font-size: var(--type-caption); color: var(--text-muted); }
 
-@media (prefers-reduced-motion: no-preference) {
-  .pratica { transition: box-shadow var(--motion-base) var(--ease-out); }
-  .pratica:hover { box-shadow: 0 0 0 1px var(--fio-forte), inset 3px 0 0 var(--tom-cat, var(--tom)), var(--shadow-md); }
-  .ficha-pratica__colunas, .abas-locais__painel { animation: surgir var(--motion-base) var(--ease-out); }
-}
+  :where(:root:not([data-movimento="menos"])) .pratica { transition: box-shadow var(--motion-base) var(--ease-out); }
+  :where(:root:not([data-movimento="menos"])) .pratica:hover { box-shadow: 0 0 0 1px var(--fio-forte), inset 3px 0 0 var(--tom-cat, var(--tom)), var(--shadow-md); }
+  :where(:root:not([data-movimento="menos"])) .ficha-pratica__colunas, :where(:root:not([data-movimento="menos"])) .abas-locais__painel { animation: surgir var(--motion-base) var(--ease-out); }
 
 /* ------------------------------------------------------- Linha da Vida (REWORK 7) */
 /* O marco: o fio do tema na margem do texto — a página não precisa de caixa para dizer "isto mudou a vida". */
